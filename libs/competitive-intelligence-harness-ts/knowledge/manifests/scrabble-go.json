@@ -1,0 +1,1031 @@
+{
+  "competitor": "scrabble-go",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "web-computer-desktop",
+      "title": "Play the computer in the browser as a guest",
+      "game": "word-tiles",
+      "features": [
+        "guest-play",
+        "computer-opponent",
+        "computer-difficulty",
+        "word-validation",
+        "tile-tracking",
+        "rack-tools"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Browser landing",
+          "screen": "landing",
+          "describes": "Browser landing on a wide screen: a decorative 15 by 15 board on the left, the official logo and three stacked buttons for finding a match, playing a friend and playing the computer on the right, with puzzle cards starting below, and a narrow icon rail on the left edge."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play the Computer",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "sign-in-choice",
+          "title": "Sign-in choice before a computer game",
+          "screen": "sign-in",
+          "describes": "A dialog over the landing asks how to continue before any setup: two filled buttons for email and Facebook, and a plain small text option to continue as a guest."
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "guest-confirm",
+          "title": "Second guest confirmation",
+          "screen": "sign-in",
+          "describes": "After choosing guest the same dialog stays open, adds an orange line asking to confirm going on as a guest and turns the guest option into an outlined button that must be pressed again."
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "[class*=DropDownComponent_value]",
+          "nth": 2
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "capture",
+          "id": "setup-difficulty",
+          "title": "Computer game setup with difficulty list open",
+          "screen": "game-setup",
+          "describes": "Setup beside the board: word list set to US English, a time limit per player set to 45 minutes, an overtime switch that is off, and an open list of five strengths from Easy to Grand Master, above one start button."
+        },
+        {
+          "do": "click",
+          "selector": "[class*=DropDownComponent_value]",
+          "nth": 2
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "live-game",
+          "title": "Live game against the computer",
+          "screen": "board",
+          "describes": "The live game: lettered and numbered board, seven-tile rack between shuffle and recall buttons, Resign, Skip, Swap and Submit below, and a side panel with word list, both scores and clocks, a per-letter list of every unseen tile with vowel and consonant counts, and a turn history. The computer has moved first and its word is outlined with its score."
+        },
+        {
+          "do": "click",
+          "selector": "[id=\"1-2\"]"
+        },
+        {
+          "do": "press",
+          "key": "a"
+        },
+        {
+          "do": "press",
+          "key": "e"
+        },
+        {
+          "do": "press",
+          "key": "i"
+        },
+        {
+          "do": "press",
+          "key": "o"
+        },
+        {
+          "do": "press",
+          "key": "r"
+        },
+        {
+          "do": "press",
+          "key": "n"
+        },
+        {
+          "do": "press",
+          "key": "t"
+        },
+        {
+          "do": "press",
+          "key": "l"
+        },
+        {
+          "do": "press",
+          "key": "s"
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "capture",
+          "id": "typed-tiles",
+          "title": "Tiles typed onto the board",
+          "screen": "board",
+          "describes": "After clicking an empty square, letters typed on the keyboard have moved from the rack onto the board in a darker yellow, with a direction arrow after the last one and the recall button changed to a double arrow. No tentative score or validity is shown."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Submit",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "placement-error",
+          "title": "Rejected placement",
+          "screen": "error",
+          "describes": "Submitting tiles that touch nothing raises a red message at the top of the board that says new tiles must touch existing ones; the tiles stay where they were put."
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/play/ai"
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "after-reload",
+          "title": "Game after reloading the page",
+          "screen": "board",
+          "describes": "The same unfinished game returned by itself after the page was loaded again: same word on the board, same rack, same scores and a clock that kept running. The loose tiles are back in the rack."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Swap",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "swap-dialog",
+          "title": "Swap dialog",
+          "screen": "board",
+          "describes": "The board is dimmed behind a dialog that asks which tiles to swap, counts the selection, shows the rack as large tiles and offers one button to swap and pass and one to cancel; the side panel stays readable."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Cancel",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "resign-confirm",
+          "title": "Resign confirmation",
+          "screen": "board",
+          "describes": "A dialog asks whether the player is sure about resigning, with a red Resign button above a neutral Cancel button."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "nth": 1
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Result after resigning",
+          "screen": "result",
+          "describes": "The result dialog names the computer as winner and compares both players in rows: best word, game score, time penalties, leftover tiles and total. Buttons for an online, friend or computer game follow, and Rematch waits below the fold on the page behind."
+        }
+      ]
+    },
+    {
+      "id": "web-friend-desktop",
+      "title": "Invite a friend with a link, both as guests",
+      "game": "word-tiles",
+      "features": ["invite-by-link", "invite-without-account", "private-game"],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/play/friend",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "friend-setup",
+          "title": "Friend game setup",
+          "screen": "game-setup",
+          "describes": "Setup for a friend game beside the decorative board: word list set to US English, 45 minutes per player and an overtime switch that is off, above one Continue button. There is no choice of who starts.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "friend-invite",
+          "title": "Invite step",
+          "screen": "social",
+          "describes": "The invite step offers a button for sending a challenge link, a username field for inviting directly, and two short lists for favourite and recent opponents, both empty for a new guest.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Send a Challenge Link",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "friend-link",
+          "title": "Challenge link",
+          "screen": "social",
+          "describes": "The generated link sits in a read-only field with a Copy button, with Facebook, Twitter and email as alternatives, and a line asks the host to wait until the friend accepts.",
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "input[value*=\"gameSeed\"]",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friend-arrives",
+          "title": "Invited person arrives",
+          "screen": "sign-in",
+          "describes": "The invited person lands on the ordinary home page behind the sign-in dialog with email, Facebook and guest options. Nothing names the person who invited them or the game that is waiting.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friend-waits",
+          "title": "Invited person is told to wait",
+          "screen": "matchmaking",
+          "describes": "After entering as a guest the invited person sees a waiting panel with both initials joined by dots, a note to wait for the friend to accept, the link again, sharing buttons and a button to cancel the challenge.",
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "host-accepts",
+          "title": "Host must accept again",
+          "screen": "social",
+          "describes": "Meanwhile the host still sees the link page, now with a small invitations panel over the side rail: one received invitation with word list and time limit and buttons to accept, decline or decline all.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "text": "Accept",
+          "nth": 0,
+          "exact": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 9000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "friend-board",
+          "title": "Friend game board",
+          "screen": "board",
+          "describes": "The friend game as the host sees it: an empty lettered board, a full rack, both guests at 1500 Elo with a clock each and only the active clock running, the unseen tile list, and a chat switch that starts off beside the empty turn history. Skip, Swap and Submit are greyed while the friend is on turn; Resign is not.",
+          "actor": "host"
+        }
+      ]
+    },
+    {
+      "id": "web-dark-desktop",
+      "title": "Switch the browser version to dark and look at the menu",
+      "game": "word-tiles",
+      "features": [
+        "dark-appearance",
+        "sound-and-haptics",
+        "primary-navigation",
+        "language-support"
+      ],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "selector": "[class*=StyledSideBar] button svg[viewBox=\"0 0 24 24\"]",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "capture",
+          "id": "menu-open",
+          "title": "Expanded side menu",
+          "screen": "menu",
+          "describes": "Pointing at the icon rail opens it into a labelled menu over a dimmed page: play, news, dictionary, word finder, three puzzle modes, a sign-in button, a dark and light switch, a volume slider that starts at zero and a site language list. The privacy badge covers part of the language field."
+        },
+        {
+          "do": "click",
+          "text": "Dark",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.6,
+            "y": 0.01
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "dark-landing",
+          "title": "Dark appearance",
+          "screen": "settings",
+          "describes": "The landing in its dark appearance: near-black page and rail with light text, while the decorative board keeps a light frame and tan tiles."
+        }
+      ]
+    },
+    {
+      "id": "web-daily-desktop",
+      "title": "Open the daily challenge as a guest",
+      "game": "word-tiles",
+      "features": ["daily-puzzle", "shareable-result"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/daily-challenge"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "daily-rules",
+          "title": "Daily challenge rules",
+          "screen": "learn",
+          "describes": "A rules card covers the daily challenge on arrival: score as much as possible in five turns, the rack and tile order change every day, one attempt a day, and results are meant to be shared with friends."
+        },
+        {
+          "do": "click",
+          "selector": "button.outline-button",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "selector": "[class*=BoardOverlay_playButton]",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "daily-start",
+          "title": "Daily challenge board",
+          "screen": "puzzle",
+          "describes": "The daily challenge opened without an account: numbered challenge and word list, a score of zero and five turns left, an empty board with a starred centre, a seven-tile rack, the per-letter list of unseen tiles and an empty turn history. Resign, Skip and Swap are greyed."
+        }
+      ]
+    },
+    {
+      "id": "web-summit-desktop",
+      "title": "Open Word Summit as a guest",
+      "game": "word-tiles",
+      "features": ["daily-puzzle", "move-help-in-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/word-summit"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "summit-rules",
+          "title": "Word Summit rules",
+          "screen": "learn",
+          "describes": "A rules card says to find the highest scoring word with the given tiles, and that attempts are limited because each submitted word or hint uses one. The dimmed page behind shows an attempt counter, a day streak and a month calendar."
+        },
+        {
+          "do": "click",
+          "selector": "button.outline-button",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "selector": "[class*=BoardOverlay_playButton]",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "[class*=BoardOverlay_playButton]",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "summit-puzzle",
+          "title": "Word Summit puzzle",
+          "screen": "puzzle",
+          "describes": "A mid-game board full of words with one seven-tile rack and Get hint and Submit under it. The side panel numbers the puzzle and lists six attempts as a ladder, each naming the hint it unlocks: tiles to use, row or column, target score, Word Spy and tile place. A zero day streak and a month calendar follow."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Get hint",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "summit-hint",
+          "title": "Word Summit hint",
+          "screen": "puzzle",
+          "describes": "After Get hint the ladder has moved to the second attempt, which now says six rack tiles are needed; the rack gains a purple frame with the same number and the button reads Next hint."
+        }
+      ]
+    },
+    {
+      "id": "web-dictionary-desktop",
+      "title": "Look up a word in the public dictionary",
+      "game": "word-tiles",
+      "features": ["word-validation", "global-search"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/dictionary"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=\"Search Word\"]",
+          "value": "quixotry",
+          "nth": 0
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Search",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "dictionary",
+          "title": "Dictionary answer",
+          "screen": "guide",
+          "describes": "The public dictionary answers a search for one word with a short definition and a separate valid mark for the North American and the Collins word lists. A banner advertisement sits above it."
+        }
+      ]
+    },
+    {
+      "id": "web-computer-phone",
+      "title": "Play the computer in a phone browser as a guest",
+      "game": "word-tiles",
+      "features": ["phone-layout", "guest-play"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "phone-landing",
+          "title": "Phone browser landing",
+          "screen": "landing",
+          "describes": "On a phone the page starts with a menu button carrying a red dot, an empty band, the logo and the same three large play buttons stacked at full width; the decorative board is gone and puzzles follow below."
+        },
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/play/ai"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "phone-game",
+          "title": "Phone browser game",
+          "screen": "board",
+          "describes": "A phone game with both scores and clocks across the top, the whole board at full width in the lower half, a thumb-sized rack and one row of buttons: more, shuffle, a wide Submit, recall and the tile bag. The round privacy badge covers part of the more and shuffle buttons, and about a third of the screen above the board is empty."
+        }
+      ]
+    },
+    {
+      "id": "web-finish-phone",
+      "title": "A phone game from setup to result",
+      "game": "word-tiles",
+      "features": ["phone-layout", "draw-resign-abort"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/play/ai"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Phone computer game setup",
+          "screen": "game-setup",
+          "describes": "Phone setup in one card: word list, time limit per player, an overtime switch, strength of the computer and one start button, all as full-width controls that fit on the screen."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.0565,
+            "y": 0.965
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "text": "Turn History",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "history",
+          "title": "Turn history on a phone",
+          "screen": "history",
+          "describes": "Turn history opens as a sheet from the more button of the running game: each turn has the player, date and time, number of words, points and the tiles laid, with premium letters tinted."
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.885,
+            "y": 0.361
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.0565,
+            "y": 0.965
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "text": "Resign",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.5,
+            "y": 0.735
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Phone result",
+          "screen": "result",
+          "describes": "The phone result fills the screen as one card: winner, best word, game score, time penalties, leftover tiles and total for both sides, then buttons for an online, friend or computer game; another button lies below the fold."
+        }
+      ]
+    },
+    {
+      "id": "web-dark-board-desktop",
+      "title": "Dark appearance during a game",
+      "game": "word-tiles",
+      "features": ["board-appearance", "dark-appearance"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://playscrabble.com/play/ai"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "click",
+          "text": "Continue as Guest",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start Game",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "click",
+          "selector": "[class*=StyledSideBar] button svg[viewBox=\"0 0 24 24\"]",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "click",
+          "text": "Dark",
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.6,
+            "y": 0.01
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "dark-board",
+          "title": "Dark board in a running game",
+          "screen": "board",
+          "describes": "The side menu switched a running game to dark without leaving it: page, frame, panel and controls turn near black, while board squares, premium colours and tan tiles keep their light look."
+        }
+      ]
+    }
+  ]
+}

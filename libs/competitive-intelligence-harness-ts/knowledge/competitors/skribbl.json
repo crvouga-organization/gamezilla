@@ -14,8 +14,6 @@
     "reason": "The simplest successful private room by link."
   },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
@@ -25,17 +23,199 @@
     "The podium and live point changes give a small game a clear result moment."
   ],
   "weaknesses": [
-    "A refresh loses the seat and score, and can end the game.",
-    "Advertisements cover controls during timed turns.",
-    "No resume or grace period for a dropped player."
+    "A reload loses the seat and score, and can end the game.",
+    "Adverts lie over the log or the tools during timed turns.",
+    "No resume or grace period for a dropped player.",
+    "Nothing remains after a game: no drawing, result or history can be kept."
   ],
   "evidence": [
+    {
+      "id": "skribbl.full-game.after",
+      "title": "After the podium",
+      "description": "The game ends on a podium with the winning avatars and names, here two players sharing first place, and a line in the log records the score.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:20:38Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "full-game.after",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-54bdd4eba4b064a1.webp",
+        "sha256": "54bdd4eba4b064a138e79fdfb21947cadf3f677c0303980408bd56f8c00c3063",
+        "dhash": "f026263636263606"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.full-game.late",
+      "title": "Late in the game",
+      "description": "The drawer has a white board with a palette of twenty six colours, a brush size button, pencil, fill, undo and clear below it. Small letters on the tools name their keys.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:20:18Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "full-game.late",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-ebac1181ead73f79.webp",
+        "sha256": "ebac1181ead73f79363b3ed036e2fa668712a5d0285b7221eedaff91295fc125",
+        "dhash": "f2cacadad8d8dad4"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.full-game.round-two",
+      "title": "Second round under way",
+      "description": "A single line on the dark board announces the second of two rounds, while the bar at the top shows the round, a clock and the word waiting.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:19:19Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "full-game.round-two",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-1c6f75bab6a42e0c.webp",
+        "sha256": "1c6f75bab6a42e0c45075d0cd11e7644c36da4130e0f88519dc3b711f8927439",
+        "dhash": "f026262626363616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.full-game.turn-result",
+      "title": "Score change after a turn",
+      "description": "At the end of a turn the board darkens and shows the word, the reason that the turn ended and the points of each player, here both without a gain. The log beside it keeps every word so far.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:18:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "full-game.turn-result",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-192d7c4b715f70e4.webp",
+        "sha256": "192d7c4b715f70e49efb276a7996ce11a7198e068673649d335b81c98da930a4",
+        "dhash": "f20e263626363616"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.landing-lower.about",
+      "title": "About, news and how to play",
+      "description": "Below the start card three panels explain the game, list the news of the 2022 redesign and show how to play as a five step picture carousel. Links to terms, credits and privacy follow.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:20:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "guide",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "landing-lower.about",
+      "landmarks": [
+        "Create Private Room",
+        "Play!",
+        "heading: About",
+        "heading: How to play",
+        "heading: News"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-63f356d0e8e01d23.webp",
+        "sha256": "63f356d0e8e01d233da1b4448988bf9cb319a9262a96731dfab3ebb301ab1849",
+        "dhash": "36b6d4849cb43170"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.phone-game.friend",
+      "title": "Drawer's phone during a turn",
+      "description": "The drawer's phone: the word stands above the board, and one row below holds colour, brush size, pencil, fill, undo and clear, with players and log underneath. The palette is folded behind the colour button.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:48:33Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-game.friend",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-a8b4d6354a2183fe.webp",
+        "sha256": "a8b4d6354a2183fe000b26d354dcdedc651ac2f6585e8bd6989ed4bea3429081",
+        "dhash": "8e16aa9b1cb8181c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.phone-game.host",
+      "title": "Guesser's phone during a turn",
+      "description": "The guesser's phone: the drawing fills the upper part with thumbs up and down in its corner, the word length stands above as ten blanks, and players and log share the lower half over the guess field.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:48:33Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-game.host",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-79b1d6407da8393f.webp",
+        "sha256": "79b1d6407da8393fea7b806f528894d8fb3a6b7494320c60df4d7813a92db37b",
+        "dhash": "88170c9b18b8381c"
+      },
+      "limitations": []
+    },
     {
       "id": "skribbl.phone-room.lobby",
       "title": "Phone lobby",
       "description": "On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:34:43Z",
+      "capturedAt": "2026-12-22T04:22:07Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -49,9 +229,9 @@
       "manifestStep": "phone-room.lobby",
       "landmarks": ["Copy", "Start!", "Use custom words only"],
       "image": {
-        "storage": "withheld",
-        "sha256": "f481150a39988089336e8ee93443092cc07e69b1c4f3b34fe0b9668d9604309a",
-        "dhash": "e267848f18b8181c"
+        "path": "docs/competitive-intelligence/images/skribbl-d26aa3a9e4cee871.webp",
+        "sha256": "d26aa3a9e4cee8713535e02a5480f23559547dff99a4cfdfd7b23f4a1c3eb160",
+        "dhash": "e267849f18b8381c"
       },
       "limitations": []
     },
@@ -60,7 +240,7 @@
       "title": "Waiting for the word choice",
       "description": "While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:35:32Z",
+      "capturedAt": "2026-12-22T04:22:57Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -74,8 +254,8 @@
       "manifestStep": "private-round.choosing",
       "landmarks": [],
       "image": {
-        "storage": "withheld",
-        "sha256": "6859fc8032922616f3fe0eb4ca70968d18109982f63a70ed5d665ef239e65e7e",
+        "path": "docs/competitive-intelligence/images/skribbl-ad7987c0565723b5.webp",
+        "sha256": "ad7987c0565723b52ac682124c03bae4b70846d3e55a44d0a324464569e8cfaf",
         "dhash": "f026262636363616"
       },
       "limitations": []
@@ -83,9 +263,9 @@
     {
       "id": "skribbl.private-round.drawing",
       "title": "Drawer view while drawing",
-      "description": "The drawer sees the word at the top while drawing; in this visit a large dismissible banner advertisement covered the lower board and the drawing toolbar.",
+      "description": "The drawer sees the word at the top while drawing with the palette and tools below the board; an advert box covers the upper part of the log beside it.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:35:40Z",
+      "capturedAt": "2026-12-22T04:23:04Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -99,18 +279,18 @@
       "manifestStep": "private-round.drawing",
       "landmarks": [],
       "image": {
-        "storage": "withheld",
-        "sha256": "e5f75dc8c7354d8203ef83da8dc7233704afdfa80fc9b76991fe26a55b0541d7",
-        "dhash": "f2cacacad4cb3535"
+        "path": "docs/competitive-intelligence/images/skribbl-5b7d01c5e0e5ad62.webp",
+        "sha256": "5b7d01c5e0e5ad62f12d62e4445e433007ec6dcddbac72b895bec70d5a17ea9c",
+        "dhash": "f0c8c8c9d4dadad4"
       },
       "limitations": []
     },
     {
       "id": "skribbl.private-round.friend-lobby",
       "title": "Guest view of the lobby",
-      "description": "The invited guest sees the same settings greyed out with start disabled and their own row marked; a large dismissible banner advertisement covered the invite row.",
+      "description": "The invited guest sees the same settings greyed out with Start disabled and the own row marked; an advert box covers the upper part of the log.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:35:12Z",
+      "capturedAt": "2026-12-22T04:22:38Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -124,9 +304,9 @@
       "manifestStep": "private-round.friend-lobby",
       "landmarks": ["Copy", "Start!", "Use custom words only"],
       "image": {
-        "storage": "withheld",
-        "sha256": "557d05693839c9d28a457bbef5567c53a44633ce58f214f49273d7dde7dad770",
-        "dhash": "f21e1a1eded33535"
+        "path": "docs/competitive-intelligence/images/skribbl-4c85fd812a554b23.webp",
+        "sha256": "4c85fd812a554b23d1d3a6407d9a24dde9d4ff4145d801b4df942f1f90d6a78b",
+        "dhash": "f0181819ded2c6c6"
       },
       "limitations": []
     },
@@ -135,7 +315,7 @@
       "title": "Guesser view while drawing",
       "description": "The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:35:40Z",
+      "capturedAt": "2026-12-22T04:23:04Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -149,9 +329,9 @@
       "manifestStep": "private-round.guessing",
       "landmarks": [],
       "image": {
-        "storage": "withheld",
-        "sha256": "9583746d24e0363b7dbb7b5178520cb630be6d3a696315541c5035ff6ab9f46c",
-        "dhash": "f2cacacad4dadac2"
+        "path": "docs/competitive-intelligence/images/skribbl-7b782080f4002883.webp",
+        "sha256": "7b782080f40028838d4fcdde20d7aaad8cfc30db6687ad3834955f6f7166e5f1",
+        "dhash": "f2cacacad4dadad2"
       },
       "limitations": []
     },
@@ -160,7 +340,7 @@
       "title": "Landing with name and avatar",
       "description": "One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:34:53Z",
+      "capturedAt": "2026-12-22T04:22:16Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -180,9 +360,9 @@
         "heading: News"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "d2b1e326a5ce6763c8eab6f9d34636b8d96a82f7714e05b99ea68ea97fb2ad20",
-        "dhash": "96b4769e76739686"
+        "path": "docs/competitive-intelligence/images/skribbl-1d1e3595980c1a8e.webp",
+        "sha256": "1d1e3595980c1a8ec060bcf09c5d49dfa008cfec20600c635cecbc62332579a5",
+        "dhash": "9694360e76739686"
       },
       "limitations": []
     },
@@ -191,7 +371,7 @@
       "title": "Host lobby with settings",
       "description": "The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:35:00Z",
+      "capturedAt": "2026-12-22T04:22:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -205,8 +385,8 @@
       "manifestStep": "private-round.lobby",
       "landmarks": ["Copy", "Start!", "Use custom words only"],
       "image": {
-        "storage": "withheld",
-        "sha256": "a2b561b9bfd9e5eff837f3ea7076b6b7b83758bc1da6a58a025d29e5187721aa",
+        "path": "docs/competitive-intelligence/images/skribbl-06804f369a27b768.webp",
+        "sha256": "06804f369a27b768ab71e6f77d9e21bc1820434543806b434c465430058ecabe",
         "dhash": "f21a1a1adecac2c6"
       },
       "limitations": []
@@ -216,7 +396,7 @@
       "title": "Turn end and next word choice",
       "description": "After a correct guess the word is announced in the log, points appear beside both names and the next drawer is offered three words over the dimmed last drawing.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:36:16Z",
+      "capturedAt": "2026-12-22T04:23:38Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -230,9 +410,9 @@
       "manifestStep": "private-round.turn-end",
       "landmarks": [],
       "image": {
-        "storage": "withheld",
-        "sha256": "5b7f40c721e3eb5b756a3e57cb5df5ff587976158539c0b43684ff090af790ce",
-        "dhash": "f026260637363616"
+        "path": "docs/competitive-intelligence/images/skribbl-5ff250999c5225d3.webp",
+        "sha256": "5ff250999c5225d36fcb88f93d73e136d452e0b434658c0115241dbc9d54d0cf",
+        "dhash": "f026260637373616"
       },
       "limitations": []
     },
@@ -241,7 +421,7 @@
       "title": "What the host sees",
       "description": "The guest's reload counts as leaving: with one player left the game ends at once, showing the host a podium and a log line that the guest left.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:36:59Z",
+      "capturedAt": "2026-12-22T04:24:17Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -253,11 +433,11 @@
       "game": null,
       "method": "browser-automation",
       "manifestStep": "reload-mid-game.left-notice",
-      "landmarks": ["Copy", "Start!", "Use custom words only"],
+      "landmarks": [],
       "image": {
-        "storage": "withheld",
-        "sha256": "d2b589b07666e6723aa70f8b3a28498e04feb2c407a700edfd5ae07e7b4bf12f",
-        "dhash": "f026363636263616"
+        "path": "docs/competitive-intelligence/images/skribbl-e57094432a3ea550.webp",
+        "sha256": "e57094432a3ea5508d19dc42874e2fb02296880b2841889300f6a6a399351f9f",
+        "dhash": "f226363636263616"
       },
       "limitations": []
     },
@@ -266,7 +446,7 @@
       "title": "Rejoining the same room",
       "description": "Pressing play again returns the guest to the same room lobby as a new player with zero points.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:37:04Z",
+      "capturedAt": "2026-12-22T04:24:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -280,8 +460,8 @@
       "manifestStep": "reload-mid-game.rejoin",
       "landmarks": ["Copy", "Start!", "Use custom words only"],
       "image": {
-        "storage": "withheld",
-        "sha256": "5dbc5233870e70dfa0db572e9f176b6b80ff76b0783eb9215f8fbc687e284f93",
+        "path": "docs/competitive-intelligence/images/skribbl-217fe21e281bc393.webp",
+        "sha256": "217fe21e281bc3937f94b5f751c3855d684c1c8ffe06f2e0e5697924cfb83add",
         "dhash": "f21e1a1eded2c6c6"
       },
       "limitations": []
@@ -291,7 +471,7 @@
       "title": "Guest after reloading",
       "description": "Reloading the invite address mid-game drops the guest back on the start page with the name remembered; nothing offers to resume the seat.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T00:36:58Z",
+      "capturedAt": "2026-12-22T04:24:16Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -311,10 +491,78 @@
         "heading: News"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "791bdba61aa3247db96db0d50dccc4922a0a82fc7fc81eeadee39c0ab22fee53",
-        "dhash": "9694311630739686"
+        "path": "docs/competitive-intelligence/images/skribbl-39813db86c556fab.webp",
+        "sha256": "39813db86c556fabb754d83ea13fe6666c9495b9f1e6e22acad97c69fc731f41",
+        "dhash": "96b4368e36739686"
       },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.settings.dialog",
+      "title": "Settings dialog",
+      "description": "Opened by the gear during a game, the settings dialog has a volume slider, five drawing keys that can be changed with a Reset button, and phone options for an own keyboard, the place of the text field, pen pressure and chat bubbles over the board.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:24:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "settings",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "settings.dialog",
+      "landmarks": ["Reset"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-9cc1ac793cd6818d.webp",
+        "sha256": "9cc1ac793cd6818de931ead3d8e162e4e70b8331d215b5594e05b95d8eaac270",
+        "dhash": "c0362a6a6b6b6216"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.settings.player-actions",
+      "title": "Actions on another player",
+      "description": "A press on another player opens a small card with the avatar and, for the owner of the room, Kick, Ban, Mute and Report. Behind it the guesser sees one revealed letter among blanks, the word length and thumbs up and down.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22T04:25:16Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "settings.player-actions",
+      "landmarks": ["Ban", "Kick", "Mute", "Report"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/skribbl-1b8a00306548dd9d.webp",
+        "sha256": "1b8a00306548dd9d223a452a0a40ec595a00ad91a2558277542461e5d48f6d6a",
+        "dhash": "e0cacedececed2c2"
+      },
+      "limitations": []
+    },
+    {
+      "id": "skribbl.src.page",
+      "title": "Published page source",
+      "description": "The source of the single page holds every screen: 28 languages, room options with their ranges, the settings dialog with volume, rebindable keys and touch options, actions on players, report reasons and advert places. It has no sign-in form and no web app manifest.",
+      "url": "https://skribbl.io/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
       "limitations": []
     }
   ],
@@ -423,13 +671,13 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "The host sets players, language, draw time, rounds, game mode, number of word choices, hints and a custom word list, all as plain dropdowns and one text box on the lobby screen.",
+      "statement": "The host sets 2 to 20 players, word language, 15 to 240 seconds, 2 to 10 rounds, a mode, 1 to 5 words to choose from, 0 to 5 hints and own words, as plain dropdowns above the invite link.",
       "quality": {
         "rating": 4,
-        "reason": "Everything about a party is adjusted in place with good defaults, without a separate settings screen."
+        "reason": "Wide ranges on one screen with sensible defaults."
       },
       "verification": "verified",
-      "evidence": ["skribbl.private-round.lobby"],
+      "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -598,37 +846,40 @@
       "feature": "ad-interruption",
       "game": null,
       "kind": "fact",
-      "availability": "available",
-      "statement": "A large dismissible bottom banner advertisement covers the lower board and drawing toolbar during a turn, and the invite row in the lobby, until dismissed.",
+      "availability": "partial",
+      "statement": "Adverts sit inside the room. In one visit a banner at the bottom covered the drawing tools and the invite row until dismissed; in a later one a box covered the upper part of the log for the guest, in the lobby and during a turn.",
       "quality": {
         "rating": 2,
-        "reason": "Advertisements cover game controls during a timed turn until closed."
+        "reason": "Adverts lie over working parts of the screen during timed turns."
       },
       "verification": "verified",
       "evidence": [
-        "skribbl.private-round.drawing",
         "skribbl.private-round.friend-lobby",
-        "skribbl.private-round.choosing"
+        "skribbl.private-round.drawing"
       ],
       "observedAt": "2026-12-22",
-      "limitations": [
-        "The video advertisement was seen once outside the captures and did not appear on every rejoin.",
-        "A video advertisement before one rejoin was noted in a probe and is not captured."
-      ],
+      "limitations": ["Placement changed between two visits on the same day."],
       "history": []
     },
     {
       "id": "skribbl.safety-controls",
       "feature": "safety-controls",
       "game": null,
-      "kind": "interpretation",
-      "availability": "available",
-      "statement": "The page markup offers kick and ban for the room owner and votekick, mute and report for players; the site news lists the same.",
-      "quality": null,
-      "verification": "reported",
-      "evidence": ["skribbl.private-round.landing"],
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A press on a player opens mute, votekick and report, and for the owner of a room also kick and ban. A report has named reasons. The page says that it is not responsible for what users draw or write.",
+      "quality": {
+        "rating": 3,
+        "reason": "The needed actions are one press away, with moderation left to the room."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.settings.player-actions",
+        "skribbl.src.page",
+        "skribbl.landing-lower.about"
+      ],
       "observedAt": "2026-12-22",
-      "limitations": ["The controls were not opened or used."],
+      "limitations": [],
       "history": []
     },
     {
@@ -637,18 +888,19 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "On a phone the lobby settings fold into two columns above the invite row, with players and log side by side.",
+      "statement": "On a phone the board fills the width on top, players and the log share the lower half, and the guess field stays at the bottom edge. Lobby settings fold into two columns.",
       "quality": {
-        "rating": 3,
-        "reason": "The lobby fits a narrow screen; a turn was not seen on a phone."
+        "rating": 4,
+        "reason": "The board and the guess field are always visible together."
       },
       "verification": "verified",
-      "evidence": ["skribbl.phone-room.lobby"],
-      "observedAt": "2026-12-22",
-      "limitations": [
-        "Phone drawing was tried in an exploratory session and only the lobby is captured.",
-        "The phone drawing and guessing screens were not captured."
+      "evidence": [
+        "skribbl.phone-game.host",
+        "skribbl.phone-game.friend",
+        "skribbl.phone-room.lobby"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
@@ -656,14 +908,18 @@
       "feature": "onboarding-guidance",
       "game": null,
       "kind": "fact",
-      "availability": "available",
-      "statement": "An illustrated how-to on the landing page shows the game being played; nothing teaches during play.",
+      "availability": "partial",
+      "statement": "The start card asks only for a name, and the drawn guide lies below it. In the game the top bar gives the instruction of the moment.",
       "quality": {
-        "rating": 3,
-        "reason": "Enough for a party game, easy to miss below the play card."
+        "rating": 4,
+        "reason": "Learning happens by one clear instruction at a time."
       },
       "verification": "verified",
-      "evidence": ["skribbl.private-round.landing"],
+      "evidence": [
+        "skribbl.landing-lower.about",
+        "skribbl.private-round.landing",
+        "skribbl.full-game.late"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -674,21 +930,712 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "After the podium the room returns to the lobby with the same players and invite link, so Start begins another game.",
+      "statement": "After the podium the room returns to its lobby with the same people and link, so Start begins the next game.",
       "quality": {
         "rating": 4,
-        "reason": "One press for another game without re-inviting."
+        "reason": "The group stays together without a new invitation."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.reload-mid-game.rejoin", "skribbl.full-game.after"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "No sign-in exists: the start card has a name, an avatar and two buttons, and the page source has no account form.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "There are no accounts to move into. The browser remembers the name and avatar only.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.reload-mid-game.reloaded", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Nothing is stored for a player beyond the browser, so another device starts with an empty card.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "There is no menu. The start card holds two buttons, a gear holds settings in a room, and four footer links lead to contact, terms, credits and privacy.",
+      "quality": {
+        "rating": 4,
+        "reason": "One purpose per screen makes a menu unnecessary."
       },
       "verification": "verified",
       "evidence": [
-        "skribbl.reload-mid-game.left-notice",
-        "skribbl.reload-mid-game.rejoin"
+        "skribbl.private-round.landing",
+        "skribbl.landing-lower.about",
+        "skribbl.full-game.late"
       ],
       "observedAt": "2026-12-22",
-      "limitations": [
-        "The return to the lobby was seen in an exploratory full game, not in the captures.",
-        "Starting a second game after a full game was not captured."
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "One page with one game has nothing to search, and no search field is in the page.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.landing-lower.about", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A player who reloads in a game sees the plain start card with the old name and no hint that the room is still open.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.reload-mid-game.reloaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "There is a single game; choice exists only in the room settings.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.lobby"
       ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The drawer has undo and clear beside the brush. Guessers are helped by the word length and by letters that open over time, from none to five as set by the host.",
+      "quality": {
+        "rating": 4,
+        "reason": "Undo in reach and hints under the host's control."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.full-game.late",
+        "skribbl.private-round.guessing",
+        "skribbl.src.page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Playing together depends on the link; the page has no list of people.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A player is a name and a drawn avatar with choices for colour, eyes and mouth, shown beside points in the game and on the podium.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.full-game.after"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Rooms end when people leave, and no lasting group exists in the page.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The panels below the start card are about, news of the site and how to play. Nothing shows what others do.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.landing-lower.about"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The room has a text log and thumbs only; the page source contains no call function.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.guessing", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The podium shows winners for some seconds and then gives way to the lobby. There is no button to save or send the result or a drawing.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Points live for one game and vanish with it.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Within a room each player has a rank number that changes with the points. No ranking exists beyond the room.",
+      "quality": {
+        "rating": 3,
+        "reason": "Enough for a party, gone when it ends."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.guessing", "skribbl.full-game.after"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The log lists the words of the current game only, and nothing is kept afterwards.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "No screen counts games or wins for a player.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page", "skribbl.private-round.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A panel on the start page teaches the game in five drawn pictures with one sentence each, and the about text explains rounds and points in three short paragraphs.",
+      "quality": {
+        "rating": 4,
+        "reason": "Small drawings in the style of the game explain it in seconds, but sit below the fold."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.landing-lower.about"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Teaching ends with the five pictures; there is no practice drawing or course.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.landing-lower.about", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The game talks through log lines about who draws and who guessed; no helper or adviser is part of the page.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.round-two", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Every game needs at least two people in a room; the start card has no daily or solo task.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "No days or wins are counted on the start card or the podium.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.full-game.after"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The podium and the crown of the room owner are the only marks; neither lasts beyond the room.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The avatar can be changed or shuffled, and seasonal hats appear on it. Colours of the page and board are fixed; the settings dialog offers none.",
+      "quality": {
+        "rating": 3,
+        "reason": "The avatar maker is fun; nothing else changes."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.settings.dialog"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A volume slider sits first in the settings dialog behind the gear and can be moved during a game. Vibration is not offered.",
+      "quality": {
+        "rating": 3,
+        "reason": "One slider in the right place."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.settings.dialog", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The settings dialog has no theme choice; the page is always blue with white panels.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.settings.dialog"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The language choice sets the words for a public game and for a room, from 28 languages. No translated buttons or rules were seen; the page was visited in English only.",
+      "quality": {
+        "rating": 3,
+        "reason": "Word lists in many languages, chosen on the first card."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.lobby",
+        "skribbl.src.page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One field takes guesses and chat. Wrong guesses are visible to all, while a right one is announced without revealing the word; drawers get thumbs up and down instead.",
+      "quality": {
+        "rating": 5,
+        "reason": "Guessing and talking share one field, which keeps everybody in the same conversation."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.guessing",
+        "skribbl.private-round.turn-end"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A round moves on by its clock while the page is open; the source asks for no permission to notify.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page", "skribbl.private-round.choosing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Guessing is typing, and brush, fill, undo and clear have keys printed on the tools that can be changed in the settings. Drawing itself needs a pointer.",
+      "quality": {
+        "rating": 4,
+        "reason": "Keys are shown on the tools and can be rebound."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.late", "skribbl.settings.dialog"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The game depends on seeing a drawing, and the page source offers no description for it. Log lines are ordinary text.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page", "skribbl.private-round.guessing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Turn, result and winner are written in words in the log and on the board, with colour as a second sign. The drawing palette has no names for its colours.",
+      "quality": {
+        "rating": 3,
+        "reason": "State is always in words; the palette is not."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.turn-result", "skribbl.full-game.late"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The settings dialog has no switch for animation, and none is named in the source of the page.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.settings.dialog", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "A game needs other people over the network, and the page declares neither an app manifest nor an offline mode.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The start card with name and buttons was complete at the first capture. Advert frames load around and over it afterwards.",
+      "quality": {
+        "rating": 4,
+        "reason": "The game itself appears at once; adverts come later."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.landing",
+        "skribbl.private-round.friend-lobby"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Judged from captures, not timed."],
+      "history": []
+    },
+    {
+      "id": "skribbl.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Joins, departures, the reason that a turn ended and a lost player are written as plain log lines or board text. A reload explains nothing: the start card simply returns.",
+      "quality": {
+        "rating": 3,
+        "reason": "Good messages in the room, silence for the person who dropped out."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.full-game.turn-result",
+        "skribbl.reload-mid-game.left-notice",
+        "skribbl.reload-mid-game.reloaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a wide screen players stand at the left, the board in the middle, the log at the right and the tools below, all in view without scrolling.",
+      "quality": {
+        "rating": 4,
+        "reason": "Everything needed for a turn is visible at once."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.guessing", "skribbl.full-game.late"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The page is a website without a web app manifest, and it links to no store.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page", "skribbl.landing-lower.about"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Nothing is sold; the page source has advert places and no shop or membership.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.src.page", "skribbl.private-round.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "All room options, up to twenty players and custom words, are free from the first visit.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The drawer draws straight on the board with the pointer, picks from 26 colours and a brush size, and can fill areas. Pressure of a pen is supported as an experiment.",
+      "quality": {
+        "rating": 4,
+        "reason": "A small toolbar with exactly what a fast sketch needs."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.full-game.late",
+        "skribbl.private-round.drawing",
+        "skribbl.src.page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The bar on top says in words what to do, draw this, guess this or waiting, together with the word or its length and the time left.",
+      "quality": {
+        "rating": 5,
+        "reason": "One line always answers whose turn it is and what to do."
+      },
+      "verification": "verified",
+      "evidence": [
+        "skribbl.full-game.late",
+        "skribbl.full-game.turn-result",
+        "skribbl.full-game.round-two"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "skribbl.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Undo takes back a stroke. Clear and a sent guess act at once without a question.",
+      "quality": {
+        "rating": 3,
+        "reason": "Undo covers the common slip."
+      },
+      "verification": "verified",
+      "evidence": ["skribbl.full-game.late"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The clear button was not pressed in the visit."],
       "history": []
     }
   ],
@@ -812,20 +1759,123 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": []
+    },
+    {
+      "id": "skribbl.flow.whole-game",
+      "journey": "finish-and-rematch",
+      "title": "Play two rounds to the podium",
+      "objective": "See how a game ends and what comes next.",
+      "game": null,
+      "features": ["rematch", "motion-and-feedback", "legal-move-guidance"],
+      "preconditions": [],
+      "entryPoints": ["Start in a private lobby."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Set two short rounds and press Start",
+          "result": "The first drawer chooses a word",
+          "evidence": ["skribbl.private-round.choosing"]
+        },
+        {
+          "actor": "host",
+          "action": "Let the first turn run out",
+          "result": "The word, the reason and the points are shown",
+          "evidence": ["skribbl.full-game.turn-result"]
+        },
+        {
+          "actor": "host",
+          "action": "Continue to the second round",
+          "result": "The round number is announced on the board",
+          "evidence": ["skribbl.full-game.round-two"]
+        },
+        {
+          "actor": "host",
+          "action": "Take the last turn as the drawer",
+          "result": "The board opens with colours and tools",
+          "evidence": ["skribbl.full-game.late"]
+        },
+        {
+          "actor": "host",
+          "action": "Wait for the end",
+          "result": "A podium shows the winners, here with equal points",
+          "evidence": ["skribbl.full-game.after"]
+        }
+      ],
+      "branches": [],
+      "completion": "The podium is shown and the room stays open.",
+      "recovery": [],
+      "strengths": [
+        "The bar on top always tells what to do.",
+        "The end needs no press."
+      ],
+      "friction": ["A game without any points still declares winners."],
+      "verification": "verified",
+      "evidence": [
+        "skribbl.private-round.choosing",
+        "skribbl.full-game.turn-result",
+        "skribbl.full-game.round-two",
+        "skribbl.full-game.late",
+        "skribbl.full-game.after"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": []
+    },
+    {
+      "id": "skribbl.flow.settings-in-game",
+      "journey": "customize-board",
+      "title": "Change volume and keys during a game",
+      "objective": "Adjust sound and controls.",
+      "game": null,
+      "features": ["sound-and-haptics", "keyboard-play", "board-appearance"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Builds an avatar on the start card.",
+          "result": "Arrows change eyes, mouth and colour, and a dice button shuffles them.",
+          "evidence": ["skribbl.private-round.landing"]
+        },
+        {
+          "actor": "host",
+          "action": "Presses the gear during a round.",
+          "result": "A dialog has volume, five changeable drawing keys with a reset, and phone options.",
+          "evidence": ["skribbl.settings.dialog"]
+        }
+      ],
+      "branches": [],
+      "completion": "The settings are open over the running round.",
+      "recovery": [],
+      "strengths": [
+        "Drawing keys can be changed in the middle of a round.",
+        "Phone options cover keyboard and pen pressure."
+      ],
+      "friction": ["The look of board and page cannot be changed."],
+      "verification": "verified",
+      "evidence": ["skribbl.private-round.landing", "skribbl.settings.dialog"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No setting was changed and compared."]
     }
   ],
   "gaps": [
     {
       "id": "skribbl.gap.public",
-      "subject": "Public matchmaking was not entered",
-      "reason": "not-yet-explored",
-      "detail": "The public Play button joins strangers, which the research rules exclude.",
+      "subject": "Public games",
+      "reason": "opponent-required",
+      "detail": "The Play button seats a visitor with strangers, which the research rules exclude, so pairing and behaviour in public rooms are not recorded.",
       "features": [
         "quick-pairing",
         "low-population-fallback",
         "safety-controls"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     }
-  ]
+  ],
+  "audience": {
+    "storeRatings": null,
+    "androidDownloads": null,
+    "siteRank": 18278,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
 }

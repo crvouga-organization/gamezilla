@@ -1,0 +1,1092 @@
+{
+  "id": "chess-optime",
+  "name": "Chess (Optime Software)",
+  "url": "http://www.optimesoftware.com",
+  "summary": "A plain chess app for one or two people on one device, with an engine slider, undo and a running score, and no account or online play.",
+  "category": "native-app",
+  "games": ["chess"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 3,
+    "quality": 2,
+    "popularity": 4,
+    "innovation": 1,
+    "reason": "More than 200,000 App Store ratings show what a very large casual audience accepts as enough."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Two presses lead from opening the app to a game.",
+    "No account, no connection and nothing essential behind a payment.",
+    "Handing over the phone is well supported: names, colour swap, board rotation and a running score.",
+    "Undo is always visible beside the board.",
+    "The game saves itself when the phone interrupts."
+  ],
+  "weaknesses": [
+    "The difficulty slider has no labels, so the player cannot know or repeat a strength by name.",
+    "The end of a game offers only Okay: no rematch, review or move list.",
+    "Reviewers describe an engine that is strong at tactics and poor in openings at every setting.",
+    "Blocked moves are not explained, so players think the app is broken.",
+    "Full screen ads are reported during play although the listing speaks of discreet banners."
+  ],
+  "evidence": [
+    {
+      "id": "chess-optime.store.311395856.screen-1",
+      "title": "New game",
+      "description": "A game at its first move on a wooden table. The board fills the width, copper pieces against steel ones. Menu and Undo are the only buttons. Below the board each player has a name, a score and a running clock; the piece of the side to move glows.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-ba07c8589f92859d.webp",
+        "sha256": "ba07c8589f92859d42f23fca89ca19e5be10bf7ec9f3790656745bce20f593ed",
+        "dhash": "f0f0dad0a4a4b0f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-2",
+      "title": "Start screen",
+      "description": "The start screen lists five large buttons: One Player, Two Player, More Games, Options and Remove Ads.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-70f7c158a76e839a.webp",
+        "sha256": "70f7c158a76e839a17a98b2f0f25348b53b28bbeb656136c86247b7941aabb73",
+        "dhash": "f4f1d3f3f3f3f3f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-3",
+      "title": "Win message",
+      "description": "A dark box in the middle of the board announces checkmate and the name of the winner under a star, with a single Okay button.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-3e781eb5da9a2268.webp",
+        "sha256": "3e781eb5da9a2268cbdd83d8ee3fea2d30edb05932021691aac412936223e642",
+        "dhash": "f0f0d232b2e8b4f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-4",
+      "title": "Loss message",
+      "description": "The same box after a loss shows a sad face, the word checkmate and the name of the computer player, again with only an Okay button.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-2ee95babcf16fd38.webp",
+        "sha256": "2ee95babcf16fd382e26c222da822d3fa0101fa5471d6f73aee1d6e3e5038625",
+        "dhash": "f0f09532b2f9b5f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-5",
+      "title": "Options",
+      "description": "Options holds on and off buttons for music, sound effects, rotate board and move clock, a think time of 5, 10, 15 or 30, and a privacy link.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-57c24e85423172d1.webp",
+        "sha256": "57c24e85423172d152be804f2061e3bd98b1ed74ee31b700717a047639a93257",
+        "dhash": "f0f4f0f0f0f07331"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-6",
+      "title": "One player setup",
+      "description": "One player setup asks for the names of the player and the computer, has an arrow between the two rooks to swap colours, and a difficulty slider without numbers. Start is at the top right.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-42a0e454859e7c42.webp",
+        "sha256": "42a0e454859e7c4268b7e0f8f7a4bb85cc23e7d1b04f8416b27abf043d8b1976",
+        "dhash": "f0f4d4f0f0f03331"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.store.311395856.screen-7",
+      "title": "Two player setup",
+      "description": "Two player setup has two name fields and the arrow that swaps colours, with Back and Start at the top and nothing else.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22T03:52:42Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/chess-optime-6138a2abc14b956c.webp",
+        "sha256": "6138a2abc14b956c6eed752e841ffd797d9afdce3bb812f3aa0f2a2e2644055e",
+        "dhash": "f0f4d4f0f0f03331"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "chess-optime.doc.app-store",
+      "title": "App Store listing and version history",
+      "description": "Description, languages and release notes up to version 2.30 of December 2026.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-optime.doc.reviews",
+      "title": "App Store reviews",
+      "description": "Featured user reviews about strength, frozen pieces, advertising and lost games.",
+      "url": "https://apps.apple.com/us/app/id311395856",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Featured reviews are chosen by the store, are individual opinions and mostly predate version 2.30."
+      ]
+    },
+    {
+      "id": "chess-optime.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Android listing with more than 5 million downloads and a last update in May 2019.",
+      "url": "https://play.google.com/store/apps/details?id=com.optimesoftware.chess.free&hl=en_US&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-optime.doc.website",
+      "title": "Product page",
+      "description": "Company page for the free Android version with links to a premium version and other games.",
+      "url": "https://optimesoftware.com/products/iphone/chess_free",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "chess-optime.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Lists the advertising identifiers and usage data collected by the games.",
+      "url": "https://optimesoftware.com/privacy/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "chess-optime.computer-opponent.chess",
+      "feature": "computer-opponent",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One Player on the start screen leads to a game against the built-in engine. No connection or account is needed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.store.311395856.screen-6",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One slider without labels sets the strength, and a separate option gives the engine 5, 10, 15 or 30 of think time. The player cannot see what a slider position means.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-6",
+        "chess-optime.store.311395856.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The unit of the think time is not shown; it is probably seconds."
+      ],
+      "history": []
+    },
+    {
+      "id": "chess-optime.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The computer has only a name field that the player fills in. The setup screen offers no characters, styles or faces.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.store.311395856.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.pass-and-play.chess",
+      "feature": "pass-and-play",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Two Player asks for two names and a colour choice and starts at once. A rotate board option turns the board for the person to move, and the score runs across games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-7",
+        "chess-optime.store.311395856.screen-5",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The listing states that there is no account and no signup, and the start screen has no login. A game begins after choosing one or two players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.doc.app-store",
+        "chess-optime.store.311395856.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "From the start screen it takes two presses: One Player, then Start. Names, colour and strength are already filled in.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.store.311395856.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Counted from store pictures; a consent or advertising screen may come first."
+      ],
+      "history": []
+    },
+    {
+      "id": "chess-optime.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Setup covers names, colour and difficulty only. There is no choice of clock, start position or variant.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-6",
+        "chess-optime.store.311395856.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A single menu of five wide buttons reaches everything, and Menu inside a game returns to it. Two of the five entries promote other games or the paid version.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.store.311395856.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The company states that the app has no account and no signup, so there is nothing to sign in to.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no account to carry games to another device. Saved games stay where they were played.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The listing states the missing account; the consequence for syncing is inferred."
+      ],
+      "history": []
+    },
+    {
+      "id": "chess-optime.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The question does not arise, because the product has no accounts at all.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Undo is a permanent button beside the title in both modes. No hint button exists on the board screen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The game is saved by itself when a call comes in or the player switches apps. The start screen has no Continue entry, so how the saved game is offered again is not visible.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.doc.app-store",
+        "chess-optime.store.311395856.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Play is local, and leaving the app saves the position at once. A reviewer nevertheless lost several games when the app closed by itself.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store", "chess-optime.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Both modes work without any connection, which the listing promises in plain words.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Music and sound effects have separate on and off buttons. One reviewer noticed that check is easy to miss with the sound off.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-5",
+        "chess-optime.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The options screen has no theme, board or piece setting. Everyone plays with copper and steel pieces on dark wood.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.store.311395856.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A move clock can be switched on or off and counts up for each side. It does not limit the game: no time control can be chosen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-5",
+        "chess-optime.store.311395856.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The side to move is shown by a glow around its emblem below the board, and small text reports checkmate. No last move marking is visible, and a reviewer found it hard to tell whose turn it was.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.store.311395856.screen-3",
+        "chess-optime.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No picture shows a selected piece or marked squares. Several reviewers believed their pieces were frozen, which suggests that the app does not explain when a move would leave the king in check.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The reason for the reported frozen pieces is an inference; the company also fixed real faults in version 2.30."
+      ],
+      "history": []
+    },
+    {
+      "id": "chess-optime.rematch.chess",
+      "feature": "rematch",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The result box has a single Okay button. A new game goes back through the board or the menu; the running score keeps the series together.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-3",
+        "chess-optime.store.311395856.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.draw-resign-abort.chess",
+      "feature": "draw-resign-abort",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "During play only Menu and Undo are on the screen. Neither resigning nor a draw offer is visible in the pictures or the description.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The end of the game shows only the winner and Okay. There is no review, evaluation or move list.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-3",
+        "chess-optime.store.311395856.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Judged from the pictured result screens."],
+      "history": []
+    },
+    {
+      "id": "chess-optime.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The board takes the full width with large pieces, and the free space above and below holds two buttons and the two names. Version 2.30 is said to fit every iPhone and iPad.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "It is a native app only. The iPhone and iPad version was renewed in December 2026 after almost three years, while the Android version with over 5 million downloads dates from May 2019.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.doc.app-store",
+        "chess-optime.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "English is the only language in the store information, and all pictured text is English.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The company calls its banner ads unobtrusive and no banner appears in the pictures. Reviewers tell of full screen ads, some of them during play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["chess-optime.doc.app-store", "chess-optime.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The reviews may describe versions before 2.30."],
+      "history": []
+    },
+    {
+      "id": "chess-optime.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Remove Ads is one of five entries on the start screen, and the listing points to a separate app named Chess Premium. The free app lists no in-app purchases, so the price is not shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Nothing in the game is held back: strength, undo and two player mode are free. The only paid step is getting rid of ads.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Version 2.30 admits to faults in which pieces vanished, phantom pieces appeared and checkmate was missed, and asks for a video of any repeat. Reviewers had met frozen pieces without any explanation.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["chess-optime.doc.app-store", "chess-optime.doc.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The only figure kept is the score of the two names, shown under the board. No history, percentages or streaks are pictured.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The start and setup screens offer standard chess only. Other titles are separate apps under More Games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.store.311395856.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "Two people can only play on one device. The start screen contains no online entry and the listing describes handing over the phone.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.quick-pairing.chess",
+      "feature": "quick-pairing",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no online play. The description offers the engine or a friend beside you as the only opponents.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.doc.app-store",
+        "chess-optime.store.311395856.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "chess-optime.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No tutorial appears on the start screen, and a reviewer warns that somebody new to chess will find it hard to learn here.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.doc.reviews"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "chess-optime.flow.one-player",
+      "journey": "play-computer",
+      "title": "Play the computer",
+      "objective": "Start a solo game with few choices.",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "game-setup-options",
+        "time-to-first-move"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Start screen."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press One Player on the start screen.",
+          "result": "A setup page has names, colour, and a difficulty slider without numbers.",
+          "evidence": [
+            "chess-optime.store.311395856.screen-2",
+            "chess-optime.store.311395856.screen-6"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Change what matters, or nothing.",
+          "result": "An arrow between two rooks swaps the colours.",
+          "evidence": ["chess-optime.store.311395856.screen-6"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Start at the top right.",
+          "result": "The board fills the width; the pieces of the side to move glow and two clocks count.",
+          "evidence": [
+            "chess-optime.store.311395856.screen-6",
+            "chess-optime.store.311395856.screen-1"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play, taking moves back with Undo.",
+          "result": "Undo and Menu are the only buttons.",
+          "evidence": ["chess-optime.store.311395856.screen-1"]
+        }
+      ],
+      "branches": [
+        "Think time, sound, board rotation and clock are changed on the options page."
+      ],
+      "completion": "A box announces checkmate and the winner.",
+      "recovery": ["The position is saved when the app is left."],
+      "strengths": ["Two presses lead from the start screen to a board."],
+      "friction": [
+        "A slider without marks does not tell what strength was chosen."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-1",
+        "chess-optime.store.311395856.screen-2",
+        "chess-optime.store.311395856.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    },
+    {
+      "id": "chess-optime.flow.result-box",
+      "journey": "finish-and-rematch",
+      "title": "See the result",
+      "objective": "Learn who won and go on.",
+      "game": "chess",
+      "features": ["rematch", "puzzle-completion-feedback"],
+      "preconditions": [],
+      "entryPoints": ["End of a game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Give or receive checkmate.",
+          "result": "A dark box over the board names the winner under a star, or shows a sad face after a loss.",
+          "evidence": [
+            "chess-optime.store.311395856.screen-3",
+            "chess-optime.store.311395856.screen-4"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press Okay.",
+          "result": "The box closes; no other choice is offered.",
+          "evidence": [
+            "chess-optime.store.311395856.screen-3",
+            "chess-optime.store.311395856.screen-4"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The score under the board keeps count of the series.",
+      "recovery": [],
+      "strengths": ["The result is short and cannot be missed."],
+      "friction": [
+        "There is no button for another game or for looking back in the box."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "chess-optime.store.311395856.screen-3",
+        "chess-optime.store.311395856.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed.",
+        "What follows after Okay is not pictured."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "chess-optime.gap.no-online",
+      "subject": "Features that need other people online",
+      "reason": "native-app-only",
+      "detail": "The pictured menus contain no online area. These features most likely do not exist, but the pictures are not the complete app.",
+      "features": [
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "disconnect-handling",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "skill-rating",
+        "leaderboards",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "in-game-chat",
+        "turn-notifications",
+        "premove-or-queue",
+        "shareable-result"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "chess-optime.gap.inside-app",
+      "subject": "Details only visible in the installed app",
+      "reason": "native-app-only",
+      "detail": "The seven pictures and the listing leave these points open.",
+      "features": [
+        "onboarding-guidance",
+        "global-search",
+        "game-catalog",
+        "setup-presets",
+        "replay-viewer",
+        "game-history",
+        "structured-lessons",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "daily-puzzle",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "achievements",
+        "dark-appearance",
+        "keyboard-play",
+        "screen-reader-play",
+        "colour-independence",
+        "reduced-motion",
+        "perceived-load-speed",
+        "wide-layout",
+        "board-direct-manipulation",
+        "move-confirmation",
+        "board-annotation",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 209436,
+    "androidDownloads": 5000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

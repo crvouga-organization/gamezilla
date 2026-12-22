@@ -1,0 +1,1009 @@
+{
+  "id": "four-in-a-row-classic",
+  "name": "Four In A Row - Classic Games",
+  "url": "http://www.outofthebit.com",
+  "summary": "A long-running free four in a row app with three computer levels, two players on one device and online play, wrapped in points, statistics and 33 achievements.",
+  "category": "native-app",
+  "games": ["connect-four"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "The most used dedicated connect four app in the store."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "The three ways to play sit in one bar under the board and are a single tap apart.",
+    "A win dialog turns every short game into progress: next goal, high score position, points and achievements.",
+    "Statistics per level with streak, win rate, average and fastest win give a reason to beat oneself.",
+    "Small download, one cheap purchase and no currency.",
+    "Ready-made sentences allow contact online without free text from strangers."
+  ],
+  "weaknesses": [
+    "Reviewers complain about video adverts after games.",
+    "Reviewers report long waits for an online opponent.",
+    "Nothing in the listing helps a player to improve: no hint, analysis or lesson is described.",
+    "Discs differ by colour alone in the screenshots.",
+    "The win dialog also asks for a store rating, which interrupts the moment of success."
+  ],
+  "evidence": [
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-1",
+      "title": "Your turn against the easy computer",
+      "description": "Game against the easy computer: the words Your Turn, a gauge between player and computer, a seven by six board, high score and menu icons, and a bottom bar with one player, two players, online, help and settings.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-f96129806ca5e879.webp",
+        "sha256": "f96129806ca5e879637c9b232ee20bd7e3422e2c6dec459f10ee958f9dd9acc8",
+        "dhash": "3bda808caaaaa896"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-2",
+      "title": "Win dialog with progress",
+      "description": "Win dialog over the board: progress of 3 out of 5 matches, the position in the high score list, 49 points in the statistics and 8 of 33 achievements.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-33e76179bfa44b31.webp",
+        "sha256": "33e76179bfa44b31f76d443879dabe5963c2c8e8fa3a2cb7574ae4bf35c2a213",
+        "dhash": "2ba88e8ed4f0d0d0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-3",
+      "title": "Achievements",
+      "description": "Achievements list, for example winning in under ten seconds, playing a person on the device, filling the gauge completely and connecting five; the one for online play is still locked.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "profile",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-f6f95a54156dd0cf.webp",
+        "sha256": "f6f95a54156dd0cf58b4c05c650a2a40f44a034adeeeb5b8907e283ccd233af4",
+        "dhash": "f94147434b636743"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-4",
+      "title": "Late game against medium",
+      "description": "A nearly full board in a game against the medium computer, with the same gauge and bottom bar.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-4057542da6c2ea09.webp",
+        "sha256": "4057542da6c2ea0952371eb9418e26241b673aab6667401e37d852f57d8e9bd1",
+        "dhash": "3bea9090caf4e094"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-5",
+      "title": "Menu",
+      "description": "Menu with new game, two players offline, play online, settings, statistics, achievements with a badge, high score, help, more games, a like button and removal of adverts.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "menu",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-2c4502ef2cf5f4f5.webp",
+        "sha256": "2c4502ef2cf5f4f5180004e9d697413080e8fe892d42f1b174203f34a9d177d1",
+        "dhash": "d8eeeeecececec91"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-6",
+      "title": "Lose dialog with tip",
+      "description": "Lose dialog over the board with a tip to play online in order to earn an achievement.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-049d2b33e793c49d.webp",
+        "sha256": "049d2b33e793c49dc811d060226e2b8832bddc33d7bb2a9b13bae0f17677afb1",
+        "dhash": "69e8e6e6d4f0d4d0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-7",
+      "title": "Winning diagonal",
+      "description": "Promotional landscape picture of the board on which four winning discs in a diagonal are outlined.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-ada7a5176bdb8730.webp",
+        "sha256": "ada7a5176bdb873043577022998cb16f8cf8d77f57f30e0aaaff00a8635b2d5e",
+        "dhash": "d89858dc905898d8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-8",
+      "title": "Win dialog asking for a rating",
+      "description": "A win dialog that asks the player to rate the app, beside the lose dialog.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-60cee92a6936cc7c.webp",
+        "sha256": "60cee92a6936cc7c518ee867e1e184315c4a00371542b5e4640158654b57e4d0",
+        "dhash": "e19696968e8e96f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.store.604921715.screen-9",
+      "title": "Statistics by level",
+      "description": "Statistics for the easy level: points, victories in a row and time of the last game; totals of 68 points, 40 played, 16 won, none tied, 40 percent, a longest streak of 5, an average of 28 seconds, a fastest win of 9 seconds and total playing time.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22T03:52:38Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 338
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "stats",
+      "game": "connect-four",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/four-in-a-row-classic-7b7bf477c2de2fee.webp",
+        "sha256": "7b7bf477c2de2fee7ceeebde026bc8d0f88bd82e22df522bd5f3813026a9a9ce",
+        "dhash": "c4a4a4a4a4a6a4a4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "four-in-a-row-classic.doc.app-store",
+      "title": "App Store listing",
+      "description": "Description, version history, in-app price, languages, privacy labels and public reviews of the iPhone and iPad app.",
+      "url": "https://apps.apple.com/us/app/id604921715",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "four-in-a-row-classic.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Rating, downloads, advertising label, description and public reviews of the Android app.",
+      "url": "https://play.google.com/store/apps/details?id=com.outofthebit.fourinarow",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "four-in-a-row-classic.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Free app for iPhone, iPad and Android. The iOS download is 25 MB, rated 4.6 by 116,000 people and updated in August 2026; the Android version has over a million downloads and rates 4.2.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "One purchase exists: removing adverts for $1.99 on iOS. Nothing else is sold, and the menu carries a remove-adverts entry.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every mode in the menu, including online play, is listed as free; only the removal of adverts costs money.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "Both listings label the app as containing adverts, and public reviews complain about video adverts after games.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The screenshots show no advert, so its placement was not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A bar under the board switches between one player, two players and online, with help and settings beside them; a menu holds records, achievements and other games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.computer-opponent.connect-four",
+      "feature": "computer-opponent",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The app opens a game against a virtual player, named in the gauge above the board.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-4",
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.computer-difficulty.connect-four",
+      "feature": "computer-difficulty",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Three levels of virtual player; Easy and Medium are visible above the board, and statistics are kept for each level.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-4",
+        "four-in-a-row-classic.store.604921715.screen-9",
+        "four-in-a-row-classic.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.computer-personalities.connect-four",
+      "feature": "computer-personalities",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The computer opponent is labelled only by its level in two game screenshots, without a name, face or remarks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.pass-and-play.connect-four",
+      "feature": "pass-and-play",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Two players can share one device through a button under the board and a menu entry marked as offline.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-5",
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.quick-pairing.connect-four",
+      "feature": "quick-pairing",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Play online matches the player with others; public reviews report long waits for an opponent.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The waits come from reviews and were not measured."],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.private-game.connect-four",
+      "feature": "private-game",
+      "game": "connect-four",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The iOS text says that online games can be against friends or other people.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": ["How a friend is found or invited is not described."],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Version notes mention ready-made sentences for online games instead of free text.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A list of 33 achievements with progress, such as winning in under ten seconds or connecting five; the win dialog shows the count.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "For each computer level: points, games played, won and tied, win rate, longest streak, average and fastest time and total time played.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.store.604921715.screen-9"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A high score list has its own icon, and the win dialog states the player’s position in it. The iOS version also lists Game Center.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-5",
+        "four-in-a-row-classic.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Wins earn points that go into the high score. This counts results against each computer level and is not a strength rating.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-9"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Victories in a row and the longest streak are counted for each level.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.store.604921715.screen-9"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A dialog names the result over the finished board and the winning four are outlined. A gauge above the board moves between player and computer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-6",
+        "four-in-a-row-classic.store.604921715.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "How the gauge is computed is not explained, and movement cannot be seen in stills."
+      ],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.rematch.connect-four",
+      "feature": "rematch",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The win and lose dialogs show progress, records and tips; no dedicated rematch button for an online rival can be made out.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The win and lose dialogs show score and achievements but no share control.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-6"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A help entry stands in the bar under the board and in the menu.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The help page itself is not shown."],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Version notes mention that game audio no longer stops music that is already playing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Sound controls were not seen."],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Six languages are listed on the App Store.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "In portrait the turn text and gauge sit above a full-width board, and the mode bar is under it within thumb reach.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Discs differ by colour only in the screenshots; no pattern or letter on them can be seen. The winning line is outlined.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-4",
+        "four-in-a-row-classic.store.604921715.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The App Store page says that the developer has not indicated any accessibility features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The app is one game; a menu entry called more games leads to other titles of the maker.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.store.604921715.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The menu marks two-player games as offline, and the computer levels are separate from the online button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.store.604921715.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Play without a connection was not tried."],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The visible choices are the mode, one player, two players or online, and the computer level. No clock, board size or starting side is shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listings do not say whether online play needs a sign-in, and no browser version was found from them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.doc.app-store",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Online messages are limited to ready-made sentences, which keeps abuse out by design. Blocking and reporting are not mentioned.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.disconnect-handling.connect-four",
+      "feature": "disconnect-handling",
+      "game": "connect-four",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The studio answered a reviewer that leaving the app, even to change a setting, interrupts an online match, and that it was working on holding the connection for a short time.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["four-in-a-row-classic.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The answer dates from 2019; later behaviour was not checked."
+      ],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The menu lists settings, statistics, achievements and high score but no past games, and a public review asks for saved games to study.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-5",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "four-in-a-row-classic.replay-viewer.connect-four",
+      "feature": "replay-viewer",
+      "game": "connect-four",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "No replay entry appears in the menu or the result dialogs, and a public review asks for a way to watch games again.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-5",
+        "four-in-a-row-classic.store.604921715.screen-6",
+        "four-in-a-row-classic.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "four-in-a-row-classic.flow.computer",
+      "journey": "play-computer",
+      "title": "Beat a computer level and see progress",
+      "objective": "Play a quick game and collect points.",
+      "game": "connect-four",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "achievements",
+        "personal-statistics"
+      ],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Drops discs against the easy computer.",
+          "result": "Turn text and a gauge stand above the board.",
+          "evidence": ["four-in-a-row-classic.store.604921715.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Wins.",
+          "result": "A dialog shows matches towards the next goal, high score position, points and achievements.",
+          "evidence": ["four-in-a-row-classic.store.604921715.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Opens the statistics.",
+          "result": "Totals, streak and fastest win for that level.",
+          "evidence": ["four-in-a-row-classic.store.604921715.screen-9"]
+        }
+      ],
+      "branches": [],
+      "completion": "The win is added to points, streak and achievements.",
+      "recovery": [],
+      "strengths": ["A win counts towards several goals at once."],
+      "friction": ["The same dialog is also used to ask for a store rating."],
+      "verification": "documented",
+      "evidence": [
+        "four-in-a-row-classic.store.604921715.screen-1",
+        "four-in-a-row-classic.store.604921715.screen-2",
+        "four-in-a-row-classic.store.604921715.screen-9"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Pieced together from store screenshots; the app was not used."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "four-in-a-row-classic.gap.app-screens",
+      "subject": "Screens inside the app that the listings do not show",
+      "reason": "native-app-only",
+      "detail": "The game runs only as an installed app, which was not used; neither text nor screenshots show how these parts work.",
+      "features": [
+        "time-to-first-move",
+        "onboarding-guidance",
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "global-search",
+        "resume-prompt",
+        "setup-presets",
+        "move-help-in-play",
+        "board-appearance",
+        "dark-appearance",
+        "reduced-motion",
+        "keyboard-play",
+        "perceived-load-speed",
+        "error-clarity",
+        "wide-layout",
+        "board-direct-manipulation",
+        "legal-move-guidance",
+        "move-confirmation",
+        "premove-or-queue",
+        "clock-options",
+        "rule-variants",
+        "structured-lessons",
+        "in-game-assistant",
+        "daily-puzzle",
+        "turn-notifications"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "four-in-a-row-classic.gap.online-behaviour",
+      "subject": "What happens around an online game",
+      "reason": "native-app-only",
+      "detail": "Inviting, waiting, leaving and records of online games can only be seen in the installed app, against other people.",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "public-open-games",
+        "correspondence-play",
+        "draw-resign-abort",
+        "reconnect-recovery",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "game-analysis",
+        "plain-language-review"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 116473,
+    "androidDownloads": 1000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

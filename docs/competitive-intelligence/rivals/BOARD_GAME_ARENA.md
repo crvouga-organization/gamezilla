@@ -4,45 +4,53 @@
 
 [Index](../INDEX.md) · [https://boardgamearena.com/](https://boardgamearena.com/) · game-platform · web, ios, android · games: chess, connect-four, battleship, quoridor, hearts
 
-The broadest board game platform: 1,000-plus official titles, live and turn-based tables, arenas, tournaments and premium, all behind a free account.
+The broadest board game platform: about 1,500 titles in the browser, real time and turn based tables, ranked seasons, tournaments and a premium plan, all behind a free account.
 
 Relevance 5, quality 4, popularity 5, innovation 4 (1 to 5). The closest rival across several of the same games on one account.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Catalog depth with useful filters including tutorial availability.
-- Live and turn-based speeds in one platform with per-turn email options.
-- One account covers chess, Connect Four, battleship, Quoridor and Hearts with arenas and tournaments.
-- Wide interface language coverage.
+- Catalog depth with useful filters, including number of players and tutorial availability.
+- Real time and turn based speeds in one place, with an email choice per turn, per visit or per day.
+- One account covers chess, four in a row, battleship, the wall game and Hearts, with seasons that rotate their rules.
+- Published design rules for makers cover undo, colour, touch size, logs and refresh.
+- Several dozen interface languages, and one paying host opens premium games for friends.
 
 ## Weaknesses
 
-- No guest play; the first Play press asks for registration.
-- Chess is explicitly casual only, with rankings disabled.
-- Pages are dense with forum and link content below the Play buttons.
-- Several conveniences (hotseat, voice, statistics, instant start) sit behind Premium.
+- No guest play: the first press on Play asks for registration.
+- The classics have no computer opponent, so an empty table means waiting.
+- Chess is casual only, with ranked modes switched off.
+- Game pages are dense with forum topics and links below the Play button.
+- Instant start, play from one location, voice and statistics are paid.
 
 ## Not known
 
 #### board-game-arena.gap.tables
 
-**Actual table play, tutorials, lobby, rematch, spectating and replay** robots-disallowed
+**Boards and tables** robots-disallowed
 
-Game tables, play and player paths are excluded by robots rules and also need an account, so no board was seen.
+Table, play, player and report paths are excluded by robots rules and also need an account, so no board, result or invitation was seen.
 
 #### board-game-arena.gap.account
 
-**Friends, profiles, turn-based inbox, ratings and arena screens** account-required
+**Signed-in home, people and progress** account-required
 
-No account was created, so signed-in social and ranking screens are unknown.
+No account was created, so social, ranking and settings screens are unknown.
 
 #### board-game-arena.gap.purchase
 
 **Premium checkout and premium-only features** payment-required
 
 Premium features were read from the comparison page only.
+
+#### board-game-arena.gap.computer-and-puzzles
+
+**Computer strength, teaching and puzzles** account-required
+
+The public help has no page about these and the catalog has no such section; confirming that they are absent would need a signed-in visit.
 
 ## Observations
 
@@ -88,9 +96,11 @@ Evidence: [board-game-arena.catalog.search](../rivals/BOARD_GAME_ARENA.md#board-
 
 #### board-game-arena.primary-navigation
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
 The header holds Play now, News, Games, Community and Forums; on phones it collapses to a search icon and section menu.
+
+**Why.** The five sections are clear, though news and forums get the same weight as play.
 
 Evidence: [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist), [board-game-arena.phone.catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonecatalog)
 
@@ -106,29 +116,33 @@ Evidence: [board-game-arena.play-wall.learn](../rivals/BOARD_GAME_ARENA.md#board
 
 #### board-game-arena.rule-variants
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-02-05
 
-Game options include variants such as Chess 960, and arena seasons change board sizes or fleet configurations (Connect Four 8x9 to 9x9, a new battleship fleet).
+Variants are table options. Chess offers 960 starting positions; four in a row has five board sizes and three opening rules. Ranked seasons rotate them: four in a row moved from 8x9 to 9x9.
 
-Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.connectfour-page.connectfour-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-lower), [board-game-arena.battleship-page.battleship-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-lower)
+**Why.** Rotating season rules keep solved classics fresh for ranked players.
+
+Evidence: [board-game-arena.doc.help-chess](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-chess), [board-game-arena.doc.help-connectfour](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-connectfour), [board-game-arena.connectfour-page.connectfour-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-lower)
 
 #### board-game-arena.skill-rating
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Ranked and arena modes exist per game, but the chess page says competitive modes and rankings are disabled because engine help is easy to get.
+Every game has its own rating from 1500, moving quickly for thirty games, with five named levels from beginner to master at 2000. Chess is excluded because engine help is easy to get.
 
-Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.connectfour-page.connectfour-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenaconnectfour-pageconnectfour-lower)
+**Why.** Clear levels per game, with an open explanation where it is missing.
+
+Evidence: [board-game-arena.doc.rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocrating), [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top)
 
 #### board-game-arena.live-spectating
 
 available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
 
-Game pages have an example game and a watch-games-in-progress link, showing a count of running games.
+Help pages and game pages describe watching: a game page links an example game and the games in progress. The links lead to tables that robots rules exclude.
 
-**Limits.** Watching opens table paths that robots rules exclude.
+**Limits.** No table was opened.
 
-Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top)
+Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
 
 #### board-game-arena.replay-viewer
 
@@ -156,11 +170,11 @@ Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-
 
 #### board-game-arena.disconnect-handling
 
-account-required · claim, documented · not rated · observed 2026-12-21 · review by 2027-02-04
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
 
-Each player has a game clock; once it is negative others can skip them, the absent player takes a leave penalty and the remaining one wins by forfeit.
+Each player has a game clock; once it is negative the others may skip that player, who is marked as gone, takes a leave penalty and loses by forfeit in a game for two. The game goes on with the remaining players.
 
-Evidence: [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+Evidence: [board-game-arena.doc.clock](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocclock), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq), [board-game-arena.help.faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenahelpfaq)
 
 #### board-game-arena.safety-controls
 
@@ -214,11 +228,11 @@ Evidence: [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-g
 
 #### board-game-arena.personal-statistics
 
-paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
 
-Detailed game statistics are listed as a Premium benefit.
+A hit rate that weighs wins by table size is explained in the help pages, and detailed statistics for each game are sold as a Premium benefit.
 
-Evidence: [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans)
+Evidence: [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq), [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans)
 
 #### board-game-arena.pass-and-play
 
@@ -248,21 +262,21 @@ Evidence: [board-game-arena.languages.menu](../rivals/BOARD_GAME_ARENA.md#board-
 
 #### board-game-arena.phone-layout
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
-Visitor pages captured on a phone reflow to one column with large buttons.
+On a phone the header shrinks to a search icon and a section menu, covers become one large card per row, and Learn and Play fill the width; the game page needs a scroll before Play is fully visible.
 
-**Why.** Clean reflow with large targets on the public pages.
+**Why.** Readable and large, but one card per row makes a 1,500 title catalog long.
 
-Evidence: [board-game-arena.phone.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonelanding), [board-game-arena.phone.catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonecatalog), [board-game-arena.phone.game](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonegame)
+Evidence: [board-game-arena.phone.catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonecatalog), [board-game-arena.phone.game](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonegame), [board-game-arena.phone.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphonelanding)
 
 #### board-game-arena.clubs-or-groups
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-02-05
 
-The visitor pages show Community and Forums but clubs or groups were not opened.
+Groups exist: the community extension refers to tables opened by members of the player's groups, and the header has a Community entry. The group pages themselves were not opened.
 
-Evidence: [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist)
+Evidence: [board-game-arena.doc.extension](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocextension), [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist)
 
 #### board-game-arena.activity-feed
 
@@ -279,6 +293,372 @@ not-observed · interpretation, reported · not rated · observed 2026-12-22 · 
 Table controls could not be seen without an account.
 
 Evidence: [board-game-arena.play-wall.play](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-wallplay)
+
+#### board-game-arena.time-to-first-move
+
+account-required · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+From the front page a visitor meets a registration card at once. Afterwards a real time table still has to fill and be started by its creator, so the first move depends on other people.
+
+**Why.** Registration comes before any play, and there is no solo start for the classics.
+
+Evidence: [board-game-arena.landing.start-free](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandingstart-free), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.onboarding-guidance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+A first visit offers no question about skill or taste. Game pages split into Learn and Play, and the catalog has labels such as casual and short games plus a tutorial filter for finding an easy start.
+
+**Why.** Learn beside Play is clear, but the first visit is not guided.
+
+Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.catalog.filters](../rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogfilters)
+
+#### board-game-arena.cross-device-sync
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Games live on the account and run in the browser of a computer, tablet or phone without an install, so a turn based table can be opened anywhere.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based), [board-game-arena.landing.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding)
+
+#### board-game-arena.resume-prompt
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A daily report by email lists the tables that wait for the player, and turn based games stay in a list of current tables. The signed-in home screen was not seen.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based)
+
+#### board-game-arena.game-setup-options
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A new table is created real time or turn based, with a speed, a minimum and maximum number of players and the options of the game. These numbers lock when the first person joins, and the creator starts the game.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.setup-presets
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Speed is a named choice: slow, normal or fast in real time, and a number of moves per day in turn based play. Ranked play fixes all options for the season, which removes setup completely.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based), [board-game-arena.doc.help-connectfour](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-connectfour)
+
+#### board-game-arena.computer-opponent
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The developer page says there is no platform support for computer players. A few modern games have solo rules and one dice game seats a computer, but none of the classic board and card games is named. The current help page has a question on playing solo.
+
+Evidence: [board-game-arena.doc.bots](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocbots), [board-game-arena.help.faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenahelpfaq)
+
+#### board-game-arena.move-help-in-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Undo is offered only where it does not disturb others. The guidelines ask for one restart of the whole turn and a timed confirmation instead of many small undo buttons; no hint is mentioned.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based), [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.public-open-games
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The lobby lists open tables, real time ones on green and turn based ones on brown, with a switch between the two kinds and the table options in the description.
+
+Evidence: [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based)
+
+#### board-game-arena.private-game
+
+account-required · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Tables among friends are mentioned throughout and the community extension searches for tables opened by friends or group members. How a table is closed to strangers was not described on the pages read.
+
+Evidence: [board-game-arena.landing.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding), [board-game-arena.doc.extension](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocextension)
+
+#### board-game-arena.quick-pairing
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The front page promises play with people worldwide, and Play on a game page leads into matching after registration. A lobby in automatic mode, which uses saved game preferences, is named in the current help page.
+
+Evidence: [board-game-arena.help.faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenahelpfaq), [board-game-arena.landing.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding), [board-game-arena.doc.help-connectfour](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-connectfour), [board-game-arena.play-wall.play](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-wallplay)
+
+#### board-game-arena.skill-based-pairing
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Each game has its own rating with levels from beginner to master shown at tables, and arena seasons rank players. The public pages do not say how close in strength an opponent will be.
+
+Evidence: [board-game-arena.doc.rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocrating)
+
+#### board-game-arena.low-population-fallback
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The help page suggests checking how many players are around, coming back in the evening in Central Europe, or turning an empty real time table into a turn based one so that someone can join days later.
+
+**Limits.** The page is marked as old and points to a newer help page.
+
+Evidence: [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.waiting-experience
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-01-14
+
+A real time table waits until its creator starts it. The premium comparison sells an instant start without waiting, which confirms that waiting is a known cost of free play.
+
+**Why.** Avoiding the wait is something people pay for.
+
+Evidence: [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.unrated-choice
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Ranked play is separated by mode, and chess has it switched off completely because engines are easy to consult. Leaving a rated table costs ten points.
+
+**Why.** Honest about cheating, but chess players get no ranked play.
+
+Evidence: [board-game-arena.chess-page.chess-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-top), [board-game-arena.doc.clock](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocclock)
+
+#### board-game-arena.structured-lessons
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Many games have a playable step by step tutorial, marked by a filter in the catalog and a Play tutorial button. There is no course beyond the rules of a single game.
+
+**Why.** A tutorial per game with its own filter is a strong base for a large catalog.
+
+Evidence: [board-game-arena.play-wall.learn](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplay-walllearn), [board-game-arena.catalog.filters](../rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogfilters)
+
+#### board-game-arena.sound-and-haptics
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Makers are asked to use short sounds below the standard volume, always paired with something visible, and to offer sound as a setting. Vibration is not mentioned.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.dark-appearance
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The platform has a dark mode, and games are tested for readability in it before release. A signed-out visitor sees the light theme and no switch in the header.
+
+Evidence: [board-game-arena.doc.dark](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocdark), [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist)
+
+#### board-game-arena.colour-independence
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The guidelines require shapes, icons or patterns beside colour, outlines for light player colours and a text beside red errors. Whether each of the 1,500 games follows them was not checked.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.screen-reader-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Makers are asked to label every button and interactive element for screen readers and to give logs text alternatives. No game was tested, and no promise is made to players.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.reduced-motion
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Animations should stay near half a second and never beyond 0.8 seconds, with no looping or flashing decoration; speed may be a setting in a game. A link to the reduced motion setting of the system is not mentioned.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.motion-and-feedback
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The guidelines ask for movement that shows what moved and where, grouped updates, and a log entry for each major action that names who did what.
+
+**Limits.** No running table was seen.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.reconnect-recovery
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Games run on the server, and the help page recommends a refresh for most problems. Makers must restore the exact position, the active player and half-made choices after a refresh.
+
+Evidence: [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq), [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.perceived-load-speed
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The company says under two percent of moves take more than 200 milliseconds to process, with game servers in France and images served from nineteen places.
+
+**Limits.** The page is marked as old and points to a newer help page.
+
+Evidence: [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.error-clarity
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+A wrong address gives an almost empty page with a joke and a home link. On the public side an empty tournament list explains itself and offers a link to widen the filter. The rules for makers ask that every refused action says why.
+
+**Why.** Good words where the product is in use, but the wrong-address page drops menu and search.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines), [board-game-arena.tournaments.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenatournamentslist), [board-game-arena.missing.missing](../rivals/BOARD_GAME_ARENA.md#board-game-arenamissingmissing)
+
+Earlier (2026-12-22, partial): Every refused action should say why in plain words, and a disabled button may appear only when the action is relevant. On the public side an empty tournament list explains itself and offers a link to widen the filter. An unknown address was opened.
+
+#### board-game-arena.wide-layout
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+
+Catalog and game pages use the full width with rows of covers and two columns of rules, videos and forum topics. Boards could not be opened for comparison.
+
+**Why.** The width is used, though the lower half of a game page is crowded.
+
+Evidence: [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist), [board-game-arena.chess-page.chess-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-lower)
+
+#### board-game-arena.native-app
+
+partial · fact, conflicting · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Play is promised in the browser without a download on computers, tablets and phones. An older help page rules out a mobile version, while the front page now shows the site on a phone; a store app was not confirmed on the pages read.
+
+**Limits.** Old and new company pages disagree.
+
+Evidence: [board-game-arena.landing.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding), [board-game-arena.doc-faq](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-faq)
+
+#### board-game-arena.ad-interruption
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-01-14
+
+No advertising appeared on the front page, the catalog, five game pages or the premium page while signed out. Tables were not reachable.
+
+Evidence: [board-game-arena.landing.landing](../rivals/BOARD_GAME_ARENA.md#board-game-arenalandinglanding), [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist), [board-game-arena.chess-page.chess-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-lower), [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans)
+
+#### board-game-arena.paywall-timing
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+The premium page says the core is free and lists what is not: premium titles, instant start, play from one location, voice and statistics. Premium games carry a gold corner in the catalog before a visitor opens them.
+
+**Why.** Limits are visible in advance and a paying host opens premium games for friends.
+
+Evidence: [board-game-arena.premium.plans](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumplans), [board-game-arena.premium.benefits](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumbenefits), [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist)
+
+#### board-game-arena.move-confirmation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A confirm step is recommended for actions that cannot be undone, preferably one that runs out by itself after five to eight seconds.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.legal-move-guidance
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Actions that are relevant but unavailable are greyed out, and a refused action must give a reason. How the chess or wall boards mark legal squares was not seen.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.board-direct-manipulation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Makers are told that players should act on the board itself as in real life, with buttons only for actions that have no place on it, and that touch targets need at least 32 pixels.
+
+Evidence: [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.clock-options
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Real time tables use slow, normal or fast profiles or no limit; turn based tables use a number of moves per day. When a clock is negative the others may skip that player, and a link lets a player ask for a little more patience.
+
+Evidence: [board-game-arena.doc.clock](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocclock), [board-game-arena.doc-turn-based](../rivals/BOARD_GAME_ARENA.md#board-game-arenadoc-turn-based)
+
+#### board-game-arena.player-counts
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Filters start from the number of players. Hearts runs from two to eight people, the wall game takes two or four with a team option, and the other classics are for two.
+
+**Why.** Player number is a first-class filter and unusual counts are supported.
+
+Evidence: [board-game-arena.hearts-page.hearts-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenahearts-pagehearts-top), [board-game-arena.quoridor-page.quoridor-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquoridor-pagequoridor-top), [board-game-arena.doc.help-quoridor](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-quoridor)
+
+#### board-game-arena.wall-placement.quoridor
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Two people have ten walls each and four have five each. A wall that would close the last path to a goal is not allowed. How a wall is dragged or previewed on the board was not seen.
+
+Evidence: [board-game-arena.doc.help-quoridor](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-quoridor)
+
+#### board-game-arena.battleship-turn-rules.battleship
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The game page shows two grids filled with crosses and dashes in pencil style, and fleets are chosen by option: a season change moved ranked play from seven ships of 5-4-3-2-2-1-1 to five of 5-4-3-3-2.
+
+**Limits.** Whether a hit earns another shot was not stated.
+
+Evidence: [board-game-arena.battleship-page.battleship-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-lower), [board-game-arena.battleship-page.battleship-top](../rivals/BOARD_GAME_ARENA.md#board-game-arenabattleship-pagebattleship-top)
+
+#### board-game-arena.hearts-rule-options.hearts
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Table options include the finishing score of 50, 75 or 100, a bonus jack, two black card variants, the starting card, how shooting the moon is scored and skipping tricks that cannot matter.
+
+Evidence: [board-game-arena.doc.help-hearts](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-hearts)
+
+#### board-game-arena.card-passing.hearts
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The passing cycle is one of the table options for Hearts, beside the choice of the starting card.
+
+Evidence: [board-game-arena.doc.help-hearts](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-hearts)
+
+#### board-game-arena.achievements
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Named rating levels, grades for conduct and arena seasons mark progress. Trophies were not described on the pages read.
+
+Evidence: [board-game-arena.doc.rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocrating), [board-game-arena.doc.grades](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocgrades)
+
+#### board-game-arena.game-analysis
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Looked for in the chess rules page, the premium comparison and the guidelines: replays are described, but no software judgement of a finished game.
+
+Evidence: [board-game-arena.doc.help-chess](../rivals/BOARD_GAME_ARENA.md#board-game-arenadochelp-chess), [board-game-arena.premium.benefits](../rivals/BOARD_GAME_ARENA.md#board-game-arenapremiumbenefits), [board-game-arena.doc.guidelines](../rivals/BOARD_GAME_ARENA.md#board-game-arenadocguidelines)
+
+#### board-game-arena.daily-puzzle
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Looked for in the header, the catalog rows and its filters: every entry is a full game, with no puzzle or challenge of the day.
+
+Evidence: [board-game-arena.catalog.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenacataloglist), [board-game-arena.catalog.filters](../rivals/BOARD_GAME_ARENA.md#board-game-arenacatalogfilters)
+
+#### board-game-arena.chess-opening-explorer.chess
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page links rules, videos and forum topics; no opening statistics appear in the part captured.
+
+Evidence: [board-game-arena.chess-page.chess-lower](../rivals/BOARD_GAME_ARENA.md#board-game-arenachess-pagechess-lower)
 
 ## Flows
 
@@ -340,97 +720,119 @@ Understand what money buys.
 
 - Free core play is stated plainly.
 
+### board-game-arena.flow.tournament-list
+
+**Look for a tournament as a visitor**
+
+join-a-tournament · any game · verified · 1 steps · 2026-12-22
+
+Find organised competition.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | visitor | Opens the tournament page. | Filters for status, format, type, size and registration above an empty list, with a link to widen the search and a create form. | [board-game-arena.tournaments.list](../rivals/BOARD_GAME_ARENA.md#board-game-arenatournamentslist) |
+
+**Complete when.** The page can be read; joining needs an account.
+
+**What works**
+
+- Very fine filters, and the empty list says why it is empty.
+
+**Friction**
+
+- A visitor sees no event at all with the default filters.
+
 ## Evidence
 
 #### board-game-arena.battleship-page.battleship-lower
 
 **battleship game page details**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:24:17Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:02Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Battleship lower page: arena season note listing a changed fleet configuration, forum topics with names masked and rule links.
 
-Image withheld (sha256 `e4cd1464c72a`)
+![battleship game page details](../../../docs/competitive-intelligence/images/board-game-arena-5f6c1bc5076e1014.webp)
 
 #### board-game-arena.battleship-page.battleship-top
 
 **battleship game page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:24:14Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:57:59Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Battleships Pencil and Paper page: 2 players, 6 minutes, grid preview, description of secret fleet placement, Learn and Play.
 
-Image withheld (sha256 `3b3dfae4ea58`)
+![battleship game page](../../../docs/competitive-intelligence/images/board-game-arena-7907c584964013b0.webp)
 
 #### board-game-arena.catalog.filters
 
 **Catalog filters**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:24:32Z · [source](https://en.boardgamearena.com/gamelist)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:18Z · [source](https://en.boardgamearena.com/gamelist)
 
 Expanded filters: number of players, play time, complexity, theme, mechanism, specific, and checkboxes for already played, never played and available tutorial.
 
-Image withheld (sha256 `5e939b018f9b`)
+![Catalog filters](../../../docs/competitive-intelligence/images/board-game-arena-29d45a1b33f29d10.webp)
 
 #### board-game-arena.catalog.list
 
 **Game list**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:24:28Z · [source](https://en.boardgamearena.com/gamelist)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:14Z · [source](https://en.boardgamearena.com/gamelist)
 
 Game catalog for an anonymous visitor: quick category chips, a Filters button, then carousels for suggested, latest, trending and popular games with box art.
 
-Image withheld (sha256 `670547fd65b5`)
+![Game list](../../../docs/competitive-intelligence/images/board-game-arena-16018eb48dfe7708.webp)
 
 #### board-game-arena.catalog.search
 
 **Search for chess**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:24:59Z · [source](https://en.boardgamearena.com/gamelist)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:45Z · [source](https://en.boardgamearena.com/gamelist)
 
 Catalog with the filter panel open after typing in the site search field; the field keeps the game name while the listing below is unchanged.
 
-Image withheld (sha256 `3d97010e3236`)
+![Search for chess](../../../docs/competitive-intelligence/images/board-game-arena-3d97010e3236117f.webp)
 
 #### board-game-arena.chess-page.chess-lower
 
 **chess game page details**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:12Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:58Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Below the chess buttons: community forum topics with names masked, community-submitted rule links with votes, and videos.
 
-Image withheld (sha256 `e25fe139e416`)
+![chess game page details](../../../docs/competitive-intelligence/images/board-game-arena-771e7a25763d30eb.webp)
 
 #### board-game-arena.chess-page.chess-top
 
 **chess game page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:09Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:58:54Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Chess game page: category tags, 2 players, 14 minutes, description saying competitive modes are disabled because helper software is easy to get, with Learn and Play buttons.
 
-Image withheld (sha256 `2a8b17fa7a56`)
+![chess game page](../../../docs/competitive-intelligence/images/board-game-arena-258da1f179ab58b5.webp)
 
 #### board-game-arena.connectfour-page.connectfour-lower
 
 **connectfour game page details**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:25Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:10Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Connect Four lower page: a latest update announcing a new arena season with a board size change from 8x9 to 9x9, forum topics about ranking, rule links and videos.
 
-Image withheld (sha256 `bc3b391ef97e`)
+![connectfour game page details](../../../docs/competitive-intelligence/images/board-game-arena-9a60e768c949a870.webp)
 
 #### board-game-arena.connectfour-page.connectfour-top
 
 **connectfour game page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:22Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:07Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Connect Four page: 2 players, 1 minute, complexity 1 of 5, description, side icons for watching, video, links and images, then Learn and Play.
 
-Image withheld (sha256 `e6f0f58e99b4`)
+![connectfour game page](../../../docs/competitive-intelligence/images/board-game-arena-c88ebafcbee36269.webp)
 
 #### board-game-arena.doc-faq
 
@@ -452,152 +854,266 @@ Help page describing turn-based tables: moves-per-day speed settings, time banks
 
 **Limits.** Public page text, not used in play.
 
+#### board-game-arena.doc.bots
+
+**Developer page on computer players**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Bots_and_Artificial_Intelligence)
+
+The page says the platform has no shared support for computer players, that a handful of games have solo rules, and that only one dice game seats a computer as a normal player.
+
+#### board-game-arena.doc.clock
+
+**Help page on the game clock**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Game_clock)
+
+The page explains speed profiles, the estimated duration, skipping a player whose clock is negative, the ten point leave penalty, a no-limit option and a polite prompt to ask an absent player.
+
+#### board-game-arena.doc.dark
+
+**Developer page on dark mode**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/BGA_Studio_Migration_Guide)
+
+The migration guide says the platform supports a dark mode and that games receive the chosen theme.
+
+**Limits.** Guidance for the volunteers who build games; individual games may not follow it.
+
+#### board-game-arena.doc.extension
+
+**Page of a community browser extension**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/ChromeExtension)
+
+A player-made extension adds a list of current games, tables opened by friends and group members, faster table creation and muted players.
+
+**Limits.** Made by players, not by the company.
+
+#### board-game-arena.doc.grades
+
+**Help page on moderation**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Moderation_and_grades)
+
+Player grades and volunteer moderators are described, with reports as the way to raise a problem.
+
+#### board-game-arena.doc.guidelines
+
+**Design guidelines for game makers**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/BGA_Studio_Guidelines)
+
+Version 1.0.0 of May 2026 covers the action bar, greyed-out actions, confirm and undo, logs, animation length, sound, colour-blind safe design, touch sizes, replays and restoring a game after a refresh.
+
+**Limits.** Guidance for the volunteers who build games; individual games may not follow it.
+
+#### board-game-arena.doc.help-chess
+
+**Rules page for chess**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Gamehelpchess)
+
+The page gives the full rules with diagrams and explains Chess960 starting positions and castling.
+
+#### board-game-arena.doc.help-connectfour
+
+**Rules page for four in a row**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Gamehelpconnectfour)
+
+Five board sizes and three opening rules are listed; ranked seasons rotate the board size and lock the swap rule.
+
+#### board-game-arena.doc.help-hearts
+
+**Rules page for Hearts**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Gamehelphearts)
+
+The page lists table options such as finishing at 50, 75 or 100 points, a bonus jack, black card variants, the passing cycle, the starting card, shooting the moon and skipping uneventful tricks.
+
+#### board-game-arena.doc.help-quoridor
+
+**Rules page for the wall game**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Gamehelpquoridor)
+
+Two people have ten walls each and four have five each; a wall may not close the last path, and jumps and a team option are explained.
+
+#### board-game-arena.doc.rating
+
+**Help page on rating**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://en.doc.boardgamearena.com/Rating)
+
+Every game has its own rating that starts at 1500 and moves faster in the first thirty games; five named levels run from beginner to master.
+
 #### board-game-arena.hearts-page.hearts-lower
 
 **hearts game page details**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:38Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:23Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Hearts lower page: latest update note, forum topics about ranking and arena points, rule links and a how-to video.
 
-Image withheld (sha256 `73a0bb5dd163`)
+![hearts game page details](../../../docs/competitive-intelligence/images/board-game-arena-4f4407db9b58d8d6.webp)
 
 #### board-game-arena.hearts-page.hearts-top
 
 **hearts game page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:35Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:20Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Hearts page: 2 to 8 players, 14 minutes, trick-taking and recommended-for-real-time tags, Learn and Play.
 
-Image withheld (sha256 `084e4618a3de`)
+![hearts game page](../../../docs/competitive-intelligence/images/board-game-arena-2ef00641f77ee064.webp)
+
+#### board-game-arena.help.faq
+
+**Current help page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:39Z · [source](https://en.boardgamearena.com/faq)
+
+The current help page is one long list of questions with a search field, grouped into basics, playing, and account, reputation and ranking. The titles cover solo games, an automatic lobby mode, a missing opponent, the clock, a reputation score and test versions of games.
+
+![Current help page](../../../docs/competitive-intelligence/images/board-game-arena-f5ff39877ff9c305.webp)
 
 #### board-game-arena.landing.landing
 
 **Visitor landing page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:47Z · [source](https://en.boardgamearena.com/)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:33Z · [source](https://en.boardgamearena.com/)
 
 Visitor landing: headline, one large Start playing free button and three scale figures (games a day, titles, players) beside a phone illustration.
 
-Image withheld (sha256 `28b891d4b023`)
+![Visitor landing page](../../../docs/competitive-intelligence/images/board-game-arena-57e4e67d36858f63.webp)
 
 #### board-game-arena.landing.start-free
 
 **Start playing free**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:25:54Z · [source](https://en.boardgamearena.com/)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:39Z · [source](https://en.boardgamearena.com/)
 
 Pressing Start playing free opens a registration dialog: Google, Facebook, Apple, Discord or publisher account buttons, or an email address, plus a login link.
 
-Image withheld (sha256 `9fc19a19dc11`)
+![Start playing free](../../../docs/competitive-intelligence/images/board-game-arena-34bac9d4022c9a04.webp)
 
 #### board-game-arena.languages.menu
 
 **Language menu**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:26:08Z · [source](https://en.boardgamearena.com/gamelist)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:59:53Z · [source](https://en.boardgamearena.com/gamelist)
 
 Language menu from the header: a three-column grid of several dozen interface languages, including right-to-left scripts.
 
-Image withheld (sha256 `4017a530b06f`)
+![Language menu](../../../docs/competitive-intelligence/images/board-game-arena-66337c68c1b5aaea.webp)
+
+#### board-game-arena.missing.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:23:09Z · [source](https://en.boardgamearena.com/no-such-page)
+
+An unknown address gives an almost empty white page with a joking apology and one text link to the home page; the site menu and search are gone.
+
+![Unknown address](../../../docs/competitive-intelligence/images/board-game-arena-9e94e0ec2b791f9f.webp)
 
 #### board-game-arena.phone.catalog
 
 **Phone catalog**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T00:26:27Z · [source](https://en.boardgamearena.com/gamelist)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T04:00:12Z · [source](https://en.boardgamearena.com/gamelist)
 
 Phone catalog: search icon, section menu, category chips and one large card per row in horizontal carousels.
 
-Image withheld (sha256 `587c30944464`)
+![Phone catalog](../../../docs/competitive-intelligence/images/board-game-arena-587c30944464af83.webp)
 
 #### board-game-arena.phone.game
 
 **Phone game page**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T00:26:36Z · [source](https://en.boardgamearena.com/gamepanel)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T04:00:20Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Phone Connect Four page: title art, players and time, description, side icons and stacked Learn and Play buttons.
 
-Image withheld (sha256 `7c37e953be92`)
+![Phone game page](../../../docs/competitive-intelligence/images/board-game-arena-7c37e953be92c121.webp)
 
 #### board-game-arena.phone.landing
 
 **Phone landing**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T00:26:17Z · [source](https://en.boardgamearena.com/)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T04:00:03Z · [source](https://en.boardgamearena.com/)
 
 Phone landing: headline, figures, full-width Start playing free button and two feature cards for instant start and live or turn-based play.
 
-Image withheld (sha256 `ffa35ffaf927`)
+![Phone landing](../../../docs/competitive-intelligence/images/board-game-arena-796fa9f96c0387b4.webp)
 
 #### board-game-arena.play-wall.learn
 
 **Learn pressed without account**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:27:45Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:29Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Pressing Learn turns the button pair into a Learn menu and a Play tutorial button on the game page.
 
-Image withheld (sha256 `7f602dc019c5`)
+![Learn pressed without account](../../../docs/competitive-intelligence/images/board-game-arena-d687fa7a51eba9d4.webp)
 
 #### board-game-arena.play-wall.play
 
 **Play pressed without account**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:27:29Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:14Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Pressing Play on a game page as a visitor opens the registration dialog over the page; no guest game is offered.
 
-Image withheld (sha256 `e6e08d18a2a6`)
+![Play pressed without account](../../../docs/competitive-intelligence/images/board-game-arena-92cbc759bf225438.webp)
 
 #### board-game-arena.premium.benefits
 
 **Premium comparison**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:01Z · [source](https://en.boardgamearena.com/premium)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:46Z · [source](https://en.boardgamearena.com/premium)
 
 Expanded comparison rows such as playing from the same place and more options marked unavailable to free accounts, a mission statement, and gift code redeem and buy buttons.
 
-Image withheld (sha256 `adefe214ab32`)
+![Premium comparison](../../../docs/competitive-intelligence/images/board-game-arena-adefe214ab3251fc.webp)
 
 #### board-game-arena.premium.plans
 
 **Premium plans**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:27:54Z · [source](https://en.boardgamearena.com/premium)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:39Z · [source](https://en.boardgamearena.com/premium)
 
 Premium page for a visitor: four benefit tiles (premium games, instant start, more settings and hotseat, voice and video and statistics) and yearly and monthly plan cards.
 
-Image withheld (sha256 `785ccc06f037`)
+![Premium plans](../../../docs/competitive-intelligence/images/board-game-arena-f53e2a53b3456d05.webp)
 
 #### board-game-arena.quoridor-page.quoridor-lower
 
 **quoridor game page details**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:14Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:59Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Quoridor lower page: forum topics with names masked including player-made analysis tools, rule downloads in many languages and videos.
 
-Image withheld (sha256 `7a8be52e4139`)
+![quoridor game page details](../../../docs/competitive-intelligence/images/board-game-arena-83a13bf770edd54f.webp)
 
 #### board-game-arena.quoridor-page.quoridor-top
 
 **quoridor game page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:10Z · [source](https://en.boardgamearena.com/gamepanel)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:01:56Z · [source](https://en.boardgamearena.com/gamepanel)
 
 Quoridor page: 2 to 4 players, 6 minutes, recommended for real time, designer and publisher credits, Learn and Play.
 
-Image withheld (sha256 `27e45531cfc8`)
+![quoridor game page](../../../docs/competitive-intelligence/images/board-game-arena-084231fa7e0211b5.webp)
 
 #### board-game-arena.tournaments.list
 
 **Tournament list**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T00:28:24Z · [source](https://en.boardgamearena.com/tournamentlist)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T04:02:09Z · [source](https://en.boardgamearena.com/tournamentlist)
 
 Tournament browser for a visitor: filters for library, status, format, type, participants and registration, tabs for own tournaments, an empty list and a create form.
 
-Image withheld (sha256 `26e5b5d33c45`)
+![Tournament list](../../../docs/competitive-intelligence/images/board-game-arena-a47e1b58a8da4178.webp)

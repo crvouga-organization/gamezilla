@@ -113,10 +113,7 @@ export function tableSeats(
   const near = seatOfSide(board.orientation);
   const trick = currentTrick(position);
   const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
-  const points =
-    view.dealPoints && position.phase !== 'pass'
-      ? takenPoints(position)
-      : undefined;
+  const points = view.dealPoints ? takenPoints(position) : undefined;
   const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {

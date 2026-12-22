@@ -6,10 +6,6 @@ import type {
   Checkpoint,
 } from '@libs/competitive-intelligence-shared-ts/campaign';
 import {
-  compareFeatures,
-  compareGame,
-} from '@libs/competitive-intelligence-shared-ts/comparison';
-import {
   capturesDue,
   movedProofs,
   type ResearchGap,
@@ -33,6 +29,13 @@ import {
   loadProcedure,
   loadTaxonomy,
 } from '../src/knowledge-store';
+import {
+  type ComparisonScope,
+  scopeProblems,
+  scoreboardLines,
+  standingLines,
+  workOrderLines,
+} from '../src/work-order';
 import { accept, recordRun, reviewChange } from './acceptance';
 import { readCheckpoint } from './checkpoints';
 import { type ExplorationPorts, explore, newRun } from './exploration';
@@ -43,9 +46,9 @@ import {
   documentationProblems,
   integrityProblems,
   writeDocumentation,
-  writeGallery,
 } from './publication';
-import { KNOWLEDGE, repositoryFacts } from './workspace';
+import { collectStoreScreenshots } from './store';
+import { changedSince, KNOWLEDGE, repositoryFacts } from './workspace';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -56,7 +59,8 @@ const { values, positionals } = parseArgs({
     journey: { type: 'string' },
     run: { type: 'string' },
     text: { type: 'string' },
-    prefix: { type: 'string' },
+    from: { type: 'string' },
+    app: { type: 'string' },
     change: { type: 'string' },
     as: { type: 'string' },
     note: { type: 'string', default: '' },
@@ -149,24 +153,33 @@ function brief(): Outcome {
   return good([...rules, '', ...briefLines(rival, loadTaxonomy(KNOWLEDGE))]);
 }
 
-function compare(): Outcome {
+type Answer = (knowledge: Knowledge, scope: ComparisonScope) => Outcome;
+
+function ask(reply: Answer): Outcome {
   const knowledge = loadKnowledge(KNOWLEDGE);
-  const rows = values.game
-    ? compareGame(knowledge, values.game)
-    : compareFeatures(knowledge);
-  return limited(
-    rows
-      .filter(
-        (row) =>
-          values.feature === undefined || row.feature.id === values.feature
-      )
-      .sort((a, b) => b.score - a.score)
-      .map(
-        (row) =>
-          `${row.verdict} ${row.feature.id}${row.game === null ? '' : `/${row.game}`} score ${String(row.score)}; ours ${row.ours?.status ?? 'not audited'} ${String(row.ours?.quality?.rating ?? '-')}/5; best ${row.best?.observation.id ?? 'none'} ${String(row.best?.observation.quality?.rating ?? '-')}/5`
-      )
-  );
+  const { feature, game, competitor = positionals[1] } = values;
+  const wanted = { feature, game, competitor };
+  const problems = scopeProblems(knowledge, wanted);
+  return problems.length > 0
+    ? { lines: problems, ok: false }
+    : reply(knowledge, wanted);
 }
+
+const query: Answer = (knowledge, wanted) => {
+  const lines = answer(knowledge, { ...wanted, text: values.text });
+  return lines.length > 0
+    ? limited(lines)
+    : good([
+        'No record matches. This is missing evidence, not proof of absence.',
+      ]);
+};
+
+const compare: Answer = (knowledge, wanted) =>
+  good(
+    wanted.feature === undefined
+      ? standingLines(knowledge, wanted, Number(values.limit))
+      : workOrderLines(knowledge, wanted, changedSince(knowledge.ours.revision))
+  );
 
 async function exploreScope(): Promise<Outcome> {
   const run = await explore(startRun(), loadPolicy(KNOWLEDGE), PORTS);
@@ -275,14 +288,20 @@ async function watch(): Promise<Outcome> {
 }
 
 const COMMANDS: Readonly<Record<string, Command>> = {
+  scoreboard: {
+    usage: 'scoreboard [--game id]   ours against each rival; start here',
+    run: () =>
+      ask((knowledge, { game }) => good(scoreboardLines(knowledge, game))),
+  },
   query: {
     usage:
       'query [--feature id] [--game id] [--competitor id] [--text words] [--limit n]   narrow answers, best first',
-    run: () => limited(answer(loadKnowledge(KNOWLEDGE), values)),
+    run: () => ask(query),
   },
   compare: {
-    usage: 'compare [--game id] [--feature id]   ours against rivals',
-    run: compare,
+    usage:
+      'compare [RIVAL] [--game id] [--feature id] [--limit n]   where rivals beat ours; with --feature, what to change to win',
+    run: () => ask(compare),
   },
   brief: {
     usage: 'brief [--competitor id]   research rules, scope and open questions',
@@ -323,11 +342,23 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   },
   adopt: {
     usage:
-      'adopt --competitor id [--prefix name]   register captures placed in docs/ui-inspo by hand',
+      'adopt --competitor id --from folder   register screenshots taken by hand',
     run: async () => {
       const id = values.competitor ?? '';
-      return good([await adopt(id, values.prefix ?? id)]);
+      return good([await adopt(id, values.from ?? '')]);
     },
+  },
+  store: {
+    usage:
+      'store --competitor id --app number   register the official App Store screenshots',
+    run: async () =>
+      good(
+        await collectStoreScreenshots(
+          values.competitor ?? '',
+          values.app ?? '',
+          nowInstant()
+        )
+      ),
   },
   format: {
     usage: 'format [--competitor id]   rewrite JSON in canonical form',
@@ -340,10 +371,6 @@ const COMMANDS: Readonly<Record<string, Command>> = {
   docs: {
     usage: 'docs [--check]   generate docs/competitive-intelligence',
     run: documentation,
-  },
-  gallery: {
-    usage: 'gallery   local page with every image cached on this machine',
-    run: () => good([writeGallery(loadKnowledge(KNOWLEDGE))]),
   },
   issues: {
     usage:

@@ -174,6 +174,11 @@ test('a new game or feature shows up as a research gap', () => {
   const gaps = researchGaps(knowledge({ taxonomy }), ['gomoku', 'go']);
   expect(gaps.map((gap) => `${gap.kind} ${gap.subject}`)).toEqual([
     'game-not-in-taxonomy go',
+    'rival-features-open rival',
+    'rival-needs-flow rival',
+    'journey-unseen-in-ours first-game',
+    'journey-needs-rivals first-game',
+    'screen-unseen-in-ours live-game',
     'feature-unobserved rewind',
     'feature-unaudited rewind',
   ]);

@@ -14,13 +14,7 @@ import {
 } from './fixtures';
 
 const policy = knowledge().policy.capture;
-const open = competitor({
-  evidence: [],
-  access: {
-    ...competitor().access,
-    images: 'repository',
-  },
-});
+const open = competitor({ evidence: [] });
 
 test('a first capture becomes evidence with a content-addressed image', () => {
   const result = publishCaptures(open, [staged()], policy);
@@ -31,13 +25,6 @@ test('a first capture becomes evidence with a content-addressed image', () => {
       to: `docs/competitive-intelligence/images/rival-${'a'.repeat(16)}.webp`,
     },
   ]);
-});
-
-test('images of a rival that keeps its rights are never published', () => {
-  const closed = competitor({ evidence: [] });
-  const result = publishCaptures(closed, [staged()], policy);
-  expect(result.images).toEqual([]);
-  expect(result.evidence[0]?.image?.storage).toBe('withheld');
 });
 
 test('repeating the same exploration on the same day changes nothing', () => {
@@ -143,7 +130,7 @@ test('a record is renewed only when every repeatable capture was confirmed', () 
 
 test('adopting the same owner capture twice keeps one record', () => {
   const capture = {
-    path: 'docs/ui-inspo/rival-home.png',
+    path: 'docs/competitive-intelligence/images/rival-home.webp',
     title: 'home',
     sha256: 'e'.repeat(64),
     dhash: null,

@@ -9,6 +9,7 @@ import {
 import {
   type Competitor,
   competitorSchema,
+  decisionsSchema,
   type Knowledge,
   type Ours,
   opportunitiesSchema,
@@ -53,14 +54,15 @@ export function loadKnowledge(root: string): Knowledge {
     taxonomy: loadTaxonomy(root),
     policy: loadPolicy(root),
     procedure: loadProcedure(root),
-    competitors: jsonFiles(join(root, 'competitors')).map((path) =>
-      parseFile(path, competitorSchema)
-    ),
+    competitors: jsonFiles(join(root, 'competitors'))
+      .map((path) => parseFile(path, competitorSchema))
+      .sort((a, b) => b.priority.popularity - a.priority.popularity),
     ours: loadOurs(root),
     opportunities: parseFile(
       join(root, 'opportunities.json'),
       opportunitiesSchema
     ),
+    decisions: parseFile(join(root, 'decisions.json'), decisionsSchema),
     candidates: loadCandidates(root),
     changes: loadChanges(root),
     runs: jsonFiles(join(root, 'runs')).map((path) =>

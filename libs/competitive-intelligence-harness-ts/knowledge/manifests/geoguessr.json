@@ -86,6 +86,664 @@
           "describes": "The phone landing shows the pitch, platform badges and store rating with one large play now button pinned to the bottom and the code boxes in the top bar."
         }
       ]
+    },
+    {
+      "id": "plans",
+      "title": "Read free play and prices",
+      "game": null,
+      "features": ["paid-tier", "paywall-timing"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/pricing"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "pricing",
+          "title": "Plan comparison",
+          "screen": "store",
+          "describes": "Three plans stand side by side over seven rows of ticks and crosses: a free one with only the daily challenge, a middle one that adds unlimited play without advertising, reviews and hosting parties, and a top one with shared map building, avatar looks and monthly coins. A yearly switch is on by default and prices sit under each column."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/free"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "free",
+          "title": "Free play page",
+          "screen": "landing",
+          "describes": "The free play page shows a row of cards. The daily challenge of five locations has a sign-up button, and every other card, from exploring maps to duels, carries a label that a subscription is needed."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/faq"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "faq",
+          "title": "Questions and answers",
+          "screen": "guide",
+          "describes": "The help site opens with a large search field above four groups: about the game, common questions and updates, account management, and payments."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/community/clubs"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "clubs",
+          "title": "Clubs page",
+          "screen": "social",
+          "describes": "Opening the clubs address signed out leads to a sign-in form with an email field for a one-time code, a human check, and Google, Apple and Facebook buttons."
+        }
+      ]
+    },
+    {
+      "id": "map-quiz",
+      "title": "Play the free map quiz signed out",
+      "game": null,
+      "features": ["guest-play", "motion-and-feedback", "time-to-first-move"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/quiz/try-seterra"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Map quiz under way",
+          "screen": "board",
+          "describes": "A map of the United States quiz is already running on arrival, signed out: a bar shows the state to find with its flag, 0 of 50, the share of right answers, a running clock and a skip arrow. A note explains how to zoom."
+        },
+        {
+          "do": "tap-at",
+          "selector": "svg:visible:has(path ~ path ~ path ~ path ~ path ~ path ~ path ~ path)",
+          "at": {
+            "x": 0.35,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "capture",
+          "id": "answer",
+          "title": "After an answer",
+          "screen": "board",
+          "describes": "With the pointer over the map a state is highlighted and a label follows it, repeating the name and flag to find; the count stays at 0 of 50 while the clock runs on."
+        }
+      ]
+    },
+    {
+      "id": "sign-up",
+      "title": "Sign-up entry and unknown address",
+      "game": null,
+      "features": ["sign-in-methods", "error-clarity"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/signup"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "signup",
+          "title": "Sign-up methods",
+          "screen": "sign-in",
+          "describes": "The sign-up page asks only for a method: Google, Apple, Facebook or email, with a link for existing accounts and a line about terms. Nothing was chosen."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/no-such-page-here"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown address shows a compass shaped like a map pin and says the page seems to be missing, under the normal header with sign up and sign in; no other way on is offered."
+        }
+      ]
+    },
+    {
+      "id": "continent-quiz",
+      "title": "Finish a short map quiz",
+      "game": null,
+      "features": ["puzzle-completion-feedback", "guest-play"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.geoguessr.com/vgp/3004"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "start",
+          "title": "Quiz start card",
+          "screen": "puzzle-select",
+          "describes": "The start card of a map quiz over a dimmed map names the quiz, offers pin, type and further modes and one start button, with learn and create challenge in the bar above. No account is asked for."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start quiz"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_OCEANIA",
+          "at": {
+            "x": 0.275,
+            "y": 0.45
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ASIA",
+          "at": {
+            "x": 0.473,
+            "y": 0.42
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_EUROPE",
+          "at": {
+            "x": 0.474,
+            "y": 0.743
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_AFRICA",
+          "at": {
+            "x": 0.448,
+            "y": 0.29
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_SOUTHAMERICA",
+          "at": {
+            "x": 0.484,
+            "y": 0.32
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_NORTHAMERICA",
+          "at": {
+            "x": 0.449,
+            "y": 0.563
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "#AREA_ANTARCTICA",
+          "at": {
+            "x": 0.498,
+            "y": 0.77
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "finished",
+          "title": "Quiz finished",
+          "screen": "puzzle-result",
+          "describes": "The finished card of the seven-part quiz gives the share of right answers, the time, the mode and the date with play again, review and a brighter save your score button; three further quizzes are suggested beside it. The map behind is coloured by how many tries each answer took."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Review",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "review",
+          "title": "Review asks only the missed answers",
+          "screen": "review",
+          "describes": "Review starts a fresh round at once with only the places that were not found at the first try, here four of seven; the ones already known are drawn in a darker green and are not asked again."
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,13 @@
 {
   "competitor": "playok",
-  "mask": [".tbvtabs", ".tbvusers", ".awrap", "[class*=chat]"],
+  "mask": [
+    ".tbvtabs",
+    ".tbvusers",
+    ".awrap",
+    "[class*=chat]",
+    ".tplcont .nowrel",
+    ".tcrdpan .tind:visible"
+  ],
   "journeys": [
     {
       "id": "guest-chess-desktop",
@@ -193,6 +200,373 @@
           "name": "X",
           "exact": true,
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "site-pages",
+      "title": "Languages, tournaments and help",
+      "game": null,
+      "features": ["language-support", "scheduled-tournaments"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/tournaments/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "tournaments",
+          "title": "Tournaments page",
+          "screen": "tournament",
+          "describes": "The tournaments page is a plain two-column list of links, one per game that runs tournaments: twenty games, chess among them and hearts not."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/pl/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "polish",
+          "title": "Polish front page",
+          "screen": "home",
+          "describes": "The Polish front page carries another brand name and its own order of games, adding word and drawing games that the English page does not list, with the same live counts beside each."
+        }
+      ]
+    },
+    {
+      "id": "private-table-phone",
+      "title": "Private chess table on a phone",
+      "game": "chess",
+      "features": [
+        "private-game",
+        "shared-room",
+        "in-game-chat",
+        "safety-controls",
+        "replay-viewer"
+      ],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 7000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "new game table"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "settings",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "select",
+          "selector": "select:visible",
+          "value": "private"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "private",
+          "title": "Table set to private",
+          "screen": "room",
+          "describes": "The host has switched the table from public to private; the same list also offers rating floors from 1200 to 2100."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "users",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "users",
+          "title": "People at the table",
+          "screen": "room",
+          "describes": "The users tab of the table names the operator and has invite and boot buttons; only the guest who made the table is present."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "history",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "history",
+          "title": "Move history tab",
+          "screen": "board",
+          "describes": "The history tab, empty before a game, has back and forward buttons and a PGN button."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "chat",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "...",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "chat-tools",
+          "title": "Chat tools",
+          "screen": "social",
+          "describes": "The chat menu holds a button to report insults, a switch that turns chat off, a row of emoji and short phrases such as hi and gg."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "#1",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "seated",
+          "title": "Seat taken",
+          "screen": "board",
+          "describes": "The guest has taken the first seat of the private table; the red label now reads awaiting opponent and offers to invite one, and the second seat is still empty."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "X",
+          "exact": true,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "watch-phone",
+      "title": "Watch a public chess table",
+      "game": "chess",
+      "features": ["live-spectating"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "click",
+          "selector": "a.awrap:not(.tavail)",
+          "nth": 2
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "table",
+          "title": "Watching a public table",
+          "screen": "watch",
+          "describes": "One press on a table with two players opens their game for a guest: the live board, both clocks, and the same draw, resign and undo buttons and tabs as at an own table, all greyed out while watching. No seat was taken. Player names and chat lines are masked.",
+          "limitations": [
+            "Seen for a few seconds at a public table; no chat was read or written."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table-look-phone",
+      "title": "Dark surround and table options",
+      "game": "chess",
+      "features": ["board-appearance", "dark-appearance", "sound-and-haptics"],
+      "viewport": "phone",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "guest"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "new game table"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "settings",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "select",
+          "selector": "select:visible",
+          "value": "private"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "light",
+          "title": "Table options with the light page",
+          "screen": "settings",
+          "describes": "The settings tab of an own private table: who may enter, non-rated, game time, added time, no undo and a sounds switch. Three tiny buttons above the board make it smaller, larger or change the page background. Nothing offers other pieces or board colours."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "·",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "dark",
+          "title": "The page turned dark",
+          "screen": "settings",
+          "describes": "The dot button turned the page around the table black; the green board, the pieces and the light blue side panel stay exactly the same."
+        }
+      ]
+    },
+    {
+      "id": "login-desktop",
+      "title": "Log in and sign up entry",
+      "game": "chess",
+      "features": ["sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/chess/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "LOG IN"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "login",
+          "title": "Log in unfolded on the game page",
+          "screen": "sign-in",
+          "describes": "Log in unfolds two unlabelled boxes under the words username, password, a log in button, a sign up for free button and a password link, all inside the game page. No outside sign-in such as Google is offered here."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.playok.com/en/nosuchgame/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown address gives a bare white page with the words Not Found and one link to the home page, without the site header."
         }
       ]
     }

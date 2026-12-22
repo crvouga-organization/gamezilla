@@ -2,59 +2,71 @@
 
 # papergames.io
 
-[Index](../INDEX.md) · [https://papergames.io/en/](https://papergames.io/en/) · game-platform · web · games: chess, connect-four, battleship
+[Index](../INDEX.md) · [https://papergames.io/en/](https://papergames.io/en/) · game-platform · web, ios, android · games: chess, connect-four, battleship
 
-Instant two-player classics with link and QR invites, robot opponents, rankings and private tournaments, funded by heavy advertising and coin cosmetics.
+Instant two-player classics with link and QR invites, robots, ratings, chess puzzles and private tournaments, funded by heavy web advertising, an ad-free plan and coin cosmetics.
 
-Relevance 5, quality 3, popularity 4, innovation 3 (1 to 5). Overlaps three games and shares the idea of instant play with a friend.
+Relevance 5, quality 3, popularity 3, innovation 3 (1 to 5). Overlaps three games and shares the idea of instant play with a friend.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Kept as an exception.** Named by the product owner as a rival to follow, although its measured audience is below the rule.
+
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- Guest to playing game takes a button and a nickname.
-- Link plus QR invite with the code prefilled works without accounts.
-- Series score and one-press rematch keep a pair playing.
-- Private tournaments can be set up without login with a clear preview.
+- Guest to playing takes a button and a nickname.
+- Link plus QR invite with the code filled in works without accounts.
+- A reload returns to the same friend game, and guests keep a match history.
+- Match score and one-press rematch keep a pair playing.
+- Tournaments can be set up without login, with a live preview.
+- Three daily chess puzzles, rated puzzles and themes on one page.
 
 ## Weaknesses
 
-- Very heavy advertising, including a floating video on phone screens.
-- No move list, replay or analysis offered after a game in the screens seen.
-- The board is replaced by a reward and upsell card seconds after the win.
-- Battleship against the robot gave no chance to arrange the fleet.
+- Very heavy advertising on the web, including a floating video on phones.
+- Nothing tells a waiting player that the opponent has left.
+- The board gives way to a reward and upsell card within seconds of the win.
+- Resigning a friend game skips the result and rematch.
+- Battleship places the fleet by itself and offers no arranging.
+- No hints or undo against the robot.
 
 ## Not known
 
 #### papergames.gap.random-pairing
 
-**Random-opponent matchmaking and spectating** opponent-required
+**Pairing with a stranger** opponent-required
 
-Pairing would put a real stranger into a game, so Play online was not pressed and no waiting screen was seen.
+Pairing would put a real stranger into a game, so Play online was not pressed: no waiting screen, matching rule or fallback was seen.
 
 #### papergames.gap.purchases
 
-**Paid Plus and coin purchases** payment-required
+**Checkout and what they need** payment-required
 
-No checkout was opened; prices beyond the advertised monthly starting price are unknown.
+No checkout was opened. Prices come from the plan page and the store listing.
 
 #### papergames.gap.history-social
 
-**History, friends, messaging and accounts** not-yet-explored
+**Replays and shared friends** account-required
 
-Navigation entries exist for guests but were not opened; login methods were not inspected.
+Replay controls, friend requests and the inbox need a second registered member; only the empty guest pages were opened.
+
+#### papergames.gap.battleship-phone-result
+
+**Battleship result on a phone** not-yet-explored
+
+The phone battle was opened and the first shots were made, but it was not played to the end.
 
 ## Observations
 
 #### papergames.guest-play
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-02-05
 
-A visitor presses a play button, types only a nickname in one dialog and is in a game against the robot or a friend room. The guest gets coins, a level and a win/loss record without registering.
+A visitor presses a play button, types only a nickname in one dialog and is in a game against the robot or a friend room. The guest gets coins, a level, a friends page and a match history without registering.
 
-**Why.** One nickname field is the whole gate, and guest progress is visible straight away.
+**Why.** The whole social and record side works before any registration.
 
-Evidence: [papergames.robot-connect-four.nickname](../rivals/PAPERGAMES.md#papergamesrobot-connect-fournickname), [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult)
+Evidence: [papergames.robot-connect-four.nickname](../rivals/PAPERGAMES.md#papergamesrobot-connect-fournickname), [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult), [papergames.friend-recovery-desktop.history](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktophistory)
 
 #### papergames.time-to-first-move
 
@@ -68,17 +80,21 @@ Evidence: [papergames.robot-connect-four.nickname](../rivals/PAPERGAMES.md#paper
 
 #### papergames.sign-in-methods
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-A Login button sits at the top of the side navigation; which sign-in methods it offers was not opened.
+The login dialog takes email and password or Google, Facebook or Discord, with links to register and to reset a password. The apps use Google and Apple.
 
-Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home)
+**Why.** Four routes in one dialog, though Apple is missing on the web.
+
+Evidence: [papergames.settings-desktop.login](../rivals/PAPERGAMES.md#papergamessettings-desktoplogin), [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy)
 
 #### papergames.primary-navigation
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
 Desktop has a collapsible left rail with home, shop, create and my tournaments, pricing and every game; guests with a nickname also see messaging, friends and history. Phones hide it behind a menu button.
+
+**Why.** Every game is one press away in a permanent rail, though tournaments, shop and pricing links stand above the games and phones hide it all.
 
 Evidence: [papergames.owner.home-desktop](../rivals/PAPERGAMES.md#papergamesownerhome-desktop), [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult), [papergames.phone.home](../rivals/PAPERGAMES.md#papergamesphonehome)
 
@@ -104,9 +120,11 @@ Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfa
 
 #### papergames.setup-presets
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
 The settings dialog has a Save settings button; the Connect 4 defaults shown are 4 minutes per player and 40 seconds per turn.
+
+**Why.** Defaults are sensible and can be saved, but there are no named speeds to pick from.
 
 **Limits.** Whether saved settings survive a return visit was not tested.
 
@@ -144,21 +162,21 @@ Evidence: [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesro
 
 #### papergames.computer-difficulty.connect-four
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-The settings dialog includes a robot strength selector.
+The gear beside Play vs robot opens a strength selector. The changelog describes more than fifty named robots with levels.
 
-**Limits.** The range of strengths was not opened.
+**Why.** Plenty of levels, but behind a gear that a newcomer may miss.
 
-Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings)
+Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
 
 #### papergames.computer-personalities
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-01-14
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-The only computer opponent seen is one robot avatar with a fixed name in all three games, with no style or dialogue.
+The default robot is one named avatar, Paper Man, without dialogue. More than fifty robots with names and levels were added in 2025 and are chosen in the settings dialog.
 
-Evidence: [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.robot-chess.start](../rivals/PAPERGAMES.md#papergamesrobot-chessstart)
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog), [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings)
 
 #### papergames.invite-by-link.connect-four
 
@@ -182,9 +200,11 @@ Evidence: [papergames.friend-connect-four.join](../rivals/PAPERGAMES.md#papergam
 
 #### papergames.private-game.connect-four
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
 A friend room is shared by a generated link that ends in a secret code, also offered as a QR code.
+
+**Why.** A link and a QR code with the secret filled in make a private room in seconds without accounts.
 
 Evidence: [papergames.friend-connect-four.share](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourshare)
 
@@ -208,21 +228,23 @@ Evidence: [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#paperg
 
 #### papergames.draw-resign-abort.connect-four
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-Before play begins the button reads Abort game; after moves it becomes Resign and asks for confirmation with Cancel and Resign. No draw offer was seen.
+Before play begins the button reads Abort game; afterwards it becomes Resign and asks once more. Resigning a friend game sent the guest straight back to the game page, without a result card.
 
-**Why.** The label changes with the state and destructive action is confirmed.
+**Why.** Good confirmation, but the abrupt exit skips the rematch.
 
-Evidence: [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.robot-connect-four.resign](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourresign)
+Evidence: [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.robot-connect-four.resign](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourresign), [papergames.friend-recovery-desktop.resigned](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopresigned)
 
 #### papergames.clock-options
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Connect 4 friend and robot games default to 40 seconds per turn and 4 minutes per player with an unlimited time option and custom control; robot chess showed elapsed seconds counting up.
+Connect 4 friend and robot games start with 40 seconds a turn and 4 minutes a player. Both can be changed or switched off with one button.
 
-Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game)
+**Why.** The unlimited time button is right in the summary.
+
+Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.surfaces.custom](../rivals/PAPERGAMES.md#papergamessurfacescustom)
 
 #### papergames.disconnect-handling
 
@@ -238,21 +260,19 @@ Evidence: [papergames.friend-connect-four.board](../rivals/PAPERGAMES.md#paperga
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-Game screens have a free text box and an emoji button. The button opens a tray of six preset faces and gestures: wave, thumbs up, cool, wink, crying and sleepy. The shop sells more emojis for coins.
+Friends write free text and send six free emojis during a game; the message appears with its time beside the board. The shop sells more emojis for coins, and watchers cannot read the chat.
 
-**Why.** Six friendly reactions sit one press away beside free text, so a greeting needs no typing.
+**Why.** Text and quick reactions work for two guests at once.
 
-Evidence: [papergames.robot-chess.resign](../rivals/PAPERGAMES.md#papergamesrobot-chessresign), [papergames.robot-connect-four.resign](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourresign), [papergames.surfaces.shop](../rivals/PAPERGAMES.md#papergamessurfacesshop), [papergames.friend-connect-four.reactions](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourreactions)
-
-Earlier (2026-12-22, available): Game screens have a free text box and an emoji button, and the shop sells emojis for coins. The reaction tray was not captured and nothing was sent. A later capture showed the reaction tray itself.
+Evidence: [papergames.friend-recovery-desktop.chat](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopchat), [papergames.friend-connect-four.reactions](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourreactions), [papergames.surfaces.shop](../rivals/PAPERGAMES.md#papergamessurfacesshop), [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation)
 
 #### papergames.skill-rating
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Game pages show a ranked list with scores; finished games raise a per-game level and show a wins, losses and draws count.
+Each game has its own Glicko-2 rating, shown as Elo and starting at 1500, next to a level that only grows. A guest already appears with 1500 in the history.
 
-Evidence: [papergames.owner.connect-four-menu-desktop](../rivals/PAPERGAMES.md#papergamesownerconnect-four-menu-desktop), [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult)
+Evidence: [papergames.doc.elo](../rivals/PAPERGAMES.md#papergamesdocelo), [papergames.friend-recovery-desktop.history](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktophistory), [papergames.store.6532603630.screen-8](../rivals/PAPERGAMES.md#papergamesstore6532603630screen-8)
 
 #### papergames.leaderboards
 
@@ -264,89 +284,103 @@ Evidence: [papergames.owner.battleship-menu-mobile](../rivals/PAPERGAMES.md#pape
 
 #### papergames.personal-statistics
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
 
 A guest sees only a level and wins, losses and draws per game.
+
+**Why.** A level and three totals per game are little to look back on.
 
 Evidence: [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult)
 
 #### papergames.game-history
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-A History entry appears in the navigation once a nickname exists; it was not opened.
+A guest has a history page with players, ratings, result, game, number of rounds and time, in pages of ten.
 
-Evidence: [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult)
+**Why.** A complete table without registering.
+
+**Limits.** Opening a row was not tried.
+
+Evidence: [papergames.friend-recovery-desktop.history](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktophistory)
 
 #### papergames.friends-list
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-Friends and Messaging entries appear for a nicknamed guest; neither was opened.
+A guest has a friends page with pending invitations and an empty list suggesting to invite someone. The inbox opens only between friends.
 
-Evidence: [papergames.robot-chess.result](../rivals/PAPERGAMES.md#papergamesrobot-chessresult)
+**Why.** It exists for guests, but the empty page has no button to add anybody.
+
+Evidence: [papergames.friend-recovery-desktop.friends](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopfriends), [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation)
 
 #### papergames.achievements
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-Results advance a level bar and award coins, 1,000 in the captured result.
+Games raise a level and award coins, 1,000 in the captured result, and badges were added to profiles with version 5.
 
-**Why.** A visible reward after each game, though it replaces the final position.
-
-Evidence: [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult)
+Evidence: [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult), [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
 
 #### papergames.player-made-tournaments.connect-four
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-Anyone can fill a tournament form without logging in: name with suggestions, description, one or more games, board size, leaderboard or bracket mode; the preview shows best of 3, 4 minutes per player, 15-point penalty and up to 256 players, shared by unique link.
+Anyone can fill in a tournament form without logging in: name with suggestions, description, games, board size, leaderboard or bracket mode, and a unique link to share. Free events hold four players; the paid team plan removes the cap.
 
-**Why.** A live preview and progress bar turn event setup into a single short form; it was not submitted.
+**Why.** A live preview and setup progress make a complex form easy.
 
-**Limits.** No tournament was created.
+**Limits.** The preview card says up to 256 players while the plan page limits free events to four.
 
-Evidence: [papergames.surfaces.tournament](../rivals/PAPERGAMES.md#papergamessurfacestournament), [papergames.surfaces.pricing-lower](../rivals/PAPERGAMES.md#papergamessurfacespricing-lower)
+Evidence: [papergames.surfaces.tournament](../rivals/PAPERGAMES.md#papergamessurfacestournament), [papergames.surfaces.pricing-lower](../rivals/PAPERGAMES.md#papergamessurfacespricing-lower), [papergames.doc.tournaments](../rivals/PAPERGAMES.md#papergamesdoctournaments)
 
 #### papergames.puzzle-library.chess
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Chess has a puzzle page with rated puzzles, five difficulty bands from under 1000 to over 2200 and themed sets such as checkmates.
+Rated puzzles, five bands from under 1000 to over 2200 and fifteen themes such as mates and forks share one page.
 
-**Limits.** No puzzle was solved.
+**Why.** Rating, daily puzzle, bands and themes are all visible at once.
 
-Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles)
+Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles), [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
 
 #### papergames.daily-puzzle
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
 A daily puzzle in easy, medium and hard keeps a streak.
 
-Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles)
+**Why.** Three levels a day open to guests, with a clear result and streak.
+
+Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles), [papergames.daily-solved-desktop.solved](../rivals/PAPERGAMES.md#papergamesdaily-solved-desktopsolved)
 
 #### papergames.streaks
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
 
 The daily puzzle states that any level solved each day keeps the streak.
 
-Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles)
+**Why.** Any level counts, and the streak and best streak are shown right after the solve, even to a guest.
+
+Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles), [papergames.daily-solved-desktop.solved](../rivals/PAPERGAMES.md#papergamesdaily-solved-desktopsolved)
 
 #### papergames.puzzle-adaptive-difficulty.chess
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
 
-Rated puzzles are chosen near the player puzzle rating, which a solve raises and a miss lowers.
+Rated puzzles are served near the puzzle rating, which starts at 1000, rises with a solve and falls with a miss.
 
-Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles)
+Evidence: [papergames.puzzles-desktop.rated](../rivals/PAPERGAMES.md#papergamespuzzles-desktoprated), [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
 
 #### papergames.board-direct-manipulation
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Connect 4 takes a single press on a column; battleship takes a press on a target cell; chess takes a press on origin then destination.
+Connect 4 takes one press on a column, battleship one press on a target cell, and chess a press on the piece and then on its square.
+
+**Why.** One press does the move in every game tried and the hovered column shows where the disc will land.
+
+**Limits.** Dragging a chess piece was not tried.
 
 Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.robot-battleship.shots](../rivals/PAPERGAMES.md#papergamesrobot-battleshipshots), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game)
 
@@ -372,87 +406,567 @@ Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#paper
 
 #### papergames.colour-independence
 
-partial · fact, verified · 3/5 · observed 2026-12-21 · review by 2027-03-21
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Winning discs get star marks and the Battleship catalog artwork shows skulls on sunk ships, but the two Connect 4 players differ only by disc colour.
+A store review asks for markers for colour-blind players in Connect 4.
 
-**Why.** Key outcomes use shapes; ordinary discs do not.
-
-Evidence: [papergames.friend-connect-four.winning-line](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourwinning-line), [papergames.owner.home-desktop](../rivals/PAPERGAMES.md#papergamesownerhome-desktop)
+Evidence: [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store)
 
 #### papergames.fleet-placement.battleship
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
 
-In the robot game the fleet was placed automatically and play started with no drag, rotate or shuffle step. Placement under other settings or in friend games was not seen.
+The game places all five ships at random and starts at once. The rules page describes this as the design, so there is no drag, rotate or shuffle.
 
-Evidence: [papergames.robot-battleship.fleet](../rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet)
+**Why.** Fast, but it removes one of the two decisions of the game.
+
+Evidence: [papergames.robot-battleship.fleet](../rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet), [papergames.doc.battleship](../rivals/PAPERGAMES.md#papergamesdocbattleship)
 
 #### papergames.battleship-turn-rules.battleship
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Alongside the normal bomb there are three special weapons with limited counts (two nuclear strikes at the start, others at zero), and question-mark cells appear on the target board.
+A hit gives another shot. Hidden gift cells award special weapons: a big missile hitting five cells in a cross, a rain of seven random shots and a nuclear blast over thirteen cells. Each side starts with two big missiles.
 
-**Limits.** What the question marks and special weapons do was not confirmed.
+**Why.** The weapon row shows counts, and the extras add surprise to a known game.
 
-Evidence: [papergames.robot-battleship.fleet](../rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet), [papergames.robot-battleship.shots](../rivals/PAPERGAMES.md#papergamesrobot-battleshipshots)
+Evidence: [papergames.robot-battleship.fleet](../rivals/PAPERGAMES.md#papergamesrobot-battleshipfleet), [papergames.robot-battleship.shots](../rivals/PAPERGAMES.md#papergamesrobot-battleshipshots), [papergames.doc.battleship](../rivals/PAPERGAMES.md#papergamesdocbattleship)
 
 #### papergames.language-support
 
-available · interpretation, reported · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Addresses carry a language segment and pages are served in English under it.
+More than a dozen languages, with Japanese, Korean, Turkish and Italian added in late 2026. The choice is in the settings dialog and in the address.
 
-Evidence: [papergames.owner.home-desktop](../rivals/PAPERGAMES.md#papergamesownerhome-desktop)
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog), [papergames.settings-desktop.settings](../rivals/PAPERGAMES.md#papergamessettings-desktopsettings)
 
 #### papergames.phone-layout
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
-On phones menus stack full width and Connect 4 and chess boards fill the width; a floating video ad sits below the board and covers part of the catalog grid.
+On phones menus stack full width and boards fill the width, with clocks and score in one row above and chat behind an emoji button. A floating video ad sits under the board and covers part of the catalogue.
 
-**Why.** The layout is good and the boards stay visible, but a floating video ad takes the lower screen.
+**Why.** Boards use the full width and controls are large, but a floating video ad covers controls and catalogue.
 
-Evidence: [papergames.phone.board](../rivals/PAPERGAMES.md#papergamesphoneboard), [papergames.phone.chess-board](../rivals/PAPERGAMES.md#papergamesphonechess-board), [papergames.phone.home](../rivals/PAPERGAMES.md#papergamesphonehome)
+Evidence: [papergames.phone.board](../rivals/PAPERGAMES.md#papergamesphoneboard), [papergames.phone.chess-board](../rivals/PAPERGAMES.md#papergamesphonechess-board), [papergames.phone.home](../rivals/PAPERGAMES.md#papergamesphonehome), [papergames.friend-phone.board](../rivals/PAPERGAMES.md#papergamesfriend-phoneboard), [papergames.battleship-phone.board](../rivals/PAPERGAMES.md#papergamesbattleship-phoneboard)
 
 #### papergames.native-app
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Game pages link to Google Play and App Store apps.
+Apps for iPhone and iPad from iOS 15 and for Android. The help says that the apps show no ads.
 
-Evidence: [papergames.owner.connect-four-menu-desktop](../rivals/PAPERGAMES.md#papergamesownerconnect-four-menu-desktop)
+Evidence: [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store), [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy)
 
 #### papergames.ad-interruption
 
-available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 1/5 · observed 2026-12-22 · review by 2027-01-14
 
-Free play shows a left skyscraper, bottom banner and floating video ad during live games, a central ad in the friend share room, and an ad-removal upsell on the result card.
+The free website shows a side ad, a bottom banner and a floating video during live games, a further ad in the friend room and an ad-removal line on the result card.
 
-**Why.** Three ad placements surround a live board and are noticeable every game, though they do not cover it.
+**Why.** Up to four moving ads at a time compete with the board.
 
 Evidence: [papergames.friend-connect-four.share](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourshare), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game), [papergames.phone.chess-board](../rivals/PAPERGAMES.md#papergamesphonechess-board)
 
 #### papergames.paid-tier
 
-paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-Plus removes ads for both the subscriber and their opponent, advertised from 5.75 dollars a month; coins buy avatars, emojis and point boosters.
+Plus costs 9.95 dollars a month or 69 dollars a year and removes ads for the member and the opponent. Coins from 0.99 dollars buy avatars, emojis and boosters, and the team tournament plan is separate.
 
-**Limits.** No purchase flow was opened.
-
-Evidence: [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult), [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.surfaces.shop](../rivals/PAPERGAMES.md#papergamessurfacesshop)
+Evidence: [papergames.doc.plus](../rivals/PAPERGAMES.md#papergamesdocplus), [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store), [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult)
 
 #### papergames.paywall-timing
 
-available · interpretation, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
-Play is never blocked; the upsell appears beside ads, in the settings dialog and on the result card.
+Play is never blocked. The offer appears beside ads, in the settings dialog and on the result card.
 
-**Why.** The offer itself is unobtrusive and play is never blocked, while the ads it removes are heavy.
+**Why.** Free play is complete, but the result card is used for selling.
 
 Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult)
+
+#### papergames.onboarding-guidance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Nothing introduces the site. A game page says the goal in one line, such as first to get four in a row wins, and longer rules sit far below the buttons.
+
+**Why.** The one-line goal is enough for known games, and nothing helps with the battleship weapons.
+
+Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home), [papergames.doc.connect4](../rivals/PAPERGAMES.md#papergamesdocconnect4)
+
+#### papergames.guest-to-account-carryover
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Privacy and help pages describe guests and registered members separately and do not say whether guest level, coins and history move to a new account.
+
+Evidence: [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy), [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation)
+
+#### papergames.cross-device-sync
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rating, history, friends and purchases belong to the account, which signs in on the web and in both apps.
+
+Evidence: [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy), [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store)
+
+#### papergames.global-search
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The side navigation and home grid list all games; neither has a search field for games or people.
+
+Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home), [papergames.phone.home](../rivals/PAPERGAMES.md#papergamesphonehome), [papergames.friend-recovery-desktop.friends](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopfriends)
+
+#### papergames.resume-prompt
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+A running friend game is found again by opening its own address. Going to the home page in mid-game showed no banner that a game was waiting.
+
+**Why.** The game is safe at its own address, but nothing on the home page leads back to it.
+
+**Limits.** Only the home page was checked for a banner.
+
+Evidence: [papergames.friend-recovery-desktop.reloaded](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopreloaded), [papergames.friend-recovery-desktop.away](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopaway)
+
+#### papergames.pass-and-play.connect-four
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The four entry buttons are friend by link, robot, tournament and random player. None starts a game for two people on one device.
+
+Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home), [papergames.phone.game-home](../rivals/PAPERGAMES.md#papergamesphonegame-home)
+
+#### papergames.move-help-in-play
+
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+During a robot game the controls are abort or resign, a gear, emojis and chat. No hint and no undo are present.
+
+**Why.** A beginner who slips against the robot has no way back.
+
+Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game), [papergames.robot-battleship.shots](../rivals/PAPERGAMES.md#papergamesrobot-battleshipshots)
+
+#### papergames.public-open-games
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No list of waiting games is linked from the navigation; the only way to meet a stranger is the random player button.
+
+Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home)
+
+#### papergames.correspondence-play.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Chess can be set to no time limit, which allows a slow game in a room, but no separate daily game list is described.
+
+Evidence: [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess)
+
+#### papergames.skill-based-pairing
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The help explains a Glicko-2 rating and the button says random player. Neither says whether opponents are matched by rating.
+
+Evidence: [papergames.doc.elo](../rivals/PAPERGAMES.md#papergamesdocelo), [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home)
+
+#### papergames.low-population-fallback
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+What happens when no opponent is found was not seen, because the queue was not entered. Robot and friend buttons stand beside it on every game page.
+
+Evidence: [papergames.surfaces.game-home](../rivals/PAPERGAMES.md#papergamessurfacesgame-home)
+
+#### papergames.player-profile
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A public profile shows rating per game, level, history and badges, and is where another player can be reported or blocked.
+
+Evidence: [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy), [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation), [papergames.store.6532603630.screen-8](../rivals/PAPERGAMES.md#papergamesstore6532603630screen-8)
+
+#### papergames.clubs-or-groups
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The help and changelog describe friends and private tournaments, but no lasting group or club.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog), [papergames.doc.tournaments](../rivals/PAPERGAMES.md#papergamesdoctournaments)
+
+#### papergames.activity-feed
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A bell in the header holds notifications. No page showing what friends are playing was found.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog), [papergames.friend-recovery-desktop.friends](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopfriends)
+
+#### papergames.safety-controls
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Players report from a profile, the friends list or the inbox by choosing a category and can block in the same step. Messages pass an automatic check, people review reports within four hours, and measures run from warnings to bans.
+
+Evidence: [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation)
+
+#### papergames.shared-room.connect-four
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+A friend room keeps its address and match score over several rounds of the same game. Changing to another game means a new room.
+
+**Why.** Score and address stay for rematches, yet the room is tied to one game.
+
+Evidence: [papergames.friend-connect-four.rematch](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourrematch), [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult)
+
+#### papergames.room-presence.connect-four
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+Six seconds after the opponent left the page, the room looked unchanged while the clock ran on. Nothing said that the other player was gone.
+
+**Why.** The remaining player cannot tell thinking from absence.
+
+**Limits.** A longer absence was not waited out.
+
+Evidence: [papergames.friend-recovery-desktop.away](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopaway)
+
+#### papergames.voice-or-video
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Contact between players is limited to emojis, chat during a game and an inbox between friends.
+
+Evidence: [papergames.doc.moderation](../rivals/PAPERGAMES.md#papergamesdocmoderation)
+
+#### papergames.live-spectating
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Opening the invitation link of a full friend room shows the running game live with clocks and score, without a nickname. The screen never says that this is watching and offers a Resign button that only leaves the room. The chess page also states that visitors can watch games.
+
+**Why.** Following a friend works at once by link, but the screen looks like a player view and the only exit is labelled Resign.
+
+**Limits.** Only a private friend room was watched.
+
+Evidence: [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess), [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store), [papergames.spectate-desktop.live](../rivals/PAPERGAMES.md#papergamesspectate-desktoplive), [papergames.spectate-desktop.left](../rivals/PAPERGAMES.md#papergamesspectate-desktopleft), [papergames.spectate-desktop.kept](../rivals/PAPERGAMES.md#papergamesspectate-desktopkept)
+
+Earlier (2026-12-22, available): The chess page says that visitors without an account can watch games, and the app listing promotes live games of top players. Watching was tried with three own guests.
+
+#### papergames.replay-viewer
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Replay controls for finished games arrived with version 5.1, and chess games can be exported as PGN.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.shareable-result
+
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+The result card holds a level bar, coins, Play again and Leave room. It has no share button or picture.
+
+**Why.** The moment a winner would like to share is used for an upsell.
+
+Evidence: [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult), [papergames.friend-phone.result](../rivals/PAPERGAMES.md#papergamesfriend-phoneresult)
+
+#### papergames.unrated-choice
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The settings dialogs list board, time, first move and robot strength, but no rated or casual switch.
+
+Evidence: [papergames.surfaces.settings](../rivals/PAPERGAMES.md#papergamessurfacessettings), [papergames.surfaces.custom](../rivals/PAPERGAMES.md#papergamessurfacescustom)
+
+#### papergames.scheduled-tournaments
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A public ranking tournament runs every day in each game, with points and a countdown on the game page.
+
+Evidence: [papergames.store.6532603630.screen-8](../rivals/PAPERGAMES.md#papergamesstore6532603630screen-8), [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess)
+
+#### papergames.rules-teaching
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Rules are written out below the buttons on every game page, and Connect 4 and tic-tac-toe have extra basic and advanced guides. Nothing is interactive.
+
+Evidence: [papergames.doc.connect4](../rivals/PAPERGAMES.md#papergamesdocconnect4), [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess), [papergames.doc.guide-connect4](../rivals/PAPERGAMES.md#papergamesdocguide-connect4)
+
+#### papergames.structured-lessons
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Guides are articles in two levels, basic and advanced. There is no course or progress.
+
+Evidence: [papergames.doc.guide-connect4](../rivals/PAPERGAMES.md#papergamesdocguide-connect4)
+
+#### papergames.game-analysis.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Game review and analysis are listed in the changelog for the app in version 5.3.
+
+**Limits.** No review was offered on the web result card in the recorded games.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.plain-language-review.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The changelog names game review without describing the wording of its comments.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.in-game-assistant
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The robot plays without a word and nothing on the board explains or warns.
+
+Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game)
+
+#### papergames.puzzle-modes.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Modes are rated, by difficulty, by theme and daily. No rush or race against others is described.
+
+Evidence: [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
+
+#### papergames.daily-puzzle.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Each date has an easy, a medium and a hard puzzle. Guests take part, each level can be tried once and any solved level keeps the streak.
+
+**Why.** Three levels let a beginner and an expert share the same habit.
+
+Evidence: [papergames.surfaces.puzzles](../rivals/PAPERGAMES.md#papergamessurfacespuzzles), [papergames.puzzles-desktop.daily](../rivals/PAPERGAMES.md#papergamespuzzles-desktopdaily), [papergames.doc.daily](../rivals/PAPERGAMES.md#papergamesdocdaily)
+
+#### papergames.puzzle-hints.chess
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The goal is written under the board, such as win a knight. In a rated puzzle the first wrong move ends the attempt; the player may then retry or see the solution. No graded hint is described.
+
+**Why.** Naming the goal helps a beginner, but there is no step between that and the solution.
+
+Evidence: [papergames.puzzles-desktop.rated](../rivals/PAPERGAMES.md#papergamespuzzles-desktoprated), [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
+
+#### papergames.puzzle-completion-feedback.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+A solved daily puzzle opens a card with official time, mistakes, the share of the day's solvers beaten, streak, best streak and time to the next puzzle, then buttons to rated puzzles and the board. Rated puzzles show the rating change and a next button according to the site.
+
+**Why.** The card answers how well it went, against whom and what is next; only the large ad inside it spoils the moment.
+
+Evidence: [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles), [papergames.doc.daily](../rivals/PAPERGAMES.md#papergamesdocdaily), [papergames.daily-solved-desktop.solved](../rivals/PAPERGAMES.md#papergamesdaily-solved-desktopsolved)
+
+Earlier (2026-12-22, available): After a solve the page shows the rating change and a next button. The daily puzzle adds the number of mistakes and the share of solvers beaten. A daily puzzle was solved.
+
+#### papergames.puzzle-creation.chess
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The puzzle pages offer solving only.
+
+Evidence: [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
+
+#### papergames.board-appearance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+The settings reachable during a game hold a dark mode that recolours board and discs together. No other board, disc or piece themes were found, and the shop sells avatars, emojis and boosters.
+
+**Why.** The dark board is well adjusted, yet it is the only choice.
+
+Evidence: [papergames.settings-desktop.settings](../rivals/PAPERGAMES.md#papergamessettings-desktopsettings), [papergames.surfaces.shop](../rivals/PAPERGAMES.md#papergamessurfacesshop), [papergames.board-look-desktop.options](../rivals/PAPERGAMES.md#papergamesboard-look-desktopoptions), [papergames.board-look-desktop.dark-board](../rivals/PAPERGAMES.md#papergamesboard-look-desktopdark-board)
+
+Earlier (2026-12-22, not-observed): The site settings hold sound, music, vibration, dark mode and language, and the shop sells avatars, emojis and boosters. No board or piece themes were found. The settings were opened and used during a game.
+
+#### papergames.sound-and-haptics
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+The settings dialog has separate switches for sound, music and vibration, all on at first.
+
+**Why.** Three plain switches reachable from every page.
+
+Evidence: [papergames.settings-desktop.settings](../rivals/PAPERGAMES.md#papergamessettings-desktopsettings)
+
+#### papergames.dark-appearance
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+A dark mode switch in the settings dialog changes the whole site at once and is off for a new visitor.
+
+**Why.** One switch and instant change, but it does not start from the system choice.
+
+Evidence: [papergames.settings-desktop.settings](../rivals/PAPERGAMES.md#papergamessettings-desktopsettings), [papergames.settings-desktop.dark](../rivals/PAPERGAMES.md#papergamessettings-desktopdark)
+
+#### papergames.turn-notifications
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Push and email messages tell members about friend requests, messages and invitations. A your-turn alert is not described.
+
+Evidence: [papergames.doc.privacy](../rivals/PAPERGAMES.md#papergamesdocprivacy), [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.keyboard-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Keyboard shortcuts were added in early 2025, and puzzles use Enter, R and S for next, retry and solution. Playing a whole game by keyboard was not tried.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog), [papergames.doc.puzzles](../rivals/PAPERGAMES.md#papergamesdocpuzzles)
+
+#### papergames.screen-reader-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The app listing declares no accessibility support, and the site was not tried with a screen reader.
+
+Evidence: [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store)
+
+#### papergames.colour-independence.connect-four
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Winning discs get stars and the last disc a dot, but the two sides differ only by green and dark blue.
+
+**Why.** The two colours differ strongly in lightness, yet there is no symbol option.
+
+Evidence: [papergames.friend-connect-four.winning-line](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourwinning-line), [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game)
+
+#### papergames.reduced-motion
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The settings dialog has no entry for animation.
+
+Evidence: [papergames.settings-desktop.settings](../rivals/PAPERGAMES.md#papergamessettings-desktopsettings)
+
+#### papergames.offline-play
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Rooms, robots and puzzles are all served online, and no help page mentions playing without a connection.
+
+Evidence: [papergames.doc.app-store](../rivals/PAPERGAMES.md#papergamesdocapp-store), [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.reconnect-recovery.connect-four
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+After a reload the player is back on the same board with discs, clocks and score. The chat above the text box is empty for the player who reloaded.
+
+**Why.** The game returns within seconds and without a question.
+
+Evidence: [papergames.friend-recovery-desktop.reloaded](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopreloaded)
+
+#### papergames.disconnect-handling.connect-four
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+
+When a player leaves, the board stays open and the clock of the absent side keeps running until time is up. No message or claim button appeared in the first seconds.
+
+**Why.** The remaining player waits without an explanation.
+
+Evidence: [papergames.friend-recovery-desktop.away](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopaway)
+
+#### papergames.perceived-load-speed
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+
+Game pages were usable three seconds after opening and a robot game five seconds after the nickname. Ads kept loading and moving into place afterwards.
+
+**Why.** Quick to play but restless while ads arrive.
+
+**Limits.** Times are the waits of the recorded run, not measurements.
+
+Evidence: [papergames.robot-connect-four.nickname](../rivals/PAPERGAMES.md#papergamesrobot-connect-fournickname), [papergames.robot-connect-four.start](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourstart), [papergames.phone.board](../rivals/PAPERGAMES.md#papergamesphoneboard)
+
+#### papergames.error-clarity
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+A wrong address says in plain words that the page cannot be found and suggests playing a game, with the games listed below.
+
+**Why.** It explains and offers a next step.
+
+Evidence: [papergames.settings-desktop.missing](../rivals/PAPERGAMES.md#papergamessettings-desktopmissing)
+
+#### papergames.wide-layout
+
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-01-14
+
+On a wide screen the board stays in the centre with chat at the right. The left column is only an ad and the lower edge a banner.
+
+**Why.** Extra width serves ads and chat instead of moves or analysis.
+
+Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.robot-chess.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-chessmid-game)
+
+#### papergames.move-confirmation.connect-four
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The landing disc is previewed under the pointer, but a press plays at once and cannot be taken back.
+
+**Why.** The landing preview prevents most slips with a mouse; a wrong press cannot be undone.
+
+Evidence: [papergames.robot-connect-four.mid-game](../rivals/PAPERGAMES.md#papergamesrobot-connect-fourmid-game), [papergames.friend-connect-four.rematch](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourrematch)
+
+#### papergames.board-annotation.chess
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No arrows or marks are described in the help or changelog, and none were tried.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.premove-or-queue
+
+not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Entering a move before the opponent finishes is not mentioned in the help or changelog and was not tried.
+
+Evidence: [papergames.doc.changelog](../rivals/PAPERGAMES.md#papergamesdocchangelog)
+
+#### papergames.rule-variants.connect-four
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Connect 4 can be played on 7x6, 8x7, 8x8, 9x7 and 9x9 boards.
+
+**Why.** Five sizes in one menu; the rule itself never changes.
+
+Evidence: [papergames.surfaces.tournament](../rivals/PAPERGAMES.md#papergamessurfacestournament), [papergames.surfaces.custom](../rivals/PAPERGAMES.md#papergamessurfacescustom), [papergames.doc.connect4](../rivals/PAPERGAMES.md#papergamesdocconnect4)
+
+#### papergames.chess-opening-explorer.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page describes the main openings in text. No statistics from played games are offered.
+
+Evidence: [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess)
+
+#### papergames.clock-options.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Chess clocks run 3, 5, 10, 15, 20 or 60 minutes, or no limit.
+
+Evidence: [papergames.doc.chess](../rivals/PAPERGAMES.md#papergamesdocchess)
 
 ## Flows
 
@@ -548,77 +1062,554 @@ Prepare an event for a group.
 
 - Preview card shows the rules that will apply.
 
+### papergames.flow.friend-match
+
+**Two guests play a friend game and a rematch**
+
+play-friend-by-link · connect-four · verified · 6 steps · 2026-12-22
+
+Bring one friend into a game without accounts.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | host | Press Play with a friend and type a nickname. | A room shows a link with a short code and a QR code. | [papergames.friend-connect-four.share](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourshare) |
+| 2 | friend | Open the link. | The page names the inviter, the code is filled in and one Play button waits. | [papergames.friend-connect-four.join](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourjoin) |
+| 3 | friend | Press Play and type a nickname. | Both are seated with clocks, score, emojis and chat. | [papergames.friend-connect-four.board](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourboard) |
+| 4 | friend | Connect four discs. | The four discs get stars and the match score changes. | [papergames.friend-connect-four.winning-line](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourwinning-line) |
+| 5 | host | Wait a few seconds. | A card with level, coins, Play again and a counting Leave room button replaces the board. | [papergames.friend-connect-four.result](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourresult) |
+| 6 | both | Press Play again. | A new board opens in the same room and the score is kept. | [papergames.friend-connect-four.rematch](../rivals/PAPERGAMES.md#papergamesfriend-connect-fourrematch) |
+
+**Complete when.** A second round started in the same room.
+
+**Recovery**
+
+- A reload returns to the same board.
+
+**What works**
+
+- No account on either side.
+- The code is prefilled from the link.
+
+**Friction**
+
+- Ads surround the share link.
+- The board disappears seconds after the win.
+
+**Limits**
+
+- Both players were run from one machine.
+
+### papergames.flow.friend-recovery
+
+**Reload and leave during a friend game**
+
+resume-unfinished · connect-four · verified · 5 steps · 2026-12-22
+
+See what survives when a player reloads or disappears.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | friend | Send a chat message. | It appears beside the board for the host with its time. | [papergames.friend-recovery-desktop.chat](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopchat) |
+| 2 | host | Open the room address again after four discs. | Board, clocks and score are back; the chat is empty. | [papergames.friend-recovery-desktop.reloaded](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopreloaded) |
+| 3 | host | Leave for the home page. | The friend sees the same board with the host clock running and no notice. | [papergames.friend-recovery-desktop.away](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopaway) |
+| 4 | friend | Press Resign and confirm. | The friend lands on the game page with a loss counted and no result card. | [papergames.friend-recovery-desktop.resigned](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktopresigned) |
+| 5 | friend | Open History. | The match is listed with both names, ratings, result and time. | [papergames.friend-recovery-desktop.history](../rivals/PAPERGAMES.md#papergamesfriend-recovery-desktophistory) |
+
+**Complete when.** The unfinished game was closed and recorded.
+
+**Recovery**
+
+- The room address is enough to come back.
+
+**What works**
+
+- Fast recovery without a prompt.
+
+**Friction**
+
+- An absent opponent is not announced in words.
+
+**Limits**
+
+- A longer absence was not waited out.
+
+### papergames.flow.watch-by-link
+
+**A third person watches a friend game**
+
+watch-a-game · connect-four · verified · 3 steps · 2026-12-22
+
+Follow a game between two friends.
+
+**Before**
+
+- Two guests of this research already play in a friend room.
+
+**Entry points**
+
+- Invitation link of a full room
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | watcher | Opens the invitation link of a room that already has two players. | No join question or nickname prompt: the running game appears at once with names, score, clocks and every new disc. | [papergames.spectate-desktop.live](../rivals/PAPERGAMES.md#papergamesspectate-desktoplive) |
+| 2 | watcher | Presses Resign, the only button below the board. | The watcher is taken to the game page without a question. | [papergames.spectate-desktop.left](../rivals/PAPERGAMES.md#papergamesspectate-desktopleft) |
+| 3 | host | Keeps playing. | The game of the two players goes on; nothing told them that somebody had been watching. | [papergames.spectate-desktop.kept](../rivals/PAPERGAMES.md#papergamesspectate-desktopkept) |
+
+**Complete when.** The watcher sees the game live and leaves without disturbing it.
+
+**What works**
+
+- The same link serves players and watchers, and no nickname is needed to look on.
+- Moves arrive live with clocks and score.
+
+**Friction**
+
+- Nothing says that this is watching, and the exit is labelled Resign.
+- Players are not told about watchers, and watchers have no chat or reactions.
+
+**Limits**
+
+- Only a private friend room was watched; no public game between other people was opened.
+
+### papergames.flow.dark-mode-in-game
+
+**Change the look during a game**
+
+customize-board · connect-four · verified · 2 steps · 2026-12-22
+
+Make the board easier on the eyes without leaving the game.
+
+**Entry points**
+
+- Gear below a running board
+- Gear at the top of the home page
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses the gear below the board. | The site settings open over the game with sound, music, vibrations, dark mode and language. | [papergames.board-look-desktop.options](../rivals/PAPERGAMES.md#papergamesboard-look-desktopoptions) |
+| 2 | player | Switches dark mode on and closes the dialog. | Page, board and holes turn dark at once and the opponent discs change from dark blue to red. | [papergames.board-look-desktop.dark-board](../rivals/PAPERGAMES.md#papergamesboard-look-desktopdark-board) |
+
+**Complete when.** The game continues on a dark board.
+
+**What works**
+
+- Two presses away during play, with an instant change.
+- Disc colours are adjusted so that both sides stay readable in the dark.
+
+**Friction**
+
+- Only light or dark: there are no board, disc or piece themes.
+- The clock runs on behind the dialog.
+
+### papergames.flow.daily-puzzle
+
+**Solve the daily puzzle and start a streak**
+
+return-daily · chess · verified · 2 steps · 2026-12-22
+
+Complete the puzzle of the day and have a reason to come back.
+
+**Before**
+
+- A nickname is asked once.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Opens the daily puzzle page. | A preview board, the date, a level menu and a Play button; the text explains one attempt per date. | [papergames.puzzles-desktop.daily](../rivals/PAPERGAMES.md#papergamespuzzles-desktopdaily) |
+| 2 | player | Plays both moves of the easy puzzle. | A dialog gives time, mistakes, the share of solvers beaten, streak and best streak and a countdown to the next puzzle. | [papergames.daily-solved-desktop.solved](../rivals/PAPERGAMES.md#papergamesdaily-solved-desktopsolved) |
+
+**Complete when.** The puzzle counts for the day and a streak of one is shown to a guest.
+
+**What works**
+
+- The result compares with other solvers and names the time until the next puzzle.
+- Guests earn a streak without an account.
+
+**Friction**
+
+- A large ad fills the lower part of the result.
+- Nothing offers a reminder for the next day.
+
+**Limits**
+
+- A second visit on a later day was not made, so keeping the streak was not seen.
+
+### papergames.flow.create-account
+
+**Reach the registration form**
+
+create-account · any game · verified · 2 steps · 2026-12-22
+
+Move from guest to a kept identity.
+
+**Before**
+
+- Visitor without an account.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses Login at the top left. | A dialog takes email and password or Google, Facebook or Discord and has a register link. | [papergames.settings-desktop.login](../rivals/PAPERGAMES.md#papergamessettings-desktoplogin) |
+| 2 | player | Presses the register link. | A form asks for display name, email, password and agreement to the terms, with Google and Facebook as shortcuts. | [papergames.register-desktop.form](../rivals/PAPERGAMES.md#papergamesregister-desktopform) |
+
+**Complete when.** The empty form is shown; nothing was filled in or sent.
+
+**What works**
+
+- Registration stays in a dialog over the page and has three fields.
+
+**Friction**
+
+- The way in is one press deeper than login, and the form does not say what happens to guest progress.
+
+**Limits**
+
+- The form was not submitted.
+
+### papergames.flow.battleship-phone
+
+**Battleship against the robot on a phone**
+
+play-computer · battleship · verified · 2 steps · 2026-12-22
+
+Play the first shots on a phone.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Opens the Battleship page on a phone and presses Play vs robot. | Four full-width entry buttons; after a nickname the game starts with the fleet already placed. | [papergames.battleship-phone.entry](../rivals/PAPERGAMES.md#papergamesbattleship-phoneentry) |
+| 2 | player | Presses two target cells. | One large target grid with dots for misses, a turn banner, clocks above and weapon buttons below. | [papergames.battleship-phone.board](../rivals/PAPERGAMES.md#papergamesbattleship-phoneboard) |
+
+**Complete when.** The battle is under way after three presses.
+
+**What works**
+
+- Target cells are large because only one grid is shown at a time.
+
+**Friction**
+
+- A floating video ad lies over part of the weapon buttons.
+- The own fleet is out of sight during the own turn.
+
+**Limits**
+
+- The battle was not played to the end.
+
 ## Evidence
+
+#### papergames.battleship-phone.board
+
+**Phone Battleship under way**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:27:51Z · [source](https://papergames.io/en/r/mbUbu7AJw)
+
+Battleship on a phone shows one grid at a time at nearly full width, with names, score and clocks in one row above it and weapon buttons below. A floating video ad covers part of the weapon row.
+
+![Phone Battleship under way](../../../docs/competitive-intelligence/images/papergames-bcf4dea76585d0eb.webp)
+
+#### papergames.battleship-phone.entry
+
+**Phone Battleship page**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:27:29Z · [source](https://papergames.io/en/battleship)
+
+The Battleship page on a phone: a one-line goal, then full-width buttons for a friend, the robot, a tournament and an online game, two of them with a gear for settings. The ranking below is masked.
+
+![Phone Battleship page](../../../docs/competitive-intelligence/images/papergames-bfc4398c7fa76a26.webp)
+
+#### papergames.board-look-desktop.dark-board
+
+**Board after switching to dark mode**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:10:20Z · [source](https://papergames.io/en/r/LU5Gr1mUT)
+
+The same game after dark mode was switched on: page, board and empty holes are dark, and the opponent discs change from dark blue to red so that they stay visible; the visitor keeps the green discs.
+
+![Board after switching to dark mode](../../../docs/competitive-intelligence/images/papergames-4c50680f3c5ce192.webp)
+
+#### papergames.board-look-desktop.options
+
+**Options over a running game**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:10:15Z · [source](https://papergames.io/en/r/LU5Gr1mUT)
+
+The gear below the board opens the site settings over the running game: switches for sound, music, vibrations and dark mode and an entry for language. No choice of board or disc colours is offered, and the clock keeps running behind the dialog.
+
+![Options over a running game](../../../docs/competitive-intelligence/images/papergames-83e0a58ec1d6e211.webp)
+
+#### papergames.daily-solved-desktop.solved
+
+**Daily puzzle solved**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:26:23Z · [source](https://papergames.io/en/chess/play/daily)
+
+The solved dialog for the easy daily puzzle gives the official time, the number of mistakes, a comparison with other solvers of the day, the streak and best streak, and the time until the next puzzle, then buttons to rated puzzles, back to chess and the board. An ad fills the lower part.
+
+![Daily puzzle solved](../../../docs/competitive-intelligence/images/papergames-adfbe759ad1ffbd8.webp)
+
+**Limits.** The moves fit the puzzle of 22 December 2026 only; a replay on another day meets another puzzle.
+
+#### papergames.doc.app-store
+
+**App Store page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/papergames-io/id6532603630)
+
+Languages, coin packs, requirements, missing accessibility declaration and review themes.
+
+#### papergames.doc.battleship
+
+**Battleship rules page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/battleship)
+
+Five ships of 5, 4, 3, 3 and 2 cells placed at random, another shot after a hit, gift cells and four weapons.
+
+#### papergames.doc.changelog
+
+**Changelog**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/changelog)
+
+Dated versions with keyboard shortcuts, PGN export, replay, badges, named robots, puzzles, languages and reconnect fixes.
+
+#### papergames.doc.chess
+
+**Chess page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/chess)
+
+Rules, set-up, openings and tips for beginners, clocks from three to sixty minutes, spectating and daily ranking.
+
+#### papergames.doc.connect4
+
+**Connect 4 rules page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/connect4)
+
+Board sizes, rules, robot opponents and tips under the game buttons.
+
+#### papergames.doc.daily
+
+**Daily chess puzzle page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/chess/daily-puzzle)
+
+Three levels for one date, one attempt each, mistakes counted and a percentile against other solvers.
+
+#### papergames.doc.elo
+
+**Rating help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/docs/elo-rank/)
+
+Glicko-2 rating that starts at 1500 and is shown as Elo.
+
+#### papergames.doc.guide-connect4
+
+**Connect 4 game guides**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/docs/game-guides/connect4/)
+
+Basic, advanced and play-with-a-friend guides for Connect 4.
+
+#### papergames.doc.moderation
+
+**Content moderation policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/blog/content-moderation-policy)
+
+Who may chat, automatic checks, reporting with categories, blocking and human review within four hours.
+
+#### papergames.doc.plus
+
+**Plus plan page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/pricing/plus)
+
+Ad removal for both players at 9.95 dollars a month or 69 dollars a year.
+
+#### papergames.doc.privacy
+
+**Privacy policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/blog/privacy-policy)
+
+What is public on a profile, sign-in methods, notifications and advertising.
+
+#### papergames.doc.puzzles
+
+**Chess puzzles page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/chess/puzzles)
+
+Puzzle rating, five difficulty bands, fifteen themes, retry and solution, daily levels, mistakes and percentile.
+
+#### papergames.doc.tournaments
+
+**Private tournament help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://papergames.io/en/pricing/gruppo)
+
+Leaderboard, round robin, single and double elimination, points and the free four-player limit.
 
 #### papergames.friend-connect-four.board
 
 **Two-guest board**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:28:58Z · [source](https://papergames.io/en/r/2xm56yH74/687)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T03:58:34Z · [source](https://papergames.io/en/r/wMdKOnhgC/816)
 
 Two guests seated: names, avatars, level badges, match score and per-player clocks above an empty 7 by 6 board, Abort game below, an emoji button and a free text box.
 
-Image withheld (sha256 `05c8eec120bd`)
+![Two-guest board](../../../docs/competitive-intelligence/images/papergames-817c4be433c4d859.webp)
 
 #### papergames.friend-connect-four.join
 
 **Invited player's first screen**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:28:47Z · [source](https://papergames.io/en/r/2xm56yH74/687)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T03:58:23Z · [source](https://papergames.io/en/r/wMdKOnhgC/816)
 
 Invited guest opening the link: a line naming the inviter, the secret code already filled from the link and one Play button; a nickname is asked next.
 
-Image withheld (sha256 `a98efc112d0e`)
+![Invited player's first screen](../../../docs/competitive-intelligence/images/papergames-d6ad21ae19a14826.webp)
 
 #### papergames.friend-connect-four.reactions
 
 **Reaction tray**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:29:02Z · [source](https://papergames.io/en/r/2xm56yH74/687)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T03:58:37Z · [source](https://papergames.io/en/r/wMdKOnhgC/816)
 
 Reaction tray opened from the emoji button showing six free preset emojis (wave, thumbs up, cool, wink, crying, sleepy) beside the free text field.
 
-Image withheld (sha256 `d6370b8e753f`)
+![Reaction tray](../../../docs/competitive-intelligence/images/papergames-5676ddeddbdbcce9.webp)
 
 #### papergames.friend-connect-four.rematch
 
 **Rematch**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:29:39Z · [source](https://papergames.io/en/r/2xm56yH74)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T03:59:13Z · [source](https://papergames.io/en/r/wMdKOnhgC)
 
 Rematch in the same room: match score kept at 0-1, level badges updated, empty board with a ghost disc and highlighted column under the pointer.
 
-Image withheld (sha256 `dbafe0650a66`)
+![Rematch](../../../docs/competitive-intelligence/images/papergames-25abb3d812f11186.webp)
 
 #### papergames.friend-connect-four.result
 
 **Result card**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:29:31Z · [source](https://papergames.io/en/r/2xm56yH74)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T03:59:05Z · [source](https://papergames.io/en/r/wMdKOnhgC)
 
 Result card that replaces the board a few seconds after the win: an ad-removal upsell naming both players, level bar, coin reward, Play again and a Leave room button counting down.
 
-Image withheld (sha256 `bef162aeb30c`)
+![Result card](../../../docs/competitive-intelligence/images/papergames-4a0315c8c8978827.webp)
 
 #### papergames.friend-connect-four.share
 
 **Friend link and QR code**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:28:41Z · [source](https://papergames.io/en/r/2xm56yH74)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T03:58:17Z · [source](https://papergames.io/en/r/wMdKOnhgC)
 
 Friend room for the host: a share link ending in a numeric code and a QR code, with side, centre, bottom and floating video ads around them.
 
-Image withheld (sha256 `d3ea143fca74`)
+![Friend link and QR code](../../../docs/competitive-intelligence/images/papergames-f3158b160fc7f9d0.webp)
 
 #### papergames.friend-connect-four.winning-line
 
 **Winning line**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-21T23:20:02Z · [source](https://papergames.io/en/r/2xm56yH74)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T03:58:58Z · [source](https://papergames.io/en/r/wMdKOnhgC)
 
 Finished game: the four winning discs carry star marks and the match score reads 0-1 while the board is still shown.
 
-Image withheld (sha256 `4fb3a260b69b`)
+![Winning line](../../../docs/competitive-intelligence/images/papergames-b9d1b16110756e89.webp)
+
+#### papergames.friend-phone.board
+
+**Friend game on a phone**
+
+web-mobile · 390×844 · anonymous · friend · browser-automation · 2026-12-22T04:37:17Z · [source](https://papergames.io/en/r/NHNH71pV5/101)
+
+Friend game on a phone at the start: names, avatars, score and clocks in one row, a board as wide as the screen, Abort game, settings and an emoji button at the bottom.
+
+![Friend game on a phone](../../../docs/competitive-intelligence/images/papergames-be9a29b07e2cbdbe.webp)
+
+#### papergames.friend-phone.finish
+
+**Phone result card appearing**
+
+web-mobile · 390×844 · anonymous · host · browser-automation · 2026-12-22T04:37:38Z · [source](https://papergames.io/en/r/NHNH71pV5)
+
+About a second after the winning disc the board is already gone on the phone: ad-removal offer, level bar, Play again and Leave room counting from thirty.
+
+![Phone result card appearing](../../../docs/competitive-intelligence/images/papergames-bfc45532d432d920.webp)
+
+#### papergames.friend-phone.result
+
+**Phone result card**
+
+web-mobile · 390×844 · anonymous · host · browser-automation · 2026-12-22T04:37:45Z · [source](https://papergames.io/en/r/NHNH71pV5)
+
+Phone result card a few seconds later: level 2, a reward of 1,000 coins and 15 points, Play again and Leave room at twenty-three seconds, with a floating video ad below.
+
+![Phone result card](../../../docs/competitive-intelligence/images/papergames-d55b546f144caf9c.webp)
+
+#### papergames.friend-recovery-desktop.away
+
+**Player view while the opponent is away**
+
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:36:23Z · [source](https://papergames.io/en/r/eH2_yUGuu/178)
+
+Friend view six seconds after the host went to the home page: board, chat and the running host clock look the same as before, and no words say that the host has left.
+
+![Player view while the opponent is away](../../../docs/competitive-intelligence/images/papergames-75913838fd09c98b.webp)
+
+#### papergames.friend-recovery-desktop.chat
+
+**Free text chat**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:35:55Z · [source](https://papergames.io/en/r/eH2_yUGuu)
+
+Host view before the first move: a message from the friend with its time stands in the chat column beside the board, above a floating video ad that covers the text box.
+
+![Free text chat](../../../docs/competitive-intelligence/images/papergames-d5c7fe01b761cee9.webp)
+
+#### papergames.friend-recovery-desktop.friends
+
+**Friends page of a guest**
+
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:36:45Z · [source](https://papergames.io/en/friends)
+
+Friends page of a guest: a card saying there are no pending invitations and one saying there are no friends yet, with a suggestion but no button to invite.
+
+![Friends page of a guest](../../../docs/competitive-intelligence/images/papergames-07eaa3dc4d9bb020.webp)
+
+#### papergames.friend-recovery-desktop.history
+
+**Match history of a guest**
+
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:36:39Z · [source](https://papergames.io/en/match-history)
+
+History page of a guest: a table with both nicknames rated 1500, the result, the game, the number of games, date and time, and page controls.
+
+![Match history of a guest](../../../docs/competitive-intelligence/images/papergames-86b53d121236bcd4.webp)
+
+#### papergames.friend-recovery-desktop.reloaded
+
+**Host after a reload**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:36:14Z · [source](https://papergames.io/en/r/eH2_yUGuu)
+
+Host view after opening the room address again: the four discs, both clocks and the score are back and a ghost disc shows the aimed column, but the chat column is empty.
+
+![Host after a reload](../../../docs/competitive-intelligence/images/papergames-0faaf91039b84de8.webp)
+
+#### papergames.friend-recovery-desktop.resigned
+
+**After resigning a friend game**
+
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:36:33Z · [source](https://papergames.io/en/connect4)
+
+After resigning, the friend is on the Connect 4 page: a level mark, a record of no wins, one loss and no draws, a coin balance and shop offers. The ranking is masked. There is no result card.
+
+![After resigning a friend game](../../../docs/competitive-intelligence/images/papergames-0a53fa2b6ef6f7c2.webp)
 
 #### papergames.owner.battleship-menu-mobile
 
@@ -628,7 +1619,7 @@ web-mobile · 390×844 · anonymous · player · owner-capture · 2026-11-30 · 
 
 Phone Battleship page: one-line goal, friend and robot buttons each with a settings gear, tournament button, a prominent random-opponent button, then a ranked list, with a video ad and banner over its lower part.
 
-![battleship menu mobile](../../../docs/ui-inspo/papergames-battleship-menu-mobile.png)
+![battleship menu mobile](../../../docs/competitive-intelligence/images/papergames-7ef876308866b09b.webp)
 
 #### papergames.owner.chess-menu-mobile
 
@@ -638,7 +1629,7 @@ web-mobile · 390×844 · anonymous · player · owner-capture · 2026-11-30 · 
 
 Phone chess page: friend, robot, tournament and puzzle buttons above a filled green random-opponent button, followed by a numbered ranking list with flags and online dots.
 
-![chess menu mobile](../../../docs/ui-inspo/papergames-chess-menu-mobile.png)
+![chess menu mobile](../../../docs/competitive-intelligence/images/papergames-2e0322d1734aec96.webp)
 
 #### papergames.owner.connect-four-menu-desktop
 
@@ -648,7 +1639,7 @@ web-desktop · 1280×800 · anonymous · player · owner-capture · 2026-11-30 �
 
 Desktop Connect 4 page: side navigation, four stacked entry buttons with friend and robot gears, a ranking list, app store badges and a floating video ad.
 
-![connect four menu desktop](../../../docs/ui-inspo/papergames-connect-four-menu-desktop.png)
+![connect four menu desktop](../../../docs/competitive-intelligence/images/papergames-880bd23930f23ec4.webp)
 
 #### papergames.owner.connect-four-menu-mobile
 
@@ -658,7 +1649,7 @@ web-mobile · 390×844 · anonymous · player · owner-capture · 2026-11-30 · 
 
 Phone Connect 4 page covered by a nickname dialog asking who the visitor is, with a Continue button disabled until a name is typed.
 
-![connect four menu mobile](../../../docs/ui-inspo/papergames-connect-four-menu-mobile.png)
+![connect four menu mobile](../../../docs/competitive-intelligence/images/papergames-7a3a66861adcb9fb.webp)
 
 #### papergames.owner.home-desktop
 
@@ -668,224 +1659,422 @@ web-desktop · 1280×800 · anonymous · player · owner-capture · 2026-11-30 �
 
 Desktop catalog: left navigation with shop, tournaments, pricing and a game list beside large game tiles with drawn previews, plus a banner and floating video ad.
 
-![home desktop](../../../docs/ui-inspo/papergames-home-desktop.png)
+![home desktop](../../../docs/competitive-intelligence/images/papergames-3e3cd271d78aef84.webp)
 
 #### papergames.phone.board
 
 **Phone board**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:30:14Z · [source](https://papergames.io/en/r/uCuIX8OP8)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T03:59:47Z · [source](https://papergames.io/en/r/MUovINGL2)
 
 Phone Connect 4 game: board spans the width, clocks and score in one header row, Resign, settings and emoji at the bottom, and a floating video ad below the board.
 
-Image withheld (sha256 `bf509b30e619`)
+![Phone board](../../../docs/competitive-intelligence/images/papergames-f92395f79701fa47.webp)
 
 #### papergames.phone.chess-board
 
 **Phone chess board**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:30:29Z · [source](https://papergames.io/en/r/okpjNOi8k)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:00:02Z · [source](https://papergames.io/en/r/7MgQbrHOd)
 
 Phone chess: the board uses the full width with a floating video ad directly below it, its close button touching the bottom rank.
 
-Image withheld (sha256 `33f4b0c0c92c`)
+![Phone chess board](../../../docs/competitive-intelligence/images/papergames-78ad952fa211550e.webp)
 
 #### papergames.phone.game-home
 
 **Phone game page**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:29:51Z · [source](https://papergames.io/en/connect4)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T03:59:25Z · [source](https://papergames.io/en/connect4)
 
 Phone Connect 4 page: entry buttons fill the width; the ranking below is masked.
 
-Image withheld (sha256 `c30acf8595d5`)
+![Phone game page](../../../docs/competitive-intelligence/images/papergames-56449e4d994ce558.webp)
 
 #### papergames.phone.home
 
 **Phone catalog**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:29:46Z · [source](https://papergames.io/en/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T03:59:20Z · [source](https://papergames.io/en/)
 
 Phone catalog: two-column game tiles under a menu button, with a floating video ad and bottom banner covering part of the grid.
 
-Image withheld (sha256 `70da9380c1da`)
+![Phone catalog](../../../docs/competitive-intelligence/images/papergames-731f6151f87ba47f.webp)
+
+#### papergames.puzzles-desktop.daily
+
+**The daily puzzle**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:46:27Z · [source](https://papergames.io/en/chess/daily-puzzle)
+
+Daily puzzle page: a preview board, the date with an Easy level menu and a Play button, and a button for rated puzzles. The text says one attempt per date and keep your streak. A tall ad covers the right edge of the text.
+
+![The daily puzzle](../../../docs/competitive-intelligence/images/papergames-ecaafc58841a7665.webp)
+
+#### papergames.puzzles-desktop.rated
+
+**A rated puzzle**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:45:38Z · [source](https://papergames.io/en/chess/play/puzzles)
+
+A rated chess puzzle for a guest: puzzle rating 1000 with a question mark, a turned board with the last move shaded, and the line Your turn, win a knight. Tall ads stand on both sides and one below.
+
+![A rated puzzle](../../../docs/competitive-intelligence/images/papergames-79fb6063a878255e.webp)
+
+#### papergames.register-desktop.form
+
+**Registration form**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:11:15Z · [source](https://papergames.io/en/)
+
+The registration dialog asks for a display name, an email address and a password plus agreement to the terms, with a link for existing accounts and buttons for Google and Facebook below. Nothing was filled in or sent.
+
+![Registration form](../../../docs/competitive-intelligence/images/papergames-bb7cc5d8027142cf.webp)
 
 #### papergames.robot-battleship.fleet
 
 **Fleet at game start**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:30:49Z · [source](https://papergames.io/en/r/xbxVreJy2)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:00:22Z · [source](https://papergames.io/en/r/nQrxljXCl)
 
 Battleship against the robot begins with the fleet already placed: two boards, an attack banner and four weapon buttons with remaining counts; no placement step was shown.
 
-Image withheld (sha256 `15102a550f31`)
+![Fleet at game start](../../../docs/competitive-intelligence/images/papergames-5ec2cb212f4f6df2.webp)
 
 #### papergames.robot-battleship.shots
 
 **Shooting phase**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:31:22Z · [source](https://papergames.io/en/r/xbxVreJy2)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:00:55Z · [source](https://papergames.io/en/r/nQrxljXCl)
 
 After several shots: misses marked as dots on both boards, a red question mark on a target cell, weapon counts below and the clocks running.
 
-Image withheld (sha256 `170563c3163f`)
+![Shooting phase](../../../docs/competitive-intelligence/images/papergames-11acc32327ac1e89.webp)
 
 #### papergames.robot-chess.mid-game
 
 **Chess in progress**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:32:27Z · [source](https://papergames.io/en/r/QFSv7TWlf)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:01:58Z · [source](https://papergames.io/en/r/IpnSIQE24)
 
 Chess middlegame: captured material and point difference above the board, last move tinted, Resign button and an ad on every side.
 
-Image withheld (sha256 `c8282882ae5a`)
+![Chess in progress](../../../docs/competitive-intelligence/images/papergames-c9bb987950ac9ac6.webp)
 
 #### papergames.robot-chess.resign
 
 **Resign confirmation**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:32:30Z · [source](https://papergames.io/en/r/QFSv7TWlf)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:02Z · [source](https://papergames.io/en/r/IpnSIQE24)
 
 Resign confirmation over the chess board with Cancel and Resign.
 
-Image withheld (sha256 `27accd1371d0`)
+![Resign confirmation](../../../docs/competitive-intelligence/images/papergames-d765c37587776ff4.webp)
 
 #### papergames.robot-chess.result
 
 **Chess result**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:32:37Z · [source](https://papergames.io/en/chess)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:08Z · [source](https://papergames.io/en/chess)
 
 After confirming resignation the guest is back on the chess page, where Game progress shows a level and a 0 wins, 1 loss, 0 draws record.
 
-Image withheld (sha256 `50d042cc7222`)
+![Chess result](../../../docs/competitive-intelligence/images/papergames-eb40ff106956e7f0.webp)
 
 #### papergames.robot-chess.start
 
 **Chess start**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:31:42Z · [source](https://papergames.io/en/r/QFSv7TWlf)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:01:15Z · [source](https://papergames.io/en/r/IpnSIQE24)
 
-Chess against the robot at the start, guest playing black with the board flipped, last move squares tinted, per-player elapsed seconds and Abort game.
+Chess against the robot at the start, with the guest at the bottom of the board (the side is drawn at random each game), letters and numbers inside the edge squares, per-player elapsed seconds and Abort game.
 
-Image withheld (sha256 `0a260712bc44`)
+![Chess start](../../../docs/competitive-intelligence/images/papergames-cf4c17cb2bb6f81e.webp)
 
 #### papergames.robot-connect-four.mid-game
 
 **Robot game in progress**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:13Z · [source](https://papergames.io/en/r/UFJHB_AbU)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:42Z · [source](https://papergames.io/en/r/7cwwEPvua)
 
 Several turns in: the last move has a dot, the hovered column is shaded with a ghost disc where it would land, and Abort game has become Resign.
 
-Image withheld (sha256 `9875d2cb7a16`)
+![Robot game in progress](../../../docs/competitive-intelligence/images/papergames-631f0c6ffc5129b5.webp)
 
 #### papergames.robot-connect-four.nickname
 
 **Nickname prompt**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:32:48Z · [source](https://papergames.io/en/connect4)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:17Z · [source](https://papergames.io/en/connect4)
 
 Nickname dialog that appears on the first press of a play button; a name is the only thing asked before the game starts.
 
-Image withheld (sha256 `4fb0703bdfd9`)
+![Nickname prompt](../../../docs/competitive-intelligence/images/papergames-7b979f91a5922e73.webp)
 
 #### papergames.robot-connect-four.resign
 
 **Resign control**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:17Z · [source](https://papergames.io/en/r/UFJHB_AbU)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:46Z · [source](https://papergames.io/en/r/7cwwEPvua)
 
 Confirmation dialog after pressing Resign, with Cancel and a red Resign button.
 
-Image withheld (sha256 `0f05a36378fb`)
+![Resign control](../../../docs/competitive-intelligence/images/papergames-c8f8abcbf57df452.webp)
 
 #### papergames.robot-connect-four.start
 
 **Robot game start**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:32:56Z · [source](https://papergames.io/en/r/UFJHB_AbU)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:25Z · [source](https://papergames.io/en/r/7cwwEPvua)
 
 Robot game just started: the robot opponent named Paper Man, four-minute clocks, its first disc marked with a dot and an Abort game button.
 
-Image withheld (sha256 `c6b0f96da350`)
+![Robot game start](../../../docs/competitive-intelligence/images/papergames-0738d0dfddf10e53.webp)
+
+#### papergames.settings-desktop.dark
+
+**Dark mode**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:45:11Z · [source](https://papergames.io/en/)
+
+The same dialog a second after switching on dark mode: navigation, dialog and page are dark blue and grey while the game pictures keep their light backgrounds.
+
+![Dark mode](../../../docs/competitive-intelligence/images/papergames-c4e0d6b3adc3cad8.webp)
+
+#### papergames.settings-desktop.login
+
+**Login dialog**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:44:59Z · [source](https://papergames.io/en/)
+
+Login dialog with email, password and a forgotten-password link, a register link, and buttons for Google, Facebook and Discord. Behind it the home grid shows thirteen games.
+
+![Login dialog](../../../docs/competitive-intelligence/images/papergames-a5447a483a38bc4b.webp)
+
+#### papergames.settings-desktop.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:45:17Z · [source](https://papergames.io/en/connect4/no-such-page)
+
+Unknown address inside the normal navigation: a friendly line that the page cannot be found and a suggestion to play a game, above an empty area with ads.
+
+![Unknown address](../../../docs/competitive-intelligence/images/papergames-5d87a23154ef4bdc.webp)
+
+#### papergames.settings-desktop.settings
+
+**Site settings**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:45:08Z · [source](https://papergames.io/en/)
+
+Site settings dialog with switches for sound, music, vibrations and dark mode and an entry for language. Only dark mode is off for a new visitor.
+
+![Site settings](../../../docs/competitive-intelligence/images/papergames-4be4c6063cd00dea.webp)
+
+#### papergames.spectate-desktop.kept
+
+**Players after the watcher left**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:27:21Z · [source](https://papergames.io/en/r/PV8uwjbrR)
+
+The view of the first seated guest a moment later: the game goes on with both clocks and the same discs, and nothing on the screen told the two players that somebody had been watching or has left.
+
+![Players after the watcher left](../../../docs/competitive-intelligence/images/papergames-2172e4a3cafcb248.webp)
+
+#### papergames.spectate-desktop.left
+
+**After the watcher presses Resign**
+
+web-desktop · 1280×800 · anonymous · fan · browser-automation · 2026-12-22T07:27:22Z · [source](https://papergames.io/en/connect4)
+
+The watcher pressed Resign and was taken out to the Connect 4 page without a question; the game of the two seated guests was not ended by it.
+
+![After the watcher presses Resign](../../../docs/competitive-intelligence/images/papergames-e3e0259718447af2.webp)
+
+#### papergames.spectate-desktop.live
+
+**A third guest watches live**
+
+web-desktop · 1280×800 · anonymous · fan · browser-automation · 2026-12-22T07:27:17Z · [source](https://papergames.io/en/r/PV8uwjbrR/994)
+
+A third guest opened the invitation link of a full friend room and landed straight on the running game: both nicknames, score and clocks above the board and discs appearing as the two guests play. There is no chat, no emoji button and no sign of watching, and a Resign button stands below as if this were a player.
+
+![A third guest watches live](../../../docs/competitive-intelligence/images/papergames-fe536fa39429dd55.webp)
+
+**Limits.** All three people in the room were guests of this research.
+
+#### papergames.store.6532603630.screen-1
+
+**App home with games and shop offers**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Phone app home: framed tiles for Battleship, Tic Tac Toe, Connect 4, Gomoku and Chess, a tile asking for a rating, a one-hour point booster for 9,000 coins and emojis at 790 to 900 coins. Bell and gear are at the top.
+
+![App home with games and shop offers](../../../docs/competitive-intelligence/images/papergames-a9b0c3a35d9080c1.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-2
+
+**Chess against a robot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Chess against a robot in progress on a phone: seconds counting up for each side, last move tinted, letters and numbers inside the edge squares.
+
+![Chess against a robot](../../../docs/competitive-intelligence/images/papergames-f40e4d45fb1db4b4.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-3
+
+**Connect 4 win on a phone**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+A finished Connect 4 game: four winning discs carry stars, the match score is 1-0 and both clocks have stopped near 3:43 and 3:53.
+
+![Connect 4 win on a phone](../../../docs/competitive-intelligence/images/papergames-33a8895342f65af1.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-4
+
+**Gomoku win on a phone**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+A won game of gomoku: stars on the winning stones and a match score of 0-1 in the header.
+
+![Gomoku win on a phone](../../../docs/competitive-intelligence/images/papergames-6c2ed2f6a8434d8a.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-5
+
+**Tic-tac-toe with clocks**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Tic-tac-toe in play with a clock for each player and the match score between the avatars.
+
+![Tic-tac-toe with clocks](../../../docs/competitive-intelligence/images/papergames-fcf074dd3511bb1e.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-6
+
+**Battleship attack on a phone**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Battleship attack phase: a red banner tells the player to attack, sunk ships carry skulls, a question mark marks a gift cell and four weapon buttons show what is left.
+
+![Battleship attack on a phone](../../../docs/competitive-intelligence/images/papergames-afd1f98348d77f6f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-7
+
+**Emoji shop**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Emoji shop: a grid of faces, some with a note sign for sound, priced at 9,990 coins or marked as bought, with a balance of 7,050 coins.
+
+![Emoji shop](../../../docs/competitive-intelligence/images/papergames-188286671c1c82da.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### papergames.store.6532603630.screen-8
+
+**Chess page with rating and rank**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:50Z · [source](https://apps.apple.com/us/app/id6532603630)
+
+Chess page of a signed-in player: rating 1771 with a small chart and a gain of 12, a level 36 badge, rank 1413, friend, robot and play online buttons and a daily leaderboard with a countdown.
+
+![Chess page with rating and rank](../../../docs/competitive-intelligence/images/papergames-64047ae2c4b401c6.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### papergames.surfaces.custom
 
 **Custom options**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:33Z · [source](https://papergames.io/en/connect4)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:00Z · [source](https://papergames.io/en/connect4)
 
 Custom options: board size, time per turn, minutes per player and custom time control selectors.
 
-Image withheld (sha256 `6a64f7392e80`)
+![Custom options](../../../docs/competitive-intelligence/images/papergames-c3533bbf3b66fadd.webp)
 
 #### papergames.surfaces.game-home
 
 **Game page and leaderboard**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:24Z · [source](https://papergames.io/en/connect4)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:52Z · [source](https://papergames.io/en/connect4)
 
 Connect 4 page for a fresh visitor: four entry buttons and a login link; the ranking area is masked.
 
-Image withheld (sha256 `029992aadcfe`)
+![Game page and leaderboard](../../../docs/competitive-intelligence/images/papergames-d534e946870ad290.webp)
 
 #### papergames.surfaces.pricing
 
 **Pricing page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:54Z · [source](https://papergames.io/en/pricing/gruppo)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:19Z · [source](https://papergames.io/en/pricing/gruppo)
 
 Pricing link opens a sales page for Gruppo, the team tournament product, pitched at online meetings, with a Start playing now button and no price on this first screen.
 
-Image withheld (sha256 `93b4212d925f`)
+![Pricing page](../../../docs/competitive-intelligence/images/papergames-dbcde1d465a4ae6f.webp)
 
 #### papergames.surfaces.pricing-lower
 
 **Pricing details**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:57Z · [source](https://papergames.io/en/pricing/gruppo)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:22Z · [source](https://papergames.io/en/pricing/gruppo)
 
-Lower sales page: a picture of the tournament mode menu explaining leaderboard and single elimination modes, followed by a testimonial.
+Lower sales page: a picture of the tournament mode menu explaining double elimination with a maximum of 256 players, followed by a testimonial.
 
-Image withheld (sha256 `df1d266058e6`)
+![Pricing details](../../../docs/competitive-intelligence/images/papergames-6bf5f759f89fdcd2.webp)
 
 #### papergames.surfaces.puzzles
 
 **Chess puzzles**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:34:17Z · [source](https://papergames.io/en/chess/puzzles)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:41Z · [source](https://papergames.io/en/chess/puzzles)
 
 Chess puzzles page: puzzle rating, a daily puzzle in three difficulties with a streak, rated puzzle button and five difficulty bands by rating range.
 
-Image withheld (sha256 `e9f9611a47b2`)
+![Chess puzzles](../../../docs/competitive-intelligence/images/papergames-f2ad6c50057cb81a.webp)
 
 #### papergames.surfaces.settings
 
-**Friend game settings**
+**Robot game settings**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:29Z · [source](https://papergames.io/en/connect4)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:02:56Z · [source](https://papergames.io/en/connect4)
 
-Settings dialog before a game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line.
+Settings dialog before a robot game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line.
 
-Image withheld (sha256 `3df49e392f4c`)
+![Robot game settings](../../../docs/competitive-intelligence/images/papergames-62c6582b7d8fb68e.webp)
 
 #### papergames.surfaces.shop
 
 **Shop**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:34:04Z · [source](https://papergames.io/en/shop)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:29Z · [source](https://papergames.io/en/shop)
 
 Shop with four categories: coins, monster avatars, emojis and boosters.
 
-Image withheld (sha256 `fa9b0ad87596`)
+![Shop](../../../docs/competitive-intelligence/images/papergames-5d561587ba9534a6.webp)
 
 #### papergames.surfaces.tournament
 
 **Tournament creation**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:33:46Z · [source](https://papergames.io/en/t/create-tournament)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:03:11Z · [source](https://papergames.io/en/t/create-tournament)
 
 Private tournament form without login: suggested names, game chips, board sizes, Leaderboard or Bracket mode, a live preview card with best of 3, 4 minutes, up to 256 players and a setup progress bar.
 
-Image withheld (sha256 `d781014b77d4`)
+![Tournament creation](../../../docs/competitive-intelligence/images/papergames-8eb411e487fb28d7.webp)

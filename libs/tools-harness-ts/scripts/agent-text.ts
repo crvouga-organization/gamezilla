@@ -22,7 +22,7 @@ const FORBIDDEN_DIRS: readonly RegExp[] = [
 ];
 
 const ALLOWED_DOCS_ASSET =
-  /^docs\/(?:ui-inspo\/[^/]+\.(?:png|mov)|competitive-intelligence\/images\/[^/]+\.webp)$/;
+  /^docs\/competitive-intelligence\/images\/[^/]+\.(?:webp|mp4)$/;
 
 const GENERATED_DOC =
   /^docs\/competitive-intelligence\/(?:(?:rivals|games)\/)?[A-Z0-9_]+\.md$/;
@@ -51,6 +51,10 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
 };
 
 const AUDIT_DATA = new Set([
+  'docs/audits/architecture/contracts.json',
+  'docs/audits/billing-monetization-coverage.json',
+  'docs/audits/player-parity.json',
+  'docs/audits/production-readiness.json',
   'docs/audits/bdd/verify.ts',
   'docs/audits/bdd/verify-io.ts',
   'docs/audits/bdd/verify-repairs.ts',

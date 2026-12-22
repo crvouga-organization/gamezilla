@@ -4,66 +4,60 @@
 
 [Index](INDEX.md)
 
-| Rival | Games | Relevance | Quality | Popularity | Innovation | Observations | Flows | Evidence | Access |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Chess.com](rivals/CHESS_COM.md) | chess | 5 | 5 | 5 | 5 | 75 | 10 | 103 | manual-only |
-| [Flow Free](rivals/FLOW_FREE.md) | numberlink | 5 | 5 | 5 | 3 | 20 | 3 | 11 | allowed |
-| [Lichess](rivals/LICHESS.md) | chess | 5 | 5 | 5 | 4 | 63 | 8 | 77 | manual-only |
-| [Sokoban Online](rivals/SOKOBAN_ONLINE.md) | sokoban | 5 | 5 | 2 | 4 | 26 | 4 | 20 | allowed |
-| [Barricade](rivals/BARRICADE.md) | quoridor | 5 | 4 | 2 | 4 | 18 | 1 | 4 | manual-only |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | chess, connect-four, battleship, quoridor, hearts | 5 | 4 | 5 | 4 | 27 | 3 | 26 | allowed |
-| [CardGames.io](rivals/CARDGAMES_IO.md) | hearts, chess, battleship | 5 | 4 | 5 | 2 | 30 | 3 | 21 | allowed |
-| [Curve Fever Pro](rivals/CURVE_FEVER.md) | light-cycles | 5 | 4 | 4 | 4 | 19 | 3 | 23 | allowed |
-| [Quoridor Online (playquoridor.online)](rivals/PLAYQUORIDOR_ONLINE.md) | quoridor | 5 | 4 | 2 | 4 | 14 | 2 | 12 | allowed |
-| [Woogles](rivals/WOOGLES.md) | word-tiles | 5 | 4 | 3 | 4 | 37 | 4 | 39 | allowed |
-| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | word-tiles | 5 | 4 | 5 | 3 | 20 | 0 | 3 | allowed |
-| [papergames.io](rivals/PAPERGAMES.md) | chess, connect-four, battleship | 5 | 3 | 4 | 3 | 44 | 4 | 34 | allowed |
-| [Colonist](rivals/COLONIST.md) |  | 4 | 5 | 4 | 4 | 12 | 1 | 7 | allowed |
-| [Battleship (battleship-game.org)](rivals/BATTLESHIP_GAME_ORG.md) | battleship | 4 | 4 | 3 | 2 | 9 | 1 | 7 | allowed |
-| [Battleships.io](rivals/BATTLESHIPS_IO.md) | battleship | 4 | 4 | 2 | 5 | 8 | 1 | 7 | allowed |
-| [BuddyBoardGames](rivals/BUDDY_BOARD_GAMES.md) | connect-four, battleship, chess | 4 | 4 | 3 | 3 | 0 | 0 | 0 | manual-only |
-| [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | numberlink | 4 | 4 | 5 | 4 | 10 | 0 | 2 | manual-only |
-| [Plato](rivals/PLATO.md) | chess, connect-four, battleship, hearts | 4 | 4 | 4 | 4 | 20 | 2 | 12 | allowed |
-| [Trickster Cards](rivals/TRICKSTER_CARDS.md) | hearts | 4 | 4 | 3 | 3 | 20 | 1 | 12 | allowed |
-| [Armagetron Advanced](rivals/ARMAGETRON.md) | light-cycles | 4 | 3 | 2 | 3 | 15 | 1 | 7 | allowed |
-| [PlayStrategy](rivals/PLAYSTRATEGY.md) | chess, connect-four | 4 | 3 | 2 | 3 | 27 | 4 | 32 | allowed |
-| [Powerline.io](rivals/POWERLINE.md) | light-cycles | 4 | 3 | 3 | 3 | 19 | 1 | 8 | allowed |
-| [Quoridor AI (gorisanson)](rivals/QUORIDOR_AI.md) | quoridor | 4 | 3 | 2 | 2 | 9 | 1 | 8 | allowed |
-| [World of Card Games](rivals/WORLD_OF_CARD_GAMES.md) | hearts | 4 | 3 | 3 | 2 | 16 | 2 | 10 | allowed |
-| [WebRTC Pong (mitxela)](rivals/MITXELA_PONG.md) | pong | 4 | 2 | 1 | 4 | 12 | 1 | 5 | allowed |
-| [PlayOK](rivals/PLAYOK.md) | chess, hearts | 4 | 2 | 4 | 1 | 10 | 1 | 8 | allowed |
-| [sokoban.info](rivals/SOKOBAN_INFO.md) | sokoban | 4 | 2 | 3 | 2 | 13 | 2 | 13 | allowed |
-| [GeoGuessr](rivals/GEOGUESSR.md) |  | 3 | 5 | 5 | 4 | 8 | 1 | 5 | allowed |
-| [NYT Games](rivals/NYT_GAMES.md) | word-tiles | 3 | 5 | 5 | 4 | 17 | 0 | 3 | manual-only |
-| [CrazyGames](rivals/CRAZYGAMES.md) | chess, connect-four, battleship, pong | 3 | 4 | 5 | 3 | 14 | 2 | 12 | allowed |
-| [PlayingCards.io](rivals/PLAYING_CARDS_IO.md) | hearts | 3 | 4 | 3 | 4 | 18 | 2 | 13 | allowed |
-| [Poki](rivals/POKI.md) | chess, connect-four, battleship, pong | 3 | 4 | 5 | 2 | 15 | 2 | 9 | allowed |
-| [skribbl.io](rivals/SKRIBBL.md) |  | 3 | 4 | 5 | 3 | 19 | 2 | 11 | allowed |
-| [ChessTempo](rivals/CHESSTEMPO.md) | chess | 3 | 3 | 3 | 3 | 7 | 0 | 1 | manual-only |
-| [PongGame.org](rivals/PONGGAME_ORG.md) | pong | 3 | 3 | 3 | 1 | 14 | 2 | 12 | allowed |
-| [puzz.link](rivals/PUZZ_LINK.md) | numberlink | 3 | 3 | 2 | 3 | 13 | 3 | 18 | allowed |
-| [PyChess](rivals/PYCHESS.md) | chess | 3 | 3 | 2 | 3 | 27 | 3 | 27 | allowed |
-| [Internet Scrabble Club](rivals/INTERNET_SCRABBLE_CLUB.md) | word-tiles | 3 | 2 | 3 | 1 | 18 | 1 | 10 | allowed |
-| [Lexulous](rivals/LEXULOUS.md) | word-tiles | 3 | 2 | 3 | 2 | 18 | 1 | 7 | allowed |
-| [Connect 4 Solver](rivals/CONNECT_FOUR_SOLVER.md) | connect-four | 2 | 3 | 2 | 4 | 15 | 2 | 11 | allowed |
-| [Lidraughts](rivals/LIDRAUGHTS.md) |  | 2 | 3 | 2 | 2 | 26 | 4 | 31 | allowed |
-| [netgames.io](rivals/NETGAMES.md) |  | 2 | 3 | 2 | 3 | 14 | 1 | 9 | allowed |
-| [Tabletopia](rivals/TABLETOPIA.md) | chess, quoridor | 2 | 3 | 3 | 2 | 8 | 1 | 5 | allowed |
-| [Unblock Me](rivals/UNBLOCK_ME.md) | sokoban | 2 | 3 | 4 | 2 | 10 | 1 | 4 | allowed |
-| [247 Hearts](rivals/HEARTS_247.md) | hearts | 2 | 2 | 3 | 1 | 13 | 1 | 10 | allowed |
-| [Battleship Online](rivals/BATTLESHIP_ONLINE.md) | battleship | 2 | 1 | 2 | 1 | 8 | 1 | 7 | allowed |
+Most used first. Audience is US App Store ratings, Android downloads and the Tranco rank of the website, where known. The rank of Discord, LinkedIn and the New York Times covers the whole site.
+
+| Rival | Games | Store ratings | Android downloads | Site rank | Relevance | Quality | Popularity | Innovation | Observations | Flows | Evidence | Access |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | chess, connect-four, battleship, quoridor, hearts |  |  | 6,531 | 5 | 4 | 5 | 4 | 69 | 4 | 39 | allowed |
+| [CardGames.io](rivals/CARDGAMES_IO.md) | hearts, chess, battleship | 52,294 |  | 1,358 | 5 | 4 | 5 | 2 | 104 | 12 | 63 | allowed |
+| [Chess.com](rivals/CHESS_COM.md) | chess | 1,002,254 |  | 718 | 5 | 5 | 5 | 5 | 86 | 16 | 125 | manual-only |
+| [Flow Free](rivals/FLOW_FREE.md) | numberlink | 411,592 | 100,000,000 |  | 5 | 5 | 5 | 3 | 35 | 4 | 20 | allowed |
+| [Lichess](rivals/LICHESS.md) | chess | 983 |  | 1,115 | 5 | 5 | 5 | 4 | 86 | 12 | 125 | manual-only |
+| [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | word-tiles | 252,430 | 1,000,000 | 169 | 5 | 4 | 5 | 4 | 80 | 3 | 17 | manual-only |
+| [Scrabble GO](rivals/SCRABBLE_GO.md) | word-tiles | 319,054 | 10,000,000 |  | 5 | 3 | 5 | 3 | 86 | 6 | 133 | allowed |
+| [Sea Battle 2](rivals/SEA_BATTLE_2.md) | battleship | 5,849 | 50,000,000 |  | 5 | 4 | 5 | 4 | 37 | 1 | 9 | allowed |
+| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | word-tiles | 755,233 | 10,000,000 |  | 5 | 4 | 5 | 3 | 87 | 4 | 78 | allowed |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | chess | 3,620,785 |  | 184 | 4 | 4 | 5 | 5 | 44 | 1 | 30 | allowed |
+| [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | numberlink |  |  | 17 | 4 | 4 | 5 | 4 | 28 | 1 | 8 | manual-only |
+| [Plato](rivals/PLATO.md) | chess, connect-four, battleship, hearts | 289,812 |  | 86,189 | 4 | 4 | 5 | 4 | 63 | 2 | 31 | allowed |
+| [PlayOK](rivals/PLAYOK.md) | chess, hearts |  |  | 19,429 | 4 | 2 | 5 | 1 | 86 | 6 | 24 | allowed |
+| [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | chess, battleship, pong | 447,125 | 100,000,000 |  | 4 | 3 | 5 | 2 | 36 | 1 | 12 | manual-only |
+| [CrazyGames](rivals/CRAZYGAMES.md) | chess, connect-four, battleship, pong | 30,066 |  | 1,030 | 3 | 4 | 5 | 3 | 97 | 6 | 47 | allowed |
+| [GeoGuessr](rivals/GEOGUESSR.md) |  | 32,145 |  | 11,772 | 3 | 5 | 5 | 4 | 53 | 5 | 45 | allowed |
+| [NYT Games](rivals/NYT_GAMES.md) |  | 305,174 |  | 169 | 3 | 5 | 5 | 4 | 56 | 2 | 17 | manual-only |
+| [Poki](rivals/POKI.md) | chess, connect-four, battleship, pong |  |  | 866 | 3 | 4 | 5 | 2 | 108 | 10 | 42 | allowed |
+| [skribbl.io](rivals/SKRIBBL.md) |  |  |  | 18,278 | 3 | 4 | 5 | 3 | 63 | 4 | 21 | allowed |
+| [Unblock Me](rivals/UNBLOCK_ME.md) | sokoban | 42,127 | 50,000,000 |  | 2 | 3 | 5 | 2 | 30 | 2 | 18 | allowed |
+| [Fleet Battle](rivals/FLEET_BATTLE.md) | battleship | 14,247 | 10,000,000 |  | 5 | 4 | 4 | 4 | 77 | 8 | 38 | allowed |
+| [GamePigeon](rivals/GAME_PIGEON.md) | chess, connect-four, battleship | 234,599 |  |  | 5 | 4 | 4 | 5 | 38 | 1 | 17 | allowed |
+| [Classic Words](rivals/CLASSIC_WORDS.md) | word-tiles | 125,894 | 10,000,000 |  | 4 | 3 | 4 | 2 | 86 | 1 | 9 | allowed |
+| [Colonist](rivals/COLONIST.md) |  | 4,481 |  | 43,276 | 4 | 5 | 4 | 4 | 56 | 3 | 33 | allowed |
+| [Dot Knot](rivals/DOT_KNOT.md) | numberlink | 77,143 | 10,000,000 |  | 4 | 3 | 4 | 3 | 31 | 1 | 11 | allowed |
+| [Dot Link](rivals/DOT_LINK.md) | numberlink | 125,422 | 10,000,000 |  | 4 | 3 | 4 | 2 | 23 | 1 | 11 | manual-only |
+| [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md) | chess | 27,444 | 10,000,000 |  | 4 | 5 | 4 | 5 | 32 | 3 | 12 | allowed |
+| [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md) | connect-four | 116,473 | 1,000,000 |  | 4 | 3 | 4 | 2 | 34 | 1 | 11 | allowed |
+| [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md) | hearts | 245,115 | 1,000,000 |  | 4 | 3 | 4 | 2 | 28 | 1 | 8 | allowed |
+| [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md) | hearts | 105,371 | 1,000,000 |  | 4 | 4 | 4 | 3 | 36 | 2 | 17 | allowed |
+| [Hearts+](rivals/HEARTS_PLUS.md) | hearts | 96,170 |  |  | 4 | 3 | 4 | 2 | 42 | 2 | 10 | allowed |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md) | pong | 38,399 | 10,000,000 |  | 4 | 4 | 4 | 4 | 46 | 2 | 16 | allowed |
+| [Wordfeud](rivals/WORDFEUD.md) | word-tiles | 18,486 | 10,000,000 | 118,514 | 4 | 3 | 4 | 2 | 86 | 2 | 11 | allowed |
+| [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | chess | 209,436 | 5,000,000 |  | 3 | 2 | 4 | 1 | 35 | 2 | 12 | allowed |
+| [Chess Universe](rivals/CHESS_UNIVERSE.md) | chess | 6,904 | 10,000,000 |  | 3 | 3 | 4 | 4 | 41 | 2 | 15 | allowed |
+| [Real Chess 3D](rivals/REAL_CHESS_3D.md) | chess | 164,932 | 10,000,000 |  | 3 | 3 | 4 | 2 | 33 | 2 | 13 | allowed |
+| [Connect Balls](rivals/CONNECT_BALLS.md) | numberlink | 144,441 | 10,000,000 |  | 2 | 3 | 4 | 2 | 19 | 1 | 10 | allowed |
+| [papergames.io](rivals/PAPERGAMES.md) | chess, connect-four, battleship | 465 |  | 188,605 | 5 | 3 | 3 | 3 | 97 | 11 | 79 | allowed |
 
 ## Coverage by game
 
 | Game | Registered | Studied | Undecided store candidates |
 | --- | --- | --- | --- |
-| chess | 14 | 13 | [Chess ∙](https://apps.apple.com/us/app/chess/id311395856), [Real Chess 3D](https://apps.apple.com/us/app/real-chess-3d/id1351939098), [Chess - Offline Board Game](https://apps.apple.com/us/app/chess-offline-board-game/id1591188795), [Chess Prime 3D - Play & Learn](https://apps.apple.com/us/app/chess-prime-3d-play-learn/id990477277) |
-| connect-four | 8 | 7 | [2 Player Games : Offline Games](https://apps.apple.com/us/app/2-player-games-offline-games/id1465731199), [Four In A Row - Classic Games](https://apps.apple.com/us/app/four-in-a-row-classic-games/id604921715), [4 in a Row Classic Connect](https://apps.apple.com/us/app/4-in-a-row-classic-connect/id1106220562), [Four In A Row Connect](https://apps.apple.com/us/app/four-in-a-row-connect/id1531533468) |
-| battleship | 10 | 9 | [Fleet Battle: Sea Battle PvP](https://apps.apple.com/us/app/fleet-battle-sea-battle-pvp/id904275738), [Sea Battle Board Game](https://apps.apple.com/us/app/sea-battle-board-game/id1202820233), [Sea Battle 2](https://apps.apple.com/us/app/sea-battle-2/id913173849), [BATTLESHIP](https://apps.apple.com/us/app/battleship/id1336026283) |
-| numberlink | 3 | 3 | [Connect Balls - Line Puzzle -](https://apps.apple.com/us/app/connect-balls-line-puzzle/id1626781939), [Dot Link - Connect the Dots](https://apps.apple.com/us/app/dot-link-connect-the-dots/id6444312485), [Dot Knot - Line & Color Puzzle](https://apps.apple.com/us/app/dot-knot-line-color-puzzle/id1044534198), [Color Flow 3D](https://apps.apple.com/us/app/color-flow-3d/id1506390987) |
-| sokoban | 3 | 3 |  |
-| quoridor | 5 | 5 |  |
-| word-tiles | 5 | 5 | [Scrabble® GO – Fun with Words!](https://apps.apple.com/us/app/scrabble-go-fun-with-words/id1215933788), [NYT Crossplay: Word Games](https://apps.apple.com/us/app/nyt-crossplay-word-games/id6615086509), [Classic Words (solo word game)](https://apps.apple.com/us/app/classic-words-solo-word-game/id670587290), [Classic Words With Friends](https://apps.apple.com/us/app/classic-words-with-friends/id321916506) |
-| hearts | 8 | 8 | [Hearts - Card Game Classic](https://apps.apple.com/us/app/hearts-card-game-classic/id1357131935), [Hearts: Card Game](https://apps.apple.com/us/app/hearts-card-game/id1466297045), [Hearts+](https://apps.apple.com/us/app/hearts/id398890666), [Hearts ∙](https://apps.apple.com/us/app/hearts/id326299304) |
-| pong | 4 | 4 | [Pong Party 3D](https://apps.apple.com/us/app/pong-party-3d/id1487602320), [Ping Pong Fury: Table Tennis](https://apps.apple.com/us/app/ping-pong-fury-table-tennis/id1484641433), [Ping Pong - Watch Retro Game](https://apps.apple.com/us/app/ping-pong-watch-retro-game/id1042612318) |
-| light-cycles | 3 | 3 |  |
+| chess | 16 | 16 |  |
+| connect-four | 7 | 7 |  |
+| battleship | 10 | 10 |  |
+| numberlink | 5 | 5 |  |
+| sokoban | 1 | 1 |  |
+| quoridor | 1 | 1 |  |
+| word-tiles | 5 | 5 |  |
+| hearts | 7 | 7 |  |
+| pong | 4 | 4 |  |
+| light-cycles | 0 | 0 |  |
