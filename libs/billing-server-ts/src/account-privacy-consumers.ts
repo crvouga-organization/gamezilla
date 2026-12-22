@@ -1,4 +1,7 @@
-import { closeAccountMembership } from '@libs/billing-shared-ts/account-privacy';
+import {
+  closeAccountCheckouts,
+  closeAccountMembership,
+} from '@libs/billing-shared-ts/account-privacy';
 import {
   eraseExpiredPaymentEvidence,
   paymentRetentionEnded,
@@ -6,7 +9,10 @@ import {
 import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
 import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import type {
+  OutboxConsumerCtx,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { settleDeletedAccountPayments } from './settle-deleted-payments';
@@ -40,6 +46,37 @@ function warnIfStoreManaged(
   );
 }
 
+/** The checkout was paid before it could be closed, so end what it started. */
+async function closeMembershipPaidLate(
+  ctx: OutboxConsumerCtx,
+  paid: {
+    readonly accountId: string;
+    readonly provider: string;
+    readonly customerId: string;
+    readonly confirmedAt: string;
+    readonly subscriptionId: string;
+  }
+): Promise<void> {
+  const { accountId, provider, customerId, subscriptionId } = paid;
+  const id = `${provider}:${subscriptionId}`;
+  const closed = await ctx.tx.run(
+    sql`INSERT INTO billing_account_closures (id, account_id, provider, subscription_id, customer_id, confirmed_at, cancellation_status) VALUES (${id}, ${accountId}, ${provider}, ${subscriptionId}, ${customerId}, ${paid.confirmedAt}, ${'pending'}) ON CONFLICT (provider, subscription_id) DO NOTHING`
+  );
+  if (closed.changes === 0) return;
+  await new Outbox({
+    tx: ctx.tx,
+    env: { now: () => new Date(ctx.clock.now()), createId: ctx.createId },
+  }).send({
+    id: ctx.createId(),
+    message: closeAccountMembership({
+      accountId,
+      provider,
+      subscriptionId,
+      customerId,
+    }),
+  });
+}
+
 export function registerBillingPrivacyConsumers(
   registry: OutboxConsumerRegistry,
   providers: MembershipProviders | null,
@@ -51,6 +88,23 @@ export function registerBillingPrivacyConsumers(
     on: paymentRetentionEnded,
     handler: async (ctx) => {
       await eraseExpiredPaymentEvidence(ctx.tx, ctx.clock.now());
+    },
+  });
+  registry.register({
+    id: 'billing-close-deleted-checkouts',
+    on: closeAccountCheckouts,
+    handler: async (ctx, payload) => {
+      const provider = providers?.byId.get(payload.provider);
+      if (provider === undefined)
+        throw new Error(
+          'The membership provider is unavailable; open checkouts can still be paid.'
+        );
+      const live = await provider.closeCheckouts(payload.customerId);
+      if (live === null) return;
+      await closeMembershipPaidLate(ctx, {
+        ...payload,
+        subscriptionId: live.subscriptionId,
+      });
     },
   });
   registry.register({
