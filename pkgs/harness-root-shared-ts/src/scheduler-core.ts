@@ -151,6 +151,7 @@ async function fireOneDue(ctx: DrainContext): Promise<boolean> {
 const BURST_LIMIT = 10_000;
 const MAX_WALL_SPINS_BEFORE_ADVANCE = 512;
 const MAX_LOOP_ROUNDS = 10_000_000;
+const TURNS_BEFORE_GIVING_UP = 8;
 const QUIESCENT_ROUNDS_REQUIRED = 3;
 
 async function fireDueTasks(ctx: DrainContext): Promise<number> {
@@ -338,8 +339,7 @@ async function predRound(budget: PredBudget): Promise<boolean | undefined> {
     if (await pred()) return true;
     return undefined;
   }
-  if (ctx.heap.length === 0) return await pred();
-  advanceToNextDue(ctx.heap, ctx.clock);
+  if (ctx.heap.length > 0) advanceToNextDue(ctx.heap, ctx.clock);
   return undefined;
 }
 
@@ -361,10 +361,18 @@ export async function runUntilPred(args: {
     start: ctx.clock.now(),
     steps: 0,
   };
+  let turnsWithoutWork = 0;
   for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
-    if (!(ctx.heap.length > 0 || inFlightPending(ctx))) return await pred();
-    const outcome = await predRound(budget);
-    if (outcome !== undefined) return outcome;
+    if (ctx.heap.length > 0 || inFlightPending(ctx)) {
+      turnsWithoutWork = 0;
+      const outcome = await predRound(budget);
+      if (outcome !== undefined) return outcome;
+      continue;
+    }
+    if (await pred()) return true;
+    if (turnsWithoutWork === TURNS_BEFORE_GIVING_UP) return false;
+    turnsWithoutWork += 1;
+    await waitQuiescence();
   }
   throw roundsExhausted('runUntil');
 }

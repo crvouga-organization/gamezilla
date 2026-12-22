@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createVirtualClock } from '@pkgs/harness-root-shared-ts/clock';
+import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import { createRngInternal } from '@pkgs/harness-root-shared-ts/rng';
 import { createScheduler } from '@pkgs/harness-root-shared-ts/scheduler';
 import { createVirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler-api';
@@ -86,6 +87,18 @@ describe('Scheduler contract: runUntil and seeded choice', () => {
     const ok = await sched.runUntil(() => done, { maxVirtualMs: 10_000 });
     expect(ok).toBe(true);
     expect(scheduledAt).toBe(0);
+  });
+
+  test('runUntil waits for work that needs no timer, and still says no when nothing comes', async () => {
+    const sched = createScheduler(createVirtualClock(0));
+    let done = false;
+    const closing = async (): Promise<void> => {
+      for (let turn = 0; turn < 3; turn += 1) await waitQuiescence();
+      done = true;
+    };
+    void closing();
+    expect(await sched.runUntil(() => done)).toBe(true);
+    expect(await sched.runUntil(() => false)).toBe(false);
   });
 });
 
