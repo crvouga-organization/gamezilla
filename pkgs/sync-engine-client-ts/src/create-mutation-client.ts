@@ -377,6 +377,7 @@ type QueuedTurn = {
 function createMutationTurnQueue() {
   const foreground: QueuedTurn[] = [];
   const automatic: QueuedTurn[] = [];
+  let activeCount = 0;
   let tail: Promise<unknown> = Promise.resolve();
   const runHead = (): Promise<void> | undefined =>
     (foreground.shift() ?? automatic.shift())?.run();
@@ -387,11 +388,28 @@ function createMutationTurnQueue() {
       work: () => Promise<T>
     ): Promise<T> {
       return new Promise<T>((resolve, reject) => {
-        const lane = priority === 'foreground' ? foreground : automatic;
-        lane.push({
-          run: () => Promise.resolve().then(work).then(resolve, reject),
-        });
-        tail = tail.then(runHead);
+        const isFirst = activeCount === 0;
+        activeCount += 1;
+        const runTurn = (): Promise<void> =>
+          Promise.resolve()
+            .then(work)
+            .then(
+              (value) => {
+                activeCount -= 1;
+                resolve(value);
+              },
+              (error) => {
+                activeCount -= 1;
+                reject(error);
+              }
+            );
+        if (isFirst) {
+          tail = tail.then(runTurn);
+        } else {
+          const lane = priority === 'foreground' ? foreground : automatic;
+          lane.push({ run: runTurn });
+          tail = tail.then(runHead);
+        }
       });
     },
     drain(): Promise<void> {
