@@ -2,6 +2,7 @@ import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/explorator
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { OUTBOX_TARGET, outboxTarget } from '../src/outbox-target';
@@ -88,6 +89,27 @@ const stopsAtABadEvent: OutboxParts = {
   },
 };
 
+const takingItsLeaseBack = (tx: SqlClient): SqlClient => ({
+  ...tx,
+  query: async (query) => {
+    if (query.sql.includes('SET updated_at = updated_at')) {
+      const [id, attempts, claimedUntil] = query.values;
+      await tx.run(
+        sql`UPDATE outbox_deliveries SET attempts = ${attempts}, processed_at = ${null}, claimed_until = ${claimedUntil} WHERE id = ${id}`
+      );
+    }
+    return tx.query(query);
+  },
+});
+
+const goesOnWithoutItsLease = drainingWith(({ db }) => ({
+  db: {
+    ...db,
+    transaction: (work, mode) =>
+      db.transaction((tx) => work(takingItsLeaseBack(tx)), mode),
+  },
+}));
+
 const defect = (
   name: string,
   breaks: string,
@@ -127,5 +149,10 @@ export const OUTBOX_DEFECTS: readonly KnownDefect[] = [
     givesUpOnABadEvent
   ),
   defect('forgets-a-consumer', 'every-event-is-delivered', forgetsAConsumer),
+  defect(
+    'goes-on-without-its-lease',
+    'an-effect-happens-once',
+    goesOnWithoutItsLease
+  ),
   defect('stops-at-a-bad-event', 'a-bad-event-stops-nobody', stopsAtABadEvent),
 ];

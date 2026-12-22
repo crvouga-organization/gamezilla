@@ -11,6 +11,7 @@ import {
   defineOutboxPassOn,
   OutboxConsumerRegistry,
 } from '@pkgs/outbox-shared-ts/define-consumer';
+import { OUTBOX_DELIVERY_LEASE_MS } from '@pkgs/outbox-shared-ts/delivery-claim';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { runOutboxDrainRound } from '@pkgs/outbox-shared-ts/drain-round';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
@@ -244,7 +245,8 @@ async function drain(
   scope: {
     readonly eventIds?: readonly string[];
     readonly reconcileSinceMs?: number;
-  }
+  },
+  beforeDelivery: () => Promise<void> = async () => undefined
 ): Promise<void> {
   const { ports, parts } = world;
   await (parts.drainWith ?? drainOutbox)({
@@ -253,6 +255,10 @@ async function drain(
     createId: ports.createId,
     registry: consumersOf(world),
     limit: BATCH,
+    observePhase: async (phase, run) => {
+      if (phase === 'outbox-commit') await beforeDelivery();
+      return run();
+    },
     ...scope,
   });
 }
@@ -322,7 +328,16 @@ export function sendOrder(
   );
 }
 
-export function runRound(world: OutboxWorld, worker: number): void {
+type Watching = {
+  readonly beforeDelivery?: () => Promise<void>;
+  readonly ended?: () => void;
+};
+
+export function runRound(
+  world: OutboxWorld,
+  worker: number,
+  { beforeDelivery, ended }: Watching = {}
+): void {
   const { ports, tally } = world;
   const { clock } = ports;
   onWorker(
@@ -334,14 +349,42 @@ export function runRound(world: OutboxWorld, worker: number): void {
         { db, clock, createId: ports.createId, registry },
         async ({ reconcileSinceMs }) => {
           await syncOutboxSubscriptions(db, { clock, registry });
-          await drain(world, db, { reconcileSinceMs });
+          await drain(world, db, { reconcileSinceMs }, beforeDelivery);
         }
       );
     },
     () => {
       tally.rounds += 1;
+      ended?.();
     }
   );
+}
+
+export const TAKEOVERS = ['begun', 'finished'] as const;
+
+export function standStill(
+  world: OutboxWorld,
+  worker: number,
+  other: number,
+  takeover: (typeof TAKEOVERS)[number]
+): void {
+  const { promise: canGoOn, resolve: goOn } = Promise.withResolvers<void>();
+  const deliveries = { held: 0 };
+  const takeOver = (): void =>
+    runRound(world, other, {
+      beforeDelivery: async () => {
+        if (takeover === 'begun') goOn();
+      },
+      ended: goOn,
+    });
+  runRound(world, worker, {
+    beforeDelivery: () => {
+      deliveries.held += 1;
+      if (deliveries.held === 1)
+        world.ports.timers.setTimeout(takeOver, OUTBOX_DELIVERY_LEASE_MS + 1);
+      return canGoOn;
+    },
+  });
 }
 
 type Stored = {
