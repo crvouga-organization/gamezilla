@@ -12,6 +12,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
+import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -119,7 +120,9 @@ test('lobby account prompt stays inside the active panel below empty and listed 
 test('the games to play come before the spaces and share one scroll', async () => {
   await preloadSpacesList();
   const space = present(LOBBY_SPACES[0], 'a space to list');
-  mount(1, [space], undefined, () => <p>Games to play</p>);
+  mount(1, [space], undefined, () => (
+    <Heading purpose="section">Games to play</Heading>
+  ));
   const card = await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
   const games = screen.getByText('Games to play');
   expect(
