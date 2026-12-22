@@ -343,6 +343,32 @@ async function predRound(budget: PredBudget): Promise<boolean | undefined> {
   return undefined;
 }
 
+async function holdsSoon(pred: PredBudget['pred']): Promise<boolean> {
+  for (let turn = 0; turn < TURNS_BEFORE_GIVING_UP; turn++) {
+    await waitQuiescence();
+    if (await pred()) return true;
+  }
+  return false;
+}
+
+async function predRounds(budget: PredBudget): Promise<boolean> {
+  const { ctx, pred } = budget;
+  let turnsWithoutWork = 0;
+  for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
+    if (ctx.heap.length > 0 || inFlightPending(ctx)) {
+      turnsWithoutWork = 0;
+      const outcome = await predRound(budget);
+      if (outcome !== undefined) return outcome || (await holdsSoon(pred));
+      continue;
+    }
+    if (await pred()) return true;
+    if (turnsWithoutWork === TURNS_BEFORE_GIVING_UP) return false;
+    turnsWithoutWork += 1;
+    await waitQuiescence();
+  }
+  throw roundsExhausted('runUntil');
+}
+
 export async function runUntilPred(args: {
   readonly ctx: DrainContext;
   readonly pred: () => boolean | Promise<boolean>;
@@ -353,26 +379,12 @@ export async function runUntilPred(args: {
 }): Promise<boolean> {
   const { ctx, pred, opts } = args;
   if (await pred()) return true;
-  const budget: PredBudget = {
+  return predRounds({
     ctx,
     pred,
     maxSteps: opts?.maxSteps ?? 100_000,
     maxVirtualMs: opts?.maxVirtualMs ?? 86_400_000,
     start: ctx.clock.now(),
     steps: 0,
-  };
-  let turnsWithoutWork = 0;
-  for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
-    if (ctx.heap.length > 0 || inFlightPending(ctx)) {
-      turnsWithoutWork = 0;
-      const outcome = await predRound(budget);
-      if (outcome !== undefined) return outcome;
-      continue;
-    }
-    if (await pred()) return true;
-    if (turnsWithoutWork === TURNS_BEFORE_GIVING_UP) return false;
-    turnsWithoutWork += 1;
-    await waitQuiescence();
-  }
-  throw roundsExhausted('runUntil');
+  });
 }

@@ -89,17 +89,25 @@ describe('Scheduler contract: runUntil and seeded choice', () => {
     expect(scheduledAt).toBe(0);
   });
 
-  test('runUntil waits for work that needs no timer, and still says no when nothing comes', async () => {
-    const sched = createScheduler(createVirtualClock(0));
-    let done = false;
-    const closing = async (): Promise<void> => {
-      for (let turn = 0; turn < 3; turn += 1) await waitQuiescence();
-      done = true;
-    };
-    void closing();
-    expect(await sched.runUntil(() => done)).toBe(true);
-    expect(await sched.runUntil(() => false)).toBe(false);
-  });
+  test.each([
+    ['nothing else is due', null],
+    ['other timers use up the time', 2_000],
+  ])(
+    'runUntil waits for work that needs no timer while %s',
+    async (_name, every) => {
+      const sched = createScheduler(createVirtualClock(0));
+      if (every !== null) createTimers(sched).setInterval(noop, every);
+      let done = false;
+      const closing = async (): Promise<void> => {
+        for (let turn = 0; turn < 7; turn += 1) await waitQuiescence();
+        done = true;
+      };
+      void closing();
+      const limit = { maxVirtualMs: 5_000 };
+      expect(await sched.runUntil(() => done, limit)).toBe(true);
+      expect(await sched.runUntil(() => false, limit)).toBe(false);
+    }
+  );
 });
 
 describe('Scheduler contract: seeded choice and due times', () => {
