@@ -125,12 +125,17 @@ function playerWith(play: ContentPlay['play'] = () => undefined): ContentPlay {
 function mountDaily(
   player: ContentPlay,
   play: () => AttemptLibrary,
-  visibility?: ReturnType<typeof dailyVisibility>,
-  startMs = day(1) - 1,
-  daily = libraryDaily(),
-  shipped: Pick<typeof editions, 'documents' | 'revisions'> = editions
+  options: {
+    readonly visibility?: ReturnType<typeof dailyVisibility>;
+    readonly startMs?: number;
+    readonly daily?: ReturnType<typeof libraryDaily>;
+    readonly shipped?: Pick<typeof editions, 'documents' | 'revisions'>;
+  } = {}
 ) {
-  const { clock, timers } = createHarnessClock({ startMs });
+  const { visibility, daily = libraryDaily(), shipped = editions } = options;
+  const { clock, timers } = createHarnessClock({
+    startMs: options.startMs ?? day(1) - 1,
+  });
   const { data, context } = packFixture(gameId, game, play, () => ({
     ...shipped,
     drafts: [],
@@ -179,9 +184,7 @@ test('the daily card shows its number, result and run, and moves on at UTC midni
   const clock = mountDaily(
     playerWith((...args) => opened.push(args)),
     () => ({ attempts: [], positions: [], completions: [] }),
-    undefined,
-    undefined,
-    libraryDaily(rows, shared)
+    { daily: libraryDaily(rows, shared) }
   );
   const button = () => screen.getByTestId('content-daily-play');
   const share = () => screen.getByTestId('content-daily-share');
@@ -226,10 +229,7 @@ test('before a pack arrives the daily card keeps its place and cannot be played'
   mountDaily(
     playerWith(),
     () => ({ attempts: [], positions: [], completions: [] }),
-    undefined,
-    undefined,
-    libraryDaily(),
-    { documents: [], revisions: [] }
+    { shipped: { documents: [], revisions: [] } }
   );
   expect(screen.getByTestId('content-daily-challenge').textContent).toContain(
     "Getting today's puzzle…"
@@ -248,8 +248,7 @@ test('after a suspended or closed app skips midnight the pack preview and action
     mountDaily(
       playerWith((...args) => opened.push(args)),
       () => ({ attempts: [], positions: [], completions: [] }),
-      visibility,
-      now
+      { visibility, startMs: now }
     );
   const preview = () => screen.getByTestId('preview').textContent;
   const play = () => fireEvent.click(screen.getByTestId('content-daily-play'));
@@ -321,13 +320,10 @@ test('the daily announces a started try and its practice separately from its cou
   if (!pack || !one) throw new Error('missing daily challenge');
   const [play, update] = createSignal(savedBoard('start'));
   const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
-  const clock = mountDaily(
-    playerWith(),
-    play,
-    undefined,
-    day(1) - 61 * 60_000,
-    libraryDaily(rows)
-  );
+  const clock = mountDaily(playerWith(), play, {
+    startMs: day(1) - 61 * 60_000,
+    daily: libraryDaily(rows),
+  });
   const status = screen.getByRole('status');
   const card = screen.getByTestId('content-daily-challenge');
   const button = screen.getByTestId('content-daily-play');
@@ -426,8 +422,7 @@ test('a perfect score comes back for review after a week, only when allowed and 
       play: () => undefined,
     },
     () => practiceHistory('done', 3),
-    visibility,
-    day(5)
+    { visibility, startMs: day(5) }
   );
   const card = () => screen.queryByTestId('content-pack-practice');
   expect(card()).toBeNull();
