@@ -70,6 +70,7 @@ const FLEET_PRESENTATION: GamePresentation<JSX.Element> = {
 };
 
 export const HEARTS_ROUND = 'hearts:round-3';
+export const HEARTS_FINISHED = 'hearts:finished';
 
 const POINTS: Readonly<Record<GameSide, string>> = {
   white: '12',
@@ -91,7 +92,8 @@ const HEARTS_RULES: GameRules = {
   id: games.hearts,
   sides: GAME_SIDES,
   initial: () => HEARTS_ROUND,
-  recognizes: (position) => position === HEARTS_ROUND,
+  recognizes: (position) =>
+    position === HEARTS_ROUND || position === HEARTS_FINISHED,
   play: () => null,
   replay: () => HEARTS_ROUND,
   legal: () => [],
@@ -105,7 +107,10 @@ const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
   canFlip: false,
   Board: TableCentre,
   sideLabel: (side) => SEATS[side],
-  endingDescription: () => undefined,
+  endingDescription: (reason) =>
+    reason === 'target score'
+      ? 'The table reached its target. The lowest score wins.'
+      : undefined,
   endingLabel: String,
   cues: () => [],
   frame: {
@@ -114,7 +119,7 @@ const HEARTS_PRESENTATION: GamePresentation<JSX.Element> = {
     options: [],
     seats: {
       stat: (_position, side) => ({ label: 'Points', value: POINTS[side] }),
-      facts: () => ['3 cards'],
+      facts: (position) => (position === HEARTS_FINISHED ? [] : ['3 cards']),
       out: () => false,
     },
     createBoard: boardOnly(TableCentre),
