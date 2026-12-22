@@ -4,7 +4,6 @@ import {
   FINISHED_OUTCOMES,
   matchedOutcome,
   outcomeFits,
-  outcomesWonBy,
   winnersOf,
 } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
@@ -65,22 +64,4 @@ test('only a victory has winners and only a finished game has a result', () => {
     expect(isFinished(outcome)).toBe(false);
   for (const outcome of [...MALFORMED_OUTCOMES, 'ongoing', 'aborted', 'draw'])
     expect(winnersOf(outcome)).toEqual([]);
-});
-
-test('a side wins exactly the outcomes that name it', () => {
-  expect(outcomesWonBy('red').toSorted()).toEqual([
-    'black,red',
-    'black,red,blue',
-    'red',
-    'red,blue',
-    'white,black,red',
-    'white,red',
-    'white,red,blue',
-  ]);
-  for (const side of ['white', 'black', 'red', 'blue'] as const)
-    expect<string[]>(outcomesWonBy(side).toSorted()).toEqual(
-      FOUR_SEAT_OUTCOMES.filter((outcome) =>
-        outcome.split(',').includes(side)
-      ).toSorted()
-    );
 });

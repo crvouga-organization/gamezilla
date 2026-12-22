@@ -119,29 +119,30 @@ export function coreSocialActivitySql(
   return activityQuery(userId, flags);
 }
 
-export const FINISHED_GAME = sql`outcome IN (${join(FINISHED_OUTCOMES)}) AND deleted_at IS NULL`;
+export const FINISHED_GAME = sql`outcome IN (${join(FINISHED_OUTCOMES)})`;
 
 export function userMatchesSql(userId: string): Sql<unknown> {
   return sql`
     WITH user_matches AS (
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE white_id = ${userId} AND ${FINISHED_GAME}
+      WHERE white_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE black_id = ${userId} AND ${FINISHED_GAME}
+      WHERE black_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE red_id = ${userId} AND ${FINISHED_GAME}
+      WHERE red_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
-      WHERE blue_id = ${userId} AND ${FINISHED_GAME}
+      WHERE blue_id = ${userId} AND deleted_at IS NULL
     )
     SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
     FROM user_matches
+    WHERE ${FINISHED_GAME}
     ORDER BY created_at DESC, id ASC LIMIT 10
   `;
 }

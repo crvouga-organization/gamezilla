@@ -30,10 +30,6 @@ export function winnersOf(outcome: string): readonly GameSide[] {
   return GAME_SIDES.filter((side) => named.includes(side));
 }
 
-export function outcomesWonBy(side: GameSide): readonly FinishedOutcome[] {
-  return VICTORIES.filter((victory) => winnersOf(victory).includes(side));
-}
-
 export function outcomeFits(
   outcome: string,
   sides: readonly GameSide[]

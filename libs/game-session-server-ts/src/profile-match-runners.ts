@@ -82,26 +82,26 @@ const authorizeMatches = (ctx: QueryCtx, params: OwnParams) =>
 const authorizeStats = (ctx: QueryCtx, params: OwnParams) =>
   canViewUserMatchData(ctx, params, PERMISSION.profileViewStats);
 
-const FINISHED = sql`outcome IN (${join(FINISHED_OUTCOMES)}) AND deleted_at IS NULL`;
+const FINISHED = sql`outcome IN (${join(FINISHED_OUTCOMES)})`;
 
-function userFinishedGamesCte(viewer: string) {
+function userGamesCte(viewer: string) {
   return sql`
     user_games AS (
       SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE white_id = ${viewer} AND ${FINISHED}
+      WHERE white_id = ${viewer} AND deleted_at IS NULL
       UNION
       SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE black_id = ${viewer} AND ${FINISHED}
+      WHERE black_id = ${viewer} AND deleted_at IS NULL
       UNION
       SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE red_id = ${viewer} AND ${FINISHED}
+      WHERE red_id = ${viewer} AND deleted_at IS NULL
       UNION
       SELECT id, fen, time_control, outcome, created_at, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE blue_id = ${viewer} AND ${FINISHED}
+      WHERE blue_id = ${viewer} AND deleted_at IS NULL
     )
   `;
 }
@@ -138,10 +138,11 @@ function queryFinishedGames(
   userId: string
 ): Promise<readonly FinishedGameRow[]> {
   return db.query(sql`
-    WITH ${userFinishedGamesCte(userId)}
+    WITH ${userGamesCte(userId)}
     SELECT id, fen, time_control, outcome, created_at,
       white_id, black_id, red_id, blue_id
     FROM user_games
+    WHERE ${FINISHED}
     ORDER BY created_at DESC, id ASC
   `);
 }

@@ -1,5 +1,4 @@
 import { isFinished } from '@libs/game-matchmaking-shared-ts/game-state';
-import { outcomesWonBy } from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import {
   finishedMatchOf,
   matchResultFor,
@@ -22,7 +21,7 @@ import {
   type SocialPrivacySettings,
 } from '@libs/profile-shared-ts/social-types';
 import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   wireCount,
   wireInstant,
@@ -147,32 +146,27 @@ function userGamesCte(userId: string) {
     user_games AS (
       SELECT id, outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE white_id = ${userId} AND ${FINISHED_GAME}
+      WHERE white_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE black_id = ${userId} AND ${FINISHED_GAME}
+      WHERE black_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE red_id = ${userId} AND ${FINISHED_GAME}
+      WHERE red_id = ${userId} AND deleted_at IS NULL
       UNION
       SELECT id, outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
-      WHERE blue_id = ${userId} AND ${FINISHED_GAME}
+      WHERE blue_id = ${userId} AND deleted_at IS NULL
     )`;
 }
 
-const WON_AS_WHITE: readonly string[] = outcomesWonBy('white');
-const WON_AS_BLACK: readonly string[] = outcomesWonBy('black');
-const WON_AS_RED: readonly string[] = outcomesWonBy('red');
-const WON_AS_BLUE: readonly string[] = outcomesWonBy('blue');
-
 function winsSql(userId: string) {
-  return sql`SUM(CASE WHEN (white_id = ${userId} AND outcome IN (${join(WON_AS_WHITE)}))
-          OR (black_id = ${userId} AND outcome IN (${join(WON_AS_BLACK)}))
-          OR (red_id = ${userId} AND outcome IN (${join(WON_AS_RED)}))
-          OR (blue_id = ${userId} AND outcome IN (${join(WON_AS_BLUE)})) THEN 1 ELSE 0 END) AS wins`;
+  return sql`SUM(CASE WHEN (white_id = ${userId} AND outcome LIKE '%white%')
+          OR (black_id = ${userId} AND outcome LIKE '%black%')
+          OR (red_id = ${userId} AND outcome LIKE '%red%')
+          OR (blue_id = ${userId} AND outcome LIKE '%blue%') THEN 1 ELSE 0 END) AS wins`;
 }
 
 function matchTotalSql(userId: string) {
@@ -181,6 +175,7 @@ function matchTotalSql(userId: string) {
       SELECT COUNT(*) AS total,
         ${winsSql(userId)}
       FROM user_games
+      WHERE ${FINISHED_GAME}
     )`;
 }
 
@@ -261,7 +256,8 @@ async function loadMatchCounts(db: QueryDb, userId: string) {
     sql`WITH ${userGamesCte(userId)}
       SELECT COUNT(*) AS total,
         ${winsSql(userId)}
-      FROM user_games`
+      FROM user_games
+      WHERE ${FINISHED_GAME}`
   );
   return readMatchCounts(row);
 }

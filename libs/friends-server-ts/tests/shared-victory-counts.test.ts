@@ -4,6 +4,10 @@ import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-
 import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
 import { friendships } from '@libs/friends-shared-ts/friendships-query';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
+import {
+  FINISHED_OUTCOMES,
+  winnersOf,
+} from '@libs/game-matchmaking-shared-ts/matched-outcome';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
@@ -175,6 +179,28 @@ test.each([
     }
   }
 );
+
+test('every finished outcome is a win for exactly the people it names', async () => {
+  await using played = await openPlayedGames();
+  for (const outcome of FINISHED_OUTCOMES) {
+    await played.db.run(sql`DELETE FROM chess_multiplayer_games`);
+    await played.db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, created_at, white_id, black_id, red_id, blue_id, outcome)
+      VALUES ('one', '2026-12-01', 'white', 'black', 'red', 'blue', ${outcome})`);
+    const winners: readonly string[] = winnersOf(outcome);
+    for (const { person } of COUNTED) {
+      const { read } = readingAs(person, played.db);
+      expect(await read('userProfileView', { userId: person })).toMatchObject({
+        result: {
+          value: {
+            matchesCount: 1,
+            winsCount: winners.includes(person) ? 1 : 0,
+          },
+        },
+      });
+    }
+  }
+});
 
 test('a profile built from the rows a person already loaded counts the same shared victories', async () => {
   await using played = await openPlayedGames();
