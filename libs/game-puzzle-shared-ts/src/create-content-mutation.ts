@@ -54,6 +54,16 @@ function rememberDocument(
   );
 }
 
+const REUSED_CONTENT_ID = {
+  code: 'PUZZLE_CONTENT_ID_REUSED',
+  message: 'This draft identity is already used. Create a new draft.',
+} as const;
+
+export const REUSED_CONTENT_IDS = {
+  puzzle_content_documents_pkey: REUSED_CONTENT_ID,
+  puzzle_content_drafts_pkey: REUSED_CONTENT_ID,
+} as const;
+
 async function rejectReusedContentIdentity(
   ctx: ContentMutationCtx,
   existing: ContentDocument,
@@ -73,10 +83,7 @@ async function rejectReusedContentIdentity(
   ) {
     return;
   }
-  throw new MutationError(
-    'PUZZLE_CONTENT_ID_REUSED',
-    'This draft identity is already used. Create a new draft.'
-  );
+  throw new MutationError(REUSED_CONTENT_ID.code, REUSED_CONTENT_ID.message);
 }
 
 async function insertCreatedContent(
@@ -119,6 +126,7 @@ export const createPuzzleContentMutation = (
         body: contentBodySchema,
       })
       .strict(),
+    constraintErrors: REUSED_CONTENT_IDS,
     readAhead(tx, args) {
       void rememberDocument(tx, args.documentId);
     },

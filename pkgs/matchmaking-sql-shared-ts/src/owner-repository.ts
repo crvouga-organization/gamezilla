@@ -9,6 +9,7 @@ import type {
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { parseJsonValue } from './matchmaker-internals';
+import { RequestIdReusedError } from './request-identity';
 import { isRecord } from './wire-values';
 
 export type OwnerRow = {
@@ -101,10 +102,7 @@ export async function readReceipt<T>(
     WHERE owner_id = ${input.ownerId} AND request_id = ${input.requestId}`);
   const row = rows[0];
   if (row === undefined) return undefined;
-  assert.ok(
-    row.kind === kind,
-    'matchmaking: requestId belongs to a different command'
-  );
+  if (row.kind !== kind) throw new RequestIdReusedError();
   const result = parseJsonValue(row.result);
   assert.ok(
     isResult(result),
