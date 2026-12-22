@@ -8,7 +8,7 @@ import type { Ledger, Loss } from './work-ledger';
 
 export const TABS = 3;
 
-export type Rule =
+type Rule =
   | 'one worker'
   | 'saved'
   | 'erased'

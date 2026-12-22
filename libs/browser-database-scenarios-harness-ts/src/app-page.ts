@@ -113,7 +113,7 @@ async function readUntilCurrent(world: World, app: AppPage): Promise<void> {
   view.isReading = false;
 }
 
-export function refresh(world: World, app: AppPage): void {
+function refresh(world: World, app: AppPage): void {
   const { view } = app;
   view.isStale = true;
   if (view.isReading) return;

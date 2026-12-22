@@ -30,7 +30,7 @@ const BROWSER_NAMES = [
   'window',
 ] as const;
 
-export type BrowserGlobals = Partial<
+type BrowserGlobals = Partial<
   Readonly<Record<(typeof BROWSER_NAMES)[number], unknown>>
 > & { readonly own?: Readonly<Record<string, unknown>> };
 

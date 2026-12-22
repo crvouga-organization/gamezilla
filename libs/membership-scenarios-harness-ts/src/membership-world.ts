@@ -47,7 +47,7 @@ export type MembershipParts = {
   ) => MembershipServer;
 };
 
-export type CheckoutPage = {
+type CheckoutPage = {
   readonly account: string;
   readonly provider: string;
   readonly session: string;

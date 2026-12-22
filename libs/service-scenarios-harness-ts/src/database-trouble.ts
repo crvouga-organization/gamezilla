@@ -5,9 +5,9 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 
-export class DatabaseTrouble extends Error {}
+class DatabaseTrouble extends Error {}
 
-export type Trouble =
+type Trouble =
   | { readonly kind: 'statement-fails'; readonly at: number }
   | { readonly kind: 'answer-is-lost' };
 

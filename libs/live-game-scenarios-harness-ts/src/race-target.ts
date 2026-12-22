@@ -67,7 +67,7 @@ function observeRace(world: RaceWorld): Observation {
   };
 }
 
-export function raceSystemOf(name: string, parts: RaceParts = {}) {
+function raceSystemOf(name: string, parts: RaceParts = {}) {
   return defineSystem<RaceWorld>({
     name,
     runtimes: [ROOM_VIRTUAL_RUNTIME],

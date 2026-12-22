@@ -2,7 +2,7 @@ export const PEOPLE = ['alice', 'bob', 'carol', 'dan', 'erin'] as const;
 export const PLACES = ['phone', 'laptop'] as const;
 export const POOLS = [null, 'east', 'west'] as const;
 export const GROUP_SIZES = [2, 3] as const;
-export const GROWING = -1;
+const GROWING = -1;
 export const RANGES = [10, 50, 100, 400, GROWING] as const;
 export const RATINGS = [
   1000, 1010, 1050, 1051, 1060, 1100, 1200, 1400, 1401,

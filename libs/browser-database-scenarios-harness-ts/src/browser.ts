@@ -27,7 +27,7 @@ export type Tampering = {
   readonly endsWorkers: boolean;
 };
 
-export type BrowserTroubles = {
+type BrowserTroubles = {
   failingDatabaseWorkers: number;
   failingSharedWorkers: number;
   handlesLingerMs: number;

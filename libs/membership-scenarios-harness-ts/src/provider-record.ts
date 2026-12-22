@@ -15,7 +15,7 @@ export const PROVIDER_IDS = ['stripe', 'stripe-second'] as const;
 
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
-export type Standing =
+type Standing =
   | 'trialing'
   | 'active'
   | 'delinquent'
@@ -35,7 +35,7 @@ export type ProviderMembership = {
   readonly plan: string | null;
 };
 
-export type ProviderCharge = {
+type ProviderCharge = {
   readonly id: string;
   readonly provider: string;
   readonly customer: string;

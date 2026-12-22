@@ -10,7 +10,7 @@ export type ThreadHost = {
   readonly report: (error: unknown) => void;
 };
 
-export type ThreadTimers = Timers & {
+type ThreadTimers = Timers & {
   readonly alignTo: (ms: number) => void;
   readonly active: () => number;
 };

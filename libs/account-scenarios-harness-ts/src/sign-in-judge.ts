@@ -29,7 +29,7 @@ export type SignInRule =
   | 'trouble-fails-plainly'
   | 'answers-follow-the-rules';
 
-export type Breach = {
+type Breach = {
   readonly claim: string | null;
   readonly evidence: string;
 };
@@ -443,7 +443,7 @@ const JUDGES: readonly (readonly [SignInRule, Judge])[] = [
   ['question-in-time', questionInTime],
 ];
 
-export function report(
+function report(
   { broken }: Facts,
   rule: SignInRule,
   found: string | Breach
