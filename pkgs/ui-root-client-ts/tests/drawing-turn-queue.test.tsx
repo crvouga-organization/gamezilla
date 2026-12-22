@@ -33,18 +33,35 @@ function createControlledFramePort() {
   };
 }
 
-function DrawingSlot(props: { readonly id: string }) {
+function DrawingSlot(props: {
+  readonly id: string;
+  readonly onReady?: (() => void) | undefined;
+}) {
   const ready = useDrawingTurn();
-  return <span data-testid={props.id}>{ready() ? 'ready' : 'waiting'}</span>;
+  return (
+    <span data-testid={props.id}>
+      <Show when={ready()} fallback="waiting">
+        {(() => {
+          props.onReady?.();
+          return 'ready';
+        })()}
+      </Show>
+    </span>
+  );
 }
 
-test('useDrawingTurn releases at most one queued drawing per paint even when timers advance past 40ms', async () => {
+test('useDrawingTurn paces the next drawing 40ms after a slow drawing finishes instead of piling into one frame', () => {
   const time = createHarnessClock();
   const { frame, flushFrame, pendingFrames } = createControlledFramePort();
 
   const view = render(() => (
     <ClockProvider clock={time.clock} timers={time.timers} frame={frame}>
-      <DrawingSlot id="slot-1" />
+      <DrawingSlot
+        id="slot-1"
+        onReady={() => {
+          time.clock.advance(63);
+        }}
+      />
       <DrawingSlot id="slot-2" />
       <DrawingSlot id="slot-3" />
     </ClockProvider>
@@ -60,28 +77,25 @@ test('useDrawingTurn releases at most one queued drawing per paint even when tim
   expect(pendingFrames()).toBe(1);
 
   flushFrame(16);
-  time.clock.advance(200);
-  await Promise.resolve();
+  time.clock.advance(0);
   flush();
   expect(states()).toEqual(['ready', 'waiting', 'waiting']);
-  expect(pendingFrames()).toBe(1);
 
-  flushFrame(32);
-  time.clock.advance(200);
-  await Promise.resolve();
+  time.clock.advance(39);
+  flush();
+  expect(states()).toEqual(['ready', 'waiting', 'waiting']);
+
+  time.clock.advance(1);
   flush();
   expect(states()).toEqual(['ready', 'ready', 'waiting']);
-  expect(pendingFrames()).toBe(1);
 
-  flushFrame(48);
-  time.clock.advance(0);
-  await Promise.resolve();
+  time.clock.advance(40);
   flush();
   expect(states()).toEqual(['ready', 'ready', 'ready']);
   expect(pendingFrames()).toBe(0);
 });
 
-test('useDrawingTurn skips unmounted queued drawings and cancels frames when empty', async () => {
+test('useDrawingTurn skips unmounted queued drawings and cancels timers when empty', () => {
   const time = createHarnessClock();
   const { frame, flushFrame, pendingFrames } = createControlledFramePort();
   const [showAll, setShowAll] = createSignal(true);
@@ -103,12 +117,13 @@ test('useDrawingTurn skips unmounted queued drawings and cancels frames when emp
   flush();
   flushFrame(16);
   time.clock.advance(0);
-  await Promise.resolve();
   flush();
   expect(view.getByTestId('slot-a').textContent).toBe('ready');
   expect(view.getByTestId('slot-c').textContent).toBe('waiting');
 
   setShowAll(false);
+  flush();
+  time.clock.advance(200);
   flush();
   expect(pendingFrames()).toBe(0);
 });

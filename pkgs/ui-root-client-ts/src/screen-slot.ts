@@ -1,5 +1,4 @@
 import {
-  afterPaint,
   type FramePort,
   useOptionalFramePort,
   useOptionalTimers,
@@ -11,6 +10,7 @@ import {
   children,
   createMemo,
   createSignal,
+  flush,
   onCleanup,
 } from 'solid-js';
 
@@ -45,59 +45,70 @@ export function useStageReady(priority: 'immediate' | 'after-controls') {
   return ready;
 }
 
-const MAX_DRAWING_BATCH = 10_000;
+const DRAWING_SPACING_MS = 40;
 
 type Queue = (start: () => void) => () => void;
 
 const queues = new WeakMap<FramePort, Queue>();
 
-function waitForNextPaint(
-  frame: FramePort,
-  timers: Timers,
-  setStop: (stop: (() => void) | null) => void
-): Promise<boolean> {
-  return new Promise((resolve) => {
-    const cancel = afterPaint(frame, timers, () => {
-      setStop(null);
-      resolve(true);
-    });
-    setStop(() => {
-      cancel();
-      setStop(null);
-      resolve(false);
-    });
-  });
+function createPacedAlarm(timers: Timers, run: () => void) {
+  let handle: unknown;
+  let scheduled = false;
+  const clear = (): void => {
+    if (!scheduled) return;
+    timers.clearTimeout(handle);
+    handle = undefined;
+    scheduled = false;
+  };
+  return {
+    active: () => scheduled,
+    clear,
+    after(ms: number) {
+      clear();
+      scheduled = true;
+      handle = timers.setTimeout(() => {
+        handle = undefined;
+        scheduled = false;
+        run();
+      }, ms);
+    },
+  };
 }
 
 function createQueue(frame: FramePort, timers: Timers): Queue {
   const pending: (() => void)[] = [];
-  let running = false;
-  let stopWait: (() => void) | null = null;
-  const drain = async (): Promise<void> => {
-    running = true;
+  let frameRequest: number | null = null;
+  const pace = createPacedAlarm(timers, () => {
+    const next = pending.shift();
     try {
-      for (
-        let count = 0;
-        count < MAX_DRAWING_BATCH && pending.length > 0;
-        count++
-      ) {
-        const proceeded = await waitForNextPaint(frame, timers, (stop) => {
-          stopWait = stop;
-        });
-        if (!proceeded) return;
-        pending.shift()?.();
-      }
+      next?.();
+      flush();
     } finally {
-      running = false;
+      if (pending.length > 0 && !pace.active()) {
+        pace.after(DRAWING_SPACING_MS);
+      }
     }
+  });
+  const startIfIdle = (): void => {
+    if (frameRequest !== null || pace.active() || pending.length === 0) return;
+    frameRequest = frame.request(() => {
+      frameRequest = null;
+      if (pending.length > 0) pace.after(0);
+    });
   };
   return (start) => {
     pending.push(start);
-    if (!running) void drain();
+    startIfIdle();
     return () => {
       const index = pending.indexOf(start);
       if (index !== -1) pending.splice(index, 1);
-      if (pending.length === 0) stopWait?.();
+      if (pending.length === 0) {
+        if (frameRequest !== null) {
+          frame.cancel(frameRequest);
+          frameRequest = null;
+        }
+        pace.clear();
+      }
     };
   };
 }
