@@ -1,0 +1,4 @@
+{
+  "summary": "Rated chess, Connect Four and Quoridor games were cancelled 30 seconds in with \"first move missed\", or lost on a clock that never ran out, while both people were playing. Moves had started going only to the live match room, but the deadline job still judged the saved game, which had none of them. Fixed by bringing the saved game up to date from the room before judging its clock.",
+  "regressionTest": "libs/game-session-shared-ts/tests/live-match-deadline.test.ts"
+}

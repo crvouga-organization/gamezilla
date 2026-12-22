@@ -7,6 +7,7 @@ import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
+import { isDoAuthoritativeTurnGame } from './match-intent';
 import {
   multiplayerDeadlineMs,
   settleMultiplayerClock,
@@ -24,7 +25,7 @@ async function projectLiveMatch(
   },
   rules: TurnGames,
   rooms: RoomServicePort | undefined
-): Promise<void> {
+): Promise<MultiplayerGame> {
   if (rooms === undefined)
     throw new Error('live match projection requires the injected room service');
   const env: MutationEnv = {
@@ -35,7 +36,7 @@ async function projectLiveMatch(
     turnGames: rules,
     rooms,
   };
-  await synchronizeLockedLiveMatch(
+  return synchronizeLockedLiveMatch(
     new MultiplayerGameRepository(wrapMutationDb(tx, env).tx),
     deadline.stored,
     env,
@@ -76,8 +77,12 @@ export async function settleDueGame(
     await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms);
     return multiplayerPeople(stored);
   }
-  const settled = settleMultiplayerClock(stored, nowMs, rules);
-  if (settled === stored) return [];
-  await repository.save(stored, settled, nowMs, { server: true, publish });
-  return multiplayerPeople(stored);
+  const current =
+    rooms !== undefined && isDoAuthoritativeTurnGame(stored, rules)
+      ? await projectLiveMatch(tx, { stored, nowMs, ...publish }, rules, rooms)
+      : stored;
+  const settled = settleMultiplayerClock(current, nowMs, rules);
+  if (settled !== current)
+    await repository.save(current, settled, nowMs, { server: true, publish });
+  return settled === stored ? [] : multiplayerPeople(stored);
 }
