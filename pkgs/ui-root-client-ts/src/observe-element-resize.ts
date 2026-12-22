@@ -117,32 +117,25 @@ function readAll(readers: ReadonlySet<FitReader>): {
   return { key: fits.join(' '), values };
 }
 
-function settle(readers: ReadonlySet<FitReader>): FitResults {
-  let last: string | undefined;
-  let latest: FitResults = new Map();
-  for (let pass = 0; pass < SETTLE_PASSES; pass++) {
-    const { key, values } = readAll(readers);
-    latest = values;
-    if (key === last) return latest;
-    last = key;
-  }
-  return latest;
-}
-
-function settleBounded(readers: ReadonlyMap<FitReader, number>): FitResults {
-  let last: string | undefined;
-  const latest: FitResults = new Map();
+function settle(
+  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>
+): FitResults {
   const active = new Set(readers.keys());
+  const latest: FitResults = new Map();
+  let last: string | undefined;
   for (let pass = 0; pass < SETTLE_PASSES && active.size > 0; pass++) {
     const { key, values } = readAll(active);
-    for (const [reader, value] of values) latest.set(reader, value);
-    if (key === last) return latest;
-    last = key;
-    for (const reader of [...active]) {
-      const limit = readers.get(reader) ?? SETTLE_PASSES;
-      if (pass + 1 >= limit && values.get(reader) !== undefined)
+    for (const [reader, value] of values) {
+      latest.set(reader, value);
+      if (
+        readers instanceof Map &&
+        value !== undefined &&
+        pass + 1 >= (readers.get(reader) ?? SETTLE_PASSES)
+      )
         active.delete(reader);
     }
+    if (key === last) return latest;
+    last = key;
   }
   return latest;
 }
@@ -176,11 +169,11 @@ function startSettling(view: FrameScheduler): Settling {
   queueMicrotask(() => {
     if (started.microtaskRan) return;
     started.microtaskRan = true;
-    started.microtaskResults = settleBounded(started.readers);
+    started.microtaskResults = settle(started.readers);
   });
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (needsPaintRetry(started)) settleBounded(started.readers);
+    if (needsPaintRetry(started)) settle(started.readers);
   });
   return started;
 }
@@ -192,7 +185,7 @@ export function flushPendingSettle(
   const started = settling.get(view);
   if (started === undefined || started.microtaskRan) return;
   started.microtaskRan = true;
-  started.microtaskResults = settleBounded(started.readers);
+  started.microtaskResults = settle(started.readers);
 }
 
 export function settleBeforePaint(
