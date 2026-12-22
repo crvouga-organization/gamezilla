@@ -23,16 +23,22 @@ function open(step: LessonStep) {
   ));
 }
 
-const battleBoardLoaded = () =>
-  Object.keys(require.cache).some((path) =>
+const loadedBattleBoard = () =>
+  Object.keys(require.cache).find((path) =>
     path.endsWith('/src/battleship-board.tsx')
   );
+
+function forgetBattleBoard() {
+  const loaded = loadedBattleBoard();
+  if (loaded !== undefined) delete require.cache[loaded];
+}
 
 // regression: battleship-lesson-next-waits-for-board
 test('the battle board arrives with the fleet board, so the next lesson opens at once', async () => {
   const [placeYourFleet] = battleshipLesson;
-  expect(battleBoardLoaded()).toBe(false);
+  forgetBattleBoard();
+  expect(loadedBattleBoard()).toBeUndefined();
   open(placeYourFleet);
   await waitFor(() => byTestId('practice-board-cell-a9'));
-  expect(battleBoardLoaded()).toBe(true);
+  expect(loadedBattleBoard()).toBeDefined();
 });
