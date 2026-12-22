@@ -1,0 +1,4 @@
+{
+  "summary": "On a shared device, a second person who signed in was treated as host of spaces the first person's account hosts, because the device id alone was enough. Fixed: a device match no longer counts when a different signed-in account hosts the space.",
+  "regressionTest": "libs/spaces-shared-ts/tests/space-participation-policy.test.ts"
+}

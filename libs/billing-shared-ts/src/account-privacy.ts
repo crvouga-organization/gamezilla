@@ -102,6 +102,47 @@ export const closeAccountMembership = createMessageNamespace(
     (typeof value['customerId'] === 'string' || value['customerId'] === null)
 );
 
+type CloseCheckouts = {
+  readonly accountId: string;
+  readonly provider: string;
+  readonly customerId: string;
+  readonly confirmedAt: string;
+};
+
+export const closeAccountCheckouts = createMessageNamespace(
+  'billing',
+  'privacy'
+)(
+  'close-checkouts',
+  (value): value is CloseCheckouts =>
+    isPlainRecord(value) &&
+    ['accountId', 'provider', 'customerId'].every(
+      (field) => typeof value[field] === 'string' && value[field] !== ''
+    ) &&
+    typeof value['confirmedAt'] === 'string' &&
+    Number.isFinite(Date.parse(value['confirmedAt']))
+);
+
+/** A checkout can still be paid with no membership to close, so close it too. */
+async function sendCheckoutClosures(
+  ctx: MutationCtx,
+  confirmedAt: string
+): Promise<void> {
+  const accountId = ctx.env.actorId;
+  const customers = await new CustomerLinks(ctx.tx).customersOf(accountId);
+  for (const { provider, customerId } of customers) {
+    await new Outbox(ctx).send({
+      id: `billing-close-checkouts:${provider}:${customerId}:${confirmedAt}`,
+      message: closeAccountCheckouts({
+        accountId,
+        provider,
+        customerId,
+        confirmedAt,
+      }),
+    });
+  }
+}
+
 async function sendClosureMessages(
   ctx: MutationCtx,
   plans: readonly ClosurePlan[]
@@ -145,6 +186,7 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     const plans = closurePlans(rows, await customersFor(ctx, rows));
     await insertClosures(ctx, plans, confirmedAt);
     await sendClosureMessages(ctx, plans);
+    await sendCheckoutClosures(ctx, confirmedAt);
     await endSubscriptions(ctx);
   },
   erase: async ({ tx, env }) => {

@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who reached the daily puzzle limit on another device and then started a puzzle was shown an internal code instead of words. Fixed by turning the server's refusal into the same message the limit screen uses.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/content-attempt-next.test.tsx"
+}

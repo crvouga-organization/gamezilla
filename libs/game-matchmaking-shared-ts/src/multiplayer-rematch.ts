@@ -1,3 +1,4 @@
+import { opponentRestrictions } from '@libs/friends-shared-ts/opponent-restrictions';
 import {
   otherPersonHasMatchedGameLeft,
   requireMatchedGameAllowanceInMutation,
@@ -67,6 +68,15 @@ function requireWaitingOffer(game: MultiplayerGame, actorId: string): void {
     !game.rematch_offer_by ||
     !multiplayerPeople(game).includes(game.rematch_offer_by)
   )
+    refuse('CHESS_REMATCH_ENDED', 'The multiplayer rematch offer has ended.');
+}
+
+async function requireNobodyBlocked(
+  tx: SqlTx,
+  game: MultiplayerGame
+): Promise<void> {
+  const blocks = await opponentRestrictions(tx, multiplayerPeople(game));
+  if (blocks.length > 0)
     refuse('CHESS_REMATCH_ENDED', 'The multiplayer rematch offer has ended.');
 }
 
@@ -172,6 +182,7 @@ async function decideRematch(
   else requireWaitingOffer(game, actorId);
   if (answer === 'decline')
     return { ...game, rematch_offer_by: '', rematch_votes: null };
+  await requireNobodyBlocked(ctx.tx, game);
   await requireBothFree(ctx.tx, game, { actorId, nowMs });
   await requireMatchedGamesLeft(ctx, game, nowMs);
   if (multiplayerSides(game).length > 2) {

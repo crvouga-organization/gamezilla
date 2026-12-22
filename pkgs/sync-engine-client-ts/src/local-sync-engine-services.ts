@@ -7,10 +7,16 @@ import {
 } from '@pkgs/sync-engine-snapshots-client-ts/engine-blobs';
 import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
 import { createEngineObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
-import type { ResolvedLocalSyncEngineOptions } from './framework-options';
+import {
+  type ResolvedLocalSyncEngineOptions,
+  resolveMutationRegistry,
+} from './framework-options';
 import type { LocalSyncStatusStore } from './local-sync-status';
 import type { MutationUploadQueue } from './mutation-upload-queue';
-import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
+import {
+  invalidateOptimisticPeerCache,
+  readTablesAtRisk,
+} from './optimistic-peer-rows';
 import { createRecoveryObservation } from './recovery-observation';
 import { createSqlWatchRegistry } from './shared-watch-registry';
 import type { SubscriptionRuntime } from './subscription-runtime';
@@ -85,10 +91,13 @@ export function relayCacheChanges(
   });
 }
 
-export function recoveryFor(options: ResolvedLocalSyncEngineOptions) {
+export function recoveryFor(
+  options: ResolvedLocalSyncEngineOptions,
+  uploads: { readonly enabled: boolean }
+) {
   return createRecoveryObservation(options.db, options.getClientId, {
     timers: options.timers,
-    uploadsLocally: options.enableMutationUpload !== false,
+    uploadsLocally: () => uploads.enabled,
   });
 }
 
@@ -107,5 +116,15 @@ export function bindSyncConnectivity(
         status.patch({ online: event === 'online' });
       }
     }) ?? (() => undefined)
+  );
+}
+
+export async function tablesAtRisk(
+  options: ResolvedLocalSyncEngineOptions,
+  mutationIds: readonly string[]
+): Promise<ReadonlySet<string> | null> {
+  const registry = await resolveMutationRegistry(options.mutationRegistry);
+  return readTablesAtRisk(options.db, mutationIds, (name) =>
+    Boolean(registry[name]?.startedByApp)
   );
 }

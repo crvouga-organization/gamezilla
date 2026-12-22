@@ -5,6 +5,9 @@ import type Stripe from 'stripe';
 
 const CHECKOUT_REUSE_MARGIN_S = 10 * 60;
 
+/** Session metadata naming what the buyer picked: plan, currency, trial, code. */
+export const STRIPE_CHECKOUT_SELECTION_KEY = 'checkoutSelection';
+
 export async function liveStripeSubscription(
   stripe: Stripe,
   customer: string
@@ -25,6 +28,7 @@ export async function reusableStripeCheckout(
   args: {
     readonly customer: string;
     readonly returnUrl: string;
+    readonly selection: string;
     readonly nowMs: number;
   }
 ): Promise<{ readonly url: string | null; readonly generation: string }> {
@@ -44,6 +48,7 @@ export async function reusableStripeCheckout(
       (session) =>
         session.mode === 'subscription' &&
         session.success_url === successUrl &&
+        session.metadata?.[STRIPE_CHECKOUT_SELECTION_KEY] === args.selection &&
         (session.url ?? '').length > 0 &&
         session.expires_at - CHECKOUT_REUSE_MARGIN_S > nowS
     );

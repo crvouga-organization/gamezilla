@@ -18,6 +18,8 @@ import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types'
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
+import { ACTION } from '@libs/permissions-shared-ts/permission-catalog';
+import { DEFAULT_PERMISSION_POLICY } from '@libs/permissions-shared-ts/permission-policy';
 import {
   type ContentGame,
   ContentGameProvider,
@@ -28,6 +30,7 @@ import {
 } from '@libs/puzzle-draft-client-ts/library-context';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import { decideQuota } from '@pkgs/permissions-shared-ts/decision';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
@@ -480,3 +483,33 @@ test.each([
     );
   }
 );
+
+// regression: puzzle-limit-shows-raw-code
+test('reaching the daily limit says so in words instead of naming the quota', async () => {
+  const denied = decideQuota(
+    DEFAULT_PERMISSION_POLICY,
+    { roles: ['plan:guest'] },
+    ACTION.puzzlePlayStart,
+    { used: 1_000, nowMs: 0, amount: 1 }
+  );
+  expect(denied).toMatchObject({ allowed: false, reason: 'quota_exhausted' });
+  mountSolvedPuzzle(
+    { screen: 'attempt' },
+    async () => ({
+      ok: false,
+      failures: [
+        {
+          rule: 'mutation',
+          code: 'quota_exhausted',
+          message: `Quota ${ACTION.puzzlePlayStart} denied.`,
+          meta: { decision: denied },
+        },
+      ],
+    }),
+    unused
+  );
+  fireEvent.click(await screen.findByTestId('content-board-next-puzzle'));
+  await screen.findByText(/You've reached today's puzzle limit/);
+  expect(document.body.textContent).toContain('come back at midnight UTC');
+  expect(document.body.textContent).not.toContain('denied');
+});

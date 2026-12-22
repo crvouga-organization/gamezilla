@@ -1,0 +1,4 @@
+{
+  "summary": "Someone with 500 or more past notifications stopped receiving new ones, including friend requests and game invites, because the inbox sync kept the first 500 by id. Fixed by sending what still needs attention first, then the newest.",
+  "regressionTest": "libs/notifications-server-ts/tests/inbox-synced-first.test.ts"
+}
