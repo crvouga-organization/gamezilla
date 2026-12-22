@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
 import { cleanup } from '@solidjs/testing-library';
+import { WordTileBoard } from '../src/word-tile-board/index';
 import { WordTileWorkspace } from '../src/word-tile-workbench/word-tile-workspace';
 
 afterEach(cleanup);
@@ -190,21 +191,38 @@ function renderFixedMatchWorkspace() {
   return { region, workspace };
 }
 
-test('WordTileWorkspace skips self-only height-echo resize observer callbacks when width is unchanged', async () => {
+function stubManualResizeObserver(): {
+  readonly notify: (entries?: ResizeObserverEntry[]) => void;
+  readonly restore: () => void;
+} {
   const original = globalThis.ResizeObserver;
-  let deliver: ResizeObserverCallback | undefined;
-  globalThis.ResizeObserver = class {
+  let deliver: ((entries: ResizeObserverEntry[]) => void) | undefined;
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
     constructor(callback: ResizeObserverCallback) {
-      deliver = callback;
+      this.callback = callback;
     }
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    observe(): void {
+      deliver = (entries) => {
+        this.callback(entries, this);
+      };
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  return {
+    notify: (entries = []) => deliver?.(entries),
+    restore: () => {
+      globalThis.ResizeObserver = original;
+    },
   };
+}
+
+test('WordTileWorkspace skips self-only height-echo resize observer callbacks when width is unchanged', async () => {
+  const resize = stubManualResizeObserver();
   try {
-    const probe = new ResizeObserver(() => {});
     const { region, workspace } = renderFixedMatchWorkspace();
-    if (!deliver) throw new Error('Missing ResizeObserver callback');
     let regionHeight = 1000;
     let workspaceWidth = 776;
     let rectReads = 0;
@@ -221,24 +239,126 @@ test('WordTileWorkspace skips self-only height-echo resize observer callbacks wh
     rectReads = 0;
 
     regionHeight = 900;
-    deliver(
-      [resizeEntry(region, 776, 900), resizeEntry(workspace, 776, 900)],
-      probe
-    );
+    resize.notify([
+      resizeEntry(region, 776, 900),
+      resizeEntry(workspace, 776, 900),
+    ]);
     await settledPaint();
     expect(rectReads).toBe(1);
     expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('900px');
 
-    deliver([resizeEntry(workspace, 776, 880)], probe);
+    resize.notify([resizeEntry(workspace, 776, 880)]);
     await settledPaint();
     expect(rectReads).toBe(1);
 
     workspaceWidth = 500;
-    deliver([resizeEntry(workspace, 500, 880)], probe);
+    resize.notify([resizeEntry(workspace, 500, 880)]);
     await settledPaint();
     expect(rectReads).toBe(2);
     expect(workspace.dataset['layout']).toBe('stacked');
   } finally {
-    globalThis.ResizeObserver = original;
+    resize.restore();
+  }
+});
+
+const COMPACT_CELLS = [
+  {
+    id: 'a1',
+    letter: '',
+    points: null,
+    square: 'start' as const,
+    state: 'empty' as const,
+    label: 'a1, empty',
+    detail: 'a1 · Start',
+    enabled: true,
+  },
+  ...(['b1', 'a2', 'b2'] as const).map((id) => ({
+    id,
+    letter: '',
+    points: null,
+    square: null,
+    state: 'empty' as const,
+    label: `${id}, empty`,
+    enabled: true,
+  })),
+];
+
+function stubCompactViewportObservers(): {
+  notify: () => void;
+  restore: () => void;
+} {
+  const originalMatchMedia = window.matchMedia;
+  const resize = stubManualResizeObserver();
+  window.matchMedia = (query: string): MediaQueryList => {
+    const media = originalMatchMedia.call(window, query);
+    Object.defineProperty(media, 'matches', {
+      configurable: true,
+      value: query.includes('639px'),
+    });
+    return media;
+  };
+  return {
+    notify: () => resize.notify([]),
+    restore: () => {
+      window.matchMedia = originalMatchMedia;
+      resize.restore();
+    },
+  };
+}
+
+test('enlarged WordTileBoard sets scrollbar gutters before first paint so square details never shift later', async () => {
+  const env = stubCompactViewportObservers();
+  try {
+    const view = render(() => (
+      <WordTileBoard
+        label="Word board"
+        testId="game-session-board"
+        columnLabels={['a', 'b']}
+        rowLabels={['1', '2']}
+        squareText={() => ''}
+        cells={COMPACT_CELLS}
+      />
+    ));
+    const viewport = view.container.querySelector<HTMLDivElement>(
+      '[role="region"][data-enlarged="true"]'
+    );
+    if (!viewport) throw new Error('Missing enlarged WordTileBoard viewport');
+    Object.defineProperty(viewport, 'clientWidth', {
+      configurable: true,
+      value: 375,
+    });
+    Object.defineProperty(viewport, 'offsetWidth', {
+      configurable: true,
+      value: 390,
+    });
+    Object.defineProperty(viewport, 'clientHeight', {
+      configurable: true,
+      value: 249,
+    });
+    Object.defineProperty(viewport, 'offsetHeight', {
+      configurable: true,
+      value: 264,
+    });
+
+    await Promise.resolve();
+    expect(viewport.style.getPropertyValue('--word-tile-gutter-y')).toBe(
+      '15px'
+    );
+    expect(
+      viewport.parentElement?.style.getPropertyValue('--word-tile-gutter-x')
+    ).toBe('15px');
+
+    let cellRectReads = 0;
+    const cell = viewport.querySelector<HTMLElement>('[data-index="3"]');
+    if (cell) {
+      cell.getBoundingClientRect = () => {
+        cellRectReads += 1;
+        return new DOMRect(0, 0, 44, 44);
+      };
+    }
+    env.notify();
+    expect(cellRectReads).toBe(0);
+  } finally {
+    env.restore();
   }
 });
