@@ -19,13 +19,13 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
-import styles from '../game-session-layout/command-bar.module.css';
 import {
   destructiveCommand,
   fitWithMore,
   MORE_COMMANDS,
   observeRowOverflow,
-} from './row-overflow';
+} from '../game-section/index';
+import styles from '../game-session-layout/command-bar.module.css';
 
 type GameActionIconName =
   | 'check'
