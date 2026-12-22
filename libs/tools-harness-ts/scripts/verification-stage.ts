@@ -1,5 +1,5 @@
 import { isBlockingCiTask } from './ci-stage';
-import { PR_TASK_SECONDS } from './pr-selection';
+import { tooSlowForPullRequests } from './pr-selection';
 import { toolchainsFor } from './task-toolchains';
 import { browserTask, solverTask } from './verify-browser-tasks';
 
@@ -27,7 +27,7 @@ export function verificationStage(
   )
     return 'nightly';
   const seconds = input.costs[taskId] ?? 0;
-  return seconds > PR_TASK_SECONDS ? 'nightly' : 'pr';
+  return tooSlowForPullRequests(taskId, seconds) ? 'nightly' : 'pr';
 }
 
 export function catalogStageViolations(input: {

@@ -96,7 +96,7 @@ What a fidelity cannot do is part of the target (`gaps`): commands it cannot per
 - **Rights**: exploring runs read-only and in a process without any token. Only the last job may write issues, and only from a validated file. Nothing here can reach production.
 - **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
 
-A pull request runs, for every scenario package it reaches, `regression.test.ts` and a bounded exploration: `exploratory*.test.ts`, with a fixed seed and a fixed number of scenarios. Both belong in the `test` script, because a pull request runs nothing else of a package (lint enforces it), and a failure blocks the merge. `test:contract:<n>` holds the planted defects and runs every night.
+A pull request runs, for every scenario package it reaches, `regression.test.ts` and a bounded exploration: `exploratory*.test.ts`, with a fixed seed and a fixed number of scenarios. Both belong in the `test` script, because a pull request runs nothing else of a package (lint enforces it), and a failure blocks the merge. The limit that moves other slow tasks to the nightly run does not apply to them. `test:contract:<n>` holds the planted defects and runs every night.
 
 ## A finding, from discovery to proof
 

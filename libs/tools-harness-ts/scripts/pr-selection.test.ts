@@ -13,6 +13,7 @@ import {
   PR_TASK_SECONDS,
   prChanges,
   selectPrTasks,
+  tooSlowForPullRequests,
 } from './pr-selection';
 import { projectTurboDryRun } from './turbo-dry-run-projection';
 
@@ -233,6 +234,20 @@ test('a task that cannot finish inside the job waits for Release', () => {
     ['@pkgs/ui-testing-bun-webview-server-ts#test', 'drives a browser'],
     ['@pkgs/quint-server-ts#test', 'runs the model-checking solver'],
   ]);
+});
+
+test('recorded cases and explorations block a pull request however long they take', () => {
+  const slow = PR_TASK_SECONDS + 1;
+  const isLeftToTheNight = (taskId: string): boolean =>
+    tooSlowForPullRequests(taskId, slow);
+  expect(isLeftToTheNight('@libs/game-scenarios-harness-ts#test')).toBe(false);
+  expect(
+    isLeftToTheNight('@libs/journey-scenarios-harness-ts#test:unit:2')
+  ).toBe(false);
+  expect(
+    isLeftToTheNight('@libs/game-scenarios-harness-ts#test:contract:0')
+  ).toBe(true);
+  expect(isLeftToTheNight('@libs/games-harness-ts#test')).toBe(true);
 });
 
 test('more changes never verify less', () => {
