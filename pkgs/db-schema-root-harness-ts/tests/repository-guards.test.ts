@@ -64,6 +64,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, string>> = {
   'pkgs/sql-client-postgres-server-ts/src/impl-emulates-postgres.ts':
     'emulator plumbing',
   'pkgs/sql-client-root-harness-ts/src/toy-kv.ts': 'harness fixture',
+  'libs/storage-scenarios-harness-ts/src/fixture-tables.ts': 'harness fixture',
   'pkgs/sql-client-root-shared-ts/src/postgres.ts':
     'test database reset helper',
   'pkgs/sync-engine-harness-ts/src/client-factory-parts.ts': 'harness fixture',
