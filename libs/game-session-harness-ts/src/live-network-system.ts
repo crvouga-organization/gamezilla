@@ -31,7 +31,7 @@ export type RaceRoomModule = ReturnType<typeof simulationRoomFixture>;
 export type LiveNetworkOptions = {
   readonly room?: Pick<
     OpenRoomHarnessArgs,
-    'delivery' | 'healthyNetwork' | 'carryOnAfterMs'
+    'delivery' | 'healthyNetwork' | 'carryOnAfterMs' | 'alarmTimers'
   >;
   readonly game?: GameRegistration;
   readonly module?: (production: RaceRoomModule) => RaceRoomModule;
@@ -41,8 +41,14 @@ export type LiveNetworkOptions = {
   ) => void;
   readonly shown?: (identity: string, view: RaceView) => void;
   readonly sent?: (identity: string, message: Message) => void;
+  readonly timersOf?: (identity: string) => Session['ports']['timers'];
+  readonly framesOf?: (
+    identity: string,
+    screen: DisplayFrames
+  ) => DisplayFrames;
 };
 
+export type DisplayFrames = ReturnType<typeof virtualFrames>;
 type DeviceRoom = ReturnType<typeof simulationDeviceRoom>;
 
 function overheard(
@@ -129,6 +135,7 @@ export async function createNetworkSurface(
       kit.clients.get(identity)?.room(),
       'the room of a viewer'
     );
+    const screen = virtualFrames(session.ports);
     const connection = connectRoomSimulation({
       room: overheard(simulationDeviceRoom(room, identity), (message) =>
         options.sent?.(identity, message)
@@ -141,8 +148,8 @@ export async function createNetworkSurface(
       clientId: identity,
       rules,
       clock: session.ports.clock,
-      timers: session.ports.timers,
-      frames: virtualFrames(session.ports),
+      timers: options.timersOf?.(identity) ?? session.ports.timers,
+      frames: options.framesOf?.(identity, screen) ?? screen,
       createId: session.ports.createId,
       accepted: (message) => {
         if (!SimulationStateChanged.is(message)) return;

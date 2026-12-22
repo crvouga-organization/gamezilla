@@ -60,10 +60,13 @@
         "live-games.each-moment-is-sent-once",
         "live-games.finished-stays-finished",
         "live-games.input-takes-effect-once",
+        "live-games.nothing-ticks-after-closing",
         "live-games.one-answer-per-question",
+        "live-games.one-loop-each",
         "live-games.only-chosen-inputs-count",
         "live-games.result-is-earned",
         "live-games.room-keeps-its-log",
+        "live-games.room-rests-without-play",
         "live-games.shown-race-never-runs-backwards",
         "live-games.viewers-agree-after-recovery"
       ]
@@ -118,6 +121,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "live-games.nothing-ticks-after-closing": {
+      "contract": "Once the room and the devices have closed a live game, none of its timers, screen updates or alarms are left.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "everything the room and every device started for the game",
+      "timing": "closed",
+      "severity": "medium",
+      "evidence": "who still runs something and how much",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "live-games.one-answer-per-question": {
       "contract": "A device gets a moment of its own only after asking for it, once for each question.",
       "domain": "multiplayer",
@@ -127,6 +142,18 @@
       "severity": "medium",
       "evidence": "the device and the moment it did not ask for",
       "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.one-loop-each": {
+      "contract": "The room and every device run a live game in one loop each, however often a player drops and returns.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the timers and screen updates of the room and every device",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "who runs more than one loop and how many",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -163,6 +190,18 @@
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.room-rests-without-play": {
+      "contract": "When a live game has ended or a player is away, nothing ticks in its room. The only alarm it may keep is the one that ends the wait for a missing player.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the timers and the alarm of the room",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "what still runs, the status of the game and who is away",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
