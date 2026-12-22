@@ -17,6 +17,7 @@ import {
 } from '@libs/sub-shared-ts/room-schema';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { injectRequestHeaders } from '@pkgs/observability-root-server-ts/worker-worker';
+import { withPostgresReadBatching } from '@pkgs/sql-client-postgres-server-ts/coalesce-postgres-reads';
 import { isUuid } from '@pkgs/uuid-shared-ts/uuid';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
@@ -241,9 +242,10 @@ async function decideRoomGrants(
   args: { readonly topic: string; readonly actor: RoomActor }
 ): Promise<readonly string[] | null> {
   const { sqlClient, clock } = requireRequestStore();
+  const db = withPostgresReadBatching(sqlClient, { lanes: 1 });
   try {
     return await roomGrants({
-      db: sqlClient,
+      db,
       topic: args.topic,
       actor: {
         memberId: args.actor.memberId,

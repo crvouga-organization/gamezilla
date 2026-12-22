@@ -19,6 +19,7 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 import type { MutationTxWrapper } from './mutation-lifecycle';
 import type {
   MutationRow,
+  PreparedMutationInput,
   ReplayAuth,
   ReplayMutationDeps,
   ReplayOutcome,
@@ -55,6 +56,7 @@ export type ProcessMutationsBatchDeps = {
   readonly auth: ReplayAuth | Promise<ReplayAuth>;
   readonly authHint?: ReplayAuth | undefined;
   readonly mutations: readonly MutationRow[];
+  readonly preparsedInputs?: ReadonlyMap<MutationRow, PreparedMutationInput>;
   readonly now: () => number;
   readonly createId: CreateId;
   readonly authorize?: MutationAuthorize;
@@ -97,6 +99,7 @@ export async function processMutationsBatch<T = undefined>(
 
   for (const [index, row] of sorted.entries()) {
     const writes = heldWrites();
+    const preparsedInput = deps.preparsedInputs?.get(row);
     const outcome: ReplayOutcome = await replayBehind(trailing, () =>
       replayMutation(
         replayDeps(
@@ -104,7 +107,8 @@ export async function processMutationsBatch<T = undefined>(
           {
             final: index === sorted.length - 1,
             hold: writes.hold,
-          }
+          },
+          preparsedInput
         ),
         row
       )
@@ -160,10 +164,14 @@ type HeldMutation = {
 
 function replayDeps(
   deps: ProcessMutationsBatchDeps,
-  held: HeldMutation
+  held: HeldMutation,
+  preparsedInput: PreparedMutationInput | undefined
 ): ReplayMutationDeps {
   return {
     serverDb: replaySavepoint(deps.transaction, held),
+    runInSavepoint: (prepare, body) =>
+      runWithSavepoint(deps.transaction, held, prepare, body),
+    ...(preparsedInput === undefined ? {} : { preparsedInput }),
     rewind: () =>
       deps.transaction.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation')),
     holdRecord: held.hold,
@@ -236,6 +244,44 @@ function verdictOf(
   };
 }
 
+async function runWithSavepoint<T>(
+  tx: SqlClient,
+  held: HeldMutation,
+  prepare: (tx: SqlClient) => void,
+  body: (tx: SqlClient) => Promise<T>
+): Promise<T> {
+  prepare(tx);
+  let savepointFailed = false;
+  let savepointError: unknown;
+  const savepoint = tx
+    .run(raw('SAVEPOINT sync_engine_mutation'))
+    .catch((error: unknown) => {
+      savepointFailed = true;
+      savepointError = error;
+    });
+  try {
+    const result = await body(tx);
+    await savepoint;
+    if (savepointFailed) throw savepointError;
+    const applied =
+      typeof result === 'object' &&
+      result !== null &&
+      'status' in result &&
+      result.status === 'applied';
+    if (!applied) await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
+    else if (!held.final)
+      held.hold(tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation')));
+    return result;
+  } catch (error) {
+    await savepoint;
+    if (savepointFailed) throw savepointError;
+    if (isTransientConflict(error)) throw error;
+    await tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation'));
+    await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
+    throw error;
+  }
+}
+
 function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
   return propagateRequestMeta(tx, {
     connect: () => tx.connect(),
@@ -243,37 +289,6 @@ function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
     query: (q) => tx.query(q),
     run: (q) => tx.run(q),
     prepare: (q) => tx.prepare(q),
-    transaction: async (body) => {
-      let savepointFailed = false;
-      let savepointError: unknown;
-      const savepoint = tx
-        .run(raw('SAVEPOINT sync_engine_mutation'))
-        .catch((error: unknown) => {
-          savepointFailed = true;
-          savepointError = error;
-        });
-      try {
-        const result = await body(tx);
-        await savepoint;
-        if (savepointFailed) throw savepointError;
-        const applied =
-          typeof result === 'object' &&
-          result !== null &&
-          'status' in result &&
-          result.status === 'applied';
-        if (!applied)
-          await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
-        else if (!held.final)
-          held.hold(tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation')));
-        return result;
-      } catch (error) {
-        await savepoint;
-        if (savepointFailed) throw savepointError;
-        if (isTransientConflict(error)) throw error;
-        await tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation'));
-        await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));
-        throw error;
-      }
-    },
+    transaction: (body) => runWithSavepoint(tx, held, () => undefined, body),
   });
 }

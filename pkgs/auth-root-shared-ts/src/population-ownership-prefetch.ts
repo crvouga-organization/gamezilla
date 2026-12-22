@@ -16,6 +16,8 @@ function populationOwnershipSlot(accountId: string): string {
 
 const REQUESTED = new WeakSet<object>();
 const SKIPPED = new WeakSet<object>();
+const DEFER_WRITES = new WeakSet<object>();
+const DEFERRED_LOCK_STARTERS = new WeakMap<object, () => void>();
 const LOCKS = new WeakMap<
   object,
   Promise<readonly Record<string, unknown>[]>
@@ -24,6 +26,36 @@ const LOCKS = new WeakMap<
 function scopeKey(target: object): object {
   return getRequestReadScope(target) ?? target;
 }
+
+export const deferredPopulationOwnershipLock = {
+  defer(sql: object): void {
+    DEFER_WRITES.add(scopeKey(sql));
+  },
+  stage(
+    sql: object,
+    start: () => Promise<readonly Record<string, unknown>[]>
+  ): Promise<readonly Record<string, unknown>[]> {
+    const key = scopeKey(sql);
+    if (!DEFER_WRITES.has(key)) return start();
+    const deferred =
+      Promise.withResolvers<readonly Record<string, unknown>[]>();
+    void deferred.promise.catch(() => undefined);
+    DEFERRED_LOCK_STARTERS.set(key, () => {
+      start().then(deferred.resolve, deferred.reject);
+    });
+    return deferred.promise;
+  },
+  flush(sql: object): void {
+    const key = scopeKey(sql);
+    const start = DEFERRED_LOCK_STARTERS.get(key);
+    if (start === undefined) return;
+    DEFERRED_LOCK_STARTERS.delete(key);
+    start();
+  },
+  discard(sql: object): void {
+    DEFERRED_LOCK_STARTERS.delete(scopeKey(sql));
+  },
+};
 
 export function enableLinkedPopulationOwnershipPrefetch(sql: SessionTx): void {
   const key = scopeKey(sql);
