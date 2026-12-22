@@ -1,0 +1,217 @@
+import { playMultiplayerMove } from '@libs/game-matchmaking-shared-ts/game';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
+import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { GameSide, TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSides, winningSides } from '@pkgs/turn-game-shared-ts/game-rules';
+import type { Playout, Verdict } from './referee';
+import { advance, legalAction } from './referee';
+
+export type MatchDoubt = {
+  readonly about: 'accepts' | 'shows' | 'refuses';
+  readonly claim: string;
+  readonly evidence: string;
+};
+
+export type Match<M> = {
+  readonly playout: Playout<M>;
+  readonly games: TurnGames;
+  readonly doubts: MatchDoubt[];
+  game: MultiplayerGame;
+  tried: number;
+  note: string;
+};
+
+const PEOPLE = { white: 'ann', black: 'bob', red: 'cat', blue: 'dan' } as const;
+const STRANGER = 'eve';
+
+export function newMatch<M>(playout: Playout<M>, games: TurnGames): Match<M> {
+  const sides = gameSides(playout.rules);
+  const seated = (side: GameSide): string | null =>
+    sides.includes(side) ? PEOPLE[side] : null;
+  return {
+    playout,
+    games,
+    doubts: [],
+    tried: 0,
+    note: 'open',
+    game: {
+      id: 'match',
+      white_id: PEOPLE.white,
+      black_id: PEOPLE.black,
+      red_id: seated('red'),
+      blue_id: seated('blue'),
+      fen: playout.position,
+      pgn: '',
+      revision: 0,
+      turn: PEOPLE.white,
+      outcome: 'ongoing',
+      reason: null,
+      time_control: null,
+      white_ms: null,
+      black_ms: null,
+      red_ms: null,
+      blue_ms: null,
+      clock_at_ms: null,
+      paused_at_ms: null,
+      draw_offer_by: null,
+      rematch_offer_by: null,
+      rematch_of: null,
+      white_rating: null,
+      black_rating: null,
+      white_rating_diff: null,
+      black_rating_diff: null,
+      setup_ready: playout.rules.setup === undefined ? null : sides.join(','),
+    },
+  };
+}
+
+type Order = {
+  readonly person: string;
+  readonly proposal: string;
+  readonly revision: number;
+};
+type Reply =
+  | { readonly kind: 'played'; readonly game: MultiplayerGame }
+  | { readonly kind: 'refused' | 'crashed'; readonly text: string };
+
+function send<M>(
+  { game, games, playout: { secret } }: Match<M>,
+  { person, proposal, revision }: Order
+): Reply {
+  try {
+    const moved = playMultiplayerMove(
+      game,
+      {
+        actorId: person,
+        revision,
+        uci: proposal,
+        nowMs: 0,
+        setups: typeof secret === 'string' ? null : secret,
+        hidden: typeof secret === 'string' ? secret : null,
+      },
+      games
+    );
+    return { kind: 'played', game: moved.game };
+  } catch (error) {
+    const text = error instanceof Error ? error.message : String(error);
+    return error instanceof MutationError
+      ? { kind: 'refused', text }
+      : { kind: 'crashed', text };
+  }
+}
+
+function winnersIn(
+  { outcome }: MultiplayerGame,
+  sides: readonly GameSide[]
+): readonly string[] {
+  return outcome === 'draw'
+    ? sides
+    : sides.filter((side) => outcome.includes(side));
+}
+
+function winnersOf(
+  { winner }: Verdict,
+  sides: readonly GameSide[]
+): readonly string[] {
+  if (winner === null) return [];
+  return winner === 'draw'
+    ? winningSides('draw', sides)
+    : sides.filter((side) => winner.includes(side));
+}
+
+function compare<M>(match: Match<M>): void {
+  const { game, playout } = match;
+  const { referee, rules, model, over } = playout;
+  const sides = gameSides(rules);
+  const expected = JSON.stringify({
+    position: playout.position,
+    turn: over ? '' : PEOPLE[referee.turn(model)],
+    winners: winnersOf(referee.verdict(model), sides),
+    over,
+  });
+  const got = JSON.stringify({
+    position: game.fen.split('~')[0],
+    turn: game.turn,
+    winners: winnersIn(game, sides),
+    over: game.outcome !== 'ongoing',
+  });
+  if (got !== expected)
+    match.doubts.push({
+      about: 'shows',
+      claim:
+        'a matched game shows another position, turn or result than the rules give',
+      evidence: `after ${playout.actions.join(' ')}: expected ${expected}, got ${got}`,
+    });
+}
+
+export function going<M>({ playout, doubts }: Match<M>): boolean {
+  return !playout.over && playout.doubts.length === 0 && doubts.length === 0;
+}
+
+export function playMatched<M>(match: Match<M>, action: string): void {
+  const { playout, game } = match;
+  const reply = send(match, {
+    person: PEOPLE[playout.referee.turn(playout.model)],
+    proposal: action,
+    revision: game.revision,
+  });
+  const before = playout.position;
+  advance(playout, action);
+  if (reply.kind === 'played') {
+    match.game = reply.game;
+    return compare(match);
+  }
+  match.doubts.push({
+    about: 'accepts',
+    claim:
+      'a legal move by the person to move is not accepted in a matched game',
+    evidence: `${action} at ${before} was ${reply.kind}: ${reply.text}`,
+  });
+}
+
+function wrongOrder<M>(match: Match<M>, pick: number): Order | null {
+  const { playout, game } = match;
+  const { referee, model, over } = playout;
+  const person = PEOPLE[referee.turn(model)];
+  const legal = over ? 'pass' : (legalAction(playout, pick) ?? 'pass');
+  const kind = over ? 0 : pick % 3;
+  if (kind === 0)
+    return {
+      proposal: legal,
+      revision: game.revision,
+      person: over
+        ? person
+        : chosen(
+            [...Object.values(PEOPLE), STRANGER].filter(
+              (someone) => someone !== person
+            ),
+            nextPick(pick)
+          ),
+    };
+  if (kind === 1)
+    return {
+      person,
+      proposal: legal,
+      revision: game.revision + (nextPick(pick) % 2 === 0 ? 1 : -1),
+    };
+  const proposal = referee.candidate(model, nextPick(pick));
+  return referee.allows(model, proposal)
+    ? null
+    : { person, proposal, revision: game.revision };
+}
+
+export function tryMatched<M>(match: Match<M>, pick: number): void {
+  const order = wrongOrder(match, pick);
+  if (match.playout.over) match.tried += 1;
+  match.note = 'nothing wrong to try';
+  if (order === null) return;
+  const reply = send(match, order);
+  match.note = reply.kind;
+  if (reply.kind !== 'refused')
+    match.doubts.push({
+      about: 'refuses',
+      claim: 'a matched game does not refuse a move it must refuse',
+      evidence: `${JSON.stringify(order)} at ${match.game.fen}: ${reply.kind}`,
+    });
+}

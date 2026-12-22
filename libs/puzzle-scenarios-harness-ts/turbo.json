@@ -1,0 +1,26 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/chess-root-harness-ts#src",
+        "@libs/game-puzzle-shared-ts#src",
+        "@libs/game-scenarios-harness-ts#src",
+        "@libs/games-shared-ts#src",
+        "@libs/numberlink-shared-ts#src",
+        "@libs/sokoban-mechanics-shared-ts#src",
+        "@libs/sokoban-shared-ts#src",
+        "@libs/turn-game-scenarios-harness-ts#src",
+        "@libs/word-tiles-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/exploratory-testing-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/regression-testing-harness-ts#src",
+        "@pkgs/sync-engine-shared-ts#src",
+        "@pkgs/turn-game-shared-ts#src"
+      ]
+    }
+  }
+}

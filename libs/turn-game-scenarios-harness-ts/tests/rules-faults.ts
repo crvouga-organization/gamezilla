@@ -1,0 +1,309 @@
+import { decodeConnectFour } from '@libs/connect-four-shared-ts/connect-four';
+import { decodeQuoridor } from '@libs/quoridor-shared-ts/quoridor';
+import type {
+  DealtHandsRules,
+  GameRules,
+  PlayedPosition,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
+
+export type Fault = (rules: GameRules) => GameRules;
+type Correct = (played: PlayedPosition, before: string) => PlayedPosition;
+
+function playing(change: Correct): Fault {
+  return (rules) => ({
+    ...rules,
+    play: (position, action, history, actions) => {
+      const played = rules.play(position, action, history, actions);
+      return played === null ? null : change(played, position);
+    },
+  });
+}
+
+function refusing(
+  refused: (action: string, position: string) => boolean
+): Fault {
+  return (rules) => ({
+    ...rules,
+    play: (position, action, history, actions) =>
+      refused(action, position)
+        ? null
+        : rules.play(position, action, history, actions),
+  });
+}
+
+function twice(offers: readonly string[]): readonly string[] {
+  return [...offers, ...offers.slice(0, 1)];
+}
+
+function anotherThan(offers: readonly string[], chosen: string): string {
+  return offers.find((offer) => offer !== chosen) ?? chosen;
+}
+
+function handing(
+  rules: GameRules,
+  change: (hands: DealtHandsRules) => Partial<DealtHandsRules>
+): Pick<GameRules, 'hands'> {
+  const { hands } = rules;
+  return hands === undefined ? {} : { hands: { ...hands, ...change(hands) } };
+}
+
+function offeredTo(
+  rules: GameRules,
+  hands: DealtHandsRules,
+  position: string,
+  hidden: string
+): readonly string[] {
+  return gameSides(rules).flatMap((side) =>
+    hands.proposals(position, hands.hand(hidden, side))
+  );
+}
+
+export const OFFERS_A_MOVE_TWICE: Fault = (rules) => ({
+  ...rules,
+  legal: (position) => twice(rules.legal(position)),
+  ...handing(rules, ({ proposals }) => ({
+    proposals: (position, hand) => twice(proposals(position, hand)),
+  })),
+});
+
+export const ACCEPTS_ANY_MOVE: Fault = (rules) => {
+  const { play, setup } = rules;
+  const legal = (position: string): string => rules.legal(position)[0] ?? '';
+  return {
+    ...rules,
+    play: (position, action, history, actions) =>
+      play(position, action, history, actions) ??
+      play(position, legal(position), history, actions),
+    ...(setup === undefined
+      ? {}
+      : {
+          setup: {
+            ...setup,
+            resolve: (position, proposal, setups) =>
+              setup.resolve(position, proposal, setups) ??
+              setup.resolve(position, legal(position), setups),
+          },
+        }),
+    ...handing(rules, (hands) => ({
+      resolve: (position, proposal, hidden) => {
+        const answer = hands.resolve(position, proposal, hidden);
+        if ('action' in answer) return answer;
+        return (
+          offeredTo(rules, hands, position, hidden)
+            .map((offer) => hands.resolve(position, offer, hidden))
+            .find((other) => 'action' in other) ?? answer
+        );
+      },
+    })),
+  };
+};
+
+export const PLAYS_ANOTHER_MOVE: Fault = (rules) => {
+  const { play, setup, hands } = rules;
+  const other = (position: string, action: string): string =>
+    anotherThan(rules.legal(position), action);
+  if (setup !== undefined)
+    return {
+      ...rules,
+      setup: {
+        ...setup,
+        resolve: (position, proposal, setups) =>
+          setup.resolve(position, other(position, proposal), setups),
+      },
+    };
+  if (hands !== undefined)
+    return {
+      ...rules,
+      ...handing(rules, ({ resolve }) => ({
+        resolve: (position, proposal, hidden) => {
+          const others = offeredTo(rules, hands, position, hidden)
+            .filter((offer) => offer !== proposal)
+            .map((offer) => resolve(position, offer, hidden));
+          return (
+            others.find((answer) => 'action' in answer) ??
+            resolve(position, proposal, hidden)
+          );
+        },
+      })),
+    };
+  return {
+    ...rules,
+    play: (position, action, history, actions) =>
+      play(position, other(position, action), history, actions),
+  };
+};
+
+export const NEVER_ENDS: Fault = playing((played) => ({
+  ...played,
+  winner: null,
+  reason: null,
+}));
+
+export const LETS_THE_LOSER_WIN: Fault = playing((played) => ({
+  ...played,
+  winner:
+    played.winner === 'white'
+      ? 'black'
+      : played.winner === 'black'
+        ? 'white'
+        : played.winner,
+}));
+
+export const REFUSES_THE_WINNING_MOVE: Fault = (rules) => ({
+  ...rules,
+  play: (position, action, history, actions) => {
+    const played = rules.play(position, action, history, actions);
+    return played?.winner === null ? played : null;
+  },
+});
+
+export const SHIFTS_THE_LAST_COLUMN: Fault = (rules) => ({
+  ...rules,
+  play: (position, action, history, actions) =>
+    rules.play(position, action === '6' ? '5' : action, history, actions),
+});
+
+export const OVERLOOKS_DIAGONALS: Fault = playing((played) => {
+  const { board, columns, rows } = decodeConnectFour(played.position);
+  const across = Array.from({ length: rows }, (_, row) =>
+    board.slice(row * columns, (row + 1) * columns)
+  );
+  const upwards = Array.from({ length: columns }, (_, column) =>
+    across.map((cells) => cells[column] ?? 0)
+  );
+  const straight = [...across, ...upwards].some((cells) =>
+    /1{4}|2{4}/.test(cells.join(''))
+  );
+  return straight || played.winner === 'draw'
+    ? played
+    : { ...played, winner: null, reason: null };
+});
+
+export const HIDES_THE_SIDEWAYS_JUMP: Fault = (rules) => ({
+  ...rules,
+  legal: (position) => {
+    const { pawns, turn, size } = decodeQuoridor(position);
+    const from = pawns[turn] ?? 0;
+    const column = 'abcdefghi'[from % size] ?? '';
+    const row = String(Math.floor(from / size) + 1);
+    return rules
+      .legal(position)
+      .filter(
+        (action) =>
+          action.length !== 2 || action[0] === column || action[1] === row
+      );
+  },
+});
+
+export const REFUSES_WALLS_AT_THE_RIGHT_EDGE: Fault = refusing((action) =>
+  /^h\d[hv]$/.test(action)
+);
+
+export const PROMOTES_ONLY_TO_A_QUEEN: Fault = (rules) => ({
+  ...rules,
+  legal: (position) =>
+    rules.legal(position).filter((action) => !/[rbn]$/.test(action)),
+});
+
+function fenWith(position: string, field: number, value: string): string {
+  return position
+    .split(' ')
+    .map((text, at) => (at === field ? value : text))
+    .join(' ');
+}
+
+export const KEEPS_CASTLING_RIGHTS: Fault = playing((played, before) => ({
+  ...played,
+  position: fenWith(played.position, 2, before.split(' ')[2] ?? '-'),
+}));
+
+export const FORGETS_BLACKS_QUIET_MOVES: Fault = playing((played, before) =>
+  before.split(' ')[1] === 'b' && !played.position.includes(' 0 ')
+    ? {
+        ...played,
+        position: fenWith(played.position, 4, before.split(' ')[4] ?? '0'),
+      }
+    : played
+);
+
+export const CALLS_STALEMATE_A_WIN: Fault = playing((played, before) =>
+  played.reason === 'stalemate'
+    ? { ...played, winner: before.split(' ')[1] === 'w' ? 'white' : 'black' }
+    : played
+);
+
+export const HIDES_A_SINKING: Fault = (rules) => {
+  const { setup } = rules;
+  return setup === undefined
+    ? rules
+    : {
+        ...rules,
+        setup: {
+          ...setup,
+          resolve: (position, proposal, setups) =>
+            setup
+              .resolve(position, proposal, setups)
+              ?.replace(/:sunk:[^,*?]*/, ':hit') ?? null,
+        },
+      };
+};
+
+function heartsScores(
+  change: (gains: readonly number[]) => readonly number[]
+): Fault {
+  return playing((played, before) => {
+    const scoresIn = (position: string): readonly number[] =>
+      (position.split(':')[3] ?? '').split(',').map(Number);
+    const old = scoresIn(before);
+    const gains = scoresIn(played.position).map(
+      (score, seat) => score - (old[seat] ?? 0)
+    );
+    if (gains.every((gain) => gain === 0)) return played;
+    const scores = change(gains).map((gain, seat) => gain + (old[seat] ?? 0));
+    return {
+      ...played,
+      position: played.position
+        .split(':')
+        .map((text, at) => (at === 3 ? scores.join(',') : text))
+        .join(':'),
+    };
+  });
+}
+
+export const COUNTS_THE_QUEEN_OF_SPADES_AS_ONE: Fault = heartsScores((gains) =>
+  gains.map((gain) => (gain >= 13 && gain < 26 ? gain - 12 : gain))
+);
+
+export const CHARGES_THE_MOON_SHOOTER: Fault = heartsScores((gains) =>
+  gains.filter((gain) => gain === 26).length === 3
+    ? gains.map((gain) => 26 - gain)
+    : gains
+);
+
+export const FORGETS_THE_SEVEN_TILE_BONUS: Fault = (rules) => ({
+  ...rules,
+  play: (position, action, history, actions) => {
+    const played = rules.play(position, action, history, actions);
+    if (played === null || action.split('.').length !== 7) return played;
+    const before = position.split('|')[4] ?? '';
+    return {
+      ...played,
+      position: played.position
+        .split('|')
+        .map((text, at) =>
+          at === 4 && text !== before
+            ? text
+                .split(',')
+                .map((score, seat) =>
+                  score === before.split(',')[seat]
+                    ? score
+                    : String(Number(score) - 50)
+                )
+                .join(',')
+            : text
+        )
+        .join('|'),
+    };
+  },
+});

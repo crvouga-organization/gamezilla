@@ -1,0 +1,45 @@
+{
+  "schema": "gamezilla.regression-case",
+  "version": 1,
+  "id": "quoridor-options-lost-on-replay",
+  "summary": "A Quoridor game on another board size or with another wall count could not be rebuilt from its move list, so it stopped after a room restart and refused to take back a move.",
+  "invariant": "game.move-list-rebuilds-the-position",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "gamezilla.scenario-replay",
+    "version": 1,
+    "fingerprint": "2ff4560c25e79818",
+    "scenario": {
+      "target": "games/quoridor/table",
+      "fidelity": "in-process",
+      "seed": 12,
+      "input": {
+        "ahead": 0,
+        "deal": 0,
+        "line": "open",
+        "options": [0],
+        "rotate": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "move",
+          "args": [0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

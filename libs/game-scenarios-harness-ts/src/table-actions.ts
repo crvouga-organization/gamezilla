@@ -1,0 +1,232 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { anyOf, anyPick, chosen, drawsFrom, nextPick } from './draws';
+import type { Table } from './table';
+import {
+  currentGame,
+  deviceOf,
+  mustSend,
+  PEOPLE,
+  personAt,
+  seatedSides,
+} from './table';
+import type { Trick } from './table-attempts';
+import { mover, TRICKS, trial } from './table-attempts';
+import { beginPlay } from './table-opening';
+import { inputFor, openTurns, ownHand, playOffered, tryOn } from './table-play';
+import { openRoom } from './table-room';
+
+const AFTER_THE_END = 4;
+
+function running(table: Table): boolean {
+  return openTurns(table).length > 0;
+}
+
+function clearNotes(table: Table): void {
+  table.attempts.length = 0;
+  table.undone.length = 0;
+}
+
+const move = defineAction<Table, [number]>({
+  name: 'move',
+  enabled: running,
+  weight: 4,
+  sample: () => (rng) => [anyPick(rng)],
+  act: (table, pick) => {
+    clearNotes(table);
+    playOffered(table, 'move', (_turn, offers) => chosen(offers, pick));
+  },
+});
+
+const hurry = defineAction<Table, [number, number]>({
+  name: 'hurry',
+  enabled: running,
+  weight: 2,
+  sample: () => (rng) => [2 + (anyPick(rng) % 8), anyPick(rng)],
+  act: (table, plies, pick) => {
+    clearNotes(table);
+    let next = pick;
+    for (let ply = 0; ply < plies && running(table); ply += 1) {
+      next = nextPick(next);
+      const at = next;
+      playOffered(table, 'move', (_turn, offers) => chosen(offers, at));
+    }
+  },
+});
+
+const botMove = defineAction<Table, [number, number]>({
+  name: 'botMove',
+  enabled: (table) =>
+    running(table) &&
+    table.game.shared.turnGame.capabilities['vs-bot'] !== undefined,
+  weight: 1,
+  sample: () => (rng) => [anyPick(rng) % 3, anyPick(rng)],
+  act: (table, level, pick) => {
+    clearNotes(table);
+    const bots = present(
+      table.game.shared.turnGame.capabilities['vs-bot'],
+      'a bot move needs a game with bots'
+    ).bots;
+    const { fen } = currentGame(table.state);
+    const [turn] = openTurns(table);
+    if (turn === undefined) return;
+    const action =
+      (table.fault.botChooses ?? bots.choose)?.(
+        fen,
+        chosen(bots.difficulties, level),
+        drawsFrom(pick),
+        ownHand(table, turn.side)
+      ) ?? null;
+    tryOn(table, {
+      kind: 'bot',
+      person: personAt(table, turn.side),
+      side: turn.side,
+      input: inputFor(table, turn.kind, action ?? 'no choice'),
+      expected: 'accepted',
+    });
+  },
+});
+
+const trick = defineAction<Table, [Trick, number]>({
+  name: 'trick',
+  enabled: (table) => running(table) || table.tried < AFTER_THE_END,
+  weight: 3,
+  sample: () => (rng) => [anyOf(TRICKS, rng), anyPick(rng)],
+  act: (table, kind, pick) => {
+    clearNotes(table);
+    if (!running(table)) table.tried += 1;
+    const planned = trial(table, kind, pick);
+    if (planned !== null) tryOn(table, planned);
+  },
+});
+
+function reread(state: RoomState): RoomState {
+  const stored = JSON.stringify(state);
+  const read: unknown = JSON.parse(stored);
+  const next: RoomState = {};
+  for (const [key, value] of Object.entries(read ?? {}))
+    next[asKeyword(key)] = value;
+  return next;
+}
+
+const restart = defineAction<Table, [number]>({
+  name: 'restart',
+  weight: 0.8,
+  sample: (table) => (rng) => [anyPick(rng) % (table.devices.size + 1)],
+  act: (table, who) => {
+    clearNotes(table);
+    const room = openRoom(table.game.shared, table.fault);
+    const person = [...table.devices.keys()][who - 1];
+    if (person === undefined) {
+      table.room = room;
+      table.state = reread(table.state);
+    } else {
+      const { state } = deviceOf(table, person);
+      table.devices.set(person, { room, state: reread(state) });
+    }
+    table.restarts += 1;
+    table.note = person === undefined ? 'server restarted' : 'device restarted';
+  },
+});
+
+export function offersUndo(table: Table): boolean {
+  const { rules, games } = table.room;
+  return (
+    rules.setup === undefined &&
+    rules.hands === undefined &&
+    games.capability(rules.id, 'vs-human')?.localPlayers === true
+  );
+}
+
+const undo = defineAction<Table>({
+  name: 'undo',
+  enabled: (table) =>
+    running(table) && offersUndo(table) && table.plies.length > 0,
+  weight: 0.7,
+  act: (table) => {
+    clearNotes(table);
+    const side = mover(table);
+    const ply = currentGame(table.state).moves.length;
+    const asked = tryOn(table, {
+      kind: 'undo',
+      person: personAt(table, side),
+      side,
+      input: { operation: 'requestUndo', ply },
+      expected: 'accepted',
+    });
+    if (!asked) return;
+    for (const other of seatedSides(table).filter((seat) => seat !== side))
+      mustSend(table, personAt(table, other), {
+        operation: 'approveUndo',
+        ply,
+      });
+    const game = currentGame(table.state);
+    const undone = table.plies.pop();
+    table.undone.push({
+      expected: present(undone, 'an undone move'),
+      shown: { fen: game.fen, turn: game.turn },
+      moves: game.moves.map(({ uci }) => uci),
+    });
+    table.latest = null;
+    table.note = 'undone';
+  },
+});
+
+const resign = defineAction<Table, [number]>({
+  name: 'resign',
+  enabled: running,
+  weight: 0.15,
+  sample: () => (rng) => [anyPick(rng) % 4],
+  act: (table, seat) => {
+    clearNotes(table);
+    const side = chosen(seatedSides(table), seat);
+    mustSend(table, personAt(table, side), { operation: 'resign' });
+    table.note = 'resigned';
+  },
+});
+
+const agreeDraw = defineAction<Table>({
+  name: 'agreeDraw',
+  enabled: running,
+  weight: 0.1,
+  act: (table) => {
+    clearNotes(table);
+    const [first, ...others] = seatedSides(table);
+    mustSend(table, personAt(table, present(first, 'a first seat')), {
+      operation: 'offer',
+    });
+    for (const side of others)
+      mustSend(table, personAt(table, side), { operation: 'agree' });
+    table.note = 'agreed';
+  },
+});
+
+const rematch = defineAction<Table, [number]>({
+  name: 'rematch',
+  enabled: (table) => !running(table),
+  weight: 1,
+  sample: () => (rng) => [1 + anyPick(rng)],
+  act: (table, deal) => {
+    clearNotes(table);
+    mustSend(table, PEOPLE[0], { operation: 'rematch' });
+    beginPlay(table, deal);
+    table.plies.length = 0;
+    table.latest = null;
+    table.tried = 0;
+    table.note = 'rematch';
+  },
+});
+
+export const TABLE_ACTIONS = [
+  move,
+  hurry,
+  botMove,
+  trick,
+  restart,
+  undo,
+  resign,
+  agreeDraw,
+  rematch,
+] as const;

@@ -1,0 +1,36 @@
+import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { isSimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ArcadeLaw } from './arcade-invariants';
+import { arcadeTarget } from './arcade-target';
+import { LIGHT_CYCLES_LAWS } from './light-cycles-rules';
+import { onlineTarget } from './online-target';
+import { PONG_LAWS } from './pong-rules';
+
+export const REAL_TIME_GAMES: readonly SimulationHarnessGame[] =
+  HARNESS_GAMES.filter((game) => isSimulationHarnessGame(game));
+
+const LAWS: Readonly<Record<string, readonly ArcadeLaw[]>> = {
+  pong: PONG_LAWS,
+  'light-cycles': LIGHT_CYCLES_LAWS,
+};
+
+export function lawsOf({
+  shared,
+}: SimulationHarnessGame): readonly ArcadeLaw[] {
+  return LAWS[shared.registration.rules.family ?? shared.id] ?? [];
+}
+
+export const MATCH_TARGETS: readonly ScenarioTarget[] = REAL_TIME_GAMES.map(
+  (game) => arcadeTarget(game, { laws: lawsOf(game) })
+);
+
+export const ONLINE_TARGETS: readonly ScenarioTarget[] = REAL_TIME_GAMES.map(
+  (game) => onlineTarget(game)
+);
+
+export const ARCADE_TARGETS: readonly ScenarioTarget[] = [
+  ...MATCH_TARGETS,
+  ...ONLINE_TARGETS,
+];
