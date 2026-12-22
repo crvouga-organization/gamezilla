@@ -5,7 +5,6 @@ import {
   positionRules,
   seatOfSide,
 } from '@libs/hearts-shared-ts/hearts-position';
-import { tiesPlayOn } from '@libs/hearts-shared-ts/hearts-variants';
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
@@ -74,7 +73,6 @@ function extraRuleLabels(
   if (rules.passing === 'none') extras.push(t`No passing`);
   const breaking = breakingLabel[rules.breaking];
   if (breaking) extras.push(breaking());
-  if (tiesPlayOn(rules)) extras.push(t`Ties play another deal`);
   return extras;
 }
 
