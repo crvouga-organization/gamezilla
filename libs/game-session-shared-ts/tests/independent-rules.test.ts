@@ -35,6 +35,7 @@ function raceRoom(capabilities: TurnGameCapabilities, gameRules = rules) {
   const state = {
     ...module.initial(),
     ...GamesRoomAttr.selected(gameRules.id),
+    ...SpaceMembersRoomAttr.hostMemberId('alice'),
     ...SpaceMembersRoomAttr.seats({ alice: { joinedAt: '2026-10-15' } }),
   };
   return { module, state };

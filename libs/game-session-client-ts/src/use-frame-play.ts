@@ -10,6 +10,7 @@ import {
   canTakeBack,
   takebackVote,
 } from '@libs/game-session-shared-ts/game-session-takeback';
+import { inTournament } from '@libs/game-session-shared-ts/tournament-award';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
@@ -203,11 +204,18 @@ export function useFrameNext(
   model: GameSessionScreenModel
 ): Accessor<FrameNext> {
   const rules = useTurnGames();
-  return createMemo(() => {
+  const by = usePersonName(() => model.aftermath.rematch()?.by ?? '');
+  return createMemo((): FrameNext => {
     const game = model.current();
+    const rematch = model.aftermath.rematch();
     return {
       plays: model.mySide() !== null || model.canCreate(),
       canCreate: model.canCreate(),
+      rematch:
+        rematch === null || rematch.state === 'none'
+          ? null
+          : { ...rematch, state: rematch.state, by: by() },
+      standings: inTournament(game) ? model.openStandings : undefined,
       reviewable:
         game !== null &&
         game.moves.length > 0 &&

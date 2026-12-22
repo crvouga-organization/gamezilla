@@ -11,7 +11,6 @@ import {
   gameSides,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { withArenaResignation } from './arena-fixture';
 import { gameSessionAwaySince } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import type {
@@ -47,6 +46,7 @@ import {
 import { gameSessionBotMove, gameSessionBots } from './game-session-position';
 import { privateSetupChoice } from './game-session-private-play';
 import { gameSessionRefusal } from './game-session-refusal';
+import { rematchChoice } from './game-session-rematch-play';
 import { changedGameSessions, refuseGameSession } from './game-session-result';
 import type { GameSession, GameSessions } from './game-session-state';
 import {
@@ -58,6 +58,7 @@ import {
   newGameSession,
 } from './game-session-state';
 import { isTakebackVote } from './game-session-takeback';
+import { withResignation } from './game-session-withdrawal';
 import {
   type Tournament,
   type TournamentRequest,
@@ -269,7 +270,7 @@ function playChoiceResult(
       isTakebackVote(choice) ? 'takeback unavailable' : 'move is illegal'
     );
   const result = changedGameSessions({ ...games, current: next }, ctx, rules);
-  return withArenaResignation(decision, choice.operation, next, result);
+  return withResignation(decision, choice.operation, next, result);
 }
 
 export function handleGameSessionChoice(
@@ -303,6 +304,12 @@ export function handleGameSessionChoice(
       );
   }
   if (reason !== '') return refuseGameSession(reason);
+  const rematch = rematchChoice(state, ctx, choice, {
+    ...context,
+    play: (next, start, played) =>
+      playChoiceResult(next, ctx, start, { ...context, games: played }),
+  });
+  if (rematch !== null) return rematch;
   if (choice.operation === 'create' || choice.operation === 'rematch') {
     const created = createdGameSession(state, ctx, choice, context);
     return createChoiceResult(context, ctx, created);

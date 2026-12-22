@@ -1,0 +1,219 @@
+import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
+import {
+  SpaceMembersRoomAttr,
+  spaceMembersRestricted,
+  spaceSeatMemberIds,
+} from '@libs/spaces-shared-ts/space-members-messages';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { createAttrNamespace } from '@pkgs/attribute-shared-ts/attribute';
+import type { Message } from '@pkgs/message-shared-ts/message';
+import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import * as z from 'zod';
+import type { GameSessionChoice } from './game-session-choice';
+import { gameSessionEvtNs } from './game-session-commands';
+import {
+  type GameSession,
+  GameSessionsAttr,
+  gameSessionPersonSide,
+  gameSessionTerminal,
+} from './game-session-state';
+
+const rematchSchema = z
+  .object({
+    gameId: z.string(),
+    agreed: z.array(z.string().min(1)).max(4),
+    declinedBy: z.string(),
+  })
+  .strict()
+  .refine((rematch) => rematch.agreed.length === 0 || !rematch.declinedBy);
+export type GameSessionRematch = z.infer<typeof rematchSchema>;
+
+const NO_REMATCH: GameSessionRematch = {
+  gameId: '',
+  agreed: [],
+  declinedBy: '',
+};
+
+function readRematch(value: unknown): GameSessionRematch {
+  const parsed = rematchSchema.safeParse(value);
+  return parsed.success ? parsed.data : NO_REMATCH;
+}
+
+export const GameSessionRematchAttr = createAttrNamespace(
+  GAME_PLATFORM_NAMESPACE,
+  'custom'
+).json('rematch', readRematch);
+
+export const GameSessionRematchChanged = gameSessionEvtNs(
+  'rematch-changed',
+  (p): p is GameSessionRematch => rematchSchema.safeParse(p).success
+);
+
+export function gameSessionRematch(
+  state: RoomState,
+  game: Pick<GameSession, 'id'>
+): GameSessionRematch {
+  const rematch = GameSessionRematchAttr.from(state);
+  return rematch.gameId === game.id
+    ? rematch
+    : { ...NO_REMATCH, gameId: game.id };
+}
+
+export function keptGameSessionRematch(
+  state: RoomState,
+  current: GameSession | null
+): RoomState {
+  const { gameId } = GameSessionRematchAttr.from(state);
+  if (gameId === '' || gameId === current?.id) return state;
+  return { ...state, ...GameSessionRematchAttr(NO_REMATCH) };
+}
+
+export function gameSessionRematchPeople(game: GameSession): readonly string[] {
+  return [
+    ...new Set(
+      game.sides.flatMap((side) =>
+        game[side].kind === 'person' ? [game[side].person] : []
+      )
+    ),
+  ];
+}
+
+function playedTable(game: GameSession): boolean {
+  return (
+    game.startedAt !== null &&
+    gameSessionRematchPeople(game).length > 0 &&
+    game.sides.every((side) =>
+      ['person', 'bot', 'local'].includes(game[side].kind)
+    )
+  );
+}
+
+function missingPerson(state: RoomState, game: GameSession): string | null {
+  const members = spaceSeatMemberIds(state);
+  return (
+    gameSessionRematchPeople(game).find(
+      (person) => !members.includes(person)
+    ) ?? null
+  );
+}
+
+function kept(people: readonly string[], state: RoomState): boolean {
+  return !people.some((person, index) =>
+    people
+      .slice(index + 1)
+      .some((other) => spaceMembersRestricted(state, person, other))
+  );
+}
+
+export function gameSessionRematchStarts(
+  state: RoomState,
+  game: GameSession,
+  person: string
+): boolean {
+  return (
+    playedTable(game) &&
+    gameSessionPersonSide(game, person) !== null &&
+    missingPerson(state, game) === null
+  );
+}
+
+export function gameSessionRematchAgreed(
+  state: RoomState,
+  game: GameSession,
+  person: string
+): readonly string[] {
+  assert.nonEmptyString(person, 'a rematch agreement needs a person');
+  const { agreed } = gameSessionRematch(state, game);
+  return [...new Set([...agreed, person])];
+}
+
+function askRefusal(
+  state: RoomState,
+  game: GameSession,
+  person: string
+): string {
+  const setsUp = SpaceMembersRoomAttr.hostMemberId.from(state) === person;
+  if (gameSessionPersonSide(game, person) === null)
+    return setsUp ? '' : 'not a participant';
+  if (!gameSessionRematchStarts(state, game, person)) {
+    if (setsUp) return '';
+    return missingPerson(state, game) === null
+      ? 'only the host creates a Game Session'
+      : 'a player left the space';
+  }
+  if (!kept(gameSessionRematchPeople(game), state))
+    return 'rematch unavailable';
+  const { declinedBy } = gameSessionRematch(state, game);
+  return declinedBy === '' || declinedBy === person ? '' : 'rematch declined';
+}
+
+export function gameSessionRematchRefusal(
+  state: RoomState,
+  game: GameSession,
+  choice: GameSessionChoice,
+  person: string
+): string {
+  if (choice.operation === 'rematch') return askRefusal(state, game, person);
+  if (choice.operation !== 'declineRematch') return '';
+  return gameSessionPersonSide(game, person) === null
+    ? 'not a participant'
+    : '';
+}
+
+export type GameSessionRematchStanding = {
+  readonly state: 'none' | 'offer' | 'offered' | 'answer' | 'declined' | 'left';
+  readonly by: string;
+  readonly agreed: number;
+  readonly total: number;
+};
+
+const NO_STANDING: GameSessionRematchStanding = {
+  state: 'none',
+  by: '',
+  agreed: 0,
+  total: 0,
+};
+
+export function gameSessionRematchStanding(
+  state: RoomState,
+  game: GameSession | null,
+  person: string
+): GameSessionRematchStanding {
+  if (
+    game === null ||
+    !gameSessionTerminal(game) ||
+    !playedTable(game) ||
+    gameSessionPersonSide(game, person) === null
+  )
+    return NO_STANDING;
+  const { agreed, declinedBy } = gameSessionRematch(state, game);
+  const counted = {
+    agreed: agreed.length,
+    total: gameSessionRematchPeople(game).length,
+  };
+  const missing = missingPerson(state, game);
+  if (missing !== null) return { ...counted, state: 'left', by: missing };
+  if (declinedBy !== '' && declinedBy !== person)
+    return { ...counted, state: 'declined', by: declinedBy };
+  const asker = agreed[0] ?? '';
+  if (asker === '') return { ...counted, state: 'offer', by: '' };
+  return {
+    ...counted,
+    state: agreed.includes(person) ? 'offered' : 'answer',
+    by: asker,
+  };
+}
+
+export function withoutAbsentAgreements(state: RoomState): Message | null {
+  const game = GameSessionsAttr.from(state).current;
+  if (game === null) return null;
+  const rematch = gameSessionRematch(state, game);
+  const members = spaceSeatMemberIds(state);
+  const away = SpaceMembersRoomAttr.away.from(state);
+  const agreed = rematch.agreed.filter(
+    (person) => members.includes(person) && !Object.hasOwn(away, person)
+  );
+  return agreed.length === rematch.agreed.length
+    ? null
+    : GameSessionRematchChanged({ ...rematch, agreed });
+}

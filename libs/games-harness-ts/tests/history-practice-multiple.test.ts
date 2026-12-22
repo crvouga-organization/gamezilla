@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
 import { letTimePass } from '@libs/harness-ts/actions';
 import { actorPage } from '@libs/harness-ts/actor-page';
@@ -24,10 +25,7 @@ const rematch = ['d2d4', 'd7d5'] as const;
 async function finishTwoGames(s: OpenHarness) {
   await s.apply(establishGameSession, 'chess', { history: original });
   await s.advanceTime(1_000);
-  await s.apply(configureGameSessionChoice, 'alice', { operation: 'rematch' });
-  for (const player of ['alice', 'bob'])
-    await s.apply(configureGameSessionChoice, player, { operation: 'ready' });
-  await s.apply(configureGameSessionChoice, 'alice', { operation: 'start' });
+  await s.apply(agreeToRematch, 'alice', 'bob');
   await s.apply(makeGameSessionMove, 'bob', 'chess', rematch[0]);
   await s.apply(makeGameSessionMove, 'alice', 'chess', rematch[1]);
   await s.apply(configureGameSessionChoice, 'bob', { operation: 'resign' });

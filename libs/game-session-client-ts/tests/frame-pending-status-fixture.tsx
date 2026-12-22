@@ -13,11 +13,16 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
-import { boardOnly, fixedPlayers } from '@pkgs/turn-game-shared-ts/game-frame';
+import {
+  boardOnly,
+  fixedPlayers,
+  standingsByScore,
+} from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
-import type {
-  GamePositionRules,
-  TurnGames,
+import {
+  GAME_SIDES,
+  type GamePositionRules,
+  type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
@@ -224,7 +229,15 @@ const presentation: GamePresentation<JSX.Element> = {
     createBoard: boardOnly(() => null),
     turnStatus: (_, viewer) =>
       viewer === 'white' ? 'Your turn.' : 'White to move.',
-    result: () => ({ scoreLabel: null, standings: [] }),
+    result: (_, winner) => ({
+      scoreLabel: 'Points',
+      standings: standingsByScore({
+        winner,
+        sides: GAME_SIDES,
+        score: (side) => GAME_SIDES.length - GAME_SIDES.indexOf(side),
+        best: 'highest',
+      }),
+    }),
   },
 };
 

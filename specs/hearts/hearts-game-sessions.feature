@@ -42,11 +42,10 @@ Feature: Play Hearts with people or against bots
       Given Alice, Bob, Carol and Dave are South, West, North and East in a Hearts game that is over
 
     Scenario: A rematch makes each person the next player clockwise
-      When Alice asks for a rematch
+      When all four people agree to a rematch
       Then the rematch has Dave as South, Alice as West, Bob as North and Carol as East
 
     Scenario: A rematch begins from 0 with passing to the left
-      Given Alice has asked for a rematch and all four people are ready for the game session
-      When Alice starts the game session
+      When all four people agree to a rematch
       Then every cumulative score is 0
       And the first deal is awaiting passes to the left

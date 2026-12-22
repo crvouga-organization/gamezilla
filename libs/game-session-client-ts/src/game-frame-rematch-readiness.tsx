@@ -1,23 +1,157 @@
-import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { t } from '@lingui/core/macro';
-import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
+import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
+import type { JSX } from '@solidjs/web';
+import { Match, Show, Switch } from 'solid-js';
+import type { FrameNext, FrameRematch } from './game-frame-view-types';
+import type { FramePlayProps } from './game-session-screen-view';
 
-export type FrameRematchReadiness = {
-  readonly of: (side: GameSide) => FrameReadiness | null;
-  readonly note: () => string | null;
-};
+type Choosing = Pick<FramePlayProps, 'phase' | 'error' | 'onChoose'>;
 
-type FrameReadiness = {
-  readonly label: string;
-  readonly ready: boolean;
-};
+/** What the people at the table have said about playing again; `undefined` when nobody else has to agree. */
+export function rematchLine(next: FrameNext): string | undefined {
+  const { rematch } = next;
+  if (rematch === null || rematch.total < 2 || next.standings !== undefined)
+    return undefined;
+  const { agreed, total, by } = rematch;
+  switch (rematch.state) {
+    case 'offer':
+      return total > 2
+        ? t`A rematch starts when all ${total} players agree.`
+        : t`A rematch starts when you both agree.`;
+    case 'offered':
+      return total > 2
+        ? t`Rematch offered (${agreed} of ${total} agreed).`
+        : t`Rematch offered. Waiting for your opponent.`;
+    case 'answer':
+      return total > 2
+        ? t`${by} offered you a rematch. (${agreed} of ${total} agreed)`
+        : t`${by} offered you a rematch.`;
+    case 'declined':
+      return t`${by} declined the rematch.`;
+    case 'left':
+      return t`${by} left the space, so not everyone can play again.`;
+  }
+}
 
-export function gameSessionRematchReadiness(
-  game: () => GameSession | null
-): FrameRematchReadiness {
-  return {
-    of: () => null,
-    note: () =>
-      game()?.status === 'completed' ? t`Host starts the rematch.` : null,
-  };
+/** Ask everyone who played for the same game again; alone, it starts at once. */
+export function RematchAction(props: {
+  readonly session: Choosing;
+  readonly quiet?: boolean | undefined;
+  readonly label?: JSX.Element;
+}): JSX.Element {
+  return (
+    <GameCommand
+      intent="rematch"
+      cancelled={props.quiet === true}
+      label={
+        <Show
+          when={props.session.error !== ''}
+          fallback={props.label ?? <Trans>Rematch</Trans>}
+        >
+          <Trans>Retry rematch</Trans>
+        </Show>
+      }
+      dataSet={{ testid: 'game-session-rematch' }}
+      run={() => props.session.onChoose({ operation: 'rematch' })}
+    />
+  );
+}
+
+function RematchVotes(props: { readonly rematch: FrameRematch }): JSX.Element {
+  return (
+    <Show when={props.rematch.total > 2}>
+      {' '}
+      ({props.rematch.agreed}/{props.rematch.total})
+    </Show>
+  );
+}
+
+function AcceptRematch(props: {
+  readonly session: Choosing;
+  readonly rematch: FrameRematch;
+}): JSX.Element {
+  return (
+    <GameCommand
+      intent="accept-rematch"
+      label={
+        <>
+          <Trans>Accept rematch</Trans>
+          <RematchVotes rematch={props.rematch} />
+        </>
+      }
+      dataSet={{ testid: 'game-session-accept-rematch' }}
+      run={() => props.session.onChoose({ operation: 'rematch' })}
+    />
+  );
+}
+
+function RematchOffered(props: {
+  readonly rematch: FrameRematch;
+}): JSX.Element {
+  return (
+    <Action
+      purpose="alternative"
+      task="accept"
+      disabled
+      label={
+        <>
+          <Trans>Rematch offered</Trans>
+          <RematchVotes rematch={props.rematch} />
+        </>
+      }
+      dataSet={{ testid: 'game-session-rematch-offered' }}
+    />
+  );
+}
+
+export function DeclineRematch(props: {
+  readonly session: Choosing;
+}): JSX.Element {
+  return (
+    <GameCommand
+      intent="decline-rematch"
+      label={<Trans>Decline</Trans>}
+      dataSet={{ testid: 'game-session-decline-rematch' }}
+      run={() => props.session.onChoose({ operation: 'declineRematch' })}
+    />
+  );
+}
+
+/** Nobody can agree any more: the words beside it say why. */
+export function RematchClosed(): JSX.Element {
+  return (
+    <Action
+      purpose="alternative"
+      task="refresh"
+      disabled
+      label={<Trans>Rematch</Trans>}
+      dataSet={{ testid: 'game-session-rematch-closed' }}
+    />
+  );
+}
+
+/** The one main thing to do about a rematch; `setUp` once someone left, `over` once someone declined. */
+export function RematchLead(props: {
+  readonly session: Choosing;
+  readonly rematch: FrameRematch;
+  readonly setUp: JSX.Element;
+  readonly over: JSX.Element;
+}): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.rematch.state === 'offer'}>
+        <RematchAction session={props.session} />
+      </Match>
+      <Match when={props.rematch.state === 'offered'}>
+        <RematchOffered rematch={props.rematch} />
+      </Match>
+      <Match when={props.rematch.state === 'answer'}>
+        <AcceptRematch session={props.session} rematch={props.rematch} />
+      </Match>
+      <Match when={props.rematch.state === 'declined'}>{props.over}</Match>
+      <Match when={props.rematch.state === 'left'}>{props.setUp}</Match>
+    </Switch>
+  );
 }

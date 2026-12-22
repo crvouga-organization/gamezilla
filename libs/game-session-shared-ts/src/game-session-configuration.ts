@@ -162,17 +162,21 @@ function inheritSide(
     : OPEN_GAME_SESSION_SIDE;
 }
 
+export function rematchPosition(game: GameSession, rules: TurnGames): string {
+  const position = rules.forPosition(game.fen);
+  return position.configuration?.restart(game.fen) ?? position.initial();
+}
+
 export function rematchGameSession(
   game: GameSession,
   { id, creator }: Pick<GameSession, 'id' | 'creator'>,
   members: readonly string[],
   rules: TurnGames
 ): GameSession {
-  const position = rules.forPosition(game.fen);
   const next = newGameSession({
     id,
     creator,
-    position: position.configuration?.restart(game.fen) ?? position.initial(),
+    position: rematchPosition(game, rules),
     sides: game.sides,
     mode: game.mode,
   });

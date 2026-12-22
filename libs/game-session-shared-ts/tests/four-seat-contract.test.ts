@@ -101,11 +101,12 @@ test('draw consent accumulates across all people and rematches rotate the full r
   expect(room.current().status).toBe('active');
   room.send('dave', { operation: 'agree' });
   expect(room.current().outcome).toBe('draw');
-  expect(room.send('alice', { operation: 'rematch' }).ok).toBe(true);
+  for (const person of PEOPLE)
+    expect(room.send(person, { operation: 'rematch' }).ok).toBe(true);
   expect(
     room.current().sides.map((side) => room.current()[side].person)
   ).toEqual(['dave', 'alice', 'bob', 'carol']);
-  expect(room.current().ready).toEqual([]);
+  expect(room.current().status).toBe('active');
 });
 
 test('all clocks are initialized and multiplayer expiry or withdrawal records a draw', () => {
@@ -126,10 +127,9 @@ test('all clocks are initialized and multiplayer expiry or withdrawal records a 
     outcome: 'draw',
     outcomeReason: 'timeout',
   });
-  room.send('alice', { operation: 'rematch' }, 60_000);
   for (const person of PEOPLE)
-    room.send(person, { operation: 'ready' }, 60_000);
-  room.send('alice', { operation: 'start' }, 60_000);
+    room.send(person, { operation: 'rematch' }, 60_000);
+  expect(room.current().status).toBe('active');
   expect(room.send('carol', { operation: 'resign' }, 60_001).ok).toBe(true);
   expect(room.current()).toMatchObject({
     status: 'completed',

@@ -10,12 +10,14 @@ import {
   JORDAN,
   MID_GAME_MOVES,
   MID_GAME_RECORD,
+  MORGAN,
   FRAME_PLAYING as PLAYING,
   person,
   playSeat,
   record,
   seat,
   status,
+  WATCHED_LINEUP,
 } from './game-frame-story.example';
 import type {
   FramePlay,
@@ -59,6 +61,26 @@ function undo(
 ): NonNullable<FramePlay['undo']> {
   return { action, ply: MID_GAME_MOVES.length, accepted, total: 2 };
 }
+
+/** A watcher of a game with its own words for a turn still reads that they are watching. */
+export const WatchingOwnWords: Story = {
+  args: {
+    viewerSide: null,
+    watchers: 3,
+    table: {
+      shape: 'strip',
+      near: playSeat(MORGAN, { deciding: true }),
+      others: [playSeat(JORDAN)],
+    },
+    play: FRAME_NO_PLAY,
+    status: status({
+      lineup: WATCHED_LINEUP,
+      actor: 'none',
+      description: 'morgan to play a club.',
+      plainTurn: false,
+    }),
+  },
+};
 
 /** Asking the table to undo the last move: what the request does, before it is sent. */
 export const RequestTakeback: Story = {
@@ -400,15 +422,18 @@ export const FindMoveInvalid: Story = {
   },
 };
 
-/** On a board stepped by touch, the review explains the gesture in place of buttons. */
-export const StepOnBoard: Story = {
-  args: { ...reviewArgs, directBoard: true },
+/** Every review steps by button and by arrow key, whatever board the game draws. */
+export const StepWithKeys: Story = {
+  args: reviewArgs,
   render: (args) => onReview(MID_GAME_MOVES)(args),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     await openMoves(canvasElement);
+    const page = pageOf(canvasElement);
     await expect(
-      await pageOf(canvasElement).findByText(/Tap either half of the board/)
+      await page.findByTestId('game-session-review-back')
     ).toBeVisible();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(args.onSeek).toHaveBeenLastCalledWith(2);
   },
 };
 

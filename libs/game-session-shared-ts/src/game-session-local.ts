@@ -7,11 +7,12 @@ import {
   ChangeLocalGameSession,
   PlayGameSessionBot,
 } from './game-session-commands';
+import { rematchPosition } from './game-session-configuration';
 import { gameSessionHand, gameSessionHandsRules } from './game-session-hands';
 import { gameSessionBots } from './game-session-position';
 import { creatorAloneInGameSession } from './game-session-solo';
 import type { GameSession } from './game-session-state';
-import { GameSessionsAttr } from './game-session-state';
+import { GameSessionsAttr, gameSessionTerminal } from './game-session-state';
 
 export function soloGameSession(
   game: GameSession | null,
@@ -32,6 +33,19 @@ export function localGameSessionChoiceAllowed(
   return soloGameSession(game, rules) && choice.operation !== 'invite';
 }
 
+function dealtPosition(
+  game: GameSession | null,
+  choice: GameSessionChoice,
+  rules: TurnGames
+): string | null {
+  if (game === null) return null;
+  if (choice.operation === 'start' && game.status === 'configuring')
+    return game.fen;
+  return choice.operation === 'rematch' && gameSessionTerminal(game)
+    ? rematchPosition(game, rules)
+    : null;
+}
+
 function withDealDraws(
   state: RoomState,
   payload: Message,
@@ -41,13 +55,13 @@ function withDealDraws(
   if (!ChangeLocalGameSession.is(payload)) return payload;
   const { choice } = payload.payload;
   const game = GameSessionsAttr.from(state).current;
-  if (choice.operation !== 'start' || game?.status !== 'configuring')
-    return payload;
+  const dealt = dealtPosition(game, choice, rules);
+  if (game === null || dealt === null) return payload;
   const hands = gameSessionHandsRules(game, rules);
   if (hands === undefined || payload.payload.draws !== undefined)
     return payload;
   const draws: number[] = [];
-  hands.deal(game.fen, () => {
+  hands.deal(dealt, () => {
     const draw = random();
     draws.push(draw);
     return draw;

@@ -131,6 +131,60 @@ test('a departed guest is not announced as back on the next presence update', ()
   );
 });
 
+// regression: first-arrival-told-as-return
+test('someone who joins and then connects is told as joining, never as back', () => {
+  const connectsAfterJoining = createSpaceFeed()(
+    log(
+      SpaceSeatJoined({ memberId: 'bob' }),
+      SpaceAwayChanged({ away: { bob: 5 } }),
+      SpaceAwayChanged({ away: {} }),
+      by(MemberJoined({ memberId: 'bob' }), 'bob')
+    )
+  );
+  expect(kinds(connectsAfterJoining)).toEqual(['joined']);
+  const announcedBeforePresence = createSpaceFeed()(
+    log(
+      SpaceSeatJoined({ memberId: 'bob' }),
+      SpaceAwayChanged({ away: { bob: 5 } }),
+      by(MemberJoined({ memberId: 'bob' }), 'bob'),
+      SpaceAwayChanged({ away: {} })
+    )
+  );
+  expect(kinds(announcedBeforePresence)).toEqual(['joined']);
+});
+
+test('someone who arrived and then steps away is told as away and back', () => {
+  for (const arrival of [
+    [SpaceAwayChanged({ away: { bob: 5 } }), SpaceAwayChanged({ away: {} })],
+    [by(MemberJoined({ memberId: 'bob' }), 'bob')],
+  ]) {
+    const items = createSpaceFeed()(
+      log(
+        SpaceSeatJoined({ memberId: 'bob' }),
+        ...arrival,
+        SpaceAwayChanged({ away: { bob: 50 } }),
+        SpaceAwayChanged({ away: {} })
+      )
+    );
+    expect(kinds(items)).toEqual(['joined', 'away', 'back']);
+  }
+});
+
+test('someone who leaves before arriving and joins again is still told as joining', () => {
+  const items = createSpaceFeed()(
+    log(
+      SpaceSeatJoined({ memberId: 'bob' }),
+      SpaceAwayChanged({ away: { bob: 5 } }),
+      SpaceSeatLeft({ memberId: 'bob' }),
+      MemberLeft({ memberId: 'bob' }),
+      SpaceSeatJoined({ memberId: 'bob' }),
+      SpaceAwayChanged({ away: { bob: 9 } }),
+      SpaceAwayChanged({ away: {} })
+    )
+  );
+  expect(kinds(items)).toEqual(['joined', 'left', 'joined']);
+});
+
 test('stepping away and coming back follow the room’s away list', () => {
   const items = createSpaceFeed()(
     log(

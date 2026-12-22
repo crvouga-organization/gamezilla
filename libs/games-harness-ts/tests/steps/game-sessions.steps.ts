@@ -8,6 +8,7 @@ import { returnToGameIfOffered } from '@libs/game-matchmaking-harness-ts/return-
 import { leaveGameSessionSpace } from '@libs/game-session-harness-ts/game-session-departure';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
 import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import {
@@ -15,7 +16,9 @@ import {
   restoreSharedSimulationAt,
 } from '@libs/game-session-harness-ts/simulation-fixtures';
 import { partition, restoreActorConnection } from '@libs/harness-ts/actions';
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import { Given, Then, When } from '@libs/harness-ts/define';
+import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
 import { present } from '../present-value';
 import { choose } from './game-session-set-up-world';
 import {
@@ -113,9 +116,43 @@ Given('Alice has a finished game session', async (w) => {
 Given("{actor} has left the game session's space", async (w, actor: string) =>
   w.s.apply(leaveGameSessionSpace, actor, hostOf(w))
 );
+Given('{actor} has asked for a rematch', async (w, actor: string) => {
+  await w.s.apply(attemptGameSession, actor, { operation: 'rematch' });
+});
 When('{actor} asks for a rematch', async (w, actor: string) => {
   await w.s.apply(attemptGameSession, actor, { operation: 'rematch' });
 });
+When(
+  '{actor} and {actor} agree to a rematch',
+  async (w, first: string, second: string) =>
+    w.s.apply(agreeToRematch, first, second)
+);
+When('{actor} turns down the rematch', async (w, actor: string) => {
+  await w.s.apply(attemptGameSession, actor, { operation: 'declineRematch' });
+});
+Then(
+  '{actor} is offered a rematch by {actor}',
+  async (w, actor: string, asker: string) => {
+    const ui = await w.s.read(actorUi, actor);
+    const name = await w.s.read(nameEveryoneSeesOf, asker);
+    await ui
+      .get('game-session-rematch-status')
+      .expect.text(`${name} offered you a rematch.`);
+    await ui.get('game-session-accept-rematch').expect.visible();
+    await ui.get('game-session-decline-rematch').expect.visible();
+  }
+);
+Then(
+  '{actor} sees that {actor} turned down the rematch',
+  async (w, actor: string, decliner: string) => {
+    const ui = await w.s.read(actorUi, actor);
+    const name = await w.s.read(nameEveryoneSeesOf, decliner);
+    await ui
+      .get('game-session-rematch-status')
+      .expect.text(`${name} declined the rematch.`);
+    await ui.get('game-session-rematch-offered').expect.hidden();
+  }
+);
 Then('the new game session has the sides swapped and no moves', async (w) => {
   const earlier = before(w).current;
   const next = (await view(w)).current;

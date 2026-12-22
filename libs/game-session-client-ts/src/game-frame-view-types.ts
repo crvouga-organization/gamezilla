@@ -218,16 +218,31 @@ export type FrameStanding = {
 export type FrameResult = {
   readonly headline: string;
   readonly team?: boolean;
+  /** The game stopped before it was decided: nobody won, and the places show where it stood. */
+  readonly stopped?: boolean | undefined;
   readonly reason?: string | null | undefined;
   readonly note: string | null;
   readonly scoreLabel: string | null;
   readonly standings: readonly FrameStanding[];
 };
 
+/** Where the people who played stand on playing again. */
+export type FrameRematch = {
+  readonly state: 'offer' | 'offered' | 'answer' | 'declined' | 'left';
+  /** Who asked, declined or left; empty until someone does. */
+  readonly by: string;
+  readonly agreed: number;
+  readonly total: number;
+};
+
 export type FrameNext = {
   readonly plays: boolean;
   readonly canCreate: boolean;
   readonly reviewable: boolean;
+  /** `null` for someone who did not play, or a game that never began. */
+  readonly rematch: FrameRematch | null;
+  /** The way back to a tournament's standings, after one of its games. */
+  readonly standings?: (() => void) | undefined;
 };
 
 export type FrameMover = Pick<FrameSeat, 'sideLabel' | 'participant'>;
