@@ -4,20 +4,23 @@ import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-
 import { isTransientConflict } from '@pkgs/sql-client-root-shared-ts/transient-conflict';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { join, raw, retypeSql } from '@pkgs/sql-root-shared-ts/sql';
+import {
+  estimateReadWeight,
+  HEAVY_READ_WEIGHT,
+  MAX_COMBINED_SQL_WEIGHT,
+  readSqlWeight,
+} from './read-weight';
+
+export { estimateReadWeight };
 
 const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_SINGLE_COALESCED_VALUES = 64;
 const MAX_COMBINED_VALUES = 2_000;
-const MAX_COMBINED_SQL_WEIGHT = 8_000;
-const HEAVY_READ_WEIGHT = 1_000;
-const CTE_WEIGHT_PENALTY = 600;
 const QUIET_MICROTASK_TICKS = 8;
 const MAX_SETTLE_TICKS = 24;
 
 const READ_HEAD = /^\s*(?:select|with)\b/i;
-const WITH_HEAD = /^\s*with\b/i;
-const WHITESPACE_RUN = /\s+/g;
 const UNSAFE_READ_CLAUSES =
   /\b(?:insert|update|delete|merge|for\s+(?:no\s+key\s+)?update|for\s+(?:key\s+)?share|nextval|setval|set_config|pg_(?:try_)?advisory\w*)\b/i;
 const PG_TIMESTAMPTZ_JSON_RE =
@@ -132,19 +135,6 @@ function buildCombinedReadSql(
   return sql<Record<string, unknown>>`WITH ${ctes} SELECT ${projections}`;
 }
 
-const WINDOW_CLAUSE = /\bover\s*\(/i;
-const UNION_CLAUSE = /\bunion\b/gi;
-const JOIN_CLAUSE = /\bjoin\b/gi;
-const WINDOW_WEIGHT_PENALTY = 600;
-const UNION_WEIGHT_PENALTY = 300;
-const JOIN_WEIGHT_PENALTY = 150;
-
-function countMatches(text: string, pattern: RegExp): number {
-  let count = 0;
-  for (const _ of text.matchAll(pattern)) count += 1;
-  return count;
-}
-
 type WeightedChunk = {
   readonly items: QueuedRead[];
   boundValues: number;
@@ -159,26 +149,6 @@ type WeightedRead = {
   readonly sqlWeight: number;
   readonly balanceWeight: number;
 };
-
-function readSqlWeight(text: string): number {
-  const compactLength = text.replace(WHITESPACE_RUN, ' ').trim().length;
-  return compactLength + (WITH_HEAD.test(text) ? CTE_WEIGHT_PENALTY : 0);
-}
-
-export function estimateReadWeight(query: Sql<unknown>): number {
-  const text = query.sql;
-  let weight = readSqlWeight(text);
-  if (WINDOW_CLAUSE.test(text)) weight += WINDOW_WEIGHT_PENALTY;
-  weight += Math.min(
-    900,
-    countMatches(text, UNION_CLAUSE) * UNION_WEIGHT_PENALTY
-  );
-  weight += Math.min(
-    600,
-    countMatches(text, JOIN_CLAUSE) * JOIN_WEIGHT_PENALTY
-  );
-  return weight;
-}
 
 function chooseChunk(
   buckets: readonly WeightedChunk[],
