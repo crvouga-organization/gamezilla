@@ -28,7 +28,9 @@
             "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
             "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
             "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device",
-            "loseServer": "the servers of the real stack are processes of its launcher"
+            "loseServer": "the servers of the real stack are processes of its launcher",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside",
+            "phoneGetsVerySlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
           "observations": {
             "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
@@ -65,6 +67,8 @@
         "moveOnToNextPuzzle",
         "openApp",
         "openPuzzles",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
         "reloadApp",
         "removeFriend",
         "removeFromSpace",
@@ -88,6 +92,8 @@
         "loseConnection",
         "loseRoomConnection",
         "loseServer",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
         "requestsFail",
         "requestsWait"
       ],
@@ -108,7 +114,8 @@
         "spaces.only-members-are-inside",
         "spaces.only-the-host-may-stop",
         "spaces.stopped-for-everyone",
-        "spaces.viewers-agree-on-who-is-there"
+        "spaces.viewers-agree-on-who-is-there",
+        "spaces.way-back-leads-to-spaces"
       ]
     },
     "journeys/people": {
@@ -135,7 +142,8 @@
           "actions": {
             "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
             "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
-            "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device"
+            "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
           "observations": {
             "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
@@ -161,6 +169,7 @@
         "declineRequest",
         "lookAtInbox",
         "openApp",
+        "phoneGetsSlow",
         "removeFriend",
         "requestsFail",
         "requestsWait",
@@ -170,7 +179,12 @@
         "signOutEverywhere",
         "unblockPerson"
       ],
-      "faults": ["answersGetLost", "requestsFail", "requestsWait"],
+      "faults": [
+        "answersGetLost",
+        "phoneGetsSlow",
+        "requestsFail",
+        "requestsWait"
+      ],
       "invariants": [
         "accounts.device-shows-its-account",
         "accounts.guests-see-nothing-private",
@@ -207,7 +221,8 @@
         "localhost": {
           "actions": {
             "loseRoomConnection": "a real browser cannot drop its room socket and keep its other requests",
-            "loseServer": "the servers of the real stack are processes of its launcher"
+            "loseServer": "the servers of the real stack are processes of its launcher",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
           "observations": {
             "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
@@ -234,6 +249,7 @@
         "makeWrongMove",
         "moveOnToNextPuzzle",
         "openPuzzles",
+        "phoneGetsSlow",
         "reloadApp",
         "removeFromSpace",
         "resign",
@@ -245,7 +261,12 @@
         "stepOutOfSpace",
         "stopSpace"
       ],
-      "faults": ["loseConnection", "loseRoomConnection", "loseServer"],
+      "faults": [
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "phoneGetsSlow"
+      ],
       "invariants": [
         "accounts.device-shows-its-account",
         "accounts.guests-see-nothing-private",
@@ -261,7 +282,8 @@
         "spaces.only-members-are-inside",
         "spaces.only-the-host-may-stop",
         "spaces.stopped-for-everyone",
-        "spaces.viewers-agree-on-who-is-there"
+        "spaces.viewers-agree-on-who-is-there",
+        "spaces.way-back-leads-to-spaces"
       ]
     }
   },
@@ -279,14 +301,14 @@
       "trust": "proven"
     },
     "accounts.guests-see-nothing-private": {
-      "contract": "After somebody signs out of a device, the next person on it sees none of their friends, requests or spaces.",
+      "contract": "After somebody signs out of a device, a guest on it sees no friends, no requests and only the spaces that the guest joined.",
       "domain": "auth",
       "guarantee": "quiescent",
       "scope": "every device whose account signed out",
       "timing": "settled",
       "severity": "critical",
-      "evidence": "the device and the names it still shows",
-      "basis": "specs/friends/friends-gates.feature",
+      "evidence": "the device, the names it shows and where it shows them",
+      "basis": "specs/friends/friends-gates.feature and the lobby in specs/spaces/ubiquitous-language.yml",
       "needs": [],
       "trust": "proven"
     },
@@ -469,6 +491,18 @@
       "basis": "specs/spaces/space-live-presence.feature",
       "needs": [],
       "trust": "proven"
+    },
+    "spaces.way-back-leads-to-spaces": {
+      "contract": "The way back to Spaces on the page of a stopped space leads to Spaces, wherever the person came from.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a stopped space at the end",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the device and where the way back led",
+      "basis": "specs/spaces/ubiquitous-language.yml",
+      "needs": [],
+      "trust": "proven"
     }
   },
   "faults": [
@@ -501,6 +535,20 @@
       "contract": "One of two servers goes away for a release. It finishes what it was answering, and the next request reaches the other, which remembers none of it."
     },
     {
+      "action": "phoneGetsSlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "ordinary",
+      "contract": "Every statement is a message to the worker that owns the database of the browser, so the page is drawn before the answer arrives."
+    },
+    {
+      "action": "phoneGetsVerySlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "harsh",
+      "contract": "A phone that is busy or short of memory answers every statement late, and opening the app takes well over a hundred of them, one after the other."
+    },
+    {
       "action": "requestsFail",
       "fault": "failed-request",
       "boundary": "device and API",
@@ -516,10 +564,28 @@
     }
   ],
   "regressions": {
+    "back-to-spaces-leads-to-the-page-before": {
+      "target": "journeys/spaces",
+      "invariant": "spaces.way-back-leads-to-spaces",
+      "replays": "d47c076d2083f9ca",
+      "minimumSteps": 4
+    },
     "closed-device-stays-signed-in-after-signing-out-everywhere": {
       "target": "journeys/app",
       "invariant": "accounts.device-shows-its-account",
       "replays": "d911a0ba8d2dfb13",
+      "minimumSteps": 3
+    },
+    "open-space-is-called-missing-on-a-slow-phone": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "d5271045222ed7a1",
+      "minimumSteps": 2
+    },
+    "people-who-block-each-other-lose-each-other": {
+      "target": "journeys/people",
+      "invariant": "friends.both-sides-agree",
+      "replays": "a6d44c1e063e5465",
       "minimumSteps": 3
     }
   }
