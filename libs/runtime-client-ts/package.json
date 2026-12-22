@@ -33,6 +33,7 @@
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/sub-client-ts": "workspace:*",
     "@libs/synthetic-population-client-ts": "workspace:*",
+    "@pkgs/async-root-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/sounds-shared-ts": "workspace:*",
     "@pkgs/ui-shell-client-ts": "workspace:*",

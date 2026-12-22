@@ -1,6 +1,5 @@
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import type { JSX } from '@solidjs/web';
 
@@ -9,10 +8,11 @@ function searchTabLabel(): string {
   return t`Search`;
 }
 
-export function createSearchClient(
-  load: () => Promise<{ readonly default: () => JSX.Element }>
-): SubClient {
-  const SearchRoute = deferredComponent(load);
+type DeferredRoute = (() => JSX.Element) & {
+  readonly preload: () => Promise<unknown>;
+};
+
+export function createSearchClient(SearchRoute: DeferredRoute): SubClient {
   return defineSubClient({
     name: 'search',
     prefetch: SearchRoute.preload,
