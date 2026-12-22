@@ -33,10 +33,10 @@ export function GameCountdown(props: {
   return (
     <Show when={props.deadline !== null}>
       <div
-        class={styles['countdown']}
+        class={`${styles['countdown']} shrink-0 max-w-full`}
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
-        <span class={styles['countdownLabel']}>
+        <span class={`${styles['countdownLabel']} min-w-0`}>
           <span class="text textCaption">
             {seconds() === 0
               ? (props.expiredLabel ?? props.label)

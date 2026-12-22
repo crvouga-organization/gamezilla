@@ -91,3 +91,8 @@ export const OpenPlaytests: Story = {
     await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'playtests' });
   },
 };
+
+/** Creating is allowed but the person's own content is not: why, in place of the list. */
+export const OwnContentDenied: Story = {
+  args: { drafts: [], playtests: [], personalDenial: SIGN_IN_DENIAL },
+};

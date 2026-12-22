@@ -50,6 +50,7 @@ function MoveTool(props: { action: MoveChoice }): JSX.Element {
 function CommitMove(props: { action: MoveChoice }): JSX.Element {
   return (
     <Action
+      purpose="primary"
       scope="step"
       label={props.action.label}
       disabled={props.action.disabled}

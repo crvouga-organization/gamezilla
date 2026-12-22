@@ -9,7 +9,6 @@ import type {
 import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
 import { type LessonAttempt, startLesson } from '@libs/spaces-shared-ts/games';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -17,7 +16,14 @@ import {
   GameHomeScreenView,
   type GameHomeScreenViewProps,
 } from './game-home-screen-view';
-import { storyGame, storyGameAt } from './game-menu-catalog.example';
+import {
+  GameHowToPlay,
+  type StoryGame,
+  savedProgress,
+  storyGame,
+  storyGameAt,
+  storyLesson,
+} from './game-menu-catalog.example';
 import type { GameMenuPlace } from './game-menu-places';
 
 const meta = {
@@ -143,36 +149,6 @@ export const Spectating: Story = {
   },
 };
 
-type StoryGame = ReturnType<typeof storyGame>;
-
-function GameHowToPlay(props: {
-  readonly game: StoryGame;
-  readonly place: GameMenuPlace;
-  readonly progress?: ClassroomProgress | undefined;
-}): JSX.Element {
-  const [place, setPlace] = createSignal<GameMenuPlace>(() => props.place);
-  return (
-    <GameHomeScreenView
-      gameId={props.game.id}
-      title={props.game.title}
-      subtitle={props.game.caption}
-      lesson={props.game.lesson}
-      cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
-      progress={props.progress}
-      choices={[]}
-      place={place()}
-      onOpen={setPlace}
-      onChoose={() => undefined}
-    />
-  );
-}
-
-function storyLesson(game: StoryGame): GameLesson {
-  const lesson = game.lesson;
-  if (lesson === undefined) throw new Error(`${game.id} has no lesson`);
-  return lesson;
-}
-
 function chosenGame(
   args: { readonly gameId?: string | undefined },
   loaded: Record<string, unknown>
@@ -180,26 +156,6 @@ function chosenGame(
   if (args.gameId === undefined)
     throw new Error('The how to play story requires a gameId');
   return storyGame(loaded, { id: args.gameId });
-}
-
-function savedProgress(
-  game: StoryGame,
-  done: number,
-  extra: Partial<ClassroomProgress> = {}
-): ClassroomProgress {
-  const [ids, setIds] = createSignal(
-    new Set(
-      storyLesson(game)
-        .slice(0, done)
-        .map((step) => step.id)
-    )
-  );
-  return {
-    completed: (id) => ids().has(id),
-    finish: fn(),
-    reset: () => void setIds(new Set<string>()),
-    ...extra,
-  };
 }
 
 function syllabus(

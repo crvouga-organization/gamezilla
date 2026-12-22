@@ -289,7 +289,7 @@ export const recipes = {
     paddingBottom: 'xs',
   },
   score: { direction: 'horizontal', align: 'center', gap: 'sm', shrink: true },
-  navigation: decisionsPlan,
+  navigation: { ...decisionsPlan, align: 'center' },
   editor: { direction: 'horizontal', align: 'end', gap: 'sm' },
   field: fieldPlan,
   figures: { direction: 'vertical', kind: 'panel', padding: 'md', gap: 'xs' },

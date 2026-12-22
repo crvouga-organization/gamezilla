@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { createSignal } from 'solid-js';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { createSignal, merge } from 'solid-js';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { PEOPLE, WON_LINE, WON_MOVES } from './game-frame-story.example';
@@ -15,6 +15,7 @@ import {
   GameReplayScreenView,
   type GameReplayScreenViewProps,
 } from './game-replay-screen-view';
+import { ReplayProfileLinks } from './replay-profiles';
 
 const RED = { gameId: games.connectFour, side: 'white' } as const;
 const YELLOW = { gameId: games.connectFour, side: 'black' } as const;
@@ -63,6 +64,12 @@ function atPly(args: GameReplayScreenViewProps) {
       review={args.review}
       reportOpen={args.reportOpen}
       people={args.people}
+      bookmark={args.bookmark}
+      profiles={args.profiles}
+      onExplore={args.onExplore}
+      notation={args.notation}
+      copyNotation={args.copyNotation}
+      scored={args.scored}
       onSeek={args.onSeek}
       onBack={args.onBack}
       position={`fixture:${String(args.ply)}`}
@@ -282,5 +289,124 @@ export const FollowingDevice: Story = {
     await userEvent.keyboard(' ');
     await expect(focus).toHaveAttribute('aria-pressed', 'false');
     await expect(heading).toBeVisible();
+  },
+};
+
+async function openReplayMenu(canvasElement: HTMLElement) {
+  await userEvent.click(
+    await within(canvasElement).findByRole('button', { name: 'Replay menu' })
+  );
+  return within(
+    await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+      name: 'Replay menu',
+    })
+  );
+}
+
+/** Everything the replay menu offers: save, copy, find the position, practice and the opponent. */
+export const Menu: Story = {
+  render: (args) =>
+    atPly(
+      merge(args, {
+        get profiles() {
+          return (
+            <ReplayProfileLinks
+              players={PLAYERS}
+              people={[
+                {
+                  id: PEOPLE.jordan,
+                  name: 'jordan_plays',
+                  bot: false,
+                  avatarConfig: null,
+                },
+              ]}
+              allowed
+              open={fn()}
+            />
+          );
+        },
+      })
+    ),
+  args: {
+    bookmark: { active: true, ready: true, failed: false, toggle: fn() },
+    notation: '4 3 5 3 6 3 7',
+    copyNotation: async () => undefined,
+    onExplore: fn(),
+    onStudy: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const menu = await openReplayMenu(canvasElement);
+    await userEvent.click(menu.getByTestId('game-history-copy-notation'));
+    await expect(await menu.findByText('Notation copied')).toBeVisible();
+    await expect(menu.getByTestId('game-history-profile-black')).toBeVisible();
+  },
+};
+
+/** The device would not save the game or take the copy; both can be tried again. */
+export const MenuFailures: Story = {
+  args: {
+    bookmark: { active: false, ready: true, failed: true, toggle: fn() },
+    notation: '4 3 5 3 6 3 7',
+    copyNotation: async () => {
+      throw new Error('The clipboard is not available');
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const menu = await openReplayMenu(canvasElement);
+    await userEvent.click(menu.getByTestId('game-history-copy-notation'));
+    await expect(await menu.findByText('Copy failed. Retry')).toBeVisible();
+  },
+};
+
+/** A timed game against a bot on a shared device: the clock after the move, and each player's time left. */
+export const TimedGame: Story = {
+  args: {
+    players: [
+      { ...present(PLAYERS[0], 'PLAYERS[0]'), remainingMs: 142_400 },
+      {
+        ...present(PLAYERS[1], 'PLAYERS[1]'),
+        person: '',
+        bot: true,
+        plainName: 'Bot (medium)',
+        remainingMs: 61_000,
+      },
+    ],
+    moves: MOVES.map((move, index) => ({
+      ...move,
+      time: {
+        side: index % 2 === 0 ? 'white' : 'black',
+        sideLabel: move.sideLabel ?? '',
+        spentMs: 2_400 + ((index * 5) % 7) * 3_150,
+        remainingMs: 180_000 - index * 9_200,
+      },
+    })),
+  },
+};
+
+/** The slowest turn of each player, to jump to. */
+export const LongestTurns: Story = {
+  args: { ...TimedGame.args },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-history-longest'));
+    const turn = await page.findByTestId('game-history-longest-white');
+    await waitFor(() => expect(turn).toBeVisible());
+  },
+};
+
+/** A scored game against someone who played on the same device, without an account. */
+export const PlayerOnThisDevice: Story = {
+  args: {
+    scored: true,
+    players: PLAYERS.map((player) =>
+      player.you
+        ? player
+        : {
+            ...player,
+            person: '',
+            local: true,
+            plainName: 'Player on this device',
+          }
+    ),
   },
 };

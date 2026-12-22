@@ -146,6 +146,7 @@ function MarkForm(props: Marks) {
       </Narrative>
       <Section purpose="tools">
         <Action
+          purpose="alternative"
           scope="item"
           label={
             draft.recolor()

@@ -26,6 +26,7 @@ function toolBoard(
   return {
     Board: () => (
       <Action
+        purpose="primary"
         label={`${board.position}: ${tool()}`}
         run={() => board.onAction(tool())}
       />
@@ -40,7 +41,9 @@ function toolBoard(
         run: () => setTool('h'),
       },
     ],
-    controls: () => <Action run={() => {}} label="Board options" />,
+    controls: () => (
+      <Action purpose="primary" run={() => {}} label="Board options" />
+    ),
   };
 }
 

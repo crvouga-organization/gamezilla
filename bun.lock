@@ -745,6 +745,7 @@
       "devDependencies": {
         "@dicebear/collection": "catalog:",
         "@dicebear/core": "catalog:",
+        "@libs/app-config-shared-ts": "workspace:*",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@pkgs/a11y-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
@@ -903,8 +904,11 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@libs/sub-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/sql-client-root-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
         "@solidjs/router": "catalog:",
         "@solidjs/testing-library": "catalog:",
@@ -1683,6 +1687,11 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@libs/app-config-shared-ts": "workspace:*",
+        "@libs/app-root-client-ts": "workspace:*",
+        "@libs/billing-shared-ts": "workspace:*",
+        "@libs/spaces-shared-ts": "workspace:*",
+        "@libs/sub-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
@@ -2114,6 +2123,7 @@
         "@pkgs/secure-storage-root-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
+        "@solidjs/router": "catalog:",
         "@solidjs/testing-library": "catalog:",
         "@testing-library/user-event": "catalog:",
         "@types/bun": "catalog:",
@@ -3212,6 +3222,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@libs/puzzle-draft-client-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -4085,20 +4096,13 @@
       "devDependencies": {
         "@libs/app-root-shared-ts": "workspace:*",
         "@libs/auth-client-ts": "workspace:*",
-        "@libs/moderation-shared-ts": "workspace:*",
         "@libs/runtime-shared-ts": "workspace:*",
-        "@libs/sub-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
         "@pkgs/auth-inhouse-client-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/design-system-client-ts": "workspace:*",
         "@pkgs/game-sensory-client-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
-        "@pkgs/kv-root-shared-ts": "workspace:*",
-        "@pkgs/logger-shared-ts": "workspace:*",
-        "@pkgs/pubsub-root-shared-ts": "workspace:*",
-        "@pkgs/secure-storage-root-shared-ts": "workspace:*",
-        "@pkgs/sql-client-sqlite-root-shared-ts": "workspace:*",
         "@pkgs/sql-root-shared-ts": "workspace:*",
         "@pkgs/sync-engine-client-ts": "workspace:*",
         "@solidjs/router": "catalog:",
@@ -4106,6 +4110,8 @@
         "@solidjs/web": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
+        "storybook": "catalog:",
+        "storybook-solidjs-vite": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -4535,14 +4541,21 @@
         "xstate": "5.33.2",
       },
       "devDependencies": {
+        "@libs/app-config-shared-ts": "workspace:*",
+        "@libs/app-root-client-ts": "workspace:*",
+        "@libs/billing-shared-ts": "workspace:*",
+        "@libs/sub-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
         "@pkgs/auth-root-shared-ts": "workspace:*",
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
+        "@pkgs/message-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
+        "@pkgs/room-adapter-memory-shared-ts": "workspace:*",
         "@pkgs/secure-storage-root-client-ts": "workspace:*",
         "@pkgs/secure-storage-root-shared-ts": "workspace:*",
+        "@pkgs/sql-client-root-shared-ts": "workspace:*",
         "@pkgs/ui-evidence-client-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@typescript/native": "catalog:",
@@ -6311,7 +6324,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@pkgs/assert-root-shared-ts": "workspace:*",
-        "@pkgs/async-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@pkgs/a11y-shared-ts": "workspace:*",
@@ -8834,6 +8846,21 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/ui-audit-harness-ts": {
+      "name": "@pkgs/ui-audit-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/async-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/experience-coverage-harness-ts": "workspace:*",
+        "@pkgs/ui-quality-shared-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/ui-catalog-client-ts": {
       "name": "@pkgs/ui-catalog-client-ts",
       "version": "0.0.0",
@@ -10927,6 +10954,8 @@
     "@pkgs/turn-game-client-ts": ["@pkgs/turn-game-client-ts@workspace:pkgs/turn-game-client-ts"],
 
     "@pkgs/turn-game-shared-ts": ["@pkgs/turn-game-shared-ts@workspace:pkgs/turn-game-shared-ts"],
+
+    "@pkgs/ui-audit-harness-ts": ["@pkgs/ui-audit-harness-ts@workspace:pkgs/ui-audit-harness-ts"],
 
     "@pkgs/ui-catalog-client-ts": ["@pkgs/ui-catalog-client-ts@workspace:pkgs/ui-catalog-client-ts"],
 

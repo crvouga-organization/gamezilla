@@ -37,5 +37,7 @@ export const withToolbar = createJSXDecorator((Story) => (
 ));
 
 export function StoryHostButton(): JSX.Element {
-  return <Action label="Host a space" run={() => undefined} />;
+  return (
+    <Action purpose="primary" label="Host a space" run={() => undefined} />
+  );
 }

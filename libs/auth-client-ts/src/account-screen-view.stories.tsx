@@ -216,3 +216,15 @@ export const SignOutEverywhereFailed: Story = {
     );
   },
 };
+
+/** Nothing about sign-in has reached this device yet: the card says it is being read. */
+export const MethodsLoadingUnknown: Story = {
+  args: {
+    methods: methods({ status: 'loading', identities: [], providers: [] }),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText('Loading your sign-in methods…')
+    ).toBeVisible();
+  },
+};

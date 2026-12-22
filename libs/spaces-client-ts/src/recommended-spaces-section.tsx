@@ -126,7 +126,9 @@ type Recommendations = {
   readonly onJoinSpace: (spaceId: string) => void;
 };
 
-function RecommendationRows(props: Recommendations): JSX.Element {
+function RecommendationRows(
+  props: Recommendations & { readonly onShowAll: () => void }
+): JSX.Element {
   return (
     <Show
       when={props.spaces.length > 0}
@@ -135,7 +137,11 @@ function RecommendationRows(props: Recommendations): JSX.Element {
           scope="section"
           subject="search"
           title={<Trans>No spaces with friends</Trans>}
-          body={<Trans>Choose All to see the other recommended spaces.</Trans>}
+          body={<Trans>Your friends aren’t in a recommended space now.</Trans>}
+          action={{
+            label: <Trans>Show all spaces</Trans>,
+            onClick: props.onShowAll,
+          }}
         />
       }
     >
@@ -205,6 +211,7 @@ function SpaceSuggestions(props: Recommendations): JSX.Element {
         spaces={matches()}
         onHost={props.onHost}
         onJoinSpace={props.onJoinSpace}
+        onShowAll={() => setFilter('all')}
       />
     </>
   );

@@ -13,7 +13,7 @@ test('only tags imported from design-system client packages are render sites, wi
     {
       path: 'screen.tsx',
       line: 4,
-      column: 16,
+      column: 15,
       component: 'Button',
       owner: 'Screen',
     },

@@ -217,6 +217,7 @@ export function ComputerStart(props: {
   return (
     <Show when={available()}>
       <Action
+        purpose="alternative"
         scope="item"
         label={t`Play from here`}
         opens="dialog"
@@ -245,11 +246,13 @@ export function ComputerStart(props: {
               }))}
             />
             <Action
+              purpose="alternative"
               scope="item"
               label={t`Play as White`}
               run={() => start('white')}
             />
             <Action
+              purpose="alternative"
               scope="item"
               label={t`Play as Black`}
               run={() => start('black')}
@@ -306,11 +309,17 @@ function Commands(props: Controls & { game: Game }) {
         }}
       />
       <Show when={g.failed()}>
-        <Action label={t`Retry reply`} run={g.retry} />
+        <Action purpose="primary" label={t`Retry reply`} run={g.retry} />
       </Show>
-      <Action label={t`Take back`} disabled={!g.canUndo()} run={g.undo} />
+      <Action
+        purpose="alternative"
+        label={t`Take back`}
+        disabled={!g.canUndo()}
+        run={g.undo}
+      />
       <Show when={g.moves().length > g.historyLength}>
         <Action
+          purpose="alternative"
           scope="item"
           label={t`Analyze game`}
           run={() => props.analyze(g.moves().map((m) => m.uci))}

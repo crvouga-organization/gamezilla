@@ -144,6 +144,7 @@ function RemoveLine(props: {
       }
     >
       <Action
+        purpose="request-removal"
         label={<Trans>Remove from this device</Trans>}
         run={() => props.book.remove(props.entry)}
         disabled={props.book.pending()}
@@ -187,6 +188,7 @@ export function NotebookError(props: { book: Notebook }) {
       </Narrative>
       <Show when={error() === 'read' || error() === 'practice'}>
         <Action
+          purpose="primary"
           label={<Trans>Try again</Trans>}
           disabled={props.book.pending()}
           run={props.book.retry}

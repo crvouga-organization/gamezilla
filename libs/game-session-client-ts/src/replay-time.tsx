@@ -3,6 +3,7 @@ import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { GameReplayMove } from './game-replay-screen-view';
 import type { GameHistoryRecord } from './use-game-records';
@@ -73,29 +74,31 @@ export function longestTurns(moves: readonly GameReplayMove[]) {
   return [...best.values()].sort((a, b) => b.time.spentMs - a.time.spentMs);
 }
 
-function LongestTurns(props: {
+/** Beside a replay's steps, on its last move: each player's slowest turn, to jump to. */
+export function LongestTurns(props: {
   moves: readonly GameReplayMove[];
+  ply: number;
   seek: (ply: number) => void;
 }) {
   const [open, setOpen] = createSignal(false);
   const turns = createMemo(() => longestTurns(props.moves));
   return (
-    <Show when={turns().length > 0}>
+    <Show when={props.ply === props.moves.length && turns().length > 0}>
       <Action
         purpose="alternative"
-        label={
-          open() ? (
-            <Trans>Hide longest turns</Trans>
-          ) : (
-            <Trans>Longest turns</Trans>
-          )
-        }
-        expanded={open()}
-        run={() => setOpen(!open())}
+        label={<Trans>Longest turns</Trans>}
+        opens="dialog"
+        run={() => setOpen(true)}
         dataSet={{ testid: 'game-history-longest' }}
       />
-      <Show when={open()}>
-        <Section purpose="sequence">
+      <Surface
+        purpose="decision"
+        title={<Trans>Longest turns</Trans>}
+        visible={open()}
+        onClose={() => setOpen(false)}
+        closeDataSet={{ testid: 'game-history-longest-close' }}
+      >
+        <Section purpose="workflow">
           <Narrative purpose="metadata">
             <Trans>
               Most clock time used by each player on a recorded turn. Jump to
@@ -121,7 +124,7 @@ function LongestTurns(props: {
             )}
           </For>
         </Section>
-      </Show>
+      </Surface>
     </Show>
   );
 }
@@ -129,24 +132,18 @@ function LongestTurns(props: {
 export function ReplayTime(props: {
   moves: readonly GameReplayMove[];
   ply: number;
-  seek: (ply: number) => void;
 }) {
   const current = () => props.moves[props.ply - 1]?.time;
   return (
-    <>
-      <Show when={current()}>
-        {(time) => (
-          <Narrative purpose="metadata" testId="game-history-move-clock">
-            <Trans>
-              {time().sideLabel} · Spent {clockText(time().spentMs, true)} ·
-              After move {clockText(time().remainingMs, true)}
-            </Trans>
-          </Narrative>
-        )}
-      </Show>
-      <Show when={props.ply === props.moves.length}>
-        <LongestTurns moves={props.moves} seek={props.seek} />
-      </Show>
-    </>
+    <Show when={current()}>
+      {(time) => (
+        <Narrative purpose="metadata" testId="game-history-move-clock">
+          <Trans>
+            {time().sideLabel} · Spent {clockText(time().spentMs, true)} · After
+            move {clockText(time().remainingMs, true)}
+          </Trans>
+        </Narrative>
+      )}
+    </Show>
   );
 }

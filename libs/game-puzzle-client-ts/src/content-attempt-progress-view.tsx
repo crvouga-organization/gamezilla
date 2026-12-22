@@ -142,6 +142,7 @@ function MorePuzzles(props: {
         dataSet={{ testid: 'puzzle-attempt-way-on' }}
       >
         <Action
+          purpose="primary"
           scope="step"
           label={t`More puzzles`}
           task="advance"

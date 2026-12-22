@@ -132,6 +132,7 @@ export function StudyFen(props: FenProps): JSX.Element {
           )}
         </Show>
         <Action
+          purpose="alternative"
           label={t`Analyze FEN`}
           disabled={!value().trim()}
           run={analyze}
@@ -240,6 +241,7 @@ function StudyImport(props: {
         )}
       </Show>
       <Action
+        purpose="primary"
         label={
           picker.games() ? t`Import selected games` : t`Import and analyze`
         }
@@ -305,6 +307,7 @@ function StudyExports(props: {
     <>
       <Show when={state.variant || state.moves().length}>
         <Action
+          purpose="alternative"
           label={t`Export current line to PGN field`}
           disabled={props.disabled}
           run={() => props.write(currentPgn(state), 'line')}
@@ -312,6 +315,7 @@ function StudyExports(props: {
       </Show>
       <Show when={branches().length}>
         <Action
+          purpose="alternative"
           label={t`Export all saved variations from this starting position`}
           disabled={props.disabled}
           run={() =>
@@ -321,6 +325,7 @@ function StudyExports(props: {
       </Show>
       <Show when={book.entries().some((line) => line.result === 'branch')}>
         <Action
+          purpose="alternative"
           label={t`Export entire study`}
           disabled={props.disabled}
           run={() => props.write(exportStudy(book.entries()))}
@@ -414,6 +419,7 @@ export function StudyPgn(props: PgnProps): JSX.Element {
           }
         >
           <Action
+            purpose="primary"
             label={t`Import and analyze`}
             run={() => setProblem(loadVariant(source(), props.open))}
           />

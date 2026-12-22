@@ -464,6 +464,7 @@ function LiveFixture(page: {
   );
 }
 
+/** A tournament page: its rounds, standings and the way to join or play on. */
 export function TournamentView(page: {
   route: StandingsProps;
   actions: Actions;

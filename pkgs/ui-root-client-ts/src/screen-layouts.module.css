@@ -275,3 +275,7 @@
   max-height: 100%;
   overflow-y: auto;
 }
+
+.sectionNote {
+  max-inline-size: 65ch;
+}

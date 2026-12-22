@@ -13,6 +13,7 @@ import {
   parsePongInput,
 } from '@libs/pong-shared-ts/pong-state';
 import { createPongStep } from '@libs/pong-shared-ts/pong-step';
+import { configurePong } from '@libs/pong-shared-ts/pong-variant';
 import type {
   GameBoardProps,
   GameSimulationControls,
@@ -43,6 +44,28 @@ function court(ticks: number): string {
       random: () => 0.3,
     });
   return pongPositionCodec.encode(state);
+}
+
+const MAX_RALLY_TICKS = 100_000;
+
+function sharedLivesSpent(): string {
+  const config = pongConfig({ targetScore: 3 });
+  const step = createPongStep(config);
+  let state = configurePong(
+    initialPongState(config, () => 0),
+    'scoring=survival'
+  );
+  if (state === null) throw new Error('Endless rally is not configurable');
+  for (let tick = 1; tick <= MAX_RALLY_TICKS; tick++) {
+    if (state.phase === 'completed') return pongPositionCodec.encode(state);
+    state = step(state, [], {
+      tick,
+      deltaMs: 1000 / config.tickRate,
+      elapsedMs: (tick * 1000) / config.tickRate,
+      random: () => 0.3,
+    });
+  }
+  throw new Error('The endless rally never ran out of lives');
 }
 
 function playing(
@@ -153,6 +176,23 @@ export const Finished: Story = {
     table: {
       ending: { winner: 'black', reason: 'score target' },
     } satisfies GameTableStory,
+  },
+};
+
+/** An endless rally that ran out of shared lives: nobody won, so the board gives way to the rally's figures. */
+export const EndlessRallyOver: Story = {
+  args: { position: sharedLivesSpent(), simulation: playing(['white']) },
+  parameters: {
+    table: {
+      ending: { winner: 'draw', reason: 'shared lives exhausted' },
+    } satisfies GameTableStory,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('heading', {
+        name: 'Endless rally',
+      })
+    ).toBeVisible();
   },
 };
 

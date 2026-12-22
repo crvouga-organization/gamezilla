@@ -356,6 +356,7 @@ export function ProfileDetailsScreenView(
       ]}
       decision={
         <Action
+          purpose="primary"
           scope="step"
           operation={save}
           dataSet={{ testid: 'profile-details-save' }}

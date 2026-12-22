@@ -2,7 +2,7 @@ import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import type { IconProps } from '@pkgs/ui-root-client-ts/create-icon';
-import { H1, H2, H3 } from '@pkgs/ui-root-client-ts/heading';
+import { PlacedHeading } from '@pkgs/ui-root-client-ts/heading';
 import {
   CircleAlertIcon,
   ClockIcon,
@@ -57,28 +57,15 @@ type IdentityProps = {
   testId?: string | undefined;
 };
 
-const profileLevels = { 1: H1, 2: H2, 3: H3 };
-
 function ProfileIdentityHeading(props: {
   readonly name: string;
   readonly testId?: string | undefined;
 }): JSX.Element {
   const plan = () => headingPolicy('identity', props.name.length);
   return (
-    <Show when={profileLevels[plan().level]} keyed>
-      {(Host) => (
-        <Host
-          size={plan().size}
-          lines={plan().lines}
-          numeral={plan().numeral}
-          align={plan().align}
-          tone={plan().tone}
-          testId={props.testId}
-        >
-          <NameText name={props.name} />
-        </Host>
-      )}
-    </Show>
+    <PlacedHeading plan={plan()} testId={props.testId}>
+      <NameText name={props.name} />
+    </PlacedHeading>
   );
 }
 

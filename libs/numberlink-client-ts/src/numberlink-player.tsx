@@ -145,7 +145,12 @@ function MorePuzzles(): JSX.Element {
   const { t } = useLingui();
   const openLibrary = usePuzzleLibraryNavigation();
   return (
-    <Action label={t`More puzzles`} task="coordinates" run={openLibrary} />
+    <Action
+      purpose="primary"
+      label={t`More puzzles`}
+      task="coordinates"
+      run={openLibrary}
+    />
   );
 }
 

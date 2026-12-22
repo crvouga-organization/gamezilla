@@ -40,6 +40,7 @@ export function ContentAttemptNextButton(props: {
       <Show when={props.item}>
         {(item) => (
           <Action
+            purpose="primary"
             label={t`Next puzzle`}
             task="advance"
             name={t`Next puzzle: ${item().title}`}
@@ -62,6 +63,7 @@ function NextPackButton(): JSX.Element {
   const game = useContentGame();
   return (
     <Action
+      purpose="primary"
       scope="step"
       label={t`Next pack`}
       task="next-puzzle"
@@ -133,6 +135,7 @@ export function ContentAttemptNext(props: {
       <Show when={props.pack.next}>
         {(item) => (
           <Action
+            purpose="primary"
             scope="step"
             label={t`Next puzzle: ${item().title}`}
             task="next-puzzle"

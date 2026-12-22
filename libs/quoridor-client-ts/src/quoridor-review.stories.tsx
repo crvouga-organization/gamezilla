@@ -1,0 +1,160 @@
+import {
+  BOARD_CONTROLS_EXCLUDE,
+  boardArgs,
+  type GameTableStory,
+  renderGameTable,
+} from '@libs/game-session-client-ts/game-frame-table.example';
+import {
+  encodeQuoridor,
+  replayQuoridor,
+} from '@libs/quoridor-shared-ts/quoridor';
+import { quoridorRules } from '@libs/quoridor-shared-ts/quoridor-rules';
+import { trialStart } from '@libs/quoridor-shared-ts/quoridor-training';
+import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
+import { expect, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { QuoridorBoard } from './quoridor-board';
+import { quoridorGameClient } from './quoridor-game-client';
+import { quoridorCompanion } from './quoridor-review';
+import { QuoridorStudy } from './quoridor-trials';
+
+const meta = {
+  id: 'screens-games-quoridor-review',
+  title: 'Screens/Space/Boards/Quoridor/Review',
+  component: QuoridorBoard,
+  render: (args, context) =>
+    renderGameTable(
+      { gameId: 'quoridor', presentation: quoridorGameClient.presentation },
+      TWO_PLAYER_SIDES,
+      args,
+      context
+    ),
+  parameters: {
+    appRouter: true,
+    controls: { exclude: [...BOARD_CONTROLS_EXCLUDE] },
+  },
+  args: boardArgs(quoridorRules.initial()),
+} satisfies Meta<typeof QuoridorBoard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const NORTH_MISSED_THE_WALL = 'e2 d9 e3 d8 e4 d7 e5 d6 e6 d5 e7 d4 e8 d3 e9';
+const BOTH_MISSED = 'e2 d9 e3 d8 e4 d7 e5 d6 e6 d5 e7 d4 e8 d3 e7 d4 e8 d5 e9';
+const SOUTH_WALLED_THEN_WON =
+  'd4h e6h f1 d9 g1 c9 g2 b9 g3 a9 g4 b9 g5 a9 g6 b9 g7 a9 g8 b9 g9';
+
+function finished(actions: string): Pick<Story, 'args' | 'parameters'> {
+  const position = encodeQuoridor(
+    replayQuoridor('classic', actions.split(' '))
+  );
+  return {
+    args: {
+      position,
+      interactive: false,
+      completedReplay: true,
+      playedMoves: quoridorRules.moves(position, '', []),
+    },
+    parameters: {
+      table: {
+        ending: { winner: 'white', reason: 'opposite row reached' },
+        moves: actions.split(' '),
+      } satisfies GameTableStory,
+    },
+  };
+}
+
+async function openReview(
+  canvasElement: HTMLElement,
+  review: { readonly testId: string; readonly name: string }
+) {
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(await page.findByTestId('game-result-close'));
+  await userEvent.click(await page.findByTestId(review.testId));
+  return within(await page.findByRole('dialog', { name: review.name }));
+}
+
+/** Retry missed moves after a loss: the turn that let South win, solved by the wall that stops it. */
+export const RetryMissedMoves: Story = {
+  ...finished(NORTH_MISSED_THE_WALL),
+  play: async ({ canvasElement }) => {
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-tactics',
+      name: 'Retry missed moves',
+    });
+    await expect(dialog.getByText(/After the recorded move/)).toBeVisible();
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Show one solution' })
+    );
+    await expect(dialog.getByText(/No winning reply remains/)).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Try again' })
+    ).toBeVisible();
+  },
+};
+
+/** Three missed turns in one game: which one is open, with the previous and next beside it. */
+export const StepThroughMissedMoves: Story = {
+  ...finished(BOTH_MISSED),
+  play: async ({ canvasElement }) => {
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-tactics',
+      name: 'Retry missed moves',
+    });
+    await expect(dialog.getByText('1 of 3')).toBeVisible();
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Next position' })
+    );
+    await expect(dialog.getByText('2 of 3')).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Previous position' })
+    ).toBeEnabled();
+  },
+};
+
+/** Walls that lengthened routes: one wall at a time, with the shortest path before and after it. */
+export const WallDetours: Story = {
+  ...finished(SOUTH_WALLED_THEN_WON),
+  play: async ({ canvasElement }) => {
+    const dialog = await openReview(canvasElement, {
+      testId: 'game-session-board-review-walls',
+      name: 'Walls that lengthened routes',
+    });
+    await expect(dialog.getByText(/After wall/)).toBeVisible();
+    await userEvent.click(dialog.getByRole('button', { name: 'Show before' }));
+    await expect(dialog.getByText(/Before wall/)).toBeVisible();
+    await userEvent.click(dialog.getByRole('button', { name: 'Next wall' }));
+    await expect(dialog.getByText(/^Move 2 · North/)).toBeVisible();
+  },
+};
+
+function practiceLine(trial: 'finish' | 'defense', title: string) {
+  const position = encodeQuoridor(trialStart('classic', trial));
+  const best = quoridorCompanion.suggest(position);
+  if (!best) throw new Error(`No suggested move for ${trial}`);
+  return {
+    position,
+    actions: [best.action],
+    title,
+    explanation: best.steps.at(-1) ?? '',
+  };
+}
+
+/** Several missed turns to practise: Next position moves on while this one is still open. */
+export const RetrySeveralPositions: Story = {
+  render: (args) => (
+    <QuoridorStudy
+      exercises={[
+        practiceLine('finish', 'Retry move 21'),
+        practiceLine('defense', 'Retry move 14'),
+      ]}
+      onExit={() => args.onAction('exit')}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Next position' })
+    );
+    await expect(canvas.getByText('Retry move 14')).toBeVisible();
+  },
+};

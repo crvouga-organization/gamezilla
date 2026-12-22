@@ -28,6 +28,7 @@ function DoneButton(props: {
 }): JSX.Element {
   return (
     <Action
+      purpose="primary"
       label={<Trans>Done</Trans>}
       task="return"
       run={() => props.session.onBack()}

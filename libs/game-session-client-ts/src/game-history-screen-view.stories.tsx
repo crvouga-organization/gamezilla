@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import type { SavedGames } from './archive-controls';
 import { PEOPLE } from './game-frame-story.example';
 import {
   createHistoryControls,
@@ -9,6 +10,8 @@ import {
   GameHistoryScreenView,
   type HistoryData,
 } from './game-history-screen-view';
+import { ModedHistory } from './game-history-story.example';
+import { inputWithin } from './story-field.example';
 
 const NOW = 1_700_000_000_000;
 const HOUR = 3_600_000;
@@ -63,6 +66,8 @@ const RECORDS: readonly GameHistoryRow[] = [
   },
 ];
 
+const ignore = () => undefined;
+
 const meta = {
   id: 'screens-history-games',
   title: 'Screens/Space/History/Games',
@@ -76,6 +81,11 @@ const meta = {
         statistics={args.statistics}
         records={args.records}
         denial={args.denial}
+        modeControl={args.modeControl}
+        bookmarks={args.bookmarks}
+        onLoadMore={args.onLoadMore}
+        onWeekly={args.onWeekly ?? ignore}
+        onTournaments={args.onTournaments ?? ignore}
         onPlay={args.onPlay}
         onSelect={args.onSelect}
       />
@@ -239,5 +249,84 @@ export const FilteredLost: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('tab', { name: 'Lost' }));
     await expect(canvas.queryAllByText('Won')).toHaveLength(1);
+  },
+};
+
+/** A result nobody has had yet: the filter says so and how to see every game. */
+export const FilteredEmpty: Story = {
+  args: {
+    records: MANY_RECORDS.filter((record) => record.outcome !== 'draw'),
+    statistics: { wins: 10, losses: 9, draws: 0 },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Draws' }));
+    await expect(
+      await canvas.findByTestId('game-history-filter-empty')
+    ).toBeVisible();
+  },
+};
+
+/** A search that matches no finished game. */
+export const SearchEmpty: Story = {
+  args: { records: MANY_RECORDS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      inputWithin(await canvas.findByTestId('game-history-search')),
+      '@nobody_here'
+    );
+    await expect(await canvas.findByText('No matching games')).toBeVisible();
+  },
+};
+
+const saved = (over: Partial<SavedGames> = {}): SavedGames => ({
+  active: () => false,
+  toggle: fn(),
+  ready: () => true,
+  failed: () => false,
+  loadFailed: () => false,
+  retry: fn(),
+  ...over,
+});
+
+/** The whole archive of a space: standings, tournaments, saved games and older games to load. */
+export const Archive: Story = {
+  args: {
+    records: MANY_RECORDS,
+    statistics: { wins: 10, losses: 9, draws: 5 },
+    bookmarks: saved(),
+    onLoadMore: fn(),
+    onWeekly: fn(),
+    onTournaments: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Load older games'));
+    await expect(args.onLoadMore).toHaveBeenCalled();
+  },
+};
+
+/** Saved games are chosen and none is saved yet: how to save one. */
+export const NoSavedGames: Story = {
+  args: { records: [], bookmarks: saved({ active: () => true }) },
+};
+
+/** This device could not keep the last change to the saved games. */
+export const SavedGamesFailed: Story = {
+  args: { bookmarks: saved({ active: () => true, failed: () => true }) },
+};
+
+/** A game with several modes: each mode has its own finished games. */
+export const ByMode: Story = {
+  render: (args) => <ModedHistory history={args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('history-mode-connect-four-pop')
+    );
+    await expect(
+      await canvas.findByText('No finished games yet')
+    ).toBeVisible();
   },
 };

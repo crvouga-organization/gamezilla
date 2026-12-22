@@ -295,3 +295,31 @@ export const WithMinimizedSpace: Story = {
     }
   },
 };
+
+/** Another letter was typed: the last people found stay while the search runs again. */
+export const SearchingAgain: Story = {
+  args: {
+    query: 'jord',
+    search: { ...IDLE, searching: true, results: RESULTS },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('search-loading')).toBeInTheDocument();
+    await expect(await canvas.findByText('ana')).toBeVisible();
+  },
+};
+
+/** The last search did not go through: people found earlier stay, with Try again. */
+export const FailedKeepsResults: Story = {
+  args: {
+    query: 'jor',
+    search: { ...IDLE, failed: true, results: RESULTS.slice(0, 3) },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try again' })
+    );
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+  },
+};

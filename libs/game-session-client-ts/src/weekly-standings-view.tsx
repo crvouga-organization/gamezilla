@@ -206,6 +206,7 @@ function useWeeklyResults(props: Props) {
   return { now, week, weeks, players };
 }
 
+/** The weekly standings: players ranked for a chosen week, with earlier weeks one step back. */
 export function WeeklyStandings(props: Props) {
   const { now, week, weeks, players } = useWeeklyResults(props);
   return (

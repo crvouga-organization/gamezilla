@@ -1,0 +1,225 @@
+import { composeSpaceRoomModule } from '@libs/spaces-shared-ts/load-game-plugins';
+import {
+  SpaceHostObserved,
+  SpaceSeatJoined,
+} from '@libs/spaces-shared-ts/space-members-messages';
+import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
+import type { Clock } from '@pkgs/clock-shared-ts/types';
+import {
+  isMessageEnvelope,
+  type Message,
+} from '@pkgs/message-shared-ts/message';
+import {
+  type LoopbackRoomHost,
+  LoopbackRoomTransport,
+} from '@pkgs/room-adapter-memory-shared-ts/loopback-transport';
+import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
+import type { RoomAttachment } from '@pkgs/room-root-shared-ts/room-server-types';
+import type { LogEntry, RoomActor } from '@pkgs/room-root-shared-ts/types';
+import {
+  type ClientToServerWire,
+  parseClientToServerWire,
+  ROOM_WIRE_KIND,
+  type ServerToClientWire,
+  WIRE_VERSION,
+} from '@pkgs/room-root-shared-ts/wire';
+import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import { AVERY } from './example-people.example';
+import type { ExampleSpace } from './example-spaces.example';
+import type { CreateRoomTransport } from './room-transport-factory';
+
+type RoomPorts = {
+  readonly clock: Clock;
+  readonly random: Random;
+  readonly createId: CreateId;
+};
+
+function createRoomLog(ports: RoomPorts) {
+  const module = composeSpaceRoomModule([], {
+    now: ports.clock.now,
+    random: ports.random,
+    authority: true,
+  });
+  const entries: LogEntry[] = [];
+  let state = module.initial();
+  return {
+    after: (seq: number) => entries.filter((entry) => entry.seq > seq),
+    lastSeq: () => entries.length,
+    commit(events: readonly Message[], actor?: RoomActor): LogEntry[] {
+      const added = events.map((event): LogEntry => {
+        state = module.reduce(state, event);
+        const entry = {
+          seq: entries.length + 1,
+          event,
+          ts: ports.clock.now(),
+        };
+        entries.push(actor === undefined ? entry : { ...entry, actor });
+        return entry;
+      });
+      return added;
+    },
+    decide: (payload: Message, id: string, actor: RoomActor) =>
+      module.decide(
+        state,
+        { id, ts: ports.clock.now(), payload, clientId: actor.clientId },
+        actor.id
+      ),
+    presence: (roster: readonly RoomActor[], hostId: string) =>
+      module.connections.presenceCommand?.(
+        state,
+        roster.map(({ id }) => id),
+        roster,
+        [hostId]
+      ) ?? null,
+  };
+}
+
+type RoomLog = ReturnType<typeof createRoomLog>;
+
+function createRoomPeers(space: ExampleSpace) {
+  const peers = new Map<string, RoomAttachment>();
+  const others = [space.host, ...space.guests]
+    .filter((member) => member.id !== AVERY.id)
+    .map((member) => ({
+      id: member.id,
+      clientId: `${member.username}-phone`,
+    }));
+  return {
+    peers,
+    broadcast(frame: ServerToClientWire): void {
+      for (const peer of peers.values()) peer.send(frame);
+    },
+    roster(): readonly RoomActor[] {
+      const connected = [...peers.values()].map(({ actor }) => actor);
+      const here = new Set(connected.map(({ id }) => id));
+      return [...connected, ...others.filter(({ id }) => !here.has(id))];
+    },
+  };
+}
+
+type RoomPeers = ReturnType<typeof createRoomPeers>;
+
+function welcome(
+  peer: RoomAttachment,
+  fromSeq: number,
+  log: RoomLog,
+  room: RoomPeers
+): void {
+  peer.send({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.welcome,
+    fromSeq,
+    lastSeq: log.lastSeq(),
+    entries: log.after(fromSeq),
+  });
+  peer.send({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.roster,
+    clients: room.roster(),
+  });
+}
+
+function runCommand(
+  peer: RoomAttachment,
+  command: Extract<ClientToServerWire, { kind: 'command' }>,
+  log: RoomLog,
+  room: RoomPeers
+): void {
+  if (!isMessageEnvelope(command.payload)) return;
+  const result = log.decide(command.payload, command.id, peer.actor);
+  if (!result.ok) {
+    peer.send({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.rejected,
+      commandId: command.id,
+      error: result.error,
+    });
+    return;
+  }
+  room.broadcast({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.committed,
+    commandId: command.id,
+    entries: log.commit(result.events, peer.actor),
+  });
+}
+
+function answer(
+  peer: RoomAttachment,
+  raw: unknown,
+  log: RoomLog,
+  room: RoomPeers
+): void {
+  const wire = parseClientToServerWire(raw);
+  if (wire?.kind === ROOM_WIRE_KIND.ping)
+    peer.send({ v: WIRE_VERSION, kind: ROOM_WIRE_KIND.pong });
+  if (wire?.kind === ROOM_WIRE_KIND.sync)
+    welcome(peer, wire.fromSeq, log, room);
+  if (wire?.kind === ROOM_WIRE_KIND.command) runCommand(peer, wire, log, room);
+}
+
+function openExampleRoom(
+  space: ExampleSpace,
+  ports: RoomPorts
+): LoopbackRoomHost {
+  const log = createRoomLog(ports);
+  const room = createRoomPeers(space);
+  log.commit([
+    SpaceHostObserved({ memberId: space.host.id }),
+    ...[space.host, ...space.guests].map(({ id }) =>
+      SpaceSeatJoined({ memberId: id })
+    ),
+  ]);
+  const observePresence = (): void => {
+    const payload = log.presence(room.roster(), space.host.id);
+    if (payload === null) return;
+    const result = log.decide(payload, ports.createId(), {
+      id: ROOM_PRESENCE_IDENTITY,
+      clientId: ROOM_PRESENCE_IDENTITY,
+    });
+    if (!result.ok) throw new Error('example room refused its own presence');
+    room.broadcast({
+      v: WIRE_VERSION,
+      kind: ROOM_WIRE_KIND.committed,
+      entries: log.commit(result.events),
+    });
+  };
+  return {
+    attach(peer) {
+      room.peers.set(peer.id, peer);
+      observePresence();
+      return {
+        receive: (raw) => {
+          answer(peer, raw, log, room);
+          return Promise.resolve();
+        },
+        close: () => {
+          if (room.peers.delete(peer.id)) observePresence();
+        },
+      };
+    },
+  };
+}
+
+const SILENT_ROOM: LoopbackRoomHost = {
+  attach: () => ({ receive: () => Promise.resolve(), close: () => undefined }),
+};
+
+export function exampleRoomTransport(
+  running: readonly ExampleSpace[],
+  ports: RoomPorts
+): CreateRoomTransport {
+  const open = new Map(
+    running.map((space) => [
+      spaceRoomTopic(space.id),
+      openExampleRoom(space, ports),
+    ])
+  );
+  return ({ topic, identity, clientId }) =>
+    new LoopbackRoomTransport({
+      server: open.get(topic) ?? SILENT_ROOM,
+      connectionId: ports.createId(),
+      identity,
+      clientId,
+    });
+}

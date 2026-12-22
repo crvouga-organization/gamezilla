@@ -348,6 +348,7 @@ function SolvedPrimaryAction(props: {
       fallback={props.attempt.next ?? <OpenProgress attempt={props.attempt} />}
     >
       <Action
+        purpose="primary"
         label={t`Next pack`}
         task="advance"
         run={props.attempt.onNextPack ?? props.attempt.onReturnToLibrary}

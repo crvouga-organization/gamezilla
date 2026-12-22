@@ -3,6 +3,7 @@ import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
 import { FocusTrap } from '../focus-trap/index';
+import { OutlineDialog } from '../heading/index';
 import { ModalTitleIdProvider } from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
 import type { PresenceCues } from '../presence';
@@ -79,7 +80,7 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
                 labelledBy={titleId}
                 label={props.label}
               >
-                {props.children}
+                <OutlineDialog>{props.children}</OutlineDialog>
               </FocusTrap>
             </ModalTitleIdProvider>
           </OnColorReset>

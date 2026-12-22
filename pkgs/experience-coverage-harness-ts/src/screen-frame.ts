@@ -40,6 +40,7 @@ export function runStage1ForFrame(
     probePoints: frame.probePoints,
     probeResults: frame.probeResults,
     a11yFailures: frame.a11yFailures,
+    structure: frame.structure,
     textSamples: frame.domBundle.textSamples,
     surfaceSamples: frame.domBundle.surfaceSamples,
     runtimeSignals: frame.runtimeSignals,

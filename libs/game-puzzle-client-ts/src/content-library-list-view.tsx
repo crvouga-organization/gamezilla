@@ -216,7 +216,7 @@ type HistoryFilter = 'all' | 'unfinished' | 'solved';
 function HistoryResults(props: {
   view: View;
   matches: readonly ContentLibraryAttempt[];
-  saved: boolean;
+  onShowAll: () => void;
 }): JSX.Element {
   const { t } = useLingui();
   const unfinished = createMemo(() =>
@@ -238,11 +238,8 @@ function HistoryResults(props: {
           scope="page"
           subject="history"
           title={t`No matching puzzles`}
-          body={
-            props.saved
-              ? t`Try another search or select Show all puzzles.`
-              : t`Try another search or select All.`
-          }
+          body={t`Try another search, or show every puzzle you have played.`}
+          action={{ label: t`Show all puzzles`, onClick: props.onShowAll }}
         />
       </Show>
       <Show when={unfinished().length > 0}>
@@ -355,7 +352,15 @@ function HistorySearch(props: { view: View }): JSX.Element {
         active={saved()}
         toggle={() => setSaved((value) => !value)}
       />
-      <HistoryResults view={props.view} matches={matches()} saved={saved()} />
+      <HistoryResults
+        view={props.view}
+        matches={matches()}
+        onShowAll={() => {
+          setQuery('');
+          setFilter('all');
+          setSaved(false);
+        }}
+      />
     </>
   );
 }

@@ -454,7 +454,10 @@
     block-size: 3rem;
     padding-inline: var(--ui-space-1);
     & > [data-screen-intro-words] {
-      display: none;
+      position: absolute;
+      width: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
     & :global(.btn) {
       width: 2.75rem;

@@ -2,6 +2,7 @@ import { GameTile, gameMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Badge } from '@pkgs/ui-root-client-ts/badge';
 import { Button } from '@pkgs/ui-root-client-ts/button';
+import { OutlineHeading } from '@pkgs/ui-root-client-ts/heading';
 import { UserPlusIcon } from '@pkgs/ui-root-client-ts/icons';
 import { useStageReady } from '@pkgs/ui-root-client-ts/screen-slot';
 import { createScrollStop } from '@pkgs/ui-root-client-ts/scroll-frame';
@@ -368,9 +369,11 @@ function SpaceLauncherActionSection(props: {
         aria-label={props.title}
         data-testid={props.testId}
       >
-        <h3 class={`text textSectionLabel ${styles['actionsHeader']}`}>
+        <OutlineHeading
+          class={`text textSectionLabel ${styles['actionsHeader']}`}
+        >
           {props.title}
-        </h3>
+        </OutlineHeading>
         <div class={styles['actionsGrid']}>
           <For each={actions()} keyed={(action) => action.key}>
             {(action) => (

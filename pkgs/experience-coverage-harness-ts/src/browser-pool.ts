@@ -1,21 +1,12 @@
-// @io-wall-ok filesystem
-import { resolve } from 'node:path';
 import type { ActFailure } from '@pkgs/a11y-shared-ts/act-rule';
-import {
-  type ProbePoint,
-  probePoints,
-} from '@pkgs/a11y-shared-ts/geometry-audit';
-import {
-  GEOMETRY_COLLECT_SCRIPT,
-  geometryProbeScript,
-} from '@pkgs/a11y-shared-ts/geometry-script';
+import type { ProbePoint } from '@pkgs/a11y-shared-ts/geometry-audit';
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import {
   type BrowserStage1DomBundle,
   buildStage1DomProbeScript,
-  parseActFailures,
 } from '@pkgs/ui-quality-shared-ts/browser-probes';
 import type { RuntimeSignals } from '@pkgs/ui-quality-shared-ts/types';
+import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
 import {
   type Browser,
   type BrowserContext,
@@ -24,9 +15,15 @@ import {
   type Page,
 } from '@playwright/test';
 import { resolveChromeBinary } from './chrome';
+import {
+  collectGeometryInPage,
+  runAuditTreeInPage,
+  runStructureInPage,
+} from './page-audit';
 
 const READY_TIMEOUT_MS = 15_000;
 const PAGE_RECYCLE_INTERVAL = 150;
+const TOUCH_WIDTH = 480;
 const PLAY_INPUT_BINDING = '__playInput__';
 const BASE_STORY_GLOBALS: Readonly<Record<string, string>> = {
   theme: 'dark',
@@ -57,28 +54,6 @@ export type WorkerPageHandle = {
   handled: number;
 };
 
-export async function buildAuditTreeInitScript(): Promise<string> {
-  const auditEntry = resolve(import.meta.dirname, 'browser-audit.ts');
-  const built = await Bun.build({
-    entrypoints: [auditEntry],
-    files: {
-      [auditEntry]: `
-        import { auditTree } from '@pkgs/a11y-shared-ts/audit';
-        Object.defineProperty(window, '__uiQualityAuditTree__', { value: auditTree });
-      `,
-    },
-    target: 'browser',
-    format: 'iife',
-    minify: true,
-  });
-  const output = built.outputs[0];
-  if (!built.success || !output) {
-    throw new Error('Failed to bundle @pkgs/a11y-shared-ts/audit');
-  }
-  return output.text();
-}
-
-export { resolveChromeBinary } from './chrome';
 export { startStaticStorybook } from './static-storybook';
 export async function launchPinnedBrowser(
   overridePath?: string
@@ -197,6 +172,7 @@ export async function openWorkerPage(
     }
   });
   const cdp = await context.newCDPSession(page).catch(() => null);
+  await emulateTouch(cdp, true);
   return {
     page,
     cdp,
@@ -294,38 +270,6 @@ async function waitForStoryReady(page: Page, storyId: string): Promise<void> {
   }
 }
 
-async function runAuditTreeInPage(page: Page): Promise<readonly ActFailure[]> {
-  const raw = await page.evaluate<unknown>(() => {
-    const fn: unknown = Reflect.get(window, '__uiQualityAuditTree__');
-    if (typeof fn !== 'function')
-      throw new Error('The accessibility audit did not initialize');
-    const modals = Array.from(
-      document.body.querySelectorAll('[aria-modal="true"], dialog[open]')
-    ).filter((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width >= 2 && r.height >= 2;
-    });
-    const target =
-      modals.at(-1) ??
-      document.getElementById('storybook-root') ??
-      document.body;
-    return Reflect.apply(fn, window, [target]);
-  });
-  return parseActFailures(raw);
-}
-
-async function collectGeometryInPage(page: Page) {
-  const snapshot = await page.evaluate<GeometrySnapshot>(
-    GEOMETRY_COLLECT_SCRIPT
-  );
-  const points = probePoints(snapshot);
-  const results =
-    points.length > 0
-      ? await page.evaluate<string[]>(geometryProbeScript(points))
-      : [];
-  return { snapshot, points, results };
-}
-
 function emitStorySwitchInPage({
   id,
   mergedGlobals,
@@ -418,6 +362,7 @@ export type CapturedStoryFrame = {
   readonly probePoints: readonly ProbePoint[];
   readonly probeResults: readonly string[];
   readonly a11yFailures: readonly ActFailure[];
+  readonly structure: UxStructure;
   readonly runtimeSignals: RuntimeSignals;
   readonly navMs: number;
   readonly readyMs: number;
@@ -427,6 +372,18 @@ export type CapturedStoryFrame = {
   readonly screenshotMs: number;
 };
 
+async function emulateTouch(
+  cdp: CDPSession | null,
+  phone: boolean
+): Promise<void> {
+  if (!cdp) return;
+  await cdp.send('Emulation.setTouchEmulationEnabled', {
+    enabled: phone,
+    ...(phone ? { maxTouchPoints: 5 } : {}),
+  });
+  await cdp.send('Emulation.setScrollbarsHidden', { hidden: phone });
+}
+
 async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   const { handle, width, height } = options;
   handle.pageErrors.length = 0;
@@ -434,10 +391,18 @@ async function prepareCapture(options: CaptureStoryOptions): Promise<void> {
   handle.consoleWarnings.length = 0;
   handle.failedRequests.length = 0;
   if (handle.viewport.width !== width || handle.viewport.height !== height) {
+    await emulateTouch(handle.cdp, width <= TOUCH_WIDTH);
     await handle.page.setViewportSize({ width, height });
     handle.viewport.width = width;
     handle.viewport.height = height;
   }
+}
+
+export async function showStory(options: CaptureStoryOptions): Promise<void> {
+  await prepareCapture(options);
+  await loadStoryIntoHandle(options);
+  await waitForStoryReady(options.handle.page, options.storyId);
+  options.handle.visited.add(options.storyId);
 }
 
 export async function captureStoryFrame(
@@ -463,6 +428,10 @@ export async function captureStoryFrame(
     buildStage1DomProbeScript(width, height)
   );
   const a11yFailures = await runAuditTreeInPage(handle.page);
+  const structure = await runStructureInPage(handle.page, {
+    width,
+    height,
+  });
   const domMs = now() - tDom;
   const tGeom = now();
   const geometry = await collectGeometryInPage(handle.page);
@@ -477,6 +446,7 @@ export async function captureStoryFrame(
     probePoints: geometry.points,
     probeResults: geometry.results,
     a11yFailures,
+    structure,
     runtimeSignals: {
       pageErrors: [...handle.pageErrors],
       consoleErrors: [...handle.consoleErrors],

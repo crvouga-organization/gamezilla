@@ -557,7 +557,7 @@
     pointer-events: none;
   }
 
-  .boxNone > * {
+  .boxNone > :not(.boxNone) {
     pointer-events: auto;
   }
 }

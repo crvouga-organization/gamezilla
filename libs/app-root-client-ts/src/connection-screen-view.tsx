@@ -142,6 +142,7 @@ function NextStep(props: {
         >
           {(run) => (
             <Action
+              purpose="primary"
               scope="workflow"
               label={t`Work online`}
               run={run()}

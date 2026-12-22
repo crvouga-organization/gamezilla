@@ -40,7 +40,7 @@ test('renders chronological groups with ordered entries, tones, and emphasis', (
   const timeline = container.querySelector('[data-component="Timeline"]');
   expect(timeline?.getAttribute('aria-label')).toBe('Player history');
   const group = container.querySelector('[data-component="TimelineGroup"]');
-  expect(group?.querySelector('h3')?.textContent).toBe('Dec 8, 2026');
+  expect(group?.querySelector('h2')?.textContent).toBe('Dec 8, 2026');
   const entries = group?.querySelectorAll(
     'ol > li[data-component="TimelineEntry"]'
   );

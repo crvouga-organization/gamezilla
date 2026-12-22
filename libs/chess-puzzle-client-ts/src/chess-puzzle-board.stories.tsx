@@ -5,7 +5,9 @@ import {
   type PuzzlePlayStoryArgs,
   renderPuzzlePlayScene,
   STORY_LINE,
+  STORY_PLIES,
   StoryFeedThemes,
+  StoryReview,
   withScreenFrame,
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
@@ -17,8 +19,8 @@ import {
   assertStablePuzzleRectangle,
   checkPuzzleFirstRank,
 } from './chess-puzzle-bounds.example';
-import { ChessPuzzleJourney } from './chess-puzzle-journey.example';
 import {
+  ChessPuzzleJourney,
   StoryChessPuzzleBoard,
   withChessPreferences,
   withChessPuzzleBoardContext,
@@ -367,5 +369,56 @@ export const OpeningDrills: Story = {
     await userEvent.click(await canvas.findByText('Fork'));
     await expect(await canvas.findByText('2 chosen')).toBeInTheDocument();
     await userEvent.clear(field);
+  },
+};
+
+/** A theme search that matches nothing says so under the field. */
+export const NoMatchingThemes: Story = {
+  render: () => <StoryFeedThemes themes={chessFeedThemes} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByText('Any theme'));
+    await userEvent.type(
+      await canvas.findByPlaceholderText('Search themes…'),
+      'stalemate trick'
+    );
+    await expect(await canvas.findByText('No matching themes')).toBeVisible();
+  },
+};
+
+/** A finished puzzle stepped through on the chess board: read-only, one move at a time. */
+export const Reviewing: Story = {
+  render: () => (
+    <StoryReview
+      plies={STORY_PLIES}
+      selectedSolveIdx={3}
+      board={() => (
+        <ChessPuzzleBoard
+          mode="review"
+          position={STORY_LINE.afterBxd1}
+          orientation="white"
+          interactive={false}
+          sound={false}
+          syncKey={3}
+          onAction={() => undefined}
+          testId="chess-puzzle-review-board"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          progression="jump"
+          marks={{ wrong: null, hint: null, solution: null }}
+          suggestions={[]}
+          lastAction="g4d1"
+        />
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('button', {
+        name: /^d1, Black bishop/,
+      })
+    ).toBeVisible();
   },
 };

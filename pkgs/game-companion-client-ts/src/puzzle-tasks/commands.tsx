@@ -114,6 +114,7 @@ function NextButton(props: {
 }): JSX.Element {
   return (
     <Action
+      purpose="primary"
       scope={props.fullWidth ? 'step' : 'command'}
       label={
         <Show when={props.fullWidth === true} fallback={<Trans>Next</Trans>}>

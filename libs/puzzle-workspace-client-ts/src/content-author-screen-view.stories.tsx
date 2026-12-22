@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAuthorScreenView } from './content-author-screen-view';
 import {
@@ -236,5 +236,18 @@ export const OpenWaitingPuzzle: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('content-open-waiting'));
     await expect(args.onOpenWaiting).toHaveBeenCalled();
+  },
+};
+
+/** Someone signed out opens a draft: signing in, or the way back to the puzzles. */
+export const SignInToEdit: Story = {
+  args: {
+    denial: {
+      subject: 'permission',
+      title: 'Sign in to edit this draft',
+      body: 'Drafts are kept with your account.',
+      action: { label: 'Sign in', onPress: fn() },
+      dataSet: { testid: 'permission-denial', reason: 'requires_account' },
+    },
   },
 };
