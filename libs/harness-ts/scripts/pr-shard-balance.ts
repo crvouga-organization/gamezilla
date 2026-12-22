@@ -283,7 +283,7 @@ function partitionTasks<T extends ShardableTask>(
 }
 
 function sharedTypeCheckCost(packages: number): number {
-  return 10 + Math.ceil(packages / 8);
+  return 20 + Math.ceil(packages / 5);
 }
 
 export function keepTogether<T extends NamedTask>(
