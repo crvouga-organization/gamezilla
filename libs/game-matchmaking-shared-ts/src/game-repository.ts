@@ -16,6 +16,7 @@ import { multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { rateFinishedGame } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
+import { turnTimesSince } from './turn-times';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
 
@@ -212,7 +213,9 @@ export class MultiplayerGameRepository {
         : ended
           ? stopMultiplayerClock(before, after, nowMs)
           : after;
-    const written = this.tx.run(updateGameRow(game, nowMs, write.turnTime));
+    const turnTime =
+      write.turnTime ?? turnTimesSince(after.turn_times, before.revision);
+    const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {
       await written;
       return game;
