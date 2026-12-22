@@ -26,6 +26,14 @@ const PLANTED = z.object({
   breaks: z.string(),
 });
 
+const UNEDITED_FAILURE = z.object({
+  target: z.string(),
+  invariant: z.string().nullable(),
+  failure: z.string(),
+  fingerprint: z.string(),
+  message: z.string(),
+});
+
 const RESULT = PLANTED.extend({
   outcome: z.enum(DETECTION_OUTCOMES),
   target: z.string().nullable(),
@@ -38,6 +46,7 @@ const RESULT = PLANTED.extend({
   ms: z.number().min(0),
   explored: z.record(z.string(), COUNT),
   detail: z.string(),
+  uneditedFailures: z.array(UNEDITED_FAILURE).default([]),
 });
 
 const TOTAL = z.object({
@@ -68,6 +77,7 @@ const REPORT = RUN.extend({
 
 export type DetectionRun = z.infer<typeof RUN>;
 export type PlantedDefect = z.infer<typeof PLANTED>;
+export type UneditedFailure = z.infer<typeof UNEDITED_FAILURE>;
 export type MutantResult = z.infer<typeof RESULT>;
 export type DetectionTotal = z.infer<typeof TOTAL>;
 export type DetectionReport = z.infer<typeof REPORT>;
@@ -112,6 +122,7 @@ export function unfinished(
     ms: 0,
     explored: {},
     detail,
+    uneditedFailures: [],
   };
 }
 
@@ -166,10 +177,12 @@ export function detectionReport(
 
 export function isWholeAndSound({
   all: { outcomes },
+  results,
   problems,
 }: DetectionReport): boolean {
   return (
     problems.length === 0 &&
+    results.every(({ uneditedFailures }) => uneditedFailures.length === 0) &&
     outcomes.unrelated === 0 &&
     outcomes.unfinished === 0
   );

@@ -14,6 +14,7 @@ const REQUEST = z.object({
   group: SCENARIO_GROUP,
   targets: z.array(z.string()).min(1),
   edit: SOURCE_EDIT,
+  known: z.array(z.string()),
   budget: BUDGET,
   sha: z.string(),
   at: z.iso.datetime(),

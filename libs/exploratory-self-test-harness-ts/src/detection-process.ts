@@ -38,7 +38,7 @@ const WATCH_EVERY_MS = 500;
 const LOADING_LIMIT_MS = 180_000;
 const SILENT_LIMIT_MS = 45_000;
 const REASON_SHOWN = 1_500;
-const ERROR_LINE = /^error: /m;
+const ERROR_LINE = /^\s*(?:error|\w*(?:Error|Exception)): /gm;
 
 const BEAT = z.object({ at: z.number(), target: z.string() });
 type Beat = z.infer<typeof BEAT>;
@@ -85,8 +85,8 @@ async function endOf(
 
 function reasonIn(log: string): string {
   const text = Bun.stripANSI(log);
-  const at = text.search(ERROR_LINE);
-  return text.slice(at === -1 ? -REASON_SHOWN : at).slice(0, REASON_SHOWN);
+  const at = [...text.matchAll(ERROR_LINE)].at(-1)?.index ?? -REASON_SHOWN;
+  return text.slice(at).trimStart().slice(0, REASON_SHOWN);
 }
 
 export async function playEdited(

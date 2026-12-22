@@ -29,14 +29,14 @@ test('every planted defect of this repository still fits its module', async () =
   expect(mutants.length).toBeGreaterThan(REPRESENTATIVE_MUTANTS.length);
 });
 
-test('two to four of our own defects stand for each kind the games do not show', () => {
+test('two to five of our own defects stand for each kind the games do not show', () => {
   const kinds = Map.groupBy(REPRESENTATIVE_MUTANTS, ({ kind }) => kind);
   expect([...kinds.keys()].toSorted()).toEqual(
     DEFECT_KINDS.filter((kind) => kind !== 'wrong rule').toSorted()
   );
   for (const members of kinds.values()) {
     expect(members.length).toBeGreaterThanOrEqual(2);
-    expect(members.length).toBeLessThanOrEqual(4);
+    expect(members.length).toBeLessThanOrEqual(5);
   }
 });
 

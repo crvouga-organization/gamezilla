@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { MutantResult, PlantedDefect } from '../src/detection-report';
 import {
   detectionReport,
+  isWholeAndSound,
   readDetectionReport,
   unfinished,
 } from '../src/detection-report';
@@ -25,6 +26,7 @@ function result(changes: Partial<MutantResult>): MutantResult {
     ms: 500,
     explored: { 'services/purse': 40 },
     detail: 'have 7, expected 5',
+    uneditedFailures: [],
     ...changes,
   };
 }
@@ -111,6 +113,46 @@ test('a saved report reads back as it was written', () => {
     REPORT
   );
   expect(() => readDetectionReport({ ...REPORT, version: 2 })).toThrow();
+});
+
+test('a report from before failures of unedited modules were noted can still be read', () => {
+  const earlier = {
+    ...REPORT,
+    results: REPORT.results.map(({ uneditedFailures: _none, ...rest }) => rest),
+  };
+  expect(readDetectionReport(earlier)).toEqual(REPORT);
+});
+
+test('a failure that needs no planted defect is named once and makes the run unsound', () => {
+  const failure = {
+    target: 'services/purse',
+    invariant: 'purse.never-owes',
+    failure: 'invariant',
+    fingerprint: 'e'.repeat(16),
+    message: 'the purse holds -3',
+  };
+  const { all, others, uncovered, ...run } = REPORT;
+  const report = detectionReport(
+    run,
+    [
+      result({ uneditedFailures: [failure] }),
+      result({
+        id: 'purse/hidden',
+        outcome: 'survived',
+        uneditedFailures: [failure],
+      }),
+      result({ id: 'purse/clear' }),
+    ],
+    { others: [], uncovered: {}, problems: [] }
+  );
+  expect(isWholeAndSound(report)).toBe(false);
+  expect(
+    detectionSummary(report)
+      .split('\n')
+      .filter((line) => line.includes('purse.never-owes'))
+  ).toEqual([
+    '- services/purse: purse.never-owes: the purse holds -3 (in the way of 2 planted defects)',
+  ]);
 });
 
 test('the summary names everything that was not found or not measured, outside the rate', () => {

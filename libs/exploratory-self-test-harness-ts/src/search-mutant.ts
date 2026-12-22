@@ -7,8 +7,11 @@ import type {
   ProcessSurroundings,
 } from './detection-process';
 import { playEdited } from './detection-process';
-import type { Explored } from './detection-request';
+import type { UneditedFailure } from './detection-report';
+import type { Detection, Explored } from './detection-request';
 import type { Mutant } from './mutant';
+import { fileNameOf } from './mutant';
+import { doubtAbout } from './replay-unedited';
 
 export type PlacedMutant = {
   readonly mutant: Mutant;
@@ -29,15 +32,30 @@ type Obstacle = {
 export type SearchedMutant = Explored & {
   readonly mutant: Mutant;
   readonly obstacle: Obstacle | null;
+  readonly unrelated: string | null;
+  readonly uneditedFailures: readonly UneditedFailure[];
 };
+
+export type Players = {
+  readonly play: typeof playEdited;
+  readonly doubtAbout: typeof doubtAbout;
+};
+
+type Search = {
+  readonly bounds: SearchBounds;
+  readonly surroundings: ProcessSurroundings;
+  readonly players: Players;
+};
+
+const REAL_PLAYERS: Players = { play: playEdited, doubtAbout };
+const MOST_UNEDITED_FAILURES = 8;
 
 function together(
   earlier: SearchedMutant,
   { detection, ...explored }: Explored
 ): SearchedMutant {
   return {
-    mutant: earlier.mutant,
-    obstacle: null,
+    ...earlier,
     finished: earlier.finished && explored.finished,
     loaded: earlier.loaded || explored.loaded,
     scenarios: earlier.scenarios + explored.scenarios,
@@ -55,12 +73,8 @@ function together(
   };
 }
 
-export function fileNameOf({ id }: Mutant): string {
-  return id.replaceAll('/', '.');
-}
-
 function playerFor(
-  mutant: Mutant,
+  { mutant, uneditedFailures }: SearchedMutant,
   place: Place,
   { effort, sha, folder }: SearchBounds,
   now: number
@@ -69,10 +83,11 @@ function playerFor(
   return {
     group: scenarioGroup(place.group),
     folder,
-    name: `${fileNameOf(mutant)}.${place.group}`,
+    name: `${fileNameOf(mutant)}.${place.group}.${String(uneditedFailures.length)}`,
     request: {
       targets: [...place.targets],
       edit: { id, file, find, replace },
+      known: uneditedFailures.map(({ fingerprint }) => fingerprint),
       budget: budgetFor(place, effort),
       sha,
       at: new Date(now).toISOString(),
@@ -96,23 +111,75 @@ function withoutItsEdit({ name, request, ...player }: EditedPlayer) {
 async function obstacleTo(
   player: EditedPlayer,
   { begun, why }: Extract<Answer, { end: 'stalled' }>,
-  surroundings: ProcessSurroundings
+  { surroundings, players }: Search
 ): Promise<Obstacle | null> {
   if (begun) return { outcome: 'stalled', why };
-  const { end } = await playEdited(withoutItsEdit(player), surroundings);
+  const { end } = await players.play(withoutItsEdit(player), surroundings);
   if (end === 'stopped') return null;
   return { outcome: end === 'explored' ? 'refused at start' : 'stalled', why };
+}
+
+async function playOnce(
+  before: SearchedMutant,
+  place: Place,
+  search: Search
+): Promise<SearchedMutant> {
+  const { bounds, surroundings, players } = search;
+  const player = playerFor(before, place, bounds, surroundings.clock.now());
+  const answer = await players.play(player, surroundings);
+  if (answer.end === 'explored') return together(before, answer.explored);
+  if (answer.end === 'stopped') return { ...before, finished: false };
+  const obstacle = await obstacleTo(player, answer, search);
+  return { ...before, obstacle, finished: obstacle !== null };
+}
+
+function failureOf({
+  target,
+  invariant,
+  failure,
+  fingerprint,
+  message,
+}: Detection): UneditedFailure {
+  return { target, invariant, failure, fingerprint, message };
+}
+
+async function searchPlace(
+  before: SearchedMutant,
+  place: Place,
+  search: Search
+): Promise<SearchedMutant> {
+  const { players, bounds } = search;
+  let searched = before;
+  let known = before.uneditedFailures;
+  for (const _round of Array(MOST_UNEDITED_FAILURES).keys()) {
+    searched = await playOnce(
+      { ...before, uneditedFailures: known },
+      place,
+      search
+    );
+    const { mutant, detection } = searched;
+    if (detection === null) return searched;
+    const doubt = await players.doubtAbout(mutant, detection, bounds.folder);
+    if (doubt === null) return searched;
+    searched = { ...searched, unrelated: doubt.why };
+    if (!doubt.happensAnyway) return searched;
+    known = [...known, failureOf(detection)];
+  }
+  return searched;
 }
 
 export async function searchMutant(
   { mutant, places }: PlacedMutant,
   bounds: SearchBounds,
-  surroundings: ProcessSurroundings
+  surroundings: ProcessSurroundings,
+  players: Players = REAL_PLAYERS
 ): Promise<SearchedMutant> {
   let searched: SearchedMutant = {
     mutant,
     detection: null,
     obstacle: null,
+    unrelated: null,
+    uneditedFailures: [],
     finished: true,
     loaded: false,
     scenarios: 0,
@@ -121,15 +188,14 @@ export async function searchMutant(
     doubts: [],
   };
   for (const place of places) {
-    const player = playerFor(mutant, place, bounds, surroundings.clock.now());
-    const answer = await playEdited(player, surroundings);
-    if (answer.end === 'stopped') return { ...searched, finished: false };
-    if (answer.end === 'stalled') {
-      const obstacle = await obstacleTo(player, answer, surroundings);
-      return { ...searched, obstacle, finished: obstacle !== null };
-    }
-    searched = together(searched, answer.explored);
-    if (searched.detection !== null) break;
+    searched = await searchPlace(searched, place, {
+      bounds,
+      surroundings,
+      players,
+    });
+    const { detection, obstacle } = searched;
+    if (detection !== null || obstacle !== null) break;
+    if (surroundings.stopRequested()) break;
   }
   return searched;
 }

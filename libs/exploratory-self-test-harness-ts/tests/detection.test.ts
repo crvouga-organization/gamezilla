@@ -184,6 +184,7 @@ test('an exploration that runs out of time does not count as finished', async ()
       {
         targets: [target],
         budget: { seed: 'detection', seconds: 1, scenarios: 100 },
+        known: [],
         loaded: () => true,
         sha: 'a'.repeat(40),
         at: new Date(0).toISOString(),

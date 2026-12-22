@@ -30,6 +30,10 @@ export type Mutant = SourceEdit & {
   readonly breaks: string;
 };
 
+export function fileNameOf({ id }: Pick<Mutant, 'id'>): string {
+  return id.replaceAll('/', '.');
+}
+
 export function packageOf(file: string): string {
   return file.split('/').slice(0, 2).join('/');
 }
