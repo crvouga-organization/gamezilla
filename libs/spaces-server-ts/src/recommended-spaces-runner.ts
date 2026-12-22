@@ -133,7 +133,10 @@ function spaceCandidatesCtes(viewerId: string) {
           OR EXISTS (
             SELECT 1 FROM viewer_friends AS knows_host
             WHERE knows_host.friend_id = s.host_account_id
-              OR knows_host.friend_id = s.host_member_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM viewer_friends AS knows_member
+            WHERE knows_member.friend_id = s.host_member_id
           )
           OR EXISTS (
             SELECT 1 FROM spaces_users AS invited
