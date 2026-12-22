@@ -13,7 +13,7 @@ const meta = {
   title: 'Screens/App/Friend requests',
   component: FriendRequestsEntry,
   parameters: { liveAudio: true },
-  render: friendsApp({ path: '/search' }),
+  render: () => friendsApp({ path: '/search' })(),
 } satisfies Meta<typeof FriendRequestsEntry>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -35,8 +35,9 @@ export const SearchFindsWhoAskedYou: Story = {
 
 /** No requests either way: the entry stays in place and says None. */
 export const NoRequests: Story = {
-  render: friendsApp({
-    path: '/search',
-    synced: [seedPeople, seedFriends(JORDAN)],
-  }),
+  render: () =>
+    friendsApp({
+      path: '/search',
+      synced: [seedPeople, seedFriends(JORDAN)],
+    })(),
 };

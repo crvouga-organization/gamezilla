@@ -18,7 +18,7 @@ const meta = {
   title: 'Screens/App/Friends',
   component: FriendsListScreen,
   parameters: { liveAudio: true },
-  render: friendsApp(),
+  render: () => friendsApp()(),
 } satisfies Meta<typeof FriendsListScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -40,7 +40,8 @@ export const SomeFriendsPlaying: Story = {
 
 /** Nobody is waiting on the person, but a request they sent is still out. */
 export const OnlySentRequests: Story = {
-  render: friendsApp({
-    synced: [seedPeople, seedFriends(JORDAN), seedRequest(AVERY, CASEY)],
-  }),
+  render: () =>
+    friendsApp({
+      synced: [seedPeople, seedFriends(JORDAN), seedRequest(AVERY, CASEY)],
+    })(),
 };

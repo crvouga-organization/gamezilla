@@ -52,14 +52,14 @@ const meta = {
   title: 'Screens/App/Spaces',
   component: SpacesScreen,
   parameters: { liveAudio: true },
-  render: spacesApp(),
+  render: () => spacesApp()(),
 } satisfies Meta<typeof SpacesScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** A first visit has no spaces yet and offers to sign in to keep progress. */
 export const FirstVisit: Story = {
-  render: spacesApp({ visitor: 'guest', synced: [] }),
+  render: () => spacesApp({ visitor: 'guest', synced: [] })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const shown = await canvas.findByText(
@@ -73,7 +73,7 @@ export const FirstVisit: Story = {
 
 /** Discover lists spaces to join, with friends' spaces to filter by. */
 export const Discover: Story = {
-  render: discoverSpaces,
+  render: () => discoverSpaces(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const target = await canvas.findByText('Discover', undefined, LOADED);
@@ -89,7 +89,7 @@ export const Discover: Story = {
 
 /** Reporting a space asks first, because it also blocks the host. */
 export const ReportSpace: Story = {
-  render: discoverSpaces,
+  render: () => discoverSpaces(),
   play: async (context) => {
     await Discover.play?.(context);
     const page = within(document.body);
@@ -108,9 +108,10 @@ export const ReportSpace: Story = {
 
 /** Stopped lists the spaces the person can start again. */
 export const Stopped: Story = {
-  render: spacesApp({
-    synced: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })],
-  }),
+  render: () =>
+    spacesApp({
+      synced: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })],
+    })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const target = await canvas.findByText('Stopped', undefined, LOADED);
@@ -126,7 +127,7 @@ export const Stopped: Story = {
 
 /** Hosting one space already, New space explains the limit and the plans. */
 export const HostingLimitReached: Story = {
-  render: spacesApp({ synced: [seedPeople, seedSpace(MY_SPACE)] }),
+  render: () => spacesApp({ synced: [seedPeople, seedSpace(MY_SPACE)] })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText('Chess with friends', undefined, LOADED);

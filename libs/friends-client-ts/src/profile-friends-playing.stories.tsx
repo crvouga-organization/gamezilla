@@ -8,7 +8,7 @@ const meta = {
   title: 'Screens/App/Profile friends playing',
   component: ProfileFriendsPlaying,
   parameters: { liveAudio: true },
-  render: friendsApp({ path: '/profile' }),
+  render: () => friendsApp({ path: '/profile' })(),
 } satisfies Meta<typeof ProfileFriendsPlaying>;
 export default meta;
 type Story = StoryObj<typeof meta>;

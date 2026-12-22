@@ -18,11 +18,12 @@ type Story = StoryObj<typeof meta>;
 
 /** Elsewhere in the app, a bar leads back to the space that is still open. */
 export const OnTheProfile: Story = {
-  render: spacesApp({
-    path: '/profile',
-    synced: [seedPeople, seedSpace(MY_SPACE), seedOpenSession(MY_SPACE)],
-    running: [MY_SPACE],
-  }),
+  render: () =>
+    spacesApp({
+      path: '/profile',
+      synced: [seedPeople, seedSpace(MY_SPACE), seedOpenSession(MY_SPACE)],
+      running: [MY_SPACE],
+    })(),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const shown = await canvas.findByTestId(

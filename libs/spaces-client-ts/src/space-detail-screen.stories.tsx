@@ -36,7 +36,7 @@ const meta = {
   title: 'Screens/App/Space',
   component: SpaceDetailScreen,
   parameters: { liveAudio: true },
-  render: inSpace(HOSTED),
+  render: () => inSpace(HOSTED)(),
 } satisfies Meta<typeof SpaceDetailScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -56,7 +56,7 @@ export const HostPicksAGame: Story = {
 
 /** The space keeps its own frame while its room is still being reached. */
 export const OpeningTheRoom: Story = {
-  render: inSpace(JOINED, false),
+  render: () => inSpace(JOINED, false)(),
 };
 
 /** The host opens Settings to rename, share or end the space. */
