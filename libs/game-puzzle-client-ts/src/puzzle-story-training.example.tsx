@@ -22,10 +22,9 @@ import {
   type GameRules,
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
-import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { For, Show, untrack } from 'solid-js';
+import { onCleanup, untrack } from 'solid-js';
+import { waitFor } from 'storybook/test';
 import {
   DAY_MS,
   STORY_ME,
@@ -139,34 +138,51 @@ const PRESENTATION: GamePresentation<JSX.Element> = {
   },
 };
 
-function StoryMoveBoard(props: PuzzleBoardProps): JSX.Element {
-  const moves = () =>
-    props.mode === 'play' && props.interactive
-      ? Object.entries(MOVES[props.position] ?? {})
-      : [];
+function StoryMoveBoard(
+  props: Pick<PuzzleBoardProps, 'position' | 'testId' | 'marks'>
+): JSX.Element {
   return (
-    <>
-      <StoryPuzzleBoard
-        position={props.position}
-        testId={props.testId}
-        marks={props.marks}
-      />
-      <Show when={moves().length > 0}>
-        <Section purpose="actions">
-          <For each={moves()}>
-            {([action, move]) => (
-              <Action
-                scope="item"
-                purpose="alternative"
-                label={`Play ${move.label}`}
-                run={() => props.onAction(action)}
-              />
-            )}
-          </For>
-        </Section>
-      </Show>
-    </>
+    <StoryPuzzleBoard
+      position={props.position}
+      testId={props.testId}
+      marks={props.marks}
+    />
   );
+}
+
+export function createStorySolver() {
+  const shown = new Set<PuzzleBoardProps>();
+  const ready = (action: string) =>
+    untrack(() =>
+      [...shown].find(
+        (board) =>
+          board.interactive && rules.legal(board.position).includes(action)
+      )
+    );
+  return {
+    Board: (props: PuzzleBoardProps): JSX.Element => {
+      shown.add(props);
+      onCleanup(() => shown.delete(props));
+      return (
+        <StoryMoveBoard
+          position={props.position}
+          testId={props.testId}
+          marks={props.marks}
+        />
+      );
+    },
+    play: async (action: string): Promise<void> => {
+      const board = await waitFor(
+        () => {
+          const open = ready(action);
+          if (!open) throw new Error(`${action} is not on the board`);
+          return open;
+        },
+        { timeout: 5000 }
+      );
+      board.onAction(action);
+    },
+  };
 }
 
 const THEMES: Readonly<Record<string, string>> = {
@@ -233,12 +249,18 @@ export const STORY_HOST_SOLVING = {
   }),
 };
 
+const PEOPLE = [
+  { id: STORY_ME, username: 'ada' },
+  { id: FRIEND, username: 'grace' },
+] as const;
+
 export type StoryPuzzleRow = (typeof STORY_PUZZLES)[number];
 
 export function trainingTables(
   played: readonly StoryPuzzleRow[] = STORY_PUZZLES
 ): StoryTables {
   return {
+    profile: (values) => PEOPLE.filter((person) => values.includes(person.id)),
     chess_puzzles: (values) => {
       const asked = STORY_PUZZLES.filter((row) => values.includes(row.id));
       return asked.length > 0 ? asked : STORY_PUZZLES;
@@ -319,14 +341,22 @@ export function trainingKv(
   return kv;
 }
 
+const isTraining = (key: string) => key.startsWith('puzzles.training/');
+
 export function brokenKv(): Kv {
+  const kv = new KvImplInMemory();
   const fail = () => Promise.reject(new Error('Storage unavailable'));
-  return { get: fail, put: fail, zap: fail, tx: fail };
+  return {
+    get: (key) => (isTraining(key) ? fail() : kv.get(key)),
+    put: (key, value) => (isTraining(key) ? fail() : kv.put(key, value)),
+    zap: (key) => (isTraining(key) ? fail() : kv.zap(key)),
+    tx: fail,
+  };
 }
 
 export function StoryPuzzleTraining(props: {
   readonly tables?: StoryTables | undefined;
-  readonly kv?: Kv | undefined;
+  readonly kv?: (() => Kv) | undefined;
   readonly role?: 'host' | 'guest' | undefined;
   readonly client?: Partial<GamePuzzlesClient> | undefined;
   readonly state?: Parameters<typeof StorySpace>[0]['state'];
@@ -335,9 +365,10 @@ export function StoryPuzzleTraining(props: {
   const options = untrack(() => ({
     tables: { ...spaceTables(props.role ?? 'host'), ...props.tables },
     client: { ...CLIENT, ...props.client },
+    kv: props.kv?.(),
   }));
   return (
-    <StoryDevice tables={options.tables} kv={props.kv}>
+    <StoryDevice tables={options.tables} kv={options.kv}>
       <TurnGamesProvider rules={GAMES} presentations={[PRESENTATION]}>
         <PuzzleGameProvider gameId={GAME} client={options.client}>
           <PuzzleFeedContext.Provider

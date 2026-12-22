@@ -121,7 +121,7 @@ export const DailyUnavailable: Story = {
   args: { rules: () => Promise.reject(new Error('offline')) },
   play: async ({ canvasElement }) => {
     await expect(
-      await within(canvasElement).findByText('Daily challenge unavailable')
+      await within(canvasElement).findByText(/^Daily challenge unavailable/)
     ).toBeVisible();
   },
 };

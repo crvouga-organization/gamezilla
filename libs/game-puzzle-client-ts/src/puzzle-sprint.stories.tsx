@@ -7,6 +7,7 @@ import type { SprintMode } from './puzzle-sprint';
 import { PuzzleSprint } from './puzzle-sprint-view';
 import {
   brokenKv,
+  createStorySolver,
   STORY_PUZZLES,
   StoryPuzzleTraining,
   trainingKv,
@@ -16,13 +17,19 @@ import {
 type SprintStoryProps = {
   readonly mode: SprintMode;
   readonly tables: StoryTables;
-  readonly kv?: Kv | undefined;
+  readonly kv?: (() => Kv) | undefined;
   readonly onExit: () => void;
 };
 
+const solver = createStorySolver();
+
 function SprintStory(props: SprintStoryProps) {
   return (
-    <StoryPuzzleTraining tables={props.tables} kv={props.kv}>
+    <StoryPuzzleTraining
+      tables={props.tables}
+      kv={props.kv}
+      client={{ Board: solver.Board }}
+    >
       {() => (
         <PuzzleSprint
           mode={props.mode}
@@ -82,7 +89,7 @@ export const NoPuzzlesYet: Story = { args: { tables: trainingTables([]) } };
 
 /** This device cannot keep scores: the sprint can still be played. */
 export const StorageUnavailable: Story = {
-  args: { kv: brokenKv() },
+  args: { kv: brokenKv },
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByText(
@@ -94,33 +101,34 @@ export const StorageUnavailable: Story = {
 
 const [TRAP, NET, LAST_MOVE] = STORY_PUZZLES;
 
-const EARLIER_RUNS = trainingKv(
-  'timed',
-  [
-    {
-      hoursAgo: 2,
-      solved: 9,
-      wrong: 1,
-      skipped: 1,
-      elapsedMs: 60_000,
-      missed: [TRAP, NET],
-    },
-    {
-      hoursAgo: 26,
-      solved: 7,
-      wrong: 2,
-      skipped: 0,
-      elapsedMs: 60_000,
-      missed: [TRAP, NET],
-    },
-    { hoursAgo: 50, solved: 4, wrong: 1, skipped: 0, elapsedMs: 48_000 },
-  ],
-  9
-);
+const earlierRuns = () =>
+  trainingKv(
+    'timed',
+    [
+      {
+        hoursAgo: 2,
+        solved: 9,
+        wrong: 1,
+        skipped: 1,
+        elapsedMs: 60_000,
+        missed: [TRAP, NET],
+      },
+      {
+        hoursAgo: 26,
+        solved: 7,
+        wrong: 2,
+        skipped: 0,
+        elapsedMs: 60_000,
+        missed: [TRAP, NET],
+      },
+      { hoursAgo: 50, solved: 4, wrong: 1, skipped: 0, elapsedMs: 48_000 },
+    ],
+    9
+  );
 
 /** Earlier sprints opened: recent bests, themes to practice, and each run. */
 export const RunHistory: Story = {
-  args: { kv: EARLIER_RUNS },
+  args: { kv: earlierRuns },
   play: async ({ canvasElement }) => {
     await pageOf(canvasElement).press(/Run history/);
     const canvas = within(canvasElement);
@@ -149,10 +157,25 @@ export const Results: Story = {
     const page = pageOf(canvasElement);
     await page.press('Start 60-second sprint');
     await page.press('Skip puzzle');
-    await page.press('Play Kxd1');
-    await page.press('Play Nd5#');
+    await solver.play('e1d1');
+    await solver.play('c3d5');
     await expect(
       await within(canvasElement).findByText('Sprint complete')
+    ).toBeVisible();
+  },
+};
+
+const BROKEN_REPLY = { ...TRAP, moves: 'g7g6 f3e5 h1h9 c4f7' };
+
+/** One puzzle's line broke off after a right move: it is left out of the count. */
+export const ResultsWithUnavailablePuzzle: Story = {
+  args: { tables: trainingTables([BROKEN_REPLY, LAST_MOVE]) },
+  play: async ({ canvasElement }) => {
+    await pageOf(canvasElement).press('Start 60-second sprint');
+    await solver.play('f3e5');
+    await solver.play('c3d5');
+    await expect(
+      await within(canvasElement).findByText('Unavailable puzzles excluded: 1')
     ).toBeVisible();
   },
 };
@@ -172,7 +195,7 @@ export const ReviewMisses: Story = {
 
 /** The missed puzzles again, untimed: the results leave the score alone. */
 export const PracticeResults: Story = {
-  args: { kv: EARLIER_RUNS },
+  args: { kv: earlierRuns },
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
     const canvas = within(canvasElement);
@@ -194,7 +217,7 @@ export const SurvivalPlaying: Story = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
     await page.press('Start survival');
-    await page.press('Play Nd5#');
+    await solver.play('c3d5');
     await expect(
       await within(canvasElement).findByText(/Streak 1/)
     ).toBeVisible();
@@ -207,7 +230,7 @@ export const SurvivalOver: Story = {
   play: async ({ canvasElement }) => {
     const page = pageOf(canvasElement);
     await page.press('Start survival');
-    await page.press('Play Nd5');
+    await solver.play('c3d5');
     await expect(
       await within(canvasElement).findByRole('button', {
         name: 'Retry missed puzzle',
@@ -226,6 +249,22 @@ export const SurvivalRetry: Story = {
       await within(context.canvasElement).findByRole('button', {
         name: 'End retry',
       })
+    ).toBeVisible();
+  },
+};
+
+/** A streak over with one puzzle left out because its line broke off. */
+export const SurvivalWithUnavailablePuzzle: Story = {
+  args: {
+    mode: 'survival',
+    tables: trainingTables([BROKEN_REPLY, LAST_MOVE]),
+  },
+  play: async ({ canvasElement }) => {
+    await pageOf(canvasElement).press('Start survival');
+    await solver.play('f3e5');
+    await solver.play('c3d5');
+    await expect(
+      await within(canvasElement).findByText('Unavailable puzzles excluded: 1')
     ).toBeVisible();
   },
 };

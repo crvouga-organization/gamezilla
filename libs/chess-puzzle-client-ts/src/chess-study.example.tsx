@@ -107,11 +107,15 @@ export function fullStudyKv(lines: readonly Entry[]): Kv {
 export function StoryStudy(props: {
   readonly kv: Kv;
   readonly fen?: string | undefined;
+  readonly random?: (() => number) | undefined;
 }): JSX.Element {
   return (
     <KvProvider value={props.kv}>
       <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
-        <IdProvider createId={() => 'story-study'} random={() => 0.5}>
+        <IdProvider
+          createId={() => 'story-study'}
+          random={() => props.random?.() ?? 0.5}
+        >
           <ChessStudy position={props.fen} onExit={() => undefined} />
         </IdProvider>
       </ClipboardProvider>

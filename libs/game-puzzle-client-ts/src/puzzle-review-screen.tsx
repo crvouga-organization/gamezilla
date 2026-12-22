@@ -99,7 +99,7 @@ function PuzzleBookmark(
           disabled={!props.progress.canSave()}
           label={
             props.progress.saveFailed()
-              ? t`Retry bookmark change`
+              ? t`Retry save`
               : props.progress.saved().has(played.puzzleId)
                 ? t`Remove bookmark`
                 : t`Save puzzle`

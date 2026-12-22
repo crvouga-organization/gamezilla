@@ -16,7 +16,7 @@ import {
 
 type ReviewStoryProps = {
   readonly solveIdx: number;
-  readonly kv?: Kv | undefined;
+  readonly kv?: (() => Kv) | undefined;
   readonly tables?: StoryTables | undefined;
 };
 
@@ -95,7 +95,7 @@ export const UnreadableLine: Story = {
 
 /** Practiced again, but the device could not keep it: the retry is offered. */
 export const PracticeNotSaved: Story = {
-  args: { kv: brokenKv() },
+  args: { kv: brokenKv },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -104,7 +104,7 @@ export const PracticeNotSaved: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Finish the line' })
     );
-    await canvas.findByRole('button', { name: 'Retry bookmark change' });
+    await canvas.findByRole('button', { name: 'Retry save' });
     const more = canvas.queryByRole('button', { name: 'More' });
     if (more !== null) await userEvent.click(more);
     await expect(

@@ -13,6 +13,8 @@ import {
   studyPage,
 } from './chess-study.example';
 
+const ITALIAN =
+  'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
 const DRAWN = '8/8/4k3/8/8/4K3/8/8 w - - 0 1';
 
 const meta = {
@@ -290,5 +292,28 @@ export const ComputerGameMoves: Story = {
       await page.findByText(/^This practice game is temporary/)
     ).toBeInTheDocument();
     await expect(page.getByText(/^1\. e4 1\.\.\. /)).toBeInTheDocument();
+  },
+};
+
+/** The computer could not find its reply: ask it again, or take the move back. */
+export const ComputerReplyFailed: Story = {
+  render: () => (
+    <StoryStudy
+      kv={studyKv()}
+      fen={ITALIAN}
+      random={() => {
+        throw new Error('No reply');
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const { page, press, wait } = studyPage(canvasElement);
+    await press('Play from here');
+    await press('Play as White');
+    await page.findByText(/Opponent replying/);
+    wait(500);
+    await expect(
+      await page.findByRole('button', { name: 'Retry reply' })
+    ).toBeVisible();
   },
 };

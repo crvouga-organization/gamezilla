@@ -7,7 +7,7 @@ import {
   STORY_LINE,
   STORY_PLIES,
   StoryFeedThemes,
-  StoryReviewBoard,
+  StoryReview,
   withScreenFrame,
 } from '@libs/game-puzzle-client-ts/puzzle-screen-story.example';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
@@ -389,7 +389,7 @@ export const NoMatchingThemes: Story = {
 /** A finished puzzle stepped through on the chess board: read-only, one move at a time. */
 export const Reviewing: Story = {
   render: () => (
-    <StoryReviewBoard
+    <StoryReview
       plies={STORY_PLIES}
       selectedSolveIdx={3}
       board={() => (

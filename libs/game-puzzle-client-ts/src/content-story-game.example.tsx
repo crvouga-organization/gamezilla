@@ -17,6 +17,7 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
@@ -215,7 +216,13 @@ export function StoryDevice(props: {
                       createId={() => `story-id-${++id}`}
                       random={() => 0.5}
                     >
-                      <AuthModalsProvider>{props.children}</AuthModalsProvider>
+                      <ClipboardProvider
+                        value={{ writeText: async () => undefined }}
+                      >
+                        <AuthModalsProvider>
+                          {props.children}
+                        </AuthModalsProvider>
+                      </ClipboardProvider>
                     </IdProvider>
                   </MutationClientContext>
                 </KvProvider>

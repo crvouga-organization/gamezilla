@@ -12,7 +12,7 @@ import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {
@@ -149,11 +149,16 @@ export function ContentPackChallenges(
     >
       {props.children}
       <Show when={rules.status() === 'failed'}>
-        <Failure
-          scope="section"
-          title={t`Daily challenge unavailable`}
-          body={t`The game could not finish loading. Try again.`}
-          retry={{ onClick: rules.retry }}
+        <Alert severity="error">
+          <Trans>
+            Daily challenge unavailable. The game could not finish loading.
+          </Trans>
+        </Alert>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Retry`}
+          run={rules.retry}
         />
       </Show>
       <ChallengeRows

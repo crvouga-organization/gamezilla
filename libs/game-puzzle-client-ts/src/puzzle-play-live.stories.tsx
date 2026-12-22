@@ -4,9 +4,12 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { PuzzlePlayScreen } from './puzzle-play-screen';
 import {
   STORY_HOST_SOLVING,
+  STORY_PUZZLES,
   StoryPuzzleTraining,
   trainingTables,
 } from './puzzle-story-training.example';
+
+const [, NET] = STORY_PUZZLES;
 
 type PlayStoryProps = {
   readonly role: 'host' | 'guest';
@@ -24,7 +27,7 @@ function PlayStory(props: PlayStoryProps) {
     <StoryPuzzleTraining
       role={props.role}
       state={props.state}
-      tables={trainingTables()}
+      tables={trainingTables(props.role === 'guest' ? [NET] : undefined)}
     >
       {() => <Router>{(route) => route.children}</Router>}
     </StoryPuzzleTraining>
@@ -61,10 +64,10 @@ export const HostSetup: Story = {
 export const GuestSuggesting: Story = {
   args: { role: 'guest', state: STORY_HOST_SOLVING },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expect(
-      await within(canvasElement).findByTestId(
-        'chess-puzzle-recommendation-clear'
-      )
+      await canvas.findByTestId('chess-puzzle-recommendation-clear')
     ).toBeVisible();
+    await expect(await canvas.findByText('grace')).toBeVisible();
   },
 };

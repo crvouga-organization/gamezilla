@@ -170,7 +170,13 @@ const activations = {
   'visit-person': { ...summary, gap: 'sm', shape: 'control' },
   'open-edition': { ...summary, gap: 'md', shape: 'card', padding: 'md' },
   'review-move': { shape: 'chip', readableWhenDisabled: true },
-  'clear-suggestion': { align: 'center', justify: 'center', shape: 'round' },
+  'clear-suggestion': {
+    align: 'center',
+    justify: 'center',
+    shape: 'round',
+    padding: 'sm',
+    roomyTarget: true,
+  },
   'read-notification': {
     direction: 'horizontal',
     align: 'start',
