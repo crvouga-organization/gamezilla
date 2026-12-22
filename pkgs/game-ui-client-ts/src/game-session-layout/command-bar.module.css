@@ -263,7 +263,11 @@
       flex: 1 1 32%;
     }
     & .primary :global(.btn) {
+      min-height: 3.5rem;
       padding-inline: var(--ui-space-1);
+      @media (max-height: 560px) {
+        min-height: var(--ui-control-size-md);
+      }
       & p {
         font-size: var(--ui-text-caption-size);
         line-height: 1.15;

@@ -215,6 +215,19 @@
 @container game-column (max-width: 879.98px) {
   [data-game-fixed="true"]
     [data-game-slot="history"]
+    .list[data-layout="turn"] {
+    flex: 1 1 0;
+    justify-content: safe center;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    & .turns,
+    & .turn {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+  }
+  [data-game-fixed="true"]
+    [data-game-slot="history"]
     .list[data-layout="table"] {
     flex: 1 1 0;
     flex-direction: row;
