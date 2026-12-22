@@ -20,7 +20,15 @@ import {
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);
 
+const MANY_WORDS = 8_000;
+
 describe('username policy', () => {
+  test('answers about a name of very many words without joining them all', () => {
+    const name = 'a '.repeat(MANY_WORDS);
+    expect(isReservedName(name)).toBe(false);
+    expect(isReservedName(`${name}${PRODUCT.brand.name}`)).toBe(true);
+  });
+
   test('refuses profanity, disguised or not, from either word list', () => {
     for (const name of ['sh1thead_99', 'f_u_c_k', 'BigBitch', 'fuuuck']) {
       expect(moderation.checkWrite('username', name).allowed).toBe(false);

@@ -14,7 +14,11 @@ import {
 } from './attempt-store';
 import type { ContentMutationCtx } from './content-store';
 import { contentId } from './content-types';
-import { attemptStartSchema, createContentAttempt } from './create-attempt';
+import {
+  attemptStartSchema,
+  createContentAttempt,
+  REUSED_ATTEMPT_IDS,
+} from './create-attempt';
 
 export const restartPuzzleAttemptMutation = (
   puzzleContents: PuzzleContentCatalog
@@ -24,6 +28,7 @@ export const restartPuzzleAttemptMutation = (
     sealsAtWrite: true,
     retainRowsOnRejection: true,
     args: attemptStartSchema.extend({ earlierAttemptId: contentId }).strict(),
+    constraintErrors: REUSED_ATTEMPT_IDS,
     readAhead(tx, args) {
       void readAttemptWithSourceFromTx(tx, args.earlierAttemptId);
       void readContentAttempt(tx, args.attemptId).catch(() => undefined);
