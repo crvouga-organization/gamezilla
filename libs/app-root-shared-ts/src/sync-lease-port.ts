@@ -1,5 +1,6 @@
 export type SyncOwnerLease = {
   readonly isOwner: boolean;
+  readonly handedOver?: Promise<void>;
   readonly release: () => void;
 };
 

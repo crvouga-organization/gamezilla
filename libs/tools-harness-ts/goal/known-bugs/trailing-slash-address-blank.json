@@ -1,0 +1,4 @@
+{
+  "summary": "An address ending in a slash, such as /profile/, opened a blank screen with no way out. The router matched it but every pane compared the current path exactly, so all of them stayed hidden.",
+  "regressionTest": "pkgs/ui-root-shared-ts/tests/href.test.ts"
+}

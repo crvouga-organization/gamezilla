@@ -1,0 +1,4 @@
+{
+  "summary": "A checkout left open when its account was deleted could still be paid and started a membership that renewed forever, because deletion only closed memberships that already existed. Fixed by closing every linked customer's open checkouts on deletion, and canceling and refunding one that was paid first.",
+  "regressionTest": "libs/billing-server-ts/tests/deleted-open-checkout.test.ts"
+}
