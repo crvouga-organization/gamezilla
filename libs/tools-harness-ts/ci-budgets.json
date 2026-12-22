@@ -194,6 +194,9 @@
           "file": "ci-failure-issues.yml"
         },
         {
+          "file": "pr-checks.yml"
+        },
+        {
           "file": "ci-watchdog.yml"
         },
         {
