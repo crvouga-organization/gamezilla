@@ -131,8 +131,7 @@ class DefinedGameClient implements GameClientDefinition {
     if (game.puzzleContent !== undefined)
       this.puzzleContent = game.puzzleContent;
     const warmPlay = createPlayWarmer(game);
-    this.preloadMenu = () =>
-      Promise.all([GameMenu.preload(), warmPlay?.()]);
+    this.preloadMenu = () => Promise.all([GameMenu.preload(), warmPlay?.()]);
     this.MainMenu = (props) => {
       void warmPlay?.();
       return <GameMenu game={game} onBackToGames={props.onBackToGames} />;

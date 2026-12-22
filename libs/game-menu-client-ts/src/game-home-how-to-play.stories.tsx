@@ -35,10 +35,11 @@ const meta = {
   args: { gameId: games.quoridor },
   argTypes: { gameId: { type: 'string', control: 'select' } },
   render: (args, context) => {
+    const opened = storyGame(context.loaded, { id: args.gameId });
     const [place, setPlace] = createSignal<GameMenuPlace>(
       (): GameMenuPlace => ({
         screen: 'lesson',
-        id: storyGame(context.loaded, { id: args.gameId }).lesson?.lessonIds[0] ?? '',
+        id: opened.lesson?.lessonIds[0] ?? '',
       })
     );
     return (

@@ -25,7 +25,8 @@ const LightCyclesBoardView = deferredComponent(
 const course = (riders: LightCyclesRiderCount) =>
   defineCourse(
     ['leave-a-trail', 'stay-in-open-space', 'carve-a-lane', 'chain-two-turns'],
-    async () => (await import('./light-cycles-lesson')).lightCyclesLesson(riders)
+    async () =>
+      (await import('./light-cycles-lesson')).lightCyclesLesson(riders)
   );
 
 function sharedLead(position: string): string | undefined {
