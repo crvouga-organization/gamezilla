@@ -142,8 +142,8 @@ function retryAcceptance(d: Device): Transition[] {
       }
     ),
     via('The inbox action fails', 'Inbox: Action failed', async () => {
-      await d.text('toast', 'needs a connection');
-      await d.see('toast-retry');
+      await d.text(H.friendRequestRefusal, 'needs a connection');
+      await d.see(accept);
       await related(d, 'friendRequests', 1);
       await related(d, 'friendships', 0);
     }),
@@ -152,7 +152,7 @@ function retryAcceptance(d: Device): Transition[] {
       'Inbox: Accepting an inbox request',
       async () => {
         await w.s.apply(restoreActorConnection, d.id);
-        await d.hit('toast-retry');
+        await d.hit(accept);
       }
     ),
   ];
