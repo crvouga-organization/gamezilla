@@ -44,10 +44,19 @@ function sameIdentity(a: string | null, b: string | null): boolean {
   return a !== null && b !== null && a !== '' && a === b;
 }
 
+function hostedByAnotherAccount(input: SpaceAccessInput): boolean {
+  return (
+    Boolean(input.hostAccountId) &&
+    Boolean(input.viewerAccountId) &&
+    input.hostAccountId !== input.viewerAccountId
+  );
+}
+
 function isHostOracle(input: SpaceAccessInput): boolean {
   return (
     sameIdentity(input.hostMemberId, input.viewerMemberId) ||
-    sameIdentity(input.hostId, input.viewerDeviceId) ||
+    (sameIdentity(input.hostId, input.viewerDeviceId) &&
+      !hostedByAnotherAccount(input)) ||
     sameIdentity(input.hostAccountId, input.viewerAccountId)
   );
 }

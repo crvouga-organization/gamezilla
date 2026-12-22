@@ -15,7 +15,17 @@ const notificationsActive = defineQuery({
         active, created_at, updated_at, deleted_at
       FROM notifications
       WHERE user_id = ${ctx.env.actorId}
-      ORDER BY id
+      ORDER BY
+        CASE
+          WHEN active = ${true}
+            AND dismissed_at IS NULL
+            AND archived_at IS NULL
+            AND deleted_at IS NULL
+          THEN 0
+          ELSE 1
+        END,
+        created_at DESC,
+        id
     `);
     return { notifications: rows };
   },
