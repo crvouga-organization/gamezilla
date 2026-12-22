@@ -9,11 +9,9 @@ import {
 import { accountWithdrawalChanged } from '@libs/sub-shared-ts/account-privacy';
 import type { MembershipProviders } from '@pkgs/billing-root-shared-ts/providers';
 import { createLogger, type Logger } from '@pkgs/logger-shared-ts/logger';
-import type {
-  OutboxConsumerCtx,
-  OutboxConsumerRegistry,
-} from '@pkgs/outbox-shared-ts/define-consumer';
+import type { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import { Outbox } from '@pkgs/outbox-shared-ts/outbox';
+import type { OutboxConsumerCtx } from '@pkgs/outbox-shared-ts/types';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { settleDeletedAccountPayments } from './settle-deleted-payments';
 
@@ -46,8 +44,7 @@ function warnIfStoreManaged(
   );
 }
 
-/** The checkout was paid before it could be closed, so end what it started. */
-async function closeMembershipPaidLate(
+async function endMembershipPaidBeforeClosing(
   ctx: OutboxConsumerCtx,
   paid: {
     readonly accountId: string;
@@ -101,7 +98,7 @@ export function registerBillingPrivacyConsumers(
         );
       const live = await provider.closeCheckouts(payload.customerId);
       if (live === null) return;
-      await closeMembershipPaidLate(ctx, {
+      await endMembershipPaidBeforeClosing(ctx, {
         ...payload,
         subscriptionId: live.subscriptionId,
       });

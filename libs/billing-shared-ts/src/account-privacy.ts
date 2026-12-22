@@ -123,8 +123,7 @@ export const closeAccountCheckouts = createMessageNamespace(
     Number.isFinite(Date.parse(value['confirmedAt']))
 );
 
-/** A checkout can still be paid with no membership to close, so close it too. */
-async function sendCheckoutClosures(
+async function closeCheckoutsStillPayable(
   ctx: MutationCtx,
   confirmedAt: string
 ): Promise<void> {
@@ -186,7 +185,7 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     const plans = closurePlans(rows, await customersFor(ctx, rows));
     await insertClosures(ctx, plans, confirmedAt);
     await sendClosureMessages(ctx, plans);
-    await sendCheckoutClosures(ctx, confirmedAt);
+    await closeCheckoutsStillPayable(ctx, confirmedAt);
     await endSubscriptions(ctx);
   },
   erase: async ({ tx, env }) => {

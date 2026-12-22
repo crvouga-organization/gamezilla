@@ -269,7 +269,6 @@ function createState(
   );
   const uploadQueue = createUploadQueue(options, bus, stateRef);
   const blobs = createBlobServices(options, { bus, uploadQueue, onError });
-  const disposeExternalDbChanged = relayCacheChanges(options, bus);
   const uploads = { enabled: options.enableMutationUpload !== false };
   const state: LocalEngineState = {
     options,
@@ -296,7 +295,7 @@ function createState(
     disposePush: null,
     refreshTopics: null,
     pushPubSub: null,
-    disposeExternalDbChanged,
+    disposeExternalDbChanged: relayCacheChanges(options, bus),
     disposeConnectivity: null,
     reportError: (error) => handleError(state, error),
   };

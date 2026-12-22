@@ -75,76 +75,99 @@ afterEach(() => {
   else Object.defineProperty(globalThis, 'navigator', originalNavigator);
 });
 
+function sharedConnection(db: SqlClient): SqlClient {
+  return {
+    query: (query) => db.query(query),
+    run: (query) => db.run(query),
+    transaction: (run) => db.transaction(run),
+    prepare: (query) => db.prepare(query),
+    connect: () => Promise.resolve(),
+    disconnect: () => Promise.resolve(),
+  };
+}
+
+type HarnessClock = ReturnType<typeof createHarnessClock>;
+
+function acceptUploads(
+  clock: HarnessClock['clock'],
+  uploaded: (id: string) => void
+) {
+  return (url: unknown, init?: RequestInit): Promise<Response> => {
+    if (init?.method === 'OPTIONS')
+      return Promise.resolve(new Response(null, { status: 204 }));
+    if (!String(url).endsWith('/api/mutations'))
+      return Promise.resolve(Response.json({ responses: [] }));
+    const { mutations }: { mutations: readonly { id: string }[] } = JSON.parse(
+      String(init?.body)
+    );
+    for (const { id } of mutations) uploaded(id);
+    return Promise.resolve(
+      Response.json({
+        ok: true,
+        serverTimeMs: clock.now(),
+        ackSeq: mutations.length,
+        verdicts: mutations.map(({ id }) => ({
+          mutationId: id,
+          status: 'applied',
+        })),
+      })
+    );
+  };
+}
+
+async function openTab(
+  tab: string,
+  shared: HarnessClock & {
+    readonly db: SqlClient;
+    readonly uploads: string[];
+    readonly createId: () => string;
+  }
+) {
+  const { clock, timers, db, uploads, createId } = shared;
+  const liveConnections: string[] = [];
+  const engine = await createAppLocalSyncEngine({
+    loadApp: () => Promise.resolve({ ...app, sessionQueries: [] }),
+    config: { getApiUrl: () => 'https://api.test' },
+    fetchFn: acceptUploads(clock, (id) => uploads.push(`${tab}: ${id}`)),
+    userId: 'alice',
+    databaseName: 'user_alice',
+    getFreshAuthToken: () => Promise.resolve(null),
+    auth: {
+      getAccountId: () => 'alice',
+      getDeviceId: () => 'device-1',
+      getSessionToken: () => 'opaque-token',
+    },
+    clock,
+    timers,
+    createId,
+    random: () => 0.5,
+    network: createInMemoryNetworkStatePort(),
+    moderation: shippedModerationRules(),
+    mutationRegistry: {},
+    openSqlClient: () => Promise.resolve(sharedConnection(db)),
+    syncLease: wallWebSyncLeasePort(),
+    createPubSub: () => {
+      liveConnections.push(tab);
+      return null;
+    },
+  });
+  await engine.connect();
+  return { engine, liveConnections };
+}
+
 async function browser() {
   const locks = browserLocks();
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
     value: { locks, onLine: true },
   });
-  const { clock, timers } = createHarnessClock();
+  const harness = createHarnessClock();
+  const { clock } = harness;
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const uploads: string[] = [];
   let ids = 0;
-
-  const openTab = async (tab: string) => {
-    const shared: SqlClient = {
-      query: (query) => db.query(query),
-      run: (query) => db.run(query),
-      transaction: (run) => db.transaction(run),
-      connect: () => Promise.resolve(),
-      disconnect: () => Promise.resolve(),
-    };
-    const liveConnections: string[] = [];
-    const engine = await createAppLocalSyncEngine({
-      loadApp: () => Promise.resolve({ ...app, sessionQueries: [] }),
-      config: { getApiUrl: () => 'https://api.test' },
-      fetchFn: (url, init) => {
-        if (init?.method === 'OPTIONS')
-          return Promise.resolve(new Response(null, { status: 204 }));
-        if (!String(url).endsWith('/api/mutations'))
-          return Promise.resolve(Response.json({ responses: [] }));
-        const { mutations }: { mutations: readonly { id: string }[] } =
-          JSON.parse(String(init?.body));
-        uploads.push(...mutations.map(({ id }) => `${tab}: ${id}`));
-        return Promise.resolve(
-          Response.json({
-            ok: true,
-            serverTimeMs: clock.now(),
-            ackSeq: mutations.length,
-            verdicts: mutations.map(({ id }) => ({
-              mutationId: id,
-              status: 'applied',
-            })),
-          })
-        );
-      },
-      userId: 'alice',
-      databaseName: 'user_alice',
-      getFreshAuthToken: () => Promise.resolve(null),
-      auth: {
-        getAccountId: () => 'alice',
-        getDeviceId: () => 'device-1',
-        getSessionToken: () => 'opaque-token',
-      },
-      clock,
-      timers,
-      createId: () => `id-${String((ids += 1))}`,
-      random: () => 0.5,
-      network: createInMemoryNetworkStatePort(),
-      moderation: shippedModerationRules(),
-      mutationRegistry: {},
-      openSqlClient: () => Promise.resolve(shared),
-      syncLease: wallWebSyncLeasePort(),
-      createPubSub: () => {
-        liveConnections.push(tab);
-        return null;
-      },
-    });
-    await engine.connect();
-    return { engine, liveConnections };
-  };
-
+  const createId = () => `id-${String((ids += 1))}`;
   const save = async (id: string, seq: number, wake: () => void) => {
     const at = new Date(clock.now()).toISOString();
     await db.run(sql`
@@ -162,7 +185,9 @@ async function browser() {
       clock.advance(100);
     }
   };
-  return { db, locks, uploads, openTab, save, settle };
+  const tab = (name: string) =>
+    openTab(name, { ...harness, db, uploads, createId });
+  return { db, locks, uploads, openTab: tab, save, settle };
 }
 
 // regression: second-tab-never-saves

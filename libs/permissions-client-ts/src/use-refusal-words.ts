@@ -11,9 +11,7 @@ export type Refusal = {
   readonly meta?: Readonly<Record<string, unknown>>;
 };
 
-export type RefusalWords = (
-  refusal: Refusal | undefined
-) => string | undefined;
+export type RefusalWords = (refusal: Refusal | undefined) => string | undefined;
 
 export function useRefusalWords(): RefusalWords {
   const policy = usePermissionPolicy(useClientConfig());

@@ -33,9 +33,9 @@ export function hrefToPath(href: Href | HrefObject): string {
 }
 
 function withoutTrailingSlashes(path: string): string {
-  let end = path.length;
-  while (end > 0 && path[end - 1] === '/') end -= 1;
-  return path.slice(0, end);
+  for (let end = path.length; end > 0; end -= 1)
+    if (path[end - 1] !== '/') return path.slice(0, end);
+  return '';
 }
 
 export function normalizePath(address: string): string {

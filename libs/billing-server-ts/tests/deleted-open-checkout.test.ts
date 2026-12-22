@@ -32,12 +32,24 @@ const paidLate: MembershipChange = {
   },
 };
 
+type Deletion = {
+  readonly db: SqlClient;
+  readonly ports: ReturnType<typeof createHarnessAdapters>;
+};
+
+const CLOSE_CHECKOUTS = {
+  consumer: 'billing-close-deleted-checkouts',
+  type: closeAccountCheckouts.type,
+};
+const CLOSE_MEMBERSHIP = {
+  consumer: 'billing-close-deleted-membership',
+  type: closeAccountMembership.type,
+};
+
 async function deliver(
-  db: SqlClient,
+  { db, ports }: Deletion,
   billing: MembershipBilling | null,
-  consumerId: string,
-  type: string,
-  ports: ReturnType<typeof createHarnessAdapters>
+  to: { readonly consumer: string; readonly type: string }
 ): Promise<number> {
   const registry = new OutboxConsumerRegistry();
   registerBillingPrivacyConsumers(
@@ -49,13 +61,13 @@ async function deliver(
   const events = await db.query(
     sql<{
       payload: string;
-    }>`SELECT payload FROM outbox_events WHERE type = ${type}`
+    }>`SELECT payload FROM outbox_events WHERE type = ${to.type}`
   );
   for (const { payload } of events)
     await db.transaction((tx) =>
       Promise.resolve(
         registry
-          .get(consumerId)
+          .get(to.consumer)
           ?.handler(
             { tx, clock: ports.clock, createId: ports.createId },
             JSON.parse(payload)
@@ -65,7 +77,8 @@ async function deliver(
   return events.length;
 }
 
-async function deleteAliceWithAnOpenCheckout(db: SqlClient) {
+async function deleteAliceWithAnOpenCheckout(): Promise<Deletion> {
+  const db = await dbs.open();
   const ports = createHarnessAdapters({ seed: 7 });
   const now = () => new Date(ports.clock.now());
   await linkCustomer(db, 'stub', 'cus_alice', 'alice');
@@ -83,13 +96,12 @@ async function deleteAliceWithAnOpenCheckout(db: SqlClient) {
       },
     })
   );
-  return ports;
+  return { db, ports };
 }
 
 // regression: deleted-account-checkout-still-payable
 test('deleting an account closes the checkout it left open', async () => {
-  const db = await dbs.open();
-  const ports = await deleteAliceWithAnOpenCheckout(db);
+  const deletion = await deleteAliceWithAnOpenCheckout();
   const closed: string[] = [];
   const billing: MembershipBilling = {
     ...stubProvider(),
@@ -98,19 +110,18 @@ test('deleting an account closes the checkout it left open', async () => {
       return null;
     },
   };
-  const { type } = closeAccountCheckouts;
-  const consumer = 'billing-close-deleted-checkouts';
-  expect(await deliver(db, billing, consumer, type, ports)).toBe(1);
+  expect(await deliver(deletion, billing, CLOSE_CHECKOUTS)).toBe(1);
   expect(closed).toEqual(['cus_alice']);
-  expect(await db.query(sql`SELECT id FROM billing_account_closures`)).toEqual(
-    []
-  );
+  expect(
+    await deletion.db.query(
+      sql<{ id: string }>`SELECT id FROM billing_account_closures`
+    )
+  ).toEqual([]);
 });
 
 // regression: deleted-account-checkout-still-payable
 test('a checkout paid before it could be closed is canceled and refunded', async () => {
-  const db = await dbs.open();
-  const ports = await deleteAliceWithAnOpenCheckout(db);
+  const deletion = await deleteAliceWithAnOpenCheckout();
   const canceled: string[] = [];
   const refunded: string[] = [];
   const billing: MembershipBilling = {
@@ -122,7 +133,7 @@ test('a checkout paid before it could be closed is canceled and refunded', async
     readPayments: async () => [
       {
         id: 'pay_late',
-        paidAtMs: ports.clock.now() + 1,
+        paidAtMs: deletion.ports.clock.now() + 1,
         amountMinor: 700,
         currency: 'usd',
         refundedMinor: refunded.includes('pay_late') ? 700 : 0,
@@ -132,26 +143,18 @@ test('a checkout paid before it could be closed is canceled and refunded', async
       refunded.push(id);
     },
   };
-  const { type } = closeAccountCheckouts;
-  const consumer = 'billing-close-deleted-checkouts';
-  await deliver(db, billing, consumer, type, ports);
-  await deliver(db, billing, consumer, type, ports);
-  expect(
-    await deliver(
-      db,
-      billing,
-      'billing-close-deleted-membership',
-      closeAccountMembership.type,
-      ports
-    )
-  ).toBe(1);
+  await deliver(deletion, billing, CLOSE_CHECKOUTS);
+  await deliver(deletion, billing, CLOSE_CHECKOUTS);
+  expect(await deliver(deletion, billing, CLOSE_MEMBERSHIP)).toBe(1);
   expect({ canceled, refunded }).toEqual({
     canceled: ['sub_late'],
     refunded: ['pay_late'],
   });
   expect(
-    await db.query(
-      sql`SELECT account_id, subscription_id, cancellation_status FROM billing_account_closures`
+    await deletion.db.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT account_id, subscription_id, cancellation_status FROM billing_account_closures`
     )
   ).toEqual([
     {
@@ -163,11 +166,8 @@ test('a checkout paid before it could be closed is canceled and refunded', async
 });
 
 test('with no provider to close the checkout, the request stays pending', async () => {
-  const db = await dbs.open();
-  const ports = await deleteAliceWithAnOpenCheckout(db);
-  const { type } = closeAccountCheckouts;
-  const consumer = 'billing-close-deleted-checkouts';
-  await expect(deliver(db, null, consumer, type, ports)).rejects.toThrow(
+  const deletion = await deleteAliceWithAnOpenCheckout();
+  await expect(deliver(deletion, null, CLOSE_CHECKOUTS)).rejects.toThrow(
     'open checkouts can still be paid'
   );
 });
