@@ -30,6 +30,8 @@ export function memoryTracker(now: () => string): MemoryTracker {
     edit,
     all: () => [...issues.values()],
     list: async () => [...issues.values()],
+    untilListed: async (numbers) =>
+      numbers.every((number) => issues.has(number)),
     create: async ({ title, body, labels }) => {
       const issue: TrackedIssue = {
         number: issues.size + 1,

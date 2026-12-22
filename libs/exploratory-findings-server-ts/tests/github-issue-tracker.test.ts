@@ -64,6 +64,17 @@ test('listing reads every page of open and closed findings and skips pull reques
   expect(calls[0]?.args).toContain('--paginate');
 });
 
+test('a new issue counts as filed when the list shows it, after a bounded wait', async () => {
+  const before = ok([[issueJson()]]);
+  const after = ok([[issueJson(), issueJson({ number: 5 })]]);
+  const late = github([before, before, after]);
+  expect(await late.tracker.untilListed([4, 5])).toBe(true);
+  expect(late.pauses).toHaveLength(2);
+  const never = github(Array.from({ length: 9 }, () => before));
+  expect(await never.tracker.untilListed([5])).toBe(false);
+  expect(never.calls.length).toBeLessThan(9);
+});
+
 test('what was read from GitHub is handed on in a file without a loss', async () => {
   const { tracker } = github([ok([[issueJson()]])]);
   const file = trackedFile(await tracker.list());

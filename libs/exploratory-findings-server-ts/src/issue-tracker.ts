@@ -8,6 +8,7 @@ import type { IssueChange, TrackedIssue } from './tracked-finding';
 export type IssueTracker = {
   readonly list: () => Promise<readonly TrackedIssue[]>;
   readonly create: (issue: NewIssue) => Promise<TrackedIssue>;
+  readonly untilListed: (numbers: readonly number[]) => Promise<boolean>;
   readonly change: (
     issue: TrackedIssue,
     change: IssueChange

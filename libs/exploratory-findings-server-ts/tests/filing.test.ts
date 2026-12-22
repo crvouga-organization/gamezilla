@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { filingSummary } from '../src/file-findings';
 import { MAX_NEW_PER_RUN, MAX_OPEN } from '../src/filing-plan';
 import { applyChanges } from '../src/issue-tracker';
 import { file, findingsIn } from './filing';
@@ -155,6 +156,29 @@ test('a self-test and the real queue never mix', async () => {
   expect(issues.get(2).labels).toContain('invalid');
   expect(issues.get(2).labels).toContain('exploratory:self-test');
   expect(issues.get(2).labels).not.toContain('agent-ready');
+  expect(issues.get(2).title).toStartWith('Self-test: ');
+  expect(issues.get(2).body).toStartWith('**This is a self-test.**');
+  expect(issues.get(1).title + issues.get(1).body).not.toMatch(/self-test/i);
+});
+
+test('a run waits until GitHub lists what it created, or says that it does not', async () => {
+  const issues = tracker();
+  const asked: (readonly number[])[] = [];
+  const slow = {
+    ...issues,
+    untilListed: async (numbers: readonly number[]) => {
+      asked.push(numbers);
+      return false;
+    },
+  };
+  const finding = await purseFinding();
+  const first = await file(slow, [finding]);
+  expect(asked).toEqual([[1]]);
+  expect(first.unlisted).toEqual([1]);
+  expect(filingSummary(first)).toContain('GitHub does not list #1 yet');
+  const second = await file(slow, [finding]);
+  expect(asked).toHaveLength(1);
+  expect(filingSummary(second)).not.toContain('does not list');
 });
 
 test('an issue someone else changed meanwhile is left for the next run', async () => {

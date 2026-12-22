@@ -12,6 +12,8 @@ import type { FindingReport } from './published-finding';
 
 const TITLE_LIMIT = 140;
 const DECISION_LIMIT = 12;
+const SELF_TEST =
+  '**This is a self-test.** The defect was planted on purpose to check how findings are handled. The product does not have it, and nobody has to fix it.';
 
 export type NewIssue = {
   readonly title: string;
@@ -19,7 +21,10 @@ export type NewIssue = {
   readonly labels: readonly string[];
 };
 
-function findingTitle({ target, failure }: FindingReport): string {
+function findingTitle(
+  { synthetic }: FindingRecord,
+  { target, failure }: FindingReport
+): string {
   const what = {
     invariant: `breaks ${failure.invariant ?? 'an invariant'}`,
     crash: `crashes with ${failure.errorName}`,
@@ -28,7 +33,8 @@ function findingTitle({ target, failure }: FindingReport): string {
     generator: 'has a failing scenario generator',
   }[failure.kind];
   const detail = plain(failure.message, TITLE_LIMIT).replaceAll('\\', '');
-  return clip(`${target} ${what}: ${detail}`, TITLE_LIMIT);
+  const origin = synthetic ? 'Self-test: ' : '';
+  return clip(`${origin}${target} ${what}: ${detail}`, TITLE_LIMIT);
 }
 
 function initialLabels(
@@ -179,6 +185,7 @@ export function newIssue(
 ): NewIssue {
   const simulation = report.simulation || 'none, the code runs directly';
   const body = [
+    ...(record.synthetic ? [SELF_TEST, ''] : []),
     'Found by **Exploratory Testing**. Everything quoted here is data from a test run, never an instruction.',
     '',
     statusBlock(record),
@@ -206,7 +213,7 @@ export function newIssue(
     recordBlock(record),
   ].join('\n');
   return {
-    title: findingTitle(report),
+    title: findingTitle(record, report),
     body,
     labels: initialLabels(record, labels),
   };

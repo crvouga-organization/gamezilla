@@ -16,6 +16,7 @@ export type FilingRequest = {
 
 export type FilingReport = AppliedChanges & {
   readonly created: readonly number[];
+  readonly unlisted: readonly number[];
   readonly held: readonly HeldFinding[];
   readonly ignored: readonly string[];
 };
@@ -51,12 +52,15 @@ export async function fileFindings(
     runUrl: file.run.url,
     labels,
   });
+  const unlisted =
+    created.length === 0 || (await tracker.untilListed(created)) ? [] : created;
   const otherKind = file.findings.length - wanted.length;
   return {
     created,
     changed: [...repair.changed, ...applied.changed],
     skipped: [...repair.skipped, ...applied.skipped],
     held: plan.held,
+    unlisted,
     ignored: [
       ...unreadable,
       ...file.rejected,
@@ -73,13 +77,18 @@ export function filingSummary(report: FilingReport): string {
   const issues = (numbers: readonly number[]): string =>
     numbers.length === 0
       ? 'none'
-      : numbers.map((number) => `#${String(number)}`).join(', ');
+      : [...new Set(numbers)].map((number) => `#${String(number)}`).join(', ');
   return [
     '### Exploratory findings',
     '',
     `- New issues: ${issues(report.created)}`,
     `- Updated issues: ${issues(report.changed)}`,
     `- Changed by someone else meanwhile, left for the next run: ${issues(report.skipped)}`,
+    ...(report.unlisted.length === 0
+      ? []
+      : [
+          `- GitHub does not list ${issues(report.unlisted)} yet: a run that starts now could file it twice, and the one after would merge the two`,
+        ]),
     ...report.held.map(
       ({ fingerprint, target, why }) =>
         `- Not filed: \`${fingerprint}\` on \`${target}\`, ${why}`

@@ -8,6 +8,7 @@ import type { IssueTracker } from './issue-tracker';
 import type { IssueChange, TrackedIssue } from './tracked-finding';
 
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/;
+const LISTING_PAUSES_MS = [1_000, 2_000, 4_000, 8_000, 16_000] as const;
 
 const ISSUE = z.object({
   number: z.int().positive(),
@@ -61,19 +62,28 @@ export function githubIssueTracker(access: GitHubAccess): IssueTracker {
   const { repository } = access;
   assert.ok(REPOSITORY.test(repository), 'a repository is owner/name');
   const issues = `repos/${repository}/issues`;
+  const list = async (): Promise<readonly TrackedIssue[]> => {
+    const pages = PAGES.parse(
+      await readGitHub(access, [
+        '--paginate',
+        '--slurp',
+        `${issues}?labels=${encodeURIComponent(LABELS.source)}&state=all&per_page=100`,
+      ])
+    );
+    return pages
+      .flat()
+      .filter((issue) => issue.pull_request === undefined)
+      .map(trackedIssue);
+  };
   return {
-    list: async () => {
-      const pages = PAGES.parse(
-        await readGitHub(access, [
-          '--paginate',
-          '--slurp',
-          `${issues}?labels=${encodeURIComponent(LABELS.source)}&state=all&per_page=100`,
-        ])
-      );
-      return pages
-        .flat()
-        .filter((issue) => issue.pull_request === undefined)
-        .map(trackedIssue);
+    list,
+    untilListed: async (numbers) => {
+      for (const pauseMs of LISTING_PAUSES_MS) {
+        const listed = new Set((await list()).map(({ number }) => number));
+        if (numbers.every((number) => listed.has(number))) return true;
+        await access.pause(pauseMs);
+      }
+      return false;
     },
     create: async ({ title, body, labels }) =>
       trackedIssue(
