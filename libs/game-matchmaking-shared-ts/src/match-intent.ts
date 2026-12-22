@@ -10,6 +10,7 @@ import {
   declineDraw,
   offerDraw,
   resignGame,
+  withdrawFromGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
 import type { MatchRoomGame } from './match-room';
@@ -19,6 +20,7 @@ import { multiplayerSideOf } from './multiplayer-roster';
 const simpleKinds = z.enum([
   'abort',
   'resign',
+  'withdraw',
   'offer-draw',
   'accept-draw',
   'decline-draw',
@@ -90,6 +92,8 @@ export function decideMatchIntent(
       ).game;
     case 'resign':
       return resignGame(game, intent.actorId, context.started);
+    case 'withdraw':
+      return withdrawFromGame(game, intent.actorId, context.started);
     case 'abort':
       return abortGame(game, context.started);
     case 'offer-draw':
