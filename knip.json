@@ -4,7 +4,8 @@
     "apps/review-harness-ts/types/*.d.ts": ["exports"],
     "apps/review-harness-ts/vite.config.mts": ["exports"],
     "libs/tools-harness-ts/scripts/factory-merge-lane.ts": ["exports", "types"],
-    "pkgs/experience-coverage-harness-ts/src/ux-probe.ts": ["exports"]
+    "pkgs/experience-coverage-harness-ts/src/ux-probe.ts": ["exports"],
+    "pkgs/room-adapter-durable-object-shared-ts/src/storage.ts": ["types"]
   },
   "workspaces": {
     "apps/harness-ts": {
