@@ -101,6 +101,7 @@ const RECORD: FindingRecord = {
     runtime: 'bun-test',
     fastCheck: '4',
   },
+  shrunk: null,
   reproduction: 'confirmed',
   attempts: [],
   comparison: null,

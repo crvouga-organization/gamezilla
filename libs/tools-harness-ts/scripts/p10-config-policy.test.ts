@@ -372,15 +372,12 @@ test('a declaration referring to an unknown type blocks verification', () => {
 
 test('source selection and analyzer switches are enforced', () => {
   const config = biomeConfig();
-  expect(
-    biomeViolations({ ...config, linter: { ...config.linter, enabled: false } })
-  ).not.toEqual([]);
-  expect(
-    biomeViolations({ ...config, files: { includes: ['**', '!libs/**'] } })
-  ).not.toEqual([]);
-  expect(
-    biomeViolations({ ...config, formatter: { enabled: false } })
-  ).not.toEqual([]);
+  for (const changed of [
+    { linter: { ...config.linter, enabled: false } },
+    { files: { includes: ['**', '!libs/**'] } },
+    { formatter: { enabled: false } },
+  ])
+    expect(biomeViolations({ ...config, ...changed })).not.toEqual([]);
 });
 
 test('nonliteral loading is confined to owned harness globs and two browser loaders', () => {
