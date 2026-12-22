@@ -2,11 +2,11 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { planetScaleTarget } from '@pkgs/observability-cli-server-ts/production-diagnostics';
 import { isRecord } from './json-shape';
 import {
-  agentHealthFromApi,
+  type AgentFailure,
+  agentFailuresFromApi,
   type ClosedPlanetscaleIssue,
   type LiveIndex,
   PLANETSCALE_LABEL,
-  type PlanetscaleReading,
   planPlanetscaleIssues,
   type Recommendation,
   recommendationFromApi,
@@ -82,7 +82,7 @@ async function readAgent(
   io: PlanetscaleIo,
   env: Env,
   branchUrl: string
-): Promise<PlanetscaleReading['agent']> {
+): Promise<readonly AgentFailure[] | 'unknown'> {
   const answer = await readPlanetscale(
     io,
     env,
@@ -94,7 +94,7 @@ async function readAgent(
     );
     return 'unknown';
   }
-  return agentHealthFromApi(answer);
+  return agentFailuresFromApi(answer);
 }
 
 function listIssues(
@@ -183,13 +183,23 @@ export async function syncPlanetscaleIssues(
   const repository = required(env, 'GITHUB_REPOSITORY');
   const branchUrl = planetScaleTarget(required(env, 'PRODUCT_IDENTITY'));
   const databaseUrl = branchUrl.replace(/\/branches\/main$/, '');
-  const [recommendations, agent, indexes] = await Promise.all([
+  const [recommendations, agentRuns, indexes] = await Promise.all([
     readRecommendations(io, env, databaseUrl),
     readAgent(io, env, branchUrl),
     io.readLiveIndexes(env),
   ]);
   const plan = planPlanetscaleIssues({
-    reading: { recommendations, agent, indexes },
+    reading: {
+      recommendations,
+      agent:
+        agentRuns === 'unknown'
+          ? 'unknown'
+          : agentRuns.length > 0
+            ? 'failing'
+            : 'healthy',
+      agentFailures: agentRuns === 'unknown' ? [] : agentRuns,
+      indexes,
+    },
     open: listIssues(gh, repository, 'open'),
     closed: listIssues(gh, repository, 'closed'),
     nowMs: io.nowMs(),

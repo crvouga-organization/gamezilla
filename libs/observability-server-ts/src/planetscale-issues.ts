@@ -17,6 +17,7 @@ const EXISTING_INDEX_TYPES: ReadonlySet<string> = new Set([
 ]);
 const TITLE_LIMIT = 160;
 const DDL_LIMIT = 4_000;
+const REASON_LIMIT = 300;
 
 export type Recommendation = {
   readonly number: number;
@@ -32,9 +33,15 @@ export type LiveIndex = {
   readonly retiring: boolean;
 };
 
+export type AgentFailure = {
+  readonly runType: string;
+  readonly reason: string;
+};
+
 export type PlanetscaleReading = {
   readonly recommendations: readonly Recommendation[] | 'denied';
   readonly agent: 'healthy' | 'failing' | 'unknown';
+  readonly agentFailures?: readonly AgentFailure[];
   readonly indexes: readonly LiveIndex[];
 };
 
@@ -99,12 +106,12 @@ const FINISHED_RUN_STATES: ReadonlySet<string> = new Set([
   'skipped',
 ]);
 
-export function agentHealthFromApi(value: unknown): 'healthy' | 'failing' {
+export function agentFailuresFromApi(value: unknown): readonly AgentFailure[] {
   const runs =
     isRecord(value) && Array.isArray(value['data']) ? value['data'] : [];
   const newest = new Map<
     string,
-    { readonly state: string; readonly at: number }
+    { readonly state: string; readonly at: number; readonly reason: string }
   >();
   for (const run of runs) {
     if (!isRecord(run)) continue;
@@ -113,11 +120,23 @@ export function agentHealthFromApi(value: unknown): 'healthy' | 'failing' {
     const type = text(run['run_type']);
     const at = Date.parse(text(run['created_at'])) || 0;
     const known = newest.get(type);
-    if (known === undefined || at > known.at) newest.set(type, { state, at });
+    if (known === undefined || at > known.at)
+      newest.set(type, {
+        state,
+        at,
+        reason: inline(text(run['failure_message'])).slice(0, REASON_LIMIT),
+      });
   }
-  return [...newest.values()].some((run) => run.state === 'failed')
-    ? 'failing'
-    : 'healthy';
+  return [...newest]
+    .filter(([, run]) => run.state === 'failed')
+    .map(([type, run]) => ({
+      runType: /^[a-z_]+$/.test(type) ? type : 'unknown',
+      reason: run.reason,
+    }));
+}
+
+export function agentHealthFromApi(value: unknown): 'healthy' | 'failing' {
+  return agentFailuresFromApi(value).length > 0 ? 'failing' : 'healthy';
 }
 
 export function namedIndex(recommendation: Recommendation): string | null {
@@ -178,20 +197,33 @@ function recommendationIssue(recommendation: Recommendation): WantedIssue {
   };
 }
 
-const AGENT_ISSUE: WantedIssue = {
-  key: 'agent:failing',
-  factory: false,
-  title: 'PlanetScale Insights agent runs are failing',
-  body: [
-    '<!-- planetscale-insight:agent:failing -->',
-    '',
-    'The latest PlanetScale Insights agent run of at least one type failed, so that type opens no pull requests. Only a person with access to the PlanetScale dashboard can repair this.',
-    '',
-    '1. Open the failed run in the PlanetScale dashboard and read its reason.',
-    '2. In the database settings, disconnect GitHub and connect it again. Install the PlanetScale GitHub app on the organization that owns this repository, and pick this repository.',
-    '3. Start a new run of the type that failed. This issue closes by itself once that type succeeds.',
-  ].join('\n'),
-};
+function agentIssue(failures: readonly AgentFailure[]): WantedIssue {
+  return {
+    key: 'agent:failing',
+    factory: false,
+    title: 'PlanetScale Insights agent runs are failing',
+    body: [
+      '<!-- planetscale-insight:agent:failing -->',
+      '',
+      'The latest PlanetScale Insights agent run of at least one type failed, so that type opens no pull requests. Only a person with access to the PlanetScale dashboard can repair this.',
+      ...(failures.length === 0
+        ? []
+        : [
+            '',
+            'Failed run types, as PlanetScale reports them:',
+            '',
+            ...failures.map(
+              ({ runType, reason }) =>
+                `- \`${runType}\`: ${reason === '' ? 'PlanetScale gave no reason' : reason}`
+            ),
+          ]),
+      '',
+      '1. Open the failed run in the PlanetScale dashboard and read its reason.',
+      '2. In the database settings, disconnect GitHub and connect it again. Install the PlanetScale GitHub app on the organization that owns this repository, and pick this repository.',
+      '3. Start a new run of the type that failed. This issue closes by itself once that type succeeds.',
+    ].join('\n'),
+  };
+}
 
 const ACCESS_ISSUE: WantedIssue = {
   key: 'access:recommendations',
@@ -213,7 +245,9 @@ function wantedIssues(
   const { recommendations } = reading;
   return [
     ...(recommendations === 'denied' ? [ACCESS_ISSUE] : []),
-    ...(reading.agent === 'failing' ? [AGENT_ISSUE] : []),
+    ...(reading.agent === 'failing'
+      ? [agentIssue(reading.agentFailures ?? [])]
+      : []),
     ...(recommendations === 'denied' ? [] : recommendations)
       .filter((recommendation) => !settled.includes(recommendation))
       .map(recommendationIssue),
