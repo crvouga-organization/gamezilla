@@ -21,7 +21,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
-import { useAnswerFromInbox } from './use-accept-friend-request';
+import { requestIsGone, useAnswerFromInbox } from './use-accept-friend-request';
 import { useFriendRequestDecision } from './use-friend-request-decision';
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
@@ -40,6 +40,7 @@ function AnswerButton(props: {
   username: string;
   onDone: () => void;
   decision: FriendRequestDecision;
+  gone: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const accepting = () => props.choice === 'accept';
@@ -48,7 +49,7 @@ function AnswerButton(props: {
   );
   const answer = useAnswerFromInbox();
   const disabled = () =>
-    props.decision.pending() || action()?.disabled === true;
+    props.gone || props.decision.pending() || action()?.disabled === true;
   const onAnswer = async (): Promise<void> => {
     props.onAttempt({ operation: mutation, disabled });
     await answer(props.actions, props.interaction.id, props.choice);
@@ -132,6 +133,7 @@ function ViewProfileButton(props: {
 
 function RequestSummary(props: {
   attempt: AnswerAttempt | undefined;
+  gone: boolean;
   profile: RequestProfile;
   interaction: Notification;
 }): JSX.Element {
@@ -156,17 +158,19 @@ function RequestSummary(props: {
             <Narrative purpose="annotation" meaning="failure" update="urgent">
               {message()}
             </Narrative>
-            <Action
-              scope="item"
-              purpose="alternative"
-              label={<Trans>Try again</Trans>}
-              disabled={props.attempt?.disabled()}
-              run={() => {
-                const attempt = props.attempt;
-                if (attempt && !attempt.disabled())
-                  void attempt.operation.run();
-              }}
-            />
+            <Show when={!props.gone}>
+              <Action
+                scope="item"
+                purpose="alternative"
+                label={<Trans>Try again</Trans>}
+                disabled={props.attempt?.disabled()}
+                run={() => {
+                  const attempt = props.attempt;
+                  if (attempt && !attempt.disabled())
+                    void attempt.operation.run();
+                }}
+              />
+            </Show>
           </>
         )}
       </Show>
@@ -186,6 +190,7 @@ export function FriendRequestDecisionModal(
 ): JSX.Element {
   const decision = useFriendRequestDecision();
   const [attempt, setAttempt] = createSignal<AnswerAttempt>();
+  const gone = () => requestIsGone(attempt()?.operation.error());
   const profile = createMemo(() =>
     profileFromFriendRequestNotification(props.interaction)
   );
@@ -212,6 +217,7 @@ export function FriendRequestDecisionModal(
               actions={props.actions}
               onDone={props.onClose}
               decision={decision}
+              gone={gone()}
             />
             <AnswerButton
               onAttempt={setAttempt}
@@ -221,6 +227,7 @@ export function FriendRequestDecisionModal(
               actions={props.actions}
               onDone={props.onClose}
               decision={decision}
+              gone={gone()}
             />
             <Show when={props.interaction.deepLink}>
               <ViewProfileButton
@@ -235,6 +242,7 @@ export function FriendRequestDecisionModal(
       >
         <RequestSummary
           attempt={attempt()}
+          gone={gone()}
           profile={profile()}
           interaction={props.interaction}
         />
