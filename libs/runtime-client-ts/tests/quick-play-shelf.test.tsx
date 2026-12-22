@@ -2,7 +2,6 @@ import { afterEach, expect, test } from 'bun:test';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
 import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
-import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { OpeningHandles } from '@libs/test-ids-shared-ts/opening-handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
@@ -91,15 +90,12 @@ test('the game on its way open is marked busy in place', () => {
   expect(tile('chess')).not.toHaveAttribute('aria-busy');
 });
 
-test.each([
-  ['no spaces', []],
-  ['spaces', LOBBY_SPACES],
-])('with %s the games come first and share its scroll', (_, spaces) => {
+test('without spaces the games come first and share the page scroll', () => {
   mount(() => (
     <SpacesScreenView
       status="ready"
       hostedCount={0}
-      spaces={spaces}
+      spaces={[]}
       showDiscover
       play={<QuickPlayShelfView onPlay={() => undefined} />}
       accountAction={<Narrative purpose="annotation">Later</Narrative>}

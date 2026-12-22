@@ -1,11 +1,10 @@
-import { afterEach, beforeAll, expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { useGamesNamed } from '@libs/runtime-client-ts/search-with-games';
 import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
 import {
   type QuickPlayGame,
   QuickPlayGamesContext,
 } from '@libs/spaces-client-ts/quick-play-games';
-import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -13,7 +12,6 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 
-beforeAll(prefetchDeferred);
 afterEach(cleanup);
 
 const GAMES: readonly QuickPlayGame[] = [

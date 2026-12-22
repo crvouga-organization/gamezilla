@@ -15,6 +15,7 @@ afterEach(cleanup);
 
 const GAMES_AND_WORDS =
   '[data-component="PlayShelf"], [data-game], [data-component="EmptyState"]';
+const GENERATED_ID = /\bcl-\d+\b/g;
 
 async function home(view: () => JSX.Element) {
   renderWithI18n(view);
@@ -24,10 +25,11 @@ async function home(view: () => JSX.Element) {
     part: part.getAttribute('data-component') ?? part.getAttribute('data-game'),
     words: part.textContent,
   }));
-  const art = present(
+  const board = present(
     screen.getByTestId(Handles.quickPlay('chess')).querySelector('svg'),
     'the chess board'
-  ).outerHTML;
+  );
+  const art = board.outerHTML.replaceAll(GENERATED_ID, 'id');
   cleanup();
   return { inOrder, art };
 }

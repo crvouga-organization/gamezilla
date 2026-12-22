@@ -21,7 +21,8 @@ afterEach(cleanup);
 function mount(
   hostedCount: number,
   spaces: typeof LOBBY_SPACES,
-  accountAction?: () => JSX.Element
+  accountAction?: () => JSX.Element,
+  play?: () => JSX.Element
 ): void {
   const time = createHarnessClock();
   const size = { width: 390, height: 844 };
@@ -33,6 +34,7 @@ function mount(
           hostedCount={hostedCount}
           spaces={spaces}
           showDiscover
+          play={play?.()}
           accountAction={accountAction?.()}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
@@ -111,4 +113,18 @@ test('lobby account prompt stays inside the active panel below empty and listed 
         Node.DOCUMENT_POSITION_FOLLOWING
     )
   ).toBe(true);
+});
+
+test('the games to play come before the spaces and share one scroll', async () => {
+  await preloadSpacesList();
+  const space = present(LOBBY_SPACES[0], 'a space to list');
+  mount(1, [space], undefined, () => <p>Games to play</p>);
+  const card = await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
+  const games = screen.getByText('Games to play');
+  expect(
+    games.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  const scroller = games.closest('[data-component="ScreenBodyScrollView"]');
+  expect(scroller).not.toBeNull();
+  expect(scroller?.contains(card)).toBe(true);
 });
