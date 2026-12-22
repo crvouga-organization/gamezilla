@@ -20,14 +20,18 @@ export type TargetTally = {
   determinismAudits: number;
   novelty: number;
   readonly features: Map<string, number>;
+  readonly everSeen: Map<string, number>;
   readonly checks: Record<string, number>;
   readonly strategies: Record<string, number>;
   readonly strategyNovelty: Map<ExplorationStrategy, number>;
   readonly avoided: Set<string>;
 };
 
+export type StoredCoverage = ReadonlyMap<string, ReadonlyMap<string, number>>;
+
 export type ExploratoryCampaignState = {
   readonly tallies: Map<string, TargetTally>;
+  readonly coverage: StoredCoverage;
   readonly corpus: ExplorationCorpusEntry[];
   readonly findings: ExploratoryFinding[];
   readonly known: Set<string>;
@@ -38,15 +42,17 @@ export type ExploratoryCampaignState = {
 const NOVELTY_MEMORY = 0.7;
 const FIRST_NOVELTY = 20;
 
-export function createExploratoryCampaignState(
-  known: ReadonlySet<string>,
-  corpus: readonly ExplorationCorpusEntry[]
-): ExploratoryCampaignState {
+export function createExploratoryCampaignState(start: {
+  readonly known: ReadonlySet<string>;
+  readonly corpus: readonly ExplorationCorpusEntry[];
+  readonly coverage: StoredCoverage;
+}): ExploratoryCampaignState {
   return {
     tallies: new Map(),
-    corpus: [...corpus],
+    coverage: start.coverage,
+    corpus: [...start.corpus],
     findings: [],
-    known: new Set(known),
+    known: new Set(start.known),
     recurrences: {},
     batches: 0,
   };
@@ -72,6 +78,7 @@ export function tallyOf(
     determinismAudits: 0,
     novelty: FIRST_NOVELTY,
     features: new Map(),
+    everSeen: new Map(state.coverage.get(target.id)),
     checks: {},
     strategies: {},
     strategyNovelty: new Map(),
@@ -99,7 +106,8 @@ export function absorb(
   tally.elapsedMs += report.elapsedMs;
   let novel = 0;
   for (const [feature, count] of report.features) {
-    if (!tally.features.has(feature)) novel += 1;
+    if (!tally.everSeen.has(feature)) novel += 1;
+    tally.everSeen.set(feature, (tally.everSeen.get(feature) ?? 0) + count);
     tally.features.set(feature, (tally.features.get(feature) ?? 0) + count);
   }
   for (const [id, count] of Object.entries(report.checks))

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
 import type { ExploratoryCampaignRequest } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
 import { runExploratoryCampaign } from '@pkgs/exploratory-testing-shared-ts/exploratory-campaign';
 import { auditDeterminism } from '@pkgs/exploratory-testing-shared-ts/investigate';
@@ -31,7 +32,9 @@ function campaign(
     maxBatches: 8,
     maxShrinks: 50,
     auditShare: 0.2,
+    schedulesPerBase: 60,
     corpus: [],
+    coverage: new Map(),
     known: new Set(),
     budget: BUDGET,
     observe: () => undefined,
@@ -54,7 +57,22 @@ describe('an exploratory campaign', () => {
     expect(await summary('one')).not.toBe(await summary('two'));
   });
 
-  test('counts a known failure as a recurrence, not as a new finding', async () => {
+  test('stops at its deadline', async () => {
+    const clock = { reads: 0 };
+    const deadlineMs = 40;
+    const { batches } = await campaign([tallyTarget(null)], {
+      deadlineMs,
+      batchMs: 10,
+      maxBatches: 1_000,
+      budget: { ...BUDGET, now: () => clock.reads++ },
+    });
+    expect(batches).toBeGreaterThan(0);
+    expect(clock.reads).toBeLessThan(2 * deadlineMs);
+  });
+});
+
+describe('what an exploratory campaign remembers', () => {
+  test('a known failure is a recurrence, not a new finding', async () => {
     const target = tallyTarget('wrong-sum');
     const first = await campaign([target]);
     const known = new Set(
@@ -73,7 +91,7 @@ describe('an exploratory campaign', () => {
     ).toBe(true);
   });
 
-  test('gives every target a turn and builds on a stored corpus', async () => {
+  test('every target gets a turn and builds on a stored corpus', async () => {
     const targets = [tallyTarget(null), auctionTarget(null)];
     const { corpus, tallies } = await campaign(targets);
     expect([...tallies.keys()]).toEqual(targets.map(({ id }) => id));
@@ -87,18 +105,38 @@ describe('an exploratory campaign', () => {
       expect(Object.keys(strategies)).toEqual(['mutation']);
   });
 
-  test('stops at its deadline', async () => {
-    const clock = { reads: 0 };
-    const deadlineMs = 40;
-    const { batches } = await campaign([tallyTarget(null)], {
-      deadlineMs,
-      batchMs: 10,
-      maxBatches: 1_000,
-      budget: { ...BUDGET, now: () => clock.reads++ },
-    });
-    expect(batches).toBeGreaterThan(0);
-    expect(clock.reads).toBeLessThan(2 * deadlineMs);
+  test('only what no earlier campaign has seen is kept', async () => {
+    const targets = [tallyTarget(null)];
+    const first = await campaign(targets);
+    const seen = new Map(
+      [...first.tallies].map(([id, { features }]) => [id, features])
+    );
+    const next = await campaign(targets, { coverage: seen });
+    expect(next.corpus.length).toBeLessThan(first.corpus.length);
+    for (const { scenario, features } of next.corpus)
+      expect(
+        features.some((name) => !seen.get(scenario.target)?.has(name))
+      ).toBe(true);
   });
+});
+
+test('an expensive target can be explored within tighter bounds', async () => {
+  const target = tallyTarget(null);
+  const bounds = { seed: 'cheap', batches: 6, scenariosPerBatch: 5 } as const;
+  const { tally } = await exploreWithinBounds(target, {
+    ...bounds,
+    strategies: ['baseline', 'systematic'],
+    auditShare: 0,
+    schedulesPerBase: 2,
+  });
+  expect(Object.keys(tally.strategies).sort()).toEqual([
+    'baseline',
+    'systematic',
+  ]);
+  expect(tally.determinismAudits).toBe(0);
+  const { tally: usual } = await exploreWithinBounds(target, bounds);
+  expect(tally.schedules).toBeLessThanOrEqual(6 * 3 * 2);
+  expect(usual.determinismAudits).toBeGreaterThan(0);
 });
 
 test('a run that depends on another run is a test infrastructure defect', async () => {

@@ -11,6 +11,7 @@ import type { ExplorationCorpusEntry } from './exploration-corpus';
 import { explorationCorpusEntry } from './exploration-corpus';
 import type {
   ExploratoryCampaignState,
+  StoredCoverage,
   TargetTally,
 } from './exploratory-campaign-state';
 import {
@@ -46,7 +47,9 @@ export type ExploratoryCampaignRequest = {
   readonly maxBatches: number;
   readonly maxShrinks: number;
   readonly auditShare: number;
+  readonly schedulesPerBase: number;
   readonly corpus: readonly ExplorationCorpusEntry[];
+  readonly coverage: StoredCoverage;
   readonly known: ReadonlySet<string>;
   readonly budget: InvestigationBudget;
   readonly observe: (event: ExploratoryCampaignEvent) => void;
@@ -57,7 +60,6 @@ const FIRST_RUNS = 8;
 const SEED_LIMIT = 0x7fffffff;
 const AVOID_SHARE = 0.5;
 const SCHEDULE_BASES = 3;
-const SCHEDULES_PER_BASE = 60;
 const CORPUS_PER_BATCH = 12;
 
 function runsFor(
@@ -109,7 +111,7 @@ function planBatch(
     target,
     corpus,
     rng: rng.fork('plan'),
-    seen: tally.features,
+    seen: tally.everSeen,
   });
   return avoiding(plan, tally, rng.fork('avoid'));
 }
@@ -193,7 +195,7 @@ async function searchAround(
       target,
       scenario: base.scenario,
       deviations: 2,
-      maxSchedules: SCHEDULES_PER_BASE,
+      maxSchedules: request.schedulesPerBase,
       now: request.budget.now,
       deadlineMs: Math.min(request.deadlineMs, startedAt + request.batchMs),
       limits: request.budget.limits,
@@ -235,7 +237,7 @@ async function runBatch(
     deadlineMs: request.deadlineMs,
     limits: request.budget.limits,
     suppressed: state.known,
-    seen: tally.features,
+    seen: tally.everSeen,
   });
   const novel = absorb(tally, report);
   for (const [fingerprint, count] of Object.entries(report.suppressed))
@@ -256,7 +258,7 @@ async function runBatch(
 export async function runExploratoryCampaign(
   request: ExploratoryCampaignRequest
 ): Promise<ExploratoryCampaignState> {
-  const state = createExploratoryCampaignState(request.known, request.corpus);
+  const state = createExploratoryCampaignState(request);
   const root = createRng(request.seed);
   for (let batch = 0; batch < request.maxBatches; batch++) {
     if (request.budget.now() >= request.deadlineMs) break;

@@ -4,12 +4,16 @@ import { runExploratoryCampaign } from './exploratory-campaign';
 import type { TargetTally } from './exploratory-campaign-state';
 import { tallyOf } from './exploratory-campaign-state';
 import type { ExploratoryFinding } from './exploratory-finding';
+import type { ExplorationStrategy } from './strategies';
 import { EXPLORATION_STRATEGIES } from './strategies';
 
 export type ExplorationBounds = {
   readonly seed: string;
   readonly batches: number;
   readonly scenariosPerBatch: number;
+  readonly strategies?: readonly ExplorationStrategy[];
+  readonly auditShare?: number;
+  readonly schedulesPerBase?: number;
 };
 
 export type BoundedExploration = {
@@ -20,6 +24,8 @@ export type BoundedExploration = {
 };
 
 const SKIPPED_LIMIT = 0.5;
+const AUDIT_SHARE = 0.5;
+const SCHEDULES_PER_BASE = 60;
 
 function findingText(finding: ExploratoryFinding): string {
   const { failure, minimized, classification } = finding;
@@ -55,15 +61,17 @@ export async function exploreWithinBounds(
   const state = await runExploratoryCampaign({
     targets: [target],
     emphasis: new Map(),
-    strategies: EXPLORATION_STRATEGIES,
+    strategies: budget.strategies ?? EXPLORATION_STRATEGIES,
     seed: budget.seed,
     deadlineMs: Number.POSITIVE_INFINITY,
     batchMs: Number.POSITIVE_INFINITY,
     maxRuns: budget.scenariosPerBatch,
     maxBatches: budget.batches,
     maxShrinks: 200,
-    auditShare: 0.5,
+    auditShare: budget.auditShare ?? AUDIT_SHARE,
+    schedulesPerBase: budget.schedulesPerBase ?? SCHEDULES_PER_BASE,
     corpus: [],
+    coverage: new Map(),
     known: new Set(),
     budget: {
       now: () => 0,

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { FailureKind } from '@pkgs/deterministic-scenario-shared-ts/failure';
 import {
   describeFailure,
@@ -46,6 +47,20 @@ describe('the fingerprint of a failure', () => {
       site: { phase: 'settle', step: 9, action: 'post', virtualMs: 40 },
     });
     expect(other.fingerprint).toBe(one.fingerprint);
+  });
+
+  test('leaves out evidence that differs from scenario to scenario', () => {
+    const lost = (evidence: string) =>
+      failed(new BrokenContract('a letter was lost', evidence));
+    const one = lost('ann wrote e2e4, bob read nothing');
+    const other = lost('bob wrote h5v, ann read nothing');
+    expect(other.fingerprint).toBe(one.fingerprint);
+    expect(one.message).toBe(
+      'a letter was lost: ann wrote e2e4, bob read nothing'
+    );
+    expect(
+      failed(new BrokenContract('a letter was torn', '')).fingerprint
+    ).not.toBe(one.fingerprint);
   });
 
   test('separates another contract, another message and another crash site', () => {

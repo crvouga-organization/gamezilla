@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { BrokenContract } from './broken-contract';
 import { digestText } from './digest';
 
 export type FailureKind =
@@ -113,7 +114,7 @@ export function describeFailure(args: {
     args.family,
     args.kind,
     args.invariant ?? errorName,
-    messageShape(message),
+    messageShape(cause instanceof BrokenContract ? cause.claim : message),
     args.kind === 'crash' ? withoutLine(productFrame(frames)) : '',
   ];
   return {
