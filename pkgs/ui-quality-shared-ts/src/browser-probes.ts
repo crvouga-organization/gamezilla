@@ -276,7 +276,9 @@ const COLLECT_TYPOGRAPHY = `
       if (nodeLines > lines) lines = nodeLines;
       var tcr = cr.getBoundingClientRect();
       if (tcr.width > 0 && tcr.height > 0 && (tcr.right > rawRect.right + 2 || tcr.left < rawRect.left - 2)) {
-        var cpOv = cp ? getComputedStyle(cp).overflowX : 'visible';
+        var clip = cp;
+        while (clip && clip !== tel && getComputedStyle(clip).display === 'inline') clip = clip.parentElement;
+        var cpOv = clip ? getComputedStyle(clip).overflowX : 'visible';
         if (cpOv === 'visible' && tst.overflowX === 'visible') overflowing = true;
       }
     }

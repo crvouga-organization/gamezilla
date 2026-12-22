@@ -16,6 +16,8 @@ const CONTROLS =
   'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="switch"], [role="checkbox"]';
 const COLUMN_EDGES =
   '[data-component="ScreenColumn"] > * > *, [data-component="ScreenColumn"] section, [data-component="ScreenColumn"] h2, [data-component="ScreenColumn"] h3';
+const CHOSEN =
+  '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]';
 const MAX_TEXTS = 400;
 const MAX_TEXT_NODES = 100_000;
 
@@ -29,6 +31,13 @@ function shown(el: Element): boolean {
     return false;
   const box = el.getBoundingClientRect();
   return box.width > 2 && box.height > 2;
+}
+
+function announced(el: Element): boolean {
+  return (
+    !el.closest('[aria-hidden="true"], [inert]') &&
+    el.checkVisibility({ visibilityProperty: true })
+  );
 }
 
 function rectOf(el: Element) {
@@ -81,7 +90,8 @@ function controlOf(el: Element): UxControl {
     rect: hitArea(el),
     primary:
       el.getAttribute('data-intent') === 'primary' &&
-      el.getAttribute('data-variant') === 'solid',
+      el.getAttribute('data-variant') === 'solid' &&
+      !el.matches(CHOSEN),
     destructive: el.getAttribute('data-intent') === 'danger',
     disabled: el.matches(':disabled, [aria-disabled="true"]'),
     explained:
@@ -133,7 +143,8 @@ function textsIn(root: Element): UxText[] {
 function edgesOf(columns: readonly Element[]): UxStructure['edges'] {
   const edges = new Map<number, string>();
   for (const el of columns) {
-    if (el.closest(BOARD)) continue;
+    if (el.closest(BOARD) || getComputedStyle(el).display === 'inline')
+      continue;
     const left = Math.round(el.getBoundingClientRect().left * 2) / 2;
     if (!edges.has(left)) edges.set(left, describe(el));
   }
@@ -163,11 +174,13 @@ export function collectUxStructure(
     dialog: modal !== undefined,
     screen: root.querySelector('[data-screen]') !== null,
     named: modal?.hasAttribute('aria-label') === true,
-    headings: all('h1, h2, h3, h4, h5, h6').map((el) => ({
-      level: Number(el.localName.slice(1)),
-      text: squash(el.textContent).slice(0, 60),
-      truncated: cut(el),
-    })),
+    headings: [...root.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .filter(announced)
+      .map((el) => ({
+        level: Number(el.localName.slice(1)),
+        text: squash(el.textContent).slice(0, 60),
+        truncated: shown(el) && cut(el),
+      })),
     controls: all(CONTROLS).map(controlOf),
     texts: textsIn(root),
     states: all(
