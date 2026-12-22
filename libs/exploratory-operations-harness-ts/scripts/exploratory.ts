@@ -18,11 +18,14 @@ const USAGE = `Exploratory testing: looks for defects nobody knows about yet.
   bun run --silent exploratory replay --issue <n>
       [--fidelity in-process|localhost]     play it where it was found, or closer to production
       [--original]                          play it on the commit where it was found
+  bun run on-stack bun run --silent exploratory compare (--issue <n> | --replay <file>)
+                                            play one recording in the simulation and in a real browser
+                                            on a real local stack; exits with 0 when both behave alike
   bun run --silent exploratory classify --issue <n> --finding <kind> --reason "<evidence>"
       [--basis <file>] [--intended]         record what the finding turned out to be
   bun run --silent exploratory report     what exploratory testing found, fixed and costs
 
-The workflow exploratory-testing.yml uses: plan, shard, merge, next. The health workflow uses: health.
+The workflow exploratory-testing.yml uses: plan, shard, compare, merge, next. The health workflow uses: health.
 `;
 
 const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
@@ -34,6 +37,7 @@ const COMMANDS: Readonly<Record<string, () => Promise<Command>>> = {
   health: async () => (await import('../src/health-command')).healthCommand,
   plan: async () => (await import('../src/plan-command')).planCommand,
   shard: async () => (await import('../src/shard-command')).shardCommand,
+  compare: async () => (await import('../src/compare-command')).compareCommand,
   merge: async () => (await import('../src/merge-command')).mergeCommand,
   next: async () => (await import('../src/next-command')).nextCommand,
 };

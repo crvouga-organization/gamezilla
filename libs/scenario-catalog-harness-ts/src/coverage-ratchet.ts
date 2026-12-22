@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import type { GroupCatalog } from './group-catalog';
+import type { CoveredByGroup } from './group-catalog';
 
 const RETIREMENTS = z.array(
   z.object({
@@ -15,18 +15,49 @@ export function readRetirements(value: unknown): readonly Retirement[] {
   return RETIREMENTS.parse(value);
 }
 
-export function coverageClaims({
+type CoveredTarget = CoveredByGroup['targets'][string];
+
+function claimsAt(
+  id: string,
+  { actions, invariants, faults, networks, gaps }: CoveredTarget,
+  fidelity: string
+): readonly string[] {
+  const missing = gaps[fidelity];
+  const performed = actions.filter(
+    (action) => missing?.actions[action] === undefined
+  );
+  const checked = invariants.filter(
+    (name) => missing?.observations[name] === undefined
+  );
+  return [
+    `target ${id} runs ${fidelity}`,
+    ...performed.flatMap((action) => [
+      `target ${id} performs ${action} ${fidelity}`,
+      ...(faults.includes(action)
+        ? [`target ${id} injects ${action} ${fidelity}`]
+        : []),
+    ]),
+    ...checked.map((name) => `target ${id} checks ${name} ${fidelity}`),
+    ...(missing?.network === undefined || missing.network === null
+      ? networks.map(
+          (level) => `target ${id} runs on ${level} links ${fidelity}`
+        )
+      : []),
+  ];
+}
+
+function coverageClaims({
   targets,
   invariants,
   regressions,
-}: GroupCatalog): readonly string[] {
+}: CoveredByGroup): readonly string[] {
   return [
     ...Object.entries(targets).flatMap(([id, target]) => [
       `target ${id}`,
       ...target.actions.map((action) => `target ${id} performs ${action}`),
       ...target.faults.map((action) => `target ${id} injects ${action}`),
       ...target.networks.map((level) => `target ${id} runs on ${level} links`),
-      ...target.fidelities.map((name) => `target ${id} runs ${name}`),
+      ...target.fidelities.flatMap((name) => claimsAt(id, target, name)),
       ...target.invariants.map((name) => `target ${id} checks ${name}`),
     ]),
     ...Object.entries(invariants).flatMap(([id, { timing, severity }]) => [
@@ -48,8 +79,8 @@ function covers({ retired }: Retirement, claim: string): boolean {
 }
 
 export function coverageLosses(
-  before: readonly GroupCatalog[],
-  after: readonly GroupCatalog[],
+  before: readonly CoveredByGroup[],
+  after: readonly CoveredByGroup[],
   retirements: readonly Retirement[]
 ): readonly string[] {
   const kept = new Set(after.flatMap(coverageClaims));

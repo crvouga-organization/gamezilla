@@ -18,7 +18,7 @@ import {
 import type { TimelineEntry } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
 import type { ScenarioProbe, SystemCatalog } from './system-definition';
-import { branchesOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
+import { commandsOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
 import type { InvariantTiming } from './target';
 
 export type SystemSession<S> = {
@@ -103,12 +103,20 @@ export async function openSession<S>(
 }
 
 async function isEnabled<S>(
+  { catalog, setup, handle }: SystemSession<S>,
+  action: CatalogAction<S>
+): Promise<boolean> {
+  const missing = catalog.definition.gaps?.[setup.fidelity]?.actions;
+  if (missing?.[action.name] !== undefined) return false;
+  return action.enabled(handle.internal.surface);
+}
+
+async function weightNow<S>(
   session: SystemSession<S>,
   action: CatalogAction<S>
 ): Promise<number> {
-  const { surface } = session.handle.internal;
-  if (!(await action.enabled(surface))) return 0;
-  return Math.max(0, await action.weight(surface));
+  if (!(await isEnabled(session, action))) return 0;
+  return Math.max(0, await action.weight(session.handle.internal.surface));
 }
 
 async function drawArgs<S>(
@@ -133,7 +141,7 @@ async function pickEnabled<S>(
   for (const name of names) {
     const action = session.catalog.actions.get(name);
     if (action === undefined) continue;
-    const weight = await isEnabled(session, action);
+    const weight = await weightNow(session, action);
     if (weight > 0) enabled.push({ action, weight });
   }
   const total = enabled.reduce((sum, { weight }) => sum + weight, 0);
@@ -160,10 +168,6 @@ export function proposeStep<S>(
   });
 }
 
-function commandsOf(step: ScenarioStep): readonly ScenarioStep[] {
-  return step.action === TOGETHER ? branchesOf(step.args) : [step];
-}
-
 function branchesEnabled<S>(
   session: SystemSession<S>,
   step: ScenarioStep
@@ -175,8 +179,7 @@ function branchesEnabled<S>(
       const action = session.catalog.actions.get(name);
       if (action === undefined)
         throw new Error(`${session.catalog.definition.id} has no ${name}`);
-      if (!(await action.enabled(session.handle.internal.surface)))
-        return false;
+      if (!(await isEnabled(session, action))) return false;
     }
     return steps.length > 0;
   });

@@ -107,6 +107,7 @@ export function propertyTarget<T extends JsonValue>(
     system: null,
     mechanisms: definition.mechanisms,
     fidelities: ['in-process'],
+    gaps: {},
     simulated: false,
     simulation: '',
     invariants: definition.invariants.map(({ check: _check, ...spec }) => spec),

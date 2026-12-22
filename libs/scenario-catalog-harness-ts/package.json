@@ -14,7 +14,9 @@
   "dependencies": {
     "@libs/arcade-scenarios-harness-ts": "workspace:*",
     "@libs/game-scenarios-harness-ts": "workspace:*",
+    "@libs/journey-scenarios-harness-ts": "workspace:*",
     "@libs/live-game-scenarios-harness-ts": "workspace:*",
+    "@libs/puzzle-scenarios-harness-ts": "workspace:*",
     "@libs/realtime-scenarios-harness-ts": "workspace:*",
     "@libs/service-scenarios-harness-ts": "workspace:*",
     "@libs/turn-game-scenarios-harness-ts": "workspace:*",
@@ -30,5 +32,6 @@
     "typescript": "catalog:"
   },
   "category": "harness",
+  "gameRegistry": true,
   "language": "typescript"
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { promotedCase } from '../src/promoted-case';
-import { verdictOn } from '../src/regression-corpus';
+import { hasReturned, isAnswered, verdictOn } from '../src/regression-corpus';
 import {
   FINGERPRINT,
   FOUND_AT,
@@ -8,6 +8,7 @@ import {
   played,
   RECORDING,
   skipping,
+  unplayed,
 } from './replays';
 
 const FINDING = {
@@ -51,10 +52,7 @@ test('a counterexample that still fails can be kept before the fix exists', () =
 test.each([
   ['fails in another way', failing('f'.repeat(16))],
   ['no longer runs any step', skipping(2)],
-  [
-    'cannot be read',
-    played({ verdict: 'incompatible', detail: 'format 9', outcome: null }),
-  ],
+  ['cannot be read', unplayed('incompatible', 'format 9')],
 ])('a recording that %s protects nothing and is refused', (_, replay) => {
   expect(() => promotedCase(FINDING, NAME, replay)).toThrow(
     'would protect nothing'
@@ -63,12 +61,24 @@ test.each([
 
 test('a case that this checkout cannot play is incompatible, not fixed', () => {
   expect(
-    verdictOn(promotedCase(FINDING, NAME, played()), {
-      outcome: null,
-      detail: 'no target is named services/purse',
-    })
+    verdictOn(
+      promotedCase(FINDING, NAME, played()),
+      unplayed('incompatible', 'no target is named services/purse')
+    )
   ).toMatchObject({
     status: 'incompatible',
     detail: 'no target is named services/purse',
   });
 });
+
+test.each(['unsupported', 'inconclusive'] as const)(
+  'a case whose replay is %s neither holds nor returned',
+  (verdict) => {
+    const known = verdictOn(
+      promotedCase(FINDING, NAME, played()),
+      unplayed(verdict)
+    );
+    expect(known).toMatchObject({ status: verdict, issue: 9 });
+    expect([isAnswered(known), hasReturned(known)]).toEqual([false, false]);
+  }
+);

@@ -18,7 +18,9 @@ export function regressionSuite(
   });
 
   test.each(
-    activeRegressions(corpus).map((known) => [known.id, known] as const)
+    activeRegressions(corpus)
+      .filter(({ replay }) => replay.scenario.fidelity === 'in-process')
+      .map((known) => [known.id, known] as const)
   )('%s stays fixed', async (_id, known) => {
     const { status, detail } = await replayRegressionCase(known, targets, null);
     expect({ status, detail }).toEqual({

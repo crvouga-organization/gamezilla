@@ -25,7 +25,7 @@ export function promotedCase(
     (verdict !== 'passes' && verdict !== 'fails-as-recorded')
   )
     throw new Error(
-      `the recording ${verdict} here (${detail}), so it would protect nothing. Record the failure again before promoting it`
+      `replaying the recording says "${verdict}" here (${detail}), so it would protect nothing. Record the failure again before promoting it`
     );
   const { failure, commands } = outcome;
   const steps =

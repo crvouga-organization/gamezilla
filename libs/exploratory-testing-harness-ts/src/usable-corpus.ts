@@ -1,8 +1,7 @@
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import {
-  branchesOf,
+  commandsOf,
   ELAPSE,
-  TOGETHER,
 } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
@@ -14,9 +13,9 @@ function runs(
 ): boolean {
   try {
     if (step.action === ELAPSE) return target.elapse !== null;
-    const branches = step.action === TOGETHER ? branchesOf(step.args) : [step];
     return (
-      branches.every(({ action }) => names.has(action)) && target.accepts(step)
+      commandsOf(step).every(({ action }) => names.has(action)) &&
+      target.accepts(step)
     );
   } catch {
     return false;

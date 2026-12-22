@@ -101,6 +101,18 @@ test.each<readonly [string, Partial<HealthFacts>]>([
     },
   ],
   [
+    'The simulation is compared with a real stack',
+    {
+      state: state(
+        RECENT_GENERATIONS.map((recent) => ({ ...recent, comparisons: {} }))
+      ),
+    },
+  ],
+  [
+    'The simulation is compared with a real stack',
+    { state: last({ comparisons: { inconclusive: 60 } }) },
+  ],
+  [
     'Findings get a classification',
     {
       findings: [finding(['finding:unconfirmed'], { createdAt: hoursAgo(80) })],
@@ -164,6 +176,20 @@ test('coverage is not judged before exploration had a day', () => {
     unhealthy({
       ...HEALTHY,
       state: { ...young, history: { ...young.history, since: hoursAgo(5) } },
+    })
+  ).toEqual([]);
+});
+
+test('no comparison is expected where nothing runs on a real stack', () => {
+  const [target] = HEALTHY.targets;
+  if (target === undefined) throw new Error('the healthy facts have a target');
+  expect(
+    unhealthy({
+      ...HEALTHY,
+      targets: [{ ...target, fidelities: ['in-process'] }],
+      state: state(
+        RECENT_GENERATIONS.map((recent) => ({ ...recent, comparisons: {} }))
+      ),
     })
   ).toEqual([]);
 });

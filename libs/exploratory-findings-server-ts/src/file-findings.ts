@@ -43,6 +43,7 @@ export async function fileFindings(
     run: file.run,
     findings: wanted,
     sightings: file.sightings,
+    comparisons: file.comparisons,
     tracked: findings.filter(({ record }) => record.synthetic === selfTest),
   });
   const applied = await applyChanges(tracker, issues, plan.change);

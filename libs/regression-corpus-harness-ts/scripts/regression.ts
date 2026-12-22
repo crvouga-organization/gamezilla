@@ -18,39 +18,47 @@ import {
   currentCommit,
   originRepository,
 } from '@libs/scenario-player-harness-ts/checkout';
+import { whyNoStack } from '@libs/scenario-player-harness-ts/plain-environment';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import {
   FIDELITIES,
   fidelityNamed,
 } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import { fileRegressionCase } from '../src/case-files';
+import { gatheredEvidence } from '../src/gathered-evidence';
 import { playEach } from '../src/play-each';
 import type { PromotableFinding } from '../src/promoted-case';
 import { promotedCase } from '../src/promoted-case';
-import type { CorpusVerdict } from '../src/regression-corpus';
 import { regressionCorpus, replayCorpus } from '../src/regression-corpus';
 import {
-  awaitsEvidence,
-  counterexamplePlays,
-  evidenceFor,
-} from '../src/replay-evidence';
+  corpusSummary,
+  evidenceSummary,
+  exitCodeFor,
+} from '../src/regression-summary';
+import { recordedAt, replayBatches } from '../src/replay-batches';
 
 const USAGE = `Regression testing: keeps defects that were found from returning.
 
-  bun run --silent regression run                 replay every regression case; exits with 1 when one does not hold
-      [--fidelity ${FIDELITIES.join('|')}]
+  bun run --silent regression run                 replay the regression cases; exits with 1 when one does not hold
   bun run --silent regression promote --id <short-name> (--issue <n> | --finding <file>)
       [--summary "<what was wrong>"]              keep the counterexample of a finding as a regression case
   bun run --silent regression verify --out <file> replay the counterexamples of every tracked finding on this commit
                                                   (used by regression-testing.yml)
+
+run and verify play what was recorded in-process. What was recorded in a real browser needs a real local stack:
+  bun run on-stack bun run --silent regression run --fidelity localhost
 `;
+
+const HOUR_MS = 3_600_000;
+const LONGEST_MS = 25 * 60_000;
+const CANNOT_RUN = 2;
 
 const OPTIONS = {
   id: { type: 'string' },
   issue: { type: 'string' },
   finding: { type: 'string' },
   summary: { type: 'string' },
-  fidelity: { type: 'string' },
+  fidelity: { type: 'string', default: FIDELITIES[0] },
   out: { type: 'string' },
 } as const;
 
@@ -62,10 +70,14 @@ function print(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
+function appendTo(variable: string, text: string): void {
+  const path = process.env[variable];
+  if (path !== undefined && path !== '') appendFileSync(path, `${text}\n`);
+}
+
 function summarize(markdown: string): void {
   print(markdown);
-  const page = process.env['GITHUB_STEP_SUMMARY'];
-  if (page !== undefined && page !== '') appendFileSync(page, `${markdown}\n`);
+  appendTo('GITHUB_STEP_SUMMARY', markdown);
 }
 
 async function findings(): Promise<readonly TrackedFinding[]> {
@@ -75,26 +87,14 @@ async function findings(): Promise<readonly TrackedFinding[]> {
   return trackedFindings(await githubIssueTracker(access).list()).findings;
 }
 
-function corpusSummary(verdicts: readonly CorpusVerdict[]): string {
-  const broken = verdicts.filter(({ status }) => status !== 'holds');
-  return [
-    '### Regression corpus',
-    '',
-    `- ${String(verdicts.length - broken.length)} of ${String(verdicts.length)} known defects stay fixed`,
-    ...broken.map(
-      ({ id, status, detail }) => `- **${id}** ${status}: ${detail}`
-    ),
-    '',
-  ].join('\n');
-}
-
-async function run({ fidelity }: Values): Promise<number> {
+async function run(values: Values): Promise<number> {
+  const fidelity = fidelityNamed(values.fidelity);
   const verdicts = await replayCorpus(
-    regressionCorpus(),
-    fidelity === undefined ? null : fidelityNamed(fidelity)
+    recordedAt(fidelity, regressionCorpus()),
+    fidelity
   );
-  summarize(corpusSummary(verdicts));
-  return verdicts.every(({ status }) => status === 'holds') ? 0 : 1;
+  summarize(corpusSummary(verdicts, fidelity));
+  return exitCodeFor(verdicts);
 }
 
 async function promotable({
@@ -151,42 +151,40 @@ async function promote(values: Values): Promise<number> {
   return 0;
 }
 
-async function verify({ out }: Values): Promise<number> {
+async function verify({ out, fidelity: named }: Values): Promise<number> {
   if (out === undefined) throw new Error(USAGE);
-  const waiting = (await findings()).filter(awaitsEvidence);
-  const verdicts = await replayCorpus(regressionCorpus(), null);
-  const played = await playEach(counterexamplePlays(waiting));
-  const evidence = waiting.map((finding) =>
-    evidenceFor(
-      finding,
-      played.flatMap(({ subject, replayed }) =>
-        subject === finding ? [replayed] : []
-      ),
-      verdicts
-    )
+  const fidelity = fidelityNamed(named);
+  const obstacle = fidelity === 'localhost' ? whyNoStack() : null;
+  if (obstacle !== null) {
+    print(obstacle);
+    return CANNOT_RUN;
+  }
+  const now = wallClock.now();
+  const work = {
+    findings: await findings(),
+    corpus: regressionCorpus(),
+    turn: Math.floor(now / HOUR_MS),
+  };
+  const { evidence, unanswered, verdicts } = await gatheredEvidence(
+    replayBatches(fidelity, work),
+    { fidelity, clock: wallClock, longestMs: LONGEST_MS }
   );
   const { env } = process;
   const content = evidenceFile({
     sha: currentCommit(),
-    at: new Date(wallClock.now()).toISOString(),
+    at: new Date(now).toISOString(),
     url: `https://github.com/${env['GITHUB_REPOSITORY'] ?? 'local/run'}/actions/runs/${env['GITHUB_RUN_ID'] ?? '0'}`,
-    evidence,
+    evidence: [...evidence],
   });
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(content));
-  summarize(corpusSummary(verdicts));
-  summarize(
-    [
-      '### Counterexamples of tracked findings',
-      '',
-      ...evidence.map(
-        ({ number, replay, detail }) =>
-          `- #${String(number)} ${replay}: ${detail.replaceAll('\n', ' ')}`
-      ),
-      '',
-    ].join('\n')
+  appendTo(
+    'GITHUB_OUTPUT',
+    `localhost=${String(replayBatches('localhost', work).length > 0)}`
   );
-  return verdicts.every(({ status }) => status === 'holds') ? 0 : 1;
+  summarize(corpusSummary(verdicts, fidelity));
+  summarize(evidenceSummary(evidence, unanswered));
+  return exitCodeFor(verdicts);
 }
 
 async function start(): Promise<number> {

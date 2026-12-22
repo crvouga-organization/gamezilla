@@ -7,10 +7,25 @@ const STATUS_END = '<!-- /exploratory-finding-status -->';
 const NUMBER_SLOT = 'ISSUE_NUMBER';
 
 function reproductionText(record: FindingRecord): string {
-  const latest = record.attempts.at(-1);
+  const latest = record.attempts.findLast(
+    ({ fidelity }) => fidelity === record.discovery.fidelity
+  );
   if (latest === undefined)
     return `${code(record.reproduction)}: not tried yet`;
   return `${code(record.reproduction)}: ${String(latest.reproduced)} of ${String(latest.attempts)} replays failed ${code(latest.fidelity)} on ${code(latest.sha.slice(0, 12))}`;
+}
+
+function comparisonRows({
+  comparison,
+}: FindingRecord): readonly (readonly [string, string])[] {
+  return comparison === null
+    ? []
+    : [
+        [
+          `Compared at ${comparison.fidelity}`,
+          `${code(comparison.verdict)} on ${code(comparison.sha.slice(0, 12))}: ${plain(comparison.reason, 400)}`,
+        ],
+      ];
 }
 
 function resolutionRows(
@@ -43,6 +58,7 @@ export function statusBlock(record: FindingRecord): string {
         plain(current?.reasons.join(' ') ?? 'No evidence recorded yet.', 900),
       ],
       ['Reproduction', reproductionText(record)],
+      ...comparisonRows(record),
       [
         'Seen',
         `first ${record.discovery.at}, last ${record.lastSeen} on ${code(record.lastSha.slice(0, 12))}, ${String(record.occurrences)} failing scenarios in ${String(record.runs)} runs`,

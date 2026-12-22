@@ -73,7 +73,6 @@ export async function investigate(args: {
       target,
       failure,
       confirmation,
-      otherFidelity: null,
     }),
   };
 }
@@ -114,7 +113,6 @@ export async function auditDeterminism(args: {
       target,
       failure,
       confirmation,
-      otherFidelity: null,
     }),
   };
 }

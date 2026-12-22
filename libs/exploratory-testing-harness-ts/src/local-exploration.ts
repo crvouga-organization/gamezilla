@@ -52,6 +52,7 @@ export async function exploreLocally(
         shards: 1,
         known: [],
         emphasis: { ...request.emphasis },
+        comparisons: [],
       },
       null
     )
@@ -73,6 +74,7 @@ export async function exploreLocally(
     endedAt: new Date(clock.now()).toISOString(),
     url: 'local',
     lostRunners: 0,
+    comparisons: {},
   });
   return { ...merged, summary: generationSummary(merged.generation, [shard]) };
 }

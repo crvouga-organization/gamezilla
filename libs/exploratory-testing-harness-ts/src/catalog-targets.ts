@@ -1,9 +1,9 @@
 import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import type { RunsAtFidelities } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
 import type { TargetGroup } from './stint-plan';
 
-export type KnownTarget = {
-  readonly id: string;
+export type KnownTarget = RunsAtFidelities & {
   readonly group: string;
   readonly sources: readonly string[];
   readonly invariants: readonly string[];
@@ -16,11 +16,13 @@ export function selected(id: string, only: readonly string[]): boolean {
 export function knownTargets(): readonly KnownTarget[] {
   return SCENARIO_GROUPS.flatMap((group) =>
     Object.entries(committedCatalog(group)?.targets ?? {}).map(
-      ([id, { sources, invariants }]) => ({
+      ([id, { sources, invariants, fidelities, gaps }]) => ({
         id,
         group: group.name,
         sources,
         invariants,
+        fidelities,
+        gaps,
       })
     )
   );

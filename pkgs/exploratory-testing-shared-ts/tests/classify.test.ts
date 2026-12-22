@@ -48,7 +48,6 @@ function verdict(changes: Partial<ClassificationInput>): FindingKind {
     target: SIMULATED,
     failure: failure({}),
     confirmation: CONFIRMED,
-    otherFidelity: null,
     ...changes,
   }).finding;
 }
@@ -76,16 +75,6 @@ describe('a finding is a product bug only with evidence', () => {
           frames: [TEST_CODE, PRODUCT],
         }),
       },
-      'unconfirmed',
-    ],
-    [
-      'a failure seen at a higher fidelity too',
-      { otherFidelity: 'reproduced' },
-      'product-bug',
-    ],
-    [
-      'a failure that differs at a higher fidelity',
-      { otherFidelity: 'different' },
       'unconfirmed',
     ],
     [
@@ -118,8 +107,7 @@ test('severity comes from the invariant, and every verdict says why', () => {
     target: SIMULATED,
     failure: failure({ invariant: 'tally.never-goes-back' }),
     confirmation: CONFIRMED,
-    otherFidelity: 'different',
   });
   expect([severity, reproduction]).toEqual(['medium', 'confirmed']);
-  expect(reasons).toHaveLength(2);
+  expect(reasons).toHaveLength(1);
 });

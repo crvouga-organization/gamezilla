@@ -1,5 +1,7 @@
 import * as z from 'zod';
 import type { ExplorationRun, Sighting } from './filing-plan';
+import type { ComparedFinding } from './finding-record';
+import { COMPARED_FINDING } from './finding-record';
 import type { PublishedFinding } from './published-finding';
 import {
   COMMIT,
@@ -24,12 +26,14 @@ const FINDINGS_FILE = z.object({
   run: z.object({ sha: COMMIT, startedAt: INSTANT, url: z.url().max(500) }),
   sightings: z.record(FINGERPRINT, SIGHTING),
   findings: z.array(z.unknown()).max(500),
+  comparisons: z.array(COMPARED_FINDING).max(100),
 });
 
 export type FindingsFile = {
   readonly run: ExplorationRun;
   readonly sightings: Readonly<Record<string, Sighting>>;
   readonly findings: readonly PublishedFinding[];
+  readonly comparisons: readonly ComparedFinding[];
   readonly rejected: readonly string[];
 };
 
@@ -46,5 +50,6 @@ export function readFindingsFile(value: unknown): FindingsFile {
       );
     }
   }
-  return { run: file.run, sightings: file.sightings, findings, rejected };
+  const { run, sightings, comparisons } = file;
+  return { run, sightings, comparisons, findings, rejected };
 }

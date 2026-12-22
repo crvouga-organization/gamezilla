@@ -33,6 +33,7 @@ test('a real lane that is asked to stop ends within seconds and keeps its result
           shards: 1,
           known: [],
           emphasis: {},
+          comparisons: [],
         },
         null
       )

@@ -22,6 +22,7 @@ const INPUT = explorationInput(
     shards: 1,
     known: [],
     emphasis: {},
+    comparisons: [],
   },
   null
 );

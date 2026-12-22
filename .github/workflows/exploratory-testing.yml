@@ -52,6 +52,7 @@ jobs:
       issues: read # skip failures that already have an issue
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
+      compare: ${{ steps.plan.outputs.compare }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,10 +75,10 @@ jobs:
         with:
           name: exploration-plan
           path: .cache/exploratory/plan
-          retention-days: 2
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   exploratory-testing-explore:
     name: exploratory-testing:explore (${{ matrix.shard }}/${{ strategy.job-total }})
@@ -117,14 +118,49 @@ jobs:
           path: |
             .cache/exploratory/shard/shard-*.json
             .cache/exploratory/shard/lanes-*/*.log
-          retention-days: 2
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  exploratory-testing-compare:
+    name: exploratory-testing:compare
+    needs: exploratory-testing-plan
+    if: needs.exploratory-testing-plan.outputs.compare == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+      - uses: ./.github/actions/visual-renderer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exploration-plan
+          path: .cache/exploratory/plan
+      - name: Play recorded scenarios in a real browser on a real local stack
+        run: bun run --silent on-stack bun run --silent exploratory compare --input .cache/exploratory/plan/input.json --out .cache/exploratory/comparison/comparison.json
+      - name: Keep the comparison
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-comparison
+          path: |
+            .cache/exploratory/comparison/comparison.json
+            .cache/exploratory/comparison/players/*.log
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
           if-no-files-found: ignore
 
   exploratory-testing-report:
     name: exploratory-testing:report
-    needs: [exploratory-testing-plan, exploratory-testing-explore]
+    needs: [exploratory-testing-plan, exploratory-testing-explore, exploratory-testing-compare]
     if: always() && needs.exploratory-testing-plan.outputs.shards != '' && needs.exploratory-testing-plan.outputs.shards != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -146,17 +182,21 @@ jobs:
         with:
           pattern: exploration-shard-*
           path: .cache/exploratory/shards
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: exploration-comparison*
+          path: .cache/exploratory/comparisons
       - name: Merge what the runners found
-        run: bun run --silent exploratory merge --input .cache/exploratory/plan/input.json --state .cache/exploratory/plan/state.json --shards .cache/exploratory/shards --out .cache/exploratory/out
+        run: bun run --silent exploratory merge --input .cache/exploratory/plan/input.json --state .cache/exploratory/plan/state.json --shards .cache/exploratory/shards --comparison .cache/exploratory/comparisons/exploration-comparison/comparison.json --out .cache/exploratory/out
       - name: Save the exploration for the next generation
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: exploration-state
           path: .cache/exploratory/out/state.json
-          retention-days: 7
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: ignore
       - name: Hand over the findings
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -164,10 +204,10 @@ jobs:
           path: |
             .cache/exploratory/out/findings.json
             .cache/exploratory/out/generation.json
-          retention-days: 7
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   exploratory-testing-findings:
     name: exploratory-testing:findings

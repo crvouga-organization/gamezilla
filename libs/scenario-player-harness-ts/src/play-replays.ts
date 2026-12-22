@@ -5,45 +5,73 @@ import { committedGroupOf } from '@libs/scenario-catalog-harness-ts/catalog-file
 import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { whyNoStack } from './plain-environment';
 import { startPlayer } from './player-process';
 import type { Replayed, RequestedReplay } from './replay-request';
 import { readReplayed } from './replay-request';
 
 const ENTRY = join(import.meta.dir, 'replay-player.ts');
 
-function notPlayed(
-  { key }: RequestedReplay,
-  verdict: 'incompatible',
-  detail: string
-): Replayed {
-  return { key, verdict, detail, text: `${verdict}: ${detail}`, outcome: null };
-}
+type Place = { readonly group: ScenarioGroup; readonly fidelity: Fidelity };
+type Located =
+  | { readonly place: Place; readonly request: RequestedReplay }
+  | { readonly place: null; readonly lost: Replayed };
 
-function targetOf({ replay }: RequestedReplay): string | null {
+function located(request: RequestedReplay): Located {
+  const { key, replay, fidelity: wanted } = request;
+  const lost = (
+    verdict: 'incompatible' | 'unsupported',
+    detail: string
+  ): Located => ({
+    place: null,
+    lost: {
+      key,
+      verdict,
+      detail,
+      text: `${verdict}: ${detail}`,
+      outcome: null,
+    },
+  });
   try {
-    return readReplay(replay).scenario.target;
+    const { target, fidelity: recorded } = readReplay(replay).scenario;
+    const group = committedGroupOf(target);
+    if (group === null)
+      return lost(
+        'incompatible',
+        `this checkout has no target named ${target}`
+      );
+    const fidelity = wanted ?? recorded;
+    const obstacle = fidelity === 'localhost' ? whyNoStack() : null;
+    return obstacle === null
+      ? { place: { group, fidelity }, request }
+      : lost('unsupported', obstacle);
   } catch {
-    return null;
+    return lost('incompatible', 'this checkout cannot read the recording');
   }
 }
 
-async function playGroup(
-  group: ScenarioGroup,
+async function playAt(
+  { group, fidelity }: Place,
   replays: readonly RequestedReplay[],
   folder: string
 ): Promise<readonly Replayed[]> {
-  const out = join(folder, `${group.name}.replayed.json`);
+  if (replays.length === 0) return [];
+  const name = `replay-${group.name}-${fidelity}`;
+  const out = join(folder, `${name}.result.json`);
   const player = startPlayer({
     group,
     entry: ENTRY,
     folder,
-    name: `replay-${group.name}`,
+    name,
+    fidelity,
     request: { group: group.name, out, replays },
   });
   const code = await player.exited;
   if (code !== 0 || !existsSync(out))
     throw new Error(
-      `the ${group.name} player ended with code ${String(code)}:\n${readFileSync(join(folder, `replay-${group.name}.log`), 'utf8').slice(-4_000)}`
+      `the ${group.name} player ended with code ${String(code)}:\n${readFileSync(join(folder, `${name}.log`), 'utf8').slice(-4_000)}`
     );
   return readReplayed(JSON.parse(readFileSync(out, 'utf8')));
 }
@@ -52,33 +80,20 @@ export async function playReplays(
   requests: readonly RequestedReplay[],
   folder: string
 ): Promise<readonly Replayed[]> {
-  const located = requests.map((request) => {
-    const target = targetOf(request);
-    return {
-      request,
-      target,
-      group: target === null ? null : committedGroupOf(target),
-    };
-  });
-  const lost = located.flatMap(({ request, target, group }) =>
-    group === null
-      ? [
-          notPlayed(
-            request,
-            'incompatible',
-            target === null
-              ? 'this checkout cannot read the recording'
-              : `this checkout has no target named ${target}`
-          ),
-        ]
-      : []
+  const all = requests.map(located);
+  const results = all.flatMap((entry) =>
+    entry.place === null ? [entry.lost] : []
   );
-  const results = [...lost];
-  for (const group of SCENARIO_GROUPS) {
-    const own = located.flatMap((entry) =>
-      entry.group === group ? [entry.request] : []
-    );
-    if (own.length > 0) results.push(...(await playGroup(group, own, folder)));
-  }
+  for (const fidelity of FIDELITIES)
+    for (const group of SCENARIO_GROUPS) {
+      const own = all.flatMap((entry) =>
+        entry.place !== null &&
+        entry.place.group === group &&
+        entry.place.fidelity === fidelity
+          ? [entry.request]
+          : []
+      );
+      results.push(...(await playAt({ group, fidelity }, own, folder)));
+    }
   return results;
 }

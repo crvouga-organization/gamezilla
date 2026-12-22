@@ -178,14 +178,14 @@ function resolved(
         evidence: [...verdict.evidence],
       },
     }),
-    comment: `Regression Testing resolved this as \`${verdict.as}\`. ${verdict.evidence.join(' ')} Run: ${runUrl}`,
+    comment: `${moment.by} resolved this as \`${verdict.as}\`. ${verdict.evidence.join(' ')} Run: ${runUrl}`,
   };
 }
 
 function reopened(
   { issue }: TrackedFinding,
   why: string,
-  runUrl: string,
+  { moment, runUrl }: ResolutionRequest,
   record: FindingRecord
 ): IssueChange {
   return {
@@ -193,7 +193,7 @@ function reopened(
     why,
     state: 'open',
     body: withRecord(issue.body, { ...record, reopened: record.reopened + 1 }),
-    comment: `Regression Testing reopened this: ${why}. Run: ${runUrl}`,
+    comment: `${moment.by} reopened this: ${why}. Run: ${runUrl}`,
   };
 }
 
@@ -209,7 +209,7 @@ function planClosed(
     return [resolved(finding, verdict, request, record)];
   return finding.record.reopened >= REOPEN_LIMIT
     ? []
-    : [reopened(finding, verdict.why, request.runUrl, record)];
+    : [reopened(finding, verdict.why, request, record)];
 }
 
 function planFixed(

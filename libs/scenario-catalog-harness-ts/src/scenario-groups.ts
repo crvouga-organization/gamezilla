@@ -8,6 +8,7 @@ export type ScenarioGroup = {
 };
 
 const COMPONENTS = 'pkgs/bun-test-solid-client-ts/src/preload.ts';
+const WHOLE_APP = 'libs/harness-ts/src/preload.ts';
 
 export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
   {
@@ -74,6 +75,28 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
         '@libs/arcade-scenarios-harness-ts/targets'
       );
       return ARCADE_TARGETS;
+    },
+  },
+  {
+    name: 'puzzles',
+    home: 'libs/puzzle-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { PUZZLE_TARGETS } = await import(
+        '@libs/puzzle-scenarios-harness-ts/targets'
+      );
+      return PUZZLE_TARGETS;
+    },
+  },
+  {
+    name: 'journeys',
+    home: 'libs/journey-scenarios-harness-ts',
+    preloads: [COMPONENTS, WHOLE_APP],
+    load: async () => {
+      const { JOURNEY_TARGETS } = await import(
+        '@libs/journey-scenarios-harness-ts/targets'
+      );
+      return JOURNEY_TARGETS;
     },
   },
 ];

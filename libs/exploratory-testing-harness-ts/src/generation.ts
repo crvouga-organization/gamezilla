@@ -35,6 +35,7 @@ export const GENERATION = z.object({
   yielded: AMOUNT,
   volume: VOLUME,
   coverage: AMOUNTS,
+  comparisons: AMOUNTS,
   problems: z.array(z.string()),
 });
 
@@ -146,6 +147,7 @@ export type GenerationRun = {
   readonly endedAt: string;
   readonly url: string;
   readonly lostRunners: number;
+  readonly comparisons: Readonly<Record<string, number>>;
 };
 
 export function summarizeGeneration(args: {
@@ -168,6 +170,7 @@ export function summarizeGeneration(args: {
   return {
     generation: args.generation,
     ...args.run,
+    comparisons: { ...args.run.comparisons },
     lanes: ends,
     yielded: args.shards.filter(({ yielded }) => yielded).length,
     volume: {

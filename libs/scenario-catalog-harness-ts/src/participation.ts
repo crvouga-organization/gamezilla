@@ -7,6 +7,7 @@ const EXCLUDED = z.object({
 });
 
 const PARTICIPATION = z.object({
+  rules: z.record(z.string(), EXCLUDED),
   systems: z.record(
     z.string(),
     z.union([z.object({ exploredAs: z.string().min(1) }), EXCLUDED])
@@ -26,6 +27,7 @@ const PARTICIPATION = z.object({
 export type Participation = z.infer<typeof PARTICIPATION>;
 
 export type RepositoryFacts = {
+  readonly rules: readonly string[];
   readonly systems: readonly string[];
   readonly boundaries: readonly string[];
   readonly exists: (path: string) => boolean;
@@ -46,7 +48,7 @@ function unlisted(
       .map((path) => `${path} is not classified: ${question}`),
     ...Object.keys(listed)
       .filter((path) => !found.includes(path))
-      .map((path) => `${path} is classified but no longer exists`),
+      .map((path) => `${path} is classified but needs no entry any more`),
   ];
 }
 
@@ -96,6 +98,25 @@ function boundaryProblems(
   });
 }
 
+function unexploredRules(
+  { rules }: Participation,
+  facts: RepositoryFacts,
+  catalogs: readonly GroupCatalog[]
+): readonly string[] {
+  const exercised = new Set(
+    catalogs.flatMap(({ targets }) =>
+      Object.values(targets).flatMap(({ sources }) => sources)
+    )
+  );
+  return [
+    ...unlisted(
+      facts.rules.filter((path) => !exercised.has(path)),
+      rules,
+      'no target exercises these rules of a game, so say why none can and what checks them instead'
+    ),
+  ];
+}
+
 export function participationProblems(
   participation: Participation,
   facts: RepositoryFacts,
@@ -106,8 +127,9 @@ export function participationProblems(
       Object.values(targets).map(({ system }) => system)
     )
   );
-  const { systems, boundaries } = participation;
+  const { systems, boundaries, rules } = participation;
   return [
+    ...unexploredRules(participation, facts, catalogs),
     ...unlisted(
       facts.systems,
       systems,
@@ -118,7 +140,7 @@ export function participationProblems(
       boundaries,
       'name the faults that explore it, or say why none can and what checks it instead'
     ),
-    ...missingChecks({ ...systems, ...boundaries }, facts.exists),
+    ...missingChecks({ ...rules, ...systems, ...boundaries }, facts.exists),
     ...Object.entries(systems).flatMap(([path, entry]) =>
       'exploredAs' in entry && !explored.has(entry.exploredAs)
         ? [

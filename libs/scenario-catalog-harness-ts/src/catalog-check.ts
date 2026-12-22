@@ -1,8 +1,5 @@
-import {
-  committedCatalog,
-  committedParticipation,
-  currentCatalog,
-} from './catalog-files';
+import { committedParticipation } from './catalog-decisions';
+import { committedCatalog, currentCatalog } from './catalog-files';
 import { targetProblems } from './catalog-problems';
 import type { GroupCatalog } from './group-catalog';
 import { participationProblems } from './participation';

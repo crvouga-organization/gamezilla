@@ -1,6 +1,7 @@
 import type { FilingReport } from '../src/file-findings';
 import { fileFindings } from '../src/file-findings';
 import type { Sighting } from '../src/filing-plan';
+import type { ComparedFinding } from '../src/finding-record';
 import type { IssueTracker } from '../src/issue-tracker';
 import type { PublishedFinding } from '../src/published-finding';
 import type { TrackedFinding } from '../src/tracked-finding';
@@ -23,6 +24,7 @@ export function file(
   options: {
     readonly startedAt?: string;
     readonly sightings?: Readonly<Record<string, Sighting>>;
+    readonly comparisons?: readonly ComparedFinding[];
     readonly selfTest?: boolean;
   } = {}
 ): Promise<FilingReport> {
@@ -35,6 +37,7 @@ export function file(
       },
       findings,
       sightings: options.sightings ?? {},
+      comparisons: options.comparisons ?? [],
       rejected: [],
     },
     labels: [],

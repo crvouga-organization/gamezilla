@@ -23,6 +23,7 @@ import type {
   ActionSpec,
   ElapseRange,
   FaultSpec,
+  GapsByFidelity,
   InvariantSpec,
   NetworkProfiles,
 } from './target';
@@ -53,6 +54,7 @@ export type SystemDefinition<S> = {
   readonly simulation: string;
   readonly system: SystemCore<S, unknown>;
   readonly runtimes?: Partial<Readonly<Record<Fidelity, string>>>;
+  readonly gaps?: GapsByFidelity;
   readonly actions?: ActionSlice<S>;
   readonly overlapping?: readonly string[];
   readonly faults?: Readonly<Record<string, FaultSpec>>;
@@ -150,6 +152,10 @@ export function branchesOf(args: readonly unknown[]): readonly ScenarioStep[] {
   if (!Array.isArray(branches))
     throw new TypeError('together takes a list of action steps');
   return branches.map(branchStep);
+}
+
+export function commandsOf(step: ScenarioStep): readonly ScenarioStep[] {
+  return step.action === TOGETHER ? branchesOf(step.args) : [step];
 }
 
 export function overlapping<S>(

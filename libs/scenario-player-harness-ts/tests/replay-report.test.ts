@@ -6,6 +6,7 @@ import { readReplayed } from '../src/replay-request';
 import { LOADED_DICE } from './dice-target';
 
 const TARGETS = [LOADED_DICE];
+const UNLIMITED = () => null;
 
 function rolled(
   shown: number | string,
@@ -30,19 +31,25 @@ function rolled(
 }
 
 test('a replay says whether the recorded failure is still there', async () => {
-  const failing = await replayed(rolled(7), TARGETS, null);
+  const failing = await replayed(rolled(7), TARGETS, UNLIMITED);
   const fingerprint = failing.outcome?.failure?.fingerprint ?? 'none';
   expect(failing.verdict).toBe('fails-as-recorded');
   expect(failing.text).toContain(
     'fails-as-recorded: dice.in-range: the die shows 7'
   );
-  expect(await replayed(rolled(8, fingerprint), TARGETS, null)).toMatchObject({
+  expect(
+    await replayed(rolled(8, fingerprint), TARGETS, UNLIMITED)
+  ).toMatchObject({
     verdict: 'fails-as-recorded',
   });
-  expect(await replayed(rolled(7, 'another'), TARGETS, null)).toMatchObject({
+  expect(
+    await replayed(rolled(7, 'another'), TARGETS, UNLIMITED)
+  ).toMatchObject({
     verdict: 'fails-differently',
   });
-  expect(await replayed(rolled(6, fingerprint), TARGETS, null)).toMatchObject({
+  expect(
+    await replayed(rolled(6, fingerprint), TARGETS, UNLIMITED)
+  ).toMatchObject({
     verdict: 'passes',
   });
   expect(readReplayed(JSON.parse(JSON.stringify([failing])))).toEqual([
@@ -58,19 +65,19 @@ test.each<[string, RequestedReplay, string]>([
     'unknown schema something-else',
   ],
 ])('%s is incompatible, never a pass', async (_what, request, detail) => {
-  const result = await replayed(request, [], null);
+  const result = await replayed(request, [], UNLIMITED);
   expect(result.verdict).toBe('incompatible');
   expect(result.detail).toContain(detail);
 });
 
 test('input this target no longer accepts is incompatible', async () => {
-  expect(await replayed(rolled('seven'), TARGETS, null)).toMatchObject({
+  expect(await replayed(rolled('seven'), TARGETS, UNLIMITED)).toMatchObject({
     verdict: 'incompatible',
   });
 });
 
 test('a fidelity the target does not have is unsupported', async () => {
   expect(
-    await replayed({ ...rolled(7), fidelity: 'localhost' }, TARGETS, null)
+    await replayed({ ...rolled(7), fidelity: 'localhost' }, TARGETS, UNLIMITED)
   ).toMatchObject({ verdict: 'unsupported', outcome: null });
 });

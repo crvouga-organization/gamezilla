@@ -56,6 +56,16 @@ export type NetworkProfiles = Partial<
 
 export type ElapseRange = { readonly minMs: number; readonly maxMs: number };
 
+export type FidelityGaps = {
+  readonly actions: Readonly<Record<string, string>>;
+  readonly observations: Readonly<Record<string, string>>;
+  readonly noise: Readonly<Record<string, string>>;
+  readonly network: string | null;
+  readonly time: string | null;
+};
+
+export type GapsByFidelity = Partial<Readonly<Record<Fidelity, FidelityGaps>>>;
+
 export type ScenarioSession = {
   readonly propose: (
     names: readonly string[],
@@ -75,6 +85,7 @@ export type ScenarioTarget = {
   readonly system: string | null;
   readonly mechanisms: readonly Mechanism[];
   readonly fidelities: readonly Fidelity[];
+  readonly gaps: GapsByFidelity;
   readonly simulated: boolean;
   readonly simulation: string;
   readonly invariants: readonly InvariantSpec[];
@@ -114,8 +125,32 @@ function invariantProblems({
   return problems;
 }
 
+function gapProblems({
+  id,
+  gaps,
+  fidelities,
+  actions,
+  invariants,
+}: ScenarioTarget): readonly string[] {
+  const commands = new Set(actions.map(({ name }) => name));
+  const claims = new Set(invariants.map((invariant) => invariant.id));
+  return Object.entries(gaps).flatMap(([fidelity, missing]) => [
+    ...(fidelities.some((known) => known === fidelity)
+      ? []
+      : [`${id}: it lists gaps at ${fidelity} but does not run there`]),
+    ...Object.keys(missing.actions)
+      .filter((name) => !commands.has(name))
+      .map((name) => `${id}: ${fidelity} misses ${name}, which is no command`),
+    ...Object.keys(missing.observations)
+      .filter((name) => !claims.has(name))
+      .map(
+        (name) => `${id}: ${fidelity} cannot see ${name}, which is no invariant`
+      ),
+  ]);
+}
+
 export function catalogProblems(target: ScenarioTarget): readonly string[] {
-  const problems = [...invariantProblems(target)];
+  const problems = [...invariantProblems(target), ...gapProblems(target)];
   if (target.sources.length === 0)
     problems.push(`${target.id}: name the packages this target exercises`);
   if (

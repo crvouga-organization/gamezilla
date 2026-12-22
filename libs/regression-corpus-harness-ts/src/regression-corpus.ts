@@ -11,7 +11,13 @@ import {
 } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import { playEach } from './play-each';
 
-export type CorpusVerdict = RegressionVerdict & {
+type Unanswered = {
+  readonly id: string;
+  readonly status: 'unsupported' | 'inconclusive';
+  readonly detail: string;
+};
+
+export type CorpusVerdict = (RegressionVerdict | Unanswered) & {
   readonly fingerprint: string;
   readonly issue: number | null;
 };
@@ -24,19 +30,28 @@ export function regressionCorpus(): readonly RegressionCase[] {
 
 export function verdictOn(
   regression: RegressionCase,
-  { outcome, detail }: Pick<Replayed, 'outcome' | 'detail'>
+  { verdict: played, outcome, detail }: Omit<Replayed, 'key' | 'text'>
 ): CorpusVerdict {
   const { id, issue, replay } = regression;
-  const verdict: RegressionVerdict =
-    outcome === null
-      ? { id, status: 'incompatible', detail }
-      : judgeRegression(regression, outcome);
-  return { ...verdict, issue, fingerprint: replay.fingerprint ?? '' };
+  const known = { issue, fingerprint: replay.fingerprint ?? '' };
+  if (played === 'unsupported' || played === 'inconclusive')
+    return { ...known, id, status: played, detail };
+  return outcome === null
+    ? { ...known, id, status: 'incompatible', detail }
+    : { ...known, ...judgeRegression(regression, outcome) };
+}
+
+export function isAnswered({ status }: CorpusVerdict): boolean {
+  return status !== 'unsupported' && status !== 'inconclusive';
+}
+
+export function hasReturned(verdict: CorpusVerdict): boolean {
+  return isAnswered(verdict) && verdict.status !== 'holds';
 }
 
 export async function replayCorpus(
   corpus: readonly RegressionCase[],
-  fidelity: Fidelity | null
+  fidelity: Fidelity
 ): Promise<readonly CorpusVerdict[]> {
   const played = await playEach(
     corpus.map((regression) => ({
@@ -46,9 +61,5 @@ export async function replayCorpus(
       subject: regression,
     }))
   );
-  return played.flatMap(({ subject, replayed }) =>
-    fidelity !== null && replayed.verdict === 'unsupported'
-      ? []
-      : [verdictOn(subject, replayed)]
-  );
+  return played.map(({ subject, replayed }) => verdictOn(subject, replayed));
 }

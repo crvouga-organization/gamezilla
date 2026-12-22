@@ -1,0 +1,329 @@
+{
+  "schema": "gamezilla.scenario-catalog",
+  "version": 1,
+  "group": "realtime",
+  "targets": {
+    "services/space-rooms": {
+      "title": "Spaces: people, devices and the host in one shared room",
+      "domain": "spaces",
+      "system": "space.rooms",
+      "sources": [
+        "libs/spaces-shared-ts",
+        "libs/spaces-client-ts",
+        "libs/spaces-device-shared-ts",
+        "libs/permissions-shared-ts",
+        "libs/game-session-shared-ts",
+        "pkgs/room-root-client-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/room-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Devices run the production space client, room and authorizer over in-memory sockets that keep order and fall silent after a loss. The database and its outbox are a reference model that delivers each membership change in order.",
+      "networks": ["ordinary"],
+      "actions": [
+        "armCrashAt",
+        "asymmetricLink",
+        "chooseGame",
+        "clearLocalData",
+        "connect",
+        "continueGame",
+        "crash",
+        "disconnect",
+        "down",
+        "forgeCommand",
+        "greetAfterJoining",
+        "joinSpace",
+        "leaveSpace",
+        "noteActivity",
+        "partition",
+        "pauseNetwork",
+        "redeliverMembership",
+        "removePerson",
+        "renameSpace",
+        "restart",
+        "restoreNetwork",
+        "resumeNetwork",
+        "serverCrash",
+        "serverKill",
+        "serverRestart",
+        "setFaults",
+        "showScreen",
+        "startTimedGame",
+        "stopSpace",
+        "takeControl",
+        "takeOver",
+        "tapCounter"
+      ],
+      "faults": [
+        "armCrashAt",
+        "asymmetricLink",
+        "clearLocalData",
+        "crash",
+        "disconnect",
+        "down",
+        "forgeCommand",
+        "partition",
+        "pauseNetwork",
+        "redeliverMembership",
+        "serverCrash",
+        "serverKill",
+        "setFaults"
+      ],
+      "invariants": [
+        "spaces.host-is-the-founder",
+        "spaces.members-agree-after-recovery",
+        "spaces.nothing-ticks-after-closing",
+        "spaces.one-membership-per-person",
+        "spaces.only-the-controlling-device-acts",
+        "spaces.only-the-host-leads",
+        "spaces.only-the-service-changes-membership",
+        "spaces.outsiders-change-nothing",
+        "spaces.quiet-space-stays-quiet",
+        "spaces.room-keeps-its-log",
+        "spaces.stopped-stays-stopped"
+      ]
+    }
+  },
+  "invariants": {
+    "spaces.host-is-the-founder": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "The person who started the space is its only host. Nobody inherits hosting.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "the host the room shows after every event",
+      "severity": "critical",
+      "evidence": "the host and its place in the log",
+      "basis": "specs/spaces/space-host-leaves.feature",
+      "needs": ["virtualTime"]
+    },
+    "spaces.members-agree-after-recovery": {
+      "timing": "settled",
+      "trust": "proven",
+      "contract": "Once every fault is lifted, every device in the space shows the state of the room and has nothing left to send.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device of every member and the room",
+      "severity": "high",
+      "evidence": "the devices that differ and what they still have to send",
+      "basis": "specs/spaces/space-interruption-recovery.feature",
+      "needs": ["virtualTime", "partition"]
+    },
+    "spaces.nothing-ticks-after-closing": {
+      "timing": "closed",
+      "trust": "proven",
+      "contract": "A device that closed the space runs none of its timers.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the timers every device started for the space",
+      "severity": "medium",
+      "evidence": "the devices and how many timers they still run",
+      "basis": "pkgs/room-root-client-ts/src/room-client.ts",
+      "needs": ["virtualTime"]
+    },
+    "spaces.one-membership-per-person": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Once every membership change has reached the room, the people seated there are exactly the people who joined and did not leave, each once.",
+      "domain": "spaces",
+      "guarantee": "transaction",
+      "scope": "the seats of one space and its membership",
+      "severity": "critical",
+      "evidence": "the people seated and the people who are members",
+      "basis": "specs/spaces/space-lifecycle.feature",
+      "needs": ["virtualTime"]
+    },
+    "spaces.only-the-controlling-device-acts": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Of all devices of one person, only the one in control changes the space.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every event a person wrote to the room",
+      "severity": "high",
+      "evidence": "the author, the event and its place in the log",
+      "basis": "specs/spaces/space-device-control.feature",
+      "needs": ["virtualTime"]
+    },
+    "spaces.only-the-host-leads": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Only the host chooses the game, changes what the space shows or renames it.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every event a person wrote to the room",
+      "severity": "critical",
+      "evidence": "the author, the event and its place in the log",
+      "basis": "specs/spaces/space-roles.dmn",
+      "needs": ["virtualTime"]
+    },
+    "spaces.only-the-service-changes-membership": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Nobody can seat or remove a person, end the space or name its host by sending the room a command.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every event a person wrote to the room",
+      "severity": "critical",
+      "evidence": "the author, the event and its place in the log",
+      "basis": "specs/spaces/space-roles.dmn",
+      "needs": ["virtualTime"]
+    },
+    "spaces.outsiders-change-nothing": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "Somebody who is not in the space changes nothing in it.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every event a person wrote to the room",
+      "severity": "critical",
+      "evidence": "the author, the event and its place in the log",
+      "basis": "specs/spaces/space-roles.dmn",
+      "needs": ["virtualTime"]
+    },
+    "spaces.quiet-space-stays-quiet": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "While nobody does anything, the devices of a space let its room rest: they send at most 10 commands of their own.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "commands that reached the room since somebody last acted",
+      "severity": "high",
+      "evidence": "the commands nobody asked for, by kind",
+      "basis": "specs/runtime/cost-efficiency.openslo.yaml",
+      "needs": ["virtualTime"]
+    },
+    "spaces.room-keeps-its-log": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "The room is its event log: numbered without gaps, one outcome per command, and every unsent command also in durable storage.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the log, the command outcomes and the durable queues",
+      "severity": "critical",
+      "evidence": "the broken law and the values that differ",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"]
+    },
+    "spaces.stopped-stays-stopped": {
+      "timing": "step",
+      "trust": "proven",
+      "contract": "A stopped space has nobody seated and stays stopped, whatever arrives later.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "the room state after the space was stopped",
+      "severity": "high",
+      "evidence": "the people seated and the stopped mark",
+      "basis": "specs/spaces/space-stop.feature",
+      "needs": ["virtualTime"]
+    }
+  },
+  "faults": [
+    {
+      "action": "armCrashAt",
+      "fault": "process-restart",
+      "boundary": "device process, right after a protocol message",
+      "level": "extreme",
+      "contract": "A tab can close between receiving a message and acting on it."
+    },
+    {
+      "action": "asymmetricLink",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device link, from the room",
+      "level": "ordinary",
+      "contract": "A socket can stall in one direction before the other notices."
+    },
+    {
+      "action": "clearLocalData",
+      "fault": "memory-loss",
+      "boundary": "device storage",
+      "level": "extreme",
+      "contract": "A browser can evict site storage."
+    },
+    {
+      "action": "crash",
+      "fault": "process-restart",
+      "boundary": "device process",
+      "level": "harsh",
+      "contract": "A tab can be closed without warning."
+    },
+    {
+      "action": "disconnect",
+      "fault": "disconnect",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can close at any time."
+    },
+    {
+      "action": "down",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its network; its socket falls silent until a heartbeat misses."
+    },
+    {
+      "action": "forgeCommand",
+      "fault": "stale-response",
+      "boundary": "room inbox",
+      "level": "harsh",
+      "contract": "An outdated or hostile device can send any command over its own socket."
+    },
+    {
+      "action": "partition",
+      "fault": "partition",
+      "boundary": "device to room",
+      "level": "harsh",
+      "contract": "A device and the room can stop reaching each other while the socket looks open."
+    },
+    {
+      "action": "pauseNetwork",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can stay open while its packets stop arriving."
+    },
+    {
+      "action": "redeliverMembership",
+      "fault": "retry",
+      "boundary": "outbox to room",
+      "level": "ordinary",
+      "contract": "The outbox delivers a membership change at least once."
+    },
+    {
+      "action": "serverCrash",
+      "fault": "process-restart",
+      "boundary": "room process",
+      "level": "harsh",
+      "contract": "A room can be told to stop, and starts again from storage when it is needed."
+    },
+    {
+      "action": "serverKill",
+      "fault": "process-restart",
+      "boundary": "room process, between two storage writes",
+      "level": "extreme",
+      "contract": "A room can be evicted without warning, and starts again from storage."
+    },
+    {
+      "action": "setFaults",
+      "fault": "latency",
+      "boundary": "device link",
+      "level": "harsh",
+      "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
+    }
+  ],
+  "regressions": {
+    "space-early-host-clock-floods-room": {
+      "target": "services/space-rooms",
+      "invariant": "spaces.quiet-space-stays-quiet",
+      "replays": "f0300e32a7120868",
+      "minimumSteps": 1
+    }
+  }
+}

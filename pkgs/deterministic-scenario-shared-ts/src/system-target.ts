@@ -6,10 +6,9 @@ import fc from 'fast-check';
 import type { ScenarioStep } from './scenario';
 import type { SystemDefinition } from './system-definition';
 import {
-  branchesOf,
   catalogOf,
+  commandsOf,
   ELAPSE,
-  TOGETHER,
   unclaimedProperties,
 } from './system-definition';
 import { playSystem } from './system-execution';
@@ -38,12 +37,7 @@ function acceptance<S>({
   accepts,
 }: SystemDefinition<S>): (step: ScenarioStep) => boolean {
   if (accepts === undefined) return () => true;
-  return (step) => {
-    if (step.action === ELAPSE) return true;
-    return step.action === TOGETHER
-      ? branchesOf(step.args).every(accepts)
-      : accepts(step);
-  };
+  return (step) => step.action === ELAPSE || commandsOf(step).every(accepts);
 }
 
 function controls<S>(session: SystemSession<S>): ScenarioSession {
@@ -73,6 +67,7 @@ export function systemTarget<S>(
     system: definition.system.name,
     mechanisms: definition.mechanisms,
     fidelities: fidelitiesOf(definition),
+    gaps: definition.gaps ?? {},
     simulated: true,
     simulation: definition.simulation,
     invariants: definition.invariants.map(

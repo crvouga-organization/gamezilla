@@ -6,6 +6,7 @@ import { ActionNotEnabled } from '@pkgs/harness-root-shared-ts/probe';
 import type { FailureSite, ScenarioFailure, Verdict } from './failure';
 import { describeFailure, JudgedError } from './failure';
 import { decisionFeatures, faultFeatures } from './features';
+import { isNoise } from './fidelity-gaps';
 import { Stalled, withinLimits } from './limits';
 import type { ScenarioOutcome } from './outcome';
 import type { ScenarioSetup } from './scenario';
@@ -13,7 +14,7 @@ import type { SystemCatalog, SystemDefinition } from './system-definition';
 import { invariantFor } from './system-definition';
 import type { SystemSession } from './system-session';
 import { checkInvariants, openSession } from './system-session';
-import type { ExecutionLimits } from './target';
+import type { ExecutionLimits, FidelityGaps } from './target';
 import { familyOf } from './target';
 
 function judge<S>(definition: SystemDefinition<S>, error: unknown): Verdict {
@@ -197,6 +198,17 @@ async function play<S>(
   return { phase: 'settle', end: settled };
 }
 
+async function closeSystem<S>(
+  session: SystemSession<S>,
+  gaps: FidelityGaps | undefined
+): Promise<void> {
+  const ended = await attempt(async () => {
+    await session.handle.run[Symbol.asyncDispose]();
+  });
+  if (ended !== null && !isNoise(ended.error, gaps)) throw ended.error;
+  await checkInvariants(session, 'closed');
+}
+
 export async function playSystem<S>(
   requested: SystemPlay<S>
 ): Promise<ScenarioOutcome> {
@@ -213,10 +225,9 @@ export async function playSystem<S>(
   const evidence = session.probe.evidence();
   const virtualMs = session.elapsedMs();
   const closing = await attempt(() =>
-    withinLimits(limits, 'closing the system', async () => {
-      await session.handle.run[Symbol.asyncDispose]();
-      await checkInvariants(session, 'closed');
-    })
+    withinLimits(limits, 'closing the system', () =>
+      closeSystem(session, catalog.definition.gaps?.[setup.fidelity])
+    )
   );
   const broken = played.end ?? closing;
   const phase = played.end === null ? 'close' : played.phase;

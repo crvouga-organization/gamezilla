@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { plannedProfile } from '../src/planned-profile';
+import { comparesFidelities, plannedProfile } from '../src/planned-profile';
 import { generation, hoursAgo, state } from './health-facts';
 import { NOW } from './surroundings';
 
@@ -33,4 +33,35 @@ test('a requested profile is used as it is, and only a known one', () => {
   expect(() => plannedProfile('thorough', null, NOW)).toThrow(
     'a profile is one of quick, standard, deep'
   );
+});
+
+const ADAPTER = 'pkgs/room-client-ts/src/live-connection.ts';
+const RULES = 'libs/chess-shared-ts/src/chess.ts';
+const comparedAgo = (hours: number) =>
+  state([
+    generation(1, {
+      startedAt: hoursAgo(hours),
+      comparisons: { agrees: 4 },
+    }),
+    generation(2, { startedAt: hoursAgo(1), comparisons: {} }),
+  ]);
+
+test.each([
+  ['every deep generation compares', 'deep', [], true],
+  ['an unchanged adapter waits for the deep one', 'standard', [], false],
+  ['a changed adapter is compared soon', 'standard', [ADAPTER], true],
+  ['rules behave alike at every fidelity', 'standard', [RULES], false],
+  ['a quick generation never compares', 'quick', [ADAPTER], false],
+] as const)('%s', (_name, profile, changed, expected) => {
+  const facts = { changed, now: NOW };
+  expect(comparesFidelities(profile, comparedAgo(9), facts)).toBe(expected);
+});
+
+test('a changed adapter is not compared again within hours', () => {
+  expect(
+    comparesFidelities('standard', comparedAgo(2), {
+      changed: [ADAPTER],
+      now: NOW,
+    })
+  ).toBe(false);
 });

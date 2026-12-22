@@ -1,14 +1,13 @@
 import {
-  CATALOG_HOME,
-  committedCatalog,
   committedRetirements,
   PARTICIPATION_FILE,
   RETIREMENTS_FILE,
-} from '@libs/scenario-catalog-harness-ts/catalog-files';
+} from '@libs/scenario-catalog-harness-ts/catalog-decisions';
+import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import type { Retirement } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
 import { coverageLosses } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
 import type { GroupCatalog } from '@libs/scenario-catalog-harness-ts/group-catalog';
-import { readGroupCatalog } from '@libs/scenario-catalog-harness-ts/group-catalog';
+import { readEarlierCatalog } from '@libs/scenario-catalog-harness-ts/group-catalog';
 import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 
 export type CoverageNow = {
@@ -17,8 +16,8 @@ export type CoverageNow = {
 };
 
 const NO_CATALOGS: ReadonlySet<string> = new Set([
-  `${CATALOG_HOME}/${PARTICIPATION_FILE}`,
-  `${CATALOG_HOME}/${RETIREMENTS_FILE}`,
+  PARTICIPATION_FILE,
+  RETIREMENTS_FILE,
 ]);
 
 export function committedCoverage(): CoverageNow {
@@ -35,7 +34,7 @@ export function lostCoverage(
   return coverageLosses(
     Object.entries(before)
       .filter(([path]) => !NO_CATALOGS.has(path))
-      .map(([, text]) => readGroupCatalog(JSON.parse(text))),
+      .map(([, text]) => readEarlierCatalog(JSON.parse(text))),
     catalogs,
     retirements
   );
@@ -46,6 +45,6 @@ export function lostCoverageReport(lost: readonly string[]): string {
     ? 'nothing that was covered is lost'
     : [
         ...lost.map((claim) => `lost: ${claim}`),
-        `Restore it, or say in ${CATALOG_HOME}/${RETIREMENTS_FILE} what retires it, why, and what evidence shows that.`,
+        `Restore it, or say in ${RETIREMENTS_FILE} what retires it, why, and what evidence shows that.`,
       ].join('\n');
 }

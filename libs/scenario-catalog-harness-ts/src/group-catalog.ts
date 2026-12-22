@@ -4,6 +4,7 @@ import type {
   InvariantSpec,
   ScenarioTarget,
 } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
 import { activeRegressions } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import * as z from 'zod';
@@ -11,13 +12,24 @@ import * as z from 'zod';
 export const CATALOG_SCHEMA = 'gamezilla.scenario-catalog';
 export const CATALOG_VERSION = 1;
 
+const REASONS = z.record(z.string(), z.string());
+
+const GAPS = z.object({
+  actions: REASONS,
+  observations: REASONS,
+  noise: REASONS,
+  network: z.string().nullable(),
+  time: z.string().nullable(),
+});
+
 const TARGET = z.object({
   title: z.string(),
   domain: z.string(),
   system: z.string().nullable(),
   sources: z.array(z.string()),
   mechanisms: z.array(z.string()),
-  fidelities: z.array(z.string()),
+  fidelities: z.array(z.enum(FIDELITIES)),
+  gaps: z.partialRecord(z.enum(FIDELITIES), GAPS),
   simulation: z.string(),
   networks: z.array(z.string()),
   actions: z.array(z.string()),
@@ -64,10 +76,47 @@ const CATALOG = z.object({
 });
 
 export type GroupCatalog = z.infer<typeof CATALOG>;
+
+const COVERED = z.object({
+  targets: z.record(
+    z.string(),
+    z.object({
+      actions: z.array(z.string()),
+      faults: z.array(z.string()),
+      networks: z.array(z.string()),
+      fidelities: z.array(z.string()),
+      invariants: z.array(z.string()),
+      gaps: z
+        .record(
+          z.string(),
+          z.object({
+            actions: REASONS,
+            observations: REASONS,
+            network: z.string().nullable(),
+          })
+        )
+        .default({}),
+    })
+  ),
+  invariants: z.record(
+    z.string(),
+    z.object({ timing: z.string(), severity: z.string() })
+  ),
+  regressions: z.record(
+    z.string(),
+    z.object({ replays: z.string(), minimumSteps: z.number() })
+  ),
+});
+
+export type CoveredByGroup = z.infer<typeof COVERED>;
 export type CatalogedFault = z.infer<typeof FAULT>;
 
 export function readGroupCatalog(value: unknown): GroupCatalog {
   return CATALOG.parse(value);
+}
+
+export function readEarlierCatalog(value: unknown): CoveredByGroup {
+  return COVERED.parse(value);
 }
 
 function byId<T>(
@@ -88,6 +137,7 @@ function describeTarget(
     sources: [...target.sources],
     mechanisms: [...target.mechanisms],
     fidelities: [...target.fidelities],
+    gaps: { ...target.gaps },
     simulation: target.simulation,
     networks: Object.keys(target.networks).sort(),
     actions: target.actions.map(({ name }) => name).sort(),

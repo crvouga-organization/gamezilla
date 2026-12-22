@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFindingsFile } from '@libs/exploratory-findings-server-ts/findings-file';
+import type { LaneReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
 import { readExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
 import {
   readJsonFile,
@@ -92,6 +93,75 @@ test('only a state that main saved is trusted', async () => {
     planCommand(['--out', scratch()], recordedSurroundings(access).surroundings)
   ).rejects.toThrow('no answer for run download 2');
   expect(calls.some((call) => call.startsWith('run download 3'))).toBe(false);
+});
+
+function comparisonReport({ startedAt, endedAt, findings }: LaneReport) {
+  const compared = {
+    source: 'finding',
+    target: 'services/purse',
+    reason: 'as expected',
+    attempts: 1,
+    judgement: null,
+    elapsedMs: 9,
+  };
+  return {
+    schema: 'gamezilla.fidelity-comparison',
+    version: 1,
+    sha: 'c'.repeat(40),
+    fidelity: 'localhost',
+    startedAt,
+    endedAt,
+    left: 0,
+    comparisons: [
+      {
+        ...compared,
+        key: 'issue 4',
+        verdict: 'reproduced',
+        reproduced: 1,
+        fingerprint: 'e'.repeat(16),
+        finding: null,
+      },
+      {
+        ...compared,
+        key: 'corpus 1',
+        verdict: 'differs',
+        reproduced: 0,
+        fingerprint: null,
+        finding: findings[0],
+      },
+    ],
+  };
+}
+
+test('what a comparison with a real stack showed reaches the state and the publisher', async () => {
+  const folder = scratch();
+  const { surroundings } = recordedSurroundings(quietGitHub().access);
+  await planCommand(['--out', folder, '--shards', '1'], surroundings);
+  const input = join(folder, 'input.json');
+  const comparison = join(folder, 'comparison.json');
+  const lane = await leakyPurseLane(readJsonFile(input));
+  writeJsonFile(comparison, comparisonReport(lane));
+  const out = join(folder, 'merged');
+  const merged = recordedSurroundings(null);
+  await mergeCommand(
+    [
+      ...['--input', input, '--shards', join(folder, 'none'), '--out', out],
+      ...['--comparison', comparison],
+    ],
+    merged.surroundings
+  );
+  const file = readFindingsFile(readJsonFile(join(out, 'findings.json')));
+  expect(file.rejected).toEqual([]);
+  expect(file.findings).toHaveLength(1);
+  expect(merged.outputs['findings']).toBe('1');
+  expect(file.comparisons).toMatchObject([
+    { fingerprint: 'e'.repeat(16), fidelity: 'localhost', reproduced: 1 },
+  ]);
+  const state = readExplorationState(readJsonFile(join(out, 'state.json')));
+  expect(state.history.recent[0]?.comparisons).toEqual({
+    reproduced: 1,
+    differs: 1,
+  });
 });
 
 test('what the runners found becomes a state and findings that the publisher accepts', async () => {

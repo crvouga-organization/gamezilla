@@ -18,6 +18,7 @@ const FULL: ContinuationFacts = {
     yielded: 0,
     volume: { ...NO_VOLUME, scenarios: 9_000 },
     coverage: {},
+    comparisons: {},
     problems: [],
   },
   waitingHere: 0,

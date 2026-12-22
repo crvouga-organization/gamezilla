@@ -74,6 +74,20 @@ test('a sound corpus has no problems', async () => {
   expect(regressionCorpusProblems([await overdraft()], targets)).toEqual([]);
 });
 
+test('a case recorded where its target does not run any more is reported', async () => {
+  const known = await overdraft();
+  const { scenario } = known.replay;
+  const replay = {
+    ...known.replay,
+    scenario: { ...scenario, fidelity: 'localhost' as const },
+  };
+  expect(
+    regressionCorpusProblems([{ ...known, replay }], [tillTarget('sound')])
+  ).toEqual([
+    'till-owes-money was recorded localhost, where test/till does not run any more',
+  ]);
+});
+
 test('duplicates, dead ends and unknown contracts are reported', async () => {
   const one = await overdraft();
   const corpus: readonly RegressionCase[] = [

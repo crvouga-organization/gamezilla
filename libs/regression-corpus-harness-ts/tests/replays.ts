@@ -63,6 +63,13 @@ export function failing(fingerprint = FINGERPRINT): Replayed {
   });
 }
 
+export function unplayed(
+  verdict: 'unsupported' | 'inconclusive' | 'incompatible',
+  detail = 'no local stack is running'
+): Replayed {
+  return played({ verdict, detail, outcome: null });
+}
+
 export function skipping(skipped: number): Replayed {
   return played({
     outcome: {
@@ -96,6 +103,7 @@ const RECORD: FindingRecord = {
   },
   reproduction: 'confirmed',
   attempts: [],
+  comparison: null,
   lastSeen: '2026-12-01T10:00:00.000Z',
   lastSha: FOUND_AT,
   occurrences: 1,
@@ -115,11 +123,14 @@ const RECORD: FindingRecord = {
   replay: RECORDING,
 };
 
-export function tracked(record: Partial<FindingRecord> = {}): TrackedFinding {
+export function tracked(
+  record: Partial<FindingRecord> = {},
+  number = 9
+): TrackedFinding {
   return {
     record: { ...RECORD, ...record },
     issue: {
-      number: 9,
+      number,
       title: 'The purse lost a coin',
       body: '',
       labels: ['source:exploratory-testing', 'finding:product-bug'],

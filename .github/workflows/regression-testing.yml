@@ -29,6 +29,8 @@ jobs:
     permissions:
       contents: read
       issues: read # read the recorded counterexamples of tracked findings
+    outputs:
+      localhost: ${{ steps.replay.outputs.localhost }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +40,7 @@ jobs:
           tools: bun gh
           generate: runtime
       - name: Replay known defects and tracked counterexamples
+        id: replay
         env:
           GH_TOKEN: ${{ github.token }}
         run: bun run --silent regression verify --out .cache/regression-testing/evidence.json
@@ -47,14 +50,46 @@ jobs:
         with:
           name: regression-evidence
           path: .cache/regression-testing/evidence.json
-          retention-days: 7
+          retention-days: 3
           overwrite: true
           include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: ignore
+
+  regression-testing-localhost: # defects that only a real browser on a real local stack shows
+    name: regression-testing:localhost
+    needs: regression-testing-replay
+    if: always() && github.event_name != 'push' && needs.regression-testing-replay.outputs.localhost == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    permissions:
+      contents: read
+      issues: read # read the recorded counterexamples of tracked findings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node gh
+      - uses: ./.github/actions/visual-renderer
+      - name: Replay what was recorded in a real browser
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run --silent on-stack bun run --silent regression verify --fidelity localhost --out .cache/regression-testing/evidence-localhost.json
+      - name: Hand over the evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regression-evidence-localhost
+          path: .cache/regression-testing/evidence-localhost.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   regression-testing-resolve:
     name: regression-testing:resolve
-    needs: regression-testing-replay
+    needs: [regression-testing-replay, regression-testing-localhost]
     if: always() && (needs.regression-testing-replay.result == 'success' || needs.regression-testing-replay.result == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -75,9 +110,10 @@ jobs:
           generate: runtime
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: regression-evidence
+          pattern: regression-evidence*
           path: .cache/regression-testing
+          merge-multiple: true
       - name: Resolve or reopen findings by the evidence
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts resolve .cache/regression-testing/evidence.json
+        run: bun libs/exploratory-findings-server-ts/scripts/exploratory-findings.ts resolve .cache/regression-testing/*.json

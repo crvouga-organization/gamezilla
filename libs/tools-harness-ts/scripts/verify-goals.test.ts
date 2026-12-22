@@ -137,18 +137,17 @@ describe('validateRegister', () => {
       'known-bugs:unmarked: pkgs/a/tests/b.test.ts does not contain marker "regression: unmarked"',
     ]);
   });
+});
 
-  test('a recorded counterexample counts as proof only for the defect it names', () => {
-    const recorded = '{\n  "id": "board-lost-on-replay",\n  "replay": {}\n}\n';
-    const path = 'libs/games/regressions/board-lost-on-replay.json';
-    const problems = (id: string) =>
-      validateRegister({
-        knownBugs: [bug(id, path)],
-        read: () => recorded,
-      });
-    expect(problems('board-lost-on-replay')).toEqual([]);
-    expect(problems('another-defect')).toEqual([
-      `known-bugs:another-defect: ${path} does not contain marker ""id": "another-defect""`,
-    ]);
-  });
+test('a recorded counterexample counts as proof only for the defect it names', () => {
+  const regressionTest = 'libs/games/regressions/board-lost-on-replay.json';
+  const problems = (id: string) =>
+    validateRegister({
+      knownBugs: [{ id, summary: 'what broke', regressionTest }],
+      read: () => '{\n  "id": "board-lost-on-replay",\n  "replay": {}\n}\n',
+    });
+  expect(problems('board-lost-on-replay')).toEqual([]);
+  expect(problems('another-defect')).toEqual([
+    `known-bugs:another-defect: ${regressionTest} does not contain marker ""id": "another-defect""`,
+  ]);
 });

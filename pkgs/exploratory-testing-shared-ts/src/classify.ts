@@ -35,10 +35,9 @@ export type ClassificationInput = {
   readonly target: ScenarioTarget;
   readonly failure: ScenarioFailure;
   readonly confirmation: Confirmation;
-  readonly otherFidelity: 'reproduced' | 'different' | 'unsupported' | null;
 };
 
-type Judgement = Pick<Classification, 'finding' | 'reasons'>;
+export type Judgement = Pick<Classification, 'finding' | 'reasons'>;
 
 function judgeCrash({ target, failure }: ClassificationInput): Judgement {
   const frame = productFrame(failure.frames);
@@ -88,7 +87,7 @@ function judge(
   input: ClassificationInput,
   invariant: InvariantSpec | null
 ): Judgement {
-  const { failure, confirmation, otherFidelity } = input;
+  const { failure, confirmation } = input;
   if (failure.kind === 'nondeterminism')
     return {
       finding: 'infrastructure-bug',
@@ -111,11 +110,6 @@ function judge(
       finding: 'generator-bug',
       reasons: ['The generator failed before the product was exercised.'],
     };
-  if (otherFidelity === 'reproduced')
-    return {
-      finding: 'product-bug',
-      reasons: ['The failure also happens at a higher fidelity.'],
-    };
   return failure.kind === 'crash'
     ? judgeCrash(input)
     : judgeInvariant(input, invariant);
@@ -130,12 +124,6 @@ export function classify(input: ClassificationInput): Classification {
     finding,
     reproduction: input.confirmation.reproduced > 0 ? 'confirmed' : 'failed',
     severity: invariant?.severity ?? 'medium',
-    reasons:
-      input.otherFidelity === 'different'
-        ? [
-            ...reasons,
-            'A higher fidelity behaved differently, which alone proves neither a product nor a simulator defect.',
-          ]
-        : reasons,
+    reasons,
   };
 }

@@ -14,6 +14,7 @@ import {
   played,
   skipping,
   tracked,
+  unplayed,
 } from './replays';
 
 const HELD: CorpusVerdict = {
@@ -54,13 +55,40 @@ test.each<readonly [string, readonly Replayed[], object]>([
       sha: FOUND_AT,
       at: '2026-12-01T13:00:00.000Z',
       url: 'https://github.com/example/repo/actions/runs/1',
-      evidence: [evidence],
+      evidence: evidence === null ? [] : [evidence],
     })
   ).not.toThrow();
 });
 
-test('every tracked counterexample is played twice, and one without a recording still gets an answer', () => {
+test.each<readonly [string, readonly Replayed[]]>([
+  ['was not possible', [unplayed('unsupported'), unplayed('unsupported')]],
+  ['stopped halfway once', [played(), unplayed('inconclusive')]],
+])('a replay that %s is no evidence for or against a fix', (_, replays) => {
+  expect(evidenceFor(tracked(), replays, [HELD])).toBeNull();
+});
+
+test('a counterexample that failed once stays unfixed even if another replay stopped halfway', () => {
+  expect(
+    evidenceFor(tracked(), [unplayed('inconclusive'), failing()], [])
+  ).toMatchObject({ replay: 'fails', attempts: 2, reproduced: 1 });
+});
+
+test('a case that could not be replayed is no evidence that the defect stays fixed', () => {
+  expect(
+    evidenceFor(
+      tracked(),
+      [played(), played()],
+      [{ ...HELD, status: 'unsupported' }]
+    )
+  ).toMatchObject({ replay: 'passes', cases: [] });
+});
+
+test('every tracked counterexample is played twice where it was found, and one without a recording still gets an answer', () => {
   const unrecorded = tracked({ replay: null });
-  expect(counterexamplePlays([tracked(), unrecorded])).toHaveLength(2);
+  expect(
+    counterexamplePlays([tracked(), unrecorded], 'in-process').map(
+      ({ fidelity }) => fidelity
+    )
+  ).toEqual(['in-process', 'in-process']);
   expect([tracked(), unrecorded].map(awaitsEvidence)).toEqual([true, true]);
 });

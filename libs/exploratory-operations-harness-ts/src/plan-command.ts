@@ -1,32 +1,45 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { GitHubAccess } from '@libs/exploratory-findings-server-ts/gh-command';
-import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
-import {
-  alreadyTracked,
-  trackedFindings,
-} from '@libs/exploratory-findings-server-ts/tracked-finding';
+import type { TrackedFinding } from '@libs/exploratory-findings-server-ts/tracked-finding';
+import { alreadyTracked } from '@libs/exploratory-findings-server-ts/tracked-finding';
 import { knownTargets } from '@libs/exploratory-testing-harness-ts/catalog-targets';
 import type { ExplorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
 import { explorationInput } from '@libs/exploratory-testing-harness-ts/exploration-input';
+import type { ProfileName } from '@libs/exploratory-testing-harness-ts/exploration-profiles';
+import type { PlannedComparison } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
 import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
+import type { KeptScenario } from '@libs/exploratory-testing-harness-ts/planned-comparisons';
+import { plannedComparisons } from '@libs/exploratory-testing-harness-ts/planned-comparisons';
+import { regressionsHome } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import {
   changedBetween,
   currentCommit,
 } from '@libs/scenario-player-harness-ts/checkout';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { SEVERITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
+import { activeRegressions } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import { emphasisFor } from './changed-emphasis';
 import type { Command, CommandSurroundings } from './command';
 import { required, wholeNumber } from './command';
-import { AUTOMATIC, MINUTES, plannedProfile } from './planned-profile';
+import {
+  AUTOMATIC,
+  comparesFidelities,
+  MINUTES,
+  plannedProfile,
+} from './planned-profile';
 import type { Capacity } from './runner-capacity';
 import { capacityFor } from './runner-capacity';
 import type { SavedState } from './saved-state';
 import { downloadState } from './saved-state';
+import { readFindings } from './tracked-findings';
 import { runsWithStatus } from './workflow-runs';
 
 const INPUT_FILE = 'input.json';
 const MAX_SHARDS = 40;
+const DAY_MS = 24 * 3_600_000;
 
 async function unlessItFails<T>(
   what: string,
@@ -56,18 +69,11 @@ async function capacityNow(
   return capacityFor([...queued, ...active], now, shards);
 }
 
-async function knownFingerprints(
-  access: GitHubAccess
-): Promise<readonly string[]> {
-  const issues = await githubIssueTracker(access).list();
-  return alreadyTracked(trackedFindings(issues).findings);
-}
-
 type Situation = {
   readonly saved: SavedState;
   readonly capacity: Capacity;
-  readonly known: readonly string[];
-  readonly emphasis: Readonly<Record<string, number>>;
+  readonly findings: readonly TrackedFinding[];
+  readonly changed: readonly string[];
 };
 
 async function situation(
@@ -84,10 +90,10 @@ async function situation(
     () => capacityNow(access, clock.now(), wanted),
     { shards: wanted, why: 'the runs could not be read' }
   );
-  const known = await unlessItFails(
+  const findings = await unlessItFails(
     'which failures are already known',
     print,
-    () => knownFingerprints(access),
+    () => readFindings(access),
     []
   );
   const changed = await unlessItFails(
@@ -96,17 +102,58 @@ async function situation(
     async () => (state === null ? [] : changedBetween(state.sha)),
     []
   );
-  return {
-    saved,
-    capacity,
-    known,
-    emphasis: emphasisFor(knownTargets(), changed),
-  };
+  return { saved, capacity, findings, changed };
+}
+
+function uncompared(
+  findings: readonly TrackedFinding[]
+): readonly KeptScenario[] {
+  return findings
+    .toSorted(
+      (one, other) =>
+        SEVERITIES.indexOf(one.record.severity) -
+        SEVERITIES.indexOf(other.record.severity)
+    )
+    .flatMap(({ issue, record: { replay, comparison, synthetic } }) =>
+      issue.state !== 'open' ||
+      synthetic ||
+      replay?.scenario.fidelity !== 'in-process' ||
+      (comparison !== null && comparison.verdict !== 'inconclusive')
+        ? []
+        : [{ key: `issue ${String(issue.number)}`, replay }]
+    );
+}
+
+function comparisonsFor(
+  profile: ProfileName,
+  { saved: { state }, findings, changed }: Situation,
+  now: number
+): readonly PlannedComparison[] {
+  if (!comparesFidelities(profile, state, { changed, now })) return [];
+  return plannedComparisons({
+    targets: knownTargets(),
+    findings: uncompared(findings),
+    cases: SCENARIO_GROUPS.flatMap((group) =>
+      activeRegressions(readRegressionCorpus(regressionsHome(group))).map(
+        ({ id, replay }) => ({ key: id, replay })
+      )
+    ),
+    corpus: state?.corpus ?? [],
+    turn: Math.floor(now / DAY_MS),
+  });
 }
 
 function planSummary(
-  { profile, campaign, sha, minutes }: ExplorationInput,
-  { saved, capacity, known, emphasis }: Situation
+  {
+    profile,
+    campaign,
+    sha,
+    minutes,
+    known,
+    emphasis,
+    comparisons,
+  }: ExplorationInput,
+  { saved, capacity }: Situation
 ): string {
   return [
     '### Exploratory Testing plan',
@@ -114,6 +161,7 @@ function planSummary(
     `- ${String(capacity.shards)} runners for ${String(minutes)} minutes (${profile}): ${capacity.why}`,
     `- Seed \`${campaign}\` on \`${sha}\`; ${saved.note}`,
     `- ${String(known.length)} known failures are only counted; targets that changed get more time: ${Object.keys(emphasis).join(', ') || 'none'}`,
+    `- ${String(comparisons.length)} scenarios are compared with a real local stack`,
     '',
   ].join('\n');
 }
@@ -150,8 +198,9 @@ export const planCommand: Command = async (args, surroundings) => {
           ? MINUTES[profile]
           : wholeNumber('minutes', values.minutes, { min: 1, max: 300 }),
       shards,
-      known: [...now.known],
-      emphasis: { ...now.emphasis },
+      known: [...alreadyTracked(now.findings)],
+      emphasis: { ...emphasisFor(knownTargets(), now.changed) },
+      comparisons: [...comparisonsFor(profile, now, startedAt)],
     },
     now.saved.state
   );
@@ -161,6 +210,7 @@ export const planCommand: Command = async (args, surroundings) => {
     shards: JSON.stringify(
       Array.from({ length: shards }, (_, index) => index + 1)
     ),
+    compare: String(shards > 0 && input.comparisons.length > 0),
   });
   surroundings.summarize(planSummary(input, now));
   return 0;

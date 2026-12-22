@@ -17,6 +17,7 @@
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -26,5 +27,6 @@
     "typescript": "catalog:"
   },
   "category": "harness",
+  "gameRegistry": true,
   "language": "typescript"
 }

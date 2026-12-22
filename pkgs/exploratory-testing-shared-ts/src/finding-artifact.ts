@@ -91,7 +91,10 @@ function reportOf(
     target: target.id,
     title: target.title,
     domain: invariant?.domain ?? target.domain,
-    mechanisms: [...target.mechanisms],
+    mechanisms:
+      discovery.strategy === 'cross-fidelity'
+        ? [...target.mechanisms, 'cross-fidelity']
+        : [...target.mechanisms],
     simulation: target.simulation,
     sources: [...target.sources],
     invariant:

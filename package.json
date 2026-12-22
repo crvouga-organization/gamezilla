@@ -49,6 +49,7 @@
     "dev:harness": "bun run own -- turbo run @apps/harness-ts#dev --",
     "experience:coverage": "turbo run @pkgs/ui-quality-harness-ts#experience:coverage --ui=stream --log-prefix=none --",
     "exploratory": "bun run --silent libs/exploratory-operations-harness-ts/scripts/exploratory.ts",
+    "on-stack": "bun run --silent libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run --silent --cwd apps/product-ts scripts/run-on-stack.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",

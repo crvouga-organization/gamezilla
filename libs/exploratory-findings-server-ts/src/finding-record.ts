@@ -7,6 +7,7 @@ import {
   MECHANISMS,
   SEVERITIES,
 } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { COMPARISON_VERDICTS } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
 import * as z from 'zod';
 import { REPRODUCTIONS, RESOLUTIONS } from './finding-states';
 import type { PublishedFinding } from './published-finding';
@@ -38,6 +39,19 @@ const REPRODUCTION_ATTEMPT = z.object({
   by: z.string().max(200),
 });
 
+export const COMPARED_FINDING = z.object({
+  fingerprint: FINGERPRINT,
+  at: INSTANT,
+  sha: COMMIT,
+  fidelity: z.enum(FIDELITIES),
+  verdict: z.enum(COMPARISON_VERDICTS),
+  reason: z.string().max(4_000),
+  attempts: COUNT,
+  reproduced: COUNT,
+  judgement: CLASSIFICATION.pick({ finding: true, reasons: true }).nullable(),
+});
+export type ComparedFinding = z.infer<typeof COMPARED_FINDING>;
+
 const RECORD_FIELDS = z.object({
   schema: z.literal(RECORD_SCHEMA),
   version: z.literal(RECORD_VERSION),
@@ -61,6 +75,13 @@ const RECORD_FIELDS = z.object({
   }),
   reproduction: z.enum(REPRODUCTIONS),
   attempts: z.array(REPRODUCTION_ATTEMPT).max(ATTEMPT_LIMIT),
+  comparison: COMPARED_FINDING.pick({
+    at: true,
+    sha: true,
+    fidelity: true,
+    verdict: true,
+    reason: true,
+  }).nullable(),
   lastSeen: INSTANT,
   lastSha: COMMIT,
   occurrences: COUNT,
@@ -167,6 +188,7 @@ export function newRecord(finding: PublishedFinding): FindingRecord {
         by: provenance.campaign,
       },
     ],
+    comparison: null,
     lastSeen: provenance.at,
     lastSha: provenance.sha,
     occurrences: 1,

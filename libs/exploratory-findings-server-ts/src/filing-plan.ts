@@ -1,9 +1,10 @@
 import { SEVERITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import { LABELS, labelFor, labelsIn } from './finding-labels';
-import type { FindingRecord } from './finding-record';
+import type { ComparedFinding, FindingRecord } from './finding-record';
 import { newRecord } from './finding-record';
 import { withRecord } from './finding-status';
 import type { PublishedFinding } from './published-finding';
+import { withComparison } from './reclassify';
 import type { IssueChange, TrackedFinding } from './tracked-finding';
 import { classificationOf, resolutionOf } from './tracked-finding';
 
@@ -24,6 +25,7 @@ export type FilingRequest = {
   readonly run: ExplorationRun;
   readonly findings: readonly PublishedFinding[];
   readonly sightings: Readonly<Record<string, Sighting>>;
+  readonly comparisons: readonly ComparedFinding[];
   readonly tracked: readonly TrackedFinding[];
 };
 
@@ -49,6 +51,7 @@ export const MAX_NEW_PER_TARGET = 2;
 export const MAX_OPEN = 20;
 const REFRESH_MS = 6 * 3_600_000;
 const NOISE_RUNS = 2;
+const EXPLORATION = 'Exploratory Testing';
 
 function preferred(findings: readonly PublishedFinding[]): PublishedFinding[] {
   const groups = Map.groupBy(findings, ({ fingerprint }) => fingerprint);
@@ -92,7 +95,16 @@ function sightingOf(
   };
 }
 
-function seenAgain(record: FindingRecord, seen: Sighting): FindingRecord {
+function seenAgain(
+  request: FilingRequest,
+  record: FindingRecord
+): FindingRecord | null {
+  const seen = sightingOf(request, record);
+  if (
+    seen === null ||
+    Date.parse(seen.lastSeen) - Date.parse(record.lastSeen) < REFRESH_MS
+  )
+    return null;
   return {
     ...record,
     occurrences: Math.max(record.occurrences, seen.occurrences),
@@ -102,19 +114,41 @@ function seenAgain(record: FindingRecord, seen: Sighting): FindingRecord {
   };
 }
 
-function refreshes(request: FilingRequest): readonly IssueChange[] {
+function comparisonOf(
+  { comparisons }: FilingRequest,
+  { fingerprints, comparison }: FindingRecord
+): ComparedFinding | null {
+  return (
+    comparisons.find(
+      ({ fingerprint, at }) =>
+        fingerprints.includes(fingerprint) &&
+        (comparison === null || Date.parse(at) > Date.parse(comparison.at))
+    ) ?? null
+  );
+}
+
+function updates(request: FilingRequest): readonly IssueChange[] {
   return request.tracked.flatMap(({ issue, record }) => {
-    const seen = sightingOf(request, record);
-    if (issue.state !== 'open' || seen === null) return [];
-    const age = Date.parse(seen.lastSeen) - Date.parse(record.lastSeen);
-    if (age < REFRESH_MS) return [];
-    return [
-      {
-        number: issue.number,
-        why: 'seen again',
-        body: withRecord(issue.body, seenAgain(record, seen)),
-      },
-    ];
+    if (issue.state !== 'open') return [];
+    const seen = seenAgain(request, record);
+    const compared = comparisonOf(request, record);
+    if (compared !== null)
+      return [
+        withComparison(
+          { issue, record: seen ?? record },
+          compared,
+          EXPLORATION
+        ),
+      ];
+    return seen === null
+      ? []
+      : [
+          {
+            number: issue.number,
+            why: 'seen again',
+            body: withRecord(issue.body, seen),
+          },
+        ];
   });
 }
 
@@ -129,6 +163,7 @@ function reopening(
   const next: FindingRecord = {
     ...record,
     replay: fresh.replay ?? record.replay,
+    comparison: null,
     reproduction: fresh.reproduction,
     attempts: [...record.attempts, ...fresh.attempts],
     occurrences: record.occurrences + 1,
@@ -265,7 +300,7 @@ export function planFiling(request: FilingRequest): FilingPlan {
   const capped = withinCaps(request, fresh);
   return {
     create: capped.create,
-    change: [...reopened, ...refreshes(request)],
+    change: [...reopened, ...updates(request)],
     held: [...held, ...capped.held],
   };
 }

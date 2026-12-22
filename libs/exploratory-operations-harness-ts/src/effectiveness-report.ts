@@ -2,7 +2,12 @@ import type {
   FindingsEffectiveness,
   Hours,
 } from '@libs/exploratory-findings-server-ts/effectiveness';
+import {
+  LABELS,
+  labelFor,
+} from '@libs/exploratory-findings-server-ts/finding-labels';
 import type { ExplorationHistory } from '@libs/exploratory-testing-harness-ts/exploration-history';
+import { comparisonLine } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
 import type { Period } from '@libs/exploratory-testing-harness-ts/generation';
 import {
   count,
@@ -13,19 +18,29 @@ import {
 const DAYS_SHOWN = 7;
 const HOUR_MS = 3_600_000;
 
-const QUERIES = {
-  'All exploratory findings': 'label:source:exploratory-testing',
-  'Confirmed product bugs':
-    'label:source:exploratory-testing label:finding:product-bug',
-  'Product bugs fixed and verified on main':
-    'label:source:exploratory-testing label:finding:product-bug label:resolution:fixed',
-  'Waiting for a classification':
-    'label:source:exploratory-testing label:finding:unconfirmed is:open',
-  'False positives':
-    'label:source:exploratory-testing label:finding:false-positive',
-  'Came back after a fix':
-    'label:source:exploratory-testing label:exploratory:returned',
-} as const;
+const PRODUCT_BUG = labelFor('finding', 'product-bug');
+const LABEL_QUERIES: Readonly<Record<string, readonly string[]>> = {
+  'All exploratory findings': [],
+  'Confirmed product bugs': [PRODUCT_BUG],
+  'Product bugs fixed and verified on main': [
+    PRODUCT_BUG,
+    labelFor('resolution', 'fixed'),
+  ],
+  'Never classified': [labelFor('finding', 'unconfirmed')],
+  'False positives': [labelFor('finding', 'false-positive')],
+  'Found by comparing with a real stack': [
+    labelFor('exploratory', 'cross-fidelity'),
+  ],
+  'Came back after a fix': [LABELS.returned],
+};
+
+function query(labels: readonly string[]): string {
+  return [
+    'is:issue',
+    ...[LABELS.source, ...labels].map((label) => `label:"${label}"`),
+    `-label:"${LABELS.selfTest}"`,
+  ].join(' ');
+}
 
 function percent(share: number | null): string {
   return share === null
@@ -71,6 +86,14 @@ function volumes(history: ExplorationHistory | null): readonly string[] {
   );
 }
 
+function compared(history: ExplorationHistory | null): string {
+  const totals: Record<string, number> = {};
+  for (const { comparisons } of history?.recent ?? [])
+    for (const [verdict, amount] of Object.entries(comparisons))
+      totals[verdict] = (totals[verdict] ?? 0) + amount;
+  return comparisonLine(totals);
+}
+
 function findingLines(measured: FindingsEffectiveness): readonly string[] {
   const { productBugs, remediation, signal, byClassification } = measured;
   const kinds = Object.entries(byClassification)
@@ -99,12 +122,13 @@ export function effectivenessReport(
     '### What Exploratory Testing achieves',
     '',
     ...findingLines(measured),
+    compared(history),
     '',
     ...volumes(history),
     '',
-    ...Object.entries(QUERIES).map(
-      ([name, query]) =>
-        `- [${name}](https://github.com/${repository}/issues?q=${encodeURIComponent(`is:issue ${query}`)}): \`${query}\``
+    ...Object.entries(LABEL_QUERIES).map(
+      ([name, labels]) =>
+        `- [${name}](https://github.com/${repository}/issues?q=${encodeURIComponent(query(labels))}): \`${query(labels)}\``
     ),
     '',
   ].join('\n');

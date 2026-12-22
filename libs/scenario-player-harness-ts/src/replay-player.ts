@@ -4,12 +4,12 @@ import { writeFileSync } from 'node:fs';
 import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { refuseOutsideNetwork } from './outside-network';
+import { limitsWith } from './player-limits';
 import { playerRequest } from './player-process';
 import { replayed } from './replay-report';
 import type { Replayed } from './replay-request';
 import { readReplayRequest } from './replay-request';
 
-const STALL_MS = 120_000;
 const NO_TIMEOUT = 0x7fffffff;
 
 test(
@@ -20,12 +20,7 @@ test(
     const targets = await scenarioGroup(group).load();
     const results: Replayed[] = [];
     for (const requested of replays)
-      results.push(
-        await replayed(requested, targets, {
-          timers: wallTimers,
-          stallMs: STALL_MS,
-        })
-      );
+      results.push(await replayed(requested, targets, limitsWith(wallTimers)));
     writeFileSync(out, JSON.stringify(results));
   },
   NO_TIMEOUT

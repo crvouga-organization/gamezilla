@@ -2,12 +2,9 @@ import type {
   ScenarioOutcome,
   TimelineEntry,
 } from '@pkgs/deterministic-scenario-shared-ts/outcome';
-import type {
-  Scenario,
-  ScenarioStep,
-} from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import {
-  branchesOf,
+  commandsOf,
   TOGETHER,
 } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import type {
@@ -95,10 +92,6 @@ export function keepingSteps(
   return [{ ...plain, decisions: moved }, plain];
 }
 
-function branches(step: ScenarioStep): readonly ScenarioStep[] {
-  return step.action === TOGETHER ? branchesOf(step.args) : [step];
-}
-
 export function withoutOverlap(scenario: Scenario): readonly Scenario[] {
   const { steps } = scenario;
   const overlapping = steps.flatMap(({ action }, at) =>
@@ -106,11 +99,11 @@ export function withoutOverlap(scenario: Scenario): readonly Scenario[] {
   );
   if (overlapping.length === 0) return [];
   return [
-    { ...scenario, steps: steps.flatMap(branches) },
+    { ...scenario, steps: steps.flatMap(commandsOf) },
     ...overlapping.map((only) => ({
       ...scenario,
       steps: steps.flatMap((step, at) =>
-        at === only ? branches(step) : [step]
+        at === only ? commandsOf(step) : [step]
       ),
     })),
   ];

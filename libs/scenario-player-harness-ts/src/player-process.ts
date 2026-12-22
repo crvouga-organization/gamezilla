@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import { playerEnvironment, requestedPath } from './plain-environment';
 
 export type Player = {
@@ -16,6 +17,7 @@ export type PlayerStart = {
   readonly request: unknown;
   readonly folder: string;
   readonly name: string;
+  readonly fidelity?: Fidelity;
 };
 
 export function startPlayer({
@@ -24,6 +26,7 @@ export function startPlayer({
   request,
   folder,
   name,
+  fidelity = 'in-process',
 }: PlayerStart): Player {
   mkdirSync(folder, { recursive: true });
   const requestFile = join(folder, `${name}.request.json`);
@@ -44,7 +47,7 @@ export function startPlayer({
       entry,
     ],
     cwd: dirname(entry),
-    env: playerEnvironment(requestFile),
+    env: playerEnvironment(requestFile, fidelity),
     stdin: 'ignore',
     stdout: log,
     stderr: log,

@@ -11,9 +11,15 @@ import type { ShardReport } from '@libs/exploratory-testing-harness-ts/explorati
 import { readShardReport } from '@libs/exploratory-testing-harness-ts/exploration-report';
 import type { Sightings } from '@libs/exploratory-testing-harness-ts/exploration-state';
 import { mergeGeneration } from '@libs/exploratory-testing-harness-ts/exploration-state';
+import type { ComparisonReport } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
+import {
+  readComparisonReport,
+  verdictCounts,
+} from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
 import { generationSummary } from '@libs/exploratory-testing-harness-ts/generation-summary';
 import {
   readJsonFile,
+  readJsonIfPresent,
   writeJsonFile,
 } from '@libs/exploratory-testing-harness-ts/json-files';
 import type { Command } from './command';
@@ -56,8 +62,15 @@ export function findingsFile(
     readonly startedAt: string;
     readonly url: string;
   },
-  sightings: Sightings,
-  findings: readonly unknown[]
+  {
+    sightings,
+    findings,
+    compared,
+  }: {
+    readonly sightings: Sightings;
+    readonly findings: readonly unknown[];
+    readonly compared: ComparisonReport | null;
+  }
 ): unknown {
   return {
     schema: FINDINGS_SCHEMA,
@@ -67,7 +80,30 @@ export function findingsFile(
       Object.entries(sightings).slice(0, MAX_SIGHTINGS)
     ),
     findings: findings.slice(0, MAX_FINDINGS),
+    comparisons: (compared?.comparisons ?? []).flatMap(
+      ({ fingerprint, verdict, reason, attempts, reproduced, judgement }) =>
+        fingerprint === null
+          ? []
+          : [
+              {
+                fingerprint,
+                fidelity: compared?.fidelity,
+                sha: compared?.sha,
+                at: compared?.endedAt,
+                verdict,
+                reason,
+                attempts,
+                reproduced,
+                judgement,
+              },
+            ]
+    ),
   };
+}
+
+function comparisonIn(path: string): ComparisonReport | null {
+  const report = path === '' ? null : readJsonIfPresent(path);
+  return report === null ? null : readComparisonReport(report);
 }
 
 export const mergeCommand: Command = async (args, surroundings) => {
@@ -76,6 +112,7 @@ export const mergeCommand: Command = async (args, surroundings) => {
     options: {
       input: { type: 'string' },
       state: { type: 'string', default: '' },
+      comparison: { type: 'string', default: '' },
       shards: { type: 'string' },
       out: { type: 'string' },
     },
@@ -89,6 +126,7 @@ export const mergeCommand: Command = async (args, surroundings) => {
     values.state !== '' && existsSync(values.state)
       ? stateFrom(values.state).state
       : null;
+  const compared = comparisonIn(values.comparison);
   const run = {
     campaign: input.campaign,
     profile: input.profile,
@@ -97,20 +135,29 @@ export const mergeCommand: Command = async (args, surroundings) => {
     endedAt: new Date(surroundings.clock.now()).toISOString(),
     url: surroundings.workflow.url,
     lostRunners: Math.max(0, input.shards - shards.length),
+    comparisons: verdictCounts(compared?.comparisons ?? []),
   };
   const { state, generation, findings } = mergeGeneration(
     previous,
     shards,
     run
   );
+  const differences = (compared?.comparisons ?? []).flatMap(({ finding }) =>
+    finding === null || finding === undefined ? [] : [finding]
+  );
+  const found = [...findings, ...differences];
   writeJsonFile(join(out, STATE_FILE), state);
   writeJsonFile(join(out, GENERATION_FILE), generation);
   writeJsonFile(
     join(out, FINDINGS_FILE),
-    findingsFile(run, state.sightings, findings)
+    findingsFile(run, {
+      sightings: state.sightings,
+      findings: found,
+      compared,
+    })
   );
   surroundings.summarize(generationSummary(generation, shards));
   for (const problem of unreadable) surroundings.print(problem);
-  surroundings.output({ findings: String(findings.length) });
+  surroundings.output({ findings: String(found.length) });
   return 0;
 };

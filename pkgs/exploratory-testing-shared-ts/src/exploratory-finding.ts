@@ -9,7 +9,7 @@ import type { Confirmation } from './confirm';
 import type { ExplorationStrategy } from './strategies';
 
 export type Discovery = {
-  readonly strategy: ExplorationStrategy;
+  readonly strategy: ExplorationStrategy | 'cross-fidelity';
   readonly seed: number;
   readonly replayPath: string | null;
   readonly shrinks: number;

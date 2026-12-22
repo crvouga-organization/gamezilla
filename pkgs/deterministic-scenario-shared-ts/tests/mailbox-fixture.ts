@@ -1,6 +1,12 @@
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type {
+  SystemDefinition,
+  SystemInvariant,
+} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type {
+  FidelityGaps,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -14,6 +20,7 @@ export type Trouble =
   | 'picks-nobody'
   | 'leaves-the-light-on'
   | 'cannot-close'
+  | 'squeaks-when-closing'
   | 'drops-long-letters';
 
 export type Mailbox = {
@@ -119,6 +126,7 @@ function openMailbox(session: Session, trouble: Trouble | null): Mailbox {
   session.onDispose(() => {
     if (trouble === 'cannot-close') throw new Error('the lid will not shut');
     mailbox.lightOn = trouble === 'leaves-the-light-on';
+    if (trouble === 'squeaks-when-closing') throw new RangeError('it squeaks');
   });
   session.network.register('office', () => undefined);
   for (const person of PEOPLE)
@@ -144,11 +152,11 @@ export const mailboxSystem = (trouble: Trouble | null) =>
     properties: [nothingInvented],
   });
 
-export function mailboxTarget(
+function mailboxDefinition(
   trouble: Trouble | null,
-  whileSettling: () => Promise<void> = () => Promise.resolve()
-): ScenarioTarget {
-  return systemTarget<Mailbox>({
+  whileSettling: () => Promise<void>
+): SystemDefinition<Mailbox> {
+  return {
     id: `test/mailbox@${trouble ?? 'sound'}`,
     title: 'A mailbox',
     domain: 'realtime',
@@ -166,5 +174,28 @@ export function mailboxTarget(
     },
     elapse: { minMs: 1, maxMs: 100 },
     maxSteps: 10,
+  };
+}
+
+export function mailboxTarget(
+  trouble: Trouble | null,
+  whileSettling: () => Promise<void> = () => Promise.resolve()
+): ScenarioTarget {
+  return systemTarget(mailboxDefinition(trouble, whileSettling));
+}
+
+export const STREET_GAPS: FidelityGaps = {
+  actions: { shut: 'only the postman has a key' },
+  observations: { 'mailbox.light-goes-out': 'the light is inside' },
+  noise: { RangeError: 'a busy street jams the lid' },
+  network: 'the post is real',
+  time: 'a day lasts a day',
+};
+
+export function mailboxInTheStreet(trouble: Trouble | null): ScenarioTarget {
+  return systemTarget({
+    ...mailboxDefinition(trouble, () => Promise.resolve()),
+    runtimes: { 'in-process': 'virtual', localhost: 'virtual' },
+    gaps: { localhost: STREET_GAPS },
   });
 }

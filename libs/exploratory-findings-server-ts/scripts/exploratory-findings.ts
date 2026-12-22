@@ -17,42 +17,49 @@ import {
 const USAGE = `Publishes exploratory findings as GitHub issues. Needs GITHUB_REPOSITORY and a token that may write issues.
 
   exploratory-findings.ts file <findings.json> [--self-test]
-  exploratory-findings.ts resolve <evidence.json>
+  exploratory-findings.ts resolve <evidence.json>…
 `;
 
 type Request = {
-  readonly command: 'file' | 'resolve';
-  readonly path: string;
-  readonly selfTest: boolean;
   readonly repository: string;
-};
+} & (
+  | {
+      readonly command: 'file';
+      readonly path: string;
+      readonly selfTest: boolean;
+    }
+  | { readonly command: 'resolve'; readonly paths: readonly string[] }
+);
 
 function readRequest(): Request {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: { 'self-test': { type: 'boolean', default: false } },
   });
-  const [command, path] = positionals;
+  const [command, ...paths] = positionals;
+  const [path] = paths;
   const repository = process.env['GITHUB_REPOSITORY'];
-  if (
-    (command !== 'file' && command !== 'resolve') ||
-    path === undefined ||
-    repository === undefined
-  )
-    throw new Error(USAGE);
+  if (path === undefined || repository === undefined) throw new Error(USAGE);
+  if (command === 'resolve') return { command, paths, repository };
+  if (command !== 'file' || paths.length > 1) throw new Error(USAGE);
   return { command, path, selfTest: values['self-test'], repository };
+}
+
+function contentOf(path: string): unknown {
+  return JSON.parse(readFileSync(path, 'utf8'));
 }
 
 async function publish(request: Request): Promise<string> {
   const access = ghAccess(request.repository);
   const tracker = githubIssueTracker(access);
-  const content: unknown = JSON.parse(readFileSync(request.path, 'utf8'));
   const labels = await ensureLabels(access, EXPLORATORY_LABELS);
-  if (request.command === 'resolve')
-    return resolutionSummary(
-      await resolveFindings(tracker, readEvidenceFile(content))
-    );
-  const file = readFindingsFile(content);
+  if (request.command === 'resolve') {
+    const summaries: string[] = [];
+    for (const file of request.paths.map(contentOf).map(readEvidenceFile))
+      summaries.push(resolutionSummary(await resolveFindings(tracker, file)));
+    return summaries.join('\n');
+  }
+  const file = readFindingsFile(contentOf(request.path));
   return filingSummary(
     await fileFindings(tracker, {
       file,

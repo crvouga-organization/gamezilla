@@ -1,4 +1,7 @@
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type {
+  InvariantSpec,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
 import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
 
 export type CatalogFacts = {
@@ -27,7 +30,29 @@ function conflictingInvariants(
   );
 }
 
-export function brokenReferences({
+const NAMED_FILE =
+  /(?:[\w.-]+\/)*[\w.-]+\.(?:feature|qnt|dmn|ya?ml|tsx?|sql|md|json)\b/g;
+
+export function filesNamedIn(basis: string): readonly string[] {
+  const named = basis.match(NAMED_FILE) ?? [];
+  const first = named[0] ?? '';
+  const folder = first.slice(0, first.lastIndexOf('/') + 1);
+  return named.map((path) => (path.includes('/') ? path : `${folder}${path}`));
+}
+
+function basisProblems(
+  { id, basis }: Pick<InvariantSpec, 'id' | 'basis'>,
+  exists: CatalogFacts['exists']
+): readonly string[] {
+  const named = filesNamedIn(basis);
+  return named.length === 0
+    ? [`${id} names no file that states it, only "${basis}"`]
+    : named
+        .filter((path) => !exists(path))
+        .map((path) => `${id} rests on ${path}, which does not exist`);
+}
+
+function brokenReferences({
   targets,
   exists,
 }: CatalogFacts): readonly string[] {
@@ -35,11 +60,7 @@ export function brokenReferences({
     ...sources
       .filter((source) => !exists(source))
       .map((source) => `${id} exercises ${source}, which does not exist`),
-    ...invariants
-      .filter(({ basis }) => !exists(basis))
-      .map(
-        (claim) => `${claim.id} rests on ${claim.basis}, which does not exist`
-      ),
+    ...invariants.flatMap((invariant) => basisProblems(invariant, exists)),
   ]);
   return [...new Set(missing)];
 }

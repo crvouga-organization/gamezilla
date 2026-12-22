@@ -8,6 +8,7 @@ import {
   readCorpusEntries,
 } from './exploration-report';
 import type { ExplorationState } from './exploration-state';
+import { PLANNED_COMPARISON } from './fidelity-comparisons';
 
 export const INPUT_SCHEMA = 'gamezilla.exploration-input';
 export const INPUT_VERSION = 1;
@@ -23,6 +24,7 @@ const INPUT = z.object({
   shards: z.int().min(0),
   known: z.array(z.string()),
   emphasis: AMOUNTS,
+  comparisons: z.array(PLANNED_COMPARISON),
   corpus: z.array(z.unknown()),
   coverage: z.record(z.string(), AMOUNTS),
   candidates: z.array(z.unknown()),
@@ -64,6 +66,7 @@ export type PlannedExploration = Pick<
   | 'shards'
   | 'known'
   | 'emphasis'
+  | 'comparisons'
 >;
 
 export function explorationInput(

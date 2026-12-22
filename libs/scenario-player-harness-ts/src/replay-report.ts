@@ -1,3 +1,7 @@
+import {
+  doubtAbout,
+  missingAt,
+} from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
 import type {
   ScenarioOutcome,
   TimelineEntry,
@@ -7,10 +11,8 @@ import {
   readReplay,
   replayScenario,
 } from '@pkgs/deterministic-scenario-shared-ts/replay';
-import type {
-  ExecutionLimits,
-  ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import type { LimitsAt } from './player-limits';
 import type {
   Replayed,
   ReplayVerdict,
@@ -19,12 +21,21 @@ import type {
 
 type Verdict = { readonly verdict: ReplayVerdict; readonly detail: string };
 
-function judge({ failure }: ScenarioOutcome, recorded: string | null): Verdict {
+function judge(
+  target: ScenarioTarget,
+  outcome: ScenarioOutcome,
+  recorded: string | null
+): Verdict {
+  const { failure } = outcome;
   if (failure === null)
     return { verdict: 'passes', detail: 'every invariant held' };
   const detail = `${failure.invariant ?? failure.kind}: ${failure.message}`;
+  if (failure.fingerprint === recorded)
+    return { verdict: 'fails-as-recorded', detail };
+  const doubt = doubtAbout(target, outcome);
+  if (doubt !== null) return { verdict: 'inconclusive', detail: doubt };
   if (failure.kind === 'generator') return { verdict: 'incompatible', detail };
-  return recorded === null || failure.fingerprint === recorded
+  return recorded === null
     ? { verdict: 'fails-as-recorded', detail }
     : { verdict: 'fails-differently', detail };
 }
@@ -70,7 +81,7 @@ function notPlayed(key: string, verdict: Verdict): Replayed {
 export async function replayed(
   { key, replay, fidelity }: RequestedReplay,
   targets: readonly ScenarioTarget[],
-  limits: ExecutionLimits | null
+  limitsAt: LimitsAt
 ): Promise<Replayed> {
   try {
     const { scenario, fingerprint } = readReplay(replay);
@@ -78,19 +89,20 @@ export async function replayed(
     if (target === undefined)
       throw new IncompatibleReplay(`no target is named ${scenario.target}`);
     const at = fidelity ?? scenario.fidelity;
-    if (!target.fidelities.includes(at))
+    const missing = missingAt(target, scenario, at);
+    if (missing.length > 0)
       return notPlayed(key, {
         verdict: 'unsupported',
-        detail: `${target.id} does not run ${at}; it runs ${target.fidelities.join(', ')}`,
+        detail: missing.join('; '),
       });
     const outcome = await replayScenario(
       target,
       at === scenario.fidelity
         ? scenario
         : { ...scenario, fidelity: at, decisions: null },
-      limits
+      limitsAt(at)
     );
-    const verdict = judge(outcome, fingerprint);
+    const verdict = judge(target, outcome, fingerprint);
     return {
       key,
       ...verdict,

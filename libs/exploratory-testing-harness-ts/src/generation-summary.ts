@@ -3,6 +3,7 @@ import type {
   ShardReport,
   TargetReport,
 } from './exploration-report';
+import { comparisonLine } from './fidelity-comparisons';
 import type { Generation } from './generation';
 import { COVERAGE_KINDS } from './generation';
 
@@ -100,6 +101,9 @@ export function generationSummary(
     coverageLine(generation),
     `- New since the last generation: ${count(volume.novel)} behaviours, ${count(volume.discovered)} failures; ${count(volume.recurrences)} times a known failure came back`,
     `- Replayed ${count(volume.determinismAudits)} scenarios to check that they repeat exactly`,
+    ...(Object.keys(generation.comparisons).length === 0
+      ? []
+      : [comparisonLine(generation.comparisons)]),
     `- Lanes: ${ends}${generation.yielded === 0 ? '' : `; ${String(generation.yielded)} runners stopped early to make room for other work`}`,
     ...generation.problems.map((problem) => `- Problem: ${problem}`),
     '',

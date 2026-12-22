@@ -40,6 +40,7 @@ export function generation(
       determinismAudits: 40,
     },
     coverage: {},
+    comparisons: number % 10 === 0 ? { agrees: 8, inconclusive: 3 } : {},
     problems: [],
     ...changes,
   };
@@ -97,6 +98,7 @@ const RECORD: FindingRecord = {
   },
   reproduction: 'confirmed',
   attempts: [],
+  comparison: null,
   lastSeen: hoursAgo(1),
   lastSha: SHA,
   occurrences: 3,
@@ -142,6 +144,8 @@ export const HEALTHY: HealthFacts = {
       group: 'services',
       sources: ['pkgs/purse-shared-ts'],
       invariants: ['purse.keeps-coins'],
+      fidelities: ['in-process', 'localhost'],
+      gaps: {},
     },
   ],
   exploration: [

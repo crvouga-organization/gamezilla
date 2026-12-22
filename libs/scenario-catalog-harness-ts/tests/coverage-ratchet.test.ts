@@ -10,7 +10,11 @@ import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-c
 import type { Retirement } from '../src/coverage-ratchet';
 import { coverageLosses, readRetirements } from '../src/coverage-ratchet';
 import type { GroupCatalog } from '../src/group-catalog';
-import { groupCatalog, readGroupCatalog } from '../src/group-catalog';
+import {
+  groupCatalog,
+  readEarlierCatalog,
+  readGroupCatalog,
+} from '../src/group-catalog';
 import { diceTarget } from './dice-target';
 
 const RESTART = {
@@ -22,10 +26,19 @@ const RESTART = {
 
 const FULL: ScenarioTarget = {
   ...diceTarget(6),
+  fidelities: ['in-process', 'localhost'],
   actions: [
     { name: 'roll', fault: null, overlaps: false },
     { name: 'restart', fault: RESTART, overlaps: false },
   ],
+};
+
+const NO_GAPS = {
+  actions: {},
+  observations: {},
+  noise: {},
+  network: null,
+  time: null,
 };
 
 function sevenWasRolled(shown = 7): RegressionCase {
@@ -128,6 +141,57 @@ describe('coverage cannot shrink unnoticed', () => {
       'invariant dice.in-range',
     ]);
   });
+});
+
+describe('what runs on a real stack cannot shrink unnoticed either', () => {
+  test.each<[string, GroupCatalog, readonly string[]]>([
+    [
+      'a fidelity',
+      catalog({ fidelities: ['in-process'] }),
+      [
+        'target test/dice runs localhost',
+        'target test/dice performs restart localhost',
+        'target test/dice injects restart localhost',
+        'target test/dice performs roll localhost',
+        'target test/dice checks dice.in-range localhost',
+      ],
+    ],
+    [
+      'a command that no longer runs on the real stack',
+      catalog({
+        gaps: {
+          localhost: { ...NO_GAPS, actions: { roll: 'it never lands there' } },
+        },
+      }),
+      ['target test/dice performs roll localhost'],
+    ],
+    [
+      'an invariant that is no longer seen on the real stack',
+      catalog({
+        gaps: {
+          localhost: {
+            ...NO_GAPS,
+            observations: { 'dice.in-range': 'the die is out of sight' },
+          },
+        },
+      }),
+      ['target test/dice checks dice.in-range localhost'],
+    ],
+  ])('losing %s is reported', (_what, after, expected) => {
+    expect(losses([after])).toEqual([...expected]);
+  });
+});
+
+test('a catalog written before a field existed can still be compared', () => {
+  const { gaps: _gaps, ...older } = JSON.parse(JSON.stringify(catalog()))
+    .targets['test/dice'];
+  const before = readEarlierCatalog({
+    ...catalog(),
+    targets: { 'test/dice': older },
+    somethingElse: 1,
+  });
+  expect(coverageLosses([before], [catalog()], [])).toEqual([]);
+  expect(coverageLosses([before], [], [])).toContain('target test/dice');
 });
 
 test('a retirement with a reason and evidence is accepted', () => {

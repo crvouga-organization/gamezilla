@@ -96,6 +96,7 @@ export function regressionCorpusProblems(
   const invariants = new Set(
     targets.flatMap((target) => target.invariants.map(({ id }) => id))
   );
+  const runs = new Map(targets.map(({ id, fidelities }) => [id, fidelities]));
   return [
     ...repeated(corpus, ({ id }) => id, 'id'),
     ...repeated(active, ({ replay }) => replay.fingerprint, 'fingerprint'),
@@ -113,6 +114,13 @@ export function regressionCorpusProblems(
       invariant === null || invariants.has(invariant)
         ? []
         : [`${id} protects ${invariant}, which no target declares`]
+    ),
+    ...active.flatMap(({ id, replay: { scenario } }) =>
+      runs.get(scenario.target)?.includes(scenario.fidelity) === false
+        ? [
+            `${id} was recorded ${scenario.fidelity}, where ${scenario.target} does not run any more`,
+          ]
+        : []
     ),
   ];
 }

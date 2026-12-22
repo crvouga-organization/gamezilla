@@ -6,7 +6,9 @@ import {
 } from '@libs/exploratory-findings-server-ts/tracked-finding';
 import type { KnownTarget } from '@libs/exploratory-testing-harness-ts/catalog-targets';
 import type { ExplorationState } from '@libs/exploratory-testing-harness-ts/exploration-state';
+import { COMPARED_AT } from '@libs/exploratory-testing-harness-ts/fidelity-comparisons';
 import type { Generation } from '@libs/exploratory-testing-harness-ts/generation';
+import type { ComparisonVerdict } from '@pkgs/exploratory-testing-shared-ts/compare-fidelities';
 import type { WorkflowRun } from './workflow-runs';
 import { isActive } from './workflow-runs';
 
@@ -39,6 +41,8 @@ const LIMITS = {
   throughputShare: 0.3,
   comparableGenerations: 5,
   coverageHours: 24,
+  comparisonHours: 48,
+  inconclusiveShare: 0.8,
   unfiledRuns: 12,
   unconfirmedHours: 72,
   unverifiedHours: 24,
@@ -208,6 +212,38 @@ function coverage(
   ];
 }
 
+const CONCLUSIVE: readonly ComparisonVerdict[] = [
+  'agrees',
+  'reproduced',
+  'differs',
+];
+
+function comparisons(
+  { targets, now }: HealthFacts,
+  recent: readonly Generation[]
+): readonly Signal[] {
+  if (!targets.some(({ fidelities }) => fidelities.includes(COMPARED_AT)))
+    return [];
+  const lately = recent.filter(
+    ({ endedAt }) => hoursSince(endedAt, now) <= LIMITS.comparisonHours
+  );
+  const count = (verdicts: readonly ComparisonVerdict[]): number =>
+    lately
+      .flatMap((one) => verdicts.map((verdict) => one.comparisons[verdict]))
+      .reduce((sum: number, amount) => sum + (amount ?? 0), 0);
+  const conclusive = count(CONCLUSIVE);
+  const played = conclusive + count(['inconclusive']);
+  return [
+    {
+      name: 'The simulation is compared with a real stack',
+      healthy:
+        conclusive > 0 &&
+        played - conclusive <= played * LIMITS.inconclusiveShare,
+      detail: `${String(conclusive)} of ${String(played)} comparisons in ${String(LIMITS.comparisonHours)} h gave an answer`,
+    },
+  ];
+}
+
 function overdue(
   name: string,
   findings: readonly TrackedFinding[],
@@ -332,9 +368,12 @@ export function healthSignals(facts: HealthFacts): readonly Signal[] {
     throughput(recent),
     filing(facts, state),
   ];
-  return age < LIMITS.settlingHours
-    ? [...always, ...measured]
-    : [...always, ...measured, ...coverage(facts, state, recent)];
+  return [
+    ...always,
+    ...measured,
+    ...(age < LIMITS.settlingHours ? [] : coverage(facts, state, recent)),
+    ...(age < LIMITS.comparisonHours ? [] : comparisons(facts, recent)),
+  ];
 }
 
 export function shouldRestart(
