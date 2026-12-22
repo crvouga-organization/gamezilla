@@ -8,27 +8,48 @@ The leading connect the dots path puzzle app, with packs by board size, move bas
 
 Relevance 5, quality 5, popularity 5, innovation 3 (1 to 5). The product that defines how Numberlink feels on a phone.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
 - A second goal of one move per flow turns every solved level into something to perfect, recorded as a star in the grid.
 - Live flows, moves and pipe percentage plus cell tinting make remaining work obvious.
 - Very large library organised into packs with solved counts, on an edge to edge phone board.
+- Drawing rules are adjustable: cutting existing flows and running one stroke through several pairs are separate switches.
+- The daily set, its star and the streak sit at the top of the same list as every other pack.
 
 ## Weaknesses
 
 - Banner advertising shares the screen with the completion celebration.
 - Hints are a metered, purchasable count.
 - Colour is the primary identity of a pair unless labels are switched on.
+- Progress syncing is described only for the Apple Arcade edition, not the free one.
 
 ## Not known
 
 #### flow-free.gap.drawing-behaviour
 
-**How crossing cuts, backtracking, gaps and the daily and Time Trial screens behave** native-app-only
+**How drawing feels in use and what the daily and Time Trial screens look like** native-app-only
 
-Only store apps exist and no web build was found, so drawing tolerance is known from the publisher statement alone.
+Cutting, linking and labels are known from version notes and the store text; backtracking, near misses and the Time Trial screen were not seen.
+
+#### flow-free.gap.social
+
+**Friends, profiles, chat and other social features** native-app-only
+
+The main menu screenshot shows no social entry and the documents name only Game Center achievements, but the app itself was not opened, so absence is not established.
+
+#### flow-free.gap.inside-app
+
+**First launch, teaching, records and robustness inside the app** native-app-only
+
+No web build exists and neither the owner captures, the store screenshots, version notes nor Google Play page show these moments.
+
+#### flow-free.gap.daily-rules
+
+**Rules of the daily set: reset time, missed days, calendar and reminders** native-app-only
+
+The listing only promises new puzzles every day, and no official help page explains the streak. Player reviews mention lost days but not the rule.
 
 ## Observations
 
@@ -78,13 +99,11 @@ Evidence: [flow-free.owner.play-puzzle-2](../rivals/FLOW_FREE.md#flow-freeownerp
 
 #### flow-free.path-drawing-tolerance.numberlink
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The publisher states that pipes break when they cross or overlap, so a new path cuts an older one instead of being refused.
+By default a new path cuts any path it crosses. Since version 4.7 settings can switch cutting off so finished flows cannot be broken, and a linking switch lets one stroke run on through successive pairs without lifting the finger.
 
-**Limits.** Cutting, backtracking and gap filling behaviour could not be tried: there is no web build.
-
-Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
+Evidence: [flow-free.store.version-notes](../rivals/FLOW_FREE.md#flow-freestoreversion-notes), [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
 
 #### flow-free.board-direct-manipulation
 
@@ -116,11 +135,11 @@ Evidence: [flow-free.owner.play-puzzle-1](../rivals/FLOW_FREE.md#flow-freeownerp
 
 #### flow-free.daily-puzzle
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The publisher states that new daily puzzles appear every day.
+Daily Puzzles is the first row of the level list, shown as a set of six with its own solved count, star and a line announcing new puzzles. The publisher says new ones appear every day.
 
-Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
+Evidence: [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4), [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
 
 #### flow-free.puzzle-modes.numberlink
 
@@ -140,11 +159,11 @@ Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting
 
 #### flow-free.colour-independence
 
-partial · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The publisher states that labels are available for players with colour vision impairment; the owner captures, taken without them, tell pairs apart by colour alone.
+Letter labels can be switched on for players with colour vision impairment, and the developer declares support for differentiating without colour. They are off by default: every screenshot tells pairs apart by colour alone.
 
-Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting), [flow-free.owner.play-puzzle-1](../rivals/FLOW_FREE.md#flow-freeownerplay-puzzle-1)
+Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting), [flow-free.store.accessibility](../rivals/FLOW_FREE.md#flow-freestoreaccessibility), [flow-free.store.526641427.screen-1](../rivals/FLOW_FREE.md#flow-freestore526641427screen-1), [flow-free.owner.play-puzzle-1](../rivals/FLOW_FREE.md#flow-freeownerplay-puzzle-1)
 
 #### flow-free.ad-interruption
 
@@ -168,11 +187,11 @@ Evidence: [flow-free.store.purchases](../rivals/FLOW_FREE.md#flow-freestorepurch
 
 #### flow-free.paywall-timing
 
-available · interpretation, reported · not rated · observed 2026-12-21 · review by 2027-01-13
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
 
-Play starts free with no gate; money is asked for through extra packs, hint refills and advertisement removal.
+Packs for sale sit in the same level list as free ones, marked only by a padlock (9x9 and 10x10 Mania in the store screenshot), so the ask comes when a player chooses a locked pack rather than on a timer. Hint refills and advertisement removal are the other prompts.
 
-Evidence: [flow-free.store.purchases](../rivals/FLOW_FREE.md#flow-freestorepurchases), [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
+Evidence: [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4), [flow-free.store.purchases](../rivals/FLOW_FREE.md#flow-freestorepurchases), [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
 
 #### flow-free.board-appearance
 
@@ -184,11 +203,11 @@ Evidence: [flow-free.store.purchases](../rivals/FLOW_FREE.md#flow-freestorepurch
 
 #### flow-free.sound-and-haptics
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The publisher lists sound effects; a settings gear is present on every level.
+Sound effects are listed, and version 4.7 added haptic taps as each flow is completed, with the control for them on the game settings page.
 
-Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
+Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting), [flow-free.store.version-notes](../rivals/FLOW_FREE.md#flow-freestoreversion-notes)
 
 #### flow-free.phone-layout
 
@@ -202,11 +221,11 @@ Evidence: [flow-free.owner.play-puzzle-1](../rivals/FLOW_FREE.md#flow-freeownerp
 
 #### flow-free.native-app
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-Store builds exist for Apple, Android, Amazon and Windows devices, with an Apple Arcade edition; no web build is offered.
+Store builds exist for iPhone, iPad, Android, Amazon and Windows devices, and the iOS build also runs on Apple silicon Macs. An Apple Arcade edition and Play Pass remove advertising; no web build is offered.
 
-Evidence: [flow-free.site.page](../rivals/FLOW_FREE.md#flow-freesitepage)
+Evidence: [flow-free.site.page](../rivals/FLOW_FREE.md#flow-freesitepage), [flow-free.store.accessibility](../rivals/FLOW_FREE.md#flow-freestoreaccessibility), [flow-free.play.listing](../rivals/FLOW_FREE.md#flow-freeplaylisting)
 
 #### flow-free.shareable-result
 
@@ -217,6 +236,128 @@ The perfect solve dialog offers a share button under next level.
 **Limits.** What the share sheet contains was not observed.
 
 Evidence: [flow-free.owner.endgame-modal-1](../rivals/FLOW_FREE.md#flow-freeownerendgame-modal-1)
+
+#### flow-free.streaks
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A day streak for the daily set is written directly under the Daily Puzzles row in the level list (2 day streak in the store screenshot), beside the notice that new puzzles are ready.
+
+Evidence: [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4)
+
+#### flow-free.primary-navigation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The main menu is a plain text list of five entries: free play, time trial, store, settings and more games. Inside a level, a back arrow, a settings gear, restart between two arrows and the hint count are always visible.
+
+Evidence: [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.store.526641427.screen-1](../rivals/FLOW_FREE.md#flow-freestore526641427screen-1)
+
+#### flow-free.game-catalog
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The app holds one game. More games on the main menu leads to the sister titles, and the level list includes 150-level samplers of the warps, hexes and bridges games, so players try another rule set before downloading it.
+
+Evidence: [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4)
+
+#### flow-free.guest-play
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The main menu goes straight to free play and time trial with no sign-in entry, and the privacy policy says contact details are collected only from newsletter sign-ups and support requests.
+
+Evidence: [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.site.privacy](../rivals/FLOW_FREE.md#flow-freesiteprivacy)
+
+#### flow-free.sign-in-methods
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No account is mentioned in the main menu, the store description or the publisher privacy policy; Game Center is the only identity named.
+
+Evidence: [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.site.privacy](../rivals/FLOW_FREE.md#flow-freesiteprivacy), [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
+
+#### flow-free.time-to-first-move
+
+available · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+
+From the main menu the visible path is free play, a pack, then a level tile, so a first move is about three taps away and asks for no preference on the way.
+
+Evidence: [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4), [flow-free.owner.choose-puzzle-1](../rivals/FLOW_FREE.md#flow-freeownerchoose-puzzle-1)
+
+#### flow-free.cross-device-sync
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+For the Apple Arcade edition the policy says players may opt in to iCloud syncing of progress across devices. It names no sync for the free advertising supported edition.
+
+Evidence: [flow-free.site.privacy](../rivals/FLOW_FREE.md#flow-freesiteprivacy)
+
+#### flow-free.move-confirmation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Accidental damage to finished paths is handled by a setting: with flow cutting off, drawing cannot break an existing flow. Undo was also reworked in version 3.2 to make mistakes easier to correct.
+
+Evidence: [flow-free.store.version-notes](../rivals/FLOW_FREE.md#flow-freestoreversion-notes)
+
+#### flow-free.reduced-motion
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A low animations option has been in the settings menu since version 3.1. Without it, boards swing in perspective between levels, as one store screenshot shows.
+
+Evidence: [flow-free.store.version-notes](../rivals/FLOW_FREE.md#flow-freestoreversion-notes), [flow-free.store.526641427.screen-5](../rivals/FLOW_FREE.md#flow-freestore526641427screen-5)
+
+#### flow-free.dark-appearance
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The whole interface is white and coloured text on black in every screenshot, and the developer declares dark interface support on the store page. No light alternative was seen.
+
+Evidence: [flow-free.store.526641427.screen-1](../rivals/FLOW_FREE.md#flow-freestore526641427screen-1), [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2), [flow-free.store.accessibility](../rivals/FLOW_FREE.md#flow-freestoreaccessibility)
+
+#### flow-free.language-support
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The App Store page lists 11 languages: English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish and both Simplified and Traditional Chinese.
+
+Evidence: [flow-free.store.accessibility](../rivals/FLOW_FREE.md#flow-freestoreaccessibility)
+
+#### flow-free.screen-reader-play
+
+not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The accessibility section of the store page declares only a dark interface and differentiation without colour. It does not claim VoiceOver or voice control support.
+
+Evidence: [flow-free.store.accessibility](../rivals/FLOW_FREE.md#flow-freestoreaccessibility)
+
+#### flow-free.offline-play
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Google Play tags the game as offline, and the publisher states no connection requirement.
+
+**Limits.** Not tested without a connection.
+
+Evidence: [flow-free.play.listing](../rivals/FLOW_FREE.md#flow-freeplaylisting)
+
+#### flow-free.rule-variants
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Beyond plain grids, packs add interior walls (Courtyard), odd shaped boards (Party), cube faces, mazes and samplers with edge wrapping, hexagonal cells and bridges. New twists arrive as free packs roughly once or twice a year.
+
+Evidence: [flow-free.store.version-notes](../rivals/FLOW_FREE.md#flow-freestoreversion-notes), [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4)
+
+#### flow-free.game-setup-options
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Time Trial is set up by picking a board size and a duration, giving 20 separately scored combinations.
+
+Evidence: [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting)
 
 ## Flows
 
@@ -293,6 +434,40 @@ Finish in one move per flow and move on
 
 - Derived from owner screenshots; the taps between them were not observed by the researcher.
 
+### flow-free.flow.daily-set
+
+**Solve the daily set**
+
+return-daily · numberlink · documented · 3 steps · 2026-12-22
+
+Return each day and keep the streak.
+
+**Entry points**
+
+- First row of the level list.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open free play from the main menu. | The level list has the daily puzzles as its first row, above all packs. | [flow-free.store.526641427.screen-2](../rivals/FLOW_FREE.md#flow-freestore526641427screen-2) [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4) |
+| 2 | player | Read the daily row. | It shows how many of six are solved, the length of the streak and a note when new ones are ready. | [flow-free.store.526641427.screen-4](../rivals/FLOW_FREE.md#flow-freestore526641427screen-4) |
+| 3 | player | Open the set and solve its levels. | Levels are drawn in the usual way from dot to dot. | [flow-free.store.526641427.screen-1](../rivals/FLOW_FREE.md#flow-freestore526641427screen-1) [flow-free.store.listing](../rivals/FLOW_FREE.md#flow-freestorelisting) |
+
+**Complete when.** The row counts six of six with a star, as in the picture, and the streak stands under it.
+
+**What works**
+
+- The daily set, its progress and the streak are one line in a list that players open anyway.
+
+**Friction**
+
+- The main menu itself does not mention the daily set, so the reminder comes one press later.
+
+**Limits**
+
+- Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed.
+- What a missed day does and when the set changes are not published.
+- The pictured streak and count belong to the publisher picture.
+
 ## Evidence
 
 #### flow-free.owner.choose-pack-1
@@ -303,7 +478,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-26 · add
 
 Level pack list on an iPhone, grouped under coloured headers for intro, manias, progression and a further links group. Each pack shows solved out of total, such as 83 of 150, with untouched sizes at zero.
 
-![choose pack 1](../../../docs/ui-inspo/flow-free-choose-pack-1.png)
+![choose pack 1](../../../docs/competitive-intelligence/images/flow-free-fbdf3ab04ce23cae.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -315,7 +490,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-26 · add
 
 Classic pack level grid paged by board size, here 8 by 8 with 30 numbered tiles and page dots. A tick fills solved tiles, a star marks the best solves, unsolved tiles are outlined, and neighbouring sizes peek in at both edges.
 
-![choose puzzle 1](../../../docs/ui-inspo/flow-free-choose-puzzle-1.png)
+![choose puzzle 1](../../../docs/competitive-intelligence/images/flow-free-a3f2d9503bc246bd.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -327,7 +502,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-27 · add
 
 Perfect solve dialog on a 6 by 6 level: it says the level took 5 moves for 5 flows, offers next level and share buttons and a close cross, and a star now sits beside the level title.
 
-![endgame modal 1](../../../docs/ui-inspo/flow-free-endgame-modal-1.png)
+![endgame modal 1](../../../docs/competitive-intelligence/images/flow-free-8732bea7a618649c.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -339,7 +514,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-26 · add
 
 Untouched 8 by 8 level with seven coloured dot pairs. A status row shows flows 0 of 7, moves, best and pipe percentage; below the board sit a dimmed undo, a hint button with a count of 3, a dimmed video button and a restart button.
 
-![play puzzle 1](../../../docs/ui-inspo/flow-free-play-puzzle-1.png)
+![play puzzle 1](../../../docs/competitive-intelligence/images/flow-free-30f8cf37501bb34f.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -351,7 +526,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-11-27 · add
 
 A 6 by 6 level in progress: connected pairs gain tick marks, filled cells are tinted in the path colour, one green path is half drawn, and the status row reads flows 3 of 4 and pipe 91 percent. The hint count is 0.
 
-![play puzzle 2](../../../docs/ui-inspo/flow-free-play-puzzle-2.png)
+![play puzzle 2](../../../docs/competitive-intelligence/images/flow-free-04b7c4f9bf054a89.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -363,7 +538,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-19 · add
 
 Solved 8 by 8 level: a large translucent tick overlays the board, a tick joins the level title, moves and best read 9 in orange against 7 flows, the video button is lit and a banner advertisement sits under the controls.
 
-![puzzle completion 1](../../../docs/ui-inspo/flow-free-puzzle-completion-1.png)
+![puzzle completion 1](../../../docs/competitive-intelligence/images/flow-free-19c6890bcf4082a7.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -375,7 +550,7 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-19 · add
 
 Last moment of the same level: a large translucent disc in the path colour marks where the finger is, the status row already shows pipe 100 percent but flows 6 of 7, and a banner advertisement is shown.
 
-![puzzle completion 2](../../../docs/ui-inspo/flow-free-puzzle-completion-2.png)
+![puzzle completion 2](../../../docs/competitive-intelligence/images/flow-free-460c5cf1816078a6.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
 
@@ -387,9 +562,77 @@ ios · 828×1792 · not-recorded · player · owner-capture · 2026-12-19 · add
 
 Celebration frame of the solved 8 by 8 level: every endpoint pulses with a halo behind the large tick, flows read 7 of 7 and a banner advertisement occupies the strip under the controls.
 
-![puzzle completion 3](../../../docs/ui-inspo/flow-free-puzzle-completion-3.png)
+![puzzle completion 3](../../../docs/competitive-intelligence/images/flow-free-d3c9da7fc531d402.webp)
 
 **Limits.** Owner screenshot with no recorded address or app version. The date is when the file was first committed.
+
+#### flow-free.site.page
+
+**Publisher product page**
+
+document · anonymous · player · public-document · 2026-12-21 · [source](https://www.bigduckgames.com/flowfree)
+
+The official page is marketing only, with links to Apple, Google Play, Amazon and Microsoft store builds and an Apple Arcade edition. No web build is offered there.
+
+#### flow-free.store.526641427.screen-1
+
+**Level in progress, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:51:27Z · [source](https://apps.apple.com/us/app/id526641427)
+
+Level 12 on a 5 by 5 board with four of five pairs joined. Cells behind each path are tinted, a translucent blue disc marks the finger, and the row above reads flows 4/5, moves 4, best blank and pipe 95 percent. A settings gear, a restart button between left and right arrows and a hint button with 3 left sit along the bottom.
+
+![Level in progress, store screenshot](../../../docs/competitive-intelligence/images/flow-free-0efb5e5c51831f17.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### flow-free.store.526641427.screen-2
+
+**Main menu, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:51:27Z · [source](https://apps.apple.com/us/app/id526641427)
+
+The black main menu is five words of text: free play, time trial, store, settings and more games. There is no account, profile or friends entry.
+
+![Main menu, store screenshot](../../../docs/competitive-intelligence/images/flow-free-e9b8a2b58559cf0f.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### flow-free.store.526641427.screen-3
+
+**Perfect solve dialog, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:51:27Z · [source](https://apps.apple.com/us/app/id526641427)
+
+A 9 by 9 level solved in 9 moves. A bordered dialog over the dimmed board states the move count with next level and share buttons and a closing cross; a star appears beside the title and best reads 9.
+
+![Perfect solve dialog, store screenshot](../../../docs/competitive-intelligence/images/flow-free-d8c25c817fd1d115.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### flow-free.store.526641427.screen-4
+
+**Level pack list, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:51:27Z · [source](https://apps.apple.com/us/app/id526641427)
+
+Packs are listed by coloured name with solved out of total. Daily Puzzles heads the list at 6/6 with a star, a 2 day streak note and a new puzzles message; samplers of the warps, hexes and bridges sister games follow, and the 9x9 and 10x10 packs carry a padlock.
+
+![Level pack list, store screenshot](../../../docs/competitive-intelligence/images/flow-free-92d4795ce96d6015.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### flow-free.store.526641427.screen-5
+
+**Level change animation, store screenshot**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:51:27Z · [source](https://apps.apple.com/us/app/id526641427)
+
+An untouched 6 by 6 level caught while the whole board swings in perspective with its counters, showing the turn used when a level opens or changes.
+
+![Level change animation, store screenshot](../../../docs/competitive-intelligence/images/flow-free-706a3fc0b6a1eca4.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
 
 #### flow-free.store.listing
 
@@ -407,10 +650,34 @@ document · anonymous · player · public-document · 2026-12-21 · [source](htt
 
 The store page lists advertising and in app purchases, including 5 hints at 0.99, 20 hints at 2.99, 100 hints at 9.99, unlock all packs and remove ads at 4.99, and packs, a starter bundle and themes at 1.99 US dollars.
 
-#### flow-free.site.page
+#### flow-free.store.version-notes
 
-**Publisher product page**
+**App Store version history**
 
-document · anonymous · player · public-document · 2026-12-21 · [source](https://www.bigduckgames.com/flowfree)
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/flow-free/id526641427)
 
-The official page is marketing only, with links to Apple, Google Play, Amazon and Microsoft store builds and an Apple Arcade edition. No web build is offered there.
+Release notes from 2016 to October 2026 name new packs and features, including haptics, switches for cutting and linking flows (4.7), a low animations option (3.1), an improved undo (3.2) and maze packs (5.0).
+
+#### flow-free.store.accessibility
+
+**App Store accessibility and language details**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/flow-free/id526641427)
+
+The developer declares two accessibility features, dark interface and differentiating without colour alone. The page also lists 11 languages, Game Center achievements and support for iPad, Apple silicon Macs and Vision.
+
+#### flow-free.play.listing
+
+**Google Play listing**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://play.google.com/store/apps/details?id=com.bigduckgames.flow)
+
+The listing shows more than 100 million downloads, contains ads and purchases, an offline tag, Android and Windows availability and inclusion in Play Pass, where it is free of ads and purchases.
+
+#### flow-free.site.privacy
+
+**Publisher privacy policy**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.bigduckgames.com/privacy)
+
+The policy separates free advertising supported games from premium ones. Contact details are collected only for newsletters or support; premium editions keep progress on the device and Arcade players may sync through iCloud.

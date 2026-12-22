@@ -610,7 +610,7 @@
           "id": "start",
           "title": "Chess start",
           "screen": "board",
-          "describes": "Chess against the robot at the start, guest playing black with the board flipped, last move squares tinted, per-player elapsed seconds and Abort game."
+          "describes": "Chess against the robot at the start, with the guest at the bottom of the board (the side is drawn at random each game), letters and numbers inside the edge squares, per-player elapsed seconds and Abort game."
         },
         {
           "do": "tap-at",
@@ -903,9 +903,9 @@
         {
           "do": "capture",
           "id": "settings",
-          "title": "Friend game settings",
+          "title": "Robot game settings",
           "screen": "game-setup",
-          "describes": "Settings dialog before a game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line."
+          "describes": "Settings dialog before a robot game: game picker, summary of board 7x6, 40 seconds per turn, 4 minutes per player, random first mover, unlimited time button, a robot strength selector and a paid ad-removal line."
         },
         {
           "do": "click",
@@ -977,7 +977,7 @@
           "id": "pricing-lower",
           "title": "Pricing details",
           "screen": "store",
-          "describes": "Lower sales page: a picture of the tournament mode menu explaining leaderboard and single elimination modes, followed by a testimonial."
+          "describes": "Lower sales page: a picture of the tournament mode menu explaining double elimination with a maximum of 256 players, followed by a testimonial."
         },
         {
           "do": "goto",
@@ -1136,6 +1136,1197 @@
           "title": "Phone chess board",
           "screen": "board",
           "describes": "Phone chess: the board uses the full width with a floating video ad directly below it, its close button touching the bottom rank."
+        }
+      ]
+    },
+    {
+      "id": "friend-recovery-desktop",
+      "title": "Chat, reload, leave and resign in a friend game",
+      "game": "connect-four",
+      "features": [
+        "in-game-chat",
+        "reconnect-recovery",
+        "disconnect-handling",
+        "draw-resign-abort",
+        "game-history"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play with a friend",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "text",
+          "text": "/en/r/",
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url",
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play",
+          "exact": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor8",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "textarea[placeholder*='Write a message']",
+          "value": "Good luck",
+          "actor": "friend"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "chat",
+          "title": "Free text chat",
+          "screen": "board",
+          "describes": "Host view before the first move: a message from the friend with its time stands in the chat column beside the board, above a floating video ad that covers the text box.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "{room}",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "reloaded",
+          "title": "Host after a reload",
+          "screen": "board",
+          "describes": "Host view after opening the room address again: the four discs, both clocks and the score are back and a ghost disc shows the aimed column, but the chat column is empty.",
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "away",
+          "title": "Player view while the opponent is away",
+          "screen": "board",
+          "describes": "Friend view six seconds after the host went to the home page: board, chat and the running host clock look the same as before, and no words say that the host has left.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "mat-dialog-container button:has-text('Resign')",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "resigned",
+          "title": "After resigning a friend game",
+          "screen": "game-home",
+          "describes": "After resigning, the friend is on the Connect 4 page: a level mark, a record of no wins, one loss and no draws, a coin balance and shop offers. The ranking is masked. There is no result card.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "text": "History",
+          "exact": true,
+          "nth": 0,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "history",
+          "title": "Match history of a guest",
+          "screen": "history",
+          "describes": "History page of a guest: a table with both nicknames rated 1500, the result, the game, the number of games, date and time, and page controls.",
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/friends",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friends",
+          "title": "Friends page of a guest",
+          "screen": "social",
+          "describes": "Friends page of a guest: a card saying there are no pending invitations and one saying there are no friends yet, with a suggestion but no button to invite.",
+          "actor": "friend"
+        }
+      ]
+    },
+    {
+      "id": "friend-phone",
+      "title": "Two guests on phones",
+      "game": "connect-four",
+      "features": ["phone-layout", "in-game-chat"],
+      "viewport": "phone",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play with a friend",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "text",
+          "text": "/en/r/",
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url",
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play",
+          "exact": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor8",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Friend game on a phone",
+          "screen": "board",
+          "describes": "Friend game on a phone at the start: names, avatars, score and clocks in one row, a board as wide as the screen, Abort game, settings and an emoji button at the bottom.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "optional": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "optional": true,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "finish",
+          "title": "Phone result card appearing",
+          "screen": "result",
+          "describes": "About a second after the winning disc the board is already gone on the phone: ad-removal offer, level bar, Play again and Leave room counting from thirty.",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 6000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Phone result card",
+          "screen": "result",
+          "describes": "Phone result card a few seconds later: level 2, a reward of 1,000 coins and 15 points, Play again and Leave room at twenty-three seconds, with a floating video ad below.",
+          "actor": "host"
+        }
+      ]
+    },
+    {
+      "id": "settings-desktop",
+      "title": "Settings, sign in and a wrong address",
+      "game": null,
+      "features": [
+        "sign-in-methods",
+        "sound-and-haptics",
+        "dark-appearance",
+        "error-clarity"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Login"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "login",
+          "title": "Login dialog",
+          "screen": "sign-in",
+          "describes": "Login dialog with email, password and a forgotten-password link, a register link, and buttons for Google, Facebook and Discord. Behind it the home grid shows thirteen games."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.173,
+            "y": 0.041
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Site settings",
+          "screen": "settings",
+          "describes": "Site settings dialog with switches for sound, music, vibrations and dark mode and an entry for language. Only dark mode is off for a new visitor."
+        },
+        {
+          "do": "click",
+          "text": "Dark mode",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "dark",
+          "title": "Dark mode",
+          "screen": "settings",
+          "describes": "The same dialog a second after switching on dark mode: navigation, dialog and page are dark blue and grey while the game pictures keep their light backgrounds."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4/no-such-page"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "Unknown address inside the normal navigation: a friendly line that the page cannot be found and a suggestion to play a game, above an empty area with ads."
+        }
+      ]
+    },
+    {
+      "id": "puzzles-desktop",
+      "title": "Try a rated and a daily chess puzzle",
+      "game": "chess",
+      "features": [
+        "puzzle-library",
+        "daily-puzzle",
+        "puzzle-hints",
+        "puzzle-completion-feedback"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess/puzzles"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play rated puzzles"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "rated",
+          "title": "A rated puzzle",
+          "screen": "puzzle",
+          "describes": "A rated chess puzzle for a guest: puzzle rating 1000 with a question mark, a turned board with the last move shaded, and the line Your turn, win a knight. Tall ads stand on both sides and one below."
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess/daily-puzzle"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "daily",
+          "title": "The daily puzzle",
+          "screen": "puzzle",
+          "describes": "Daily puzzle page: a preview board, the date with an Easy level menu and a Play button, and a button for rated puzzles. The text says one attempt per date and keep your streak. A tall ad covers the right edge of the text."
+        }
+      ]
+    },
+    {
+      "id": "spectate-desktop",
+      "title": "A third guest watches a friend game",
+      "game": "connect-four",
+      "features": ["live-spectating", "shared-room"],
+      "viewport": "desktop",
+      "actors": ["host", "friend", "fan"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play with a friend",
+          "nth": 0,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "text",
+          "text": "/en/r/",
+          "actor": "host"
+        },
+        {
+          "do": "remember",
+          "as": "room",
+          "from": "url",
+          "actor": "host"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play",
+          "exact": true,
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor8",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 5000,
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/",
+          "actor": "fan"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "fan"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-2",
+          "actor": "friend"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "fan"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "fan"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-1",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 800,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-3",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "fan"
+        },
+        {
+          "do": "capture",
+          "id": "live",
+          "title": "A third guest watches live",
+          "screen": "watch",
+          "describes": "A third guest opened the invitation link of a full friend room and landed straight on the running game: both nicknames, score and clocks above the board and discs appearing as the two guests play. There is no chat, no emoji button and no sign of watching, and a Resign button stands below as if this were a player.",
+          "limitations": [
+            "All three people in the room were guests of this research."
+          ],
+          "actor": "fan"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign",
+          "actor": "fan"
+        },
+        {
+          "do": "wait",
+          "ms": 2000,
+          "actor": "fan"
+        },
+        {
+          "do": "capture",
+          "id": "kept",
+          "title": "Players after the watcher left",
+          "screen": "board",
+          "describes": "The view of the first seated guest a moment later: the game goes on with both clocks and the same discs, and nothing on the screen told the two players that somebody had been watching or has left.",
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "left",
+          "title": "After the watcher presses Resign",
+          "screen": "game-home",
+          "describes": "The watcher pressed Resign and was taken out to the Connect 4 page without a question; the game of the two seated guests was not ended by it.",
+          "actor": "fan"
+        }
+      ]
+    },
+    {
+      "id": "board-look-desktop",
+      "title": "Dark mode during a game",
+      "game": "connect-four",
+      "features": ["board-appearance", "dark-appearance", "sound-and-haptics"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/connect4"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "click",
+          "selector": ".grid-item.cell-6-4"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.2535,
+            "y": 0.8525
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "options",
+          "title": "Options over a running game",
+          "screen": "settings",
+          "describes": "The gear below the board opens the site settings over the running game: switches for sound, music, vibrations and dark mode and an entry for language. No choice of board or disc colours is offered, and the clock keeps running behind the dialog."
+        },
+        {
+          "do": "click",
+          "selector": "#settings-dark-mode-button"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "click",
+          "selector": "mat-dialog-container button >> nth=0"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "dark-board",
+          "title": "Board after switching to dark mode",
+          "screen": "board",
+          "describes": "The same game after dark mode was switched on: page, board and empty holes are dark, and the opponent discs change from dark blue to red so that they stay visible; the visitor keeps the green discs."
+        }
+      ]
+    },
+    {
+      "id": "battleship-phone",
+      "title": "Battleship against the robot on a phone",
+      "game": "battleship",
+      "features": ["phone-layout", "computer-opponent"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/battleship"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "entry",
+          "title": "Phone Battleship page",
+          "screen": "game-home",
+          "describes": "The Battleship page on a phone: a one-line goal, then full-width buttons for a friend, the robot, a tournament and an online game, two of them with a gear for settings. The ranking below is masked."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play vs robot"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.41,
+            "y": 0.4
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.68,
+            "y": 0.55
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Phone Battleship under way",
+          "screen": "board",
+          "describes": "Battleship on a phone shows one grid at a time at nearly full width, with names, score and clocks in one row above it and weapon buttons below. A floating video ad covers part of the weapon row."
+        }
+      ]
+    },
+    {
+      "id": "register-desktop",
+      "title": "Create an account form",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Login"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "text": "register"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "form",
+          "title": "Registration form",
+          "screen": "sign-in",
+          "describes": "The registration dialog asks for a display name, an email address and a password plus agreement to the terms, with a link for existing accounts and buttons for Google and Facebook below. Nothing was filled in or sent."
+        }
+      ]
+    },
+    {
+      "id": "daily-solved-desktop",
+      "title": "Solve the daily chess puzzle",
+      "game": "chess",
+      "features": ["daily-puzzle", "puzzle-completion-feedback", "streaks"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://papergames.io/en/chess/daily-puzzle"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "fill",
+          "selector": "input[placeholder=Nickname]",
+          "value": "Visitor7",
+          "optional": true
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Continue",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=h3]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f4]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=f4]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=g6]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "solved",
+          "title": "Daily puzzle solved",
+          "screen": "puzzle-result",
+          "describes": "The solved dialog for the easy daily puzzle gives the official time, the number of mistakes, a comparison with other solvers of the day, the streak and best streak, and the time until the next puzzle, then buttons to rated puzzles, back to chess and the board. An ad fills the lower part.",
+          "limitations": [
+            "The moves fit the puzzle of 22 December 2026 only; a replay on another day meets another puzzle."
+          ]
         }
       ]
     }

@@ -9,23 +9,26 @@
   "priority": {
     "relevance": 2,
     "quality": 3,
-    "popularity": 4,
+    "popularity": 5,
     "innovation": 2,
     "reason": "Close to Sokoban in pack selection and move scoring."
   },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
     "Thumbnails in the puzzle list show each starting layout before opening it.",
-    "The tutorial outlines the next move directly on the real board."
+    "The tutorial outlines the next move directly on the real board.",
+    "Relax hides the move count and Challenge shows the target, so the same puzzles serve two moods.",
+    "Seasonal themes restyle the pieces themselves, not only the background.",
+    "Undo and restart are never metered."
   ],
   "weaknesses": [
-    "Hints are metered and sold, and the free app carries advertising.",
-    "The captured puzzle list shows only numbers and thumbnails, with no difficulty or progress mark."
+    "Hints are metered and sold, and the free app shows a pop-up ad every five puzzles by its own account.",
+    "The captured puzzle list shows only numbers and thumbnails, with no difficulty or progress mark.",
+    "Progress cannot move between Apple and Android or from the free to the premium app.",
+    "The daily calendar rewards opening the app rather than solving."
   ],
   "evidence": [
     {
@@ -47,10 +50,9 @@
       "manifestStep": null,
       "landmarks": [],
       "image": {
-        "storage": "repository",
-        "path": "docs/ui-inspo/unblockme-choose-puzzle-1.png",
-        "sha256": "edafa37a4baf8033283ed359ffdaae0f5c5648865ba98f8fc6c7b55a808f3108",
-        "dhash": "c8c2c2c2c8c2c2c8"
+        "path": "docs/competitive-intelligence/images/unblock-me-c1a64f4fecf717b0.webp",
+        "sha256": "c1a64f4fecf717b0ff9c0d800422d82b017a9cf605b3adcc65e36058d92f4190",
+        "dhash": "e2e0eac8c0e8c8c8"
       },
       "limitations": [
         "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
@@ -75,13 +77,282 @@
       "manifestStep": null,
       "landmarks": [],
       "image": {
-        "storage": "repository",
-        "path": "docs/ui-inspo/unblockme-play-puzzle-1.png",
-        "sha256": "52ede9830307c9fd917e1e3ba73dac9c8bf44e3a2b1f21f6a94aec36d17e25c2",
-        "dhash": "887159793b3b25de"
+        "path": "docs/competitive-intelligence/images/unblock-me-291ad274675a207a.webp",
+        "sha256": "291ad274675a207a98b0281a9086cead8d7a03b081c7c151334faf3272b56b03",
+        "dhash": "c87119f9393da50c"
       },
       "limitations": [
         "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-1",
+      "title": "Main menu in winter dress, store screenshot",
+      "description": "A snow covered wooden sign carries the title above four plank buttons: play, puzzles, settings and store. A gift is at the top left, a language globe at the top right, and Facebook and crown icons at the bottom.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-9c0d22c7121e1aaa.webp",
+        "sha256": "9c0d22c7121e1aaa7773c56528ad0b9e27124ea4b106727fbc11c18067f88b0c",
+        "dhash": "9255aa6c1717170b"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-10",
+      "title": "Bamboo theme, store screenshot",
+      "description": "Puzzle 19, Advanced, with pale tiles on a gridded wooden board, moves 0 and record --/27. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-4f85edc5cce9803f.webp",
+        "sha256": "4f85edc5cce9803f0ef4319d5720b0229f99021a37e3ab077a6c0de61dc793d2",
+        "dhash": "e86ae73b1b98a00d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-2",
+      "title": "Relax mode board, store screenshot",
+      "description": "Puzzle 756, Advanced, in a Christmas theme where the red block is a wrapped present. The header shows only number, arrows and difficulty, with no move counter. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-a3f7b826ec76beb7.webp",
+        "sha256": "a3f7b826ec76beb761d020a0d2fde1a8c3794549eac6006ce818c84ed77a96f9",
+        "dhash": "c433575c3c6d29af"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-3",
+      "title": "Challenge mode board, store screenshot",
+      "description": "Puzzle 32, Expert, already solved with three gold stars. A separate panel reads moves 0 and record 32/32, the best result over the target. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-4f5b6c79d16607a8.webp",
+        "sha256": "4f5b6c79d16607a8da96ad5ea55f9731f12af9de35c262b529eb4711031efffe",
+        "dhash": "ee2f2d326b49a9a5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-4",
+      "title": "Beginner puzzle in a cabin theme, store screenshot",
+      "description": "Puzzle 616, Beginner, with a night landscape in the header and dark planks. No move counter is shown. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-48c6e6f21b6a3f25.webp",
+        "sha256": "48c6e6f21b6a3f25892123023682dd7069aefd22867d5d766da42ede5be19b25",
+        "dhash": "8c62672921217515"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-5",
+      "title": "Unsolved Challenge puzzle, store screenshot",
+      "description": "Puzzle 3543, Intermediate, with moves 0 and a record of --/23, so the target is visible before the first attempt. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-2b74fe0b8388e94e.webp",
+        "sha256": "2b74fe0b8388e94e45765f32b742aad86f7a8c48a3dc326d5875b744f630d68e",
+        "dhash": "cd626339294f55d5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-6",
+      "title": "Daily puzzle with fixed blocks, store screenshot",
+      "description": "Puzzle 86 labelled Daily Puzzle with three stars and record 20/20. Three single square blocks are bolted down with screws and cannot slide. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-5c5fdae63503f9f3.webp",
+        "sha256": "5c5fdae63503f9f32ddf1d2fcef38367f2ef6197c43dbcc764bb2b45b9cea908",
+        "dhash": "4e6e7dfb2625234d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-7",
+      "title": "Original Free puzzle, store screenshot",
+      "description": "Puzzle 415 from the Original Free set in the plain wood theme, moves 0 and record --/24. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-6ef7203a4e2a4141.webp",
+        "sha256": "6ef7203a4e2a414187406678c7055e8a383dda65a4e81a1588ae398062c8621e",
+        "dhash": "626e5ca6a32725ad"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-8",
+      "title": "Daily reward dialog, store screenshot",
+      "description": "Five light bulbs for days 1 to 5 show 2, 2, 2, 2 and 4 hints during a double holiday offer, with one claim button. It covers the main menu.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-de97301906fd956c.webp",
+        "sha256": "de97301906fd956c09f84a87e3140449f06937207cccafb9355749e58dc589d1",
+        "dhash": "9655d28c89d0b20a"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "unblock-me.store.315019111.screen-9",
+      "title": "Solved Starter puzzle in an ocean theme, store screenshot",
+      "description": "Puzzle 68, Starter, stamped as cleared across its number. The target block is a treasure chest and the board is under water. Pause, hint with a count, undo and restart form one row under the board.",
+      "url": "https://apps.apple.com/us/app/id315019111",
+      "capturedAt": "2026-12-22T03:52:48Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/unblock-me-7058bdfe1fdb7aa0.webp",
+        "sha256": "7058bdfe1fdb7aa06c1e842115ad29fa1fc2d49961c5dd60bfe0c7ae384e55be",
+        "dhash": "6217d37d3d5955a4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
       ]
     },
     {
@@ -119,6 +390,80 @@
       "landmarks": [],
       "image": null,
       "limitations": []
+    },
+    {
+      "id": "unblock-me.site.faq",
+      "title": "Publisher questions and answers",
+      "description": "The page covers four modes, how hints work and are earned, cloud saves per platform, offline play, themes, sound, notifications, language and how often pop-up ads appear.",
+      "url": "https://kiragames.com/faq.html",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Undated page that still mentions old system versions and Google+."
+      ]
+    },
+    {
+      "id": "unblock-me.store.version-notes",
+      "title": "App Store version history",
+      "description": "Notes from 2021 to December 2026 list seasonal themes, a daily puzzle change to fixed blocks (2.4.0), in-game support, tooltips, doubled daily hints for watching an ad (3.0.3) or owning the ad removal (3.0.8).",
+      "url": "https://apps.apple.com/us/app/unblock-me/id315019111",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "unblock-me.store.details",
+      "title": "App Store details",
+      "description": "English is the only language listed, Game Center is supported, the app runs on iPad, Apple silicon Macs and Vision, and the developer has not stated any accessibility features.",
+      "url": "https://apps.apple.com/us/app/unblock-me/id315019111",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "unblock-me.play.listing",
+      "title": "Google Play listing",
+      "description": "The listing shows more than 50 million downloads, a 4.9 rating, ads and purchases, an offline tag, and Android and Windows availability.",
+      "url": "https://play.google.com/store/apps/details?id=com.kiragames.unblockmefree",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
     }
   ],
   "observations": [
@@ -128,17 +473,19 @@
       "game": "sokoban",
       "kind": "fact",
       "availability": "available",
-      "statement": "Puzzles are numbered rows with a thumbnail of each starting position, split over pages; the publisher states more than 18,000 puzzles.",
+      "statement": "More than 18,000 puzzles are claimed, split into Starter, Beginner, Intermediate, Advanced, Expert and Original sets. Lists show a thumbnail of each starting position, and solved ones are stamped or starred in the header.",
       "quality": {
         "rating": 4,
-        "reason": "The thumbnail lets a player recognise and judge a puzzle before opening it."
+        "reason": "Thumbnails and named difficulty make a huge list usable, though the captured list itself shows no progress marks."
       },
       "verification": "verified",
       "evidence": [
         "unblock-me.owner.choose-puzzle-1",
-        "unblock-me.store.listing"
+        "unblock-me.store.listing",
+        "unblock-me.store.315019111.screen-9",
+        "unblock-me.store.315019111.screen-5"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -165,11 +512,15 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Undo and restart buttons sit beside pause and hint under the board and are dimmed until a move exists.",
+      "statement": "Undo and restart sit beside pause and hint under the board on every screenshot and are dimmed until a move exists. Neither carries a limit.",
       "quality": null,
       "verification": "verified",
-      "evidence": ["unblock-me.owner.play-puzzle-1"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "unblock-me.owner.play-puzzle-1",
+        "unblock-me.store.315019111.screen-5",
+        "unblock-me.store.315019111.screen-3"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -177,31 +528,36 @@
       "id": "unblock-me.puzzle-hints.sokoban",
       "feature": "puzzle-hints",
       "game": "sokoban",
-      "kind": "fact",
+      "kind": "claim",
       "availability": "partial",
-      "statement": "A hint button is on the board. Daily rewards give free hints and more are sold in bundles from 0.99 to 18.99 US dollars.",
+      "statement": "Tapping the bulb shows an arrow for which block to move and where. Three hints come with the first game; more are earned by daily login, three star solves and videos, or bought from 0.99 to 18.99 US dollars.",
       "quality": null,
-      "verification": "verified",
+      "verification": "documented",
       "evidence": [
-        "unblock-me.owner.play-puzzle-1",
+        "unblock-me.site.faq",
         "unblock-me.store.purchases",
-        "unblock-me.store.listing"
+        "unblock-me.store.315019111.screen-2"
       ],
-      "observedAt": "2026-12-21",
-      "limitations": ["What a hint reveals was not observed."],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
       "id": "unblock-me.puzzle-modes.sokoban",
       "feature": "puzzle-modes",
       "game": "sokoban",
-      "kind": "claim",
+      "kind": "fact",
       "availability": "available",
-      "statement": "The publisher states relax and challenge modes.",
+      "statement": "Four modes are described: Relax without a move count, Challenge with a target and stars, a Daily Puzzle with bolted blocks, and a five minute multiplayer race over five puzzles.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["unblock-me.store.listing"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "unblock-me.site.faq",
+        "unblock-me.store.315019111.screen-2",
+        "unblock-me.store.315019111.screen-3",
+        "unblock-me.store.315019111.screen-6"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -223,13 +579,18 @@
       "id": "unblock-me.board-appearance",
       "feature": "board-appearance",
       "game": null,
-      "kind": "claim",
+      "kind": "fact",
       "availability": "available",
-      "statement": "Free seasonal and festive themes are stated.",
+      "statement": "Close to 15 themes are offered in settings, many seasonal. They restyle the background, the blocks and the target, which becomes a present, a treasure chest or a lacquered tile.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["unblock-me.store.listing"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "unblock-me.site.faq",
+        "unblock-me.store.315019111.screen-2",
+        "unblock-me.store.315019111.screen-9",
+        "unblock-me.store.315019111.screen-10"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -239,11 +600,15 @@
       "game": null,
       "kind": "claim",
       "availability": "paid",
-      "statement": "Removing advertising costs 0.99 US dollars, hints are sold in bundles, and a separate premium app is offered at 0.99.",
+      "statement": "Removing ads costs 0.99 US dollars and, since September 2026, also doubles the daily hint reward. Hint bundles run from 30 to 1,000 hints. A separate premium app at 0.99 has no ads but does not share progress.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["unblock-me.store.purchases", "unblock-me.store.listing"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "unblock-me.store.purchases",
+        "unblock-me.store.version-notes",
+        "unblock-me.site.faq"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     },
@@ -253,31 +618,345 @@
       "game": null,
       "kind": "claim",
       "availability": "partial",
-      "statement": "The store page declares advertising. Neither owner capture shows an advertisement.",
+      "statement": "The publisher says pop-up ads appear after every five completed puzzles in the free app. Watching an ad by choice earns or doubles hints. No screenshot shows an advertisement.",
       "quality": null,
       "verification": "documented",
       "evidence": [
-        "unblock-me.store.purchases",
-        "unblock-me.owner.play-puzzle-1"
+        "unblock-me.site.faq",
+        "unblock-me.store.version-notes",
+        "unblock-me.store.purchases"
       ],
-      "observedAt": "2026-12-21",
-      "limitations": ["Placement and frequency were not observed."],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     },
     {
       "id": "unblock-me.solution-scoring.sokoban",
       "feature": "solution-scoring",
       "game": "sokoban",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Challenge mode counts moves against a target shown from the start: the panel reads record --/23 before a solve and 32/32 after a perfect one, with up to three stars under the puzzle number.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-3",
+        "unblock-me.store.315019111.screen-5",
+        "unblock-me.store.315019111.screen-10",
+        "unblock-me.site.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The daily puzzle has its own numbered set and star score, and since late 2023 differs from the main game by having some blocks fixed in place.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-6",
+        "unblock-me.store.version-notes"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A five day login calendar gives hints that grow on the fifth day (2, 2, 2, 2 and 4 during a double offer). It rewards opening the app, not solving; no solving streak was seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-8",
+        "unblock-me.site.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The daily puzzle bolts single square blocks to the board so they never slide, which adds obstacles to an otherwise unchanged rule set.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-6",
+        "unblock-me.store.version-notes"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The main menu has four plank buttons: play, puzzles, settings and store, with a gift, language, Facebook and a crown as small icons. On a board, arrows beside the number move between puzzles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-1",
+        "unblock-me.store.315019111.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
       "kind": "interpretation",
-      "availability": "not-observed",
-      "statement": "Neither capture shows stars, a move count or a best score, so how solutions are compared is not established.",
+      "availability": "available",
+      "statement": "Play is the first button of the main menu and is separate from choosing in Puzzles, so a player who does not want to browse has a direct route.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["unblock-me.store.315019111.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A tutorial board comes first, and three free hints are given with the first game. Nothing asks about skill; difficulty is picked later from puzzle packs.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.owner.play-puzzle-1", "unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The game language is changed from a globe icon at the top right of the main menu. The App Store page lists English only, so which languages are inside is not documented there.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-1",
+        "unblock-me.site.faq",
+        "unblock-me.store.details"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Sound can be switched off in settings.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Notifications can be turned on or off in the game settings. What they announce is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "No account of its own is described. Google Play sign-in is needed only for multiplayer and saving; on Apple devices iCloud and Game Center take that role.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq", "unblock-me.store.details"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Relax, Challenge and Daily Puzzle can be played without logging in to Google Play Games; only multiplayer needs it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Progress saves to iCloud or Google Play and syncs when back online, but cannot move between Apple and Android or between the free and premium apps. Unsynced progress cannot be recovered.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq", "unblock-me.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Multiplayer borrows friends from Google Play Games: automatic pairing, nearby players or friends. No list inside the game itself is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Game Center achievements are supported, and three star solves pay a hint each up to a limit of five.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.store.details", "unblock-me.site.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The square board fills the phone width with a large number header above and one row of four wide buttons below, leaving the decoration to the edges.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-2",
+        "unblock-me.store.315019111.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Free and premium builds exist for iPhone, iPad and Android; the free one also runs on Apple silicon Macs and Windows. No web version is offered on the publisher site.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.play.listing",
+        "unblock-me.store.details",
+        "unblock-me.site.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "No puzzle is locked behind payment in the documents. Money is asked for through hint bundles and a 0.99 US dollar ad removal in the store, which is one of four main menu buttons.",
       "quality": null,
       "verification": "reported",
       "evidence": [
-        "unblock-me.owner.choose-puzzle-1",
-        "unblock-me.owner.play-puzzle-1"
+        "unblock-me.site.faq",
+        "unblock-me.store.315019111.screen-1",
+        "unblock-me.store.purchases"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A public question page answers loading, syncing, purchase and notification problems, and support has been reachable inside the game since 2022. Messages in the game itself were not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["unblock-me.site.faq", "unblock-me.store.version-notes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "The accessibility section of the App Store page says the developer has not stated which features are supported.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["unblock-me.store.details"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "unblock-me.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The block to free is marked by more than its red colour: it sits level with the exit arrows, and in themes it carries a ribbon, a snowflake or a chest shape.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-2",
+        "unblock-me.store.315019111.screen-4",
+        "unblock-me.store.315019111.screen-9"
+      ],
+      "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
     }
@@ -309,20 +988,111 @@
       "evidence": ["unblock-me.owner.play-puzzle-1"],
       "observedAt": "2026-12-21",
       "limitations": ["Derived from one owner screenshot."]
+    },
+    {
+      "id": "unblock-me.flow.beat-the-target",
+      "journey": "solve-a-puzzle",
+      "title": "Solve a Challenge puzzle to the target",
+      "objective": "Free the red block in the fewest moves",
+      "game": "sokoban",
+      "features": ["solution-scoring", "puzzle-modes"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open an unsolved puzzle in Challenge",
+          "result": "The header shows moves 0 and a target of 23",
+          "evidence": ["unblock-me.store.315019111.screen-5"]
+        },
+        {
+          "actor": "guest",
+          "action": "Return to a puzzle solved perfectly",
+          "result": "Three stars and a record equal to the target are shown",
+          "evidence": ["unblock-me.store.315019111.screen-3"]
+        }
+      ],
+      "branches": [],
+      "completion": "Best result and stars stay on the puzzle.",
+      "recovery": [],
+      "strengths": ["The target is known before the first move."],
+      "friction": ["Nothing seen explains how many moves cost a star."],
+      "verification": "documented",
+      "evidence": [
+        "unblock-me.store.315019111.screen-5",
+        "unblock-me.store.315019111.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Read from store screenshots; the app was not operated."]
     }
   ],
   "gaps": [
     {
       "id": "unblock-me.gap.completion",
-      "subject": "Completion screen, scoring and paywall moments",
+      "subject": "What happens on finishing a puzzle",
       "reason": "native-app-only",
-      "detail": "The product ships as store apps, so nothing beyond the two owner captures could be used.",
+      "detail": "No capture, screenshot or document shows the moment of finishing; only the stamp and stars on already solved puzzles are visible.",
+      "features": ["puzzle-completion-feedback", "shareable-result"],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "unblock-me.gap.social",
+      "subject": "Multiplayer room, profiles, rankings and conduct",
+      "reason": "native-app-only",
+      "detail": "Multiplayer runs through Google Play or Game Center inside the app and would mean meeting strangers; the documents describe only its rules.",
       "features": [
-        "solution-scoring",
-        "puzzle-completion-feedback",
-        "paywall-timing"
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "skill-rating",
+        "leaderboards",
+        "in-game-chat",
+        "guest-to-account-carryover"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "unblock-me.gap.inside-app",
+      "subject": "Other behaviour inside the app",
+      "reason": "native-app-only",
+      "detail": "The product ships only as store apps, and the question page, version notes and screenshots do not cover these points.",
+      "features": [
+        "global-search",
+        "resume-prompt",
+        "game-catalog",
+        "game-setup-options",
+        "setup-presets",
+        "game-history",
+        "personal-statistics",
+        "structured-lessons",
+        "in-game-assistant",
+        "puzzle-adaptive-difficulty",
+        "puzzle-creation",
+        "dark-appearance",
+        "keyboard-play",
+        "reduced-motion",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "wide-layout",
+        "legal-move-guidance",
+        "move-confirmation",
+        "motion-and-feedback",
+        "board-direct-manipulation",
+        "sokoban-undo",
+        "sokoban-tap-to-move"
+      ],
+      "recordedAt": "2026-12-22"
     }
-  ]
+  ],
+  "audience": {
+    "storeRatings": 42127,
+    "androidDownloads": 50000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
 }

@@ -1,0 +1,1740 @@
+{
+  "id": "classic-words",
+  "name": "Classic Words",
+  "url": "http://classicwords.net",
+  "summary": "A solo word tile app against software with six levels, seven word lists across both stores, automatic definitions and offline play, free with advertisements.",
+  "category": "native-app",
+  "games": ["word-tiles"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "The most used product for playing word tiles alone against software."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Word list, difficulty, New Game and lifetime statistics share one start screen with no account.",
+    "Every computer word is defined on the board without a tap, which turns losing into learning.",
+    "A laid word shows its points before it is played.",
+    "Six levels, two English lists and offline play are all free.",
+    "The developer publishes how the computer draws letters and answers the cheating complaint."
+  ],
+  "weaknesses": [
+    "No online play, and sharing a device is only in the paid Android edition.",
+    "Advertisements follow each finished game, and iOS has no way to pay to remove them.",
+    "The iOS app trails Android, lacking its achievements, charts and explanations of refused words.",
+    "There is no hint or review in the free edition.",
+    "Bag contents are only a number, without a list of unseen letters."
+  ],
+  "evidence": [
+    {
+      "id": "classic-words.store.670587290.screen-1",
+      "title": "Classic Words (solo word game), store screenshot 1",
+      "description": "A board where the computer word is shaded purple and the player is laying a word that carries a score badge of 26. A banner on top defines the computer word, with both scores, 29 tiles in the bag, recall, Swap, Pass and Quit around the rack.",
+      "url": "https://apps.apple.com/us/app/id670587290",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/classic-words-54de4ddb7924fc86.webp",
+        "sha256": "54de4ddb7924fc86a4efb9c12c66531652f38d020d3cc75b132325968a6d1be7",
+        "dhash": "e88cce4b9a6c6c76"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "classic-words.store.670587290.screen-2",
+      "title": "Classic Words (solo word game), store screenshot 2",
+      "description": "A later board state with another computer word defined in the banner, a tentative word with a score badge of 18 and 18 tiles left in the bag.",
+      "url": "https://apps.apple.com/us/app/id670587290",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/classic-words-e2463c9f7e05342a.webp",
+        "sha256": "e2463c9f7e05342ab2a6addd80e9325b1bc35a2c66489724637ceb063ac34304",
+        "dhash": "e88cce4b9b686cb6"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "classic-words.store.670587290.screen-3",
+      "title": "Classic Words (solo word game), store screenshot 3",
+      "description": "A dialog for exchanging letters over the board: tapped rack letters are crossed out in red, with Cancel and Confirm below.",
+      "url": "https://apps.apple.com/us/app/id670587290",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/classic-words-78a7124eed923dca.webp",
+        "sha256": "78a7124eed923dcaf0ecc6a1f40239b82ada30d3134b0431a2fe1124702984f4",
+        "dhash": "e8e8d0e8f8e8e8f0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "classic-words.store.670587290.screen-4",
+      "title": "Classic Words (solo word game), store screenshot 4",
+      "description": "The start screen: a word list menu with the international English list marked as recommended, a difficulty menu, New Game, a panel with victories, average move score, bingos, best score and best word, and links to feedback and instructions.",
+      "url": "https://apps.apple.com/us/app/id670587290",
+      "capturedAt": "2026-12-22T03:52:36Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "word-tiles",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/classic-words-f74f5820330ad4ef.webp",
+        "sha256": "f74f5820330ad4effee6b97ac2fa68473a4d01fe8a173bd80c2978224ffc3daa",
+        "dhash": "e4f4faf06464d0e0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "classic-words.doc.app-store",
+      "title": "App Store listing",
+      "description": "Listing text, languages, rating, advertising label and version notes of the iOS app.",
+      "url": "https://apps.apple.com/us/app/classic-words-solo-word-game/id670587290",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "classic-words.doc.google-play",
+      "title": "Google Play listing",
+      "description": "Android listing with features, install band, rating, version notes, data safety and recent reviews.",
+      "url": "https://play.google.com/store/apps/details?id=com.lulo.scrabble.classicwords",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "classic-words.doc.google-play-plus",
+      "title": "Google Play listing of the paid edition",
+      "description": "Listing of the separately sold Plus edition with its extra features.",
+      "url": "https://play.google.com/store/apps/details?id=com.lulo.scrabble.classicwordsplus",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "classic-words.doc.faq",
+      "title": "Frequent questions",
+      "description": "Developer answers on endings, refused words, fairness, playing friends, advertisements, statistics and differences between iOS and Android.",
+      "url": "http://classicwords.net/faq",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "classic-words.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Developer policy on advertising consent and data use.",
+      "url": "http://classicwords.net/privacy-policy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "classic-words.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No account exists at all: the start screen goes straight to a new game against the computer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The start screen holds word list, difficulty and New Game together, so a game with the shown choices takes one press.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The screen at first launch, including the consent request, was not seen."
+      ],
+      "history": []
+    },
+    {
+      "id": "classic-words.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A How to play link sits on the start screen and one word list carries a recommended note; no guided first game is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The start screen has no login, and only the Android edition uses a Google Play Games profile for name, picture and synchronised statistics.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.faq",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no account to move into, since play and statistics start on the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Android statistics can be kept in the cloud through Play Games; the iOS listing names no synchronisation and the developer says that version has fewer features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.google-play", "classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One start screen contains everything: two menus, New Game, statistics, feedback and instructions, and Quit leads back to it from the board.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The start screen and board contain no search, and there is no catalogue or community to search.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The answers speak of an ongoing game that must be finished or discarded before settings change, so an unfinished game is kept, but the prompt itself is not shown.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The app is one game in one mode; the start screen has no other titles or puzzles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Two menus set the word list and the difficulty before New Game, and neither can be changed during a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The start screen shows the two choices already filled in above New Game, with no named presets.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.computer-opponent.word-tiles",
+      "feature": "computer-opponent",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The computer is the only opponent; the developer says its letters are drawn at random and that it cannot see the player rack.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store", "classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.computer-difficulty.word-tiles",
+      "feature": "computer-difficulty",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Six levels run from beginner to expert, and the Android edition also suggests an easier or harder level when a rematch is chosen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.computer-personalities.word-tiles",
+      "feature": "computer-personalities",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The opponent is simply the device, with no name, face or style on the board pictures.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.pass-and-play.word-tiles",
+      "feature": "pass-and-play",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Sharing one device with a friend is only in the separately sold Android Plus edition.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.faq",
+        "classic-words.doc.google-play-plus"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The paid Android edition adds a feature called Teacher, which its listing names without explaining; the free board shows only recall, swap and pass.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.google-play-plus",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.invite-by-link.word-tiles",
+      "feature": "invite-by-link",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The developer says online play with others is not available, so there is nothing to invite a friend to by link.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.invite-without-account.word-tiles",
+      "feature": "invite-without-account",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No online game exists that a friend could join with or without an account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.private-game.word-tiles",
+      "feature": "private-game",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "A private online game is not offered; only the paid Android edition lets two people share a device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.public-open-games.word-tiles",
+      "feature": "public-open-games",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Without online play there is no list of open games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.correspondence-play.word-tiles",
+      "feature": "correspondence-play",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Turns over days with another person are not offered, because the app has no online play.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.quick-pairing.word-tiles",
+      "feature": "quick-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no matching with people; New Game always starts against the computer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.skill-based-pairing.word-tiles",
+      "feature": "skill-based-pairing",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No people are matched, and the player picks the computer level by hand.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.rematch.word-tiles",
+      "feature": "rematch",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Android version notes describe a rematch action after a game that can propose a change of level.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The iOS result screen was not seen."],
+      "history": []
+    },
+    {
+      "id": "classic-words.draw-resign-abort.word-tiles",
+      "feature": "draw-resign-abort",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Quit is on the board and an ongoing game can be discarded; two passes in a row by both sides also end the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.disconnect-handling.word-tiles",
+      "feature": "disconnect-handling",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No opponent is connected, and the game runs offline on the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.waiting-experience.word-tiles",
+      "feature": "waiting-experience",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing presents instant play without waiting for people as the reason for the app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.low-population-fallback.word-tiles",
+      "feature": "low-population-fallback",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The number of players online does not matter, because every game is against the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The start screen has no friends entry, and the developer says online play is not available.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The only personal page is a statistics panel for the player on this device; there are no public profiles.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There are no groups, since the app has no online players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No activity of other people appears on the start screen or in the listing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Nobody else can contact a player inside the app, so block and report tools do not exist.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No room or lobby exists in this solo app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No other people are shown anywhere on the start screen or board.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No contact with other players exists, by voice or otherwise.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The board has no chat because the opponent is the device.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.live-spectating.word-tiles",
+      "feature": "live-spectating",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Games are local to the device and cannot be watched by others.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.unrated-choice.word-tiles",
+      "feature": "unrated-choice",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No rating exists, so there is no choice between rated and casual games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.scheduled-tournaments.word-tiles",
+      "feature": "scheduled-tournaments",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The app has no events or tournaments; the listing calls it a training partner for tournament players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.player-made-tournaments.word-tiles",
+      "feature": "player-made-tournaments",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No tournament tool exists in this solo app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The computer replies at once, so there is no turn to announce.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The pictures and iOS listing show only the player own statistics, with no ranking of players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.replay-viewer.word-tiles",
+      "feature": "replay-viewer",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing and answers mention history charts and the letters left at the end, but no way to step through a finished game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The start screen, board pictures and version notes show no share control.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The statistics panel shows victories, averages, bingos and records, and no rating number.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Android edition draws history charts of results; a list of finished games that can be opened is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The start screen shows victories out of games, average points per move, number of bingos, best final score and best word without a tap.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Instructions open from the start screen, and web answers explain endings, premium squares and scoring in text.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing calls the game educational through definitions and practice, and names no lessons or exercises.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.game-analysis.word-tiles",
+      "feature": "game-analysis",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The end of a game now shows the letters the computer still held, and a Teacher feature is named only for the paid Android edition; no review of moves is described for the free app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play-plus"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.plain-language-review.word-tiles",
+      "feature": "plain-language-review",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Text during play is limited to a word definition, and neither listing describes comments on moves.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "A feature called Teacher is listed as exclusive to the Android Plus edition, without details, and is absent from the free pictures.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.google-play-plus",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither the start screen nor the two store listings contain a daily challenge.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The statistics panel has victories and records but no run of days or wins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-4"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Android edition has achievements; the iOS listing and start screen show none.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.google-play",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The start screen offers no themes; the listing mentions only automatic zoom and score display among visual options.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Settings named in the version notes and answers cover zoom, rare words and score display, with no sound option.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store", "classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "All four store pictures use one light look, and the version notes name no dark theme.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The iOS interface comes in English, French and Spanish, while word lists cover English, French, German, Italian, Spanish and Dutch, plus Polish on Android.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Board pictures and listing show touch controls only.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listings and answers mention no screen reader or other assistive support.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Premium squares carry DL, TL, DW and TW labels, but the shading of the computer word and of bonus letters in a laid word relies on colour.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Automatic zoom can be switched off in the new settings menu; no general motion control is named.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing states that the game can be played without a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is no server connection to lose during a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The Android edition says when a word is refused because of the chosen dictionary; how iOS words the refusal was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.google-play", "classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Definition, scores, full board, rack and actions fit one phone screen without scrolling.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The app runs on iPad, and the latest version notes fix a board that was too small when rotation was locked; no separate wide arrangement is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "There are iOS and Android apps, with 126 thousand App Store ratings averaging 4.78 and over ten million Android installs.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The developer says advertisements are banners plus full-screen ones only after a game; reviewers complain about one after every game with two screens to close.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.faq", "classic-words.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Android sells a separate Plus edition for 9.90 dollars without advertisements and with a Teacher and a shared-device mode; the iOS app has no purchase, and a paid option is only announced.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.google-play-plus",
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The full solo game with every level and word list is free, and payment only removes advertisements and adds extras on Android.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play-plus",
+        "classic-words.doc.faq"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Letters move from rack to board with an automatic zoom that can be disabled, and recall returns them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The gesture was not tried."],
+      "history": []
+    },
+    {
+      "id": "classic-words.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A badge shows the points of the laid word before it is played; whether it also proves the word valid is not stated.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Swapping needs Confirm after choosing letters, which are crossed out in red, and Cancel leaves the turn untouched.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.store.670587290.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The computer word is shaded and defined in a banner, while the laid word shows its running score and colours letters that earn a bonus.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.premove-or-queue.word-tiles",
+      "feature": "premove-or-queue",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The listing describes fast computer replies, so there is no opponent turn to plan through.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.clock-options.word-tiles",
+      "feature": "clock-options",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The start screen has only word list and difficulty, and the board shows no clock.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing describes one classical board and rules, with a 50 point bonus for seven letters and no variants.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.player-counts.word-tiles",
+      "feature": "player-counts",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "One person plays the computer; two people can share a device only in the paid Android edition.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["classic-words.doc.app-store", "classic-words.doc.faq"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.word-validation.word-tiles",
+      "feature": "word-validation",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Every word is checked against the chosen list, the definition of each computer word appears by itself, and the developer admits that very rare words may be refused.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.app-store",
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.dictionary-choice.word-tiles",
+      "feature": "dictionary-choice",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The first menu picks the list: two for English, the international one marked as recommended and a North American one, plus five other languages; Android names the 2020 North American list where iOS names the 2023 one.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-4",
+        "classic-words.doc.app-store",
+        "classic-words.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.rack-tools.word-tiles",
+      "feature": "rack-tools",
+      "game": "word-tiles",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Recall or shuffle, Swap and Pass surround the rack, and swapping crosses out chosen letters in red.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "classic-words.tile-tracking.word-tiles",
+      "feature": "tile-tracking",
+      "game": "word-tiles",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The board shows a count of tiles left in the bag but no list of unseen letters; the computer leftovers appear only after the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "classic-words.store.670587290.screen-1",
+        "classic-words.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "classic-words.flow.new-game",
+      "journey": "play-computer",
+      "title": "Play the computer",
+      "objective": "Start and finish a solo word game.",
+      "game": "word-tiles",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "dictionary-choice",
+        "rack-tools"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Start screen."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "On the start screen choose word list and difficulty.",
+          "result": "Both are menus above the New Game button, and one list is marked as recommended.",
+          "evidence": ["classic-words.store.670587290.screen-4"]
+        },
+        {
+          "actor": "player",
+          "action": "Press New Game.",
+          "result": "A draw decides who starts, unless an earlier result gives the player the first turn.",
+          "evidence": [
+            "classic-words.store.670587290.screen-4",
+            "classic-words.doc.faq"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Lay letters on the board.",
+          "result": "The unfinished word carries its score.",
+          "evidence": ["classic-words.store.670587290.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Read the answer of the computer.",
+          "result": "Its word is shaded and a banner explains the meaning.",
+          "evidence": [
+            "classic-words.store.670587290.screen-1",
+            "classic-words.store.670587290.screen-2"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Exchange letters or pass when stuck.",
+          "result": "Tapped letters are crossed out in a dialog with Cancel and Confirm.",
+          "evidence": [
+            "classic-words.store.670587290.screen-3",
+            "classic-words.store.670587290.screen-1"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play until the bag and one rack are empty.",
+          "result": "Points left on the other rack are moved to the player who finished.",
+          "evidence": ["classic-words.doc.faq"]
+        }
+      ],
+      "branches": [],
+      "completion": "Victories, averages and best word on the start screen are updated.",
+      "recovery": [
+        "Letters can be recalled before the word is played.",
+        "Difficulty and word list stay fixed until the running game is finished or dropped."
+      ],
+      "strengths": [
+        "Two menus and one button lead to a game, without an account.",
+        "Definitions turn the moves of the computer into something to learn from."
+      ],
+      "friction": [
+        "Two passes by each side end the game early.",
+        "A full-screen advertisement can follow a finished game."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "classic-words.doc.faq",
+        "classic-words.store.670587290.screen-1",
+        "classic-words.store.670587290.screen-2",
+        "classic-words.store.670587290.screen-3",
+        "classic-words.store.670587290.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "classic-words.gap.running-app",
+      "subject": "Launch speed, refused word message, sound and gestures in the running app",
+      "reason": "native-app-only",
+      "detail": "The product exists only as an app and was not run.",
+      "features": [
+        "perceived-load-speed",
+        "error-clarity",
+        "sound-and-haptics",
+        "board-direct-manipulation"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 125894,
+    "androidDownloads": 10000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

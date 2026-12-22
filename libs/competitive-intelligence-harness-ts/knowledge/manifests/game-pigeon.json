@@ -1,0 +1,46 @@
+{
+  "competitor": "game-pigeon",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "site",
+      "title": "Read the official site",
+      "game": null,
+      "features": ["native-app", "game-catalog"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "http://gamepigeonapp.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Official site",
+          "screen": "landing",
+          "describes": "The official page is one long column: the pigeon icon, an App Store badge and an embedded video whose frame showed only a notice that the content was restricted during this visit."
+        },
+        {
+          "do": "scroll",
+          "pixels": 900
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "lower",
+          "title": "Screenshots lower on the site",
+          "screen": "landing",
+          "describes": "Lower on the official page a plain list of games, which still names a poker game, stands above small phone pictures. They show boards opened inside a message thread with the message field still visible under the board, a help button at the top left and a settings gear at the top right."
+        }
+      ]
+    }
+  ]
+}

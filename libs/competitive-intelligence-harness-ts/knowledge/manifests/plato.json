@@ -1,6 +1,7 @@
 {
   "competitor": "plato",
   "mask": [
+    ".players a",
     "[class*=leader] [class*=name]",
     "[class*=rank] [class*=name]",
     "[class*=winner] [class*=name]"
@@ -142,6 +143,86 @@
           "title": "Sea battle page",
           "screen": "game-home",
           "describes": "Sea Battle page: store badges, two in-app screenshots with a turn banner and fleet tracker, rules including ship placement, and a winners list."
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Site pages on a phone",
+      "game": null,
+      "features": ["phone-layout", "error-clarity"],
+      "viewport": "phone",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Decline",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Phone home",
+          "screen": "landing",
+          "describes": "The phone home gives the first screen to one browser card game with a large Play now button in a small carousel, then a card for a word game. The menu is folded behind one button."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/games"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "games",
+          "title": "Phone games list",
+          "screen": "catalog",
+          "describes": "The phone games list has category chips in two rows under a short pitch and one large picture card per game in a single column."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/games/4-in-a-row"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "four",
+          "title": "Phone four in a row page",
+          "screen": "game-home",
+          "describes": "The phone page of 4 in a row leads with two store badges, pictures of the app board and tabs for basics, gameplay and settings above the rules. It has no button to play in the browser."
+        },
+        {
+          "do": "goto",
+          "url": "https://platoapp.com/en/no-such-page"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address on a phone",
+          "screen": "error",
+          "describes": "An unknown address shows a broken dice drawing and one sentence under the normal header; there is no link or suggestion besides the logo and the menu."
         }
       ]
     }

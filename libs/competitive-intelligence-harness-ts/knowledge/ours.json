@@ -1986,10 +1986,15 @@
         {
           "kind": "observed",
           "path": "ours.chess-computer-desktop.resign-done"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.hearts-result-desktop.result"
         }
       ],
       "limitations": [
-        "After resigning, a second dialog still titled Resign game says Game finished and has to be dismissed before the result appears."
+        "After resigning, a second dialog still titled Resign game says Game finished and has to be dismissed before the result appears.",
+        "Resigning a Hearts game against the computer was reported as a draw with all four seats tied, while every other game reported a loss."
       ]
     },
     {
@@ -2125,6 +2130,10 @@
         {
           "kind": "spec",
           "path": "specs/friends/friend-profile.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.friends"
         }
       ],
       "limitations": []
@@ -2414,6 +2423,14 @@
         {
           "kind": "spec",
           "path": "specs/games/matched-game-record.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.finished-games-desktop.history"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.finished-games-desktop.profile-matches"
         }
       ],
       "limitations": []
@@ -2714,6 +2731,10 @@
         {
           "kind": "spec",
           "path": "specs/friends/people-search.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.find-people"
         }
       ],
       "limitations": [
@@ -3895,9 +3916,23 @@
         {
           "kind": "spec",
           "path": "specs/games/matched-game-watch-access.dmn"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.watch-game-desktop.watching"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.watch-game-desktop.people"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.watch-game-desktop.watched-result"
         }
       ],
-      "limitations": []
+      "limitations": [
+        "During a watched game no label told the visitor that they were watching."
+      ]
     },
     {
       "feature": "low-population-fallback",
@@ -5275,10 +5310,10 @@
       "feature": "phone-layout",
       "game": null,
       "status": "present",
-      "statement": "Below 550 pixels the board comes first with a status strip on top and actions below, and tabs sit at the bottom. Pong and light cycles have touch controls. Rules also cover short screens and rotation without losing the place.",
+      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.",
       "quality": {
-        "rating": 4,
-        "reason": "The layouts respond to width and height with tests for small screens; ten or so rows in a game menu still mean scrolling."
+        "rating": 3,
+        "reason": "Everything works in one hand and nothing important is lost, but the board begins low, wide courts take only a third of the height, and the header is a row of unlabelled icons."
       },
       "proof": [
         {
@@ -5298,14 +5333,6 @@
           "path": "libs/app-root-client-ts/tests/app-tab-bar.test.tsx"
         },
         {
-          "kind": "test",
-          "path": "pkgs/game-board-ui-client-ts/tests/word-tile-workspace-fit.test.tsx"
-        },
-        {
-          "kind": "spec",
-          "path": "specs/runtime/device-layouts.feature"
-        },
-        {
           "kind": "observed",
           "path": "ours.first-visit-phone.board"
         },
@@ -5316,6 +5343,26 @@
         {
           "kind": "observed",
           "path": "ours.hearts-phone.passing"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.connect-four-phone.board"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.quoridor-phone.board"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.word-tiles-phone.board"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.pong-phone.board"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-phone.home"
         }
       ],
       "limitations": []
@@ -5405,6 +5452,10 @@
         {
           "kind": "test",
           "path": "libs/connect-four-client-ts/tests/connect-four-companion.test.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.finished-games-desktop.replay"
         }
       ],
       "limitations": []
@@ -5653,10 +5704,27 @@
         {
           "kind": "test",
           "path": "libs/game-session-shared-ts/tests/arena-rotation.test.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.space-tournament-desktop.create"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.space-tournament-desktop.join"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.space-tournament-desktop.standings"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.space-tournament-desktop.final-standings"
         }
       ],
       "limitations": [
-        "The host must stay online, and there is no knockout format."
+        "The host must stay online, and there is no knockout format.",
+        "The result dialog of a tournament game showed no points and no way back to the standings."
       ]
     },
     {
@@ -5876,6 +5944,18 @@
         {
           "kind": "spec",
           "path": "specs/runtime/changing-places.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.home"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.account-menu"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.command-palette"
         }
       ],
       "limitations": []
@@ -5884,10 +5964,10 @@
       "feature": "private-game",
       "game": null,
       "status": "present",
-      "statement": "A space can be limited to people with the link or invited friends, and matched games can be watched only from the space of either player. The host can remove a person.",
+      "statement": "A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. A new space is not private at first: it is listed with a Join button for other visitors until the host changes that.",
       "quality": {
-        "rating": 3,
-        "reason": "Privacy works at the level of the room, which is easy to explain; it is as expected and not more."
+        "rating": 2,
+        "reason": "Privacy works at the level of the room, but a host who only wants to play a friend is listed to strangers and is not told so when the space opens."
       },
       "proof": [
         {
@@ -5909,6 +5989,10 @@
         {
           "kind": "spec",
           "path": "specs/spaces/space-remove-person.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.open-spaces-desktop.discover-list"
         }
       ],
       "limitations": []
@@ -5942,10 +6026,19 @@
         {
           "kind": "spec",
           "path": "specs/games/game-session-open-places.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.open-spaces-desktop.discover-list"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.discover"
         }
       ],
       "limitations": [
-        "Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found."
+        "Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found.",
+        "A guest space appears in this list by default, without the name of a game."
       ]
     },
     {
@@ -7046,16 +7139,20 @@
           "path": "pkgs/game-ui-client-ts/src/game-move-steps/index.tsx"
         },
         {
-          "kind": "source",
-          "path": "libs/game-session-client-ts/src/game-frame-moves-view.tsx"
-        },
-        {
           "kind": "observed",
           "path": "ours.chess-computer-desktop.review-arrow-keys"
         },
         {
           "kind": "observed",
           "path": "ours.chess-computer-desktop.review-step"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.finished-games-desktop.review-summary"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.finished-games-desktop.replay"
         }
       ],
       "limitations": []
@@ -7085,6 +7182,10 @@
         {
           "kind": "test",
           "path": "libs/light-cycles-client-ts/tests/light-cycles-board.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.light-cycles-phone.board"
         }
       ],
       "limitations": []
@@ -7120,10 +7221,10 @@
       "feature": "resume-prompt",
       "game": null,
       "status": "present",
-      "statement": "An unfinished matched game is offered back from other screens through a return dock and a return card, and starting another search is refused with a way back to the open game. A running space keeps a miniplayer, and a puzzle pack resumes at the saved position.",
+      "statement": "Any open game, including one against the computer, is offered back from other pages by a bar with a return button, by the card of the space and by a shortcut in the top bar. Starting another search during a matched game is refused with a way back, and a puzzle pack resumes at the saved position.",
       "quality": {
         "rating": 4,
-        "reason": "The offer follows the player across screens and devices, and the refusal explains itself; it only ever covers one matched game."
+        "reason": "The offer follows the player across pages without an account and restores the position without a question, but the bar does not name the game or the turn."
       },
       "proof": [
         {
@@ -7149,6 +7250,18 @@
         {
           "kind": "spec",
           "path": "specs/games/puzzle-attempt-resume.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.resume-game-desktop.home-with-game"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.resume-game-desktop.return-button"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.resume-game-desktop.resumed"
         }
       ],
       "limitations": []
@@ -7530,6 +7643,10 @@
         {
           "kind": "source",
           "path": "libs/how-to-play-client-ts/src/lesson.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-battleship-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -7557,6 +7674,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-chess-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -7584,6 +7705,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-connect-four-desktop.first-lesson"
         }
       ],
       "limitations": []
@@ -7609,6 +7734,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-hearts-desktop.first-lesson"
         }
       ],
       "limitations": ["No lesson step covers choosing three cards to pass."]
@@ -7634,6 +7763,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-light-cycles-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -7661,6 +7794,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-numberlink-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -7688,6 +7825,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-pong-desktop.first-lesson"
         }
       ],
       "limitations": ["Arcade courts and the ten power-ups have no lesson."]
@@ -7713,6 +7854,10 @@
         {
           "kind": "test",
           "path": "libs/quoridor-harness-ts/tests/steps/quoridor-lesson.steps.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-quoridor-desktop.first-lesson"
         }
       ],
       "limitations": []
@@ -7738,6 +7883,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-sokoban-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -7765,6 +7914,10 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/game-lessons.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-word-tiles-desktop.first-lesson"
         }
       ],
       "limitations": [
@@ -8037,10 +8190,10 @@
       "feature": "sign-in-methods",
       "game": null,
       "status": "partial",
-      "statement": "A person signs in with an email link, Google or Apple. The email link works once and expires after 10 minutes, and can be pasted by hand. Google and Apple appear only when the server enables them, and linked methods can be added or removed later. There is no password, passkey or phone sign-in.",
+      "statement": "On the live site the sign-in dialog offers one method, Google. An email link that works once for 10 minutes and Apple sign-in exist in the source but were not offered to a guest. Linked methods can be added or removed later. There is no password, passkey or phone sign-in.",
       "quality": {
-        "rating": 3,
-        "reason": "Passwordless email plus two large providers covers most people, but waiting for an email on every new device is slower than the passkeys newer products offer."
+        "rating": 2,
+        "reason": "Google is quick for those who have it, but a visitor without a Google account, or unwilling to use it, cannot create an account at all."
       },
       "proof": [
         {
@@ -8062,11 +8215,15 @@
         {
           "kind": "test",
           "path": "libs/auth-client-ts/tests/sign-in-methods-await-server-config.test.tsx"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.sign-in"
         }
       ],
       "limitations": [
         "Searched the product source for passkey and webauthn and found no sign-in code.",
-        "Which providers are switched on in production cannot be proven from source."
+        "The offered methods depend on the server settings and were seen in one browser on a computer on 21 December 2026."
       ]
     },
     {
@@ -8382,6 +8539,14 @@
         {
           "kind": "test",
           "path": "libs/games-harness-ts/tests/lesson-completions.test.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-rules-desktop.rules"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.learn-connect-four-desktop.lesson-complete"
         }
       ],
       "limitations": [
@@ -9092,7 +9257,6 @@
         "heading: Page not found"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-44e856c86570646e.webp",
         "sha256": "44e856c86570646e63b062d0b76c484e9af7a704f5f15a316e2f1f5a67f8741a",
         "dhash": "d60000080e4c0000"
@@ -9123,7 +9287,6 @@
         "heading: This space can't be found"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-6383e3d63146b891.webp",
         "sha256": "6383e3d63146b8911c6949efdaa9d8d77171dd3ae79dd67b739abfae703c9f46",
         "dhash": "ce080c0c00000000"
@@ -9174,7 +9337,6 @@
         "Stop space"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-d9f57b7b69c79fa9.webp",
         "sha256": "d9f57b7b69c79fa9a991674513520b31903b03400b8323b5a28d53106d031fe9",
         "dhash": "244e4f4f0f1f0b0e"
@@ -9221,7 +9383,6 @@
         "heading: Battleship"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-d54e771550ee67b7.webp",
         "sha256": "d54e771550ee67b73b691968628cc0ef9a107386a952f0c500afc22d5255ef3c",
         "dhash": "267b7b787e7e7b0e"
@@ -9263,7 +9424,6 @@
         "heading: Battleship"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-9686604f6f71ce40.webp",
         "sha256": "9686604f6f71ce40cccde1e997fa73da765fce67305035f4875de24e6deab1d5",
         "dhash": "267b7b7c3e7e590c"
@@ -9308,7 +9468,6 @@
         "heading: Battleship"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c254fd51f6b72ccc.webp",
         "sha256": "c254fd51f6b72ccca14fd20be3847872adaa0661d5c1103aff10cea68a32aacc",
         "dhash": "24381a2c394d9616"
@@ -9361,7 +9520,6 @@
         "heading: Battleship"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2bdfaac22b193596.webp",
         "sha256": "2bdfaac22b193596fecb7629d0aea5e2e48c5c3b3faa689389737e74371215ab",
         "dhash": "04cd7723692d5355"
@@ -9409,10 +9567,63 @@
         "heading: Battleship"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-a2c735eee7792c4b.webp",
         "sha256": "a2c735eee7792c4b70ddd916998110c0252b9d5a846e94d33fa777fc3d9187a9",
         "dhash": "0557abc08094eafa"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.battleship-result-desktop.result",
+      "title": "Battleship result after resigning",
+      "description": "Resigning after one shot shows the loss, the reason, the score and advice to compare hits. The other fleet stays hidden behind the dialog in this view.",
+      "url": "ours:/space/da916d2f-aae6-4ce4-956f-33fc58bf68c6",
+      "capturedAt": "2026-12-22T06:54:47Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-result-desktop.result",
+      "landmarks": [
+        "A# not fired at",
+        "B# not fired at",
+        "Back to Battleship",
+        "C# not fired at",
+        "Close",
+        "Companion settings",
+        "D# not fired at",
+        "E# not fired at",
+        "F# not fired at",
+        "G# not fired at",
+        "H# not fired at",
+        "History and stats",
+        "I# not fired at",
+        "J# not fired at",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Show likely spots",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Battleship",
+        "heading: Targeting",
+        "heading: You lost",
+        "heading: Your fleet"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1007f4e6379ee0f2.webp",
+        "sha256": "1007f4e6379ee0f29f04b898ebe2c65e3975a43def8fe0561d42f1f3d191cd20",
+        "dhash": "3672737272797101"
       },
       "limitations": []
     },
@@ -9451,7 +9662,6 @@
         "Undo my last move"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-52e1505a784b147f.webp",
         "sha256": "52e1505a784b147f777a753a91ee4bd987251903fe6cec0591d701be050aa3b0",
         "dhash": "2c7c2d2d4d6d6d6c"
@@ -9493,7 +9703,6 @@
         "Undo my last move"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-1811a4066e38e4bb.webp",
         "sha256": "1811a4066e38e4bb1dac004c733665718dabf1958b3c4daf01385874746154fd",
         "dhash": "2c7c2d2d4d6d6d6c"
@@ -9535,7 +9744,6 @@
         "Undo my last move"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-3f4aa94eecfb7386.webp",
         "sha256": "3f4aa94eecfb7386831c4005d9c2f697b4e3289b600597803c9d0b7ec4b72a80",
         "dhash": "2c7c2d2d4d6d6d6c"
@@ -9577,7 +9785,6 @@
         "heading: You"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4f1d43cab43d5cea.webp",
         "sha256": "4f1d43cab43d5ceaac09794a14ffb7f2aab4711ddbaeaa55325dd0bbfe9d717c",
         "dhash": "346ad39692620000"
@@ -9622,7 +9829,6 @@
         "Undo my last move"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4193fdcb39796418.webp",
         "sha256": "4193fdcb39796418cc75e4dabc7626a1c8475bcfb6476ab51ff4c0eeb1789271",
         "dhash": "247c2d71616d6d6c"
@@ -9664,7 +9870,6 @@
         "Stop space"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-fbfb8bb432b1bdd9.webp",
         "sha256": "fbfb8bb432b1bdd974412bc46304c16f99162cbca09aa0b1f367fee7e20b4ed5",
         "dhash": "347c797171716d6d"
@@ -9706,7 +9911,6 @@
         "heading: You lost"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-36fa075513ac36f3.webp",
         "sha256": "36fa075513ac36f3468365c619729eaa8fcd42215be934581456a1a92d893faa",
         "dhash": "347273707179716d"
@@ -9748,7 +9952,6 @@
         "View report"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-ced4c0087363e3ab.webp",
         "sha256": "ced4c0087363e3ab19810e1388a2bb40277a3e5572548fa23b232f308114b4d5",
         "dhash": "2c4c4d6d5d6d1d6f"
@@ -9795,7 +9998,6 @@
         "Stop space"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-460dd02f2bdf3974.webp",
         "sha256": "460dd02f2bdf397456cddd4042e537d9fa3985b7ae68ac42b547e36e229bd1ac",
         "dhash": "7072797171717171"
@@ -9837,7 +10039,6 @@
         "View report"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-7e2ffbe45e913552.webp",
         "sha256": "7e2ffbe45e913552066c1e20d02c0ea6d7ba96585c462eaeb048182c9a622c71",
         "dhash": "2c5c4d6d4d4d6d6f"
@@ -9879,7 +10080,6 @@
         "Undo my last move"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b8b7ea5e30679ba5.webp",
         "sha256": "b8b7ea5e30679ba500da16bd0b21a67bc80e8820742def3a48365a6650304b8b",
         "dhash": "2c7c2d2d4d6d6d6c"
@@ -9919,7 +10119,6 @@
         "heading: chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2c6597684ed23fe9.webp",
         "sha256": "2c6597684ed23fe93fe80b2a861dcfb581a0392037b7d29653bbb19322339d68",
         "dhash": "2c4c4d6d4c6c1d6c"
@@ -9962,7 +10161,6 @@
         "heading: Puzzles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-1e6fc47a890b0f41.webp",
         "sha256": "1e6fc47a890b0f414f7615382d3b8f6c7a6a9509ba4c1979ed91f6489b830339",
         "dhash": "2c6c4d4c6c0c4d6f"
@@ -10007,7 +10205,6 @@
         "heading: Solution shown"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-6ce34f9f4548f27b.webp",
         "sha256": "6ce34f9f4548f27b25bb5f1c26c90c8117d0ff70b4c73dd0a0731abdbc330358",
         "dhash": "2c6d4d4d4c0c4d6d"
@@ -10050,7 +10247,6 @@
         "heading: Puzzles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-01907e5f2a2476f8.webp",
         "sha256": "01907e5f2a2476f83ebaf24c6c81777f07249de49e63f60f037051c8ee320313",
         "dhash": "2c6c4d4c4c4c4d6f"
@@ -10093,7 +10289,6 @@
         "heading: Puzzles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-a5a5290ddc70250c.webp",
         "sha256": "a5a5290ddc70250cd39176704f82023ab2f233200a2f99312035d39b77b379e6",
         "dhash": "2c6c4d4c4c6c4d6f"
@@ -10133,10 +10328,85 @@
         "heading: Puzzles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-55a5a41b931c781f.webp",
         "sha256": "55a5a41b931c781fd6ecce965d907d999adafa9752b057a3c7b3226459bcb6ab",
         "dhash": "243e0e360e960000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.chess-puzzle-phone.puzzle",
+      "title": "Chess puzzle on a phone",
+      "description": "A phone puzzle shows a running clock and a question from the companion above a full-width board, with hint, skip and step buttons below. The count of puzzles left is cut off at the edge of the screen.",
+      "url": "ours:/space/57b8676a-9790-449d-b29a-dd868a3f4ceb",
+      "capturedAt": "2026-12-22T06:53:03Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-puzzle-phone.puzzle",
+      "landmarks": [
+        "Companion settings",
+        "Hint",
+        "Minimize space",
+        "More",
+        "Next move",
+        "Notifications",
+        "People, # in this space",
+        "Previous move",
+        "Skip puzzle",
+        "Space activity",
+        "Stop space",
+        "heading: Puzzles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4ff8f0b9e976c426.webp",
+        "sha256": "4ff8f0b9e976c4269de1f5d3757a0bb49b6c91977ab68b168c9c2ee6b4b88df4",
+        "dhash": "54cd5658ce4cb5aa"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.chess-puzzle-phone.puzzle-menu",
+      "title": "Chess puzzle page on a phone",
+      "description": "The phone puzzle page puts sprint, survival, a Sign in to continue notice and the daily puzzle above a large gap. The main Solve puzzles button at the bottom works without signing in.",
+      "url": "ours:/space/57b8676a-9790-449d-b29a-dd868a3f4ceb",
+      "capturedAt": "2026-12-22T06:52:55Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-puzzle-phone.puzzle-menu",
+      "landmarks": [
+        "Back to Chess",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Play daily puzzle",
+        "Puzzle sprint",
+        "Puzzle survival",
+        "Sign in",
+        "Solve puzzles",
+        "Space activity",
+        "Stop space",
+        "heading: Puzzles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-a68d9528f2b13180.webp",
+        "sha256": "a68d9528f2b13180addb9a8de5fdbc491da6d45aa29b99b68ddbeb7ad799329f",
+        "dhash": "545d0d3d05104933"
       },
       "limitations": []
     },
@@ -10172,7 +10442,6 @@
         "heading: Connect Four"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4b83096e5947722b.webp",
         "sha256": "4b83096e5947722b8b2e954271d20cc156d7486e854c0efa267f94496792cfff",
         "dhash": "364e4f6f6e6e6f6e"
@@ -10214,7 +10483,6 @@
         "heading: Connect Four"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-bdeae1f297abbe62.webp",
         "sha256": "bdeae1f297abbe628ef661d7ebab0170ceaa4e54578e21dc15ac1e4f38781376",
         "dhash": "364e4f6f6e4f4e4e"
@@ -10256,10 +10524,130 @@
         "heading: Connect Four"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-7b4bc6f12a1357ce.webp",
         "sha256": "7b4bc6f12a1357ceead9047b60d1d9cb34c0701de4e981eed570568b40812468",
         "dhash": "343830384d6c9600"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.connect-four-phone.board",
+      "title": "Connect Four game on a phone",
+      "description": "The board spans the full width but starts about two fifths down the screen, below the title, companion and turn rows. The chosen column is lit and shows the landing square, and hint, moves, menu and resign sit at the bottom.",
+      "url": "ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386",
+      "capturedAt": "2026-12-22T06:50:56Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-phone.board",
+      "landmarks": [
+        "All moves",
+        "Back to Connect Four",
+        "Companion settings",
+        "Drop in column # # of # occupied",
+        "Game menu",
+        "Hint",
+        "Minimize space",
+        "Moves",
+        "Notifications",
+        "People, # in this space",
+        "Resign",
+        "Space activity",
+        "Stop space",
+        "heading: Connect Four"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-7b518e6de1ed7e9c.webp",
+        "sha256": "7b518e6de1ed7e9cb741d3ed4ecf9cb754e9c03f3693c40603439eaf5e627d33",
+        "dhash": "554b3bac92f0e055"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.connect-four-phone.result",
+      "title": "Result on a phone",
+      "description": "The result dialog fills most of the phone screen with the reason, the score and four buttons, while the same four actions are repeated in the bottom bar behind it.",
+      "url": "ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386",
+      "capturedAt": "2026-12-22T06:51:06Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-phone.result",
+      "landmarks": [
+        "Back to Connect Four",
+        "Close",
+        "Column # # of # occupied",
+        "Companion settings",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Space activity",
+        "Stop space",
+        "heading: Connect Four",
+        "heading: You lost"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-dfe27230e34da9a6.webp",
+        "sha256": "dfe27230e34da9a69a5455c99f930c015e197f587c7d045d3b5853e2a5952237",
+        "dhash": "55ccceeaba908e71"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.connect-four-phone.setup",
+      "title": "Connect Four setup on a phone",
+      "description": "Phone setup shows the two rule sets, three strengths and a settings row on one screen, with Start game fixed at the bottom.",
+      "url": "ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386",
+      "capturedAt": "2026-12-22T06:50:36Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "connect-four-phone.setup",
+      "landmarks": [
+        "Back to Connect Four",
+        "Classic",
+        "EasyForgiving",
+        "Game settingsUntimed · #×# · Single game",
+        "HardRelentless",
+        "MediumBalanced",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Pop Out",
+        "Space activity",
+        "Start game",
+        "Stop space",
+        "heading: Connect Four"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-e3f87f3fe34d7d27.webp",
+        "sha256": "e3f87f3fe34d7d2713030167da8adcd8b1ddcce43fcc98a19c3ddabb4daf5591",
+        "dhash": "566d5b5e4d4ac231"
       },
       "limitations": []
     },
@@ -10307,7 +10695,6 @@
         "heading: Rapid·#?·# of # rated games"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4a6b2863f62d2533.webp",
         "sha256": "4a6b2863f62d253320df795c84f4e5d882085b43010cc07df5d8d83c8565d14b",
         "dhash": "24381e1e1818b096"
@@ -10358,7 +10745,6 @@
         "heading: Rapid·#?·# of # rated games"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-936654e61def4769.webp",
         "sha256": "936654e61def47692d9e5df0767fd590996024c40c6ae3cec23e3ed8c563e999",
         "dhash": "2438161e90183096"
@@ -10407,10 +10793,284 @@
         "heading: Searching…"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2e7a90b5e5bcfeac.webp",
         "sha256": "2e7a90b5e5bcfeac10134e124c18d954e457bb22407a3df4a9ea4801abaa0ad2",
         "dhash": "266e6f6e6f4f0c0d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.history",
+      "title": "Finished games in this space",
+      "description": "History and stats for this game: links to tournaments, weekly standings and saved games, a search field, totals of wins, losses and draws, and one row per finished game with its ending and rules.",
+      "url": "ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec",
+      "capturedAt": "2026-12-22T06:44:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "history",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.history",
+      "landmarks": [
+        "Back to Connect Four",
+        "Compare results",
+        "Explore moves",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Practice saved lines",
+        "Saved games",
+        "Search tips",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Tournaments",
+        "Weekly standings",
+        "heading: History and stats",
+        "vs BotBy resignation · Classic · #×# · Connect # · Single game · Untimed · just "
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-c0753139a348c52b.webp",
+        "sha256": "c0753139a348c52b55c656ccdf9f535c022ca6bd407d3ad17c0c8e68dccb7c1c",
+        "dhash": "b4300f19e4e80000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.profile-matches",
+      "title": "Match list on the profile",
+      "description": "The Matches tab of the profile stays empty although a game against the computer has just been finished in the space.",
+      "url": "ours:/profile",
+      "capturedAt": "2026-12-22T06:44:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "history",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.profile-matches",
+      "landmarks": [
+        "Account menu",
+        "Activity",
+        "All friendsFriends#",
+        "Change avatar",
+        "Edit profile",
+        "Friends",
+        "Matches",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Share profile",
+        "Spaces",
+        "Stats",
+        "heading: Match stats",
+        "heading: Profile"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-d138fdbd80cf56ca.webp",
+        "sha256": "d138fdbd80cf56ca3b8fddf7d5e4a367025e0b99ccb55e9add47ef4aa5cd04b1",
+        "dhash": "d3c0716d90900000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.replay",
+      "title": "Finished game opened from history",
+      "description": "After closing the summary the finished game can be stepped with start, back, play, next, end and speed controls. A comment judges the current move, and the move list shares a short column with the statistics.",
+      "url": "ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec",
+      "capturedAt": "2026-12-22T06:44:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "review",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.replay",
+      "landmarks": [
+        "#× Speed · change replay speed",
+        "Analyze line",
+        "Back · Previous move",
+        "Better move",
+        "Column # # of # occupied",
+        "Companion settings",
+        "End · Go to the final position",
+        "Go to the next move graded Best for Yellow diamond (# total)",
+        "Go to the next move graded Best for You (# total)",
+        "Minimize space",
+        "Next · Next move",
+        "Notifications",
+        "People, # in this space",
+        "Play replay",
+        "Replay menu",
+        "Space activity",
+        "Space settings",
+        "Start · Go to the start",
+        "Stop space",
+        "View report",
+        "heading: vs Bot"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-45afc0b964fb81f9.webp",
+        "sha256": "45afc0b964fb81f91d836a640851e6118432a01565dc1154ff4bde0c951364db",
+        "dhash": "364e4f4d6e6e4f4f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.result",
+      "title": "Connect Four result after resigning",
+      "description": "Resigning after two moves each shows the loss, the reason, a score of nil to one, a comment from the companion and four buttons with Rematch as the main one.",
+      "url": "ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec",
+      "capturedAt": "2026-12-22T06:44:23Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.result",
+      "landmarks": [
+        "Back to Connect Four",
+        "Close",
+        "Column # # of # occupied",
+        "Companion settings",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Connect Four",
+        "heading: You lost"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-834e7f1af0db2f69.webp",
+        "sha256": "834e7f1af0db2f69ab260c493d83cfcd70be5ed50740460332246095ec9e640b",
+        "dhash": "367273727271714f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.review-summary",
+      "title": "Review summary shown when a finished game is opened",
+      "description": "Opening a finished game first shows a review summary with an advantage chart, an estimated accuracy for both sides, counts of good moves and a Start review button. The page behind repeats the same figures.",
+      "url": "ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec",
+      "capturedAt": "2026-12-22T06:44:33Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "review",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.review-summary",
+      "landmarks": [
+        "#× Speed · change replay speed",
+        "Analyze line",
+        "Back · Previous move",
+        "Better move",
+        "Close",
+        "Column # # of # occupied",
+        "Companion settings",
+        "End · Go to the final position",
+        "Go to the next move graded Best for Yellow diamond (# total)",
+        "Go to the next move graded Best for You (# total)",
+        "Go to the next move graded Excellent for Yellow diamond (# total)",
+        "Minimize space",
+        "Next · Next move",
+        "Notifications",
+        "People, # in this space",
+        "Play replay",
+        "Replay menu",
+        "Space activity",
+        "Space settings",
+        "Start review",
+        "Start · Go to the start",
+        "Stop space",
+        "heading: Game review",
+        "heading: vs Bot"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-28b869940145cea9.webp",
+        "sha256": "28b869940145cea9c205a8aad4d8718deecc3af52e5baa55085a2a0ceafcb4b0",
+        "dhash": "3072717172727173"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.finished-games-desktop.space-activity",
+      "title": "Log of what happened in the space",
+      "description": "The space keeps a timed log of joining, choosing a game, every single move and the end, with tabs for people and games. One entry reads You is ready.",
+      "url": "ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec",
+      "capturedAt": "2026-12-22T06:44:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "social",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "finished-games-desktop.space-activity",
+      "landmarks": [
+        "#× Speed · change replay speed",
+        "All",
+        "Analyze line",
+        "Back · Previous move",
+        "Better move",
+        "Close",
+        "Column # # of # occupied",
+        "Companion settings",
+        "End · Go to the final position",
+        "Games",
+        "Go to the next move graded Best for Yellow diamond (# total)",
+        "Go to the next move graded Best for You (# total)",
+        "Minimize space",
+        "Next · Next move",
+        "Notifications",
+        "People",
+        "People, # in this space",
+        "Play replay",
+        "Replay menu",
+        "Space activity",
+        "Space settings",
+        "Start · Go to the start",
+        "Stop space",
+        "View report",
+        "heading: Dec # #",
+        "heading: Space activity",
+        "heading: vs Bot"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-f2f3832b9a687ec2.webp",
+        "sha256": "f2f3832b9a687ec2bc1440219cb4633facc2bddcc6add63aa1044ddf71ec3e73",
+        "dhash": "2e6e6e6e6e6e4e4e"
       },
       "limitations": []
     },
@@ -10447,7 +11107,6 @@
         "heading: Chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c083efa8588064f9.webp",
         "sha256": "c083efa8588064f95ef283e8c6c4424ef744423cc886bdc7ebfd858b0675c5d3",
         "dhash": "3430286d6c960000"
@@ -10500,7 +11159,6 @@
         "heading: Play now"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-5f30f0702dd906a3.webp",
         "sha256": "5f30f0702dd906a3fc91d2c09d455d680461fe1753ba7e689829e1c39898c9bf",
         "dhash": "340c5b6367730d4d"
@@ -10540,7 +11198,6 @@
         "heading: chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-cbe974154b7b9a85.webp",
         "sha256": "cbe974154b7b9a85366711978951a3dea7bb96ad7cfbad3321b45dfc9b1a3e08",
         "dhash": "344c4d6d4c6c6d6c"
@@ -10583,7 +11240,6 @@
         "heading: Chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-5e8b93fdb139ddac.webp",
         "sha256": "5e8b93fdb139ddac903f90e60eb7e8ea94c0d19ee0e5f55191b55dc749fe6220",
         "dhash": "3430383932593930"
@@ -10619,7 +11275,6 @@
         "heading: Spaces"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b8216510bd4068d8.webp",
         "sha256": "b8216510bd4068d858083d7badbacb78391ef66b8f75b58a5f9e75fabeaf5ce0",
         "dhash": "96c448080e000000"
@@ -10661,7 +11316,6 @@
         "heading: chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-d984ecfaaafd7fc2.webp",
         "sha256": "d984ecfaaafd7fc21ed3e764366b96ea60acc134d5529fe6928ffb22c249f8f4",
         "dhash": "04cdbb72cc8ea5ab"
@@ -10713,7 +11367,6 @@
         "heading: Play now"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-ff0bc25bdc10e573.webp",
         "sha256": "ff0bc25bdc10e573e8097619072e2f7b29d681b916de844982cf2d0d15e3cec0",
         "dhash": "1646e66d69694969"
@@ -10749,7 +11402,6 @@
         "heading: Spaces"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c7774ba7f34b1700.webp",
         "sha256": "c7774ba7f34b17006ab80ce15582f3e593bf793fc0eb09789ff581419864761c",
         "dhash": "720f0e1300867155"
@@ -10788,7 +11440,6 @@
         "heading: Chess"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2ee0d2d95e6088fc.webp",
         "sha256": "2ee0d2d95e6088fc6cac8c9efaa989c81e3ea8f006a78a185c7ff79a3962e072",
         "dhash": "765f4c4d2a418c31"
@@ -10820,7 +11471,6 @@
         "heading: MerryFox#’s space"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-1ac9505c8d8de199.webp",
         "sha256": "1ac9505c8d8de1997410b7e25516faf03feb7074fa1727ac8dfccb4dd1583d46",
         "dhash": "ce4d486868961600"
@@ -10859,7 +11509,6 @@
         "heading: Players · # of #"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-9d5da5958f3855e0.webp",
         "sha256": "9d5da5958f3855e0bbdaf41125f10dc074df48603614f9c8e98315628dce5432",
         "dhash": "3673636238000000"
@@ -10900,7 +11549,6 @@
         "heading: You lost"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c2f8f37b9249e70e.webp",
         "sha256": "c2f8f37b9249e70efa62f6322fe497975bcc0dde93a89330a485e8e19ac26889",
         "dhash": "264e723232330f0f"
@@ -10935,7 +11583,6 @@
         "heading: Connect Four"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-76265b080aa65c1f.webp",
         "sha256": "76265b080aa65c1f8380dfac1cb0b5011960ece9d802e77078fbf02d0f2e4422",
         "dhash": "36381e0000000000"
@@ -10977,7 +11624,6 @@
         "heading: You won"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4b4bb9341416e99b.webp",
         "sha256": "4b4bb9341416e99b9c6084213f174677630d04c6c4befd86409707a9b7b1dd0e",
         "dhash": "267672323233310f"
@@ -11030,7 +11676,6 @@
         "heading: Play now"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c3f164e4d7857ba0.webp",
         "sha256": "c3f164e4d7857ba04f0b07a2910d1f5cf0e4a03ad93fde30a3ee1640e130f549",
         "dhash": "330c5a6367730d4d"
@@ -11075,7 +11720,6 @@
         "heading: Invite someone here to play"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-bb1f96ef9c01a9ad.webp",
         "sha256": "bb1f96ef9c01a9ad0689a7831c199cc00bc1dcf3ce9cf9d3c5cbd2b57e06a353",
         "dhash": "34766c7343400000"
@@ -11132,7 +11776,6 @@
         "heading: Play now"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2a1f243645b23cf1.webp",
         "sha256": "2a1f243645b23cf1265fabf6fca139e735f9b4a23a387b69ebba7dd309ca16e7",
         "dhash": "2f0d4f6e6e6e0e4e"
@@ -11173,7 +11816,6 @@
         "heading: Connect Four"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-9b355358e5264bf9.webp",
         "sha256": "9b355358e5264bf9042d408296d302ea2fccbbf0a87a93a39fcce8745e1bd481",
         "dhash": "364e4f6e0e0e0e0e"
@@ -11214,7 +11856,6 @@
         "heading: Players · # of #"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-88c6a4659aee0cd3.webp",
         "sha256": "88c6a4659aee0cd33484189a4bdba53ca21b7abf113652dd6e23ee8045f38d88",
         "dhash": "34736363e6000000"
@@ -11255,7 +11896,6 @@
         "heading: Players · # of #"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b380092b446dc43f.webp",
         "sha256": "b380092b446dc43fb9928b038dcb5bb3ec03e1d43593375f5b57e14c0efcb706",
         "dhash": "34736363e6000000"
@@ -11289,7 +11929,6 @@
         "heading: Usage"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-98658ee01fb16679.webp",
         "sha256": "98658ee01fb16679b93a0a8d3bd9588496fce8f6be83e83f4c747421a2c5aa90",
         "dhash": "cef0b0b0b0c68000"
@@ -11324,7 +11963,6 @@
         "heading: What Plus includes"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-93becfcec89ae8dc.webp",
         "sha256": "93becfcec89ae8dc42cd7a35c43c25a1d5179be603ec978d69ab13ceb64023d5",
         "dhash": "ce565ac6d8400000"
@@ -11367,7 +12005,6 @@
         "heading: Profile"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-fcf7ab527ba44284.webp",
         "sha256": "fcf7ab527ba442846889b032a3e6b0c18cb0ec18edcd26dff5a321c0be2b4dff",
         "dhash": "d6c0696dc0400000"
@@ -11412,7 +12049,6 @@
         "heading: Spaces"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-bfd8a60d42e9f904.webp",
         "sha256": "bfd8a60d42e9f904be482854cde9b0b523f3bbd069cea947932df483cb3b3551",
         "dhash": "96c4f0f070710c00"
@@ -11456,7 +12092,6 @@
         "heading: Profile"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-36c2808375cf4420.webp",
         "sha256": "36c2808375cf4420f01aba8ddc478e54542881033de5d23161948ae497f5046a",
         "dhash": "d6c0696dd0909000"
@@ -11495,7 +12130,6 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-fbd032a28c5e5330.webp",
         "sha256": "fbd032a28c5e53304dba7416532f842c1f7ffae954aef9247ffcd05f258ddb4e",
         "dhash": "246e6f6f4e3e1e0e"
@@ -11533,7 +12167,6 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-5d0fd1678d9b90ba.webp",
         "sha256": "5d0fd1678d9b90baa2b5275aacba7cd6f745eca13cfcf7e51d6a0b85f666e999",
         "dhash": "266e6f6f4e5e6e0e"
@@ -11574,7 +12207,6 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-8b577bf19a0e6974.webp",
         "sha256": "8b577bf19a0e697476cfeb84386f7c14dafd9aec7ed39a1b3f7a83aada99d654",
         "dhash": "246e6f6f6e3e1e0e"
@@ -11618,7 +12250,6 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-983884fd7af2bd59.webp",
         "sha256": "983884fd7af2bd5976c578a285c47c4737e455aa8ba8c0e3f7afaa398da8b6d1",
         "dhash": "243c3c314d314d96"
@@ -11657,7 +12288,6 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-789c3b2348c5eff7.webp",
         "sha256": "789c3b2348c5eff709778bd5fd74a9495352ddc2e4b77003be610e1b47acf91a",
         "dhash": "0cdf7596cea92569"
@@ -11700,10 +12330,477 @@
         "heading: Hearts"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4dc084ef99bf9602.webp",
         "sha256": "4dc084ef99bf9602a2750efecf0e610d06e432760effb188177aea9749730e52",
         "dhash": "567b62784d7c4d31"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.hearts-result-desktop.result",
+      "title": "Hearts result after resigning",
+      "description": "Resigning during the first trick is reported as The game was drawn because a player left. All four seats are listed as tied, and the companion calls it a fair draw.",
+      "url": "ours:/space/03ccda63-8c7b-48b9-9fb7-7c1672be9223",
+      "capturedAt": "2026-12-22T06:56:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "hearts-result-desktop.result",
+      "landmarks": [
+        "Back to Hearts",
+        "Close",
+        "Companion settings",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Hearts",
+        "heading: The game was drawn"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-16a478d468102ab2.webp",
+        "sha256": "16a478d468102ab257595631afcc809bfd453d7901231e470d71d941bceb32c2",
+        "dhash": "3272737272683131"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-battleship-desktop.first-lesson",
+      "title": "First Battleship lesson",
+      "description": "The first of seven lessons starts with both fleets already in place and asks for one shot at a named square. Placing ships is not part of it, and the named square is not marked on the grid.",
+      "url": "ours:/space/03743af2-5f8d-46dd-97c2-3908a1f4b3b8",
+      "capturedAt": "2026-12-22T06:58:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "learn-battleship-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "Fire at A#",
+        "Fire at B#",
+        "Fire at C#",
+        "Fire at D#",
+        "Fire at E#",
+        "Fire at F#",
+        "Fire at G#",
+        "Fire at H#",
+        "Fire at I#",
+        "Fire at J#",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Show likely spots",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Find a ship",
+        "heading: Targeting",
+        "heading: Your fleet"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-71a2bf35cafcf7f7.webp",
+        "sha256": "71a2bf35cafcf7f74c70bf29c6f2d931fa882a27fee5e4bc8762436ba0901281",
+        "dhash": "340e2f2e6e1e0a03"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-chess-desktop.first-lesson",
+      "title": "First chess lesson",
+      "description": "The first of ten lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.",
+      "url": "ours:/space/45841443-8a9d-4d1b-ad66-9768d3b0efe3",
+      "capturedAt": "2026-12-22T06:58:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "learn-chess-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "How it works",
+        "Keyboard controls",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Advance a pawn"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b4f59774cd430acc.webp",
+        "sha256": "b4f59774cd430accb444b38070f99ea9d8ae91e1ed6708eaad4527ca53ac3efc",
+        "dhash": "344c4d6c4c6c4c6f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-connect-four-desktop.first-lesson",
+      "title": "First Connect Four lesson",
+      "description": "The first lesson asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.",
+      "url": "ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d",
+      "capturedAt": "2026-12-22T06:49:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "learn-connect-four-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "Drop in column # # of # occupied",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Drop a disc"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-a66420693102a08f.webp",
+        "sha256": "a66420693102a08f2f85dca0ccd05eeec22404452a74fef121cf7e76f78836b8",
+        "dhash": "364e6f6e6e6e4e6f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-connect-four-desktop.how-it-works",
+      "title": "Written rule behind a lesson",
+      "description": "How it works opens a side panel with one heading and two sentences about the rule behind this lesson. It covers this step only and does not give the rules of the whole game.",
+      "url": "ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d",
+      "capturedAt": "2026-12-22T06:49:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "learn-connect-four-desktop.how-it-works",
+      "landmarks": [
+        "Close",
+        "Companion settings",
+        "Drop in column # # of # occupied",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Drop a disc",
+        "heading: How it works"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1ec5d6b6c5b96e7d.webp",
+        "sha256": "1ec5d6b6c5b96e7d8ff88d880dee10b8824cee3e2a6e5f700be0d10df2231e36",
+        "dhash": "2e6f6f6e6e6e6e6e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-connect-four-desktop.lesson-complete",
+      "title": "Lesson complete",
+      "description": "One correct drop ends the lesson with a trophy, a short comment and Next lesson as the main button. The companion says what the disc did.",
+      "url": "ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d",
+      "capturedAt": "2026-12-22T06:49:52Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "learn-connect-four-desktop.lesson-complete",
+      "landmarks": [
+        "Close",
+        "Column # # of # occupied",
+        "Companion settings",
+        "How it works",
+        "Minimize space",
+        "Next lesson",
+        "Notifications",
+        "People, # in this space",
+        "Restart",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Drop a disc",
+        "heading: Lesson complete!"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-08ca4e1be9a623a5.webp",
+        "sha256": "08ca4e1be9a623a56b4c947e51a75a41693cf13666019f17d7765700e43b087a",
+        "dhash": "367e737270727f6e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-hearts-desktop.first-lesson",
+      "title": "First Hearts lesson",
+      "description": "The first of nine lessons starts after the pass with a full hand, outlines the two of clubs and dims every other card. The passing step is skipped.",
+      "url": "ours:/space/454451d6-a223-4c7a-983b-a5ea633ac25b",
+      "capturedAt": "2026-12-22T07:00:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "learn-hearts-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Lead the trick"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1234e892ade1d213.webp",
+        "sha256": "1234e892ade1d213c5e913f409f14936902ba03cab8c2c2a15d80cf4f3b7573a",
+        "dhash": "366e1f4e6e5e0a03"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-light-cycles-desktop.first-lesson",
+      "title": "First Light Cycles lesson",
+      "description": "The first of four lessons waits with both riders still and asks for one turn upward by swipe or arrow key. The keys are printed under the arena.",
+      "url": "ours:/space/fadec6f0-7dc7-4615-b1d6-a5e98df96a51",
+      "capturedAt": "2026-12-22T07:00:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "learn-light-cycles-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "Follow Comet",
+        "Follow Ember",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Steer Comet down",
+        "Steer Comet left",
+        "Steer Comet right",
+        "Steer Comet up",
+        "Stop space",
+        "Syllabus",
+        "heading: Leave a trail"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-9f35db187efe4586.webp",
+        "sha256": "9f35db187efe458670f61c52f446e74d4ef89c6889d21f10da0eaab6b345f322",
+        "dhash": "b44e0f6e6e6e4e3b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-numberlink-desktop.first-lesson",
+      "title": "First Numberlink lesson",
+      "description": "The first of nine lessons uses a three by two board with two pairs and asks for one line along the top row, by dragging or with the keyboard.",
+      "url": "ours:/space/c1eff52f-d8fd-4872-ae35-cf702377b268",
+      "capturedAt": "2026-12-22T06:59:19Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "numberlink",
+      "method": "browser-automation",
+      "manifestStep": "learn-numberlink-desktop.first-lesson",
+      "landmarks": [
+        "A# endpoint # unfinished",
+        "B# empty",
+        "C# endpoint # unfinished",
+        "Companion settings",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Join matching numbers"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-d43fd4e48c270235.webp",
+        "sha256": "d43fd4e48c270235b4296305af60638c1f61371bb80366f5d5a49a3ce0333cfa",
+        "dhash": "366f1f1e1e1e1e03"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-pong-desktop.first-lesson",
+      "title": "First Pong lesson",
+      "description": "The first of five lessons sends one ball towards the left paddle and explains steering by key or by dragging. The ball already moves while the text is being read.",
+      "url": "ours:/space/039ff4cc-df78-4d33-bf0e-8806e7a5d82a",
+      "capturedAt": "2026-12-22T07:00:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "learn-pong-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "heading: Return a high ball"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-150b38dcc5d90789.webp",
+        "sha256": "150b38dcc5d90789ae017f67b4c870edd454a80bf24c89926d3880901c352d58",
+        "dhash": "361e0f2e6e6e7e3b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-quoridor-desktop.first-lesson",
+      "title": "First Quoridor lesson",
+      "description": "The first of thirteen lessons asks for one step forward and marks all three legal squares with dots. The wall control is already visible.",
+      "url": "ours:/space/bb61aca9-b78f-4dcd-a5f6-b22bc1a1c00d",
+      "capturedAt": "2026-12-22T06:59:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "learn-quoridor-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "Compare routes",
+        "Coordinates",
+        "How it works",
+        "Minimize space",
+        "Move pawn",
+        "Notifications",
+        "People, # in this space",
+        "Place wall",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "d# Empty, legal move",
+        "e# Empty",
+        "e# Empty, legal move",
+        "e# North gold diamond, goal edge",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "f# Empty, legal move",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Advance your pawn",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-a01679eb79686d75.webp",
+        "sha256": "a01679eb79686d7529205e11ba35894f3b666d25f212ed1927a716a00459b924",
+        "dhash": "343b393e3e3e3a13"
       },
       "limitations": []
     },
@@ -11752,10 +12849,129 @@
         "heading: Skill checks"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-c7822c71501f98fa.webp",
         "sha256": "c7822c71501f98fa7a13701de8e65719f0039d198b4ff5c45fbeb36d323efe91",
         "dhash": "3419373333b03830"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-sokoban-desktop.first-lesson",
+      "title": "First Sokoban lesson",
+      "description": "The first of five lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.",
+      "url": "ours:/space/ac3ec43d-8451-4904-9a26-afb4c5b2b277",
+      "capturedAt": "2026-12-22T06:59:37Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "learn-sokoban-desktop.first-lesson",
+      "landmarks": [
+        "Companion settings",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Restart lesson",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "Walk to C# floor",
+        "heading: Line up the push"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b58d9d7099bcdb5c.webp",
+        "sha256": "b58d9d7099bcdb5c1f1f9a52adfcceb7dd27b52dcc1fb4690960f500f1eb844c",
+        "dhash": "360a4f2e2e4e0e03"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.learn-word-tiles-desktop.first-lesson",
+      "title": "First Word Tiles lesson",
+      "description": "The first of seven lessons gives a rack that spells the answer and names the exact squares for a three-letter word across the centre star.",
+      "url": "ours:/space/b6ad39a3-87ef-4b17-a799-010c61042fd6",
+      "capturedAt": "2026-12-22T06:59:54Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "learn-word-tiles-desktop.first-lesson",
+      "landmarks": [
+        "#L, a# double letter, empty",
+        "#L, b# double letter, empty",
+        "#L, c# triple letter, empty",
+        "#L, d# double letter, empty",
+        "#L, e# double letter, empty",
+        "#L, e# triple letter, empty",
+        "#L, f# triple letter, empty",
+        "#L, g# double letter, empty",
+        "#L, h# double letter, empty",
+        "#L, h# triple letter, empty",
+        "#L, i# double letter, empty",
+        "#L, j# triple letter, empty",
+        "#L, k# double letter, empty",
+        "#L, k# triple letter, empty",
+        "#L, l# double letter, empty",
+        "#L, m# triple letter, empty",
+        "#L, n# double letter, empty",
+        "#L, o# double letter, empty",
+        "#W, a# triple word, empty",
+        "#W, b# double word, empty",
+        "#W, d# double word, empty",
+        "#W, e# triple word, empty",
+        "#W, g# double word, empty",
+        "#W, i# double word, empty",
+        "#W, k# triple word, empty",
+        "#W, l# double word, empty",
+        "#W, n# double word, empty",
+        "#W, o# triple word, empty",
+        "A, # points",
+        "C, # points",
+        "Companion settings",
+        "D, # points",
+        "G, # points",
+        "How it works",
+        "Minimize space",
+        "Notifications",
+        "O, # points",
+        "People, # in this space",
+        "Play word",
+        "Recall",
+        "Restart lesson",
+        "S, # points",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Syllabus",
+        "T, # points",
+        "heading: Cross the centre star",
+        "i# empty",
+        "j# empty",
+        "k# empty",
+        "l# empty",
+        "m# empty",
+        "n# empty",
+        "o# empty",
+        "★, h# start, double word, empty"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-e0a6ef28f9dcea66.webp",
+        "sha256": "e0a6ef28f9dcea66dfd33b7f2da17a505cda7313a7b264a86e749d33cac4c078",
+        "dhash": "343b392c2e3e3e7b"
       },
       "limitations": []
     },
@@ -11796,7 +13012,6 @@
         "heading: Light Cycles Duel"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-712f15fae6cfed61.webp",
         "sha256": "712f15fae6cfed6179ef0698da0dbc00a9584f63323c7937e363eaf354ad0d23",
         "dhash": "366e4f4f4f7e4e2e"
@@ -11840,7 +13055,6 @@
         "heading: Light Cycles Duel"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-bc2265852c831ba8.webp",
         "sha256": "bc2265852c831ba82f79d7c380aad4180f09e954df10cb0452527b387f04a6f8",
         "dhash": "366e4f4f4f6e4e3e"
@@ -11888,10 +13102,140 @@
         "heading: Light Cycles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-74a89535c23fd942.webp",
         "sha256": "74a89535c23fd9427c7cdb713935491e9c4cc573fa7f0cc04831c810f13c8850",
         "dhash": "343e382e28384d96"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.light-cycles-phone.board",
+      "title": "Light Cycles arena on a phone",
+      "description": "After a crash the phone shows the arena at full width in about a third of the height, the cause in words, a countdown to the next round and a slider to replay the round. No steering pad is on the screen in this state.",
+      "url": "ours:/space/e1cff6b0-3404-407d-83aa-e671f5f1281c",
+      "capturedAt": "2026-12-22T06:52:39Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "light-cycles-phone.board",
+      "landmarks": [
+        "Back to Light Cycles Duel",
+        "Companion settings",
+        "Follow Comet",
+        "Follow Ember",
+        "Game menu",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Resign",
+        "Round replay",
+        "Space activity",
+        "Stop space",
+        "heading: Light Cycles Duel"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-7a59ad8dcf9b5497.webp",
+        "sha256": "7a59ad8dcf9b54976ddc52cee3716120452e1f3185471910a1b0439aaac699ca",
+        "dhash": "54ce7d19650149c6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.light-cycles-phone.setup",
+      "title": "Light Cycles setup on a phone",
+      "description": "Phone setup lists player counts and seven arenas, which pushes the settings row half behind the fixed Start game button.",
+      "url": "ours:/space/e1cff6b0-3404-407d-83aa-e671f5f1281c",
+      "capturedAt": "2026-12-22T06:52:32Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "light-cycles-phone.setup",
+      "landmarks": [
+        "# players",
+        "Back to Light Cycles Duel",
+        "Circuit",
+        "EasyForgiving",
+        "Game settingsRound wins to win: # · First to target",
+        "Grand tour",
+        "HardRelentless",
+        "Labyrinth",
+        "MediumBalanced",
+        "Minimize space",
+        "Notifications",
+        "Open grid",
+        "People, # in this space",
+        "Space activity",
+        "Speedway",
+        "Start game",
+        "Stop space",
+        "Storm zone",
+        "Warp portals",
+        "heading: Light Cycles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-823b20a488a7ff43.webp",
+        "sha256": "823b20a488a7ff4368bc87259bccee7c7ef55d5dc542b7045c690cc86bc9e1c9",
+        "dhash": "566f76774b5c4d31"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.light-cycles-result-desktop.result",
+      "title": "Light Cycles result after three rounds",
+      "description": "Three lost rounds end the match with the round score, Rematch, New game and History. A link under the arena leads to the final score, and no replay is offered in the dialog.",
+      "url": "ours:/space/2f1bfd72-eb79-4e01-b3cb-522394abf62f",
+      "capturedAt": "2026-12-22T06:58:07Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "light-cycles",
+      "method": "browser-automation",
+      "manifestStep": "light-cycles-result-desktop.result",
+      "landmarks": [
+        "Back to Light Cycles Duel",
+        "Close",
+        "Companion settings",
+        "Follow Comet",
+        "Follow Ember",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review final score",
+        "Show the whole message",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Final scoring",
+        "heading: Light Cycles Duel",
+        "heading: Round # review",
+        "heading: You lost"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0e9c8098cabc4bc5.webp",
+        "sha256": "0e9c8098cabc4bc5066148873ceda59167c6c2fc3467a11182fdb4b3d7f42dec",
+        "dhash": "3676737273707119"
       },
       "limitations": []
     },
@@ -11926,10 +13270,132 @@
         "heading: First threads"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-506f332479de1c2c.webp",
         "sha256": "506f332479de1c2cffb1c3c5ba7db38d19a94b519be427eda643596fa0dccf5b",
         "dhash": "3428372628d090c0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.numberlink-phone.packs",
+      "title": "Numberlink packs on a phone",
+      "description": "The phone pack list recommends the starter pack with a preview and a Start button, then lists packs with a sentence and a puzzle count. Later packs show the same placeholder picture.",
+      "url": "ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29",
+      "capturedAt": "2026-12-22T06:53:15Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "numberlink",
+      "method": "browser-automation",
+      "manifestStep": "numberlink-phone.packs",
+      "landmarks": [
+        "#Busy marketCrowded boards full of short paths that must squeeze past each other",
+        "#CheckerboardsEight by eight boards, the size of a chessboard# of # solved",
+        "#CrossroadsExplore cutouts, walls, six directions, bridges and portals. Finish w",
+        "#First threadsSmall square boards for learning to join every pair and fill every",
+        "#Garden plotsSix by six squares where paths begin to wind around each other# of ",
+        "#HoneycombExplore diagonal routes on a six-neighbor grid# of # solved",
+        "#Lucky sevensSeven by seven boards with room for longer detours# of # solved",
+        "#OverpassesCross straight through both lanes of each bridge# of # solved",
+        "#Pocket boardsShort, tall boards that fit a phone in one hand# of # solved",
+        "#RibbonsLong, narrow strips where every turn counts# of # solved",
+        "#SilhouettesTrace the outline of each cutout# of # solved",
+        "A# cutout",
+        "A# empty",
+        "A# empty. Portal A to D#",
+        "A# endpoint # unfinished",
+        "A#APortalsTravel between matching letters to fill distant cells# of # solved",
+        "B# cutout",
+        "B# empty",
+        "B# empty. Bridge, cross straight",
+        "B# endpoint # unfinished",
+        "Back to Numberlink",
+        "C# cutout",
+        "C# empty",
+        "C# endpoint # unfinished",
+        "D# cutout",
+        "D# empty",
+        "D# empty. Portal A to A#",
+        "D# endpoint # unfinished",
+        "E# empty",
+        "E# endpoint # unfinished",
+        "F# empty",
+        "F# endpoint # unfinished",
+        "G# empty",
+        "G# endpoint # unfinished",
+        "H# empty",
+        "H# endpoint # unfinished",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Slow turnsFew pairs on a roomy board: each path has to travel a long way# puzzle",
+        "Space activity",
+        "Start",
+        "Stop space",
+        "TowersTall boards that read from top to bottom# puzzles",
+        "Tsunagi #×# by # boards with one answer each, easiest first# puzzles",
+        "heading: First threads",
+        "heading: Packs",
+        "heading: Play puzzles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-8a2197d91cfc6051.webp",
+        "sha256": "8a2197d91cfc6051658dda5a6eecca63b7027f093bb13eaf93203f88d96c1d11",
+        "dhash": "947e717f6e6e5e5e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.numberlink-phone.puzzle",
+      "title": "Numberlink puzzle on a phone",
+      "description": "A phone puzzle after one hint: the board fills the width, thick paths carry dots, and undo, redo, hint, restart and progress sit in the bottom bar.",
+      "url": "ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29",
+      "capturedAt": "2026-12-22T06:53:43Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "browser-automation",
+      "manifestStep": "numberlink-phone.puzzle",
+      "landmarks": [
+        "A# empty",
+        "A# endpoint # unfinished",
+        "B# empty",
+        "B# endpoint # connected",
+        "B# path # connected",
+        "Back to Numberlink",
+        "C# empty",
+        "C# endpoint # unfinished",
+        "Check paths",
+        "Companion settings",
+        "D# empty",
+        "D# endpoint # unfinished",
+        "Hint",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Progress",
+        "Redo",
+        "Restart",
+        "Space activity",
+        "Stop space",
+        "Undo",
+        "heading: First threads #"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1d7144a5b3238a71.webp",
+        "sha256": "1d7144a5b3238a71f650f3c3bad7245b1d63919419d5b5bbddaf190c6e2230e2",
+        "dhash": "544bd215e8aaaa0a"
       },
       "limitations": []
     },
@@ -11977,7 +13443,6 @@
         "heading: First threads #"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-eb68076124f1b66b.webp",
         "sha256": "eb68076124f1b66bafc5e65543091f78d0d8db481a4b36d4447acf3e7957ac4a",
         "dhash": "2c6d4d4d4c4c4d4d"
@@ -12053,7 +13518,6 @@
         "heading: Play puzzles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-86baa3a5cf9ed129.webp",
         "sha256": "86baa3a5cf9ed129fa9513dfbc52ad47153fdf82907c132411214bec01286c70",
         "dhash": "34302b7a2c2ca42c"
@@ -12106,7 +13570,6 @@
         "heading: Puzzle solved!"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-01b573d3493bfcba.webp",
         "sha256": "01b573d3493bfcba34d71d4b6f3c39a99e921823d6b6db14ed5c34e7aa92b9a7",
         "dhash": "2c7d337170703b2f"
@@ -12158,10 +13621,47 @@
         "heading: First threads #"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-2670faebf7c7da3b.webp",
         "sha256": "2670faebf7c7da3b84961b4184dc8ccee46dc6f6a0fd29b0cdf179ff6a74afed",
         "dhash": "2c6d6d6d6c6c6d6d"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.open-spaces-desktop.discover-list",
+      "title": "Discover tab while another guest hosts a space",
+      "description": "The Discover tab lists a space that another guest opened moments earlier without choosing any privacy setting, with its host, a count of members and a Join button. It names neither a game nor whether a seat is free.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T07:04:04Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": "social",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "open-spaces-desktop.discover-list",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Discover",
+        "Join space Space",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Spaces",
+        "Stopped",
+        "heading: Recommended spaces",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-f326a85803c10f16.webp",
+        "sha256": "f326a85803c10f162991455b36f6ee304f2892502a65f1b9f682113925b9feb4",
+        "dhash": "d6c4704300000000"
       },
       "limitations": []
     },
@@ -12195,7 +13695,6 @@
         "heading: Pong"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-7de64b5b243d0139.webp",
         "sha256": "7de64b5b243d0139c836ea139fe729c31f596704a0acfcc7ff985af0762c5fce",
         "dhash": "341e0f6f6f6e7e3e"
@@ -12233,7 +13732,6 @@
         "heading: Pong"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b5c7041e5afda348.webp",
         "sha256": "b5c7041e5afda348af80a26bf10985ba12c6a127bcb1c224401f502a687ad1ea",
         "dhash": "361e0f6f6f0e6e3e"
@@ -12278,10 +13776,129 @@
         "heading: Pong"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-a85a0c9e6f405a98.webp",
         "sha256": "a85a0c9e6f405a98b5aa30ca5a19672e6009c15b2adc16949f1bcae66348c3f2",
         "dhash": "34382c384d6c9600"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.pong-phone.board",
+      "title": "Pong court on a phone",
+      "description": "The court lies across the phone and takes about a third of the height. Score, companion and player cards stand above it, a line on the court explains dragging, and there is no pause button.",
+      "url": "ours:/space/3748d3d9-fdef-4786-bcc8-57c82b624bfc",
+      "capturedAt": "2026-12-22T06:52:19Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-phone.board",
+      "landmarks": [
+        "Back to Pong",
+        "Companion settings",
+        "Game menu",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Resign",
+        "Space activity",
+        "Stop space",
+        "heading: #",
+        "heading: Pong"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b2dc5abf11dacece.webp",
+        "sha256": "b2dc5abf11dacecee494b46c7fd56b76a5178cface004055021a5beb90cddfc5",
+        "dhash": "5ceb5f1687331a86"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.pong-phone.setup",
+      "title": "Pong setup on a phone",
+      "description": "Phone setup shows five courts and three strengths, with the points target in a settings row and a fixed Start game button.",
+      "url": "ours:/space/3748d3d9-fdef-4786-bcc8-57c82b624bfc",
+      "capturedAt": "2026-12-22T06:52:11Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-phone.setup",
+      "landmarks": [
+        "Back to Pong",
+        "EasyForgiving",
+        "Game settingsPoints to win: # · Classic",
+        "HardRelentless",
+        "MediumBalanced",
+        "Minimize space",
+        "Moving walls",
+        "Notifications",
+        "Open",
+        "People, # in this space",
+        "Pinball",
+        "Portals",
+        "Space activity",
+        "Spin arena",
+        "Start game",
+        "Stop space",
+        "heading: Pong"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-91c9dca09bdd5132.webp",
+        "sha256": "91c9dca09bdd5132cb319fe0582e23b1bd6194a461000ca420499714d6d500ec",
+        "dhash": "567b6b5a4d4ed231"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.pong-result-desktop.result",
+      "title": "Pong result at eleven points",
+      "description": "A game lost by eleven to nil ends with the same dialog as board games. The court behind keeps rally figures that the dialog partly covers, and there is no Review button although the companion offers to look back.",
+      "url": "ours:/space/3f360f5f-cbd8-44b9-be89-4a43d1ca22e6",
+      "capturedAt": "2026-12-22T06:57:27Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "pong",
+      "method": "browser-automation",
+      "manifestStep": "pong-result-desktop.result",
+      "landmarks": [
+        "Back to Pong",
+        "Close",
+        "Companion settings",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Pong",
+        "heading: You lost"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0e0cf711dc2bdb21.webp",
+        "sha256": "0e0cf711dc2bdb216d9189668045fc348061f65b0d65ed3b2008d1c86bec4dbd",
+        "dhash": "3672737272707739"
       },
       "limitations": []
     },
@@ -12324,7 +13941,6 @@
         "heading: Quoridor"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-435b7667f91f6c92.webp",
         "sha256": "435b7667f91f6c92245ca451b9baa37df8a963b1b39b0d351dd7750f6816d548",
         "dhash": "343c3838384d6096"
@@ -12395,7 +14011,6 @@
         "i# Empty, goal edge"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b2fba85a59f3ce06.webp",
         "sha256": "b2fba85a59f3ce064419727b144879f3684b43ffd18b02df137f3d31dda33851",
         "dhash": "363b393b3b3b3b1e"
@@ -12462,10 +14077,743 @@
         "i# Empty, goal edge"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-a4c1c5b568856e02.webp",
         "sha256": "a4c1c5b568856e029bf670dd8aabdb23334405cc5540a45c44348f2b52f2e2b7",
         "dhash": "363b3b3b3b3b1b1e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.quoridor-phone.board",
+      "title": "Quoridor wall preview on a phone",
+      "description": "The board starts almost half way down the screen because the title, companion, players, turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board.",
+      "url": "ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a",
+      "capturedAt": "2026-12-22T06:51:34Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "quoridor-phone.board",
+      "landmarks": [
+        "All moves",
+        "Back to Classic Quoridor",
+        "Cancel",
+        "Companion settings",
+        "Compare routes",
+        "Coordinates",
+        "Game menu",
+        "Hint",
+        "Minimize space",
+        "Moves",
+        "Notifications",
+        "People, # in this space",
+        "Place wall",
+        "Resign",
+        "Rotate wall",
+        "Space activity",
+        "Stop space",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "e# Empty",
+        "e# Empty, goal edge",
+        "e# North gold diamond, last move e#",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Classic Quoridor",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-ee96d4b4b8b5e7f3.webp",
+        "sha256": "ee96d4b4b8b5e7f35f36897223f24d01c2af4134375d0198b319d6e1ea6eca98",
+        "dhash": "574d7b3b15552357"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.quoridor-phone.menu",
+      "title": "Quoridor menu on a phone",
+      "description": "On a phone the game menu is eight equal rows with pictures. Rated play is first, computer play third and How to play seventh, and all rows fit one screen.",
+      "url": "ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a",
+      "capturedAt": "2026-12-22T06:51:16Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "quoridor-phone.menu",
+      "landmarks": [
+        "Find rated match",
+        "History and stats",
+        "How to play",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Play against bots",
+        "Play with friends",
+        "Practice and analysis",
+        "Settings",
+        "Space activity",
+        "Stop space",
+        "Tournaments",
+        "heading: Quoridor"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-18748466a1cf56f5.webp",
+        "sha256": "18748466a1cf56f594acae49e823f70f65f8e2086259fbe16720689d1fe6e9cd",
+        "dhash": "55794c5c5c4c1c70"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.quoridor-phone.setup",
+      "title": "Quoridor setup on a phone",
+      "description": "Phone setup fits three modes, three board sizes, three strengths and the settings row above a fixed Start game button.",
+      "url": "ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a",
+      "capturedAt": "2026-12-22T06:51:19Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "quoridor-phone.setup",
+      "landmarks": [
+        "#×# Mini",
+        "#×# Quick",
+        "#×# Standard",
+        "Back to Classic Quoridor",
+        "Classic",
+        "EasyForgiving",
+        "Four-Player",
+        "Game settingsUntimed · Walls each: #",
+        "HardRelentless",
+        "King of the Hill",
+        "MediumBalanced",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Space activity",
+        "Start game",
+        "Stop space",
+        "heading: Quoridor"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-51e5e39484a6f6c0.webp",
+        "sha256": "51e5e39484a6f6c0b62d0ee3ac73c7193cb0ad1777ead1b3ffbba490be2ad473",
+        "dhash": "5679736b5e4d4a31"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.quoridor-result-desktop.result",
+      "title": "Quoridor result after resigning",
+      "description": "Resigning after one step each shows the loss, the winning piece by colour and side, the score and Rematch, New game, Review and History.",
+      "url": "ours:/space/4aad4a72-3d1a-456c-90bc-b0c64dfff189",
+      "capturedAt": "2026-12-22T06:55:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "quoridor-result-desktop.result",
+      "landmarks": [
+        "Back to Classic Quoridor",
+        "Close",
+        "Companion settings",
+        "Compare routes",
+        "Coordinates",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "e# Empty",
+        "e# Empty, goal edge",
+        "e# North gold diamond, last move e#",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Classic Quoridor",
+        "heading: You lost",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-8cde0e6ea23a4ab4.webp",
+        "sha256": "8cde0e6ea23a4ab4133ac88097d2dcb9efa202d5f47035605c150e9aaa2c954b",
+        "dhash": "3632333332313101"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.resume-game-desktop.home-with-game",
+      "title": "Front page with an unfinished game",
+      "description": "With a game open the front page names the game on the space card and adds a bar at the bottom that says the game is under way, with a Return to your game button.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:49:08Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "home",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "resume-game-desktop.home-with-game",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Discover",
+        "More for RubyLemur#’s space",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Return to your game",
+        "Search",
+        "Sign in to save your progressAdd friends and play across devices.",
+        "Spaces",
+        "Stopped",
+        "heading: Hosting # space",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-da0cf59893ae893a.webp",
+        "sha256": "da0cf59893ae893ae85dd31b573fdc00b6c4cbb6e21c573f68518bdaa341b0c1",
+        "dhash": "d6c460c0620000c1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.resume-game-desktop.resumed",
+      "title": "Chess game reopened from the front page",
+      "description": "Opening the space from the front page restores the chess position, move list and turn without any question.",
+      "url": "ours:/space/60ff4911-a66a-4566-b102-f4a787a71e33",
+      "capturedAt": "2026-12-22T06:49:22Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "resume-game-desktop.resumed",
+      "landmarks": [
+        "All moves",
+        "Back to Chess",
+        "Companion settings",
+        "Flip board",
+        "Hint",
+        "Keyboard controls",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Resign",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Undo my last move",
+        "heading: chess"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1b09fff8fab85309.webp",
+        "sha256": "1b09fff8fab853096483723376e76d4a383b0eeedf8e021732bb5984dd3dd3a3",
+        "dhash": "3c4c4d4d4d6d6d6c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.resume-game-desktop.return-button",
+      "title": "Way back shown on another page",
+      "description": "The same return bar appears on the profile page, beside a small shortcut to the space in the top bar, so two controls lead back to the same place.",
+      "url": "ours:/profile",
+      "capturedAt": "2026-12-22T06:49:13Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "resume-game-desktop.return-button",
+      "landmarks": [
+        "Account menu",
+        "Activity",
+        "All friendsFriends#",
+        "Change avatar",
+        "Edit profile",
+        "Friends",
+        "Matches",
+        "Notifications",
+        "Profile",
+        "Return to your game",
+        "Search",
+        "Share profile",
+        "Spaces",
+        "Stats",
+        "heading: Dec # #",
+        "heading: Profile"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-2a4f38255cece4d1.webp",
+        "sha256": "2a4f38255cece4d15395c797a47e573d67eac4bd9928abd61e7954ba5444f3ec",
+        "dhash": "d3c0696dc04000c1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.account-menu",
+      "title": "Menu behind the face",
+      "description": "The round face opens a menu with sign in, settings, billing, usage, dark mode, mute, haptic feedback and connection status. It holds no game, history or help entry.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:48:17Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.account-menu",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Billing",
+        "Connection statusOnline",
+        "Discover",
+        "Mute sound",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Settings",
+        "Sign in",
+        "Spaces",
+        "Stopped",
+        "Switch to dark mode",
+        "Turn off haptic feedback",
+        "Usage",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-3e10dce845f57f10.webp",
+        "sha256": "3e10dce845f57f10e70fbfa2e1b1a29f30d973d8a4bdbde272b85f334fc6cfa5",
+        "dhash": "d0c9690909010000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.command-palette",
+      "title": "Command palette",
+      "description": "Control and K open a searchable command list. Working offline and a performance monitor come before the destinations, and no game or puzzle is among the entries.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:48:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.command-palette",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Connectivity",
+        "Developer",
+        "Discover",
+        "Go to About",
+        "Go to Account",
+        "Go to Billing",
+        "Go to Connection status",
+        "Go to Notifications",
+        "Go to Performance",
+        "Go to Profile",
+        "Go to Search",
+        "Go to Settings",
+        "Go to Spaces",
+        "Go to Sync",
+        "Go to Usage",
+        "Help",
+        "Mute sound",
+        "Navigation",
+        "New space",
+        "Notifications",
+        "Pinpoint and annotate screen",
+        "Preferences",
+        "Profile",
+        "Search",
+        "Send feedback",
+        "Show performance monitor",
+        "Spaces",
+        "Stopped",
+        "Turn off haptic feedback",
+        "Use dark mode",
+        "Use light mode",
+        "Work offline",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-06a041d9fde15591.webp",
+        "sha256": "06a041d9fde1559163899b707c263e992cc6e9b4ec345dfa62f386e0f895b86c",
+        "dhash": "f0f0717171700000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.discover",
+      "title": "Discover tab",
+      "description": "The Discover tab with nobody else hosting: a magnifier, the words Nothing to discover yet and one sentence. It offers no other way to find people or a game.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:48:14Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.discover",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Discover",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Spaces",
+        "Stopped",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-44958e12f923d72e.webp",
+        "sha256": "44958e12f923d72e85fcbc6bc20f926054bc2e7c661c09f9e3e44508fabe36a5",
+        "dhash": "d6c4680c0c000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.find-people",
+      "title": "Search tab",
+      "description": "The Search tab finds people only, by name, user number, location or play style, and explains this in a side card. A guest may type here without signing in. The running space stays reachable from the top bar.",
+      "url": "ours:/search",
+      "capturedAt": "2026-12-22T06:48:25Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.find-people",
+      "landmarks": [
+        "Account menu",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Spaces",
+        "heading: Find people",
+        "heading: How to find people"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4a72c5f76831b6a0.webp",
+        "sha256": "4a72c5f76831b6a048ea5ea31aab1f3c5fee847e47abccf4d99a32d342d7e5e4",
+        "dhash": "dbde310790180000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.friends",
+      "title": "Friends page for a guest",
+      "description": "For a guest the Friends page is one picture, one sentence and a Sign in button.",
+      "url": "ours:/profile/friends",
+      "capturedAt": "2026-12-22T06:48:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.friends",
+      "landmarks": ["Account menu", "Profile", "Sign in", "heading: Friends"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-f1b5d019b766e731.webp",
+        "sha256": "f1b5d019b766e73150fcda99d79e0dacdcea3066b05042f019494a021c637ffa",
+        "dhash": "ce080c0800000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.home",
+      "title": "Front page with one open space",
+      "description": "Once a visitor has a space, the front page lists it as a small card with a letter, the number of people and how long ago it started. No game, puzzle or daily challenge is offered, and a wide row invites the guest to sign in. Most of the page stays empty.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:48:10Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "home",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.home",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Discover",
+        "More for RainbowHeron#’s space",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Sign in to save your progressAdd friends and play across devices.",
+        "Spaces",
+        "Stopped",
+        "heading: Hosting # space",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-76b1a52a3cbd0b51.webp",
+        "sha256": "76b1a52a3cbd0b5159364cdfbf65221bb4bf21c74d60074928138dd05026ac42",
+        "dhash": "d6c460e060000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-desktop.sign-in",
+      "title": "Sign-in dialog",
+      "description": "Sign-in is a dialog over the account page with a single method, Sign in with Google, and a Not now button. It promises that guest progress is kept the first time. No email field and no second provider is shown.",
+      "url": "ours:/more/account",
+      "capturedAt": "2026-12-22T06:48:39Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-desktop.sign-in",
+      "landmarks": [
+        "Account menu",
+        "Close",
+        "DevicesSign in to see where your account is signed in",
+        "Not now",
+        "Profile",
+        "Settings",
+        "Sign in",
+        "Sign in with Google",
+        "heading: Account",
+        "heading: Security",
+        "heading: Sign in"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4611281c1811aed1.webp",
+        "sha256": "4611281c1811aed192e2c4abbbf49af7d01eb366c6d1816d2bb3fba3f3e92337",
+        "dhash": "c60c717171710000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-phone.home",
+      "title": "Front page on a phone with one open space",
+      "description": "On a phone the front page shows the open space as one card, the sign-in row, a New space button in thumb reach and a bar with four tabs. No game is offered on the page.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-22T06:50:15Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "home",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-phone.home",
+      "landmarks": [
+        "Account menu",
+        "Active#",
+        "Discover",
+        "More for ThoughtfulMacaw#’s space",
+        "New space",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Sign in to save your progressAdd friends and play across devices.",
+        "Spaces",
+        "Stopped",
+        "heading: Hosting # space",
+        "heading: Spaces"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-9d16b5a635bcb449.webp",
+        "sha256": "9d16b5a635bcb4494bc753dd4c3d25ee91bc17e0c9ba99f43a4482d057022b1b",
+        "dhash": "682f3e4c018c7155"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-phone.profile",
+      "title": "Profile on a phone",
+      "description": "The phone profile stacks the face, edit and share buttons, an empty record notice, four tabs and the activity list. A strip above the tab bar leads back to the running space.",
+      "url": "ours:/profile",
+      "capturedAt": "2026-12-22T06:50:19Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "profile",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-phone.profile",
+      "landmarks": [
+        "Account menu",
+        "Activity",
+        "All friendsFriends#",
+        "Change avatar",
+        "Edit profile",
+        "Friends",
+        "Matches",
+        "Notifications",
+        "Profile",
+        "Search",
+        "Share profile",
+        "Spaces",
+        "Stats",
+        "heading: Dec # #",
+        "heading: Profile"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-12a48e508b945a2a.webp",
+        "sha256": "12a48e508b945a2a02261246b2cef3ec76e4e650cea5bcc685b29cee86b81df7",
+        "dhash": "672b1a5570790c55"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.returning-guest-phone.settings",
+      "title": "Settings on a phone",
+      "description": "Settings on a phone is one long list in groups: account, appearance, haptics and sound come first. Rows are tall and labelled, and the tab bar is replaced by a back arrow.",
+      "url": "ours:/more",
+      "capturedAt": "2026-12-22T06:50:23Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "returning-guest-phone.settings",
+      "landmarks": [
+        "Account menu",
+        "Back",
+        "Dark",
+        "Haptic feedback",
+        "Kinds of soundAll on",
+        "Light",
+        "Offline companion audioChecking recordings…# of # of #",
+        "Send feedbackA bug or an idea, sent with a screenshot and debug info",
+        "Sound",
+        "System",
+        "Tactile feedback for controls and gameplay",
+        "Work offline",
+        "heading: Connection",
+        "heading: Help and about",
+        "heading: Preferences",
+        "heading: Settings",
+        "heading: Sound",
+        "heading: Your account"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-456728ad569aa4ab.webp",
+        "sha256": "456728ad569aa4ab4d69f5c51f48d7f1176e7b139eeebf73161b7d56051f2514",
+        "dhash": "303c2c6a39b57132"
       },
       "limitations": []
     },
@@ -12518,7 +14866,6 @@
         "heading: Settings"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-ce80e6252ae6d531.webp",
         "sha256": "ce80e6252ae6d5318a4b54ca2b712061f1bcc26f2903434837ec81c43b63df3b",
         "dhash": "88c0c0c0ccc4c4c4"
@@ -12571,7 +14918,6 @@
         "heading: Your account"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-a1bd6244f4685ad9.webp",
         "sha256": "a1bd6244f4685ad97d609b425dccf313ba1d53ff5db689ae63a14cbe120a50ab",
         "dhash": "b1c9c9d9c9c9c9c9"
@@ -12616,10 +14962,100 @@
         "heading: Your account"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-770fb8fd0cc1ee58.webp",
         "sha256": "770fb8fd0cc1ee587856389153067fcd9cef4ae7066b4ad859054016f20103af",
         "dhash": "cef1f1a8b2f2a0f1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.sokoban-phone.packs",
+      "title": "Sokoban packs on a phone",
+      "description": "The phone pack list recommends a two-mover pack first, and the four teaching puzzles come second in the list. Most packs show the same placeholder picture.",
+      "url": "ours:/space/6d367919-acca-4ecc-8622-b592d1fa252a",
+      "capturedAt": "2026-12-22T06:53:54Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "sokoban-phone.packs",
+      "landmarks": [
+        "Back to Sokoban",
+        "Boxoban hard #Four crates in tightened rooms requiring nineteen or more pushes, ",
+        "Boxoban medium #Four crates in tightened rooms requiring sixteen or more pushes,",
+        "Boxoban unfiltered #Four crates in tightened rooms requiring at least ten pushes",
+        "Cellar mxybl#vA gentle beginningPuzzleEasy",
+        "Dispatch hallStage three or four crates through shared corridors in twenty-four ",
+        "Dry docksBring four or five crates home across multi-wing docks in thirty-six to",
+        "Freight depotSteer three crates through depot bottlenecks in fourteen to twenty ",
+        "Minimize space",
+        "Notifications",
+        "Packing stationsPlace two or three crates into tight stations in ten to fifteen ",
+        "People, # in this space",
+        "Receiving dockMove one or two crates onto their marks in three to eight pushes# ",
+        "Sorting floorOrganize three crates across interlocked aisles in eighteen to twen",
+        "Space activity",
+        "Start",
+        "StockroomRoute two crates around interior shelving in seven to twelve pushes# pu",
+        "Stop space",
+        "Transfer yardsCoordinate four crates around yard walls without deadlocking in tw",
+        "Twin lanesSwitch between two movers or let a friend join in this space# puzzles",
+        "Warehouse basicsFour short puzzles that teach moving the worker and pushing crat",
+        "heading: From other players",
+        "heading: Packs",
+        "heading: Play puzzles",
+        "heading: Twin lanes"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-bf3b15c1b5bfc945.webp",
+        "sha256": "bf3b15c1b5bfc94576e7097c26b82588c85ba2a0757c901ad89358b6651758c9",
+        "dhash": "545e515b5e6e5a5a"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.sokoban-phone.puzzle",
+      "title": "Sokoban puzzle on a phone",
+      "description": "The first teaching puzzle on a phone fills the width with large squares and marks the next square with a dot. Undo, redo, hint, restart and progress are in the bottom bar.",
+      "url": "ours:/space/6d367919-acca-4ecc-8622-b592d1fa252a",
+      "capturedAt": "2026-12-22T06:54:04Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": "sokoban-phone.puzzle",
+      "landmarks": [
+        "Back to Sokoban",
+        "Companion settings",
+        "Hint",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Progress",
+        "Redo",
+        "Restart",
+        "Space activity",
+        "Stop space",
+        "Undo",
+        "Walk to C# floor",
+        "heading: First push"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0073c95beaf739b8.webp",
+        "sha256": "0073c95beaf739b8904137347669013f474a4c82873a271662fbfbaafaf78259",
+        "dhash": "56cb58a45b5be42a"
       },
       "limitations": []
     },
@@ -12658,7 +15094,6 @@
         "heading: First push"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-4974551a1721b5bd.webp",
         "sha256": "4974551a1721b5bd5371df62a622b5120d602c2f4d438d296bc6ffaf12e330db",
         "dhash": "260e5f2e2e4e0d03"
@@ -12697,7 +15132,6 @@
         "heading: Sokoban"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-f0763f5538b60da6.webp",
         "sha256": "f0763f5538b60da6539dba2c6a6906a0a8dc31f29d45309fca5fbb7ea9ce5e17",
         "dhash": "2438b13830320000"
@@ -12740,7 +15174,6 @@
         "heading: First push"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-9e9ee564b36f5d68.webp",
         "sha256": "9e9ee564b36f5d6847f0dddf59f1d1860c07a165665b33582d3cc2223a5aa122",
         "dhash": "240e6f2e6e4e0f03"
@@ -12791,7 +15224,6 @@
         "heading: Twin lanes"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-6f15628adc857c6b.webp",
         "sha256": "6f15628adc857c6b17f06046600bdc26e245c5c9493756bda6466811d12feef6",
         "dhash": "2430bb24e4242424"
@@ -12838,10 +15270,424 @@
         "heading: Puzzle solved!"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-253ef547cba9fae5.webp",
         "sha256": "253ef547cba9fae5d82c5c379210c8631f8744d7c5154a2c7f193dda5e5dd890",
         "dhash": "3432737330703303"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.create",
+      "title": "Tournament setup",
+      "description": "Tournament setup for a space: round robin, arena or Swiss, free or fixed rules, an earliest start and a clock, all with working defaults above one Create button. It is private to the space, and round robin takes two to six players.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:02:26Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "tournament",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.create",
+      "landmarks": [
+        "# hour",
+        "# hours",
+        "# min",
+        "Any clock",
+        "Any competitive variant",
+        "Any time",
+        "Arena",
+        "Back to Connect Four",
+        "Create tournament",
+        "Custom",
+        "Fixed variant",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Round robin",
+        "Scoring and rules",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "Swiss",
+        "Untimed",
+        "heading: Round robin · Connect Four"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-225b911b527201a2.webp",
+        "sha256": "225b911b527201a239cf4c4cd7492d6e2d30751284a1b1fc8fec6746587256ad",
+        "dhash": "34383438383f3780"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.final-standings",
+      "title": "Tournament reached again through the history",
+      "description": "Reached through History and then Tournaments, the finished tournament shows final standings with three points for the win, the list of results and a button to archive it.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:03:38Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "tournament",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.final-standings",
+      "landmarks": [
+        "Archive tournament",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Scoring and rules",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Review results",
+        "heading: Round robin · Connect Four"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-7db07f8c6893d371.webp",
+        "sha256": "7db07f8c6893d371712bd6c8f40334952ec31818e76329ffa3295b7f817322a8",
+        "dhash": "34386cb030303080"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.game-result",
+      "title": "Result of a tournament game",
+      "description": "The result of the tournament game is the ordinary result dialog with Rematch as the main button. It gives no points, no standings and no way back to the tournament.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:03:29Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "result",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.game-result",
+      "landmarks": [
+        "Back to Connect Four",
+        "Close",
+        "Column # # of # occupied",
+        "History and stats",
+        "Minimize space",
+        "New game",
+        "Notifications",
+        "People, # in this space",
+        "Rematch",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Connect Four",
+        "heading: You won"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-cc2e19043579cc5a.webp",
+        "sha256": "cc2e19043579cc5aeac0f90b2fda5012cca3f05c5d6a3ced392e85a44355a72b",
+        "dhash": "367672323232310f"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.join",
+      "title": "Invitation to register, seen by the friend",
+      "description": "The friend's screen follows the host to the tournament by itself and shows who has registered and one Join tournament button.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:02:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "tournament",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.join",
+      "landmarks": [
+        "Back to Connect Four",
+        "Join tournament",
+        "Leave space",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Scoring and rules",
+        "Space activity",
+        "Space settings",
+        "heading: Round robin · Connect Four"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-75c8d6783aece5b4.webp",
+        "sha256": "75c8d6783aece5b4fea7ea2411de7ce0086d0fbaf78571bbdeb5b4228d9cc78a",
+        "dhash": "3638e43020000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.pairing",
+      "title": "Setting up the tournament game",
+      "description": "Opening a pairing starts an ordinary private game setup: the opponent must accept an invitation and both must report ready. Nothing on this screen says that the game belongs to a tournament.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:02:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "game-setup",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.pairing",
+      "landmarks": [
+        "Back to Connect Four",
+        "Cancel game",
+        "Game settingsUntimed · Classic · #×#",
+        "I'm ready",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Connect Four",
+        "heading: Players · # of #"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-7baca99e6d92f0ab.webp",
+        "sha256": "7baca99e6d92f0ab312611bf37b2c3c4a009af04b26712f8603f9151ba6d2b85",
+        "dhash": "3473636366000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.space-tournament-desktop.standings",
+      "title": "Tournament under way, seen by the host",
+      "description": "After the start the page shows points and games per player and the pairings still to play. Only the host can open a pairing or end the tournament early.",
+      "url": "ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b",
+      "capturedAt": "2026-12-22T07:02:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "tournament",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": "space-tournament-desktop.standings",
+      "landmarks": [
+        "Back to Connect Four",
+        "End tournament early",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Scoring and rules",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "heading: Round robin · Connect Four",
+        "heading: Still to play"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-e82fce304c289ef2.webp",
+        "sha256": "e82fce304c289ef231fa621dcf60f73ca147b77b267e900dd10a68c577a0d88c",
+        "dhash": "34386cb030303040"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.watch-game-desktop.people",
+      "title": "People in the space during a game",
+      "description": "The People panel lists everyone in the space with an online dot and marks the host. It repeats the copy link button and does not say who plays and who watches.",
+      "url": "ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a",
+      "capturedAt": "2026-12-22T06:46:14Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "watcher",
+      "screen": "room",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "watch-game-desktop.people",
+      "landmarks": [
+        "All moves",
+        "Back to Classic Quoridor",
+        "Close",
+        "Compare routes",
+        "Coordinates",
+        "Copy link",
+        "Focus board",
+        "Leave space",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Space activity",
+        "Space settings",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "e# Empty",
+        "e# Empty, goal edge",
+        "e# North gold diamond, last move e#",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Classic Quoridor",
+        "heading: People in this space",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b954dc30f8f6940f.webp",
+        "sha256": "b954dc30f8f6940fe171c200e820d495bc5adab3771cd6c0c010e3ee21f1dd32",
+        "dhash": "2f3d3f3f3e3e3e2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.watch-game-desktop.watched-result",
+      "title": "The end as the watcher sees it",
+      "description": "The watcher receives the same result dialog as the players, with the winner, the reason and the score, and buttons for Done, Review and History. It says that the host starts the rematch.",
+      "url": "ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a",
+      "capturedAt": "2026-12-22T06:46:23Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "watch-game-desktop.watched-result",
+      "landmarks": [
+        "Back to Classic Quoridor",
+        "Close",
+        "Compare routes",
+        "Coordinates",
+        "Done",
+        "History and stats",
+        "Leave space",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Review moves",
+        "Space activity",
+        "Space settings",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "e# Empty",
+        "e# Empty, goal edge",
+        "e# North gold diamond, last move e#",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Classic Quoridor",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-616f8facc2fe8750.webp",
+        "sha256": "616f8facc2fe8750df033410b463b1ac59d3c8969be6f5adc16a06641d40181c",
+        "dhash": "323b333233303901"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.watch-game-desktop.watching",
+      "title": "A third guest arrives during the game",
+      "description": "A third guest who opens the space link during a game lands directly on the running board. The page shows both players, whose turn it is, walls left and the move list, and nothing states that the visitor is watching.",
+      "url": "ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a",
+      "capturedAt": "2026-12-22T06:46:04Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "quoridor",
+      "method": "browser-automation",
+      "manifestStep": "watch-game-desktop.watching",
+      "landmarks": [
+        "All moves",
+        "Back to Classic Quoridor",
+        "Compare routes",
+        "Coordinates",
+        "Focus board",
+        "Leave space",
+        "Minimize space",
+        "Notifications",
+        "People, # in this space",
+        "Space activity",
+        "Space settings",
+        "a# Empty",
+        "a# Empty, goal edge",
+        "b# Empty",
+        "b# Empty, goal edge",
+        "c# Empty",
+        "c# Empty, goal edge",
+        "d# Empty",
+        "d# Empty, goal edge",
+        "e# Empty",
+        "e# Empty, goal edge",
+        "e# North gold diamond, last move e#",
+        "e# South red circle",
+        "f# Empty",
+        "f# Empty, goal edge",
+        "g# Empty",
+        "g# Empty, goal edge",
+        "h# Empty",
+        "h# Empty, goal edge",
+        "heading: Classic Quoridor",
+        "i# Empty",
+        "i# Empty, goal edge"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-3949e5c2c98ad0af.webp",
+        "sha256": "3949e5c2c98ad0afceed09b7c28f6413c1812768094db03f040e409fa48e32a8",
+        "dhash": "b63b3b393a3e3e01"
       },
       "limitations": []
     },
@@ -12917,7 +15763,6 @@
         "j# empty"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-37e24e54ef37733c.webp",
         "sha256": "37e24e54ef37733cad97ad112646932c46c4c308f17bdca4f7bc5d9492cd624d",
         "dhash": "3e2e3d2d2d1c2d7e"
@@ -12996,7 +15841,6 @@
         "j# empty"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b8fbf1c3c68657c0.webp",
         "sha256": "b8fbf1c3c68657c0312209a3ee98297ed045a8a637c0193118b9a1a8cef2f521",
         "dhash": "3e2e3d2d2d1c2d7e"
@@ -13075,7 +15919,6 @@
         "heading: Word Tiles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-e65da54be199fca6.webp",
         "sha256": "e65da54be199fca669425c6e30446c075f6b912db39cb89a3ae3dfae7bb0ec3b",
         "dhash": "3e2e3d2d2d1c2d7e"
@@ -13120,10 +15963,222 @@
         "heading: Word Tiles"
       ],
       "image": {
-        "storage": "repository",
         "path": "docs/competitive-intelligence/images/ours-b1379b69e883c990.webp",
         "sha256": "b1379b69e883c990162afdb9c616de5027d69e5dd325a388a1ee88751ad15ee6",
         "dhash": "24383834384d6496"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.word-tiles-phone.board",
+      "title": "Word Tiles board on a phone",
+      "description": "After one tile is placed the phone view zooms into a part of the board around it. The rack, a word check in plain words, the play button and tile tools stay visible below.",
+      "url": "ours:/space/c52b5a5b-f9ed-484e-8a09-d885a897ac0f",
+      "capturedAt": "2026-12-22T06:51:58Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "word-tiles-phone.board",
+      "landmarks": [
+        "#L, a# double letter, empty",
+        "#L, b# double letter, empty",
+        "#L, c# triple letter, empty",
+        "#L, d# double letter, empty",
+        "#L, e# double letter, empty",
+        "#L, e# triple letter, empty",
+        "#L, f# triple letter, empty",
+        "#L, g# double letter, empty",
+        "#L, h# double letter, empty",
+        "#L, h# triple letter, empty",
+        "#L, i# double letter, empty",
+        "#L, j# triple letter, empty",
+        "#L, k# double letter, empty",
+        "#L, k# triple letter, empty",
+        "#L, l# double letter, empty",
+        "#L, m# triple letter, empty",
+        "#L, n# double letter, empty",
+        "#L, o# double letter, empty",
+        "#W, a# triple word, empty",
+        "#W, b# double word, empty",
+        "#W, d# double word, empty",
+        "#W, e# triple word, empty",
+        "#W, g# double word, empty",
+        "#W, i# double word, empty",
+        "#W, k# triple word, empty",
+        "#W, l# double word, empty",
+        "#W, n# double word, empty",
+        "#W, o# triple word, empty",
+        "A, # points",
+        "Back to Word Tiles",
+        "C, # points",
+        "Companion settings",
+        "E, # points",
+        "Game menu",
+        "Hint",
+        "Minimize space",
+        "More actions",
+        "Moves",
+        "Notifications",
+        "O # h# your tentative tile",
+        "O, # points, return this tile from the board",
+        "People, # in this space",
+        "Play word",
+        "Recall tiles",
+        "Resign",
+        "Shuffle rack",
+        "Space activity",
+        "Stop space",
+        "T, # points",
+        "Y, # points",
+        "heading: Word Tiles",
+        "i# empty",
+        "j# empty",
+        "k# empty",
+        "l# empty",
+        "m# empty",
+        "n# empty",
+        "o# empty"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-6495e3de21df1ea7.webp",
+        "sha256": "6495e3de21df1ea784203e4bfa5cdf8f77290861246ea36388d97f6b457b5bc8",
+        "dhash": "545d7db28ab25a55"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.word-tiles-phone.setup",
+      "title": "Word Tiles setup on a phone",
+      "description": "Phone setup shows player count, four board layouts and the strength on one screen. The settings row names the word list by its technical name.",
+      "url": "ours:/space/c52b5a5b-f9ed-484e-8a09-d885a897ac0f",
+      "capturedAt": "2026-12-22T06:51:47Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "word-tiles-phone.setup",
+      "landmarks": [
+        "# players",
+        "Back to Word Tiles",
+        "Classic · # × #",
+        "EasyForgiving",
+        "Game settingsUntimed · ENABLE#K · Automatic",
+        "HardRelentless",
+        "MediumBalanced",
+        "Minimize space",
+        "Modern · # × #",
+        "Notifications",
+        "People, # in this space",
+        "Quick · # × #",
+        "Space activity",
+        "Start game",
+        "Stop space",
+        "Super · # × #",
+        "heading: Word Tiles"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-1cba17825f6cc37f.webp",
+        "sha256": "1cba17825f6cc37f72d8212098e28aafaec2f055ddd4acbd4d67b88cf593caa9",
+        "dhash": "566b766e5b4d4c73"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.word-tiles-result-desktop.result",
+      "title": "Word Tiles result after resigning",
+      "description": "Resigning before the first word reads You lost beside a score of nil to nil, because this game shows points instead of games won. No Review button appears without a move.",
+      "url": "ours:/space/beaec858-33af-4f30-b4be-cea78f7cf6ce",
+      "capturedAt": "2026-12-22T06:55:48Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "result",
+      "game": "word-tiles",
+      "method": "browser-automation",
+      "manifestStep": "word-tiles-result-desktop.result",
+      "landmarks": [
+        "#L, a# double letter, empty",
+        "#L, b# double letter, empty",
+        "#L, c# triple letter, empty",
+        "#L, d# double letter, empty",
+        "#L, e# double letter, empty",
+        "#L, e# triple letter, empty",
+        "#L, f# triple letter, empty",
+        "#L, g# double letter, empty",
+        "#L, h# double letter, empty",
+        "#L, h# triple letter, empty",
+        "#L, i# double letter, empty",
+        "#L, j# triple letter, empty",
+        "#L, k# double letter, empty",
+        "#L, k# triple letter, empty",
+        "#L, l# double letter, empty",
+        "#L, m# triple letter, empty",
+        "#L, n# double letter, empty",
+        "#L, o# double letter, empty",
+        "#W, a# triple word, empty",
+        "#W, b# double word, empty",
+        "#W, d# double word, empty",
+        "#W, e# triple word, empty",
+        "#W, g# double word, empty",
+        "#W, i# double word, empty",
+        "#W, k# triple word, empty",
+        "#W, l# double word, empty",
+        "#W, n# double word, empty",
+        "#W, o# triple word, empty",
+        "A, # points",
+        "Back to Word Tiles",
+        "Close",
+        "Companion settings",
+        "History and stats",
+        "I, # points",
+        "Minimize space",
+        "More actions",
+        "New game",
+        "Notifications",
+        "O, # points",
+        "People, # in this space",
+        "Play word",
+        "R, # points",
+        "Recall tiles",
+        "Rematch",
+        "S, # points",
+        "Show the whole message",
+        "Shuffle rack",
+        "Space activity",
+        "Space settings",
+        "Stop space",
+        "U, # points",
+        "heading: Word Tiles",
+        "heading: You lost",
+        "i# empty",
+        "j# empty",
+        "k# empty",
+        "l# empty",
+        "m# empty",
+        "n# empty",
+        "o# empty"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-a805e49facfd030d.webp",
+        "sha256": "a805e49facfd030ddd81da5f426dcfc215697f1cf5df4ddb81da483f87d2f89d",
+        "dhash": "3c3a333333303179"
       },
       "limitations": []
     }
@@ -13663,6 +16718,15 @@
           "action": "Press the same button, now Reveal and end attempt.",
           "result": "The solution is played out and the rating falls by 169.",
           "evidence": ["ours.chess-puzzle-desktop.ended"]
+        },
+        {
+          "actor": "player",
+          "action": "Repeat on a phone.",
+          "result": "The same page and puzzle fit the narrow screen, but the count of puzzles left is cut off.",
+          "evidence": [
+            "ours.chess-puzzle-phone.puzzle-menu",
+            "ours.chess-puzzle-phone.puzzle"
+          ]
         }
       ],
       "branches": [
@@ -13688,7 +16752,9 @@
         "ours.chess-puzzle-desktop.puzzle",
         "ours.chess-puzzle-desktop.hint",
         "ours.chess-puzzle-desktop.after-reveal",
-        "ours.chess-puzzle-desktop.ended"
+        "ours.chess-puzzle-desktop.ended",
+        "ours.chess-puzzle-phone.puzzle-menu",
+        "ours.chess-puzzle-phone.puzzle"
       ],
       "observedAt": "2026-12-21",
       "limitations": [
@@ -13698,8 +16764,8 @@
     {
       "id": "ours.flow.path-and-crate-puzzles",
       "journey": "solve-a-puzzle",
-      "title": "Solve a first Numberlink and a first Sokoban puzzle",
-      "objective": "Pick, solve and move on from a starter puzzle in both puzzle games.",
+      "title": "Solve a first Numberlink puzzle",
+      "objective": "Pick, solve and move on from a starter Numberlink puzzle.",
       "game": "numberlink",
       "features": [
         "puzzle-library",
@@ -13712,9 +16778,7 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": [
-        "The Numberlink and Sokoban shortcuts in a space, or their menus."
-      ],
+      "entryPoints": ["The Numberlink shortcut in a space, or its menu."],
       "steps": [
         {
           "actor": "player",
@@ -13748,40 +16812,35 @@
         },
         {
           "actor": "player",
-          "action": "Open the Sokoban packs.",
-          "result": "A two-mover pack is recommended first, ahead of the four teaching puzzles.",
-          "evidence": ["ours.sokoban-puzzle-desktop.packs"]
-        },
-        {
-          "actor": "player",
-          "action": "Open Warehouse basics and its first puzzle, then press Hint.",
-          "result": "The worker takes a step and the crate to push is outlined.",
+          "action": "Repeat on a phone.",
+          "result": "The pack list and the board fit the narrow screen, with the tools in a bottom bar.",
           "evidence": [
-            "ours.sokoban-puzzle-desktop.first-puzzle",
-            "ours.sokoban-puzzle-desktop.hint"
+            "ours.numberlink-phone.packs",
+            "ours.numberlink-phone.puzzle"
           ]
         },
         {
           "actor": "player",
-          "action": "Press the right arrow key.",
-          "result": "The crate reaches the goal and the same star dialog appears.",
-          "evidence": ["ours.sokoban-puzzle-desktop.solved"]
+          "action": "Repeat on a phone.",
+          "result": "The pack list and the board fit the narrow screen, with the tools in a bottom bar.",
+          "evidence": [
+            "ours.numberlink-phone.packs",
+            "ours.numberlink-phone.puzzle"
+          ]
         }
       ],
       "branches": [
         "Numberlink offers a daily challenge. On the day of the visit it was a ten by ten board marked hard."
       ],
-      "completion": "Both starter puzzles were solved as a guest and each offered the next puzzle as the main button.",
+      "completion": "The starter puzzle was solved as a guest and the next puzzle was offered as the main button.",
       "recovery": [
         "Undo, redo and restart stay visible, and progress is saved on the device."
       ],
       "strengths": [
-        "Both games finish the same way, with stars, the reason for a lost star and an obvious next step.",
-        "Paths carry dash patterns as well as colour.",
-        "Sokoban marks reachable squares and accepts taps, swipes and arrow keys."
+        "The result shows stars, the reason for a lost star and an obvious next step.",
+        "Paths carry dash patterns as well as colour."
       ],
       "friction": [
-        "A Sokoban newcomer is steered to the two-mover variant instead of the pack that teaches the rules.",
         "Start does two different things depending on how soon it is pressed.",
         "A single hint gives away a whole path in Numberlink, which on a small board is a third of the puzzle.",
         "Many pack pictures are identical placeholders, so packs cannot be told apart by eye.",
@@ -13794,10 +16853,8 @@
         "ours.numberlink-puzzle-desktop.hint",
         "ours.numberlink-puzzle-desktop.two-paths",
         "ours.numberlink-puzzle-desktop.solved",
-        "ours.sokoban-puzzle-desktop.packs",
-        "ours.sokoban-puzzle-desktop.first-puzzle",
-        "ours.sokoban-puzzle-desktop.hint",
-        "ours.sokoban-puzzle-desktop.solved"
+        "ours.numberlink-phone.packs",
+        "ours.numberlink-phone.puzzle"
       ],
       "observedAt": "2026-12-21",
       "limitations": []
@@ -13966,6 +17023,16 @@
           "action": "Return to the front page and press New space.",
           "result": "An upgrade dialog appears instead of the existing space.",
           "evidence": ["ours.guest-record-desktop.second-space"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the front page, profile and settings on a phone.",
+          "result": "Each fits one column, with tabs in thumb reach on the front page and profile.",
+          "evidence": [
+            "ours.returning-guest-phone.home",
+            "ours.returning-guest-phone.profile",
+            "ours.returning-guest-phone.settings"
+          ]
         }
       ],
       "branches": [],
@@ -13989,7 +17056,10 @@
         "ours.guest-record-desktop.stats",
         "ours.guest-record-desktop.limits",
         "ours.guest-record-desktop.plans",
-        "ours.guest-record-desktop.second-space"
+        "ours.guest-record-desktop.second-space",
+        "ours.returning-guest-phone.home",
+        "ours.returning-guest-phone.profile",
+        "ours.returning-guest-phone.settings"
       ],
       "observedAt": "2026-12-21",
       "limitations": [
@@ -14148,6 +17218,676 @@
         "Each game was played for a few moves only, at medium strength.",
         "The Hearts second trick and the Pong score were read from single images, not from a full game."
       ]
+    },
+    {
+      "id": "ours.flow.learn-rules",
+      "journey": "learn-the-rules",
+      "title": "Learn a game through its first lesson",
+      "objective": "Understand how to play before a first game.",
+      "game": null,
+      "features": [
+        "rules-teaching",
+        "structured-lessons",
+        "onboarding-guidance"
+      ],
+      "preconditions": [
+        "A fresh browser profile that has never opened the product, not signed in."
+      ],
+      "entryPoints": [
+        "The How to play row in the menu of a game inside a space."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses 1 and 2: New space, then a game tile.",
+          "result": "The game menu opens. How to play is the seventh or eighth row.",
+          "evidence": [
+            "ours.quoridor-phone.menu",
+            "ours.first-visit-desktop.game-menu"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press 3: How to play.",
+          "result": "A course page lists guided lessons and skill checks with progress and one Start course button.",
+          "evidence": ["ours.learn-rules-desktop.rules"]
+        },
+        {
+          "actor": "player",
+          "action": "Press 4: Start course.",
+          "result": "The first lesson opens on the real board with one written task.",
+          "evidence": ["ours.learn-connect-four-desktop.first-lesson"]
+        },
+        {
+          "actor": "player",
+          "action": "Press How it works.",
+          "result": "A side panel gives two sentences about the rule behind this step.",
+          "evidence": ["ours.learn-connect-four-desktop.how-it-works"]
+        },
+        {
+          "actor": "player",
+          "action": "Close the panel and drop a disc in the named column.",
+          "result": "A dialog says the lesson is complete, with Next lesson as the main button.",
+          "evidence": ["ours.learn-connect-four-desktop.lesson-complete"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the first lesson of four other board, card and word games.",
+          "result": "Chess draws an arrow, Quoridor marks legal squares, Word Tiles names tiles and squares, Hearts dims every card but one.",
+          "evidence": [
+            "ours.learn-chess-desktop.first-lesson",
+            "ours.learn-quoridor-desktop.first-lesson",
+            "ours.learn-word-tiles-desktop.first-lesson",
+            "ours.learn-hearts-desktop.first-lesson"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Open the first lesson of the remaining games.",
+          "result": "Battleship starts after ship placement, both puzzle games start on tiny boards, and both arcade games ask for one steering input.",
+          "evidence": [
+            "ours.learn-battleship-desktop.first-lesson",
+            "ours.learn-numberlink-desktop.first-lesson",
+            "ours.learn-sokoban-desktop.first-lesson",
+            "ours.learn-pong-desktop.first-lesson",
+            "ours.learn-light-cycles-desktop.first-lesson"
+          ]
+        }
+      ],
+      "branches": [
+        "A lesson can be restarted, and Syllabus returns to the list to pick another lesson."
+      ],
+      "completion": "The first Connect Four lesson was finished after five presses from the front page, without an account.",
+      "recovery": ["Restart lesson stays visible during the lesson."],
+      "strengths": [
+        "All ten games teach by doing on the real board, in the same layout.",
+        "Each step has one task and names both the touch and the keyboard input."
+      ],
+      "friction": [
+        "No complete written rule summary was found: How it works explains only the current step.",
+        "Lessons differ in how they point at the target. Chess draws an arrow, while Connect Four and Battleship only name the square.",
+        "Chess begins with a pawn move on a full board before saying how pieces move, and Hearts and Battleship skip passing and placing.",
+        "A newcomer has to open a space and find a row near the end of the menu to get here."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.quoridor-phone.menu",
+        "ours.first-visit-desktop.game-menu",
+        "ours.learn-rules-desktop.rules",
+        "ours.learn-connect-four-desktop.first-lesson",
+        "ours.learn-connect-four-desktop.how-it-works",
+        "ours.learn-connect-four-desktop.lesson-complete",
+        "ours.learn-chess-desktop.first-lesson",
+        "ours.learn-quoridor-desktop.first-lesson",
+        "ours.learn-word-tiles-desktop.first-lesson",
+        "ours.learn-hearts-desktop.first-lesson",
+        "ours.learn-battleship-desktop.first-lesson",
+        "ours.learn-numberlink-desktop.first-lesson",
+        "ours.learn-sokoban-desktop.first-lesson",
+        "ours.learn-pong-desktop.first-lesson",
+        "ours.learn-light-cycles-desktop.first-lesson"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Only the first lesson of each course was opened, and only the Connect Four lesson was completed."
+      ]
+    },
+    {
+      "id": "ours.flow.watch-friends",
+      "journey": "watch-a-game",
+      "title": "Watch a private Quoridor game between friends",
+      "objective": "Follow a game that other people are playing.",
+      "game": "quoridor",
+      "features": [
+        "live-spectating",
+        "shared-room",
+        "room-presence",
+        "private-game"
+      ],
+      "preconditions": [
+        "Three fresh guest browsers. Two of them already play in a space."
+      ],
+      "entryPoints": ["The link of the space in which the game runs."],
+      "steps": [
+        {
+          "actor": "watcher",
+          "action": "Open the space link and press Join space.",
+          "result": "The running board appears at once with players, turn, walls and moves.",
+          "evidence": ["ours.watch-game-desktop.watching"]
+        },
+        {
+          "actor": "watcher",
+          "action": "Wait while both players move.",
+          "result": "New moves appear on the board and in the list without a reload.",
+          "evidence": ["ours.watch-game-desktop.people"]
+        },
+        {
+          "actor": "watcher",
+          "action": "Press People.",
+          "result": "A panel lists the three people with an online dot and marks the host.",
+          "evidence": ["ours.watch-game-desktop.people"]
+        },
+        {
+          "actor": "watcher",
+          "action": "Stay until one player resigns.",
+          "result": "The result dialog appears with the winner, the reason and the score, plus Review and History.",
+          "evidence": ["ours.watch-game-desktop.watched-result"]
+        }
+      ],
+      "branches": [
+        "A person who arrives before the start while all seats are taken is told that they will watch."
+      ],
+      "completion": "The watcher followed the game from move two to the result with two presses.",
+      "recovery": ["The link works for as long as the host stays online."],
+      "strengths": [
+        "Joining late needs no choice: the link leads straight to the board.",
+        "The watcher may open the review of the finished game."
+      ],
+      "friction": [
+        "During the game no label says that the visitor is watching, and the People panel does not separate players from watchers.",
+        "Without a link from a friend there is no game to watch. No list of live or featured games was found."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.watch-game-desktop.watching",
+        "ours.watch-game-desktop.people",
+        "ours.watch-game-desktop.watched-result"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Only a private game between three controlled guests was watched."
+      ]
+    },
+    {
+      "id": "ours.flow.resume-computer",
+      "journey": "resume-unfinished",
+      "title": "Leave a chess game and come back",
+      "objective": "Leave and come back without losing the game.",
+      "game": "chess",
+      "features": ["resume-prompt", "reconnect-recovery", "primary-navigation"],
+      "preconditions": [
+        "A guest has an unfinished chess game against the computer."
+      ],
+      "entryPoints": [
+        "The Minimize button above the board, or the address of the front page."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press Minimize after the first moves.",
+          "result": "The front page names chess on the space card and shows a bar with Return to your game.",
+          "evidence": ["ours.resume-game-desktop.home-with-game"]
+        },
+        {
+          "actor": "player",
+          "action": "Go to the profile page.",
+          "result": "The bar is still there, and the top bar adds a shortcut to the space.",
+          "evidence": ["ours.resume-game-desktop.return-button"]
+        },
+        {
+          "actor": "player",
+          "action": "Reload the front page and press the space card.",
+          "result": "The board returns with the same position, moves and turn.",
+          "evidence": ["ours.resume-game-desktop.resumed"]
+        }
+      ],
+      "branches": [
+        "A reload on the game page itself also restores the position."
+      ],
+      "completion": "The unfinished game was reopened with one press from the front page, after a full page load.",
+      "recovery": [
+        "The space stays in the Active list until the guest stops it."
+      ],
+      "strengths": [
+        "The way back follows the guest across pages and needs no account.",
+        "Nothing is asked on return."
+      ],
+      "friction": [
+        "The bar does not say which game, against whom or whose turn it is.",
+        "Three controls lead back to the same game: the card, the bar and the shortcut in the top bar."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.resume-game-desktop.home-with-game",
+        "ours.resume-game-desktop.return-button",
+        "ours.resume-game-desktop.resumed"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Leaving for a longer time and changing the device were not tried."
+      ]
+    },
+    {
+      "id": "ours.flow.create-account",
+      "journey": "create-account",
+      "title": "Move from guest to account, up to the provider",
+      "objective": "Find out how a guest keeps their identity.",
+      "game": null,
+      "features": ["sign-in-methods", "guest-to-account-carryover"],
+      "preconditions": ["A guest who has opened one space."],
+      "entryPoints": [
+        "The sign-in row on the front page, the face menu, the account page, and the Friends page."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Look at the front page after opening a space.",
+          "result": "A wide row offers to sign in to save progress.",
+          "evidence": ["ours.returning-guest-desktop.home"]
+        },
+        {
+          "actor": "player",
+          "action": "Press the face in the corner.",
+          "result": "The first entry of the menu is Sign in.",
+          "evidence": ["ours.returning-guest-desktop.account-menu"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the Friends page.",
+          "result": "The page holds only a reason to sign in and a button.",
+          "evidence": ["ours.returning-guest-desktop.friends"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Sign in on the account page.",
+          "result": "A dialog offers Google as the only method and promises that guest progress is kept.",
+          "evidence": ["ours.returning-guest-desktop.sign-in"]
+        }
+      ],
+      "branches": [
+        "Not now closes the dialog and leaves the guest where they were."
+      ],
+      "completion": "The visit stopped at the provider button. No account was created.",
+      "recovery": ["The dialog can be dismissed, and guest play goes on."],
+      "strengths": [
+        "The dialog says what an account adds and that nothing is lost.",
+        "No form, name or password is asked before the provider."
+      ],
+      "friction": [
+        "A visitor without a Google account cannot sign in on the live site.",
+        "Notifications and friends show nothing useful to a guest."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.returning-guest-desktop.home",
+        "ours.returning-guest-desktop.account-menu",
+        "ours.returning-guest-desktop.friends",
+        "ours.returning-guest-desktop.sign-in"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Steps after the provider button were not visited, because creating accounts is not allowed in this research."
+      ]
+    },
+    {
+      "id": "ours.flow.space-tournament",
+      "journey": "join-a-tournament",
+      "title": "Run and finish a small tournament among friends",
+      "objective": "Set up, enter and finish organised competition in a space.",
+      "game": "connect-four",
+      "features": [
+        "player-made-tournaments",
+        "scheduled-tournaments",
+        "shared-room"
+      ],
+      "preconditions": ["Two fresh guest browsers are in the same space."],
+      "entryPoints": [
+        "The Tournaments row in the menu of a game that has opponents."
+      ],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Choose Connect Four, then Tournaments.",
+          "result": "A setup page has working defaults for format, rules, start and clock.",
+          "evidence": ["ours.space-tournament-desktop.create"]
+        },
+        {
+          "actor": "host",
+          "action": "Press Create tournament.",
+          "result": "Registration opens, and the friend's screen moves to it by itself.",
+          "evidence": ["ours.space-tournament-desktop.join"]
+        },
+        {
+          "actor": "friend",
+          "action": "Press Join tournament.",
+          "result": "The friend is added to the list of entrants.",
+          "evidence": ["ours.space-tournament-desktop.standings"]
+        },
+        {
+          "actor": "host",
+          "action": "Press Start tournament.",
+          "result": "Standings at zero points and the pairing still to play appear.",
+          "evidence": ["ours.space-tournament-desktop.standings"]
+        },
+        {
+          "actor": "host",
+          "action": "Open the pairing.",
+          "result": "An ordinary private game setup opens. The friend must accept and both must report ready.",
+          "evidence": ["ours.space-tournament-desktop.pairing"]
+        },
+        {
+          "actor": "host",
+          "action": "Win the game with four in a column.",
+          "result": "The ordinary result dialog appears without points or standings.",
+          "evidence": ["ours.space-tournament-desktop.game-result"]
+        },
+        {
+          "actor": "host",
+          "action": "Press History, then Tournaments.",
+          "result": "The final standings give three points for the win, and the tournament can be archived.",
+          "evidence": ["ours.space-tournament-desktop.final-standings"]
+        }
+      ],
+      "branches": [
+        "Arena and Swiss are offered beside round robin, and the start can be delayed."
+      ],
+      "completion": "A two-player tournament was created, entered, played and finished by guests without an account.",
+      "recovery": [
+        "The host can cancel registration or end the tournament early."
+      ],
+      "strengths": [
+        "Defaults make a tournament one press away once the page is open.",
+        "Everyone in the space is brought to the registration page automatically."
+      ],
+      "friction": [
+        "Each tournament game repeats the invitation and ready steps of a normal game.",
+        "The result dialog of a tournament game has no way back to the standings. They are found through the history.",
+        "Only the host can open a pairing.",
+        "No public tournament exists for a player without friends present."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.space-tournament-desktop.create",
+        "ours.space-tournament-desktop.join",
+        "ours.space-tournament-desktop.standings",
+        "ours.space-tournament-desktop.pairing",
+        "ours.space-tournament-desktop.game-result",
+        "ours.space-tournament-desktop.final-standings"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["Only a round robin with two entrants was played."]
+    },
+    {
+      "id": "ours.flow.sokoban-puzzle",
+      "journey": "solve-a-puzzle",
+      "title": "Solve a first Sokoban puzzle",
+      "objective": "Choose, solve and move on from a Sokoban puzzle.",
+      "game": "sokoban",
+      "features": [
+        "puzzle-library",
+        "sokoban-tap-to-move",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "solution-scoring"
+      ],
+      "preconditions": [
+        "A fresh browser profile that has never opened the product, not signed in."
+      ],
+      "entryPoints": [
+        "The Sokoban shortcut in a space, or Solve puzzles in its menu."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Repeat on a phone.",
+          "result": "The same pack list and puzzle fit the narrow screen, with the tools in a bottom bar.",
+          "evidence": ["ours.sokoban-phone.packs", "ours.sokoban-phone.puzzle"]
+        }
+      ],
+      "branches": [
+        "The recommended pack is the two-mover variant. Starting it leads to a different kind of puzzle."
+      ],
+      "completion": "The first puzzle was solved as a guest after one hint and two arrow keys, with Next puzzle as the main button.",
+      "recovery": [
+        "Undo, redo and restart stay visible, on a phone in the bottom bar."
+      ],
+      "strengths": [
+        "Reachable squares are marked, and the goal is stated in one sentence.",
+        "The result explains why a star was lost."
+      ],
+      "friction": [
+        "A newcomer is steered to the two-mover variant instead of the pack that teaches the rules.",
+        "Many pack pictures are identical placeholders."
+      ],
+      "verification": "verified",
+      "evidence": ["ours.sokoban-phone.packs", "ours.sokoban-phone.puzzle"],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "ours.flow.look-back",
+      "journey": "review-a-game",
+      "title": "Find a finished computer game and replay it",
+      "objective": "Look back over a finished game from the history.",
+      "game": "connect-four",
+      "features": [
+        "game-history",
+        "replay-viewer",
+        "plain-language-review",
+        "activity-feed"
+      ],
+      "preconditions": [
+        "A guest has just resigned a Connect Four game against the computer."
+      ],
+      "entryPoints": [
+        "The History button of the result dialog, or History and stats in the game menu."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Resign and read the result.",
+          "result": "The dialog offers Rematch, New game, Review and History.",
+          "evidence": ["ours.finished-games-desktop.result"]
+        },
+        {
+          "actor": "player",
+          "action": "Press History.",
+          "result": "The game is listed with its ending and rules under totals of wins, losses and draws.",
+          "evidence": ["ours.finished-games-desktop.history"]
+        },
+        {
+          "actor": "player",
+          "action": "Press the game.",
+          "result": "A review summary covers the board with a chart and accuracy.",
+          "evidence": ["ours.finished-games-desktop.review-summary"]
+        },
+        {
+          "actor": "player",
+          "action": "Close the summary.",
+          "result": "Step, play and speed controls appear with a comment on each move.",
+          "evidence": ["ours.finished-games-desktop.replay"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Activity.",
+          "result": "A log of the space lists every move with its time.",
+          "evidence": ["ours.finished-games-desktop.space-activity"]
+        },
+        {
+          "actor": "player",
+          "action": "Open Matches on the profile.",
+          "result": "The list is empty: the computer game does not count there.",
+          "evidence": ["ours.finished-games-desktop.profile-matches"]
+        }
+      ],
+      "branches": [],
+      "completion": "The finished game was found and stepped through without an account.",
+      "recovery": ["The history stays with the space."],
+      "strengths": [
+        "A lost game is explained move by move for free.",
+        "The history says how each game ended and with which rules."
+      ],
+      "friction": [
+        "Computer games are missing from the profile, so there are two places called history with different content.",
+        "An accuracy near one hundred percent for a resigned game of two moves each says little."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.finished-games-desktop.result",
+        "ours.finished-games-desktop.history",
+        "ours.finished-games-desktop.review-summary",
+        "ours.finished-games-desktop.replay",
+        "ours.finished-games-desktop.space-activity",
+        "ours.finished-games-desktop.profile-matches"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["Only a very short game was reviewed."]
+    },
+    {
+      "id": "ours.flow.games-phone",
+      "journey": "play-computer",
+      "title": "Play five games against the computer on a phone",
+      "objective": "Set up and play on a narrow touch screen.",
+      "game": null,
+      "features": [
+        "phone-layout",
+        "computer-opponent",
+        "rule-variants",
+        "arcade-controls"
+      ],
+      "preconditions": [
+        "A fresh browser profile that has never opened the product, not signed in."
+      ],
+      "entryPoints": ["The game tile inside a space, then Play against bots."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the Quoridor menu.",
+          "result": "Eight rows fit one screen, with computer play in third place.",
+          "evidence": ["ours.quoridor-phone.menu"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the setup of five games.",
+          "result": "Every setup keeps a fixed Start game button. Light Cycles pushes its settings row half out of view.",
+          "evidence": [
+            "ours.connect-four-phone.setup",
+            "ours.quoridor-phone.setup",
+            "ours.word-tiles-phone.setup",
+            "ours.pong-phone.setup",
+            "ours.light-cycles-phone.setup"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play Connect Four, Quoridor and Word Tiles.",
+          "result": "Boards use the full width but start well down the screen, below title, companion and player rows. Word Tiles zooms into the area around the placed tile.",
+          "evidence": [
+            "ours.connect-four-phone.board",
+            "ours.quoridor-phone.board",
+            "ours.word-tiles-phone.board"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Play Pong and Light Cycles.",
+          "result": "The wide courts take about a third of the height, with score and status above them.",
+          "evidence": ["ours.pong-phone.board", "ours.light-cycles-phone.board"]
+        },
+        {
+          "actor": "player",
+          "action": "Resign the Connect Four game.",
+          "result": "The result dialog fills most of the screen and offers a rematch first.",
+          "evidence": ["ours.connect-four-phone.result"]
+        }
+      ],
+      "branches": [],
+      "completion": "All five games were started and played on a phone as a guest.",
+      "recovery": [
+        "Resign stays in the bottom bar, and turn games add hint and moves there."
+      ],
+      "strengths": [
+        "The primary button is always in thumb reach.",
+        "A wall is previewed and confirmed, which protects against a wrong tap."
+      ],
+      "friction": [
+        "Two fifths or more of the screen above the board is spent on titles, a companion and player rows.",
+        "The top bar is a row of small icons without labels, and the name of the space has almost no room."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.quoridor-phone.menu",
+        "ours.connect-four-phone.setup",
+        "ours.quoridor-phone.setup",
+        "ours.word-tiles-phone.setup",
+        "ours.pong-phone.setup",
+        "ours.light-cycles-phone.setup",
+        "ours.connect-four-phone.board",
+        "ours.quoridor-phone.board",
+        "ours.word-tiles-phone.board",
+        "ours.pong-phone.board",
+        "ours.light-cycles-phone.board",
+        "ours.connect-four-phone.result"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "A phone-sized browser window was used and not a physical phone."
+      ]
+    },
+    {
+      "id": "ours.flow.results-tour",
+      "journey": "finish-and-rematch",
+      "title": "End six more games against the computer",
+      "objective": "Understand the result and start the next game.",
+      "game": null,
+      "features": ["draw-resign-abort", "rematch", "plain-language-review"],
+      "preconditions": ["A guest has a running game against the computer."],
+      "entryPoints": ["The Resign button, or the end of the game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Resign Battleship and Quoridor after one move each.",
+          "result": "The dialog gives the loss, the reason, a score and Rematch, New game, Review and History.",
+          "evidence": [
+            "ours.battleship-result-desktop.result",
+            "ours.quoridor-result-desktop.result"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Resign Word Tiles before the first word.",
+          "result": "The loss is shown beside a score of nil to nil, and there is no Review button.",
+          "evidence": ["ours.word-tiles-result-desktop.result"]
+        },
+        {
+          "actor": "player",
+          "action": "Resign Hearts in the first trick.",
+          "result": "The game is called a draw and all four seats are listed as tied.",
+          "evidence": ["ours.hearts-result-desktop.result"]
+        },
+        {
+          "actor": "player",
+          "action": "Lose Pong by eleven to nil and Light Cycles by three rounds to nil.",
+          "result": "Both show the real score and offer Rematch, New game and History without Review.",
+          "evidence": [
+            "ours.pong-result-desktop.result",
+            "ours.light-cycles-result-desktop.result"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "Every game ends in the same dialog with Rematch as the main button.",
+      "recovery": [
+        "The dialog can be closed to look at the final board, and its buttons stay in the side panel."
+      ],
+      "strengths": [
+        "One layout for all games makes the next step predictable."
+      ],
+      "friction": [
+        "A resignation is a draw in Hearts and a loss everywhere else.",
+        "The companion offers to look back at the key moment even where no review exists."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "ours.battleship-result-desktop.result",
+        "ours.quoridor-result-desktop.result",
+        "ours.word-tiles-result-desktop.result",
+        "ours.hearts-result-desktop.result",
+        "ours.pong-result-desktop.result",
+        "ours.light-cycles-result-desktop.result"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["Rematch was not pressed in these six games."]
     }
   ]
 }

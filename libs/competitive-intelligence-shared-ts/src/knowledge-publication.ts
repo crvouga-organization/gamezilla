@@ -15,9 +15,9 @@ export type Publication = {
   readonly reused: number;
 };
 
-type Access = Pick<Competitor, 'id' | 'access' | 'evidence'>;
+type Access = Pick<Competitor, 'id' | 'evidence'>;
 
-function imagePath(competitor: string, sha256: string): string {
+export function imagePath(competitor: string, sha256: string): string {
   return `docs/competitive-intelligence/images/${competitor}-${sha256.slice(0, 16)}.webp`;
 }
 
@@ -129,16 +129,8 @@ function publishImage(
   staged: StagedCapture,
   twin: Evidence['image']
 ): NonNullable<Evidence['image']> {
-  if (twin !== null) return twin;
   const { sha256, dhash } = staged;
-  return competitor.access.images === 'repository'
-    ? {
-        storage: 'repository',
-        path: imagePath(competitor.id, sha256),
-        sha256,
-        dhash,
-      }
-    : { storage: 'withheld', sha256, dhash };
+  return twin ?? { path: imagePath(competitor.id, sha256), sha256, dhash };
 }
 
 export function publishCaptures(
@@ -166,8 +158,7 @@ export function publishCaptures(
     const twin = exactTwin([...evidence.values()], staged);
     const image = publishImage(competitor, staged, twin);
     if (twin !== null) tally.reused += 1;
-    else if (image.storage === 'repository')
-      images.push({ from: staged.file, to: image.path });
+    else images.push({ from: staged.file, to: image.path });
     evidence.set(staged.id, toEvidence(staged, image));
     tally.added += 1;
   }
@@ -224,7 +215,7 @@ export function adoptCaptures(
 ): Evidence[] {
   const known = new Set(
     competitor.evidence.flatMap((entry) =>
-      entry.image?.storage === 'repository' ? [entry.image.path] : []
+      entry.image === null ? [] : [entry.image.path]
     )
   );
   const adopted = captures
@@ -246,13 +237,12 @@ export function adoptCaptures(
         manifestStep: null,
         landmarks: [],
         image: {
-          storage: 'repository',
           path: capture.path,
           sha256: capture.sha256,
           dhash: capture.dhash,
         },
         limitations: [
-          'The exact address was not recorded. The date is when the file was first committed.',
+          'The exact address was not recorded. The date is when the file was last changed.',
         ],
       })
     );

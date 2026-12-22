@@ -23,7 +23,7 @@
           "id": "landing",
           "title": "Portal home with mood shortcuts and offline banner",
           "screen": "landing",
-          "describes": "A search bar and icon rail above mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and ranked rows of games."
+          "describes": "A search bar and icon rail around mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and rows of top games for the visitor country and featured games."
         }
       ]
     },
@@ -71,9 +71,9 @@
         {
           "do": "capture",
           "id": "loading",
-          "title": "Board ready almost immediately",
-          "screen": "board",
-          "describes": "Within a few seconds the chess game already shows a board against a named computer opponent, with a dismissible sign-up banner over it and ads around."
+          "title": "Game page while loading",
+          "screen": "game-home",
+          "describes": "Two and a half seconds in, the embed still shows a spinner under a banner asking to sign up to keep progress. Around it: invite friends, like, save, cloud-save warning, feedback, keyboard, phone, sound and fullscreen icons, promotion banners and other games."
         },
         {
           "do": "wait",
@@ -84,7 +84,7 @@
           "id": "loaded",
           "title": "Daily bonus popup over the game",
           "screen": "menu",
-          "describes": "After a few more seconds a six-day daily reward calendar covers the game and must be closed."
+          "describes": "Fifteen seconds in, a six-day daily bonus calendar with coins and bills covers the game and must be closed before playing."
         }
       ]
     },
@@ -233,9 +233,9 @@
         {
           "do": "capture",
           "id": "bonus",
-          "title": "Reward popup offering an ad to double",
+          "title": "Daily bonus calendar",
           "screen": "menu",
-          "describes": "A popup grants coins and offers to double them by watching a video."
+          "describes": "The daily bonus calendar over the freshly loaded game, day one ticked, larger coin and bill amounts shown for the following five days."
         },
         {
           "do": "tap-at",
@@ -266,7 +266,7 @@
           "id": "menu",
           "title": "Second reward popup over the board",
           "screen": "menu",
-          "describes": "After closing the calendar another coin popup appears over the started board, again offering to double it with a video."
+          "describes": "After the calendar closes, a second popup grants 310 coins over a blurred board that has already started, with a button to double the amount by watching a video."
         },
         {
           "do": "wait",
@@ -301,7 +301,7 @@
           "id": "computer-setup",
           "title": "Game against the computer",
           "screen": "board",
-          "describes": "The board shows the computer move, move list, opponent name, flip, undo and hint buttons with video icons, resign and emotes."
+          "describes": "A game against a computer opponent with a person-like name, already begun with white at the top: move list, flip board, shop, undo and hint buttons with video icons, question mark, resign flag, avatars and emote buttons."
         }
       ]
     },
@@ -335,6 +335,635 @@
           "title": "Friends panel for a guest",
           "screen": "social",
           "describes": "The header friends button opens a side panel that asks for a free account to add friends, compare scores and invite others."
+        }
+      ]
+    },
+    {
+      "id": "account-desktop",
+      "title": "Look at sign in as a guest",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Log in",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "login",
+          "title": "Sign-in dialog",
+          "screen": "sign-in",
+          "describes": "Log in or sign up panel from the right with Google, Facebook and Apple buttons, an email field, a language button and footer links to a kids site and information for parents."
+        }
+      ]
+    },
+    {
+      "id": "leaderboards-desktop",
+      "title": "Open the leaderboards page",
+      "game": null,
+      "features": ["leaderboards"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/leaderboards"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "page",
+          "title": "Leaderboard games",
+          "screen": "catalog",
+          "describes": "Leaderboards page: a countdown to the season end, a line about competing on friends, country and global lists, a sort menu, and a grid of games that carry leaderboards, chess among them."
+        }
+      ]
+    },
+    {
+      "id": "battleship-desktop",
+      "title": "Open the battleship game",
+      "game": "battleship",
+      "features": ["fleet-placement", "battleship-turn-rules"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/battleship-coolgames"
+        },
+        {
+          "do": "wait",
+          "ms": 16000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Battleship page",
+          "screen": "game-home",
+          "describes": "Battleship page after sixteen seconds: the game area is still black, with no message. The usual bar of buttons, advertising and other games surround it."
+        }
+      ]
+    },
+    {
+      "id": "chess-menu-desktop",
+      "title": "Leave the first game and use the chess menu",
+      "game": "chess",
+      "features": [
+        "draw-resign-abort",
+        "puzzle-library",
+        "rules-teaching",
+        "board-appearance",
+        "pass-and-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.914,
+            "y": 0.093
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.579,
+            "y": 0.265
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.04,
+            "y": 0.08
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "leave",
+          "title": "Leaving a running game",
+          "screen": "board",
+          "describes": "The house button opens Finish the game with No and Yes over the blurred board."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 16000
+        },
+        {
+          "do": "capture",
+          "id": "welcome-back",
+          "title": "Second visit",
+          "screen": "sign-in",
+          "describes": "On a second visit a card says Welcome back and asks to log in to save progress, with Continue as guest and Login now, over the hidden chess menu."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Chess menu",
+          "screen": "home",
+          "describes": "Chess menu with two columns: play with computer, play online, play online with friends, play together and solve puzzles; and shop, bonuses, rules, profile, leaders, design and chat, with a gear below."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.402,
+            "y": 0.604
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "puzzles",
+          "title": "Solve puzzles",
+          "screen": "puzzle",
+          "describes": "A chess puzzle opened straight from the menu: an endgame with the white king in check marked red, rank Bronze IV at 0 points with 10 000 needed for the next, 543 points for solving, and buttons to restart, get a hint for a video, give up and share."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.67,
+            "y": 0.431
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "rules",
+          "title": "Rules cards",
+          "screen": "guide",
+          "describes": "Rules as a series of cards: a small board with arrows for the king, one sentence that it moves one square in any direction, and arrows to the next card."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.67,
+            "y": 0.69
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "design",
+          "title": "Pieces and boards",
+          "screen": "settings",
+          "describes": "Board settings with tabs for figures and boards. One set of figures is free; the other visible ones carry a lock and a video icon, above them a balance of zero green bills."
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.402,
+            "y": 0.518
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "together",
+          "title": "One device for two",
+          "screen": "game-setup",
+          "describes": "A question asks whether to use the app as a board to play together, with Yes and No."
+        }
+      ]
+    },
+    {
+      "id": "chess-opponents-desktop",
+      "title": "Choose a computer opponent",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "computer-difficulty",
+        "computer-personalities"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 16000
+        },
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 18000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.367,
+            "y": 0.67
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.402,
+            "y": 0.259
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "capture",
+          "id": "opponents",
+          "title": "Computer opponents",
+          "screen": "game-setup",
+          "describes": "Choice of opponent: twenty-one computer players with invented names and portraits, rated in steps from 100 to 3000. The one rated 300 is outlined."
+        }
+      ]
+    },
+    {
+      "id": "chess-play-phone",
+      "title": "Chess on a phone up to the first moves",
+      "game": "chess",
+      "features": ["phone-layout", "streaks"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/chess-free"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play now"
+        },
+        {
+          "do": "wait",
+          "ms": 15000
+        },
+        {
+          "do": "capture",
+          "id": "bonus",
+          "title": "Daily bonus on a phone",
+          "screen": "menu",
+          "describes": "Play now opens the game across the whole phone screen, where a daily bonus calendar must be closed first: day one is ticked and the rewards grow each day. A thin bar on top holds Exit and Invite."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.92,
+            "y": 0.068
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.92,
+            "y": 0.068
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.5626,
+            "y": 0.6564
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-iframe",
+          "at": {
+            "x": 0.5626,
+            "y": 0.5409
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Phone chess board",
+          "screen": "board",
+          "describes": "The phone board uses the full width edge to edge, with the move list and the opponent above, and home, resign flag, undo for a video, hint for a video and settings in one row at the bottom. Both last squares are tinted."
+        }
+      ]
+    },
+    {
+      "id": "missing-desktop",
+      "title": "Unknown address",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.crazygames.com/game/no-such-game-here"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown game address shows game over in large letters, one sentence of explanation, a go back home button and a row of popular games, inside the normal site frame."
         }
       ]
     }

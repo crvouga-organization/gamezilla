@@ -8,7 +8,7 @@ A drawing and guessing party game joined by link.
 
 Relevance 3, quality 4, popularity 5, innovation 3 (1 to 5). The simplest successful private room by link.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
@@ -18,17 +18,18 @@ Relevance 3, quality 4, popularity 5, innovation 3 (1 to 5). The simplest succes
 
 ## Weaknesses
 
-- A refresh loses the seat and score, and can end the game.
-- Advertisements cover controls during timed turns.
+- A reload loses the seat and score, and can end the game.
+- Adverts lie over the log or the tools during timed turns.
 - No resume or grace period for a dropped player.
+- Nothing remains after a game: no drawing, result or history can be kept.
 
 ## Not known
 
 #### skribbl.gap.public
 
-**Public matchmaking was not entered** not-yet-explored
+**Public games** opponent-required
 
-The public Play button joins strangers, which the research rules exclude.
+The Play button seats a visitor with strangers, which the research rules exclude, so pairing and behaviour in public rooms are not recorded.
 
 ## Observations
 
@@ -86,11 +87,11 @@ Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-ro
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-The host sets players, language, draw time, rounds, game mode, number of word choices, hints and a custom word list, all as plain dropdowns and one text box on the lobby screen.
+The host sets 2 to 20 players, word language, 15 to 240 seconds, 2 to 10 rounds, a mode, 1 to 5 words to choose from, 0 to 5 hints and own words, as plain dropdowns above the invite link.
 
-**Why.** Everything about a party is adjusted in place with good defaults, without a separate settings screen.
+**Why.** Wide ranges on one screen with sensible defaults.
 
-Evidence: [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby)
+Evidence: [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
 
 #### skribbl.setup-presets
 
@@ -182,59 +183,443 @@ Evidence: [skribbl.reload-mid-game.left-notice](../rivals/SKRIBBL.md#skribblrelo
 
 #### skribbl.ad-interruption
 
-available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
 
-A large dismissible bottom banner advertisement covers the lower board and drawing toolbar during a turn, and the invite row in the lobby, until dismissed.
+Adverts sit inside the room. In one visit a banner at the bottom covered the drawing tools and the invite row until dismissed; in a later one a box covered the upper part of the log for the guest, in the lobby and during a turn.
 
-**Why.** Advertisements cover game controls during a timed turn until closed.
+**Why.** Adverts lie over working parts of the screen during timed turns.
 
-**Limits.** The video advertisement was seen once outside the captures and did not appear on every rejoin. A video advertisement before one rejoin was noted in a probe and is not captured.
+**Limits.** Placement changed between two visits on the same day.
 
-Evidence: [skribbl.private-round.drawing](../rivals/SKRIBBL.md#skribblprivate-rounddrawing), [skribbl.private-round.friend-lobby](../rivals/SKRIBBL.md#skribblprivate-roundfriend-lobby), [skribbl.private-round.choosing](../rivals/SKRIBBL.md#skribblprivate-roundchoosing)
+Evidence: [skribbl.private-round.friend-lobby](../rivals/SKRIBBL.md#skribblprivate-roundfriend-lobby), [skribbl.private-round.drawing](../rivals/SKRIBBL.md#skribblprivate-rounddrawing)
 
 #### skribbl.safety-controls
 
-available · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
 
-The page markup offers kick and ban for the room owner and votekick, mute and report for players; the site news lists the same.
+A press on a player opens mute, votekick and report, and for the owner of a room also kick and ban. A report has named reasons. The page says that it is not responsible for what users draw or write.
 
-**Limits.** The controls were not opened or used.
+**Why.** The needed actions are one press away, with moderation left to the room.
 
-Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding)
+Evidence: [skribbl.settings.player-actions](../rivals/SKRIBBL.md#skribblsettingsplayer-actions), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout)
 
 #### skribbl.phone-layout
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-On a phone the lobby settings fold into two columns above the invite row, with players and log side by side.
+On a phone the board fills the width on top, players and the log share the lower half, and the guess field stays at the bottom edge. Lobby settings fold into two columns.
 
-**Why.** The lobby fits a narrow screen; a turn was not seen on a phone.
+**Why.** The board and the guess field are always visible together.
 
-**Limits.** Phone drawing was tried in an exploratory session and only the lobby is captured. The phone drawing and guessing screens were not captured.
-
-Evidence: [skribbl.phone-room.lobby](../rivals/SKRIBBL.md#skribblphone-roomlobby)
+Evidence: [skribbl.phone-game.host](../rivals/SKRIBBL.md#skribblphone-gamehost), [skribbl.phone-game.friend](../rivals/SKRIBBL.md#skribblphone-gamefriend), [skribbl.phone-room.lobby](../rivals/SKRIBBL.md#skribblphone-roomlobby)
 
 #### skribbl.onboarding-guidance
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-An illustrated how-to on the landing page shows the game being played; nothing teaches during play.
+The start card asks only for a name, and the drawn guide lies below it. In the game the top bar gives the instruction of the moment.
 
-**Why.** Enough for a party game, easy to miss below the play card.
+**Why.** Learning happens by one clear instruction at a time.
 
-Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding)
+Evidence: [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout), [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate)
 
 #### skribbl.rematch
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
 
-After the podium the room returns to the lobby with the same players and invite link, so Start begins another game.
+After the podium the room returns to its lobby with the same people and link, so Start begins the next game.
 
-**Why.** One press for another game without re-inviting.
+**Why.** The group stays together without a new invitation.
 
-**Limits.** The return to the lobby was seen in an exploratory full game, not in the captures. Starting a second game after a full game was not captured.
+Evidence: [skribbl.reload-mid-game.rejoin](../rivals/SKRIBBL.md#skribblreload-mid-gamerejoin), [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter)
 
-Evidence: [skribbl.reload-mid-game.left-notice](../rivals/SKRIBBL.md#skribblreload-mid-gameleft-notice), [skribbl.reload-mid-game.rejoin](../rivals/SKRIBBL.md#skribblreload-mid-gamerejoin)
+#### skribbl.sign-in-methods
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+No sign-in exists: the start card has a name, an avatar and two buttons, and the page source has no account form.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.guest-to-account-carryover
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+There are no accounts to move into. The browser remembers the name and avatar only.
+
+Evidence: [skribbl.reload-mid-game.reloaded](../rivals/SKRIBBL.md#skribblreload-mid-gamereloaded), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.cross-device-sync
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Nothing is stored for a player beyond the browser, so another device starts with an empty card.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.primary-navigation
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+There is no menu. The start card holds two buttons, a gear holds settings in a room, and four footer links lead to contact, terms, credits and privacy.
+
+**Why.** One purpose per screen makes a menu unnecessary.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout), [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate)
+
+#### skribbl.global-search
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+One page with one game has nothing to search, and no search field is in the page.
+
+Evidence: [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.resume-prompt
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A player who reloads in a game sees the plain start card with the old name and no hint that the room is still open.
+
+Evidence: [skribbl.reload-mid-game.reloaded](../rivals/SKRIBBL.md#skribblreload-mid-gamereloaded)
+
+#### skribbl.game-catalog
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+There is a single game; choice exists only in the room settings.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby)
+
+#### skribbl.move-help-in-play
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+The drawer has undo and clear beside the brush. Guessers are helped by the word length and by letters that open over time, from none to five as set by the host.
+
+**Why.** Undo in reach and hints under the host's control.
+
+Evidence: [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate), [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.friends-list
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Playing together depends on the link; the page has no list of people.
+
+Evidence: [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.player-profile
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A player is a name and a drawn avatar with choices for colour, eyes and mouth, shown beside points in the game and on the podium.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter)
+
+#### skribbl.clubs-or-groups
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rooms end when people leave, and no lasting group exists in the page.
+
+Evidence: [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.activity-feed
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The panels below the start card are about, news of the site and how to play. Nothing shows what others do.
+
+Evidence: [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout)
+
+#### skribbl.voice-or-video
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The room has a text log and thumbs only; the page source contains no call function.
+
+Evidence: [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.shareable-result
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The podium shows winners for some seconds and then gives way to the lobby. There is no button to save or send the result or a drawing.
+
+Evidence: [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.skill-rating
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Points live for one game and vanish with it.
+
+Evidence: [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.leaderboards
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Within a room each player has a rank number that changes with the points. No ranking exists beyond the room.
+
+**Why.** Enough for a party, gone when it ends.
+
+Evidence: [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter)
+
+#### skribbl.game-history
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The log lists the words of the current game only, and nothing is kept afterwards.
+
+Evidence: [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.personal-statistics
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No screen counts games or wins for a player.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding)
+
+#### skribbl.rules-teaching
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+A panel on the start page teaches the game in five drawn pictures with one sentence each, and the about text explains rounds and points in three short paragraphs.
+
+**Why.** Small drawings in the style of the game explain it in seconds, but sit below the fold.
+
+Evidence: [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout)
+
+#### skribbl.structured-lessons
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Teaching ends with the five pictures; there is no practice drawing or course.
+
+Evidence: [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.in-game-assistant
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The game talks through log lines about who draws and who guessed; no helper or adviser is part of the page.
+
+Evidence: [skribbl.full-game.round-two](../rivals/SKRIBBL.md#skribblfull-gameround-two), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.daily-puzzle
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Every game needs at least two people in a room; the start card has no daily or solo task.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.streaks
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+No days or wins are counted on the start card or the podium.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter)
+
+#### skribbl.achievements
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The podium and the crown of the room owner are the only marks; neither lasts beyond the room.
+
+Evidence: [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.board-appearance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The avatar can be changed or shuffled, and seasonal hats appear on it. Colours of the page and board are fixed; the settings dialog offers none.
+
+**Why.** The avatar maker is fun; nothing else changes.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog)
+
+#### skribbl.sound-and-haptics
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A volume slider sits first in the settings dialog behind the gear and can be moved during a game. Vibration is not offered.
+
+**Why.** One slider in the right place.
+
+Evidence: [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.dark-appearance
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The settings dialog has no theme choice; the page is always blue with white panels.
+
+Evidence: [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog)
+
+#### skribbl.language-support
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+The language choice sets the words for a public game and for a room, from 28 languages. No translated buttons or rules were seen; the page was visited in English only.
+
+**Why.** Word lists in many languages, chosen on the first card.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.in-game-chat
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
+
+One field takes guesses and chat. Wrong guesses are visible to all, while a right one is announced without revealing the word; drawers get thumbs up and down instead.
+
+**Why.** Guessing and talking share one field, which keeps everybody in the same conversation.
+
+Evidence: [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.private-round.turn-end](../rivals/SKRIBBL.md#skribblprivate-roundturn-end)
+
+#### skribbl.turn-notifications
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+A round moves on by its clock while the page is open; the source asks for no permission to notify.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.private-round.choosing](../rivals/SKRIBBL.md#skribblprivate-roundchoosing)
+
+#### skribbl.keyboard-play
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+Guessing is typing, and brush, fill, undo and clear have keys printed on the tools that can be changed in the settings. Drawing itself needs a pointer.
+
+**Why.** Keys are shown on the tools and can be rebound.
+
+Evidence: [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate), [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog)
+
+#### skribbl.screen-reader-play
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The game depends on seeing a drawing, and the page source offers no description for it. Log lines are ordinary text.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing)
+
+#### skribbl.colour-independence
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Turn, result and winner are written in words in the log and on the board, with colour as a second sign. The drawing palette has no names for its colours.
+
+**Why.** State is always in words; the palette is not.
+
+Evidence: [skribbl.full-game.turn-result](../rivals/SKRIBBL.md#skribblfull-gameturn-result), [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate)
+
+#### skribbl.reduced-motion
+
+not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The settings dialog has no switch for animation, and none is named in the source of the page.
+
+Evidence: [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.offline-play
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A game needs other people over the network, and the page declares neither an app manifest nor an offline mode.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.perceived-load-speed
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+The start card with name and buttons was complete at the first capture. Advert frames load around and over it afterwards.
+
+**Why.** The game itself appears at once; adverts come later.
+
+**Limits.** Judged from captures, not timed.
+
+Evidence: [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding), [skribbl.private-round.friend-lobby](../rivals/SKRIBBL.md#skribblprivate-roundfriend-lobby)
+
+#### skribbl.error-clarity
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Joins, departures, the reason that a turn ended and a lost player are written as plain log lines or board text. A reload explains nothing: the start card simply returns.
+
+**Why.** Good messages in the room, silence for the person who dropped out.
+
+Evidence: [skribbl.full-game.turn-result](../rivals/SKRIBBL.md#skribblfull-gameturn-result), [skribbl.reload-mid-game.left-notice](../rivals/SKRIBBL.md#skribblreload-mid-gameleft-notice), [skribbl.reload-mid-game.reloaded](../rivals/SKRIBBL.md#skribblreload-mid-gamereloaded)
+
+#### skribbl.wide-layout
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+On a wide screen players stand at the left, the board in the middle, the log at the right and the tools below, all in view without scrolling.
+
+**Why.** Everything needed for a turn is visible at once.
+
+Evidence: [skribbl.private-round.guessing](../rivals/SKRIBBL.md#skribblprivate-roundguessing), [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate)
+
+#### skribbl.native-app
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The page is a website without a web app manifest, and it links to no store.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.landing-lower.about](../rivals/SKRIBBL.md#skribbllanding-lowerabout)
+
+#### skribbl.paid-tier
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Nothing is sold; the page source has advert places and no shop or membership.
+
+Evidence: [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage), [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding)
+
+#### skribbl.paywall-timing
+
+not-offered · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+
+All room options, up to twenty players and custom words, are free from the first visit.
+
+Evidence: [skribbl.private-round.lobby](../rivals/SKRIBBL.md#skribblprivate-roundlobby), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.board-direct-manipulation
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+
+The drawer draws straight on the board with the pointer, picks from 26 colours and a brush size, and can fill areas. Pressure of a pen is supported as an experiment.
+
+**Why.** A small toolbar with exactly what a fast sketch needs.
+
+Evidence: [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate), [skribbl.private-round.drawing](../rivals/SKRIBBL.md#skribblprivate-rounddrawing), [skribbl.src.page](../rivals/SKRIBBL.md#skribblsrcpage)
+
+#### skribbl.legal-move-guidance
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-06-20
+
+The bar on top says in words what to do, draw this, guess this or waiting, together with the word or its length and the time left.
+
+**Why.** One line always answers whose turn it is and what to do.
+
+Evidence: [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate), [skribbl.full-game.turn-result](../rivals/SKRIBBL.md#skribblfull-gameturn-result), [skribbl.full-game.round-two](../rivals/SKRIBBL.md#skribblfull-gameround-two)
+
+#### skribbl.move-confirmation
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+Undo takes back a stroke. Clear and a sent guess act at once without a question.
+
+**Why.** Undo covers the common slip.
+
+**Limits.** The clear button was not pressed in the visit.
+
+Evidence: [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate)
 
 ## Flows
 
@@ -294,114 +679,271 @@ See whether a guest can get back.
 
 - No seat is held and no score is restored.
 
+### skribbl.flow.whole-game
+
+**Play two rounds to the podium**
+
+finish-and-rematch · any game · verified · 5 steps · 2026-12-22
+
+See how a game ends and what comes next.
+
+**Entry points**
+
+- Start in a private lobby.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | host | Set two short rounds and press Start | The first drawer chooses a word | [skribbl.private-round.choosing](../rivals/SKRIBBL.md#skribblprivate-roundchoosing) |
+| 2 | host | Let the first turn run out | The word, the reason and the points are shown | [skribbl.full-game.turn-result](../rivals/SKRIBBL.md#skribblfull-gameturn-result) |
+| 3 | host | Continue to the second round | The round number is announced on the board | [skribbl.full-game.round-two](../rivals/SKRIBBL.md#skribblfull-gameround-two) |
+| 4 | host | Take the last turn as the drawer | The board opens with colours and tools | [skribbl.full-game.late](../rivals/SKRIBBL.md#skribblfull-gamelate) |
+| 5 | host | Wait for the end | A podium shows the winners, here with equal points | [skribbl.full-game.after](../rivals/SKRIBBL.md#skribblfull-gameafter) |
+
+**Complete when.** The podium is shown and the room stays open.
+
+**What works**
+
+- The bar on top always tells what to do.
+- The end needs no press.
+
+**Friction**
+
+- A game without any points still declares winners.
+
+### skribbl.flow.settings-in-game
+
+**Change volume and keys during a game**
+
+customize-board · any game · verified · 2 steps · 2026-12-22
+
+Adjust sound and controls.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | host | Builds an avatar on the start card. | Arrows change eyes, mouth and colour, and a dice button shuffles them. | [skribbl.private-round.landing](../rivals/SKRIBBL.md#skribblprivate-roundlanding) |
+| 2 | host | Presses the gear during a round. | A dialog has volume, five changeable drawing keys with a reset, and phone options. | [skribbl.settings.dialog](../rivals/SKRIBBL.md#skribblsettingsdialog) |
+
+**Complete when.** The settings are open over the running round.
+
+**What works**
+
+- Drawing keys can be changed in the middle of a round.
+- Phone options cover keyboard and pen pressure.
+
+**Friction**
+
+- The look of board and page cannot be changed.
+
+**Limits**
+
+- No setting was changed and compared.
+
 ## Evidence
+
+#### skribbl.full-game.after
+
+**After the podium**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:20:38Z · [source](https://skribbl.io/)
+
+The game ends on a podium with the winning avatars and names, here two players sharing first place, and a line in the log records the score.
+
+![After the podium](../../../docs/competitive-intelligence/images/skribbl-54bdd4eba4b064a1.webp)
+
+#### skribbl.full-game.late
+
+**Late in the game**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:20:18Z · [source](https://skribbl.io/)
+
+The drawer has a white board with a palette of twenty six colours, a brush size button, pencil, fill, undo and clear below it. Small letters on the tools name their keys.
+
+![Late in the game](../../../docs/competitive-intelligence/images/skribbl-ebac1181ead73f79.webp)
+
+#### skribbl.full-game.round-two
+
+**Second round under way**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:19:19Z · [source](https://skribbl.io/)
+
+A single line on the dark board announces the second of two rounds, while the bar at the top shows the round, a clock and the word waiting.
+
+![Second round under way](../../../docs/competitive-intelligence/images/skribbl-1c6f75bab6a42e0c.webp)
+
+#### skribbl.full-game.turn-result
+
+**Score change after a turn**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:18:41Z · [source](https://skribbl.io/)
+
+At the end of a turn the board darkens and shows the word, the reason that the turn ended and the points of each player, here both without a gain. The log beside it keeps every word so far.
+
+![Score change after a turn](../../../docs/competitive-intelligence/images/skribbl-192d7c4b715f70e4.webp)
+
+#### skribbl.landing-lower.about
+
+**About, news and how to play**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:20:49Z · [source](https://skribbl.io/)
+
+Below the start card three panels explain the game, list the news of the 2022 redesign and show how to play as a five step picture carousel. Links to terms, credits and privacy follow.
+
+![About, news and how to play](../../../docs/competitive-intelligence/images/skribbl-63f356d0e8e01d23.webp)
+
+#### skribbl.phone-game.friend
+
+**Drawer's phone during a turn**
+
+web-mobile · 390×844 · anonymous · friend · browser-automation · 2026-12-22T04:48:33Z · [source](https://skribbl.io/)
+
+The drawer's phone: the word stands above the board, and one row below holds colour, brush size, pencil, fill, undo and clear, with players and log underneath. The palette is folded behind the colour button.
+
+![Drawer's phone during a turn](../../../docs/competitive-intelligence/images/skribbl-a8b4d6354a2183fe.webp)
+
+#### skribbl.phone-game.host
+
+**Guesser's phone during a turn**
+
+web-mobile · 390×844 · anonymous · host · browser-automation · 2026-12-22T04:48:33Z · [source](https://skribbl.io/)
+
+The guesser's phone: the drawing fills the upper part with thumbs up and down in its corner, the word length stands above as ten blanks, and players and log share the lower half over the guess field.
+
+![Guesser's phone during a turn](../../../docs/competitive-intelligence/images/skribbl-79b1d6407da8393f.webp)
 
 #### skribbl.phone-room.lobby
 
 **Phone lobby**
 
-web-mobile · 390×844 · anonymous · friend · browser-automation · 2026-12-22T00:34:43Z · [source](https://skribbl.io/)
+web-mobile · 390×844 · anonymous · friend · browser-automation · 2026-12-22T04:22:07Z · [source](https://skribbl.io/)
 
 On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.
 
-Image withheld (sha256 `f481150a3998`)
+![Phone lobby](../../../docs/competitive-intelligence/images/skribbl-d26aa3a9e4cee871.webp)
 
 #### skribbl.private-round.choosing
 
 **Waiting for the word choice**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:35:32Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:22:57Z · [source](https://skribbl.io/)
 
 While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.
 
-Image withheld (sha256 `6859fc803292`)
+![Waiting for the word choice](../../../docs/competitive-intelligence/images/skribbl-ad7987c0565723b5.webp)
 
 #### skribbl.private-round.drawing
 
 **Drawer view while drawing**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:35:40Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:23:04Z · [source](https://skribbl.io/)
 
-The drawer sees the word at the top while drawing; in this visit a large dismissible banner advertisement covered the lower board and the drawing toolbar.
+The drawer sees the word at the top while drawing with the palette and tools below the board; an advert box covers the upper part of the log beside it.
 
-Image withheld (sha256 `e5f75dc8c735`)
+![Drawer view while drawing](../../../docs/competitive-intelligence/images/skribbl-5b7d01c5e0e5ad62.webp)
 
 #### skribbl.private-round.friend-lobby
 
 **Guest view of the lobby**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:35:12Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:22:38Z · [source](https://skribbl.io/)
 
-The invited guest sees the same settings greyed out with start disabled and their own row marked; a large dismissible banner advertisement covered the invite row.
+The invited guest sees the same settings greyed out with Start disabled and the own row marked; an advert box covers the upper part of the log.
 
-Image withheld (sha256 `557d05693839`)
+![Guest view of the lobby](../../../docs/competitive-intelligence/images/skribbl-4c85fd812a554b23.webp)
 
 #### skribbl.private-round.guessing
 
 **Guesser view while drawing**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:35:40Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:23:04Z · [source](https://skribbl.io/)
 
 The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log.
 
-Image withheld (sha256 `9583746d24e0`)
+![Guesser view while drawing](../../../docs/competitive-intelligence/images/skribbl-7b782080f4002883.webp)
 
 #### skribbl.private-round.landing
 
 **Landing with name and avatar**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:34:53Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:22:16Z · [source](https://skribbl.io/)
 
 One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news.
 
-Image withheld (sha256 `d2b1e326a5ce`)
+![Landing with name and avatar](../../../docs/competitive-intelligence/images/skribbl-1d1e3595980c1a8e.webp)
 
 #### skribbl.private-round.lobby
 
 **Host lobby with settings**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:35:00Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:22:23Z · [source](https://skribbl.io/)
 
 The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row.
 
-Image withheld (sha256 `a2b561b9bfd9`)
+![Host lobby with settings](../../../docs/competitive-intelligence/images/skribbl-06804f369a27b768.webp)
 
 #### skribbl.private-round.turn-end
 
 **Turn end and next word choice**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:36:16Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:23:38Z · [source](https://skribbl.io/)
 
 After a correct guess the word is announced in the log, points appear beside both names and the next drawer is offered three words over the dimmed last drawing.
 
-Image withheld (sha256 `5b7f40c721e3`)
+![Turn end and next word choice](../../../docs/competitive-intelligence/images/skribbl-5ff250999c5225d3.webp)
 
 #### skribbl.reload-mid-game.left-notice
 
 **What the host sees**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:36:59Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:24:17Z · [source](https://skribbl.io/)
 
 The guest's reload counts as leaving: with one player left the game ends at once, showing the host a podium and a log line that the guest left.
 
-Image withheld (sha256 `d2b589b07666`)
+![What the host sees](../../../docs/competitive-intelligence/images/skribbl-e57094432a3ea550.webp)
 
 #### skribbl.reload-mid-game.rejoin
 
 **Rejoining the same room**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:37:04Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:24:22Z · [source](https://skribbl.io/)
 
 Pressing play again returns the guest to the same room lobby as a new player with zero points.
 
-Image withheld (sha256 `5dbc5233870e`)
+![Rejoining the same room](../../../docs/competitive-intelligence/images/skribbl-217fe21e281bc393.webp)
 
 #### skribbl.reload-mid-game.reloaded
 
 **Guest after reloading**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T00:36:58Z · [source](https://skribbl.io/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:24:16Z · [source](https://skribbl.io/)
 
 Reloading the invite address mid-game drops the guest back on the start page with the name remembered; nothing offers to resume the seat.
 
-Image withheld (sha256 `791bdba61aa3`)
+![Guest after reloading](../../../docs/competitive-intelligence/images/skribbl-39813db86c556fab.webp)
+
+#### skribbl.settings.dialog
+
+**Settings dialog**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:24:54Z · [source](https://skribbl.io/)
+
+Opened by the gear during a game, the settings dialog has a volume slider, five drawing keys that can be changed with a Reset button, and phone options for an own keyboard, the place of the text field, pen pressure and chat bubbles over the board.
+
+![Settings dialog](../../../docs/competitive-intelligence/images/skribbl-9cc1ac793cd6818d.webp)
+
+#### skribbl.settings.player-actions
+
+**Actions on another player**
+
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:25:16Z · [source](https://skribbl.io/)
+
+A press on another player opens a small card with the avatar and, for the owner of the room, Kick, Ban, Mute and Report. Behind it the guesser sees one revealed letter among blanks, the word length and thumbs up and down.
+
+![Actions on another player](../../../docs/competitive-intelligence/images/skribbl-1b8a00306548dd9d.webp)
+
+#### skribbl.src.page
+
+**Published page source**
+
+document · anonymous · player · source-code · 2026-12-22 · [source](https://skribbl.io/)
+
+The source of the single page holds every screen: 28 languages, room options with their ranges, the settings dialog with volume, rebindable keys and touch options, actions on players, report reasons and advert places. It has no sign-in form and no web app manifest.

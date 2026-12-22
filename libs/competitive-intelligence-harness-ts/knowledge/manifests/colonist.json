@@ -1,6 +1,14 @@
 {
   "competitor": "colonist",
-  "mask": [],
+  "mask": [
+    "a[href*='/profile/']",
+    "[class*='username' i]",
+    "[class*='playerName' i]",
+    "[class*='player_name' i]",
+    "[class*='row' i] > *:nth-child(2)",
+    "tr > td:nth-child(2)",
+    ".result-player-name"
+  ],
   "journeys": [
     {
       "id": "guest-desktop",
@@ -188,6 +196,184 @@
           "title": "Sign-in gate with guest option",
           "screen": "sign-in",
           "describes": "Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below."
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "Rules, leaderboard, help and patch notes",
+      "game": null,
+      "features": ["rules-teaching", "leaderboards", "language-support"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://colonist.io/catan-rules"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "rules",
+          "title": "Rules page",
+          "screen": "guide",
+          "describes": "The rules page has five tabs for the base game, larger tables, two expansions and the fast mode. Beside a six minute video stands a numbered contents list from how to win to trading, and the text below is broken up with game pictures."
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/leaderboards"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "leaderboards",
+          "title": "Leaderboards",
+          "screen": "stats",
+          "describes": "The leaderboard has modes at the left, tabs for friends, the world, the continent, the country and the state, a player search and columns for division, rating, win share and games. A bar shows when the season ends and one large button starts a game in the chosen mode."
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/faq"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "faq",
+          "title": "Questions and answers",
+          "screen": "guide",
+          "describes": "The question page has a search field over a list of articles, starting with a general one and refund topics, with a chat bubble in the corner."
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "text": "Play with Friends"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "text": "More",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "more",
+          "title": "More menu",
+          "screen": "menu",
+          "describes": "The More page groups links under Game, Community and Company: patch notes with a version number, language, rules, questions, a championship, suggestions and a player hub. A panel shows how many people are online and how many games were played today."
+        },
+        {
+          "do": "click",
+          "text": "Language",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "language",
+          "title": "Language choice",
+          "screen": "menu",
+          "describes": "Choosing Language opens a small dialog with one list and a confirm button. A note admits that translation is still going on, covers only some pages and may lack a language."
+        }
+      ]
+    },
+    {
+      "id": "spectate-list",
+      "title": "List of games to watch and the championship",
+      "game": null,
+      "features": ["live-spectating", "scheduled-tournaments", "error-clarity"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://colonist.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Play with Friends"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Spectate",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "list",
+          "title": "Games open for watching",
+          "screen": "watch",
+          "describes": "The rooms page has a Spectate tab beside Open Rooms: running games with mode, turn timer and seat icons and a refresh button, for a visitor without an account. A mask covers the map column.",
+          "limitations": [
+            "Pressing a row twice on two visits did not open a game for the guest and gave no message."
+          ]
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/championship2026"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "championship",
+          "title": "Championship page",
+          "screen": "tournament",
+          "describes": "The championship page names the yearly event, links to a live video broadcast and lists results and replays by round from round one to the grand final, each marked completed. Player names in the table are masked."
+        },
+        {
+          "do": "goto",
+          "url": "https://colonist.io/no-such-page-here"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown address keeps the site rail and says page not found with a short line and a text link back to the home page."
         }
       ]
     }

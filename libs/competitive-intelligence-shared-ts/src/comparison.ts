@@ -6,6 +6,7 @@ import type {
   Knowledge,
   Observation,
 } from './knowledge-model';
+import { featuresFor } from './knowledge-query';
 import { compareText } from './ordering';
 
 export const VERDICTS = [
@@ -23,11 +24,11 @@ export type Verdict = (typeof VERDICTS)[number];
 
 export const VERDICT_MEANING: Readonly<Record<Verdict, string>> = {
   missing: 'Ours does not have it and at least one rival does.',
-  incomplete: 'Ours has part of it and at least one rival offers it.',
+  incomplete: 'Ours has part of it and at least one rival offers more.',
   behind: 'Both have it. The best rival observed is rated higher.',
-  level: 'Both have it and the best rival observed is rated the same.',
-  ahead: 'Both have it. Ours is rated above every rival observed.',
-  unmatched: 'Ours has it and no rival was seen to offer it so far.',
+  level: 'Both have it and the best rated rival has the same rating.',
+  ahead: 'Both have it. Ours is rated above every rival that has a rating.',
+  unmatched: 'Ours has it. Rivals were checked and none was seen to offer it.',
   unrated: 'Both have it, and at least one side has no quality rating.',
   unknown: 'There is not enough evidence on one or both sides.',
 };
@@ -104,19 +105,29 @@ function ratedVerdict(
   return own > best ? 'ahead' : 'behind';
 }
 
+function isFuller(own: number | undefined, { observation }: Standing): boolean {
+  const theirs = observation.quality?.rating;
+  if (observation.availability === 'partial') return false;
+  return own === undefined || theirs === undefined || theirs >= own;
+}
+
 function verdictOf(
   ours: Capability | null,
+  standings: readonly Standing[],
   offered: readonly Standing[]
 ): Verdict {
   if (ours === null || ours.status === 'not-audited') return 'unknown';
+  if (standings.length === 0) return 'unknown';
   const absent = ours.status === 'absent';
   if (offered.length === 0) return absent ? 'unknown' : 'unmatched';
   if (absent) return 'missing';
-  if (ours.status === 'partial') return 'incomplete';
-  return ratedVerdict(
-    ours.quality?.rating,
-    offered[0]?.observation.quality?.rating
-  );
+  const own = ours.quality?.rating;
+  if (
+    ours.status === 'partial' &&
+    offered.some((entry) => isFuller(own, entry))
+  )
+    return 'incomplete';
+  return ratedVerdict(own, offered[0]?.observation.quality?.rating);
 }
 
 const SEVERITY: Readonly<Record<Verdict, number>> = {
@@ -143,7 +154,7 @@ function rowFor(
     null;
   const standings = standingsFor(knowledge.competitors, feature.id, game);
   const offered = standings.filter((entry) => isOffered(entry.observation));
-  const verdict = verdictOf(ours, offered);
+  const verdict = verdictOf(ours, standings, offered);
   const reach = Math.min(1, 0.5 + offered.length / 10);
   return {
     feature,
@@ -180,6 +191,65 @@ export function compareGame(
       (feature) => feature.games === 'all' || feature.games.includes(game)
     )
     .map((feature) => rowFor(knowledge, feature, game));
+}
+
+export function compareRival(
+  knowledge: Knowledge,
+  rival: Competitor,
+  game?: string
+): ComparisonRow[] {
+  const alone = { ...knowledge, competitors: [rival] };
+  if (game !== undefined) return compareGame(alone, game);
+  const shared = new Set(
+    featuresFor(knowledge.taxonomy, rival.games).map((entry) => entry.id)
+  );
+  return compareFeatures(alone).filter(
+    (row) =>
+      shared.has(row.feature.id) &&
+      (row.game === null || rival.games.includes(row.game))
+  );
+}
+
+export type Score = {
+  readonly behind: number;
+  readonly level: number;
+  readonly ahead: number;
+  readonly onlyOurs: number;
+  readonly unproven: number;
+};
+
+const SCORED_AS: Readonly<Record<Verdict, keyof Score>> = {
+  missing: 'behind',
+  incomplete: 'behind',
+  behind: 'behind',
+  level: 'level',
+  ahead: 'ahead',
+  unmatched: 'onlyOurs',
+  unrated: 'unproven',
+  unknown: 'unproven',
+};
+
+export function scoreOf(rows: readonly ComparisonRow[]): Score {
+  const score = { behind: 0, level: 0, ahead: 0, onlyOurs: 0, unproven: 0 };
+  for (const row of rows) score[SCORED_AS[row.verdict]] += 1;
+  return score;
+}
+
+export type ScoreRow = { readonly rival: Competitor; readonly score: Score };
+
+export function scoreboard(knowledge: Knowledge, game?: string): ScoreRow[] {
+  return knowledge.competitors
+    .filter((rival) => game === undefined || rival.games.includes(game))
+    .map((rival) => ({
+      rival,
+      score: scoreOf(compareRival(knowledge, rival, game)),
+    }))
+    .sort(
+      (a, b) =>
+        b.rival.priority.popularity - a.rival.priority.popularity ||
+        b.rival.priority.relevance - a.rival.priority.relevance ||
+        compareText(a.rival.id, b.rival.id)
+    );
 }
 
 export type JourneyRow = {

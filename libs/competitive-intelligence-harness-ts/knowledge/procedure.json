@@ -9,14 +9,17 @@
     "Write original analysis in your own words. Do not copy marketing copy, rules text or editorial content beyond a short label.",
     "Refer to the product in this repository as ours. Its name must not appear in the knowledge base.",
     "Rate quality only for something you used or saw working. Leave quality null for claims and unverified statements.",
-    "Keep one record per feature and game for each competitor. Update the existing record instead of adding a similar one."
+    "Keep one record per feature and game for each competitor. Update the existing record instead of adding a similar one.",
+    "Study only big, successful products. A rival needs enough App Store ratings, Android downloads or site visits to pass the audience rule in the policy. An exception needs a decision by the product owner. A game may have no rival when no big product offers it."
   ],
   "steps": [
     "Run the brief command for the competitor. It lists the scope, known evidence, open gaps and the taxonomy entries that still need an answer.",
+    "For a rival with an App Store page run the store command with its app number. Look at every screenshot and describe what the interface shows. Store pictures are documents, so they never support a quality rating.",
     "Write or extend knowledge/manifests/<competitor>.json. Use one journey per user goal, stable role or text targets, and a capture at each distinct state.",
     "Run explore for the competitor. Open every staged image and correct the manifest until each capture shows what its description says.",
     "Run accept to publish the staged captures as evidence. Repeating it confirms existing evidence and does not duplicate it.",
     "Edit knowledge/competitors/<competitor>.json. Add observations that cite evidence, flows with the steps really taken, strengths, weaknesses and gaps.",
+    "Answer every feature the brief still lists. Record an observation, or name the feature in a gap whose reason says why it cannot be known. The status command reports rivals with open features.",
     "Run format and validate. Fix every reported problem before handing over."
   ],
   "ratings": [
