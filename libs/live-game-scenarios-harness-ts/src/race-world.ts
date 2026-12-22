@@ -9,6 +9,7 @@ import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-stat
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
+  SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
@@ -120,6 +121,10 @@ export async function openRaceWorld(
     module: (production) => recorded(module(production), clock, record),
     accepted: (viewer, { tick, state }) =>
       record.confirmed(viewer, { tick, state }),
+    sent: (viewer, message) => {
+      if (SubmitSimulationInput.is(message))
+        record.steered(viewer, message.payload);
+    },
     shown: (viewer, view) => {
       record.shown(viewer, opened.race?.snapshots.get(viewer)?.epoch, view);
     },
