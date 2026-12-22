@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import {
   LINGUI_CATALOG_SOURCES,
-  macrosNeverCompiled,
+  LINGUI_MACRO_IMPORT,
 } from '../catalog/lingui-scope';
 
 function printLine(text: string): void {
@@ -69,6 +69,17 @@ function assertDescriptorFieldsKept(): void {
     );
     process.exit(1);
   }
+}
+
+export function macrosNeverCompiled(
+  files: readonly { readonly path: string; readonly text: string }[]
+): readonly string[] {
+  return files
+    .filter(
+      (file) =>
+        /\.[cm]?ts$/.test(file.path) && LINGUI_MACRO_IMPORT.test(file.text)
+    )
+    .map((file) => file.path);
 }
 
 function assertMacrosCompile(): void {

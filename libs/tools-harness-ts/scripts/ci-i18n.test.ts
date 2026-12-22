@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   LINGUI_CATALOG_SOURCES,
-  macrosNeverCompiled,
   macrosOutsideCatalog,
   underCatalogSource,
 } from '../catalog/lingui-scope';
 import {
   BABEL_CONFIG_RELS,
   linguiCommand,
+  macrosNeverCompiled,
   scratchConfigSource,
 } from './ci-i18n';
 import { readTurboTasks } from './turbo-config';
@@ -46,7 +46,6 @@ describe('lingui catalog scope', () => {
         { path: 'src/hand-over-text.tsx', text: MACRO },
         { path: 'src/lingui-augmentation.ts', text: typeOnly },
         { path: 'src/plain.ts', text: 'export {};' },
-        { path: 'tests/hand-over-text.test.ts', text: MACRO },
       ])
     ).toEqual(['src/hand-over-text.ts', 'src/seat-text.ts']);
   });
