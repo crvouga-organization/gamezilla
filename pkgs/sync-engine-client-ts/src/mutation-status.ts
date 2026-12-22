@@ -141,6 +141,23 @@ export async function markMutationsDeleted(
   });
 }
 
+export function withdrawPendingMutations(
+  db: SqlClient,
+  clientId: string,
+  nowIso: string
+): Promise<readonly string[]> {
+  return db.transaction(async (tx) => {
+    const rows = await tx.query(sql<{ id: string }>`
+      SELECT id FROM sync_engine_mutations
+      WHERE client_id = ${clientId} AND deleted_at IS NULL
+      ORDER BY seq ASC, id ASC
+    `);
+    const ids = rows.map((row) => row.id);
+    await markMutationsDeleted(tx, ids, nowIso);
+    return ids;
+  });
+}
+
 export async function storeRejection(
   tx: SqlClient,
   clientId: string,
