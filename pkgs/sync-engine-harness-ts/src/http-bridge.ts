@@ -6,7 +6,7 @@ import type {
   MutationUploadResult,
   MutationUploadRow,
 } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
-import { validateWireQueryBatch } from '@pkgs/sync-engine-client-ts/post-query-batch';
+import { validateWireQueryBatch } from '@pkgs/sync-engine-client-ts/query-wire-validation';
 import type { QueryRequest } from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import { SyncApiAuthError } from '@pkgs/sync-engine-client-ts/sync-http-client';
 import { SyncHttpRateLimitError } from '@pkgs/sync-engine-client-ts/sync-http-rate-limit-error';

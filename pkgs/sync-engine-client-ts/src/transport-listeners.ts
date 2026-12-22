@@ -1,6 +1,7 @@
 import { checkpointTimeMs } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { QueryResponse } from '@pkgs/sync-engine-shared-ts/v2';
 import type { ResolvedLocalSyncEngineOptions } from './framework-options';
+import type { MutationUploadRow } from './mutation-upload-queue';
 
 const WORTH_CORRECTING_MS = 250;
 const LARGEST_CREDIBLE_ERROR_MS = 7 * 24 * 60 * 60 * 1000;
@@ -73,5 +74,25 @@ export function hearingServerTime(
     ...options,
     postQueries: serverClock.queries(options.postQueries),
     postMutations: serverClock.uploads(options.postMutations),
+  };
+}
+
+type PostBatch = (mutations: readonly MutationUploadRow[]) => Promise<unknown>;
+
+export function interruptedOnFailure(
+  post: PostBatch,
+  failures: {
+    readonly isOnline: () => boolean;
+    readonly markInterrupted: (mutationIds: readonly string[]) => Promise<void>;
+  }
+): PostBatch {
+  return async (rows) => {
+    try {
+      return await post(rows);
+    } catch (error) {
+      if (failures.isOnline())
+        await failures.markInterrupted(rows.map((row) => row.id));
+      throw error;
+    }
   };
 }

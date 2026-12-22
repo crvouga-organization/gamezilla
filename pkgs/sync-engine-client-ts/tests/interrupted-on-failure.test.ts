@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { interruptedOnFailure } from '@pkgs/sync-engine-client-ts/interrupted-on-failure';
+import { interruptedOnFailure } from '@pkgs/sync-engine-client-ts/transport-listeners';
 import type { MutationUploadRow } from '@pkgs/sync-engine-client-ts/mutation-upload-queue';
 
 function row(id: string): MutationUploadRow {

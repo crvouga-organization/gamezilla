@@ -28,7 +28,6 @@ import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
-import { interruptedOnFailure } from './interrupted-on-failure';
 import { seedLastSyncedAt } from './last-synced';
 import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
@@ -48,7 +47,6 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
-import { hearingServerTime } from './server-clock';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
@@ -64,6 +62,7 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
+import { hearingServerTime, interruptedOnFailure } from './transport-listeners';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
