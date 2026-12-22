@@ -122,13 +122,12 @@ function matchResultOf(
 ): 'won' | 'lost' | 'draw' {
   const outcome = String(row['outcome'] ?? '');
   if (outcome === 'draw') return 'draw';
-  const winnerMap: Record<string, unknown> = {
-    white: row['white_id'],
-    black: row['black_id'],
-    red: row['red_id'],
-    blue: row['blue_id'],
-  };
-  return String(winnerMap[outcome] ?? '') === userId ? 'won' : 'lost';
+  const winners = outcome.split(',');
+  return (['white', 'black', 'red', 'blue'] as const).some(
+    (side) => winners.includes(side) && row[`${side}_id`] === userId
+  )
+    ? 'won'
+    : 'lost';
 }
 
 function mapMatchesToFeed(

@@ -1,8 +1,8 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { MultiplayerGame } from './game-state';
-import { isFinished } from './game-state';
+import { matchWinners } from './game-record';
+import { isFinished, type MultiplayerGame } from './game-state';
 import { matchChoiceOf } from './match-choice';
 import { rateMultiplayerRound } from './multiplayer-rating';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
@@ -11,13 +11,13 @@ import { MultiplayerRatingRepository } from './rating-repository';
 type Score = 0 | 0.5 | 1;
 
 function scoreOf(
-  outcome: MultiplayerGame['outcome'],
+  winners: readonly GameSide[],
   side: GameSide,
   opponent: GameSide
 ): Score {
-  if (outcome === 'draw') return 0.5;
-  if (outcome === side) return 1;
-  return outcome === opponent ? 0 : 0.5;
+  const won = winners.includes(side);
+  if (won === winners.includes(opponent)) return 0.5;
+  return won ? 1 : 0;
 }
 
 export async function rateFinishedGame(
@@ -29,6 +29,7 @@ export async function rateFinishedGame(
   if (control === null || !isFinished(game.outcome)) return game;
   const ratings = new MultiplayerRatingRepository(tx);
   const sides = multiplayerSides(game);
+  const winners = matchWinners(game);
   const owners = sides.map((side) => multiplayerOwner(game, side));
   const priorByOwner = await ratings.readMany(owners, control.ratingPool);
   const prior = owners.map((ownerId) =>
@@ -47,7 +48,7 @@ export async function rateFinishedGame(
       return [
         {
           opponent: present(prior[other], 'prior[other]'),
-          score: scoreOf(game.outcome, side, opponent),
+          score: scoreOf(winners, side, opponent),
         },
       ];
     });

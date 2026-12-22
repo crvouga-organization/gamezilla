@@ -109,6 +109,32 @@ const connectFourCompactRules: GameRules = {
   moves: () => [],
 };
 
+const THREE_SEATS = ['white', 'black', 'red'] as const;
+
+const sharedWinRules: GameRules = {
+  id: 'mini-shared',
+  sides: THREE_SEATS,
+  recognizes: (fen) => /^ms:[0-3]$/.test(fen),
+  initial: () => 'ms:0',
+  play(position, action, history) {
+    const ply = Number(position.slice(3));
+    if (action !== 'step' || ply >= THREE_SEATS.length) return null;
+    const last = ply === THREE_SEATS.length - 1;
+    return {
+      position: `ms:${ply + 1}`,
+      history: `${history}s`,
+      turn: THREE_SEATS[ply + 1] ?? 'white',
+      label: 'Step',
+      winner: last ? ['white', 'black'] : null,
+      reason: last ? 'level on points' : null,
+    };
+  },
+  replay: (_actions, ply) => `ms:${ply}`,
+  legal: (position) => (position === 'ms:3' ? [] : ['step']),
+  canWin: () => true,
+  moves: () => [],
+};
+
 function makeTurnDefinition(rules: GameRules): TurnGameDefinition {
   return defineGame({
     rules,
@@ -138,6 +164,7 @@ function makeTurnDefinition(rules: GameRules): TurnGameDefinition {
 }
 
 export const MINI_CHESS = makeTurnDefinition(miniChessRules);
+export const MINI_SHARED = makeTurnDefinition(sharedWinRules);
 export const MINI_C4 = makeTurnDefinition(connectFourCompactRules);
 
 async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
@@ -154,7 +181,7 @@ async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
   );
   await reconcileSqliteSchema(db, matchmakingSchema);
   await reconcileOutbox(db);
-  for (const person of ['alice', 'bob']) {
+  for (const person of ['alice', 'bob', 'carol']) {
     await db.run(sql`INSERT INTO spaces
       (id, title, host_id, host_member_id, host_account_id, visibility, created_at, updated_at, deleted_at)
       VALUES (${`${person}-space`}, ${person}, ${person}, ${person}, ${person}, ${'private'},
@@ -168,6 +195,9 @@ async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
       id: gameId,
       whiteId: 'alice',
       blackId: 'bob',
+      ...(rules.forControl(control).sides?.includes('red')
+        ? { redId: 'carol' }
+        : {}),
       rematchOf: null,
       timeControl: control,
       nowMs: 1_000,
