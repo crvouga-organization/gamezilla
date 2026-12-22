@@ -6,6 +6,7 @@ What rival products really do, with evidence, compared with our own product. See
 
 - [Opportunities](OPPORTUNITIES.md): what to do next, in order
 - [Gaps and advantages](GAPS.md)
+- [What we do about each gap](DECISIONS.md)
 - [Feature catalog](FEATURES.md)
 - [Journeys side by side](JOURNEYS.md)
 - [Screen gallery](SCREENS.md)

@@ -44,6 +44,15 @@ describe('compileInlineMessage', () => {
     ).toBe('4 spaces');
   });
 
+  // regression: exact-plural-ignored-in-inline-text
+  test('an exact count wins over the plural form', () => {
+    const message = '{n, plural, =1 {Made a friend} other {Made # friends}}';
+    const shown = (n: number) =>
+      i18n._({ id: 'test.exact', message, values: { n } });
+    expect(shown(1)).toBe('Made a friend');
+    expect(shown(2)).toBe('Made 2 friends');
+  });
+
   test('handles unmatched opening braces without throwing', () => {
     expect(compileInlineMessage('a {unclosed')).toEqual(['a ', '{unclosed']);
   });
