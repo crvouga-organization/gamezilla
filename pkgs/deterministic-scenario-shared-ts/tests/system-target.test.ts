@@ -86,7 +86,7 @@ test('a sound system passes and every contract was evaluated', async () => {
 });
 
 test('overlapping steps start together and are recorded as one step', async () => {
-  const { failure, scenario, timeline } = await performing(null, {
+  const { failure, scenario, timeline, features } = await performing(null, {
     action: 'together',
     args: [
       [
@@ -98,6 +98,9 @@ test('overlapping steps start together and are recorded as one step', async () =
   expect(failure).toBeNull();
   expect(scenario.steps).toHaveLength(1);
   expect(timeline[0]?.messages).toEqual({ from: 0, to: 2 });
+  expect(features).toEqual(
+    expect.arrayContaining(['act:together', 'act:post'])
+  );
 });
 
 test('a target accepts a step only when every branch of it is in contract', () => {

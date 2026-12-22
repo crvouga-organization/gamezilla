@@ -1,3 +1,4 @@
+import { performedFeature } from '@pkgs/deterministic-scenario-shared-ts/features';
 import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import type { FaultLevel } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
@@ -167,7 +168,9 @@ function actionWeights(
   return Object.fromEntries(
     target.actions.map(({ name }) => {
       const rarity =
-        strategy === 'rare' ? 100 / (10 + (seen.get(`act:${name}`) ?? 0)) : 1;
+        strategy === 'rare'
+          ? 100 / (10 + (seen.get(performedFeature(name)) ?? 0))
+          : 1;
       return [name, usable.has(name) ? Math.max(1, Math.round(rarity)) : 0];
     })
   );

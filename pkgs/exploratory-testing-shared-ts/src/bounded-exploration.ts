@@ -1,3 +1,4 @@
+import { performedFeature } from '@pkgs/deterministic-scenario-shared-ts/features';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { runExploratoryCampaign } from './exploratory-campaign';
@@ -14,6 +15,7 @@ export type ExplorationBounds = {
   readonly strategies?: readonly ExplorationStrategy[];
   readonly auditShare?: number;
   readonly schedulesPerBase?: number;
+  readonly minimizingReplays?: number;
 };
 
 export type BoundedExploration = {
@@ -26,6 +28,8 @@ export type BoundedExploration = {
 const SKIPPED_LIMIT = 0.5;
 const AUDIT_SHARE = 0.5;
 const SCHEDULES_PER_BASE = 60;
+const MINIMIZING_REPLAYS = 400;
+const MOST_SHRINKS = 200;
 
 function findingText(finding: ExploratoryFinding): string {
   const { failure, minimized, classification } = finding;
@@ -44,7 +48,7 @@ function coverageProblems(
     if ((tally.checks[id] ?? 0) === 0)
       problems.push(`${target.id}: ${id} was never evaluated`);
   for (const { name } of target.actions)
-    if (!tally.features.has(`act:${name}`))
+    if (!tally.features.has(performedFeature(name)))
       problems.push(`${target.id}: ${name} was never performed`);
   const proposed = tally.applied + tally.skipped;
   if (proposed > 0 && tally.skipped / proposed > SKIPPED_LIMIT)
@@ -58,6 +62,7 @@ export async function exploreWithinBounds(
   target: ScenarioTarget,
   budget: ExplorationBounds
 ): Promise<BoundedExploration> {
+  const maxReplays = budget.minimizingReplays ?? MINIMIZING_REPLAYS;
   const state = await runExploratoryCampaign({
     targets: [target],
     emphasis: new Map(),
@@ -67,7 +72,7 @@ export async function exploreWithinBounds(
     batchMs: Number.POSITIVE_INFINITY,
     maxRuns: budget.scenariosPerBatch,
     maxBatches: budget.batches,
-    maxShrinks: 200,
+    maxShrinks: Math.min(MOST_SHRINKS, maxReplays),
     auditShare: budget.auditShare ?? AUDIT_SHARE,
     schedulesPerBase: budget.schedulesPerBase ?? SCHEDULES_PER_BASE,
     corpus: [],
@@ -77,7 +82,7 @@ export async function exploreWithinBounds(
       now: () => 0,
       limits: null,
       minimizeMs: Number.POSITIVE_INFINITY,
-      maxReplays: 400,
+      maxReplays,
       confirmations: 3,
     },
     observe: () => undefined,

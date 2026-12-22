@@ -56,6 +56,10 @@ export function changedKeys(
   return [...after.keys()].filter((key) => before.get(key) !== after.get(key));
 }
 
+export function performedFeature(action: string): string {
+  return `act:${action}`;
+}
+
 export function stepFeatures(args: {
   readonly action: string;
   readonly previous: string | null;
@@ -63,7 +67,7 @@ export function stepFeatures(args: {
   readonly after: ReadonlyMap<string, string>;
 }): readonly string[] {
   const { action, before, after } = args;
-  const features = [`act:${action}`];
+  const features = [performedFeature(action)];
   if (args.previous !== null) features.push(`pair:${args.previous}>${action}`);
   for (const key of changedKeys(before, after))
     features.push(

@@ -9,7 +9,12 @@ import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import type { RunHandle } from '@pkgs/harness-root-shared-ts/run';
 import { applyRecordedAction, openRun } from '@pkgs/harness-root-shared-ts/run';
 import { JudgedError } from './failure';
-import { abstractState, changedKeys, stepFeatures } from './features';
+import {
+  abstractState,
+  changedKeys,
+  performedFeature,
+  stepFeatures,
+} from './features';
 import type { TimelineEntry } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
 import type { ScenarioProbe, SystemCatalog } from './system-definition';
@@ -155,13 +160,17 @@ export function proposeStep<S>(
   });
 }
 
+function commandsOf(step: ScenarioStep): readonly ScenarioStep[] {
+  return step.action === TOGETHER ? branchesOf(step.args) : [step];
+}
+
 function branchesEnabled<S>(
   session: SystemSession<S>,
   step: ScenarioStep
 ): Promise<boolean> {
   return generating(`checking ${step.action}`, async () => {
     if (step.action === ELAPSE) return true;
-    const steps = step.action === TOGETHER ? branchesOf(step.args) : [step];
+    const steps = commandsOf(step);
     for (const { action: name } of steps) {
       const action = session.catalog.actions.get(name);
       if (action === undefined)
@@ -261,6 +270,8 @@ export async function takeStep<S>(
     after,
   }))
     session.features.add(feature);
+  for (const { action } of commandsOf(step))
+    session.features.add(performedFeature(action));
   session.memory.state = after;
   session.memory.observed = observed;
   await checkInvariants(session, 'step');
