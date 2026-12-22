@@ -45,3 +45,14 @@ test.each(TRANSACTIONS)(
     ]);
   }
 );
+
+test('whoever expects other rows than the ones already read is told so', async () => {
+  const tx = attachRequestReadScope({});
+  const load = (): Promise<readonly string[]> => Promise.resolve(['row']);
+  await rememberRead(tx, 'the same rows', load, isRows);
+  const isNothing = (value: unknown): value is readonly string[] =>
+    value === null;
+  await expect(
+    rememberRead(tx, 'the same rows', load, isNothing)
+  ).rejects.toThrow('remembered read the same rows changed shape');
+});

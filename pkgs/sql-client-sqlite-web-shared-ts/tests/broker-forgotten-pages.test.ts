@@ -72,3 +72,74 @@ test('an owner that answered everything leaves without a stir', async () => {
   owner.send('disconnect');
   expect(second.inbox).not.toContainEqual(CHANGED);
 });
+
+async function clearWithWaitingTimers() {
+  const waits: (() => void)[] = [];
+  const broker = createBrokerCore({
+    setTimeout: (run) => waits.push(run),
+    clearTimeout: () => undefined,
+    now: () => 0,
+  });
+  const owner = await openPage(broker, 'owner');
+  const other = await openPage(broker, 'other');
+  broker.handleMessage('other', { type: 'force-release-all', id: 'clear' });
+  return { broker, owner, other, waits };
+}
+
+test('clearing goes on as soon as the owner it waits for has left', async () => {
+  const { broker, owner, other } = await clearWithWaitingTimers();
+  expect(other.inbox).not.toContainEqual({
+    id: 'clear',
+    ok: true,
+    result: null,
+  });
+  owner.send('disconnect');
+  expect(other.inbox).toContainEqual({ id: 'clear', ok: true, result: null });
+  expect(other.inbox).not.toContainEqual(
+    expect.objectContaining({ op: 'becomeOwner' })
+  );
+  expect(broker.getSlot('app')).toBeUndefined();
+});
+
+test('a page that took over while another cleared stays the owner', async () => {
+  const { broker, owner, waits } = await clearWithWaitingTimers();
+  owner.send('disconnect');
+  await openPage(broker, 'reloaded');
+  for (const run of waits) run();
+  expect(broker.getSlot('app')).toMatchObject({ ownerPortId: 'reloaded' });
+
+  broker.handleMessage('other', {
+    id: 'other-heartbeat',
+    dbName: 'app',
+    op: 'heartbeat',
+    payload: {},
+  });
+  expect(broker.getSlot('app')).toMatchObject({
+    ownerPortId: 'reloaded',
+    refCount: 2,
+  });
+});
+
+test('clearing forgets only the owners it asked', async () => {
+  const { broker, owner, waits } = await clearWithWaitingTimers();
+  const late = await openPage(broker, 'late');
+  broker.handleMessage('late', {
+    id: 'late-connect',
+    dbName: 'second',
+    op: 'connect',
+    payload: {},
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+  for (const run of waits) run();
+  expect(broker.getSlot('app')).toBeUndefined();
+  expect(broker.getSlot('second')).toMatchObject({ ownerPortId: 'late' });
+  expect(late.inbox).toContainEqual({
+    id: 'late-connect',
+    ok: true,
+    result: { role: 'owner' },
+  });
+  expect(owner.inbox).toContainEqual(
+    expect.objectContaining({ op: 'releaseOwner' })
+  );
+});

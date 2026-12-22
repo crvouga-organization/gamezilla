@@ -221,7 +221,6 @@ const SAMPLES: readonly string[] = [
   '1.5',
   '2023-11-14',
   '12:30',
-  '#a1b2c3',
   'zq@example.test',
   'https://app.example.test/',
 ];

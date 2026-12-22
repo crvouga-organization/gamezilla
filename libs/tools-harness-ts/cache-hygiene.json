@@ -201,13 +201,17 @@
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 71
       },
-      "@libs/infra-shared-ts": {
-        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)",
-        "files": 62
-      },
       "@libs/permissions-shared-ts": {
         "reason": "predates the cache-hygiene gate; it crossed the 100-package line when the User Observatory added its own server, client and harness packages, all of which decide access through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 38
+      },
+      "@libs/spaces-client-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 195
+      },
+      "@pkgs/game-board-ui-client-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 105
       },
       "@pkgs/game-ui-client-ts": {
         "reason": "split out of @pkgs/ui-root-client-ts, which reran 81 packages for every game-screen edit; every game client lists the frame (game-screen, session layout, player bar, tile), so it cannot shrink below its dependents",
@@ -228,6 +232,10 @@
       "@pkgs/ui-root-client-ts": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
         "files": 330
+      },
+      "@pkgs/ui-root-shared-ts": {
+        "reason": "its files predate this entry; it crossed the 100-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "files": 60
       }
     },
     "cohesion": {
@@ -235,21 +243,13 @@
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 13
       },
-      "@libs/infra-shared-ts": {
-        "reason": "its size predates the cache-hygiene gate; it reached the hub threshold (50) when the harness became a package of its own (apps/harness-ts), through @libs/secrets-shared-ts. The infra-* files that reach one package are the split (`bun run cache:explain @libs/infra-shared-ts`)",
-        "light": 58
-      },
-      "@libs/observability-shared-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 17
-      },
-      "@libs/synthetic-population-shared-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 13
-      },
       "@pkgs/bun-test-solid-client-ts": {
         "reason": "consumed through `--preload` in its dependents' test scripts, which import analysis cannot see; its dependents rerun on any edit by design",
         "light": 8
+      },
+      "@pkgs/collab-ui-client-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 9
       },
       "@pkgs/db-indexes-root-shared-ts": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
@@ -259,37 +259,37 @@
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 12
       },
-      "@pkgs/feedback-client-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 27
-      },
-      "@pkgs/harness-console-client-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 28
+      "@pkgs/gherkin-shared-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 12
       },
       "@pkgs/observability-root-shared-ts": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 36
       },
-      "@pkgs/openslo-shared-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 17
+      "@pkgs/os-server-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 10
       },
       "@pkgs/secret-store-shared-ts": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 8
-      },
-      "@pkgs/space-ui-client-ts": {
-        "reason": "split out of @pkgs/ui-root-client-ts; its only dependent is @libs/spaces-client-ts, which already reruns 48 packages, so its templates cannot rerun fewer",
-        "light": 13
       },
       "@pkgs/sql-client-root-shared-ts": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
         "light": 14
       },
       "@pkgs/ui-devtools-client-ts": {
-        "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",
-        "light": 14
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 19
+      },
+      "@pkgs/ui-shell-client-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 21
+      },
+      "@pkgs/ui-tools-server-ts": {
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
+        "light": 9
       }
     }
   },
@@ -351,11 +351,6 @@
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
     }
   },
-  "globalDependencies": [
-    "tsconfig.base.json",
-    "mise.toml"
-  ],
-  "globalEnv": [
-    "VERIFY_TIME_LIMITS"
-  ]
+  "globalDependencies": ["tsconfig.base.json", "mise.toml"],
+  "globalEnv": ["VERIFY_TIME_LIMITS"]
 }

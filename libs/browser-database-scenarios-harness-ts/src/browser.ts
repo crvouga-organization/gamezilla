@@ -30,6 +30,7 @@ export type Tampering = {
 type BrowserTroubles = {
   failingDatabaseWorkers: number;
   failingSharedWorkers: number;
+  endedSharedWorkers: number;
   handlesLingerMs: number;
   areOver: boolean;
 };
@@ -89,6 +90,7 @@ export function openBrowser(
   const troubles: BrowserTroubles = {
     failingDatabaseWorkers: 0,
     failingSharedWorkers: 0,
+    endedSharedWorkers: 0,
     handlesLingerMs: 0,
     areOver: false,
   };

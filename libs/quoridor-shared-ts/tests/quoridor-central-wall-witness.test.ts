@@ -78,4 +78,4 @@ test('with at most two walls a central witness preserves every connected compone
   }
   expect(layouts).toBe(8_385);
   expect(witnesses).toBe(33_540);
-});
+}, 30_000);

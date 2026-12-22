@@ -312,7 +312,8 @@ export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
     name: 'sharedWorkerEnds',
     weight: 8,
     enabled: ({ sharedWorkers }) => sharedWorkers.threads().length > 0,
-    act: ({ sharedWorkers }) => {
+    act: ({ browser, sharedWorkers }) => {
+      browser.troubles.endedSharedWorkers += 1;
       for (const thread of sharedWorkers.threads()) thread.end();
     },
   }),

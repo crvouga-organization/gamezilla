@@ -12,6 +12,7 @@ const ANSWER_SLICES = 24;
 const PROBE_SLICES = 12;
 const TRIES = 3;
 const QUIET_MS = 3_000;
+const LOST_SHARED_WORKER_IS_NOTICED_MS = 20_000;
 const LEAVING_MS = 12_000;
 const WIPE_CHANNELS = 1;
 
@@ -140,7 +141,11 @@ export async function settleBrowser(probe: Probe): Promise<void> {
   endTroubles(world);
   await run.advanceTime(LONGEST_BUSY_MS);
   if (!(await everyRequestEnds(probe))) return;
-  await run.advanceTime(QUIET_MS);
+  await run.advanceTime(
+    world.browser.troubles.endedSharedWorkers > 0
+      ? QUIET_MS + LOST_SHARED_WORKER_IS_NOTICED_MS
+      : QUIET_MS
+  );
   if (world.ledger.losses.length === 0) judgeViews(world);
   endLosses(world.ledger);
   const closed = world.tabs.find(({ state }) => state === 'closed');
