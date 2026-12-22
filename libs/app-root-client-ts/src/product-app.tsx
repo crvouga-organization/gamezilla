@@ -7,7 +7,6 @@ import {
   useSyncEnginePool,
 } from '@libs/app-env-client-ts/client-env-context';
 import { GlobalMenuIdentityRoot } from '@libs/app-env-client-ts/global-menu-identity-context';
-import { i18n } from '@libs/app-root-shared-ts/i18n-boot';
 import { DeferredFallback } from '@pkgs/async-root-client-ts/deferred-component';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { AppPreferences } from '@pkgs/design-system-client-ts/application-host';
@@ -66,10 +65,6 @@ const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
 
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
-const ENGLISH_MESSAGES = deferredModule(
-  () => import('@libs/app-root-shared-ts/en-messages')
-);
-
 const CREATE_MUTATION_CLIENT = deferredModule(
   () => import('@pkgs/sync-engine-client-ts/create-mutation-client')
 );
@@ -109,10 +104,6 @@ function prefetchInStages(
   return stageTabImports(
     [
       warmTabs,
-      () =>
-        ENGLISH_MESSAGES.load().then(({ messages }) =>
-          i18n.load('en', messages)
-        ),
       () => pool.mutationRegistry(),
       () =>
         CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),

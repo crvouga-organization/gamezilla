@@ -1,3 +1,4 @@
+import { decisionProblems } from './decisions';
 import type {
   Competitor,
   Evidence,
@@ -408,6 +409,7 @@ export function knowledgeProblems(
     ),
     ...oursProblems(knowledge, index, facts),
     ...opportunityProblems(knowledge, index),
+    ...decisionProblems(knowledge),
     ...audienceProblems(knowledge),
     ...growthProblems(knowledge, facts),
   ];

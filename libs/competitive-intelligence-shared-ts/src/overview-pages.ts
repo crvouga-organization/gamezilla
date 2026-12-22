@@ -8,6 +8,7 @@ import {
   VERDICT_MEANING,
   VERDICTS,
 } from './comparison';
+import { CHOICES, decisionFor, gapRows } from './decisions';
 import { landscape } from './discovery';
 import { dueDates } from './freshness';
 import type { Evidence, Knowledge } from './knowledge-model';
@@ -246,6 +247,36 @@ function gapPage(knowledge: Knowledge): Page {
   ]);
 }
 
+function decisionPage(knowledge: Knowledge): Page {
+  const decided = gapRows(knowledge).flatMap((row) => {
+    const decision = decisionFor(knowledge, row);
+    return decision === null ? [] : [{ row, decision }];
+  });
+  return page('DECISIONS.md', 'What we do about each gap', [
+    '[Index](INDEX.md)',
+    'Every gap has one decision, most valuable gap first. Validation fails when a gap has none, and when a closed gap still has one.',
+    ...(['fix', 'fixed', 'leave'] as const).map((choice) =>
+      [
+        `## ${choice}`,
+        CHOICES[choice],
+        table(
+          ['Feature', 'Verdict', 'Ours', 'Why', 'Pull requests', 'Look again'],
+          decided
+            .filter((entry) => entry.decision.choice === choice)
+            .map(({ row, decision }) => [
+              `${row.feature.name}${row.game === null ? '' : ` (${row.game})`}`,
+              row.verdict,
+              oursCell(row, 'root'),
+              decision.reason,
+              decision.pullRequests.map((id) => `#${String(id)}`).join(', '),
+              decision.revisit ?? '',
+            ])
+        ),
+      ].join('\n\n')
+    ),
+  ]);
+}
+
 function opportunityPage(knowledge: Knowledge): Page {
   return page('OPPORTUNITIES.md', 'Prioritised opportunities', [
     '[Index](INDEX.md)',
@@ -407,6 +438,7 @@ function indexPage(knowledge: Knowledge): Page {
     bullets([
       '[Opportunities](OPPORTUNITIES.md): what to do next, in order',
       '[Gaps and advantages](GAPS.md)',
+      '[What we do about each gap](DECISIONS.md)',
       '[Feature catalog](FEATURES.md)',
       '[Journeys side by side](JOURNEYS.md)',
       '[Screen gallery](SCREENS.md)',
@@ -458,6 +490,7 @@ export function overviewPages(knowledge: Knowledge): Page[] {
     journeyPage(knowledge),
     screenPage(knowledge),
     gapPage(knowledge),
+    decisionPage(knowledge),
     opportunityPage(knowledge),
     coveragePage(knowledge),
     changePage(knowledge),

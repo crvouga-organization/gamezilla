@@ -52,6 +52,7 @@
         "@libs/harness-ts#src",
         "@libs/spaces-harness-ts#src",
         "@libs/test-ids-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/chess-board-core-shared-ts#src",
         "@pkgs/sounds-shared-ts#src"
       ]

@@ -328,6 +328,11 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'copies',
     'Both saved titles remain available after undo.'
   ),
+  'chess/learning-chess': point(
+    'learn-stalemate',
+    'stalemate',
+    'A practice move that would be a stalemate is named, and the queen returns to d7 for another try.'
+  ),
   'quoridor/learning-quoridor': point(
     'learn-quoridor',
     'wall',
