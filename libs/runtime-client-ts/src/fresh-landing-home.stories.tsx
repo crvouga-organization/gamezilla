@@ -6,6 +6,7 @@ const meta = {
   id: 'screens-app-fresh-landing',
   title: 'Screens/App/Fresh landing',
   component: FreshLandingHome,
+  parameters: { appViewport: true },
 } satisfies Meta<typeof FreshLandingHome>;
 export default meta;
 type Story = StoryObj<typeof meta>;
