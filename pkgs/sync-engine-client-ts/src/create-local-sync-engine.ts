@@ -15,13 +15,14 @@ import {
   recoveryFor,
   relayCacheChanges,
   type ServiceErrorSink,
+  tablesAtRisk,
 } from './local-sync-engine-services';
 import { createTableChangeBus } from './table-change-bus';
 import { openOperationsOf, writeOutcomeReads } from './write-outcome-reads';
 import '@pkgs/sync-engine-shared-ts/tiger-invariants';
 import { isSqliteClosedError } from '@pkgs/sync-engine-shared-ts/is-pubsub-closed-error';
 import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query-observer';
-import { attachPushIfConfigured, detachPush } from './attach-configured-push';
+import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
 import { interruptedOnFailure } from './interrupted-on-failure';
@@ -40,7 +41,6 @@ import {
   createOutboundLiveBuffer,
   relayLocalMutationFanout,
 } from './optimistic-fanout';
-import { readTablesAtRisk } from './optimistic-peer-rows';
 import {
   bindRecoveryScopes,
   type createRecoveryObservation,
@@ -59,6 +59,12 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
+import {
+  attachLiveUpdates,
+  startUploads,
+  takeOverUploads,
+  wakeUploads,
+} from './upload-ownership';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
@@ -70,6 +76,7 @@ type LocalEngineState = {
   readonly runtime: SubscriptionRuntime;
   readonly uploadQueue: MutationUploadQueue;
   readonly blobs: EngineBlobRuntime;
+  readonly uploads: { enabled: boolean };
   readonly watches: ReturnType<typeof createSqlWatchRegistry>;
   readonly observers: QueryObservers;
   readonly sessionHandles: readonly QuerySubscription[];
@@ -121,16 +128,6 @@ function handleError(state: LocalEngineState, error: unknown): void {
 
 function engineError(ref: LocalEngineStateRef) {
   return (error: unknown) => handleError(readState(ref), error);
-}
-
-async function tablesAtRisk(
-  options: ResolvedLocalSyncEngineOptions,
-  mutationIds: readonly string[]
-): Promise<ReadonlySet<string> | null> {
-  const registry = await resolveMutationRegistry(options.mutationRegistry);
-  return readTablesAtRisk(options.db, mutationIds, (name) =>
-    Boolean(registry[name]?.startedByApp)
-  );
 }
 
 function createUploadQueue(
@@ -249,11 +246,6 @@ function startRecovery(state: LocalEngineState): void {
   state.recovery.start(activeScopes(state));
 }
 
-function wakeUploads(state: LocalEngineState): void {
-  state.uploadQueue.wake();
-  state.blobs.wake();
-}
-
 function createState(
   options: ResolvedLocalSyncEngineOptions,
   bus: LocalEngineState['bus']
@@ -278,6 +270,7 @@ function createState(
   const uploadQueue = createUploadQueue(options, bus, stateRef);
   const blobs = createBlobServices(options, { bus, uploadQueue, onError });
   const disposeExternalDbChanged = relayCacheChanges(options, bus);
+  const uploads = { enabled: options.enableMutationUpload !== false };
   const state: LocalEngineState = {
     options,
     bus,
@@ -285,7 +278,8 @@ function createState(
     mutationDrains: new Set(),
     status,
     reachability,
-    recovery: recoveryFor(options),
+    recovery: recoveryFor(options, uploads),
+    uploads,
     runtime,
     uploadQueue,
     blobs,
@@ -308,6 +302,9 @@ function createState(
   };
   stateRef.current = state;
   bindRecoveryScopes(state.runtime, state.recovery);
+  void options.uploadsHandedOver?.then(() =>
+    takeOverUploads(state, () => mergeDeps(state))
+  );
   return state;
 }
 
@@ -341,12 +338,9 @@ async function connectState(state: LocalEngineState): Promise<void> {
     apply: (lastSyncedAtMs) => state.status.patch({ lastSyncedAtMs }),
   });
   if (!state.connected) return;
-  if (state.options.enableMutationUpload !== false) {
-    state.uploadQueue.start();
-    state.blobs.start();
-  }
+  startUploads(state);
   state.runtime.start();
-  await attachPushIfConfigured(state, () => mergeDeps(state));
+  await attachLiveUpdates(state, () => mergeDeps(state));
   if (state.connected) state.status.patch({ connection: 'syncing' });
 }
 
@@ -440,8 +434,8 @@ function registerDrainFor(
 function ensurePushFor(state: LocalEngineState): SyncEngine['ensurePush'] {
   return () => {
     if (!state.connected) return;
-    void attachPushIfConfigured(state, () => mergeDeps(state)).catch((error) =>
-      handleError(state, error)
+    void attachLiveUpdates(state, () => mergeDeps(state)).catch(
+      state.reportError
     );
   };
 }

@@ -48,7 +48,7 @@ function deferredBacklog(uploadsLocally = true) {
   return {
     observation: createRecoveryObservation(db, () => 'client', {
       timers,
-      uploadsLocally,
+      uploadsLocally: () => uploadsLocally,
     }),
     clock,
     queries: () => queries,
@@ -195,7 +195,7 @@ test('disabled performance telemetry adds no backlog query', () => {
   };
   const observation = createRecoveryObservation(db, () => 'client', {
     timers: createHarnessClock().timers,
-    uploadsLocally: true,
+    uploadsLocally: () => true,
   });
   observation.start(['scope']);
   observation.cancel();
