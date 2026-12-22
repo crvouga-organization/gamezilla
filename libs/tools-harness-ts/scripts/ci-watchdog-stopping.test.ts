@@ -21,6 +21,7 @@ const START = epochSeconds(CREATED);
 const RUN: RunSnapshot = {
   id: 1,
   event: 'pull_request',
+  headBranch: 'main',
   path: '.github/workflows/verify-pr.yml',
   displayTitle: 'Verify PR · pr #1',
   status: 'in_progress',

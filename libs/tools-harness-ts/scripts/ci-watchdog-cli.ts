@@ -39,7 +39,7 @@ export type WatchdogResult = {
 };
 
 const RUN_FIELDS =
-  '{id, path, event, displayTitle: .display_title, status, createdAt: (.run_started_at // .created_at), url: .html_url}';
+  '{id, path, event, headBranch: .head_branch, displayTitle: .display_title, status, createdAt: (.run_started_at // .created_at), url: .html_url}';
 
 const JOB_FIELDS =
   '{name, status, conclusion, createdAt: .created_at, startedAt: .started_at, completedAt: .completed_at, steps: [.steps[]? | {name, status, startedAt: .started_at, completedAt: .completed_at}]}';
@@ -52,6 +52,7 @@ const runSnapshotGuard = objectOf({
   id: isSafeInteger,
   path: isString,
   event: isString,
+  headBranch: isString,
   displayTitle: isString,
   status: isString,
   createdAt: isString,
@@ -171,13 +172,22 @@ function enforce(
   }
 }
 
-function isPullRequestOnlyWorkflow(
+const DEFAULT_BRANCH = 'main';
+
+function runsBranchOnlyCode(run: RunSnapshot): boolean {
+  return (
+    run.event === 'pull_request' ||
+    (run.event === 'push' && run.headBranch !== DEFAULT_BRANCH)
+  );
+}
+
+function isBranchOnlyWorkflow(
   run: RunSnapshot,
   checkedOutWorkflows: ReadonlySet<string>
 ): boolean {
   const path = run.path.split('@')[0] ?? run.path;
   return (
-    run.event === 'pull_request' &&
+    runsBranchOnlyCode(run) &&
     path.startsWith('.github/workflows/') &&
     !checkedOutWorkflows.has(path)
   );
@@ -255,7 +265,7 @@ export function runWatchdog(options: {
   const sections = swept.map((entry) => entry.section);
   let failed = swept.some((entry) => entry.failed);
   for (const run of unbudgeted) {
-    if (isPullRequestOnlyWorkflow(run, checkedOutWorkflows)) continue;
+    if (isBranchOnlyWorkflow(run, checkedOutWorkflows)) continue;
     failed = true;
     sections.push(
       `### ${run.path} has no CI stage\n\nRun: ${run.url}\n\nAdd the workflow to a stage in libs/tools-harness-ts/ci-budgets.json so it inherits a performance budget.`
