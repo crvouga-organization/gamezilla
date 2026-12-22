@@ -93,7 +93,9 @@ describe('asking for a rematch', () => {
       { operation: 'declineRematch' },
     ]);
   });
+});
 
+describe('asking at other tables', () => {
   test('a table of four counts who has agreed', () => {
     const view = result({ ...HOST, rematch: asked({ total: 4 }) });
     expect(view.words().textContent).toBe(

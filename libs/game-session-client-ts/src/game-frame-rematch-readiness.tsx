@@ -9,29 +9,40 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Choosing = Pick<FramePlayProps, 'phase' | 'error' | 'onChoose'>;
 
-export function rematchLine(next: FrameNext): string | undefined {
-  const { rematch } = next;
-  if (rematch === null || rematch.total < 2 || next.standings !== undefined)
-    return undefined;
-  const { agreed, total, by } = rematch;
-  switch (rematch.state) {
+function pairLine({ state, by }: FrameRematch): string {
+  switch (state) {
     case 'offer':
-      return total > 2
-        ? t`A rematch starts when all ${total} players agree.`
-        : t`A rematch starts when you both agree.`;
+      return t`A rematch starts when you both agree.`;
     case 'offered':
-      return total > 2
-        ? t`Rematch offered (${agreed} of ${total} agreed).`
-        : t`Rematch offered. Waiting for your opponent.`;
+      return t`Rematch offered. Waiting for your opponent.`;
     case 'answer':
-      return total > 2
-        ? t`${by} offered you a rematch. (${agreed} of ${total} agreed)`
-        : t`${by} offered you a rematch.`;
+      return t`${by} offered you a rematch.`;
     case 'declined':
       return t`${by} declined the rematch.`;
     case 'left':
       return t`${by} left the space, so not everyone can play again.`;
   }
+}
+
+function tableLine(rematch: FrameRematch): string {
+  const { agreed, total, by } = rematch;
+  switch (rematch.state) {
+    case 'offer':
+      return t`A rematch starts when all ${total} players agree.`;
+    case 'offered':
+      return t`Rematch offered (${agreed} of ${total} agreed).`;
+    case 'answer':
+      return t`${by} offered you a rematch. (${agreed} of ${total} agreed)`;
+    default:
+      return pairLine(rematch);
+  }
+}
+
+export function rematchLine(next: FrameNext): string | undefined {
+  const { rematch } = next;
+  if (rematch === null || rematch.total < 2 || next.standings !== undefined)
+    return undefined;
+  return rematch.total > 2 ? tableLine(rematch) : pairLine(rematch);
 }
 
 /** Ask everyone who played for the same game again; alone, it starts at once. */

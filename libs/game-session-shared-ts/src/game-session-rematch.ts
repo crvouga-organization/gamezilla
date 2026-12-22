@@ -179,6 +179,17 @@ const NO_STANDING: GameSessionRematchStanding = {
   total: 0,
 };
 
+function answerStanding(
+  { agreed, declinedBy }: GameSessionRematch,
+  person: string
+): Pick<GameSessionRematchStanding, 'state' | 'by'> {
+  if (declinedBy !== '' && declinedBy !== person)
+    return { state: 'declined', by: declinedBy };
+  const asker = agreed[0] ?? '';
+  if (asker === '') return { state: 'offer', by: '' };
+  return { state: agreed.includes(person) ? 'offered' : 'answer', by: asker };
+}
+
 export function gameSessionRematchStanding(
   state: RoomState,
   game: GameSession | null,
@@ -191,22 +202,15 @@ export function gameSessionRematchStanding(
     gameSessionPersonSide(game, person) === null
   )
     return NO_STANDING;
-  const { agreed, declinedBy } = gameSessionRematch(state, game);
+  const rematch = gameSessionRematch(state, game);
   const counted = {
-    agreed: agreed.length,
+    agreed: rematch.agreed.length,
     total: gameSessionRematchPeople(game).length,
   };
   const missing = missingPerson(state, game);
-  if (missing !== null) return { ...counted, state: 'left', by: missing };
-  if (declinedBy !== '' && declinedBy !== person)
-    return { ...counted, state: 'declined', by: declinedBy };
-  const asker = agreed[0] ?? '';
-  if (asker === '') return { ...counted, state: 'offer', by: '' };
-  return {
-    ...counted,
-    state: agreed.includes(person) ? 'offered' : 'answer',
-    by: asker,
-  };
+  return missing === null
+    ? { ...counted, ...answerStanding(rematch, person) }
+    : { ...counted, state: 'left', by: missing };
 }
 
 export function withoutAbsentAgreements(state: RoomState): Message | null {

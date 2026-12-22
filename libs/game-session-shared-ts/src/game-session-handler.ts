@@ -273,6 +273,18 @@ function playChoiceResult(
   return withResignation(decision, choice.operation, next, result);
 }
 
+function explainedRefusal(
+  game: GameSession | null,
+  reason: string,
+  person: string,
+  rules: TurnGames
+): string {
+  if (game === null || reason !== 'only the participant to move may play')
+    return reason;
+  const explain = rules.turnsForPosition(game.fen)?.turnRejection;
+  return explain?.(game.turn, gameSessionPersonSide(game, person)) ?? reason;
+}
+
 export function handleGameSessionChoice(
   state: RoomState,
   ctx: GameCommandContext,
@@ -296,14 +308,10 @@ export function handleGameSessionChoice(
     awaySince: (person) => gameSessionAwaySince(state, person),
     now: ctx.ts,
   });
-  if (game !== null && reason === 'only the participant to move may play') {
-    const explain = rules.turnsForPosition(game.fen)?.turnRejection;
-    if (explain)
-      return refuseGameSession(
-        explain(game.turn, gameSessionPersonSide(game, ctx.identity))
-      );
-  }
-  if (reason !== '') return refuseGameSession(reason);
+  if (reason !== '')
+    return refuseGameSession(
+      explainedRefusal(game, reason, ctx.identity, rules)
+    );
   const rematch = rematchChoice(state, ctx, choice, {
     ...context,
     play: (next, start, played) =>

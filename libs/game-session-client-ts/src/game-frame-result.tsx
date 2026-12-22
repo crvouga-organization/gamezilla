@@ -134,17 +134,20 @@ export function useFrameResult(
         nameOf,
         i18n().locale
       );
+    const words =
+      early === null
+        ? {
+            headline: teamLabel ?? decided(),
+            reason: gameSessionDrawReason(game, view),
+          }
+        : {
+            headline: earlyHeadline(early, viewer, nameOf),
+            reason: endedEarly(early, result.scoreLabel),
+          };
     return {
       team: teamLabel !== undefined,
       stopped: early !== null,
-      headline:
-        early === null
-          ? (teamLabel ?? decided())
-          : earlyHeadline(early, viewer, nameOf),
-      reason:
-        early === null
-          ? gameSessionDrawReason(game, view)
-          : endedEarly(early, result.scoreLabel),
+      ...words,
       note: awardNote(model.aftermath.award(), i18n().locale),
       scoreLabel: result.scoreLabel,
       standings: frameStandingRows(result.standings, viewer, nameOf).map(
