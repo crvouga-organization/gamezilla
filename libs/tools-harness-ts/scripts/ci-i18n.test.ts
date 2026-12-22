@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   LINGUI_CATALOG_SOURCES,
+  macrosNeverCompiled,
   macrosOutsideCatalog,
   underCatalogSource,
 } from '../catalog/lingui-scope';
@@ -32,6 +33,22 @@ describe('lingui catalog scope', () => {
         { path: 'apps/product-api-ts/tests/fixture.test.tsx', text: MACRO },
       ])
     ).toEqual(['apps/product-api-ts/src/untranslated.tsx']);
+  });
+
+  test('macrosNeverCompiled lists the files whose macros throw when they run', () => {
+    const typeOnly = "import type {} from '@lingui/core/macro';";
+    const jsxMacro =
+      "import {\n  Trans,\n} from '@pkgs/lingui-solid-client-ts/macro';";
+    expect(
+      macrosNeverCompiled([
+        { path: 'src/hand-over-text.ts', text: MACRO },
+        { path: 'src/seat-text.ts', text: jsxMacro },
+        { path: 'src/hand-over-text.tsx', text: MACRO },
+        { path: 'src/lingui-augmentation.ts', text: typeOnly },
+        { path: 'src/plain.ts', text: 'export {};' },
+        { path: 'tests/hand-over-text.test.ts', text: MACRO },
+      ])
+    ).toEqual(['src/hand-over-text.ts', 'src/seat-text.ts']);
   });
 
   // regression: practice-tour-catalog-registration
