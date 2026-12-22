@@ -7,6 +7,7 @@ import {
 import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -167,4 +168,17 @@ test('lobby account prompt mounts fresh when hosted count or space list changes 
   expect(listedMenu).not.toBeNull();
   expect(listedMenu).not.toBe(countedMenu);
   expect(countedMenu?.isConnected).toBe(false);
+});
+
+// regression: lobby-prompt-read-untracked
+test('the account prompt follows what the lobby is given', async () => {
+  await preloadSpacesList();
+  const settled = observeSolidDiagnostics();
+  const [named, setNamed] = createSignal(false);
+  mount(0, [], () => (named() ? undefined : <p>Choose a name</p>));
+  expect(screen.getByText('Choose a name')).not.toBeNull();
+  setNamed(true);
+  flush();
+  expect(screen.queryByText('Choose a name')).toBeNull();
+  settled();
 });
