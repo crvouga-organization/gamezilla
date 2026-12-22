@@ -107,7 +107,10 @@ function competitorRecord(entry: Competitor, knowledge: Knowledge): Page {
     `[Index](../INDEX.md) · [${entry.url}](${entry.url}) · ${entry.category} · ${entry.platforms.join(', ')} · games: ${entry.games.join(', ') || 'none of ours'}`,
     entry.summary,
     `Relevance ${String(priority.relevance)}, quality ${String(priority.quality)}, popularity ${String(priority.popularity)}, innovation ${String(priority.innovation)} (1 to 5). ${priority.reason}`,
-    `**Access.** ${access.automation}. ${access.note} Images: ${access.images}. ${access.imageReason}`,
+    ...(entry.audience.exception === null
+      ? []
+      : [`**Kept as an exception.** ${entry.audience.exception}`]),
+    `**Access.** ${access.automation}. ${access.note}`,
     `## Strengths\n\n${bullets(entry.strengths)}`,
     `## Weaknesses\n\n${bullets(entry.weaknesses)}`,
     '## Not known',

@@ -2,9 +2,9 @@
   "id": "nyt-games",
   "name": "NYT Games",
   "url": "https://www.nytimes.com/crosswords",
-  "summary": "Daily puzzles with streaks, archives and a subscription.",
+  "summary": "Daily word, logic and number puzzles with streaks, statistics, friend scores, a deep archive and a subscription that adds analysis.",
   "category": "daily-games",
-  "games": ["word-tiles"],
+  "games": [],
   "platforms": ["web", "ios", "android"],
   "priority": {
     "relevance": 3,
@@ -14,20 +14,258 @@
     "reason": "The benchmark for daily habit, completion moments and sharing."
   },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "manual-only",
     "note": "The robots rules disallow Claude user agents from the whole site, so the site was not explored. Facts come from the store listing and help centre."
   },
   "strengths": [
     "A free daily puzzle builds the habit and the subscription sells depth: archive and analysis.",
     "Accessibility settings include high contrast, dark theme and on screen keyboard only input.",
-    "Streaks, badges and friend leaderboards give several reasons to return."
+    "Streaks, badges and friend leaderboards give several reasons to return.",
+    "Archive calendars show the state of every past day at a glance.",
+    "The analysis compares skill, luck and steps with the average of all readers."
   ],
   "weaknesses": [
-    "Progress across devices depends on an account, and archive and analysis are subscriber only."
+    "Progress across devices depends on an account, and archive and analysis are subscriber only.",
+    "English is the only listed language.",
+    "A player reports broken streaks when two devices have not synchronised in time.",
+    "Shared emoji grids were reported in 2022 as noise for people who use screen readers.",
+    "Hints lead to a forum, so help inside a puzzle depends on what others wrote."
   ],
   "evidence": [
+    {
+      "id": "nyt-games.help.wordle",
+      "title": "Help centre page for Wordle",
+      "description": "The help page says the daily Wordle needs no subscription while the full experience is subscriber only, an account keeps progress across devices, and settings offer hard mode, dark theme, high contrast mode and on screen keyboard input only.",
+      "url": "https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/24611727334932-Wordle",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-1",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 1",
+      "description": "A Wordle grid solved on the fifth of six rows with green, yellow and grey letters, the same colours on the on-screen keyboard, and icons for help, statistics and settings on top.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-5c38b05ac676cf80.webp",
+        "sha256": "5c38b05ac676cf80319ae5c58f4da94eb35cdefcbbb76fef1b5b5272f179eaaf",
+        "dhash": "079e1f510d8be2f7"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-2",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 2",
+      "description": "The games home with a greeting and cards for the Crossword, with a line saying clues are still left, packs, archive and Spelling Bee, in front of a Connections board with remaining mistakes as dots, Deselect all and Submit.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-4eefe1dfb6874f46.webp",
+        "sha256": "4eefe1dfb6874f46be8c7000b722070b6ee72fc0c76599305213490e52e9562a",
+        "dhash": "0e07c14e2eb455f5"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-3",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 3",
+      "description": "A Strands puzzle with its theme on top, found words joined in blue and the theme word in yellow across the letter grid.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-3b9ee5ca10b3721e.webp",
+        "sha256": "3b9ee5ca10b3721e8f11482544026f5ecbb5a73bd5343c0c2ea35a3f8286726c",
+        "dhash": "270f3b594d4d4d4d"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-4",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 4",
+      "description": "Archives of the Crossword and Wordle as month calendars, with small icons for the state of each day.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-ec3bdf785e5d8023.webp",
+        "sha256": "ec3bdf785e5d8023905c6e558bcf5fd090810dc178508e9ca1332e053bce01fe",
+        "dhash": "1607c31e5ea6a5e7"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-5",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 5",
+      "description": "Crossword statistics: 537 solved, a 61.4 percent solve rate, current and longest streak and average times as bars per weekday, above three tabs for Games, Stats and Leaderboard.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "stats",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-5a9045bf4b28a7c1.webp",
+        "sha256": "5a9045bf4b28a7c1be8d6ef7d072205651321b8b96edbba64bfa1d746a370f63",
+        "dhash": "cc0f237975494b69"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-6",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 6",
+      "description": "A Wordle analysis that gives the player skill 32 and luck 72 over six steps against averages of 81, 57 and 3.8, with a Share button and a progress line of ten steps.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-3aa40f01be11efdd.webp",
+        "sha256": "3aa40f01be11efddab75e5cf4ff62cd9db0aa07ef92975cb32494f1afce00a2f",
+        "dhash": "9617337971757171"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-7",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 7",
+      "description": "A leaderboard for the Mini with a date picker, friends ranked by solving time, and buttons for settings and adding friends.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-d324f7ea3633c860.webp",
+        "sha256": "d324f7ea3633c860a6257dc54f8347f8912774fae8133d6dde6de9ec6dfe54e4",
+        "dhash": "cc0f1b7971714545"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "nyt-games.store.307569751.screen-8",
+      "title": "NYT Games: Wordle & Crossword, store screenshot 8",
+      "description": "Letter Boxed on a tablet and a phone: letters around a square joined by lines, with the words listed beside it.",
+      "url": "https://apps.apple.com/us/app/id307569751",
+      "capturedAt": "2026-12-22T03:52:47Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/nyt-games-04995dc70cd3941a.webp",
+        "sha256": "04995dc70cd3941a7e70861a932162b9b45f1def196ed83e32bdc3aae38dced5",
+        "dhash": "8e0d644a3ab6c4e7"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
     {
       "id": "nyt-games.store.listing",
       "title": "App Store description",
@@ -67,11 +305,11 @@
       ]
     },
     {
-      "id": "nyt-games.help.wordle",
-      "title": "Help centre page for Wordle",
-      "description": "The help page says the daily Wordle needs no subscription while the full experience is subscriber only, an account keeps progress across devices, and settings offer hard mode, dark theme, high contrast mode and on screen keyboard input only.",
-      "url": "https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/24611727334932-Wordle",
-      "capturedAt": "2026-12-21",
+      "id": "nyt-games.store.google-play",
+      "title": "Google Play listing",
+      "description": "Android listing with install band, rating, features and recent player reviews.",
+      "url": "https://play.google.com/store/apps/details?id=com.nytimes.crossword",
+      "capturedAt": "2026-12-22",
       "platform": "document",
       "viewport": null,
       "auth": "anonymous",
@@ -83,6 +321,100 @@
       "landmarks": [],
       "image": null,
       "limitations": []
+    },
+    {
+      "id": "nyt-games.store.reviews",
+      "title": "App Store page details and player reviews",
+      "description": "Version, language, advertising label, rating and recent player reviews on the store page.",
+      "url": "https://apps.apple.com/us/app/nyt-games-wordle-crossword/id307569751",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-games.search.help",
+      "title": "Search extracts of the app help page",
+      "description": "Extracts of the publisher help page for the app as a search engine returned them: account menu, display settings, notifications, sharing and hard mode.",
+      "url": "https://thenewyorktimeshelpcenter.helpjuice.com/360052273251-The-New-York-Times-Games-app",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "The help site was not opened; only search extracts were read."
+      ]
+    },
+    {
+      "id": "nyt-games.press.tech-edition",
+      "title": "Tech Edition article on the redesign",
+      "description": "March 2024 article on the change from five tabs to three, cards that show progress and greetings by time of day.",
+      "url": "https://www.techedt.com/nyt-games-unveils-redesigned-app-for-enhanced-discovery-and-easier-navigation",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "nyt-games.press.slate",
+      "title": "Slate article on shared results",
+      "description": "February 2022 article on how shared emoji grids sound in a screen reader.",
+      "url": "https://slate.com/culture/2022/02/wordle-word-game-results-accessibility-twitter.html",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Read as a search extract; published in 2022."]
+    },
+    {
+      "id": "nyt-games.search.wordle",
+      "title": "Wordle help, search extracts",
+      "description": "Extracts of the publisher help page: signed-in progress is kept with the account and signed-out progress on the device, the streak needs a solve before local midnight, archive puzzles count for totals but not for the streak, and support may restore a lost streak.",
+      "url": "https://thenewyorktimeshelpcenter.helpjuice.com/24611727334932-Wordle",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read as search extracts, because the robots rules of the publisher exclude our agents."
+      ]
     }
   ],
   "observations": [
@@ -327,25 +659,782 @@
       "observedAt": "2026-12-21",
       "limitations": [],
       "history": []
+    },
+    {
+      "id": "nyt-games.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The person icon on the Play screen leads to logging in and out of a publisher account; which login buttons are offered was not found.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-games.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The Wordle help recommends an account so that progress is kept, and does not say what happens to earlier guest results.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.help.wordle"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Three tabs, Games, Stats and Leaderboard, replaced five in a redesign, and all games, archives and packs sit in one scrolling list.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.store.307569751.screen-5",
+        "nyt-games.press.tech-edition"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The home picture shows cards and the archive picture shows month calendars, with no search field in either.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.store.307569751.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Home cards show progress on puzzles already started, such as a line saying that Crossword clues are still left.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.press.tech-edition"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Home lists each game as a card with its own colour and icon, and the listing names eleven games plus the archive.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Daily puzzles open without setup; Sudoku asks for easy, medium or hard and Pips has three levels each day.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "There is nothing to configure, since each puzzle is fixed for the day and at most a level is chosen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A light bulb during four games opens a forum with tips written by people; Connections says when a guess is one word away.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-games.store.listing", "nyt-games.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Friends are added from the leaderboard with an Add Friends button and compared on daily scores.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-7",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Personal results live on a Stats tab per game; a public page about a player does not appear in the pictures.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-5",
+        "nyt-games.store.307569751.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The leaderboard picture ranks friends for one game and day and shows no groups or leagues.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-7",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The leaderboard shows what friends scored on a chosen day, and score history shows earlier days; there is no stream of events.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-7",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing covers friend scores and forums and the leaderboard has a settings button, but blocking or reporting is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.listing",
+        "nyt-games.store.307569751.screen-7"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Every game in this app is solved alone and compared afterwards; the two player game of the publisher is a separate app.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The leaderboard lists times by date and shows no sign of who is online.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.307569751.screen-7"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The listing offers scores and forums and no spoken contact.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Discussion happens in forums opened from the light bulb; the puzzle pictures have no chat.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.listing",
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.store.307569751.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The Wordle analysis scores skill and luck out of 100 for one puzzle beside the average of all readers; there is no lasting rating.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.307569751.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Archive calendars mark the state of each past day, and the leaderboard keeps a score history.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-4",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Learning help in the listing consists of forum tips and the analysis tools, with no course.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "A robot analyses finished Wordle and Connections puzzles for skill and luck against other players; it speaks after the puzzle and belongs to the subscription.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-6",
+        "nyt-games.store.listing",
+        "nyt-games.help.wordle"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The settings known from the help are light, dark and high contrast; no choice of tile or board style was found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.help.wordle", "nyt-games.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The Wordle help page and the search extracts list display and input settings and mention no sound.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.help.wordle", "nyt-games.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The store lists English as the only language.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "No game has turns; the app has a notification switch in its settings for reminders.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-games.search.help"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The version notes and listing give no speed figure and the app was not run.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.reviews", "nyt-games.store.listing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Neither listing says which puzzles work without a connection, and an older player review says one of them needs it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.listing",
+        "nyt-games.store.reviews",
+        "nyt-games.store.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A player reports that a streak can break when a puzzle finished on one device has not synchronised before the next is played on another.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["nyt-games.store.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Connections counts remaining mistakes as dots and says when a guess is one away; other messages were not seen.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Wordle, Connections and Strands each fit grid, controls and keyboard on one phone screen without scrolling.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.store.307569751.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A tablet picture of Letter Boxed uses the extra width for a larger square with the word list beside it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.307569751.screen-8"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The App Store labels the app as containing advertising although the description does not mention it; where it appears was not seen.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.reviews"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Strands and Letter Boxed join letters with a drawn line, Connections selects by tapping and Wordle uses its own keyboard.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.store.307569751.screen-3",
+        "nyt-games.store.307569751.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.legal-move-guidance",
+      "feature": "legal-move-guidance",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Used letters are coloured on the Wordle keyboard to show what is still possible, and hard mode forces known letters to be used again.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Connections needs Submit after four words are chosen and offers Deselect all, so a tap alone never costs a mistake.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["nyt-games.store.307569751.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Colour marks each result at once: letter tiles and keys in Wordle, blue words and a yellow theme word in Strands.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.store.307569751.screen-3"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Variety comes from three sizes of crossword, three levels of Sudoku and Pips, bonus puzzles on some weekdays and a hard mode in Wordle.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.store.listing",
+        "nyt-games.store.reviews",
+        "nyt-games.search.help"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "nyt-games.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Wordle shares a result from the Statistics page and the analysis screen has its own Share button; in 2022 the shared emoji grid was reported as unreadable in screen readers.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "nyt-games.search.help",
+        "nyt-games.store.307569751.screen-6",
+        "nyt-games.press.slate"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
     }
   ],
-  "flows": [],
+  "flows": [
+    {
+      "id": "nyt-games.flow.daily-wordle",
+      "journey": "return-daily",
+      "title": "Solve the daily Wordle and keep the streak",
+      "objective": "Come back once a day for a shared puzzle.",
+      "game": null,
+      "features": [
+        "daily-puzzle",
+        "streaks",
+        "personal-statistics",
+        "cross-device-sync",
+        "shareable-result"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Games app home.", "The web page of the game."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the games home.",
+          "result": "A greeting and one card for each game appear; a card can say that a started puzzle is unfinished.",
+          "evidence": ["nyt-games.store.307569751.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Open Wordle and enter guesses.",
+          "result": "Tiles and keys turn green, yellow or grey after each of up to six guesses.",
+          "evidence": ["nyt-games.store.307569751.screen-1"]
+        },
+        {
+          "actor": "player",
+          "action": "Solve it before midnight local time.",
+          "result": "The day is added to the current streak.",
+          "evidence": ["nyt-games.search.wordle", "nyt-games.help.wordle"]
+        },
+        {
+          "actor": "player",
+          "action": "Look at the finish page.",
+          "result": "It shows statistics, and the result can be shared from the statistics page.",
+          "evidence": ["nyt-games.help.wordle", "nyt-games.search.help"]
+        },
+        {
+          "actor": "player",
+          "action": "Return the next day.",
+          "result": "A new puzzle has replaced the old one at local midnight.",
+          "evidence": ["nyt-games.help.wordle"]
+        }
+      ],
+      "branches": [
+        "Other daily games sit on the same home, each with its own card.",
+        "Subscribers can open earlier days from a calendar and have a finished game analysed.",
+        "Friends can compare the scores of a day on a leaderboard."
+      ],
+      "completion": "The current and longest streak are updated.",
+      "recovery": [
+        "Archive puzzles never repair a streak.",
+        "Players who lost one by a fault can ask support, which may restore it."
+      ],
+      "strengths": [
+        "The daily puzzle is free and works without an account.",
+        "One deadline for everyone is easy to remember."
+      ],
+      "friction": [
+        "Signed out, progress stays on one device.",
+        "A solve after midnight breaks the streak without a grace period."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.help.wordle",
+        "nyt-games.search.help",
+        "nyt-games.search.wordle",
+        "nyt-games.store.307569751.screen-1",
+        "nyt-games.store.307569751.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app and site were not run."
+      ]
+    },
+    {
+      "id": "nyt-games.flow.connections",
+      "journey": "solve-a-puzzle",
+      "title": "Solve a Connections board",
+      "objective": "Sort sixteen words into four groups.",
+      "game": null,
+      "features": ["move-confirmation", "error-clarity", "puzzle-hints"],
+      "preconditions": [],
+      "entryPoints": ["Games app home."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open Connections from the home.",
+          "result": "A grid of words and a row of dots for the remaining mistakes appear.",
+          "evidence": ["nyt-games.store.307569751.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Tap four words.",
+          "result": "Submit and Deselect all sit below the grid.",
+          "evidence": ["nyt-games.store.307569751.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Press Submit.",
+          "result": "A right group is lifted into a coloured bar with its theme. A guess with one wrong word is called one away.",
+          "evidence": [
+            "nyt-games.store.307569751.screen-2",
+            "nyt-games.search.help"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Open the light bulb when stuck.",
+          "result": "It leads to forum tips and not to a direct answer.",
+          "evidence": ["nyt-games.store.listing"]
+        }
+      ],
+      "branches": [],
+      "completion": "All four groups are found or the mistakes run out. The end screen is not pictured.",
+      "recovery": ["A choice can be cleared before Submit without a cost."],
+      "strengths": [
+        "A mistake needs a deliberate press.",
+        "The near miss message gives direction without the answer."
+      ],
+      "friction": [],
+      "verification": "documented",
+      "evidence": [
+        "nyt-games.search.help",
+        "nyt-games.store.307569751.screen-2",
+        "nyt-games.store.listing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Help steps come from search extracts, because the robots rules of the publisher exclude the site; the app and site were not run.",
+        "Based on one picture of a running board."
+      ]
+    }
+  ],
   "gaps": [
     {
       "id": "nyt-games.gap.play",
-      "subject": "Guest play of Wordle and Connections: onboarding, keyboard, completion, sharing, archive paywall and settings",
+      "subject": "Guest play of Wordle and Connections: onboarding, completion, screen reader use and motion settings",
       "reason": "robots-disallowed",
       "detail": "The site robots rules disallow the whole site to anthropic-ai, ClaudeBot, Claude-User and related agents, so nothing there was loaded.",
       "features": [
         "onboarding-guidance",
-        "shareable-result",
         "puzzle-completion-feedback",
         "paywall-timing",
         "screen-reader-play",
         "reduced-motion",
         "time-to-first-move"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     }
-  ]
+  ],
+  "audience": {
+    "storeRatings": 305174,
+    "androidDownloads": null,
+    "siteRank": 169,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
 }

@@ -2,109 +2,112 @@
 
 # Pong
 
-[Index](../INDEX.md) · rivals: [CrazyGames](../rivals/CRAZYGAMES.md), [WebRTC Pong (mitxela)](../rivals/MITXELA_PONG.md), [Poki](../rivals/POKI.md), [PongGame.org](../rivals/PONGGAME_ORG.md)
+[Index](../INDEX.md) · rivals: [CrazyGames](../rivals/CRAZYGAMES.md), [Poki](../rivals/POKI.md), [2 Player Games : Offline Games](../rivals/TWO_PLAYER_GAMES.md), [Ping Pong Fury](../rivals/PING_PONG_FURY.md)
 
 ## Largest gaps
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
+| More than two players | missing | [absent](../OURS.md#oursplayer-countspong) | [crazygames.player-counts](../rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [crazygames.turn-notifications](../rivals/CRAZYGAMES.md#crazygamesturn-notifications) | 2 |
 | Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
-| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 3 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 2 |
-| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 1 |
-| Rematch | behind | [present 2/5](../OURS.md#oursrematch) | [ponggame-org.rematch.pong](../rivals/PONGGAME_ORG.md#ponggame-orgrematchpong) 4/5 | 1 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [crazygames.streaks](../rivals/CRAZYGAMES.md#crazygamesstreaks) | 1 |
-| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 2 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
+| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
+| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 2 |
+| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [mitxela-pong.guest-play](../rivals/MITXELA_PONG.md#mitxela-pongguest-play) 4/5 | 4 |
+| Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [poki.guest-play](../rivals/POKI.md#pokiguest-play) 4/5 | 4 |
 | Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
-| First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unmatched | [partial 3/5](../OURS.md#ourssign-in-methods) |  | 0 |
-| Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
-| Same state on every device | unmatched | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
-| Primary navigation | unmatched | [present 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
-| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 2 |
-| Return to unfinished play | unmatched | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
-| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 2 |
-| Configurable game setup | unrated | [present 4/5](../OURS.md#oursgame-setup-optionspong) | [ponggame-org.game-setup-options](../rivals/PONGGAME_ORG.md#ponggame-orggame-setup-options) | 1 |
-| One-press presets | unmatched | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
-| Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [ponggame-org.computer-opponent.pong](../rivals/PONGGAME_ORG.md#ponggame-orgcomputer-opponentpong) 3/5 | 2 |
-| Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultypong) | [ponggame-org.computer-difficulty.pong](../rivals/PONGGAME_ORG.md#ponggame-orgcomputer-difficultypong) 3/5 | 1 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 0 |
-| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 3 |
-| Hints and take-back | unmatched | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
-| Invite by link | ahead | [present 3/5](../OURS.md#oursinvite-by-link) | [mitxela-pong.invite-by-link.pong](../rivals/MITXELA_PONG.md#mitxela-ponginvite-by-linkpong) 2/5 | 3 |
-| Guests can accept an invitation | unrated | [present 3/5](../OURS.md#oursinvite-without-account) | [mitxela-pong.invite-without-account.pong](../rivals/MITXELA_PONG.md#mitxela-ponginvite-without-accountpong) | 1 |
-| Private game | level | [present 3/5](../OURS.md#oursprivate-game) | [mitxela-pong.private-game.pong](../rivals/MITXELA_PONG.md#mitxela-pongprivate-gamepong) 3/5 | 1 |
-| Open games to join | unmatched | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 0 |
-| Rematch | behind | [present 2/5](../OURS.md#oursrematch) | [ponggame-org.rematch.pong](../rivals/PONGGAME_ORG.md#ponggame-orgrematchpong) 4/5 | 1 |
-| Ending early | unmatched | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 0 |
-| Absent opponent handling | unrated | [present 3/5](../OURS.md#oursdisconnect-handlingpong) | [mitxela-pong.disconnect-handling.pong](../rivals/MITXELA_PONG.md#mitxela-pongdisconnect-handlingpong) | 1 |
-| Quick pairing | unmatched | [present 3/5](../OURS.md#oursquick-pairing) |  | 0 |
-| Pairing by skill | unmatched | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 0 |
-| Waiting for an opponent | unmatched | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
-| Fallback when nobody is there | unmatched | [partial 3/5](../OURS.md#ourslow-population-fallback) |  | 0 |
-| Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) | 2 |
-| Player profile | unmatched | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
-| Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
-| Block, report and moderation | unmatched | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
-| Shared room | unmatched | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unmatched | [present 3/5](../OURS.md#oursroom-presence) |  | 0 |
-| Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
-| Watch live | unmatched | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
-| Replay a finished game | unmatched | [partial 2/5](../OURS.md#oursreplay-viewerpong) |  | 0 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
-| Skill rating | unmatched | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unmatched | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
-| Casual or rated choice | unmatched | [partial 2/5](../OURS.md#oursunrated-choice) |  | 0 |
-| Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
-| Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |
-| Game history | unmatched | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
-| Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [ponggame-org.personal-statistics](../rivals/PONGGAME_ORG.md#ponggame-orgpersonal-statistics) | 1 |
-| Teaching the rules | unmatched | [present 3/5](../OURS.md#oursrules-teachingpong) |  | 0 |
-| Lessons | unmatched | [present 3/5](../OURS.md#oursstructured-lessonspong) |  | 0 |
-| Guide during play | unmatched | [partial 3/5](../OURS.md#oursin-game-assistantpong) |  | 0 |
+| First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
+| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
+| Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
+| Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
+| Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
+| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
+| Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
+| Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
+| Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionspong) |  | 0 |
+| One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
+| Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [poki.computer-opponent.pong](../rivals/POKI.md#pokicomputer-opponentpong) 3/5 | 3 |
+| Graded computer difficulty | unmatched | [present 4/5](../OURS.md#ourscomputer-difficultypong) |  | 2 |
+| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 1 |
+| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
+| Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
+| Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [crazygames.invite-by-link](../rivals/CRAZYGAMES.md#crazygamesinvite-by-link) | 4 |
+| Guests can accept an invitation | unrated | [present 3/5](../OURS.md#oursinvite-without-account) | [crazygames.invite-without-account](../rivals/CRAZYGAMES.md#crazygamesinvite-without-account) | 2 |
+| Private game | unrated | [present 2/5](../OURS.md#oursprivate-game) | [crazygames.private-game](../rivals/CRAZYGAMES.md#crazygamesprivate-game) | 2 |
+| Open games to join | unmatched | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 1 |
+| Rematch | unrated | [present 2/5](../OURS.md#oursrematch) | [two-player-games.rematch](../rivals/TWO_PLAYER_GAMES.md#two-player-gamesrematch) | 1 |
+| Ending early | unknown | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 0 |
+| Absent opponent handling | unrated | [present 3/5](../OURS.md#oursdisconnect-handlingpong) | [crazygames.disconnect-handling](../rivals/CRAZYGAMES.md#crazygamesdisconnect-handling) | 1 |
+| Quick pairing | unmatched | [present 3/5](../OURS.md#oursquick-pairing) |  | 2 |
+| Pairing by skill | unmatched | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 1 |
+| Waiting for an opponent | unknown | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
+| Fallback when nobody is there | unrated | [partial 3/5](../OURS.md#ourslow-population-fallback) | [crazygames.low-population-fallback](../rivals/CRAZYGAMES.md#crazygameslow-population-fallback) | 1 |
+| Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 3 |
+| Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [crazygames.player-profile](../rivals/CRAZYGAMES.md#crazygamesplayer-profile) | 2 |
+| Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 2 |
+| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 2 |
+| Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [crazygames.safety-controls](../rivals/CRAZYGAMES.md#crazygamessafety-controls) | 3 |
+| Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [crazygames.shared-room](../rivals/CRAZYGAMES.md#crazygamesshared-room) | 2 |
+| Presence | unrated | [present 3/5](../OURS.md#oursroom-presence) | [crazygames.room-presence](../rivals/CRAZYGAMES.md#crazygamesroom-presence) | 2 |
+| Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 2 |
+| Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
+| Replay a finished game | unknown | [partial 2/5](../OURS.md#oursreplay-viewerpong) |  | 0 |
+| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 1 |
+| Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [ping-pong-fury.skill-rating](../rivals/PING_PONG_FURY.md#ping-pong-furyskill-rating) | 1 |
+| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
+| Casual or rated choice | unrated | [partial 2/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
+| Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 3 |
+| Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 2 |
+| Game history | unrated | [partial 3/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
+| Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
+| Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingpong) | [poki.rules-teaching](../rivals/POKI.md#pokirules-teaching) | 3 |
+| Lessons | unrated | [present 3/5](../OURS.md#oursstructured-lessonspong) | [ping-pong-fury.structured-lessons](../rivals/PING_PONG_FURY.md#ping-pong-furystructured-lessons) | 2 |
+| Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantpong) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlepong) |  | 0 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [crazygames.streaks](../rivals/CRAZYGAMES.md#crazygamesstreaks) | 1 |
-| Achievements and levels | unknown | [absent 1/5](../OURS.md#oursachievements) |  | 0 |
-| Board and piece appearance | unmatched | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
-| Sound and vibration | unmatched | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
-| Dark appearance | unmatched | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
-| Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
-| Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
-| Keyboard play | unmatched | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
-| Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 0 |
-| Colour independence | unmatched | [present 4/5](../OURS.md#ourscolour-independence) |  | 0 |
-| Reduced motion | unmatched | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 2 |
-| Recovery after interruption | unmatched | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unmatched | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
-| Clear errors | unmatched | [present 4/5](../OURS.md#ourserror-clarity) |  | 0 |
-| Phone layout | ahead | [present 4/5](../OURS.md#oursphone-layout) | [ponggame-org.phone-layout](../rivals/PONGGAME_ORG.md#ponggame-orgphone-layout) 2/5 | 2 |
-| Desktop use of space | unmatched | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
-| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 1 |
-| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [poki.ad-interruption](../rivals/POKI.md#pokiad-interruption) 3/5 | 3 |
-| Paid plan | unmatched | [present 3/5](../OURS.md#ourspaid-tier) |  | 0 |
-| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 0 |
-| Direct manipulation | unmatched | [present 4/5](../OURS.md#oursboard-direct-manipulationpong) |  | 0 |
-| Legal move guidance | unmatched | [partial 3/5](../OURS.md#ourslegal-move-guidancepong) |  | 0 |
-| Slip prevention | unmatched | [partial](../OURS.md#oursmove-confirmationpong) |  | 0 |
-| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackpong) | [ponggame-org.motion-and-feedback](../rivals/PONGGAME_ORG.md#ponggame-orgmotion-and-feedback) 2/5 | 2 |
-| Rule variants | level | [present 4/5](../OURS.md#oursrule-variantspong) | [ponggame-org.rule-variants.pong](../rivals/PONGGAME_ORG.md#ponggame-orgrule-variantspong) 4/5 | 2 |
-| More than two players | unknown | [absent](../OURS.md#oursplayer-countspong) |  | 0 |
-| Live responsiveness | unrated | [present](../OURS.md#oursrealtime-responsivenesspong) | [mitxela-pong.realtime-responsiveness.pong](../rivals/MITXELA_PONG.md#mitxela-pongrealtime-responsivenesspong) | 1 |
-| Touch, key and pointer control | ahead | [present 4/5](../OURS.md#oursarcade-controlspong) | [ponggame-org.arcade-controls.pong](../rivals/PONGGAME_ORG.md#ponggame-orgarcade-controlspong) 3/5 | 2 |
-| Power-ups and arenas | unmatched | [present 4/5](../OURS.md#oursarcade-power-upspong) |  | 1 |
+| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [crazygames.streaks](../rivals/CRAZYGAMES.md#crazygamesstreaks) 2/5 | 1 |
+| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 2 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [ping-pong-fury.board-appearance](../rivals/PING_PONG_FURY.md#ping-pong-furyboard-appearance) | 2 |
+| Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 3 |
+| Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [crazygames.dark-appearance](../rivals/CRAZYGAMES.md#crazygamesdark-appearance) 3/5 | 2 |
+| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
+| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
+| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [crazygames.turn-notifications](../rivals/CRAZYGAMES.md#crazygamesturn-notifications) | 2 |
+| Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [crazygames.keyboard-play](../rivals/CRAZYGAMES.md#crazygameskeyboard-play) | 3 |
+| Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 3 |
+| Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [ping-pong-fury.colour-independence](../rivals/PING_PONG_FURY.md#ping-pong-furycolour-independence) | 2 |
+| Reduced motion | unmatched | [present 4/5](../OURS.md#oursreduced-motion) |  | 2 |
+| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 4 |
+| Recovery after interruption | unrated | [present 4/5](../OURS.md#oursreconnect-recovery) | [crazygames.reconnect-recovery](../rivals/CRAZYGAMES.md#crazygamesreconnect-recovery) | 1 |
+| Perceived load speed | unrated | [present](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
+| Clear errors | ahead | [present 4/5](../OURS.md#ourserror-clarity) | [poki.error-clarity](../rivals/POKI.md#pokierror-clarity) 3/5 | 2 |
+| Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
+| Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [crazygames.wide-layout](../rivals/CRAZYGAMES.md#crazygameswide-layout) 3/5 | 3 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
+| Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [poki.ad-interruption](../rivals/POKI.md#pokiad-interruption) 3/5 | 4 |
+| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [crazygames.paid-tier](../rivals/CRAZYGAMES.md#crazygamespaid-tier) | 4 |
+| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 2 |
+| Direct manipulation | unrated | [present 4/5](../OURS.md#oursboard-direct-manipulationpong) | [two-player-games.board-direct-manipulation](../rivals/TWO_PLAYER_GAMES.md#two-player-gamesboard-direct-manipulation) | 2 |
+| Legal move guidance | unknown | [partial 3/5](../OURS.md#ourslegal-move-guidancepong) |  | 0 |
+| Slip prevention | unknown | [partial](../OURS.md#oursmove-confirmationpong) |  | 0 |
+| Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackpong) | [two-player-games.motion-and-feedback](../rivals/TWO_PLAYER_GAMES.md#two-player-gamesmotion-and-feedback) | 2 |
+| Rule variants | ahead | [present 4/5](../OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](../rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
+| More than two players | missing | [absent](../OURS.md#oursplayer-countspong) | [crazygames.player-counts](../rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
+| Live responsiveness | unrated | [present](../OURS.md#oursrealtime-responsivenesspong) | [ping-pong-fury.realtime-responsiveness.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyrealtime-responsivenesspong) | 4 |
+| Touch, key and pointer control | ahead | [present 4/5](../OURS.md#oursarcade-controlspong) | [poki.arcade-controls.pong](../rivals/POKI.md#pokiarcade-controlspong) 3/5 | 4 |
+| Power-ups and arenas | unrated | [present 4/5](../OURS.md#oursarcade-power-upspong) | [crazygames.arcade-power-ups.pong](../rivals/CRAZYGAMES.md#crazygamesarcade-power-upspong) | 4 |
 
 ## Flows
 
-- [mitxela-pong.flow.host](../rivals/MITXELA_PONG.md#mitxela-pongflowhost) Host and share an ID (2 steps)
 - [poki.flow.find-pong](../rivals/POKI.md#pokiflowfind-pong) Look for a Pong game (1 steps)
-- [ponggame-org.flow.cpu-match](../rivals/PONGGAME_ORG.md#ponggame-orgflowcpu-match) Play the computer to the end (4 steps)
-- [ponggame-org.flow.phone-match](../rivals/PONGGAME_ORG.md#ponggame-orgflowphone-match) Start a match on a phone (2 steps)
+- [ping-pong-fury.flow.arena-match](../rivals/PING_PONG_FURY.md#ping-pong-furyflowarena-match) Enter an arena match (5 steps)

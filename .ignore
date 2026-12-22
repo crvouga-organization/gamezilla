@@ -7,7 +7,6 @@ bun.lock
 *.log
 coverage/
 vendor/
-docs/ui-inspo/
 docs/competitive-intelligence/
 libs/competitive-intelligence-harness-ts/knowledge/
 docs/audits/bdd/evidence/

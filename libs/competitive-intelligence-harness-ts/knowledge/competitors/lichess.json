@@ -14,8 +14,6 @@
     "reason": "The strongest free chess product and the benchmark for speed and guest access."
   },
   "access": {
-    "images": "repository",
-    "imageReason": "The interface is published under the AGPL, so captures may be kept here with attribution.",
     "automation": "manual-only",
     "note": "The site answers automated browsers with a challenge page. Its published source code and store listings are studied instead."
   },
@@ -35,10 +33,30 @@
   ],
   "evidence": [
     {
-      "id": "lichess.src.pools",
-      "title": "Quick pairing pool list",
-      "description": "Defines eleven fixed pools from 1+0 to 30+20, each with its own pairing wave interval (12 to 60 seconds) and player threshold.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/PoolList.scala",
+      "id": "lichess.doc.store",
+      "title": "App Store listing",
+      "description": "States the app is free with no ads, tracking or paywalls, lists play, puzzles, analysis, studies, broadcasts and over-the-board features, and 55 languages; rating 4.1 from about 980 ratings.",
+      "url": "https://apps.apple.com/us/app/lichess/id1662361230",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Store listing text written by the publisher; nothing was installed or used."
+      ]
+    },
+    {
+      "id": "lichess.src.a11y-strings",
+      "title": "Interface strings",
+      "description": "Includes enable and disable blind mode, conditional premoves, computer analysis, accuracy and practice with computer labels.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/site.xml",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -55,30 +73,10 @@
       ]
     },
     {
-      "id": "lichess.src.pool-buttons",
-      "title": "Quick pairing grid",
-      "description": "Renders one focusable tile per pool showing time and speed name plus a Custom tile; the active tile shows a spinner or rating range and the others fade.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/pools.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.lobby-ctrl",
-      "title": "Lobby controller",
-      "description": "A signed-out click on a pool tile posts an open seek and switches to the lobby tab; a signed-in click enters the pool and a second click or Escape leaves it. A #pool/ address fragment starts pairing directly.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/ctrl.ts",
+      "id": "lichess.src.analyse-advice",
+      "title": "Move judgement thresholds",
+      "description": "Server analysis labels a move inaccuracy, mistake or blunder when winning chances drop by 0.1, 0.2 or 0.3.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tree/src/main/Advice.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -115,10 +113,10 @@
       ]
     },
     {
-      "id": "lichess.src.lobby-table",
-      "title": "Lobby start buttons",
-      "description": "Offers create lobby game, challenge a friend and play against computer, with live player and game counts; buttons disable during an ongoing real-time game.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/table.ts",
+      "id": "lichess.src.arena-strings",
+      "title": "Arena scoring rules",
+      "description": "In-product help: win 2, draw 1, loss 0; after two wins points double until a non-win; berserk halves the clock and adds a point to a win; continuous pairing until the event timer ends.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/arena.xml",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -135,210 +133,10 @@
       ]
     },
     {
-      "id": "lichess.src.lobby-tabs",
-      "title": "Lobby tabs",
-      "description": "Tabs for quick pairing, lobby, correspondence and, when games are ongoing, a now-playing tab with a your-turn badge.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/tabs.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.lobby-chart",
-      "title": "Lobby seek chart",
-      "description": "Plots open seeks as clickable icons positioned by clock length and rating, separately marking rated and casual.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/realTime/chart.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.setup-ctrl",
-      "title": "Game setup controller",
-      "description": "Remembers the last variant, time, colour, rated mode, rating range and computer level per game type in local storage; signed-out, unlimited and custom-position games cannot be rated.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/setupCtrl.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.time-control",
-      "title": "Time control sliders",
-      "description": "Three time modes: unlimited, real time with minutes from fractions up to 180 and increment up to 180 seconds, and correspondence with 1, 2, 3, 5, 7, 10 or 14 days per move.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/setup/timeControl.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.levels",
-      "title": "Computer level buttons",
-      "description": "The web computer setup is a row of eight numbered strength buttons with no names or personas.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/levelButtons.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.fishnet-player",
-      "title": "Server computer move",
-      "description": "Computer moves try an opening book first, then queue engine work; levels below 3 are raised to 3 when the initial clock is under a minute.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetPlayer.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.setup-controller",
-      "title": "Game creation endpoints",
-      "description": "Computer, friend and lobby setups accept signed-out players; a friend challenge is bound to a browser session and anonymous players cannot create correspondence seeks.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Setup.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.limiters",
-      "title": "Rate limits",
-      "description": "Signed-out lobby seeks are limited to 8 a minute and 300 a day per address, setup posts to 5 a minute.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/Limiters.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.challenge-ui",
-      "title": "Challenge waiting page",
-      "description": "Shows variant, clock and colour, a copyable link, a QR code, recent challengers and a username search when signed in, a reusable challenge URL, and accepted, declined or cancelled states.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/challenge/src/main/ui/ChallengeUi.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.challenge-accept",
-      "title": "Challenge acceptance",
-      "description": "Accepting is open to signed-out visitors, who get an anonymous game cookie; a second acceptance is refused as already accepted.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Challenge.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.premove",
-      "title": "Premove legality filter",
-      "description": "Premove targets are restricted to squares that could become legal after some opponent reply, with variant-specific loosening.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/premove.ts",
+      "id": "lichess.src.blind",
+      "title": "Blind mode board commands",
+      "description": "Screen reader users type commands to locate a piece type, scan a rank or file, or jump focus to a square on a button-based board.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/nvui/command.ts",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -375,10 +173,10 @@
       ]
     },
     {
-      "id": "lichess.src.ground",
-      "title": "Board setup in a game",
-      "description": "Wires player preferences into the board: coordinates, highlights, destinations, rook castling, animation duration, premove and a resize handle.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ground.ts",
+      "id": "lichess.src.challenge-accept",
+      "title": "Challenge acceptance",
+      "description": "Accepting is open to signed-out visitors, who get an anonymous game cookie; a second acceptance is refused as already accepted.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Challenge.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -395,10 +193,10 @@
       ]
     },
     {
-      "id": "lichess.src.round-ctrl",
-      "title": "Game controller",
-      "description": "Implements optional move confirmation with yes and cancel, Enter and Escape keys, resign confirmation, a leave-page warning during live games and a screen wake lock.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts",
+      "id": "lichess.src.challenge-ui",
+      "title": "Challenge waiting page",
+      "description": "Shows variant, clock and colour, a copyable link, a QR code, recent challengers and a username search when signed in, a reusable challenge URL, and accepted, declined or cancelled states.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/challenge/src/main/ui/ChallengeUi.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -415,30 +213,10 @@
       ]
     },
     {
-      "id": "lichess.src.pref",
-      "title": "Player preference model",
-      "description": "Lists options for auto-queen, move confirmation per speed (default correspondence only), takeback and add-time permission, auto draw claim, zen mode, piece animation and coordinates.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.pref-strings",
-      "title": "Preference labels",
-      "description": "Names the preference page sections including display, chess clock, game behaviour, privacy and per-category bell, push, web and device notifications and a daily correspondence email.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/preferences.xml",
+      "id": "lichess.src.chat",
+      "title": "Chat pipeline",
+      "description": "Lines are link checked, spam lines dropped from storage, public and private text analysed by an automatic language filter, and lines from flagged accounts marked as troll.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/chat/src/main/ChatApi.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -455,110 +233,10 @@
       ]
     },
     {
-      "id": "lichess.src.keyboard-submit",
-      "title": "Keyboard move input",
-      "description": "A text field accepts algebraic, coordinate or numeric notation, plays as soon as the text is unambiguous and accepts words such as resign.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/keyboardMove/src/keyboardSubmit.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.keyboard-strings",
-      "title": "Keyboard command help",
-      "description": "The in-product help covers castling, draw offers, reading clocks and opponent name, and premoving by typing.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/keyboardMove.xml",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.round-keys",
-      "title": "Game keyboard shortcuts",
-      "description": "Arrows and j/k step through moves, f flips the board, z toggles zen mode and ? shows help.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/keyboard.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.round-buttons",
-      "title": "Game action buttons",
-      "description": "Resign and draw show inline confirm and cancel; an opponent who left produces a countdown, then claim victory or call a draw; a rematch is disabled if the opponent left a timed or signed-out game, else becomes a new challenge.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.game-rules",
-      "title": "Abort, resign and claim rules",
-      "description": "A game can be aborted before two plies and resigned after; victory can be claimed only in timed non-computer games outside Swiss once both sides have moved.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/game/Game.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.drawer",
-      "title": "Draw offers",
-      "description": "Draws by offer or threefold repetition, automatic claim by preference (never, under 30 seconds, always), and a draw scored directly when the offering side cannot lose.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Drawer.scala",
+      "id": "lichess.src.daily",
+      "title": "Daily puzzle selection",
+      "description": "A new daily puzzle is chosen after 24 hours from unused high-play puzzles ranked by plays times votes, excluding one-movers.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/DailyPuzzle.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -595,90 +273,10 @@
       ]
     },
     {
-      "id": "lichess.src.takeback",
-      "title": "Takeback offers",
-      "description": "Takebacks are offers the opponent accepts; after a decline the next offer waits declines squared times ten seconds, capped at ten declines.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Takebacker.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.moretimer",
-      "title": "Give more time",
-      "description": "A player can add between 5 and 60 seconds to the opponent clock, subject to preference.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Moretimer.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.gone-timeout",
-      "title": "Disconnect timeouts",
-      "description": "Claim delay is 30 seconds scaled by speed (classical x10, rapid x4, blitz x2), shortened for anonymous or materially behind leavers, 10 seconds after a deliberate leave and 30 days without a clock.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundSocket.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.round-actor",
-      "title": "Disconnect countdown",
-      "description": "Per-player offline time is weighted by leaving history; the opponent receives a countdown and then the claim options.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundAsyncActor.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.playban",
-      "title": "Play ban length",
-      "description": "Temporary play bans start at 10 minutes, grow for repeat offences and new accounts, and cap at three days.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/playban/src/main/model.scala",
+      "id": "lichess.src.drawer",
+      "title": "Draw offers",
+      "description": "Draws by offer or threefold repetition, automatic claim by preference (never, under 30 seconds, always), and a draw scored directly when the offering side cannot lose.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Drawer.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -735,366 +333,6 @@
       ]
     },
     {
-      "id": "lichess.src.arena-strings",
-      "title": "Arena scoring rules",
-      "description": "In-product help: win 2, draw 1, loss 0; after two wins points double until a non-win; berserk halves the clock and adds a point to a win; continuous pairing until the event timer ends.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/arena.xml",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.swiss-strings",
-      "title": "Swiss rules help",
-      "description": "Swiss events give every player the same number of rounds, never repeat pairings, award byes and break ties by Sonneborn-Berger.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/swiss.xml",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.team-strings",
-      "title": "Team battle labels",
-      "description": "Team battles score each player for their chosen team.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/team.xml",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.socket",
-      "title": "Client socket",
-      "description": "Pings every 2.5 seconds, reconnects on missed pong, shows a reconnecting banner, queues and re-sends unacknowledged messages and reloads on version resync.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/socket.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.service-worker",
-      "title": "Web service worker",
-      "description": "The only web service worker handles push notifications and click-through routing to games, challenges, messages and studies; it caches nothing for offline use.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/serviceWorker/src/serviceWorker.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": null,
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.puzzle-difficulty",
-      "title": "Puzzle difficulty steps",
-      "description": "Five difficulty choices offset the target rating by -600, -300, 0, +300 or +600.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleDifficulty.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.puzzle-themes",
-      "title": "Puzzle themes",
-      "description": "Declares 69 named themes, each with a description, covering tactical motifs, mate patterns, phases and lengths.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleTheme.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.puzzle-feedback",
-      "title": "Puzzle help buttons",
-      "description": "While solving, the player can ask for a hint (highlighting the piece to move) or view the solution; streak adds a one-time skip.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/feedback.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.puzzle-ctrl",
-      "title": "Puzzle controller",
-      "description": "Using a hint is tracked so the round is no longer rated; the hint selects the source square only.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/ctrl.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.puzzle-after",
-      "title": "Puzzle finished panel",
-      "description": "After solving, asks for an up or down vote unless auto-next is on.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/after.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.daily",
-      "title": "Daily puzzle selection",
-      "description": "A new daily puzzle is chosen after 24 hours from unused high-play puzzles ranked by plays times votes, excluding one-movers.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/DailyPuzzle.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.streak",
-      "title": "Puzzle streak state",
-      "description": "An ordered list of puzzles kept in local storage for signed-out players too; one failure ends the run and one skip is allowed.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/streak.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.storm",
-      "title": "Puzzle Storm rules",
-      "description": "Three-minute clock, ten-second penalty for a wrong move, and combo bonuses of 3, 5, 7 and 10 seconds at 5, 12, 20 and 30 correct moves.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/storm/src/config.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.racer",
-      "title": "Puzzle Racer rules",
-      "description": "A 90-second race for up to ten players with a countdown before start.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/racer/src/main/RacerRace.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.racer-ctrl",
-      "title": "Racer skip",
-      "description": "Each racer gets a single skip once the clock runs.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/racer/src/ctrl.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.analyse-advice",
-      "title": "Move judgement thresholds",
-      "description": "Server analysis labels a move inaccuracy, mistake or blunder when winning chances drop by 0.1, 0.2 or 0.3.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tree/src/main/Advice.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.fishnet-limit",
-      "title": "Analysis request limits",
-      "description": "Server analysis requests are capped per day (40, reduced for heavy weekly users) and per week.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetLimiter.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.retro",
-      "title": "Learn from your mistakes",
-      "description": "Walks the reviewer through their own faulty moves, asks them to find a better one on the board, and consults master games for opening positions.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/retrospect/retroCtrl.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
       "id": "lichess.src.explorer",
       "title": "Opening explorer filters",
       "description": "Databases for masters, all site games and one player, filtered by speed, rating bucket (400 to 2500) and date range.",
@@ -1135,6 +373,46 @@
       ]
     },
     {
+      "id": "lichess.src.fishnet-limit",
+      "title": "Analysis request limits",
+      "description": "Server analysis requests are capped per day (40, reduced for heavy weekly users) and per week.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetLimiter.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.fishnet-player",
+      "title": "Server computer move",
+      "description": "Computer moves try an opening book first, then queue engine work; levels below 3 are raised to 3 when the initial clock is under a minute.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/fishnet/src/main/FishnetPlayer.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
       "id": "lichess.src.forecast",
       "title": "Conditional premoves",
       "description": "Correspondence players save up to 30 lines of up to 30 moves that play automatically when the opponent follows them.",
@@ -1155,10 +433,10 @@
       ]
     },
     {
-      "id": "lichess.src.study",
-      "title": "Study limits",
-      "description": "A study holds up to 64 chapters.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/study/src/main/Study.scala",
+      "id": "lichess.src.game-rules",
+      "title": "Abort, resign and claim rules",
+      "description": "A game can be aborted before two plies and resigned after; victory can be claimed only in timed non-computer games outside Swiss once both sides have moved.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/game/Game.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1175,10 +453,10 @@
       ]
     },
     {
-      "id": "lichess.src.routes",
-      "title": "Import and export routes",
-      "description": "Exposes PGN import and bulk or single game export, animated GIF and PNG board export, FEN images and a blind mode toggle.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/conf/routes",
+      "id": "lichess.src.gone-timeout",
+      "title": "Disconnect timeouts",
+      "description": "Claim delay is 30 seconds scaled by speed (classical x10, rapid x4, blitz x2), shortened for anonymous or materially behind leavers, 10 seconds after a deliberate leave and 30 days without a clock.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundSocket.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1195,10 +473,10 @@
       ]
     },
     {
-      "id": "lichess.src.tv",
-      "title": "TV channels",
-      "description": "Sixteen auto-selected live channels by speed, variant, bots and computer games.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/Tv.scala",
+      "id": "lichess.src.ground",
+      "title": "Board setup in a game",
+      "description": "Wires player preferences into the board: coordinates, highlights, destinations, rook castling, animation duration, premove and a resize handle.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ground.ts",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1215,10 +493,10 @@
       ]
     },
     {
-      "id": "lichess.src.pieces",
-      "title": "Piece sets",
-      "description": "Forty-three 2D piece sets, including letter, shapes and disguised sets, plus eleven 3D sets.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/PieceSet.scala",
+      "id": "lichess.src.keyboard-strings",
+      "title": "Keyboard command help",
+      "description": "The in-product help covers castling, draw offers, reading clocks and opponent name, and premoving by typing.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/keyboardMove.xml",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1235,30 +513,10 @@
       ]
     },
     {
-      "id": "lichess.src.themes",
-      "title": "Board themes",
-      "description": "Twenty-six 2D board themes and nineteen 3D boards.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Theme.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.sounds",
-      "title": "Sound sets",
-      "description": "Twelve sound options including silent, spoken move announcements and a musical set.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/SoundSet.scala",
+      "id": "lichess.src.keyboard-submit",
+      "title": "Keyboard move input",
+      "description": "A text field accepts algebraic, coordinate or numeric notation, plays as soon as the text is unambiguous and accepts words such as resign.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/keyboardMove/src/keyboardSubmit.ts",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1295,126 +553,6 @@
       ]
     },
     {
-      "id": "lichess.src.blind",
-      "title": "Blind mode board commands",
-      "description": "Screen reader users type commands to locate a piece type, scan a rank or file, or jump focus to a square on a button-based board.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/nvui/command.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.a11y-strings",
-      "title": "Interface strings",
-      "description": "Includes enable and disable blind mode, conditional premoves, computer analysis, accuracy and practice with computer labels.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/site.xml",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.zen",
-      "title": "Zen mode",
-      "description": "Toggling adds a zen class to the page and saves the choice to the server.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/view/zen.ts",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": "chess",
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.chat",
-      "title": "Chat pipeline",
-      "description": "Lines are link checked, spam lines dropped from storage, public and private text analysed by an automatic language filter, and lines from flagged accounts marked as troll.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/chat/src/main/ChatApi.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": null,
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.report",
-      "title": "Report reasons",
-      "description": "Reports cover cheating, stalling, boosting, abuse, violence, harassment, self-harm, hate, spam, username and other.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/report/src/main/Reason.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": null,
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
-      "id": "lichess.src.relation",
-      "title": "Follow and block",
-      "description": "Players can follow, with a capped list, and block other accounts.",
-      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/relation/src/main/RelationApi.scala",
-      "capturedAt": "2026-12-21",
-      "platform": "document",
-      "viewport": null,
-      "auth": "anonymous",
-      "role": "player",
-      "screen": null,
-      "game": null,
-      "method": "source-code",
-      "manifestStep": null,
-      "landmarks": [],
-      "image": null,
-      "limitations": [
-        "Read from published source at one commit; the running product was not used and server configuration may differ."
-      ]
-    },
-    {
       "id": "lichess.src.learn",
       "title": "Learn chess stages",
       "description": "Interactive board stages teach piece movement, captures, check, mate and special rules.",
@@ -1435,10 +573,130 @@
       ]
     },
     {
-      "id": "lichess.src.mobile-matrix",
-      "title": "Mobile quick pairing matrix",
-      "description": "Home shows a three-column grid of pool presets that open a game screen in one tap, disabled when offline and replaced by a play-ban message when banned.",
-      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/play/quick_game_matrix.dart",
+      "id": "lichess.src.levels",
+      "title": "Computer level buttons",
+      "description": "The web computer setup is a row of eight numbered strength buttons with no names or personas.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/levelButtons.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.limiters",
+      "title": "Rate limits",
+      "description": "Signed-out lobby seeks are limited to 8 a minute and 300 a day per address, setup posts to 5 a minute.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/Limiters.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.lobby-chart",
+      "title": "Lobby seek chart",
+      "description": "Plots open seeks as clickable icons positioned by clock length and rating, separately marking rated and casual.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/realTime/chart.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.lobby-ctrl",
+      "title": "Lobby controller",
+      "description": "A signed-out click on a pool tile posts an open seek and switches to the lobby tab; a signed-in click enters the pool and a second click or Escape leaves it. A #pool/ address fragment starts pairing directly.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/ctrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.lobby-table",
+      "title": "Lobby start buttons",
+      "description": "Offers create lobby game, challenge a friend and play against computer, with live player and game counts; buttons disable during an ongoing real-time game.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/table.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.lobby-tabs",
+      "title": "Lobby tabs",
+      "description": "Tabs for quick pairing, lobby, correspondence and, when games are ongoing, a now-playing tab with a your-turn badge.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/tabs.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-home",
+      "title": "Mobile home",
+      "description": "Home previews up to five ongoing games and keeps offline correspondence and recent games.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/home/home_tab_screen.dart",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1459,6 +717,26 @@
       "title": "Mobile offline opponents",
       "description": "Offline play offers twelve Stockfish levels (default 4) and human-like neural opponents by rating band.",
       "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/model/engine/opponent_level.dart",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-matrix",
+      "title": "Mobile quick pairing matrix",
+      "description": "Home shows a three-column grid of pool presets that open a game screen in one tap, disabled when offline and replaced by a play-ban message when banned.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/play/quick_game_matrix.dart",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1535,10 +813,10 @@
       ]
     },
     {
-      "id": "lichess.src.mobile-home",
-      "title": "Mobile home",
-      "description": "Home previews up to five ongoing games and keeps offline correspondence and recent games.",
-      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/home/home_tab_screen.dart",
+      "id": "lichess.src.moretimer",
+      "title": "Give more time",
+      "description": "A player can add between 5 and 60 seconds to the opponent clock, subject to preference.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Moretimer.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1555,10 +833,10 @@
       ]
     },
     {
-      "id": "lichess.doc.store",
-      "title": "App Store listing",
-      "description": "States the app is free with no ads, tracking or paywalls, lists play, puzzles, analysis, studies, broadcasts and over-the-board features, and 55 languages; rating 4.1 from about 980 ratings.",
-      "url": "https://apps.apple.com/us/app/lichess/id1662361230",
+      "id": "lichess.src.pieces",
+      "title": "Piece sets",
+      "description": "Forty-three 2D piece sets, including letter, shapes and disguised sets, plus eleven 3D sets.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/PieceSet.scala",
       "capturedAt": "2026-12-21",
       "platform": "document",
       "viewport": null,
@@ -1566,12 +844,1748 @@
       "role": "player",
       "screen": null,
       "game": "chess",
-      "method": "public-document",
+      "method": "source-code",
       "manifestStep": null,
       "landmarks": [],
       "image": null,
       "limitations": [
-        "Store listing text written by the publisher; nothing was installed or used."
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.playban",
+      "title": "Play ban length",
+      "description": "Temporary play bans start at 10 minutes, grow for repeat offences and new accounts, and cap at three days.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/playban/src/main/model.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pool-buttons",
+      "title": "Quick pairing grid",
+      "description": "Renders one focusable tile per pool showing time and speed name plus a Custom tile; the active tile shows a spinner or rating range and the others fade.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/pools.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pools",
+      "title": "Quick pairing pool list",
+      "description": "Defines eleven fixed pools from 1+0 to 30+20, each with its own pairing wave interval (12 to 60 seconds) and player threshold.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/PoolList.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pref",
+      "title": "Player preference model",
+      "description": "Lists options for auto-queen, move confirmation per speed (default correspondence only), takeback and add-time permission, auto draw claim, zen mode, piece animation and coordinates.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pref-strings",
+      "title": "Preference labels",
+      "description": "Names the preference page sections including display, chess clock, game behaviour, privacy and per-category bell, push, web and device notifications and a daily correspondence email.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/preferences.xml",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.premove",
+      "title": "Premove legality filter",
+      "description": "Premove targets are restricted to squares that could become legal after some opponent reply, with variant-specific loosening.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/premove.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.puzzle-after",
+      "title": "Puzzle finished panel",
+      "description": "After solving, asks for an up or down vote unless auto-next is on.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/after.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.puzzle-ctrl",
+      "title": "Puzzle controller",
+      "description": "Using a hint is tracked so the round is no longer rated; the hint selects the source square only.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/ctrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.puzzle-difficulty",
+      "title": "Puzzle difficulty steps",
+      "description": "Five difficulty choices offset the target rating by -600, -300, 0, +300 or +600.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleDifficulty.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.puzzle-feedback",
+      "title": "Puzzle help buttons",
+      "description": "While solving, the player can ask for a hint (highlighting the piece to move) or view the solution; streak adds a one-time skip.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/view/feedback.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.puzzle-themes",
+      "title": "Puzzle themes",
+      "description": "Declares 69 named themes, each with a description, covering tactical motifs, mate patterns, phases and lengths.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/puzzle/src/main/PuzzleTheme.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.racer",
+      "title": "Puzzle Racer rules",
+      "description": "A 90-second race for up to ten players with a countdown before start.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/racer/src/main/RacerRace.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.racer-ctrl",
+      "title": "Racer skip",
+      "description": "Each racer gets a single skip once the clock runs.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/racer/src/ctrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.relation",
+      "title": "Follow and block",
+      "description": "Players can follow, with a capped list, and block other accounts.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/relation/src/main/RelationApi.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.report",
+      "title": "Report reasons",
+      "description": "Reports cover cheating, stalling, boosting, abuse, violence, harassment, self-harm, hate, spam, username and other.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/report/src/main/Reason.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.retro",
+      "title": "Learn from your mistakes",
+      "description": "Walks the reviewer through their own faulty moves, asks them to find a better one on the board, and consults master games for opening positions.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/retrospect/retroCtrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-actor",
+      "title": "Disconnect countdown",
+      "description": "Per-player offline time is weighted by leaving history; the opponent receives a countdown and then the claim options.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/RoundAsyncActor.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-buttons",
+      "title": "Game action buttons",
+      "description": "Resign and draw show inline confirm and cancel; an opponent who left produces a countdown, then claim victory or call a draw; a rematch is disabled if the opponent left a timed or signed-out game, else becomes a new challenge.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-ctrl",
+      "title": "Game controller",
+      "description": "Implements optional move confirmation with yes and cancel, Enter and Escape keys, resign confirmation, a leave-page warning during live games and a screen wake lock.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-keys",
+      "title": "Game keyboard shortcuts",
+      "description": "Arrows and j/k step through moves, f flips the board, z toggles zen mode and ? shows help.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/keyboard.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.routes",
+      "title": "Import and export routes",
+      "description": "Exposes PGN import and bulk or single game export, animated GIF and PNG board export, FEN images and a blind mode toggle.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/conf/routes",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.service-worker",
+      "title": "Web service worker",
+      "description": "The only web service worker handles push notifications and click-through routing to games, challenges, messages and studies; it caches nothing for offline use.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/serviceWorker/src/serviceWorker.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.setup-controller",
+      "title": "Game creation endpoints",
+      "description": "Computer, friend and lobby setups accept signed-out players; a friend challenge is bound to a browser session and anonymous players cannot create correspondence seeks.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Setup.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.setup-ctrl",
+      "title": "Game setup controller",
+      "description": "Remembers the last variant, time, colour, rated mode, rating range and computer level per game type in local storage; signed-out, unlimited and custom-position games cannot be rated.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/setupCtrl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.socket",
+      "title": "Client socket",
+      "description": "Pings every 2.5 seconds, reconnects on missed pong, shows a reconnecting banner, queues and re-sends unacknowledged messages and reloads on version resync.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/socket.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.sounds",
+      "title": "Sound sets",
+      "description": "Twelve sound options including silent, spoken move announcements and a musical set.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/SoundSet.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.storm",
+      "title": "Puzzle Storm rules",
+      "description": "Three-minute clock, ten-second penalty for a wrong move, and combo bonuses of 3, 5, 7 and 10 seconds at 5, 12, 20 and 30 correct moves.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/storm/src/config.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.streak",
+      "title": "Puzzle streak state",
+      "description": "An ordered list of puzzles kept in local storage for signed-out players too; one failure ends the run and one skip is allowed.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/puzzle/src/streak.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.study",
+      "title": "Study limits",
+      "description": "A study holds up to 64 chapters.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/study/src/main/Study.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.swiss-strings",
+      "title": "Swiss rules help",
+      "description": "Swiss events give every player the same number of rounds, never repeat pairings, award byes and break ties by Sonneborn-Berger.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/swiss.xml",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.takeback",
+      "title": "Takeback offers",
+      "description": "Takebacks are offers the opponent accepts; after a decline the next offer waits declines squared times ten seconds, capped at ten declines.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/round/src/main/Takebacker.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.team-strings",
+      "title": "Team battle labels",
+      "description": "Team battles score each player for their chosen team.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/team.xml",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.themes",
+      "title": "Board themes",
+      "description": "Twenty-six 2D board themes and nineteen 3D boards.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Theme.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.time-control",
+      "title": "Time control sliders",
+      "description": "Three time modes: unlimited, real time with minutes from fractions up to 180 and increment up to 180 seconds, and correspondence with 1, 2, 3, 5, 7, 10 or 14 days per move.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/setup/timeControl.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.tv",
+      "title": "TV channels",
+      "description": "Sixteen auto-selected live channels by speed, variant, bots and computer games.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/Tv.scala",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.zen",
+      "title": "Zen mode",
+      "description": "Toggling adds a zen class to the page and saves the choice to the server.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lib/src/view/zen.ts",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-1",
+      "title": "Lichess, store screenshot 1",
+      "description": "App home for a signed-in member: rating tiles per time control with recent change, two games in play as swipeable boards with the time left, open arenas, a floating play button and a five-tab bar.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-219078bc18bd00c0.webp",
+        "sha256": "219078bc18bd00c0a6de362f01e9ce5613861bfa85023a34ef578efea2479fe2",
+        "dhash": "12a9aa9ab2b2c656"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-2",
+      "title": "Lichess, store screenshot 2",
+      "description": "Puzzle hub: rows for themes, streak and the three minute storm mode above board previews for the puzzle of the day, a healthy mix and single themes, each stating the side to play. Statistics and history icons sit at the top.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-0df387174d42c3bd.webp",
+        "sha256": "0df387174d42c3bd1085593ee80d13b0370472b4d9a91baa72bc1ecfc3b38236",
+        "dhash": "16e0e080c0c0c0c4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-3",
+      "title": "Lichess, store screenshot 3",
+      "description": "Watch tab: a carousel of live event broadcasts, a list of live games by category with the leading player, and live streamers with their language.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "watch",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-bcc318abc83a1ede.webp",
+        "sha256": "bcc318abc83a1edea370eebc877830d1f53f24fbcc729c94e5910b8b1598d540",
+        "dhash": "96b8a8808ec08694"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-4",
+      "title": "Lichess, store screenshot 4",
+      "description": "A broadcast round shown as a two-column grid of small live boards with flags, titles, results or remaining time and a thin evaluation bar, under overview, boards and players tabs.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "watch",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-a2ccb9d8d1cd3ed3.webp",
+        "sha256": "a2ccb9d8d1cd3ed3630bb7f1cf1fe508cdc61ce9e4809857cdfb4a1b72992f49",
+        "dhash": "968aca8c8a8ccac8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-5",
+      "title": "Lichess, store screenshot 5",
+      "description": "Learn tab: coordinate training first, then popular shared studies with likes, author and age, and links to own and favourite studies. No beginner course is visible here.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-77f057eb76dca230.webp",
+        "sha256": "77f057eb76dca23008cd3f941246bb286d2c2448fe39c555973e0886f48158b3",
+        "dhash": "1690e0e0c0a01054"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-6",
+      "title": "Lichess, store screenshot 6",
+      "description": "Opening explorer: the board, the opening name, and a table of moves with game counts, shares and a white, draw and black result bar. The bottom row switches database, flips the board and steps moves.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-dff7c2ea11d1e477.webp",
+        "sha256": "dff7c2ea11d1e477b4520488cd222ce96a812754f9f39c4ba5784174394ec5ac",
+        "dhash": "8a625a1aa5d858b8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-7",
+      "title": "Lichess, store screenshot 7",
+      "description": "Analysis board with an evaluation bar, two engine lines, best-move arrows, a blunder badge on the piece and a game graph divided into opening, middlegame and endgame.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-bfb70504fd58f97f.webp",
+        "sha256": "bfb70504fd58f97f6910ddfa1b913b2463db5852c6a2c9b1c846f1ef76ed0c32",
+        "dhash": "8260bd1ac3a5d682"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.store.1662361230.screen-8",
+      "title": "Lichess, store screenshot 8",
+      "description": "Analysis with cloud evaluation: two engine lines, an inaccuracy badge, a per-move evaluation column and a sentence naming the better move followed by its line.",
+      "url": "https://apps.apple.com/us/app/id1662361230",
+      "capturedAt": "2026-12-22T03:52:45Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "review",
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/lichess-b6c6937af14b3d9f.webp",
+        "sha256": "b6c6937af14b3d9f9f718c47a5e77d37f3cacda78a7a110a453832907b552a50",
+        "dhash": "84448cb4b3cd88e0"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "lichess.src.clinput",
+      "title": "Header search input",
+      "description": "Completes both menu destinations and usernames, friends first, and runs slash commands.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/site/src/clinput.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.top-nav",
+      "title": "Site menu",
+      "description": "Lists the menu sections play, puzzles, learn, watch, community and tools with their entries.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/TopNav.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.variant-picker",
+      "title": "Variant picker",
+      "description": "A menu of variants inside the game setup dialog, replaced by a plain select in blind mode.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/lobby/src/view/setup/components/variantPicker.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.timeline",
+      "title": "Timeline events",
+      "description": "Defines the feed event types and who receives them.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/core/src/main/timeline.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.friends-box",
+      "title": "Online friends box",
+      "description": "Keeps a live list of online followed players, each with a playing flag.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/site/src/friends.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.practice",
+      "title": "Practice curriculum",
+      "description": "Defines five sections of interactive practice studies from checkmates to rook endgames.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/practice/src/main/PracticeSections.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.practice-computer",
+      "title": "Practice with computer",
+      "description": "Shows a verdict on each move, the better move and a hint while playing from an analysis position.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/practice/practiceView.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.gamebook",
+      "title": "Interactive lesson editor",
+      "description": "Guides a study author through writing prompts, hints and replies to wrong moves.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/analyse/src/study/gamebook/gamebookEdit.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.patron-strings",
+      "title": "Donation page strings",
+      "description": "States free chess without adverts or subscriptions and describes voluntary patron support.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/patron.xml",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.signin",
+      "title": "Sign-in and sign-up pages",
+      "description": "Username or email with password, a second factor code step, sign-in by email link, and the sign-up form.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/AuthUi.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.perf-stat",
+      "title": "Statistics page per rating",
+      "description": "Rating chart, percentile, counts, highs and lows, streaks and best results for one rating.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/perfStat/src/main/PerfStatUi.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.insight-metrics",
+      "title": "Insight metrics",
+      "description": "The measures a member can chart, from accuracy and move time to opponent rating and tactical awareness.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/insight/src/main/InsightMetric.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.activity",
+      "title": "Activity on a profile",
+      "description": "Day by day entries for games, puzzles, practice, tournaments, studies and follows.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/activity/src/main/ActivityUi.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.profile-info",
+      "title": "What a profile gathers",
+      "description": "Trophies, ranks, rating chart, counts of games, studies, simuls and posts, and teams.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/mashup/UserInfo.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.rankings",
+      "title": "Player ranking pages",
+      "description": "Online players, top ten lists, paged rankings and rating distribution.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/User.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.glicko",
+      "title": "Rating model",
+      "description": "Rating with uncertainty, starting value, limits and how certain a rating must be to rank.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/rating/src/main/Glicko.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.learn-storage",
+      "title": "Where lesson progress is kept",
+      "description": "Browser storage for guests, the server for members.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/learn/src/storage.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pref-model",
+      "title": "Stored preferences",
+      "description": "The settings kept against a member id.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pref/src/main/Pref.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.onboarding",
+      "title": "Welcome text for a new member",
+      "description": "First suggestions shown on a new profile page.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/translation/source/onboarding.xml",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.tv-ctrl",
+      "title": "TV pages",
+      "description": "Opens the television and games pages to signed-out visitors, serves each channel with the game, its players and earlier games, and has a flip option.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Tv.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.tv-ui",
+      "title": "TV page layout",
+      "description": "Places a channel list with the leading player and rating of each beside a full board, with recent featured games below. A second page shows many small boards of one channel.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/tv/src/main/TvUi.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-boot",
+      "title": "Spectator connection",
+      "description": "Connects a spectator to a watch address instead of a play address, reloads the page when its channel moves to another game and refreshes the side panel at the end.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/round.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.round-end",
+      "title": "End of a watched game",
+      "description": "Plays the result, redraws the board and, on a television page, reloads after ten seconds.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/ctrl.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.watcher",
+      "title": "Spectator page",
+      "description": "Builds the page for a watched game with players, a spectator chat room when chat is allowed, earlier results of the pair and the board.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/views/round/watcher.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.watcher-buttons",
+      "title": "Buttons for a spectator",
+      "description": "After a watched game the panel can offer the rematch, the tournament and the analysis board.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/round/src/view/button.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.layout",
+      "title": "Header buttons",
+      "description": "A signed-out visitor sees sign in, sign up and a gear for preferences; a member opens the same panel from the username.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/layout.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.dasher-links",
+      "title": "Quick settings menu",
+      "description": "Lists language, sound, theme, board and piece set as sub panels, with a zen switch during a game.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/links.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.dasher-board",
+      "title": "Board panel",
+      "description": "Switches between flat and 3D, previews a short list of boards with a control for all of them, and has sliders for size, brightness, contrast and hue plus a reset. Each choice applies at once and is then saved.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/board.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.dasher-piece",
+      "title": "Piece panel",
+      "description": "Shows each set as six pieces, previews a whole board on hover with a mouse, applies a set on click and reports a failed save.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/piece.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.dasher-theme",
+      "title": "Theme panel",
+      "description": "Offers the device, light or dark theme, corner roundness and an optional background picture from a gallery or address.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/theme.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.dasher-sound",
+      "title": "Sound panel",
+      "description": "Has a volume slider and a list of sound sets including spoken moves.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/ui/dasher/src/sound.ts",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pref-ctrl",
+      "title": "Saving a preference",
+      "description": "Stores a single change for a member and also writes it to the browser session, which covers visitors without an account.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Pref.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.auth-ui",
+      "title": "Sign-up pages",
+      "description": "The form asks for username, password and email with a strength meter, a reveal button and agreement boxes. Later pages cover checking the email, correcting it and confirming.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/web/src/main/ui/AuthUi.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.signup",
+      "title": "Sign-up decision",
+      "description": "Checks a bot test, rate limits, and the form, then requires a confirmed email in nearly every case before the account opens.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/security/src/main/Signup.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.auth-ctrl",
+      "title": "Sign-up requests",
+      "description": "Returns the form with errors, sends the visitor to the email page or signs the new member in and opens the own profile with a success notice.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/app/controllers/Auth.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.pool-match",
+      "title": "Pool pairing",
+      "description": "Pairs by the smallest rating difference under a ceiling, respects rating ranges and blocks, and loosens the limit for each wave missed.",
+      "url": "https://github.com/lichess-org/lila/blob/223de427ffbb8149f31ff91f90f9978897fce391/modules/pool/src/main/MatchMaking.scala",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-watch",
+      "title": "Mobile watch tab",
+      "description": "Stacks event broadcasts, a calendar, live channels with their leading player and live streamers, refreshes by pulling and explains when there is no connection.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/watch/watch_tab_screen.dart",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-tv",
+      "title": "Mobile TV screen",
+      "description": "Shows one channel on a board with buttons to flip it and step back and forward through the moves.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/watch/tv_screen.dart",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-theme",
+      "title": "Mobile theme settings",
+      "description": "Keeps a sample board fixed above the choices for background, board, pieces, coordinates and border, with colour sliders under advanced settings and a reset.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/settings/theme_settings_screen.dart",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
+      ]
+    },
+    {
+      "id": "lichess.src.mobile-board",
+      "title": "Mobile board settings",
+      "description": "Lists switches for coordinates, animation, legal squares, highlights, piece enlargement while dragging, clock position, touch feedback, move method and confirmation.",
+      "url": "https://github.com/lichess-org/mobile/blob/b10b320039d4501f7c63e20ce411860b96c3fa0a/lib/src/view/settings/board_settings_screen.dart",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "source-code",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Read from published source at one commit; the running product was not used and server configuration may differ."
       ]
     }
   ],
@@ -2700,6 +3714,351 @@
         "Read from source; behaviour was not performed in the running product."
       ],
       "history": []
+    },
+    {
+      "id": "lichess.global-search",
+      "feature": "global-search",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One header input completes menu destinations and usernames together, friends first, and accepts slash commands. Games, studies, forum posts and teams each have a separate search page instead of appearing in that box.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.clinput", "lichess.src.routes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.game-catalog.chess",
+      "feature": "game-catalog",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "There is no browsing screen for games: variants are picked from a menu inside the setup dialog, and a separate variant index page links to the rules of each.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.variant-picker", "lichess.src.routes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Members create or join teams with a leader review step or an entry code. Teams have a forum, subscribable updates, a leaders chat, members-only arenas and Swiss events, and team battles in which members score for their side.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.team-strings"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "A timeline collects events from followed players and teams: follows, forum and blog posts, tournament and simul joins, finished games, liked studies and new patrons. Each event names its audience, such as followers or a team.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.timeline"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked through the route table and site menu: teams, simuls, tournaments and shared studies exist, but nothing keeps a small group together across several casual games beyond pressing rematch.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.routes", "lichess.src.top-nav"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "A collapsible friends box on every page lists followed players who are online, updates as they come and go, and flags those in a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.friends-box"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked through the route table and the client package list: the only voice package turns speech into moves. No audio or video call between players was found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.routes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The app analysis board steps a finished game with arrow buttons and shows two engine lines, an evaluation bar, arrows for the best moves, mistake badges, and either a phase-divided evaluation graph or an annotated move list with a clock per move.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "lichess.store.1662361230.screen-7",
+        "lichess.store.1662361230.screen-8"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Each profile has a paged list of all finished games with named filters and a download address, and an advanced search page covers games across the site.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.routes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Learn is a fixed ladder of 18 board stages in four groups: pieces, fundamentals, intermediate and advanced. Practice adds five sections of interactive studies, from checkmate patterns through tactics to pawn and rook endgames.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.learn", "lichess.src.practice"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.in-game-assistant",
+      "feature": "in-game-assistant",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "No helper appears in normal games. From an analysis position, practice with computer judges each move, names the best alternative and offers a staged hint.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.practice-computer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.puzzle-creation.chess",
+      "feature": "puzzle-creation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Members cannot add to the rated puzzle pool, which is drawn from played games, but a study chapter can be an interactive lesson: the editor prompts the author for an opening comment, hints and replies to wrong moves.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.gamebook", "lichess.src.puzzle-themes"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "There is no paywall. The donation text promises free chess without adverts or subscriptions, and patron support buys a badge rather than features.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.patron-strings", "lichess.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "lichess.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Members sign in with a username or email and a password, with an optional six-digit app code, or ask for a link by email. Sign-up needs username, password and email, warns about a taken name and rates password strength. No third-party sign-in appears on these pages.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.signin"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Every rating has its own page with a rating chart, percentile, counts, average opponent, highs and lows, streaks and time played. A separate insights tool charts measures such as accuracy, move time, result and tactical awareness.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.perf-stat", "lichess.src.insight-metrics"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A profile gathers trophies, rankings, a rating chart, counts of games, studies, simuls and posts, and teams, with a day by day activity log covering games, puzzles, lessons and events.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.profile-info", "lichess.src.activity"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.streaks",
+      "feature": "streaks",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Statistics pages count winning, losing and playing streaks, and one puzzle mode is built on an unbroken run. No daily visit streak was found in the source read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.perf-stat", "lichess.src.streak"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Profiles can show trophies and rankings. No badge ladder, levels or points for ordinary play were found in the source read.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.profile-info"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A players page shows who is online, top tens per speed and variant, most active players and tournament winners; each rating has a longer paged ranking and a rating distribution, open without an account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.rankings"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.skill-rating",
+      "feature": "skill-rating",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Each speed, variant and the puzzles have a separate rating that starts at 1500 with an uncertainty value. Only sufficiently certain ratings rank, with a slightly stricter limit for variants.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.glicko", "lichess.src.perf-stat"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Guest lesson progress stays in browser storage. For a member the lesson page reads the server copy instead, and no step that merges the two was found in that code.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.learn-storage"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Members have board, sound, clock and privacy preferences stored against the account and lesson progress on the server, so both follow them between browsers. Guests keep theirs in one browser.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.pref-model", "lichess.src.learn-storage"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
+    },
+    {
+      "id": "lichess.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A new member finds a welcome text on their own profile page with links to lessons, puzzles, a computer game, opponents, friends, tournaments and settings, plus a hint about a child mode. No guided tour was found.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["lichess.src.onboarding"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Read in published source; not performed in the running product."
+      ],
+      "history": []
     }
   ],
   "flows": [
@@ -3111,6 +4470,330 @@
       "limitations": [
         "Flow reconstructed from published source; no step was performed."
       ]
+    },
+    {
+      "id": "lichess.flow.watch-tv",
+      "journey": "watch-a-game",
+      "title": "Watch a live game on TV",
+      "objective": "Follow a strong live game without choosing one.",
+      "game": "chess",
+      "features": ["live-spectating", "in-game-chat", "game-analysis"],
+      "preconditions": ["Signed out on the web unless a step says otherwise."],
+      "entryPoints": [
+        "Watch menu, TV entry.",
+        "Watch menu, current games.",
+        "Any direct link to a game."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Open the TV entry in the watch menu.",
+          "result": "A full board shows the current top rated game, chosen automatically, beside a list of channels.",
+          "evidence": [
+            "lichess.src.top-nav",
+            "lichess.src.tv-ctrl",
+            "lichess.src.tv-ui"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Pick another channel by speed or variant.",
+          "result": "Each channel already names its leading player and rating, and opens its own featured game.",
+          "evidence": ["lichess.src.tv-ui", "lichess.src.tv"]
+        },
+        {
+          "actor": "player",
+          "action": "Follow the moves, and flip the board if wanted.",
+          "result": "Moves arrive over a spectator connection. Channel names update when another game takes the lead.",
+          "evidence": ["lichess.src.round-boot", "lichess.src.tv-ctrl"]
+        },
+        {
+          "actor": "player",
+          "action": "Stay after the game ends.",
+          "result": "The result appears and the page reloads after ten seconds to bring up the next game of the channel.",
+          "evidence": ["lichess.src.round-end", "lichess.src.round-boot"]
+        },
+        {
+          "actor": "player",
+          "action": "Look at the earlier featured games under the board, or open the finished game in analysis.",
+          "result": "Small boards link to recent games, and the analysis button opens the one just watched.",
+          "evidence": ["lichess.src.tv-ui", "lichess.src.watcher-buttons"]
+        }
+      ],
+      "branches": [
+        "The current games page shows up to fifteen small live boards of one channel, each replaced when its game ends.",
+        "A directly opened game adds a spectator chat room when chat is available and stays on that game.",
+        "The mobile app has a watch tab with broadcasts, a calendar, five main channels on a phone and streamers. Its TV screen has flip, back and forward."
+      ],
+      "completion": "Watching has no fixed end: one channel keeps moving from game to game until the viewer leaves.",
+      "recovery": [
+        "The mobile watch tab says when there is no connection and retries on pull."
+      ],
+      "strengths": [
+        "No account and no choice is needed before a live board appears.",
+        "The end of one game leads to the next without a press."
+      ],
+      "friction": [
+        "The ten second reload gives little time to study a final position before the channel moves on.",
+        "Games in a channel have to pass a rating floor for most speeds, so ordinary players are seen only through a direct link."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "lichess.src.round-boot",
+        "lichess.src.round-end",
+        "lichess.src.top-nav",
+        "lichess.src.tv",
+        "lichess.src.tv-ctrl",
+        "lichess.src.tv-ui",
+        "lichess.src.watcher-buttons"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Flow reconstructed from published source; no step was performed."
+      ]
+    },
+    {
+      "id": "lichess.flow.change-board",
+      "journey": "customize-board",
+      "title": "Change board, pieces and sound",
+      "objective": "Make the board look and sound as wanted.",
+      "game": "chess",
+      "features": [
+        "board-appearance",
+        "sound-and-haptics",
+        "dark-appearance",
+        "board-direct-manipulation"
+      ],
+      "preconditions": ["Signed out on the web unless a step says otherwise."],
+      "entryPoints": [
+        "Gear or username in the header of every page.",
+        "Mobile: settings, then theme or board settings."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press the gear in the header, or the username when signed in.",
+          "result": "A panel opens over the current page with language, sound, theme, board and piece set.",
+          "evidence": ["lichess.src.layout", "lichess.src.dasher-links"]
+        },
+        {
+          "actor": "player",
+          "action": "Open board and press a preview.",
+          "result": "The board on the page changes at once and the choice is saved in the background.",
+          "evidence": ["lichess.src.dasher-board", "lichess.src.pref-ctrl"]
+        },
+        {
+          "actor": "player",
+          "action": "Move the sliders for size, brightness, contrast or hue.",
+          "result": "The board follows while the slider moves. A reset appears once a colour value differs from the default.",
+          "evidence": ["lichess.src.dasher-board"]
+        },
+        {
+          "actor": "player",
+          "action": "Go back, open piece set and choose one.",
+          "result": "Sets are shown as six pieces. With a mouse, hovering shows a full small board before the choice.",
+          "evidence": ["lichess.src.dasher-piece"]
+        },
+        {
+          "actor": "player",
+          "action": "Open sound and set the volume and sound set.",
+          "result": "Silent, spoken and several other sets are listed beside a volume slider.",
+          "evidence": ["lichess.src.dasher-sound", "lichess.src.sounds"]
+        },
+        {
+          "actor": "player",
+          "action": "Open theme for the surrounding page.",
+          "result": "Device, light and dark themes apply at once, and a background picture can be added.",
+          "evidence": ["lichess.src.dasher-theme"]
+        }
+      ],
+      "branches": [
+        "A switch in the board panel changes to 3D boards and pieces with their own lists.",
+        "In the mobile app a sample board stays fixed above the theme choices, and a separate page holds behaviour such as coordinates, legal squares, clock position, touch feedback and confirmation.",
+        "Behaviour settings such as move confirmation on the web are on a separate preferences page for members."
+      ],
+      "completion": "There is no save button: every change is already live when the panel closes.",
+      "recovery": [
+        "Board reset returns the colour sliders to their defaults.",
+        "A failed save is announced in a short notice."
+      ],
+      "strengths": [
+        "Changes are seen on the real board and not in a separate preview page.",
+        "Visitors without an account get the same panel.",
+        "Only a short list is shown first, with all others behind one press."
+      ],
+      "friction": [
+        "Board, pieces, sound and theme are four separate sub panels, so a full change needs going back several times."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "lichess.src.dasher-board",
+        "lichess.src.dasher-links",
+        "lichess.src.dasher-piece",
+        "lichess.src.dasher-sound",
+        "lichess.src.dasher-theme",
+        "lichess.src.layout",
+        "lichess.src.pref-ctrl",
+        "lichess.src.sounds"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Flow reconstructed from published source; no step was performed."
+      ]
+    },
+    {
+      "id": "lichess.flow.create-account",
+      "journey": "create-account",
+      "title": "Register by email",
+      "objective": "Turn a visit into a kept identity.",
+      "game": "chess",
+      "features": ["sign-in-methods", "onboarding-guidance", "error-clarity"],
+      "preconditions": [
+        "Not using Tor or a public proxy, which the sign-up page refuses."
+      ],
+      "entryPoints": ["Sign up button in the header of signed-out pages."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press sign up in the header.",
+          "result": "A form asks for username, password and email and lists the rules to agree to.",
+          "evidence": ["lichess.src.layout", "lichess.src.auth-ui"]
+        },
+        {
+          "actor": "player",
+          "action": "Fill in the form.",
+          "result": "A taken name is reported at the field and the password gets a strength meter and a reveal button.",
+          "evidence": ["lichess.src.auth-ui"]
+        },
+        {
+          "actor": "player",
+          "action": "Submit.",
+          "result": "A bot test and limits are checked. Mistakes return the same form with messages.",
+          "evidence": ["lichess.src.signup", "lichess.src.auth-ctrl"]
+        },
+        {
+          "actor": "player",
+          "action": "Read the email page when confirmation is required.",
+          "result": "It explains where to look, lets the address be corrected and suggests waiting up to five minutes.",
+          "evidence": ["lichess.src.auth-ui", "lichess.src.auth-ctrl"]
+        },
+        {
+          "actor": "player",
+          "action": "Open the link in the email and press the confirm button.",
+          "result": "The account becomes active and the visitor is signed in.",
+          "evidence": ["lichess.src.auth-ui", "lichess.src.auth-ctrl"]
+        }
+      ],
+      "branches": [
+        "The email step is skipped only when the site cannot send mail or a trusted partner has already vouched for the address."
+      ],
+      "completion": "The own profile opens with a success notice and first suggestions such as lessons, puzzles and opponents.",
+      "recovery": [
+        "A mistyped email can be corrected on the waiting page.",
+        "A help page is linked for mail that never arrives."
+      ],
+      "strengths": [
+        "Only three fields are asked and no payment, phone number or rating question.",
+        "The waiting page offers a way out of the most common mistake."
+      ],
+      "friction": [
+        "There is no sign-in through another provider.",
+        "The confirmation needs a second press after opening the email link."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "lichess.src.auth-ctrl",
+        "lichess.src.auth-ui",
+        "lichess.src.layout",
+        "lichess.src.signup"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Flow reconstructed from published source; no step was performed."
+      ]
+    },
+    {
+      "id": "lichess.flow.signed-in-pool",
+      "journey": "find-opponent",
+      "title": "Join a quick pairing pool",
+      "objective": "Be matched with a player of similar strength.",
+      "game": "chess",
+      "features": [
+        "quick-pairing",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback"
+      ],
+      "preconditions": ["Signed in to an account."],
+      "entryPoints": [
+        "Quick pairing tab on the home page.",
+        "New opponent button after a pool game."
+      ],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press one of the eleven time tiles.",
+          "result": "The tile shows a spinner or the chosen rating range and the other tiles fade.",
+          "evidence": [
+            "lichess.src.pool-buttons",
+            "lichess.src.lobby-ctrl",
+            "lichess.src.pools"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Wait for the next pairing wave.",
+          "result": "Waves run every 12 to 60 seconds depending on the clock. The closest acceptable rating is preferred and blocked players are skipped.",
+          "evidence": ["lichess.src.pools", "lichess.src.pool-match"]
+        },
+        {
+          "actor": "player",
+          "action": "Keep waiting when nobody fits.",
+          "result": "As both sides miss waves, a larger rating difference is accepted.",
+          "evidence": ["lichess.src.pool-match"]
+        },
+        {
+          "actor": "player",
+          "action": "Play when the game opens.",
+          "result": "A first move countdown starts.",
+          "evidence": ["lichess.src.lobby-ctrl", "lichess.src.expiration"]
+        },
+        {
+          "actor": "player",
+          "action": "After the game choose a new opponent.",
+          "result": "The same pool is joined again, leaving out the opponent just played.",
+          "evidence": ["lichess.src.watcher-buttons", "lichess.src.lobby-ctrl"]
+        }
+      ],
+      "branches": [
+        "A custom tile opens the setup dialog and posts an open seek.",
+        "A signed-out visitor gets an open casual seek instead of the pool."
+      ],
+      "completion": "A game starts against a paired opponent.",
+      "recovery": [
+        "A second press or Escape leaves the pool.",
+        "Joining from another browser tab leaves the first one."
+      ],
+      "strengths": [
+        "One press starts the search with no dialog.",
+        "Waiting is not wasted, because it loosens the match."
+      ],
+      "friction": [
+        "The tile gives no estimate of the wait and does not say that the range is widening."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "lichess.src.expiration",
+        "lichess.src.lobby-ctrl",
+        "lichess.src.pool-buttons",
+        "lichess.src.pool-match",
+        "lichess.src.pools",
+        "lichess.src.watcher-buttons"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Flow reconstructed from published source; no step was performed."
+      ]
     }
   ],
   "gaps": [
@@ -3143,9 +4826,9 @@
     },
     {
       "id": "lichess.gap.accounts",
-      "subject": "Account creation, sign-in methods, statistics and insights were not traced.",
-      "reason": "not-yet-explored",
-      "detail": "Sign-up, profile, history, insights, clubs, feed, streaks, achievements, leaderboards and guest carryover code was not read.",
+      "subject": "Signed-in screens were not seen.",
+      "reason": "account-required",
+      "detail": "Statements about accounts, saved games and ratings come from published source. How those screens look and feel needs registration.",
       "features": [
         "sign-in-methods",
         "guest-to-account-carryover",
@@ -3159,5 +4842,12 @@
       ],
       "recordedAt": "2026-12-21"
     }
-  ]
+  ],
+  "audience": {
+    "storeRatings": 983,
+    "androidDownloads": null,
+    "siteRank": 1115,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
 }

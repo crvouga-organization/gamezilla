@@ -21,7 +21,13 @@ export const policySchema = z.strictObject({
   }),
   minimumStoreRatings: z.number().int().min(0),
   reviewStoreRatings: z.number().int().min(0),
-  minimumCompetitorsPerGame: z.number().int().positive(),
+  audience: z.strictObject({
+    minimumStoreRatings: z.number().int().positive(),
+    minimumAndroidDownloads: z.number().int().positive(),
+    maximumSiteRank: z.number().int().positive(),
+  }),
+  minimumCompetitorsPerGame: z.number().int().min(0),
+  minimumCompetitorsPerJourney: z.number().int().min(0),
   capture: z.strictObject({
     concurrentCompetitors: z.number().int().min(1).max(8),
     attempts: z.number().int().min(1).max(4),

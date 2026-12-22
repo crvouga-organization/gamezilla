@@ -71,10 +71,9 @@ export function recordLink(id: string, from: 'root' | 'folder'): string {
 export function imageOf(evidence: Evidence, from: 'root' | 'folder'): string {
   const { image } = evidence;
   if (image === null) return '';
-  if (image.storage === 'withheld')
-    return `Image withheld (sha256 \`${image.sha256.slice(0, 12)}\`)`;
+  const alt = evidence.title.replaceAll(/[[\]]/g, '');
   const up = from === 'root' ? '../../' : '../../../';
-  return image.path.endsWith('.mov')
+  return image.path.endsWith('.mp4')
     ? `[Video](${up}${image.path})`
-    : `![${evidence.title.replaceAll(/[[\]]/g, '')}](${up}${image.path})`;
+    : `![${alt}](${up}${image.path})`;
 }

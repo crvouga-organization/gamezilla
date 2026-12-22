@@ -563,6 +563,56 @@
           "ms": 5000
         }
       ]
+    },
+    {
+      "id": "help",
+      "title": "Read the current help page",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["guest"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/faq"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "faq",
+          "title": "Current help page",
+          "screen": "guide",
+          "describes": "The current help page is one long list of questions with a search field, grouped into basics, playing, and account, reputation and ranking. The titles cover solo games, an automatic lobby mode, a missing opponent, the clock, a reputation score and test versions of games."
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Unknown address",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/no-such-page"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "missing",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown address gives an almost empty white page with a joking apology and one text link to the home page; the site menu and search are gone."
+        }
+      ]
     }
   ]
 }

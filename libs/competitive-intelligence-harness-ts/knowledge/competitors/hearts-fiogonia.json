@@ -1,0 +1,815 @@
+{
+  "id": "hearts-fiogonia",
+  "name": "Hearts - Card Game Classic",
+  "url": "http://fiogonia.com",
+  "summary": "A solo hearts app for phones and tablets with large cards, self-adjusting computer players, themes and offline play, paid for by advertising or a low-cost VIP pass.",
+  "category": "native-app",
+  "games": ["hearts"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 3,
+    "popularity": 4,
+    "innovation": 2,
+    "reason": "The most rated hearts app in the App Store, with about 245,000 ratings at 4.6 stars."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "Very large cards with big suit shapes stay readable in an upright phone layout.",
+    "Unplayable cards are greyed and an outlined slot shows where the chosen card lands.",
+    "Points fly to the seat that took them and stay counted on a badge beside every name.",
+    "Opponents are said to adapt without asking the player for a difficulty.",
+    "The full game is free and works offline; the cheapest yearly pass is 9.99 US dollars."
+  ],
+  "weaknesses": [
+    "Reviews describe full-screen advertising after every hand and sometimes during one.",
+    "Only two house rules are listed: the jack of diamonds and the score target.",
+    "English is the only language.",
+    "No accessibility support is declared on the App Store.",
+    "Taking back a play is reported to cost a video advertisement."
+  ],
+  "evidence": [
+    {
+      "id": "hearts-fiogonia.store.1357131935.screen-1",
+      "title": "Hearts - Card Game Classic, store screenshot 1",
+      "description": "A portrait table holds one full trick in a cross. Four orange name plates each carry a heart with a point count; three cards remain in the hand along the bottom at large size.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22T03:52:39Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-fiogonia-a85fe47040e3bfea.webp",
+        "sha256": "a85fe47040e3bfeae13e7ccd1f19211ad5398f407ba554b50709584cd1c8b22e",
+        "dhash": "ec14d8d8b02d9296"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.store.1357131935.screen-2",
+      "title": "Hearts - Card Game Classic, store screenshot 2",
+      "description": "A finished trick is swept toward the player on the left while small hearts fly at that seat's point badge. Nine cards sit in one overlapping row at the bottom, each showing a large rank and suit.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22T03:52:39Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-fiogonia-0e47c868313708e2.webp",
+        "sha256": "0e47c868313708e2821dbd50a22a2fefe8573a8385373aefe7bbe756b832d621",
+        "dhash": "7814d0c0b017f0a8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.store.1357131935.screen-3",
+      "title": "Hearts - Card Game Classic, store screenshot 3",
+      "description": "A composition of three table colours (red, purple, blue) above six card-back colours. The tilted tables also reveal the top toolbar: a muted speaker, a gear, Score and New Game.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22T03:52:39Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "settings",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-fiogonia-f7833931610554db.webp",
+        "sha256": "f7833931610554dbc796d908204c003bea95ddf0ae44001bf81350f9069530c2",
+        "dhash": "713e648b91c59912"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.store.1357131935.screen-4",
+      "title": "Hearts - Card Game Classic, store screenshot 4",
+      "description": "An End Hand panel covers the dimmed table with two columns, player and total. An arrow beside each name points to that player's seat and the visitor's own total is in yellow.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22T03:52:39Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "result",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-fiogonia-bed5f046d4dcc0f6.webp",
+        "sha256": "bed5f046d4dcc0f66b0109a2d134b5870ecaae635b2ca60978d1f96aa11d0891",
+        "dhash": "7937e0d8ececb294"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.store.1357131935.screen-5",
+      "title": "Hearts - Card Game Classic, store screenshot 5",
+      "description": "It is the visitor's turn: an outlined empty slot waits in the trick, playable clubs stay white with one raised, and the diamonds and hearts in the hand are greyed.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22T03:52:39Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/hearts-fiogonia-2622c64b5c52ef61.webp",
+        "sha256": "2622c64b5c52ef61f242f9670c44e8efb936d4a032bca7ca6f15286993d4b5b8",
+        "dhash": "6914f0ecccb66128"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.doc.app-store",
+      "title": "App Store listing",
+      "description": "The App Store page for version 1.9.1: feature list, subscription terms, in-app purchase prices, languages, device support, accessibility section and player reviews.",
+      "url": "https://apps.apple.com/us/app/id1357131935",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Feature text is the publisher speaking; the reviews are individual opinions."
+      ]
+    },
+    {
+      "id": "hearts-fiogonia.doc.google-play",
+      "title": "Google Play listing",
+      "description": "The Google Play page: solo play against adjusting computer players, offline play, single-player tag, over one million downloads and recent reviews about advertising.",
+      "url": "https://play.google.com/store/apps/details?id=com.fiogonia.hearts&hl=en&gl=US",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "hearts",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "hearts-fiogonia.doc.privacy",
+      "title": "Privacy policy",
+      "description": "The policy covering all of the publisher's games: device and game identifiers, analytics, advertising partners and optional push notifications; it describes no player account.",
+      "url": "https://www.fiogonia.com/privacy/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "hearts-fiogonia.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Nothing in the listings or the privacy policy mentions creating an account; the policy lists only device, app and game identifiers plus whatever a player writes to support.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.doc.privacy",
+        "hearts-fiogonia.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A strip of buttons above the table carries mute, settings (gear), Score and New Game, so everything is reached from the table itself; no separate home screen is shown in the store images.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.store.1357131935.screen-3"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Games are saved automatically, described as cover for interruptions; how the saved game is offered back on return is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Automatic saving is a listed feature, and play is against local computer players, so leaving the app is meant to cost nothing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.game-setup-options.hearts",
+      "feature": "game-setup-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The score target can be changed and a jack of diamonds rule switched on; opponents need no strength choice because they adjust themselves.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.computer-opponent.hearts",
+      "feature": "computer-opponent",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "All play is against three computer seats; the Android listing presents the game as solo and carries the single-player tag.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.doc.google-play",
+        "hearts-fiogonia.store.1357131935.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.computer-difficulty.hearts",
+      "feature": "computer-difficulty",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Opponents are said to adjust themselves to the player's level, both on iOS and Android, and no manual strength setting is listed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.doc.app-store",
+        "hearts-fiogonia.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "One App Store review for version 1.8.0 speaks of playing a pro level, so a manual choice may exist in the app."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.computer-personalities.hearts",
+      "feature": "computer-personalities",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Opponents have fixed first names on plain orange plates; no faces, dialogue or playing styles appear in any store image.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-1",
+        "hearts-fiogonia.store.1357131935.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A Google Play review from September 2026 describes taking back a play as locked behind a video advertisement; the listings themselves promise no hint or undo.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["hearts-fiogonia.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Rests on individual public store reviews and was not reproduced here."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.player-counts.hearts",
+      "feature": "player-counts",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The table is always four seats: the visitor and three computer players. No other table size is listed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-1",
+        "hearts-fiogonia.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.legal-move-guidance.hearts",
+      "feature": "legal-move-guidance",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "When following suit, unplayable cards are greyed, playable ones stay white, the chosen card rises, and an outlined slot marks where the card will land.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.store.1357131935.screen-5"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.trick-visibility.hearts",
+      "feature": "trick-visibility",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each seat's heart badge counts points taken this hand; played cards lie at large size toward their owners, and an End Hand table lists running totals with an arrow to each seat.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-1",
+        "hearts-fiogonia.store.1357131935.screen-4"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.hearts-rule-options.hearts",
+      "feature": "hearts-rule-options",
+      "game": "hearts",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Two house rules are listed: a jack of diamonds option and an adjustable score target. Nothing is said about pass patterns or moon scoring choices.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Table colour and card backs can be changed; a store image shows three table colours and six back colours. Extra backgrounds, backs and card faces are reserved for subscribers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-3",
+        "hearts-fiogonia.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The toolbar has a one-press mute button beside the settings gear, and the listing advertises selected sounds.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-3",
+        "hearts-fiogonia.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A taken trick slides to the winning seat and small hearts travel to its counter, tying the points to who received them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.store.1357131935.screen-2"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A full scoreboard and statistics are listed among the features, without saying which numbers are kept.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The App Store lists English as the only language.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.offline-play",
+      "feature": "offline-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Offline play is a headline feature on Google Play, for use anywhere without a connection.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.google-play"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "One free app covers iPhone and iPad (iOS 15.6 or later, 178 MB) and an Android version that Google Play also offers on Windows. The iOS app holds 4.6 stars from about 245,000 ratings.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.doc.app-store",
+        "hearts-fiogonia.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The table is drawn upright for one hand: side seats have their name plates turned ninety degrees and the hand fills the full width with very large ranks.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-1",
+        "hearts-fiogonia.store.1357131935.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The listing says the app is optimised for iPad as well as iPhone; no tablet image is published on the page.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The accessibility section of the App Store page says the developer has not indicated any supported features, and the description names none.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Suits follow the usual red and black, but every card shows a big suit shape beside the rank, and legality is shown by dimming plus a raised card and not by hue.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-5",
+        "hearts-fiogonia.store.1357131935.screen-2"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Push notifications are sent only with consent and can be turned off; with no human opponents they serve reminders and promotion, not turns.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.privacy"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Reviews of versions 1.6 to 1.9 repeatedly report a full-screen advertisement after every hand and, for some players, several in the middle of a hand, with close buttons that are hard to use.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "hearts-fiogonia.doc.app-store",
+        "hearts-fiogonia.doc.google-play"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Rests on individual public store reviews and was not reproduced here."
+      ],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "VIP status removes advertising and adds exclusive table backgrounds, card backs and faces: 1.99 US dollars a month, 5.99 for six months or 9.99 a year. The store also lists a 4.99 one-week item and a 4.99 Remove Ads purchase.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "hearts-fiogonia.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "No rule, opponent or feature of play is listed as paid; money buys the absence of advertising and extra looks, renewing until cancelled 24 hours before the period ends.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["hearts-fiogonia.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "hearts-fiogonia.flow.solo-hand",
+      "journey": "play-computer",
+      "title": "Play a hand",
+      "objective": "Play Hearts against computer seats.",
+      "game": "hearts",
+      "features": [
+        "computer-opponent",
+        "legal-move-guidance",
+        "trick-visibility",
+        "motion-and-feedback"
+      ],
+      "preconditions": [],
+      "entryPoints": ["Strip above the table."],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Press New Game in the strip above the table.",
+          "result": "Settings, sound and score stand in the same strip.",
+          "evidence": ["hearts-fiogonia.store.1357131935.screen-3"]
+        },
+        {
+          "actor": "player",
+          "action": "Play when it is your turn.",
+          "result": "An outlined empty place waits in the trick; playable cards are white and the others grey.",
+          "evidence": ["hearts-fiogonia.store.1357131935.screen-5"]
+        },
+        {
+          "actor": "player",
+          "action": "Watch the trick being taken.",
+          "result": "Cards slide to the winner and small hearts fly to the counter.",
+          "evidence": ["hearts-fiogonia.store.1357131935.screen-2"]
+        },
+        {
+          "actor": "player",
+          "action": "Read the panel after the hand.",
+          "result": "An End Hand table lists all totals with an arrow to each seat and the own total in yellow.",
+          "evidence": ["hearts-fiogonia.store.1357131935.screen-4"]
+        }
+      ],
+      "branches": [
+        "The score target and a jack of diamonds rule can be changed."
+      ],
+      "completion": "The next hand follows until the score target is reached.",
+      "recovery": ["The game is saved by itself."],
+      "strengths": [
+        "Everything happens on one table without a separate menu.",
+        "The flying hearts tie points to a person."
+      ],
+      "friction": [
+        "Taking back a play costs a video according to one reviewer."
+      ],
+      "verification": "documented",
+      "evidence": [
+        "hearts-fiogonia.store.1357131935.screen-2",
+        "hearts-fiogonia.store.1357131935.screen-3",
+        "hearts-fiogonia.store.1357131935.screen-4",
+        "hearts-fiogonia.store.1357131935.screen-5"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Put together from store pictures and public text; the app was not run, so the order of screens between the pictures is not confirmed.",
+        "Passing is not pictured."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "hearts-fiogonia.gap.app-screens",
+      "subject": "First launch, passing, settings, statistics and result screens inside the app.",
+      "reason": "native-app-only",
+      "detail": "The product exists only as a phone and tablet app. Store images show a trick, a sweep, themes and an end-of-hand table; passing, first launch, settings and the end of a game are not pictured or documented.",
+      "features": [
+        "time-to-first-move",
+        "onboarding-guidance",
+        "setup-presets",
+        "rematch",
+        "draw-resign-abort",
+        "game-history",
+        "rules-teaching",
+        "structured-lessons",
+        "in-game-assistant",
+        "daily-puzzle",
+        "streaks",
+        "achievements",
+        "dark-appearance",
+        "keyboard-play",
+        "reduced-motion",
+        "perceived-load-speed",
+        "error-clarity",
+        "board-direct-manipulation",
+        "move-confirmation",
+        "premove-or-queue",
+        "clock-options",
+        "rule-variants",
+        "card-passing",
+        "game-catalog",
+        "global-search",
+        "replay-viewer",
+        "game-analysis",
+        "plain-language-review",
+        "shareable-result"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "hearts-fiogonia.gap.people-features",
+      "subject": "Whether anything connects one player with another.",
+      "reason": "native-app-only",
+      "detail": "Both listings describe solo play only and name no multiplayer, friends, accounts or rankings, so these are probably absent; the app menus could not be opened to confirm it.",
+      "features": [
+        "sign-in-methods",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "pass-and-play",
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "public-open-games",
+        "correspondence-play",
+        "disconnect-handling",
+        "quick-pairing",
+        "skill-based-pairing",
+        "waiting-experience",
+        "low-population-fallback",
+        "friends-list",
+        "player-profile",
+        "clubs-or-groups",
+        "activity-feed",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "live-spectating",
+        "skill-rating",
+        "leaderboards",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "in-game-chat"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 245115,
+    "androidDownloads": 1000000,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

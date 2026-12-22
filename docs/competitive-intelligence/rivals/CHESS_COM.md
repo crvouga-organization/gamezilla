@@ -8,7 +8,7 @@ The largest commercial chess product, covering play, puzzles, lessons and review
 
 Relevance 5, quality 5, popularity 5, innovation 5 (1 to 5). The market leader for chess and the best guided experience for beginners.
 
-**Access.** manual-only. The site answers automated browsers with a refusal page. It is studied only through owner captures and public documents. Images: withheld. The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.
+**Access.** manual-only. The site answers automated browsers with a refusal page. It is studied only through owner captures and public documents.
 
 ## Strengths
 
@@ -94,15 +94,21 @@ Every app capture is from an existing account. A newcomer's first screens, the g
 
 #### chess-com.gap.puzzle-modes-and-daily
 
-**Puzzle Rush, Puzzle Battle, themed practice, the daily puzzle and streaks** account-required
+**Puzzle Rush, Puzzle Battle, themed practice and the screens of the daily puzzle** account-required
 
-Rush is only mentioned in a teacher line and in the store listing. No capture in this set shows a daily puzzle, a streak counter or a mode in play.
+Help pages describe the rules of the daily puzzle and its streaks. No capture shows that puzzle, a streak counter or a timed mode in play, and Rush is only mentioned in a teacher line and in the store listing.
 
 #### chess-com.gap.website
 
 **The website layout on a wide screen** automation-refused
 
 All full screen captures are from the iPhone app. The use of side panels, keyboard input, arrows and the web play page needs owner captures from a desktop browser.
+
+#### chess-com.gap.sync
+
+**Continuing on another device** account-required
+
+No public page read says how games, preferences and lesson progress follow a member between phone and web. Checking needs one account on two devices.
 
 ## Observations
 
@@ -492,7 +498,7 @@ Evidence: [chess-com.doc.app-store](../rivals/CHESS_COM.md#chess-comdocapp-store
 
 paid · claim, documented · not rated · observed 2026-12-21 · review by 2027-01-13
 
-Gold removes adverts and unlocks all lessons, puzzles, bots and unlimited guided games. Platinum adds unlimited game review. Diamond adds move explanations from the Chess.com coach, custom analysis settings and advanced statistics. The free statistics overview ends in a card selling advanced statistics: strengths and weaknesses across openings and tactics, and a list of all brilliant moves, with a blue Upgrade button. No price is shown on this screen.
+Gold removes adverts and unlocks all lessons, puzzles, bots and unlimited guided games. Platinum adds unlimited game review. Diamond adds move explanations from the Chess.com teacher, custom analysis settings and advanced statistics. The free statistics overview ends in a card selling advanced statistics: strengths and weaknesses across openings and tactics, and a list of all brilliant moves, with a blue Upgrade button. No price is shown on this screen.
 
 **Limits.** Prices vary by region and were not recorded. Plans, prices and other paid parts were not captured here.
 
@@ -899,6 +905,98 @@ The search runs on the real board: far half grey, near half coloured, no pieces,
 **Why.** Waiting becomes a small lesson and the opponent's arrival a clear event without any layout jump. It lacks an elapsed or expected time, and white's clock can lose its first second behind the cards.
 
 Evidence: [chess-com.owner.matchmaking-searching-1](../rivals/CHESS_COM.md#chess-comownermatchmaking-searching-1), [chess-com.owner.matchmaking-searching-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-searching-2), [chess-com.owner.matchmaking-vs-1](../rivals/CHESS_COM.md#chess-comownermatchmaking-vs-1), [chess-com.owner.matchmaking-vs-2](../rivals/CHESS_COM.md#chess-comownermatchmaking-vs-2)
+
+#### chess-com.chess-opening-explorer.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+An Explore tab in analysis lists, for each position, the moves played, how often, a bar of white wins, draws and black wins, an engine evaluation and notable games. A dropdown switches between master games, your own games and a named member. Basic members may go as deep as they like; daily games get a reduced version without evaluations.
+
+Evidence: [chess-com.doc.explorer](../rivals/CHESS_COM.md#chess-comdocexplorer)
+
+#### chess-com.voice-or-video
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Classroom adds built-in video and voice chat beside a shared board, which the room owner can switch on or off. The live game help read here documents only text chat between opponents.
+
+Evidence: [chess-com.doc.classroom](../rivals/CHESS_COM.md#chess-comdocclassroom), [chess-com.doc.chat](../rivals/CHESS_COM.md#chess-comdocchat)
+
+#### chess-com.shared-room
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A classroom is a lasting room with an ID and copyable link; the owner invites by username or opens enrolment to anyone holding the ID. It is built for one shared teaching board, not for a group moving between several games.
+
+Evidence: [chess-com.doc.classroom](../rivals/CHESS_COM.md#chess-comdocclassroom)
+
+#### chess-com.room-presence
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The friends list separates online friends and marks those who are playing; selecting that mark opens their game to watch. The app has a Playing now list with a friends tab.
+
+Evidence: [chess-com.doc.watch](../rivals/CHESS_COM.md#chess-comdocwatch), [chess-com.doc.friend-request](../rivals/CHESS_COM.md#chess-comdocfriend-request)
+
+#### chess-com.global-search
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Search is described per section rather than site wide: a username field in Friends and Members, an opponent field in game setup, and a filter above the variants list. No help page read describes one box that covers games, people and lessons.
+
+Evidence: [chess-com.doc.friend-request](../rivals/CHESS_COM.md#chess-comdocfriend-request), [chess-com.doc.variants](../rivals/CHESS_COM.md#chess-comdocvariants)
+
+#### chess-com.resume-prompt
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A home screen widget shows when a daily game awaits your move and opens it on tap, and a game against the teacher resumes where it was left. On the web a period key opens a window of current live games.
+
+**Limits.** How the app home screen presents unfinished games was not captured.
+
+Evidence: [chess-com.doc.widgets](../rivals/CHESS_COM.md#chess-comdocwidgets), [chess-com.doc.guide-game](../rivals/CHESS_COM.md#chess-comdocguide-game), [chess-com.doc.live-settings](../rivals/CHESS_COM.md#chess-comdoclive-settings)
+
+#### chess-com.game-catalog
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+The web has a variants page with a searchable list of every variant in a right-hand panel and tabs for play, lobby, arenas, watch, leaders and archive. Apart from Chess960, most variants cannot be played in the apps.
+
+Evidence: [chess-com.doc.variants](../rivals/CHESS_COM.md#chess-comdocvariants)
+
+#### chess-com.puzzle-creation
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Members can turn a board into a solvable puzzle only inside a forum or blog post: set the position, play the solution and tick a puzzle box. The similarly named custom puzzles are practice sets filtered by theme and rating, not authored ones.
+
+Evidence: [chess-com.doc.forum-puzzle](../rivals/CHESS_COM.md#chess-comdocforum-puzzle)
+
+#### chess-com.error-clarity
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Help pages explain what the board may not: the device can look online while the game connection is broken, the clock keeps running, and the player has 10 percent of base time plus 40 increments, between 30 seconds and 3 minutes, to return. The advice is to wait 5 to 10 seconds and then reload.
+
+**Limits.** The wording shown during a real disconnection was not seen.
+
+Evidence: [chess-com.doc.abandonment](../rivals/CHESS_COM.md#chess-comdocabandonment)
+
+#### chess-com.daily-puzzle.chess
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+One shared puzzle a day changes at local midnight. It is solved with five hearts, and a calendar opens earlier days.
+
+Evidence: [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle)
+
+#### chess-com.streaks
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+A puzzle streak allows 48 hours for each daily puzzle, and a separate streak counts days with any play or learning and resets after three idle days.
+
+Evidence: [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle), [chess-com.doc.streaks](../rivals/CHESS_COM.md#chess-comdocstreaks)
 
 ## Flows
 
@@ -1402,6 +1500,275 @@ Learn one idea and apply it straight away on the board.
 - Built from still captures by the owner. The presses between frames are inferred from the control labels and the change in state.
 - Wrong answers and the lesson end were not captured. The relative order of the path frame and the lesson frames is assumed.
 
+### chess-com.flow.watch-live
+
+**Watch a friend or a top player**
+
+watch-a-game · chess · documented · 3 steps · 2026-12-22
+
+Follow a live game that others are playing.
+
+**Entry points**
+
+- Watch tab or menu.
+- A friend with a playing status in the friends list on the web.
+- The watch button on the profile of a friend who is playing.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the Watch tab in the bottom menu on mobile, or Watch in the left menu on the web. | Streams, relayed events and games being played now are offered. | [chess-com.doc.watch](../rivals/CHESS_COM.md#chess-comdocwatch) [chess-com.doc.watch-live](../rivals/CHESS_COM.md#chess-comdocwatch-live) [chess-com.doc.events](../rivals/CHESS_COM.md#chess-comdocevents) |
+| 2 | player | On mobile choose between top players and friends in the list of current games. | The list narrows to one of the two groups. | [chess-com.doc.watch-live](../rivals/CHESS_COM.md#chess-comdocwatch-live) |
+| 3 | player | Open a game. | The live board of that game opens. | [chess-com.doc.watch](../rivals/CHESS_COM.md#chess-comdocwatch) [chess-com.doc.watch-live](../rivals/CHESS_COM.md#chess-comdocwatch-live) |
+
+**Complete when.** The viewer is on a live board; what the page offers during and after the game is not described.
+
+**Branches**
+
+- Events have a page of their own with tabs for games, results and schedule.
+- Streams are listed in the same section.
+
+**What works**
+
+- Friends and top players have separate lists, so a known person is quick to find.
+
+**Friction**
+
+- A viewer first has to choose among streams, events and games.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+- The help page for friends on the web is years old and menu names may have changed.
+
+### chess-com.flow.change-board
+
+**Change theme, board and pieces**
+
+customize-board · chess · documented · 4 steps · 2026-12-22
+
+Give the board another look.
+
+**Entry points**
+
+- More, Theme on mobile.
+- Cogwheel at the bottom left on the web.
+- Cogwheel beside the board during a web game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | On mobile open More and then Theme. | A list of ready themes appears with a custom option on top. | [chess-com.owner.more-menu-1](../rivals/CHESS_COM.md#chess-comownermore-menu-1) [chess-com.doc.theme-steps](../rivals/CHESS_COM.md#chess-comdoctheme-steps) |
+| 2 | player | Choose a ready theme, or choose custom. | Custom lets background, pieces, board and sound be combined freely. | [chess-com.doc.theme-steps](../rivals/CHESS_COM.md#chess-comdoctheme-steps) [chess-com.doc.theme](../rivals/CHESS_COM.md#chess-comdoctheme) |
+| 3 | player | On the web open the cogwheel, all settings, and the boards and pieces page. | Board colour, piece style and background are set there one by one or as a ready set. | [chess-com.doc.theme-steps](../rivals/CHESS_COM.md#chess-comdoctheme-steps) |
+| 4 | player | During a web game open the cogwheel beside the opponent clock and its board tab. | Menus change pieces and board colour without leaving the game. | [chess-com.doc.theme-steps](../rivals/CHESS_COM.md#chess-comdoctheme-steps) |
+
+**Complete when.** The chosen theme is used from then on; how it is previewed and confirmed is not described.
+
+**Branches**
+
+- Moving by drag or by two clicks, highlights and animations are in the live game settings.
+- Sound can be switched off separately, and the web has sound themes.
+- Special event designs have a switch of their own.
+
+**What works**
+
+- One theme choice sets background, board, pieces and sound together.
+- Themes are open to free members.
+
+**Friction**
+
+- The web and mobile routes differ, and appearance and move behaviour are on different pages.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+- Only the menu entry was seen in a capture; the theme screen itself was not.
+
+### chess-com.flow.join-tournament
+
+**Join a live arena or Swiss event**
+
+join-a-tournament · chess · documented · 5 steps · 2026-12-22
+
+Find an event, enter it and get paired.
+
+**Before**
+
+- A member account.
+
+**Entry points**
+
+- Tournaments in the play menu.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the play menu and choose Tournaments. | A list of current and coming events shows type, length, start time and number of players. | [chess-com.owner.main-menu-1](../rivals/CHESS_COM.md#chess-comownermain-menu-1) [chess-com.doc.tournaments](../rivals/CHESS_COM.md#chess-comdoctournaments) |
+| 2 | player | Use the schedule tab, or filter the list. | The schedule draws running and coming events along a time line. | [chess-com.doc.tournaments](../rivals/CHESS_COM.md#chess-comdoctournaments) |
+| 3 | player | Press Join beside an event, at most one hour before it starts. | The player is entered. | [chess-com.doc.tournaments](../rivals/CHESS_COM.md#chess-comdoctournaments) |
+| 4 | player | Wait in the tournament window. | A reminder comes one minute before the start and the first game opens by itself. | [chess-com.doc.tournaments](../rivals/CHESS_COM.md#chess-comdoctournaments) |
+| 5 | player | Play game after game. | In an arena a win gives 2 points and more during a streak; players may pause and return. | [chess-com.doc.arenas](../rivals/CHESS_COM.md#chess-comdocarenas) |
+
+**Complete when.** The event ends after its fixed time or its last round. The final screen is not described.
+
+**Branches**
+
+- A running arena can often still be joined.
+- A Swiss event accepts a limited share of latecomers, who miss the points of earlier rounds.
+
+**Recovery**
+
+- An arena can be left and joined again; a Swiss event cannot.
+
+**What works**
+
+- Entry is one press and no pairing step is left to the player.
+
+**Friction**
+
+- Joining opens only an hour ahead, so an event found early has to be remembered.
+- On mobile only standard chess and Chess960 events are playable.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+- Only the first menu entry was seen in a capture.
+
+### chess-com.flow.create-account
+
+**Create an account**
+
+create-account · any game · documented · 5 steps · 2026-12-22
+
+Register and set a starting level.
+
+**Entry points**
+
+- Sign up on the web or in the app.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open sign up from the left menu on the web or the top corner of the app. | The app offers email, phone number, Facebook, Google or Apple. | [chess-com.doc.account](../rivals/CHESS_COM.md#chess-comdocaccount) |
+| 2 | player | On the web choose a skill level. | The answer sets the starting rating. | [chess-com.doc.account](../rivals/CHESS_COM.md#chess-comdocaccount) |
+| 3 | player | Enter an email and a password, then a username. | The password needs at least eight characters with letters and numbers. | [chess-com.doc.account](../rivals/CHESS_COM.md#chess-comdocaccount) |
+| 4 | player | On the web choose a board theme. | The account is ready to play. | [chess-com.doc.account](../rivals/CHESS_COM.md#chess-comdocaccount) |
+| 5 | player | Open the activation email. | Chat and forum posting become available. | [chess-com.doc.activation](../rivals/CHESS_COM.md#chess-comdocactivation) |
+
+**Complete when.** The account exists. Help names only chat and forum posting as waiting for activation.
+
+**Branches**
+
+- In the app the listed steps are only method, username and create account.
+
+**Recovery**
+
+- When the email is missing, help advises waiting up to twenty minutes and looking in the spam folder.
+
+**What works**
+
+- Skill is asked in words before the first game, so the first opponents are not chosen blindly.
+- Activation is tied to talking and not, as far as help states, to playing.
+
+**Friction**
+
+- The web asks for more steps than the app, including a board theme.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+
+### chess-com.flow.daily-puzzle
+
+**Solve the daily puzzle and keep a streak**
+
+return-daily · chess · documented · 5 steps · 2026-12-22
+
+Return each day for one shared puzzle.
+
+**Entry points**
+
+- Home screen row on mobile.
+- Puzzles menu on the web.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the daily puzzle from the row at the top of the mobile home, or under Puzzles on the web. | The puzzle of the day opens. It changes at midnight local time. | [chess-com.owner.home-1](../rivals/CHESS_COM.md#chess-comownerhome-1) [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle) |
+| 2 | player | Play the moves. | Five hearts are given; a wrong move costs one. | [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle) |
+| 3 | player | Ask for help when stuck. | A first hint marks the piece and a second shows the move, each for one heart. | [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle) |
+| 4 | player | Finish the puzzle. | The day gets a flame in the puzzle calendar, even when no hearts are left. | [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle) |
+| 5 | player | Open the date to see the calendar. | Solved days carry a check and earlier puzzles can be opened. | [chess-com.doc.daily-puzzle](../rivals/CHESS_COM.md#chess-comdocdaily-puzzle) |
+
+**Complete when.** The day counts for the puzzle streak and for the general playing streak.
+
+**Branches**
+
+- A separate streak counts any day with a game, lesson, puzzle or review and resets only after three days without one.
+
+**Recovery**
+
+- A missed puzzle can be solved within 48 hours of its release without losing the streak.
+- After that support does not restore it.
+
+**What works**
+
+- Running out of hearts does not break the habit, because finishing is what counts.
+- A one day grace is built in.
+
+**Friction**
+
+- Two streaks with different rules can be confused.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+
+### chess-com.flow.return-to-game
+
+**Come back to an interrupted game**
+
+resume-unfinished · chess · documented · 4 steps · 2026-12-22
+
+Continue a live or daily game without losing it.
+
+**Before**
+
+- A member account for daily games.
+
+**Entry points**
+
+- Reopening the app or site during a live game.
+- Daily games list.
+- Phone widget.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Lose the connection during a live game. | The connection bar turns red and the clock flashes. | [chess-com.doc.disconnect](../rivals/CHESS_COM.md#chess-comdocdisconnect) |
+| 2 | player | Return within the allowed time. | The limit is a tenth of the base time plus forty increments, never under 30 seconds or over 3 minutes, and it counts only on the own turn. | [chess-com.doc.abandonment](../rivals/CHESS_COM.md#chess-comdocabandonment) |
+| 3 | player | For a daily game open the list of active games on the web home page or the games tab. | Games waiting for a move are listed. | [chess-com.doc.own-games](../rivals/CHESS_COM.md#chess-comdocown-games) |
+| 4 | player | Or tap the home screen widget on a phone. | It shows that it is the turn of the player and opens the game. | [chess-com.doc.widgets](../rivals/CHESS_COM.md#chess-comdocwidgets) |
+
+**Complete when.** The game continues, or it ends as abandoned once the limit has passed.
+
+**Branches**
+
+- In a clearly lost position the limit is only 15 seconds.
+- When both players are gone for 15 seconds the game is aborted without a rating change.
+
+**Recovery**
+
+- Staying on one network and keeping the app in front are advised to avoid a repeat.
+
+**What works**
+
+- The allowance grows with the length of the game.
+- Daily games can be reached from outside the app.
+
+**Friction**
+
+- The exact allowance is written in a help page; whether the board shows it to the absent player is not stated.
+
+**Limits**
+
+- Built from search extracts of help pages, because the site refuses automated visitors; no step was performed.
+
 ## Evidence
 
 #### chess-com.doc.abandonment
@@ -1600,7 +1967,7 @@ States that a signed-out visitor can choose Play Online, pick a skill level and 
 
 document · anonymous · player · public-document · 2026-12-21 · [source](https://support.chess.com/en/articles/10877257)
 
-States that the Chess.com coach adapts to the player's level, gives tips, points out ideas and mistakes, and that free members may play one such game per month while Gold and higher plans have no limit.
+States that the Chess.com teacher adapts to the player's level, gives tips, points out ideas and mistakes, and that free members may play one such game per month while Gold and higher plans have no limit.
 
 **Limits.** Read as a search index extract of this page on 2026-12-21. The page itself was not opened because the site refuses automated visitors.
 
@@ -1660,7 +2027,7 @@ Explains that each kind of alert can be switched on or off and sent to the websi
 
 document · anonymous · player · public-document · 2026-12-21 · [source](https://support.chess.com/en/articles/8562418)
 
-States that Gold removes adverts and opens all lessons, puzzles and over 100 bots, Platinum adds unlimited game review, and Diamond adds explanations from the Chess.com coach, custom analysis settings and advanced statistics.
+States that Gold removes adverts and opens all lessons, puzzles and over 100 bots, Platinum adds unlimited game review, and Diamond adds explanations from the Chess.com teacher, custom analysis settings and advanced statistics.
 
 **Limits.** Read as a search index extract of this page on 2026-12-21. The page itself was not opened because the site refuses automated visitors.
 
@@ -1812,7 +2179,7 @@ web-desktop · not-recorded · player · owner-capture · 2026-11-27 · address 
 
 A 15 second, 60 frames per second recording of a bare board looping a 13 ply miniature. A moved piece leans into its travel and lands in about 0.2 s with a translucent trail that fades just after. Judged moves then grow a round badge on the piece's corner (?! yellow, ?? red, !! teal, ! blue) that holds about a second and fades. At mate the losing king's square turns red and the winner's green, both kings briefly become solid icons, white confetti sweeps the board, and the icons shrink into corner badges before the loop resets about four seconds later.
 
-[Video](../../../docs/ui-inspo/chess-com-chessboard-animations.mov)
+[Video](../../../docs/competitive-intelligence/images/chess-com-981b8b068a582553.mp4)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Only the board is in frame, cropped to 1356 by 1354 pixels, so the page it came from, the platform and any sound are unknown.
 
@@ -1824,7 +2191,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 A sheet over the play menu lists clocks as a grid of four labelled rows with three large tiles each. Bullet: 1 min, 1+1, 2+1. Blitz: 3 min, 3+2, 5 min. Rapid: 10 min, 10+5, 15+10. Daily, explained as maximum time per move: 1, 3 or 7 days. The current choice, 1 min, has a green outline, a collapsed More Time Controls row sits below, and the only other control is a close cross. Each row has its own coloured icon that is reused across the app.
 
-![Choose Time sheet with twelve presets](../../../docs/ui-inspo/chess-com-choose-time-1.png)
+![Choose Time sheet with twelve presets](../../../docs/competitive-intelligence/images/chess-com-69b1daa29656156a.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1836,7 +2203,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same twelve preset sheet about two weeks later, again opening with 1 min outlined in green. Rows, order and labels are unchanged: three presets each for bullet, blitz, rapid and daily, with More Time Controls folded away. All twelve fit in the upper 60 percent of a phone screen, so nothing scrolls and comparing speeds needs no second step.
 
-![Choose Time sheet on a later visit](../../../docs/ui-inspo/chess-com-choose-time-2.png)
+![Choose Time sheet on a later visit](../../../docs/competitive-intelligence/images/chess-com-c00626ebb296d11b.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1848,7 +2215,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 A dense list opened from a friend’s profile, with twelve games on one screen. Each row has an icon for speed, the opponent’s picture, name and rating, a result mark that uses minus, plus or equals as well as red, green or grey, and a green star button for review. The header offers search. Rows show no date, opening, number of moves or side played.
 
-![Full game history of another member](../../../docs/ui-inspo/chess-com-game-history-1.png)
+![Full game history of another member](../../../docs/competitive-intelligence/images/chess-com-20847449a449de75.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. Ownership of the list is inferred because its first rows match the recent games on the captured profile.
 
@@ -1860,7 +2227,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 A review being prepared. A board shows a middlegame position with one bishop caught sliding onto the second of two tinted squares, while the teacher bubble shows a piece of chess trivia. A thick bar below reads 99%. A close button is available. The wait therefore has a number, movement and something to read instead of a spinner.
 
-![Game review while the analysis runs](../../../docs/ui-inspo/chess-com-game-review-1.png)
+![Game review while the analysis runs](../../../docs/competitive-intelligence/images/chess-com-f1f21c3028398e36.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. That the board replays the finished game is inferred from one frame of a moving piece.
 
@@ -1872,7 +2239,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 A summary of a lost game. A reassuring sentence from the teacher sits over an advantage graph with coloured dots at key moves. Two columns compare the players: accuracy 35.4 and 34.3, a Skills row, then counts for Brilliant, Great, Best, Mistake, Miss and Blunder, each with its own colour and symbol. The visible errors total nine on one side and nine on the other. The header has free analysis and settings. A pinned Start Review button covers the lower rows.
 
-![Game review summary for both players](../../../docs/ui-inspo/chess-com-game-review-2.png)
+![Game review summary for both players](../../../docs/competitive-intelligence/images/chess-com-63988e1240fadfa2.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. The list continues under the button. The graph stops at about three quarters of its width in this frame, for an unknown reason.
 
@@ -1884,7 +2251,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 The board after the player resigned to a bot. The winning king wears a green crown badge and the resigning king a red flag badge, so the outcome reads from the position itself. The bot keeps its portrait and speaks in two stacked bubbles, one about the last capture and one inviting another try. Three crown icons under the board are all dim. A move list with arrows remains, and the toolbar becomes Options, New, a green review star, Back and Forward.
 
-![Bot board after resigning](../../../docs/ui-inspo/chess-com-game-session-bot-1.png)
+![Bot board after resigning](../../../docs/competitive-intelligence/images/chess-com-626a897c73d4cf6e.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1896,7 +2263,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The opening position against the lowest rated bot. The character's portrait and greeting occupy the space where an opponent card and clock would be, the board spans the full screen width with small coordinates inside the edge squares, and four labelled buttons sit in the thumb zone: Options, Resign, Hint and Undo. No clock is shown because the game has no timer, and the move list has not appeared yet.
 
-![Bot board before the first move](../../../docs/ui-inspo/chess-com-game-session-bot-2.png)
+![Bot board before the first move](../../../docs/competitive-intelligence/images/chess-com-fbb14f0dd8ed9e74.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1908,7 +2275,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 One move each into a bot game. The bot's reply is marked by tinting both its origin and destination squares yellow, its speech bubble has changed to a new friendly line, and a move list with step arrows now sits between the board and the toolbar with the latest move underlined. Hint and Undo remain one press away. There is still no evaluation or clock on screen.
 
-![Bot board after the first exchange](../../../docs/ui-inspo/chess-com-game-session-bot-3.png)
+![Bot board after the first exchange](../../../docs/competitive-intelligence/images/chess-com-ad6eb822b6cb95b6.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1920,7 +2287,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 A dialog over the bot picker introduces a December challenge. Three short lines with icons explain the rules: collect gems to unlock a new board, pieces and profile badge; takebacks and hints reduce the gems earned; bots can be replayed without limit for more. One green Got it! button and a corner cross both dismiss it. It interrupts the picker before a game can be started.
 
-![Monthly bot challenge introduction](../../../docs/ui-inspo/chess-com-game-session-bot-challenge-modal-1.png)
+![Monthly bot challenge introduction](../../../docs/competitive-intelligence/images/chess-com-eaa19c511e42e578.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1932,7 +2299,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The options tray in the bot picker, opened upward while the Play button stays fixed at the bottom. No Timer is the full width default. Below it are bullet 1 min, 1+1, 2+1; blitz 3+2, 5 min, 5+5; rapid 10 min, 15+10, 30 min, with another row cut off beneath. Side selection sits beside the tray heading as three tiles for white, random and black, with random chosen here.
 
-![Bot game options expanded](../../../docs/ui-inspo/chess-com-game-session-bot-options-1.png)
+![Bot game options expanded](../../../docs/competitive-intelligence/images/chess-com-a05706352e12726c.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1944,7 +2311,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 The picker lists bots as portraits in rows by ability. The selected bot appears at the top with a speech bubble, a name, a rating of 125 and a flag. A limited time group of five themed bots, three days left, offers 5 to 24 reward points each toward a 125 point track with four prizes. In the New to Chess row three of five portraits are open; in Beginner only the first of five is, and the rest are faded with padlocks. Options, three side tiles and Play stay pinned.
 
-![Bot picker with a beginner selected](../../../docs/ui-inspo/chess-com-game-session-choose-bot-1.png)
+![Bot picker with a beginner selected](../../../docs/competitive-intelligence/images/chess-com-72755a3c827a61f2.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1956,7 +2323,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same picker with a character from the monthly themed group selected, rated 300. Choosing it repaints the whole screen with that theme's green hall backdrop and adds a sound control at the top right, while the layout stays put. The group shows 21 days left, rewards of 5, 8, 12, 20 and 24 gems per bot, and progress of 0 out of 125 toward four cosmetic prizes. Ratings are visible only for the selected bot, not under the portraits.
 
-![Bot picker with a themed bot selected](../../../docs/ui-inspo/chess-com-game-session-choose-bot-2.png)
+![Bot picker with a themed bot selected](../../../docs/competitive-intelligence/images/chess-com-4324dc7ecb3e0fd8.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1968,7 +2335,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The picker with the first New to Chess bot selected at rating 100. A green outline marks the portrait and the header swaps to its greeting. The backdrop returns to the neutral dark colour. Of the ten regular bots visible in the first two rows, six carry padlocks. The tray holding Options, the white, random and black tiles and a large Play button covers the bottom fifth, so a game can start without scrolling.
 
-![Bot picker with the easiest bot selected](../../../docs/ui-inspo/chess-com-game-session-choose-bot-3.png)
+![Bot picker with the easiest bot selected](../../../docs/competitive-intelligence/images/chess-com-f7869a58a54ad1db.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1980,7 +2347,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 A dialog titled with the bot's name as winner and the reason, resignation. The guide character opens with praise, then three counts summarise the player's moves: 6 best, 8 excellent and 1 miss. Game Review is the dominant green button; New Bot and Rematch share the row beneath at equal, quieter weight. The lower third is an advertising slot showing a grey board placeholder with a Remove Ads link. Share, sound and close are icons in the header.
 
-![Result dialog after losing to a bot](../../../docs/ui-inspo/chess-com-game-session-endgame-modal-1.png)
+![Result dialog after losing to a bot](../../../docs/competitive-intelligence/images/chess-com-265bfcb947005777.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -1992,7 +2359,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 Ways to reach a friend are stacked as five wide buttons: search contacts, social network friends, invite friends, share a QR code and send a challenge link. A name search field follows, then a list of current friends, each with a rating, an overflow menu and a one press challenge button, then recommended people with an add button. A leaderboard link sits beside the friends heading and a QR shortcut is in the header. The challenge link is the last of the five.
 
-![Play a Friend hub](../../../docs/ui-inspo/chess-com-game-session-play-friend-1.png)
+![Play a Friend hub](../../../docs/competitive-intelligence/images/chess-com-edb0474153ad2cfe.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2004,7 +2371,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 The custom game screen has two tabs, Custom and Open Challenges. Custom is a short list: time control (1 min), opponent (random, or choose a person), type (Standard), a rated switch that is on, and a rating range shown as minus and plus infinity around the player's own 469. Play! is the green action and Send Challenge Link sits directly under it. The rating range states no plain explanation, and side choice is not on this screen.
 
-![Custom game form](../../../docs/ui-inspo/chess-com-game-session-setup-1.png)
+![Custom game form](../../../docs/competitive-intelligence/images/chess-com-778f8b0adad42ab5.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2016,7 +2383,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The signed-in phone home. A dismissible year in review banner comes first, then a carousel starting with the puzzle path and the daily puzzle, a recommended three day match against someone of similar skill with a one press start, rating tiles for daily, rapid and bullet, and a friends row. A full width green Play button is pinned above five tabs: Home, Puzzles, Learn, Watch and More. The header holds the avatar, a streak flame at 0, a premium gem and a friends icon.
 
-![Home with a seasonal banner](../../../docs/ui-inspo/chess-com-home-1.png)
+![Home with a seasonal banner](../../../docs/competitive-intelligence/images/chess-com-e00bce15ca35f546.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2028,7 +2395,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same home later, without the seasonal banner, so the friends row is fully visible. Friend cards show how long ago each person was online, one of them years ago, with a challenge button starting below and a find friends card at the end. Section headings carry View All links. The pinned Play button and the five tabs keep the same place as before.
 
-![Home without the banner](../../../docs/ui-inspo/chess-com-home-2.png)
+![Home without the banner](../../../docs/competitive-intelligence/images/chess-com-8203a43f56e225a4.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2040,7 +2407,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 A zigzag of diamond tiles forms a chessboard-like path, with one icon per lesson and round graduation-cap markers between groups. All visible tiles are dimmed purple; white pieces stand on the empty squares as decoration. A drawn teacher at the top names the next lesson in one short sentence. Pinned at the bottom are the section name Advanced Strategy, a list button, a wide green Next Lesson button and five tabs: Home, Puzzles, Learn, Watch, More. A square down-arrow button floats above them because the current lesson is off screen.
 
-![Learn path on a phone, scrolled to an advanced section](../../../docs/ui-inspo/chess-com-learn-1.png)
+![Learn path on a phone, scrolled to an advanced section](../../../docs/competitive-intelligence/images/chess-com-ebffb697a3416649.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2052,7 +2419,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The bottom of the path, where a new learner begins. Only the king tile is lit and glowing, with a Next label attached to it. Above it are eleven dimmed lessons whose icons run queen, rook, bishop, knight, pawn, capturing, a hand moving a pawn, a plus sign, a fleeing king, a mate sign and king with rook, closed by a graduation-cap disc. The teacher says the lesson is about moving the king. The footer reads Learn To Play, with a list button and Next Lesson. No jump arrow is shown because the current lesson is visible.
 
-![Learn path at its first lesson](../../../docs/ui-inspo/chess-com-learn-2.png)
+![Learn path at its first lesson](../../../docs/competitive-intelligence/images/chess-com-83bc802d17313de1.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible.
 
@@ -2064,7 +2431,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The seam between two sections. A large heading labelled Next Section and Beginner separates the teal first section from a green one. The first Beginner tile is bright while the following dozen are dimmed, so a section start stands out even though no earlier lesson is complete. Icons suggest piece values, exchanges, protection and draws. The teacher bubble and Next Lesson still refer to the king lesson, and a down arrow offers the way back to it.
 
-![Learn path where the Beginner section starts](../../../docs/ui-inspo/chess-com-learn-3.png)
+![Learn path where the Beginner section starts](../../../docs/competitive-intelligence/images/chess-com-13a7d5ed910efdfe.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The bright first tile may mean that a section can be entered early. Nobody pressed it.
 
@@ -2076,7 +2443,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The third colour, orange, begins under the heading Intermediate. Its first tile, a target, is bright; later dimmed tiles carry tactical icons such as a fork, a pushpin, a skewer and crosshairs. Two graduation-cap discs divide this stretch into short groups of three to five lessons. The footer now reads Playing The Game, taken from the section being scrolled past, while the teacher above still announces the king lesson that Next Lesson belongs to.
 
-![Learn path where the Intermediate section starts](../../../docs/ui-inspo/chess-com-learn-4.png)
+![Learn path where the Intermediate section starts](../../../docs/competitive-intelligence/images/chess-com-9e66a1ec5f7661b0.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible.
 
@@ -2088,7 +2455,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The purple Advanced section begins with one bright target tile followed by dimmed lessons. Icons show a sparkling pawn, a broken piece, a crossed-out shield, a board under a magnifier, a guarded king, a king in danger, balance and an hourglass. Graduation-cap discs again close each group of three or four. The footer names the previous section, Endgames, on a dark red ground, so footer name, footer colour and the tiles in the middle of the screen describe two different places during the transition.
 
-![Learn path where the Advanced section starts](../../../docs/ui-inspo/chess-com-learn-5.png)
+![Learn path where the Advanced section starts](../../../docs/competitive-intelligence/images/chess-com-10dc89e28a27f85f.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible.
 
@@ -2100,7 +2467,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The scroll position is at the top and the path ends in empty squares after a last graduation-cap disc. The final groups are dimmed purple tiles with icons for space, a lightning attack, time, imbalance, king with pawn, regrouping and rook nets. The footer reads Advanced Endgames directly above the green Next Lesson button, although the teacher bubble still says the next lesson is how the king moves. The down arrow is the only cue that the learner is far from the current place.
 
-![Top end of the learn path](../../../docs/ui-inspo/chess-com-learn-6.png)
+![Top end of the learn path](../../../docs/competitive-intelligence/images/chess-com-855abe6ecabda1ed.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible.
 
@@ -2112,7 +2479,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 Title Strike in the Center, back arrow and settings gear. The teacher states the aim in one short line above a full-width board. A yellow arrow from d2 to d4 shows the idea on a real opening position before anything is asked. There is no video, no paragraph and no move list. The only action is a full-width green Start button in thumb reach.
 
-![Lesson opening with a demonstrated idea](../../../docs/ui-inspo/chess-com-lesson-1.png)
+![Lesson opening with a demonstrated idea](../../../docs/competitive-intelligence/images/chess-com-2cb07e46da9592ab.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2124,7 +2491,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 The learner has just played the exact move the opening arrow demonstrated. The two squares are tinted, a green tick sits on the moved pawn, and the teacher bubble names the move, d4 is correct, with one sentence linking it to the lesson aim. Below the board are Challenge 1/5 and a still empty progress bar; a second small tick token is caught between the board and the bar. A green Next button replaces Start in the same place.
 
-![First lesson challenge answered correctly](../../../docs/ui-inspo/chess-com-lesson-2.png)
+![First lesson challenge answered correctly](../../../docs/competitive-intelligence/images/chess-com-e554f8d9919c2b5f.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. The travelling tick is inferred from one still frame.
 
@@ -2136,7 +2503,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 The same layout with a different opening position. Here the correct strike is c4 rather than d4, so the idea is applied in a new setting instead of repeated. The bubble confirms the move and says what it does: the pawn attacks the center. The counter reads 3/5 and the green bar fills to three fifths. Next is again the single action.
 
-![Third lesson challenge answered correctly](../../../docs/ui-inspo/chess-com-lesson-3.png)
+![Third lesson challenge answered correctly](../../../docs/competitive-intelligence/images/chess-com-354cf0883e047e30.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2148,7 +2515,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 Pressing Play opens a single column menu. A time selector reading 1 min sits directly above a large green Start Game button, so the last step before searching is one press. Four quieter buttons follow, each with an illustration: tournaments, a friend, bots and the guided game. A More toggle hides the rest. The five tabs remain and More shows a badge of 2. Nothing states that Start Game means a rated game with a stranger.
 
-![Play menu, collapsed](../../../docs/ui-inspo/chess-com-main-menu-1.png)
+![Play menu, collapsed](../../../docs/competitive-intelligence/images/chess-com-ada7880e4a9b7090.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2160,7 +2527,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 The same play menu with More opened. Two extra buttons appear in place below the first four: Custom, for detailed settings, and Play in Person, drawn as a phone holding a board. The common choices do not move when the list grows. Everything still fits on one phone screen without scrolling, which gives seven ways to start from one menu.
 
-![Play menu, expanded](../../../docs/ui-inspo/chess-com-main-menu-2.png)
+![Play menu, expanded](../../../docs/competitive-intelligence/images/chess-com-1f8f38c8ca473af7.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2172,7 +2539,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The play menu about two weeks later, identical in order and labels, with 1 min still preselected in the time selector and no badge on the More tab. The stability of the order means a returning player can start with two presses from home, Play and then Start Game, without reading.
 
-![Play menu on a later visit](../../../docs/ui-inspo/chess-com-main-menu-3.png)
+![Play menu on a later visit](../../../docs/competitive-intelligence/images/chess-com-d630b33e5232bf00.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2184,7 +2551,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 The finished board after the result dialog is closed. A crown badge marks the winning king and a clock badge the king that lost on time. Rating changes appear beside the names: +8 for the winner and -169 for the player, from 638 to 469, with no explanation. The toolbar gains a green review star, and a magnifier icon at the top opens analysis. The final clock reads 0:00.0.
 
-![Board after losing on time](../../../docs/ui-inspo/chess-com-matchmaking-endgame-board-1.png)
+![Board after losing on time](../../../docs/competitive-intelligence/images/chess-com-00d4f03f65e497c1.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2196,7 +2563,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 The older result dialog reads Black Wins by Timeout, which names the colour and not the player. The guide consoles and points to good tactics, followed by counts of 5 best, 1 excellent and 2 misses. Game Review is the large green button; Rematch and New 1 min sit side by side beneath. An advertising placeholder with Remove Ads fills the lower third. The 169 point rating loss is not mentioned here.
 
-![Result dialog after a timeout](../../../docs/ui-inspo/chess-com-matchmaking-endgame-modal-1.png)
+![Result dialog after a timeout](../../../docs/competitive-intelligence/images/chess-com-d5dfc36c25881fb2.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2208,7 +2575,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 A later full screen version of the result. The title gives colour and reason, then the opponent, the blitz rating of 100 with a change of +0, and a trophy with an unlabelled #47. The advert placeholder with Remove Ads takes the middle, above Rematch and New 3 + 2. The guide says the review is loading and three icons wait without counts, but the Game Review button is already enabled at the bottom, in reach of the thumb.
 
-![Full screen result while the review loads](../../../docs/ui-inspo/chess-com-matchmaking-endgame-modal-2.png)
+![Full screen result while the review loads](../../../docs/competitive-intelligence/images/chess-com-95e2e940bd255a9e.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2220,7 +2587,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 A bullet game at move 21. Each player's card shows a rating, captured pieces and a clock; the player also sees +1 material. With 4.8 seconds left the player's clock is red and counts in tenths, dulled because it is the opponent's turn. The opponent's clock is bright with a turning dial. The last move is tinted yellow on both squares, the move list scrolls along the top, and Options, Chat, Back and Forward form the toolbar.
 
-![One minute game with seconds left](../../../docs/ui-inspo/chess-com-matchmaking-playing-1.png)
+![One minute game with seconds left](../../../docs/competitive-intelligence/images/chess-com-04ffd4f02e44205c.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2232,7 +2599,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 Six moves into a three plus two game from black's side. The board and coordinates are turned. The opponent's clock is white, lit and shows a dial at 2:50, and the player's is black and dimmed at 2:57, so the running clock is told by brightness, colour and icon together. The knight's last move is tinted yellow on both squares. The board stays edge to edge and no advert or prompt is present.
 
-![Blitz game in the opening, playing black](../../../docs/ui-inspo/chess-com-matchmaking-playing-2.png)
+![Blitz game in the opening, playing black](../../../docs/competitive-intelligence/images/chess-com-763f73cefb26541f.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2244,7 +2611,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 Black has tapped a bishop with 7.9 seconds left. Its square turns yellow and small grey dots mark the five squares it can reach. The opponent's last move is tinted in nearly the same yellow, so two different meanings share one colour. The player's active clock is bright red with tenths. Captured pieces and a +9 lead for the opponent are listed on the name cards.
 
-![Legal move dots under time pressure](../../../docs/ui-inspo/chess-com-matchmaking-playing-3.png)
+![Legal move dots under time pressure](../../../docs/competitive-intelligence/images/chess-com-81d98d108b080914.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2256,7 +2623,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same position and selected bishop about six seconds later, with the player's clock at 1.8 seconds. The red clock, tenths and the turning dial are the only visible warnings; nothing covers the board or changes position under the finger. The legal move dots remain until a move is chosen.
 
-![Same position with under two seconds left](../../../docs/ui-inspo/chess-com-matchmaking-playing-4.png)
+![Same position with under two seconds left](../../../docs/competitive-intelligence/images/chess-com-ff66764b5a20942e.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2268,7 +2635,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-26 · address n
 
 The wait happens on the board itself. The far half is grey and the near half is in normal colours, both empty of pieces, with a large Searching... label and a bullet icon across the middle. The guide character gives a short opening tip above the board. The player's own card with rating 638 and a dimmed 1 min clock is already in its final place below, a connection strength icon sits top right, and one cross cancels. No elapsed time or expected wait is given.
 
-![Searching for a one minute game](../../../docs/ui-inspo/chess-com-matchmaking-searching-1.png)
+![Searching for a one minute game](../../../docs/competitive-intelligence/images/chess-com-efdaaaf1dbf48d01.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2280,7 +2647,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same waiting board for a blitz game. The centre tile now shows a lightning bolt, the clock reads 3+2 and the player's blitz rating of 100 replaces the bullet one. The guide's tip is a different one about castling. The label is caught without its dots, which shows that they animate. The layout is the one the game will use, so nothing shifts when an opponent arrives.
 
-![Searching for a three plus two game](../../../docs/ui-inspo/chess-com-matchmaking-searching-2.png)
+![Searching for a three plus two game](../../../docs/competitive-intelligence/images/chess-com-75adae911c599b13.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2292,7 +2659,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 The moment a match is made. Pieces are now on the board and two wide name cards, dark for black and light for white, face each other across a VS tile in the exact spot of the search icon. Behind them the normal cards are dimmed and show ratings of 479 and 469 and clocks at 1:00. The player's card is at the bottom next to the player's pieces, so the assigned side is clear before the first move.
 
-![Opponent found, playing white](../../../docs/ui-inspo/chess-com-matchmaking-vs-1.png)
+![Opponent found, playing white](../../../docs/competitive-intelligence/images/chess-com-7c1be49180fb2fe2.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2304,7 +2671,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The same introduction with the player assigned black. The board is turned, the light card is on top and the dark one below, and ratings are 108 and 100. The opponent's card carries a membership gem and a decorative badge. White's clock already reads 2:59 while the cards still cover the middle of the board, so the introduction overlaps the first second of play.
 
-![Opponent found, playing black](../../../docs/ui-inspo/chess-com-matchmaking-vs-2.png)
+![Opponent found, playing black](../../../docs/competitive-intelligence/images/chess-com-0a4e06789c5d9647.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2316,7 +2683,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 The More tab opens with a large blue premium banner that outshines everything else, followed by a plain list with coloured icons under Account: Membership, Profile, Stats, Theme, Awards, Friends, Messages, Settings and Support. A Learn group begins below and is cut off by the tab bar. Membership is offered twice in the first two items. Rows are tall and labelled, so scanning is easy, but the page needs scrolling.
 
-![More tab](../../../docs/ui-inspo/chess-com-more-menu-1.png)
+![More tab](../../../docs/competitive-intelligence/images/chess-com-ec0bb03b7bd28f87.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2326,9 +2693,9 @@ The More tab opens with a large blue premium banner that outshines everything el
 
 ios · 414×896 · account · player · owner-capture · 2026-11-27 · address not recorded
 
-Setup for a game against the Chess.com coach. A tray over the board has two tabs, Adaptive and All Levels. Adaptive offers three plain choices with one line each: Casual, an easier game; Balanced, an even match; and Challenging, a hard one. Casual is selected. White, random and black tiles and a green Play button follow. The guide character greets the player above the half hidden board and a settings gear is at the top. No limit on the number of games is mentioned.
+Setup for a game against the Chess.com teacher. A tray over the board has two tabs, Adaptive and All Levels. Adaptive offers three plain choices with one line each: Casual, an easier game; Balanced, an even match; and Challenging, a hard one. Casual is selected. White, random and black tiles and a green Play button follow. The guide character greets the player above the half hidden board and a settings gear is at the top. No limit on the number of games is mentioned.
 
-![Guided game setup](../../../docs/ui-inspo/chess-com-play-coach-1.png)
+![Guided game setup](../../../docs/competitive-intelligence/images/chess-com-ee43a37669cd1142.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2340,7 +2707,7 @@ ios · 414×896 · account · player · owner-capture · 2026-11-27 · address n
 
 The guided board at the start. The guide's portrait and a welcoming line sit directly above the board, and the toolbar is reduced to three labelled buttons: Resign, Hint and Undo. A settings gear is in the header. No clock, rating or level is shown, so the screen presents practice and not a contest.
 
-![Guided game before the first move](../../../docs/ui-inspo/chess-com-play-coach-2.png)
+![Guided game before the first move](../../../docs/competitive-intelligence/images/chess-com-08571dda01624b20.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2352,7 +2719,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 One move each into a guided game. Two bubbles answer the moves: a short reaction to the first pawn move, then the name of black's opening with a one line description of its character and a question about what to do next. The reply is tinted yellow on both squares and the move list has appeared. The commentary is tied to this position and needs no request, yet the board stays full width and usable.
 
-![Guided game naming an opening](../../../docs/ui-inspo/chess-com-play-coach-3.png)
+![Guided game naming an opening](../../../docs/competitive-intelligence/images/chess-com-823ac4d93628ed66.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2364,7 +2731,7 @@ ios · 414×896 · account · player · owner-capture · 2026-12-10 · address n
 
 A dialog opened in the middle of a game offers twelve guide characters in a four by three grid, several drawn after well known players, one an elderly doctor and one a kitten. The selected one has a green outline and introduces itself in a bubble at the top. A sound control sits in the header. One button confirms and a cross leaves the choice unchanged. The game position stays dimmed behind it. None of the twelve is locked.
 
-![Choosing the guide character](../../../docs/ui-inspo/chess-com-play-coach-choose-coach-1.png)
+![Choosing the guide character](../../../docs/competitive-intelligence/images/chess-com-11dd6085f7e6f114.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed.
 
@@ -2376,7 +2743,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 Cover art, picture, flag, join date, friend count and view count, then Message and a stronger green Challenge button. One line gives the viewer’s own wins, draws and losses against this member. Two gold cards show the puzzle tier with level and the league tier. Below are swipeable rows for ratings by speed, dated awards and friends, each with View All and a cut-off card that shows there is more.
 
-![Another member’s profile seen by a friend](../../../docs/ui-inspo/chess-com-profile-1.png)
+![Another member’s profile seen by a friend](../../../docs/competitive-intelligence/images/chess-com-81f2f738cf4cae35.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2388,7 +2755,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-12-10 · address 
 
 The lower half of the same profile. Five recent games show speed icon, opponent with rating, result mark and a green review button under a column headed Accuracy, then View All Games. The Activity list follows with a filter. An entry groups a day of play into chips for wins, draws and losses, the new rating and the final position on a small board, with like, comment and share. The next entry announces a single win.
 
-![Recent games and activity on a profile](../../../docs/ui-inspo/chess-com-profile-2.png)
+![Recent games and activity on a profile](../../../docs/competitive-intelligence/images/chess-com-f7fb951a36411685.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. That the button stands in for a missing accuracy score is inferred from the column heading.
 
@@ -2400,7 +2767,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-26 · address 
 
 A mate position with Black to move, drawn from the Black side at full screen width. The teacher bubble gives the side to move with a black swatch and a playful task that reveals mate is the goal. The previous White rook move is tinted. Below the board: rating 1,733, a stopwatch at 00:06, and a bar running from the wooden tile 12 in the header to tile 13. Three controls sit at the bottom: Hint, Back and a disabled Forward.
 
-![Rated puzzle waiting for a move](../../../docs/ui-inspo/chess-com-puzzle-1.png)
+![Rated puzzle waiting for a move](../../../docs/competitive-intelligence/images/chess-com-ddb7dc5c06e07b0b.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2412,7 +2779,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-27 · address 
 
 The same position after asking for help. The bubble switches to a lamp and the word Hint and adds a clue about why the idea works: the enemy king is stuck on the board edge. The rook that must move gets a teal square, but the destination is not shown. The Hint button has become Move with a question mark, so the next press is labelled with what it gives away. Rating still reads 1,733; stopwatch 00:08.
 
-![First level of puzzle help](../../../docs/ui-inspo/chess-com-puzzle-2.png)
+![First level of puzzle help](../../../docs/competitive-intelligence/images/chess-com-ad1cea3799b96649.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2424,7 +2791,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-27 · address 
 
 The second help level adds a green arrow from the teal rook on e7 to e1, which is the complete answer. The clue text from the first level stays in place. The player must still make the move; the board does not play it. Rating 1,733 is unchanged, the stopwatch reads 00:22, and the bottom controls are Move, Back and a disabled Forward.
 
-![Second level of puzzle help](../../../docs/ui-inspo/chess-com-puzzle-hint-1.png)
+![Second level of puzzle help](../../../docs/competitive-intelligence/images/chess-com-da7a221f4a3fb87d.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2436,7 +2803,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-27 · address 
 
 The file name says hint, but this is the completion state. The rook stands on e1 with a green tick, both squares are tinted, and the bubble says Solved with stock praise for finding the solution. Rating 1,733 and the bar toward tile 13 are the same as before the help, with no message about it. Stopwatch 00:25. The controls become Analysis, a large green Next and Retry, on the same screen with no overlay.
 
-![Puzzle solved after using help](../../../docs/ui-inspo/chess-com-puzzle-hint-2.png)
+![Puzzle solved after using help](../../../docs/competitive-intelligence/images/chess-com-780d96d41eab04a1.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2448,7 +2815,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 Twenty numbered wooden tiles climb a zigzag through a drawn garden with a cabin, a pond, a bench and hedges cut like chess pieces. The next world, in stone, begins at the top edge with its own tile 1. The teacher suggests the timed Puzzle Rush mode. The footer has only a list button and a wide green Solve Puzzles button. No tile is marked as current or complete in this frame.
 
-![First world of the puzzle path](../../../docs/ui-inspo/chess-com-puzzle-path-1.png)
+![First world of the puzzle path](../../../docs/competitive-intelligence/images/chess-com-5d935ce5cd1cbb6a.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible.
 
@@ -2460,7 +2827,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 The stone world repeats the zigzag of tiles 1 to 20. Large cartoon clouds and a pale veil cover most of the scenery, while the numbers stay legible. The veil thickens with height: tiles 1 to 3 are almost clear. A down arrow above the green Solve Puzzles button offers a return to the current place.
 
-![Second world of the puzzle path, in stone](../../../docs/ui-inspo/chess-com-puzzle-path-2.png)
+![Second world of the puzzle path, in stone](../../../docs/competitive-intelligence/images/chess-com-059a0fc96b912014.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2472,7 +2839,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 A darker world with alternating outlined and gold-toned tiles, again numbered 1 to 20 on the same zigzag. Clouds hide the scenery and the whole world is veiled. The stone world ends at the lower edge and a blue world shows at the top corner, so each world is previewed before it is reached. Controls are unchanged: list, Solve Puzzles, down arrow.
 
-![Third world of the puzzle path, in dark and gold tiles](../../../docs/ui-inspo/chess-com-puzzle-path-3.png)
+![Third world of the puzzle path, in dark and gold tiles](../../../docs/competitive-intelligence/images/chess-com-9dfe92bbfae0c80c.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2484,7 +2851,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 A blue-grey world with pale, bevelled tiles from 1 to 20. Clouds conceal nearly everything apart from slivers of round objects and a small red shape, which hint that scenery exists. Tile positions match the other worlds exactly, so only material and backdrop change.
 
-![Fourth captured world of the puzzle path, in pale blue](../../../docs/ui-inspo/chess-com-puzzle-path-4.png)
+![Fourth captured world of the puzzle path, in pale blue](../../../docs/competitive-intelligence/images/chess-com-8ffefe44ad6028e7.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2496,7 +2863,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 Faceted blue crystal tiles, 4 to 20 visible, followed at the top by tiles 1 to 5 of a red world. Clouds cover the edges and the footer keeps Solve Puzzles, the list button and the down arrow. The richer tile material makes the later rank look more valuable than wood or stone.
 
-![Puzzle path world of blue crystal tiles](../../../docs/ui-inspo/chess-com-puzzle-path-5.png)
+![Puzzle path world of blue crystal tiles](../../../docs/competitive-intelligence/images/chess-com-85233a9b36f68fd0.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile. The boundary below this world was not captured, so its exact position in the sequence is unknown.
 
@@ -2508,7 +2875,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 A dusky red world whose cut-gem tiles run from 2 to 20 in view, leading into tiles 1 to 3 with a laurel border above. Clouds and veil are the same as in the other distant worlds. The number restarts at 1 with every world, so position is given by material plus number.
 
-![Puzzle path world of red tiles](../../../docs/ui-inspo/chess-com-puzzle-path-6.png)
+![Puzzle path world of red tiles](../../../docs/competitive-intelligence/images/chess-com-94e3a5be13abecce.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2520,7 +2887,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 Yellow-green tiles with a woven laurel border run from 3 to 20 in view. Above them the final world begins, with cloud-shaped tiles 1 to 4 on a bright blue sky. The laurel motif is the same family as the badge shown on member profiles for a high puzzle tier.
 
-![Puzzle path world of laurel tiles](../../../docs/ui-inspo/chess-com-puzzle-path-7.png)
+![Puzzle path world of laurel tiles](../../../docs/competitive-intelligence/images/chess-com-697758b3b945706f.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2532,7 +2899,7 @@ web-desktop · 782×2000 · not-recorded · player · owner-capture · 2026-12-1
 
 Cloud-shaped tiles, 6 to 20 in view, rise through open sky. Beyond tile 20 one large cloud cluster hides something of which only the lower edge shows, and nothing follows it. The end of the path is therefore presented as a secret. Together the captures show eight visually distinct worlds of twenty tiles.
 
-![Last world and end of the puzzle path](../../../docs/ui-inspo/chess-com-puzzle-path-8.png)
+![Last world and end of the puzzle path](../../../docs/competitive-intelligence/images/chess-com-9b4b527989ddd6a1.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. The platform is inferred: the crop has a page scrollbar and no phone status bar. Whether a member was signed in is not visible. The clouds are read as a locked state from their pattern. Nobody pressed a covered tile.
 
@@ -2544,7 +2911,7 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-27 · address 
 
 A menu set to All Stats, then periods 7D, 30D, 90D, 1Y and ALL with 90D chosen, and the number of games in that period. Rows for Rapid, Blitz, Daily and Bullet each show a rating and open for detail. A question mark stands where there is no value, and the Brilliant Moves row also shows one. Show More Stats expands the list. Next comes a blue card offering paid advanced statistics on openings, tactics and brilliant moves.
 
-![Statistics overview across game speeds](../../../docs/ui-inspo/chess-com-stats-1.png)
+![Statistics overview across game speeds](../../../docs/competitive-intelligence/images/chess-com-3235253fd2c825fb.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session.
 
@@ -2556,6 +2923,242 @@ ios · 828×1792 · account · player · owner-capture · 2026-11-27 · address 
 
 The Blitz detail with tabs Overview, Openings, Tactics, Strategy and one more cut off at the edge. The current rating is the largest text, with the change over the chosen period in red with an arrow. A line graph covers the whole membership. Three figures follow: highest rating, rank among friends and percentile. A switch for All, White or Black filters the game and win totals below, which show both a count and a share.
 
-![Statistics for one game speed](../../../docs/ui-inspo/chess-com-stats-2.png)
+![Statistics for one game speed](../../../docs/competitive-intelligence/images/chess-com-485e4447cb1ac104.webp)
 
 **Limits.** The exact address was not recorded. The date is when the file was first committed. Signed-in use is inferred from the member identity on this screen or on adjacent captures from the same phone session. Only the Overview tab was captured, so what the other tabs contain or cost is unknown.
+
+#### chess-com.store.329218549.screen-1
+
+**Chess.com - Play and Learn, store screenshot 1**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+A promotional title card: the brand and a player count above a normal starting-phase board on which a black rook carries a star badge, with loose move-quality badges around it. No app control is visible.
+
+![Chess.com - Play and Learn, store screenshot 1](../../../docs/competitive-intelligence/images/chess-com-10745522d3552301.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-2
+
+**Chess.com - Play and Learn, store screenshot 2**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+A live game against a rated opponent: a horizontal move strip, avatar, flag, rating, captured pieces and clock above the board. An overlaid list offers four skill levels from new to chess to advanced, with beginner ticked.
+
+![Chess.com - Play and Learn, store screenshot 2](../../../docs/competitive-intelligence/images/chess-com-8595e751f6ea3d33.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-3
+
+**Chess.com - Play and Learn, store screenshot 3**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+A solved puzzle ends in mate. A bar below the board shows the new puzzle rating, the points gained, a two-solve streak flame, solving time and progress to the next tier, above analysis, a large next button and retry.
+
+![Chess.com - Play and Learn, store screenshot 3](../../../docs/competitive-intelligence/images/chess-com-9f01035c482851e6.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-4
+
+**Chess.com - Play and Learn, store screenshot 4**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+The Learn tab draws lessons as a winding path of diamond tiles with one marked next, a list button and a wide next lesson button. The bottom bar has play, puzzles, learn, watch and more.
+
+![Chess.com - Play and Learn, store screenshot 4](../../../docs/competitive-intelligence/images/chess-com-d0aa87f1014a3656.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-5
+
+**Chess.com - Play and Learn, store screenshot 5**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+Game review: a teacher figure presents a move with a brilliant badge, the same badge sits on the board, an evaluation graph runs below, and the bottom row offers show, best, retry and new game.
+
+![Chess.com - Play and Learn, store screenshot 5](../../../docs/competitive-intelligence/images/chess-com-1bc523929aec9211.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-6
+
+**Chess.com - Play and Learn, store screenshot 6**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+A five minute game between two rated members with flags and membership icons. Their two board themes, wood and green, are joined across the middle to suggest that each player keeps their own look.
+
+![Chess.com - Play and Learn, store screenshot 6](../../../docs/competitive-intelligence/images/chess-com-01d6ac5aeca7a037.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-7
+
+**Chess.com - Play and Learn, store screenshot 7**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+The stats screen has 90 day, one year and all time ranges, a compare button, game and puzzle totals, a tile per time control with its change, and a rating line with a value marker.
+
+![Chess.com - Play and Learn, store screenshot 7](../../../docs/competitive-intelligence/images/chess-com-fae91ff0d4b1eea1.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.store.329218549.screen-8
+
+**Chess.com - Play and Learn, store screenshot 8**
+
+ios · 598×1300 · not-recorded · player · public-document · 2026-12-22T03:52:45Z · [source](https://apps.apple.com/us/app/id329218549)
+
+The bot picker shows a large portrait with name and rating above rows of faces grouped as adaptive and beginner. Some portraits carry crowns, and one wide choose button confirms.
+
+![Chess.com - Play and Learn, store screenshot 8](../../../docs/competitive-intelligence/images/chess-com-2d9c066e5156a7f1.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### chess-com.doc.explorer
+
+**Game Explorer help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8708732-how-do-i-use-the-game-explorer)
+
+Explains the Explore tab of analysis: candidate moves with frequency, a white, grey and black result bar, and a choice of master games, own games or another member.
+
+**Limits.** Read as a search extract; the page itself was not opened.
+
+#### chess-com.doc.classroom
+
+**Classroom help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8708915-how-do-i-use-classroom-on-chess-com)
+
+Explains a shared board room joined by invitation or Room ID, with switches for video and voice, lines, notation and analysis.
+
+**Limits.** Read as a search extract; the page itself was not opened.
+
+#### chess-com.doc.friend-request
+
+**Friend request help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8609433-how-do-i-send-a-friend-request)
+
+Explains finding a member by username in the friends search field, approval by the other person and the limit on pending requests.
+
+**Limits.** Read as a search extract; the page itself was not opened.
+
+#### chess-com.doc.forum-puzzle
+
+**Puzzle in a forum post help**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8639952-how-do-i-put-a-game-or-puzzle-in-a-forum-post)
+
+Explains setting up a position, recording its solution and ticking a puzzle box so that readers of a post can solve it.
+
+**Limits.** Read as a search extract; the page itself was not opened.
+
+#### chess-com.doc.events
+
+**Help page on events**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8709013)
+
+States that hovering over Watch and choosing Events opens a list of relayed events, each with tabs such as games, results and schedule.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.watch-live
+
+**Help page on watching, second reading**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8705875)
+
+Adds that the web lists online friends with a playing status that opens the game, and that the mobile Watch tab has a playing now list split into top players and friends.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.tournaments
+
+**Help page on joining live tournaments**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8608949)
+
+Describes the tournaments page with current, schedule and watch tabs, joining from one hour before the start, a reminder one minute before and games that start by themselves. Mobile covers standard chess and Chess960 only.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.late-join
+
+**Help page on joining late**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8659607)
+
+States that arenas can often be joined after the start and that Swiss latecomers are limited in number and miss points for earlier rounds.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.daily-puzzle
+
+**Help page on the daily puzzle**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8708990)
+
+Describes a puzzle that changes at local midnight, five hearts lost to wrong moves and hints, a calendar of earlier puzzles and a 48 hour window for the streak.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.streaks
+
+**Help page on streaks**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/9714718)
+
+Describes a second streak of days on which a member played or learned, which resets after three days without activity and can be shown or hidden in settings.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.activation
+
+**Help page on activating an account**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/9834467)
+
+States that an activation email is sent and that chat and forum posting need an activated account.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.theme-steps
+
+**Help page on board and piece appearance, second reading**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8594320)
+
+Gives three routes: a boards and pieces page in all settings, a board tab under the cogwheel next to the opponent clock during a game, and Theme under More on mobile with a custom option for background, pieces, board and sound.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.disconnect
+
+**Help page on lost connections**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8584209)
+
+Explains that a connection bar turns red and the clock flashes when the player is disconnected, and names network changes and a paused app as causes.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.
+
+#### chess-com.doc.own-games
+
+**Help page on finding own games**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://support.chess.com/en/articles/8598090)
+
+States that active daily games are listed on the web home page and in the games tab of the play screen, and finished ones under game history.
+
+**Limits.** Read as a search index extract of this page on 2026-12-22. The page itself was not opened because the site refuses automated visitors.

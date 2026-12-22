@@ -4,25 +4,29 @@
 
 [Index](../INDEX.md) · [https://cardgames.io/](https://cardgames.io/) · casual-portal · web, ios, android · games: hearts, chess, battleship
 
-Free card and classic games in the browser that open directly into play.
+Some fifty free card, solitaire and board games in the browser and an app that open directly into play against drawn computer characters, with optional live multiplayer and no accounts.
 
 Relevance 5, quality 4, popularity 5, innovation 2 (1 to 5). The most popular instant web Hearts and a benchmark for time to first move.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- The page opens on a dealt-ready table with no account, name or cookie wall.
-- Every illegal or early tap is explained in one plain sentence beside the hand.
+- The page opens on a table with one Deal button, with no account, name or cookie wall.
+- Every illegal or early tap is explained in one plain sentence in the same place.
 - Anonymous statistics are detailed, including shot-the-moon count and streaks.
+- The same cast of drawn opponents gives fifty games one personality.
 - Sea Battle marks the cells around a sunk ship automatically.
+- Ten languages are offered from every page.
 
 ## Weaknesses
 
+- Loading the page again in the middle of a hand loses it without warning.
 - Hearts never marks which cards can be played before a tap.
 - A finished trick cannot be reviewed.
-- Hearts has no rule or difficulty options.
-- An advertisement plays beside the table and no four-in-a-row game was found.
+- Hearts has one computer strength and one set of rules, and requests for more are refused.
+- Advertising cannot be removed, and video plays beside the table on a computer.
+- Statistics live in one browser and are lost with its data.
 
 ## Not known
 
@@ -30,13 +34,13 @@ Relevance 5, quality 4, popularity 5, innovation 2 (1 to 5). The most popular in
 
 **What the multiplayer lobby, private table link and in-game chat look like between two people.** opponent-required
 
-Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page text were used.
+Entering needs a display name and lands in a public lobby; the research rules exclude joining strangers, so only the name prompt and the page texts were used.
 
-#### cardgames-io.gap.shoot-moon-screen
+#### cardgames-io.gap.sea-battle-phone-result
 
-**How a shot moon and a finished 100-point game are presented.** not-yet-explored
+**Sea Battle result on a phone** not-yet-explored
 
-No explored hand produced a shot moon or reached the game end; only the page text about moon scoring was read.
+Setup and battle were captured on a phone; the easy opponent needs more turns than one recorded run allows.
 
 ## Observations
 
@@ -86,13 +90,13 @@ Evidence: [cardgames-io.hearts-desktop.pass-select](../rivals/CARDGAMES_IO.md#ca
 
 #### cardgames-io.legal-move-guidance.hearts
 
-available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
 
-Unplayable cards look exactly like playable ones. Tapping an illegal one gets a sentence in the status box naming the rule, such as the led suit you still hold or that it is not your turn.
+Every card looks the same whether or not it may be played. Tapping a wrong one gets a full sentence, such as having to lead the two of clubs or to follow the led suit.
 
-**Why.** The player learns the rule only by being refused; the explanations are good but arrive after the mistake.
+**Why.** Well explained, but only after a failed tap.
 
-Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal)
+Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit), [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal)
 
 #### cardgames-io.trick-visibility.hearts
 
@@ -106,41 +110,43 @@ Evidence: [cardgames-io.hearts-desktop.late-hand](../rivals/CARDGAMES_IO.md#card
 
 #### cardgames-io.hearts-rule-options.hearts
 
-not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The Hearts column of the options panel holds sound, scorecard, opponents points and game speed only; no rule switches such as jack of diamonds or target score are offered there.
+There is one set of rules: pass left, right, across, then keep; the queen may be played before hearts are broken without breaking them; the moon gives 26 to the others. The options change only sound, scores and speed.
 
-**Why.** House rules cannot be matched at all.
-
-Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.rules-desktop.rules](../rivals/CARDGAMES_IO.md#cardgames-iorules-desktoprules), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
 
 #### cardgames-io.motion-and-feedback
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
 
-Game speed has five steps from slow to fast, and separate switches control sounds, confetti, holiday animations and a photosensitive mode.
+Five speeds from slow to very fast change how cards fly. A hand ends with a panel naming the winner, a score table with faces and the penalty cards laid open beside those who took them, and losing faces frown.
 
-**Why.** Pace and motion are under the player, in one short panel.
+**Why.** Clear and cheerful; the open penalty cards explain the score.
 
-Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
 
 #### cardgames-io.board-appearance
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents.
+Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.
 
-**Why.** Cheerful and dismissible, but snow and seasonal art compete with the cards.
+**Why.** Few choices for the table itself, but the own opponents and seasonal looks give it real character for free.
 
-Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.opponents-desktop.editor](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor), [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed), [cardgames-io.opponents-desktop.plain](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain)
+
+Earlier (2026-12-22, available): Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents. The opponent editor and the theme switch were used.
 
 #### cardgames-io.dark-appearance
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
 
-A Use dark theme switch sits in the options panel and is off by default in a fresh browser.
+A switch in the options turns the background night purple and the table dark green while cards stay white. It is off at first.
 
-Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+**Why.** Works, but must be found in the options and does not follow the system in a fresh browser.
+
+Evidence: [cardgames-io.rules-desktop.dark](../rivals/CARDGAMES_IO.md#cardgames-iorules-desktopdark), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
 
 #### cardgames-io.personal-statistics
 
@@ -166,41 +172,41 @@ Evidence: [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.phone-layout
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
 
 At 390 pixels the table fills the screen with a menu button, opponents on three sides and the hand in one overlapping row where each card shows only its rank and suit corner.
 
-**Why.** Everything fits without scrolling, but thirteen cards leave very narrow tap strips.
+**Why.** Hearts, chess and Sea Battle all fill the phone width with large targets and a folded menu.
 
-Evidence: [cardgames-io.hearts-phone.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding), [cardgames-io.hearts-phone.play](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay), [cardgames-io.hearts-phone.pass](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass)
+Evidence: [cardgames-io.hearts-phone.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding), [cardgames-io.hearts-phone.play](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay), [cardgames-io.hearts-phone.pass](../rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass), [cardgames-io.chess-phone.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-phoneopponents), [cardgames-io.seabattle-phone.battle](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-phonebattle)
 
 #### cardgames-io.ad-interruption
 
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
 
-On desktop a video advertisement sits to the right of the table during play; options include an interstitial ads switch, off in the fresh browser. No full-screen interruption appeared in one hand.
+On a computer a video advertisement plays beside the table all the time. Players may instead switch to advertisements between rounds; apps and phones have no such choice and there is no way to turn them off.
 
-**Why.** The advertisement moves beside the cards but never covers the game.
+**Why.** Never covered the table during capture, but moving video is distracting.
 
-Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
 
 #### cardgames-io.language-support
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-A language picker sits at the top of the captured desktop game pages, set to English.
+A picker at the top right offers ten languages: German, English, Spanish, French, Hindi, Italian, Dutch, Polish, Portuguese and simplified Chinese, each with its own address.
 
-**Limits.** The picker was not captured open, so the other languages offered are unrecorded here.
+**Why.** Switchable from every page.
 
-Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
 
 #### cardgames-io.native-app
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The page text offers a CardGames.io app for phones and tablets with the site games in full screen; the Hearts page also links a standalone web app manifest and no service worker was found.
+A free app for iPhone, iPad and Android carries 35 of the games. On iOS it has 4.7 stars from about 52,000 ratings and was last updated in February 2026; it promises to keep statistics for good.
 
-Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+Evidence: [cardgames-io.doc.app-store](../rivals/CARDGAMES_IO.md#cardgames-iodocapp-store), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.store.1496007149.screen-1](../rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-1)
 
 #### cardgames-io.offline-play
 
@@ -248,41 +254,41 @@ Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iod
 
 #### cardgames-io.rematch.hearts
 
-available · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-The Hearts page text describes a rematch prompt for the same players after a multiplayer game.
+Against the computer one button deals another hand with the totals kept. After a multiplayer game the page text describes a prompt to play the same people again.
 
-**Limits.** A button for another hand after a solo hand was noted in exploration but not captured. The multiplayer rematch prompt was not exercised.
+**Why.** One press to continue, seen for computer games only.
 
-Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
 
 #### cardgames-io.computer-opponent.chess
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
 
-Chess starts without a setup step against a named computer face, which has already opened as White, leaving the visitor to play Black; no strength choice is shown on the board page.
+Chess starts at once against the medium opponent with the visitor's side at the bottom; the colour differed between visits. Replies came within about four seconds.
 
-**Limits.** No move by the visitor was captured, so reply speed and playing strength are unknown.
+**Why.** No setup, and stronger or weaker play is two presses away.
 
-Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.chess-opponents.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents)
 
 #### cardgames-io.legal-move-guidance.chess
 
-not-observed · assumption, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
 
-Move target highlighting was not captured: the stored chess captures show the computer opening move and no selected piece or tinted destination.
+Picking a chess piece tints it and all its destinations green, and a switch in the options turns this off.
 
-**Limits.** The capture titled for a selected pawn shows no selection; the exploration script tapped a White square while the visitor played Black.
+**Why.** Clear at a glance and optional.
 
-Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions)
 
 #### cardgames-io.move-help-in-play
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-Chess has an Undo button under the board; pressed before the visitor has moved, it answers that a move must have been made first.
+Chess has an Undo button that takes back both the last move and the reply and says so. Neither chess nor Hearts suggests a move.
 
-**Limits.** A successful takeback was never captured, and no hint control was seen.
+**Why.** Helpful for practice, no advice.
 
 Evidence: [cardgames-io.chess-desktop.undo](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo)
 
@@ -300,13 +306,11 @@ Evidence: [cardgames-io.seabattle-desktop.placement](../rivals/CARDGAMES_IO.md#c
 
 available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
 
-The latest shot is reported in a sentence with its coordinate, and a sunk ship is outlined red with its neighbouring cells marked empty automatically.
+A sentence names each shot by coordinate with its result and whose turn follows. A hit earns another shot, ships may not touch, and the cells around a sunk ship are dotted out automatically.
 
-**Why.** Automatic exclusion marks remove bookkeeping and teach the no-touching rule.
+**Why.** Removes all bookkeeping while keeping the paper rules.
 
-**Limits.** Whether a hit earns another shot cannot be seen in a still capture.
-
-Evidence: [cardgames-io.seabattle-desktop.firing](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfiring)
+Evidence: [cardgames-io.seabattle-desktop.first-shot](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfirst-shot), [cardgames-io.seabattle-desktop.firing](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfiring), [cardgames-io.doc.seabattle](../rivals/CARDGAMES_IO.md#cardgames-iodocseabattle)
 
 #### cardgames-io.computer-opponent.battleship
 
@@ -337,6 +341,646 @@ The first Sea Battle start asks to play with sounds, described as loud, or silen
 **Why.** Honest and reversible, but it adds a dialog before the first game.
 
 Evidence: [cardgames-io.seabattle-desktop.sound-prompt](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopsound-prompt)
+
+#### cardgames-io.onboarding-guidance
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+There is no first-run lesson. The box under the table tells a newcomer each next step, from Deal to choosing three cards to pressing the arrow, and names the rule after a wrong tap.
+
+**Why.** The game explains itself exactly when needed.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-desktop.pass-select](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoppass-select), [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit)
+
+#### cardgames-io.sign-in-methods
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The site states that it has no accounts on purpose, so that nobody has to register or hand over personal details.
+
+Evidence: [cardgames-io.doc.home](../rivals/CARDGAMES_IO.md#cardgames-iodochome), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.guest-to-account-carryover
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No account exists to move into: statistics, face and name live in the browser and vanish when its data is cleared.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.doc.home](../rivals/CARDGAMES_IO.md#cardgames-iodochome)
+
+#### cardgames-io.cross-device-sync
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Everything is stored only in the player's own browser, so a second device starts from nothing.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.primary-navigation
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+A row of eight popular games and More games sits above the title, and a second row holds New Game, Rules, About, Options, Multiplayer and Statistics. On a phone one menu lists the current game's actions first.
+
+**Why.** Every page has the same two rows and the row of games can be customised.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games), [cardgames-io.home-phone.menu](../rivals/CARDGAMES_IO.md#cardgames-iohome-phonemenu)
+
+#### cardgames-io.global-search
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Neither the home page nor the full game menu has a search field; about fifty games are found by icon or by group.
+
+Evidence: [cardgames-io.home-desktop.home](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktophome), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.resume-prompt
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Opening Hearts again in the middle of a hand showed an empty table with a Deal button and no offer to continue.
+
+Evidence: [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadbefore), [cardgames-io.hearts-reload.after](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadafter)
+
+#### cardgames-io.game-catalog
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+The home page shows some fifty games as a grid of drawn icons in alphabetical order; the menu lists the same games in four groups with a random game button.
+
+**Why.** Very quick to scan, without descriptions or player counts.
+
+Evidence: [cardgames-io.home-desktop.home](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktophome), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.game-setup-options.hearts
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Games start without setup. Chess asks only for one of three opponents after New Game, and Sea Battle for the fleet layout.
+
+**Why.** Minimal by design; side and time cannot be chosen in chess.
+
+Evidence: [cardgames-io.chess-opponents.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents), [cardgames-io.seabattle-desktop.placement](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement), [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+#### cardgames-io.setup-presets.hearts
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+One Deal or New Game button starts the only set of rules there is, and options such as speed are remembered by the browser.
+
+**Why.** Nothing to configure, so repeat games are one press.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult)
+
+#### cardgames-io.computer-difficulty.hearts
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Hearts has one level of play. The questions page says that better robot opponents are not planned.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+
+#### cardgames-io.computer-difficulty.chess
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+New Game in chess offers three opponents marked easy, medium and hard; a first visit starts against the medium one. The hard level uses a published open-source engine, the other two the site's own.
+
+**Why.** Clear labels, only three steps.
+
+Evidence: [cardgames-io.chess-opponents.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents), [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.computer-difficulty.battleship
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The Sea Battle page starts against one computer opponent and shows no level before the fleet is placed.
+
+Evidence: [cardgames-io.seabattle-desktop.placement](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement)
+
+#### cardgames-io.computer-personalities.hearts
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+A small cast of drawn characters plays every game, changes expression when it loses, speaks in bubbles, and can be renamed and redrawn on a separate page.
+
+**Why.** The same faces across fifty games give the site its character.
+
+Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult), [cardgames-io.seabattle-desktop.placement](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+
+#### cardgames-io.computer-personalities.chess
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+
+Chess strength is presented as three family characters, two using the site's own engine and one a stronger open-source engine.
+
+**Why.** A face and a word are easier to choose from than a number.
+
+Evidence: [cardgames-io.chess-opponents.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents), [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.pass-and-play.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Hearts and chess offer computer opponents and online multiplayer; no mode for sharing one screen was found on the pages or in their menus.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.chess-opponents.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents)
+
+#### cardgames-io.public-open-games.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Four-seat games list tables that start when full, two-player games list the people online to challenge. Tables marked with a check are open only to players who finish their games.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.correspondence-play.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Multiplayer runs live with a timer for each move; no option for slow games appears in the Hearts or chess texts.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.draw-resign-abort.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A game with people has a Concede button that asks for confirmation. Leaving without finishing adds a waiting time before the next table.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess), [cardgames-io.store.1496007149.screen-8](../rivals/CARDGAMES_IO.md#cardgames-iostore1496007149screen-8), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.disconnect-handling.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Texts on the Hearts page announce that a player lost connection and is reconnecting, and remove that player when time runs out. The first abandoned game costs nothing; each later one adds half a minute of waiting, up to five minutes.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.quick-pairing.hearts
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+There is no single find-a-game button: the visitor enters a lobby and presses a table or a person.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.hearts-panels.multiplayer-name](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name)
+
+#### cardgames-io.skill-based-pairing.hearts
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Nothing measures strength. The only sorting is a green check for people who finished three multiplayer games in a row.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.waiting-experience.hearts
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+At a four-seat table play starts once the seats fill; the page texts show a waiting table with its code and a chat of preset lines, without a time estimate.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.low-population-fallback.hearts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Playing the computer is the default on every page, so a visitor who finds no table already has a game open.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.friends-list
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Without accounts there is no friends list. A player can be marked as favourite and is later shown with a small heart; the list is kept in options.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+
+#### cardgames-io.player-profile
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A player is a drawn face and a chosen name, edited on one page and stored in the browser. Others see these and a check mark, not a page of results.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.hearts-panels.multiplayer-name](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name)
+
+#### cardgames-io.clubs-or-groups
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The site links to an outside social network group for its community and has no groups of its own.
+
+Evidence: [cardgames-io.doc.home](../rivals/CARDGAMES_IO.md#cardgames-iodochome), [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+#### cardgames-io.activity-feed
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+No feed of other players' activity appears on the home page or in the menus.
+
+Evidence: [cardgames-io.home-desktop.home](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktophome), [cardgames-io.home-phone.menu](../rivals/CARDGAMES_IO.md#cardgames-iohome-phonemenu)
+
+#### cardgames-io.safety-controls
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+During a game a player can be muted, blocked or marked as favourite; a blocked person can no longer challenge or join, and joining a table where one sits gives a warning. Chat is limited to preset lines and emoji.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.shared-room
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A private table belongs to one game; the lobby and invitation texts describe no room that moves between games.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.room-presence
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Lobbies list who is online and private tables show the seats taken; no away state is described.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.voice-or-video
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Communication is limited to preset lines and emoji in the texts read.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.live-spectating.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Lobby texts speak of joining tables and challenging people, never of watching.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.replay-viewer.chess
+
+partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Chess keeps a move list with step arrows beside the board during and after play and can export it. Hearts has no replay.
+
+**Why.** Stepping back mid-game is immediate and Live returns to the position.
+
+Evidence: [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.chess-desktop.step-back](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopstep-back)
+
+#### cardgames-io.shareable-result
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Only the daily solitaire has a Share button for its result. The panel that ends a Hearts hand offers another hand and nothing to share.
+
+Evidence: [cardgames-io.doc.daily](../rivals/CARDGAMES_IO.md#cardgames-iodocdaily), [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult)
+
+#### cardgames-io.skill-rating
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The site says it leaves out scoreboards and accounts to stay simple, and no strength number exists.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.leaderboards
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The daily solitaire ranks everybody who finished that day by score or moves, then time, then who came first. No other game has a ranking.
+
+Evidence: [cardgames-io.doc.daily](../rivals/CARDGAMES_IO.md#cardgames-iodocdaily), [cardgames-io.daily-desktop.board](../rivals/CARDGAMES_IO.md#cardgames-iodaily-desktopboard)
+
+#### cardgames-io.unrated-choice.hearts
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No game is rated, so there is nothing to choose.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess)
+
+#### cardgames-io.scheduled-tournaments.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Neither the menus nor the questions page mention tournaments.
+
+Evidence: [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.player-made-tournaments.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A host can make a private table with a code, not an event.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.game-history
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Statistics are totals; the Hearts statistics page has no list of past games to open.
+
+Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats)
+
+#### cardgames-io.rules-teaching
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Every game has its rules as a numbered list on the same page as the table, written in the first person with reasons, plus a link to a two-minute video.
+
+**Why.** Clear and close at hand, but long text without pictures or practice.
+
+Evidence: [cardgames-io.rules-desktop.rules](../rivals/CARDGAMES_IO.md#cardgames-iorules-desktoprules)
+
+#### cardgames-io.structured-lessons
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Rules, a video and a blog article per game are all there is; no exercises or steps were found.
+
+Evidence: [cardgames-io.rules-desktop.rules](../rivals/CARDGAMES_IO.md#cardgames-iorules-desktoprules), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.game-analysis.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The Hearts result shows points only, and the chess page offers a move list without evaluation.
+
+Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+
+#### cardgames-io.plain-language-review.hearts
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Explanations in words appear only during play, about rules. No finished hand or game is commented on.
+
+Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult), [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit)
+
+#### cardgames-io.puzzle-library.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page has no puzzles; its menu holds new game, rules, options, multiplayer and statistics.
+
+Evidence: [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.puzzle-adaptive-difficulty.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+No chess puzzles exist. The site's sudoku has three fixed levels of about 35, 28 and 23 given numbers that the player picks.
+
+Evidence: [cardgames-io.doc.sudoku](../rivals/CARDGAMES_IO.md#cardgames-iodocsudoku), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+
+#### cardgames-io.puzzle-modes.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+No timed or streak puzzle mode was found for chess on its page or in the menu of all games.
+
+Evidence: [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.daily-puzzle
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Solitaire of the day gives everyone the same deal, known to be winnable, in a variant that changes, with clock, score from 500, undo and an archive of earlier days.
+
+**Why.** Starts at once without an account.
+
+Evidence: [cardgames-io.daily-desktop.board](../rivals/CARDGAMES_IO.md#cardgames-iodaily-desktopboard), [cardgames-io.doc.daily](../rivals/CARDGAMES_IO.md#cardgames-iodocdaily)
+
+#### cardgames-io.puzzle-hints.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Chess gives no hints. In sudoku pressing the host's head or a lightbulb fills in help and counts it at the top.
+
+Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets), [cardgames-io.sudoku-desktop.board](../rivals/CARDGAMES_IO.md#cardgames-iosudoku-desktopboard)
+
+#### cardgames-io.puzzle-completion-feedback.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+There are no chess puzzles to complete on the chess page or in the menu of all games.
+
+Evidence: [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardgames-iohome-desktopall-games)
+
+#### cardgames-io.puzzle-creation.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+No editor for chess positions was found on the chess page or in its options.
+
+Evidence: [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+
+#### cardgames-io.streaks
+
+available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+
+Statistics keep the longest winning and losing run for each game, and the daily solitaire shows a current and a longest streak of days.
+
+**Why.** Counted quietly, not used to press the player to return.
+
+Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats), [cardgames-io.doc.daily](../rivals/CARDGAMES_IO.md#cardgames-iodocdaily)
+
+#### cardgames-io.achievements
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Neither the statistics page nor the options contain badges or levels; the multiplayer check mark is the only sign of merit.
+
+Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.turn-notifications
+
+partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Chess has a notifications switch, off by default, in its options; Hearts has none.
+
+Evidence: [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions)
+
+#### cardgames-io.keyboard-play
+
+partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Sudoku can be filled in with the number keys. In Hearts pressing Tab moves through links and buttons only and never reaches a card.
+
+**Limits.** Checked by hand in a browser for Hearts; other games were not tried.
+
+Evidence: [cardgames-io.doc.sudoku](../rivals/CARDGAMES_IO.md#cardgames-iodocsudoku), [cardgames-io.sudoku-desktop.board](../rivals/CARDGAMES_IO.md#cardgames-iosudoku-desktopboard), [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+#### cardgames-io.screen-reader-play
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Cards in Hearts are plain page elements with coded class names and no spoken label, and neither the questions page nor the store listing mentions support.
+
+**Limits.** Based on the page structure, not on a test with a screen reader.
+
+Evidence: [cardgames-io.hearts-desktop.received](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopreceived), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.doc.app-store](../rivals/CARDGAMES_IO.md#cardgames-iodocapp-store)
+
+#### cardgames-io.colour-independence
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Card suits differ by shape and Sea Battle uses crosses and dots, so play survives without colour. Legal chess squares are marked by a green tint alone.
+
+**Why.** Safe in most games, weak where only a tint marks a square.
+
+Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.seabattle-desktop.firing](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopfiring), [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets)
+
+#### cardgames-io.reduced-motion
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table.
+
+**Why.** Several precise switches, though motion is on by default.
+
+Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+#### cardgames-io.reconnect-recovery
+
+partial · fact, verified · 1/5 · observed 2026-12-22 · review by 2027-03-22
+
+Loading the Hearts page again in the middle of a hand discarded it: the table came back empty with zero scores. Multiplayer texts do describe reconnecting to a table.
+
+**Why.** A slip on the reload button loses the hand without warning.
+
+Evidence: [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadbefore), [cardgames-io.hearts-reload.after](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadafter), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.perceived-load-speed
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-01-14
+
+The Hearts table with its Deal button is complete about a second and a half after opening, before the advertisement beside it arrives.
+
+**Why.** Usable almost at once.
+
+**Limits.** Timed loosely from an automated browser on a fast line.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+#### cardgames-io.error-clarity
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-02-05
+
+A refused card is explained in a full sentence that names the led suit and what you hold; chess says that a piece is not yours. Script errors lead to a report form that also explains randomness.
+
+**Why.** Every refused move is explained in a sentence, and a wrong address leads straight to the full grid of games with an apology in character.
+
+Evidence: [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit), [cardgames-io.chess-desktop.wrong-piece](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopwrong-piece), [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal), [cardgames-io.opponents-desktop.missing](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopmissing)
+
+#### cardgames-io.wide-layout
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+
+On a wide window the table keeps a fixed width of about 700 pixels with an advertisement beside it. Only chess adds something useful, a move list.
+
+**Why.** Tidy but does not grow with the screen.
+
+Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktopmid-hand), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+
+#### cardgames-io.paid-tier
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Advertising pays for the site and cannot be removed; the questions page answers the request with a plain no, and the app is free too.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions), [cardgames-io.doc.app-store](../rivals/CARDGAMES_IO.md#cardgames-iodocapp-store)
+
+#### cardgames-io.paywall-timing
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+
+Nothing is for sale, so play is never interrupted by an offer.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.board-direct-manipulation
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+
+One tap plays a card and three taps choose a pass; Sea Battle ships are dragged and turned with a click. In card games that allow several cards at once a right click or long press selects them.
+
+**Why.** Direct and quick with mouse or finger.
+
+Evidence: [cardgames-io.hearts-desktop.pass-select](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoppass-select), [cardgames-io.seabattle-desktop.placement](../rivals/CARDGAMES_IO.md#cardgames-ioseabattle-desktopplacement), [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.move-confirmation
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+Passing needs a press on the arrow and chess has Undo, but a Hearts card is played at once and cannot be taken back.
+
+**Why.** Rules are checked; slips are not.
+
+Evidence: [cardgames-io.hearts-desktop.pass-select](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoppass-select), [cardgames-io.chess-desktop.undo](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo)
+
+#### cardgames-io.board-annotation.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page and its options offer highlighted moves and a history panel, with no arrows or marks to draw.
+
+Evidence: [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions), [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory)
+
+#### cardgames-io.premove-or-queue.hearts
+
+not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+A tap in Hearts before your turn is refused with a message, not remembered.
+
+**Why.** Taps made a moment early are lost.
+
+Evidence: [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal)
+
+#### cardgames-io.clock-options.chess
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Games against the computer have no clock. Online chess allows a minute for a move and about fifteen minutes in all; players can vote to switch the timer off.
+
+Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocchess), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.clock-options.hearts
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Hearts against the computer is untimed. Online turns have a limit that the table can agree to switch off.
+
+Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.rule-variants
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The site keeps exactly one set of rules for each game and turns down requests for options.
+
+Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodocquestions)
+
+#### cardgames-io.player-counts.hearts
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Hearts always has four seats, filled by the computer or by people.
+
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iodochearts-page)
+
+#### cardgames-io.chess-opening-explorer.chess
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The chess page names no openings and has no database; the move list shows plain notation.
+
+Evidence: [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory), [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions)
 
 ## Flows
 
@@ -437,37 +1081,384 @@ Start Sea Battle and fire on the computer.
 
 - One press from page to first shot after the sound question.
 
+### cardgames-io.flow.finish-hand
+
+**Finish a hand and deal the next**
+
+finish-and-rematch · hearts · verified · 4 steps · 2026-12-21
+
+Play thirteen tricks and see who won.
+
+**Before**
+
+- No account, stored state or cookies.
+
+**Entry points**
+
+- Direct visit to the public web page.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Set the speed to very fast in the options. | The same table plays with quicker cards. | [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions) |
+| 2 | player | Deal, pass three cards and wait for the turn. | A yellow box says that it is your turn. | [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadbefore) |
+| 3 | player | Tap a card that breaks the rules. | The card stays and a sentence says what must be played. | [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit) |
+| 4 | player | Play the hand to the end. | A panel names the winner, shows totals and offers another hand. | [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardgames-iohearts-hand-endresult) |
+
+**Complete when.** The result panel is open with one button for the next hand.
+
+**Branches**
+
+- Loading the page again before the end drops the hand.
+
+**What works**
+
+- Penalty cards lie open beside those who took them.
+
+**Friction**
+
+- Legal cards are never marked, so a newcomer finds them by trial.
+
+### cardgames-io.flow.chess
+
+**Play chess against the computer**
+
+play-computer · chess · verified · 4 steps · 2026-12-21
+
+Start a game, look back and take a move back.
+
+**Before**
+
+- No account, stored state or cookies.
+
+**Entry points**
+
+- Direct visit to the public web page.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Open the chess page and tap a pawn. | Its squares turn green. | [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktoptargets) |
+| 2 | player | Make two moves. | Replies arrive and the list beside the board fills. | [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory) |
+| 3 | player | Press the back arrow. | The earlier position is shown as a preview. | [cardgames-io.chess-desktop.step-back](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopstep-back) |
+| 4 | player | Return to Live and press Undo. | The last move and the reply are taken back. | [cardgames-io.chess-desktop.undo](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo) |
+
+**Complete when.** The visitor is to move again two half-moves earlier.
+
+**What works**
+
+- No setup and no account.
+
+**Friction**
+
+- The colour is given, not chosen.
+
+### cardgames-io.flow.own-opponent
+
+**Draw an own opponent and drop the holiday theme**
+
+customize-board · hearts · verified · 3 steps · 2026-12-22
+
+Change who sits at the table and how it looks.
+
+**Entry points**
+
+- Options in the menu of every game
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Opens options and presses Customize opponents. | A page shows the three opponents; pressing one opens a face editor with a name field. | [cardgames-io.opponents-desktop.editor](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor) |
+| 2 | player | Types a new name and saves the face. | Back at the table the renamed opponent sits in its place, in the snowy December theme. | [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) |
+| 3 | player | Switches holiday themes off in the options and loads the page again. | The table stands on a plain light page; the renamed opponent is kept. | [cardgames-io.opponents-desktop.plain](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain) |
+
+**Complete when.** Names and look are kept in this browser without an account.
+
+**Branches**
+
+- A dark theme is a separate switch in the same panel.
+
+**What works**
+
+- Playful and free, with ready-made faces for those who do not want to draw.
+- Themes, dark mode, card spread and speed sit in one panel.
+
+**Friction**
+
+- Card backs, card faces and table colour cannot be chosen.
+- Some switches only work after loading the page again, as a small note says.
+
+### cardgames-io.flow.read-rules
+
+**Read the rules beside the table**
+
+learn-the-rules · hearts · verified · 2 steps · 2026-12-22
+
+Understand the game before the first hand.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses Rules in the game menu. | The page moves to a numbered list on the same page as the table, with a video version linked on top. | [cardgames-io.rules-desktop.rules](../rivals/CARDGAMES_IO.md#cardgames-iorules-desktoprules) |
+| 2 | player | Tries a card that is not allowed. | A sentence under the table says why the card cannot be played. | [cardgames-io.hearts-reload.wrong-suit](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit) |
+
+**Complete when.** The rules are read and corrected in play.
+
+**What works**
+
+- Personal, plain wording and a two minute video on the same page.
+- The game itself teaches by explaining every refused card.
+
+**Friction**
+
+- It is a long text without pictures of the cards, and there is no guided first hand.
+
+### cardgames-io.flow.reload-hand
+
+**Load the page again in the middle of a hand**
+
+resume-unfinished · hearts · verified · 2 steps · 2026-12-22
+
+Come back without losing the hand.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Deals, passes and waits for the first turn. | A hand is under way. | [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadbefore) |
+| 2 | player | Loads the page again. | The table is empty with a Deal button and zero scores. | [cardgames-io.hearts-reload.after](../rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadafter) |
+
+**Complete when.** The hand is lost; the only way on is a new deal.
+
+**Recovery**
+
+- None: the player has to deal again.
+
+**Friction**
+
+- No warning before leaving, and no trace of the lost hand afterwards.
+
+### cardgames-io.flow.daily-solitaire
+
+**Play the solitaire of the day**
+
+return-daily · any game · verified · 1 steps · 2026-12-22
+
+Complete a daily challenge and keep a streak.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Opens Solitaire of the day. | The deal of the day is on the table at once with clock, score and undo, and links to leaderboard, statistics and archive. | [cardgames-io.daily-desktop.board](../rivals/CARDGAMES_IO.md#cardgames-iodaily-desktopboard) |
+
+**Complete when.** The daily deal is running after one press; it was not finished.
+
+**What works**
+
+- The same winnable deal for everybody, with an archive for missed days.
+- No account or start screen stands in between.
+
+**Friction**
+
+- The clock starts before the player is ready, and no reminder is offered.
+
+**Limits**
+
+- The deal was not solved, so the closing screen was not seen.
+
+### cardgames-io.flow.chess-step-back
+
+**Step back through a chess game**
+
+review-a-game · chess · verified · 3 steps · 2026-12-22
+
+Look back at earlier moves.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Plays two moves against the computer. | A list beside the board keeps each move as a button, with arrows, Live and export. | [cardgames-io.chess-desktop.history](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory) |
+| 2 | player | Presses the back arrow. | The board shows the earlier position and names the previewed move; Undo is dimmed. | [cardgames-io.chess-desktop.step-back](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopstep-back) |
+| 3 | player | Presses Live and then Undo. | The present position returns and the last exchange is taken back. | [cardgames-io.chess-desktop.undo](../rivals/CARDGAMES_IO.md#cardgames-iochess-desktopundo) |
+
+**Complete when.** Earlier positions are seen and the game goes on.
+
+**What works**
+
+- Looking back never changes the game, and the label says which move is shown.
+- The moves can be exported for analysis elsewhere.
+
+**Friction**
+
+- No judgement of moves is offered, and finished games are not kept.
+
+### cardgames-io.flow.chess-phone-mate
+
+**Lose a chess game on a phone and start again**
+
+finish-and-rematch · chess · verified · 2 steps · 2026-12-22
+
+Understand the result and start the next game.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses New Game in the phone menu. | A card offers three drawn opponents marked easy, medium and hard. | [cardgames-io.chess-phone.opponents](../rivals/CARDGAMES_IO.md#cardgames-iochess-phoneopponents) |
+| 2 | player | Chooses the hard one and leaves the king open. | The opponent calls checkmate; a card names the winner with show final board and start a new game, and the mating pieces are tinted. | [cardgames-io.chess-phone.result](../rivals/CARDGAMES_IO.md#cardgames-iochess-phoneresult) |
+
+**Complete when.** The result card leads to the next game in one press.
+
+**What works**
+
+- The result says who won and shows how on the board.
+- Undo remains, so a beginner can take the fatal move back.
+
+**Friction**
+
+- The card covers the middle of the board, and a reason in words is missing beyond the speech bubble.
+
+### cardgames-io.flow.multiplayer-name
+
+**Up to the multiplayer lobby**
+
+find-opponent · hearts · verified · 1 steps · 2026-12-22
+
+Be paired with other people.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | player | Presses Multiplayer at the table. | A box asks only for a display name; OK stays disabled until something is typed. | [cardgames-io.hearts-panels.multiplayer-name](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name) |
+
+**Complete when.** Stops at the name prompt, since the lobby holds strangers.
+
+**What works**
+
+- No account, only a name.
+
+**Friction**
+
+- The prompt does not say what comes next: a lobby, a table or a game.
+
+**Limits**
+
+- No name was entered and no stranger was met.
+
 ## Evidence
 
 #### cardgames-io.chess-desktop.history
 
-**Tap on a piece that is not yours**
+**Move list beside the board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:22Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:19Z · [source](https://cardgames.io/chess/)
 
-The line under the board says the tapped piece is not yours; the move list holds only the computer opening move.
+A panel beside the board lists the moves in standard notation as buttons, with step arrows, a Live button, and links to hide or export the list. Undo sits under the board.
 
-Image withheld (sha256 `2ab02afd51d2`)
+![Move list beside the board](../../../docs/competitive-intelligence/images/cardgames-io-7c8022cfe04a257c.webp)
+
+#### cardgames-io.chess-desktop.step-back
+
+**Looking back at an earlier position**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:22Z · [source](https://cardgames.io/chess/)
+
+Stepping back shows an earlier position and says which move is being previewed; Undo is dimmed until Live is pressed.
+
+![Looking back at an earlier position](../../../docs/competitive-intelligence/images/cardgames-io-ba34c17e5f811001.webp)
 
 #### cardgames-io.chess-desktop.targets
 
-**Chess board after the computer opening move**
+**Legal squares after picking a piece**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:09Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:07Z · [source](https://cardgames.io/chess/)
 
-The computer has opened with a White pawn and the line under the board invites the visitor, playing Black, to pick a piece; no piece is selected.
+Picking one of your pieces tints its square and every square it may go to in green, and the line under the board asks for a destination. The colour you play changes between visits and your side is always at the bottom.
 
-Image withheld (sha256 `74a0ca2cc4b6`)
+![Legal squares after picking a piece](../../../docs/competitive-intelligence/images/cardgames-io-a4ea605d7fbb13f7.webp)
 
 #### cardgames-io.chess-desktop.undo
 
-**Undo before any own move**
+**After Undo**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:26Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:27Z · [source](https://cardgames.io/chess/)
 
-Pressing Undo before the visitor has moved shows a line saying a move must be made first; the board and move list are unchanged.
+Undo takes back the last exchange of moves and shortens the move list, leaving the visitor to move again.
 
-Image withheld (sha256 `43c497175f12`)
+![After Undo](../../../docs/competitive-intelligence/images/cardgames-io-a9c7ae639cb39b38.webp)
+
+#### cardgames-io.chess-desktop.wrong-piece
+
+**Tapping a piece of the other side**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:29Z · [source](https://cardgames.io/chess/)
+
+Tapping an opposing piece changes nothing on the board and a short line under it says that the piece is not yours.
+
+![Tapping a piece of the other side](../../../docs/competitive-intelligence/images/cardgames-io-de9b5590b411662d.webp)
+
+#### cardgames-io.chess-opponents.opponents
+
+**Three chess opponents**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:37Z · [source](https://cardgames.io/chess/)
+
+A small panel over the board offers three drawn opponents by name, marked easy, medium and hard.
+
+![Three chess opponents](../../../docs/competitive-intelligence/images/cardgames-io-c941bede976a0db6.webp)
+
+#### cardgames-io.chess-opponents.options
+
+**Chess options**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:44Z · [source](https://cardgames.io/chess/)
+
+Chess has switches for sounds, highlighted moves, the history panel and notifications plus five game speeds, beside the switches shared by all games.
+
+![Chess options](../../../docs/competitive-intelligence/images/cardgames-io-310ef0fc5aea9166.webp)
+
+#### cardgames-io.chess-phone.opponents
+
+**Phone opponent choice**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:13:37Z · [source](https://cardgames.io/chess/)
+
+New Game from the phone menu puts a small card over the board with three drawn opponents marked easy, medium and hard. The board fills the width, with the move strip and Multiplayer button under it.
+
+![Phone opponent choice](../../../docs/competitive-intelligence/images/cardgames-io-afebf2049f2e7cc7.webp)
+
+#### cardgames-io.chess-phone.result
+
+**Phone checkmate**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:13:58Z · [source](https://cardgames.io/chess/)
+
+The hard opponent mated at move two: a speech bubble calls checkmate, a card names the winner between two trophies with show final board and start a new game, and the mated king and the mating queen are tinted red. Undo stays available, even after mate.
+
+![Phone checkmate](../../../docs/competitive-intelligence/images/cardgames-io-ee6cf8a59b564c4b.webp)
+
+#### cardgames-io.daily-desktop.board
+
+**Today's solitaire**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:51Z · [source](https://cardgames.io/solitaire-of-the-day/)
+
+The daily solitaire deals at once with a running clock, a score that starts at 500 and an Undo button; links above it lead to a leaderboard, statistics and an archive.
+
+![Today's solitaire](../../../docs/competitive-intelligence/images/cardgames-io-b78b2f31993d55fa.webp)
+
+#### cardgames-io.doc.app-store
+
+**App Store listing**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/id1496007149)
+
+Store text, version notes, rating and price of the iPhone and iPad app.
+
+#### cardgames-io.doc.chess
+
+**Chess page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/chess/)
+
+Rules, computer opponents, lobby texts and turn limits.
+
+#### cardgames-io.doc.daily
+
+**Solitaire of the day page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/solitaire-of-the-day/)
+
+Text on the daily deal, ranking, ties, streaks and sharing.
 
 #### cardgames-io.doc.hearts-page
 
@@ -477,172 +1468,504 @@ document · anonymous · visitor · public-document · 2026-12-21 · [source](ht
 
 The public Hearts page carries its rules and the text of its dialogs: pass rotation left, right, across then none, moon scoring, private tables joined by code or link, preset chat lines and emoji, a vote to switch off the turn timer, a rematch prompt and an app offer.
 
+#### cardgames-io.doc.home
+
+**Home page text**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/)
+
+About text and short questions on accounts, single rule sets and where statistics are kept.
+
+#### cardgames-io.doc.questions
+
+**Frequently asked questions**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/questions/)
+
+Answers about shuffling, faces and statistics, multiplayer checkmarks, penalties for leaving, apps, advertising and refused requests.
+
+#### cardgames-io.doc.seabattle
+
+**Sea Battle page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/seabattle/)
+
+Rules, fleet and multiplayer texts.
+
+#### cardgames-io.doc.sudoku
+
+**Sudoku page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://cardgames.io/sudoku/)
+
+Rules, difficulty levels, input by mouse or keyboard and puzzle generation.
+
 #### cardgames-io.four-tac-toe.opponents
 
 **Opponent choice on the sister site**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:30Z · [source](https://simplegames.io/four-tac-toe/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:55Z · [source](https://simplegames.io/four-tac-toe/)
 
 The sister site linked from More games opens its nine-grid tic-tac-toe with a choice between a local human and named computer opponents labelled easy, normal and hard.
 
-Image withheld (sha256 `effeb09617c2`)
+![Opponent choice on the sister site](../../../docs/competitive-intelligence/images/cardgames-io-effeb09617c2c710.webp)
 
 #### cardgames-io.hearts-desktop.landing
 
 **Hearts opens on the table**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:34Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:42Z · [source](https://cardgames.io/hearts/)
 
 The Hearts page opens straight onto a table with three named computer faces, one Deal button, a status box and a running score table. No sign-in, setup or cookie wall comes first.
 
-Image withheld (sha256 `75688d562c6b`)
+![Hearts opens on the table](../../../docs/competitive-intelligence/images/cardgames-io-75688d562c6bc5a8.webp)
 
 #### cardgames-io.hearts-desktop.late-hand
 
 **Late in the hand or the hand summary**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:40Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:44:46Z · [source](https://cardgames.io/hearts/)
 
 Late in a hand the points taken this hand are printed beside your seat, captured cards sit as small face-down stacks next to each player and the total table stays in the corner.
 
-Image withheld (sha256 `8862c6af021b`)
+![Late in the hand or the hand summary](../../../docs/competitive-intelligence/images/cardgames-io-740d510ac310923e.webp)
 
 #### cardgames-io.hearts-desktop.mid-hand
 
 **A hand in progress**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:00Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:44:07Z · [source](https://cardgames.io/hearts/)
 
-A tap on a card of the wrong suit is refused with a sentence naming the led suit and saying you hold it, while every card keeps the same appearance.
+During a trick the played cards lie in the middle, the points taken this hand are printed beside your seat, captured cards become a small face-down stack, and every card in the hand keeps the same appearance whether or not it can be played.
 
-Image withheld (sha256 `fc094909541c`)
+![A hand in progress](../../../docs/competitive-intelligence/images/cardgames-io-f82266b00a4aec8a.webp)
 
 #### cardgames-io.hearts-desktop.pass-select
 
 **Three cards picked to pass**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:41Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:49Z · [source](https://cardgames.io/hearts/)
 
 Three picked cards rise above the hand, a large arrow in the middle points at the receiving side and the status box says to press it to pass to the named opponent.
 
-Image withheld (sha256 `d04753dfb3d1`)
+![Three cards picked to pass](../../../docs/competitive-intelligence/images/cardgames-io-b656229dde965f3c.webp)
 
 #### cardgames-io.hearts-desktop.received
 
 **After passing**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:46Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:53Z · [source](https://cardgames.io/hearts/)
 
 After the pass the first trick opens with the two of clubs on the table, the hand stays fully face up with no dimming of unplayable cards, and the status box says it is your turn.
 
-Image withheld (sha256 `dd8eb605f8ee`)
+![After passing](../../../docs/competitive-intelligence/images/cardgames-io-4498a7823a0baebc.webp)
 
 #### cardgames-io.hearts-desktop.refusal
 
 **An illegal tap explains itself**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:24:48Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:55Z · [source](https://cardgames.io/hearts/)
 
-A tap made while other seats are still playing gets a plain sentence in the status box saying it is not your turn; nothing moves.
+A tap made while another seat is playing is ignored; the box under the table names whose turn it is, or says that it is not yours.
 
-Image withheld (sha256 `919d33ff6954`)
+![An illegal tap explains itself](../../../docs/competitive-intelligence/images/cardgames-io-830a6fd7cec0e4e7.webp)
+
+#### cardgames-io.hearts-hand-end.result
+
+**Result of a hand**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:45:57Z · [source](https://cardgames.io/hearts/)
+
+A panel names who won the hand and shows a table with this hand and the running total for all four seats, with small faces for the winners and one button for another hand. The penalty cards each seat took lie open beside it.
+
+![Result of a hand](../../../docs/competitive-intelligence/images/cardgames-io-8c2d8b662f6c9154.webp)
 
 #### cardgames-io.hearts-panels.multiplayer-name
 
 **Multiplayer asks for a display name**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:56Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:32Z · [source](https://cardgames.io/hearts/)
 
 Pressing Multiplayer asks only for a display name to show other players, with Cancel and a disabled OK until something is typed.
 
-Image withheld (sha256 `33e7cc009bd8`)
+![Multiplayer asks for a display name](../../../docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp)
 
 #### cardgames-io.hearts-panels.options
 
 **Options panel**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:46Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:22Z · [source](https://cardgames.io/hearts/)
 
 One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation.
 
-Image withheld (sha256 `e44ac2b1e6df`)
+![Options panel](../../../docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp)
 
 #### cardgames-io.hearts-panels.stats
 
 **Statistics page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:25:50Z · [source](https://cardgames.io/hearts/statistics/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:25Z · [source](https://cardgames.io/hearts/statistics/)
 
 A statistics page counts hands started, finished and abandoned, time per hand, win and loss rates, average score, tricks taken, shot-the-moon count and winning and losing streaks, all without an account.
 
-Image withheld (sha256 `5e8096585116`)
+![Statistics page](../../../docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp)
 
 #### cardgames-io.hearts-phone.landing
 
 **Phone table before the deal**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:26:00Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:36Z · [source](https://cardgames.io/hearts/)
 
 On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below.
 
-Image withheld (sha256 `19bc365e9af0`)
+![Phone table before the deal](../../../docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp)
 
 #### cardgames-io.hearts-phone.pass
 
 **Phone passing step**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:26:05Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:40Z · [source](https://cardgames.io/hearts/)
 
 The phone passing step shows the overlapping hand in one row, each card exposing only its rank and suit corner, with the pass arrow mid-table.
 
-Image withheld (sha256 `8a261c58cbd3`)
+![Phone passing step](../../../docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp)
 
 #### cardgames-io.hearts-phone.pass-picked
 
 **Phone with three cards picked**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:26:08Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:43Z · [source](https://cardgames.io/hearts/)
 
 Three picked cards rise slightly in the phone hand and the status box above it asks to press the arrow.
 
-Image withheld (sha256 `6197dda71201`)
+![Phone with three cards picked](../../../docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp)
 
 #### cardgames-io.hearts-phone.play
 
 **Phone trick play**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:26:12Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:47Z · [source](https://cardgames.io/hearts/)
 
 On a phone a trick starts with the two of clubs in the middle while the whole hand stays in one overlapping row and the status box says it is your turn.
 
-Image withheld (sha256 `623df3514e43`)
+![Phone trick play](../../../docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp)
+
+#### cardgames-io.hearts-reload.after
+
+**After loading the page again**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:42Z · [source](https://cardgames.io/hearts/)
+
+Loading the page again drops the hand: the table is empty and shows the Deal button and zero scores, with no offer to continue.
+
+![After loading the page again](../../../docs/competitive-intelligence/images/cardgames-io-e5e771a78698bc5d.webp)
+
+#### cardgames-io.hearts-reload.before
+
+**A hand under way**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:36Z · [source](https://cardgames.io/hearts/)
+
+A hand is dealt and passed and it is the visitor's turn.
+
+![A hand under way](../../../docs/competitive-intelligence/images/cardgames-io-82712b9e155fa2df.webp)
+
+#### cardgames-io.hearts-reload.wrong-suit
+
+**Tapping a card that breaks the rules**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:38Z · [source](https://cardgames.io/hearts/)
+
+Tapping a card that may not be played leaves it in the hand, and the yellow box says which suit or card has to be played instead.
+
+![Tapping a card that breaks the rules](../../../docs/competitive-intelligence/images/cardgames-io-54641139f8f0450f.webp)
+
+#### cardgames-io.home-desktop.all-games
+
+**Full game menu**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:16Z · [source](https://cardgames.io/)
+
+The More games link unfolds a full menu grouped by kind of game, with cards for a daily solitaire, a random game and a sister site.
+
+![Full game menu](../../../docs/competitive-intelligence/images/cardgames-io-98393af8c78fc958.webp)
+
+#### cardgames-io.home-desktop.home
+
+**Home page**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:13Z · [source](https://cardgames.io/)
+
+The home page is a grid of drawn icons for every game in alphabetical order, with a cartoon host greeting the visitor, a row of popular games on top and advertising on both sides.
+
+![Home page](../../../docs/competitive-intelligence/images/cardgames-io-34afe12db303bb3c.webp)
+
+#### cardgames-io.home-phone.home
+
+**Home page on a phone**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:38:23Z · [source](https://cardgames.io/)
+
+On a phone the games are a grid of icons four across under the site name and a menu button.
+
+![Home page on a phone](../../../docs/competitive-intelligence/images/cardgames-io-d5cddaedf0e2a8fc.webp)
+
+#### cardgames-io.home-phone.menu
+
+**Menu on a phone**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:38:29Z · [source](https://cardgames.io/hearts/)
+
+The menu button opens a full-height list with the actions of the current game first and the other games below.
+
+![Menu on a phone](../../../docs/competitive-intelligence/images/cardgames-io-abb519972a6d4a98.webp)
+
+#### cardgames-io.opponents-desktop.editor
+
+**Opponent editor**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:14:50Z · [source](https://cardgames.io/opponents/)
+
+The opponent editor from the options panel: a large drawn face, a name field and tabs for skin colour, eyes, hairstyle, hair colour, mouth and ready-made faces, with a Save face button.
+
+![Opponent editor](../../../docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp)
+
+#### cardgames-io.opponents-desktop.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:15:13Z · [source](https://cardgames.io/no-such-game/)
+
+The page for an unknown address keeps the normal menu; a drawn host says sorry in a speech bubble and the full grid of games follows at once.
+
+![Unknown address](../../../docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp)
+
+#### cardgames-io.opponents-desktop.named
+
+**Table with the renamed opponent**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:14:57Z · [source](https://cardgames.io/hearts/)
+
+Back at the hearts table the renamed opponent sits at the top under the new name, inside the snowy Christmas theme that is on by default in December.
+
+![Table with the renamed opponent](../../../docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp)
+
+#### cardgames-io.opponents-desktop.plain
+
+**Table without the holiday theme**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:15:09Z · [source](https://cardgames.io/hearts/)
+
+The same table after switching holiday themes off and loading the page again: a plain light blue page without snow, hats or snowman; the renamed opponent is kept.
+
+![Table without the holiday theme](../../../docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp)
+
+#### cardgames-io.rules-desktop.dark
+
+**Dark theme**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:46Z · [source](https://cardgames.io/hearts/)
+
+The dark theme switched on from the options panel.
+
+![Dark theme](../../../docs/competitive-intelligence/images/cardgames-io-86fd45c909fe4648.webp)
+
+#### cardgames-io.rules-desktop.rules
+
+**Hearts rules**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:36Z · [source](https://cardgames.io/hearts/)
+
+The rules are a numbered list written in the first person on the same page as the table, with a link to a video version at the top.
+
+![Hearts rules](../../../docs/competitive-intelligence/images/cardgames-io-2b2ae1bf0cf42b98.webp)
 
 #### cardgames-io.seabattle-desktop.firing
 
 **Shots on both grids**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:27:02Z · [source](https://cardgames.io/seabattle/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:37Z · [source](https://cardgames.io/seabattle/)
 
-Both grids sit side by side: hits are red crosses, misses dots, a sunk ship is ringed red and the cells around it are marked as empty automatically, and a sentence reports each shot by coordinate.
+Both grids sit side by side: hits are red crosses, misses blue dots, a sunk ship is ringed red and the cells around it are marked with grey dots as empty automatically. The line below keeps reporting shots and turns.
 
-Image withheld (sha256 `9049b398e615`)
+![Shots on both grids](../../../docs/competitive-intelligence/images/cardgames-io-251cb5e2d9b2bc07.webp)
+
+#### cardgames-io.seabattle-desktop.first-shot
+
+**The first shot**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:55Z · [source](https://cardgames.io/seabattle/)
+
+After the first exchange of shots a sentence under the grids names the opponent's target by coordinate, its result and whose turn it is, while a dot marks each miss.
+
+![The first shot](../../../docs/competitive-intelligence/images/cardgames-io-03115fea0b4dfa53.webp)
 
 #### cardgames-io.seabattle-desktop.placement
 
 **Fleet placement**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:15Z · [source](https://cardgames.io/seabattle/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:47Z · [source](https://cardgames.io/seabattle/)
 
 Ships arrive already placed on your grid; dragging moves them, a click rotates, a shuffle button re-deals them and the opponent announces being ready in a speech bubble.
 
-Image withheld (sha256 `21114dcadc63`)
+![Fleet placement](../../../docs/competitive-intelligence/images/cardgames-io-8927af4087592912.webp)
 
 #### cardgames-io.seabattle-desktop.sound-prompt
 
 **Sound choice on the first start**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:26:18Z · [source](https://cardgames.io/seabattle/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:49Z · [source](https://cardgames.io/seabattle/)
 
 The first start asks whether to play with loud sounds or silently and says where to change it later.
 
-Image withheld (sha256 `62b139ab374c`)
+![Sound choice on the first start](../../../docs/competitive-intelligence/images/cardgames-io-8db4a88638767ed9.webp)
+
+#### cardgames-io.seabattle-phone.battle
+
+**Phone battle**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:34:22Z · [source](https://cardgames.io/seabattle/)
+
+Phone battle: the target grid keeps the full width while the own fleet shrinks to a small grid in the lower corner. Misses are dots, hits red crosses, and a line tells where the opponent shot and whose turn it is.
+
+![Phone battle](../../../docs/competitive-intelligence/images/cardgames-io-ed90be59f87f1e07.webp)
+
+#### cardgames-io.seabattle-phone.placement
+
+**Phone fleet placement**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:33:51Z · [source](https://cardgames.io/seabattle/)
+
+Phone placement: the fleet is already spread over a full-width grid, a line explains dragging and tapping to rotate, a small button reshuffles, and Ready to start sits at the bottom.
+
+![Phone fleet placement](../../../docs/competitive-intelligence/images/cardgames-io-84f8951e04f3bb20.webp)
+
+#### cardgames-io.store.1496007149.screen-1
+
+**CardGames.io, store screenshot 1**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+The app opens on a grid of drawn game icons, with the cartoon host greeting the player in a speech bubble.
+
+![CardGames.io, store screenshot 1](../../../docs/competitive-intelligence/images/cardgames-io-ac61059c35f4f3be.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-10
+
+**CardGames.io, store screenshot 10**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Backgammon with a Roll Dice button and a Multiplayer button beside the player's face.
+
+![CardGames.io, store screenshot 10](../../../docs/competitive-intelligence/images/cardgames-io-56f89ed9c374dd65.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-2
+
+**CardGames.io, store screenshot 2**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+A Hearts trick in the app: played cards overlap in the middle, a yellow box states the turn, and points this hand and the total table sit by the player.
+
+![CardGames.io, store screenshot 2](../../../docs/competitive-intelligence/images/cardgames-io-41ab28a52f1dc760.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-3
+
+**CardGames.io, store screenshot 3**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Go Fish with a loose pile in the middle and speech bubbles in which the drawn opponents ask for cards.
+
+![CardGames.io, store screenshot 3](../../../docs/competitive-intelligence/images/cardgames-io-4682aa52b501bda3.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-4
+
+**CardGames.io, store screenshot 4**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Cribbage with a running count shown beside the played cards and the scoring board next to it.
+
+![CardGames.io, store screenshot 4](../../../docs/competitive-intelligence/images/cardgames-io-cb07205c95eed05b.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-5
+
+**CardGames.io, store screenshot 5**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Spit, where a line of text tells the player that a legal move is still available.
+
+![CardGames.io, store screenshot 5](../../../docs/competitive-intelligence/images/cardgames-io-35922395bca74519.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-6
+
+**CardGames.io, store screenshot 6**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Spades with each seat's bid and tricks and a team table with score and bags.
+
+![CardGames.io, store screenshot 6](../../../docs/competitive-intelligence/images/cardgames-io-eba63d8657f3f905.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-7
+
+**CardGames.io, store screenshot 7**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Solitaire with a clock, a move counter, an Undo button and the number of the deal.
+
+![CardGames.io, store screenshot 7](../../../docs/competitive-intelligence/images/cardgames-io-1964f85bc2de4922.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-8
+
+**CardGames.io, store screenshot 8**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Chess against the medium computer opponent with Concede and Multiplayer buttons under the board.
+
+![CardGames.io, store screenshot 8](../../../docs/competitive-intelligence/images/cardgames-io-97591d892a7fb8db.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.store.1496007149.screen-9
+
+**CardGames.io, store screenshot 9**
+
+ios · 600×1067 · not-recorded · player · public-document · 2026-12-22T03:52:47Z · [source](https://apps.apple.com/us/app/id1496007149)
+
+Yatzy with the dice on one side and a score sheet for all players on the other.
+
+![CardGames.io, store screenshot 9](../../../docs/competitive-intelligence/images/cardgames-io-d22297f6547d5e12.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### cardgames-io.sudoku-desktop.board
+
+**Sudoku puzzle**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:40:45Z · [source](https://cardgames.io/sudoku/)
+
+A puzzle opens at once with a clock and a counter for hints; the chosen cell is outlined and its row and column are shaded, and the host offers a hint when his head is pressed.
+
+![Sudoku puzzle](../../../docs/competitive-intelligence/images/cardgames-io-46af2b4a7fdfcd82.webp)

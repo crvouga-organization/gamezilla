@@ -16,14 +16,17 @@ Rules
 - Refer to the product in this repository as ours. Its name must not appear in the knowledge base.
 - Rate quality only for something you used or saw working. Leave quality null for claims and unverified statements.
 - Keep one record per feature and game for each competitor. Update the existing record instead of adding a similar one.
+- Study only big, successful products. A rival needs enough App Store ratings, Android downloads or site visits to pass the audience rule in the policy. An exception needs a decision by the product owner. A game may have no rival when no big product offers it.
 
 Steps
 1. Run the brief command for the competitor. It lists the scope, known evidence, open gaps and the taxonomy entries that still need an answer.
-2. Write or extend knowledge/manifests/<competitor>.json. Use one journey per user goal, stable role or text targets, and a capture at each distinct state.
-3. Run explore for the competitor. Open every staged image and correct the manifest until each capture shows what its description says.
-4. Run accept to publish the staged captures as evidence. Repeating it confirms existing evidence and does not duplicate it.
-5. Edit knowledge/competitors/<competitor>.json. Add observations that cite evidence, flows with the steps really taken, strengths, weaknesses and gaps.
-6. Run format and validate. Fix every reported problem before handing over.
+2. For a rival with an App Store page run the store command with its app number. Look at every screenshot and describe what the interface shows. Store pictures are documents, so they never support a quality rating.
+3. Write or extend knowledge/manifests/<competitor>.json. Use one journey per user goal, stable role or text targets, and a capture at each distinct state.
+4. Run explore for the competitor. Open every staged image and correct the manifest until each capture shows what its description says.
+5. Run accept to publish the staged captures as evidence. Repeating it confirms existing evidence and does not duplicate it.
+6. Edit knowledge/competitors/<competitor>.json. Add observations that cite evidence, flows with the steps really taken, strengths, weaknesses and gaps.
+7. Answer every feature the brief still lists. Record an observation, or name the feature in a gap whose reason says why it cannot be known. The status command reports rivals with open features.
+8. Run format and validate. Fix every reported problem before handing over.
 
 Quality ratings
 - 1: Broken, misleading or so awkward that most players would give up.

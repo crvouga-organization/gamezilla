@@ -4,35 +4,40 @@
 
 [Index](../INDEX.md) · [https://www.geoguessr.com/](https://www.geoguessr.com/) · single-game · web, ios, android · games: none of ours
 
-A geography game with ranked duels, parties and daily challenges.
+A geography guessing game with a free daily challenge, ranked duels, clubs and parties; almost everything else needs a subscription.
 
 Relevance 3, quality 5, popularity 5, innovation 4 (1 to 5). Outstanding party and duel presentation outside our games.
 
-**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page. Images: withheld. The interface is proprietary and this repository is public. Only a digest and an original description are kept.
+**Access.** allowed. The site answered an ordinary automated browser, and its robots rules are checked before every page.
 
 ## Strengths
 
-- A code field on the first screen gives invited players a direct way in.
-- Presentation of modes is energetic and clearly separated: explore, party, compete.
+- Rounds end on a map that explains the score at a glance, and duels turn distance into health lost.
+- A shared daily challenge with streaks and an earned freeze gives a reason to return.
+- Weekly divisions of about sixty people keep a ladder meaningful for average players.
+- A code field on the first screen gives invited players a direct way in, and one paying host carries the group.
+- Help pages admit current faults and offer rating back after a broken round.
 
 ## Weaknesses
 
-- The main game cannot be tried without an account.
-- Hosting a party is a paid feature according to the home page.
+- The advertised game cannot be tried without an account, and guest accounts were ended.
+- Only five rounds a day are free; duels, maps and party hosting are paid.
+- Phone and web levels are separate and features differ.
+- Heavy scenes bring loading trouble that the help pages have to explain.
 
 ## Not known
 
 #### geoguessr.gap.party-pages
 
-**Party lobby, party join, duels, challenges and in-game presentation were not captured** robots-disallowed
+**Party, duel, challenge and game pages** robots-disallowed
 
-The site disallows automated visits to party, duel, challenge, game and play paths, so the flows that make this product notable stay unobserved.
+The site disallows automated visits to party, duel, challenge, results and game paths, so the live behaviour of the modes that make this product notable stays unseen.
 
 #### geoguessr.gap.account-play
 
-**Daily challenge, plans and ranked play need an account or checkout** account-required
+**Signed-in screens and settings** account-required
 
-The main game is behind sign-up and plan selection is under a disallowed checkout path.
+The main game needs an account, and none was created. Help pages do not describe these points.
 
 ## Observations
 
@@ -40,23 +45,21 @@ The main game is behind sign-up and plan selection is under a disallowed checkou
 
 account-required · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
 
-The signed-out landing page is headed Sign up to play with Google, Apple, Facebook and email buttons; no guest way into the core geography game was seen on it.
+The daily challenge and every map need an account; guest accounts were ended in 2026. The related map quiz is the exception and runs without signing in.
 
-**Why.** The first screen asks for an account before showing any play.
+**Why.** Visitors can try a labelled map quiz but not the game that is advertised.
 
-**Limits.** The phone Play Now button was not pressed.
-
-Evidence: [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding)
+Evidence: [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree), [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding), [geoguessr.doc.help-login](../rivals/GEOGUESSR.md#geoguessrdochelp-login), [geoguessr.map-quiz.start](../rivals/GEOGUESSR.md#geoguessrmap-quizstart)
 
 #### geoguessr.sign-in-methods
 
 available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
 
-Sign-up offers Google, Apple, Facebook and email, with a separate log in link.
+Sign-in offers Google, Apple, Facebook or a six digit code by email that is valid for ten minutes. Passwords are being replaced, and the email form also shows a human check.
 
-**Why.** Four familiar choices inside the hero card.
+**Why.** Four short ways in and no password to remember.
 
-Evidence: [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding)
+Evidence: [geoguessr.plans.clubs](../rivals/GEOGUESSR.md#geoguessrplansclubs), [geoguessr.doc.help-login](../rivals/GEOGUESSR.md#geoguessrdochelp-login)
 
 #### geoguessr.native-app
 
@@ -78,13 +81,11 @@ Evidence: [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrgues
 
 #### geoguessr.shared-room
 
-paid · claim, documented · not rated · observed 2026-12-21 · review by 2027-03-21
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
 
-The home page says a Pro subscriber can create a private party and invite people without subscriptions to play in it or in a challenge.
+A paying host creates a party with a code and invites people who do not pay. One party can hold a hundred people, all of whom can be brought into the same live challenge.
 
-**Limits.** Party pages are disallowed to automated visits and were not used.
-
-Evidence: [geoguessr.doc.home](../rivals/GEOGUESSR.md#geoguessrdochome)
+Evidence: [geoguessr.store.1049876497.screen-4](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-4), [geoguessr.doc.help-live](../rivals/GEOGUESSR.md#geoguessrdochelp-live), [geoguessr.doc.home](../rivals/GEOGUESSR.md#geoguessrdochome)
 
 #### geoguessr.phone-layout
 
@@ -110,15 +111,395 @@ Evidence: [geoguessr.guest-landing.seterra](../rivals/GEOGUESSR.md#geoguessrgues
 
 #### geoguessr.motion-and-feedback
 
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+A round ends on a map that joins each guess to the true place with its distance, and in duels the difference is taken from a health bar.
+
+Evidence: [geoguessr.store.1049876497.screen-3](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-3), [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding)
+
+#### geoguessr.time-to-first-move
+
+account-required · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+
+A newcomer must choose a sign-in method and, by email, fetch a six digit code before the first scene loads. The map quiz on the side page starts by itself.
+
+**Why.** An account stands before the first look at a street scene.
+
+Evidence: [geoguessr.plans.clubs](../rivals/GEOGUESSR.md#geoguessrplansclubs), [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree), [geoguessr.map-quiz.start](../rivals/GEOGUESSR.md#geoguessrmap-quizstart)
+
+#### geoguessr.paid-tier
+
+paid · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+Two plans: Unlimited at $6.99 a month or $47.88 a year, and Elite at $10.99 or $71.88. Unlimited removes adverts and opens all play, reviews and party hosting; Elite adds shared map making, looks and coins.
+
+**Why.** One compact table with prices for every plan and no hidden rows.
+
+Evidence: [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing)
+
+#### geoguessr.paywall-timing
+
 available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
 
-The landing runs a moving scenic background with a pause button and large character art for the party and competition sections.
+Only the daily challenge is free. The free page says so on each card before a visitor signs up, and store pictures repeat the note under duels and party creation.
 
-**Why.** A pause control sits beside the moving landing background; only the landing page was seen, not play.
+**Why.** Honest labels, but the free part is five rounds a day.
 
-**Limits.** In-game result animation was not seen.
+Evidence: [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree), [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing), [geoguessr.store.1049876497.screen-3](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-3)
+
+#### geoguessr.ad-interruption
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+
+Play without advertising is listed as a benefit of the paid plans, so free players see adverts. None appeared on the signed-out pages captured.
+
+**Why.** The game pages stayed free of ads, while the map quizzes are framed by them.
+
+Evidence: [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing), [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding), [geoguessr.continent-quiz.start](../rivals/GEOGUESSR.md#geoguessrcontinent-quizstart)
+
+#### geoguessr.daily-puzzle
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Everybody gets the same five places a day with three minutes each. It resets at midnight Central European Time and is the one part that stays free.
+
+Evidence: [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree), [geoguessr.doc.help-daily](../rivals/GEOGUESSR.md#geoguessrdochelp-daily), [geoguessr.doc.help-reset](../rivals/GEOGUESSR.md#geoguessrdochelp-reset)
+
+#### geoguessr.streaks
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The daily page counts days in a row over a week of medals. One freeze is earned for every seven days and covers a missed day; more cost coins.
+
+Evidence: [geoguessr.store.1049876497.screen-2](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-2), [geoguessr.doc.help-freeze](../rivals/GEOGUESSR.md#geoguessrdochelp-freeze)
+
+#### geoguessr.skill-rating
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Ranked duels give an overall rating and three more for different movement rules from the gold division. High ratings begin to fall after some days without play.
+
+Evidence: [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked), [geoguessr.doc.help-decay](../rivals/GEOGUESSR.md#geoguessrdochelp-decay)
+
+#### geoguessr.leaderboards
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Ten divisions run in weekly groups of up to sixty people who are promoted or relegated, which gives most players a small table in which they can win.
+
+Evidence: [geoguessr.doc.help-multiplayer](../rivals/GEOGUESSR.md#geoguessrdochelp-multiplayer), [geoguessr.store.1049876497.screen-3](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-3)
+
+#### geoguessr.quick-pairing
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Duels against a stranger are part of the paid plans on the web, while people on Steam get quick duels without paying.
+
+Evidence: [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree), [geoguessr.doc.help-steam](../rivals/GEOGUESSR.md#geoguessrdochelp-steam)
+
+#### geoguessr.unrated-choice
+
+available · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Ranked duels are a separate mode; challenges, parties and quick duels on Steam do not move the division.
+
+Evidence: [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked), [geoguessr.doc.help-steam](../rivals/GEOGUESSR.md#geoguessrdochelp-steam)
+
+#### geoguessr.achievements
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Play earns points toward a level, levels unlock borders, and divisions and daily medals mark progress. Clubs complete missions together.
+
+Evidence: [geoguessr.doc.help-levels](../rivals/GEOGUESSR.md#geoguessrdochelp-levels), [geoguessr.doc.help-club](../rivals/GEOGUESSR.md#geoguessrdochelp-club), [geoguessr.store.1049876497.screen-2](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-2)
+
+#### geoguessr.friends-list
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Friends are found by name or among recent opponents, and requests are answered in the notifications at the top right.
+
+Evidence: [geoguessr.doc.help-friends](../rivals/GEOGUESSR.md#geoguessrdochelp-friends)
+
+#### geoguessr.clubs-or-groups
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Clubs have shared missions that replaced the personal daily missions. Their page leads a signed-out visitor to the sign-in form.
+
+Evidence: [geoguessr.doc.help-club](../rivals/GEOGUESSR.md#geoguessrdochelp-club), [geoguessr.plans.clubs](../rivals/GEOGUESSR.md#geoguessrplansclubs)
+
+#### geoguessr.activity-feed
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+An Activities page lists the player's own finished games with links to them. A feed about friends was not described.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble)
+
+#### geoguessr.safety-controls
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Players are reported from a profile or from a replay. The rules describe chat limits, suspensions and an appeal.
+
+Evidence: [geoguessr.doc.help-report](../rivals/GEOGUESSR.md#geoguessrdochelp-report), [geoguessr.doc.rules](../rivals/GEOGUESSR.md#geoguessrdocrules)
+
+#### geoguessr.player-profile
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A profile carries the avatar, a level border, the division and a report button; the name and flag can be changed once in thirty days.
+
+Evidence: [geoguessr.doc.help-levels](../rivals/GEOGUESSR.md#geoguessrdochelp-levels), [geoguessr.doc.help-report](../rivals/GEOGUESSR.md#geoguessrdochelp-report)
+
+#### geoguessr.game-history
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Finished games are linked under Activities, and a separate page lists unfinished ones to continue or delete.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble), [geoguessr.doc.help-ongoing](../rivals/GEOGUESSR.md#geoguessrdochelp-ongoing)
+
+#### geoguessr.resume-prompt
+
+account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Unfinished single player games are kept and listed on a page of their own. Whether the home page reminds the player was not stated.
+
+Evidence: [geoguessr.doc.help-ongoing](../rivals/GEOGUESSR.md#geoguessrdochelp-ongoing)
+
+#### geoguessr.personal-statistics
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Statistics, reviews and learning tools are one row of the paid plans; app notes add a weekly report about duels.
+
+Evidence: [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing), [geoguessr.doc.store](../rivals/GEOGUESSR.md#geoguessrdocstore)
+
+#### geoguessr.game-analysis
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+After a duel the player can study each location again, added in version 4.8.1, and game reviews are part of the paid plans.
+
+Evidence: [geoguessr.doc.store](../rivals/GEOGUESSR.md#geoguessrdocstore), [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing)
+
+#### geoguessr.replay-viewer
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Duels have a replay, which is also the place from which an opponent can be reported.
+
+Evidence: [geoguessr.doc.help-report](../rivals/GEOGUESSR.md#geoguessrdochelp-report)
+
+#### geoguessr.rules-teaching
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+The premise is told in one line and a store picture shows how to read clues by labelling them in the scene. A playable introduction was not reachable without an account.
+
+**Why.** The labelled clues teach well, but only in a picture.
+
+Evidence: [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding), [geoguessr.store.1049876497.screen-5](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-5)
+
+#### geoguessr.structured-lessons
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Learning tools are listed under the paid plans, and the app picture teaches clues country by country through labelled photographs.
+
+Evidence: [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing), [geoguessr.store.1049876497.screen-5](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-5)
+
+#### geoguessr.onboarding-guidance
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+A visitor sees three kinds of play explained with big pictures and one button. No question about skill comes before the sign-up form.
+
+**Why.** Clear pitch, no guided first round.
 
 Evidence: [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding), [geoguessr.guest-landing.modes](../rivals/GEOGUESSR.md#geoguessrguest-landingmodes)
+
+#### geoguessr.primary-navigation
+
+available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+The app keeps four places in a bottom bar: home, games, party and profile. The signed-out web page has almost no menu, only the code boxes, log in and sign up.
+
+Evidence: [geoguessr.store.1049876497.screen-4](../rivals/GEOGUESSR.md#geoguessrstore1049876497screen-4), [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding)
+
+#### geoguessr.global-search
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Search exists per area: players for friend requests, maps on the maps page and articles in the help site. One field for everything was not described.
+
+Evidence: [geoguessr.plans.faq](../rivals/GEOGUESSR.md#geoguessrplansfaq), [geoguessr.doc.help-friends](../rivals/GEOGUESSR.md#geoguessrdochelp-friends), [geoguessr.doc.help-maps](../rivals/GEOGUESSR.md#geoguessrdochelp-maps)
+
+#### geoguessr.game-setup-options
+
+paid · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Hosts and solo players choose a map, a time per round and whether moving, turning or zooming is allowed; ranked play uses three fixed combinations of these.
+
+Evidence: [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked), [geoguessr.doc.help-maps](../rivals/GEOGUESSR.md#geoguessrdochelp-maps)
+
+#### geoguessr.rule-variants
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The same map can be played moving freely, without moving, or with no movement at all, as duels, team duels, daily rounds, country streaks or live challenges.
+
+Evidence: [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked), [geoguessr.doc.help-team](../rivals/GEOGUESSR.md#geoguessrdochelp-team), [geoguessr.doc.help-live](../rivals/GEOGUESSR.md#geoguessrdochelp-live)
+
+#### geoguessr.player-counts
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Play ranges from one person and one against one to teams of friends in team duels, and a live challenge for up to a hundred people with one paying host.
+
+Evidence: [geoguessr.doc.help-team](../rivals/GEOGUESSR.md#geoguessrdochelp-team), [geoguessr.doc.help-live](../rivals/GEOGUESSR.md#geoguessrdochelp-live)
+
+#### geoguessr.in-game-chat
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+The store listing names messages and chat, and emotes for use in games are part of the top plan.
+
+Evidence: [geoguessr.doc.store](../rivals/GEOGUESSR.md#geoguessrdocstore), [geoguessr.doc.help-elite](../rivals/GEOGUESSR.md#geoguessrdochelp-elite)
+
+#### geoguessr.board-appearance
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Avatars and their borders are the main thing to personalise. Looks are bought with coins, some only with the top plan; the map can be drawn in two technical styles.
+
+Evidence: [geoguessr.doc.help-avatar](../rivals/GEOGUESSR.md#geoguessrdochelp-avatar), [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble)
+
+#### geoguessr.language-support
+
+available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+The store lists twelve app languages. The related map quiz has its own language choice and offers questions in more than forty.
+
+Evidence: [geoguessr.doc.store](../rivals/GEOGUESSR.md#geoguessrdocstore), [geoguessr.guest-landing.seterra](../rivals/GEOGUESSR.md#geoguessrguest-landingseterra)
+
+#### geoguessr.reduced-motion
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+
+A setting turns animations off, offered as a remedy for slow devices. The moving landing page has its own pause button.
+
+**Why.** Both controls exist, though nothing says the system preference is followed.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble), [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding)
+
+#### geoguessr.keyboard-play
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Escape opens the settings during a game. Further keys for moving and guessing were not described in the articles read.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble)
+
+#### geoguessr.cross-device-sync
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+One account works on web, Steam and phones and players meet across them, but the phone apps keep separate levels and miss some features.
+
+Evidence: [geoguessr.doc.help-platforms](../rivals/GEOGUESSR.md#geoguessrdochelp-platforms), [geoguessr.doc.help-steam](../rivals/GEOGUESSR.md#geoguessrdochelp-steam)
+
+#### geoguessr.guest-to-account-carryover
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Guest accounts were ended with the change to email codes, so there is no guest progress to keep.
+
+Evidence: [geoguessr.doc.help-login](../rivals/GEOGUESSR.md#geoguessrdochelp-login)
+
+#### geoguessr.error-clarity
+
+partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+
+A wrong address shows a compass and says the page is missing, with only sign up and sign in to go on. Help articles name current faults openly, and a player can report a broken round to win back lost rating.
+
+**Why.** Honest help pages, but the missing page offers a visitor no way back except the logo.
+
+Evidence: [geoguessr.doc.help-chrome](../rivals/GEOGUESSR.md#geoguessrdochelp-chrome), [geoguessr.doc.help-issue](../rivals/GEOGUESSR.md#geoguessrdochelp-issue), [geoguessr.sign-up.missing](../rivals/GEOGUESSR.md#geoguessrsign-upmissing)
+
+Earlier (2026-12-22, available): Help articles name current faults openly, such as black screens in two browser versions with a workaround, and a player can report a broken round to win back lost rating. An unknown address was opened.
+
+#### geoguessr.reconnect-recovery
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+
+Unfinished single games can be continued from a list. For duels the help offers a report and a possible rating refund after a fault, not a way back in.
+
+Evidence: [geoguessr.doc.help-ongoing](../rivals/GEOGUESSR.md#geoguessrdochelp-ongoing), [geoguessr.doc.help-issue](../rivals/GEOGUESSR.md#geoguessrdochelp-issue)
+
+#### geoguessr.perceived-load-speed
+
+partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+
+Street scenes and maps are heavy: the help explains lighter map drawing and turning off animation for slow devices, and lists black screens in recent browsers.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble), [geoguessr.doc.help-chrome](../rivals/GEOGUESSR.md#geoguessrdochelp-chrome)
+
+#### geoguessr.wide-layout
+
+available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+
+Wide pages use full-screen art with large type. The plan table fits its ticks and prices in one view, and the help site uses two columns.
+
+**Why.** Strong art direction without losing the main action.
+
+Evidence: [geoguessr.guest-landing.modes](../rivals/GEOGUESSR.md#geoguessrguest-landingmodes), [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing), [geoguessr.plans.faq](../rivals/GEOGUESSR.md#geoguessrplansfaq)
+
+#### geoguessr.move-confirmation
+
+partial · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-06-20
+
+In duels the first guess starts a fifteen second limit for the other player, so a pin can be placed and moved before it is confirmed.
+
+Evidence: [geoguessr.doc.help-trouble](../rivals/GEOGUESSR.md#geoguessrdochelp-trouble)
+
+#### geoguessr.shareable-result
+
+partial · claim, reported · not rated · observed 2026-12-22 · review by 2027-03-22
+
+A challenge link lets others play the same five places and compare scores. A picture or text made for sharing a result was not described.
+
+Evidence: [geoguessr.doc.home](../rivals/GEOGUESSR.md#geoguessrdochome), [geoguessr.doc.help-daily](../rivals/GEOGUESSR.md#geoguessrdochelp-daily)
+
+#### geoguessr.live-spectating
+
+not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Looked for in the articles on duels, parties, live challenges and ranked play; none describes watching a game without taking part.
+
+Evidence: [geoguessr.doc.help-live](../rivals/GEOGUESSR.md#geoguessrdochelp-live), [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked), [geoguessr.doc.help-team](../rivals/GEOGUESSR.md#geoguessrdochelp-team)
+
+#### geoguessr.computer-opponent
+
+not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+
+Single play is a score against the map, and every duel described is against people.
+
+Evidence: [geoguessr.doc.help-multiplayer](../rivals/GEOGUESSR.md#geoguessrdochelp-multiplayer), [geoguessr.doc.help-ranked](../rivals/GEOGUESSR.md#geoguessrdochelp-ranked)
+
+#### geoguessr.puzzle-completion-feedback
+
+available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-02-05
+
+A finished map quiz gives share right, time, mode and date. Play again and Review follow; Review asks only for the places missed at the first try. The map is coloured by number of tries.
+
+**Why.** The best next step after mistakes seen in this base: one press turns them into a fitting short round.
+
+**Limits.** Seen in the map quiz side of the site, not in the main game.
+
+Evidence: [geoguessr.continent-quiz.finished](../rivals/GEOGUESSR.md#geoguessrcontinent-quizfinished), [geoguessr.continent-quiz.review](../rivals/GEOGUESSR.md#geoguessrcontinent-quizreview)
 
 ## Flows
 
@@ -146,7 +527,314 @@ Find out what a visitor can do before signing up.
 
 - No playable sample of the core game before an account.
 
+### geoguessr.flow.see-the-price
+
+**Find out what can be played for free**
+
+first-game-as-guest · any game · verified · 4 steps · 2026-12-22
+
+Decide whether to sign up.
+
+**Entry points**
+
+- The landing page or the free play address.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Open the landing page | A pitch, a sign-up button and code boxes appear | [geoguessr.guest-landing.landing](../rivals/GEOGUESSR.md#geoguessrguest-landinglanding) |
+| 2 | guest | Open the free play page | One card can be played after signing up, the others need a subscription | [geoguessr.plans.free](../rivals/GEOGUESSR.md#geoguessrplansfree) |
+| 3 | guest | Open the plans | Three plans are compared row by row with prices | [geoguessr.plans.pricing](../rivals/GEOGUESSR.md#geoguessrplanspricing) |
+| 4 | guest | Open the clubs page | The sign-in form appears | [geoguessr.plans.clubs](../rivals/GEOGUESSR.md#geoguessrplansclubs) |
+
+**Complete when.** The visitor knows that the free part is one daily challenge and needs an account.
+
+**What works**
+
+- Labels tell what is paid before sign-up.
+
+**Friction**
+
+- No street scene can be tried first.
+
+### geoguessr.flow.continent-quiz
+
+**Finish a short map quiz without an account**
+
+solve-a-puzzle · any game · verified · 2 steps · 2026-12-22
+
+Choose, solve and move on from a quiz.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Opens the quiz of the seven continents. | A card over the map offers pin or type mode and one start button. | [geoguessr.continent-quiz.start](../rivals/GEOGUESSR.md#geoguessrcontinent-quizstart) |
+| 2 | guest | Answers all seven, some after several tries. | A card gives share right, time, mode and date with play again, review and save, beside three further quizzes. | [geoguessr.continent-quiz.finished](../rivals/GEOGUESSR.md#geoguessrcontinent-quizfinished) |
+
+**Complete when.** The quiz is finished and scored without an account.
+
+**What works**
+
+- Seven questions take under half a minute, and the next quizzes are one press away.
+
+**Friction**
+
+- Saving the score is the brightest button and needs an account.
+- Ads frame the map.
+
+### geoguessr.flow.review-missed
+
+**Repeat only what was missed**
+
+review-a-game · any game · verified · 1 steps · 2026-12-22
+
+Learn from the mistakes of a finished quiz.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Presses Review on the finished card. | A new round starts at once with only the places not found at the first try; known ones are darker. | [geoguessr.continent-quiz.review](../rivals/GEOGUESSR.md#geoguessrcontinent-quizreview) |
+
+**Complete when.** The player practises only the gaps.
+
+**What works**
+
+- Turns a poor score straight into fitting practice, free and without an account.
+
+**Friction**
+
+- The button is pale and does not say what it does.
+
+### geoguessr.flow.sign-up-entry
+
+**Reach the sign-up choices**
+
+create-account · any game · verified · 1 steps · 2026-12-22
+
+Move from visitor to a kept identity.
+
+| # | Who | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | guest | Opens the sign-up page. | A page with Google, Apple, Facebook and email and a link for existing accounts. | [geoguessr.sign-up.signup](../rivals/GEOGUESSR.md#geoguessrsign-upsignup) |
+
+**Complete when.** The methods are visible; none was used.
+
+**What works**
+
+- Four choices on one calm page.
+
+**Friction**
+
+- The page does not repeat what an account gives, or what stays free.
+
+**Limits**
+
+- No method was chosen.
+
 ## Evidence
+
+#### geoguessr.continent-quiz.finished
+
+**Quiz finished**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:33:39Z · [source](https://www.geoguessr.com/vgp/3004)
+
+The finished card of the seven-part quiz gives the share of right answers, the time, the mode and the date with play again, review and a brighter save your score button; three further quizzes are suggested beside it. The map behind is coloured by how many tries each answer took.
+
+![Quiz finished](../../../docs/competitive-intelligence/images/geoguessr-53c0e86aa4d5c183.webp)
+
+#### geoguessr.continent-quiz.review
+
+**Review asks only the missed answers**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:33:44Z · [source](https://www.geoguessr.com/vgp/3004)
+
+Review starts a fresh round at once with only the places that were not found at the first try, here four of seven; the ones already known are drawn in a darker green and are not asked again.
+
+![Review asks only the missed answers](../../../docs/competitive-intelligence/images/geoguessr-0b67e689306664cd.webp)
+
+#### geoguessr.continent-quiz.start
+
+**Quiz start card**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:32:53Z · [source](https://www.geoguessr.com/vgp/3004)
+
+The start card of a map quiz over a dimmed map names the quiz, offers pin, type and further modes and one start button, with learn and create challenge in the bar above. No account is asked for.
+
+![Quiz start card](../../../docs/competitive-intelligence/images/geoguessr-210daba0da8a4744.webp)
+
+#### geoguessr.doc.help-avatar
+
+**Help article on avatars**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056665-where-can-i-edit-my-avatar-)
+
+Looks are bought with coins in a shop and combined into an avatar.
+
+#### geoguessr.doc.help-chrome
+
+**Help article on a browser fault**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000077468-black-screens-and-loading-problems-in-chrome-148)
+
+The article admits black screens in two recent browser versions and explains what to change until a fix arrives.
+
+#### geoguessr.doc.help-club
+
+**Help article on club missions**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000090685-update-daily-missions-retired-new-feature-is-clu)
+
+Missions for a whole club replaced the daily missions of single players.
+
+#### geoguessr.doc.help-daily
+
+**Help article on the daily challenge**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056710-what-is-the-daily-challenge-)
+
+Everybody gets the same five places each day with three minutes for each.
+
+#### geoguessr.doc.help-decay
+
+**Help article on rating decay**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000089695-update-elo-rating-decay)
+
+A high rating starts to fall after a few days without play.
+
+#### geoguessr.doc.help-elite
+
+**Help article on the top plan**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000066989-elite-subscription-what-s-included-)
+
+The top plan includes a monthly coin sum, exclusive avatar looks and emotes for use in games.
+
+#### geoguessr.doc.help-freeze
+
+**Help article on streak protection**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000090799-daily-challenge-streak-freeze)
+
+A streak freeze is earned for each seven days played and protects one missed day; more are paid for with coins.
+
+#### geoguessr.doc.help-friends
+
+**Help article on friends**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056692-how-do-i-send-or-accept-friend-requests-)
+
+Friends are found by search or from suggestions based on recent opponents, and requests arrive in the notifications at the top right.
+
+#### geoguessr.doc.help-issue
+
+**Help article on faults during a game**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000077465-how-to-report-an-in-game-issue)
+
+A player can report a broken round up to three times a month and may get lost rating back.
+
+#### geoguessr.doc.help-levels
+
+**Help article on levels**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056745-how-do-i-gain-xp-and-what-player-levels-are-ther)
+
+Points for playing raise a player level, which unlocks borders around the picture.
+
+#### geoguessr.doc.help-live
+
+**Help article on live challenges**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056757-what-are-live-challenges-)
+
+One paying host can run a challenge for as many as a hundred people at once.
+
+#### geoguessr.doc.help-login
+
+**Help article on email codes**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000072611-important-update-otp-login-method-to-replace-ema)
+
+A six digit code sent by email replaces passwords and is valid for ten minutes; guest accounts were ended with the same change.
+
+#### geoguessr.doc.help-maps
+
+**Help article on finding maps**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056754-where-can-i-find-maps-to-play-)
+
+Maps are found on a page with search, official and community maps.
+
+#### geoguessr.doc.help-multiplayer
+
+**Help article on divisions**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056746-what-is-multiplayer-)
+
+Ten divisions hold weekly groups of up to sixty players, with promotion and relegation at the end of the week.
+
+#### geoguessr.doc.help-ongoing
+
+**Help article on unfinished games**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056768-how-can-i-delete-all-my-ongoing-games-)
+
+A page lists all unfinished games, where they can be continued or deleted.
+
+#### geoguessr.doc.help-platforms
+
+**Help article on platform differences**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000054662-differences-between-the-mobile-app-and-web-versi)
+
+The phone apps and the web version differ in features and keep separate levels.
+
+#### geoguessr.doc.help-ranked
+
+**Help article on ranked play**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056733-a-guide-to-geoguessr-s-ranked-play)
+
+Ranked duels give one overall rating and, from the gold division, separate ratings for three movement rules that only serve as statistics.
+
+#### geoguessr.doc.help-report
+
+**Help article on reporting**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056694-how-do-i-report-a-player-)
+
+A player is reported from the profile or from the replay of a game.
+
+#### geoguessr.doc.help-reset
+
+**Help article on the daily reset**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000090800-daily-challenge-reset-time-streak)
+
+The challenge changes at midnight Central European Time for everyone.
+
+#### geoguessr.doc.help-steam
+
+**Help article on the Steam edition**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000054356-steam-edition-faq)
+
+Without paying, people on Steam get quick duels and the daily challenge; games mix with other platforms and an account is needed.
+
+#### geoguessr.doc.help-team
+
+**Help article on team duels**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056765-what-is-team-duels-)
+
+A friend with a subscription is needed to form a team. Rules follow duels without a healing round, and damage doubles from the fourth round.
+
+#### geoguessr.doc.help-trouble
+
+**Help article on common problems**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.support/support/solutions/articles/206000056714-troubleshooting-for-common-issues-on-geoguessr-w)
+
+Settings can turn animations off, Escape opens the settings during a game, a choice of map drawing helps slow devices, and finished games are linked under Activities.
 
 #### geoguessr.doc.home
 
@@ -156,42 +844,198 @@ document · anonymous · researcher · public-document · 2026-12-21 · [source]
 
 The home page says a Pro subscriber can invite people without a subscription into a party or challenge, and describes creating a private party to play with friends and family.
 
+#### geoguessr.doc.rules
+
+**Community rules**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://www.geoguessr.com/community-rules)
+
+The rules describe reports, chat limits, suspensions and an appeal.
+
+#### geoguessr.doc.store
+
+**App Store page**
+
+document · anonymous · player · public-document · 2026-12-22 · [source](https://apps.apple.com/us/app/geoguessr/id1049876497)
+
+Version 4.9.2 with a 4.5 rating from about 32,000 people, twelve languages, chat, and notes on location analysis after duels and a weekly report.
+
 #### geoguessr.guest-landing.landing
 
 **Signed-out landing**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T00:25:54Z · [source](https://www.geoguessr.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:54:40Z · [source](https://www.geoguessr.com/)
 
 The first screen is a sign-up card with Google, Apple, Facebook and email buttons headed as required to play; a five-box code field sits in the top bar.
 
-Image withheld (sha256 `bb3b0e9c6f25`)
+![Signed-out landing](../../../docs/competitive-intelligence/images/geoguessr-af8415ec3ee57458.webp)
 
 #### geoguessr.guest-landing.modes
 
 **Mode pitch below the fold**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T00:25:58Z · [source](https://www.geoguessr.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:54:44Z · [source](https://www.geoguessr.com/)
 
 Further down, large alternating sections pitch exploring, private parties with friends and ranked competition.
 
-Image withheld (sha256 `f8ad7343b2d1`)
+![Mode pitch below the fold](../../../docs/competitive-intelligence/images/geoguessr-f8ad7343b2d1fb4a.webp)
 
 #### geoguessr.guest-landing.seterra
 
 **Separate map quiz hub**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T00:26:05Z · [source](https://www.geoguessr.com/quiz/seterra)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:54:52Z · [source](https://www.geoguessr.com/quiz/seterra)
 
 The map quiz side of the site is browsable signed out, with region tabs, pin or type game modes and a long quiz list.
 
-Image withheld (sha256 `fb89be671545`)
+![Separate map quiz hub](../../../docs/competitive-intelligence/images/geoguessr-87d7780711fd83e4.webp)
+
+#### geoguessr.map-quiz.answer
+
+**After an answer**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:51Z · [source](https://www.geoguessr.com/quiz/try-seterra)
+
+With the pointer over the map a state is highlighted and a label follows it, repeating the name and flag to find; the count stays at 0 of 50 while the clock runs on.
+
+![After an answer](../../../docs/competitive-intelligence/images/geoguessr-598cf96f54e48bb4.webp)
+
+#### geoguessr.map-quiz.start
+
+**Map quiz under way**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:48Z · [source](https://www.geoguessr.com/quiz/try-seterra)
+
+A map of the United States quiz is already running on arrival, signed out: a bar shows the state to find with its flag, 0 of 50, the share of right answers, a running clock and a skip arrow. A note explains how to zoom.
+
+![Map quiz under way](../../../docs/competitive-intelligence/images/geoguessr-660c278a550951ce.webp)
 
 #### geoguessr.phone-landing.landing
 
 **Phone landing**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T00:26:14Z · [source](https://www.geoguessr.com/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T03:55:02Z · [source](https://www.geoguessr.com/)
 
 The phone landing shows the pitch, platform badges and store rating with one large play now button pinned to the bottom and the code boxes in the top bar.
 
-Image withheld (sha256 `43caebb55661`)
+![Phone landing](../../../docs/competitive-intelligence/images/geoguessr-d08657c1b9e86948.webp)
+
+#### geoguessr.plans.clubs
+
+**Clubs page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:16:09Z · [source](https://www.geoguessr.com/signin)
+
+Opening the clubs address signed out leads to a sign-in form with an email field for a one-time code, a human check, and Google, Apple and Facebook buttons.
+
+![Clubs page](../../../docs/competitive-intelligence/images/geoguessr-bd7dc18462ab4f18.webp)
+
+#### geoguessr.plans.faq
+
+**Questions and answers**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:16:02Z · [source](https://www.geoguessr.support/support/home)
+
+The help site opens with a large search field above four groups: about the game, common questions and updates, account management, and payments.
+
+![Questions and answers](../../../docs/competitive-intelligence/images/geoguessr-d2587982250f3955.webp)
+
+#### geoguessr.plans.free
+
+**Free play page**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:15:53Z · [source](https://www.geoguessr.com/free)
+
+The free play page shows a row of cards. The daily challenge of five locations has a sign-up button, and every other card, from exploring maps to duels, carries a label that a subscription is needed.
+
+![Free play page](../../../docs/competitive-intelligence/images/geoguessr-aa569123c286fcc5.webp)
+
+#### geoguessr.plans.pricing
+
+**Plan comparison**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:15:43Z · [source](https://www.geoguessr.com/pricing)
+
+Three plans stand side by side over seven rows of ticks and crosses: a free one with only the daily challenge, a middle one that adds unlimited play without advertising, reviews and hosting parties, and a top one with shared map building, avatar looks and monthly coins. A yearly switch is on by default and prices sit under each column.
+
+![Plan comparison](../../../docs/competitive-intelligence/images/geoguessr-828cd7764ed19b58.webp)
+
+#### geoguessr.sign-up.missing
+
+**Unknown address**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:23:54Z · [source](https://www.geoguessr.com/no-such-page-here)
+
+An unknown address shows a compass shaped like a map pin and says the page seems to be missing, under the normal header with sign up and sign in; no other way on is offered.
+
+![Unknown address](../../../docs/competitive-intelligence/images/geoguessr-f382868f27cdc627.webp)
+
+#### geoguessr.sign-up.signup
+
+**Sign-up methods**
+
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:23:47Z · [source](https://www.geoguessr.com/signup)
+
+The sign-up page asks only for a method: Google, Apple, Facebook or email, with a link for existing accounts and a line about terms. Nothing was chosen.
+
+![Sign-up methods](../../../docs/competitive-intelligence/images/geoguessr-8a158e75f71fb085.webp)
+
+#### geoguessr.store.1049876497.screen-1
+
+**GeoGuessr, store screenshot 1**
+
+ios · 600×1299 · not-recorded · player · public-document · 2026-12-22T03:52:49Z · [source](https://apps.apple.com/us/app/id1049876497)
+
+A promotional composition of a street scene, a compass and a world map, standing in for the game screen in which a player looks around and places a marker.
+
+![GeoGuessr, store screenshot 1](../../../docs/competitive-intelligence/images/geoguessr-14d7ddbc4a7feea0.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### geoguessr.store.1049876497.screen-2
+
+**GeoGuessr, store screenshot 2**
+
+ios · 600×1299 · not-recorded · player · public-document · 2026-12-22T03:52:49Z · [source](https://apps.apple.com/us/app/id1049876497)
+
+The daily challenge page shows the days of the week as a strip of medals, one of them frozen instead of broken, with a count of 23 days in a row above the play button.
+
+![GeoGuessr, store screenshot 2](../../../docs/competitive-intelligence/images/geoguessr-27115c7ffd2c8492.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### geoguessr.store.1049876497.screen-3
+
+**GeoGuessr, store screenshot 3**
+
+ios · 600×1299 · not-recorded · player · public-document · 2026-12-22T03:52:49Z · [source](https://apps.apple.com/us/app/id1049876497)
+
+The result of a duel round: a map with both guesses joined to the true place, distances of 248 and 322 kilometres, two health bars and a division badge for each player. A small note says a subscription is needed.
+
+![GeoGuessr, store screenshot 3](../../../docs/competitive-intelligence/images/geoguessr-b532c406dcfe0973.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### geoguessr.store.1049876497.screen-4
+
+**GeoGuessr, store screenshot 4**
+
+ios · 600×1299 · not-recorded · player · public-document · 2026-12-22T03:52:49Z · [source](https://apps.apple.com/us/app/id1049876497)
+
+The party tab offers create or join above a bottom bar of home, games, party and profile. Next to it are boxes for the code and a party screen with a button to invite players; a note says creating needs a subscription.
+
+![GeoGuessr, store screenshot 4](../../../docs/competitive-intelligence/images/geoguessr-698ab6bffc26588e.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.
+
+#### geoguessr.store.1049876497.screen-5
+
+**GeoGuessr, store screenshot 5**
+
+ios · 600×1299 · not-recorded · player · public-document · 2026-12-22T03:52:49Z · [source](https://apps.apple.com/us/app/id1049876497)
+
+Street photographs with labels over the useful clues, such as a house number style from Korea and striped kerbs from the Emirates, as a lesson in reading a scene.
+
+![GeoGuessr, store screenshot 5](../../../docs/competitive-intelligence/images/geoguessr-834907e3e0bf96d9.webp)
+
+**Limits.** Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour.

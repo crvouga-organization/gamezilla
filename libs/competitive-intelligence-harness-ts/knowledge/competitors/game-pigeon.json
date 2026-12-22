@@ -1,0 +1,1219 @@
+{
+  "id": "game-pigeon",
+  "name": "GamePigeon",
+  "url": "http://gamepigeonapp.com",
+  "summary": "Two dozen small games played inside iMessage on iPhone and iPad, where the invitation and every turn are message bubbles; includes chess, four in a row and sea battle.",
+  "category": "social-play",
+  "games": ["chess", "connect-four", "battleship"],
+  "platforms": ["ios"],
+  "priority": {
+    "relevance": 5,
+    "quality": 4,
+    "popularity": 4,
+    "innovation": 5,
+    "reason": "The strongest example of playing with friends without a lobby, an account or a second app."
+  },
+  "access": {
+    "automation": "allowed",
+    "note": "Its public pages, help and store listings are read. The robots rules are checked before every page."
+  },
+  "strengths": [
+    "An invitation is a playable picture inside a conversation people already have, so there is no lobby, account or friend request.",
+    "Each turn arrives as a message, which gives reminders and a return path for free.",
+    "A move stays provisional until Send is pressed.",
+    "Portrait boards with the action at the bottom suit short one-handed turns.",
+    "24 small games share one drawer, so a finished game leads easily to a different one."
+  ],
+  "weaknesses": [
+    "Android users and anyone on the web are shut out, and the receiver must install the app first.",
+    "Several games lack a finished manual according to store reviews.",
+    "Advertising and tracking are declared, and useful modes such as extra maps are paid.",
+    "The newest listed update is from September 2024 and only says bug fixes.",
+    "No computer opponent, solo play or public pairing is offered when nobody answers."
+  ],
+  "evidence": [
+    {
+      "id": "game-pigeon.doc.guide-gomoku",
+      "title": "Independent walkthrough of one board game",
+      "description": "A third-party article follows a stone game turn by turn: the waiting screen, moving a stone before confirming, the Send button, optional message text and the settings icon.",
+      "url": "https://www.igeeksblog.com/how-to-play-gomoku-on-imessage/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Written by a third party, not by the maker."]
+    },
+    {
+      "id": "game-pigeon.doc.guide-overview",
+      "title": "Independent walkthrough of the games",
+      "description": "A third-party article explains opening the drawer from the Messages app row, choosing a game, sending the bubble, what a person without the app sees, and the hidden-grid rules of the sea battle game.",
+      "url": "https://www.lilachbullock.com/gamepigeon-imessage-every-game-explained/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Written by a third party, not by the maker."]
+    },
+    {
+      "id": "game-pigeon.doc.guide-shuffleboard",
+      "title": "Independent walkthrough of shuffleboard",
+      "description": "A third-party article lists the mode choice, the free and paid maps, the three rounds of three pucks and the sound and music switches behind the gear.",
+      "url": "https://allthings.how/how-to-play-shuffleboard-in-imessage-on-iphone/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Written by a third party, not by the maker."]
+    },
+    {
+      "id": "game-pigeon.doc.site",
+      "title": "Official site and press kit",
+      "description": "A single page describes an iMessage extension of two player games, links to the App Store and says it is exclusive to iOS.",
+      "url": "http://gamepigeonapp.com/",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "landing",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "game-pigeon.doc.store",
+      "title": "App Store page",
+      "description": "The store page lists 24 named games, the version history, the in-app purchase prices, the 13+ rating, eleven languages, compatibility from iOS 10, the privacy labels and public reviews.",
+      "url": "https://apps.apple.com/us/app/gamepigeon/id1124197642",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "store",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "game-pigeon.doc.wikipedia",
+      "title": "Encyclopedia article",
+      "description": "The article summarises the launch with iMessage apps, chart position, purchases for cosmetics, extra modes and ad removal, and the removal of a poker game.",
+      "url": "https://en.wikipedia.org/wiki/GamePigeon",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": ["Secondary source."]
+    },
+    {
+      "id": "game-pigeon.site.landing",
+      "title": "Official site",
+      "description": "The official page is one long column: the pigeon icon, an App Store badge and an embedded video whose frame showed only a notice that the content was restricted during this visit.",
+      "url": "http://gamepigeonapp.com/",
+      "capturedAt": "2026-12-22T04:13:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.landing",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-b02a21459873f9c8.webp",
+        "sha256": "b02a21459873f9c80d5eb854199ae3b143674c4390a721f46f0229df531dde33",
+        "dhash": "4646460646464603"
+      },
+      "limitations": []
+    },
+    {
+      "id": "game-pigeon.site.lower",
+      "title": "Screenshots lower on the site",
+      "description": "Lower on the official page a plain list of games, which still names a poker game, stands above small phone pictures. They show boards opened inside a message thread with the message field still visible under the board, a help button at the top left and a settings gear at the top right.",
+      "url": "http://gamepigeonapp.com/",
+      "capturedAt": "2026-12-22T04:13:43Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "site.lower",
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-6fdec0e2ffd8f6b6.webp",
+        "sha256": "6fdec0e2ffd8f6b6f81fd3162322de13f82bb936d4e6a081981e1ef856ae989a",
+        "dhash": "2d4ec4c7d317c4db"
+      },
+      "limitations": []
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-1",
+      "title": "GamePigeon, store screenshot 1",
+      "description": "An iMessage conversation holds an 8-ball invitation as a picture bubble with a play button and a caption. Below it the game drawer has Games, Settings and Store tabs over a two-row grid of round game icons; several icons carry a small crown with a number.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-959ed934c14d9530.webp",
+        "sha256": "959ed934c14d9530513fbe667ce75b8bfe4c18dc33a67881993bad26128b103e",
+        "dhash": "8e6315974b3efcdc"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-2",
+      "title": "GamePigeon, store screenshot 2",
+      "description": "A darts match opens as a sheet over the chat with a collapse chevron at the top. Both avatars sit above the board with 301 each, three darts wait at the bottom to be flicked, and a menu button is in the corner.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-8a107cf823b282b8.webp",
+        "sha256": "8a107cf823b282b8347b617332f9b0d41cbb871b2afd5735e6c363dc35993c39",
+        "dhash": "8669e8d46996b294"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-3",
+      "title": "GamePigeon, store screenshot 3",
+      "description": "A pool table fills the phone in portrait. The two avatars and their ball groups face each other at the top with a marker on whose turn it is, and small gear and question mark buttons sit at the edge.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-90e6c9aaaa3be514.webp",
+        "sha256": "90e6c9aaaa3be514012886bcf83d0ffc7dbb30fed54471c6ba7763eb6fe76b96",
+        "dhash": "8e27617161617915"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-4",
+      "title": "GamePigeon, store screenshot 4",
+      "description": "A shedding card game seats four avatars around one table with draw and discard piles in the middle, arrows for the direction of play, a spotlight on the current player, the player's own hand along the bottom, and chat and menu buttons.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-606e813e1d1fb6b2.webp",
+        "sha256": "606e813e1d1fb6b295a31778e34235871533ea0128ad89324521459be8598d69",
+        "dhash": "4d71f0d898f4b294"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-5",
+      "title": "GamePigeon, store screenshot 5",
+      "description": "A cup throwing game shows ten cups in a triangle at the far end of a table, a ball ready to flick at the near end, and both avatars at the top.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-832b275c843a1edf.webp",
+        "sha256": "832b275c843a1edf3c8b38587d11bd9489a57dfb70df2fb6e975d7135e73d16d",
+        "dhash": "cc70334d70f0f095"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-6",
+      "title": "GamePigeon, store screenshot 6",
+      "description": "An archery range shows the set score 0-0, the wind strength 0.5 and the distance 50 feet above the target, with the settings gear in the corner.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-5a7c683d5c4d1905.webp",
+        "sha256": "5a7c683d5c4d1905613157a1775939d2b06c1899643c9f60b2be53940793cd3f",
+        "dhash": "0d8de1d3f3b37195"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-7",
+      "title": "GamePigeon, store screenshot 7",
+      "description": "A word race shows six loose letter tiles, a row of empty slots, an Enter button and a shuffle button, under a paper note with the word count and score and a stopwatch with 31 seconds left.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-2da353a437021d88.webp",
+        "sha256": "2da353a437021d88c7d8dafa1f91bd78b09a3ea76dd0663a366aad4d5b1912e4",
+        "dhash": "cae8ccc0e890f294"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-8",
+      "title": "GamePigeon, store screenshot 8",
+      "description": "A basketball shooting race shows a scoreboard with both scores and a clock at seven seconds above a single hoop, with the ball waiting to be flicked from the bottom.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-58cc4eb6957fc6e6.webp",
+        "sha256": "58cc4eb6957fc6e626c8c3caaf74142898c50bc60641b15c20eb1a3804fe57f3",
+        "dhash": "0e33f09652719215"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "game-pigeon.store.1124197642.screen-9",
+      "title": "GamePigeon, store screenshot 9",
+      "description": "A checkers board after the player has moved: the moved piece is highlighted, and a Send button waits below the board before anything reaches the other person. Help and settings icons sit in the corners.",
+      "url": "https://apps.apple.com/us/app/id1124197642",
+      "capturedAt": "2026-12-22T03:52:37Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1067
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/game-pigeon-d52bcedc690ae2b5.webp",
+        "sha256": "d52bcedc690ae2b5cf1afe3c76af4782e21f6102c47ba84ee70eeb1daef52204",
+        "dhash": "2aa2255b33334d8c"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "game-pigeon.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The product exists only as an iOS app that lives inside iMessage: there is no web version and no Android version, it supports iOS 10 and later, and nothing can be played outside a message thread.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.doc.store",
+        "game-pigeon.doc.site",
+        "game-pigeon.site.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.game-catalog",
+      "feature": "game-catalog",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The drawer opens on a grid of round icons, about ten in view, with Games, Settings and Store as the only tabs. The store page names 24 games, from chess, checkers and four in a row to darts, pool and word races; there is no search or description beside an icon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Navigation is three text tabs in a drawer under the conversation: Games, Settings and Store. The conversation itself does the work of a lobby, a friends list and a list of open games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.store.1124197642.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Starting takes opening the app row in a conversation, choosing the game icon and sending the bubble; most games let the sender make a first move or the receiver tap the bubble to begin, with no account, lobby or opponent search in between.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.guide-overview"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "No sign-up step is described in the walkthroughs or shown in the store pictures: identity comes from the message thread and the avatar is the only profile.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-overview",
+        "game-pigeon.store.1124197642.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The first run on a device was not seen."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.invite-by-link",
+      "feature": "invite-by-link",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The invitation is not a link but a playable message bubble with a picture of the game, a play button and a caption, sent in an ordinary conversation. Tapping the bubble opens the same game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.guide-overview"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The receiver needs no account but does need the app: someone without it is asked to install it when they tap the bubble, and an Android phone cannot join at all.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.doc.guide-overview"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every game belongs to the conversation it was sent in, so only its members can see or open it. There is no public side to the product.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.site"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.public-open-games",
+      "feature": "public-open-games",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The maker describes games sent to people in a conversation and nothing else; neither the drawer nor the listing holds a list of open games or strangers.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.site"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.quick-pairing",
+      "feature": "quick-pairing",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "There is no pairing with strangers: a game can only begin from an existing message thread, and the drawer has no play-online entry.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.site"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.correspondence-play",
+      "feature": "correspondence-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Turn based play is the core of the design: each move travels as a message, the other person answers when they open it, and no deadline is mentioned in the walkthrough.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-gomoku",
+        "game-pigeon.doc.guide-overview"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "A turn arrives as an ordinary message, so the phone's own message alerts announce it without a separate notification permission or inbox.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-gomoku",
+        "game-pigeon.store.1124197642.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.waiting-experience",
+      "feature": "waiting-experience",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "After a move is sent the board shows a waiting for opponent state and can simply be closed; the player returns to the chat instead of sitting in a queue.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.doc.guide-gomoku"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Described for the stone placing game."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.move-confirmation",
+      "feature": "move-confirmation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A move is provisional until a Send button below the board is pressed. In the stone game the piece can be moved around several times before sending, and nothing can be taken back afterwards.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-9",
+        "game-pigeon.doc.guide-gomoku"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Games are built around direct touch: darts, balls and cups are flicked from the bottom of the screen, pieces and stones are placed on the board, and letters are tapped or dragged into slots.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-2",
+        "game-pigeon.store.1124197642.screen-5",
+        "game-pigeon.store.1124197642.screen-7",
+        "game-pigeon.doc.guide-gomoku"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Turn state is shown by a marker beside the active avatar, a spotlight on the current card player with arrows for direction, and a highlight on the piece just moved. Movement itself cannot be judged from still pictures.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-3",
+        "game-pigeon.store.1124197642.screen-4",
+        "game-pigeon.store.1124197642.screen-9"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Everything is portrait and one-handed: the board or target takes the centre, scores and avatars sit at the top, the action is at the bottom, and a chevron collapses the game back into the chat.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-2",
+        "game-pigeon.store.1124197642.screen-3",
+        "game-pigeon.store.1124197642.screen-9"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.rules-teaching",
+      "feature": "rules-teaching",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A question mark on several boards opens help, but public reviews on the store page say that several games only show a notice that the manual is coming soon.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-3",
+        "game-pigeon.store.1124197642.screen-9",
+        "game-pigeon.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The help pages themselves were not opened."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The conversation is the chat: a move can carry optional message text, the game sheet collapses to show the thread, and the four player card table adds its own speech button.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-4",
+        "game-pigeon.doc.guide-gomoku"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The site calls the collection two player, yet the store picture of the shedding card game seats four people at one table, so group conversations are served by at least one game.",
+      "quality": null,
+      "verification": "conflicting",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-4",
+        "game-pigeon.doc.site"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["The site text is older than the store picture."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.rule-variants",
+      "feature": "rule-variants",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Some games offer a choice before sending: shuffleboard asks for a map, with one free and two locked behind the paid version. Chess is listed as a single game with no variants named.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-shuffleboard",
+        "game-pigeon.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Setup is almost absent by design. A tapped icon goes straight to the bubble or to one mode choice, such as the map in shuffleboard; no clock, side or strength choice is described.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-shuffleboard",
+        "game-pigeon.doc.guide-overview"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "Appearance is what the shop sells: pool cue and cup packs cost $1.99 to $2.99, all pool cues $4.99 and all aircraft $2.99, and dart skins were added in a 2020 update.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A dark mode was added in version 2.2.0 in April 2020 according to the version history.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The gear inside a game has separate switches for sound effects and music.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.doc.guide-shuffleboard"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The listing names eleven interface languages: English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish and two forms of Chinese.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Counted from the store listing."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "paid",
+      "statement": "A one-time GamePigeon+ purchase at $4.99 sits beside separate cosmetic packs. Secondary sources say purchases remove advertising and add game modes; there is no subscription.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.doc.store", "game-pigeon.doc.wikipedia"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "What the main purchase includes comes from a secondary source."
+      ],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The privacy label declares third-party advertising and data used to track, and a walkthrough says the free version shows advertisements. Where they appear between turns was not seen.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.doc.store", "game-pigeon.doc.guide-overview"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "All 24 games are free to start. Payment is asked for inside a mode choice, where extra maps carry a lock, and in the drawer's Store tab.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.doc.guide-shuffleboard",
+        "game-pigeon.store.1124197642.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "partial",
+      "statement": "Crowns with numbers sit on several icons in the drawer picture, which read as a count of wins per game. No levels, badges or trophies are named in the listing.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.store.1124197642.screen-1"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The meaning of the crown is inferred from the picture."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The maker describes games between people in a conversation, and no single player mode or computer strength appears in the listing or the drawer.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.doc.site",
+        "game-pigeon.doc.store",
+        "game-pigeon.store.1124197642.screen-1"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Practice modes inside single games were not checked."],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.live-spectating",
+      "feature": "live-spectating",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the listing, the site and both walkthroughs: none describes watching a game that other members of a group conversation are playing.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.doc.store",
+        "game-pigeon.doc.site",
+        "game-pigeon.doc.guide-overview"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the store pictures and a turn by turn walkthrough: no hint button is visible on any of the nine boards, and a sent move is described as final.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-9",
+        "game-pigeon.doc.guide-gomoku"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.game-analysis",
+      "feature": "game-analysis",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "After a word race the player can see every word that was possible, added in May 2020. No evaluation of board games is mentioned in the version history.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["game-pigeon.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the drawer picture and the full game list: every entry is a game to send to someone and none is a daily or solo challenge.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No failure state is documented. Store reviews complain that a bubble sometimes will not open and that parental screen limits block it, without mentioning a helpful message.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["game-pigeon.doc.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "Looked for in the drawer tabs, the listing and the version history: nothing ranks players, even inside a group conversation.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "game-pigeon.friends-list",
+      "feature": "friends-list",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "not-offered",
+      "statement": "There is no list of its own. The people in the phone's conversations are the contacts, which removes adding, accepting and searching.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.site"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "game-pigeon.flow.send-a-game",
+      "journey": "play-friend-by-link",
+      "title": "Send a game in a conversation and answer it",
+      "objective": "Play a turn based game with someone already in the message list.",
+      "game": null,
+      "features": [
+        "invite-by-link",
+        "time-to-first-move",
+        "move-confirmation",
+        "correspondence-play"
+      ],
+      "preconditions": [],
+      "entryPoints": ["The app row of an iMessage conversation."],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Open the drawer in a conversation and choose a game",
+          "result": "A grid of games fills the lower half while the thread stays visible",
+          "evidence": ["game-pigeon.store.1124197642.screen-1"]
+        },
+        {
+          "actor": "host",
+          "action": "Send the bubble",
+          "result": "The invitation appears in the thread as a picture with a play button",
+          "evidence": [
+            "game-pigeon.store.1124197642.screen-1",
+            "game-pigeon.doc.guide-overview"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Tap the bubble",
+          "result": "The game opens as a sheet over the chat, or an install prompt appears without the app",
+          "evidence": [
+            "game-pigeon.doc.guide-overview",
+            "game-pigeon.store.1124197642.screen-3"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Place or adjust the move",
+          "result": "The board shows the provisional move and a Send button",
+          "evidence": [
+            "game-pigeon.store.1124197642.screen-9",
+            "game-pigeon.doc.guide-gomoku"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Press Send",
+          "result": "The move goes back as a message and the board waits for the other person",
+          "evidence": ["game-pigeon.doc.guide-gomoku"]
+        }
+      ],
+      "branches": [],
+      "completion": "The game continues bubble by bubble until one side wins.",
+      "recovery": [],
+      "strengths": [
+        "The invitation, the notification and the move are the same object.",
+        "A provisional move with an explicit Send prevents slips."
+      ],
+      "friction": ["Everybody needs an iPhone and the app."],
+      "verification": "reported",
+      "evidence": [
+        "game-pigeon.store.1124197642.screen-1",
+        "game-pigeon.doc.guide-overview",
+        "game-pigeon.store.1124197642.screen-3",
+        "game-pigeon.store.1124197642.screen-9",
+        "game-pigeon.doc.guide-gomoku"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Reconstructed from store pictures and third-party walkthroughs, not performed."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "game-pigeon.gap.native",
+      "subject": "Screens inside the installed extension",
+      "reason": "native-app-only",
+      "detail": "The product runs only inside iMessage on an iPhone or iPad. Store pictures and walkthroughs show boards and the drawer but not these states, and no such device was available.",
+      "features": [
+        "onboarding-guidance",
+        "guest-to-account-carryover",
+        "cross-device-sync",
+        "resume-prompt",
+        "setup-presets",
+        "rematch",
+        "draw-resign-abort",
+        "disconnect-handling",
+        "player-profile",
+        "activity-feed",
+        "replay-viewer",
+        "game-history",
+        "personal-statistics",
+        "keyboard-play",
+        "screen-reader-play",
+        "colour-independence",
+        "reduced-motion",
+        "offline-play",
+        "reconnect-recovery",
+        "perceived-load-speed",
+        "legal-move-guidance",
+        "premove-or-queue",
+        "clock-options",
+        "wide-layout",
+        "shareable-result",
+        "fleet-placement",
+        "battleship-turn-rules"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "game-pigeon.gap.no-public-side",
+      "subject": "Features that need accounts, strangers or a puzzle section",
+      "reason": "native-app-only",
+      "detail": "Nothing in the listing, site, drawer picture or walkthroughs mentions these, but Settings and in-game menus could only be checked inside iMessage on a device.",
+      "features": [
+        "sign-in-methods",
+        "global-search",
+        "computer-difficulty",
+        "computer-personalities",
+        "pass-and-play",
+        "skill-based-pairing",
+        "low-population-fallback",
+        "clubs-or-groups",
+        "safety-controls",
+        "shared-room",
+        "room-presence",
+        "voice-or-video",
+        "skill-rating",
+        "unrated-choice",
+        "scheduled-tournaments",
+        "player-made-tournaments",
+        "structured-lessons",
+        "plain-language-review",
+        "in-game-assistant",
+        "puzzle-library",
+        "puzzle-adaptive-difficulty",
+        "puzzle-modes",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-creation",
+        "streaks",
+        "board-annotation",
+        "chess-opening-explorer"
+      ],
+      "recordedAt": "2026-12-22"
+    }
+  ],
+  "audience": {
+    "storeRatings": 234599,
+    "androidDownloads": null,
+    "siteRank": null,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  }
+}

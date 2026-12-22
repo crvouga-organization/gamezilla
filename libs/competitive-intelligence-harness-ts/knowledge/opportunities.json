@@ -13,8 +13,6 @@
       "evidence": [
         "cardgames-io.time-to-first-move",
         "chess-com.time-to-first-move",
-        "world-of-card-games.time-to-first-move",
-        "connect-four-solver.time-to-first-move",
         "chess-com.setup-presets",
         "ours.time-to-first-move"
       ],
@@ -86,11 +84,8 @@
       "features": ["rematch"],
       "games": "all",
       "evidence": [
-        "barricade.rematch.quoridor",
-        "lidraughts.rematch",
-        "pychess.rematch.chess",
+        "lichess.rematch.chess",
         "papergames.rematch.connect-four",
-        "playstrategy.rematch.chess",
         "ours.rematch"
       ],
       "impact": 4,
@@ -131,10 +126,7 @@
       "features": ["daily-puzzle", "streaks", "shareable-result"],
       "games": ["chess", "battleship", "numberlink", "sokoban", "word-tiles"],
       "evidence": [
-        "battleships-io.daily-puzzle",
-        "playquoridor-online.daily-puzzle",
         "lichess.daily-puzzle",
-        "barricade.streaks",
         "ours.daily-puzzle.chess",
         "ours.streaks"
       ],
@@ -158,8 +150,6 @@
       "games": "all",
       "evidence": [
         "cardgames-io.in-game-chat",
-        "battleship-game-org.in-game-chat",
-        "barricade.in-game-chat",
         "playok.in-game-chat",
         "ours.in-game-chat"
       ],
@@ -206,7 +196,6 @@
         "chess-com.computer-difficulty.chess",
         "poki.computer-difficulty.chess",
         "words-with-friends.computer-personalities.word-tiles",
-        "woogles.computer-difficulty.word-tiles",
         "ours.computer-difficulty",
         "ours.computer-personalities"
       ],
@@ -227,7 +216,6 @@
       "features": ["rule-variants"],
       "games": ["chess"],
       "evidence": [
-        "pychess.rule-variants",
         "lichess.rule-variants",
         "board-game-arena.rule-variants",
         "ours.rule-variants.chess"
@@ -255,7 +243,6 @@
       "evidence": [
         "lichess.puzzle-adaptive-difficulty.chess",
         "flow-free.puzzle-modes.numberlink",
-        "sokoban-online.solution-scoring.sokoban",
         "flow-free.solution-scoring.numberlink",
         "ours.puzzle-adaptive-difficulty.numberlink",
         "ours.puzzle-adaptive-difficulty.sokoban"
@@ -280,9 +267,6 @@
       "games": ["numberlink", "sokoban"],
       "evidence": [
         "flow-free.solution-scoring.numberlink",
-        "sokoban-online.solution-scoring.sokoban",
-        "sokoban-online.leaderboards",
-        "sokoban-info.leaderboards",
         "ours.solution-scoring.numberlink"
       ],
       "impact": 3,
@@ -327,7 +311,6 @@
       "features": ["shareable-result", "replay-viewer"],
       "games": "all",
       "evidence": [
-        "barricade.shareable-result",
         "chess-com.shareable-result",
         "lichess.shareable-result",
         "ours.shareable-result"
@@ -349,10 +332,8 @@
       "features": ["premove-or-queue"],
       "games": ["connect-four", "quoridor", "hearts"],
       "evidence": [
-        "barricade.premove-or-queue.quoridor",
         "chess-com.premove-or-queue.chess",
         "lichess.premove-or-queue.chess",
-        "woogles.premove-or-queue.word-tiles",
         "ours.premove-or-queue.quoridor",
         "ours.premove-or-queue.connect-four"
       ],
@@ -374,7 +355,6 @@
       "games": "all",
       "evidence": [
         "board-game-arena.language-support",
-        "internet-scrabble-club.language-support",
         "lichess.language-support",
         "chess-com.language-support",
         "ours.language-support"
@@ -396,9 +376,6 @@
       "features": ["scheduled-tournaments", "low-population-fallback"],
       "games": "all",
       "evidence": [
-        "woogles.scheduled-tournaments.word-tiles",
-        "lidraughts.scheduled-tournaments",
-        "playstrategy.scheduled-tournaments",
         "lichess.scheduled-tournaments.chess",
         "ours.scheduled-tournaments"
       ],
@@ -422,7 +399,6 @@
       "games": ["chess", "hearts"],
       "evidence": [
         "lichess.move-confirmation",
-        "quoridor-ai.move-confirmation.quoridor",
         "chess-com.move-confirmation",
         "ours.move-confirmation.chess",
         "ours.move-confirmation.hearts"
@@ -461,10 +437,8 @@
       "features": ["invite-by-link", "invite-without-account"],
       "games": "all",
       "evidence": [
-        "battleship-game-org.invite-by-link.battleship",
         "papergames.invite-by-link.connect-four",
-        "playing-cards-io.invite-by-link.hearts",
-        "lidraughts.invite-by-link",
+        "lichess.invite-by-link.chess",
         "ours.invite-by-link",
         "ours.invite-without-account"
       ],
@@ -488,8 +462,7 @@
       "games": ["chess"],
       "evidence": [
         "ours.puzzle-completion-feedback.chess",
-        "lidraughts.puzzle-completion-feedback",
-        "playstrategy.puzzle-completion-feedback.chess",
+        "lichess.puzzle-completion-feedback.chess",
         "chess-com.puzzle-completion-feedback.chess"
       ],
       "impact": 4,
@@ -511,7 +484,6 @@
       "evidence": [
         "ours.in-game-assistant.chess",
         "ours.in-game-assistant.connect-four",
-        "connect-four-solver.in-game-assistant",
         "chess-com.in-game-assistant"
       ],
       "impact": 3,

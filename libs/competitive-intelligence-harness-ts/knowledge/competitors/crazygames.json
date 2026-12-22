@@ -2,7 +2,7 @@
   "id": "crazygames",
   "name": "CrazyGames",
   "url": "https://www.crazygames.com/",
-  "summary": "A large casual web game portal with friends and invitations.",
+  "summary": "A large casual web and app portal with friends, invitations, weekly leaderboards and offline play in the app, funded by advertising.",
   "category": "casual-portal",
   "games": ["chess", "connect-four", "battleship", "pong"],
   "platforms": ["web", "ios", "android"],
@@ -13,29 +13,180 @@
     "innovation": 3,
     "reason": "Adds friends, invitations and an offline section to a portal."
   },
+  "audience": {
+    "storeRatings": 30066,
+    "androidDownloads": null,
+    "siteRank": 1030,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
-    "images": "withheld",
-    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
   },
   "strengths": [
-    "Multiplayer is filtered by device situation: random, friends apart or same device.",
-    "Game cards show maximum players.",
-    "Phone game page offers play now and play with friends as two large buttons."
+    "Multiplayer is sorted by situation: strangers, friends apart or friends on one device.",
+    "Cards state the highest number of players and the genre.",
+    "The phone game page offers Play now and Play with friends as two equal buttons.",
+    "Weekly leaderboards for friends, country and world work the same way in many games.",
+    "Guests may always play, and one login covers every game."
   ],
   "weaknesses": [
-    "Reward and sign-up popups stack over a game that was otherwise instantly ready.",
-    "Friends and invites sit behind an account.",
-    "Undo and hint are tied to video ads."
+    "Two reward windows cover the chess board before the first move.",
+    "Friends, saving and rankings need an account, and reminders appear in four places.",
+    "Undo and hint cost a video ad.",
+    "A game that fails to appear leaves a black area without a message.",
+    "Searching for a classic returns loosely related titles."
   ],
   "evidence": [
     {
+      "id": "crazygames.account-desktop.login",
+      "title": "Sign-in dialog",
+      "description": "Log in or sign up panel from the right with Google, Facebook and Apple buttons, an email field, a language button and footer links to a kids site and information for parents.",
+      "url": "https://www.crazygames.com/",
+      "capturedAt": "2026-12-22T04:06:35Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "account-desktop.login",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Clicker",
+        "Close",
+        "Contact us",
+        "Continue",
+        "Continue with Apple",
+        "Continue with Facebook",
+        "Driving",
+        "English",
+        "Enter your email",
+        "Friends",
+        "Get the App",
+        "Hot Games",
+        "Leaderboards",
+        "Learn more",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Right arrow",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading:",
+        "heading: About CrazyGames",
+        "heading: Explore by Genre",
+        "heading: Free Online Games at CrazyGames",
+        "heading: Play our Best Games",
+        "heading: Suggest a Game",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-7bd5812857377b22.webp",
+        "sha256": "7bd5812857377b22cac122336be2bfd466c53a73a0bb44929405f37504dfacb6",
+        "dhash": "339ec6969c8eb4ce"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.battleship-desktop.loaded",
+      "title": "Battleship page",
+      "description": "Battleship page after sixteen seconds: the game area is still black, with no message. The usual bar of buttons, advertising and other games surround it.",
+      "url": "https://www.crazygames.com/game/battleship-coolgames",
+      "capturedAt": "2026-12-22T04:06:56Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-home",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "battleship-desktop.loaded",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Battleship",
+        "Board",
+        "Card",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Battleship",
+        "heading: Controls",
+        "heading: Last Updated",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-ba529fb45d27dcd1.webp",
+        "sha256": "ba529fb45d27dcd11c8a76f89be743454109dec43d7879fc2619a37977c6d2da",
+        "dhash": "3716161656a3a696"
+      },
+      "limitations": []
+    },
+    {
       "id": "crazygames.chess-desktop.loaded",
       "title": "Daily bonus popup over the game",
-      "description": "After a few more seconds a six-day daily reward calendar covers the game and must be closed.",
+      "description": "Fifteen seconds in, a six-day daily bonus calendar with coins and bills covers the game and must be closed before playing.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:26:05Z",
+      "capturedAt": "2026-12-22T04:07:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -101,7 +252,7 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
+        "path": "docs/competitive-intelligence/images/crazygames-ab216b0aab149e09.webp",
         "sha256": "ab216b0aab149e09daab9708efd257fe90952ddb8f9ef5f69d79a98d2183ce9d",
         "dhash": "37e6a6d6e6a3ab97"
       },
@@ -109,10 +260,10 @@
     },
     {
       "id": "crazygames.chess-desktop.loading",
-      "title": "Board ready almost immediately",
-      "description": "Within a few seconds the chess game already shows a board against a named computer opponent, with a dismissible sign-up banner over it and ads around.",
+      "title": "Game page while loading",
+      "description": "Two and a half seconds in, the embed still shows a spinner under a banner asking to sign up to keep progress. Around it: invite friends, like, save, cloud-save warning, feedback, keyboard, phone, sound and fullscreen icons, promotion banners and other games.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:25:52Z",
+      "capturedAt": "2026-12-22T04:07:13Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -120,7 +271,7 @@
       },
       "auth": "anonymous",
       "role": "player",
-      "screen": "board",
+      "screen": "game-home",
       "game": "chess",
       "method": "browser-automation",
       "manifestStep": "chess-desktop.loading",
@@ -178,9 +329,625 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "ea3e64405334da28ddd832fb2ab8e0e8daf2b7d5d5234c5363caa6d71c17b15e",
-        "dhash": "33c6cecac683a397"
+        "path": "docs/competitive-intelligence/images/crazygames-e84e4c0b1bc407f0.webp",
+        "sha256": "e84e4c0b1bc407f09a8cb12ee1970f44ceb2145e1ef9940365688ed5c8588893",
+        "dhash": "33f6a6869683a397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.design",
+      "title": "Pieces and boards",
+      "description": "Board settings with tabs for figures and boards. One set of figures is free; the other visible ones carry a lock and a video icon, above them a balance of zero green bills.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:14:25Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "settings",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.design",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-d2915f468c8f5cf2.webp",
+        "sha256": "d2915f468c8f5cf240658aa58f3c15db39435a1b2574c49dafb6817a59409a4b",
+        "dhash": "33c69686d683a397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.leave",
+      "title": "Leaving a running game",
+      "description": "The house button opens Finish the game with No and Yes over the blurred board.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:11:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.leave",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-9f31a54fea8aefc2.webp",
+        "sha256": "9f31a54fea8aefc2701d17a5c01f89eb290f2d73921cdede3a5bb6b21001cae9",
+        "dhash": "37c6c6c6c683e397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.menu",
+      "title": "Chess menu",
+      "description": "Chess menu with two columns: play with computer, play online, play online with friends, play together and solve puzzles; and shop, bonuses, rules, profile, leaders, design and chat, with a gear below.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:12:10Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "home",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.menu",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-3ab47fd5c5578057.webp",
+        "sha256": "3ab47fd5c55780573b00ec3f44b3e75cf14016712444cb05bc41e72608c880ac",
+        "dhash": "37e6c6c6b6c79b97"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.puzzles",
+      "title": "Solve puzzles",
+      "description": "A chess puzzle opened straight from the menu: an endgame with the white king in check marked red, rank Bronze IV at 0 points with 10 000 needed for the next, 543 points for solving, and buttons to restart, get a hint for a video, give up and share.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:12:21Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.puzzles",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-b53336d5567c2585.webp",
+        "sha256": "b53336d5567c25852a90491a2de627b3553cda91b8b24aeefce6b552b7233fc2",
+        "dhash": "27c6cec6c6c79b97"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.rules",
+      "title": "Rules cards",
+      "description": "Rules as a series of cards: a small board with arrows for the king, one sentence that it moves one square in any direction, and arrows to the next card.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:13:44Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "guide",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.rules",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-8446d0c301de399e.webp",
+        "sha256": "8446d0c301de399e100ccd0fe5b4f97d6ce6ae33ab755c36a9394e8b516ca051",
+        "dhash": "3766666666c3c397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.together",
+      "title": "One device for two",
+      "description": "A question asks whether to use the app as a board to play together, with Yes and No.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:15:05Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.together",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-992a3ec381b22d41.webp",
+        "sha256": "992a3ec381b22d41f8375b3d9af1266617e982a7d164e1e577109b43ff5f6b4f",
+        "dhash": "376666663683a397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-menu-desktop.welcome-back",
+      "title": "Second visit",
+      "description": "On a second visit a card says Welcome back and asks to log in to save progress, with Continue as guest and Login now, over the hidden chess menu.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:11:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "sign-in",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-menu-desktop.welcome-back",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-ce9bee70236eff30.webp",
+        "sha256": "ce9bee70236eff305e6dedcc13f38b99329034035c3500587891a29e5dd6858f",
+        "dhash": "3366e6f6d6c3c397"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-opponents-desktop.opponents",
+      "title": "Computer opponents",
+      "description": "Choice of opponent: twenty-one computer players with invented names and portraits, rated in steps from 100 to 3000. The one rated 300 is outlined.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T05:18:24Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "game-setup",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-opponents-desktop.opponents",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Chess",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Share",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trivia",
+        "Updated",
+        "Watch YouTube video player",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-a2a50b49dee051a9.webp",
+        "sha256": "a2a50b49dee051a9c67697e51a775bb03a4a8b43e96d65cc303630617e6943c2",
+        "dhash": "33d6c6f6e6c3c397"
       },
       "limitations": []
     },
@@ -189,7 +956,7 @@
       "title": "Phone game page",
       "description": "On a phone the game page is a card with rating, a Play now button, a separate Play with friends button and like, save and share actions.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:26:16Z",
+      "capturedAt": "2026-12-22T04:07:38Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -231,18 +998,124 @@
         "heading: Special Chess Moves to Know"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "114df7511486c41e2eeb6a2ac8e204353c37f59621cad1be448e9e56da6418cc",
-        "dhash": "1a4061e8c4e0d48e"
+        "path": "docs/competitive-intelligence/images/crazygames-ca9d85a44eae3201.webp",
+        "sha256": "ca9d85a44eae32018e4db3ea8e121822f39964758c5a348d1dfab927b7430a9c",
+        "dhash": "3a7061e8c4e0d48e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-play-phone.board",
+      "title": "Phone chess board",
+      "description": "The phone board uses the full width edge to edge, with the move list and the opponent above, and home, resign flag, undo for a video, hint for a video and settings in one row at the bottom. Both last squares are tinted.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T07:15:55Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-play-phone.board",
+      "landmarks": [
+        "App",
+        "Back",
+        "Board",
+        "Chess",
+        "Continue playing",
+        "Friends",
+        "Games",
+        "Home",
+        "Invite friends",
+        "Login",
+        "My games",
+        "Notifications",
+        "Search",
+        "Show more games",
+        "Watch YouTube video player",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-b1bdbb2e5bf0a31c.webp",
+        "sha256": "b1bdbb2e5bf0a31cc41b51004393387f11d571bb0aef3ffe6308bb9e97f77552",
+        "dhash": "0260666a667925c4"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.chess-play-phone.bonus",
+      "title": "Daily bonus on a phone",
+      "description": "Play now opens the game across the whole phone screen, where a daily bonus calendar must be closed first: day one is ticked and the rewards grow each day. A thin bar on top holds Exit and Invite.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22T07:15:39Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "menu",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": "chess-play-phone.bonus",
+      "landmarks": [
+        "App",
+        "Back",
+        "Board",
+        "Chess",
+        "Continue playing",
+        "Friends",
+        "Games",
+        "Home",
+        "Invite friends",
+        "Login",
+        "My games",
+        "Notifications",
+        "Search",
+        "Show more games",
+        "Watch YouTube video player",
+        "heading: Can I play Chess Free with friends?",
+        "heading: Chess Free",
+        "heading: Controls",
+        "heading: FAQ",
+        "heading: Gameplay Video",
+        "heading: How to Play Chess Free",
+        "heading: Is Chess Free good for beginners?",
+        "heading: Last Updated",
+        "heading: More Games Like This",
+        "heading: Platform",
+        "heading: Release Date",
+        "heading: Special Chess Moves to Know"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-5075460615c3465b.webp",
+        "sha256": "5075460615c3465bbb7b1d6f10a14fc7bc618bed2d660865ed02aefb5e3d59ce",
+        "dhash": "9292a8a8a8a0a0a8"
       },
       "limitations": []
     },
     {
       "id": "crazygames.computer-desktop.bonus",
-      "title": "Reward popup offering an ad to double",
-      "description": "A popup grants coins and offers to double them by watching a video.",
+      "title": "Daily bonus calendar",
+      "description": "The daily bonus calendar over the freshly loaded game, day one ticked, larger coin and bill amounts shown for the following five days.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:26:36Z",
+      "capturedAt": "2026-12-22T04:08:00Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -308,18 +1181,18 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "09f6d2d15566412ebb38ca4e3f2557201f47697500e8a7b0de5d0e24e7b2853d",
-        "dhash": "33e6b6d6e683a397"
+        "path": "docs/competitive-intelligence/images/crazygames-87dedfc7ece41dcc.webp",
+        "sha256": "87dedfc7ece41dccd5028920af758f410486c74a39e633be9e05582414b865b8",
+        "dhash": "33e6a6d6e6c3c397"
       },
       "limitations": []
     },
     {
       "id": "crazygames.computer-desktop.computer-setup",
       "title": "Game against the computer",
-      "description": "The board shows the computer move, move list, opponent name, flip, undo and hint buttons with video icons, resign and emotes.",
+      "description": "A game against a computer opponent with a person-like name, already begun with white at the top: move list, flip board, shop, undo and hint buttons with video icons, question mark, resign flag, avatars and emote buttons.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:26:54Z",
+      "capturedAt": "2026-12-22T04:08:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -385,18 +1258,18 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "3071c467cb468378c379c7a3a44b973c4c16a1fa0399617f61c94c98d429ae77",
-        "dhash": "23c6c6cec683a397"
+        "path": "docs/competitive-intelligence/images/crazygames-5401866aaa8137b1.webp",
+        "sha256": "5401866aaa8137b16ec867835d6d6735ef6d54fc3f06f61059366225375730af",
+        "dhash": "23c6c6cec6c3c397"
       },
       "limitations": []
     },
     {
       "id": "crazygames.computer-desktop.menu",
       "title": "Second reward popup over the board",
-      "description": "After closing the calendar another coin popup appears over the started board, again offering to double it with a video.",
+      "description": "After the calendar closes, a second popup grants 310 coins over a blurred board that has already started, with a button to double the amount by watching a video.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T00:26:43Z",
+      "capturedAt": "2026-12-22T04:08:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -462,10 +1335,208 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "5b81b085c71e962d4a1c1be30693b6a0482630c3b4dd60ef3e1e0f5b534efcef",
-        "dhash": "33c6c6c6c683a397"
+        "path": "docs/competitive-intelligence/images/crazygames-3f44553bd8a65182.webp",
+        "sha256": "3f44553bd8a651824ecbbe034e91f6cb7f0fb742f26157c91912074dcf4c83db",
+        "dhash": "33c6c6c6c6c3c397"
       },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.account",
+      "title": "Developer rules: accounts",
+      "description": "Guests always allowed, one login everywhere, and progress merging only when no cloud save exists.",
+      "url": "https://docs.crazygames.com/requirements/account-integration",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.ads",
+      "title": "Developer rules: advertising",
+      "description": "At most one mid-game video in three minutes, optional rewarded videos with an icon and no ads before real play.",
+      "url": "https://docs.crazygames.com/requirements/ads",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.app-store",
+      "title": "App Store page",
+      "description": "Offline downloads, sync, 25 languages, purchases from 2.49 dollars and a 4.7 average from about 30,000 ratings.",
+      "url": "https://apps.apple.com/us/app/crazygames/id1636658567",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.battleship",
+      "title": "Battleship page text",
+      "description": "Island campaign, captain level and special weapons such as an air strike and a drone.",
+      "url": "https://www.crazygames.com/game/battleship-coolgames",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "battleship",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.boards",
+      "title": "Developer guide: leaderboards",
+      "description": "Friends, country and global lists, weekly seasons and trophies for the best shares.",
+      "url": "https://docs.crazygames.com/sdk/leaderboards",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.chess-free",
+      "title": "Chess Free page",
+      "description": "Eighteen levels, handicaps, online and same-screen play, three clock speeds, analysis, saved rating, customisation and emotes.",
+      "url": "https://www.crazygames.com/game/chess-free",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.chess-multi",
+      "title": "Chess Online Multiplayer page",
+      "description": "Friend or computer opponent, Elo rating and a coin shop for boards.",
+      "url": "https://www.crazygames.com/game/chess-online-multiplayer",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.multiplayer",
+      "title": "Developer rules: multiplayer",
+      "description": "Instant joining from an invite, friends rooms and chat rules.",
+      "url": "https://docs.crazygames.com/requirements/multiplayer",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.parents",
+      "title": "Information for parents",
+      "description": "Age limits, the separate children site, chat, purchases and advertising.",
+      "url": "https://www.crazygames.com/information-for-parents",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.privacy",
+      "title": "Privacy policy",
+      "description": "Profile visibility, friends, notifications and sign-in data.",
+      "url": "https://www.crazygames.com/privacy-policy",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "crazygames.doc.user",
+      "title": "Developer guide: user module",
+      "description": "Sign-in prompt, friends list and account link for games.",
+      "url": "https://docs.crazygames.com/sdk/user",
+      "capturedAt": "2026-12-22",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
       "limitations": []
     },
     {
@@ -473,7 +1544,7 @@
       "title": "Friends panel for a guest",
       "description": "The header friends button opens a side panel that asks for a free account to add friends, compare scores and invite others.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T00:27:05Z",
+      "capturedAt": "2026-12-22T04:08:30Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -533,8 +1604,8 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "3e4f9c18e29a5bf276bba23363fadad422b14b2189d3cb7e8e7ef57b7d55a2e6",
+        "path": "docs/competitive-intelligence/images/crazygames-acfc128bced1389c.webp",
+        "sha256": "acfc128bced1389c99eb19ff55876f4cdc0338249b50e0cc1ee73796219da399",
         "dhash": "3396c686b59596cf"
       },
       "limitations": []
@@ -542,9 +1613,9 @@
     {
       "id": "crazygames.landing-desktop.landing",
       "title": "Portal home with mood shortcuts and offline banner",
-      "description": "A search bar and icon rail above mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and ranked rows of games.",
+      "description": "A search bar and icon rail around mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and rows of top games for the visitor country and featured games.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T00:27:14Z",
+      "capturedAt": "2026-12-22T04:08:39Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -602,9 +1673,9 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "6d30142570b1054e817b3470b35ccab1ca2a00d6debe0ce31a2dd2a57ed22dd2",
-        "dhash": "3394c6a6b29292ca"
+        "path": "docs/competitive-intelligence/images/crazygames-787cc720d1c4842b.webp",
+        "sha256": "787cc720d1c4842b24e85a4c3b3056b2ba80888f584d4ae46007f4d703f47a3c",
+        "dhash": "3394c6a6b28292ca"
       },
       "limitations": []
     },
@@ -613,7 +1684,7 @@
       "title": "Phone home with tab bar",
       "description": "Mood cards, a dismissible offline app banner, an autoplaying featured game and a bottom bar of home, search, my games and login.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T00:27:22Z",
+      "capturedAt": "2026-12-22T04:08:49Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -644,9 +1715,150 @@
         "heading: Suggest a Game"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "e0d89c1969ba59307a7d21f03a60d79281368228b1af4dd367794fa06f5b5028",
-        "dhash": "dad2b6d2b2f29696"
+        "path": "docs/competitive-intelligence/images/crazygames-afc52b51988fc861.webp",
+        "sha256": "afc52b51988fc861f535e8d6b895155ae34a7e688072af1fbd8ecccdfdd3939e",
+        "dhash": "dad2b2d2c0f0a8aa"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.leaderboards-desktop.page",
+      "title": "Leaderboard games",
+      "description": "Leaderboards page: a countdown to the season end, a line about competing on friends, country and global lists, a sort menu, and a grid of games that carry leaderboards, chess among them.",
+      "url": "https://www.crazygames.com/leaderboards",
+      "capturedAt": "2026-12-22T04:08:57Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "leaderboards-desktop.page",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Games",
+        "Home",
+        "Hot Games",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Shooting",
+        "Show More",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Top games",
+        "Trivia",
+        "Updated",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: Challenge Players Worldwide and Collect Your Trophies",
+        "heading: FAQ",
+        "heading: Fresh Starts With Weekly Seasons",
+        "heading: Leaderboards #d #h",
+        "heading: Master Your Favorites and Dominate the Charts",
+        "heading: Play Competitive Games and Prove Your Skills",
+        "heading: Play Instantly",
+        "heading: What are Leaderboards?",
+        "heading: What are some underrated Leaderboards?",
+        "heading: What are the best Leaderboards to play on mobile phones and tablets?",
+        "heading: What are the most popular Leaderboards?",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-912c09ec0b4d6a04.webp",
+        "sha256": "912c09ec0b4d6a04d1c481b59ab98bb9dd135b6738dfcf7f649aba79171bae43",
+        "dhash": "31c8a4b4b7a78cb6"
+      },
+      "limitations": []
+    },
+    {
+      "id": "crazygames.missing-desktop.missing",
+      "title": "Unknown address",
+      "description": "An unknown game address shows game over in large letters, one sentence of explanation, a go back home button and a row of popular games, inside the normal site frame.",
+      "url": "https://www.crazygames.com/game/no-such-game-here",
+      "capturedAt": "2026-12-22T07:16:03Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "error",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "missing-desktop.missing",
+      "landmarks": [
+        ".io",
+        "Action",
+        "Adventure",
+        "Arcade",
+        "Board",
+        "Card",
+        "Clicker",
+        "Contact us",
+        "Driving",
+        "Friends",
+        "Go back home",
+        "Home",
+        "Hot Games",
+        "Leaderboards",
+        "Log in",
+        "Multiplayer",
+        "My games",
+        "New",
+        "New games",
+        "Notifications",
+        "Open/Close sidebar",
+        "Originals",
+        "Puzzle",
+        "Random game",
+        "Shooting",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Tags",
+        "Trending games",
+        "Trivia",
+        "Updated",
+        "Word",
+        "appstore",
+        "discordCG",
+        "heading: GAME",
+        "heading: OVER",
+        "linkedin",
+        "playstore",
+        "tiktok",
+        "youtube"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-ab05c103203717a7.webp",
+        "sha256": "ab05c103203717a79dacd187b3a9e562eb8926988c9c7620ec2f520ad57866d7",
+        "dhash": "3368687079303068"
       },
       "limitations": []
     },
@@ -655,7 +1867,7 @@
       "title": "Search overlay for pong",
       "description": "A full-screen overlay shows a result count and titled cards with genre; matches include clicker, soccer, defence and unrelated titles rather than a classic Pong.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T00:27:34Z",
+      "capturedAt": "2026-12-22T04:09:10Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -679,7 +1891,6 @@
         "Contact us",
         "Driving",
         "Friends",
-        "Get the App",
         "Hot Games",
         "Leaderboards",
         "Learn more",
@@ -704,6 +1915,7 @@
         "discordCG",
         "heading: # results for “pong”",
         "heading: About CrazyGames",
+        "heading: Daily Puzzles",
         "heading: Explore by Genre",
         "heading: Free Online Games at CrazyGames",
         "heading: Other users play",
@@ -715,18 +1927,288 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "c2140ea7c85dad85c1980a7deaeeb3a2aec19d7af3f6c5fabf9339e4a16746b0",
+        "path": "docs/competitive-intelligence/images/crazygames-5fcd9a3673934262.webp",
+        "sha256": "5fcd9a367393426298ac0501a52825f5b48530b35beefe0569b71f4c603c3825",
         "dhash": "e0eefeaaaaa6a08c"
       },
       "limitations": []
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-1",
+      "title": "Grid of games on a phone",
+      "description": "Phone catalogue as a dense grid of square game pictures, some with a badge in the corner.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-662c557a929539b3.webp",
+        "sha256": "662c557a929539b3f7ef70bf06558ca328cda873beeb385e5fde216101208419",
+        "dhash": "4e4f4b5555d494b4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-10",
+      "title": "Line puzzle with cloud save",
+      "description": "A line drawing puzzle at level 10 with an Exit button, a cloud mark showing that progress is saved, and hint and skip buttons with video icons.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-853264f5602076e5.webp",
+        "sha256": "853264f5602076e5a1613abf7b5c3a9ba832fad203ae39266592efac9bce8889",
+        "dhash": "31a0b2f0e8a2d4d4"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-2",
+      "title": "Choosing games for offline play",
+      "description": "Offline list in the app: games such as Ragdoll Archers with check boxes to choose which ones to keep on the device.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "catalog",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-97144559ec90964c.webp",
+        "sha256": "97144559ec90964ca0b91c1b5e8e050a3999853467f998aeaa2ec6dca1f00f38",
+        "dhash": "5d0f0e96a6859185"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-3",
+      "title": "Collage of games",
+      "description": "Collage of scenes from three action games; no controls of the app itself are visible.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-80e90adf6888982d.webp",
+        "sha256": "80e90adf6888982de9710bc995acbf6e42d24fcb33ae1d1955ce608e404beb1a",
+        "dhash": "6327e561438e9493"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-4",
+      "title": "Tile matching puzzle",
+      "description": "A tile matching puzzle in play on a phone, with a board of pictured tiles and a tray for collected ones.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-825ffcc0d1db6a6b.webp",
+        "sha256": "825ffcc0d1db6a6b1cb979959e5766fabded7b79095116cda652bc2e2f289bf6",
+        "dhash": "d2b01bd1f5686c6c"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-5",
+      "title": "Racing artwork",
+      "description": "Racing car artwork without any interface of the app or a game.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-aa72d5b7ded92503.webp",
+        "sha256": "aa72d5b7ded92503f769a0e1be226c1d9d8538ff6f5ac1081498e32bb5205120",
+        "dhash": "2727604301cdd7b2"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-6",
+      "title": "Friends online with Join buttons",
+      "description": "Friends panel: people already in the player lobby at the top, then thirteen friends online with the game each one is playing and a Join or Play button.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "social",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-dd1c4b1711b61ef6.webp",
+        "sha256": "dd1c4b1711b61ef69c9d6470c7cc6a9a8aca9fe1009108b13219b96770d9aab6",
+        "dhash": "3393930341474747"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-7",
+      "title": "One game on two devices",
+      "description": "The same game shown on a laptop and a phone to illustrate shared progress.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-65e5394eb4215655.webp",
+        "sha256": "65e5394eb4215655012541b8f2bce750dbb7f27bd7ea5cec398985e61907c625",
+        "dhash": "dcd4331658280c3c"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-8",
+      "title": "App home",
+      "description": "App home: a featured game with a Play button, a grid of titled games, friends and bell icons above and a bottom bar with Home, Search, My games and You.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 598,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "home",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-52d17905d69f2f1e.webp",
+        "sha256": "52d17905d69f2f1e2e43f3e9aad46d0b8fcecb573028f4012379e57e01d9f321",
+        "dhash": "82a2b6b2d696a8a8"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
+    },
+    {
+      "id": "crazygames.store.1636658567.screen-9",
+      "title": "Screw puzzle",
+      "description": "A screw puzzle at level 4, with coloured plates held by screws.",
+      "url": "https://apps.apple.com/us/app/id1636658567",
+      "capturedAt": "2026-12-22T03:52:51Z",
+      "platform": "ios",
+      "viewport": {
+        "width": 600,
+        "height": 1300
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/crazygames-876ef401e15321e7.webp",
+        "sha256": "876ef401e15321e7bd9a7989b3dc6e9ea5727d09d68aded8d794e81339618d18",
+        "dhash": "8a9217d269294c53"
+      },
+      "limitations": [
+        "Chosen and edited by the publisher for its store page, so it shows intent and not measured behaviour."
+      ]
     },
     {
       "id": "crazygames.two-player-desktop.two-player",
       "title": "Multiplayer mode chooser",
       "description": "A two-player link first asks which kind of multiplayer: online against random players, online with friends on separate devices, or local on one device.",
       "url": "https://www.crazygames.com/multiplayer",
-      "capturedAt": "2026-12-22T00:27:41Z",
+      "capturedAt": "2026-12-22T04:09:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -791,9 +2273,9 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "5e4dd1dc96c88997dbcef3e59ca6ce1fa6164bf2af5ac829d079a1c02dbcdada",
-        "dhash": "33a07168e0e0e88a"
+        "path": "docs/competitive-intelligence/images/crazygames-bd7c2a76e3b00195.webp",
+        "sha256": "bd7c2a76e3b0019517f319c715df7b2f86541f20c01f112a09a9ad8500e6a465",
+        "dhash": "33a07168e0e0e8a8"
       },
       "limitations": []
     },
@@ -802,7 +2284,7 @@
       "title": "Online with friends list",
       "description": "The friends tab lists games with player limits and genre, mode tabs on top and a how to play with friends link.",
       "url": "https://www.crazygames.com/multiplayer",
-      "capturedAt": "2026-12-22T00:27:54Z",
+      "capturedAt": "2026-12-22T04:09:31Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -862,9 +2344,9 @@
         "youtube"
       ],
       "image": {
-        "storage": "withheld",
-        "sha256": "8a2cc2e63479d6b46cd82caa4039996f90fa84e8770b3c29975b97dd6683e023",
-        "dhash": "33a6809cada0a2e8"
+        "path": "docs/competitive-intelligence/images/crazygames-4a731a2d9f8e912f.webp",
+        "sha256": "4a731a2d9f8e912f373587504f5be53ed5fe8cfddaa666fc4924d3b3cec621ff",
+        "dhash": "33a680eca1a2a2e2"
       },
       "limitations": []
     }
@@ -876,10 +2358,10 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Games start with no account; a dismissible sign-up banner appears over the game.",
+      "statement": "Games start without an account. A guest sees a dismissible sign-up line above the game and a red cloud icon warning that progress is not saved.",
       "quality": {
         "rating": 3,
-        "reason": "Play is open, but an account prompt covers part of the board."
+        "reason": "Play is open, but reminders to log in appear in four places on one page."
       },
       "verification": "verified",
       "evidence": [
@@ -917,16 +2399,17 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Display ads and house promotions surround the game; no preroll video played for chess; in-game popups and undo and hint offer rewarded videos.",
+      "statement": "House promotions and display ads frame the game, no video played before chess, and videos are the price of hints, undo and doubled bonuses. Developers may show one interrupting video every three minutes at most.",
       "quality": {
         "rating": 2,
-        "reason": "Reward popups interrupt before the first considered move."
+        "reason": "The start is free of video, but the offers stack up over the board."
       },
       "verification": "verified",
       "evidence": [
         "crazygames.chess-desktop.loaded",
-        "crazygames.computer-desktop.bonus",
-        "crazygames.computer-desktop.computer-setup"
+        "crazygames.computer-desktop.menu",
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.doc.ads"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -939,9 +2422,15 @@
       "kind": "fact",
       "availability": "available",
       "statement": "The embedded chess shows a six-day daily reward calendar with growing coins.",
-      "quality": null,
+      "quality": {
+        "rating": 2,
+        "reason": "The calendar rewards return visits, but it covers the board before the first move."
+      },
       "verification": "verified",
-      "evidence": ["crazygames.chess-desktop.loaded"],
+      "evidence": [
+        "crazygames.chess-desktop.loaded",
+        "crazygames.chess-play-phone.bonus"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -952,8 +2441,11 @@
       "game": null,
       "kind": "fact",
       "availability": "account-required",
-      "statement": "A header button opens a friends panel that requires an account.",
-      "quality": null,
+      "statement": "A button in the header opens a friends panel that explains the benefit and asks for a free account.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear pitch, but a guest can do nothing there."
+      },
       "verification": "verified",
       "evidence": ["crazygames.friends-desktop.friends"],
       "observedAt": "2026-12-22",
@@ -984,10 +2476,10 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Catalog rows are grouped by mood and country popularity; multiplayer lists show maximum players and genre per card.",
+      "statement": "Rows are grouped by mood, country popularity and featured titles. Multiplayer lists show the highest number of players and the genre on each card.",
       "quality": {
         "rating": 4,
-        "reason": "Player counts and a three-way mode split answer the group question before opening a game."
+        "reason": "The card answers the first questions before opening a game."
       },
       "verification": "verified",
       "evidence": [
@@ -1004,15 +2496,16 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Local with friends is a first-class multiplayer filter beside online and online with friends.",
+      "statement": "Local with friends is one of three multiplayer choices beside online and online with friends. Chess has Play together, which asks whether to use the app as a board.",
       "quality": {
         "rating": 4,
-        "reason": "Naming the device situation is a clear multiplayer filter; no local game was played."
+        "reason": "Sorting by the situation of the players is clearer than a genre."
       },
       "verification": "verified",
       "evidence": [
         "crazygames.two-player-desktop.two-player",
-        "crazygames.with-friends-desktop.list"
+        "crazygames.with-friends-desktop.list",
+        "crazygames.chess-menu-desktop.together"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1024,10 +2517,10 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A full-screen overlay gives a count and titled, genre-tagged cards; loose substring matches dilute results.",
+      "statement": "An overlay fills the page with a count and titled cards with genre. Loose matches such as a restaurant and a card game dilute the list.",
       "quality": {
         "rating": 3,
-        "reason": "Readable, but pong returns mostly unrelated titles."
+        "reason": "Titles and genres help, the relevance does not."
       },
       "verification": "verified",
       "evidence": ["crazygames.search-desktop.search"],
@@ -1041,12 +2534,13 @@
       "game": null,
       "kind": "claim",
       "availability": "partial",
-      "statement": "A home banner promotes offline play through the downloadable app, not on the website.",
+      "statement": "The app can keep chosen games on the device for play without a connection. The website cannot.",
       "quality": null,
       "verification": "documented",
       "evidence": [
-        "crazygames.landing-desktop.landing",
-        "crazygames.landing-phone.landing"
+        "crazygames.store.1636658567.screen-2",
+        "crazygames.doc.app-store",
+        "crazygames.landing-desktop.landing"
       ],
       "observedAt": "2026-12-22",
       "limitations": [],
@@ -1056,12 +2550,16 @@
       "id": "crazygames.native-app",
       "feature": "native-app",
       "game": null,
-      "kind": "claim",
+      "kind": "fact",
       "availability": "available",
-      "statement": "The site pushes its mobile app from the home banner, side ads and the phone header.",
+      "statement": "Apps for iPhone and Android are promoted from a home banner, side panels and the phone header. The store page shows a 4.7 average from about 30,000 ratings.",
       "quality": null,
-      "verification": "documented",
-      "evidence": ["crazygames.landing-phone.landing"],
+      "verification": "verified",
+      "evidence": [
+        "crazygames.landing-desktop.landing",
+        "crazygames.landing-phone.landing",
+        "crazygames.doc.app-store"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [],
       "history": []
@@ -1072,15 +2570,21 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "The embedded chess starts straight into a game against a named computer opponent.",
-      "quality": null,
+      "statement": "The first visit drops the player into a game against a named opponent rated 100, and Play with computer lists opponents of the same kind. Nothing on the board itself says that it is software.",
+      "quality": {
+        "rating": 3,
+        "reason": "Always available, but the opponent is easily mistaken for a person."
+      },
       "verification": "verified",
       "evidence": [
-        "crazygames.chess-desktop.loading",
-        "crazygames.computer-desktop.computer-setup"
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.chess-opponents-desktop.opponents",
+        "crazygames.doc.chess-free"
       ],
       "observedAt": "2026-12-22",
-      "limitations": [],
+      "limitations": [
+        "That the first opponent is software is inferred from the matching list and the page text."
+      ],
       "history": []
     },
     {
@@ -1089,8 +2593,11 @@
       "game": "chess",
       "kind": "fact",
       "availability": "partial",
-      "statement": "Undo and hint carry video icons, so they are tied to watching an ad.",
-      "quality": null,
+      "statement": "Undo and hint buttons each carry a video icon, so they are tied to watching an ad.",
+      "quality": {
+        "rating": 2,
+        "reason": "Correcting a slip against the computer costs a video."
+      },
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
       "observedAt": "2026-12-22",
@@ -1103,18 +2610,1403 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "A phone game page is a clear card with two large buttons, play now and play with friends, above a bottom tab bar.",
+      "statement": "A phone game page is a card with rating, genre and two large buttons, Play now and Play with friends, above a bottom bar.",
       "quality": {
-        "rating": 3,
-        "reason": "Both intents are one large tap on the game page; the board itself was not seen on a phone."
+        "rating": 4,
+        "reason": "The board runs from edge to edge and all controls sit in one row at the thumb, once two reward windows are closed."
       },
       "verification": "verified",
       "evidence": [
         "crazygames.chess-phone.chess",
+        "crazygames.landing-phone.landing",
+        "crazygames.chess-play-phone.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.time-to-first-move.chess",
+      "feature": "time-to-first-move",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The chess page starts a game by itself with no setup. Two reward windows cover the board first, so the first move is possible only after closing both, about eighteen seconds after opening.",
+      "quality": {
+        "rating": 2,
+        "reason": "An instantly ready game is hidden behind two pop-ups."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-desktop.loading",
+        "crazygames.chess-desktop.loaded",
+        "crazygames.computer-desktop.menu",
+        "crazygames.computer-desktop.computer-setup"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Times are the waits of the recorded run, not measurements."
+      ],
+      "history": []
+    },
+    {
+      "id": "crazygames.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The portal opens on mood cards such as train your brain and 5-minute fun instead of an introduction. Teaching is left to each game.",
+      "quality": {
+        "rating": 3,
+        "reason": "Moods are an easy first choice for someone without a title in mind."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.landing-desktop.landing",
         "crazygames.landing-phone.landing"
       ],
       "observedAt": "2026-12-22",
-      "limitations": ["The in-game phone layout was not opened."],
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "account-required",
+      "statement": "Log in or sign up is one panel with Google, Facebook and Apple buttons and an email field.",
+      "quality": {
+        "rating": 4,
+        "reason": "One panel serves both new and returning people."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.account-desktop.login"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.guest-to-account-carryover",
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Guest progress is copied into a new account when the account has no cloud save for that game yet; otherwise the cloud save wins.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.account"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.cross-device-sync",
+      "feature": "cross-device-sync",
+      "game": null,
+      "kind": "claim",
+      "availability": "account-required",
+      "statement": "Signed-in progress follows the player between website and app for games that support it.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.account",
+        "crazygames.doc.app-store",
+        "crazygames.store.1636658567.screen-10"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Wide screens have a rail of category icons on the left that opens into names, a search field on top, and friends, saved games, notifications and login at the right. Phones have a bottom bar with four entries.",
+      "quality": {
+        "rating": 4,
+        "reason": "Search and personal things stay in fixed places on every page."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.landing-desktop.landing",
+        "crazygames.landing-phone.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.resume-prompt",
+      "feature": "resume-prompt",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A second visit to a game shows Welcome back with Continue as guest and Login now. It promotes logging in and does not say whether the earlier game is still there.",
+      "quality": {
+        "rating": 2,
+        "reason": "It looks like a resume question but does not answer it."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.welcome-back",
+        "crazygames.landing-phone.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.game-setup-options.chess",
+      "feature": "game-setup-options",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The chess menu separates computer, online, friends online, one device and puzzles, and computer play asks for an opponent first. Handicaps, colour and time are described on the page.",
+      "quality": {
+        "rating": 3,
+        "reason": "Ways to play are clearly separated, but colour and time do not appear in the quick start."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.chess-opponents-desktop.opponents",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.setup-presets.chess",
+      "feature": "setup-presets",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The game begins with a ready-made computer match: opponent, colour and board are chosen for the visitor.",
+      "quality": {
+        "rating": 3,
+        "reason": "No decision is needed, but the visitor did not ask for black."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.computer-desktop.computer-setup"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.computer-difficulty.chess",
+      "feature": "computer-difficulty",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Twenty-one opponents are rated from 100 to 3000, in steps of 100 to 300 points.",
+      "quality": {
+        "rating": 4,
+        "reason": "Fine steps in one view."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.chess-opponents-desktop.opponents"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The page text speaks of eighteen levels, the list shows twenty-one."
+      ],
+      "history": []
+    },
+    {
+      "id": "crazygames.computer-personalities.chess",
+      "feature": "computer-personalities",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Each opponent has an invented name and a drawn portrait, from a mummy to an astronaut, and both change on every visit. No style of play is described.",
+      "quality": {
+        "rating": 2,
+        "reason": "A changing face gives no character to come back to."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.chess-opponents-desktop.opponents"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.invite-by-link.chess",
+      "feature": "invite-by-link",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The chess page has an Invite friends button under the game and Play with friends on the phone. Where a game supports it, an invite link takes the friend straight into the room.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-desktop.loaded",
+        "crazygames.chess-phone.chess",
+        "crazygames.doc.multiplayer"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.invite-without-account",
+      "feature": "invite-without-account",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Guests must always be allowed to play, and a link opens the room for anyone. Inviting from the friends list needs an account.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.multiplayer",
+        "crazygames.doc.account",
+        "crazygames.friends-desktop.friends"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Rooms with friends are made by each game; the portal passes the invitation on. Games must keep such rooms apart from random players.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.multiplayer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.public-open-games",
+      "feature": "public-open-games",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No list of rooms waiting for players is shown on the portal. Cards give the highest number of players only.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.with-friends-desktop.list"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.correspondence-play.chess",
+      "feature": "correspondence-play",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The chess page lists bullet, blitz and rapid games. No game over several days is offered.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.rematch.chess",
+      "feature": "rematch",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The end of a game was not reached, and the page text does not describe what is offered then.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.draw-resign-abort.chess",
+      "feature": "draw-resign-abort",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A flag stands beside the board, and the house button asks Finish the game with No and Yes. No draw offer was seen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Leaving is confirmed, though a flag icon without a word must be recognised."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.chess-menu-desktop.leave"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.disconnect-handling",
+      "feature": "disconnect-handling",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Developers are asked to deal with players who leave a match. What a waiting player sees depends on the game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.multiplayer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.low-population-fallback",
+      "feature": "low-population-fallback",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Multiplayer games are expected to fill empty places with computer players or show that no one is there.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.multiplayer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.player-profile",
+      "feature": "player-profile",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A profile with picture and name is visible to accepted friends only, and a privacy page sets who may send requests.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.privacy", "crazygames.doc.user"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.clubs-or-groups",
+      "feature": "clubs-or-groups",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The social features described are friends, invitations and leaderboards; no lasting groups.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.user", "crazygames.doc.multiplayer"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.activity-feed",
+      "feature": "activity-feed",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The friends panel shows who is online, what they are playing and a button to join them.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.store.1636658567.screen-6",
+        "crazygames.friends-desktop.friends"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.safety-controls",
+      "feature": "safety-controls",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Players can be blocked from sending requests through privacy settings, chat inside games must filter bad language, and under-13s are sent to a separate site without chat or login.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.parents",
+        "crazygames.doc.multiplayer",
+        "crazygames.doc.privacy"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Store reviews still complain about bullying in some games."
+      ],
+      "history": []
+    },
+    {
+      "id": "crazygames.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "A lobby in the friends panel keeps invited friends together, and joining from it leads into the game being played.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.store.1636658567.screen-6",
+        "crazygames.doc.multiplayer"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Friends are shown as online with the name of their current game, and separately when they are in the same lobby.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.store.1636658567.screen-6"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.voice-or-video",
+      "feature": "voice-or-video",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Rules for games cover text chat only; no voice or video is described for the portal.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.multiplayer", "crazygames.doc.parents"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.live-spectating.chess",
+      "feature": "live-spectating",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The published list of chess features has no watching mode.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.replay-viewer.chess",
+      "feature": "replay-viewer",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Arrows beside the move list step through the current game, and the page promises a replay of finished ones.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Pages have a Share button for the game itself. Sharing a finished result is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.battleship-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.skill-rating.chess",
+      "feature": "skill-rating",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The chess game keeps a rating for the player and remembers it between visits.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free", "crazygames.doc.chess-multi"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.leaderboards",
+      "feature": "leaderboards",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A leaderboards page lists games with rankings and counts down to the end of the season. Each has friends, country and global lists; seasons start on Monday and trophies go to the best shares. Ranking needs an account.",
+      "quality": {
+        "rating": 4,
+        "reason": "One pattern across many games, with a weekly fresh start."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.leaderboards-desktop.page",
+        "crazygames.doc.boards"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.unrated-choice.chess",
+      "feature": "unrated-choice",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The page text does not separate rated from casual games.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.scheduled-tournaments",
+      "feature": "scheduled-tournaments",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Competition is a weekly leaderboard season; no events with a start time are described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.boards"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.player-made-tournaments",
+      "feature": "player-made-tournaments",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "Players can invite friends into a room, but no tool for running an event is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.multiplayer", "crazygames.doc.boards"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.game-history",
+      "feature": "game-history",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Recently played games are kept on the site, and a list of finished chess matches is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.landing-desktop.landing",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.personal-statistics",
+      "feature": "personal-statistics",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The portal documents rankings and trophies per game but no page with totals or trends.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.boards", "crazygames.doc.user"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.rules-teaching.chess",
+      "feature": "rules-teaching",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Rules in the menu are cards with a small board, arrows and one sentence per piece, starting with the king. Trying a move is not part of the first card.",
+      "quality": {
+        "rating": 3,
+        "reason": "Short and visual, though only to look at."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.rules",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.structured-lessons",
+      "feature": "structured-lessons",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The chess page and the chess menu list play, puzzles, rules and analysis, no course.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.chess-free",
+        "crazygames.chess-menu-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.game-analysis.chess",
+      "feature": "game-analysis",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "An analysis highlights errors and suggests better moves after a game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.plain-language-review.chess",
+      "feature": "plain-language-review",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Analysis is described as highlighted errors and suggested moves. Whether it explains them in words is not said.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.in-game-assistant.chess",
+      "feature": "in-game-assistant",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "There is a hint button and a question mark under the move list, and no character that advises.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["crazygames.computer-desktop.computer-setup"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-library.chess",
+      "feature": "puzzle-library",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Solve puzzles opens a position at once. No themes, levels or list to choose from appear on that screen.",
+      "quality": {
+        "rating": 2,
+        "reason": "Quick to start, but nothing can be chosen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.chess-menu-desktop.puzzles"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-adaptive-difficulty.chess",
+      "feature": "puzzle-adaptive-difficulty",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The screen shows a rank from Bronze IV and a value in points per puzzle. Whether harder ones follow a higher rank was not seen.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["crazygames.chess-menu-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-modes.chess",
+      "feature": "puzzle-modes",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "There is one way to play puzzles: the menu opens a position directly, without a timed or versus choice.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.chess-menu-desktop.puzzles"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.daily-puzzle.chess",
+      "feature": "daily-puzzle",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The daily return is a six-day bonus of coins and bills. Neither the chess menu nor the puzzle screen has a puzzle of the day.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-desktop.loaded",
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.chess-menu-desktop.puzzles"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-hints",
+      "feature": "puzzle-hints",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Chess puzzles have a hint button that carries a video icon, and puzzle games in the app sell hint and skip the same way.",
+      "quality": {
+        "rating": 2,
+        "reason": "Help is there, but costs a video each time."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.puzzles",
+        "crazygames.store.1636658567.screen-10"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-completion-feedback.chess",
+      "feature": "puzzle-completion-feedback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-observed",
+      "statement": "The reward of 543 points and the distance to the next rank are shown before solving. No puzzle was solved, so the closing message is unknown.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["crazygames.chess-menu-desktop.puzzles"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.puzzle-creation.chess",
+      "feature": "puzzle-creation",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "not-offered",
+      "statement": "The chess menu and puzzle screen have solving and sharing but no editor.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.chess-menu-desktop.puzzles"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.streaks.chess",
+      "feature": "streaks",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A calendar grants 10 coins on day one and up to 100 coins and 5 bills on day six, with today ticked and tomorrow marked.",
+      "quality": {
+        "rating": 3,
+        "reason": "The next reward is clear, but the window interrupts the start of play."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.chess-desktop.loaded"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Chess puzzles raise a rank from Bronze IV upwards at 10 000 points a step. Trophies for the top three and the best one, five and ten percent of a weekly ranking are kept on the account.",
+      "quality": {
+        "rating": 3,
+        "reason": "The next rank is visible, though many puzzles away."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-menu-desktop.puzzles",
+        "crazygames.doc.boards"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.board-appearance.chess",
+      "feature": "board-appearance",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Design has tabs for figures and boards. One figure set is free, and every other set in view is locked behind a video.",
+      "quality": {
+        "rating": 2,
+        "reason": "Plenty to look at, but nearly everything is locked."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.chess-menu-desktop.design"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A sound button is part of the bar under every game, so the portal can mute any title.",
+      "quality": {
+        "rating": 4,
+        "reason": "One control in one place for every game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-desktop.loading",
+        "crazygames.battleship-desktop.loaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.dark-appearance",
+      "feature": "dark-appearance",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The portal is dark everywhere with bright accents. No light choice was seen.",
+      "quality": {
+        "rating": 3,
+        "reason": "Consistent and calm, but there is no choice for those who prefer light."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.landing-desktop.landing",
+        "crazygames.landing-phone.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.language-support",
+      "feature": "language-support",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The login panel has a language button, and the app lists twenty-five languages.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.account-desktop.login",
+        "crazygames.doc.app-store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.in-game-chat.chess",
+      "feature": "in-game-chat",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Beside the board are a smiley and a speech-bubble button for preset emotes, and the menu has a Chat entry that was not opened. Text chat can be switched off in the account.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.chess-menu-desktop.menu",
+        "crazygames.doc.multiplayer",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.turn-notifications",
+      "feature": "turn-notifications",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A bell shows news and friend requests, and friends are told when someone comes online or invites them. A your-turn alert is not described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.privacy",
+        "crazygames.landing-desktop.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.keyboard-play",
+      "feature": "keyboard-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A keyboard button under each game shows its controls. Chess Free lists mouse and touch only.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.battleship-desktop.loaded",
+        "crazygames.doc.chess-free"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.screen-reader-play",
+      "feature": "screen-reader-play",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The app listing declares no accessibility support, and no game was tried with assistive technology.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.app-store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.colour-independence.chess",
+      "feature": "colour-independence",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Pieces differ in outline as well as colour. The last move is shown only by a green tint on two squares.",
+      "quality": {
+        "rating": 3,
+        "reason": "Outlined pieces are easy to tell apart; the last move relies on colour alone."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.computer-desktop.computer-setup"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.reduced-motion",
+      "feature": "reduced-motion",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No setting for animation is mentioned in the account or parent pages, while the phone home plays a featured game by itself.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.privacy",
+        "crazygames.landing-phone.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Saved progress returns after a reload for games that use the portal storage. A reload during a chess game was not tried.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.account"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.perceived-load-speed",
+      "feature": "perceived-load-speed",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The page frame appears within two and a half seconds with a spinner in the game area. The chess board and its pop-ups followed within fifteen.",
+      "quality": {
+        "rating": 3,
+        "reason": "The frame is quick, while the game itself takes noticeably longer."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-desktop.loading",
+        "crazygames.chess-desktop.loaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Times are the waits of the recorded run, not measurements."
+      ],
+      "history": []
+    },
+    {
+      "id": "crazygames.error-clarity",
+      "feature": "error-clarity",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "An unknown address gives a clear message, a home button and popular games. A game that does not appear is another matter: the battleship area stayed black for sixteen seconds without a message.",
+      "quality": {
+        "rating": 2,
+        "reason": "Page errors are handled well, while a game that fails to load says nothing."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.battleship-desktop.loaded",
+        "crazygames.missing-desktop.missing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The recorded browser may lack a graphics feature the game needs."
+      ],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "The battleship game area stayed black for sixteen seconds without a message, and a speech-bubble button for reporting a problem sits under it.",
+          "reason": "An unknown address was opened."
+        }
+      ]
+    },
+    {
+      "id": "crazygames.wide-layout",
+      "feature": "wide-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a wide screen the game takes about two thirds, with a column of other games and promotions at the right. A fullscreen button is under the game.",
+      "quality": {
+        "rating": 3,
+        "reason": "The board is large enough, though surrounded by promotion."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.battleship-desktop.loaded"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Purchases in the app cost from 2.49 dollars, and single games sell their own extras.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.app-store", "crazygames.doc.parents"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.paywall-timing.chess",
+      "feature": "paywall-timing",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No payment was asked for. Hints, undo and doubled coins show a video icon, and saving progress is what the login prompts promise.",
+      "quality": {
+        "rating": 3,
+        "reason": "Prices are marked with an icon, but the first offer comes before the first move."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.computer-desktop.computer-setup",
+        "crazygames.computer-desktop.menu"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.board-direct-manipulation.chess",
+      "feature": "board-direct-manipulation",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Pieces are dragged, or picked and placed with two presses.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.legal-move-guidance.chess",
+      "feature": "legal-move-guidance",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The page picture shows dots on the squares a chosen piece can reach. No own move was made in the recorded game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free", "crazygames.chess-phone.chess"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.move-confirmation.chess",
+      "feature": "move-confirmation",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "A move can be taken back with undo, which costs a video; no confirm step is described.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.chess-free",
+        "crazygames.computer-desktop.computer-setup"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.motion-and-feedback.chess",
+      "feature": "motion-and-feedback",
+      "game": "chess",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The start and end squares of the last move are tinted, and the move appears in the list.",
+      "quality": {
+        "rating": 3,
+        "reason": "Enough to follow, but both squares have the same tint."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.computer-desktop.computer-setup"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.board-annotation.chess",
+      "feature": "board-annotation",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Arrows or marks are not among the listed features and were not tried.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.premove-or-queue.chess",
+      "feature": "premove-or-queue",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "Entering a move early is not among the listed features and was not tried.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.clock-options.chess",
+      "feature": "clock-options",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Online games run at bullet, blitz or rapid speed. The computer game showed no clock.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.doc.chess-free",
+        "crazygames.computer-desktop.computer-setup"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.rule-variants.chess",
+      "feature": "rule-variants",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "Handicap starts with fewer pieces are offered; other variants are not.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.player-counts",
+      "feature": "player-counts",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Cards in the multiplayer list state the highest number of players, from two up to more than one hundred.",
+      "quality": {
+        "rating": 4,
+        "reason": "A group can see at once whether everybody fits."
+      },
+      "verification": "verified",
+      "evidence": ["crazygames.with-friends-desktop.list"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.chess-opening-explorer.chess",
+      "feature": "chess-opening-explorer",
+      "game": "chess",
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "No opening statistics are listed for the chess game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.chess-free"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "The battleship game did not appear in the recorded browser, and its page text does not say how ships are placed.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": [
+        "crazygames.battleship-desktop.loaded",
+        "crazygames.doc.battleship"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.battleship-turn-rules.battleship",
+      "feature": "battleship-turn-rules",
+      "game": "battleship",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The battleship game adds an air strike and a drone to normal shots and spreads battles over islands with a captain level.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.doc.battleship"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.realtime-responsiveness.pong",
+      "feature": "realtime-responsiveness",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No plain two-paddle game was found: a search for pong returns sixteen titles such as a clicker, a football and a defence game.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.search-desktop.search"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.arcade-controls.pong",
+      "feature": "arcade-controls",
+      "game": "pong",
+      "kind": "claim",
+      "availability": "not-observed",
+      "statement": "No plain two-paddle game was found to try.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["crazygames.search-desktop.search"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.arcade-power-ups.pong",
+      "feature": "arcade-power-ups",
+      "game": "pong",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "The sixteen results for pong are variations with power-ups, characters or defence towers instead of the classic game.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["crazygames.search-desktop.search"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "crazygames.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Browsing pages fold into cards with a bottom bar, and a started game takes the whole phone screen under a thin bar with Exit and Invite.",
+      "quality": {
+        "rating": 4,
+        "reason": "The jump from page to full-screen game suits a phone; the thin bar is the only thing it costs."
+      },
+      "verification": "verified",
+      "evidence": [
+        "crazygames.landing-phone.landing",
+        "crazygames.chess-play-phone.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
       "history": []
     }
   ],
@@ -1123,7 +4015,7 @@
       "id": "crazygames.flow.chess",
       "journey": "play-computer",
       "title": "Reach a computer game on the portal",
-      "objective": "Get to a playable chess position.",
+      "objective": "Get to a playable chess position from the game page.",
       "game": "chess",
       "features": [
         "time-to-first-move",
@@ -1135,31 +4027,37 @@
       "steps": [
         {
           "actor": "player",
-          "action": "Open the chess page",
-          "result": "Board against a computer appears",
+          "action": "Open the chess page.",
+          "result": "A spinner fills the game area under a sign-up line.",
           "evidence": ["crazygames.chess-desktop.loading"]
         },
         {
           "actor": "player",
-          "action": "Wait",
-          "result": "Daily reward calendar covers it",
+          "action": "Wait.",
+          "result": "A six-day bonus calendar covers the game.",
           "evidence": ["crazygames.chess-desktop.loaded"]
         },
         {
           "actor": "player",
-          "action": "Close the popups",
-          "result": "Another coin offer, then the board with the computer move",
-          "evidence": [
-            "crazygames.computer-desktop.menu",
-            "crazygames.computer-desktop.computer-setup"
-          ]
+          "action": "Close the calendar.",
+          "result": "A second window grants 310 coins and offers to double them for a video.",
+          "evidence": ["crazygames.computer-desktop.menu"]
+        },
+        {
+          "actor": "player",
+          "action": "Close the second window.",
+          "result": "A game is already running and the opponent has moved.",
+          "evidence": ["crazygames.computer-desktop.computer-setup"]
         }
       ],
       "branches": [],
-      "completion": "A game against the computer was on screen; the player did not move a piece.",
+      "completion": "It is the turn of the player in a game that nobody asked to start.",
       "recovery": [],
-      "strengths": ["No setup needed."],
-      "friction": ["Stacked reward popups and a sign-up banner."],
+      "strengths": ["No setup and no launch button."],
+      "friction": [
+        "Two pop-ups before the first move.",
+        "Side and opponent are chosen without asking."
+      ],
       "verification": "verified",
       "evidence": [
         "crazygames.chess-desktop.loaded",
@@ -1167,10 +4065,8 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.computer-desktop.menu"
       ],
-      "observedAt": "2026-12-21",
-      "limitations": [
-        "Popups were closed with fixed-position taps; no chess move was made."
-      ]
+      "observedAt": "2026-12-22",
+      "limitations": ["No move was made by the player."]
     },
     {
       "id": "crazygames.flow.friends",
@@ -1214,24 +4110,186 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": []
+    },
+    {
+      "id": "crazygames.flow.account-panel",
+      "journey": "create-account",
+      "title": "Open the login and sign-up panel",
+      "objective": "Move from guest to a kept identity.",
+      "game": null,
+      "features": ["sign-in-methods"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses Log in at the top right.",
+          "result": "One panel slides in with Google, Facebook, Apple and an email field for both login and sign-up.",
+          "evidence": ["crazygames.account-desktop.login"]
+        }
+      ],
+      "branches": [],
+      "completion": "The panel is open; nothing was entered.",
+      "recovery": [],
+      "strengths": [
+        "Login and sign-up are one step, so nobody has to know which they need.",
+        "A link for kids and one for parents stand on the same panel."
+      ],
+      "friction": ["The panel itself gives no reason to sign up."],
+      "verification": "verified",
+      "evidence": ["crazygames.account-desktop.login"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No email address was typed."]
+    },
+    {
+      "id": "crazygames.flow.daily-bonus",
+      "journey": "return-daily",
+      "title": "Meet the daily bonus calendar",
+      "objective": "Have a reason to come back tomorrow.",
+      "game": "chess",
+      "features": ["streaks"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Starts the chess game on a phone.",
+          "result": "A calendar covers the game: today is ticked and the coins grow each day.",
+          "evidence": ["crazygames.chess-play-phone.bonus"]
+        },
+        {
+          "actor": "player",
+          "action": "Closes it and a second reward window.",
+          "result": "The board is ready for the first move.",
+          "evidence": ["crazygames.chess-play-phone.board"]
+        }
+      ],
+      "branches": [],
+      "completion": "The first reward is credited without a press.",
+      "recovery": [],
+      "strengths": ["Tomorrow and its larger reward are named clearly."],
+      "friction": [
+        "Two windows stand between the player and the board on every first start.",
+        "The reward is currency, not a challenge."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "crazygames.chess-play-phone.bonus",
+        "crazygames.chess-play-phone.board"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["A visit on the following day was not made."]
+    },
+    {
+      "id": "crazygames.flow.design-tab",
+      "journey": "customize-board",
+      "title": "Look for other pieces and boards",
+      "objective": "Change the look of the board.",
+      "game": "chess",
+      "features": ["board-appearance"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Opens Design in the chess menu.",
+          "result": "Tabs for figures and boards; one set is free, the others carry a lock and a video sign.",
+          "evidence": ["crazygames.chess-menu-desktop.design"]
+        }
+      ],
+      "branches": [],
+      "completion": "Only the free set can be used at once; nothing was unlocked.",
+      "recovery": [],
+      "strengths": ["Pieces and boards are chosen separately, with pictures."],
+      "friction": ["Nearly every choice asks for a video first."],
+      "verification": "verified",
+      "evidence": ["crazygames.chess-menu-desktop.design"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No video was watched, so the change itself was not seen."
+      ]
+    },
+    {
+      "id": "crazygames.flow.rules-cards",
+      "journey": "learn-the-rules",
+      "title": "Turn through the rules cards",
+      "objective": "Learn how the pieces move.",
+      "game": "chess",
+      "features": ["rules-teaching"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Presses Rules in the chess menu.",
+          "result": "A card with a small board, arrows and one sentence for the king, and an arrow to the next card.",
+          "evidence": ["crazygames.chess-menu-desktop.rules"]
+        }
+      ],
+      "branches": [],
+      "completion": "The cards can be read before a game.",
+      "recovery": [],
+      "strengths": [
+        "One picture and one sentence at a time is easy to take in."
+      ],
+      "friction": [
+        "Reading only: the player never tries a move, and the menu has to be found first."
+      ],
+      "verification": "verified",
+      "evidence": ["crazygames.chess-menu-desktop.rules"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Only the first card was opened."]
     }
   ],
   "gaps": [
     {
       "id": "crazygames.gap.invite",
-      "subject": "The Invite friends and Play with friends flows from a game page.",
+      "subject": "The invitation itself",
       "reason": "not-yet-explored",
-      "detail": "The invite button could not be pressed by the automated run and no link was seen.",
+      "detail": "The Invite friends button under the game was seen but no link was opened by a second visitor.",
       "features": ["invite-by-link", "invite-without-account"],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-22"
     },
     {
       "id": "crazygames.gap.account",
-      "subject": "Friends, saved progress and challenges.",
+      "subject": "Friends and profile",
       "reason": "account-required",
-      "detail": "These need a CrazyGames account.",
-      "features": ["friends-list", "activity-feed", "cross-device-sync"],
-      "recordedAt": "2026-12-21"
+      "detail": "Friends, activity, lobby and cloud saves need an account; store pictures and help pages were used instead.",
+      "features": [
+        "friends-list",
+        "activity-feed",
+        "cross-device-sync",
+        "player-profile"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "crazygames.gap.strangers",
+      "subject": "Online matches",
+      "reason": "opponent-required",
+      "detail": "Online chess pairs with strangers, so it was not started.",
+      "features": [
+        "quick-pairing",
+        "waiting-experience",
+        "skill-based-pairing"
+      ],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "crazygames.gap.battleship",
+      "subject": "Battleship game area",
+      "reason": "site-unavailable",
+      "detail": "The game stayed black for up to forty seconds in the recorded browser.",
+      "features": ["fleet-placement", "battleship-turn-rules"],
+      "recordedAt": "2026-12-22"
+    },
+    {
+      "id": "crazygames.gap.chess-phone-result",
+      "subject": "Chess result on a phone",
+      "reason": "automation-refused",
+      "detail": "The bottom row with home and resign did not react to automated presses at phone width, so the game could not be ended.",
+      "features": ["phone-layout"],
+      "recordedAt": "2026-12-22"
     }
   ]
 }

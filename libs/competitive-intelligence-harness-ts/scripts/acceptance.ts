@@ -26,21 +26,11 @@ import { copyIntoRepository, KNOWLEDGE, pruneImages } from './workspace';
 
 const KEPT_RUNS = 12;
 
-type Owner = Pick<Competitor, 'id' | 'access' | 'evidence'>;
+type Owner = Pick<Competitor, 'id' | 'evidence'>;
 
 function loadOwner(id: string): Owner {
   if (id !== 'ours') return loadCompetitor(KNOWLEDGE, id);
-  const note = 'Our own deployed product.';
-  return {
-    id,
-    evidence: loadOurs(KNOWLEDGE).evidence,
-    access: {
-      images: 'repository',
-      imageReason: note,
-      automation: 'allowed',
-      note,
-    },
-  };
+  return { id, evidence: loadOurs(KNOWLEDGE).evidence };
 }
 
 function saveOwner(
