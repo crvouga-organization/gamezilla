@@ -3,6 +3,7 @@ import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer
 import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
+  matchmakingMatched,
   matchmakingOwners,
   matchmakingRequests,
   matchmakingWaiting,
@@ -167,6 +168,7 @@ export async function openCardTable() {
     matchmakingOwners,
     matchmakingRequests,
     matchmakingWaiting,
+    matchmakingMatched,
   ]);
   await reconcileOutbox(db);
   return db;
