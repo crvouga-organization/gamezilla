@@ -27,14 +27,45 @@ function HintButton(props: { hint: ContentAttemptHint }): JSX.Element {
   );
 }
 
+type AttemptWriter = ReturnType<typeof useContentAttemptChange>;
+type AttemptMoves = { complete: boolean; canUndo: boolean; canRedo: boolean };
+
+function MoveHistoryCommands(props: {
+  writer: AttemptWriter;
+  progress: AttemptMoves | null;
+  locked: boolean;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <>
+      <Action
+        purpose="alternative"
+        label={t`Undo`}
+        task="undo-move"
+        disabled={props.locked || !props.progress?.canUndo}
+        run={() => props.writer.execute({ kind: 'undo' })}
+        dataSet={{ testid: 'content-undo' }}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Redo`}
+        task="redo-move"
+        disabled={props.locked || !props.progress?.canRedo}
+        run={() => props.writer.execute({ kind: 'redo' })}
+        dataSet={{ testid: 'content-redo' }}
+      />
+    </>
+  );
+}
+
 /**
  * The board's own commands: undo and redo of the attempt's moves, restart,
  * and the hint or, once solved, the step onward in its place.
  */
 export function ContentAttemptControls(props: {
-  writer: ReturnType<typeof useContentAttemptChange>;
+  writer: AttemptWriter;
   restart: ContentAttemptRestartTools;
-  progress: { complete: boolean; canUndo: boolean; canRedo: boolean } | null;
+  progress: AttemptMoves | null;
   /**
    * The puzzle itself cannot be read: no command here can help. A change
    * still being saved locks nothing: commands queue behind it.
@@ -49,21 +80,10 @@ export function ContentAttemptControls(props: {
   return (
     <Section purpose="commands">
       <Show when={game.content.history === 'snapshots'}>
-        <Action
-          purpose="alternative"
-          label={t`Undo`}
-          task="undo-move"
-          disabled={locked() || !props.progress?.canUndo}
-          run={() => props.writer.execute({ kind: 'undo' })}
-          dataSet={{ testid: 'content-undo' }}
-        />
-        <Action
-          purpose="alternative"
-          label={t`Redo`}
-          task="redo-move"
-          disabled={locked() || !props.progress?.canRedo}
-          run={() => props.writer.execute({ kind: 'redo' })}
-          dataSet={{ testid: 'content-redo' }}
+        <MoveHistoryCommands
+          writer={props.writer}
+          progress={props.progress}
+          locked={locked()}
         />
       </Show>
       <Switch
@@ -75,6 +95,7 @@ export function ContentAttemptControls(props: {
       >
         <Match when={props.pack?.complete}>
           <Action
+            purpose="primary"
             label={t`Next pack`}
             task="advance"
             run={() =>

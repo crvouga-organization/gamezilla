@@ -337,7 +337,6 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--ui-space-2);
-  flex-shrink: 0;
 }
 .countdown > [role="timer"] {
   min-inline-size: 3ch;
@@ -345,6 +344,7 @@
 }
 .countdownLabel {
   display: grid;
+  grid-template-columns: minmax(0, max-content);
   justify-items: start;
 }
 .stat {

@@ -32,6 +32,11 @@ export type EmptyStateProps = {
    * neutral button. Only shown with `action`.
    */
   secondaryAction?: EmptyStateAction | undefined;
+  /**
+   * `quiet` when the state fills only a part of a screen, whose main action is
+   * elsewhere. Defaults to `main`.
+   */
+  actionWeight?: 'main' | 'quiet' | undefined;
   /** Layout density. Defaults to `'fill'`. */
   variant?: StateBlockVariant | undefined;
   anchored?: boolean | undefined;
@@ -65,7 +70,7 @@ export function emptyStateActionDataSet(
 function EmptyStateActions(
   props: Pick<
     EmptyStateProps,
-    'action' | 'secondaryAction' | 'align' | 'dataSet'
+    'action' | 'actionWeight' | 'secondaryAction' | 'align' | 'dataSet'
   > & {
     fill: boolean;
   }
@@ -76,7 +81,8 @@ function EmptyStateActions(
         <StateBlockActions align={props.align}>
           <Button
             title={action().label}
-            intent="primary"
+            intent={props.actionWeight === 'quiet' ? 'neutral' : 'primary'}
+            variant={props.actionWeight === 'quiet' ? 'outline' : 'solid'}
             size={props.fill ? 'md' : 'sm'}
             onClick={() => action().onClick()}
             dataSet={action().dataSet ?? emptyStateActionDataSet(props.dataSet)}
@@ -151,6 +157,7 @@ export function EmptyState(props: EmptyStateProps): JSX.Element {
       </p>
       <EmptyStateActions
         action={props.action}
+        actionWeight={props.actionWeight}
         secondaryAction={props.secondaryAction}
         align={props.align}
         dataSet={props.dataSet}

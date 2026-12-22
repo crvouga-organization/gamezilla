@@ -91,6 +91,7 @@ export function FrameUndoActions(props: {
     <>
       <Show when={props.session.play.undo?.action === 'answer'}>
         <Action
+          purpose="primary"
           task="accept"
           label={<Trans>Approve takeback</Trans>}
           pending={choices.pending() === 'approveUndo'}

@@ -96,6 +96,7 @@
   "devDependencies": {
     "@dicebear/collection": "catalog:",
     "@dicebear/core": "catalog:",
+    "@libs/app-config-shared-ts": "workspace:*",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",

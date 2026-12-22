@@ -85,3 +85,37 @@ export const CustomTarget: Story = {
 
 /** Spectating before the host starts: waiting for the host, nothing to set. */
 export const WaitingForHost: Story = { args: { stage: 'waiting' } };
+
+/** Pressed while offline: solving starts by itself once connected, unless cancelled. */
+export const WaitingForConnection: Story = {
+  args: { stage: 'offline' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('chess-puzzle-start'));
+    await expect(
+      await canvas.findByTestId('chess-puzzle-cancel-start')
+    ).toBeVisible();
+  },
+};
+
+/** The feed's settings are still being read: Solve is already there. */
+export const SettingsLoading: Story = {
+  args: { feed: { ...STORY_FEED, status: 'loading' } },
+};
+
+/** A guest gets the standard feed, and how to customize it. */
+export const SettingsLocked: Story = {
+  args: {
+    feed: {
+      ...STORY_FEED,
+      status: 'locked',
+      denial: {
+        subject: 'permission',
+        title: 'Sign in to customize your feed',
+        body: 'Your puzzle settings are saved to your account.',
+        action: { label: 'Sign in', onPress: fn() },
+        dataSet: { testid: 'permission-denial', reason: 'requires_account' },
+      },
+    },
+  },
+};

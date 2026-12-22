@@ -30,6 +30,7 @@ const storyDirectories = ['pkgs', 'libs']
 const productFavicon = `data:image/x-icon;base64,${readFileSync(
   resolve(root, 'apps/product-client-ts/public/favicon.ico')
 ).toString('base64')}`;
+const checks = process.env['STORYBOOK_CHECKS'] === '1';
 const playInput = resolve(import.meta.dirname, 'play-input.ts');
 const PLAY_SOURCE = /\.(?:stories|example)\.tsx(?:$|\?)/;
 const TEST_IMPORT =
@@ -47,7 +48,10 @@ const realPlayInput = {
       : undefined,
 };
 const config: StorybookConfig = {
-  framework: 'storybook-solidjs-vite',
+  framework: {
+    name: 'storybook-solidjs-vite',
+    options: checks ? { docgen: false } : {},
+  },
   stories: storyDirectories.map((directory) => ({
     directory,
     files: '**/*.stories.tsx',
@@ -59,7 +63,7 @@ const config: StorybookConfig = {
     '@storybook/addon-mcp',
   ],
   features: {
-    componentsManifest: true,
+    componentsManifest: !checks,
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,
   },
@@ -92,7 +96,7 @@ const config: StorybookConfig = {
       ...config.server,
       watch: workspaceWatchOptions(),
     };
-    if (process.env['STORYBOOK_SOURCEMAP'] === '1')
+    if (checks || process.env['STORYBOOK_SOURCEMAP'] === '1')
       config.build = { ...config.build, sourcemap: 'hidden' };
     config.define = {
       ...config.define,

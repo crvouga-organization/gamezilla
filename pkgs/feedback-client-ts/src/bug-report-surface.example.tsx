@@ -31,6 +31,7 @@ function AppBackdrop() {
           Choose how to play
         </Narrative>
         <Action
+          purpose="primary"
           scope="step"
           label="Start 3:00 match"
           run={() => undefined}

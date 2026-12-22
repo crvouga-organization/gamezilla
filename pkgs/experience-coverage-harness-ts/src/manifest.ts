@@ -2,16 +2,17 @@ import {
   expandVisualScenarios,
   formFactorForWidth,
 } from '@pkgs/ui-quality-shared-ts/presets';
-import type {
-  DefectCalibrationEntry,
-  DefectCalibrationMap,
-  DefectFeedbackItem,
-  FixtureWarning,
-  HighlightedElement,
-  PatchHotspot,
-  Violation,
-  ViolationCategory,
-  VlmCritique,
+import {
+  type DefectCalibrationEntry,
+  type DefectCalibrationMap,
+  type DefectFeedbackItem,
+  type FixtureWarning,
+  type HighlightedElement,
+  type PatchHotspot,
+  VIOLATION_CATEGORIES,
+  type Violation,
+  type ViolationCategory,
+  type VlmCritique,
 } from '@pkgs/ui-quality-shared-ts/types';
 import type {
   BaselineSnapshot,
@@ -216,16 +217,10 @@ function parseTimings(value: unknown, fallbackMs: number): ScreenTimings {
 }
 
 function parseViolationCategory(value: unknown): ViolationCategory {
-  if (
-    value === 'layout' ||
-    value === 'a11y' ||
-    value === 'contrast' ||
-    value === 'runtime' ||
-    value === 'typography'
-  ) {
-    return value;
-  }
-  throw new TypeError('Invalid UI quality violation category');
+  const category = VIOLATION_CATEGORIES.find((known) => known === value);
+  if (category === undefined)
+    throw new TypeError('Invalid UI quality violation category');
+  return category;
 }
 
 function parseViolation(value: unknown): Violation {

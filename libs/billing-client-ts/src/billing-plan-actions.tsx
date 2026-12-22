@@ -238,6 +238,7 @@ export function CheckAgainButton(props: {
   const { t } = useLingui();
   return (
     <Action
+      purpose="primary"
       scope="step"
       label={t`Check again`}
       task="refresh"
@@ -357,6 +358,7 @@ function PlanActionList(props: {
       <Show when={props.view.primary === 'unlock' && props.view.unlockLabel}>
         {(label) => (
           <Action
+            purpose="primary"
             scope="step"
             label={label()}
             task="unlock"

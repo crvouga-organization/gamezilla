@@ -17,6 +17,7 @@ import {
 } from '../src/presets';
 import type { DefectFeedbackItem, RawRgbaFrame } from '../src/types';
 import { fixtureBrandName } from './fixture-brand';
+import { uxPage } from './ux-page.example';
 
 function makeTag(tag: string, delta: number): DefectFeedbackItem {
   return {
@@ -228,6 +229,7 @@ describe('Stage 1 orchestrator & presets', () => {
           target: 'button',
         },
       ],
+      structure: uxPage({}),
       textSamples: [],
       surfaceSamples: [],
       runtimeSignals: {

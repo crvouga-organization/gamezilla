@@ -12,8 +12,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/async-root-shared-ts": "workspace:*"
+    "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@pkgs/a11y-shared-ts": "workspace:*",

@@ -40,6 +40,7 @@ function SpaceJoinButton(props: {
   });
   return (
     <Action
+      purpose="primary"
       scope={
         props.space.joinPending || props.space.needsConnection
           ? 'command'
@@ -83,6 +84,7 @@ function JoinPromptFooter(props: {
           />
         </Show>
         <Action
+          purpose="primary"
           scope="choice"
           cue="back"
           label={<Trans>Back to Spaces</Trans>}
@@ -113,6 +115,7 @@ function SpaceJoinRetryButton(props: {
   });
   return (
     <Action
+      purpose="primary"
       scope="turn"
       operation={retry}
       dataSet={{ testid: Handles.spaceJoinRetry }}
@@ -137,7 +140,7 @@ export function SpaceJoinRecoveryActions(props: {
     <>
       <Action
         scope="turn"
-        purpose={offline() ? 'alternative' : undefined}
+        purpose={offline() ? 'alternative' : 'primary'}
         cue="back"
         label={<Trans>Back to Spaces</Trans>}
         run={() => props.joining.onBackToSpaces()}

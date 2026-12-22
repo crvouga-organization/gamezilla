@@ -480,6 +480,7 @@ export function SessionOptions(props: {
       <Section purpose="workflow">
         {props.choices(close)}
         <Action
+          purpose="primary"
           label={props.resumeLabel}
           cue="cancel"
           run={close}

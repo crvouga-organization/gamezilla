@@ -196,6 +196,7 @@ export const PackWithFigures: Story = {
 function StoryNextPuzzle(): JSX.Element {
   return (
     <Action
+      purpose="primary"
       task="next-puzzle"
       label="Next puzzle"
       name="Next puzzle: Count to nine"

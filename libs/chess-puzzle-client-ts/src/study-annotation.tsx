@@ -166,6 +166,7 @@ function LineName(props: {
       />
       <Section purpose="tools">
         <Action
+          purpose="primary"
           scope="item"
           label={t`Save name`}
           disabled={!valid()}
@@ -225,6 +226,7 @@ function LineActions(props: {
   return (
     <Section purpose="tools">
       <Action
+        purpose="alternative"
         scope="item"
         disabled={!props.available}
         label={
@@ -279,7 +281,11 @@ export function StudyLoadFailure(props: {
               replacing them.
             </Trans>
           </Narrative>
-          <Action label={t`Retry loading`} run={props.book.retryLoad} />
+          <Action
+            purpose="primary"
+            label={t`Retry loading`}
+            run={props.book.retryLoad}
+          />
         </Section>
       </GameActivity>
     </Show>
@@ -299,7 +305,11 @@ export function StudySaveWarning(props: {
           : t`Changes not saved. Open My lines to retry.`}
       </Narrative>
       <Show when={props.retry}>
-        <Action label={t`Retry save`} run={props.book.retrySave} />
+        <Action
+          purpose="alternative"
+          label={t`Retry save`}
+          run={props.book.retrySave}
+        />
       </Show>
       <Show when={props.leave} keyed>
         {(leave) => (

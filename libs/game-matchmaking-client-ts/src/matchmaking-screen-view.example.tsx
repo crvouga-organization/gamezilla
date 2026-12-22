@@ -397,6 +397,8 @@ export function StoryPlaces(
       onFind={props.onFind}
       returnTo={props.returnTo}
       onReturn={props.onReturn}
+      onReview={props.onReview}
+      boardPending={props.boardPending}
       search={props.search}
       searchBoard={props.searchBoard}
       searchStats={props.searchStats}

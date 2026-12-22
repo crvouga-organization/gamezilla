@@ -198,7 +198,11 @@ type ActionSource =
     };
 
 export type ActionProps = ActionSource & {
-  purpose?: ActionPurpose | undefined;
+  /**
+   * What the action is to its view. Required, because `primary` is a claim:
+   * a view has one main action, and everything beside it is something else.
+   */
+  purpose: ActionPurpose;
   scope?: ActionScope | undefined;
   task?: ActionTask | undefined;
   cue?: UiCueChoice | undefined;
@@ -224,8 +228,7 @@ export function Action(props: ActionProps): JSX.Element {
         ? getLayoutMode(breakpoint())
         : 'wide'
     );
-  const treatment = () =>
-    actionTreatment(props.purpose ?? 'primary', props.selected);
+  const treatment = () => actionTreatment(props.purpose, props.selected);
   return (
     <Button
       title={source()?.title ?? props.label}

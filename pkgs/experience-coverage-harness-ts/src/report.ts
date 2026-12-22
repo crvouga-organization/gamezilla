@@ -298,6 +298,7 @@ function countQualityStats(ranked: readonly RankedScreen[]) {
     contrast: 0,
     runtime: 0,
     typography: 0,
+    structure: 0,
   };
   for (const item of ranked) {
     const vCount = item.violations.length;

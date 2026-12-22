@@ -13,10 +13,7 @@ import {
   renderGameTable,
 } from '@libs/game-session-client-ts/game-frame-table.example';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
-import {
-  type GameSetups,
-  TWO_PLAYER_SIDES,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import { TWO_PLAYER_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { advanceStoryTime } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import { createSignal, merge, untrack } from 'solid-js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -24,47 +21,21 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';
 import { battleshipPresentation } from './battleship-presentation';
 import {
+  after,
+  BLUE_FLEET,
+  BLUE_VICTORY,
+  FLEETS,
+  RED_FLEET,
+  recorded,
+  VOLLEYS,
+} from './battleship-setup-placement.example';
+import {
   aimCell,
   assertTargetViewport,
   assertWholeBoardAim,
   correctAim,
   outlastLockOn,
 } from './battleship-targeting.example';
-
-const BLUE_FLEET =
-  'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
-const RED_FLEET =
-  'fleet:carrier@f2h;battleship@f4h;cruiser@f6h;submarine@f8h;destroyer@f10h';
-const FLEETS: GameSetups = { white: BLUE_FLEET, black: RED_FLEET };
-
-function after(cells: readonly string[]): string {
-  const actions: string[] = [];
-  for (const cell of cells) {
-    const action = resolveBattleshipShot(
-      encodeBattleshipPosition(actions),
-      cell,
-      FLEETS,
-      'reveal-on-victory'
-    );
-    if (action === null) throw new Error(`Refused shot at ${cell}`);
-    actions.push(action);
-  }
-  return encodeBattleshipPosition(actions);
-}
-
-function recorded(position: string): readonly string[] {
-  return battleshipRules.moves(position, '', []).map((move) => move.label);
-}
-
-const VOLLEYS = ['f10', 'a2', 'g10', 'b9', 'f2', 'a1', 'g2', 'c4'];
-const RED_CELLS = 'f2 g2 h2 i2 j2 f4 g4 h4 i4 f6 g6 h6 f8 g8 h8 f10 g10'.split(
-  ' '
-);
-const RED_MISSES = 'a2 b2 c2 d2 e2 f2 g2 h2 i2 j2 a4 b4 c4 d4 e4 f4'.split(' ');
-const BLUE_VICTORY = RED_CELLS.flatMap((cell, i) => {
-  const reply = RED_MISSES[i];
-  return reply === undefined ? [cell] : [cell, reply];
-});
 
 function renderSending(
   args: GameBoardProps,
@@ -505,5 +476,22 @@ export const PowerUpDrops: Story = {
       ['drops/single/a1:miss?c4', 'drops/single/a2:miss?f4'],
       'drops'
     ),
+  },
+};
+
+/** Likely ship spots shown: larger dots mark the water that fits more of the ships still afloat. */
+export const LikelySpots: Story = {
+  ...YourTurn,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Show likely spots' })
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Hide likely spots' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByTestId('game-session-board-target-e6')
+    ).toHaveAccessibleName(/likely ship spot, level \d of 4/);
   },
 };

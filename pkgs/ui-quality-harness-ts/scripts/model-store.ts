@@ -102,7 +102,12 @@ async function downloadFile(
   const dir = mkdtempSync(join(dirname(destination), '.download-'));
   const tmpPath = join(dir, 'bytes');
   try {
-    await Bun.write(tmpPath, response);
+    const file = Bun.file(tmpPath).writer();
+    for await (const chunk of response.body) {
+      file.write(chunk);
+      await file.flush();
+    }
+    await file.end();
     checkBytes(tmpPath, material);
     renameReplacing(tmpPath, destination);
   } finally {

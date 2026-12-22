@@ -289,3 +289,20 @@ export const UnreadablePack: Story = {
   render: (args) =>
     renderAuthorStory(args, { publication: { packGap: 'unreadable' } }),
 };
+
+/** Published, but publishing again needs a verified account: why, where the next step was. */
+export const RepublishDenied: Story = {
+  render: (args) =>
+    renderAuthorStory(args, {
+      publication: {
+        ...PUBLICATION_PUBLISHED,
+        publishDenial: {
+          subject: 'permission',
+          title: 'Publishing needs a verified account',
+          body: 'Verify your account once, then publish from here.',
+          action: { label: 'Verify account', onPress: fn() },
+          dataSet: { testid: 'permission-denial', reason: 'not_granted' },
+        },
+      },
+    }),
+};

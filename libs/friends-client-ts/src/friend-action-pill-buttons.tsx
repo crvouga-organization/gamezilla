@@ -73,6 +73,7 @@ export function AcceptDeclinePills(props: {
     <Section purpose="decisions" scope={compact() ? 'item' : 'task'}>
       <Section purpose="decision" scope={compact() ? 'item' : 'task'}>
         <Action
+          purpose="primary"
           scope={compact() ? 'item' : 'task'}
           operation={accept}
           dataSet={

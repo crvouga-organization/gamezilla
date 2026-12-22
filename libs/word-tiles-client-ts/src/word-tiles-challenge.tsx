@@ -57,6 +57,7 @@ function ChallengeAnswers(props: { draft: WordTilesDraft }) {
       <Section purpose="heading">
         <Section purpose="workspace">
           <Action
+            purpose="primary"
             scope="step"
             label={t`Accept play`}
             dataSet={{ testid: props.draft.props.testId + '-accept' }}

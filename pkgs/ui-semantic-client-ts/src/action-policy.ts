@@ -170,7 +170,13 @@ const activations = {
   'visit-person': { ...summary, gap: 'sm', shape: 'control' },
   'open-edition': { ...summary, gap: 'md', shape: 'card', padding: 'md' },
   'review-move': { shape: 'chip', readableWhenDisabled: true },
-  'clear-suggestion': { align: 'center', justify: 'center', shape: 'round' },
+  'clear-suggestion': {
+    align: 'center',
+    justify: 'center',
+    shape: 'round',
+    padding: 'sm',
+    roomyTarget: true,
+  },
   'read-notification': {
     direction: 'horizontal',
     align: 'start',
@@ -178,7 +184,7 @@ const activations = {
     shape: 'control',
   },
   'inspect-statistic': { shape: 'card' },
-  'browse-friends': {},
+  'browse-friends': { roomyTarget: true },
   'edit-avatar': { shape: 'round' },
   'finish-coordinates': boardTool,
   'choose-coordinates': boardTool,

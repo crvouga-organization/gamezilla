@@ -48,6 +48,7 @@ export function WordTilesPuzzleStatus(props: {
         </Narrative>
         <Show when={props.shellOffersWayOn !== true}>
           <Action
+            purpose="primary"
             scope="step"
             label={t`Puzzle library`}
             run={props.onReturnToLibrary}
@@ -87,6 +88,7 @@ export function PuzzleLexiconNotice(props: {
         <Show when={props.lexicon.status === 'unavailable'}>
           <Section purpose="navigation">
             <Action
+              purpose="alternative"
               label={t`Retry word list`}
               run={() => props.onRetryLexicon()}
             />

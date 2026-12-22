@@ -403,6 +403,7 @@ function EditorBody(props: {
         {help(e.problem())}
       </Narrative>
       <Action
+        purpose="primary"
         label={t`Analyze position`}
         disabled={!!e.problem()}
         run={() => {

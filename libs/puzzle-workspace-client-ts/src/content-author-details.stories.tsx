@@ -69,3 +69,6 @@ export const Done: Story = {
     await expect(args.onOpen).toHaveBeenCalledWith({ screen: 'board' });
   },
 };
+
+/** Another device saved a different copy: said here too, with the way to the copies. */
+export const Conflicted: Story = { args: { conflicted: true } };

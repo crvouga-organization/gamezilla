@@ -1,3 +1,10 @@
+import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import {
+  STORY_ACTIVITY_ART,
+  storyActivityItem,
+} from '@libs/profile-client-ts/profile-social-story.example';
+import { SocialActivityFeedView } from '@libs/profile-client-ts/social-activity-feed-view';
+import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { Region } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { fn } from 'storybook/test';
 import {
@@ -5,6 +12,7 @@ import {
   type Meta,
   type StoryObj,
 } from 'storybook-solidjs-vite';
+import { GameArtSlot } from './profile-match-activity';
 import {
   EMPTY_ACTIVITY,
   OFFLINE_ACTIVITY,
@@ -55,4 +63,36 @@ export const RefreshFailed: Story = {
           }
         : POPULATED_ACTIVITY,
   },
+};
+
+/** Finished matches in the profile's activity, each beside its game's picture. */
+export const InTheActivityFeed: Story = {
+  decorators: [withShippedModeration],
+  render: () => (
+    <SocialActivityFeedView
+      isOwnProfile
+      loading={false}
+      restricted={false}
+      items={[
+        storyActivityItem({
+          id: 'match:0f6a0000-0000-4000-8000-000000000002',
+          kind: 'match',
+          createdAt: '2023-11-14T19:10:00.000Z',
+          gameId: games.chess,
+          matchResult: 'won',
+        }),
+        storyActivityItem({
+          id: 'match:0f6a0000-0000-4000-8000-000000000003',
+          kind: 'match',
+          createdAt: '2023-11-13T18:40:00.000Z',
+          gameId: games.connectFour,
+          matchResult: 'lost',
+        }),
+      ]}
+      art={{
+        ...STORY_ACTIVITY_ART,
+        game: (gameId) => <GameArtSlot gameId={gameId} />,
+      }}
+    />
+  ),
 };

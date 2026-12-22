@@ -38,14 +38,31 @@ function anonEnsureResponse(init: RequestInit | undefined): Response {
   });
 }
 
-function queryBatchResponse(init: RequestInit | undefined): Response {
-  const body = readJsonBody(init);
-  const queries = readJsonField(body, 'queries');
-  const count = Array.isArray(queries) ? queries.length : 0;
+export type ServerAnswers = Readonly<Record<string, unknown>>;
+
+function queryBatchResponse(
+  init: RequestInit | undefined,
+  answers: ServerAnswers
+): Response {
+  const queries = readJsonField(readJsonBody(init), 'queries');
+  const asked: readonly unknown[] = Array.isArray(queries) ? queries : [];
   return jsonResponse({
-    responses: Array.from({ length: count }, () => ({
-      status: 'not_modified',
-    })),
+    responses: asked.map((query) => {
+      const name = readJsonField(query, 'name');
+      return typeof name === 'string' && name in answers
+        ? {
+            status: 'ok',
+            checkpoint: '1',
+            hash: name,
+            result: {
+              value: answers[name],
+              sources: [],
+              sourceAsOf: null,
+              period: null,
+            },
+          }
+        : { status: 'not_modified' };
+    }),
   });
 }
 
@@ -55,7 +72,8 @@ export type HarnessServerFetch = {
 };
 
 export function createHarnessServerFetch(
-  serverUrl: string
+  serverUrl: string,
+  answers: ServerAnswers = {}
 ): HarnessServerFetch {
   const requests: string[] = [];
   const route = (url: URL, init: RequestInit | undefined): Response => {
@@ -65,7 +83,7 @@ export function createHarnessServerFetch(
       case '/api/identity/anon/ensure':
         return anonEnsureResponse(init);
       case '/api/query':
-        return queryBatchResponse(init);
+        return queryBatchResponse(init, answers);
       case '/api/mutations':
         return jsonResponse({ results: [] });
       default:

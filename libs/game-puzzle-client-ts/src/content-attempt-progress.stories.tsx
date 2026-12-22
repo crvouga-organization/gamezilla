@@ -6,6 +6,7 @@ import {
   StoryPackActions,
 } from './content-attempt-story.example';
 import { ContentPositionConfirm } from './content-kept-positions';
+import { storyBookmarks } from './content-library-story.example';
 import { StoryKeptPositions } from './content-story.example';
 import {
   PuzzlePackStageScreenView,
@@ -43,6 +44,7 @@ function render(args: PuzzlePackStageScreenViewProps) {
       onReturnToLibrary={args.onReturnToLibrary}
       wayOn={args.wayOn}
       keptPositions={<StoryKeptPositions />}
+      bookmarks={args.bookmarks}
     />
   );
 }
@@ -200,4 +202,23 @@ export const ConfirmContinuation: Story = {
         />
       ),
     }),
+};
+
+/** A bookmarked puzzle: the bookmark can be taken off again. */
+export const Bookmarked: Story = {
+  args: {
+    bookmarks: storyBookmarks({ saved: [ATTEMPT_STORY_ARGS.attempt.id] }),
+  },
+};
+
+/** The device could not keep the bookmark: said over the button that tries again. */
+export const BookmarkNotSaved: Story = {
+  args: {
+    bookmarks: storyBookmarks({ refused: ATTEMPT_STORY_ARGS.attempt.id }),
+  },
+};
+
+/** The device could not read its bookmarks: a retry stands in for the button. */
+export const BookmarksUnreadable: Story = {
+  args: { bookmarks: storyBookmarks({ loadFailed: true }) },
 };

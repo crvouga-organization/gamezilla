@@ -116,6 +116,7 @@ function PackNextButton(props: {
     <Show when={props.next}>
       {(next) => (
         <Action
+          purpose="primary"
           scope="step"
           task="play"
           label={
@@ -143,6 +144,7 @@ function PackWayOn(props: {
         <Show when={props.onReturn}>
           {(onReturn) => (
             <Action
+              purpose="primary"
               scope="step"
               label={t`More puzzles`}
               task="advance"
@@ -155,6 +157,7 @@ function PackWayOn(props: {
     >
       {(next) => (
         <Action
+          purpose="primary"
           scope="step"
           label={t`Next pack: ${next().title}`}
           task="advance"

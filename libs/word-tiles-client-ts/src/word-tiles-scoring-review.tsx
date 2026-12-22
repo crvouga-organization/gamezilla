@@ -184,6 +184,7 @@ function PlayExplorer(props: ExplorerProps) {
             />
             <Show when={puzzle()}>
               <Action
+                purpose="primary"
                 label={t`Try another play`}
                 run={() => setPractice(true)}
               />
