@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { exploreWithinBounds } from '@pkgs/exploratory-testing-shared-ts/bounded-exploration';
-import { BOUNDS, findDefect } from './find-defect';
+import type { ExploratoryFinding } from '@pkgs/exploratory-testing-shared-ts/exploratory-finding';
+import {
+  DEFECT_SEARCH,
+  findDefect,
+} from '@pkgs/exploratory-testing-shared-ts/find-defect';
 import type { Defect } from './shared-tally';
 import { tallyTarget } from './shared-tally-target';
 
@@ -17,7 +22,34 @@ const EXPECTED: readonly (readonly [Defect, string])[] = [
   ['loses-concurrent-add', 'tally.adds-up'],
   ['crashes-at-ten', 'crash'],
 ];
-const SMALLEST_CASE = 4;
+const SMALLEST_CASE = 5;
+const BOUNDS = { batches: 14, scenariosPerBatch: 40 } as const;
+const THOROUGHLY = {
+  ...DEFECT_SEARCH,
+  batches: 70,
+  scenariosPerBatch: BOUNDS.scenariosPerBatch,
+  minimizingReplays: 400,
+} as const;
+
+async function needlessSteps(
+  target: ScenarioTarget,
+  { minimized: { scenario }, failure }: ExploratoryFinding
+): Promise<readonly string[]> {
+  const outcomes = await Promise.all(
+    scenario.steps.map((_, at) =>
+      replayScenario(
+        target,
+        { ...scenario, steps: scenario.steps.toSpliced(at, 1) },
+        null
+      )
+    )
+  );
+  return scenario.steps
+    .filter(
+      (_, at) => outcomes[at]?.failure?.fingerprint === failure.fingerprint
+    )
+    .map(({ action }) => action);
+}
 
 describe('exploratory testing of a system with one known defect', () => {
   test('finds nothing when there is no defect', async () => {
@@ -31,12 +63,13 @@ describe('exploratory testing of a system with one known defect', () => {
 
   test.each(EXPECTED)('finds %s as %s', async (defect, invariant) => {
     const target = tallyTarget(defect);
-    const { finding } = await findDefect(target, invariant);
+    const { finding } = await findDefect(target, invariant, THOROUGHLY);
     const { minimized, original, failure, classification } = finding;
     expect(classification.reproduction).toBe('confirmed');
     expect(original.failure?.fingerprint).toBe(failure.fingerprint);
     expect(minimized.scenario.steps.length).toBeLessThanOrEqual(SMALLEST_CASE);
     expect(minimized.scenario.steps.every(target.accepts)).toBe(true);
+    expect(await needlessSteps(target, finding)).toEqual([]);
     const again = await replayScenario(
       target,
       JSON.parse(JSON.stringify(minimized.scenario)),

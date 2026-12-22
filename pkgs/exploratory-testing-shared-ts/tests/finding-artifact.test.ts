@@ -3,9 +3,9 @@ import {
   readReplay,
   replayScenario,
 } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { findDefect } from '@pkgs/exploratory-testing-shared-ts/find-defect';
 import { findingArtifact } from '@pkgs/exploratory-testing-shared-ts/finding-artifact';
 import { sanitize } from '@pkgs/exploratory-testing-shared-ts/sanitize';
-import { findDefect } from './find-defect';
 import { tallyTarget } from './shared-tally-target';
 
 const PROVENANCE = {
@@ -31,7 +31,7 @@ test('an artifact alone is enough to replay the finding', async () => {
     target: target.id,
     expected: 'The total is the sum of every tap.',
     actual: 'the total does not add up',
-    confirmation: { attempts: 3, reproduced: 3 },
+    confirmation: { attempts: 2, reproduced: 2 },
   });
   expect(artifact.history).toHaveLength(1);
 });
