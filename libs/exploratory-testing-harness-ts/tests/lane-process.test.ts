@@ -3,8 +3,7 @@ import { expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
-import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { explorationInput } from '../src/exploration-input';
@@ -13,11 +12,16 @@ import { writeJsonFile } from '../src/json-files';
 import { laneStarter } from '../src/lane-process';
 
 const SHA = 'b'.repeat(40);
+const GARAGE: ScenarioGroup = {
+  name: 'garage',
+  home: 'libs/exploratory-testing-harness-ts/tests/garage-group',
+  targets: 'GARAGE_TARGETS',
+  preloads: [],
+};
 
 test('a real lane that is asked to stop ends within seconds and keeps its results', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'lane-process-'));
   const input = join(folder, 'input.json');
-  const group = present(SCENARIO_GROUPS[0], 'a scenario group').name;
   const startedAt = wallClock.now();
   const minutes = 5;
   try {
@@ -38,12 +42,18 @@ test('a real lane that is asked to stop ends within seconds and keeps its result
         null
       )
     );
-    const start = laneStarter({ folder, input, only: [], clock: wallClock });
+    const start = laneStarter({
+      folder,
+      input,
+      only: [],
+      clock: wallClock,
+      groupNamed: () => GARAGE,
+    });
     const { lanes } = await runShard(
       {
         sha: SHA,
         shard: 1,
-        lanes: [[{ group, share: 1, rechecks: false }]],
+        lanes: [[{ group: GARAGE.name, share: 1, rechecks: false }]],
         minutes,
       },
       {

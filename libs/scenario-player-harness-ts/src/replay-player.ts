@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { refuseOutsideNetwork } from './outside-network';
 import { limitsWith } from './player-limits';
@@ -17,7 +17,7 @@ test(
   async () => {
     refuseOutsideNetwork();
     const { group, out, replays } = readReplayRequest(await playerRequest());
-    const targets = await scenarioGroup(group).load();
+    const targets = await loadTargets(group);
     const results: Replayed[] = [];
     for (const requested of replays)
       results.push(await replayed(requested, targets, limitsWith(wallTimers)));

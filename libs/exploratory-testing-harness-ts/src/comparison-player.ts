@@ -1,6 +1,6 @@
 // @io-wall-ok platform
 import { test } from 'bun:test';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
 import { limitsWith } from '@libs/scenario-player-harness-ts/player-limits';
 import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
@@ -24,7 +24,7 @@ test(
       await playerRequest()
     );
     const simulated = readScenarioResult(result);
-    const targets = await scenarioGroup(group).load();
+    const targets = await loadTargets(group);
     const { finding, judgement, ...compared } = await compareFidelities({
       target: present(
         targets.find(({ id }) => id === simulated.scenario.target),

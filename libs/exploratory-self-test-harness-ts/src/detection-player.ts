@@ -1,7 +1,7 @@
 // @io-wall-ok platform
 import { test } from 'bun:test';
 import { writeJsonFile } from '@libs/exploratory-testing-harness-ts/json-files';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
 import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -29,7 +29,7 @@ test(
     refuseOutsideNetwork();
     const request = readDetectionRequest(await playerRequest());
     const { group, edit, budget, sha, at } = request;
-    const all = await scenarioGroup(group).load();
+    const all = await loadTargets(group);
     const targets = request.targets.map((wanted) =>
       present(
         all.find(({ id }) => id === wanted),

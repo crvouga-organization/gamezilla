@@ -4,33 +4,24 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/arcade-scenarios-harness-ts#src",
-        "@libs/game-scenarios-harness-ts#src",
-        "@libs/journey-scenarios-harness-ts#src",
-        "@libs/live-game-scenarios-harness-ts#src",
-        "@libs/puzzle-scenarios-harness-ts#src",
-        "@libs/realtime-scenarios-harness-ts#src",
-        "@libs/service-scenarios-harness-ts#src",
-        "@libs/turn-game-scenarios-harness-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/regression-testing-harness-ts#src"
       ]
     },
     "test": {
-      "dependsOn": ["^src"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "!biome-scope.json",
         "!**/*.md",
         "$TURBO_ROOT$/turbo-platform-key.json",
-        "$TURBO_ROOT$/libs/*-scenarios-harness-ts/regressions/**",
-        "$TURBO_ROOT$/libs/tools-harness-ts/goal/known-bugs/**",
-        "$TURBO_ROOT$/libs/*-harness-ts/src/**",
-        "$TURBO_ROOT$/pkgs/*-harness-ts/src/**",
-        "$TURBO_ROOT$/pkgs/*-root-shared-ts/package.json"
-      ],
-      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
-      "outputLogs": "errors-only",
-      "outputs": []
+        "$TURBO_ROOT$/libs/*-scenarios-harness-ts/catalog.json",
+        "$TURBO_ROOT$/{libs,pkgs}/*-shared-ts/package.json",
+        "$TURBO_ROOT$/{apps,libs,pkgs}/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/specs/**",
+        "$TURBO_ROOT$/docs/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.cache/**"
+      ]
     }
   }
 }

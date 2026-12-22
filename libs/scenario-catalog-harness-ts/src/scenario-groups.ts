@@ -1,11 +1,13 @@
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import * as z from 'zod';
 
-export type ScenarioGroup = {
-  readonly name: string;
-  readonly home: string;
-  readonly preloads: readonly string[];
-  readonly load: () => Promise<readonly ScenarioTarget[]>;
-};
+export const SCENARIO_GROUP = z.object({
+  name: z.string().min(1),
+  home: z.string().min(1),
+  targets: z.string().min(1),
+  preloads: z.array(z.string()),
+});
+
+export type ScenarioGroup = Readonly<z.infer<typeof SCENARIO_GROUP>>;
 
 const COMPONENTS = 'pkgs/bun-test-solid-client-ts/src/preload.ts';
 const WHOLE_APP = 'libs/harness-ts/src/preload.ts';
@@ -14,90 +16,80 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
   {
     name: 'services',
     home: 'libs/service-scenarios-harness-ts',
+    targets: 'SERVICE_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { SERVICE_TARGETS } = await import(
-        '@libs/service-scenarios-harness-ts/targets'
-      );
-      return SERVICE_TARGETS;
-    },
   },
   {
     name: 'realtime',
     home: 'libs/realtime-scenarios-harness-ts',
+    targets: 'REALTIME_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { REALTIME_TARGETS } = await import(
-        '@libs/realtime-scenarios-harness-ts/targets'
-      );
-      return REALTIME_TARGETS;
-    },
+  },
+  {
+    name: 'spaces',
+    home: 'libs/space-scenarios-harness-ts',
+    targets: 'SPACE_TARGETS',
+    preloads: [],
+  },
+  {
+    name: 'accounts',
+    home: 'libs/account-scenarios-harness-ts',
+    targets: 'ACCOUNT_TARGETS',
+    preloads: [],
+  },
+  {
+    name: 'membership',
+    home: 'libs/membership-scenarios-harness-ts',
+    targets: 'MEMBERSHIP_TARGETS',
+    preloads: [],
+  },
+  {
+    name: 'storage',
+    home: 'libs/storage-scenarios-harness-ts',
+    targets: 'STORAGE_TARGETS',
+    preloads: [COMPONENTS],
+  },
+  {
+    name: 'infrastructure',
+    home: 'libs/infrastructure-scenarios-harness-ts',
+    targets: 'INFRASTRUCTURE_TARGETS',
+    preloads: [COMPONENTS],
   },
   {
     name: 'live-games',
     home: 'libs/live-game-scenarios-harness-ts',
+    targets: 'LIVE_GAME_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { LIVE_GAME_TARGETS } = await import(
-        '@libs/live-game-scenarios-harness-ts/targets'
-      );
-      return LIVE_GAME_TARGETS;
-    },
   },
   {
     name: 'games',
     home: 'libs/game-scenarios-harness-ts',
+    targets: 'GAME_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { GAME_TARGETS } = await import(
-        '@libs/game-scenarios-harness-ts/targets'
-      );
-      return GAME_TARGETS;
-    },
   },
   {
     name: 'turn-games',
     home: 'libs/turn-game-scenarios-harness-ts',
+    targets: 'TURN_GAME_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { MATCHED_TARGETS, RULES_TARGETS } = await import(
-        '@libs/turn-game-scenarios-harness-ts/targets'
-      );
-      return [...RULES_TARGETS, ...MATCHED_TARGETS];
-    },
   },
   {
     name: 'arcade',
     home: 'libs/arcade-scenarios-harness-ts',
+    targets: 'ARCADE_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { ARCADE_TARGETS } = await import(
-        '@libs/arcade-scenarios-harness-ts/targets'
-      );
-      return ARCADE_TARGETS;
-    },
   },
   {
     name: 'puzzles',
     home: 'libs/puzzle-scenarios-harness-ts',
+    targets: 'PUZZLE_TARGETS',
     preloads: [COMPONENTS],
-    load: async () => {
-      const { PUZZLE_TARGETS } = await import(
-        '@libs/puzzle-scenarios-harness-ts/targets'
-      );
-      return PUZZLE_TARGETS;
-    },
   },
   {
     name: 'journeys',
     home: 'libs/journey-scenarios-harness-ts',
+    targets: 'JOURNEY_TARGETS',
     preloads: [COMPONENTS, WHOLE_APP],
-    load: async () => {
-      const { JOURNEY_TARGETS } = await import(
-        '@libs/journey-scenarios-harness-ts/targets'
-      );
-      return JOURNEY_TARGETS;
-    },
   },
 ];
 

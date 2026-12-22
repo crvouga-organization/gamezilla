@@ -224,14 +224,13 @@ async function dbcRegressionErrors(
   });
 }
 
-const SCENARIO_CATALOGS = 'libs/scenario-catalog-harness-ts/catalog/';
+const SCENARIO_CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
 
 function lostScenarioCoverageErrors(
   base: string | undefined,
   paths: readonly string[]
 ): readonly string[] {
-  if (!base || !paths.some((path) => path.startsWith(SCENARIO_CATALOGS)))
-    return [];
+  if (!base || !paths.some((path) => SCENARIO_CATALOG.test(path))) return [];
   const compared = spawnSync(
     process.execPath,
     [

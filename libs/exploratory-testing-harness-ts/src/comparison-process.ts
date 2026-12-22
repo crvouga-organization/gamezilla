@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { committedGroupOf } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { startPlayer } from '@libs/scenario-player-harness-ts/player-process';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
@@ -14,7 +15,7 @@ const ENTRY = join(import.meta.dir, 'comparison-player.ts');
 const LIMIT_MS = 20 * 60_000;
 
 const REQUEST = z.object({
-  group: z.string(),
+  group: SCENARIO_GROUP,
   out: z.string(),
   result: z.unknown(),
   sha: COMMIT,
@@ -48,7 +49,7 @@ export function comparisonStarter({
     const group = present(committedGroupOf(target), target);
     const name = `compare-${key.replaceAll(/[^\w-]+/g, '-')}`;
     const request: ComparisonRequest = {
-      group: group.name,
+      group,
       out: join(folder, `${name}.result.json`),
       result: simulated,
       ...provenance,

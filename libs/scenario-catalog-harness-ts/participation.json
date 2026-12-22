@@ -14,6 +14,9 @@
     }
   },
   "systems": {
+    "libs/chess-puzzle-harness-ts/src/chess-module.ts": {
+      "exploredAs": "puzzle-chess"
+    },
     "libs/chess-puzzle-harness-ts/src/chess-system.ts": {
       "exploredAs": "puzzle-chess"
     },
@@ -65,9 +68,21 @@
     "libs/word-tiles-harness-ts/src/word-tiles-table.ts": {
       "exploredAs": "rules-word-tiles"
     },
+    "pkgs/auth-root-harness-ts/src/system.ts": {
+      "exploredAs": "services/sign-in"
+    },
     "pkgs/chess-board-root-harness-ts/src/chess-board.ts": {
       "excluded": "Drives one drawn board without a game. It decides no move, and what it shows needs a layout engine, which no simulation has.",
       "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
+    },
+    "pkgs/db-indexes-root-harness-ts/src/index-safety-system.ts": {
+      "exploredAs": "storage/indexes"
+    },
+    "pkgs/db-indexes-root-harness-ts/src/index-tuning-system.ts": {
+      "exploredAs": "storage/indexes"
+    },
+    "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
+      "exploredAs": "storage/schema"
     },
     "pkgs/feedback-harness-ts/src/feedback.ts": {
       "excluded": "Drives the form for a report. A report is one write and one event of the outbox, and both are explored with faults as storage/outbox.",
@@ -75,6 +90,9 @@
     },
     "pkgs/matchmaking-root-harness-ts/src/system.ts": {
       "exploredAs": "services/matchmaking"
+    },
+    "pkgs/room-root-harness-ts/src/game-room.ts": {
+      "exploredAs": "room.example-app"
     },
     "pkgs/room-root-harness-ts/src/module-conformance.ts": {
       "excluded": "Already generates commands for every room module and compares two runs of its reducer. It is itself a property test, not a part of the product.",
@@ -87,6 +105,31 @@
       "exploredAs": "services/sync"
     }
   },
+  "commands": {
+    "confirmCheckoutReturn": {
+      "performedBy": {
+        "services/membership": ["confirmCheckoutReturn"]
+      }
+    },
+    "openBillingPortal": {
+      "excluded": "Only opens a page at the payment provider. It changes no membership and no access. What a person changes on that page is explored: services/membership cancels, renews, switches the plan and replaces the card at the provider.",
+      "checkedBy": "libs/billing-server-ts/tests/billing-portal-operation.test.ts"
+    },
+    "refreshMembership": {
+      "performedBy": {
+        "services/membership": ["refreshMembership"]
+      }
+    },
+    "shareCancellationFeedback": {
+      "excluded": "Stores one answer to a question about leaving. It changes neither the membership nor the access of a person.",
+      "checkedBy": "libs/billing-harness-ts/tests/steps/cancellation-feedback.steps.ts"
+    },
+    "startCheckout": {
+      "performedBy": {
+        "services/membership": ["startCheckout"]
+      }
+    }
+  },
   "boundaries": {
     "pkgs/assert-root-shared-ts": {
       "excluded": "Checks contracts inside one process. It crosses no boundary, so no fault of the outside world can reach it.",
@@ -96,6 +139,29 @@
       "excluded": "Orders deferred work inside one process. Every target runs on it under the simulated scheduler; there is nothing outside of it that could fail.",
       "checkedBy": "pkgs/async-root-shared-ts/tests/async-runner.property.test.ts"
     },
+    "pkgs/auth-root-shared-ts": {
+      "exploredBy": ["services/sign-in"],
+      "faults": [
+        "clock-skew",
+        "disconnect",
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "message-reordering",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
+    "pkgs/billing-root-shared-ts": {
+      "exploredBy": ["services/membership"],
+      "faults": [
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
     "pkgs/chess-board-root-shared-ts": {
       "excluded": "Draws a board inside one page. It crosses no boundary, so no fault of the outside world can reach it.",
       "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
@@ -104,6 +170,18 @@
       "excluded": "Pure functions that turn an event log into a list for display. They cross no boundary and keep no state.",
       "checkedBy": "pkgs/collab-root-shared-ts/tests/collab.test.ts"
     },
+    "pkgs/db-indexes-root-shared-ts": {
+      "exploredBy": ["storage/indexes"],
+      "faults": ["process-restart", "partial-completion"]
+    },
+    "pkgs/db-schema-root-shared-ts": {
+      "exploredBy": ["storage/schema"],
+      "faults": [
+        "process-restart",
+        "delayed-acknowledgement",
+        "partial-completion"
+      ]
+    },
     "pkgs/dialogue-root-shared-ts": {
       "excluded": "Pure functions that choose the words of an answer. They cross no boundary and keep no state.",
       "checkedBy": "pkgs/dialogue-root-shared-ts/tests/response-rules.test.ts"
@@ -111,6 +189,16 @@
     "pkgs/harness-root-shared-ts": {
       "excluded": "The simulation itself: it produces the faults for everything else. That it repeats every run exactly has its own tests and is audited during exploration.",
       "checkedBy": "pkgs/harness-root-shared-ts/tests/determinism.property.test.ts"
+    },
+    "pkgs/kv-root-shared-ts": {
+      "exploredBy": ["infrastructure/key-value"],
+      "faults": [
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
     },
     "pkgs/matchmaking-root-shared-ts": {
       "exploredBy": ["services/matchmaking"],
@@ -121,9 +209,32 @@
         "transaction-failure"
       ]
     },
+    "pkgs/object-store-root-shared-ts": {
+      "exploredBy": ["infrastructure/objects"],
+      "faults": [
+        "failed-request",
+        "delayed-acknowledgement",
+        "resource-exhaustion",
+        "partial-completion",
+        "disconnect"
+      ]
+    },
     "pkgs/observability-root-shared-ts": {
       "excluded": "Describes what happened. No state of the product depends on a signal, so a lost or late one breaks no contract that a scenario could judge.",
       "checkedBy": "pkgs/observability-root-harness-ts/tests/business-signals.test.ts"
+    },
+    "pkgs/pubsub-root-shared-ts": {
+      "exploredBy": ["infrastructure/broadcast"],
+      "faults": [
+        "disconnect",
+        "latency",
+        "partition",
+        "memory-loss",
+        "process-restart",
+        "failed-request",
+        "delayed-acknowledgement",
+        "session-expiry"
+      ]
     },
     "pkgs/room-root-shared-ts": {
       "exploredBy": [
@@ -145,6 +256,21 @@
     "pkgs/secure-storage-root-shared-ts": {
       "excluded": "Keeps one value in the key store of a phone. The store exists only on a device; its order of reads and writes is tested against the in-memory one.",
       "checkedBy": "pkgs/secure-storage-root-shared-ts/tests/storage-ordering.test.ts"
+    },
+    "pkgs/sql-client-root-shared-ts": {
+      "exploredBy": [
+        "storage/transactions",
+        "storage/outbox",
+        "infrastructure/key-value"
+      ],
+      "faults": [
+        "retry",
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
     },
     "pkgs/sql-client-sqlite-root-shared-ts": {
       "exploredBy": ["services/sync"],

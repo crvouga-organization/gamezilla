@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import { startPlayer } from '@libs/scenario-player-harness-ts/player-process';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
@@ -28,6 +29,7 @@ export type LaneFolder = {
   readonly input: string;
   readonly only: readonly string[];
   readonly clock: Clock;
+  readonly groupNamed?: (name: string) => ScenarioGroup;
 };
 
 export function laneStarter({
@@ -35,8 +37,10 @@ export function laneStarter({
   input,
   only,
   clock,
+  groupNamed = scenarioGroup,
 }: LaneFolder): (start: LaneStart) => RunningLane {
-  return ({ lane, group, minutes, rechecks }) => {
+  return ({ lane, group: name, minutes, rechecks }) => {
+    const group = groupNamed(name);
     const request: LaneRequest = {
       lane,
       group,
@@ -49,7 +53,7 @@ export function laneStarter({
     };
     const startedAt = clock.now();
     const player = startPlayer({
-      group: scenarioGroup(group),
+      group,
       entry: ENTRY,
       request,
       folder,

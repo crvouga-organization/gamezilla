@@ -1,5 +1,5 @@
+import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
 import * as z from 'zod';
-import type { GroupCatalog } from './group-catalog';
 
 const EXCLUDED = z.object({
   excluded: z.string().min(40),
@@ -11,6 +11,15 @@ const PARTICIPATION = z.object({
   systems: z.record(
     z.string(),
     z.union([z.object({ exploredAs: z.string().min(1) }), EXCLUDED])
+  ),
+  commands: z.record(
+    z.string(),
+    z.union([
+      z.object({
+        performedBy: z.record(z.string(), z.array(z.string()).min(1)),
+      }),
+      EXCLUDED,
+    ])
   ),
   boundaries: z.record(
     z.string(),
@@ -29,6 +38,7 @@ export type Participation = z.infer<typeof PARTICIPATION>;
 export type RepositoryFacts = {
   readonly rules: readonly string[];
   readonly systems: readonly string[];
+  readonly commands: readonly string[];
   readonly boundaries: readonly string[];
   readonly exists: (path: string) => boolean;
 };
@@ -67,7 +77,7 @@ function missingChecks(
 
 function boundaryProblems(
   { boundaries }: Participation,
-  catalogs: readonly GroupCatalog[]
+  catalogs: readonly ScenarioCatalog[]
 ): readonly string[] {
   const targets = new Map(
     catalogs.flatMap(({ targets: known, faults }) =>
@@ -98,10 +108,62 @@ function boundaryProblems(
   });
 }
 
+function commandProblems(
+  { commands }: Participation,
+  catalogs: readonly ScenarioCatalog[]
+): readonly string[] {
+  const actionsOf = new Map(
+    catalogs.flatMap(({ targets }) =>
+      Object.entries(targets).map(([id, { actions }]) => [id, actions] as const)
+    )
+  );
+  return Object.entries(commands).flatMap(([command, entry]) =>
+    'performedBy' in entry
+      ? Object.entries(entry.performedBy).flatMap(([target, actions]) => {
+          const known = actionsOf.get(target);
+          return known === undefined
+            ? [`${command} names ${target}, which is no target`]
+            : actions
+                .filter((action) => !known.includes(action))
+                .map(
+                  (action) =>
+                    `${command} is said to be performed by ${action}, which ${target} does not have`
+                );
+        })
+      : []
+  );
+}
+
+const EVERY_COMMAND = 'commands/';
+
+function unperformedCommands(
+  { commands }: RepositoryFacts,
+  catalogs: readonly ScenarioCatalog[]
+): readonly string[] {
+  const performed = new Set(
+    catalogs.flatMap(({ targets }) =>
+      Object.entries(targets).flatMap(([id, { actions }]) =>
+        id.startsWith(EVERY_COMMAND) ? actions : []
+      )
+    )
+  );
+  return commands.filter((command) => !performed.has(command));
+}
+
+export function unexploredGames(
+  registered: readonly string[],
+  catalogs: readonly ScenarioCatalog[]
+): readonly string[] {
+  const targets = catalogs.flatMap((catalog) => Object.keys(catalog.targets));
+  return registered
+    .filter((game) => !targets.some((id) => id.startsWith(`games/${game}/`)))
+    .map((game) => `${game} is a registered game, but no target explores it`);
+}
+
 function unexploredRules(
   { rules }: Participation,
   facts: RepositoryFacts,
-  catalogs: readonly GroupCatalog[]
+  catalogs: readonly ScenarioCatalog[]
 ): readonly string[] {
   const exercised = new Set(
     catalogs.flatMap(({ targets }) =>
@@ -120,14 +182,14 @@ function unexploredRules(
 export function participationProblems(
   participation: Participation,
   facts: RepositoryFacts,
-  catalogs: readonly GroupCatalog[]
+  catalogs: readonly ScenarioCatalog[]
 ): readonly string[] {
   const explored = new Set(
     catalogs.flatMap(({ targets }) =>
       Object.values(targets).map(({ system }) => system)
     )
   );
-  const { systems, boundaries, rules } = participation;
+  const { systems, commands, boundaries, rules } = participation;
   return [
     ...unexploredRules(participation, facts, catalogs),
     ...unlisted(
@@ -136,11 +198,19 @@ export function participationProblems(
       'name the target system that explores it, or say why none can and what checks it instead'
     ),
     ...unlisted(
+      unperformedCommands(facts, catalogs),
+      commands,
+      'no target performs it by itself, so name the targets and actions that perform this command, or say why none can and what checks it instead'
+    ),
+    ...unlisted(
       facts.boundaries,
       boundaries,
       'name the faults that explore it, or say why none can and what checks it instead'
     ),
-    ...missingChecks({ ...rules, ...systems, ...boundaries }, facts.exists),
+    ...missingChecks(
+      { ...rules, ...systems, ...commands, ...boundaries },
+      facts.exists
+    ),
     ...Object.entries(systems).flatMap(([path, entry]) =>
       'exploredAs' in entry && !explored.has(entry.exploredAs)
         ? [
@@ -148,6 +218,7 @@ export function participationProblems(
           ]
         : []
     ),
+    ...commandProblems(participation, catalogs),
     ...boundaryProblems(participation, catalogs),
   ];
 }

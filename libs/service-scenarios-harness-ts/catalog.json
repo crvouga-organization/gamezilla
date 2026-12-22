@@ -1,7 +1,6 @@
 {
-  "schema": "gamezilla.scenario-catalog",
+  "schema": "scenario-catalog",
   "version": 1,
-  "group": "services",
   "targets": {
     "services/matchmaking": {
       "title": "Matchmaking: waits, matches and several servers on one database",
@@ -223,454 +222,467 @@
         "sync.saved-writes-get-one-verdict",
         "sync.snapshots-only-move-forward",
         "sync.verdict-is-final",
+        "sync.waiting-write-stays-visible",
         "sync.write-counts-once"
       ]
     }
   },
   "invariants": {
     "matchmaking.accepted-wait-is-kept": {
-      "timing": "step",
+      "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
       "scope": "every open wait, offline devices and server failures included",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the wait that disappeared",
       "basis": "specs/matchmaking/lasting-outcomes.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.compatible-people-get-matched": {
-      "timing": "settled",
-      "domain": "matchmaking",
-      "trust": "proven",
       "contract": "Once pairing runs undisturbed, no complete group of people who accept each other is left waiting.",
+      "domain": "matchmaking",
       "guarantee": "liveness",
       "scope": "every open wait after recovery",
+      "timing": "settled",
       "severity": "high",
       "evidence": "two waits that could have been matched",
       "basis": "specs/matchmaking/being-matched.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.earlier-waits-go-first": {
-      "timing": "step",
+      "contract": "A pair is not matched past an earlier wait that one of them could have been matched with.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A pair is not matched past an earlier wait that one of them could have been matched with.",
       "scope": "pairs formed while nothing else happens",
+      "timing": "step",
       "severity": "medium",
       "evidence": "the pair and the wait that was passed over",
       "basis": "specs/matchmaking/competing-waits.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.ended-wait-stays-ended": {
-      "timing": "step",
+      "contract": "A wait that was stopped, or ended because its person became unavailable, never waits or matches again.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A wait that was stopped, or ended because its person became unavailable, never waits or matches again.",
       "scope": "every wait that ended without a match",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the wait and what happened after its end",
       "basis": "specs/matchmaking/competing-waits.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.match-is-complete": {
-      "timing": "step",
+      "contract": "Everybody in a match sees the same match, with as many different people as each of them asked for.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "Everybody in a match sees the same match, with as many different people as each of them asked for.",
       "scope": "every new match",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the waits that share the match and what each one shows",
       "basis": "specs/matchmaking/complete-groups.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.match-is-final": {
-      "timing": "step",
+      "contract": "A match keeps its identity and its people, and uses each wait once.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A match keeps its identity and its people, and uses each wait once.",
       "scope": "every wait that was seen matched",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the match first seen and what the wait shows now",
       "basis": "specs/matchmaking/lasting-outcomes.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.matched-people-accept-each-other": {
-      "timing": "step",
+      "contract": "Two people are matched only when each is within the range of the other at that moment.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "Two people are matched only when each is within the range of the other at that moment.",
       "scope": "every pair in a new match",
+      "timing": "step",
       "severity": "high",
       "evidence": "the two waits",
       "basis": "specs/matchmaking/being-matched.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.offline-device-keeps-its-view": {
-      "timing": "step",
+      "contract": "A device that lost its connection keeps showing the last wait it knew.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A device that lost its connection keeps showing the last wait it knew.",
       "scope": "every device that is offline",
+      "timing": "step",
       "severity": "medium",
       "evidence": "the device, what it showed and what it shows",
       "basis": "specs/matchmaking/waits-after-time-away.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.one-wait-per-person": {
-      "timing": "step",
+      "contract": "A person waits for one match at a time, and every device sees that wait.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A person waits for one match at a time, and every device sees that wait.",
       "scope": "the open waits and the current wait of each person",
+      "timing": "step",
       "severity": "high",
       "evidence": "the owners of the open waits, or the two waits that differ",
       "basis": "specs/matchmaking/waiting-for-a-match.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.only-the-owner-acts": {
-      "timing": "step",
+      "contract": "Only the person waiting can stop or change that wait.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "Only the person waiting can stop or change that wait.",
       "scope": "every request to stop or change a wait of somebody else",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the person who asked and the wait",
       "basis": "specs/matchmaking/search-identity.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.owner-keeps-control": {
-      "timing": "step",
+      "contract": "An available person can start a wait, and can stop or change it until they are matched.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "An available person can start a wait, and can stop or change it until they are matched.",
       "scope": "every request of an available person about their own wait",
+      "timing": "step",
       "severity": "high",
       "evidence": "the person or wait that was refused",
       "basis": "specs/matchmaking/waiting-for-a-match.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.pools-never-mix": {
-      "timing": "step",
+      "contract": "People who wait in different pools or for different group sizes are never matched.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "People who wait in different pools or for different group sizes are never matched.",
       "scope": "every pair in a new match",
+      "timing": "step",
       "severity": "high",
       "evidence": "the two waits",
       "basis": "specs/matchmaking/availability-and-details.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.repeated-request-keeps-its-answer": {
-      "timing": "step",
+      "contract": "A request that arrives again gets its earlier answer and changes nothing.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A request that arrives again gets its earlier answer and changes nothing.",
       "scope": "every request to wait, stop or change a range, on any server",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the two answers",
       "basis": "specs/matchmaking/search-identity.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.replicas-agree": {
-      "timing": "settled",
-      "domain": "matchmaking",
-      "trust": "proven",
       "contract": "Every server gives the same answer about every wait.",
+      "domain": "matchmaking",
       "guarantee": "safety",
       "scope": "every wait and every person, asked on every server",
+      "timing": "settled",
       "severity": "high",
       "evidence": "the server and the wait it disagrees about",
       "basis": "specs/matchmaking/search-identity.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.restricted-people-never-match": {
-      "timing": "step",
+      "contract": "People who cannot be matched together never form a new match.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "People who cannot be matched together never form a new match.",
       "scope": "every pair in a new match",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the two people",
       "basis": "specs/matchmaking/pair-restrictions.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.returning-devices-show-the-outcome": {
-      "timing": "settled",
-      "domain": "recovery",
-      "trust": "proven",
       "contract": "A device that is back online shows the current wait of its person and how it turned out.",
+      "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every device, once it is connected again",
+      "timing": "settled",
       "severity": "high",
       "evidence": "the device, what it shows and what happened",
       "basis": "specs/matchmaking/waits-after-time-away.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.storage-holds-only-open-waits": {
-      "timing": "step",
+      "contract": "Storage keeps exactly the accepted waits that are still open, and no other.",
       "domain": "persistence",
       "guarantee": "transaction",
-      "trust": "proven",
-      "contract": "Storage keeps exactly the accepted waits that are still open, and no other.",
       "scope": "all stored searches",
+      "timing": "step",
       "severity": "high",
       "evidence": "the waits stored as open and those that are open",
       "basis": "specs/matchmaking/competing-waits.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.unavailable-people-never-wait": {
-      "timing": "step",
+      "contract": "A person who is unavailable cannot start a wait.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "A person who is unavailable cannot start a wait.",
       "scope": "every request to wait",
+      "timing": "step",
       "severity": "high",
       "evidence": "the person and the wait they were given",
       "basis": "specs/matchmaking/lasting-outcomes.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "matchmaking.waits-are-private": {
-      "timing": "step",
+      "contract": "Nobody but its owner can look at a wait.",
       "domain": "matchmaking",
       "guarantee": "safety",
-      "trust": "proven",
-      "contract": "Nobody but its owner can look at a wait.",
       "scope": "the latest waits of everybody, asked for by somebody else",
+      "timing": "step",
       "severity": "high",
       "evidence": "the wait that was shown",
       "basis": "specs/matchmaking/availability-and-details.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.commands-commit-once": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "A command that was acknowledged keeps the one outcome it was given, however often it is sent again.",
       "domain": "multiplayer",
       "guarantee": "transaction",
       "scope": "the deduplication table and the event log of one room",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the command id and the log entry that differs",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.every-event-has-one-command": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "Every committed event was written by exactly one command, and no command wrote twice.",
       "domain": "multiplayer",
       "guarantee": "transaction",
       "scope": "the deduplication table and the event log of one room",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the events in the log and the events its commands account for",
       "basis": "specs/room/tally.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.log-is-contiguous": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "Committed events are numbered 1, 2, 3… with no gap or repeat.",
       "domain": "realtime",
       "guarantee": "transaction",
       "scope": "the durable event log of one room",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the sequence number that was expected and the one found",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.owner-never-moves": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "The first owner of a room stays its owner.",
       "domain": "multiplayer",
       "guarantee": "safety",
       "scope": "the committed state of one room",
+      "timing": "step",
       "severity": "high",
       "evidence": "the owner before and after",
       "basis": "pkgs/room-root-harness-ts/src/game-room.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.quiet-clients-agree": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "On a healthy, quiet network every connected client shows the server state.",
       "domain": "realtime",
       "guarantee": "quiescent",
       "scope": "every connected client, once nothing is in flight",
+      "timing": "step",
       "severity": "high",
       "evidence": "three quiet checkpoints in a row with a diverged client",
       "basis": "specs/room/tally.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.recovers-to-agreement": {
-      "timing": "settled",
-      "trust": "proven",
       "contract": "Once every fault is lifted and every device is back, all clients reach the server state within 5 virtual seconds.",
       "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every client and the server after recovery",
+      "timing": "settled",
       "severity": "high",
       "evidence": "the last value polled while waiting for agreement",
       "basis": "pkgs/room-root-harness-ts/src/expect-in-sync.ts",
-      "needs": ["virtualTime", "partition"]
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
     },
     "room.state-is-its-log": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "The live room state equals the state its event log rebuilds.",
       "domain": "persistence",
       "guarantee": "safety",
       "scope": "the server state and the event log of one room",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the hash of the live state and of the rebuilt state",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "room.unsent-commands-are-durable": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "Every command a client still has to deliver is also in its durable queue, in the same order.",
       "domain": "persistence",
       "guarantee": "transaction",
       "scope": "the memory and storage of each running client",
+      "timing": "step",
       "severity": "high",
       "evidence": "the ids queued in storage and in memory",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.applied-pushes-only-move-forward": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "A device never goes back to an earlier push of a topic than the one it applied.",
+      "domain": "persistence",
       "guarantee": "safety",
       "scope": "the last push applied, per topic and device",
+      "timing": "step",
       "severity": "high",
       "evidence": "the topic, the earlier and the later number",
       "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.devices-agree-after-recovery": {
-      "timing": "settled",
+      "contract": "Once every device is back online, each one shows exactly the notes and folders the server holds.",
       "domain": "recovery",
       "guarantee": "recovery",
-      "trust": "proven",
-      "contract": "Once every device is back online, each one shows exactly the notes and folders the server holds.",
       "scope": "every device after recovery",
+      "timing": "settled",
       "severity": "critical",
       "evidence": "the first device that differs",
       "basis": "specs/sync-engine/notes-across-devices.feature",
-      "needs": ["virtualTime", "partition"]
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
     },
     "sync.healthy-devices-catch-up": {
-      "timing": "settled",
+      "contract": "Once nothing is wrong any more, a new note reaches every open device within 3 seconds, without the device being asked to look.",
       "domain": "realtime",
       "guarantee": "eventual",
-      "trust": "proven",
-      "contract": "Once nothing is wrong any more, a new note reaches every open device within 3 seconds, without the device being asked to look.",
       "scope": "every device, for one note written after recovery",
+      "timing": "settled",
       "severity": "high",
       "evidence": "how many devices do not show the note, or that it was not saved",
       "basis": "specs/sync-engine/notes-arrive-quickly.feature",
-      "needs": ["virtualTime", "partition"]
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
     },
     "sync.queued-writes-have-their-own-number": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "Every write a device still has to send has a whole, positive number that no other write of that device has.",
+      "domain": "persistence",
       "guarantee": "transaction",
       "scope": "the queue of every running device",
+      "timing": "step",
       "severity": "high",
       "evidence": "the device and the number",
       "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.refused-write-leaves-the-queue": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "A write that was refused for good is not sent again.",
+      "domain": "persistence",
       "guarantee": "transaction",
       "scope": "the queue and the refusals of every running device",
+      "timing": "step",
       "severity": "high",
       "evidence": "the write that is both refused and queued",
       "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.saved-write-is-never-lost": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "A write that was saved on a device stays queued there until the server has decided about it.",
+      "domain": "persistence",
+      "guarantee": "transaction",
       "scope": "every saved write, except on devices whose sign-in ended or whose storage was deleted",
+      "timing": "step",
+      "severity": "critical",
       "evidence": "the device and the write that is gone",
       "basis": "pkgs/sync-engine-harness-ts/formal/lean/manifest.json",
-      "guarantee": "transaction",
-      "severity": "critical",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.saved-writes-get-one-verdict": {
-      "timing": "settled",
+      "contract": "After recovery every saved write is on the server exactly once, or its device holds a notice that it was refused, and nothing is left to send.",
       "domain": "recovery",
       "guarantee": "recovery",
-      "trust": "proven",
-      "contract": "After recovery every saved write is on the server exactly once, or its device holds a notice that it was refused, and nothing is left to send.",
       "scope": "every saved write, except on devices whose sign-in ended or whose storage was deleted",
+      "timing": "settled",
       "severity": "critical",
       "evidence": "the writes without exactly one outcome",
       "basis": "specs/sync-engine/note-refused-edits.feature",
-      "needs": ["virtualTime", "partition"]
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
     },
     "sync.snapshots-only-move-forward": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "A device never replaces a snapshot by an older one of the same query.",
+      "domain": "persistence",
       "guarantee": "safety",
       "scope": "the last snapshot applied, per query and device",
+      "timing": "step",
       "severity": "high",
       "evidence": "the query, the earlier and the later checkpoint",
       "basis": "pkgs/sync-engine-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.verdict-is-final": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "The server never changes its decision about a write, and a refused write leaves no trace.",
+      "domain": "persistence",
+      "guarantee": "transaction",
       "scope": "every saved write",
+      "timing": "step",
+      "severity": "critical",
       "evidence": "the write, the earlier and the later decision",
       "basis": "pkgs/sync-engine-harness-ts/formal/lean/manifest.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "sync.waiting-write-stays-visible": {
+      "contract": "A device shows what was written on it for as long as the write waits there to be sent.",
+      "domain": "persistence",
       "guarantee": "transaction",
+      "scope": "every waiting write, except on devices whose sign-in ended, whose storage was deleted or damaged, or whose database a second simulated tab with an id of its own uses too",
+      "timing": "step",
       "severity": "critical",
-      "needs": ["virtualTime"]
+      "evidence": "the device, the note as it is shown and the missing text",
+      "basis": "specs/sync-engine/notes-offline.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "sync.write-counts-once": {
-      "timing": "step",
-      "domain": "persistence",
-      "trust": "proven",
       "contract": "A write changes the server at most once, however often it is sent.",
+      "domain": "persistence",
+      "guarantee": "transaction",
       "scope": "every saved write",
+      "timing": "step",
+      "severity": "critical",
       "evidence": "the write and how often its text is on the server",
       "basis": "specs/sync-engine/notes-saved-once.feature",
-      "guarantee": "transaction",
-      "severity": "critical",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     }
   },
   "faults": [

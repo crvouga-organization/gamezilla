@@ -1,3 +1,4 @@
+import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import type { ScenarioResult } from '@pkgs/deterministic-scenario-shared-ts/fidelity-gaps';
 import { parseScenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import { FIDELITIES } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
@@ -74,7 +75,7 @@ const REPLAYED = z.object({
 });
 
 const REPLAY_REQUEST = z.object({
-  group: z.string(),
+  group: SCENARIO_GROUP,
   out: z.string(),
   replays: z.array(REQUESTED),
 });

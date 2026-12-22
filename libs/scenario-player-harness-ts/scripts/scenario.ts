@@ -4,18 +4,22 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  CATALOG_HOME,
+  catalogPath,
   committedCatalog,
 } from '@libs/scenario-catalog-harness-ts/catalog-files';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import {
+  SCENARIO_GROUPS,
+  scenarioGroup,
+} from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
 import {
   FIDELITIES,
   fidelityNamed,
 } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
-import { filesBefore } from '../src/checkout';
 import { formatFiles } from '../src/format-files';
 import {
+  catalogsBefore,
   committedCoverage,
   lostCoverage,
   lostCoverageReport,
@@ -32,7 +36,7 @@ const USAGE = `Scenario targets, shared by exploratory and regression testing.
   bun run --silent scenario show <target>        one target: commands, faults, invariants
   bun run --silent scenario replay <file|->      play a recorded scenario, a finding or a regression case
       [--fidelity ${FIDELITIES.join('|')}] [--revision <commit>]
-  bun run --silent scenario record               write down what the targets cover now
+  bun run --silent scenario record [group]       write down what the targets cover now
   bun run --silent scenario losses --since <rev>  what was covered there and is not any more
 
 replay exits with 0 when it passes, 1 when it fails and 2 when it cannot run here.
@@ -40,6 +44,7 @@ losses exits with 1 when coverage was lost without a recorded reason.
 `;
 
 const CANNOT_RUN = 2;
+const RECORDERS = [0, 1, 2] as const;
 
 function print(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -111,32 +116,34 @@ async function replay(
   });
 }
 
-async function record(): Promise<number> {
-  const codes = await withScratchFolder((folder) =>
+async function record(name: string | undefined): Promise<number> {
+  const groups = name === undefined ? SCENARIO_GROUPS : [scenarioGroup(name)];
+  const recorded: ScenarioGroup[] = [];
+  await withScratchFolder((folder) =>
     Promise.all(
-      SCENARIO_GROUPS.map(
-        (group) =>
-          startPlayer({
+      RECORDERS.map(async (recorder) => {
+        for (const group of groups.filter(
+          (_, at) => at % RECORDERS.length === recorder
+        )) {
+          const { exited } = startPlayer({
             group,
             entry: join(import.meta.dir, '../src/record-player.ts'),
             folder,
             name: group.name,
-            request: group.name,
-          }).exited
-      )
+            request: group,
+          });
+          if ((await exited) === 0) recorded.push(group);
+          else print(`${group.name} could not be loaded`);
+        }
+      })
     )
   );
-  const failed = SCENARIO_GROUPS.filter((_, at) => codes[at] !== 0);
-  for (const { name } of failed) print(`${name} could not be loaded`);
-  formatFiles([CATALOG_HOME]);
-  return failed.length === 0 ? 0 : 1;
+  formatFiles(recorded.map(catalogPath));
+  return recorded.length === groups.length ? 0 : 1;
 }
 
 function losses(since: string): number {
-  const lost = lostCoverage(
-    filesBefore(since, CATALOG_HOME),
-    committedCoverage()
-  );
+  const lost = lostCoverage(catalogsBefore(since), committedCoverage());
   print(lostCoverageReport(lost));
   return lost.length === 0 ? 0 : 1;
 }

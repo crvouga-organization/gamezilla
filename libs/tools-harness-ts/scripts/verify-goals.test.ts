@@ -25,6 +25,28 @@ describe('readKnownBugs', () => {
   });
 });
 
+test('a recorded counterexample is a known bug without an entry of its own', () => {
+  const root = mkdtempSync(join(tmpdir(), 'known-bugs-'));
+  const regressions = 'libs/dice-scenarios-harness-ts/regressions';
+  mkdirSync(join(root, KNOWN_BUGS_DIR), { recursive: true });
+  mkdirSync(join(root, regressions), { recursive: true });
+  const body = JSON.stringify(
+    { id: 'seven-was-thrown', summary: 'a die showed a seven', replay: {} },
+    null,
+    2
+  );
+  writeFileSync(join(root, regressions, 'seven-was-thrown.json'), body);
+  const knownBugs = readKnownBugs(root);
+  expect(knownBugs).toEqual([
+    {
+      id: 'seven-was-thrown',
+      summary: 'a die showed a seven',
+      regressionTest: `${regressions}/seven-was-thrown.json`,
+    },
+  ]);
+  expect(validateRegister({ knownBugs, read: () => body })).toEqual([]);
+});
+
 describe('validateGoalGate', () => {
   const files = (body: string | null) => ({
     owns: () => true,

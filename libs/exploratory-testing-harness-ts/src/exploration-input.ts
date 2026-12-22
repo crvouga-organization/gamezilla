@@ -1,3 +1,4 @@
+import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import type { ExplorationCorpusEntry } from '@pkgs/exploratory-testing-shared-ts/exploration-corpus';
 import * as z from 'zod';
 import { PROFILES } from './exploration-profiles';
@@ -36,7 +37,7 @@ export type ExplorationInput = Omit<z.infer<typeof INPUT>, 'corpus'> & {
 
 const LANE_REQUEST = z.object({
   lane: z.string(),
-  group: z.string(),
+  group: SCENARIO_GROUP,
   minutes: z.number().positive(),
   rechecks: z.boolean(),
   only: z.array(z.string()),

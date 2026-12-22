@@ -98,7 +98,7 @@ export async function playEdited(
   const player = startPlayer({
     group: { ...group, preloads: [INSTALL_EDIT, ...group.preloads] },
     entry: ENTRY,
-    request: { ...request, group: group.name, out, beat },
+    request: { ...request, group, out, beat },
     folder,
     name,
   });

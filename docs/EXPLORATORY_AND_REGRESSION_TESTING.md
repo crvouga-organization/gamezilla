@@ -47,6 +47,7 @@ bun run --silent scenario replay file.json          # play a recording and print
 bun run --silent exploratory run --changed          # explore what this branch touches
 bun run --silent exploratory replay --issue 123     # play a finding; --original plays it where it was found
 bun run --silent exploratory report                 # what was found, what was fixed, what it costs
+bun run --silent exploratory detection --target services/room  # plant known defects, count how many it finds
 bun run --silent regression run                     # replay every known defect
 bun run --silent on-stack <command>                 # the same command with a real local stack
 ```
@@ -55,11 +56,11 @@ Exit codes: 0 holds, 1 fails, 2 cannot say (another format, a missing target, no
 
 ## What is explored
 
-`libs/scenario-catalog-harness-ts/catalog` is the committed manifest: every target with its commands, invariants, faults and regression cases. A pull request cannot shrink it by accident:
+Every scenario package keeps a `catalog.json`: its targets with their commands, invariants, faults and regression cases. `libs/scenario-catalog-harness-ts` checks that together they cover the product. A pull request cannot shrink them by accident:
 
-- The catalogs must equal the code (`bun run --silent scenario record` writes them).
+- A catalog must equal the code (`bun run --silent scenario record [group]` writes it).
 - A command, fault, invariant, target or fidelity that disappears needs an entry in `retired.json` with a reason.
-- Every game rules package, every test system and every infrastructure boundary (`*-root-shared-ts`) needs a line in `participation.json`: which target explores it with which faults, or why none can and which test checks it instead.
+- Every game rules package, every test system, every command of the product (`defineMutation`) and every infrastructure boundary (`*-root-shared-ts`) needs a target that explores it or a line in `participation.json`: which target does, or why none can and which test checks it instead.
 - Every scenario package must be registered in `scenario-groups.ts`.
 - Every invariant names the file that states its contract. `trust` says whether a test or specification already proves it (`proven`) or it was derived for this purpose (`provisional`). A provisional invariant alone never makes a finding a product bug.
 
@@ -122,7 +123,7 @@ The issue also holds a versioned record as data: replay, history of classificati
 1. **Reproduce it**: `bun run --silent exploratory replay --issue <N>`. It prints the timeline and the broken contract. If it passes on `main`, try `--original`.
 2. **Decide whose defect it is.** Read the contract and the file it rests on. When the invariant, the generator or the simulation is wrong, say so with evidence: `bun run --silent exploratory classify --issue <N> --finding <kind> --reason "<why>" --basis <file>`. Then fix that part.
 3. **Fix the cause** in the smallest way, with a normal test near the code.
-4. **Keep the scenario**: `bun run --silent regression promote --issue <N> --id <short-name>`. It writes the case, its known-bug entry and the catalog. The case must fail without the fix.
+4. **Keep the scenario**: `bun run --silent regression promote --issue <N> --id <short-name>`. It writes the case and the catalog; the case registers itself as a known bug. The case must fail without the fix.
 5. **Look around**: `bun run --silent exploratory run --target <id> --minutes 3`.
 6. Write `Fixes #<N>` in the pull request. Nothing else is needed: after the merge the evidence from `main` closes the matter.
 
@@ -131,7 +132,7 @@ Not a fix: deleting or weakening an invariant, dropping a scenario, a command or
 ## Extending it
 
 - **A new game** takes part as soon as it is registered: table rules, matched play, live play and puzzles get their targets from the registry. Add an independent referee for its rules next to the others in `turn-game-scenarios-harness-ts`, `arcade-scenarios-harness-ts` or `puzzle-scenarios-harness-ts`; never call the production rules to judge themselves.
-- **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`.
+- **A new target**: `systemTarget` (commands on a running system) or `propertyTarget` (one generated input) in the scenario package of its area, exported from `src/targets.ts`. Reuse the actions and reads of the harness package. Then `scenario record`. A new scenario package also needs its line in `scenario-groups.ts` and a `regression.test.ts` that hands its own folder to `regressionSuite`.
 - **An invariant**: `contract` in the words of the product, `basis`, `severity`, and `timing`: `step` for always, `settled` for after recovery. Throw `BrokenContract(claim, evidence)`; only the claim enters the fingerprint. Prove that it can fail: add a planted defect to the package's `*-defects.ts`.
 - **A fault**: name the contract of the real infrastructure that allows it, its boundary and its level (`ordinary`, `harsh`, `extreme`). A fault that production cannot have finds defects that do not exist.
 - **Randomness and time** come from the target's session. Anything else shows up as `nondeterminism`.

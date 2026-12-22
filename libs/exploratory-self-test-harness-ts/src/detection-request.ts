@@ -1,3 +1,4 @@
+import { SCENARIO_GROUP } from '@libs/scenario-catalog-harness-ts/scenario-groups';
 import * as z from 'zod';
 import { SOURCE_EDIT } from './mutant';
 
@@ -10,7 +11,7 @@ const BUDGET = z.object({
 });
 
 const REQUEST = z.object({
-  group: z.string(),
+  group: SCENARIO_GROUP,
   targets: z.array(z.string()).min(1),
   edit: SOURCE_EDIT,
   budget: BUDGET,

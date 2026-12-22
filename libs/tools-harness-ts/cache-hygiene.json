@@ -253,6 +253,10 @@
     }
   },
   "broadInputs": {
+    "@libs/scenario-catalog-harness-ts#test": {
+      "patterns": 3,
+      "reason": "repository gate: every game, command, system and boundary of the workspace is explored or says why not, and every contract rests on a file that exists"
+    },
     "@libs/tools-harness-ts#ci:agent-commands": {
       "patterns": 2,
       "reason": "repository gate: refuses forbidden unstructured text files anywhere in the workspace"

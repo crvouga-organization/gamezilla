@@ -7,14 +7,11 @@ import { scenarioId } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import type { RegressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
 import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
+import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { scenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { readCatalog, readEarlierCatalog } from '../src/catalog-format';
 import type { Retirement } from '../src/coverage-ratchet';
 import { coverageLosses, readRetirements } from '../src/coverage-ratchet';
-import type { GroupCatalog } from '../src/group-catalog';
-import {
-  groupCatalog,
-  readEarlierCatalog,
-  readGroupCatalog,
-} from '../src/group-catalog';
 import { diceTarget } from './dice-target';
 
 const RESTART = {
@@ -72,32 +69,32 @@ function sevenWasRolled(shown = 7): RegressionCase {
 function catalog(
   changes: Partial<ScenarioTarget> = {},
   corpus: readonly RegressionCase[] = [sevenWasRolled()]
-): GroupCatalog {
-  return groupCatalog('test', [{ ...FULL, ...changes }], corpus);
+): ScenarioCatalog {
+  return scenarioCatalog([{ ...FULL, ...changes }], corpus);
 }
 
+const EARLIER = readEarlierCatalog(catalog());
+
 function losses(
-  after: readonly GroupCatalog[],
+  after: readonly ScenarioCatalog[],
   retirements: readonly Retirement[] = []
 ): readonly string[] {
-  return coverageLosses([catalog()], after, retirements);
+  return coverageLosses([EARLIER], after.map(readEarlierCatalog), retirements);
 }
 
 test('a catalog survives being written and read', () => {
   const written = catalog();
-  expect(readGroupCatalog(JSON.parse(JSON.stringify(written)))).toEqual(
-    written
-  );
+  expect(readCatalog(JSON.parse(JSON.stringify(written)))).toEqual(written);
   expect(written.faults).toEqual([{ action: 'restart', ...RESTART }]);
 });
 
 describe('coverage cannot shrink unnoticed', () => {
   test('adding coverage is no loss', () => {
     const another = { ...sevenWasRolled(), id: 'another' };
-    expect(losses([catalog(), groupCatalog('new', [], [another])])).toEqual([]);
+    expect(losses([catalog(), scenarioCatalog([], [another])])).toEqual([]);
   });
 
-  test.each<[string, GroupCatalog, readonly string[]]>([
+  test.each<[string, ScenarioCatalog, readonly string[]]>([
     [
       'a command',
       catalog({ actions: FULL.actions.slice(1) }),
@@ -136,7 +133,7 @@ describe('coverage cannot shrink unnoticed', () => {
   });
 
   test('losing a target is one loss, however much it covered', () => {
-    expect(losses([groupCatalog('test', [], [sevenWasRolled()])])).toEqual([
+    expect(losses([scenarioCatalog([], [sevenWasRolled()])])).toEqual([
       'target test/dice',
       'invariant dice.in-range',
     ]);
@@ -144,7 +141,7 @@ describe('coverage cannot shrink unnoticed', () => {
 });
 
 describe('what runs on a real stack cannot shrink unnoticed either', () => {
-  test.each<[string, GroupCatalog, readonly string[]]>([
+  test.each<[string, ScenarioCatalog, readonly string[]]>([
     [
       'a fidelity',
       catalog({ fidelities: ['in-process'] }),
@@ -190,7 +187,7 @@ test('a catalog written before a field existed can still be compared', () => {
     targets: { 'test/dice': older },
     somethingElse: 1,
   });
-  expect(coverageLosses([before], [catalog()], [])).toEqual([]);
+  expect(coverageLosses([before], [EARLIER], [])).toEqual([]);
   expect(coverageLosses([before], [], [])).toContain('target test/dice');
 });
 
@@ -202,7 +199,7 @@ test('a retirement with a reason and evidence is accepted', () => {
       evidence: 'libs/scenario-catalog-harness-ts/tests/dice-target.ts',
     },
   ]);
-  const after = groupCatalog('test', [], [sevenWasRolled()]);
+  const after = scenarioCatalog([], [sevenWasRolled()]);
   expect(losses([after], retirements)).toEqual(['invariant dice.in-range']);
   expect(() =>
     readRetirements([{ ...retirements[0], reason: 'flaky' }])

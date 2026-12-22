@@ -5,6 +5,9 @@ import { isObjectValue, isString } from '../scripts/checked-shape';
 import type { KnownBug } from './goal-manifest';
 
 export const KNOWN_BUGS_DIR = 'libs/tools-harness-ts/goal/known-bugs';
+const REGRESSION_CASES = new Bun.Glob(
+  'libs/*-scenarios-harness-ts/regressions/*.json'
+);
 
 function textField(body: unknown, key: string): string {
   if (!isObjectValue(body)) return '';
@@ -21,9 +24,20 @@ function knownBugOf(id: string, text: string): KnownBug {
   };
 }
 
+function regressionCases(root: string): readonly KnownBug[] {
+  return [...REGRESSION_CASES.scanSync(root)].sort().map((path) => {
+    const body: unknown = JSON.parse(readFileSync(join(root, path), 'utf8'));
+    return {
+      id: textField(body, 'id'),
+      summary: textField(body, 'summary'),
+      regressionTest: path,
+    };
+  });
+}
+
 export function readKnownBugs(root: string): readonly KnownBug[] {
   const dir = join(root, KNOWN_BUGS_DIR);
-  return readdirSync(dir)
+  const filed = readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
     .sort()
     .map((name) =>
@@ -32,4 +46,5 @@ export function readKnownBugs(root: string): readonly KnownBug[] {
         readFileSync(join(dir, name), 'utf8')
       )
     );
+  return [...filed, ...regressionCases(root)];
 }

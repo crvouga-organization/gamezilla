@@ -6,7 +6,12 @@ import type { LaneStart, RunningLane } from '../src/exploration-shard';
 import { runShard } from '../src/exploration-shard';
 import type { LanePlan } from '../src/stint-plan';
 
-type Behaviour = 'explores' | 'hangs' | 'crashes' | 'ignores-stop';
+type Behaviour =
+  | 'explores'
+  | 'hangs'
+  | 'crashes'
+  | 'ignores-stop'
+  | 'starts-for-ever';
 
 const SHA = 'b'.repeat(40);
 const TICK_MS = 5_000;
@@ -60,10 +65,12 @@ function shardOf(
       exited: ended.promise,
       stop: () => {
         if (behaviour === 'explores') finish('stopped', 0);
+        if (behaviour === 'starts-for-ever') finish('running', 143);
       },
       kill: () => ended.resolve(137),
       silentMs: () => (behaviour === 'hangs' ? clock.now() - startedAt : 0),
-      report: () => reportOf(lane, state.end),
+      report: () =>
+        behaviour === 'starts-for-ever' ? null : reportOf(lane, state.end),
       doing: () => 'broad on test/garage',
     };
   };
@@ -190,6 +197,19 @@ describe('ending early', () => {
       shard.asked.stop = true;
     });
     expect(lanes.map(({ end }) => end)).toEqual(['hung', 'stopped']);
+  });
+
+  test('a lane that is asked to stop before it began is no lost lane', async () => {
+    const shard = shardOf(['starts-for-ever', 'explores']);
+    const { lanes } = await shard.run(20, () => {
+      shard.asked.stop = true;
+    });
+    expect(
+      lanes.map(({ end, batches, problem }) => [end, batches, problem])
+    ).toEqual([
+      ['stopped', 0, null],
+      ['stopped', 1, null],
+    ]);
   });
 
   test('it makes room when other work is waiting for a runner', async () => {

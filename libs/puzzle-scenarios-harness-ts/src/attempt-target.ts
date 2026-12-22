@@ -17,7 +17,7 @@ type AttemptInput = {
 };
 
 const KEEP_ATTEMPTS = 'specs/puzzles/keep-attempts.feature';
-const BUNDLED = 'the contract of bundled puzzles in puzzle-content.ts';
+const PUZZLE_CONTENT = 'pkgs/turn-game-shared-ts/src/puzzle-content.ts';
 
 const CONTRACTS: readonly Contract<AttemptAspect>[] = [
   {
@@ -62,7 +62,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract:
       'Playing the kept actions again from the start gives the position on the board.',
     evidence: 'the actions and both positions',
-    basis: 'replayed evidence is what publication and completion rely on',
+    basis: `${PUZZLE_CONTENT}: a record of actions is replayed to prove a solution`,
     trust: 'provisional',
   },
   {
@@ -70,7 +70,8 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     id: 'puzzle.every-reached-position-is-valid',
     contract: 'Every position reached by accepted actions is a valid one.',
     evidence: 'the actions and the position',
-    basis: 'a kept position is checked again whenever it is opened',
+    basis:
+      'libs/game-puzzle-shared-ts/src/attempt-library.ts: a kept position is checked again whenever it is opened',
     trust: 'provisional',
   },
   {
@@ -79,7 +80,7 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract:
       'The solution bundled with a puzzle can be played and completes it.',
     evidence: 'the refused action or the last position',
-    basis: BUNDLED,
+    basis: `${PUZZLE_CONTENT}: a bundled puzzle has a witness that completes it`,
     trust: 'proven',
   },
   {
@@ -88,7 +89,8 @@ const CONTRACTS: readonly Contract<AttemptAspect>[] = [
     contract:
       'While a puzzle can be solved there is a hint, it can be played, and the hints finish the puzzle.',
     evidence: 'the position and the hint',
-    basis: 'what a hint promises to the person who asks for it',
+    basis:
+      'specs/games/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved',
     trust: 'provisional',
   },
   {

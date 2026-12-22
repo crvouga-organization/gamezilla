@@ -9,29 +9,20 @@
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests"
+    "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/arcade-scenarios-harness-ts": "workspace:*",
-    "@libs/game-scenarios-harness-ts": "workspace:*",
-    "@libs/journey-scenarios-harness-ts": "workspace:*",
-    "@libs/live-game-scenarios-harness-ts": "workspace:*",
-    "@libs/puzzle-scenarios-harness-ts": "workspace:*",
-    "@libs/realtime-scenarios-harness-ts": "workspace:*",
-    "@libs/service-scenarios-harness-ts": "workspace:*",
-    "@libs/turn-game-scenarios-harness-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/regression-testing-harness-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"
   },
   "category": "harness",
-  "gameRegistry": true,
   "language": "typescript"
 }

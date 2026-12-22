@@ -33,12 +33,12 @@ export function changedBetween(before: string): readonly string[] {
 
 export function filesBefore(
   revision: string,
-  folder: string
+  wanted: RegExp
 ): Readonly<Record<string, string>> {
   const base = git('merge-base', revision, 'HEAD');
-  const paths = git('ls-tree', '--name-only', base, `${folder}/`)
+  const paths = git('ls-tree', '-r', '--name-only', base)
     .split('\n')
-    .filter((path) => path.length > 0);
+    .filter((path) => wanted.test(path));
   return Object.fromEntries(
     paths.map((path) => [path, git('show', `${base}:${path}`)])
   );

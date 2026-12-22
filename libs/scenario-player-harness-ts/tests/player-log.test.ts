@@ -6,7 +6,7 @@ import { withScratchFolder } from '../src/scratch-folder';
 test('the log of a player keeps its start and its end and stays small', async () => {
   const log = await withScratchFolder(async (folder) => {
     const player = startPlayer({
-      group: { name: 'loud', home: '', preloads: [], load: async () => [] },
+      group: { name: 'loud', home: '', targets: '', preloads: [] },
       entry: join(import.meta.dir, 'loud-player.ts'),
       request: null,
       folder,

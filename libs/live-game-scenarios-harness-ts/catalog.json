@@ -1,7 +1,6 @@
 {
-  "schema": "gamezilla.scenario-catalog",
+  "schema": "scenario-catalog",
   "version": 1,
-  "group": "live-games",
   "targets": {
     "services/live-games": {
       "title": "Live games: two players and a watcher in one race",
@@ -58,8 +57,10 @@
       ],
       "invariants": [
         "live-games.confirmed-race-is-kept",
+        "live-games.each-moment-is-sent-once",
         "live-games.finished-stays-finished",
         "live-games.input-takes-effect-once",
+        "live-games.one-answer-per-question",
         "live-games.only-chosen-inputs-count",
         "live-games.result-is-earned",
         "live-games.room-keeps-its-log",
@@ -70,100 +71,124 @@
   },
   "invariants": {
     "live-games.confirmed-race-is-kept": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "What the room has shown anybody stays part of the race: later moments continue it, for every viewer and after a restart of the room.",
       "domain": "persistence",
       "guarantee": "recovery",
       "scope": "every race the room sent to a device",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the two moments that contradict each other",
       "basis": "specs/games/game-sessions.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.each-moment-is-sent-once": {
+      "contract": "The room sends every moment of a race once.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every moment the room hands to its connections",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the part of the game and the number of the moment",
+      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.finished-stays-finished": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "A finished race keeps its result and its last position. No returning device and no restart revives it.",
       "domain": "gameplay",
       "guarantee": "safety",
       "scope": "the race in the room after it ended",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the first result and the later one",
       "basis": "specs/games/game-session-connection.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.input-takes-effect-once": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "Every input counts once, in the order the player made it.",
       "domain": "gameplay",
       "guarantee": "transaction",
       "scope": "every input in every race a device was shown",
+      "timing": "step",
       "severity": "high",
       "evidence": "the input that counted again",
       "basis": "specs/games/game-session-connection.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.one-answer-per-question": {
+      "contract": "A device gets a moment of its own only after asking for it, once for each question.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every moment the room sends to one device alone",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device and the moment it did not ask for",
+      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.only-chosen-inputs-count": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "A side moves only by what its own player chose. Nobody else can steer it, and nothing sent for an earlier part of the game counts.",
       "domain": "gameplay",
       "guarantee": "safety",
       "scope": "every input in every race a device was shown",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the input nobody chose",
       "basis": "specs/pong/pong-shared-control.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.result-is-earned": {
-      "timing": "step",
-      "trust": "provisional",
       "contract": "A race ends at the finish line, or after somebody was away for 30 seconds: one player away loses it, both away call it off.",
       "domain": "gameplay",
       "guarantee": "safety",
       "scope": "the moment the race ends in the room",
+      "timing": "step",
       "severity": "high",
       "evidence": "the result and what was missing for it",
       "basis": "specs/light-cycles/light-cycles-connection.feature",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "provisional"
     },
     "live-games.room-keeps-its-log": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "The room of a live game is its event log: numbered without gaps, one outcome per command, and every unsent command also in durable storage.",
       "domain": "persistence",
       "guarantee": "transaction",
       "scope": "the log, the command outcomes and the durable queues",
+      "timing": "step",
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
       "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.shown-race-never-runs-backwards": {
-      "timing": "step",
-      "trust": "proven",
       "contract": "While a race runs on a screen, its progress never goes back, however late the news arrives.",
       "domain": "gameplay",
       "guarantee": "safety",
       "scope": "what each device shows between two pauses",
+      "timing": "step",
       "severity": "medium",
       "evidence": "the viewer and the two distances",
       "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
-      "needs": ["virtualTime"]
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "live-games.viewers-agree-after-recovery": {
-      "timing": "settled",
-      "trust": "proven",
       "contract": "Once every fault is lifted, both players and everybody watching see the race the room holds.",
       "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every device and the room",
+      "timing": "settled",
       "severity": "high",
       "evidence": "the viewers that differ and how",
       "basis": "specs/pong/pong-shared-control.feature",
-      "needs": ["virtualTime", "partition"]
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
     }
   },
   "faults": [

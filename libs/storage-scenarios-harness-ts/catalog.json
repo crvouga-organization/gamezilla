@@ -1,0 +1,685 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "storage/indexes": {
+      "title": "Index changes: servers build and retire indexes for lookups",
+      "domain": "persistence",
+      "system": "storage/indexes",
+      "sources": [
+        "pkgs/db-indexes-root-shared-ts",
+        "pkgs/db-indexes-postgres-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "PostgreSQL is an in-memory server that builds an index in one step. It does not count index use, so the simulation supplies the usage statistics.",
+      "networks": [],
+      "actions": [
+        "databaseRestarts",
+        "declareLookups",
+        "hoursPass",
+        "indexBuildIsInterrupted",
+        "reconcile",
+        "runLookup",
+        "serverCrashes"
+      ],
+      "faults": [
+        "databaseRestarts",
+        "indexBuildIsInterrupted",
+        "serverCrashes"
+      ],
+      "invariants": [
+        "indexes.a-finished-run-serves-every-declared-lookup",
+        "indexes.a-report-says-what-happened",
+        "indexes.a-run-fails-only-because-of-a-fault",
+        "indexes.a-run-keeps-its-build-limit",
+        "indexes.a-second-run-changes-nothing",
+        "indexes.an-interrupted-run-can-be-finished",
+        "indexes.only-long-unused-indexes-are-removed",
+        "indexes.protected-indexes-stay"
+      ]
+    },
+    "storage/outbox": {
+      "title": "Outbox: workers deliver the events that transactions leave behind",
+      "domain": "persistence",
+      "system": "storage/outbox",
+      "sources": ["pkgs/outbox-shared-ts", "pkgs/sql-client-root-shared-ts"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Two workers share one in-memory database. One consumer writes to that database and one calls out, and both are given three attempts instead of eight.",
+      "networks": [],
+      "actions": [
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "placeOrder",
+        "runRound",
+        "sendAgain",
+        "statementFails"
+      ],
+      "faults": [
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "sendAgain",
+        "statementFails"
+      ],
+      "invariants": [
+        "outbox.a-bad-event-stops-nobody",
+        "outbox.a-failed-attempt-leaves-nothing",
+        "outbox.a-pass-fails-only-because-of-a-fault",
+        "outbox.an-effect-happens-once",
+        "outbox.an-event-goes-with-its-transaction",
+        "outbox.every-event-is-delivered",
+        "outbox.nothing-runs-before-it-is-due",
+        "outbox.older-deliveries-run-first"
+      ]
+    },
+    "storage/schema": {
+      "title": "Schema changes: servers of several versions start on one database",
+      "domain": "persistence",
+      "system": "storage/schema",
+      "sources": [
+        "pkgs/db-schema-root-shared-ts",
+        "pkgs/db-schema-postgres-shared-ts",
+        "pkgs/db-schema-sqlite-shared-ts",
+        "pkgs/db-schema-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "PostgreSQL is an in-memory server with one session per connection. It builds an index in one step, so other servers never see one that is still being built.",
+      "networks": [],
+      "actions": [
+        "commitAnswerIsLost",
+        "databaseRestarts",
+        "indexBuildIsInterrupted",
+        "read",
+        "serverCrashes",
+        "serverStarts",
+        "write"
+      ],
+      "faults": [
+        "commitAnswerIsLost",
+        "databaseRestarts",
+        "indexBuildIsInterrupted",
+        "serverCrashes"
+      ],
+      "invariants": [
+        "schema.a-completed-start-has-what-it-declares",
+        "schema.a-second-start-changes-nothing",
+        "schema.an-interrupted-start-can-be-finished",
+        "schema.earlier-rows-get-the-declared-value",
+        "schema.live-versions-keep-working",
+        "schema.nothing-that-works-is-removed",
+        "schema.rows-survive-every-start",
+        "schema.servers-can-start-at-once"
+      ]
+    },
+    "storage/transactions": {
+      "title": "Transactions: several servers on one database",
+      "domain": "persistence",
+      "system": "storage/transactions",
+      "sources": [
+        "pkgs/sql-client-root-shared-ts",
+        "pkgs/sql-client-postgres-shared-ts",
+        "pkgs/sql-client-postgres-server-ts",
+        "pkgs/sql-client-sqlite-root-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "PostgreSQL is an in-memory server that speaks the real protocol to the real driver, with one session per connection; its lock granularity is coarser than the real one. Connection and query timeouts are left out because the driver measures them in real time.",
+      "networks": [],
+      "actions": [
+        "abandon",
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "deposit",
+        "readPlainly",
+        "readSnapshot",
+        "reserve",
+        "sendAgain",
+        "statementFails",
+        "transfer"
+      ],
+      "faults": [
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "sendAgain",
+        "statementFails"
+      ],
+      "invariants": [
+        "transactions.a-failure-blocks-nothing",
+        "transactions.a-refusal-has-a-known-reason",
+        "transactions.a-rule-over-several-rows-holds",
+        "transactions.acknowledged-work-is-kept",
+        "transactions.apply-completely-or-not-at-all",
+        "transactions.readers-see-one-committed-state",
+        "transactions.refused-work-leaves-nothing",
+        "transactions.work-is-applied-once"
+      ]
+    }
+  },
+  "invariants": {
+    "indexes.a-finished-run-serves-every-declared-lookup": {
+      "contract": "When a run leaves nothing undone, every lookup that it declares has a working index.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every run that finished everything",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the lookup without a working index",
+      "basis": "specs/db-indexes/execution.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.a-report-says-what-happened": {
+      "contract": "A run reports a change as completed only when the database shows it.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every completed action of every run",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the action that did not happen",
+      "basis": "specs/db-indexes/execution.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.a-run-fails-only-because-of-a-fault": {
+      "contract": "A run whose connection stays open ends with a report, also when another run is at work.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every run whose connection stayed open",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the error of the run",
+      "basis": "specs/db-indexes/execution.feature",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "indexes.a-run-keeps-its-build-limit": {
+      "contract": "One run builds at most as many indexes as its settings allow.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every run",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the number of builds and the limit",
+      "basis": "specs/db-indexes/budgets.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.a-second-run-changes-nothing": {
+      "contract": "A run after a finished run changes no index.",
+      "domain": "persistence",
+      "guarantee": "quiescent",
+      "scope": "the run after recovery",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "that the indexes changed again",
+      "basis": "specs/db-indexes/execution.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.an-interrupted-run-can-be-finished": {
+      "contract": "After an interruption at any statement, later runs finish the work once the lease has expired.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the last declared lookups",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "that work is left",
+      "basis": "specs/db-indexes/persisted-interruption.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.only-long-unused-indexes-are-removed": {
+      "contract": "A working index is removed only after a full day in which it was neither declared nor used.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every working index of the reconciler",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the lookup that lost its index",
+      "basis": "specs/db-indexes/retirement.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "indexes.protected-indexes-stay": {
+      "contract": "A run never changes a unique index or an index that the schema declares, whatever its name is.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every index that the reconciler does not own",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the index that is gone or changed",
+      "basis": "specs/db-indexes/ownership.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.a-bad-event-stops-nobody": {
+      "contract": "An event that always fails for one consumer keeps no other delivery from running.",
+      "domain": "persistence",
+      "guarantee": "eventual",
+      "scope": "scenarios with an event that always fails",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the event that was never delivered",
+      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.a-failed-attempt-leaves-nothing": {
+      "contract": "An attempt that fails leaves none of its writes behind.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "consumers that write and then fail",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the event whose failed attempt was counted",
+      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.a-pass-fails-only-because-of-a-fault": {
+      "contract": "While the database can be reached, a pass ends without an error, also when a consumer fails.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every pass on a working connection",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error of the pass",
+      "basis": "pkgs/outbox-harness-ts/tests/consumer-failure.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "outbox.an-effect-happens-once": {
+      "contract": "What a consumer writes in the transaction of its delivery is there once per event, however often workers crash or take over.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "effects in the same database",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the event and how often it was counted",
+      "basis": "pkgs/outbox-harness-ts/tests/delivery-fencing.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.an-event-goes-with-its-transaction": {
+      "contract": "An event is stored exactly when the transaction that sent it was committed, and an event that was rolled back never runs.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every event that anybody sent",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the event and what is stored of it",
+      "basis": "pkgs/outbox-harness-ts/tests/outbox.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.every-event-is-delivered": {
+      "contract": "Every committed event reaches every consumer once the faults are over and leases have expired.",
+      "domain": "persistence",
+      "guarantee": "eventual",
+      "scope": "every committed event",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the event that was never delivered",
+      "basis": "pkgs/outbox-harness-ts/tests/delivery-lease.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.nothing-runs-before-it-is-due": {
+      "contract": "A consumer never sees an event before the time it is due.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every event",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the event and how early it ran",
+      "basis": "pkgs/outbox-harness-ts/tests/delivery-fencing.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "outbox.older-deliveries-run-first": {
+      "contract": "One pass runs its deliveries in the order in which they became due.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "events that never failed, within one pass",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the two events in the wrong order",
+      "basis": "pkgs/outbox-harness-ts/tests/claim-order.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.a-completed-start-has-what-it-declares": {
+      "contract": "A server that started without an error finds every table, column and working index that its version declares, now and later.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every completed start",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the missing column or index",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.a-second-start-changes-nothing": {
+      "contract": "Starting a version that is already in place changes nothing.",
+      "domain": "persistence",
+      "guarantee": "quiescent",
+      "scope": "the newest version",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the version that changed the schema again",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.an-interrupted-start-can-be-finished": {
+      "contract": "After a crash at any statement, starting the same version again completes it.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the newest version that was started",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the version that cannot be completed",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.earlier-rows-get-the-declared-value": {
+      "contract": "When a version adds a column with a value for earlier rows, the column never appears without that value in the rows that were already there.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "rows acknowledged before the column was added",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the row without a value",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.live-versions-keep-working": {
+      "contract": "Every version that has started can write and read its own columns, whatever other versions start next to it.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "reads and writes of every completed version",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error that the version got",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.nothing-that-works-is-removed": {
+      "contract": "No start removes or changes a column, or drops a working index, that was there before.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every column and every valid index",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "what is gone",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.rows-survive-every-start": {
+      "contract": "Every acknowledged row keeps its values while servers of any version start, stop and crash.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every acknowledged row",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the row and the value it lost",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "schema.servers-can-start-at-once": {
+      "contract": "A start fails only because of a fault or because the database is ahead of its version, not because another server starts at the same moment.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every start whose connection stayed open",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error of the start",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "transactions.a-failure-blocks-nothing": {
+      "contract": "After the last fault every request is answered, and every server can commit again.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every server",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the requests without an answer",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.a-refusal-has-a-known-reason": {
+      "contract": "While the database can be reached, work fails only because of its own decision, a rule of the schema, a conflict or a storage error.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every failed request on a working connection",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error that the caller got",
+      "basis": "pkgs/sql-client-root-shared-ts/src/interface.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "transactions.a-rule-over-several-rows-holds": {
+      "contract": "A rule that one transaction checks over several rows holds, although other servers change those rows at the same time.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the joint accounts",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the total of the joint accounts",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.acknowledged-work-is-kept": {
+      "contract": "Work that was acknowledged, or that somebody has read, is in every later read, also after a restart.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every acknowledged or observed entry",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the entry that is gone",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.apply-completely-or-not-at-all": {
+      "contract": "The statements of a transaction take effect together or not at all.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every committed state of the database",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "an account whose balance is not the sum of its entries",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.readers-see-one-committed-state": {
+      "contract": "A read-only transaction sees one committed state: never half of a transaction and never work that was not committed.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every read by a server",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "what the reader saw",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.refused-work-leaves-nothing": {
+      "contract": "Work that was refused changes nothing, then or later: not even with the next transaction of the same connection.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every work whose last answer was a refusal",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the entry of the refused work",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "transactions.work-is-applied-once": {
+      "contract": "Work is applied once, however often the client retried a conflict and however often a repeatable request was sent.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every work",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the work with several entries",
+      "basis": "pkgs/sql-client-root-shared-ts/tests/conflict-retry.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "commitAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to PostgreSQL, after the commit",
+      "level": "harsh",
+      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT."
+    },
+    {
+      "action": "commitAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "worker to PostgreSQL, after the commit",
+      "level": "harsh",
+      "contract": "A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT."
+    },
+    {
+      "action": "commitIsRefused",
+      "fault": "transaction-failure",
+      "boundary": "PostgreSQL, at the commit",
+      "level": "ordinary",
+      "contract": "PostgreSQL can refuse any SERIALIZABLE transaction at COMMIT with SQLSTATE 40001 and expects the client to repeat it."
+    },
+    {
+      "action": "connectionBreaks",
+      "fault": "disconnect",
+      "boundary": "server to PostgreSQL, at any statement",
+      "level": "harsh",
+      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back."
+    },
+    {
+      "action": "connectionBreaks",
+      "fault": "disconnect",
+      "boundary": "worker to PostgreSQL, at any statement",
+      "level": "harsh",
+      "contract": "A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back."
+    },
+    {
+      "action": "databaseRestarts",
+      "fault": "process-restart",
+      "boundary": "the database process",
+      "level": "harsh",
+      "contract": "After a crash PostgreSQL recovers what was committed and starts its usage statistics again from zero."
+    },
+    {
+      "action": "databaseRestarts",
+      "fault": "process-restart",
+      "boundary": "the database process, or the app on the device",
+      "level": "harsh",
+      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again."
+    },
+    {
+      "action": "indexBuildIsInterrupted",
+      "fault": "partial-completion",
+      "boundary": "PostgreSQL, while it builds an index beside running writes",
+      "level": "harsh",
+      "contract": "PostgreSQL leaves an invalid index behind when a concurrent index build is cancelled or fails."
+    },
+    {
+      "action": "sendAgain",
+      "fault": "retry",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat."
+    },
+    {
+      "action": "sendAgain",
+      "fault": "retry",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A device repeats a request whose answer it did not get, so the same event can be sent twice."
+    },
+    {
+      "action": "serverCrashes",
+      "fault": "process-restart",
+      "boundary": "the server that changes the indexes, at any statement",
+      "level": "harsh",
+      "contract": "A process can be stopped after any statement; what PostgreSQL committed until then stays, and the lease of the process stays until it expires."
+    },
+    {
+      "action": "serverCrashes",
+      "fault": "process-restart",
+      "boundary": "the server that changes the schema, at any statement",
+      "level": "harsh",
+      "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back."
+    },
+    {
+      "action": "statementFails",
+      "fault": "persistence-failure",
+      "boundary": "SQLite to the storage of the device",
+      "level": "harsh",
+      "contract": "SQLite reports SQLITE_IOERR when the storage of the device fails; the transaction can then be rolled back."
+    }
+  ],
+  "regressions": {
+    "dropped-working-index": {
+      "target": "storage/schema",
+      "invariant": "schema.nothing-that-works-is-removed",
+      "replays": "a53239637028e140",
+      "minimumSteps": 4
+    },
+    "skipped-broken-index": {
+      "target": "storage/schema",
+      "invariant": "schema.a-completed-start-has-what-it-declares",
+      "replays": "be372f5eaf5ad38a",
+      "minimumSteps": 2
+    }
+  }
+}

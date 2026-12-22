@@ -13,9 +13,11 @@
   },
   "dependencies": {
     "@libs/scenario-catalog-harness-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/fs-server-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -25,6 +27,5 @@
     "typescript": "catalog:"
   },
   "category": "harness",
-  "gameRegistry": true,
   "language": "typescript"
 }

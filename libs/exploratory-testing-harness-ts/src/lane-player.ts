@@ -1,6 +1,6 @@
 // @io-wall-ok process platform
 import { test } from 'bun:test';
-import { scenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { refuseOutsideNetwork } from '@libs/scenario-player-harness-ts/outside-network';
 import { playerRequest } from '@libs/scenario-player-harness-ts/player-process';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
@@ -13,7 +13,7 @@ import { exploreLane } from './exploration-lane';
 import { readJsonFile, writeJsonFile } from './json-files';
 
 const NO_TIMEOUT = 0x7fffffff;
-const BEAT_EVERY_MS = 1_000;
+const TURN_EVERY_MS = 1_000;
 
 function eventLoopTurn(): Promise<void> {
   return new Promise((resolve) => {
@@ -26,23 +26,25 @@ function heart(path: string) {
     at: 0,
     batch: null,
   };
-  const pulse = (): boolean => {
-    const now = wallClock.now();
-    if (now - beat.at < BEAT_EVERY_MS) return false;
+  const turned = { at: 0 };
+  const pulse = (now: number): void => {
     beat.at = now;
     writeJsonFile(path, beat);
-    return true;
   };
   return {
     started: (batch: PlannedBatch): void => {
       beat.batch = batch;
-      beat.at = 0;
-      pulse();
+      pulse(wallClock.now());
     },
     felt: (target: ScenarioTarget): ScenarioTarget => ({
       ...target,
       play: async (...args) => {
-        if (pulse()) await eventLoopTurn();
+        const now = wallClock.now();
+        if (now - turned.at >= TURN_EVERY_MS) {
+          turned.at = now;
+          pulse(now);
+          await eventLoopTurn();
+        }
         return target.play(...args);
       },
     }),
@@ -56,13 +58,13 @@ async function explore(request: LaneRequest): Promise<void> {
   });
   const input = readExplorationInput(readJsonFile(request.input));
   const { started, felt } = heart(request.beat);
-  const targets = (await scenarioGroup(request.group).load())
+  const targets = (await loadTargets(request.group))
     .filter(({ id }) => selected(id, request.only))
     .map(felt);
   const report = await exploreLane(
     {
       lane: request.lane,
-      group: request.group,
+      group: request.group.name,
       targets,
       candidates: request.rechecks ? input.candidates : [],
       input: { ...input, minutes: request.minutes },

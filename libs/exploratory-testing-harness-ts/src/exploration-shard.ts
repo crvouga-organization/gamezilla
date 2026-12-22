@@ -43,6 +43,7 @@ const SILENT_LIMIT_MS = 3 * MINUTE_MS;
 const STOP_GRACE_MS = 2 * MINUTE_MS;
 const LAST_ROUND_MS = 2 * MINUTE_MS;
 const MAX_ROUNDS = 6;
+const ENDED_BY_REQUEST = 143;
 
 type Watch = {
   readonly startedAt: number;
@@ -123,20 +124,22 @@ function saveSoFar(
   save(shardReport(plan, watch, now, [...watch.ended, ...unfinished]));
 }
 
-function endedReport(args: {
+type LaneEnd = {
   readonly start: LaneStart;
   readonly lane: RunningLane;
   readonly code: number;
   readonly hung: boolean;
+  readonly stopRequested: boolean;
   readonly startedAt: number;
   readonly now: number;
-}): LaneReport {
+};
+
+function endedReport(args: LaneEnd): LaneReport {
   const { start, lane, code, hung } = args;
   const last = lane.report();
   const complete = last !== null && last.end !== 'running' && code === 0;
   if (complete && !hung) return last;
-  const what = hung ? 'stopped responding' : `exited with code ${String(code)}`;
-  return {
+  const common = {
     lane: start.lane,
     group: start.group,
     seed: '',
@@ -148,6 +151,12 @@ function endedReport(args: {
     recurrences: {},
     ...last,
     endedAt: new Date(args.now).toISOString(),
+  };
+  if (args.stopRequested && !hung && code === ENDED_BY_REQUEST)
+    return { ...common, end: 'stopped', problem: null };
+  const what = hung ? 'stopped responding' : `exited with code ${String(code)}`;
+  return {
+    ...common,
     end: hung ? 'hung' : 'crashed',
     problem: `the lane ${what} while running ${lane.doing()}`,
   };
@@ -184,7 +193,15 @@ async function runStint(
     watch.running.delete(start.lane);
     const hung = watch.hung.has(start.lane);
     watch.ended.push(
-      endedReport({ start, lane, code, hung, startedAt, now: clock.now() })
+      endedReport({
+        start,
+        lane,
+        code,
+        hung,
+        stopRequested: watch.stoppedAt !== null,
+        startedAt,
+        now: clock.now(),
+      })
     );
   }
   return firstRound + MAX_ROUNDS;

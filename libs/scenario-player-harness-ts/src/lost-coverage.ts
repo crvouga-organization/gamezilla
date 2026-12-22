@@ -1,43 +1,39 @@
 import {
   committedRetirements,
-  PARTICIPATION_FILE,
   RETIREMENTS_FILE,
 } from '@libs/scenario-catalog-harness-ts/catalog-decisions';
-import { committedCatalog } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { committedCatalogs } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import type { EarlierCatalog } from '@libs/scenario-catalog-harness-ts/catalog-format';
+import { readEarlierCatalog } from '@libs/scenario-catalog-harness-ts/catalog-format';
 import type { Retirement } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
 import { coverageLosses } from '@libs/scenario-catalog-harness-ts/coverage-ratchet';
-import type { GroupCatalog } from '@libs/scenario-catalog-harness-ts/group-catalog';
-import { readEarlierCatalog } from '@libs/scenario-catalog-harness-ts/group-catalog';
-import { SCENARIO_GROUPS } from '@libs/scenario-catalog-harness-ts/scenario-groups';
+import { filesBefore } from './checkout';
+
+const CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
 
 export type CoverageNow = {
-  readonly catalogs: readonly GroupCatalog[];
+  readonly catalogs: readonly EarlierCatalog[];
   readonly retirements: readonly Retirement[];
 };
 
-const NO_CATALOGS: ReadonlySet<string> = new Set([
-  PARTICIPATION_FILE,
-  RETIREMENTS_FILE,
-]);
+export function catalogsBefore(revision: string): readonly EarlierCatalog[] {
+  return Object.values(filesBefore(revision, CATALOG)).map((text) =>
+    readEarlierCatalog(JSON.parse(text))
+  );
+}
 
 export function committedCoverage(): CoverageNow {
   return {
-    catalogs: SCENARIO_GROUPS.flatMap((group) => committedCatalog(group) ?? []),
+    catalogs: committedCatalogs().map(readEarlierCatalog),
     retirements: committedRetirements(),
   };
 }
 
 export function lostCoverage(
-  before: Readonly<Record<string, string>>,
+  before: readonly EarlierCatalog[],
   { catalogs, retirements }: CoverageNow
 ): readonly string[] {
-  return coverageLosses(
-    Object.entries(before)
-      .filter(([path]) => !NO_CATALOGS.has(path))
-      .map(([, text]) => readEarlierCatalog(JSON.parse(text))),
-    catalogs,
-    retirements
-  );
+  return coverageLosses(before, catalogs, retirements);
 }
 
 export function lostCoverageReport(lost: readonly string[]): string {

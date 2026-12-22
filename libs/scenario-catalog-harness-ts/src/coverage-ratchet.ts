@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import type { CoveredByGroup } from './group-catalog';
+import type { EarlierCatalog } from './catalog-format';
 
 const RETIREMENTS = z.array(
   z.object({
@@ -15,7 +15,7 @@ export function readRetirements(value: unknown): readonly Retirement[] {
   return RETIREMENTS.parse(value);
 }
 
-type CoveredTarget = CoveredByGroup['targets'][string];
+type CoveredTarget = EarlierCatalog['targets'][string];
 
 function claimsAt(
   id: string,
@@ -50,7 +50,7 @@ function coverageClaims({
   targets,
   invariants,
   regressions,
-}: CoveredByGroup): readonly string[] {
+}: EarlierCatalog): readonly string[] {
   return [
     ...Object.entries(targets).flatMap(([id, target]) => [
       `target ${id}`,
@@ -79,8 +79,8 @@ function covers({ retired }: Retirement, claim: string): boolean {
 }
 
 export function coverageLosses(
-  before: readonly CoveredByGroup[],
-  after: readonly CoveredByGroup[],
+  before: readonly EarlierCatalog[],
+  after: readonly EarlierCatalog[],
   retirements: readonly Retirement[]
 ): readonly string[] {
   const kept = new Set(after.flatMap(coverageClaims));

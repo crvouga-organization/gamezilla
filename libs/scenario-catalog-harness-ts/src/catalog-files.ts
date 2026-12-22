@@ -1,34 +1,34 @@
 // @io-wall-ok filesystem
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readRegressionCorpus } from '@pkgs/regression-testing-harness-ts/regression-corpus-files';
-import type { GroupCatalog } from './group-catalog';
-import { groupCatalog, readGroupCatalog } from './group-catalog';
+import {
+  CATALOG_FILE,
+  recordedCatalog,
+} from '@pkgs/regression-testing-harness-ts/catalog-file';
+import type { ScenarioCatalog } from '@pkgs/regression-testing-harness-ts/scenario-catalog';
+import { readCatalog } from './catalog-format';
 import type { ScenarioGroup } from './scenario-groups';
 import { SCENARIO_GROUPS } from './scenario-groups';
 
 export const REPOSITORY = join(import.meta.dir, '../../..');
-export const CATALOG_HOME = 'libs/scenario-catalog-harness-ts/catalog';
 
-export function regressionsHome(group: ScenarioGroup): string {
-  return join(REPOSITORY, group.home, 'regressions');
+export function catalogPath({ home }: ScenarioGroup): string {
+  return `${home}/${CATALOG_FILE}`;
 }
 
-export async function currentCatalog(
-  group: ScenarioGroup
-): Promise<GroupCatalog> {
-  return groupCatalog(
-    group.name,
-    await group.load(),
-    readRegressionCorpus(regressionsHome(group))
-  );
+export function regressionsHome({ home }: ScenarioGroup): string {
+  return join(REPOSITORY, home, 'regressions');
 }
 
-export function committedCatalog({ name }: ScenarioGroup): GroupCatalog | null {
-  const path = join(REPOSITORY, CATALOG_HOME, `${name}.json`);
-  return existsSync(path)
-    ? readGroupCatalog(JSON.parse(readFileSync(path, 'utf8')))
-    : null;
+export function committedCatalog({
+  home,
+}: ScenarioGroup): ScenarioCatalog | null {
+  const recorded = recordedCatalog(join(REPOSITORY, home));
+  return recorded === null ? null : readCatalog(recorded);
+}
+
+export function committedCatalogs(): readonly ScenarioCatalog[] {
+  return SCENARIO_GROUPS.flatMap((group) => committedCatalog(group) ?? []);
 }
 
 export function committedGroupOf(targetId: string): ScenarioGroup | null {
@@ -39,9 +39,12 @@ export function committedGroupOf(targetId: string): ScenarioGroup | null {
   );
 }
 
-export function writeCatalog(catalog: GroupCatalog): void {
+export function writeCatalog(
+  group: ScenarioGroup,
+  catalog: ScenarioCatalog
+): void {
   writeFileSync(
-    join(REPOSITORY, CATALOG_HOME, `${catalog.group}.json`),
+    join(REPOSITORY, catalogPath(group)),
     `${JSON.stringify(catalog, null, 2)}\n`
   );
 }
