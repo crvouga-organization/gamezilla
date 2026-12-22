@@ -1,3 +1,4 @@
+import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
@@ -92,9 +93,9 @@ export const STORY_LOAD_ARGS = {
 
 function storyLoad(reading: boolean): CatalogueLoad {
   const [ready, setReady] = createSignal(true);
-  // The connection drops once the loader is open.
-  const drop = setTimeout(() => setReady(false), 50);
-  onCleanup(() => clearTimeout(drop));
+  const timers = useTimers();
+  const drop = timers.setTimeout(() => setReady(false), 50);
+  onCleanup(() => timers.clearTimeout(drop));
   return {
     decision: () => ({ allowed: true, policyVersion: 'story' }),
     online: () => true,
@@ -118,7 +119,6 @@ function storyLoad(reading: boolean): CatalogueLoad {
   };
 }
 
-/** The loader itself: still reading its load, or open while its status reconnects. */
 export function StoryCatalogueLoader(props: {
   readonly load: 'reading' | 'reconnecting';
 }): JSX.Element {

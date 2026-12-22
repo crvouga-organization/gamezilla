@@ -5,11 +5,13 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentAttemptScreen } from './content-attempt-screen';
 import {
   attemptIdOf,
+  playedPuzzles,
+  savedPosition,
+} from './content-story-attempts.example';
+import {
   countingLibrary,
   draftCopy,
   draftDocument,
-  playedPuzzles,
-  savedPosition,
   shippedEdition,
 } from './content-story-counting.example';
 import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
@@ -17,9 +19,9 @@ import { StoryPuzzleGame, type StoryWrite } from './content-story-game.example';
 type PlayStoryProps = {
   readonly attemptId: string;
   readonly play: AttemptLibrary;
-  readonly place?: ContentPlace;
-  readonly content?: ReturnType<typeof countingLibrary>;
-  readonly write?: StoryWrite;
+  readonly place?: ContentPlace | undefined;
+  readonly content?: ReturnType<typeof countingLibrary> | undefined;
+  readonly write?: StoryWrite | undefined;
   readonly onOpen: (subject: unknown) => void;
 };
 
@@ -47,8 +49,21 @@ const meta = {
   id: 'screens-puzzle-packs-play',
   title: 'Screens/Space/Puzzle packs/Play',
   component: ContentAttemptScreen,
-  render: (args) => <PlayStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <PlayStory
+      attemptId={args.attemptId}
+      play={args.play}
+      place={args.place}
+      content={args.content}
+      write={args.write}
+      onOpen={args.onOpen}
+    />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: {
     attemptId: attemptIdOf(FIVE),
     play: playedPuzzles([{ source: FIVE, pack: PACK, counts: [0, 2] }]),
@@ -100,7 +115,10 @@ export const PackFinished: Story = {
 
 /** The confirm was closed while the new attempt was saving: it waits under the board. */
 export const RestartedWhileAway: Story = {
-  args: { write: () => new Promise((saved) => setTimeout(saved, 1500)) },
+  args: {
+    write: (_name, _args, _update, timers) =>
+      new Promise((saved) => timers.setTimeout(() => saved(undefined), 1500)),
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('content-restart'));

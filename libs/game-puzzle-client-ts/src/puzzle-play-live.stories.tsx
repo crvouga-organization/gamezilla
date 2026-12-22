@@ -9,7 +9,9 @@ import {
 
 type PlayStoryProps = {
   readonly role: 'host' | 'guest';
-  readonly state?: Parameters<typeof StoryPuzzleTraining>[0]['state'];
+  readonly state?:
+    | Parameters<typeof StoryPuzzleTraining>[0]['state']
+    | undefined;
 };
 
 function PlayStory(props: PlayStoryProps) {
@@ -28,11 +30,16 @@ const meta = {
   id: 'screens-puzzles-in-a-space',
   title: 'Screens/Space/Puzzles/In a space',
   component: PuzzlePlayScreen,
-  render: (args) => <PlayStory {...args} />,
+  render: (args) => <PlayStory role={args.role} state={args.state} />,
   parameters: {
     appRouter: true,
     appViewport: true,
     controls: { disable: true },
+    storyRoute: {
+      pathname: '/chess/puzzle/story-puzzle',
+      tab: false,
+      spaceBody: false,
+    },
   },
   args: { role: 'host' },
 } satisfies Meta<PlayStoryProps>;

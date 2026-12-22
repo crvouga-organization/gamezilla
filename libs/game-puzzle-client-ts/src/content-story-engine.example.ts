@@ -1,3 +1,4 @@
+import type { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
@@ -14,7 +15,6 @@ export const DAY_MS = 86_400_000;
 
 type Row = Record<string, unknown>;
 
-/** What a query finds on the device: its rows, or null while it is read. */
 export type StoryTables = Readonly<
   Record<string, (values: readonly unknown[]) => readonly Row[] | null>
 >;
@@ -50,7 +50,6 @@ const nothing = {
   subscribe: () => () => undefined,
 };
 
-/** A device that already holds `tables`, and answers every other read empty. */
 export function storyEngine(options: StoryEngineOptions = {}): SyncEngine {
   const status = {
     ...INITIAL_SYNC_STATUS,
@@ -103,10 +102,48 @@ export function storyEngine(options: StoryEngineOptions = {}): SyncEngine {
   return engine;
 }
 
-/** The device's own account, with the session that proves it. */
 export function storyAccount() {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   store.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, STORY_ME);
   store.setValue(SESSION_TOKEN_KEY, 'story-session');
   return store;
+}
+
+function outsideTheStory(): Promise<never> {
+  return Promise.reject(new Error('Identity changes are outside the story'));
+}
+
+type AuthClientPort = Parameters<typeof AuthClientProvider>[0]['port'];
+
+export function storyAuth(): AuthClientPort {
+  const snapshot = {
+    isHydrated: true,
+    error: null,
+    session: {
+      externalUserId: STORY_ME,
+      accountId: STORY_ME,
+      email: null,
+      expiresAt: null,
+      authenticatedAt: null,
+    },
+  };
+  return {
+    provider: 'story',
+    session: {
+      getSnapshot: () => snapshot,
+      subscribe: () => () => undefined,
+      refresh: () => Promise.resolve(),
+    },
+    signIn: outsideTheStory,
+    requestEmailLink: outsideTheStory,
+    signInWithEmailLink: outsideTheStory,
+    signOut: outsideTheStory,
+    signOutEverywhere: outsideTheStory,
+    listIdentities: outsideTheStory,
+    prepareLink: outsideTheStory,
+    linkProvider: outsideTheStory,
+    unlinkProvider: outsideTheStory,
+    createSeparateAccount: outsideTheStory,
+    getFreshToken: () => Promise.resolve(null),
+  };
 }

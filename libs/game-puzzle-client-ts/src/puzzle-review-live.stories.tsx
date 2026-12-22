@@ -16,11 +16,10 @@ import {
 
 type ReviewStoryProps = {
   readonly solveIdx: number;
-  readonly kv?: Kv;
-  readonly tables?: StoryTables;
+  readonly kv?: Kv | undefined;
+  readonly tables?: StoryTables | undefined;
 };
 
-/** The analysis board of the game, reduced to finishing the exercise. */
 function StoryStudy(props: GameStudyProps) {
   return (
     <Section purpose="actions">
@@ -64,8 +63,14 @@ const meta = {
   id: 'screens-puzzles-review-session',
   title: 'Screens/Space/Puzzles/Review session',
   component: PuzzleReviewScreen,
-  render: (args) => <ReviewStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <ReviewStory solveIdx={args.solveIdx} kv={args.kv} tables={args.tables} />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { solveIdx: 1 },
 } satisfies Meta<ReviewStoryProps>;
 export default meta;
@@ -93,6 +98,7 @@ export const PracticeNotSaved: Story = {
   args: { kv: brokenKv() },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await canvas.findByRole('button', { name: 'Retry bookmark change' });
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Practice again' })
     );

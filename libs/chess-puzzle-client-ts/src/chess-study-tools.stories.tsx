@@ -10,7 +10,7 @@ import {
   studyKv,
   studyPage,
   unreadableStudyKv,
-} from './chess-study.example';
+} from './chess-saved-preferences.example';
 import { StudyTools } from './study-tools';
 
 const EN_PASSANT =
@@ -39,7 +39,7 @@ const meta = {
   title: 'Screens/Space/Boards/Chess/Study tools',
   component: StudyTools,
   decorators: [withScreenFrame, withChessPuzzleBoardContext],
-  render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} position={START} />,
+  render: () => <StoryStudy kv={studyKv(STORY_REPERTOIRE)} fen={START} />,
   parameters: { appRouter: true, controls: { disable: true } },
 } satisfies Meta;
 export default meta;
@@ -47,7 +47,7 @@ type Story = StoryObj;
 
 /** Setting up a position: the pieces, whose turn it is, castling and en passant. */
 export const EditPosition: Story = {
-  render: () => <StoryStudy kv={studyKv()} position={EN_PASSANT} />,
+  render: () => <StoryStudy kv={studyKv()} fen={EN_PASSANT} />,
   play: async ({ canvasElement }) => {
     const { page, press } = studyPage(canvasElement);
     await press('Edit position');
@@ -121,7 +121,7 @@ export const ExportStudy: Story = {
 
 /** Pasted games to choose from before they join the study. */
 export const ChooseGames: Story = {
-  render: () => <StoryStudy kv={studyKv()} position={START} />,
+  render: () => <StoryStudy kv={studyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, paste, openLines } = studyPage(canvasElement);
     await openLines();
@@ -139,7 +139,7 @@ export const ChooseGames: Story = {
 
 /** A pasted Chess960 game opens as its own board, not as a saved line. */
 export const ImportChess960: Story = {
-  render: () => <StoryStudy kv={studyKv()} position={START} />,
+  render: () => <StoryStudy kv={studyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, paste, openLines } = studyPage(canvasElement);
     await openLines();
@@ -156,7 +156,7 @@ export const ImportChess960: Story = {
 
 /** The saved lines could not be read: nothing is replaced until a retry works. */
 export const LoadFailed: Story = {
-  render: () => <StoryStudy kv={unreadableStudyKv()} position={START} />,
+  render: () => <StoryStudy kv={unreadableStudyKv()} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page } = studyPage(canvasElement);
     await expect(
@@ -167,9 +167,7 @@ export const LoadFailed: Story = {
 
 /** A note the device could not keep: retry it, or leave without it. */
 export const SaveFailed: Story = {
-  render: () => (
-    <StoryStudy kv={fullStudyKv(STORY_REPERTOIRE)} position={START} />
-  ),
+  render: () => <StoryStudy kv={fullStudyKv(STORY_REPERTOIRE)} fen={START} />,
   play: async ({ canvasElement }) => {
     const { page, press, paste, openLines } = studyPage(canvasElement);
     await openLines();

@@ -16,7 +16,7 @@ import {
 type SprintStoryProps = {
   readonly mode: SprintMode;
   readonly tables: StoryTables;
-  readonly kv?: Kv;
+  readonly kv?: Kv | undefined;
   readonly onExit: () => void;
 };
 
@@ -38,8 +38,19 @@ const meta = {
   id: 'screens-puzzles-sprint',
   title: 'Screens/Space/Puzzles/Sprint',
   component: PuzzleSprint,
-  render: (args) => <SprintStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <SprintStory
+      mode={args.mode}
+      tables={args.tables}
+      kv={args.kv}
+      onExit={args.onExit}
+    />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { mode: 'timed', tables: trainingTables(), onExit: fn() },
 } satisfies Meta<SprintStoryProps>;
 export default meta;
@@ -83,33 +94,45 @@ export const StorageUnavailable: Story = {
 
 const [TRAP, NET, LAST_MOVE] = STORY_PUZZLES;
 
-const EARLIER_RUNS = trainingKv(
-  'timed',
-  [
-    {
-      hoursAgo: 2,
-      solved: 9,
-      wrong: 1,
-      skipped: 1,
-      elapsedMs: 60_000,
-      missed: [TRAP, NET],
-    },
-    {
-      hoursAgo: 26,
-      solved: 7,
-      wrong: 2,
-      skipped: 0,
-      elapsedMs: 60_000,
-      missed: [TRAP, NET],
-    },
-    { hoursAgo: 50, solved: 4, wrong: 1, skipped: 0, elapsedMs: 48_000 },
-  ],
-  9
-);
+const earlierRuns = () =>
+  trainingKv(
+    'timed',
+    [
+      {
+        hoursAgo: 2,
+        solved: 9,
+        wrong: 1,
+        skipped: 1,
+        elapsedMs: 60_000,
+        missed: [TRAP, NET],
+      },
+      {
+        hoursAgo: 26,
+        solved: 7,
+        wrong: 2,
+        skipped: 0,
+        elapsedMs: 60_000,
+        missed: [TRAP, NET],
+      },
+      { hoursAgo: 50, solved: 4, wrong: 1, skipped: 0, elapsedMs: 48_000 },
+    ],
+    9
+  );
+
+function renderEarlierRuns(args: SprintStoryProps) {
+  return (
+    <SprintStory
+      mode={args.mode}
+      tables={args.tables}
+      kv={earlierRuns()}
+      onExit={args.onExit}
+    />
+  );
+}
 
 /** Earlier sprints opened: recent bests, themes to practice, and each run. */
 export const RunHistory: Story = {
-  args: { kv: EARLIER_RUNS },
+  render: renderEarlierRuns,
   play: async ({ canvasElement }) => {
     await pageOf(canvasElement).press(/Run history/);
     const canvas = within(canvasElement);
@@ -161,13 +184,17 @@ export const ReviewMisses: Story = {
 
 /** The missed puzzles again, untimed: the results leave the score alone. */
 export const PracticeResults: Story = {
-  play: async (context) => {
-    await Results.play?.(context);
-    const page = pageOf(context.canvasElement);
-    await page.press('Retry missed puzzles');
+  render: renderEarlierRuns,
+  play: async ({ canvasElement }) => {
+    const page = pageOf(canvasElement);
+    await page.press(/Run history/);
+    const misses = await within(canvasElement).findAllByRole('button', {
+      name: /^Practice misses/,
+    });
+    for (const first of misses.slice(0, 1)) await userEvent.click(first);
     await page.press('End practice');
     await expect(
-      await within(context.canvasElement).findByText('Practice ended early')
+      await within(canvasElement).findByText('Practice ended early')
     ).toBeVisible();
   },
 };

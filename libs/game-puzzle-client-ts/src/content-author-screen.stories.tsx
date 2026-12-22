@@ -29,7 +29,6 @@ function textOf(args: unknown, key: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** Keeps each write as the device does: a new working copy of the draft. */
 const keepCopies: StoryWrite = (name, args, update) => {
   const inPack = name === 'createPuzzleFromPack';
   const id = textOf(args, inPack ? 'packDraftId' : 'draftId');
@@ -107,8 +106,19 @@ const meta = {
   id: 'screens-puzzle-packs-builder-session',
   title: 'Screens/Space/Puzzle packs/Builder session',
   component: ContentAuthorScreen,
-  render: (args) => <AuthorStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <AuthorStory
+      documentId={args.documentId}
+      content={args.content}
+      place={args.place}
+      onOpen={args.onOpen}
+    />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: {
     documentId: 'my-count',
     content: countingLibrary([], {

@@ -1,3 +1,6 @@
+import { AuthClientProvider } from '@libs/auth-client-ts/auth-client-provider';
+import { AuthModalsProviderCore } from '@libs/auth-client-ts/auth-modals-context';
+import { ConfigServiceProvider } from '@libs/auth-client-ts/config-service-context';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
@@ -14,9 +17,13 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
+import { LoggerProvider } from '@pkgs/logger-client-ts/solid';
+import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import { MutationClientContext } from '@pkgs/sync-engine-client-ts/mutation-client-context';
@@ -34,6 +41,7 @@ import {
 import {
   type StoryTables,
   storyAccount,
+  storyAuth,
   storyEngine,
 } from './content-story-engine.example';
 
@@ -42,11 +50,11 @@ type StoryLibrary = {
   readonly play: AttemptLibrary;
 };
 
-/** Answers a write: nothing for saved, or why it was refused. */
 export type StoryWrite = (
   name: string,
   args: unknown,
-  update: (change: (now: StoryLibrary) => Partial<StoryLibrary>) => void
+  update: (change: (now: StoryLibrary) => Partial<StoryLibrary>) => void,
+  timers: Timers
 ) => Promise<string | undefined> | string | undefined;
 
 export type StoryPuzzleGameProps = {
@@ -58,7 +66,6 @@ export type StoryPuzzleGameProps = {
   readonly client?: PuzzleContentClient | undefined;
   readonly kv?: Kv | undefined;
   readonly write?: StoryWrite | undefined;
-  /** More of what the device holds, or is still reading. */
   readonly tables?: StoryTables | undefined;
   readonly open?: ((subject: ContentSubject) => void) | undefined;
   readonly children: () => JSX.Element;
@@ -74,13 +81,14 @@ export const WRITE_REFUSED = 'The device could not save it. Try again.';
 
 function storyWrites(
   write: StoryWrite | undefined,
-  update: Parameters<StoryWrite>[2]
+  update: Parameters<StoryWrite>[2],
+  timers: Timers
 ): MutationClient {
   return {
     query: async () => [],
     drain: async () => undefined,
     mutate: async (mutation, args) => {
-      const refused = await write?.(mutation.name, args, update);
+      const refused = await write?.(mutation.name, args, update, timers);
       return refused === undefined
         ? { ok: true, mutationId: 'story-write' }
         : {
@@ -141,7 +149,6 @@ function PuzzleGameState(
   );
 }
 
-/** The device a story runs on: its account, what it holds, and its writes. */
 export function StoryDevice(props: {
   readonly tables: StoryTables;
   readonly kv?: Kv | undefined;
@@ -149,30 +156,44 @@ export function StoryDevice(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const engine = storyEngine({ tables: untrack(() => props.tables) });
+  const timers = useTimers();
   const writes =
-    untrack(() => props.writes) ?? storyWrites(undefined, () => undefined);
+    untrack(() => props.writes) ??
+    storyWrites(undefined, () => undefined, timers);
   let id = 0;
   return (
-    <ModerationProvider rules={shippedModerationRules()}>
-      <SyncEngineProvider value={engine}>
-        <SecureStorageStoreProvider value={storyAccount()}>
-          <KvProvider value={untrack(() => props.kv) ?? new KvImplInMemory()}>
-            <MutationClientContext value={writes}>
-              <IdProvider
-                createId={() => `story-id-${++id}`}
-                random={() => 0.5}
-              >
-                {props.children}
-              </IdProvider>
-            </MutationClientContext>
-          </KvProvider>
-        </SecureStorageStoreProvider>
-      </SyncEngineProvider>
-    </ModerationProvider>
+    <LoggerProvider value={createNoopLogger()}>
+      <ConfigServiceProvider value={{ getApiUrl: () => '' }}>
+        <AuthClientProvider port={storyAuth()}>
+          <ModerationProvider rules={shippedModerationRules()}>
+            <SyncEngineProvider value={engine}>
+              <SecureStorageStoreProvider value={storyAccount()}>
+                <KvProvider
+                  value={untrack(() => props.kv) ?? new KvImplInMemory()}
+                >
+                  <MutationClientContext value={writes}>
+                    <IdProvider
+                      createId={() => `story-id-${++id}`}
+                      random={() => 0.5}
+                    >
+                      <AuthModalsProviderCore
+                        signInModal={() => null}
+                        signOutModal={() => null}
+                      >
+                        {props.children}
+                      </AuthModalsProviderCore>
+                    </IdProvider>
+                  </MutationClientContext>
+                </KvProvider>
+              </SecureStorageStoreProvider>
+            </SyncEngineProvider>
+          </ModerationProvider>
+        </AuthClientProvider>
+      </ConfigServiceProvider>
+    </LoggerProvider>
   );
 }
 
-/** One screen of the counting game over what this device has saved. */
 export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
   const [library, setLibrary] = createSignal<StoryLibrary>(
     untrack(() => ({
@@ -180,9 +201,11 @@ export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
       play: props.play ?? NOTHING_PLAYED,
     }))
   );
+  const timers = useTimers();
   const writes = storyWrites(
     untrack(() => props.write),
-    (change) => setLibrary((now) => ({ ...now, ...change(now) }))
+    (change) => setLibrary((now) => ({ ...now, ...change(now) })),
+    timers
   );
   const tables: StoryTables = {
     ...untrack(() => props.tables),

@@ -16,7 +16,6 @@ import { STORY_ME, type StoryTables } from './content-story-engine.example';
 const SPACE = 'story-space';
 const HOST = '0d000000-0000-4000-8000-00000000000d';
 
-/** What this device knows of the space: who hosts it, or null while reading. */
 export function spaceTables(role: 'host' | 'guest' | 'unknown'): StoryTables {
   return {
     spaces: () =>
@@ -38,18 +37,26 @@ export function spaceTables(role: 'host' | 'guest' | 'unknown'): StoryTables {
 
 type SpaceRoom = SpaceOpenRoomEntry['room'];
 
-/** A value in the room that nobody changes while the story is open. */
 function still<T>(value: T) {
   return { read: () => value, watch: () => () => undefined };
 }
 
 type RoomState = ReturnType<SpaceRoom['state']['read']>;
 
-/** The parts of a room the screens read; the rest of the client is not drawn. */
 type RoomSurface = Pick<
   SpaceRoom,
   'state' | 'status' | 'history' | 'roster' | 'command'
 >;
+
+function isRoom(value: RoomSurface): value is SpaceRoom {
+  return (
+    'state' in value &&
+    'status' in value &&
+    'history' in value &&
+    'roster' in value &&
+    'command' in value
+  );
+}
 
 function storyRoom(state: RoomState): SpaceRoom {
   const status = {
@@ -71,7 +78,8 @@ function storyRoom(state: RoomState): SpaceRoom {
       wait: async () => ({ kind: 'committed', entries: [], throughSeq: 0 }),
     }),
   };
-  return surface as SpaceRoom;
+  if (!isRoom(surface)) throw new Error('The story room lacks its surface');
+  return surface;
 }
 
 function OpenRoom(props: { readonly room: SpaceRoom }): JSX.Element {
@@ -87,10 +95,8 @@ function OpenRoom(props: { readonly room: SpaceRoom }): JSX.Element {
   return null;
 }
 
-/** The person is in a space, where the host may have a puzzle open. */
 export function StorySpace(props: {
   readonly watched?: WatchedContentAttempt | null | undefined;
-  /** Whatever else the space's room holds. */
   readonly state?: RoomState | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {

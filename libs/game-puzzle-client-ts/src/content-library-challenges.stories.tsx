@@ -8,25 +8,21 @@ import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentLibraryScreen } from './content-library-screen';
-import {
-  COUNTING,
-  playedPuzzles,
-  shippedEdition,
-} from './content-story-counting.example';
+import { playedPuzzles } from './content-story-attempts.example';
+import { COUNTING, shippedEdition } from './content-story-counting.example';
 import { NOTHING_PLAYED, StoryPuzzleGame } from './content-story-game.example';
 import { StorySpace, spaceTables } from './content-story-space.example';
 
 type ChallengeStoryProps = {
   readonly play: AttemptLibrary;
-  /** In a space the game's rules load first: how that goes. */
-  readonly rules?: () => Promise<void>;
+  readonly rules?: (() => Promise<void>) | undefined;
   readonly onOpen: (subject: unknown) => void;
 };
 
 function rulesLoading(prepare: () => Promise<void>) {
   const rules: GameRules = {
     id: COUNTING,
-    recognizes: () => false,
+    recognizes: (position) => /^\d+$/.test(position),
     initial: () => '0',
     play: () => null,
     replay: () => '0',
@@ -68,8 +64,14 @@ const meta = {
   id: 'screens-puzzle-packs-home-challenges',
   title: 'Screens/Space/Puzzle packs/Home challenges',
   component: ContentLibraryScreen,
-  render: (args) => <ChallengeStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <ChallengeStory play={args.play} rules={args.rules} onOpen={args.onOpen} />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: { play: NOTHING_PLAYED, onOpen: fn() },
 } satisfies Meta<ChallengeStoryProps>;
 export default meta;

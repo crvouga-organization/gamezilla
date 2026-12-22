@@ -5,6 +5,7 @@ import {
 } from '@libs/game-puzzle-shared-ts/play-attr';
 import { setupPuzzle } from '@libs/game-puzzle-shared-ts/puzzle-setup';
 import { GameScreenProvider } from '@libs/spaces-client-ts/use-game-screen';
+import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
@@ -24,6 +25,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { For, Show, untrack } from 'solid-js';
 import {
@@ -52,7 +54,6 @@ const SETUP = STORY_PLIES[0]?.before ?? '';
 
 type Move = { readonly label: string; readonly to: string };
 
-/** Every move the story boards allow: the mating line, and a mistake or two. */
 const MOVES: Readonly<Record<string, Readonly<Record<string, Move>>>> = {
   [SETUP]: { g7g6: { label: 'g6', to: STORY_LINE.start } },
   [STORY_LINE.start]: {
@@ -140,7 +141,6 @@ const PRESENTATION: GamePresentation<JSX.Element> = {
   },
 };
 
-/** The diagram, with its legal moves as commands under it. */
 function StoryMoveBoard(props: PuzzleBoardProps): JSX.Element {
   const moves = () =>
     props.mode === 'play' && props.interactive
@@ -154,7 +154,7 @@ function StoryMoveBoard(props: PuzzleBoardProps): JSX.Element {
         marks={props.marks}
       />
       <Show when={moves().length > 0}>
-        <Section purpose="actions">
+        <Section purpose="commands">
           <For each={moves()}>
             {([action, move]) => (
               <Action
@@ -203,7 +203,6 @@ const puzzleRow = (
   deleted_at: null,
 });
 
-/** Three puzzles from one game, each starting later in its mating line. */
 export const STORY_PUZZLES = [
   puzzleRow('trap', SETUP, 'g7g6 f3e5 g4d1 c4f7 e8e7 c3d5', [
     'mate',
@@ -219,7 +218,6 @@ export const STORY_PUZZLES = [
 const [TRAP] = STORY_PUZZLES;
 const FRIEND = '0e000000-0000-4000-8000-00000000000e';
 
-/** The host partway through the first puzzle, with two moves suggested. */
 export const STORY_HOST_SOLVING = {
   ...PuzzlePlayAttr.puzzleId(TRAP.id),
   ...PuzzlePlayAttr.driverIdentity('0d000000-0000-4000-8000-00000000000d'),
@@ -239,7 +237,6 @@ export const STORY_HOST_SOLVING = {
 
 export type StoryPuzzleRow = (typeof STORY_PUZZLES)[number];
 
-/** These puzzles, played and rated on this device a few days ago. */
 export function trainingTables(
   played: readonly StoryPuzzleRow[] = STORY_PUZZLES
 ): StoryTables {
@@ -265,7 +262,6 @@ export function trainingTables(
   };
 }
 
-/** The puzzle as a run plays it: the setup move made, the solver to move. */
 function sprintPuzzle(row: StoryPuzzleRow): SprintPuzzle {
   const line = row.moves.split(' ');
   const setup = setupPuzzle({ rules, puzzles }, row.fen, line);
@@ -303,7 +299,6 @@ const BEST = {
   survival: asKeyword('puzzles.training/survival-v1'),
 };
 
-/** A device that keeps earlier runs of this mode, newest first, and a best. */
 export function trainingKv(
   mode: SprintMode,
   runs: readonly StoredRun[],
@@ -326,13 +321,11 @@ export function trainingKv(
   return kv;
 }
 
-/** A device whose storage cannot be read or written. */
 export function brokenKv(): Kv {
   const fail = () => Promise.reject(new Error('Storage unavailable'));
   return { get: fail, put: fail, zap: fail, tx: fail };
 }
 
-/** A puzzle screen of this game, in a space the person hosts or visits. */
 export function StoryPuzzleTraining(props: {
   readonly tables?: StoryTables | undefined;
   readonly kv?: Kv | undefined;
@@ -345,26 +338,37 @@ export function StoryPuzzleTraining(props: {
     tables: { ...spaceTables(props.role ?? 'host'), ...props.tables },
     client: { ...CLIENT, ...props.client },
   }));
-  return (
-    <StoryDevice tables={options.tables} kv={props.kv}>
-      <TurnGamesProvider rules={GAMES} presentations={[PRESENTATION]}>
-        <PuzzleGameProvider gameId={GAME} client={options.client}>
-          <PuzzleFeedContext.Provider
-            value={{
-              config: () => DEFAULT_PUZZLE_FEED_CONFIG,
-              setConfig: () => undefined,
-              poolReady: () => true,
-              configReady: () => true,
-            }}
-          >
-            <StorySpace state={props.state}>
-              <GameScreenProvider game={GAME}>
-                {props.children()}
-              </GameScreenProvider>
-            </StorySpace>
-          </PuzzleFeedContext.Provider>
-        </PuzzleGameProvider>
-      </TurnGamesProvider>
-    </StoryDevice>
-  );
+  const Router = createRouter({
+    routes: [
+      {
+        path: '*',
+        component: () => (
+          <StoryDevice tables={options.tables} kv={props.kv}>
+            <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
+              <TurnGamesProvider rules={GAMES} presentations={[PRESENTATION]}>
+                <PuzzleGameProvider gameId={GAME} client={options.client}>
+                  <PuzzleFeedContext.Provider
+                    value={{
+                      config: () => DEFAULT_PUZZLE_FEED_CONFIG,
+                      setConfig: () => undefined,
+                      poolReady: () => true,
+                      configReady: () => true,
+                    }}
+                  >
+                    <StorySpace state={props.state}>
+                      <GameScreenProvider game={GAME}>
+                        {props.children()}
+                      </GameScreenProvider>
+                    </StorySpace>
+                  </PuzzleFeedContext.Provider>
+                </PuzzleGameProvider>
+              </TurnGamesProvider>
+            </ClipboardProvider>
+          </StoryDevice>
+        ),
+      },
+    ],
+    history: memoryHistory(),
+  });
+  return <Router>{(route) => route.children}</Router>;
 }

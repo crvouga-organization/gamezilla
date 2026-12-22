@@ -27,6 +27,35 @@ function HintButton(props: { hint: ContentAttemptHint }): JSX.Element {
   );
 }
 
+function ContentAttemptHistoryControls(props: {
+  writer: ReturnType<typeof useContentAttemptChange>;
+  progress: { canUndo: boolean; canRedo: boolean } | null;
+  locked: boolean;
+}): JSX.Element {
+  const { t } = useLingui();
+  const game = useContentGame();
+  return (
+    <Show when={game.content.history === 'snapshots'}>
+      <Action
+        purpose="alternative"
+        label={t`Undo`}
+        task="undo-move"
+        disabled={props.locked || !props.progress?.canUndo}
+        run={() => props.writer.execute({ kind: 'undo' })}
+        dataSet={{ testid: 'content-undo' }}
+      />
+      <Action
+        purpose="alternative"
+        label={t`Redo`}
+        task="redo-move"
+        disabled={props.locked || !props.progress?.canRedo}
+        run={() => props.writer.execute({ kind: 'redo' })}
+        dataSet={{ testid: 'content-redo' }}
+      />
+    </Show>
+  );
+}
+
 /**
  * The board's own commands: undo and redo of the attempt's moves, restart,
  * and the hint or, once solved, the step onward in its place.
@@ -48,24 +77,11 @@ export function ContentAttemptControls(props: {
   const locked = () => props.unreadable;
   return (
     <Section purpose="commands">
-      <Show when={game.content.history === 'snapshots'}>
-        <Action
-          purpose="alternative"
-          label={t`Undo`}
-          task="undo-move"
-          disabled={locked() || !props.progress?.canUndo}
-          run={() => props.writer.execute({ kind: 'undo' })}
-          dataSet={{ testid: 'content-undo' }}
-        />
-        <Action
-          purpose="alternative"
-          label={t`Redo`}
-          task="redo-move"
-          disabled={locked() || !props.progress?.canRedo}
-          run={() => props.writer.execute({ kind: 'redo' })}
-          dataSet={{ testid: 'content-redo' }}
-        />
-      </Show>
+      <ContentAttemptHistoryControls
+        writer={props.writer}
+        progress={props.progress}
+        locked={locked()}
+      />
       <Switch
         fallback={
           <Show when={props.hint}>

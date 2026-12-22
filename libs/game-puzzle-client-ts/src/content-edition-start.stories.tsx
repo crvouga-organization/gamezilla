@@ -2,9 +2,9 @@ import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ContentEditionScreen } from './content-edition-screen';
+import { playedPuzzles } from './content-story-attempts.example';
 import {
   countingLibrary,
-  playedPuzzles,
   published,
   shippedEdition,
 } from './content-story-counting.example';
@@ -49,8 +49,18 @@ const meta = {
   id: 'screens-puzzle-packs-edition-start',
   title: 'Screens/Space/Puzzle packs/Edition start',
   component: ContentEditionScreen,
-  render: (args) => <EditionStory {...args} />,
-  parameters: { appViewport: true, controls: { disable: true } },
+  render: (args) => (
+    <EditionStory
+      revisionId={args.revisionId}
+      play={args.play}
+      onOpen={args.onOpen}
+    />
+  ),
+  parameters: {
+    appRouter: true,
+    appViewport: true,
+    controls: { disable: true },
+  },
   args: {
     revisionId: SHARED.revision.id,
     play: NOTHING_PLAYED,

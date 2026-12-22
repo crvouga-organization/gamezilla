@@ -221,7 +221,6 @@ export const withLibraryConnection = (status: {
     </ContentConnectionStatusView>
   ));
 
-/** Bookmarks as this device keeps them: read, unreadable, or refusing a change. */
 export function storyBookmarks(state: {
   readonly saved?: readonly string[];
   readonly loadFailed?: boolean;
