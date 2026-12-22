@@ -61,6 +61,46 @@ test('relay solutions replay from every saved prefix, including blanks, cross wo
   }
 });
 
+function followHints(relay: string): string {
+  const start = rules.initial(relay);
+  if (!start.accepted) throw new Error('relay');
+  let position = start.state;
+  for (const rack of ['first', 'second', 'third']) {
+    const play = present(content.hint?.(relay, position), `${rack} hint`);
+    const next = rules.apply(relay, position, play);
+    if (!next.accepted) throw new Error(`the ${rack} hint was refused`);
+    position = next.state;
+  }
+  return position;
+}
+
+test.each([
+  'relay-hooks',
+  'relay-anchor',
+  'midgame-relays-04',
+  'midgame-relays-06',
+  'midgame-relays-08',
+  'midgame-relays-11',
+])('the hints of %s plan all three racks and reach the target', (id) => {
+  const relay = present(
+    wordTilesSeedPacks
+      .flatMap(({ puzzles }) => puzzles)
+      .find((entry) => entry.id === id),
+    id
+  ).definition;
+  expect(rules.complete(relay, followHints(relay))).toBe(true);
+});
+
+test('a word that puts the target out of reach leaves nothing to hint at', () => {
+  const read = decodePuzzle(definition);
+  if (!read.valid) throw new Error('puzzle');
+  const high = encodePuzzle({ ...read.value, target: 1_000 });
+  expect(content.hint?.(high, INITIAL_RELAY)).toBeNull();
+  expect(content.hint?.(high, state(1))).toBeNull();
+  expect(content.hint?.(high, state(2))).toBeNull();
+  expect(content.hint?.(definition, state(3))).toBeNull();
+});
+
 test('recompute every score and only spend bonuses once, even after undo', () => {
   const read = decodePuzzle(definition);
   if (!read.valid) throw new Error('puzzle');

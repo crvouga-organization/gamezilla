@@ -149,7 +149,7 @@ export function relayPlays(state: string): readonly string[] | null {
   }
 }
 
-function relayState(plays: readonly string[]): string {
+export function relayState(plays: readonly string[]): string {
   return JSON.stringify({ v: 2, plays });
 }
 
