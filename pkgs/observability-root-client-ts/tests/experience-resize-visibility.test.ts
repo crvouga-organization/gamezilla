@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
   type BrowserWindow,
+  type ForegroundPort,
   installResizeExperience,
 } from '@pkgs/observability-root-client-ts/experience-frames';
 import {
@@ -69,8 +70,31 @@ function createFakeResizeWindow() {
   return { window, winEvents, docEvents, orientation, document, rafs };
 }
 
-function resizeHarness() {
+function createNativeLifecycle() {
+  let active = true;
+  const listeners = new Set<() => void>();
+  const port: ForegroundPort = {
+    isForeground: () => active,
+    onBackground: (run) => {
+      listeners.add(run);
+      return () => listeners.delete(run);
+    },
+  };
+  return {
+    port,
+    background: () => {
+      active = false;
+      for (const run of [...listeners]) run();
+    },
+    foreground: () => {
+      active = true;
+    },
+  };
+}
+
+function resizeHarness(options?: { readonly nativeLifecycle?: boolean }) {
   const fake = createFakeResizeWindow();
+  const native = options?.nativeLifecycle ? createNativeLifecycle() : undefined;
   let now = 0;
   const counted: string[] = [];
   const disposeExperience = installExperience(
@@ -88,6 +112,7 @@ function resizeHarness() {
   const disposeResize = installResizeExperience({
     window: fake.window,
     now: () => now,
+    foreground: native?.port,
   });
   return {
     counted,
@@ -104,6 +129,8 @@ function resizeHarness() {
       fake.document.visibilityState = 'visible';
       fake.docEvents.fire('visibilitychange', now);
     },
+    background: () => native?.background(),
+    foreground: () => native?.foreground(),
     freeze: () => fake.docEvents.fire('freeze', now),
     pagehide: () => fake.winEvents.fire('pagehide', now),
     stepFrame: (at: number) => {
@@ -161,9 +188,60 @@ describe('resize frame timing across visibility changes', () => {
 
     harness.setNow(2_400);
     harness.resize();
+    expect(harness.pendingFrames()).toBe(1);
     harness.stepFrame(2_410);
+    expect(harness.pendingFrames()).toBe(1);
     harness.pagehide();
     expect(harness.pendingFrames()).toBe(0);
     expect(harness.counted).toEqual([]);
+  });
+
+  test('resumes measuring resize frames after hide cancels a pending frame', () => {
+    const harness = resizeHarness();
+    cleanups.push(harness.dispose);
+
+    harness.setNow(1_000);
+    harness.resize();
+    harness.stepFrame(1_010);
+    expect(harness.pendingFrames()).toBe(1);
+
+    harness.hide();
+    expect(harness.pendingFrames()).toBe(0);
+
+    harness.setNow(5_000);
+    harness.show();
+    harness.resize();
+    expect(harness.pendingFrames()).toBe(1);
+    harness.stepFrame(5_010);
+    harness.stepFrame(5_026);
+    expect(harness.counted).toEqual(['resize-frame:good']);
+  });
+});
+
+describe('resize frame timing across native foreground lifecycle', () => {
+  test('cancels active resize timing and ignores resizes when native lifecycle backgrounds while document stays visible', () => {
+    const harness = resizeHarness({ nativeLifecycle: true });
+    cleanups.push(harness.dispose);
+
+    harness.setNow(1_000);
+    harness.resize();
+    harness.stepFrame(1_010);
+    expect(harness.pendingFrames()).toBe(1);
+
+    harness.background();
+    expect(harness.pendingFrames()).toBe(0);
+
+    harness.setNow(20_000);
+    harness.resize();
+    harness.rotate();
+    expect(harness.pendingFrames()).toBe(0);
+
+    harness.foreground();
+    harness.setNow(25_000);
+    harness.resize();
+    expect(harness.pendingFrames()).toBe(1);
+    harness.stepFrame(25_010);
+    harness.stepFrame(25_026);
+    expect(harness.counted).toEqual(['resize-frame:good']);
   });
 });

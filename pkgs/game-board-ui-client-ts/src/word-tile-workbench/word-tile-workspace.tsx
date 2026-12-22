@@ -133,6 +133,7 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
+    let lastSelfWidth: number | undefined;
     const read = (): number | undefined => {
       const rem =
         Number.parseFloat(
@@ -150,7 +151,17 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
       return undefined;
     }
     const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
-    const observer = createFrameResizeObserver(view, () => {
+    const observer = createFrameResizeObserver(view, (entries) => {
+      const selfEntry = entries.find((entry) => entry.target === element);
+      const nextSelfWidth = selfEntry?.contentRect.width;
+      if (
+        entries.length === 1 &&
+        selfEntry !== undefined &&
+        lastSelfWidth !== undefined &&
+        nextSelfWidth === lastSelfWidth
+      )
+        return;
+      if (nextSelfWidth !== undefined) lastSelfWidth = nextSelfWidth;
       read();
     });
     const targets = new Set(
