@@ -108,3 +108,43 @@ test('a matched disconnect deadline forfeits once and releases the simulation', 
     rig.dispose();
   }
 });
+
+test('news of a rematch offer that has ended does not bring it back to a finished live game', async () => {
+  const rig = await liveSessionRoom(false, continuousRaceGame, true);
+  try {
+    await rig.connect('alice');
+    await rig.connect('bob');
+    await rig.server.injectServiceCommand({
+      id: 'resign',
+      identity: ROOM_SERVICE_IDENTITY,
+      payload: DecideMultiplayerGame({
+        gameId: 'race-1',
+        actorId: 'alice',
+        kind: 'resign',
+      }),
+    });
+    const finished = rig.match();
+    const tell = (id: string, revision: number, rematch_offer_by: string) =>
+      rig.server.injectServiceCommand({
+        id,
+        identity: ROOM_SERVICE_IDENTITY,
+        payload: MultiplayerGameChanged({
+          ...finished,
+          revision,
+          rematch_offer_by,
+        }),
+      });
+    await tell('offered', finished.revision + 1, 'alice');
+    expect(rig.match().rematch_offer_by).toBe('alice');
+    await tell('ended', finished.revision + 2, '');
+    expect(rig.match().rematch_offer_by).toBe('');
+    await tell('offered-again-late', finished.revision + 1, 'alice');
+    expect(rig.match()).toMatchObject({
+      rematch_offer_by: '',
+      outcome: 'black',
+      revision: finished.revision,
+    });
+  } finally {
+    rig.dispose();
+  }
+});

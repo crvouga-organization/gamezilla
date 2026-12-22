@@ -1,0 +1,36 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-deleted-person-stayed-in-the-notifications-of-others",
+  "summary": "Somebody deleted the account. Notifications that other people had received about this person still held the name, the picture and the address of the account afterwards.",
+  "invariant": "commands.deleted-person-leaves-nothing",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e78a31b934f857d1",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": "cleo"
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

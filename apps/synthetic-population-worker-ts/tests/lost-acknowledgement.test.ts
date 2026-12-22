@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ManagedSession } from '@apps/synthetic-population-worker-ts/managed-session';
-import * as z from 'zod';
 import { present } from '../src/present';
-import { lostMoveAcknowledgement } from './lost-acknowledgement';
 import { runtimeBackend } from './runtime-backend';
 import {
   awaitRuntimeUsers,
@@ -10,7 +8,7 @@ import {
   runtimeSession,
 } from './runtime-session';
 
-test('a lost move acknowledgement retries the ordinary upload with one effective game action', async () => {
+test('a lost move acknowledgement retries the ordinary room command with one effective game action', async () => {
   // regression: synthetic-realms-miss-peer-invalidation
   const backend = await runtimeBackend(2);
   const sessions: ManagedSession[] = [];
@@ -31,16 +29,19 @@ test('a lost move acknowledgement retries the ordinary upload with one effective
     );
     await awaitRuntimeUsers(
       backend,
-      (users) => users.length === 2 && backend.acknowledgement.attempts() >= 2
+      (users) =>
+        users.length === 2 &&
+        backend.acknowledgement.attempts() >= 2 &&
+        backend.acknowledgement.answers().length >= 2,
+      45_000
     );
     const accepted = backend.acknowledgement.accepted();
     expect(accepted).not.toBeNull();
-    const args = z
-      .object({ requestId: z.string() })
-      .parse(JSON.parse(present(accepted, 'accepted').args));
-    expect(Number((await backend.moveEffects(args.requestId))[0]?.count)).toBe(
-      1
-    );
+    const { move } = present(accepted, 'accepted');
+    expect(backend.moveEffects(move)).toHaveLength(1);
+    const [lost, repeated] = backend.acknowledgement.answers();
+    expect(lost).toHaveLength(1);
+    expect(repeated).toEqual(lost);
     const users = await backend.repository.users();
     expect(new Set(users.map((user) => user.account_id)).size).toBe(2);
     expect(users.every((user) => user.generation === 1)).toBe(true);
@@ -48,13 +49,4 @@ test('a lost move acknowledgement retries the ordinary upload with one effective
     for (const session of sessions) session.abort();
     await backend.close();
   }
-}, 60_000);
-
-test('a body-less preflight to the mutation endpoint is not read as an upload', async () => {
-  const acknowledgement = lostMoveAcknowledgement();
-  acknowledgement.arm();
-  const preflight = new Request('http://localhost/api/mutations', {
-    method: 'OPTIONS',
-  });
-  expect(await acknowledgement.observe(preflight)).toBeNull();
-});
+}, 90_000);

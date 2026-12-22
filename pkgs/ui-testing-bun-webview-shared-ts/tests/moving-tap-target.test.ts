@@ -131,13 +131,13 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
       if (script.includes('document.elementFromPoint')) top += 160;
       return result;
     },
-    click: async (selectorOrX: string | number, y?: number) => {
+    click: async (selectorOrX: string | number, y?: unknown) => {
       const hit =
         typeof selectorOrX === 'string'
           ? window.document.querySelector(selectorOrX)
           : window.document.elementFromPoint(
               selectorOrX,
-              present(y, 'click y coordinate')
+              Number(present(y, 'click y coordinate'))
             );
       if (hit) trustedClick(window, hit);
       if (hit === target) created += 1;

@@ -133,6 +133,28 @@ export const CommandRefused: Story = {
   args: { error: 'Multiplayer game could not accept that command.' },
 };
 
+/**
+ * A guest near today's allowance: how many free matched games are left, and
+ * the way to unlimited, over the search that is still on offer.
+ */
+export const GuestFewGamesLeft: Story = {
+  args: {
+    ...TIMED,
+    gamesLeft: { left: 2, action: { label: 'Sign in', onPress: fn() } },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('multiplayer-games-left')
+    ).toHaveTextContent('2 free games left today');
+    await expect(canvas.getByTestId('multiplayer-find')).toBeVisible();
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Sign in' })
+    );
+    await expect(args.gamesLeft?.action?.onPress).toHaveBeenCalled();
+  },
+};
+
 /** A guest who used today's allowance is invited to sign in to keep playing. */
 export const GuestAllowanceUsed: Story = {
   args: {

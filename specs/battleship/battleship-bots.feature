@@ -9,7 +9,17 @@ Feature: Play Battleship with bots
       Given Alice is ready for a game session of Battleship against the <difficulty> bot
       When Alice starts the game session
       Then the Battleship bot is ready with a complete fleet
-      When Alice asks for a random fleet
+
+      Examples:
+        | difficulty |
+        | Easy       |
+        | Medium     |
+        | Hard       |
+
+    Scenario Outline: A game session against a bot waits only for Alice's own fleet
+      Given Alice is ready for a game session of Battleship against the <difficulty> bot
+      When Alice starts the game session
+      And Alice asks for a random fleet
       And Alice becomes ready for the game session
       Then Alice has the Battleship turn
 

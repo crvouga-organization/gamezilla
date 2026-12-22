@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "closing-met-a-waiting-transaction",
+  "summary": "While a page closed the database, the next waiting transaction began and opened it again.",
+  "invariant": "browser-database.the-code-keeps-its-own-rules",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "518691740f5f5a14",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1980791631,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [31]
+        },
+        {
+          "action": "clearLocalData",
+          "args": [0, 0]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "breakOff",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

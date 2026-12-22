@@ -1,0 +1,38 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "second-tab-was-ignored",
+  "summary": "Without a shared worker every tab had the same name, so the leading tab ignored the requests of all others.",
+  "invariant": "browser-database.every-tab-works-again",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "437ce46323ece0ce",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

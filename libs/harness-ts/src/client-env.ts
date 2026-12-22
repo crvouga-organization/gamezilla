@@ -49,6 +49,7 @@ import { clearProductHarnessClientDurable } from './client-durable';
 import { harnessClientServerFetch } from './client-server-fetch';
 import { harnessClientSql } from './client-sql';
 import type { HarnessComposition, HarnessRoomNode } from './composition';
+import type { HarnessDeviceDataDelays } from './device-data-delay';
 import { harnessFramePort } from './harness-frame-port';
 import type { HarnessIdps } from './idp';
 import { harnessBrowserFetch } from './idp';
@@ -82,6 +83,7 @@ export type HarnessClientEnvDeps = {
   readonly accountReadyDelays: HarnessAccountReadyDelays;
   readonly syntheticUserDevices: HarnessSyntheticUserDevices;
   readonly unusableDeviceData: ReadonlySet<string>;
+  readonly deviceDataDelays: HarnessDeviceDataDelays;
 };
 
 function hasWebLocalStorage(): boolean {
@@ -184,6 +186,7 @@ function clientSqlOpener(
     clock: deps.session.ports.clock,
     seed: deps.seed,
     storage,
+    throughWorker: (database) => deps.deviceDataDelays.clientOf(id, database),
     unusable: () => deps.unusableDeviceData.has(id),
   });
 }

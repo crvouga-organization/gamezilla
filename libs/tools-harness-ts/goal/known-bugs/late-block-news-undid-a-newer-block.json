@@ -1,0 +1,4 @@
+{
+  "summary": "Somebody blocked a person in the same space and changed their mind at once, or unblocked and blocked them again. The room was told which pairs to keep apart by the slower of the two messages, so the older answer stayed: two people who may play were kept apart, or two who are blocked were matched, until somebody joined or somebody there changed a block again. The server now looks again whenever it has sent the pairs and sends what is true by then, at most five times.",
+  "regressionTest": "libs/spaces-harness-ts/tests/space-late-restrictions.test.ts"
+}

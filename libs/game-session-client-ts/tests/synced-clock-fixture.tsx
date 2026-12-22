@@ -23,7 +23,7 @@ function unusedDb(): PendingDb {
   return client;
 }
 
-function pendingSyncEngine(serverAheadMs: number): SyncEngine {
+export function pendingSyncEngine(serverAheadMs = 0): SyncEngine {
   const status = { ...INITIAL_SYNC_STATUS, serverAheadMs };
   return {
     db: unusedDb(),
@@ -68,7 +68,7 @@ export function SyncedClock(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <SyncEngineProvider value={pendingSyncEngine(props.serverAheadMs ?? 0)}>
+    <SyncEngineProvider value={pendingSyncEngine(props.serverAheadMs)}>
       <ClockProvider clock={props.time.clock} timers={props.time.timers}>
         {props.children}
       </ClockProvider>

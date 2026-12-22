@@ -1,0 +1,39 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "matched-word-tiles-shared-win-given-to-everybody",
+  "summary": "A matched Word Tiles game for three or four players that ended with some of them tied for the best score was stored as shared by everybody.",
+  "invariant": "matched-play.shows-what-the-rules-give",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "09fa97fda439d7b6",
+    "scenario": {
+      "target": "games/word-tiles-3/matched",
+      "fidelity": "in-process",
+      "seed": 8,
+      "input": 630,
+      "network": null,
+      "steps": [
+        {
+          "action": "sitOut",
+          "args": [6]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

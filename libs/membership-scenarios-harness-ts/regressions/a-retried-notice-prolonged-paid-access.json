@@ -1,0 +1,77 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-retried-notice-prolonged-paid-access",
+  "summary": "While the payment provider could not be reached, a notice that had already been read was tried again and again. Each try kept the old state as confirmed at that moment, so paid access outlived the seven days after the last paid period.",
+  "invariant": "membership.only-paid-time-gives-access",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0aba7a3bdd385e89",
+    "scenario": {
+      "target": "services/membership",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "startCheckout",
+          "args": ["ann"]
+        },
+        {
+          "action": "payCheckout",
+          "args": ["ann"]
+        },
+        {
+          "action": "callTrouble",
+          "args": [
+            {
+              "kind": "refused",
+              "at": 3
+            }
+          ]
+        },
+        {
+          "action": "noticeArrives",
+          "args": [0]
+        },
+        {
+          "action": "providerUnreachable",
+          "args": [
+            {
+              "provider": "stripe",
+              "down": true
+            }
+          ]
+        },
+        {
+          "action": "cancelNow",
+          "args": ["ann"]
+        },
+        {
+          "action": "daysPass",
+          "args": [31]
+        },
+        {
+          "action": "refreshMembership",
+          "args": ["ann"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

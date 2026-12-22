@@ -70,6 +70,15 @@ export async function openHarness(
 ): Promise<OpenHarness> {
   ensureNodeLocalStoragePolyfill();
   const s = await runSystemInMode(system, options);
+  await prepareOpenHarness(s, options);
+  return s;
+}
+
+export async function prepareOpenHarness(
+  s: OpenHarness,
+  options?: OpenHarnessOptions
+): Promise<void> {
+  ensureNodeLocalStoragePolyfill();
   const surface = await pinHarness(s);
   const snapshot =
     options?.snapshot !== undefined
@@ -100,5 +109,4 @@ export async function openHarness(
   } else {
     wireProductRuntime(surface, runtimeOptions);
   }
-  return s;
 }

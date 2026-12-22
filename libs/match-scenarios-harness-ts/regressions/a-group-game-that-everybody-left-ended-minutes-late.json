@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-group-game-that-everybody-left-ended-minutes-late",
+  "summary": "Ann thought for almost four minutes, moved and offered a draw; the other three moved and everybody left. The saved game still waited for Bob, who had more time than Ann, so the game ended almost four minutes after her time was up.",
+  "invariant": "matched-game.clock-ends-it-without-anybody-looking",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1164f3d03145058f",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1676093515,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/30+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [235001]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "d2h", 0]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "d1v", 0]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["cat-phone", "h2h", 0]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["dan-laptop", "c5v", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

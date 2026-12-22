@@ -1,3 +1,8 @@
+import {
+  matchDrawn,
+  matchedResult,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
@@ -121,9 +126,25 @@ function resultOfSeats(winner: GameWinner, sides: readonly GameSide[]) {
   );
 }
 
+function sidesWinning(winner: GameWinner, sides: readonly GameSide[]) {
+  if (typeof winner !== 'string')
+    return sides.filter((side) => winner.includes(side));
+  return winner === 'draw' ? sides : sides.filter((side) => side === winner);
+}
+
+function namesItsWinners(
+  winner: GameWinner,
+  sides: readonly GameSide[]
+): boolean {
+  const result = matchedResult(winner, sides);
+  const named = matchDrawn(result) ? sides : matchWinners(result);
+  return same(named, sidesWinning(winner, sides));
+}
+
 function namesItsSeats(game: TurnHarnessGame): void {
   const rules = playedRulesOf(game);
   const sides = gameSides(rules);
+  const matched = game.shared.turnGame.capabilities.matchmaking !== undefined;
   assertProperty(
     `${game.label}: turns and results name its seats`,
     fc.property(picks, (drawn) => {
@@ -136,6 +157,10 @@ function namesItsSeats(game: TurnHarnessGame): void {
         must(
           resultOfSeats(step.winner, sides),
           `the result at ${step.position} names ${JSON.stringify(step.winner)}, not seats of the game`
+        );
+        must(
+          !matched || namesItsWinners(step.winner, sides),
+          `the matched result at ${step.position} does not name exactly the winners ${JSON.stringify(step.winner)}`
         );
       }
     })

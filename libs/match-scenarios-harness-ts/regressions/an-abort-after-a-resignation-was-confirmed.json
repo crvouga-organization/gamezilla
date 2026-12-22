@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "an-abort-after-a-resignation-was-confirmed",
+  "summary": "One person resigned, and the record could not be saved at once. The other person aborted the finished game a moment later and was told that it worked.",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "15eb457892023f7a",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/7d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-phone", "0", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "1", 0]
+        },
+        {
+          "action": "nextSaveFails",
+          "args": []
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "abortMultiplayer",
+          "args": ["bob-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

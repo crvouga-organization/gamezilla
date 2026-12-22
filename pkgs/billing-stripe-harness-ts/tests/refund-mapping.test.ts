@@ -7,6 +7,7 @@ import { createStripeMembershipBilling } from '@pkgs/billing-stripe-server-ts/st
 
 const NOW_MS = 1_800_000_000_000;
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
 async function paidMember() {
   const stripe = new StripeTestMode({ nowMs: NOW_MS });
@@ -44,9 +45,9 @@ async function paidMember() {
       })
     );
   const refund = async (amount?: number): Promise<string> => {
-    const [intent] = (
+    const intent = (
       await stripe.stripe.paymentIntents.list({ customer: customer.id })
-    ).data;
+    ).data.find(({ status }) => status === 'succeeded');
     if (intent === undefined) throw new Error('no payment');
     const refunded = await stripe.stripe.refunds.create({
       payment_intent: intent.id,
@@ -55,7 +56,23 @@ async function paidMember() {
     if (typeof refunded.charge !== 'string') throw new Error('no charge');
     return refunded.charge;
   };
-  return { stripe, subscription, read, refund };
+  return { stripe, customer, subscription, read, refund };
+}
+
+async function periodEnds(
+  { stripe, customer, subscription }: Awaited<ReturnType<typeof paidMember>>,
+  nextCard: string,
+  afterMs: number
+): Promise<void> {
+  const card = await stripe.stripe.paymentMethods.attach(nextCard, {
+    customer: customer.id,
+  });
+  await stripe.stripe.subscriptions.update(subscription.id, {
+    default_payment_method: card.id,
+  });
+  const endS = subscription.items.data[0]?.current_period_end;
+  if (endS === undefined) throw new Error('no billing period');
+  stripe.advance(endS * 1_000 - stripe.now() + afterMs);
 }
 
 const REFUNDED = {
@@ -104,6 +121,36 @@ describe('a refunded membership has no paid time left', () => {
   test('canceled after a partial refund: paid time is kept', async () => {
     const member = await paidMember();
     await member.refund(100);
+    await member.stripe.stripe.subscriptions.cancel(member.subscription.id);
+    const result = await member.read(
+      'customer.subscription.deleted',
+      member.subscription.id
+    );
+    expect(
+      result.kind === 'membership' && result.membership.periodEndMs
+    ).not.toBeNull();
+  });
+});
+
+describe('a refund ends the membership whatever became of the next payment', () => {
+  test.each([
+    ['failed', 'pm_card_chargeCustomerFail', 2 * HOUR_MS],
+    ['is not charged yet', 'pm_card_visa', 0],
+  ])('the next payment %s', async (_, card, afterMs) => {
+    const member = await paidMember();
+    await periodEnds(member, card, afterMs);
+    await member.refund();
+    await member.stripe.stripe.subscriptions.cancel(member.subscription.id);
+    const result = await member.read(
+      'customer.subscription.deleted',
+      member.subscription.id
+    );
+    expect(result.kind === 'membership' && result.membership).toEqual(REFUNDED);
+  });
+
+  test('canceled after a failed payment without a refund: paid time is kept', async () => {
+    const member = await paidMember();
+    await periodEnds(member, 'pm_card_chargeCustomerFail', 2 * HOUR_MS);
     await member.stripe.stripe.subscriptions.cancel(member.subscription.id);
     const result = await member.read(
       'customer.subscription.deleted',

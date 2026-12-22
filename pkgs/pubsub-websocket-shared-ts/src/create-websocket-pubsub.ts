@@ -49,6 +49,7 @@ export function createWebSocketPubSub(options: WebSocketPubSubOptions): PubSub {
 type Live = {
   readonly socket: SocketConnection;
   readonly wantedAtConnect: readonly Topic[];
+  readonly unanswered: Topic[];
   admitted: boolean;
   awaitingPong: boolean;
 };
@@ -73,7 +74,6 @@ class WebSocketPubSub implements PubSub {
   private reconnectTimer: unknown | null = null;
   private keepaliveTimer: unknown | null = null;
   private readonly topics = new Map<Topic, Set<Handler>>();
-  private readonly pending = new Set<Topic>();
   private readonly grants = new TopicGrants();
   private readonly statusListeners = new Set<(s: PubSubStatus) => void>();
   private readonly connectWaiters = new Set<() => void>();
@@ -160,7 +160,6 @@ class WebSocketPubSub implements PubSub {
     this.clearTimer('reconnectTimer');
     this.clearTimer('keepaliveTimer');
     this.topics.clear();
-    this.pending.clear();
     this.statusListeners.clear();
     this.currentStatus = 'down';
     const live = this.live;
@@ -179,7 +178,6 @@ class WebSocketPubSub implements PubSub {
     set.delete(handler);
     if (set.size > 0) return;
     this.topics.delete(topic);
-    this.pending.delete(topic);
     this.grants.forget(topic);
     if (this.live?.admitted) {
       this.send({ op: 'unsub', topic });
@@ -226,6 +224,7 @@ class WebSocketPubSub implements PubSub {
     live = {
       socket,
       wantedAtConnect,
+      unanswered: [],
       admitted: false,
       awaitingPong: false,
     };
@@ -256,12 +255,11 @@ class WebSocketPubSub implements PubSub {
         frame.topics ?? undefined,
         live.wantedAtConnect
       );
-      this.pending.clear();
       this.subscribeGranted();
       return;
     }
     if (frame.op === 'suback') {
-      this.pending.delete(frame.topic);
+      live.unanswered.splice(live.unanswered.indexOf(frame.topic), 1);
       this.markReadyIfSettled();
       return;
     }
@@ -303,10 +301,16 @@ class WebSocketPubSub implements PubSub {
   }
 
   private subscribeTopics(topics: readonly Topic[]): void {
-    for (const topic of topics) this.pending.add(topic);
+    this.live?.unanswered.push(...topics);
     if (topics.length > 0) this.setStatus('connecting');
     for (const topic of topics) this.send({ op: 'sub', topic });
     this.markReadyIfSettled();
+  }
+
+  private get pending(): ReadonlySet<Topic> {
+    return new Set(
+      this.live?.unanswered.filter((topic) => this.topics.has(topic))
+    );
   }
 
   private markReadyIfSettled(): void {

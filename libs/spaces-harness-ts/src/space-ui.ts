@@ -1,6 +1,7 @@
 import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
 import {
   expectShellShown,
+  leaveStoppedSpace,
   minimizeSpace,
   spaceBarShown,
 } from '@libs/harness-ts/driver-gestures';
@@ -28,10 +29,7 @@ export async function showSpacesTab(
     await minimizeSpace(ui, SPACE_WAIT_MS);
     await s.session.waitForIdle();
   }
-  if (await ui.get(Handles.spaceStoppedBack).isVisible()) {
-    await ui.get(Handles.spaceStoppedBack).tap({ timeoutMs: SPACE_WAIT_MS });
-    await s.session.waitForIdle();
-  }
+  if (await leaveStoppedSpace(ui, SPACE_WAIT_MS)) await s.session.waitForIdle();
   if (!(await ui.get(Handles.tabSpaces).isVisible())) {
     await Promise.resolve(backToTabs.act(s, actorId));
   }

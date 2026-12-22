@@ -15,13 +15,13 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
-import sql, { ident, join } from '@pkgs/sql-root-shared-ts/sql';
 import fc from 'fast-check';
 import {
   createFaultController,
   type Fault,
   faultyClient,
 } from './fault-client';
+import { insertRow, selectColumns } from './probe-statements';
 import type {
   CatalogFacts,
   ColumnFacts,
@@ -270,17 +270,7 @@ const write = defineAction({
       facts[column] =
         columnType(s, version, column) === 'integer' ? s.nextRow : `v-${id}`;
     }
-    const names = ['id', ...columns];
-    const values = [id, ...columns.map((column) => facts[column])];
-    await s.client.run(
-      sql`INSERT INTO ${ident('w')} (${join(
-        names.map((n) => ident(n)),
-        ', '
-      )}) VALUES (${join(
-        values.map((v) => sql`${v}`),
-        ', '
-      )})`
-    );
+    await s.client.run(insertRow({ id, ...facts }));
     s.acked.set(id, facts);
     s.outcome = null;
   },
@@ -297,12 +287,7 @@ const read = defineAction({
   act: async (s: World, version: number) => {
     const columns = declaredColumns(s, version);
     try {
-      await s.client.query(
-        sql<Record<string, unknown>>`SELECT ${join(
-          ['id', ...columns].map((n) => ident(n)),
-          ', '
-        )} FROM ${ident('w')}`
-      );
+      await s.client.query(selectColumns(['id', ...columns]));
       s.readFailure = null;
     } catch (error) {
       s.readFailure = error instanceof Error ? error.message : String(error);

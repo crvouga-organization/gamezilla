@@ -80,6 +80,7 @@ const arbInput: fc.Arbitrary<BillingViewInput> = fc.record({
   subscribeUnlockLabel: fc.option(fc.constant(UNLOCK_LABEL), { nil: null }),
   hasCustomer: fc.boolean(),
   row: arbRow,
+  trialEligible: fc.boolean(),
   nowMs: fc.constant(NOW),
   graceMs: fc.constantFrom(0, 7 * DAY),
   confirmedAtMs: fc.option(fc.constantFrom(NOW, NOW - 8 * DAY), { nil: null }),

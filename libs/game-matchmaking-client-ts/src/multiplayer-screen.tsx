@@ -51,6 +51,7 @@ import {
   useRatingChangeCue,
 } from './use-matched-cues';
 import { useMatchedGameReady } from './use-matched-game-ready';
+import { useMatchedGamesLeft } from './use-matched-games-left';
 import { useMultiplayerControls } from './use-multiplayer-controls';
 import { useMultiplayerData } from './use-multiplayer-data';
 import {
@@ -240,6 +241,7 @@ export function useMultiplayerScreen(props: ScreenProps) {
     setup: useMultiplayerPrivateSetup(props.data.game, props.data.myId),
     finding: useMultiplayerFind(props.data),
     returnToGame: useReturnInsteadOfSeeking(props.controls.returnInstead),
+    gamesLeft: useMatchedGamesLeft(props.controls.matchedGamesLeft),
     game: gameView,
     boardLine: createSignal<string | null>(null),
     simulated,
@@ -445,6 +447,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         returnTo={controls.returnInstead() ?? undefined}
         onReturn={screen.returnToGame}
         onReview={content.review()}
+        gamesLeft={screen.gamesLeft()}
         search={screen.search()}
         onStop={content.navigation.stop}
         you={searchYou(data.myId)}

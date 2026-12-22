@@ -19,6 +19,7 @@ import type {
 } from '@pkgs/db-schema-root-shared-ts/types';
 import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
+import { notesDatabase } from './notes-database';
 
 const notesTable: IntrospectedTable = {
   name: 'notes',
@@ -129,7 +130,7 @@ test('standalone reconciliation acquires the transaction lock and builds a missi
       indexes: ['body'],
     }),
   ]);
-  const client = createRecordingPostgresClient(createPostgresDbScope('public'));
+  const { client } = notesDatabase({});
   await postgres(schema, client, {
     preloadedCatalog: existingNotes,
   }).reconcile();

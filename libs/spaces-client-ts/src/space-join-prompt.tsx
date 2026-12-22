@@ -5,13 +5,14 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
 import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import type { SpaceJoinStatus } from './space-join-screen-view';
 import { SpaceJoinScreenView } from './space-join-screen-view';
 import { SpaceProbe } from './space-probe';
+import { leaveForSpaces } from './space-routes';
 import { SpaceStoppedScreen } from './space-stopped-screen';
 import { useCheckConnection } from './use-check-connection';
 import { useConfirmedHostAbsence } from './use-confirmed-host-absence';
@@ -91,7 +92,7 @@ function useSpaceInvitation(
 
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */
 export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
-  const leave = useReturn('/');
+  const router = useRouter();
   const snapshot = useSpaceJoinSnapshot(
     () => props.spaceId,
     () => props.linkAnswered
@@ -129,7 +130,7 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
             joinDisabled={props.spaceId.length === 0}
             onJoin={join.join}
             onLeave={() => requestLeave(props.spaceId)}
-            onBackToSpaces={leave}
+            onBackToSpaces={() => leaveForSpaces(router)}
             onRetry={retry}
           />
         </>

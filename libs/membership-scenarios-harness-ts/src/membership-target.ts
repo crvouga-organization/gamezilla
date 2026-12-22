@@ -1,0 +1,152 @@
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type {
+  FaultSpec,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
+import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
+import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { PEOPLE_ACTIONS } from './membership-actions';
+import { AT_PROVIDER_ACTIONS, EVENTS, TROUBLE } from './membership-events';
+import { MEMBERSHIP_INVARIANTS } from './membership-invariants';
+import { recover } from './membership-recovery';
+import type { MembershipParts, MembershipWorld } from './membership-world';
+import { startMembership } from './membership-world';
+
+const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  noticesHeld: {
+    fault: 'latency',
+    boundary: 'payment provider to server, over HTTP',
+    level: 'ordinary',
+    contract: 'A provider can deliver its notices long after the change.',
+  },
+  noticeRepeats: {
+    fault: 'message-duplication',
+    boundary: 'payment provider to server, over HTTP',
+    level: 'ordinary',
+    contract: 'A provider delivers a notice at least once.',
+  },
+  callTrouble: {
+    fault: 'partial-completion',
+    boundary: 'server to payment provider, over HTTP',
+    level: 'ordinary',
+    contract:
+      'A call can be refused, never arrive, or take effect while its answer is lost.',
+  },
+  providerUnreachable: {
+    fault: 'failed-request',
+    boundary: 'server to payment provider, over HTTP',
+    level: 'ordinary',
+    contract: 'A provider can refuse every call for a while.',
+  },
+  serverStops: {
+    fault: 'process-restart',
+    boundary: 'the server, between any two database statements',
+    level: 'harsh',
+    contract:
+      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+  },
+};
+
+const START_MS = 1_700_000_000_000;
+
+const VIRTUAL_RUNTIME = defineRuntime({
+  default: true,
+  name: 'virtual',
+  create: () => virtualTimeRuntime({ startTime: START_MS }),
+});
+
+function observeMembership(world: MembershipWorld): Observation {
+  const { calls, nodes, notices, pages, state, stops } = world;
+  const { last } = state;
+  return {
+    memberships: (last?.truth.memberships ?? [])
+      .map(({ standing }) => standing)
+      .sort()
+      .join(' '),
+    kept: (last?.kept ?? [])
+      .map(({ standing }) => standing)
+      .sort()
+      .join(' '),
+    withAccess: last?.granted.size ?? 0,
+    noticesWaiting: notices.waiting.length,
+    noticesHeld: notices.held,
+    unpaidPages: pages.filter(({ paid }) => !paid).length,
+    checkoutAt: nodes.checkout().id,
+    unreachable: calls.down.size,
+    troubleAhead: calls.isExpected() || stops.isExpected(),
+  };
+}
+
+const ACTIONS = [
+  ...PEOPLE_ACTIONS,
+  ...AT_PROVIDER_ACTIONS,
+  ...EVENTS,
+  ...TROUBLE,
+] as const;
+
+const OVERLAPPING: readonly string[] = [
+  ...[...PEOPLE_ACTIONS, ...AT_PROVIDER_ACTIONS].map(({ name }) => name),
+  'noticeArrives',
+  'noticeRepeats',
+];
+
+const COUNTED = new Set([
+  'noticeArrives',
+  'noticeRepeats',
+  'serverStops',
+  'daysPass',
+]);
+
+function isMembershipStep({ action, args }: ScenarioStep): boolean {
+  if (!COUNTED.has(action)) return true;
+  const least =
+    action === 'noticeArrives' || action === 'noticeRepeats' ? 0 : 1;
+  const [value] = args;
+  return typeof value === 'number' && Number.isInteger(value) && value >= least;
+}
+
+export function membershipTarget(
+  id: string,
+  parts: MembershipParts
+): ScenarioTarget {
+  const happens = (name: string): boolean =>
+    parts.actions?.includes(name) ?? true;
+  return systemTarget<MembershipWorld>({
+    id,
+    title: 'Membership: paying for Plus at two payment providers',
+    domain: 'persistence',
+    sources: [
+      'libs/billing-server-ts',
+      'libs/billing-shared-ts',
+      'libs/permissions-shared-ts',
+      'pkgs/billing-root-shared-ts',
+      'pkgs/billing-stripe-server-ts',
+      'pkgs/billing-stripe-shared-ts',
+      'pkgs/outbox-shared-ts',
+    ],
+    mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
+    simulation:
+      'The real callback route, billing requests, background work and access rules run against two emulated Stripe accounts. The database runs transactions one after another, so conflicts between two overlapping PostgreSQL transactions are left out, and so are the durable record of a request, the cache of provider answers, Paddle, account deletion and the screens.',
+    system: defineSystem<MembershipWorld>({
+      name: id,
+      runtimes: [VIRTUAL_RUNTIME],
+      create: (session) => startMembership(session, parts),
+      actions: ACTIONS.filter(({ name }) => happens(name)),
+    }),
+    accepts: isMembershipStep,
+    overlapping: OVERLAPPING.filter(happens),
+    faults: Object.fromEntries(
+      Object.entries(FAULTS).filter(([name]) => happens(name))
+    ),
+    invariants: MEMBERSHIP_INVARIANTS,
+    observe: observeMembership,
+    settle: ({ surface }) => recover(surface),
+    elapse: { minMs: 1_000, maxMs: 90_000 },
+    maxSteps: 24,
+  });
+}
+
+export const MEMBERSHIP_TARGET = membershipTarget('services/membership', {});

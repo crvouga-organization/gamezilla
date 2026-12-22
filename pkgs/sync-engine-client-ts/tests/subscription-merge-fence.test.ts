@@ -70,6 +70,7 @@ function exampleSweepEntry(): SweepEntry {
     firstDone: false,
     refs: 1,
     generation: 0,
+    outdatedFirstAnswers: 0,
     stopped: false,
   };
 }

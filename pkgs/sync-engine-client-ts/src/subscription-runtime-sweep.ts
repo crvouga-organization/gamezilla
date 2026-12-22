@@ -1,4 +1,3 @@
-import { HttpNetworkError } from '@pkgs/http-client-shared-ts/http-network-error';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { canonicalJson } from '@pkgs/sync-engine-shared-ts/canonical';
 import type { QueryRetryNotice } from '@pkgs/sync-engine-shared-ts/define-query';
@@ -14,11 +13,19 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/v2';
 import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
+import {
+  heldForAnswer,
+  isHttpNetworkError,
+  markFirstOnNetworkError,
+  markSweepFirst,
+  mustAskAgain,
+} from './first-answers';
 import { stampScopesConfirmed } from './last-synced';
 import type { MergeApplierDeps } from './merge';
 import { applyFullMerge, applyResultSnapshot, denyScope } from './merge';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
 import { postQueryBatch } from './post-query-batch';
+import { type Held, readHeld, readHeldOf } from './scope-progress';
 import {
   ensureMissingEntitySnapshots,
   isScopeDrifted,
@@ -52,6 +59,7 @@ export type SubscriptionSweepContext = {
   readonly onScopeSettled?: (scope: string) => void;
   readonly onAnswered?: (scope: string, response: QueryResponse) => void;
   readonly rereadIfReadBeforeAck?: (scope: string) => boolean;
+  readonly askAgain?: (scope: string) => void;
   readonly ensureBusWatch: () => void;
   readonly cleanScopes: Set<string>;
   readonly dataVersion?: () => number;
@@ -62,32 +70,6 @@ export type SubscriptionSweepContext = {
   readonly pinnedScopes: () => ReadonlySet<string>;
   readonly retention: RetentionLimits;
 };
-
-function markSweepFirst(entry: SweepEntry): void {
-  if (entry.firstDone) return;
-  entry.firstDone = true;
-  entry.resolveFirst();
-}
-
-function isHttpNetworkError(error: unknown): boolean {
-  return (
-    error instanceof HttpNetworkError ||
-    (error instanceof Error && error.name === 'HttpNetworkError')
-  );
-}
-
-function markFirstOnNetworkError(
-  active: readonly SweepEntry[],
-  gens: Map<string, number>,
-  ctx: Pick<SubscriptionSweepContext, 'isRunning'>
-): void {
-  for (const entry of active) {
-    if (entry.spec.settleOnNetworkError !== true) continue;
-    if (gens.get(entry.scope) !== entry.generation) continue;
-    if (!ctx.isRunning() || entry.stopped) continue;
-    markSweepFirst(entry);
-  }
-}
 
 function contractOf(
   ctx: SubscriptionSweepContext,
@@ -140,6 +122,7 @@ export async function buildSweepRequests(
 
 type Settlement = {
   readonly isCurrent: () => boolean;
+  readonly heldWhenAsked?: Held | undefined;
 };
 
 async function settleDenied(
@@ -244,6 +227,15 @@ async function flushConfirmedNotModified(
   }
 }
 
+async function fitsContract(
+  contract: Extract<QueryContract, { readonly maxBytes: number }>,
+  value: unknown
+): Promise<boolean> {
+  const parsed = await parseStandardSchema(contract.result, value);
+  const size = new TextEncoder().encode(canonicalJson(value)).byteLength;
+  return parsed.ok && size <= contract.maxBytes;
+}
+
 async function settleResultSnapshot(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
@@ -262,14 +254,7 @@ async function settleResultSnapshot(
     });
     return false;
   }
-  const parsed = await parseStandardSchema(
-    contract.result,
-    response.result.value
-  );
-  const oversized =
-    new TextEncoder().encode(canonicalJson(response.result.value)).byteLength >
-    contract.maxBytes;
-  if (!parsed.ok || oversized) {
+  if (!(await fitsContract(contract, response.result.value))) {
     ctx.activity.fail(entry.scope, 'invalid');
     markSweepFirst(entry);
     return false;
@@ -280,6 +265,7 @@ async function settleResultSnapshot(
     queryName: entry.spec.name,
     retention: contract.retention,
     checkpoint: response.checkpoint,
+    heldWhenAsked: settlement.heldWhenAsked,
     hash: response.hash,
     result: response.result,
     isCurrent: settlement.isCurrent,
@@ -287,6 +273,7 @@ async function settleResultSnapshot(
     limits: ctx.retention,
   });
   if (!settlement.isCurrent()) return false;
+  if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
   if (outcome === 'applied') {
     ctx.recordSources(entry.scope, response.result.sources);
     ctx.activity.succeeded(entry.scope);
@@ -308,6 +295,7 @@ async function settleEntitySnapshot(
     scopeHash: entry.scope,
     queryName: entry.spec.name,
     checkpoint: response.checkpoint,
+    heldWhenAsked: settlement.heldWhenAsked,
     hash: response.hash,
     tables: response.tables,
     isCurrent: settlement.isCurrent,
@@ -316,6 +304,7 @@ async function settleEntitySnapshot(
     },
   });
   if (!settlement.isCurrent()) return false;
+  if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
   ctx.activity.succeeded(entry.scope);
   markSweepFirst(entry);
   ctx.onSynced();
@@ -379,6 +368,8 @@ async function refetchInFull(
   entry: SweepEntry,
   settlement: Settlement
 ): Promise<HealOutcome> {
+  const heldWhenAsked = await readHeldOf(ctx.db, entry.scope, entry.spec.name);
+  const asked = { ...settlement, heldWhenAsked };
   const [full] = await postQueryBatch(ctx.postQueries, [
     baseQueryItem(entry.spec),
   ]);
@@ -386,8 +377,8 @@ async function refetchInFull(
     return 'none';
   const clean =
     'result' in full
-      ? await settleResultSnapshot(ctx, entry, full, settlement)
-      : await settleEntitySnapshot(ctx, entry, full, settlement);
+      ? await settleResultSnapshot(ctx, entry, full, asked)
+      : await settleEntitySnapshot(ctx, entry, full, asked);
   return clean ? 'clean' : 'dirty';
 }
 
@@ -411,6 +402,7 @@ async function applyEntryResponse(input: {
   if (capturedGen !== entry.generation) return;
   if (!args.ctx.isRunning() || entry.stopped) return;
   const settlement: Settlement = {
+    heldWhenAsked: heldForAnswer(entry, args.held?.get(entry.scope)),
     isCurrent: () =>
       capturedGen === entry.generation &&
       args.ctx.isRunning() &&
@@ -434,6 +426,7 @@ export async function applySweepResponses(args: {
   readonly verifiedCleanScopes?: ReadonlySet<string>;
   readonly startScopeVersions?: ReadonlyMap<string, number>;
   readonly startDataVersion?: number;
+  readonly held?: ReadonlyMap<string, Held>;
 }): Promise<void> {
   if (args.responses.length !== args.active.length) {
     throw new Error(
@@ -499,7 +492,13 @@ export async function runSubscriptionSweep(
         .map((entry) => entry.scope)
     );
     const verifiedCleanScopes = new Set<string>();
-    const requests = await buildSweepRequests(ctx, active, verifiedCleanScopes);
+    const [held, requests] = await Promise.all([
+      readHeld(
+        ctx.db,
+        active.map(({ scope, spec }) => ({ scope, queryName: spec.name }))
+      ),
+      buildSweepRequests(ctx, active, verifiedCleanScopes),
+    ]);
     if (!ctx.isRunning()) return;
     const responses = await postQueryBatch(ctx.postQueries, requests);
     if (!ctx.isRunning()) return;
@@ -512,6 +511,7 @@ export async function runSubscriptionSweep(
       verifiedCleanScopes,
       startScopeVersions,
       startDataVersion,
+      held,
     });
   } catch (error) {
     if (isHttpNetworkError(error)) {

@@ -68,14 +68,17 @@ function replayBeforeLast(
   const ply = actions.length - 1;
   if (!rulesChooseTurn(turns, game.fen))
     return {
-      fen: turns.replay(actions, ply),
+      fen: turns.replay(actions, ply, game.fen),
       turn: rotatedGameSessionSide(game, game.turn),
     };
   const kept = actions[ply - 1];
   if (kept === undefined)
-    return { fen: turns.replay(actions, 0), turn: 'white' as const };
+    return {
+      fen: turns.replay(actions, 0, game.fen),
+      turn: 'white' as const,
+    };
   const prior = turns.play(
-    turns.replay(actions, ply - 1),
+    turns.replay(actions, ply - 1, game.fen),
     kept,
     '',
     actions.slice(0, ply - 1)
