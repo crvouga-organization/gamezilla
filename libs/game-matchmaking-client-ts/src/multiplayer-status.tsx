@@ -1,9 +1,11 @@
 import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
+import {
   awaitingSetups,
   bothHaveMoved,
   type MultiplayerGame,
-  matchDrawn,
-  matchWinners,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';

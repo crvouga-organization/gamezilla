@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/game-record';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
-import { matchWinners } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   MatchMoveApplied,
   MultiplayerGameChanged,

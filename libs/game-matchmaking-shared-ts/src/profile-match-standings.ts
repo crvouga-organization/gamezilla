@@ -1,6 +1,6 @@
 import { rankEntries } from '@pkgs/sync-engine-results-shared-ts/result-ranking';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { matchDrawn, matchWinners } from './game-state';
+import { matchDrawn, matchWinners } from './game-record';
 import { offeredMatchChoices } from './match-choice';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';

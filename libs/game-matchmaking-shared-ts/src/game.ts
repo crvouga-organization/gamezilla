@@ -6,11 +6,11 @@ import {
   type PlayedPosition,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { matchedResult } from './game-record';
 import {
   awaitingSetups,
   endMultiplayerGame,
   type MultiplayerGame,
-  matchedResult,
   requireUnfinished,
 } from './game-state';
 import {
