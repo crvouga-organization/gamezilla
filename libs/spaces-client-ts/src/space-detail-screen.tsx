@@ -2,7 +2,6 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ActiveSpace } from './active-space';
 import { useReopenLostHostSession } from './reopen-lost-host-session';
-import { SpaceDetailInitialLoading } from './space-detail-initial-loading';
 import { SpaceDetailPhases } from './space-detail-phases';
 import { SpaceJoinPrompt } from './space-join-prompt';
 import { SpaceManagementProvider } from './space-management-context';
@@ -20,11 +19,7 @@ export function SpaceDetailScreen(): JSX.Element {
   return (
     <SpacesNavProvider>
       <SpaceManagementProvider spaceId={spaceId()}>
-        <Show
-          when={spaceId()}
-          keyed
-          fallback={<SpaceDetailInitialLoading spaceId="" />}
-        >
+        <Show when={spaceId()} keyed>
           {(id) => (
             <SpaceRoomProvider spaceId={id}>
               <SpaceDetailBody spaceId={id} />
