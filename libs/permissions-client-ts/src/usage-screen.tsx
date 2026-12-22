@@ -162,7 +162,7 @@ function useUsageQuotas(me: () => string) {
   };
 }
 
-export function UsageScreen(): JSX.Element {
+function UsageScreen(): JSX.Element {
   const me = useMyId();
   const signedIn = useIsSignedIn();
   const signIn = useSignInModal();

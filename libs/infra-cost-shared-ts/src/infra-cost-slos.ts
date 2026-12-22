@@ -29,7 +29,7 @@ export type BudgetException = {
   readonly reviewByIso: string;
 };
 
-export type RatchetCeiling = {
+type RatchetCeiling = {
   readonly maxWorkerInvocations: number;
   readonly maxPlanetScaleQueries: number;
   readonly maxPlanetScaleWrites: number;
@@ -72,9 +72,7 @@ export const COST_SLO_BUDGETS = {
   },
 } as const;
 
-export const COST_RATCHET_CEILINGS: Readonly<
-  Record<WorkloadId, RatchetCeiling>
-> = {
+const COST_RATCHET_CEILINGS: Readonly<Record<WorkloadId, RatchetCeiling>> = {
   'purely-local-game': {
     maxWorkerInvocations: 0,
     maxPlanetScaleQueries: 0,

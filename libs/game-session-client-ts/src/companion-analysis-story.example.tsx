@@ -44,7 +44,7 @@ const DAY = 86_400_000;
 const NOW = 1_700_000_000_000;
 const OWNER = PEOPLE.avery;
 
-export const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
+const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
 const GAME_ID = 'reviewed-game';
 
 function gameRecord(
@@ -100,7 +100,7 @@ export const DUE_LATER = {
   misses: 0,
 } as const;
 
-export type NotebookStorage =
+type NotebookStorage =
   | 'ready'
   | 'unreadable'
   | 'read-only'
