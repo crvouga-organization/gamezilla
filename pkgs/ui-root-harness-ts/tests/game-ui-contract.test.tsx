@@ -51,6 +51,38 @@ function countdownFollowsDeadline() {
   expect(clock.pendingOneShotCount()).toBe(0);
 }
 
+function countdownKeepsOneBoxForEveryWording() {
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <GameCountdown
+        label="Make your first move"
+        expiredLabel="Reconnect to check the result"
+        labelRoom={[
+          'Make your first move',
+          'Waiting for the first move',
+          'Reconnect to check the result',
+        ]}
+        deadline={2600}
+      />
+    </ClockProvider>
+  ));
+  const label = view.getByText('Make your first move');
+  const reserved = Array.from(
+    label.parentElement?.querySelectorAll('[data-reserve]') ?? []
+  );
+  expect(reserved.map((el) => el.getAttribute('data-reserve'))).toEqual([
+    'Make your first move',
+    'Waiting for the first move',
+    'Reconnect to check the result',
+  ]);
+  for (const el of [label, ...reserved]) {
+    expect(el.classList.contains('col-start-1')).toBe(true);
+    expect(el.classList.contains('row-start-1')).toBe(true);
+  }
+  view.unmount();
+}
+
 function exampleComposesRadioChoices() {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const view = render(() => (
@@ -193,3 +225,9 @@ describe('game presentation contracts', () => {
     commandsSaySuccessOnlyWhenAsked
   );
 });
+
+// regression: first-move-countdown-resizes-between-wordings
+test(
+  'countdown wordings share one cell so the box never resizes',
+  countdownKeepsOneBoxForEveryWording
+);
