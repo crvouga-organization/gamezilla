@@ -1,5 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useLibraryLists } from '@libs/game-puzzle-client-ts/content-library-screen';
+import {
+  libraryPacksWithRoom,
+  useLibraryLists,
+} from '@libs/game-puzzle-client-ts/content-library-screen';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import type { ContentText } from '@libs/moderation-client-ts/use-content-text';
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
@@ -128,4 +131,61 @@ test('a rebuilt list leaves an unchanged board drawn', () => {
   setEntry({ preview: 'board-8' });
   flush();
   expect(screen.getByTestId('board').textContent).toBe('board-8');
+});
+
+test('a shared room pack always follows starter packs so reconnect never shifts starter cards down', () => {
+  const starters = [
+    {
+      id: 'bundled-1',
+      document_id: 'bundled:sokoban:sokoban-starter',
+      kind: 'pack' as const,
+      difficulty: '',
+      title: 'Warehouse Basics',
+      description: 'First pack',
+    },
+    {
+      id: 'bundled-2',
+      document_id: 'bundled:sokoban:boxoban-1',
+      kind: 'pack' as const,
+      difficulty: '',
+      title: 'Boxoban 1',
+      description: 'Second pack',
+    },
+  ];
+  const room = {
+    title: 'Room puzzles',
+    description: 'Shared',
+    items: [{ id: 1, title: 'One', hint: '' }],
+    selected: 1,
+    solved: [],
+    complete: false,
+    status: '',
+    disabled: false,
+    occupied: false,
+    seat: -1,
+    vacant: 1,
+    canUndo: false,
+    canRestart: false,
+    Board: () => null,
+    select: () => undefined,
+    take: () => undefined,
+    leave: () => undefined,
+    undo: () => undefined,
+    restart: () => undefined,
+  };
+  const onlineBefore = libraryPacksWithRoom(starters, room);
+  const offline = libraryPacksWithRoom(starters, undefined);
+  const onlineAfter = libraryPacksWithRoom(starters, room);
+
+  expect(onlineBefore.map((entry) => entry.id)).toEqual([
+    'bundled-1',
+    'bundled-2',
+    'room-puzzles',
+  ]);
+  expect(offline.map((entry) => entry.id)).toEqual(['bundled-1', 'bundled-2']);
+  expect(onlineAfter.map((entry) => entry.id)).toEqual([
+    'bundled-1',
+    'bundled-2',
+    'room-puzzles',
+  ]);
 });

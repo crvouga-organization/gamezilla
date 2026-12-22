@@ -174,3 +174,73 @@ test('opening a content library on a following device waits for control takeover
     true
   );
 });
+
+test('opening a content library on a following device watching an attempt waits for control takeover before navigating', async () => {
+  let screen: 'watching-no-bar' | 'watching' | 'play' = 'watching-no-bar';
+  const taps: string[] = [];
+  const screens: Record<typeof screen, readonly string[]> = {
+    'watching-no-bar': ['content-attempt', 'content-attempt-watching'],
+    watching: [
+      'content-attempt',
+      'content-attempt-watching',
+      'space-use-this-device',
+    ],
+    play: ['content-library', 'content-play-packs', Handles.navBack],
+  };
+  const unused = (): never => {
+    throw new Error('Unexpected driver operation');
+  };
+  const shown = (id: string): boolean => screens[screen].includes(id);
+  const ui: Driver = {
+    kind: 'script',
+    launch: unused,
+    close: unused,
+    key: unused,
+    snapshotHtml: unused,
+    get: (id): DriverNode => ({
+      get: unused,
+      attribute: unused,
+      tapAt: unused,
+      drag: unused,
+      layout: unused,
+      selectFile: unused,
+      input: unused,
+      clear: unused,
+      key: unused,
+      scroll: unused,
+      text: unused,
+      isVisible: async () => shown(id),
+      wait: async (state, options) => {
+        if (id === 'space-use-this-device' && screen === 'watching-no-bar') {
+          screen = 'watching';
+        }
+        if (state === 'hidden') {
+          if (!shown(id)) return;
+          throw new Error(`${id} is still visible on ${screen}`);
+        }
+        if (shown(id) || options?.visibleOr?.some(shown)) return;
+        throw new Error(`${id} is not on ${screen}`);
+      },
+      tap: async () => {
+        taps.push(id);
+        if (id === 'space-use-this-device' && screen === 'watching') {
+          screen = 'play';
+          return;
+        }
+        throw new Error(`Unexpected tap ${id} on ${screen}`);
+      },
+      expect: {
+        visible: async () => {
+          if (!shown(id)) throw new Error(`${id} is not on ${screen}`);
+        },
+        hidden: async () => {
+          if (shown(id)) throw new Error(`${id} is still on ${screen}`);
+        },
+        text: unused,
+      },
+    }),
+  };
+  await openContentLibrary(ui, 'numberlink', 'play');
+  expect(taps).toEqual(['space-use-this-device']);
+  expect(await ui.get('content-play-packs').isVisible()).toBe(true);
+});
