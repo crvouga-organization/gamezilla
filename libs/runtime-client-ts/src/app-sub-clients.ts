@@ -28,6 +28,7 @@ import {
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
 import { GAME_PLUGIN_STAGE, NAVIGATION_STAGE } from './game-chunks';
+import { QuickPlayGames } from './quick-play-games';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);
@@ -96,6 +97,11 @@ const SYNTHETIC_POPULATION_CLIENT = createSyntheticPopulationClient({
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
   PROFILE_CLIENT,
   ACCOUNT_PRIVACY_CLIENT,
+  defineSubClient({
+    name: 'quick-play',
+    routes: [],
+    chrome: QuickPlayGames,
+  }),
   SPACES_CLIENT,
   createPuzzleLinkClient(loadTurnGames),
   createMultiplayerLinkClient(loadTurnGames),

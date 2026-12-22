@@ -56,6 +56,7 @@
     "./game-watching": "./src/game-watching/index.tsx",
     "./move-strip": "./src/move-strip/index.tsx",
     "./participants": "./src/participants.tsx",
+    "./play-shelf": "./src/play-shelf/index.tsx",
     "./puzzle-screen": "./src/puzzle-screen/index.tsx",
     "./puzzle-screen/puzzle-screen.example": "./src/puzzle-screen/puzzle-screen.example.tsx",
     "./return-to-game": "./src/return-to-game/index.tsx",

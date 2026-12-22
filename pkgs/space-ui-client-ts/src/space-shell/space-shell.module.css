@@ -147,6 +147,16 @@
   margin-inline-start: var(--ui-space-1);
   font-variant-numeric: tabular-nums;
 }
+.eitherLabel {
+  display: inline-grid;
+  justify-items: center;
+}
+.eitherLabel > span {
+  grid-area: 1 / 1;
+}
+.eitherLabel > [data-shown="false"] {
+  visibility: hidden;
+}
 .spaceBarTools {
   display: flex;
   align-items: center;

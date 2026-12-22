@@ -22,6 +22,7 @@ import type { FrameStartReason } from './game-frame-start-reason';
 
 export type FramePhase =
   | 'none'
+  | 'opening'
   | 'configuring'
   | 'active'
   | 'completed'

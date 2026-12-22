@@ -113,6 +113,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
             backDisabled={props.visit.backDisabled}
             onMembers={props.visit.onMembers}
             presentCount={props.visit.presentCount}
+            inviting={props.visit.inviting}
             onActivity={props.visit.onActivity}
             activity={props.visit.activity}
             onSettings={props.visit.onSettings}
@@ -288,6 +289,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       backDisabled={props.visit.backDisabled}
       onMembers={props.visit.onMembers}
       presentCount={props.visit.presentCount}
+      inviting={props.visit.inviting}
       onActivity={props.visit.onActivity}
       activity={props.visit.activity}
       onSettings={props.visit.onSettings}

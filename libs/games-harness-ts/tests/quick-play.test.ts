@@ -1,0 +1,115 @@
+import { expect, test } from 'bun:test';
+import {
+  openGameChoice,
+  pickGame,
+} from '@libs/game-session-harness-ts/game-navigation';
+import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
+import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import {
+  openSpacesTab,
+  startSpace,
+} from '@libs/spaces-harness-ts/space-actions';
+import { hostedSpaceCount } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openConformanceHarness } from './conformance-world';
+
+const LESSON = 'play-bots-learn';
+type World = Awaited<ReturnType<typeof openConformanceHarness>>;
+
+const tap = scenarioAction({
+  name: 'tapQuickPlayControl',
+  act: async (s, handle: string) =>
+    (await actorUi(s, 'alice')).get(handle).tap(),
+});
+
+async function quickPlay(s: World, game: string, kind?: string) {
+  await s.apply(openSpacesTab, 'alice');
+  if (kind !== undefined) await s.apply(tap, Handles.quickPlayWith(kind));
+  await s.apply(tap, Handles.quickPlay(game));
+}
+
+async function underWay(s: World) {
+  const seen = await s.until((world) => gameSessionView(world, 'alice'), {
+    pred: (view) => view.current?.status === 'active',
+  });
+  if (seen.current === null) throw new Error('No game is under way');
+  return seen.current;
+}
+
+const ui = (s: World) => s.read(actorUi, 'alice');
+
+test('a newcomer meets an easy bot, and everyone else their own last settings', async () => {
+  await using s = await openConformanceHarness();
+  await quickPlay(s, 'chess');
+  expect((await underWay(s)).difficulty.black).toBe('easy');
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  await s.apply(tap, 'game-session-new');
+  await s.apply(tap, 'play-bots-black-difficulty-hard');
+  await s.apply(tap, 'game-session-start');
+  await underWay(s);
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+
+  await quickPlay(s, 'chess');
+  expect((await underWay(s)).difficulty.black).toBe('hard');
+}, 120_000);
+
+test('a game from home is played in the space already hosted', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(startSpace, 'alice');
+  await quickPlay(s, 'connect-four');
+  expect((await underWay(s)).gameId).toBe('connect-four');
+  await s.apply(openSpacesTab, 'alice');
+  expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
+}, 120_000);
+
+test('a game under way is shown again, never replaced from home', async () => {
+  await using s = await openConformanceHarness();
+  await quickPlay(s, 'chess');
+  const first = await underWay(s);
+  await quickPlay(s, 'connect-four');
+  await (await ui(s)).get('space-still-playing').expect.visible();
+  expect((await underWay(s)).id).toBe(first.id);
+}, 120_000);
+
+test('how to play is offered beside the first game of a kind and not again', async () => {
+  await using s = await openConformanceHarness();
+  await quickPlay(s, 'connect-four');
+  await underWay(s);
+  await (await ui(s)).get(LESSON).expect.visible();
+  await s.apply(operateGameSession, 'alice', { operation: 'resign' });
+  await quickPlay(s, 'connect-four');
+  await underWay(s);
+  await (await ui(s)).get(LESSON).expect.hidden();
+}, 120_000);
+
+test('the ordinary way to Play Bots still waits for its own start', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameChoice, 'alice', 'vs-bot');
+  await (await ui(s)).get('game-session-start').expect.visible();
+  expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
+}, 120_000);
+
+test('choosing people opens the search for an opponent', async () => {
+  await using s = await openConformanceHarness();
+  await quickPlay(s, 'chess', 'person');
+  await (await ui(s)).get('multiplayer-find').expect.visible();
+}, 120_000);
+
+test('a game played alone opens on a puzzle', async () => {
+  await using s = await openConformanceHarness();
+  await quickPlay(s, 'sokoban');
+  await (await ui(s)).get('puzzle-attempt-pack-place').expect.visible();
+}, 120_000);
+
+test('a game that cannot be played with people stays in place and does nothing', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(openSpacesTab, 'alice');
+  await s.apply(tap, Handles.quickPlayWith('person'));
+  const sokoban = (await ui(s)).get(Handles.quickPlay('sokoban'));
+  expect(await sokoban.attribute('aria-disabled')).toBe('true');
+  await sokoban.tap();
+  await sokoban.expect.visible();
+}, 120_000);

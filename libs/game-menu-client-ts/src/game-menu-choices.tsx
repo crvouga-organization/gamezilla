@@ -4,6 +4,7 @@ import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places'
 import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
 import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
 import { PlayFriendScreen } from '@libs/game-session-client-ts/play-friend-screen';
+import type { QuickPlayKind } from '@libs/spaces-client-ts/space-routes';
 import type {
   GameScreen,
   VisitedGameScreen,
@@ -440,4 +441,31 @@ export function gameChoices(
           },
         ]),
   ];
+}
+
+export function quickStartScreen(
+  game: Pick<GameClient, 'puzzles' | 'puzzleContent'>,
+  offers: Offers,
+  kind: QuickPlayKind
+): string | undefined {
+  switch (kind) {
+    case 'computer':
+      return offers('vs-bot') ? SHARED_GAME_SCREEN.vsBot : undefined;
+    case 'person':
+      return offers('matchmaking')
+        ? SHARED_GAME_SCREEN.matchmakingHome
+        : undefined;
+    case 'puzzle':
+      if (game.puzzles !== undefined) return SHARED_GAME_SCREEN.puzzlesHome;
+      return game.puzzleContent === undefined
+        ? undefined
+        : SHARED_GAME_SCREEN.puzzlePacksHome;
+  }
+}
+
+export function startsOnceShown(screen: string): boolean {
+  return (
+    screen === SHARED_GAME_SCREEN.vsBot ||
+    screen === SHARED_GAME_SCREEN.puzzlePacksHome
+  );
 }

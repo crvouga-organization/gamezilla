@@ -46,10 +46,6 @@ const STATE_CONTRACT_EXCEPTIONS: Readonly<
   'libs/game-puzzle-client-ts/src/puzzle-review-screen-view.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
-  'libs/search-client-ts/src/search-screen-view.tsx': {
-    'empty-wait':
-      'the wait says it is searching, and a new search keeps the last results',
-  },
 };
 
 const SCOPE = /^libs\/[\w-]+-client-ts\/src\/.*\.tsx?$/;

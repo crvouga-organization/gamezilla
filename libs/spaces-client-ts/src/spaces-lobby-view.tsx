@@ -69,6 +69,8 @@ export type SpacesLobbyViewProps = {
   readonly stopped?: JSX.Element | undefined;
   /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
+  /** The games to play now, at the head of the `Active` tab in every state. */
+  readonly play?: JSX.Element | undefined;
   /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
@@ -84,8 +86,8 @@ function SpacesEmptyState(): JSX.Element {
       title={<Trans>No spaces yet</Trans>}
       body={
         <Trans>
-          Start a space for puzzles, bots or a game with friends. Spaces that
-          friends share with you show up here too.
+          Pick a game to play now. Spaces you start and spaces friends share
+          with you show up here.
         </Trans>
       }
     />
@@ -252,13 +254,42 @@ function useSpacesFilterTopics(
       },
     ];
     if (hasDiscover()) {
-      items.push({ value: 'discover', label: t`Discover` });
+      items.push({
+        value: 'discover',
+        label: t`Discover`,
+        testId: Handles.spacesDiscoverTab,
+      });
     }
     if (hasStopped()) {
       items.push({ value: 'stopped', label: t`Stopped` });
     }
     return items;
   });
+}
+
+function PlayAndActiveSpaces(props: {
+  readonly lobby: SpacesLobbyViewProps;
+}): JSX.Element {
+  const hosted = createMemo(() =>
+    props.lobby.spaces.filter((space) => space.hostedByViewer)
+  );
+  const shared = createMemo(() =>
+    props.lobby.spaces.filter((space) => !space.hostedByViewer)
+  );
+  return (
+    <>
+      {props.lobby.play}
+      <ActiveSpacesPanel
+        hostedCount={props.lobby.hostedCount}
+        spaces={props.lobby.spaces}
+        hosted={hosted()}
+        shared={shared()}
+        onOpenSpace={props.lobby.onOpenSpace}
+        cardActions={props.lobby.cardActions}
+        accountAction={props.lobby.accountAction}
+      />
+    </>
+  );
 }
 
 /**
@@ -274,30 +305,14 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
     setLocalFilter(next);
     props.onFilterChange?.(next);
   };
-  const hosted = createMemo(() =>
-    props.spaces.filter((space) => space.hostedByViewer)
-  );
   const listed = () => props.spaces.length > 0;
   const listComplete = useSpaceListComplete(listed);
   const menusComplete = useSpaceCardsComplete(listed);
-  const shared = createMemo(() =>
-    props.spaces.filter((space) => !space.hostedByViewer)
-  );
   const topics = useSpacesFilterTopics(props, currentFilter);
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
     if (tab === 'discover') return props.recommended;
     if (tab === 'stopped') return props.stopped;
-    return (
-      <ActiveSpacesPanel
-        hostedCount={props.hostedCount}
-        spaces={props.spaces}
-        hosted={hosted()}
-        shared={shared()}
-        onOpenSpace={props.onOpenSpace}
-        cardActions={props.cardActions}
-        accountAction={props.accountAction}
-      />
-    );
+    return <PlayAndActiveSpaces lobby={props} />;
   };
   return (
     <Show

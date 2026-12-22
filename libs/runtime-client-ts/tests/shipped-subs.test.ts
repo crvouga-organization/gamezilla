@@ -23,6 +23,7 @@ const DATA_NAMES = [
 const CLIENT_NAMES = [
   'profile',
   'account-privacy',
+  'quick-play',
   'spaces',
   'puzzle-link',
   'multiplayer-link',
@@ -239,6 +240,7 @@ const MUTATION_NAMES = [
   'savePuzzleContentDraft',
   'savePuzzleFeedSettings',
   'sendFriendRequest',
+  'setSpaceDiscoverable',
   'settleMultiplayerClock',
   'shareCancellationFeedback',
   'startCheckout',

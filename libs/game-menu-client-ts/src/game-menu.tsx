@@ -3,6 +3,7 @@ import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-clien
 import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
 import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import { QuickStartContext } from '@libs/spaces-client-ts/quick-start-context';
 import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';
 import {
   SPACE_GAME_PARAM,
@@ -22,6 +23,7 @@ import {
   useVisitedGameScreen,
 } from '@libs/spaces-client-ts/use-game-screen';
 import { useModeVisit } from '@libs/spaces-client-ts/use-mode-visit';
+import { useQuickStartVisit } from '@libs/spaces-client-ts/use-quick-start-visit';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { GamesRoomAttr } from '@libs/spaces-shared-ts/games';
@@ -44,13 +46,19 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
-import { useMyLessonProgress } from './game-classroom-screen';
+import { LessonBesidePlay, useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import {
   GameHomeScreenView,
   HOW_TO_PLAY_CHOICE,
 } from './game-home-screen-view';
-import { gameChoices, type Offers, sharedScreens } from './game-menu-choices';
+import {
+  gameChoices,
+  type Offers,
+  quickStartScreen,
+  sharedScreens,
+  startsOnceShown,
+} from './game-menu-choices';
 import { GAME_MENU_PLACES, type GameMenuPlace } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
@@ -297,6 +305,12 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
+  const quickStart = useQuickStartVisit({
+    gameId: () => props.menu.game.shared.id,
+    screenFor: (kind) => quickStartScreen(props.menu.game, offers, kind),
+    startsOnceShown,
+    navigation,
+  });
   const { opening, openAfterShowing } = useShownChoice();
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));
@@ -317,16 +331,20 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
         <Section purpose="stage">
           <SpaceOffer />
           <GameChoicesName name={props.menu.game.title}>
-            <GameMenuDeck
-              game={props.menu.game}
-              offers={offers}
-              navigation={navigation}
-              activeScreen={activeScreen}
-              onChoose={onChoose}
-              openAfterShowing={openAfterShowing}
-              opening={opening()}
-              onBackToGames={props.menu.onBackToGames}
-            />
+            <QuickStartContext value={quickStart}>
+              <LessonBesidePlay game={props.menu.game}>
+                <GameMenuDeck
+                  game={props.menu.game}
+                  offers={offers}
+                  navigation={navigation}
+                  activeScreen={activeScreen}
+                  onChoose={onChoose}
+                  openAfterShowing={openAfterShowing}
+                  opening={opening()}
+                  onBackToGames={props.menu.onBackToGames}
+                />
+              </LessonBesidePlay>
+            </QuickStartContext>
           </GameChoicesName>
         </Section>
       </GameFrame>

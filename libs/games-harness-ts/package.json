@@ -241,6 +241,7 @@
     "@libs/ui-identity-harness-ts": "workspace:*",
     "@lingui/core": "catalog:",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/chess-board-core-shared-ts": "workspace:*",
     "@pkgs/chess-rules-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

@@ -5,6 +5,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import {
   type DenialView,
+  Loading,
   Restriction,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
@@ -46,6 +47,19 @@ export function SessionDenial(props: {
       title={props.title}
     >
       <Restriction denial={props.denial} />
+    </Activity>
+  );
+}
+
+function SessionOpening(props: { readonly title: JSX.Element }): JSX.Element {
+  return (
+    <Activity
+      purpose="task"
+      route="play-bots-opening"
+      title={props.title}
+      dataSet={{ testid: 'game-session-opening' }}
+    >
+      <Loading scope="page" />
     </Activity>
   );
 }
@@ -118,6 +132,28 @@ const sessions = {
     Stage: PlayBotsStagePlace,
   },
 } satisfies Record<FramePlaceProps['mode'], SessionPages>;
+
+function SessionPlace(props: {
+  readonly session: FramePlaceProps;
+  readonly pages: SessionPages;
+  readonly confirming: boolean;
+}): JSX.Element {
+  return (
+    <Switch fallback={<SessionSetup session={props.session} />}>
+      <Match when={props.session.phase === 'opening'}>
+        <SessionOpening title={props.session.title} />
+      </Match>
+      <Match when={framePlays(props.session.phase)}>
+        <SessionPlay
+          session={props.session}
+          pages={props.pages}
+          confirming={props.confirming}
+        />
+      </Match>
+    </Switch>
+  );
+}
+
 /** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
 export function SessionScreenView(props: {
   session: GameSessionScreenViewProps;
@@ -143,16 +179,11 @@ export function SessionScreenView(props: {
       <Show
         when={props.session.denial}
         fallback={
-          <Show
-            when={framePlays(props.session.phase)}
-            fallback={<SessionSetup session={session} />}
-          >
-            <SessionPlay
-              session={session}
-              pages={sessions[props.mode]}
-              confirming={confirm.asked() !== null}
-            />
-          </Show>
+          <SessionPlace
+            session={session}
+            pages={sessions[props.mode]}
+            confirming={confirm.asked() !== null}
+          />
         }
       >
         {(denial) => (

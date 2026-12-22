@@ -1,4 +1,7 @@
 import { searchResultPhase } from '@libs/search-shared-ts/search-result-phase';
+import type { GameFound } from '@libs/spaces-client-ts/game-search';
+import { GamesFoundView } from '@libs/spaces-client-ts/games-found-view';
+import type { QuickPlayKind } from '@libs/spaces-client-ts/space-routes';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { UserSearchResult } from '@libs/user-search-shared-ts/user-search-types';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
@@ -41,6 +44,11 @@ export type SearchScreenViewProps = {
   readonly query: string;
   /** Completed searches, newest first; shown while the field is empty. */
   readonly recentQueries: readonly string[];
+  /** The games the typed text names, shown ahead of people. */
+  readonly games?: readonly GameFound[] | undefined;
+  readonly onPlayGame?:
+    | ((game: string, kind: QuickPlayKind) => void)
+    | undefined;
   readonly search: PeopleSearchState;
   /** Set when the person may not search people; shown once they type. */
   readonly denial?: DenialView | undefined;
@@ -75,6 +83,8 @@ export type SearchScreenViewProps = {
 
 type SearchResultsProps = {
   readonly query: string;
+  /** Games already answer this search, so nobody found is only a note. */
+  readonly answered?: boolean | undefined;
   readonly search: PeopleSearchState;
   readonly renderUserRow: (
     user: UserSearchResult,
@@ -199,6 +209,34 @@ function SearchResultsBody(
   );
 }
 
+function SearchNobody(props: { readonly answered: boolean }): JSX.Element {
+  return (
+    <Show
+      when={props.answered}
+      fallback={
+        <Empty
+          scope="page"
+          subject="search"
+          title={<Trans>No people found</Trans>}
+          body={
+            <Trans>
+              Check the spelling or try another username, location, or play
+              style.
+            </Trans>
+          }
+          dataSet={{ testid: Handles.searchEmpty }}
+        />
+      }
+    >
+      <Section purpose="unit" testId={Handles.searchEmpty}>
+        <Narrative purpose="annotation">
+          <Trans>No people by that name.</Trans>
+        </Narrative>
+      </Section>
+    </Show>
+  );
+}
+
 export function resolveSearchPhaseState(
   input: Pick<SearchResultsProps, 'search' | 'onRetry'>
 ) {
@@ -245,18 +283,7 @@ function SearchPhaseContent(props: SearchResultsProps): JSX.Element {
         />
       </Match>
       <Match when={phase() === 'empty'}>
-        <Empty
-          scope="page"
-          subject="search"
-          title={<Trans>No people found</Trans>}
-          body={
-            <Trans>
-              Check the spelling or try another username, location, or play
-              style.
-            </Trans>
-          }
-          dataSet={{ testid: Handles.searchEmpty }}
-        />
+        <SearchNobody answered={props.answered === true} />
       </Match>
       <Match when={phase() === 'results'}>
         <SearchResultsBody
@@ -279,6 +306,7 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
       <Show when={!props.search.rateLimited || props.search.results.length > 0}>
         <SearchPhaseContent
           query={props.query}
+          answered={props.answered}
           search={props.search}
           renderUserRow={props.renderUserRow}
           onRetry={props.onRetry}
@@ -359,9 +387,10 @@ function SearchIdle(
 }
 
 /**
- * `/search`, presentational: the people search field, recent searches or
- * the idle invitation while it is empty, and for a typed query its
- * searching, results, nobody-found, offline, failed and denied states.
+ * `/search`, presentational: the search field, recent searches or the idle
+ * invitation while it is empty, and for a typed query the games it names,
+ * one press from playing, then people: its searching, results, nobody-found,
+ * offline, failed and denied states.
  * On a desktop a column beside the results holds what another sub adds
  * (friend requests waiting) over how finding people works; a phone has the
  * same requests as an entry under the field instead.
@@ -372,11 +401,12 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   void SearchResultsList.preload();
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
+  const games = () => props.games ?? [];
 
   return (
     <Directory
       route="search"
-      trail={[{ name: t`Find people` }]}
+      trail={[{ name: t`Search` }]}
       context={<SearchAside extra={props.aside} />}
       tools={
         <>
@@ -385,8 +415,8 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
             name="people-search"
             value={props.query}
             onEdit={(query) => props.onQueryChange(query)}
-            placeholder={t`Search by username, location, or play style`}
-            accessibleName={t`Search people`}
+            placeholder={t`Find a game or a person`}
+            accessibleName={t`Search games and people`}
             initial
             dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
           />
@@ -402,12 +432,19 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
           onClearRecent={props.onClearRecent}
         />
       </Show>
+      <Show when={!showRecent()}>
+        <GamesFoundView
+          found={games()}
+          onPlay={(game, kind) => props.onPlayGame?.(game, kind)}
+        />
+      </Show>
       <Show when={!showRecent() ? props.denial : undefined}>
         {(denial) => <Restriction denial={denial()} />}
       </Show>
       <Show when={!showRecent() && props.denial === undefined}>
         <SearchResults
           query={trimmed()}
+          answered={games().length > 0}
           search={props.search}
           renderUserRow={props.renderUserRow}
           onRetry={() => (props.onRetry ?? props.search.retry)?.()}

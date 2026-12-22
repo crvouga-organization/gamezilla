@@ -9,6 +9,23 @@ export function spaceDetailHref(spaceId: string): string {
 
 export const SPACE_GAME_PARAM = 'game';
 
+export const SPACE_PLAY_PARAM = 'play';
+
+const QUICK_PLAY_KINDS = ['computer', 'person', 'puzzle'] as const;
+export type QuickPlayKind = (typeof QUICK_PLAY_KINDS)[number];
+
+export function quickPlayKind(value: unknown): QuickPlayKind | null {
+  return QUICK_PLAY_KINDS.find((kind) => kind === value) ?? null;
+}
+
+export function quickPlayHref(
+  spaceId: string,
+  game: string,
+  kind: QuickPlayKind
+): string {
+  return spaceGameHref(spaceId, game, { [SPACE_PLAY_PARAM]: kind });
+}
+
 export function spaceGameHref(
   spaceId: string,
   game: string,

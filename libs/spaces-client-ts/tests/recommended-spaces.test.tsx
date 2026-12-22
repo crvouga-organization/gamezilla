@@ -127,3 +127,25 @@ test('single-category recommendations and an empty directory need no filter', ()
   update([open, joined]);
   expect(shown()).toEqual(['Library', 'Club']);
 });
+
+test('with nothing to discover the way on is to pick a game', () => {
+  const time = createHarnessClock();
+  const pick = mock(() => {});
+  const size = { width: 390, height: 844 };
+  const { container } = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={size} collection={size}>
+        <RecommendedSpacesView
+          spaces={[]}
+          onJoinSpace={() => undefined}
+          onPickGame={pick}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  expect(container.textContent).toContain(
+    'A space shows up here when its host lets anyone find it.'
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Pick a game' }));
+  expect(pick).toHaveBeenCalledTimes(1);
+});

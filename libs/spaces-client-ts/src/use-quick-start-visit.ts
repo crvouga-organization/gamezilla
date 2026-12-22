@@ -1,0 +1,70 @@
+import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from '@pkgs/ui-semantic-client-ts/semantic-navigation';
+import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+} from 'solid-js';
+import type { QuickStart } from './quick-start-context';
+import {
+  type QuickPlayKind,
+  quickPlayKind,
+  SPACE_GAME_PARAM,
+  SPACE_PLAY_PARAM,
+  spaceDetailHref,
+} from './space-routes';
+import { useSpaceSessionUi } from './space-session-ui-context';
+import type { GameScreen } from './use-game-screen';
+import { useSpaceCan } from './use-space-can';
+
+export function useQuickStartVisit(args: {
+  readonly gameId: Accessor<string>;
+  readonly screenFor: (kind: QuickPlayKind) => string | undefined;
+  readonly startsOnceShown: (screen: string) => boolean;
+  readonly navigation: Pick<GameScreen, 'screen' | 'show'>;
+}): QuickStart {
+  const params = useLocalSearchParams<{
+    game?: string | undefined;
+    play?: string | undefined;
+  }>();
+  const router = useRouter();
+  const session = useSpaceSessionUi();
+  const device = useSpaceSessionStatus();
+  const showsScreen = useSpaceCan(
+    () => session.spaceId,
+    PERMISSION.spacesShowScreen
+  );
+  const [answered, setAnswered] = createSignal<boolean>(() => {
+    params();
+    return false;
+  });
+  const asked = createMemo((): QuickPlayKind | null => {
+    if (answered() || device?.checking === true || device?.readOnly === true)
+      return null;
+    if (params()[SPACE_GAME_PARAM] !== args.gameId()) return null;
+    return showsScreen() ? quickPlayKind(params()[SPACE_PLAY_PARAM]) : null;
+  });
+  const settle = (): void => {
+    if (untrack(answered) || untrack(asked) === null) return;
+    setAnswered(true);
+    router.replace(spaceDetailHref(untrack(() => session.spaceId)));
+  };
+  createEffect(asked, (kind) => {
+    if (kind === null) return;
+    const screen = untrack(() => args.screenFor(kind));
+    if (screen === undefined) {
+      settle();
+      return;
+    }
+    if (untrack(args.navigation.screen) !== screen)
+      args.navigation.show(screen);
+    if (!args.startsOnceShown(screen)) settle();
+  });
+  return { wants: (kind) => asked() === kind, settle };
+}

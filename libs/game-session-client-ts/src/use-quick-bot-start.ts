@@ -1,0 +1,120 @@
+import {
+  type GameSession,
+  gameSessionTerminal,
+  type PlayMode,
+} from '@libs/game-session-shared-ts/game-session-state';
+import { useQuickStart } from '@libs/spaces-client-ts/quick-start-context';
+import { useTellStillPlaying } from '@libs/spaces-client-ts/use-tell-still-playing';
+import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
+import type { BotSettingsMemory } from './use-bot-settings-memory';
+import type { GameSessionScreenModel } from './use-game-session-screen';
+
+const GIVE_UP_MS = 8_000;
+
+type Next = 'nothing' | 'wait' | 'start' | 'show';
+
+function openTable(game: GameSession): boolean {
+  return game.status === 'configuring' && game.mode === 'vs-bot';
+}
+
+function useNextStep(args: {
+  readonly model: GameSessionScreenModel;
+  readonly memory: BotSettingsMemory;
+  readonly idle: Accessor<boolean>;
+}): Accessor<Next> {
+  const { model, memory } = args;
+  return createMemo((): Next => {
+    if (args.idle()) return 'nothing';
+    const game = model.visible().current;
+    if (game !== null && !gameSessionTerminal(game) && !openTable(game))
+      return 'show';
+    if (!memory.ready() || !model.canCreate()) return 'wait';
+    return model.quickStart() || model.connected() ? 'start' : 'wait';
+  });
+}
+
+function usePlacesPieces(model: GameSessionScreenModel): () => void {
+  const [placing, setPlacing] = createSignal(false);
+  createEffect(
+    () => placing() && model.privateSetup.choosing(),
+    (choosing) => {
+      if (!choosing) return;
+      setPlacing(false);
+      untrack(model.privateSetup.random);
+      void model.chooseSetup().catch(() => undefined);
+    }
+  );
+  return () => setPlacing(true);
+}
+
+function useShowRunning(model: GameSessionScreenModel): () => void {
+  const presentation = useGamePresentation();
+  const tellStillPlaying = useTellStillPlaying();
+  return () => {
+    const running = model.current();
+    if (running !== null && model.otherGame())
+      tellStillPlaying(presentation(running.fen).name());
+  };
+}
+
+function startAsBefore(
+  model: GameSessionScreenModel,
+  memory: BotSettingsMemory
+): Promise<boolean> {
+  const last = memory.last();
+  const easiest = model.entry().levels.includes('easy') ? 'easy' : undefined;
+  return model
+    .startBots(last === undefined ? easiest : undefined, last)
+    .then(() => true)
+    .catch(() => false);
+}
+
+export function useQuickBotStart(
+  model: GameSessionScreenModel,
+  mode: PlayMode,
+  memory: BotSettingsMemory
+): { readonly opening: Accessor<boolean> } {
+  const quick = useQuickStart();
+  const timers = useTimers();
+  const placePieces = usePlacesPieces(model);
+  const showRunning = useShowRunning(model);
+  const [starting, setStarting] = createSignal(false);
+  let left = false;
+  onCleanup(() => {
+    left = true;
+  });
+  const wanted = () => mode === 'vs-bot' && quick.wants('computer');
+  const next = useNextStep({
+    model,
+    memory,
+    idle: () => !wanted() || starting(),
+  });
+  const start = async (): Promise<void> => {
+    setStarting(true);
+    const started = await startAsBefore(model, memory);
+    if (left) return;
+    if (started && !model.quickStart()) placePieces();
+    setStarting(false);
+    quick.settle();
+  };
+  createEffect(next, (step) => {
+    if (step === 'show') {
+      untrack(showRunning);
+      quick.settle();
+    }
+    if (step === 'start') void untrack(start);
+    if (step !== 'wait') return;
+    const giveUp = timers.setTimeout(quick.settle, GIVE_UP_MS);
+    return () => timers.clearTimeout(giveUp);
+  });
+  return { opening: () => wanted() || starting() };
+}
