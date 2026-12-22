@@ -34,7 +34,7 @@ export const GAME_SESSION_SEATS_TOPIC_MAP = {
   } satisfies TopicMapEntry,
 } as const;
 
-function gameSessionSeatedPeople(game: GameSession): readonly string[] {
+export function gameSessionSeatedPeople(game: GameSession): string[] {
   const people = game.sides.flatMap((side) => {
     const seat = game[side];
     return seat.kind === 'person' && seat.person !== undefined
@@ -53,14 +53,6 @@ export const noteGameSessionSeatsArgs = z.object({
 
 export type NoteGameSessionSeats = z.infer<typeof noteGameSessionSeatsArgs>;
 
-export function gameSessionSeatNoteReporter(
-  games: GameSessions
-): string | null {
-  const game = games.current ?? games.history.at(-1) ?? null;
-  if (game === null) return null;
-  return gameSessionSeatedPeople(game)[0] ?? null;
-}
-
 export function gameSessionSeatsNote(
   spaceId: string,
   games: GameSessions
@@ -71,7 +63,7 @@ export function gameSessionSeatsNote(
   return {
     spaceId,
     gameSessionId: game.id,
-    people: underWay ? [...gameSessionSeatedPeople(game)] : [],
+    people: underWay ? gameSessionSeatedPeople(game) : [],
     underWay,
   };
 }

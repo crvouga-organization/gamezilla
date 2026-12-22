@@ -1,7 +1,7 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import {
-  gameSessionSeatNoteReporter,
+  gameSessionSeatedPeople,
   gameSessionSeatsNote,
   noteGameSessionSeatsMutation,
 } from '@libs/game-session-sub-shared-ts/game-session-seats';
@@ -15,8 +15,6 @@ import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-c
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { createEffect, onCleanup } from 'solid-js';
 
-const SECONDARY_SEAT_NOTE_DELAY_MS = 1_500;
-
 export function GameSessionSeatsNote(): null {
   const games = useSpaceRoomSelector(GameSessionsAttr.from);
   const spaceId = useSpaceRoomSessionId();
@@ -29,30 +27,27 @@ export function GameSessionSeatsNote(): null {
   createEffect(
     () => {
       const id = spaceId();
-      if (!id || !synced() || !sync.status().online) return null;
-      const currentGames = games();
-      const note = gameSessionSeatsNote(id, currentGames);
-      if (note === null) return null;
-      const primary = gameSessionSeatNoteReporter(currentGames);
-      return {
-        note,
-        immediate: primary === null || primary === myId(),
-      };
+      return id && synced() && sync.status().online
+        ? gameSessionSeatsNote(id, games())
+        : null;
     },
-    (entry) => {
-      if (entry === null) return;
-      const key = JSON.stringify(entry.note);
+    (note) => {
+      if (note === null) return;
+      const key = JSON.stringify(note);
       if (key === noted) return;
       const send = () => {
-        if (key === noted) return;
         noted = key;
-        void client.mutate(noteGameSessionSeatsMutation, entry.note);
+        void client.mutate(noteGameSessionSeatsMutation, note);
       };
-      if (entry.immediate || timers === undefined) {
+      const current = games();
+      const game = current.current ?? current.history.at(-1);
+      const lead =
+        game === undefined ? undefined : gameSessionSeatedPeople(game)[0];
+      if (timers === undefined || lead === undefined || lead === myId()) {
         send();
         return;
       }
-      const handle = timers.setTimeout(send, SECONDARY_SEAT_NOTE_DELAY_MS);
+      const handle = timers.setTimeout(send, 1_500);
       onCleanup(() => timers.clearTimeout(handle));
     }
   );
