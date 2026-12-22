@@ -29,6 +29,7 @@ import {
 } from './mutation-outbox';
 import type { OperationHost } from './operation-host';
 import { createOperationHost } from './operation-host';
+import { withFreshOutboxConnectionRetry } from './outbox-connection-retry';
 import {
   drainAndNotifyOutbox,
   kickRequestPassOns,
@@ -195,15 +196,21 @@ function committedMutationsDrain(
     } else {
       await prepareOutboxConsumers();
     }
-    await drainCommittedMutationOutbox({
-      batch,
-      consumerRegistry: requestOutboxRegistry(deps.outboxConsumers),
-      topicMap: deps.app.topicMap,
-      ...(deps.pubsub === undefined ? {} : { pubsub: deps.pubsub }),
-      nextCheckpoint,
-      objectStore: store.objectStore,
-      clock: store.clock,
-      createId: store.createId,
+    const consumerRegistry = requestOutboxRegistry(deps.outboxConsumers);
+    await withFreshOutboxConnectionRetry({
+      openFreshSqlClient: store.openFreshSqlClient,
+      run: (freshDb, onLeaseReleaseFailed) =>
+        drainCommittedMutationOutbox({
+          batch: freshDb === undefined ? batch : { ...batch, db: freshDb },
+          consumerRegistry,
+          topicMap: deps.app.topicMap,
+          ...(deps.pubsub === undefined ? {} : { pubsub: deps.pubsub }),
+          nextCheckpoint,
+          objectStore: store.objectStore,
+          clock: store.clock,
+          createId: store.createId,
+          onLeaseReleaseFailed,
+        }),
     });
   };
 }
