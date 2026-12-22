@@ -43,7 +43,7 @@ function print(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
-function list(): void {
+function list(): number {
   for (const group of SCENARIO_GROUPS) {
     print(`${group.name} (${group.home})`);
     const { targets = {} } = committedCatalog(group) ?? {};
@@ -52,9 +52,10 @@ function list(): void {
         `  ${id}  ${title}: ${String(actions.length)} commands, ${String(invariants.length)} invariants`
       );
   }
+  return 0;
 }
 
-function show(id: string): void {
+function show(id: string): number {
   for (const group of SCENARIO_GROUPS) {
     const catalog = committedCatalog(group);
     const target = catalog?.targets[id];
@@ -77,7 +78,7 @@ function show(id: string): void {
         2
       )
     );
-    return;
+    return 0;
   }
   throw new Error(`no target is named ${id}`);
 }
@@ -129,6 +130,35 @@ function losses(since: string): number {
   return lost.length === 0 ? 0 : 1;
 }
 
+type Options = {
+  readonly fidelity?: string | undefined;
+  readonly revision?: string | undefined;
+  readonly since?: string | undefined;
+};
+type Command = (
+  subject: string | undefined,
+  options: Options
+) => number | Promise<number>;
+
+function usage(): number {
+  print(USAGE);
+  return 2;
+}
+
+const COMMANDS: Readonly<Record<string, Command>> = {
+  list,
+  record,
+  show: (subject) => (subject === undefined ? usage() : show(subject)),
+  replay: (subject, { fidelity, revision }) =>
+    subject === undefined
+      ? usage()
+      : replay(subject, {
+          fidelity: fidelity === undefined ? null : fidelityNamed(fidelity),
+          revision: revision ?? null,
+        }),
+  losses: (_, { since }) => (since === undefined ? usage() : losses(since)),
+};
+
 async function run(): Promise<number> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -138,20 +168,11 @@ async function run(): Promise<number> {
       since: { type: 'string' },
     },
   });
-  const [command, subject] = positionals;
-  if (command === 'record') return record();
-  if (command === 'losses' && values.since !== undefined)
-    return losses(values.since);
-  if (command === 'replay' && subject !== undefined)
-    return replay(subject, {
-      fidelity:
-        values.fidelity === undefined ? null : fidelityNamed(values.fidelity),
-      revision: values.revision ?? null,
-    });
-  if (command === 'list') list();
-  else if (command === 'show' && subject !== undefined) show(subject);
-  else print(USAGE);
-  return 0;
+  const [name = 'help', subject] = positionals;
+  const command = COMMANDS[name];
+  if (command !== undefined) return command(subject, values);
+  print(USAGE);
+  return name === 'help' ? 0 : 2;
 }
 
 process.exitCode = await run();
