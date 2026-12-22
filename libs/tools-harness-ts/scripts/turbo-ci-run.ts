@@ -16,7 +16,7 @@ import {
   isHost,
   workspaceManifests,
 } from './package-hosts';
-import { plannedRunArgs } from './planned-run-args';
+import { turboRunArgs } from './planned-run-args';
 import { type Change, localPrChanges, prChanges } from './pr-selection';
 import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { solverSlots } from './solver-slots';
@@ -405,7 +405,7 @@ async function main(): Promise<void> {
       planOrNull,
       { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
       readTaskCosts(),
-      (tasks) => sharedTypeChecks(tasks, changes ?? [])
+      (tasks) => sharedTypeChecks(tasks, changes)
     )
   );
   if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
@@ -417,10 +417,8 @@ async function main(): Promise<void> {
     );
   }
   await warmInputs(plan, env);
-  const runArgs =
-    plan === null || restore
-      ? [...fullRunArgs, ...(restore ? ['--continue'] : [])]
-      : plannedRunArgs(plan, changes, { root: REPO_ROOT, env });
+  const context = { restore, changes, root: REPO_ROOT, env };
+  const runArgs = turboRunArgs(fullRunArgs, plan, context);
   return timed('turbo', () =>
     executeRun({ runArgs, cache, logOrder, ui, plan, deadlineSeconds, env })
   ).then((status) => {

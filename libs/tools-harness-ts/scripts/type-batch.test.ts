@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, test } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -29,7 +29,7 @@ const STYLES = '../../pkgs/theme-client-ts/src/styles.d.ts';
 const COMMAND =
   'tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json';
 
-let root = '';
+const root = mkdtempSync(join(tmpdir(), 'type-batch-'));
 
 function write(path: string, content: unknown): void {
   const file = join(root, path);
@@ -69,66 +69,57 @@ function writePackage(name: string, fixture: Fixture): string {
   return directory;
 }
 
-const packages = {
-  card: '',
-  page: '',
-  report: '',
-  total: '',
-  bare: '',
-  strange: '',
-  scripted: '',
-};
+write('tsconfig.base.json', {
+  compilerOptions: {
+    strict: true,
+    target: 'ESNext',
+    module: 'ESNext',
+    moduleResolution: 'bundler',
+    lib: ['ESNext'],
+    types: [],
+    jsx: 'preserve',
+    noUncheckedSideEffectImports: true,
+  },
+});
+write(
+  'pkgs/ts-reset-shared-ts/src/ts-reset.ts',
+  'export {};\ndeclare global { interface JSON { parse(text: string): unknown } }\n'
+);
+write('pkgs/theme-client-ts/src/styles.d.ts', "declare module '*.css';\n");
 
-beforeAll(() => {
-  root = mkdtempSync(join(tmpdir(), 'type-batch-'));
-  write('tsconfig.base.json', {
-    compilerOptions: {
-      strict: true,
-      target: 'ESNext',
-      module: 'ESNext',
-      moduleResolution: 'bundler',
-      lib: ['ESNext'],
-      types: [],
-      jsx: 'preserve',
-      noUncheckedSideEffectImports: true,
-    },
-  });
-  write(
-    'pkgs/ts-reset-shared-ts/src/ts-reset.ts',
-    'export {};\ndeclare global { interface JSON { parse(text: string): unknown } }\n'
-  );
-  write('pkgs/theme-client-ts/src/styles.d.ts', "declare module '*.css';\n");
-  packages.card = writePackage('card-client-ts', {
+const CARD_SOURCE = "import './card.css';\nexport const width: number = 2;\n";
+const packages = {
+  card: writePackage('card-client-ts', {
     lists: [RESET, STYLES],
-    source: "import './card.css';\nexport const width: number = 2;\n",
-  });
-  packages.page = writePackage('page-client-ts', {
+    source: CARD_SOURCE,
+  }),
+  page: writePackage('page-client-ts', {
     uses: ['card-client-ts'],
     lists: [RESET, STYLES],
     source:
       "import { width } from '@pkgs/card-client-ts/main';\nexport const page = width.toFixed(1);\n",
-  });
-  packages.report = writePackage('report-shared-ts', {
+  }),
+  report: writePackage('report-shared-ts', {
     uses: ['card-client-ts'],
     source:
       "import { width } from '@pkgs/card-client-ts/main';\nexport const report = width.toFixed(1);\n",
-  });
-  packages.total = writePackage('total-shared-ts', {
+  }),
+  total: writePackage('total-shared-ts', {
     source: 'export const total: number = 1;\n',
-  });
-  packages.bare = writePackage('bare-shared-ts', {
+  }),
+  bare: writePackage('bare-shared-ts', {
     lists: [],
     source: "export const count: number = JSON.parse('1');\n",
-  });
-  packages.strange = writePackage('strange-shared-ts', {
+  }),
+  strange: writePackage('strange-shared-ts', {
     options: { strict: false },
     source: 'export {};\n',
-  });
-  packages.scripted = writePackage('scripted-shared-ts', {
+  }),
+  scripted: writePackage('scripted-shared-ts', {
     command: 'tsc -p tsconfig.json',
     source: 'export {};\n',
-  });
-});
+  }),
+};
 
 afterAll(() => removeTree(root));
 
@@ -171,6 +162,7 @@ describe('which type checks run together', () => {
   test('one remaining package has nothing to share', () => {
     const tasks = [check(packages.page), check(packages.card)];
     expect(sharedTypeChecks(tasks, [edit(packages.card)], root)).toEqual([]);
+    expect(sharedTypeChecks(tasks, undefined, root)).toEqual([]);
     expect(configureTypeBatch([], [], {})).toEqual([]);
   });
 
@@ -253,10 +245,7 @@ describe('global declarations stay visible only where a package lists them', () 
     if (program === undefined) throw new Error('Expected one program');
     write(`${packages.card}/src/main.ts`, "export const width = 'wide';\n");
     const passed = await compile(program);
-    write(
-      `${packages.card}/src/main.ts`,
-      "import './card.css';\nexport const width: number = 2;\n"
-    );
+    write(`${packages.card}/src/main.ts`, CARD_SOURCE);
     expect(passed).toBe(false);
     expect(await compile(program)).toBe(true);
   });

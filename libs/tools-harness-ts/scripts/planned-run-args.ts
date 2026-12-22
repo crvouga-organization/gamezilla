@@ -5,21 +5,21 @@ import type { RunPlan } from './turbo-preflight';
 import { configureTypeBatch, sharedTypeChecks } from './type-batch-plan';
 import { configureBatches, unitAssignments } from './unit-batch';
 
-export function plannedRunArgs(
-  plan: RunPlan,
-  changes: readonly Change[] | undefined,
-  options: { readonly root: string; readonly env: NodeJS.ProcessEnv }
-): string[] {
-  const { root, env } = options;
+type RunContext = {
+  readonly restore: boolean;
+  readonly changes: readonly Change[] | undefined;
+  readonly root: string;
+  readonly env: NodeJS.ProcessEnv;
+};
+
+function plannedRunArgs(plan: RunPlan, context: RunContext): string[] {
+  const { changes, root, env } = context;
   const { ids, slots } = unitAssignments(batchableUnitTasks(plan.tasks, root));
   if (slots.length)
     process.stdout.write(
       `turbo-ci-run: shared Bun batches for ${ids.size} suites across ${slots.length} Turbo tasks\n`
     );
-  const types =
-    changes === undefined
-      ? []
-      : sharedTypeChecks(plan.toExecute, changes, root);
+  const types = sharedTypeChecks(plan.toExecute, changes, root);
   if (types.length)
     process.stdout.write(
       `turbo-ci-run: one type check for ${types.length} packages this change does not edit\n`
@@ -31,6 +31,16 @@ export function plannedRunArgs(
       .map((task) => task.taskId)
       .filter((taskId) => !shared.has(taskId)),
     ...configureBatches(slots, env),
-    ...configureTypeBatch(types, changes ?? [], env),
+    ...configureTypeBatch(types, changes, env),
   ];
+}
+
+export function turboRunArgs(
+  fullRunArgs: readonly string[],
+  plan: RunPlan | null,
+  context: RunContext
+): string[] {
+  if (context.restore) return [...fullRunArgs, '--continue'];
+  if (plan === null) return [...fullRunArgs];
+  return plannedRunArgs(plan, context);
 }

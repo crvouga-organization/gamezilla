@@ -70,9 +70,10 @@ export function editedPackages(changes: readonly Change[]): string[] {
 
 export function sharedTypeChecks<T extends HashedTask>(
   tasks: readonly T[],
-  changes: readonly Change[],
+  changes: readonly Change[] | undefined,
   root = ROOT
 ): readonly T[] {
+  if (changes === undefined) return [];
   const edited = new Set(editedPackages(changes));
   const standard = sharesTypeOptions(root);
   const shared = tasks.filter((task) => {
@@ -85,14 +86,14 @@ export function sharedTypeChecks<T extends HashedTask>(
 
 export function configureTypeBatch(
   tasks: readonly HashedTask[],
-  changes: readonly Change[],
+  changes: readonly Change[] | undefined,
   env: NodeJS.ProcessEnv
 ): string[] {
   if (tasks.length === 0) return [];
   env[TYPE_BATCH_ENV] = JSON.stringify({
     packages: tasks.map((task) => task.taskId.slice(1, -TYPE_CHECK.length)),
     hashes: tasks.map((task) => task.hash),
-    edited: editedPackages(changes),
+    edited: editedPackages(changes ?? []),
   });
   return [TYPE_BATCH_TASK];
 }
