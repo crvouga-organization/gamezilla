@@ -53,8 +53,7 @@ function upsertStatement(
       account_id, provider, provider_subscription_id, price_key,
       currency, unit_amount_minor, price_version, provider_price_id,
       status, current_period_end, cancel_at_period_end, credit_cents, canceled_at,
-      disputed_at, confirmed_at,
-      read_at
+      disputed_at, confirmed_at, read_at
     )
     SELECT
       ${`${projection.provider}:${projection.subscriptionId}`},
