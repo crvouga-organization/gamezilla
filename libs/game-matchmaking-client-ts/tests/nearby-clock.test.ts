@@ -16,11 +16,11 @@ test('the closest clock where somebody waits is offered', () => {
 
 test('of two clocks equally close, the one with more people is offered', () => {
   expect(
-    nearbyClock('10+0', [
-      { timeControl: '5+0', searching: 1 },
-      { timeControl: '20+0', searching: 4 },
+    nearbyClock('battleship/10+0', [
+      { timeControl: 'battleship/5+0', searching: 1 },
+      { timeControl: 'battleship/quick/5+0', searching: 4 },
     ])?.timeControl
-  ).toBe('20+0');
+  ).toBe('battleship/quick/5+0');
 });
 
 test('an empty clock, the same clock and a daily clock are never offered', () => {
