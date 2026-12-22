@@ -78,6 +78,9 @@ test('the database is told how many reads a load is about to make as it opens', 
   expect(await openedFor('/api/query', batch(30))).toEqual([
     { connections: 3, expectedReads: 30 },
   ]);
+  expect(await openedFor('/api/query', batch(35))).toEqual([
+    { connections: 4, expectedReads: 35 },
+  ]);
   expect(
     await openedFor('/api/query', batch(30), { omitContentLength: true })
   ).toEqual([{ connections: 3, expectedReads: 30 }]);

@@ -17,6 +17,8 @@ const RESTORED = [
   'content-edition',
 ] as const;
 
+const WAITING_FOR_HOST = 'content-waiting-for-host';
+
 const GAME_OPEN = [Handles.gameChoices, ...RESTORED] as const;
 
 export async function openContentLibrary(
@@ -27,9 +29,17 @@ export async function openContentLibrary(
   await ui.get(Handles.gameMenu(gameId)).wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
     description: `${gameId} menu or its choices after space navigation`,
-    visibleOr: [...GAME_OPEN],
+    visibleOr: [...GAME_OPEN, WAITING_FOR_HOST],
   });
+  const wasWaiting = await ui.get(WAITING_FOR_HOST).isVisible();
   await takeSpaceControlIfNeeded(ui);
+  if (wasWaiting) {
+    await ui.get(Handles.gameMenu(gameId)).wait('visible', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      description: `${gameId} menu or its choices after taking control`,
+      visibleOr: [...GAME_OPEN],
+    });
+  }
   if (!(await anyVisible(ui, GAME_OPEN)))
     await tapOrObserve(ui, Handles.gameMenu(gameId), GAME_OPEN);
   await dismissGameResult(ui, JOURNEY_WAIT_MS);

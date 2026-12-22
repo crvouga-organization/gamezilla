@@ -118,6 +118,93 @@ test('leaving an attempt from progress waits for progress to hide instead of dou
   expect(device.screen()).toBe('builder');
 });
 
+test('leaving a solved attempt dismisses the result dialog even when progress controls stay visible behind its scrim', async () => {
+  const device = journeyScreensDriver({
+    start: 'solved',
+    screens: {
+      solved: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+        'game-result-close',
+      ],
+      attempt: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+      ],
+      builder: ['content-author', 'content-author-stage'],
+    },
+    leads: {
+      'solved:game-result-close': 'attempt',
+      'attempt:nav-back': 'builder',
+    },
+  });
+  await leaveContentStage({ ui: device.ui, timeoutMs: 100 });
+  expect(device.taps).toEqual(['game-result-close', 'nav-back']);
+  expect(device.screen()).toBe('builder');
+});
+
+function delayedResultDialogDriver() {
+  const device = journeyScreensDriver({
+    start: 'attempt',
+    screens: {
+      attempt: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+      ],
+    },
+    leads: {},
+  });
+  const baseGet = device.ui.get.bind(device.ui);
+  let blockedOnce = false;
+  let dialogOpen = false;
+  const ui: typeof device.ui = {
+    ...device.ui,
+    get: (id) => {
+      const node = baseGet(id);
+      if (id === 'game-result-close') {
+        return {
+          ...node,
+          isVisible: async () => dialogOpen,
+          tap: async () => {
+            dialogOpen = false;
+            device.taps.push('game-result-close');
+          },
+          expect: { ...node.expect, hidden: async () => undefined },
+        };
+      }
+      if (id === 'nav-back') {
+        return {
+          ...node,
+          tap: async () => {
+            if (!blockedOnce) {
+              blockedOnce = true;
+              dialogOpen = true;
+              throw new Error(
+                'timeout waiting for nav-back: centre hits ModalScrim < GameResultDialog'
+              );
+            }
+            if (dialogOpen) throw new Error('GameResultDialog still open');
+            device.taps.push('nav-back');
+          },
+        };
+      }
+      return id === 'content-attempt'
+        ? { ...node, wait: async () => undefined }
+        : node;
+    },
+  };
+  return { ui, taps: device.taps };
+}
+
+test('leaving a solved attempt dismisses a delayed result dialog that covers Back during the tap', async () => {
+  const device = delayedResultDialogDriver();
+  await leaveContentStage({ ui: device.ui, timeoutMs: 100 });
+  expect(device.taps).toEqual(['game-result-close', 'nav-back']);
+});
+
 test('each control is held by one small screen or section; shell and home controls by none', () => {
   const held = (id: string) => contentPlaceOf(id);
   const section = (id: string) => contentSectionOf(id);

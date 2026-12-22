@@ -153,3 +153,50 @@ test('a committed mutation with only future-scheduled outbox events opens zero o
     await raw.disconnect();
   }
 });
+
+test('a committed mutation with a future-scheduled Postgres Date available_at opens zero outbox transactions', async () => {
+  const raw = SqlClientImplBunSqlite.open(':memory:');
+  await raw.connect();
+  try {
+    await reconcileOutbox(raw);
+    const all = new OutboxConsumerRegistry();
+    all.register(
+      defineOutboxConsumer({
+        id: 'game.deadline',
+        on: Deadline,
+        handler: async () => undefined,
+      })
+    );
+    const { db, counts } = countDbActivity(raw);
+    await drainCommittedMutationOutbox({
+      batch: {
+        db,
+        auth: AUTH,
+        mutationIds: ['m-3'],
+        captures: [
+          {
+            tables: ['outbox_events'],
+            ids: { outbox_events: ['evt-future-date'] },
+            images: {
+              outbox_events: [
+                {
+                  id: 'evt-future-date',
+                  type: Deadline.type,
+                  available_at: new Date(NOW + 5_000),
+                },
+              ],
+            },
+          },
+        ],
+      },
+      consumerRegistry: requestOutboxRegistry(all),
+      clock: { now: () => NOW },
+      createId: () => 'id-3',
+      objectStore: new ObjectStoreImplInMemory(),
+      pubsub: null,
+    });
+    expect(counts()).toEqual({ transactions: 0, statements: 0 });
+  } finally {
+    await raw.disconnect();
+  }
+});

@@ -116,7 +116,12 @@ function driverNode(
         settle(model, state);
         requireVisible(model, state, id);
       },
-      hidden: unused,
+      hidden: async () => {
+        if (!shownOn(model, state, id)) return;
+        settle(model, state);
+        if (shownOn(model, state, id))
+          throw new Error(`${id} is still visible`);
+      },
       text: textNode(model, state, id),
     },
   };
