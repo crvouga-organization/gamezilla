@@ -25,6 +25,9 @@
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
     },
+    "libs/billing-harness-ts": {
+      "entry": ["tests/steps/*.steps.ts"]
+    },
     "libs/friends-harness-ts": {
       "entry": ["tests/dmn/*.binding.ts"]
     },
