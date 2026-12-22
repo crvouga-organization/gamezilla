@@ -138,7 +138,7 @@ export const resumeNetwork = defineAction<RoomHarness, [string]>({
   },
 });
 
-export const down = defineAction<RoomHarness, [string]>({
+const down = defineAction<RoomHarness, [string]>({
   name: 'down',
   enabled: (s) => clientIds(s).length > 0,
   sample: (s) => pickClientId(clientIds(s)),
@@ -165,7 +165,7 @@ export const connect = defineAction<RoomHarness, [string]>({
   },
 });
 
-export const takeOver = defineAction<RoomHarness, [string]>({
+const takeOver = defineAction<RoomHarness, [string]>({
   name: 'takeOver',
   enabled: (s) => clientIds(s).length > 0,
   sample: (s) => pickClientId(clientIds(s)),
@@ -200,7 +200,7 @@ export const restart = defineAction<RoomHarness, [string]>({
   },
 });
 
-export const clearLocalData = defineAction<RoomHarness, [string]>({
+const clearLocalData = defineAction<RoomHarness, [string]>({
   name: 'clearLocalData',
   enabled: (s) => clientIds(s).length > 0,
   sample: (s) => pickClientId(clientIds(s)),
@@ -209,7 +209,7 @@ export const clearLocalData = defineAction<RoomHarness, [string]>({
   },
 });
 
-export const setFaults = defineAction<RoomHarness, [SetFaultsSpec]>({
+const setFaults = defineAction<RoomHarness, [SetFaultsSpec]>({
   name: 'setFaults',
   enabled: (s) => clientIds(s).length > 0,
   weight: (s) => (linkUpClients(s).length > 0 ? 1 : 0),
@@ -225,7 +225,7 @@ export const setFaults = defineAction<RoomHarness, [SetFaultsSpec]>({
   },
 });
 
-export const asymmetricLink = defineAction<RoomHarness, [string]>({
+const asymmetricLink = defineAction<RoomHarness, [string]>({
   name: 'asymmetricLink',
   enabled: (s) => clientIds(s).length > 0,
   weight: (s) => (linkUpClients(s).length > 0 ? 1 : 0),
@@ -251,7 +251,7 @@ export const serverRestart = defineAction<RoomHarness>({
   },
 });
 
-export const partition = defineAction<RoomHarness, [string]>({
+const partition = defineAction<RoomHarness, [string]>({
   name: 'partition',
   enabled: (s) => caps(s).includes('partition') && clientIds(s).length > 0,
   weight: (s) => (partitioned(s).length === 0 ? 2 : 1),
@@ -261,7 +261,7 @@ export const partition = defineAction<RoomHarness, [string]>({
   },
 });
 
-export const restoreNetwork = defineAction<RoomHarness>({
+const restoreNetwork = defineAction<RoomHarness>({
   name: 'restoreNetwork',
   weight: (s) =>
     Math.max(
@@ -284,7 +284,7 @@ export const recoverAll = defineAction<RoomHarness>({
   },
 });
 
-export const clearFaults = defineAction<RoomHarness>({
+const clearFaults = defineAction<RoomHarness>({
   name: 'clearFaults',
   pool: false,
   act: (s) => {
@@ -292,7 +292,7 @@ export const clearFaults = defineAction<RoomHarness>({
   },
 });
 
-export const armCrashAt = defineAction<RoomHarness, [ArmCrashAtSpec]>({
+const armCrashAt = defineAction<RoomHarness, [ArmCrashAtSpec]>({
   name: 'armCrashAt',
   enabled: (s) => connected(s).length > 0,
   weight: 1,
@@ -308,10 +308,7 @@ export const armCrashAt = defineAction<RoomHarness, [ArmCrashAtSpec]>({
   },
 });
 
-export const malformedMessages = defineAction<
-  RoomHarness,
-  [MalformedMessageSpec]
->({
+const malformedMessages = defineAction<RoomHarness, [MalformedMessageSpec]>({
   name: 'malformedMessages',
   enabled: (s) => connected(s).length > 0,
   weight: 1,
@@ -334,7 +331,7 @@ export const malformedMessages = defineAction<
   },
 });
 
-export const injectToServer = defineAction<
+const injectToServer = defineAction<
   RoomHarness,
   [
     {
@@ -353,7 +350,7 @@ export const injectToServer = defineAction<
   },
 });
 
-export const injectFromServer = defineAction<
+const injectFromServer = defineAction<
   RoomHarness,
   [{ readonly clientId: string; readonly raw: unknown }]
 >({
@@ -364,7 +361,7 @@ export const injectFromServer = defineAction<
   },
 });
 
-export const setNet = defineAction<
+const setNet = defineAction<
   RoomHarness,
   [{ readonly clientId: string; readonly next: RoomNetSetArg }]
 >({
@@ -375,7 +372,7 @@ export const setNet = defineAction<
   },
 });
 
-export const addSpectator = defineAction<RoomHarness>({
+const addSpectator = defineAction<RoomHarness>({
   name: 'addSpectator',
   enabled: (s) => !s.kit.clients.has('spec0'),
   act: async (s) => {

@@ -19,7 +19,3 @@ export function nodeAt(
   for (const segment of rest) node = node.get(segment);
   return node;
 }
-
-export function nodeKey(actorId: string, path: readonly string[]): string {
-  return `${actorId}/${path.join('>')}`;
-}

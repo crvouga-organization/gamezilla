@@ -9,7 +9,7 @@ import { LinkHost } from '../link-host';
 import { useUiCue } from '../theme-context/index';
 import { VisuallyHidden } from '../visually-hidden/index';
 
-export type TextLinkVariant = 'inline' | 'standalone';
+type TextLinkVariant = 'inline' | 'standalone';
 
 export type TextLinkTone = 'tint' | 'default' | 'secondary' | 'destructive';
 

@@ -26,7 +26,7 @@ export const CLASSIFICATIONS = [
 
 export type Classification = (typeof CLASSIFICATIONS)[number];
 
-export type TestRole =
+type TestRole =
   | 'dst'
   | 'property'
   | 'differential'
@@ -246,7 +246,7 @@ const KIND_CLASSIFICATION: Readonly<Record<Evidence['kind'], Classification>> =
     unverified: 'unverified',
   };
 
-export const ASSURANCE_CASE_PATH = join(FORMAL_DIR, 'assurance-case.json');
+const ASSURANCE_CASE_PATH = join(FORMAL_DIR, 'assurance-case.json');
 const REPO_ROOT = join(PACKAGE_ROOT, '../..');
 
 export function loadAssuranceCase(

@@ -65,13 +65,13 @@ export type ContentLibraryAttempt = ContentPreviewSource & {
     | undefined;
 };
 
-export type ContentLibraryMore = {
+type ContentLibraryMore = {
   readonly owned: boolean;
   readonly attempts: boolean;
   readonly published: boolean;
 };
 
-export type ContentLibraryPlace =
+type ContentLibraryPlace =
   | ContentPlayPlace
   | ContentBuildPlace
   | ContentHistoryPlace;

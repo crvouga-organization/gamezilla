@@ -36,7 +36,7 @@ export type TransProps = {
 
 type TranslateValues = Parameters<I18n['_']>[1];
 
-export const LinguiContext = createContext<I18nContext | null>(null);
+const LinguiContext = createContext<I18nContext | null>(null);
 
 export function useOptionalLingui(): I18nContext | null {
   return useContext(LinguiContext);

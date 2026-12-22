@@ -14,12 +14,6 @@ import {
   heartsTableShownIn,
 } from './hearts-table-shown';
 
-export type {
-  HeartsCardShown,
-  HeartsSeatShown,
-  HeartsTableShown,
-} from './hearts-table-shown';
-
 const SIDES: readonly GameSide[] = ['white', 'black', 'red', 'blue'];
 
 export type HeartsView = HeartsTableShown & {

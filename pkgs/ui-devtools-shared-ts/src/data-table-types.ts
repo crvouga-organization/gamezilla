@@ -9,7 +9,7 @@ export type DataTableLoadPageParams = {
   readonly orderDir: DataTableOrderDir;
 };
 
-export type DataTableLoadPageResult<T> = {
+type DataTableLoadPageResult<T> = {
   readonly rows: readonly T[];
   readonly totalCount: number;
 };
@@ -32,7 +32,7 @@ export type DataTableColumn<T> = {
 
 export type DataTableDensity = 'compact' | 'comfortable';
 
-export type DataTableSelectionMode = 'none' | 'multiple';
+type DataTableSelectionMode = 'none' | 'multiple';
 
 export type DataTableProps<T> = {
   readonly columns: readonly DataTableColumn<T>[];

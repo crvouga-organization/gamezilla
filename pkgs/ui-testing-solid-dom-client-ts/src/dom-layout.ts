@@ -21,7 +21,7 @@ function parsePx(value: string): number | undefined {
   return parsed > 0 ? parsed : undefined;
 }
 
-export function readInlineSize(
+function readInlineSize(
   element: Element
 ): { width: number; height: number } | null {
   if (!(element instanceof HTMLElement)) return null;

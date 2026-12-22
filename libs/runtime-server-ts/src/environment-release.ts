@@ -46,12 +46,6 @@ export function checkReplacement(
   return kind === 'proposal' ? 'replaced' : 'kept';
 }
 
-export function startedReleaseAfterCancel(policy: ReleasePolicy): 'unfinished' {
-  if (!policy.underwayIsNotCancelled || !policy.noUndoOfStartedRelease)
-    throw new Error('A release that has started is not undone');
-  return 'unfinished';
-}
-
 type Run = {
   group: string;
   status: 'running' | 'queued' | 'cancelled' | 'completed';

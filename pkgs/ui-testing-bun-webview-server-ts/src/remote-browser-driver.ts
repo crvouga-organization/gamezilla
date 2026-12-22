@@ -79,7 +79,7 @@ export function replyString(value: unknown): string {
   throw invalidReply('a string', value);
 }
 
-export function replyStringOrNull(value: unknown): string | null {
+function replyStringOrNull(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   return replyString(value);
 }
@@ -101,7 +101,7 @@ function stringField(record: object, key: string): string {
   throw invalidReply(`a string for ${key}`, value);
 }
 
-export function replyLayout(value: unknown): ElementLayout | null {
+function replyLayout(value: unknown): ElementLayout | null {
   if (value === null || value === undefined) return null;
   if (!isRecord(value)) throw invalidReply('a layout', value);
   return {
@@ -134,12 +134,12 @@ export function replyFrames(value: unknown): readonly ScreencastFrame[] {
   return value.map(replyFrame);
 }
 
-export function replyInventory(value: unknown): Inventory {
+function replyInventory(value: unknown): Inventory {
   if (isInventory(value)) return value;
   throw invalidReply('an inventory', value);
 }
 
-export function replyActiveFocus(value: unknown): ActiveFocus | null {
+function replyActiveFocus(value: unknown): ActiveFocus | null {
   if (value === null || value === undefined) return null;
   if (!isRecord(value)) throw invalidReply('an active focus', value);
   return {

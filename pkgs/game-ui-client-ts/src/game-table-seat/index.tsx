@@ -9,7 +9,7 @@ import { createContext, Show, useContext } from 'solid-js';
 import { type GameSeatLook, GameSeatSwatch } from '../game-seat-swatch/index';
 import styles from './game-table-seat.module.css';
 
-export const GAME_TABLE_SEAT_AVATAR_SIZE = 'sm';
+const GAME_TABLE_SEAT_AVATAR_SIZE = 'sm';
 
 export type GameTableSeatProps = {
   /** Who sits there; a narrow seat sets a long name smaller, on up to two lines. */
@@ -125,7 +125,7 @@ export function GameTableSeat(props: GameTableSeatProps): JSX.Element {
   );
 }
 
-export type GameTablePlayer = {
+type GameTablePlayer = {
   readonly name: string | null;
   readonly content: JSX.Element;
 };

@@ -18,8 +18,6 @@ export const LIMITS = Object.freeze({
   hash8HexLength: 8,
 } as const);
 
-export type Limits = typeof LIMITS;
-
 export class LimitExceededError extends Error {
   readonly value: number;
   readonly limit: number;

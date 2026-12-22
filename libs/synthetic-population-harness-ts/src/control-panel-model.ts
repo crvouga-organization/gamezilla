@@ -23,10 +23,6 @@ import { configureUsername } from '@libs/synthetic-population-behavior-shared-ts
 import { SyntheticUserApplication } from '@libs/synthetic-population-behavior-shared-ts/synthetic-user-application';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  directoryControlPanelOffered,
-  directoryRowShown,
-} from './control-panel-actions';
 import { openSyntheticUserDirectory } from './observatory-actions';
 import {
   givenSyntheticGameSpace,
@@ -37,8 +33,8 @@ import {
 import { syntheticUserActor } from './synthetic-sign-in-actions';
 import { givenSyntheticUser } from './synthetic-user-fixtures';
 
-export const ALICE_CONTROL = 'alice';
-export const ALICE_LIST = 'alice:tablet';
+const ALICE_CONTROL = 'alice';
+const ALICE_LIST = 'alice:tablet';
 const OPPONENT: Record<string, string> = { Cedar: 'bob', Maple: 'carol' };
 const SYNTHETIC_USERS = ['Cedar', 'Maple'] as const;
 const READY_MS = 15_000;
@@ -178,18 +174,3 @@ export const setAliceConnection = scenarioAction({
     await s.session.waitForIdle();
   },
 });
-
-export async function observeControlPanels(s: ProductHarness) {
-  const paused: string[] = [];
-  const offered: string[] = [];
-  const playing: string[] = [];
-  for (const name of SYNTHETIC_USERS) {
-    const row = await directoryRowShown(s, ALICE_LIST, name);
-    if (row?.includes('Paused') === true) paused.push(name);
-    if (await directoryControlPanelOffered(s, ALICE_LIST, name))
-      offered.push(name);
-    const board = await syntheticGameView(s, syntheticUserActor(name));
-    if (board.outcome === 'ongoing') playing.push(name);
-  }
-  return { paused, playing, controlPanelOffered: offered };
-}

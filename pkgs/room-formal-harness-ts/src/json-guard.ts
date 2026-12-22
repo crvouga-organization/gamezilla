@@ -38,9 +38,6 @@ export const text: Guard<string> = (value): value is string =>
 export const num: Guard<number> = (value): value is number =>
   typeof value === 'number';
 
-export const bool: Guard<boolean> = (value): value is boolean =>
-  typeof value === 'boolean';
-
 export const anything: Guard<unknown> = (_value): _value is unknown => true;
 
 export function literal<V extends string | number | boolean>(

@@ -11,7 +11,7 @@ import { readGameSessionProbe } from './game-session-probe';
 
 export type GameSessionAction = GameSessionInput;
 
-export type GameSessionSeatShown = {
+type GameSessionSeatShown = {
   readonly kind: 'person' | 'bot' | 'local' | 'invitation' | 'open' | 'closed';
   readonly person: string;
 };

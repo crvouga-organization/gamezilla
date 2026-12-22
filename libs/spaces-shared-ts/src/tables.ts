@@ -22,7 +22,7 @@ export const spaces = defineTable({
   ],
 });
 
-export const spacesUsers = defineTable({
+const spacesUsers = defineTable({
   domain: 'spaces',
   name: 'spaces_users',
   columns: {

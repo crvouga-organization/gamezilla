@@ -5,7 +5,7 @@ import { bringToFront } from '@libs/harness-ts/observations';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { syntheticGameView } from './synthetic-game-actions';
 
-export type MoveSeen = {
+type MoveSeen = {
   readonly sinceMs: number;
   readonly atMs: number;
   readonly before: string;

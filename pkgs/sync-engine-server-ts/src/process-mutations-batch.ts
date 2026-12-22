@@ -25,7 +25,7 @@ import type {
 } from './replay-mutation';
 import { replayMutation } from './replay-mutation';
 
-export type MutationVerdict =
+type MutationVerdict =
   | { readonly mutationId: string; readonly status: 'applied' }
   | {
       readonly mutationId: string;
@@ -34,7 +34,7 @@ export type MutationVerdict =
       readonly message: string;
     };
 
-export type AppliedMutationRef = {
+type AppliedMutationRef = {
   readonly mutationId: string;
   readonly name: string;
   readonly argsJson: string;

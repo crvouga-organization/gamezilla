@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { stringFieldOf } from './json-body';
 
 export const API = 'https://api.example.test';
-export const WEB = 'https://web.example.test';
+const WEB = 'https://web.example.test';
 export const PREFIX = '/api';
 const SECRET = 'auth-system-secret-0123456789abcdef';
 export const TOKEN = 'synthetic-monitor-token-0123456789abcdef';

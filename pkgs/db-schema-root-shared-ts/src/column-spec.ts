@@ -290,7 +290,7 @@ export function validateColumnLifecycle(args: {
   }
 }
 
-export function parseColumnSpec(
+function parseColumnSpec(
   tableName: string,
   colName: string,
   raw: unknown

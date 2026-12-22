@@ -1,15 +1,9 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
-export const MATCHMAKING_SCHEMA_STATE_TABLE = 'matchmaking_schema_state';
-export const MATCHMAKING_ACTIVE_PARTITIONS_TABLE =
-  'matchmaking_active_partitions';
-export const MATCHMAKING_MATCHED_TABLE = 'matchmaking_matched';
-export const MATCHMAKING_WAITING_TABLE = 'matchmaking_waiting';
-
 export const MATCHMAKING_SCHEMA_STATE_ID = '0';
 
-export const matchmakingSchemaState = defineTable({
+const matchmakingSchemaState = defineTable({
   domain: 'matchmaking',
   name: 'matchmaking_schema_state',
   columns: {

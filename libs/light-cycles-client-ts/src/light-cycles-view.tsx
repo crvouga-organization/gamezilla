@@ -204,7 +204,7 @@ function winnerText(winner: GameSide | 'draw'): string {
     : t`${riderName(winner)} wins the round.`;
 }
 
-export function nextRoundSeconds(state: LightCyclesState): number {
+function nextRoundSeconds(state: LightCyclesState): number {
   const ticks = config.roundOverTicks - state.phaseTick + config.countdownTicks;
   return Math.max(1, Math.ceil(ticks / config.tickRate));
 }

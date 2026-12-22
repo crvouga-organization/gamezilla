@@ -1,7 +1,7 @@
 import type { TokenTree } from './design-tokens';
 import { aliasPath, isTokenTree } from './design-tokens';
 
-export const TOKEN_TYPES = [
+const TOKEN_TYPES = [
   'color',
   'dimension',
   'fontFamily',
@@ -12,7 +12,7 @@ export const TOKEN_TYPES = [
   'shadow',
   'typography',
 ] as const;
-export type TokenType = (typeof TOKEN_TYPES)[number];
+type TokenType = (typeof TOKEN_TYPES)[number];
 
 export type TokenIssue = { readonly path: string; readonly message: string };
 

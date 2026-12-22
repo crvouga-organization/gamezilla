@@ -3,7 +3,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 export const MIN_WORD_LENGTH = 2;
 export const MAX_WORD_LENGTH = 15;
 
-export type CanonicalWords = {
+type CanonicalWords = {
   readonly words: readonly string[];
   readonly refused: readonly string[];
 };
@@ -76,7 +76,7 @@ function readEntry(
   return { word, shared, end };
 }
 
-export function forEachFrontCoded(
+function forEachFrontCoded(
   artifact: string,
   visit: (word: string, shared: number) => void
 ): void {

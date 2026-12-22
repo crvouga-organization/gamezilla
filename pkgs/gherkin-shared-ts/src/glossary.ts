@@ -1,6 +1,6 @@
 import { checkDanglingModels, checkQuintSpec } from './glossary-quint';
 
-export type GlossaryTerm = {
+type GlossaryTerm = {
   readonly term: string;
   readonly definition: string | null;
   readonly source: string | null;
@@ -50,7 +50,7 @@ export type LanguageInput = {
   readonly quint: readonly QuintSpecNames[];
 };
 
-export const KERNEL = 'kernel';
+const KERNEL = 'kernel';
 
 const TERM_KEYS = new Set([
   'term',

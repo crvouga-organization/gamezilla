@@ -30,10 +30,6 @@ function trackerFor(db: object): DbTracker {
   return created;
 }
 
-export function resetInvariantTracker(db: object): void {
-  trackers.delete(db);
-}
-
 function checkMonotonicAdvance(args: {
   readonly map: Map<string, string>;
   readonly key: string;

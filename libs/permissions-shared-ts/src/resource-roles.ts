@@ -76,7 +76,7 @@ function admissionFacts(scope?: AccessScope): Facts {
   };
 }
 
-export function resolveScopeFacts(scope?: AccessScope): Facts {
+function resolveScopeFacts(scope?: AccessScope): Facts {
   return {
     ...admissionFacts(scope),
     ...(scope?.person === undefined ? {} : personFacts(scope.person)),

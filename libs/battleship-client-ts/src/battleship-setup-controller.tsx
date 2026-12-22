@@ -44,7 +44,7 @@ import {
   withPlacementPreview,
 } from './battleship-fleet-art';
 
-export type SetupGuidance = { readonly text: string; readonly hint: string };
+type SetupGuidance = { readonly text: string; readonly hint: string };
 
 export type SetupController = {
   readonly pickup: (cell: string) => FleetDrag | undefined;

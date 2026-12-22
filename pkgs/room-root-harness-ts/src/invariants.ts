@@ -65,7 +65,7 @@ function checkDedup(
   return null;
 }
 
-export async function checkDurableQueueMatchesMemory(
+async function checkDurableQueueMatchesMemory(
   slots: readonly RoomClientInvariantSlot[]
 ): Promise<RoomInvariantViolation | null> {
   for (const slot of slots) {

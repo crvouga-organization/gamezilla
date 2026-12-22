@@ -1,8 +1,6 @@
 import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Value } from '@pkgs/sql-root-shared-ts/sql';
 
-export type CloneSafe<T> = T;
-
 export type SqlWire = {
   readonly sql: string;
   readonly values: readonly Value[];
@@ -15,13 +13,12 @@ export type SerializedError = {
   readonly code?: string;
 };
 
-export const RPC_ERROR_LEADER_LOST = 'E_LEADER_LOST';
+const RPC_ERROR_LEADER_LOST = 'E_LEADER_LOST';
 export const RPC_ERROR_TX_TIMEOUT = 'E_TX_TIMEOUT';
 export const RPC_ERROR_TX_ABORTED = 'E_TX_ABORTED';
-export const RPC_ERROR_NOT_CONNECTED = 'E_NOT_CONNECTED';
 export const RPC_ERROR_TIMEOUT = 'E_TIMEOUT';
 
-export const DEFAULT_RPC_TIMEOUT_MS = 30_000;
+const DEFAULT_RPC_TIMEOUT_MS = 30_000;
 export const CONNECT_HANDSHAKE_TIMEOUT_MS = 8_000;
 export const CONNECT_HANDSHAKE_ATTEMPTS = 3;
 export const TX_IDLE_TIMEOUT_MS = 10_000;
@@ -196,7 +193,7 @@ export function leaderLostError(message = 'Database owner lost'): Error {
   return withErrorCode(error, RPC_ERROR_LEADER_LOST);
 }
 
-export function rpcTimeoutError(op: string): Error {
+function rpcTimeoutError(op: string): Error {
   const error = new Error(`RPC timed out for op "${op}"`);
   error.name = 'RpcTimeoutError';
   return withErrorCode(error, RPC_ERROR_TIMEOUT);

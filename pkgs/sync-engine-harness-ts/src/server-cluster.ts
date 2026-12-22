@@ -3,7 +3,7 @@ import type { HarnessServer, OpenHarnessServerArgs } from './server';
 import { openHarnessServer } from './server';
 import { serverNodeEndpoint } from './traffic';
 
-export const DEFAULT_HARNESS_SERVER_NODE_IDS = ['a', 'b'] as const;
+const DEFAULT_HARNESS_SERVER_NODE_IDS = ['a', 'b'] as const;
 
 export type HarnessServerNode = {
   readonly endpointId: string;

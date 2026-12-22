@@ -42,14 +42,6 @@ export function formatMultiplayerRating(rating: MultiplayerRating): string {
   return `${String(rating.rating)}${isProvisional(rating) ? '?' : ''}`;
 }
 
-export function rateMultiplayerGame(
-  player: MultiplayerRating,
-  opponent: MultiplayerRating,
-  score: 0 | 0.5 | 1
-): MultiplayerRating {
-  return rateMultiplayerRound(player, [{ opponent, score }]);
-}
-
 export function rateMultiplayerRound(
   player: MultiplayerRating,
   results: readonly {

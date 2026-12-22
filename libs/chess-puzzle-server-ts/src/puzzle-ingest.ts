@@ -4,12 +4,9 @@ import type { CatalogueRow } from '@libs/game-puzzle-shared-ts/puzzle-catalogue'
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { puzzleTableRowOf } from './row';
 
-export const PUZZLE_DUPLICATE_REASONS = [
-  'duplicateId',
-  'duplicatePosition',
-] as const;
+const PUZZLE_DUPLICATE_REASONS = ['duplicateId', 'duplicatePosition'] as const;
 
-export type PuzzleDuplicateReason = (typeof PUZZLE_DUPLICATE_REASONS)[number];
+type PuzzleDuplicateReason = (typeof PUZZLE_DUPLICATE_REASONS)[number];
 
 export type PuzzleSkipReason = PuzzleRejectionReason | PuzzleDuplicateReason;
 

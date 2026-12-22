@@ -11,12 +11,6 @@ export type UntilExampleOpts = {
   readonly pred?: (value: JsonValue) => boolean;
 };
 
-export type NeverExampleOpts = {
-  readonly forMs: number;
-  readonly stepMs?: number;
-  readonly pred?: (value: JsonValue) => boolean;
-};
-
 export async function untilExample<T extends JsonValue>(
   s: Run<SyncHarness>,
   read: Read<SyncHarness, [], T>,
@@ -26,17 +20,5 @@ export async function untilExample<T extends JsonValue>(
     stepMs: opts?.stepMs ?? EXAMPLE_STEP_MS,
     ...(opts?.maxMs !== undefined ? { maxMs: opts.maxMs } : {}),
     ...(opts?.pred !== undefined ? { pred: opts.pred } : {}),
-  });
-}
-
-export async function neverExample<T extends JsonValue>(
-  s: Run<SyncHarness>,
-  read: Read<SyncHarness, [], T>,
-  opts: NeverExampleOpts
-): Promise<void> {
-  return s.never(read, {
-    forMs: opts.forMs,
-    stepMs: opts.stepMs ?? EXAMPLE_STEP_MS,
-    ...(opts.pred !== undefined ? { pred: opts.pred } : {}),
   });
 }

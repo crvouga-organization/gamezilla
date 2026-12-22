@@ -31,7 +31,7 @@ export const dec = defineAction({
   },
 });
 
-export const put = defineAction({
+const put = defineAction({
   name: 'put',
   sample:
     () =>

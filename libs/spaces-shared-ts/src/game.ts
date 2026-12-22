@@ -166,7 +166,7 @@ export type GameClientAction = {
   readonly requiresConnection?: boolean;
 };
 
-export type GameClientMenuProps = {
+type GameClientMenuProps = {
   onBackToGames: () => void;
 };
 

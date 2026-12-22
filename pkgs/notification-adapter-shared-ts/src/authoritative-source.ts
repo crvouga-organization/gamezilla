@@ -1,4 +1,4 @@
-export type DiscoveryPage<Key> = {
+type DiscoveryPage<Key> = {
   readonly keys: readonly Key[];
   readonly next: string | null;
 };
@@ -9,7 +9,7 @@ export type AuthoritativeSource<Key, Fact> = {
   readonly discover?: (cursor: string | null) => Promise<DiscoveryPage<Key>>;
 };
 
-export type PushOnlySource = {
+type PushOnlySource = {
   readonly kind: 'push-only';
   readonly authority: string;
   readonly gap: string;

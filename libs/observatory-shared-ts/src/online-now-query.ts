@@ -11,7 +11,7 @@ import {
 } from './live-session';
 
 export const ONLINE_NOW_LIMIT = 500;
-export const ONLINE_NOW_REFRESH_MS = 5_000;
+const ONLINE_NOW_REFRESH_MS = 5_000;
 
 export const onlineNowEntrySchema = z.object({
   sessionId: z.string(),
@@ -31,7 +31,6 @@ export type OnlineNowEntry = z.infer<typeof onlineNowEntrySchema>;
 export const onlineNowResultSchema = z.object({
   entries: z.array(onlineNowEntrySchema).max(ONLINE_NOW_LIMIT),
 });
-export type OnlineNowResult = z.infer<typeof onlineNowResultSchema>;
 
 export const onlineNow = defineQuery({
   name: 'observatory.onlineNow',

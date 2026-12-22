@@ -22,7 +22,3 @@ export function useStoppedSpacesState(): {
     ),
   };
 }
-
-export function useStoppedSpaces(): Accessor<readonly SpaceCardData[]> {
-  return useStoppedSpacesState().spaces;
-}

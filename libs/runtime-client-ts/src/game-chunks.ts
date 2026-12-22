@@ -36,7 +36,7 @@ export const CLIENT_BOOT_ENTRIES = [
 ] as const;
 
 export const GAME_PLUGIN_STAGE = 'game-plugins';
-export const GAME_PLUGIN_ENTRIES = [
+const GAME_PLUGIN_ENTRIES = [
   '/runtime-client-ts/src/game-plugins-bundle.ts',
 ] as const;
 export const NAVIGATION_STAGE = 'navigation';

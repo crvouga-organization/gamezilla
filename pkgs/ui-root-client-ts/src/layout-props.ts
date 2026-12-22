@@ -58,7 +58,7 @@ export type FlexContainerProps = {
   overflow?: 'visible' | 'hidden' | undefined;
 };
 
-export type AriaLive = 'off' | 'polite' | 'assertive';
+type AriaLive = 'off' | 'polite' | 'assertive';
 
 export type RegionRole =
   | 'group'

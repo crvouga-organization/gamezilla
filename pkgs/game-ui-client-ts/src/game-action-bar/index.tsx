@@ -21,7 +21,7 @@ import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
 import styles from '../game-session-layout/command-bar.module.css';
 
-export type GameActionIconName =
+type GameActionIconName =
   | 'check'
   | 'cancel'
   | 'undo'

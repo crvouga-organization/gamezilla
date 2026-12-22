@@ -1,4 +1,4 @@
-export type RovingOrientation = 'horizontal' | 'vertical' | 'both';
+type RovingOrientation = 'horizontal' | 'vertical' | 'both';
 
 export type RovingKeyArgs = {
   readonly key: string;

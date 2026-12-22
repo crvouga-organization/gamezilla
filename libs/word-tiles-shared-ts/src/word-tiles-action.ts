@@ -20,7 +20,7 @@ export type PlacedLetter = {
   readonly blank: boolean;
 };
 
-export type Decision = 'accept' | 'upheld' | 'overruled';
+type Decision = 'accept' | 'upheld' | 'overruled';
 export type PublicAction = (
   | { readonly kind: 'decision'; readonly decision: Decision }
   | { readonly kind: 'pass' }

@@ -49,7 +49,7 @@ export function indexReconcileDue(options: {
   return age < 0 || age >= (options.maxAgeMs ?? INDEX_RECONCILE_MAX_AGE_MS);
 }
 
-export async function recordedIndexReconcile(
+async function recordedIndexReconcile(
   store: IndexReconcileStore
 ): Promise<IndexReconcileRecord | undefined> {
   const stored = await store.get(RECORD_KEY);
@@ -62,7 +62,7 @@ export async function recordedIndexReconcile(
     : undefined;
 }
 
-export async function recordIndexReconcile(
+async function recordIndexReconcile(
   store: IndexReconcileStore,
   record: IndexReconcileRecord
 ): Promise<void> {

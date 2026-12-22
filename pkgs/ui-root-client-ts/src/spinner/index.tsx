@@ -17,9 +17,9 @@ import {
 import { toneClass } from '../text-classes';
 import styles from './spinner.module.css';
 
-export type SpinnerSize = 'sm' | 'md' | 'lg';
+type SpinnerSize = 'sm' | 'md' | 'lg';
 
-export type SpinnerColor = Exclude<ColorTone, 'inherit'> | 'current';
+type SpinnerColor = Exclude<ColorTone, 'inherit'> | 'current';
 
 export type SpinnerProps = {
   /** Default `md` (24px). */
@@ -46,12 +46,6 @@ const SIZE: Readonly<Record<SpinnerSize, string>> = {
   sm: 'size-4',
   md: 'size-6',
   lg: 'size-10',
-};
-
-export const SPINNER_PX: Readonly<Record<SpinnerSize, number>> = {
-  sm: 16,
-  md: 24,
-  lg: 40,
 };
 
 function colorClass(color: SpinnerColor): string {

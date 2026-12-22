@@ -69,8 +69,3 @@ export function useFriends(): {
   });
   return { friends, isLoading: loading };
 }
-
-export function useFriendIds(): Accessor<readonly string[]> {
-  const { friends } = useFriends();
-  return createMemo(() => friends().map((friend) => friend.userId));
-}

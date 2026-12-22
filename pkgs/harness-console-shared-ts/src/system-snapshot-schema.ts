@@ -10,8 +10,6 @@ import type {
 } from './system-snapshot';
 import { HARNESS_SYSTEM_SNAPSHOT_VERSION } from './system-snapshot';
 
-export type ParsedHarnessSystemSnapshot = HarnessSystemSnapshot;
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

@@ -20,13 +20,13 @@ import styles from './overflow-menu-button.module.css';
 
 export const OVERFLOW_MENU_DEFAULT_WIDTH = 280;
 
-export const OVERFLOW_MENU_WIDTHS = {
+const OVERFLOW_MENU_WIDTHS = {
   sm: 200,
   md: 220,
   lg: 280,
 } as const;
 
-export type OverflowMenuWidth = keyof typeof OVERFLOW_MENU_WIDTHS;
+type OverflowMenuWidth = keyof typeof OVERFLOW_MENU_WIDTHS;
 
 export type OverflowMenuAction = {
   id: string;
@@ -51,7 +51,7 @@ export type OverflowMenuHeader = {
   badge?: JSX.Element | undefined;
 };
 
-export type OverflowMenuContentRow =
+type OverflowMenuContentRow =
   | {
       type: 'item';
       id: string;

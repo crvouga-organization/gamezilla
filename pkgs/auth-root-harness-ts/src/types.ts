@@ -13,11 +13,6 @@ import type { AuthIdps } from './providers';
 
 export type AuthFabric = 'emulates-sqlite' | 'emulates-postgres';
 
-export const AUTH_FABRICS: readonly AuthFabric[] = [
-  'emulates-sqlite',
-  'emulates-postgres',
-];
-
 export type ProviderAnswers = {
   readonly email: string;
   readonly consent: 'allow' | 'deny';

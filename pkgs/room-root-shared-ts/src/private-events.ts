@@ -10,7 +10,7 @@ export const RoomEventWithheld = createMessageNamespace('room-private')(
     isPlainRecord(value) && Object.keys(value).length === 0
 );
 
-export type RoomEventWithheldMessage = ReturnType<typeof RoomEventWithheld>;
+type RoomEventWithheldMessage = ReturnType<typeof RoomEventWithheld>;
 
 const WITHHELD: RoomEventWithheldMessage = RoomEventWithheld({});
 

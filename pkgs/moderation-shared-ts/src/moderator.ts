@@ -9,7 +9,7 @@ import type {
 } from './policy';
 import { liveDynamicFindings } from './policy';
 
-export type WriteVerdict =
+type WriteVerdict =
   | { readonly allowed: true }
   | {
       readonly allowed: false;

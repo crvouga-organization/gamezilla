@@ -2,7 +2,7 @@ import { technicalName } from '@libs/product-identity-shared-ts/technical-names'
 import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
 
-export const CI_WORKFLOWS = ['health', 'verify-nightly'] as const;
+const CI_WORKFLOWS = ['health', 'verify-nightly'] as const;
 
 export type CiWorkflow = (typeof CI_WORKFLOWS)[number];
 
@@ -22,7 +22,7 @@ export const CI_WORKFLOW_METRIC: MetricContract = {
   environmentScoped: true,
 };
 
-export const CI_SERVICE_NAME = technicalName(['ci']);
+const CI_SERVICE_NAME = technicalName(['ci']);
 
 const CI_SERIES_VERSION = 'main';
 

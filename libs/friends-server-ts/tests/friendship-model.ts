@@ -2,7 +2,7 @@ import type { FriendsSnapshot } from './friendship-harness';
 
 export const RESEND_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
+type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
 
 export type ModelRequest = {
   readonly id: string;
@@ -30,7 +30,7 @@ export function createModel(nowMs: number): FriendsModel {
   };
 }
 
-export function pairKey(a: string, b: string): string {
+function pairKey(a: string, b: string): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 

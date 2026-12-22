@@ -7,7 +7,7 @@ import { Show } from 'solid-js';
 import { type AvatarSizeName, avatarSizePx } from '../avatar/index';
 import { IconButton } from '../icon-button/index';
 
-export type AvatarHeroAction = {
+type AvatarHeroAction = {
   onClick: () => void;
   icon: JSX.Element;
   label: LocalizedString;

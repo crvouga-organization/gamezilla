@@ -171,7 +171,7 @@ export function windowNeighbor(
   return best?.id ?? null;
 }
 
-export type WindowDropZone = 'tabs' | 'center' | WindowEdge;
+type WindowDropZone = 'tabs' | 'center' | WindowEdge;
 
 export type WindowDropTarget = {
   readonly window: string;
@@ -179,7 +179,7 @@ export type WindowDropTarget = {
   readonly rect: WindowRect;
 };
 
-export const WINDOW_EDGE_ZONE = 0.25;
+const WINDOW_EDGE_ZONE = 0.25;
 
 function halfRect(rect: WindowRect, edge: WindowEdge): WindowRect {
   if (edge === 'left') return { ...rect, width: rect.width / 2 };

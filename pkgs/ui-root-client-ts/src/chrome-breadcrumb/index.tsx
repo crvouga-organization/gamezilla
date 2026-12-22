@@ -7,7 +7,7 @@ import { For, Show } from 'solid-js';
 import { ChevronRightIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
 
-export type ChromeCrumb = {
+type ChromeCrumb = {
   name: JSX.Element;
   onClick?: (() => void) | undefined;
   leading?: JSX.Element | undefined;
@@ -15,9 +15,9 @@ export type ChromeCrumb = {
   linkTestId?: string | undefined;
 };
 
-export type ChromeBreadcrumbSize = 'label' | 'heading';
+type ChromeBreadcrumbSize = 'label' | 'heading';
 
-export type ChromeBreadcrumbProps = {
+type ChromeBreadcrumbProps = {
   crumbs: readonly ChromeCrumb[];
   /** Default `label`. */
   size?: ChromeBreadcrumbSize | undefined;

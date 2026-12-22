@@ -82,7 +82,7 @@ export type MembershipConfirmation =
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const MEMBERSHIP_CONFIRMATION_FRESH_MS = 2 * DAY_MS;
+const MEMBERSHIP_CONFIRMATION_FRESH_MS = 2 * DAY_MS;
 
 export function paidAccessEndsAtMs(
   periodEndMs: number,

@@ -3,7 +3,7 @@ export type ValueTask = {
   readonly place: (value: unknown) => void;
 };
 
-export const MAX_VALUE_TREE_STEPS = 2 ** 26;
+const MAX_VALUE_TREE_STEPS = 2 ** 26;
 
 export function buildValueTree(
   root: unknown,

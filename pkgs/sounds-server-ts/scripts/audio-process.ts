@@ -3,10 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  SONIC_MASTER,
-  type SonicLayer,
-} from '@pkgs/sounds-shared-ts/sonic-identity';
+import { SONIC_MASTER } from '@pkgs/sounds-shared-ts/sonic-identity';
 import {
   SOUND_PRESETS,
   type SoundPresetName,
@@ -34,7 +31,7 @@ export type MeasuredAudio = {
   readonly tailFloorDecibels: number;
 };
 
-export function resolveFfmpegBin(): string {
+function resolveFfmpegBin(): string {
   if (typeof ffmpegStatic === 'string' && existsSync(ffmpegStatic)) {
     return ffmpegStatic;
   }
@@ -157,7 +154,7 @@ export async function measureAudioFile(
   };
 }
 
-export async function encodeDeterministicMp3(
+async function encodeDeterministicMp3(
   samples: Samples,
   targetPath: string
 ): Promise<void> {
@@ -333,5 +330,3 @@ export function audioQualityViolations(
   }
   return violations;
 }
-
-export type LayerCheck = SonicLayer;

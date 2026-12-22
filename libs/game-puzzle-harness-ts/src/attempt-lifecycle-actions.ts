@@ -16,7 +16,7 @@ import {
 import { publishCurrentContent } from './content-publication-actions';
 import type { ContentHarness } from './content-system';
 
-export const setupAttemptLifecycle = defineAction({
+const setupAttemptLifecycle = defineAction({
   name: 'setupAttemptLifecycle',
   act: async (s: ContentHarness) => {
     await createDraftFor(s, 'bob:phone', { title: 'River', valid: true });
@@ -27,7 +27,7 @@ export const setupAttemptLifecycle = defineAction({
   },
 });
 
-export const startLifecycleAttempt = defineAction({
+const startLifecycleAttempt = defineAction({
   name: 'startLifecycleAttempt',
   act: async (s: ContentHarness) => {
     await startAttemptFor(s, 'bob:phone', { title: 'River' });
@@ -36,13 +36,13 @@ export const startLifecycleAttempt = defineAction({
   },
 });
 
-export const advanceLifecycleAttempt = defineAction({
+const advanceLifecycleAttempt = defineAction({
   name: 'advanceLifecycleAttempt',
   act: (s: ContentHarness) =>
     changeAttemptFor(s, 'bob:phone', { kind: 'play', action: 'step1' }),
 });
 
-export const restartLifecycleAttempt = defineAction({
+const restartLifecycleAttempt = defineAction({
   name: 'restartLifecycleAttempt',
   act: async (s: ContentHarness) => {
     await restartAttemptFor(s, 'bob:phone');
@@ -51,7 +51,7 @@ export const restartLifecycleAttempt = defineAction({
   },
 });
 
-export const resumeLifecycleAttempt = defineAction({
+const resumeLifecycleAttempt = defineAction({
   name: 'resumeLifecycleAttempt',
   act: async (s: ContentHarness, index: number) => {
     const id = s.lifecycleAttempts[index];
@@ -65,7 +65,7 @@ export const resumeLifecycleAttempt = defineAction({
   },
 });
 
-export const publishAttemptPuzzleEdition = defineAction({
+const publishAttemptPuzzleEdition = defineAction({
   name: 'publishAttemptPuzzleEdition',
   act: async (s: ContentHarness) => {
     await saveContentEditor(s, 'bob:phone');
@@ -73,7 +73,7 @@ export const publishAttemptPuzzleEdition = defineAction({
   },
 });
 
-export const withdrawAttemptPuzzle = defineAction({
+const withdrawAttemptPuzzle = defineAction({
   name: 'withdrawAttemptPuzzle',
   act: async (s: ContentHarness) => {
     await sendContentMutation(s, 'bob:phone', 'withdrawPuzzleContent', {

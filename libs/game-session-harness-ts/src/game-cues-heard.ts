@@ -23,7 +23,7 @@ function buildCueSourceMap(): ReadonlyMap<string, readonly GameCue[]> {
 const CUES_OF_SOURCE: ReadonlyMap<string, readonly GameCue[]> =
   buildCueSourceMap();
 
-export const BOARD_END = 'board-end';
+const BOARD_END = 'board-end';
 
 export const RESULT_SOUNDS: readonly string[] = [
   'win',

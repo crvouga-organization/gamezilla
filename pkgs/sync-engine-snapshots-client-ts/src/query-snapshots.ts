@@ -11,7 +11,7 @@ import {
 import type { ResultSnapshotWire } from '@pkgs/sync-engine-shared-ts/v2';
 
 export type SnapshotKind = 'entities' | 'result';
-export type SnapshotState = 'present' | 'denied';
+type SnapshotState = 'present' | 'denied';
 
 export type SnapshotRow = {
   readonly scope_hash: string;
@@ -188,18 +188,6 @@ export function storedResultIsIntact(row: SnapshotRow): boolean {
       period: row.period,
     }) === row.hash
   );
-}
-
-export async function confirmSnapshot(
-  db: SqlTx,
-  scope: string,
-  nowIso: string
-): Promise<void> {
-  await db.run(sql`
-    UPDATE sync_engine_query_snapshots
-    SET validated_at = ${nowIso}, updated_at = ${nowIso}
-    WHERE scope_hash = ${scope} AND state = 'present' AND deleted_at IS NULL
-  `);
 }
 
 export async function confirmSnapshots(

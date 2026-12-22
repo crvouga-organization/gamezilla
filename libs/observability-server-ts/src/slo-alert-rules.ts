@@ -44,7 +44,7 @@ import {
   windowQueries,
 } from './slo-promql';
 
-export type AlertRuleGroup = {
+type AlertRuleGroup = {
   readonly key: 'fast' | 'slow';
   readonly name: string;
   readonly interval_seconds: number;

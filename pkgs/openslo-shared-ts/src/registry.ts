@@ -11,7 +11,7 @@ export type MeasureContext = {
 
 export type Measure = (context: MeasureContext) => Promise<Measurement>;
 
-export type ObjectivesLayer = 'implementation' | 'release';
+type ObjectivesLayer = 'implementation' | 'release';
 
 export type AlertResponse = {
   readonly owner: string;

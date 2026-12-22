@@ -19,7 +19,6 @@ import {
 
 export {
   AVATAR_TONES,
-  type AvatarTone,
   avatarInitials,
   avatarTone,
   YOUR_AVATAR_TONE,

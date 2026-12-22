@@ -45,7 +45,7 @@ export const provisionWorkspace = defineMutation({
   serializeBy: () => 'subscription',
 });
 
-export const IMPORT_MAX_BYTES = 2_000_000;
+const IMPORT_MAX_BYTES = 2_000_000;
 
 export const importFile = defineMutation({
   name: 'importFile',

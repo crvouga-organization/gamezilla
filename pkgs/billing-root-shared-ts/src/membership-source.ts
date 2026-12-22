@@ -5,7 +5,7 @@ import type {
 } from './membership';
 import type { MembershipProviders } from './providers';
 
-export type ProviderDiscoveryPage<Key> = {
+type ProviderDiscoveryPage<Key> = {
   readonly keys: readonly Key[];
   readonly next: string | null;
 };
@@ -18,7 +18,7 @@ export type ProviderRead<Key, Fact> = {
   ) => Promise<ProviderDiscoveryPage<Key>>;
 };
 
-export const MEMBERSHIP_DISCOVERY_SOURCE_PAGE = 100;
+const MEMBERSHIP_DISCOVERY_SOURCE_PAGE = 100;
 
 type MembershipCursor = {
   readonly provider: string;

@@ -2,7 +2,7 @@ import type { ExternalReads } from '@pkgs/sync-engine-results-shared-ts/result-r
 import type { ExternalEventHost } from './external-event-host';
 import type { OperationHost } from './operation-host';
 
-export type HostSlot<T> = {
+type HostSlot<T> = {
   readonly current: () => T | null;
   readonly install: (host: T) => void;
 };

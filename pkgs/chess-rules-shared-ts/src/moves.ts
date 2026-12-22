@@ -58,7 +58,7 @@ export function legalMoves(fen: string): readonly LegalMove[] {
   return chess === null ? [] : legalMovesOf(chess);
 }
 
-export function positionStatusOf(chess: Chess): PositionStatus {
+function positionStatusOf(chess: Chess): PositionStatus {
   return {
     isCheck: chess.inCheck(),
     isCheckmate: chess.isCheckmate(),

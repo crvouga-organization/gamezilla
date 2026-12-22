@@ -58,14 +58,6 @@ import {
 import { wallSessionIdentity } from './wall-session-identity';
 import { createWallTracedHttp, wallCreateId } from './wall-startup';
 
-export {
-  createWallOfflineHttp,
-  refreshStartupModulesOnWall,
-  wallCreateId,
-  warmLocalDatabase,
-  watchStartupStallOnWall,
-} from './wall-startup';
-
 const OBJECT_STORE_BASE_DIR = 'object-store';
 
 const BROWSER_OBJECT_STORE = deferredModule(

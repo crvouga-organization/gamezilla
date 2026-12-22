@@ -4,7 +4,7 @@ interface Point {
   y: number;
 }
 
-export interface SokobanHandle {
+interface SokobanHandle {
   focus(): Promise<unknown>;
   dispose(): Promise<unknown>;
   evaluate(

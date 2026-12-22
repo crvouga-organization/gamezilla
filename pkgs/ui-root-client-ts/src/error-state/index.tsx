@@ -35,7 +35,7 @@ export type ErrorStateSecondary = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type ErrorStateCopy = (text: string) => Promise<void>;
+type ErrorStateCopy = (text: string) => Promise<void>;
 
 type ErrorStateRecovery =
   | {
@@ -78,8 +78,8 @@ export type ErrorStateProps = ErrorStateRecovery & {
 
 const BAND_PAD = 12;
 
-export type ErrorStateLayout = StateBlockVariant | 'band';
-export const ERROR_COPIED_RESET_MS = 1500;
+type ErrorStateLayout = StateBlockVariant | 'band';
+const ERROR_COPIED_RESET_MS = 1500;
 
 const noopCopy: ErrorStateCopy = () => Promise.resolve();
 
@@ -89,7 +89,7 @@ function nodeToCopyString(node: JSX.Element): string | null {
   return null;
 }
 
-export function errorCopyText(
+function errorCopyText(
   title: JSX.Element,
   body: JSX.Element | undefined
 ): string | null {

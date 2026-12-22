@@ -134,8 +134,3 @@ export const openSpaceSessionsQuery = defineQuery({
     return { spaces_open_sessions: rows };
   },
 });
-
-export const OPEN_SPACE_SESSIONS_SESSION = {
-  name: 'openSpaceSessions',
-  params: {},
-} as const;

@@ -41,7 +41,7 @@ export function ensureDevOwnerGate(gate: string): void {
   chmodSync(gate, 0o755);
 }
 
-export function errorText(error: unknown): string {
+function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -181,7 +181,7 @@ function isOwnedProcessList(value: unknown): boolean {
   return Array.isArray(value) && value.every(isOwnedProcess);
 }
 
-export function isOwnerBoot(value: unknown): value is OwnerBoot {
+function isOwnerBoot(value: unknown): value is OwnerBoot {
   return (
     isRecord(value) &&
     typeof value['id'] === 'string' &&

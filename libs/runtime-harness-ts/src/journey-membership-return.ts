@@ -95,7 +95,7 @@ export function checkout(d: Device): Transition[] {
     }),
   ];
 }
-export async function paid(d: Device, owner: string) {
+async function paid(d: Device, owner: string) {
   await d.w.s.apply(observeMembership, owner, 'period_end');
   await state(d, 'active');
   await tier(d, 'paid');

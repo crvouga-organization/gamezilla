@@ -4,9 +4,7 @@ import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
 
-export const COMMAND_HISTORY_DEFAULT_KEY = asKeyword(
-  'ui.prefs/command-history'
-);
+const COMMAND_HISTORY_DEFAULT_KEY = asKeyword('ui.prefs/command-history');
 const VALUE_ATTR = asKeyword('ui.prefs/value');
 export const COMMAND_HISTORY_DEFAULT_LIMIT = 20;
 

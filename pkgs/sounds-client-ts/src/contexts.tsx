@@ -11,8 +11,7 @@ import type { SoundEngine } from '@pkgs/sounds-shared-ts/sound-engine';
 import type { JSX } from '@solidjs/web';
 import type { Accessor, ParentProps } from 'solid-js';
 
-export const AudioPlaybackContext =
-  defineContext<AudioPlaybackPort>('AudioPlayback');
+const AudioPlaybackContext = defineContext<AudioPlaybackPort>('AudioPlayback');
 
 export type AudioPlaybackProviderProps = ParentProps<{
   readonly value: AudioPlaybackPort;

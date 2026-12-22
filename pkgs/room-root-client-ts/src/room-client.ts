@@ -47,12 +47,7 @@ import {
   type WaitOptions,
 } from './room-receipt';
 
-export {
-  OFFLINE_STATUS,
-  type Readable,
-  type RoomStatus,
-  readable,
-} from './room-readable';
+export { OFFLINE_STATUS, type RoomStatus, readable } from './room-readable';
 export type {
   CommandReceipt,
   CommandResult,

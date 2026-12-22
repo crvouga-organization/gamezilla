@@ -8,7 +8,7 @@ export type FloatingMenuInsets = {
   bottom: number;
 };
 
-export type FloatingMenuViewport = {
+type FloatingMenuViewport = {
   width: number;
   height: number;
 };

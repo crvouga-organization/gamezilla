@@ -35,12 +35,10 @@ import {
   type BattleshipSide,
   otherSide,
   parseRound,
-  parseShotAction,
   roundLabel,
   type Shot,
   type ShotOutcome,
   shotAction,
-  shotLabel,
   strongestShot,
 } from './shot-codec';
 
@@ -52,10 +50,8 @@ export {
   BATTLESHIP_REASON,
   otherSide,
   parseRound,
-  parseShotAction,
   roundLabel,
   shotAction,
-  shotLabel,
   strongestShot,
 };
 

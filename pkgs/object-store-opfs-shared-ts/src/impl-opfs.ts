@@ -28,7 +28,7 @@ export type ObjectStoreImplOpfsOptions = {
   readonly getRoot: OpfsRootProvider;
 };
 
-export class ObjectStoreImplOpfs implements ObjectStore {
+class ObjectStoreImplOpfs implements ObjectStore {
   private readonly baseDir: string;
   private readonly getRoot: OpfsRootProvider;
   private basePromise: Promise<OpfsDirHandle> | null = null;

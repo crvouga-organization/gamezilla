@@ -17,11 +17,7 @@ import {
   boardsShownIn,
 } from './battleship-boards-shown';
 
-export type {
-  BattleshipBoardShown,
-  BattleshipCellShown,
-  BattleshipMark,
-} from './battleship-boards-shown';
+export type { BattleshipBoardShown } from './battleship-boards-shown';
 
 export const BATTLESHIP_SETUP_BOARD = 'game-session-setup';
 const GAME_SESSION_STATUS = 'game-session-status';

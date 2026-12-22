@@ -19,6 +19,7 @@ context topic [--tests] [--docs]            ranked snippets
 search text [--ast]                         rg literal or ast-grep pattern
 check [--path workspace | --full]            changed owners or release
 check --tests --path file                    focused Bun tests
+fix [--path pkg] [--check | --write]         deterministic refactoring passes
 diff | doctor | stats | bench
 metrics --session ID [--outcome success|failure]  local stats for commands with --session ID
 run [options] -- executable args...          bounded local command
@@ -57,28 +58,24 @@ function doctor(): Report {
   return { rows, code };
 }
 
+async function dispatchStatic(o: Options): Promise<Report | undefined> {
+  if (o.cmd === 'help') return { rows: help.split('\n') };
+  if (o.cmd === 'doctor') return doctor();
+  if (o.cmd === 'search') return search(o);
+  if (o.cmd === 'check') return check(o);
+  if (o.cmd === 'diff') return diff();
+  if (o.cmd === 'run') return run(o.argv, o);
+  return undefined;
+}
+
 async function dispatch(o: Options): Promise<Report> {
   if (o.path) o.path = safePath(o.path);
-  switch (o.cmd) {
-    case 'metrics':
-      return (await import('./agent-metrics')).metrics(o);
-    case 'bench':
-      return (await import('./agent-bench')).benchmark(o);
-    case 'help':
-      return { rows: help.split('\n') };
-    case 'doctor':
-      return doctor();
-    case 'search':
-      return search(o);
-    case 'check':
-      return check(o);
-    case 'diff':
-      return diff();
-    case 'run':
-      return run(o.argv, o);
-    default:
-      return (await import('./agent-query')).query(o);
-  }
+  const direct = await dispatchStatic(o);
+  if (direct !== undefined) return direct;
+  if (o.cmd === 'metrics') return (await import('./agent-metrics')).metrics(o);
+  if (o.cmd === 'bench') return (await import('./agent-bench')).benchmark(o);
+  if (o.cmd === 'fix') return (await import('./refactor-cli')).fix(o);
+  return (await import('./agent-query')).query(o);
 }
 
 if (import.meta.main) {

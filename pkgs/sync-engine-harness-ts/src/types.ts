@@ -61,7 +61,7 @@ export type AddClientArgs = {
   readonly existingDb?: HarnessClientDbBundle;
 };
 
-export type HarnessClock = VirtualScheduler['clock'];
+type HarnessClock = VirtualScheduler['clock'];
 
 export type BootedHarnessKernel = {
   readonly rng: SeededRng;

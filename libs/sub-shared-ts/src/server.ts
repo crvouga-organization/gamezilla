@@ -48,7 +48,7 @@ export type SessionAdmissionCtx = {
 
 export type SubRouter = Hono;
 
-export type ExternalEventHandlerContext = {
+type ExternalEventHandlerContext = {
   readonly sql: SqlClient;
   readonly now: () => number;
   readonly createId: CreateId;

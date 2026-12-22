@@ -85,7 +85,7 @@ function offerKeyOf(lookupKey: string | null | undefined): string | null {
   return match?.key ?? null;
 }
 
-export const billingServerAgreesWithProvider = defineProperty({
+const billingServerAgreesWithProvider = defineProperty({
   name: 'billingServerAgreesWithProvider',
   check: async (
     s: ProductHarness,
@@ -123,7 +123,7 @@ export const billingServerAgreesWithProvider = defineProperty({
   },
 });
 
-export const billingOneLiveMembership = defineProperty({
+const billingOneLiveMembership = defineProperty({
   name: 'billingOneLiveMembership',
   check: async (
     s: ProductHarness,
@@ -144,7 +144,7 @@ export const billingOneLiveMembership = defineProperty({
   },
 });
 
-export const billingDevicesConverge = defineProperty({
+const billingDevicesConverge = defineProperty({
   name: 'billingDevicesConverge',
   check: async (
     s: ProductHarness,
@@ -184,7 +184,7 @@ async function graceMs(db: SqlTx): Promise<number> {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_GRACE_MS;
 }
 
-export const billingTierMatchesMembership = defineProperty({
+const billingTierMatchesMembership = defineProperty({
   name: 'billingTierMatchesMembership',
   check: async (
     s: ProductHarness,

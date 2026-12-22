@@ -22,7 +22,7 @@ export const moveFlag = (move: number): number => move >> 17;
 const FILES = 'abcdefgh';
 const LETTERS = ' pnbrqk';
 
-export function squareName(square: number): string {
+function squareName(square: number): string {
   return `${FILES[square & 7] ?? ''}${(square >> 4) + 1}`;
 }
 

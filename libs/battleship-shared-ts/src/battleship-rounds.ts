@@ -15,7 +15,6 @@ import {
   isValidBattleMode,
   parseSalvoCells,
   powerRuleOf,
-  type TurnRule,
   turnRuleOf,
 } from './battleship-salvo';
 import { isNoTouch } from './battleship-spacing';
@@ -140,5 +139,4 @@ export function roundCells(
     ),
   ];
 }
-export type { TurnRule };
 export { isSalvo };

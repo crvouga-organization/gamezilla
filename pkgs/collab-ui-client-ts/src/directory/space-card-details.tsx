@@ -19,11 +19,10 @@ import {
 import {
   nonEmptyCardFact,
   type SpaceCardDetailsData,
-  type SpaceCardQuickActions,
   SpaceCardTestIds,
 } from './space-card-types';
 
-export type { SpaceCardDetailsData, SpaceCardQuickActions };
+export type { SpaceCardDetailsData };
 
 const SPACE_CARD_ACTIONS = deferredModule(() => import('./space-card-actions'));
 const loadSpaceCardActions = SPACE_CARD_ACTIONS.load;

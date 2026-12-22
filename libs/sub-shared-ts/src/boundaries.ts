@@ -4,7 +4,7 @@ import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
 import { flattenSubs } from './flatten';
 import type { SubManifest } from './manifest';
 
-export type TableBoundaryViolation = {
+type TableBoundaryViolation = {
   readonly sub: string;
   readonly kind: 'undeclared-read' | 'unknown-foreign' | 'unused-foreign';
   readonly table: string;
@@ -117,7 +117,7 @@ async function violationsForSub(args: {
   ];
 }
 
-export async function findTableBoundaryViolations(
+async function findTableBoundaryViolations(
   roots: readonly SubManifest[]
 ): Promise<readonly TableBoundaryViolation[]> {
   const subs = flattenSubs(roots, 'findTableBoundaryViolations');

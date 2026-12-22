@@ -35,7 +35,7 @@ export type NotificationRoute<Hint, Outcome> = {
   readonly observe?: (observation: NotificationObservation) => void;
 };
 
-export type RouteDeclaration =
+type RouteDeclaration =
   | {
       readonly kind: 'notification';
       readonly name: string;
@@ -108,7 +108,7 @@ export type MountedRoute = {
   readonly handler: unknown;
 };
 
-export type DeclaredRoute = {
+type DeclaredRoute = {
   readonly method: string;
   readonly path: string;
   readonly declaration: RouteDeclaration;
@@ -137,7 +137,7 @@ function declarationCarriedBy(handler: unknown): RouteDeclaration | null {
   return isRouteDeclaration(declaration) ? declaration : null;
 }
 
-export function routeDeclarationOf(handler: unknown): RouteDeclaration | null {
+function routeDeclarationOf(handler: unknown): RouteDeclaration | null {
   let current: unknown = handler;
   for (
     let depth = 0;

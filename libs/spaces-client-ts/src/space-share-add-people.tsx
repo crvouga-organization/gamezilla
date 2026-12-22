@@ -78,7 +78,7 @@ function useAdditionOutcome(
   });
 }
 
-export function useSpaceAddPeople(
+function useSpaceAddPeople(
   spaceId: Accessor<string>,
   listedIds: Accessor<ReadonlySet<string>>
 ): SpaceShareAddPeopleViewProps {

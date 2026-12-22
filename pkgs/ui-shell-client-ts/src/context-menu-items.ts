@@ -244,7 +244,7 @@ function pageGroup(actions: ContextMenuActions): ContextMenuGroup {
   };
 }
 
-export const REPORT_SHORTCUT = 'mod+shift+b';
+const REPORT_SHORTCUT = 'mod+shift+b';
 
 export function contextMenuGroups(
   target: MenuTarget,

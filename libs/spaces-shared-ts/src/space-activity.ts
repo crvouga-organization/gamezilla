@@ -52,7 +52,7 @@ export const NoteActivity = spaceActivityCmdNs(
 
 export const spaceActivityEvtNs = createMessageNamespace('space-activity-evt');
 
-export const ActivityNoted = spaceActivityEvtNs(
+const ActivityNoted = spaceActivityEvtNs(
   'activity-noted',
   (value): value is { readonly clientId: string; readonly at: number } =>
     isPlainRecord(value) &&

@@ -7,10 +7,7 @@ import type {
 import { drainAndNotifyOutbox } from './outbox-drain';
 import { capturedOutboxScope } from './outbox-event-scope';
 
-export function mutationOutboxCausation(
-  actorId: string,
-  mutationId: string
-): string {
+function mutationOutboxCausation(actorId: string, mutationId: string): string {
   return JSON.stringify([actorId, mutationId]);
 }
 

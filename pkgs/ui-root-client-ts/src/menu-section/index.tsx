@@ -10,7 +10,7 @@ import {
   useMenuSectionLayout,
 } from './layout-context';
 
-export { MenuSectionLayoutProvider, useMenuSectionLayout };
+export { MenuSectionLayoutProvider };
 
 export type MenuSectionProps = {
   /** Section label above the rows, in sentence case. */

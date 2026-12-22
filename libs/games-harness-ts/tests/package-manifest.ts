@@ -36,7 +36,7 @@ function stringListField(
   return value.filter((item): item is string => typeof item === 'string');
 }
 
-export function parsePackageManifest(text: string): PackageManifest {
+function parsePackageManifest(text: string): PackageManifest {
   const parsed: unknown = JSON.parse(text);
   if (!isRecord(parsed)) throw new Error('package manifest is not an object');
   return {

@@ -14,7 +14,7 @@ import type { PopulationRun } from './population-execution';
 import { populationRun } from './population-execution';
 import type { BulkBatch } from './synthetic-population-bulk-command';
 
-export const POPULATION_BULK_MAX_BATCHES = 400;
+const POPULATION_BULK_MAX_BATCHES = 400;
 
 const repeatable = (): Promise<{ readonly found: false }> =>
   Promise.resolve({ found: false });

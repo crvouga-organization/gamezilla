@@ -17,7 +17,7 @@ import type { AvatarSeatColor } from '@pkgs/ui-root-client-ts/avatar';
 import type { JSX } from '@solidjs/web';
 import type { SpaceStorySeat } from './space-story-viewpoint';
 
-export type HeartsExampleMoment = 'picked' | 'taking';
+type HeartsExampleMoment = 'picked' | 'taking';
 
 export type HeartsExampleOptions = {
   viewer?: SpaceStorySeat | undefined;
@@ -40,23 +40,6 @@ const SIDES: Readonly<Record<Side, SideFacts>> = {
   west: { name: 'Bot 1', position: 'left', color: 'player3', points: 20 },
   east: { name: 'Bot 2', position: 'right', color: 'player4', points: 3 },
 };
-
-export const HEARTS_EXAMPLE_PEOPLE: readonly SpacePerson[] = [
-  {
-    id: 'bob',
-    kind: 'person',
-    name: 'bob',
-    host: true,
-  },
-  {
-    id: 'you',
-    kind: 'person',
-    name: 'ana',
-    you: true,
-  },
-  { id: 'bot-1', kind: 'bot', name: 'Bot 1' },
-  { id: 'bot-2', kind: 'bot', name: 'Bot 2' },
-];
 
 function viewerId(viewer: SpaceStorySeat): string {
   return viewer === 'host' ? 'bob' : 'you';

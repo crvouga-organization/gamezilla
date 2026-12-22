@@ -61,14 +61,6 @@ export function readServerPuzzles(
   return selectPuzzles(s.harness.serverSql.sqlClient);
 }
 
-export async function readLocalPuzzles(
-  s: ProductHarness,
-  actorId: string
-): Promise<StoredPuzzleRow[]> {
-  const db = actorLocalSql(s, actorId);
-  return db === null ? [] : selectPuzzles(db);
-}
-
 export const editChessPuzzleRating = scenarioAction({
   name: 'editChessPuzzleRating',
   act: async (s, puzzleId: string, rating: number) => {

@@ -1,7 +1,7 @@
 import type { HarnessChromeKind } from './node';
 import { coerceHarnessChromeKind } from './node';
 
-export const DEBUGGER_VIEW_IDS = [
+const DEBUGGER_VIEW_IDS = [
   'ui',
   'db',
   'events',
@@ -18,7 +18,7 @@ const VIEW_ALIASES: Readonly<Record<string, DebuggerViewId>> = {
   logs: 'events',
 };
 
-export const VIEWS_BY_KIND: Readonly<
+const VIEWS_BY_KIND: Readonly<
   Record<HarnessChromeKind, readonly DebuggerViewId[]>
 > = {
   client: ['ui'],
@@ -28,7 +28,7 @@ export const VIEWS_BY_KIND: Readonly<
   room: ['db', 'events'],
 };
 
-export const DEFAULT_VIEW_BY_KIND: Readonly<
+const DEFAULT_VIEW_BY_KIND: Readonly<
   Record<HarnessChromeKind, DebuggerViewId>
 > = {
   client: 'ui',
@@ -43,7 +43,7 @@ export type ViewsForKindOptions = {
   readonly hasTopics?: boolean;
 };
 
-export function aliasDebuggerView(raw: string): string {
+function aliasDebuggerView(raw: string): string {
   return VIEW_ALIASES[raw] ?? raw;
 }
 

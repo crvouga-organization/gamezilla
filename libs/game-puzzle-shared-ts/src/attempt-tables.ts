@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const puzzleContentAttempts = defineTable({
+const puzzleContentAttempts = defineTable({
   domain: 'puzzle_content',
   name: 'puzzle_content_attempts',
   columns: {
@@ -20,7 +20,7 @@ export const puzzleContentAttempts = defineTable({
   ],
 });
 
-export const puzzleContentPositions = defineTable({
+const puzzleContentPositions = defineTable({
   domain: 'puzzle_content',
   name: 'puzzle_content_positions',
   columns: {

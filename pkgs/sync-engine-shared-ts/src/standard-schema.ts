@@ -3,8 +3,8 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { blobRefusal, isBlobRefusalCode } from './failures';
 import type { MutationFailure } from './mutations-types';
 
-export type ParseOk<T> = { readonly ok: true; readonly value: T };
-export type ParseFail = {
+type ParseOk<T> = { readonly ok: true; readonly value: T };
+type ParseFail = {
   readonly ok: false;
   readonly issues: readonly StandardSchemaV1.Issue[];
 };

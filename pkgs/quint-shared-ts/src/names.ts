@@ -1,4 +1,4 @@
-export type QuintDeclarationKind =
+type QuintDeclarationKind =
   | 'type'
   | 'variant'
   | 'var'
@@ -8,13 +8,13 @@ export type QuintDeclarationKind =
   | 'temporal'
   | 'action';
 
-export type QuintDeclaration = {
+type QuintDeclaration = {
   readonly name: string;
   readonly kind: QuintDeclarationKind;
   readonly line: number;
 };
 
-export type QuintImport = {
+type QuintImport = {
   readonly what: string;
   readonly from: string;
   readonly line: number;

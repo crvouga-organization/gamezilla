@@ -7,10 +7,8 @@ import {
 import { Notifications } from '@libs/notifications-server-ts/notifications-service';
 import type { PublishNotificationInput } from '@libs/notifications-shared-ts/publish-types';
 import { ProfileReadRepository } from '@libs/profile-shared-ts/read-profile';
-import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
 const FRIENDS_NAMESPACE = 'friends' as const;
 const FRIEND_REQUEST_TYPE = 'friend-request' as const;
@@ -170,32 +168,3 @@ export const friendRequestClosedNotifyConsumer = defineOutboxConsumer({
     return deactivated ? { notifyUserIds: [payload.toUserId] } : undefined;
   },
 });
-
-export const FRIENDS_OUTBOX_CONSUMERS = [
-  friendRequestSentNotifyConsumer,
-  friendRequestAcceptedNotifyConsumer,
-  friendRequestClosedNotifyConsumer,
-] as const;
-
-export async function deactivatePendingFriendNotificationsBetween(
-  tx: SqlTx,
-  time: { readonly clock: Clock; readonly createId: CreateId },
-  userA: string,
-  userB: string
-): Promise<void> {
-  const pending = await new FriendRequestRepository(tx).findPendingBetweenPair(
-    userA,
-    userB
-  );
-  const notifications = new Notifications({
-    tx,
-    clock: time.clock,
-    createId: time.createId,
-  });
-  for (const request of pending) {
-    await notifications.deactivate({
-      userId: request.toUserId,
-      source: friendRequestSource(request.id),
-    });
-  }
-}

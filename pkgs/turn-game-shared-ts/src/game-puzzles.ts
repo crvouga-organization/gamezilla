@@ -18,7 +18,7 @@ export type PuzzleMarks = {
   readonly to: string;
 };
 
-export type PuzzleSourceEntry = {
+type PuzzleSourceEntry = {
   readonly record: PuzzleRecord;
   readonly url: string | null;
   readonly tags: readonly string[];

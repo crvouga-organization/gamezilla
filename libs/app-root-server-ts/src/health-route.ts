@@ -3,9 +3,6 @@ import { Hono } from 'hono';
 import {
   HEALTH_HEADERS,
   type HealthAppDeps,
-  type HealthCheckResult,
-  type HealthStatus,
-  probePostgres,
   probePubSub,
   READINESS_CHECK_TIMEOUT_MS,
   type ReadinessBody,
@@ -13,11 +10,7 @@ import {
 } from './readiness';
 
 export {
-  HEALTH_HEADERS,
   type HealthAppDeps,
-  type HealthCheckResult,
-  type HealthStatus,
-  probePostgres,
   probePubSub,
   READINESS_CHECK_TIMEOUT_MS,
   type ReadinessBody,

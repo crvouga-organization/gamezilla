@@ -280,13 +280,13 @@ function followingSiblingsOf(
   return siblings.slice(siblings.indexOf(element) + 1);
 }
 
-export function contentTop(stage: HTMLElement): number {
+function contentTop(stage: HTMLElement): number {
   let top = stage.getBoundingClientRect().top;
   for (const parent of ancestorsOf(stage)) top += parent.scrollTop;
   return top;
 }
 
-export function belowStage(stage: HTMLElement, rect: DOMRect): number {
+function belowStage(stage: HTMLElement, rect: DOMRect): number {
   const cell = stage.parentElement;
   const layout = cell?.parentElement;
   if (!cell || !layout) return 0;
@@ -303,7 +303,7 @@ export function belowStage(stage: HTMLElement, rect: DOMRect): number {
   return below;
 }
 
-export function layoutTargets(stage: HTMLElement): ReadonlySet<Element> {
+function layoutTargets(stage: HTMLElement): ReadonlySet<Element> {
   const targets = new Set<Element>();
   for (const node of [stage, ...ancestorsOf(stage)]) {
     targets.add(node);

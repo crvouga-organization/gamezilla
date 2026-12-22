@@ -15,13 +15,13 @@ import {
   Switch,
 } from 'solid-js';
 
-export type GameOptionChoice = {
+type GameOptionChoice = {
   value: string;
   label: JSX.Element;
   testId?: string | undefined;
 };
 
-export type GameOptionMessage = {
+type GameOptionMessage = {
   text: JSX.Element;
   tone?: 'hint' | 'error' | undefined;
 };
@@ -39,14 +39,14 @@ type GameOptionCommon = {
   dataSet?: ComponentDataSet | undefined;
 };
 
-export type GameOptionChoiceField = GameOptionCommon & {
+type GameOptionChoiceField = GameOptionCommon & {
   kind: 'choice';
   options: readonly GameOptionChoice[];
   value: string;
   onChange: (value: string) => void;
 };
 
-export type GameOptionCountField = GameOptionCommon & {
+type GameOptionCountField = GameOptionCommon & {
   kind: 'count';
   value: number;
   min: number;

@@ -1,29 +1,20 @@
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import {
-  localHourAt,
-  onSchedule,
-} from '@libs/synthetic-population-shared-ts/daily-schedule';
+import { localHourAt } from '@libs/synthetic-population-shared-ts/daily-schedule';
 import {
   type Persona,
   parsePersona,
 } from '@libs/synthetic-population-shared-ts/persona';
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
-import {
-  desiredSyntheticPopulation,
-  givenDesiredSyntheticPopulation,
-} from './observatory-actions';
+import { givenDesiredSyntheticPopulation } from './observatory-actions';
 import {
   deployedWorkerHeartbeat,
-  heldPlaying,
   runDeployedWorker,
   setDeviceConnected,
   setHeldPlaying,
 } from './population-worker';
 
-export const RHYTHM_USERS = ['Cedar', 'Maple', 'Birch'] as const;
-const RHYTHM_USERNAMES: readonly string[] = RHYTHM_USERS;
+const RHYTHM_USERS = ['Cedar', 'Maple', 'Birch'] as const;
 
 type Row = {
   id: string;
@@ -118,40 +109,3 @@ export const playsGame = scenarioAction({
     await setHeldPlaying(s, (await rowNamed(s, name)).id, playing);
   },
 });
-
-export async function observeDailyRhythm(s: ProductHarness) {
-  const now = s.harness.clock.now();
-  const leased = await s.harness.serverSql.sqlClient.query(
-    sql<{
-      id: string;
-    }>`SELECT id FROM population_users WHERE worker_id IS NOT NULL AND lease_until > ${new Date(now).toISOString()} AND deleted_at IS NULL`
-  );
-  const online = new Set(leased.map((row) => row.id));
-  const named = (await rows(s)).filter((row) =>
-    RHYTHM_USERNAMES.includes(row.username)
-  );
-  return {
-    onSchedule: new Set(
-      named
-        .filter((row) => onSchedule(personaOf(row).dailySchedule, now))
-        .map((row) => row.username)
-    ),
-    onlineNow: new Set(
-      named.filter((row) => online.has(row.id)).map((row) => row.username)
-    ),
-    keptAway: named
-      .filter((row) => row.kept_away_since !== null && !online.has(row.id))
-      .sort(
-        (a, b) =>
-          new Date(present(a.kept_away_since, 'a.kept_away_since')).getTime() -
-          new Date(present(b.kept_away_since, 'b.kept_away_since')).getTime()
-      )
-      .map((row) => row.username),
-    playing: new Set(
-      named
-        .filter((row) => online.has(row.id) && heldPlaying(s, row.id))
-        .map((row) => row.username)
-    ),
-    desiredPopulation: await desiredSyntheticPopulation(s),
-  };
-}

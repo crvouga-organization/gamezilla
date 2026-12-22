@@ -21,7 +21,7 @@ import {
 } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 
-export async function starterEditions(s: SokobanHarness, clientId: string) {
+async function starterEditions(s: SokobanHarness, clientId: string) {
   const pack = await packProgressOnDevice(
     s,
     clientId,

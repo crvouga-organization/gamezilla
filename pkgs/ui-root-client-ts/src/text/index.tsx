@@ -16,19 +16,6 @@ export type TextVariant =
   | 'link'
   | 'mono';
 
-export type TextElement =
-  | 'span'
-  | 'p'
-  | 'h1'
-  | 'h2'
-  | 'h3'
-  | 'h4'
-  | 'label'
-  | 'strong'
-  | 'em'
-  | 'code'
-  | 'time';
-
 export type TextRole =
   | 'body'
   | 'rowTitle'
@@ -38,7 +25,7 @@ export type TextRole =
   | 'stat'
   | 'mono';
 
-export type TextAriaRole = 'status' | 'alert' | 'note' | 'presentation';
+type TextAriaRole = 'status' | 'alert' | 'note' | 'presentation';
 
 export type TextProps = TextStyleProps & {
   /** Text content. Never a layout component. */

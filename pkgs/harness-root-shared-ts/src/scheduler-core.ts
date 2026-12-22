@@ -23,7 +23,7 @@ export type DrainContext = {
   readonly stats: DrainStats;
 };
 
-export type DrainStats = { starvedAdvances: number };
+type DrainStats = { starvedAdvances: number };
 
 export function pushTask(heap: Task[], item: Task): void {
   heap.push(item);
@@ -98,7 +98,7 @@ function deadlockMessage(ctx: DrainContext): string {
   );
 }
 
-export async function fireOneDue(ctx: DrainContext): Promise<boolean> {
+async function fireOneDue(ctx: DrainContext): Promise<boolean> {
   const now = ctx.clock.now();
   const due = dueAt(ctx.heap, now);
   if (due.length === 0) return false;
@@ -126,7 +126,7 @@ const MAX_WALL_SPINS_BEFORE_ADVANCE = 512;
 const MAX_LOOP_ROUNDS = 10_000_000;
 const QUIESCENT_ROUNDS_REQUIRED = 3;
 
-export async function fireDueTasks(ctx: DrainContext): Promise<number> {
+async function fireDueTasks(ctx: DrainContext): Promise<number> {
   for (let steps = 0; steps < BURST_LIMIT; steps++) {
     const fired = await fireOneDue(ctx);
     if (!fired) return steps;

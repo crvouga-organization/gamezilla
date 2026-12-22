@@ -9,7 +9,7 @@ export function readRepoFile(path: string): string {
   return readFileSync(join(REPO_ROOT, path), 'utf8');
 }
 
-export function objectiveTexts(): { path: string; text: string }[] {
+function objectiveTexts(): { path: string; text: string }[] {
   const specs = join(REPO_ROOT, 'specs');
   const out: { path: string; text: string }[] = [];
   for (const context of readdirSync(specs, { withFileTypes: true })) {

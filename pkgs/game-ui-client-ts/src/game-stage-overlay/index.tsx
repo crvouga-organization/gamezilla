@@ -265,7 +265,7 @@ export function GameResultOverlay(props: GameResultOverlayProps): JSX.Element {
   );
 }
 
-export function boardCornerUnder(overlay: HTMLElement): string | undefined {
+function boardCornerUnder(overlay: HTMLElement): string | undefined {
   const board = overlay.previousElementSibling;
   const view = overlay.ownerDocument.defaultView;
   if (board === null || !view) return undefined;

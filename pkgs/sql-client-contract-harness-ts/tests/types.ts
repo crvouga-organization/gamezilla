@@ -2,7 +2,7 @@ import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 
 export type SqlDialect = 'sqlite' | 'postgres';
 
-export type BackendKind =
+type BackendKind =
   | 'emulates-sqlite'
   | 'bun-sqlite'
   | 'sqlite-wasm'

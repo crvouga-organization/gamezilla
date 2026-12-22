@@ -12,7 +12,7 @@ import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-c
 import type { JSX } from '@solidjs/web';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
 
-export type SyncLocalDataDeps = {
+type SyncLocalDataDeps = {
   readonly store: SecureStorageStore;
   readonly clearLocalData: () => Promise<void>;
   readonly wipeWebOpfsAndReload: () => Promise<void>;
@@ -26,7 +26,7 @@ const RECOVER_IN_PROCESS = deferredModule(
   () => import('@pkgs/sql-client-sqlite-web-client-ts/recover-in-process')
 );
 
-export async function clearLocalDatabaseAndReloadWithDeps(
+async function clearLocalDatabaseAndReloadWithDeps(
   d: SyncLocalDataDeps
 ): Promise<void> {
   clearLocalDatabaseReady();

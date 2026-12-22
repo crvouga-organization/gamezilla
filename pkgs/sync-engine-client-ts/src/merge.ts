@@ -100,7 +100,7 @@ export async function withMergeSingleFlight<T>(
   return run;
 }
 
-export async function isStale(
+async function isStale(
   tx: SqlClient,
   scopeHash: string,
   checkpoint: string

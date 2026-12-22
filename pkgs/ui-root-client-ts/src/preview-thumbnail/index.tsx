@@ -21,7 +21,7 @@ export function usePreviewLabel(label: () => string): void {
   });
 }
 
-export type PreviewThumbnailSize = 'md' | 'lg' | 'xl' | 'fill';
+type PreviewThumbnailSize = 'md' | 'lg' | 'xl' | 'fill';
 
 export type PreviewThumbnailProps = {
   /**

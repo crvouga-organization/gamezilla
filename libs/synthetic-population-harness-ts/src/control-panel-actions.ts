@@ -42,7 +42,7 @@ async function leasedSession(s: ProductHarness, name: string) {
   return { lease, sessions, renewal };
 }
 
-export const tickSyntheticUser = scenarioAction({
+const tickSyntheticUser = scenarioAction({
   name: 'tickSyntheticUser',
   act: async (s, name: string) => {
     const { renewal } = await leasedSession(s, name);
@@ -110,7 +110,7 @@ async function confirmEvery(
   await s.session.waitForIdle();
 }
 
-export const commandEverySyntheticUser = scenarioAction({
+const commandEverySyntheticUser = scenarioAction({
   name: 'commandEverySyntheticUser',
   act: async (s, actor: string, command: 'pause-all' | 'resume-all') => {
     if (!(await pressEvery(s, actor, command))) return;
@@ -208,7 +208,7 @@ export const restartSyntheticUser = scenarioAction({
   },
 });
 
-export const reopenSyntheticUserApp = scenarioAction({
+const reopenSyntheticUserApp = scenarioAction({
   name: 'reopenSyntheticUserApp',
   act: async (s, name: string) => {
     const actor = syntheticUserActor(name);
@@ -247,19 +247,6 @@ export const givenPausedSyntheticUsers = scenarioAction({
     }
   },
 });
-
-export async function directoryRowShown(
-  s: ProductHarness,
-  observer: string,
-  name: string
-): Promise<string | null> {
-  const user = await syntheticUserNamed(s, name);
-  await bringToFront(s, observer);
-  const row = (await actorUi(s, observer)).get(
-    `synthetic-population-user-${user.id}`
-  );
-  return (await row.isVisible()) ? ((await row.text()) ?? '') : null;
-}
 
 export async function directoryControlPanelOffered(
   s: ProductHarness,

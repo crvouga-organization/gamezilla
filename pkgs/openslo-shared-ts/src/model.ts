@@ -24,7 +24,7 @@ export type Sli = {
   readonly metric: RatioMetric | ThresholdMetric;
 };
 
-export type CalendarWindow = {
+type CalendarWindow = {
   readonly startTime: string;
   readonly timeZone: string;
 };

@@ -1,8 +1,6 @@
 import { opponentRestrictions } from '@libs/friends-shared-ts/opponent-restrictions';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { accountIdOf, actorLocalSql } from '@libs/harness-ts/identity';
-import type { QuintValue } from '@pkgs/quint-shared-ts/itf';
-import { variant } from '@pkgs/quint-shared-ts/itf';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
 export async function sharedBlockStored(
@@ -76,21 +74,6 @@ export async function localRows(
       pending.map((r) => `${r.from_user_id}>${r.to_user_id}`)
     ),
   };
-}
-
-export function friendshipStatusOf(
-  rows: Rows,
-  me: string,
-  them: string
-): QuintValue {
-  const [low, high] = me < them ? [me, them] : [them, me];
-  if (rows.blocks.has(`${me}>${them}`)) return variant('Blocking');
-  if (rows.blocks.has(`${them}>${me}`)) return variant('Hidden');
-  if (rows.friendships.has(`${low}:${high}`)) return variant('Friend');
-  if (rows.friendRequests.has(`${me}>${them}`)) return variant('RequestSent');
-  if (rows.friendRequests.has(`${them}>${me}`))
-    return variant('RequestReceived');
-  return variant('Stranger');
 }
 
 export async function harassmentReportStored(

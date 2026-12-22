@@ -18,7 +18,7 @@ import {
 } from '../window-manager-context';
 import type { WindowPanel } from '../window-manager-types';
 
-export const WINDOW_TAB_HEIGHT = 30;
+const WINDOW_TAB_HEIGHT = 30;
 
 export type WindowManagerTabProps = {
   readonly panel: WindowPanel;

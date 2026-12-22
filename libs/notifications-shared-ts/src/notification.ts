@@ -5,12 +5,12 @@ export type NotificationCategory =
   | 'informational'
   | 'system';
 
-export type NotificationAvatar = {
+type NotificationAvatar = {
   readonly fallbackLabel: string;
   readonly avatarConfig?: string | null;
 };
 
-export type NotificationDeepLink = {
+type NotificationDeepLink = {
   readonly path: string;
   readonly params?: Readonly<Record<string, string>>;
 };

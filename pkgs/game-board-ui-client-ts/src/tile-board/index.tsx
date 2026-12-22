@@ -14,7 +14,7 @@ import {
 import { useTileBoardActions } from './actions';
 import styles from './tile-board.module.css';
 
-export type TileBoardTerrain = 'open' | 'solid' | 'none';
+type TileBoardTerrain = 'open' | 'solid' | 'none';
 export type TileBoardTile = {
   readonly terrain: TileBoardTerrain;
   readonly marked: boolean;

@@ -56,7 +56,7 @@ export {
   scopeOfSpec,
 };
 
-export const QUERY_COALESCE_MS = 0;
+const QUERY_COALESCE_MS = 0;
 
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
 

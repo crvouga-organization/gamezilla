@@ -1,9 +1,6 @@
-import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
-import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { selectedPlay } from './attempt-actions';
 import { closeBuilders } from './builder-session';
-import { contentClient } from './content-actions';
 import { openLibraryEntry } from './content-screen-places';
 import { contentWait, waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
@@ -58,17 +55,6 @@ export async function toldRulesChanged(
   if (!s.playSelections.has(clientId)) return false;
   await resumeAttemptOnScreen(s, clientId);
   return s.notices.get(clientId) === RULES_CHANGED;
-}
-
-export async function editionRulesVersions(
-  s: ContentHarness,
-  clientId: string,
-  title: string
-): Promise<readonly number[]> {
-  const library = await readContentLibrary(contentClient(s, clientId).db);
-  return library.revisions
-    .filter((edition) => storedText(edition.title) === title)
-    .map((edition) => edition.rules_version);
 }
 
 export const EDITION_RULES_ACTIONS = [

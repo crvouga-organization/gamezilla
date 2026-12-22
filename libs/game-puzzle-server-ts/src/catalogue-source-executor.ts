@@ -72,7 +72,7 @@ export type SliceOptions = {
   readonly attemptBudgetMs?: number;
 };
 
-export const ATTEMPT_BUDGET_MS = 20_000;
+const ATTEMPT_BUDGET_MS = 20_000;
 
 const notRecorded = async (): Promise<{ readonly found: false }> => ({
   found: false,

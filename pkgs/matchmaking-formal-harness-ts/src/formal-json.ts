@@ -3,14 +3,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FORMAL_DIR } from './paths';
 
-export type Json =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly Json[]
-  | { readonly [key: string]: Json };
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -41,17 +33,6 @@ export function naturals(value: unknown, what: string): readonly number[] {
     }
     return item;
   });
-}
-
-export function flag(value: unknown, what: string): boolean {
-  if (typeof value !== 'boolean') throw new Error(`${what} must be a boolean`);
-  return value;
-}
-
-export function maybeNatural(value: unknown, what: string): number | null {
-  if (value === null) return null;
-  const [n] = naturals([value], what);
-  return n ?? null;
 }
 
 export function readFormalManifest(kind: 'lean' | 'tla'): unknown {

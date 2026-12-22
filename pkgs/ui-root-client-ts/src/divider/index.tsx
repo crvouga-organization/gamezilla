@@ -2,7 +2,7 @@ import { componentId } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
 import { Separator } from '@ui-sdk/solid/separator';
 
-export type DividerOrientation = 'horizontal' | 'vertical';
+type DividerOrientation = 'horizontal' | 'vertical';
 
 export type DividerProps = {
   /** Default `horizontal`. */

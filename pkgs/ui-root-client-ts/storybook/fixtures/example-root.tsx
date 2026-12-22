@@ -6,7 +6,7 @@ import type { SpaceToken } from '@pkgs/ui-root-shared-ts/token-names';
 import type { JSX } from '@solidjs/web';
 import styles from './example-root.module.css';
 
-export type ExampleRootMinHeight = 'sm' | 'md' | 'lg' | 'xl';
+type ExampleRootMinHeight = 'sm' | 'md' | 'lg' | 'xl';
 
 export type ExampleRootProps = {
   children: JSX.Element;

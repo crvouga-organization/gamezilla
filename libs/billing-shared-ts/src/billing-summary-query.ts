@@ -2,7 +2,7 @@ import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
 
 export const BILLING_EXTERNAL_SOURCE = 'external:billing';
-export const BILLING_SUMMARY_STALE_MS = 60_000;
+const BILLING_SUMMARY_STALE_MS = 60_000;
 
 const membershipRow = z.object({
   provider: z.string().nullable().optional(),

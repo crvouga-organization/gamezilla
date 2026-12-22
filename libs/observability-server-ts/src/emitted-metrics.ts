@@ -43,7 +43,7 @@ import {
   PROBE_SUCCESS_METRIC,
 } from './synthetic-monitoring';
 
-export type EnvironmentPlacement =
+type EnvironmentPlacement =
   | { readonly kind: 'label'; readonly label: string }
   | { readonly kind: 'job-suffix' };
 
@@ -130,7 +130,7 @@ export function labelOf(dimension: string): string {
   return escapePrometheusName(dimension);
 }
 
-export const IDENTITY_LABELS: readonly string[] = ['le', 'job', 'instance'];
+const IDENTITY_LABELS: readonly string[] = ['le', 'job', 'instance'];
 
 export function labelsOf(metric: EmittedMetric): ReadonlySet<string> {
   return new Set([

@@ -62,7 +62,7 @@ function defaultPromotionPalette(
   };
 }
 
-export const BOARD_THEME_IDS = [
+const BOARD_THEME_IDS = [
   'default',
   'emerald',
   'walnut',
@@ -72,12 +72,7 @@ export const BOARD_THEME_IDS = [
 
 export type BoardThemeId = (typeof BOARD_THEME_IDS)[number];
 
-export const PIECE_SET_IDS = [
-  'carved',
-  'neo',
-  'classic',
-  'high-contrast',
-] as const;
+const PIECE_SET_IDS = ['carved', 'neo', 'classic', 'high-contrast'] as const;
 
 export type PieceSetId = (typeof PIECE_SET_IDS)[number];
 

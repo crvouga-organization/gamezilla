@@ -203,8 +203,3 @@ export const ownProfileQuery = defineQuery({
     return { profile };
   },
 });
-
-export const OWN_PROFILE_SESSION = {
-  name: 'ownProfile',
-  params: {},
-} as const;

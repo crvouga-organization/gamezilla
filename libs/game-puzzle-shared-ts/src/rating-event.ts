@@ -1,6 +1,6 @@
 import type { PuzzleOutcomeKind } from './interaction-entities';
 
-export const PUZZLE_RATING_EVENT_ID_SEPARATOR = '|';
+const PUZZLE_RATING_EVENT_ID_SEPARATOR = '|';
 
 export function puzzleRatingEventId(ownerId: string, puzzleId: string): string {
   return `${ownerId}${PUZZLE_RATING_EVENT_ID_SEPARATOR}${puzzleId}`;

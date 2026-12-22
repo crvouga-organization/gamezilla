@@ -12,9 +12,9 @@ import {
   lightCyclesRoundStart,
 } from './light-cycles-state';
 
-export const LIGHT_CYCLES_TARGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const LIGHT_CYCLES_TARGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
-export const LIGHT_CYCLES_MODES = Object.freeze({
+const LIGHT_CYCLES_MODES = Object.freeze({
   2: 'light-cycles',
   3: 'light-cycles-3',
   4: 'light-cycles-4',

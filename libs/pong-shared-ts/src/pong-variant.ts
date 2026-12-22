@@ -15,13 +15,13 @@ import {
 } from './pong-state';
 
 const PONG_SCORINGS = ['classic', 'deuce', 'rally', 'survival'] as const;
-export type PongScoring = (typeof PONG_SCORINGS)[number];
+type PongScoring = (typeof PONG_SCORINGS)[number];
 
 const PONG_PACES = ['classic', 'chill', 'turbo'] as const;
-export type PongPace = (typeof PONG_PACES)[number];
+type PongPace = (typeof PONG_PACES)[number];
 
 const PONG_PADDLE_SIZES = ['classic', 'large', 'small'] as const;
-export type PongPaddleSize = (typeof PONG_PADDLE_SIZES)[number];
+type PongPaddleSize = (typeof PONG_PADDLE_SIZES)[number];
 
 export type PongVariant = {
   readonly arcade?: Arcade | undefined;
@@ -289,7 +289,7 @@ export function effectivePongConfig(
   };
 }
 
-export function rallyValue(rally: number): number {
+function rallyValue(rally: number): number {
   return rally >= 4 ? 3 : rally >= 2 ? 2 : 1;
 }
 

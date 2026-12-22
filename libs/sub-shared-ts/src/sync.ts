@@ -34,10 +34,6 @@ export function canSubscribeToTopic(topic: Topic, ctx: ChannelsCtx): boolean {
   return !topic.startsWith('user:') || topic === userTopic(ctx.actorId);
 }
 
-export function userChannels(ctx: ChannelsCtx): Topic[] {
-  return [userTopic(ctx.actorId)];
-}
-
 export function defaultEntryChannel(
   _params: unknown,
   ctx: ChannelsCtx

@@ -4,9 +4,9 @@ import { isOccupied } from './word-tiles-placement';
 import type { WordTilesPosition } from './word-tiles-position';
 import { BLANK, TILE_KINDS, type TileKind, tileOf } from './word-tiles-tiles';
 
-export type UnseenLetterKind = 'vowel' | 'consonant' | 'blank';
+type UnseenLetterKind = 'vowel' | 'consonant' | 'blank';
 
-export type UnseenLetterCount = {
+type UnseenLetterCount = {
   readonly symbol: string;
   readonly points: number;
   readonly remaining: number;

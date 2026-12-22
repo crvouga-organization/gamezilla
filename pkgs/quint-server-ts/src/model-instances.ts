@@ -26,12 +26,12 @@ import {
   type TraceRun,
 } from './trace-runs';
 
-export type ModelInstance = {
+type ModelInstance = {
   readonly parameters: ModelParameters;
   readonly runs: readonly TraceRun[];
 };
 
-export function modelInstances(input: {
+function modelInstances(input: {
   readonly specPath: string;
   readonly specUri: string;
   readonly model: string;

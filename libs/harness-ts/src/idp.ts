@@ -29,7 +29,7 @@ import { lazyOnce } from './process-state';
 
 export type HarnessIdpProvider = 'google' | 'apple';
 
-export const HARNESS_IDP_ID = 'idp';
+const HARNESS_IDP_ID = 'idp';
 export const HARNESS_APPLE_IDP_ID = 'idp-apple';
 
 const NODE_IDS: Readonly<Record<HarnessIdpProvider, string>> = {
@@ -43,8 +43,8 @@ const ORIGINS: Readonly<Record<HarnessIdpProvider, string>> = {
 };
 
 export const HARNESS_GOOGLE_REDIRECT_URI = `${HARNESS_SERVER_URL}/api/auth/callback/google`;
-export const HARNESS_APPLE_REDIRECT_URI = `${HARNESS_SERVER_URL}/api/auth/callback/apple`;
-export const HARNESS_APPLE_NOTIFICATION_URL = `${HARNESS_SERVER_URL}/api/auth/apple/notifications`;
+const HARNESS_APPLE_REDIRECT_URI = `${HARNESS_SERVER_URL}/api/auth/callback/apple`;
+const HARNESS_APPLE_NOTIFICATION_URL = `${HARNESS_SERVER_URL}/api/auth/apple/notifications`;
 
 export type HarnessIdpAccount = {
   readonly handle: string;
@@ -71,7 +71,7 @@ export function harnessIdpEmail(actorId: string): string {
   return `${actorId}@gmail.com`;
 }
 
-export function harnessAppleEmails(actorId: string): {
+function harnessAppleEmails(actorId: string): {
   readonly sameAsGoogle: string;
   readonly icloud: string;
 } {
@@ -254,7 +254,7 @@ export function addHarnessIdpAccounts(
   idps.apple.addAccount({ handle: actorId, email: apple.icloud });
 }
 
-export function harnessIdpOf(href: string): HarnessIdpProvider | null {
+function harnessIdpOf(href: string): HarnessIdpProvider | null {
   if (href.startsWith(HARNESS_IDP_URL)) return 'google';
   if (href.startsWith(HARNESS_APPLE_IDP_URL)) return 'apple';
   return null;

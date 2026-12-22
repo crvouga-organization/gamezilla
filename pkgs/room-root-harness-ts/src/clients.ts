@@ -226,7 +226,7 @@ export async function softReconnectClient<
   await drainKernel(k);
 }
 
-export async function takeOverClient<
+async function takeOverClient<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
@@ -282,7 +282,7 @@ export function crashClientSync<
   }
 }
 
-export async function crashClient<
+async function crashClient<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
@@ -306,7 +306,7 @@ export async function restartClient<
   await attachClient(k, slot, opts);
 }
 
-export async function clearClientLocalData<
+async function clearClientLocalData<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
@@ -341,26 +341,6 @@ export async function destroyClient<
     k.server.detach(connectionId);
   }
   await drainKernel(k);
-}
-
-export function rebindLiveConnections<
-  S extends RoomState,
-  C extends RoomCommandPayload,
-  E extends RoomEvent,
->(k: RoomKernel<S, C, E>): void {
-  for (const slot of k.slots.values()) {
-    if (slot.transport === null || slot.room === null || slot.crashed) continue;
-    if (slot.connectionId.length === 0) continue;
-    const transport = slot.transport;
-    k.server.attach({
-      id: slot.connectionId,
-      send: (msg) => {
-        transport.enqueueFromServer(msg);
-      },
-      actor: { id: slot.identity, clientId: slot.clientId },
-      ...{ silent: true },
-    });
-  }
 }
 
 function buildClientWireView<

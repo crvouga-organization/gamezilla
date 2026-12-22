@@ -16,14 +16,14 @@ export type AudioSourceNodeLike = {
   stop(): void;
 };
 
-export type AudioGainParamLike = {
+type AudioGainParamLike = {
   value: number;
   cancelScheduledValues?: (startTime: number) => unknown;
   setValueAtTime?: (value: number, startTime: number) => unknown;
   linearRampToValueAtTime?: (value: number, endTime: number) => unknown;
 };
 
-export type AudioGainNodeLike = {
+type AudioGainNodeLike = {
   readonly gain: AudioGainParamLike;
   connect(destination: unknown): unknown;
   disconnect(): void;

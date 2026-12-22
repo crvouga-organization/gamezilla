@@ -347,9 +347,3 @@ export const Handles = {
   chessPuzzleLinkScreen: 'chess-puzzle-link-screen',
   chessPuzzleLinkUnavailable: 'chess-puzzle-link-unavailable',
 } as const;
-
-export type Handle = {
-  [K in keyof typeof Handles]: (typeof Handles)[K] extends string
-    ? (typeof Handles)[K]
-    : never;
-}[keyof typeof Handles];

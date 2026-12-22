@@ -35,7 +35,7 @@ export function catalogueLoadId(namespace: string): string {
   return namespace === '' ? 'dataset' : namespace;
 }
 
-export function catalogueSourcePrefix(key: string): string {
+function catalogueSourcePrefix(key: string): string {
   return `shared/${GAME_PLATFORM_NAMESPACE}/${key}/`;
 }
 

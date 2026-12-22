@@ -107,7 +107,7 @@ function resultPlayer(
   };
 }
 
-export function multiplayerResultPlayers(
+function multiplayerResultPlayers(
   game: MultiplayerGame,
   ownSide: MultiplayerSide | null
 ): MultiplayerResultShown['players'] {

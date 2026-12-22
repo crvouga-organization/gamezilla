@@ -23,7 +23,7 @@ import {
 
 const WAIT_MS = 15_000;
 
-export const TAB_HANDLES = {
+const TAB_HANDLES = {
   spaces: Handles.tabSpaces,
   notifications: Handles.tabNotifications,
   profile: Handles.tabProfile,

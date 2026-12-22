@@ -23,13 +23,13 @@ export function createOwedRestart(): OwedRestart {
   return { restart: new Set(), fresh: new Set() };
 }
 
-export type LastMutation = {
+type LastMutation = {
   readonly ok: boolean;
   readonly mutationId: string | null;
   readonly failures: readonly MutationFailure[];
 };
 
-export type LastPost = {
+type LastPost = {
   readonly ok: boolean;
   readonly verdicts: readonly {
     readonly mutationId: string;
@@ -38,7 +38,7 @@ export type LastPost = {
   readonly error?: string;
 };
 
-export type PinnedSubscription = {
+type PinnedSubscription = {
   readonly sub: HarnessSubscription;
   ready: boolean;
 };
@@ -59,10 +59,6 @@ export type SyncRuntime = {
   kernel: BootedHarnessKernel;
   kit: SyncHarnessRuntime;
 };
-
-export function requireKit(runtime: SyncRuntime): SyncHarnessRuntime {
-  return runtime.kit;
-}
 
 export type SyncHarness = SyncHarnessBase & {
   readonly session: Session;

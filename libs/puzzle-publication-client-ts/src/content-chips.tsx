@@ -44,7 +44,7 @@ const DIFFICULTY_TINT: Readonly<
   expert: 'destructive',
 };
 
-export function difficultyTint(
+function difficultyTint(
   difficulty: string
 ): 'success' | 'warning' | 'destructive' | 'info' {
   return DIFFICULTY_TINT[difficulty.trim().toLowerCase()] ?? 'info';

@@ -2,8 +2,6 @@ import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { HarnessClient, HarnessSubscription } from './client';
 import type { SyncHarness } from './scenario-system';
 
-export const SYNC_STEP_MS = 10;
-
 export function requireClient(s: SyncHarness, clientId: string): HarnessClient {
   const client = s.clients.get(clientId);
   if (client === undefined) {

@@ -20,10 +20,7 @@ export function ownerTabId(state: SqlClientWebState): string | null {
   return requireBroker(state).getSlot(HARNESS_DB_NAME)?.ownerPortId ?? null;
 }
 
-export function isTabConnected(
-  state: SqlClientWebState,
-  tabId: string
-): boolean {
+function isTabConnected(state: SqlClientWebState, tabId: string): boolean {
   const slot = requireBroker(state).getSlot(HARNESS_DB_NAME);
   return slot?.portIds.has(tabId) ?? false;
 }
@@ -36,14 +33,6 @@ async function closeTabRuntime(
   if (!tab.open) return;
   tab.open = false;
   await tab.runtime.close();
-}
-
-export async function closeAllRuntimes(
-  state: SqlClientWebState
-): Promise<void> {
-  for (const tab of state.tabs.values()) {
-    await closeTabRuntime(state, tab.id);
-  }
 }
 
 export async function ensureOwnerClient(

@@ -90,16 +90,16 @@ export function createIcon(pathData: string): IconComponent {
   };
 }
 
-export type FinishStopRole = 'tone' | 'lit' | 'shade';
+type FinishStopRole = 'tone' | 'lit' | 'shade';
 
-export type FinishStop = {
+type FinishStop = {
   readonly at: number;
   readonly role: FinishStopRole;
   readonly color?: string | undefined;
   readonly opacity?: number | undefined;
 };
 
-export type SvgFinishShape =
+type SvgFinishShape =
   | { readonly kind: 'linear'; readonly x2: string; readonly y2: string }
   | {
       readonly kind: 'radial';

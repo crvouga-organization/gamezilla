@@ -15,7 +15,7 @@ import { inboxChoiceFailure } from './inbox-choice-failure';
 import { useInboxChoiceFailureText } from './inbox-choice-failure-notice';
 import { notificationOutcome } from './notification-outcome';
 
-export type NotificationActionEmphasis = 'primary' | 'secondary';
+type NotificationActionEmphasis = 'primary' | 'secondary';
 
 export function primaryNotificationActionId(
   actions: readonly NotificationAction[]

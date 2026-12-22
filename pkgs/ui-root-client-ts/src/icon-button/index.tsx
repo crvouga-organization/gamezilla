@@ -16,15 +16,15 @@ import { emitCue, useThemeTokens, useUiCue } from '../theme-context/index';
 import type { TooltipPlacement } from '../tooltip/index';
 import { Tooltip, useTooltipTrigger } from '../tooltip/index';
 
-export type IconButtonVariant = 'icon' | 'avatar' | 'faces';
+type IconButtonVariant = 'icon' | 'avatar' | 'faces';
 
-export type IconButtonTooltipMode = 'default' | 'hover' | 'none';
+type IconButtonTooltipMode = 'default' | 'hover' | 'none';
 
-export const ICON_BUTTON_AVATAR_BORDER_WIDTH = 2;
+const ICON_BUTTON_AVATAR_BORDER_WIDTH = 2;
 
 export const ICON_BUTTON_MIN_HIT_TARGET = 44;
 
-export const ICON_BUTTON_SIZES = {
+const ICON_BUTTON_SIZES = {
   xs: 28,
   sm: 32,
   md: 40,

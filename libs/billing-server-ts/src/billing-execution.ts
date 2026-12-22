@@ -75,7 +75,7 @@ export function billingRun(
   };
 }
 
-export async function atProvider<T>(
+async function atProvider<T>(
   run: BillingRun,
   failure: { readonly provider: string; readonly what: string },
   call: () => Promise<T>

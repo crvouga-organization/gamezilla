@@ -256,7 +256,7 @@ const boxes = (felt: Element, selector: string): Bounds[] =>
     .filter(drawn)
     .map((element) => element.getBoundingClientRect());
 
-export function checkHeartsSeats(canvas: HTMLElement) {
+function checkHeartsSeats(canvas: HTMLElement) {
   const felt = canvas.querySelector<HTMLElement>('[data-table-felt]');
   if (!felt || !drawn(felt)) return;
   const bounds = felt.getBoundingClientRect();

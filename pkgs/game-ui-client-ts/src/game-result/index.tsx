@@ -46,7 +46,7 @@ export function GameResultHeadline(props: {
   );
 }
 
-export type GameStandingReadiness = { label: JSX.Element; ready: boolean };
+type GameStandingReadiness = { label: JSX.Element; ready: boolean };
 
 export type GameStandingRow = {
   id: string;
@@ -208,7 +208,7 @@ export function GameStandings(props: GameStandingsProps): JSX.Element {
   );
 }
 
-export type GameStatTile = {
+type GameStatTile = {
   id: string;
   label: JSX.Element;
   value: JSX.Element;

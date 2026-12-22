@@ -68,7 +68,7 @@ export function SurfaceStackProvider(
   );
 }
 
-export function useSurfaceStack(): SurfaceStackApi {
+function useSurfaceStack(): SurfaceStackApi {
   const api = useContext(SurfaceStackContext);
   if (api === null) {
     throw new Error(
@@ -103,12 +103,12 @@ export function useIsTopSurface(id: SurfaceId): Accessor<boolean> {
   };
 }
 
-export type SurfaceStackSlotState = {
+type SurfaceStackSlotState = {
   readonly isTop: Accessor<boolean>;
   readonly zIndex: Accessor<number>;
 };
 
-export function useSurfaceStackSlot(
+function useSurfaceStackSlot(
   id: SurfaceId,
   visible: Accessor<boolean>
 ): SurfaceStackSlotState {

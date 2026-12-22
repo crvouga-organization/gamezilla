@@ -21,14 +21,14 @@ export type ProviderCallback = {
   readonly user: string | null;
 };
 
-export type ProviderAuthorizeArgs = {
+type ProviderAuthorizeArgs = {
   readonly redirectUri: string;
   readonly state: string;
   readonly codeVerifier: string;
   readonly nonce: string;
 };
 
-export type ProviderExchangeArgs = {
+type ProviderExchangeArgs = {
   readonly redirectUri: string;
   readonly callback: ProviderCallback;
   readonly codeVerifier: string;

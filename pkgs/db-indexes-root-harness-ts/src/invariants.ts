@@ -21,7 +21,7 @@ function usageScans(usage: readonly UsageInfo[], name: string): number {
   return 0;
 }
 
-export function checkInvariants(db: HarnessDb): InvariantViolation[] {
+function checkInvariants(db: HarnessDb): InvariantViolation[] {
   const violations: InvariantViolation[] = [];
   const indexes = db.getOwnedIndexNames();
   for (let i = 0; i < indexes.length; i++) {

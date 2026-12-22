@@ -32,10 +32,6 @@ export type QueryRequestItem = {
   readonly period?: string | undefined;
 };
 
-export type QueryBatchRequest = {
-  readonly queries: readonly QueryRequestItem[];
-};
-
 export type ResultSnapshotWire = {
   readonly value: unknown;
   readonly sources: readonly string[];
@@ -43,14 +39,14 @@ export type ResultSnapshotWire = {
   readonly period: string | null;
 };
 
-export type EntitySnapshotResponse = {
+type EntitySnapshotResponse = {
   readonly status: 'ok';
   readonly checkpoint: string;
   readonly hash: string;
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
 };
 
-export type ResultSnapshotResponse = {
+type ResultSnapshotResponse = {
   readonly status: 'ok';
   readonly checkpoint: string;
   readonly hash: string;
@@ -68,10 +64,6 @@ export type QueryResponse =
     }
   | { readonly status: 'not_modified' }
   | { readonly status: 'denied' };
-
-export type QueryBatchResponse = {
-  readonly responses: readonly QueryResponse[];
-};
 
 export type MutationRequestItem = {
   readonly id: string;

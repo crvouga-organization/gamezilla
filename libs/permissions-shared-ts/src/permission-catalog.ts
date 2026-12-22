@@ -108,7 +108,6 @@ export const LEDGER_QUOTA_ACTIONS = [
   ACTION.puzzlePlayStart,
   ACTION.onlineGameStart,
 ] as const;
-export type AppLedgerQuota = (typeof LEDGER_QUOTA_ACTIONS)[number];
 
 export type AppPolicyKey = AppPermission | AppAction;
 

@@ -1,5 +1,4 @@
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import type { System } from '@pkgs/harness-root-shared-ts/define-system';
 import type {
   CatalogAction,
   CatalogProperty,
@@ -25,9 +24,7 @@ import {
 } from './room-actions';
 import type { RoomApp } from './scenario-app';
 
-export const HARNESS_START_MS = 1_700_000_000_000;
-
-export type RoomSystemDef = System<RoomHarness, RoomArgs>;
+const HARNESS_START_MS = 1_700_000_000_000;
 
 export function roomVirtual() {
   return virtualTimeRuntime({ startTime: HARNESS_START_MS });
@@ -38,13 +35,6 @@ export const ROOM_VIRTUAL_RUNTIME = defineRuntime({
   name: 'virtual',
   create: roomVirtual,
 });
-
-export function roomEpoch(startTime: number) {
-  return defineRuntime({
-    name: `virtual@${String(startTime)}`,
-    create: () => virtualTimeRuntime({ startTime }),
-  });
-}
 
 export type BootRoomOpts = {
   readonly topic?: string;
@@ -79,7 +69,7 @@ export async function bootRoomHarness(
   } satisfies RoomHarness;
 }
 
-export function roomLibraryActions(app: RoomApp): CatalogAction<RoomHarness>[] {
+function roomLibraryActions(app: RoomApp): CatalogAction<RoomHarness>[] {
   return [domainAction(app), ...LIBRARY_ACTIONS, ...SCRIPTED_ACTIONS];
 }
 

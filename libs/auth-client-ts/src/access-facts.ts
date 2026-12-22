@@ -47,7 +47,7 @@ export function useIsAnon(): Accessor<boolean> {
   return () => anon() !== false;
 }
 
-export function useAnonState(): Accessor<boolean | null> {
+function useAnonState(): Accessor<boolean | null> {
   const account = useAccountIdRead();
   const token = createSecureStorageItem(SESSION_TOKEN_KEY);
   const hasSession = useHasAuthSession();

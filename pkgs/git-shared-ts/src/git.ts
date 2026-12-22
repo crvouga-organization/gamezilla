@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export const COMMIT_HASH_HEX_REGEX = /^[0-9a-f]{7,40}$/;
 
-export const COMMIT_DATE_ISO_REGEX =
+const COMMIT_DATE_ISO_REGEX =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 export function assertCommitDateIso(value: string): void {

@@ -96,7 +96,7 @@ const NO_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
   'none',
 ]);
 
-export function membershipStateOf(row: MembershipRow | null): MembershipState {
+function membershipStateOf(row: MembershipRow | null): MembershipState {
   const canceling =
     row?.cancel_at_period_end === true || row?.cancel_at_period_end === 1;
   switch (row?.status) {

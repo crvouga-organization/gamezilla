@@ -1,5 +1,5 @@
 import { walkDepthFirst } from '@pkgs/vite-exports-server-ts/depth-first';
-import type { HtmlTagDescriptor, Plugin } from 'vite';
+import type { HtmlTagDescriptor } from 'vite';
 
 export type PreloadChunk = {
   readonly type: 'chunk';
@@ -88,28 +88,4 @@ export function dynamicEntryPreloadTags(args: {
       injectTo: 'head' as const,
     })),
   ];
-}
-
-export function preloadDynamicEntry(entry: string): Plugin {
-  let base = '/';
-  return {
-    name: 'preload-dynamic-entry',
-    apply: 'build',
-    configResolved(config) {
-      base = config.base;
-    },
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        if (ctx.bundle === undefined) return [];
-        return dynamicEntryPreloadTags({
-          bundle: ctx.bundle,
-          entry,
-          base,
-        }).filter(
-          (tag) => !html.includes(`href="${String(tag.attrs?.['href'])}"`)
-        );
-      },
-    },
-  };
 }

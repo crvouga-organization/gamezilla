@@ -15,7 +15,7 @@ import * as z from 'zod';
 export const GAME_SESSION_SIDES = GAME_SIDES;
 export type GameSessionSide = (typeof GAME_SESSION_SIDES)[number];
 export const gameSessionSideSchema = z.enum(GAME_SESSION_SIDES);
-export const gameSessionParticipantSchema = z
+const gameSessionParticipantSchema = z
   .object({
     kind: z.enum(['person', 'bot', 'local', 'invitation', 'open', 'closed']),
     person: z.string(),

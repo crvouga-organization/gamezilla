@@ -5,7 +5,7 @@ import type {
 
 type DriverGet = (id: string, scope?: 'document') => DriverNode;
 
-export function unused(name: string): () => never {
+function unused(name: string): () => never {
   return () => {
     throw new Error(`${name} is not used by this test`);
   };

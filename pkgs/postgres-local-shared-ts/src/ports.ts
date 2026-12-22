@@ -5,8 +5,6 @@ export const POSTGRES_USER = 'postgres';
 export const POSTGRES_PASSWORD = 'postgres';
 export const POSTGRES_DATABASE = 'local';
 
-export const POSTGRES_LOCAL_PORTS = [POSTGRES_PORT] as const;
-
 export function databaseUrlFor(port: number): string {
   return `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:${String(port)}/${POSTGRES_DATABASE}?sslmode=disable`;
 }

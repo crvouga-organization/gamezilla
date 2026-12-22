@@ -2,7 +2,7 @@ import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durabl
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { CONTENT_TABLES } from './content-tables';
 
-export const chessPuzzles = defineTable({
+const chessPuzzles = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzles',
   columns: {
@@ -24,7 +24,7 @@ export const chessPuzzles = defineTable({
   ],
 });
 
-export const chessPuzzleProfiles = defineTable({
+const chessPuzzleProfiles = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_profiles',
   columns: {
@@ -55,7 +55,7 @@ export const chessPuzzleRatingEvents = defineTable({
   indexes: [['owner_id', 'outcome', 'at']],
 });
 
-export const chessPuzzleInteractions = defineTable({
+const chessPuzzleInteractions = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_interactions',
   columns: {
@@ -87,7 +87,7 @@ export const chessPuzzleInteractions = defineTable({
   ],
 });
 
-export const chessPuzzleFeedSettings = defineTable({
+const chessPuzzleFeedSettings = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_feed_settings',
   columns: {

@@ -1,14 +1,14 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 
-export type HeartsSeatShown = {
+type HeartsSeatShown = {
   readonly name: string;
   readonly facts: readonly string[];
   readonly deciding: boolean;
   readonly played: string | null;
 };
 
-export type HeartsCardShown = {
+type HeartsCardShown = {
   readonly card: string;
   readonly label: string;
   readonly face: readonly string[];

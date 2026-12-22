@@ -29,7 +29,6 @@ export const MAPPED_SECTIONS = [
   'release gates',
   'production readiness',
 ] as const;
-export type MappedSection = (typeof MAPPED_SECTIONS)[number];
 
 export type SpecFile = {
   readonly path: string;
@@ -45,14 +44,6 @@ export type ProofWorld = {
   readonly gatingTasks: ReadonlySet<string>;
   readonly evidence: EvidenceMap;
 };
-
-export function describeProof(proof: Proof): string {
-  if ('spec' in proof) return proof.spec;
-  if ('live' in proof) return `${proof.live} (live)`;
-  if ('task' in proof) return `task ${proof.task}`;
-  if ('kind' in proof) return `every ${proof.kind} spec`;
-  return `report line "${proof.line}"`;
-}
 
 function specProblem(
   world: ProofWorld,
@@ -88,7 +79,7 @@ function kindProblem(world: ProofWorld, kind: ConformanceKind): string | null {
     : null;
 }
 
-export function proofProblem(world: ProofWorld, proof: Proof): string | null {
+function proofProblem(world: ProofWorld, proof: Proof): string | null {
   if ('spec' in proof) return specProblem(world, proof.spec, false);
   if ('live' in proof) return specProblem(world, proof.live, true);
   if ('task' in proof) {

@@ -1,4 +1,4 @@
-export const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
+const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
   'renameSpace',
   'stopSpace',
   'leaveSpace',

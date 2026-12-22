@@ -273,7 +273,7 @@ const NOISE = [
   /com\.google\.protobuf|^WARNING: Vulnerable protobuf|^As of 2022\/09\/29/,
 ];
 
-export function verdict(output: string): string {
+function verdict(output: string): string {
   const at = output.indexOf('An example execution:');
   if (at >= 0) return output.slice(at).trim();
   if (/\bINTERNAL:/.test(output)) return output.trim();

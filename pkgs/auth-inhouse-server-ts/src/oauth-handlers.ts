@@ -17,7 +17,7 @@ import type {
   ProviderCallback,
 } from './provider-identity';
 
-export function providerCallbackUri(
+function providerCallbackUri(
   baseURL: string,
   publicPathPrefix: string,
   provider: string

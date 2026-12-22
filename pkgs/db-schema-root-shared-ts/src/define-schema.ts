@@ -62,7 +62,7 @@ function assertKnownTopLevelKeys(literal: Record<string, unknown>): void {
   }
 }
 
-export type TableNamePolicy = {
+type TableNamePolicy = {
   readonly domains: readonly string[];
 };
 

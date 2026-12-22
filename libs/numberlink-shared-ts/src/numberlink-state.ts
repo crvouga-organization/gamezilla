@@ -18,7 +18,7 @@ import {
 const cellSchema = z
   .object({ x: z.number().int(), y: z.number().int() })
   .strict();
-export const numberlinkStateSchema = z
+const numberlinkStateSchema = z
   .object({
     moves: z.number().int().nonnegative().optional(),
     paths: z
@@ -124,7 +124,7 @@ export function numberlinkComplete(
   );
 }
 
-export function cutPaths(
+function cutPaths(
   paths: readonly NumberlinkPath[],
   action: NumberlinkAction,
   definition?: NumberlinkDefinition
