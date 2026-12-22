@@ -49,4 +49,4 @@ Feature: Finish a matched game of Hearts when a player leaves
       Given Alice, Bob, Carol and Dave have a matched game of Hearts
       And a stand-in is playing for a player who left
       When the other three play the Hearts game to its end
-      Then the player who left has lost and one of the others or a draw is the result
+      Then the player who left has lost and does not share a win with the others

@@ -211,7 +211,7 @@ Then('every player still has their own side', async (w) => {
   expect(game.outcome).toBe('ongoing');
 });
 Then(
-  'the player who left has lost and one of the others or a draw is the result',
+  'the player who left has lost and does not share a win with the others',
   async (w) => {
     const game = await groupBoards(
       w,
@@ -219,7 +219,7 @@ Then(
       (next) => next.outcome !== 'ongoing'
     );
     const left = seatOf(game, await ownerOf(w, personWhoLeft(w)));
-    expect(game.outcome).not.toBe(left);
+    expect((game.winners ?? game.outcome).split(',')).not.toContain(left);
     expect(game.outcome).not.toBe('aborted');
     const changes = ratingChanges(game);
     const lost = present(
