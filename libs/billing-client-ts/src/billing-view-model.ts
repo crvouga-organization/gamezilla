@@ -73,6 +73,7 @@ export type BillingView = {
   readonly askProvider: boolean;
   readonly notice: BillingNotice | null;
   readonly showPricing: boolean;
+  readonly trialOffered: boolean;
   readonly creditCents: number;
 };
 
@@ -295,6 +296,7 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     askProvider: asksProvider(input, state, unverified),
     notice: noticeOf(input, { state, primary, checkout, unverified }),
     showPricing: input.canView,
+    trialOffered: row === null,
     creditCents: creditCentsOf(row),
   };
 }

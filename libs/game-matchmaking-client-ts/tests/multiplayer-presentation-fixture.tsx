@@ -108,10 +108,36 @@ function profileRows<T extends Record<string, unknown>>(
     .all(id);
 }
 
-const engine = (profiles: Profiles): SyncEngine => ({
+export type Block = {
+  readonly blocker: string;
+  readonly blocked: string;
+  readonly lifted?: boolean;
+};
+
+function blockRows<T extends Record<string, unknown>>(
+  blocks: readonly Block[],
+  query: Sql<T>
+): readonly T[] {
+  const db = new Database(':memory:');
+  db.run(
+    'CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)'
+  );
+  for (const { blocker, blocked, lifted } of blocks)
+    db.run('INSERT INTO friends_blocks VALUES (?, ?, ?)', [
+      blocker,
+      blocked,
+      lifted ? DELETED_AT : null,
+    ]);
+  return db.query<T, string[]>(query.sql).all(...query.values.map(String));
+}
+
+const engine = (profiles: Profiles, blocks: readonly Block[]): SyncEngine => ({
   db: new SqlClientImplBunSqlite(new Database(':memory:')),
   watch: <T extends Record<string, unknown>>(query: Sql<T>) => ({
-    getSnapshot: () => profileRows(profiles, query),
+    getSnapshot: () =>
+      query.sql.includes('friends_blocks')
+        ? blockRows(blocks, query)
+        : profileRows(profiles, query),
     getHydrated: () => true,
     subscribe: () => () => undefined,
   }),
@@ -201,13 +227,14 @@ const fixtureTurnGames: TurnGames = {
 export function renderMatchFrame(
   frame: GameFrame<JSX.Element>,
   children: () => JSX.Element,
-  profiles: Profiles = {}
+  profiles: Profiles = {},
+  blocks: readonly Block[] = []
 ) {
   const presentation = presentationFixture(frame);
   return renderWithI18n(() => (
     <TaskContext scope="content">
       <ModerationProvider rules={shippedModerationRules()}>
-        <SyncEngineProvider value={engine(profiles)}>
+        <SyncEngineProvider value={engine(profiles, blocks)}>
           <TurnGamesProvider
             rules={fixtureTurnGames}
             presentations={[presentation]}

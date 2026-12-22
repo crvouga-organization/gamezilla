@@ -138,6 +138,43 @@ test('the live matched announcement includes the frame shot result and actual vi
   expect(announcement()).toHaveTextContent('Viewer: watcher.');
 });
 
+// regression: match-status-names-nobody
+test('a name still being read is left out of the match sentence until it is known', () => {
+  const [name, setName] = createSignal('');
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerStatus
+      game={MATCH}
+      viewer={{ ...VIEWER, opponentName: name() }}
+      winnerName=""
+      lowOnTime={null}
+    />
+  ));
+  const announcement = () => view.getByTestId('multiplayer-announcement');
+  expect(announcement()).not.toHaveTextContent('Matched with');
+  expect(announcement()).toHaveTextContent('Your turn.');
+  setName('Bob');
+  flush();
+  expect(announcement()).toHaveTextContent('Matched with Bob, rated 1500.');
+});
+
+// regression: match-status-names-nobody
+test('a watcher is told who won once the winner’s name is known', () => {
+  const [name, setName] = createSignal('');
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerStatus
+      game={{ ...MATCH, outcome: 'black', reason: 'resignation' }}
+      viewer={{ ...VIEWER, myId: 'carol', participant: false }}
+      winnerName={name()}
+      lowOnTime={null}
+    />
+  ));
+  const announcement = () => view.getByTestId('multiplayer-announcement');
+  expect(announcement()).not.toHaveTextContent('won the multiplayer game.');
+  setName('Bob');
+  flush();
+  expect(announcement()).toHaveTextContent('Bob won the multiplayer game.');
+});
+
 test('private setup and terminal outcomes retain their match headline', () => {
   const [game, setGame] = createSignal<MultiplayerGame>({
     ...MATCH,

@@ -1,0 +1,4 @@
+{
+  "summary": "While a player's name was still loading the match status read \"Matched with , rated 1500.\" and a watcher heard \" won the multiplayer game.\" with nobody named.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/multiplayer-frame-status.test.tsx"
+}

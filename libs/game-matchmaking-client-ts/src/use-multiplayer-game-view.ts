@@ -34,6 +34,7 @@ import {
   multiplayerOfferStatus,
 } from './multiplayer-offer';
 import { timeControlText } from './time-control-name';
+import { useBlockedOpponent } from './use-blocked-opponent';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useOpponentAway } from './use-opponent-away';
@@ -83,6 +84,7 @@ type GameViewDeps = {
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
   readonly opponent: Accessor<MultiplayerGameView['opponent']>;
+  readonly blockedOpponent: Accessor<boolean>;
 };
 
 function offerVotes(status: MultiplayerOfferStatus) {
@@ -105,7 +107,7 @@ function seatOf(
 
 function commandsOf(
   game: MultiplayerGame,
-  data: GameViewData,
+  { data, blockedOpponent }: Pick<GameViewDeps, 'data' | 'blockedOpponent'>,
   hasTurns: boolean
 ): Pick<
   MultiplayerGameView,
@@ -130,7 +132,11 @@ function commandsOf(
   });
   const rematchStatus = multiplayerOfferStatus({
     game,
-    open: over && isFinished(game.outcome) && standInSides(game).length === 0,
+    open:
+      over &&
+      isFinished(game.outcome) &&
+      standInSides(game).length === 0 &&
+      !blockedOpponent(),
     actorId: myId,
     offerBy: game.rematch_offer_by,
     votes: game.rematch_votes,
@@ -173,13 +179,13 @@ function gameViewOf(
   deps: GameViewDeps,
   record: MultiplayerRecordView | null
 ): MultiplayerGameView {
-  const { data, presentation, rules } = deps;
+  const { presentation, rules } = deps;
   const hasTurns = rules.turnsForPosition(game.fen) !== undefined;
   return {
     timeControl: timeControlText(game.time_control) || undefined,
     target: presentation(game.fen).frame.target?.(game.fen),
     players: multiplayerPeople(game).length,
-    ...commandsOf(game, data, hasTurns),
+    ...commandsOf(game, deps, hasTurns),
     seat: seatOf(game, data.myId(), rules),
     opponent: deps.opponent(),
     stakes: stakesOf(game),
@@ -203,7 +209,14 @@ export function useMultiplayerGameView(
     presence: data.presence,
     online,
   });
-  const deps: GameViewDeps = { data, view, rules, presentation, opponent };
+  const deps: GameViewDeps = {
+    data,
+    view,
+    rules,
+    presentation,
+    opponent,
+    blockedOpponent: useBlockedOpponent(data.game, data.myId),
+  };
   return createMemo((): MultiplayerGameView | null => {
     const game = data.game();
     if (game === null) return null;

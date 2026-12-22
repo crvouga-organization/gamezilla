@@ -62,3 +62,22 @@ test('a rename that was not kept is not sent by the next sign-in and stays free 
   await s.advanceTime(5_000);
   expect(await s.read(readUsernameSaveFace, 'alice')).toBe('Saved');
 }, 85_000);
+
+// regression: signed-out-change-sent-on-next-sign-in
+test('a rename still unsent when the person signs out here is not sent by their next sign-in', async () => {
+  await using s = await openHarness();
+  await follow(s, [
+    'Given Alice is signed in with Google',
+    "Given Alice's username is @alice_one",
+    'Given Alice is offline',
+    'Given Alice has renamed themselves to @alice_two',
+    'Given Alice has signed out',
+    'When the connection comes back',
+  ]);
+  await s.advanceTime(10_000);
+  await follow(s, ['When Alice signs in with Google']);
+  await s.advanceTime(10_000);
+  expect(await holdersOf(s, 'alice_two')).toEqual([]);
+  const account = await s.read(accountIdOf, 'alice');
+  expect(await holdersOf(s, 'alice_one')).toEqual([{ id: account ?? '' }]);
+}, 85_000);

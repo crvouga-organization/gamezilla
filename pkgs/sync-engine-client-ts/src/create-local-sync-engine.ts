@@ -28,7 +28,6 @@ import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
-import { interruptedOnFailure } from './interrupted-on-failure';
 import { seedLastSyncedAt } from './last-synced';
 import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
@@ -63,6 +62,7 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
+import { hearingServerTime, interruptedOnFailure } from './transport-listeners';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
@@ -246,10 +246,10 @@ function startRecovery(state: LocalEngineState): void {
 
 function createState(
   options: ResolvedLocalSyncEngineOptions,
-  bus: LocalEngineState['bus']
+  bus: LocalEngineState['bus'],
+  status: LocalSyncStatusStore
 ): LocalEngineState {
   const appDb = createTableChangeSqlClient(options.db, bus);
-  const status = createLocalSyncStatusStore();
   const stateRef: LocalEngineStateRef = { current: null };
   const reachability = openReachability(options, bus, stateRef, status);
   const runtime = createRuntime(options, stateRef, reachability);
@@ -506,5 +506,8 @@ export async function createLocalSyncEngine(
       mergeDeps({ options: merged, bus }),
       'marked'
     );
-  return toEngine(createState(merged, bus));
+  const status = createLocalSyncStatusStore();
+  return toEngine(
+    createState(hearingServerTime(merged, status.patch), bus, status)
+  );
 }

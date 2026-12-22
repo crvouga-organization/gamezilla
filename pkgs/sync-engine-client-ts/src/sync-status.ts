@@ -12,6 +12,7 @@ export type SyncEngineStatus = {
   readonly lastSyncedAtMs: number | null;
   readonly lastError: string | null;
   readonly upgradeRequired: boolean;
+  readonly serverAheadMs: number;
 };
 
 export const INITIAL_SYNC_STATUS: SyncEngineStatus = {
@@ -22,6 +23,7 @@ export const INITIAL_SYNC_STATUS: SyncEngineStatus = {
   lastSyncedAtMs: null,
   lastError: null,
   upgradeRequired: false,
+  serverAheadMs: 0,
 };
 
 export type SyncStatusListener = (status: SyncEngineStatus) => void;

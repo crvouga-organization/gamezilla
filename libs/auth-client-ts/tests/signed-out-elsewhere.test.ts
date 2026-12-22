@@ -176,6 +176,23 @@ test('a sign-in that ends without the person asking here: a sign-out the person 
   expect(deps.signOutIntentRef.current).toBe(false);
 });
 
+test('signing out everywhere from here drops the changes the account had not shared, without a notice', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const forgotten: unknown[] = [];
+  await refreshSession(
+    makeDeps(store, {
+      signOutIntentRef: { current: true },
+      countUnshared: async () => 2,
+      forgetUnshared: async (accountId) => {
+        forgotten.push([accountId, store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)]);
+      },
+    })
+  );
+  expect(forgotten).toEqual([[ACCOUNT_ID, ACCOUNT_ID]]);
+  expect(noticeIn(store)).toBeNull();
+});
+
 test('a sign-in that ends without the person asking here: a refused sign-in that never became the session leaves no notice', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   await writeSecureStorageItem(store, LAST_LOCAL_ACCOUNT_ID_KEY, GUEST_ID);

@@ -100,7 +100,8 @@ function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
         ? undefined
         : (prices().find((price) => price.key === selectedPriceKey())
             ?.currency ?? preferredCurrency()),
-    trialDays: () => selectedSpec()?.trialPeriodDays ?? 0,
+    trialDays: () =>
+      props.view.trialOffered ? (selectedSpec()?.trialPeriodDays ?? 0) : 0,
     creditAmount: () =>
       props.view.creditCents <= 0
         ? null

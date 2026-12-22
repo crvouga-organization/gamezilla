@@ -541,6 +541,18 @@
       "outputs": [],
       "outputLogs": "errors-only"
     },
+    "verify:type-batch": {
+      "inputs": [
+        "scripts/type-batch.ts",
+        "scripts/type-batch-plan.ts",
+        "scripts/type-batch-programs.ts",
+        "scripts/json-fields.ts",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ],
+      "env": ["VERIFY_TYPE_BATCH"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
     "verify:unit-batch:0": {
       "inputs": [
         "scripts/unit-batch.ts",

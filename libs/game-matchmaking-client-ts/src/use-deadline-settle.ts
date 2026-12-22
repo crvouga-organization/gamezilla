@@ -1,7 +1,7 @@
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import {
-  createTimedValue,
   useOptionalVisibilityPort,
   useTimers,
   type VisibilityPort,
@@ -122,7 +122,7 @@ export function useDeadlineSettle(args: {
   const timers = useTimers();
   const visibility = useOptionalVisibilityPort();
   const resume = useClockResume();
-  const due = createTimedValue(
+  const due = createServerTimedValue(
     (now) => {
       resume();
       return args.online()

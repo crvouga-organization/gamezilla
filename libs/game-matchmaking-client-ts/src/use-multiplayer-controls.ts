@@ -115,7 +115,7 @@ function useCommands(
       spaceId: () => data.spaceId() ?? '',
       requestId: createId,
       online: () => sync.status().online,
-      now: () => clock.now(),
+      now: () => clock.now() + sync.getStatus().serverAheadMs,
       refresh: sync.refreshQueries,
       clearError: () => {
         if (origin !== undefined && origin !== data.gameId()) return;
