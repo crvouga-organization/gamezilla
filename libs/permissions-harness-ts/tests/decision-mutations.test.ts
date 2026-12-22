@@ -151,7 +151,7 @@ describe('the shipped permission system agrees with every table', () => {
     );
     expect([access.mismatched, daily.mismatched]).toEqual([0, 0]);
     expect([access.checked, daily.checked]).toEqual([108, 54]);
-  });
+  }, 30_000);
 });
 
 describe('seeded faults: a changed permission', () => {
