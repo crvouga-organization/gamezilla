@@ -1,0 +1,4 @@
+{
+  "summary": "A person who picked yearly, left the Stripe checkout and then picked monthly was sent back to the open yearly checkout, so they could be charged $60 after choosing $7. Fixed by saving what was picked (plan, currency, trial, promotion code) on the checkout session and reusing it only for the same pick; any other open session is expired.",
+  "regressionTest": "pkgs/billing-stripe-harness-ts/tests/checkout-selection.test.ts"
+}
