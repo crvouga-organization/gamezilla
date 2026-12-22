@@ -27,7 +27,7 @@ import { begun, createBelief } from './belief';
 import type { Device, Member } from './cast';
 import { DEVICES } from './cast';
 import { could, defineChoice, is, perform } from './commands';
-import { carryOut } from './errands';
+import { carryOut, Refusal } from './errands';
 import type { JourneyModel, SpaceFacts } from './journey-model';
 import { devicesOf, isKnownOn, memberHere, visitorOf } from './journey-model';
 import type { JourneyWorld } from './journey-world';
@@ -185,6 +185,7 @@ export async function joinSpaceOn(
     memberHere(world.model, device),
     `the person on ${device}`
   );
+  const wasOutside = !could(visitorOf(space, member), 'in');
   await carryOut(s, {
     device,
     doing: `joining the space of ${space.host}`,
@@ -201,6 +202,11 @@ export async function joinSpaceOn(
         'observe'
       );
       await requireInside(s, device, space.link, afterJoin ?? opened);
+      if (wasOutside && opened === Handles.spaceActive)
+        throw new Refusal(
+          'the page still showed the space that this person is no longer in',
+          true
+        );
     },
     done: () => {
       world.model.devices[device].app = 'open';

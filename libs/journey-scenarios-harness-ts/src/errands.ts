@@ -38,7 +38,14 @@ export function isAboutTheMachine(error: unknown): boolean {
   );
 }
 
-export class Refusal extends Error {}
+export class Refusal extends Error {
+  constructor(
+    message: string,
+    readonly excused = false
+  ) {
+    super(message);
+  }
+}
 
 async function closeOldDialogs(
   s: ProductHarness,
@@ -74,15 +81,17 @@ export async function clearTheScreen(
 async function attempt(gesture: () => Promise<void>): Promise<{
   readonly answer: Answer;
   readonly problem: string | null;
+  readonly excused: boolean;
 }> {
   try {
     await gesture();
-    return { answer: 'accepted', problem: null };
+    return { answer: 'accepted', problem: null, excused: false };
   } catch (error) {
     if (isAboutTheMachine(error)) throw error;
     return {
       answer: error instanceof Refusal ? 'refused' : 'unknown',
       problem: error instanceof Error ? error.message : String(error),
+      excused: error instanceof Refusal && error.excused,
     };
   }
 }
@@ -158,7 +167,7 @@ export async function carryOut(
   const calm = !isDisturbed(world, device);
   if (world.model.devices[device].app === 'open')
     await clearTheScreen(s, device);
-  const { answer, problem } = await attempt(gesture);
+  const { answer, problem, excused } = await attempt(gesture);
   const outcome: Outcome = { device, effects, answer };
   if (answer === 'refused') decide(outcome);
   else world.hands.undecided.push(outcome);
@@ -169,6 +178,6 @@ export async function carryOut(
   if (world.model.devices[device].app === 'open')
     await seeWhereItIs(s, world, device);
   const { command } = world.hands;
-  if (calm && offered)
+  if (calm && offered && !excused)
     world.trouble.push({ device, command, doing, message: problem });
 }
