@@ -452,7 +452,7 @@
     &:has([data-space-status] [role="status"]) {
       --bar-height: calc(2 * var(--ui-control-size-md));
     }
-    & > :has(> [data-component="SpaceBar"]) {
+    & > [data-bar-frame]:has(> [data-component="SpaceBar"]) {
       position: absolute;
       inset-inline-end: 0;
       width: var(--side-width);

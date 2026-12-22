@@ -368,10 +368,20 @@ function watchWholeBoard(
 ): () => void {
   const watched = new Set<Element>();
   const pair = whole.closest<HTMLElement>('[data-side-by-side="wide"]');
+  const [pairFit, setPairFit] = createSignal<string>('');
+  createEffect(pairFit, (value) => {
+    if (!pair) return;
+    if (value !== '') {
+      if (pair.style.getPropertyValue('--whole-board-fit') !== value)
+        pair.style.setProperty('--whole-board-fit', value);
+    } else if (pair.style.getPropertyValue('--whole-board-fit') !== '') {
+      pair.style.removeProperty('--whole-board-fit');
+    }
+  });
   const read = () => {
     const room = stageRoom(whole, view);
     if (room === undefined) {
-      pair?.style.removeProperty('--whole-board-fit');
+      setPairFit('');
       setFit(undefined);
       return undefined;
     }
@@ -384,9 +394,11 @@ function watchWholeBoard(
     const layout = panelLayout(whole);
     const next = wholeBoardFit(fitInput(whole, room, width, layout));
     const fit = setFit((last) => steadyFit(last, next));
-    if (pair && fit !== undefined && layout.arrangement !== 'side-by-side')
-      pair.style.setProperty('--whole-board-fit', `${fit}px`);
-    else pair?.style.removeProperty('--whole-board-fit');
+    setPairFit(
+      pair && fit !== undefined && layout.arrangement !== 'side-by-side'
+        ? `${fit}px`
+        : ''
+    );
     return next;
   };
   const observer = createFitObserver(view, read);

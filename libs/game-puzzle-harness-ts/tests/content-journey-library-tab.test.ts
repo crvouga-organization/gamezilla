@@ -118,6 +118,33 @@ test('leaving an attempt from progress waits for progress to hide instead of dou
   expect(device.screen()).toBe('builder');
 });
 
+test('leaving a solved attempt dismisses the result dialog even when progress controls stay visible behind its scrim', async () => {
+  const device = journeyScreensDriver({
+    start: 'solved',
+    screens: {
+      solved: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+        'game-result-close',
+      ],
+      attempt: [
+        'content-attempt',
+        'content-open-progress',
+        'content-position-save-status',
+      ],
+      builder: ['content-author', 'content-author-stage'],
+    },
+    leads: {
+      'solved:game-result-close': 'attempt',
+      'attempt:nav-back': 'builder',
+    },
+  });
+  await leaveContentStage({ ui: device.ui, timeoutMs: 100 });
+  expect(device.taps).toEqual(['game-result-close', 'nav-back']);
+  expect(device.screen()).toBe('builder');
+});
+
 test('each control is held by one small screen or section; shell and home controls by none', () => {
   const held = (id: string) => contentPlaceOf(id);
   const section = (id: string) => contentSectionOf(id);
