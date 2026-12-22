@@ -10,6 +10,8 @@ const STACK = [
   'BUN_CHROME_PATH',
 ] as const;
 
+const PAGE_PROBLEMS = { HARNESS_PAGE_PROBLEMS: 'reported' } as const;
+
 export const REQUEST_VARIABLE = 'SCENARIO_PLAYER_REQUEST';
 
 function passedOn(names: readonly string[]): Readonly<Record<string, string>> {
@@ -37,7 +39,9 @@ export function playerEnvironment(
 ): Readonly<Record<string, string>> {
   return {
     ...plainEnvironment(),
-    ...(fidelity === 'localhost' ? passedOn(STACK) : {}),
+    ...(fidelity === 'localhost'
+      ? { ...passedOn(STACK), ...PAGE_PROBLEMS }
+      : {}),
     [REQUEST_VARIABLE]: requestFile,
   };
 }

@@ -65,6 +65,9 @@
     "libs/sokoban-harness-ts/src/sokoban-system.ts": {
       "exploredAs": "puzzle-sokoban"
     },
+    "libs/spaces-shared-ts/src/space-module.ts": {
+      "exploredAs": "space.rooms"
+    },
     "libs/word-tiles-harness-ts/src/word-tiles-table.ts": {
       "exploredAs": "rules-word-tiles"
     },
