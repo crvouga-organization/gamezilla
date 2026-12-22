@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-status';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  EVERYONE_LEFT,
+  STAYED_AWAY,
+} from '@libs/game-matchmaking-shared-ts/match-presence';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
@@ -390,4 +394,54 @@ test('an opponent going away replaces the detail span instead of shifting it in 
   expect(claimable).toHaveTextContent('You may claim the win.');
   expect(waiting?.isConnected).toBe(false);
   expect(claimable).not.toBe(waiting);
+});
+
+function resultFor(game: MultiplayerGame, myId: string): string {
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={game}
+        viewer={{ ...VIEWER, myId, participant: myId !== 'watcher' }}
+        winnerName="Alice"
+        lowOnTime={null}
+      />
+    ),
+    PEOPLE
+  );
+  const words = view.getByTestId('multiplayer-announcement').textContent;
+  view.unmount();
+  return words;
+}
+
+test('a claimed win tells each person who was away', () => {
+  const claimed: MultiplayerGame = {
+    ...MATCH,
+    outcome: 'white',
+    reason: STAYED_AWAY,
+  };
+  expect(resultFor(claimed, 'alice')).toContain('The other player stayed away');
+  expect(resultFor(claimed, 'watcher')).toContain(
+    'The other player stayed away'
+  );
+  expect(resultFor(claimed, 'bob')).toContain(
+    'You were away for more than a minute'
+  );
+  expect(resultFor(claimed, 'bob')).not.toContain('The other player');
+});
+
+test('a game everyone else left never tells a person who left that the others did', () => {
+  const left: MultiplayerGame = {
+    ...FOUR_SEAT_MATCH,
+    outcome: 'white',
+    reason: EVERYONE_LEFT,
+    stand_ins: 'black,red,blue',
+  };
+  expect(resultFor(left, 'alice')).toContain('Everyone else left');
+  expect(resultFor(left, 'bob')).toContain('You left before the end');
+  expect(resultFor(left, 'bob')).not.toContain('Everyone else left');
+  const stopped: MultiplayerGame = { ...left, outcome: 'aborted' };
+  expect(resultFor(stopped, 'alice')).toContain('Everyone else left');
+  expect(resultFor(stopped, 'bob')).toContain('Nobody won');
+  expect(resultFor(stopped, 'bob')).not.toContain('Everyone else left');
 });

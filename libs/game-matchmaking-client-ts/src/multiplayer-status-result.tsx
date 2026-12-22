@@ -5,6 +5,7 @@ import {
   EVERYONE_LEFT,
   STAYED_AWAY,
 } from '@libs/game-matchmaking-shared-ts/match-presence';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   multiplayerSideOf,
   multiplayerSides,
@@ -28,10 +29,33 @@ type ResultProps = {
 const ownSide = (props: ResultProps) =>
   multiplayerSideOf(props.game, props.viewer.myId) ?? 'white';
 
+const lostByViewer = (props: ResultProps): boolean =>
+  props.viewer.participant && props.game.outcome !== ownSide(props);
+
+const leftByViewer = (props: ResultProps): boolean =>
+  computerPlays(props.game, props.viewer.myId);
+
+function AbsenceReason(props: ResultProps): JSX.Element {
+  return (
+    <Switch>
+      <Match when={props.game.reason === STAYED_AWAY && lostByViewer(props)}>
+        <Trans>You were away for more than a minute.</Trans>
+      </Match>
+      <Match when={props.game.reason === STAYED_AWAY}>
+        <Trans>The other player stayed away.</Trans>
+      </Match>
+      <Match when={!leftByViewer(props)}>
+        <Trans>Everyone else left.</Trans>
+      </Match>
+      <Match when={props.game.outcome === 'aborted'}>
+        <Trans>Nobody won; the game was stopped before it was under way.</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
 /** Why a finished game ended. */
-export function MultiplayerResultReason(props: {
-  readonly game: MultiplayerGame;
-}): JSX.Element {
+export function MultiplayerResultReason(props: ResultProps): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   const presentation = useGamePresentation();
   const flagged = () =>
@@ -46,11 +70,10 @@ export function MultiplayerResultReason(props: {
       <Match when={props.game.reason === 'participant withdrew'}>
         <Trans>A player left the round.</Trans>
       </Match>
-      <Match when={props.game.reason === EVERYONE_LEFT}>
-        <Trans>Everyone else left.</Trans>
-      </Match>
-      <Match when={props.game.reason === STAYED_AWAY}>
-        <Trans>The other player stayed away.</Trans>
+      <Match
+        when={[EVERYONE_LEFT, STAYED_AWAY].includes(props.game.reason ?? '')}
+      >
+        <AbsenceReason game={props.game} viewer={props.viewer} />
       </Match>
       <Match when={props.game.reason === 'resignation'}>
         <Trans>By resignation.</Trans>

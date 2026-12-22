@@ -551,7 +551,7 @@ export function MultiplayerStatusDetail(
   return (
     <>
       <Show when={props.game.outcome !== 'ongoing'}>
-        <MultiplayerResultReason game={props.game} />{' '}
+        <MultiplayerResultReason game={props.game} viewer={props.viewer} />{' '}
         <Show when={seatLeft(props) && props.game.outcome !== 'aborted'}>
           <Trans>You left before the end, so it counts as a loss.</Trans>{' '}
         </Show>
