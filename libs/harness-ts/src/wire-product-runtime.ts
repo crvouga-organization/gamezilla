@@ -110,16 +110,19 @@ async function restartProductActor(
   const { surface, entries, browserDevices, damagedBrowserDevices } = wiring;
   const existing = entries.get(id);
   const storage = browserDevices.get(id);
-  if (existing !== undefined) {
-    if (storage !== undefined)
-      storage.reopenPath = await existing.handle.currentPath();
-    entries.delete(id);
-    await closeActorEntry(existing);
-  }
-  surface.actors.delete(id);
-  await surface.harness.dropClient(id);
-  if (storage !== undefined && damagedBrowserDevices.delete(id)) {
-    await damageActorBrowserStorage(storage);
+  try {
+    if (existing !== undefined) {
+      if (storage !== undefined)
+        storage.reopenPath = await existing.handle.currentPath();
+      entries.delete(id);
+      await closeActorEntry(existing);
+    }
+  } finally {
+    surface.actors.delete(id);
+    await surface.harness.dropClient(id);
+    if (storage !== undefined && damagedBrowserDevices.delete(id)) {
+      await damageActorBrowserStorage(storage);
+    }
   }
 }
 
@@ -135,16 +138,17 @@ async function resetProductActor(
     offlineActors,
   } = wiring;
   const existing = entries.get(id);
-  if (existing !== undefined) {
-    entries.delete(id);
-    await closeActorEntry(existing);
+  entries.delete(id);
+  try {
+    if (existing !== undefined) await closeActorEntry(existing);
+  } finally {
+    surface.actors.delete(id);
+    await surface.harness.resetClient(id);
+    damagedBrowserDevices.delete(id);
+    offlineActors.delete(id);
+    await browserDevices.get(id)?.cleanup();
+    browserDevices.delete(id);
   }
-  surface.actors.delete(id);
-  await surface.harness.resetClient(id);
-  damagedBrowserDevices.delete(id);
-  offlineActors.delete(id);
-  await browserDevices.get(id)?.cleanup();
-  browserDevices.delete(id);
 }
 
 async function disposeProductResources(wiring: ProductWiring): Promise<void> {
