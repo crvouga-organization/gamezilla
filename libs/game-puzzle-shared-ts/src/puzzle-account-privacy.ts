@@ -39,7 +39,7 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
   },
   erase: async ({ tx, env }) => {
     await tx.run(sql`
-      UPDATE puzzle_content_attempts SET owner_id = ${null}, puzzle_id = ${null}, source_id = ${null}, game_id = ${null}, pack_revision_id = ${null}, current_position_id = ${null}, activity_order = ${null}
+      UPDATE puzzle_content_attempts SET owner_id = ${null}, puzzle_id = ${null}, source_id = ${null}, game_id = ${null}, pack_revision_id = ${null}, current_position_id = ${null}, activity_order = ${null}, active_ms = ${null}
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`
@@ -47,7 +47,11 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`
-      UPDATE puzzle_content_completions SET owner_id = ${null}, puzzle_id = ${null}, puzzle_revision_id = ${null}, attempt_id = ${null}, position_id = ${null}, statistics = ${null}
+      UPDATE puzzle_content_completions SET owner_id = ${null}, puzzle_id = ${null}, puzzle_revision_id = ${null}, attempt_id = ${null}, position_id = ${null}, statistics = ${null}, best_moves = ${null}, best_duration_ms = ${null}
+      WHERE owner_id = ${env.actorId}
+    `);
+    await tx.run(sql`
+      UPDATE puzzle_content_daily_results SET owner_id = ${null}, game_id = ${null}, day = ${null}, puzzle_id = ${null}, outcome = ${null}, moves = ${null}, duration_ms = ${null}, hints = ${null}, stars = ${null}, started_at = ${null}, finished_at = ${null}, solved_at = ${null}
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`

@@ -10,6 +10,7 @@ import {
 } from '@libs/game-puzzle-shared-ts/content-queries';
 import { PUBLISHED_PAGE_START } from '@libs/game-puzzle-shared-ts/content-query-scope';
 import { puzzleContentTopic } from '@libs/game-puzzle-shared-ts/content-topic-map';
+import { puzzleDailyResultsOwned } from '@libs/game-puzzle-shared-ts/daily-results-query';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { queryRequires } from '@libs/permissions-shared-ts/query-permission';
 import sql from '@pkgs/sql-root-shared-ts/sql';
@@ -49,7 +50,10 @@ export async function exampleContentSnapshot(
       }),
     ])
   );
-  const base = mergeContentSnapshots(pages);
+  const base = mergeContentSnapshots([
+    ...pages,
+    await puzzleDailyResultsOwned.run(ctx, {}),
+  ]);
   const copies = await Promise.all(
     (base['puzzle_content_documents'] ?? [])
       .filter((row) => row['owner_id'] === ctx.env.actorId)

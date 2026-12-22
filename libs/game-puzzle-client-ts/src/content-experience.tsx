@@ -55,6 +55,7 @@ import {
 } from './content-attempt-watch';
 import { ContentAuthorScreen } from './content-author-screen';
 import { ContentConnectionStatus } from './content-connection-status';
+import { dailyPackChoice } from './content-daily-puzzle';
 import { ContentEditionScreen } from './content-edition-screen';
 import { ContentLibraryScreen } from './content-library-screen';
 import {
@@ -62,6 +63,7 @@ import {
   contentSubscriptionPlan,
 } from './content-subscription-plan';
 import { isTransientConnectionError } from './content-sync-error';
+import { LinkedDailyPuzzle, useLinkedDailyDay } from './linked-daily-puzzle';
 import type { RoomPuzzlePack } from './puzzle-content-client';
 import { usePuzzleExit } from './puzzle-exit';
 import { useContentAttempts } from './use-content-attempts';
@@ -71,6 +73,7 @@ import {
 } from './use-content-library';
 import { useContentPlanSubscriptions } from './use-content-subscriptions';
 import { useContentTrailState } from './use-content-trail-state';
+import { useUtcToday } from './use-daily-results';
 
 function ContentScreen(props: {
   subject: ContentSubject;
@@ -247,6 +250,8 @@ function contentGameValue(
 
 function useContentStart(input: {
   readonly gameId: Accessor<string>;
+  readonly game: Accessor<PuzzleContent>;
+  readonly linkedDay: Accessor<number | null>;
   readonly content: ReturnType<typeof useContentLibrary>;
   readonly play: ReturnType<typeof useContentAttempts>;
   readonly pages: ReturnType<typeof useContentPages>;
@@ -254,12 +259,26 @@ function useContentStart(input: {
 }) {
   const { gameId, content, play, pages, subject } = input;
   const engine = useSyncEngine();
+  const today = useUtcToday();
+  const dailyEditionIds = createMemo(() =>
+    [today(), input.linkedDay()].flatMap((day) => {
+      if (day === null) return [];
+      const choice = dailyPackChoice(
+        content.library(),
+        gameId(),
+        input.game(),
+        day
+      );
+      return choice?.item.revisionId ?? [];
+    })
+  );
   const selection = () => ({
     gameId: gameId(),
     subject: subject(),
     content: content.library(),
     play: play.library(),
     pages,
+    dailyEditionIds: dailyEditionIds(),
   });
   const ready = useContentPlanSubscriptions(
     () => contentSubscriptionPlan(selection()),
@@ -304,18 +323,21 @@ function useExperienceState(props: ContentExperienceProps) {
     () => props.onBack()
   );
   const pages = useContentPages(content.library, play.library, nav.subject);
+  const linkedDay = useLinkedDailyDay();
   const { started, fetching } = useContentStart({
     gameId: () => props.gameId,
+    game: () => props.content,
+    linkedDay,
     content,
     play,
     pages,
     subject: nav.subject,
   });
-  return { content, play, nav, pages, started, fetching };
+  return { content, play, nav, pages, linkedDay, started, fetching };
 }
 
 function EditableContentExperience(props: ContentExperienceProps): JSX.Element {
-  const { content, play, nav, pages, started, fetching } =
+  const { content, play, nav, pages, linkedDay, started, fetching } =
     useExperienceState(props);
   const game = contentGameValue(props, nav);
   const rooms = useRoomNavigation(props, nav.subject, nav.back);
@@ -342,6 +364,9 @@ function EditableContentExperience(props: ContentExperienceProps): JSX.Element {
             onPress={back}
             atLibrary={!current() && nav.subject().kind === 'library'}
           />
+          <Show when={props.section === 'play'}>
+            <LinkedDailyPuzzle day={linkedDay()} />
+          </Show>
           <ContentConnectionStatus>
             <Show
               when={started() && !content.isLoading() && !play.isLoading()}

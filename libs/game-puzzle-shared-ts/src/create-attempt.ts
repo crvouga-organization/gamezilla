@@ -79,7 +79,9 @@ function buildContentAttempt(
     activity_order: 0,
     rules_version: rulesVersion,
     deleted_at: null,
+    created_at: ctx.env.now().toISOString(),
     updated_at: ctx.env.now().toISOString(),
+    active_ms: 0,
   };
 }
 
@@ -89,8 +91,8 @@ function insertContentAttempt(
   attempt: ContentAttempt
 ): Promise<unknown> {
   return ctx.tx.run(sql`
-    INSERT INTO puzzle_content_attempts (id, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version)
-    VALUES (${attempt.id}, ${attempt.owner_id}, ${attempt.puzzle_id}, ${attempt.source_id}, ${attempt.game_id}, ${attempt.mode}, ${attempt.pack_revision_id}, ${args.positionId}, (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${attempt.owner_id}), ${attempt.rules_version})
+    INSERT INTO puzzle_content_attempts (id, owner_id, puzzle_id, source_id, game_id, mode, pack_revision_id, current_position_id, activity_order, rules_version, active_ms)
+    VALUES (${attempt.id}, ${attempt.owner_id}, ${attempt.puzzle_id}, ${attempt.source_id}, ${attempt.game_id}, ${attempt.mode}, ${attempt.pack_revision_id}, ${args.positionId}, (SELECT COALESCE(MAX(activity_order), 0) + 1 FROM puzzle_content_attempts WHERE owner_id = ${attempt.owner_id}), ${attempt.rules_version}, ${0})
   `);
 }
 
@@ -147,6 +149,7 @@ export async function createContentAttempt(
         definition: source.definition,
         state: initial.state,
         hintsUsed: 0,
+        activeMs: 0,
       }),
       ...(options?.extraWrites?.() ?? []),
     ])

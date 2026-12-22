@@ -14,6 +14,7 @@ import {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import * as z from 'zod';
+import { attemptActiveMs } from './attempt-clock';
 import { recordAttemptCompletion } from './attempt-completion';
 import { advanceAttemptHistory, currentAttemptState } from './attempt-history';
 import {
@@ -174,8 +175,10 @@ export const changePuzzleAttemptMutation = (
           'PUZZLE_POSITION_INVALID',
           validation.issues[0]?.message ?? 'Choose another kept position.'
         );
+      const activeMs = attemptActiveMs(attempt, ctx.env.now().getTime());
       await saveAttemptPosition(ctx, {
         attempt,
+        activeMs,
         positionId: args.positionId,
         parentId: parent.id,
         history: JSON.stringify(next),
@@ -189,6 +192,7 @@ export const changePuzzleAttemptMutation = (
             definition,
             state,
             hintsUsed: next.hintsUsed ?? 0,
+            activeMs,
           }),
       });
     },

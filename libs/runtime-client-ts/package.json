@@ -23,6 +23,7 @@
     "@libs/friends-client-ts": "workspace:*",
     "@libs/game-matchmaking-client-ts": "workspace:*",
     "@libs/game-puzzle-client-ts": "workspace:*",
+    "@libs/game-puzzle-shared-ts": "workspace:*",
     "@libs/games-client-ts": "workspace:*",
     "@libs/notifications-client-ts": "workspace:*",
     "@libs/observatory-client-ts": "workspace:*",

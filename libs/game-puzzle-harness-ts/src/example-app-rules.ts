@@ -11,8 +11,11 @@ const invalid = [
   },
 ];
 
+export const EXAMPLE_DAILY_PUZZLES = ['one', 'two', 'three', 'four', 'five'];
+
 const counting: Omit<PuzzleContent, 'rulesVersion'> = {
   history: 'snapshots',
+  daily: [{ firstNumber: 1, puzzleIds: EXAMPLE_DAILY_PUZZLES }],
   rules: {
     validateDefinition: (definition) =>
       targetOf(definition) !== null

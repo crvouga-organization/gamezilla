@@ -35,9 +35,11 @@
     "@libs/test-ids-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-root-shared-ts": "workspace:*",
+    "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/db-schema-root-shared-ts": "workspace:*",
+    "@pkgs/device-client-ts": "workspace:*",
     "@pkgs/dmn-shared-ts": "workspace:*",
     "@pkgs/gherkin-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",
@@ -61,7 +63,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",

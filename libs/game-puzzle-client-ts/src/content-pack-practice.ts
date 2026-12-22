@@ -10,8 +10,9 @@ import {
   type PuzzleStars,
   savedStars,
 } from '@libs/game-puzzle-shared-ts/puzzle-stars';
+import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
-import { DAY_MS, type DailyPuzzle } from './content-daily-puzzle';
+import type { DailyPuzzle } from './content-daily-puzzle';
 import {
   matchesPackItem,
   shippedPackItems,
@@ -27,20 +28,21 @@ type PracticeSource = {
   readonly dailyId: string | undefined;
 };
 
-type Candidate = DailyPuzzle & {
+type PackPick = Pick<DailyPuzzle, 'pack' | 'puzzle'>;
+type Candidate = PackPick & {
   readonly stars: PuzzleStars;
   readonly resume: boolean;
   readonly daysSince: number | null;
 };
 
 function daysSincePlay(day: number, updatedAt: string) {
-  const playedDay = Math.floor(Date.parse(updatedAt) / DAY_MS);
+  const playedDay = Math.floor(Date.parse(updatedAt) / UTC_DAY_MS);
   return Number.isFinite(playedDay) ? day - playedDay : null;
 }
 
 function replayStatus(
   source: PracticeSource,
-  pick: DailyPuzzle & { credit: ContentCompletion },
+  pick: PackPick & { credit: ContentCompletion },
   attempt: ContentAttempt,
   position: AttemptPosition | undefined
 ) {

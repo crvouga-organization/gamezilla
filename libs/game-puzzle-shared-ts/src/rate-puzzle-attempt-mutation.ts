@@ -24,6 +24,7 @@ import {
   readPuzzleRatingState,
 } from './rating';
 import { puzzleRatingEventId } from './rating-event';
+import { recordDailyResult } from './record-daily-result';
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
 
@@ -75,6 +76,13 @@ type CatalogueLine = {
 type RecordedMoveRow = {
   readonly kind: string | null;
   readonly uci: string | null;
+  readonly at: string | null;
+};
+
+type RecordedPlay = {
+  readonly moves: readonly string[];
+  readonly hints: number;
+  readonly startedAt: string | null;
 };
 
 export function chessPuzzlePlayerMoves(moves: string): readonly string[] {
@@ -199,7 +207,7 @@ function readRecordedMoveRows(
     `rate-puzzle:moves:${ownerId}:${puzzleId}`,
     () =>
       tx.query(sql<RecordedMoveRow>`
-        SELECT kind, uci
+        SELECT kind, uci, "at"
         FROM chess_puzzle_interactions
         WHERE owner_id = ${ownerId}
           AND puzzle_id = ${puzzleId}
@@ -210,11 +218,11 @@ function readRecordedMoveRows(
   );
 }
 
-async function recordedPlayerMoves(
+async function recordedPlay(
   tx: MutationDb,
   ownerId: string,
   puzzleId: string
-): Promise<readonly string[]> {
+): Promise<RecordedPlay> {
   const rows = await readRecordedMoveRows(tx, ownerId, puzzleId);
   let playStart = -1;
   for (let index = 0; index < rows.length; index += 1) {
@@ -223,12 +231,14 @@ async function recordedPlayerMoves(
   }
   const play = playStart < 0 ? rows : rows.slice(playStart + 1);
   const moves: string[] = [];
+  let hints = 0;
   for (const row of play) {
+    if (row.kind === PUZZLE_INTERACTION_KIND.usedHint) hints += 1;
     if (row.kind !== PUZZLE_INTERACTION_KIND.moved) continue;
     if (row.uci === null || row.uci.length === 0) continue;
     moves.push(row.uci);
   }
-  return moves;
+  return { moves, hints, startedAt: rows[playStart]?.at ?? null };
 }
 
 function sameMoves(
@@ -242,6 +252,18 @@ function sameMoves(
   return true;
 }
 
+function solvesLine(
+  args: Pick<RatePuzzleAttemptArgs, 'followedLine'>,
+  recorded: readonly string[],
+  catalogue: CatalogueLine
+): boolean {
+  return (
+    catalogue.solves(recorded) ||
+    (args.followedLine !== undefined &&
+      catalogue.solves(catalogue.solverActions(args.followedLine)))
+  );
+}
+
 function assertAttemptLine(
   args: Pick<RatePuzzleAttemptArgs, 'outcome' | 'followedLine'>,
   recorded: readonly string[],
@@ -250,9 +272,7 @@ function assertAttemptLine(
   if (args.outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
   const solved = args.outcome === PUZZLE_INTERACTION_KIND.solved;
   const accepted = solved
-    ? catalogue.solves(recorded) ||
-      (args.followedLine !== undefined &&
-        catalogue.solves(catalogue.solverActions(args.followedLine)))
+    ? solvesLine(args, recorded, catalogue)
     : !catalogue.solves(recorded);
   if (!accepted) {
     throw new MutationError(
@@ -521,6 +541,33 @@ async function applyNewRating(
   return true;
 }
 
+async function recordDailyTry(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  args: RatePuzzleAttemptArgs,
+  play: RecordedPlay,
+  catalogue: CatalogueLine
+): Promise<void> {
+  if (args.outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
+  const solved = args.outcome === PUZZLE_INTERACTION_KIND.solved;
+  if (solved && !solvesLine(args, play.moves, catalogue)) return;
+  const namespace = puzzleNamespaceOf(args.puzzleId);
+  const game = ctx.env.turnGames?.games.find(
+    (entry) => entry.capabilities.puzzles?.namespace === namespace
+  );
+  if (game === undefined) return;
+  await recordDailyResult(ctx, game.capabilities.puzzles?.daily, {
+    ownerId: args.ownerId,
+    gameId: game.rules.id,
+    puzzleId: args.puzzleId,
+    solved,
+    moves: null,
+    durationMs: null,
+    hints: play.hints,
+    stars: null,
+    startedAt: play.startedAt,
+  });
+}
+
 async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
   const id = args.ownerId + '|' + args.attemptKey;
   const [updated] = await tx.query(sql<{ id: string }>`
@@ -584,12 +631,12 @@ export const ratePuzzleAttemptMutation = defineMutation({
       await Promise.all([
         readCatalogue(tx, args.puzzleId, env),
         alreadyRated(tx, eventId),
-        recordedPlayerMoves(tx, args.ownerId, args.puzzleId),
+        recordedPlay(tx, args.ownerId, args.puzzleId),
         readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`),
         readProfile(tx, key),
       ]);
     if (!rated) {
-      assertAttemptLine(args, recorded, catalogue);
+      assertAttemptLine(args, recorded.moves, catalogue);
       await chargedP;
     }
     const shouldInsertOutcome = assertOutcomeAvailable(outcomeRows[0], args);
@@ -598,13 +645,19 @@ export const ratePuzzleAttemptMutation = defineMutation({
       if (!shouldInsertOutcome) return;
       await finishWriteWave(
         tx,
-        insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
+        Promise.all([
+          insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at),
+          recordDailyTry({ tx, env }, args, recorded, catalogue),
+        ])
       );
       return;
     }
-    const created = shouldInsertOutcome
-      ? await insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at)
-      : false;
+    const [created] = shouldInsertOutcome
+      ? await Promise.all([
+          insertOutcomeInteraction({ tx, env }, args, catalogue.rating, at),
+          recordDailyTry({ tx, env }, args, recorded, catalogue),
+        ])
+      : [false];
     const won = await applyNewRating({ tx, env }, args, {
       catalogue,
       profile,

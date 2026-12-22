@@ -50,6 +50,12 @@ import {
   ContentAttemptSaveStatus,
   useSolvedMessage,
 } from './content-attempt-progress-view';
+import {
+  type AttemptScorecard,
+  perfectSolve,
+  ScorecardFigures,
+} from './content-attempt-scorecard';
+import type { AttemptDaily } from './use-attempt-daily';
 
 export type ContentAttemptStatus = 'loading' | 'gone' | 'missing' | 'ready';
 
@@ -105,6 +111,10 @@ export type PuzzlePackStageScreenViewProps = {
    * instead of repeating the full completion message.
    */
   readonly solvedBefore?: boolean | undefined;
+  /** How the solve compares with the person's best and the best possible. */
+  readonly scorecard?: AttemptScorecard | undefined;
+  /** Set when this puzzle is, or once was, a daily puzzle. */
+  readonly daily?: AttemptDaily | null | undefined;
   /** Published under rules this app version does not have. */
   readonly rulesChanged: boolean;
   /** The saved position cannot be projected onto the board. */
@@ -240,12 +250,23 @@ function SolvedCard(props: {
   readonly prompt: CompanionPrompt | undefined;
   readonly attempt: Pick<
     PuzzlePackStageScreenViewProps,
-    'packComplete' | 'pack' | 'playtest' | 'hintsUsed' | 'moveTarget'
+    | 'packComplete'
+    | 'pack'
+    | 'playtest'
+    | 'hintsUsed'
+    | 'moveTarget'
+    | 'scorecard'
+    | 'daily'
   >;
 }): JSX.Element {
   const { t } = useLingui();
-  const title = () =>
-    props.attempt.packComplete === true ? t`Pack complete!` : t`Puzzle solved!`;
+  const title = () => {
+    const { packComplete, moveTarget, hintsUsed } = props.attempt;
+    if (packComplete === true) return t`Pack complete!`;
+    return perfectSolve(moveTarget, hintsUsed ?? 0)
+      ? t`Perfect!`
+      : t`Puzzle solved!`;
+  };
   const message = useSolvedMessage(props);
   return (
     <Achievement
@@ -264,11 +285,21 @@ function SolvedCard(props: {
               )}
             />
           </Show>
+          <Show when={!props.attempt.playtest && props.attempt.scorecard}>
+            {(scorecard) => <ScorecardFigures scorecard={scorecard()} />}
+          </Show>
           <Guidance
             purpose="completion"
             prompt={props.prompt}
             message={message()}
           />
+          <Show when={props.attempt.daily}>
+            {(daily) => (
+              <Narrative purpose="metadata" testId="puzzle-solved-daily">
+                {daily().line}
+              </Narrative>
+            )}
+          </Show>
         </>
       }
     />
@@ -372,10 +403,22 @@ function AttemptBoardActions(props: {
 function PuzzleProgressActions(props: {
   attempt: PuzzlePackStageScreenViewProps;
 }) {
+  const { t } = useLingui();
   const device = useSpaceSessionStatus();
   return (
     <Show when={!device?.readOnly && !props.attempt.spectating}>
       {props.attempt.replay}
+      <Show when={props.attempt.daily}>
+        {(daily) => (
+          <Action
+            purpose="alternative"
+            label={t`Share result`}
+            disabled={daily().onShare === undefined}
+            run={() => daily().onShare?.()}
+            dataSet={{ testid: 'puzzle-solved-share' }}
+          />
+        )}
+      </Show>
       <Show
         when={props.attempt.packComplete || props.attempt.next !== undefined}
       >

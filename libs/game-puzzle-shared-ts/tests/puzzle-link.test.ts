@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  dailyNumberOfParam,
+  dailyPuzzleDaysPath,
+  dailyPuzzlePath,
   puzzleIdOfLink,
   puzzleIdOfRouteParam,
   puzzleLink,
@@ -35,5 +38,18 @@ describe('puzzle link', () => {
 
   test('anything else is not a puzzle link', () => {
     expect(puzzleIdOfLink('https://app.example/space/x')).toBeNull();
+  });
+});
+
+describe('daily puzzle link', () => {
+  test('a link names the game and the number of the day', () => {
+    expect(dailyPuzzlePath('sokoban', 22)).toBe('/daily/sokoban/22');
+    expect(dailyPuzzleDaysPath('sokoban')).toBe('/daily/sokoban');
+  });
+
+  test('only a whole number from 1 up is a day', () => {
+    expect(dailyNumberOfParam('22')).toBe(22);
+    for (const param of [undefined, '', '0', '-1', '1.5', '022', 'x', '1e3'])
+      expect(dailyNumberOfParam(param)).toBeNull();
   });
 });

@@ -11,7 +11,12 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
-export type PuzzleLinkStatus = 'opening' | 'offline' | 'unavailable' | 'denied';
+export type PuzzleLinkStatus =
+  | 'opening'
+  | 'offline'
+  | 'unavailable'
+  | 'upcoming'
+  | 'denied';
 
 export type PuzzleLinkScreenViewProps = {
   readonly status: PuzzleLinkStatus;
@@ -26,7 +31,8 @@ export type PuzzleLinkScreenViewProps = {
 /**
  * `/puzzle/[puzzleId]`, presentational: what a puzzle link opens to while
  * it opens, or why it cannot, each with the one thing to do: offline (try
- * again), no longer available (go home), or denied (what unlocks it).
+ * again), no longer available (go home), a day still to come (go home), or
+ * denied (what unlocks it).
  * `PuzzleLinkScreen` wires it to the route and the person's space.
  */
 export function PuzzleLinkScreenView(
@@ -59,6 +65,21 @@ export function PuzzleLinkScreenView(
               onClick: props.onRetry,
             }}
             dataSet={{ testid: Handles.chessPuzzleOffline }}
+          />
+        </Match>
+        <Match when={props.status === 'upcoming'}>
+          <Empty
+            scope="page"
+            subject="puzzle"
+            title={<Trans>This daily puzzle isn’t out yet</Trans>}
+            body={
+              <Trans>Every game gets a new daily puzzle at 00:00 UTC.</Trans>
+            }
+            action={{
+              label: <Trans>Go to home</Trans>,
+              onClick: props.onGoHome,
+            }}
+            dataSet={{ testid: 'daily-puzzle-upcoming' }}
           />
         </Match>
         <Match when={props.status === 'unavailable'}>

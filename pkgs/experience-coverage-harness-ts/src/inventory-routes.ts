@@ -95,6 +95,7 @@ const aliases: Readonly<Record<string, string>> = {
   ProfileFriendsScreen: 'FriendsListScreen',
   Route: 'MultiplayerLinkScreen',
   Screen: 'PuzzleLinkScreen',
+  DailyPuzzleLinkScreen: 'PuzzleLinkScreen',
 };
 
 function routeView(component: ts.Expression) {

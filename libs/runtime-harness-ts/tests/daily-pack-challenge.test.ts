@@ -8,9 +8,18 @@ import {
 import { GAME_PUZZLE_PACKS } from '@libs/games-shared-ts/game-puzzle-packs';
 import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
+import type { ProductHarness } from '@libs/harness-ts/harness';
 import { startSpace } from '@libs/spaces-harness-ts/space-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { openHarness } from './open-app-harness';
+
+const reachDailyPuzzles = defineAction({
+  name: 'reachDailyPuzzles',
+  act: (s: ProductHarness) => {
+    s.session.scheduler.clock.set(Date.UTC(2026, 11, 22, 12));
+  },
+});
 
 async function solveSokoban(
   ui: Awaited<ReturnType<typeof actorUi>>,
@@ -39,13 +48,14 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
   test(`${gameId} opens the daily puzzle in its published pack and continues the same attempt`, async () => {
     await using s = await openHarness();
     const actor = 'alice';
+    await s.apply(reachDailyPuzzles);
     await s.apply(signInWithGoogle, actor);
     await s.apply(startSpace, actor);
     await s.apply(pickGame, actor, gameId);
     const ui = await s.read(actorUi, actor);
     await ui.get(Handles.gameChoice('puzzle-library')).tap();
     const daily = ui.get('content-daily-play');
-    await daily.expect.text('Play daily challenge');
+    await daily.expect.text('Play daily puzzle');
     const card = await ui.get('content-daily-challenge').text();
     await daily.tap();
     const board = ui.get('content-attempt');
@@ -66,7 +76,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     expect(card).toContain(puzzle.title);
     await s.apply(goBackInGame, actor);
     await ui.get('game-back-confirm').tap();
-    await daily.expect.text('Continue daily challenge');
+    await daily.expect.text('Continue daily puzzle');
     await daily.tap();
     await board.expect.visible();
     expect(await board.attribute('data-attemptid')).toBe(id);
@@ -75,7 +85,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await ui.get('game-result-close').tap();
     await s.apply(goBackInGame, actor);
     await daily.expect.text('Play again');
-    expect(await ui.get('content-daily-challenge').text()).toContain('Solved');
+    expect(await ui.get('content-daily-challenge').text()).toContain('stars');
     await daily.tap();
     await board.expect.visible();
     expect(await board.attribute('data-sourceid')).toBe(sourceId);

@@ -85,10 +85,16 @@ export function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
   return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
 }
 
+function startedBefore(attempt: ContentAttempt, ms: number): boolean {
+  if (attempt.created_at === undefined) return false;
+  return new Date(attempt.created_at).getTime() < ms;
+}
+
 function latestAttempt(
   play: AttemptLibrary,
   revisionId: string,
-  packRevisionId: string | null
+  packRevisionId: string | null,
+  startedFrom: number
 ): ContentAttempt | undefined {
   const newer = (row: ContentAttempt, saved: ContentAttempt | undefined) =>
     !saved || newestFirst(row, saved) < 0 ? row : saved;
@@ -98,7 +104,8 @@ function latestAttempt(
     if (
       row.mode !== 'ordinary' ||
       row.source_id !== revisionId ||
-      row.deleted_at !== null
+      row.deleted_at !== null ||
+      startedBefore(row, startedFrom)
     )
       continue;
     if (row.pack_revision_id === packRevisionId) inPack = newer(row, inPack);
@@ -137,8 +144,14 @@ export function chooseAttemptOpening(args: {
   readonly game: PuzzleContent;
   readonly revisionId: string;
   readonly packRevisionId: string | null;
+  readonly startedFrom?: number | undefined;
 }): AttemptOpening {
-  const latest = latestAttempt(args.play, args.revisionId, args.packRevisionId);
+  const latest = latestAttempt(
+    args.play,
+    args.revisionId,
+    args.packRevisionId,
+    args.startedFrom ?? Number.NEGATIVE_INFINITY
+  );
   if (latest === undefined || attemptSolved(args, latest))
     return { kind: 'start' };
   return { kind: 'resume', attemptId: latest.id };

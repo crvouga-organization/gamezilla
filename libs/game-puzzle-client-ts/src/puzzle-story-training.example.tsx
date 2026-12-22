@@ -108,6 +108,7 @@ const puzzles: PuzzlesCapability = {
     to: action.slice(2, 4),
   }),
   isCell: (cell) => /^[a-h][1-8]$/.test(cell),
+  daily: [{ firstNumber: 1, puzzleIds: ['trap', 'last-move', 'net'] }],
   source: {
     key: 'story-puzzles',
     name: 'story puzzles',

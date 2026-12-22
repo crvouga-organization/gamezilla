@@ -7,6 +7,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { parseNumberlinkAction } from './numberlink-action';
 import { crossroads } from './numberlink-crossroads';
+import { numberlinkDaily } from './numberlink-daily';
 import { decodeNumberlinkDefinition } from './numberlink-definition';
 import { routePacks } from './numberlink-routes';
 import { solveNumberlink } from './numberlink-solver';
@@ -328,6 +329,7 @@ function createNumberlinkPuzzleContent(memo: NumberlinkMemo): PuzzleContent {
   const witnesses = createWitnessStore();
   return {
     rulesVersion: 1,
+    daily: numberlinkDaily,
     starterPacks: [crossroads, ...routePacks],
     history: 'snapshots',
     moveTarget: (definition, state) => {

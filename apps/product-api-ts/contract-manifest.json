@@ -141,6 +141,7 @@
     "puzzleContentPlatformPacks",
     "puzzleContentPositionsOwned",
     "puzzleContentPublished",
+    "puzzleDailyResultsOwned",
     "recommendedFriends",
     "recommendedSpaces",
     "reportQueue",

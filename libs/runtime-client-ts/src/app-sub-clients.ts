@@ -10,6 +10,7 @@ import { FRIENDS_CLIENT } from '@libs/friends-client-ts/sub-client';
 import { createMultiplayerLinkClient } from '@libs/game-matchmaking-client-ts/multiplayer-link-client';
 import { createDeferredPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/deferred-catalogue-client';
 import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
+import { dailyGamesOf } from '@libs/game-puzzle-shared-ts/daily-games';
 import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
 import { OBSERVATORY_CLIENT } from '@libs/observatory-client-ts/sub-client';
 import {
@@ -68,6 +69,12 @@ async function loadTurnGames() {
   return loaded.turnGames;
 }
 
+async function loadDailyGames() {
+  await GAME_REGISTRY.load();
+  const loaded = await loadBundledPlugins();
+  return dailyGamesOf(loaded.definitions);
+}
+
 const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
 });
@@ -97,7 +104,10 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   PROFILE_CLIENT,
   ACCOUNT_PRIVACY_CLIENT,
   SPACES_CLIENT,
-  createPuzzleLinkClient(loadTurnGames),
+  createPuzzleLinkClient({
+    turnGames: loadTurnGames,
+    dailyGames: loadDailyGames,
+  }),
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,

@@ -15,6 +15,7 @@ import {
   puzzleContentPlatformPacks,
   puzzleContentPublished,
 } from './content-queries';
+import { puzzleDailyResultsOwned } from './daily-results-query';
 
 export const CONTENT_QUERIES = [
   puzzleContentOwned,
@@ -28,4 +29,5 @@ export const CONTENT_QUERIES = [
   puzzleContentCompletionsOwned,
   puzzleContentPackProgress,
   puzzleContentDocumentsById,
+  puzzleDailyResultsOwned,
 ] as const;

@@ -15,6 +15,7 @@ import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/cata
 import { createPuzzleCatalogueClient } from '@libs/game-puzzle-client-ts/puzzle-catalogue-client';
 import { createPuzzleLinkClient } from '@libs/game-puzzle-client-ts/puzzle-link-client';
 import { catalogueLoadServers } from '@libs/game-puzzle-server-ts/catalogue-load-server';
+import { dailyGamesOf } from '@libs/game-puzzle-shared-ts/daily-games';
 import { GAME_PUZZLE_SERVER } from '@libs/game-puzzle-shared-ts/puzzle-sub-server';
 import { seedStarterContent } from '@libs/game-puzzle-shared-ts/starter-content';
 import {
@@ -161,7 +162,10 @@ function gamePuzzleSlices(
     (sub): HarnessSlice => ({
       name: 'game-puzzle',
       sub,
-      client: createPuzzleLinkClient(turnGames),
+      client: createPuzzleLinkClient({
+        turnGames: async () => turnGames,
+        dailyGames: async () => dailyGamesOf(definitions),
+      }),
       server: () => GAME_PUZZLE_SERVER,
       seedServer: gamePuzzleSeeder(turnGames, games, options, definitions),
     })

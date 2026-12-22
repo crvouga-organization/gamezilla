@@ -1,116 +1,69 @@
-import type { PuzzleInteractionRow } from '@libs/game-puzzle-shared-ts/interaction-entities';
 import {
-  PUZZLE_CANDIDATE_LIMIT,
-  type PuzzleCandidateRow,
-} from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
-import { inPuzzleNamespace } from '@libs/game-puzzle-shared-ts/puzzle-namespace';
-import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
-import { createKvState } from '@pkgs/kv-root-client-ts/solid';
-import { jsonKvCodec } from '@pkgs/kv-root-shared-ts/kv-state-codec';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+  type DailyResultRow,
+  type DailyStanding,
+  dailyStanding,
+} from '@libs/game-puzzle-shared-ts/daily-results';
+import {
+  type DailyPuzzles,
+  dailyPuzzleIdOf,
+  lastDailyDayOf,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { type Accessor, createMemo } from 'solid-js';
+import { usePuzzleGame } from './puzzle-game-context';
+import { useDailyResults, useUtcToday } from './use-daily-results';
 
-import { DAY_MS } from './content-daily-puzzle';
-import { useVisibleUtcDay } from './use-visible-utc-day';
+export type CatalogueDaily = {
+  readonly id: string;
+  readonly standing: DailyStanding;
+};
 
-type Choice = { owner: string; day: number; id: string };
+type DailySource = {
+  readonly gameId: string;
+  readonly daily: DailyPuzzles | undefined;
+  readonly today: number | null;
+  readonly rows: readonly DailyResultRow[];
+};
 
-function isChoice(value: unknown): value is Choice {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    'owner' in value &&
-    typeof value.owner === 'string' &&
-    'id' in value &&
-    typeof value.id === 'string' &&
-    value.id.length > 0 &&
-    'day' in value &&
-    Number.isSafeInteger(value.day)
-  );
+export function todaysPuzzle(source: DailySource): CatalogueDaily | null {
+  const { gameId, daily, today, rows } = source;
+  if (daily === undefined || today === null) return null;
+  const id = dailyPuzzleIdOf(daily, today);
+  return id === null
+    ? null
+    : { id, standing: dailyStanding(rows, gameId, today, today) };
 }
 
-const codec = jsonKvCodec(
-  asKeyword('puzzles.daily/choices'),
-  (value): value is Choice[] => Array.isArray(value) && value.every(isChoice)
-);
-
-export function selectDaily(
-  day: number,
-  recent: readonly Choice[],
-  unseen: readonly PuzzleCandidateRow[],
-  all: readonly PuzzleCandidateRow[]
-): string | null {
-  const last = new Map(recent.map((row) => [row.id, row.day]));
-  let oldest = Infinity;
-  let picked = null;
-  for (const pool of [unseen, all]) {
-    if (pool.length === 0) continue;
-    for (let i = 0; i < pool.length; i++) {
-      const row = pool[(day + i) % pool.length];
-      if (!row) continue;
-      const previous = last.get(row.id);
-      if (previous === undefined) return row.id;
-      if (previous < oldest) {
-        oldest = previous;
-        picked = row.id;
-      }
-    }
-  }
-  return picked;
+export function dailyPuzzleStanding(
+  source: DailySource,
+  puzzleId: string | null
+): DailyStanding | null {
+  const { gameId, daily, today, rows } = source;
+  if (daily === undefined || today === null || puzzleId === null) return null;
+  const day = lastDailyDayOf(daily, puzzleId, today);
+  return day === null ? null : dailyStanding(rows, gameId, day, today);
 }
 
-export function dailyResult(
-  choice: Choice,
-  rows: readonly Pick<PuzzleInteractionRow, 'kind' | 'at' | 'puzzleId'>[]
-) {
-  let missed = false;
-  for (const row of rows) {
-    if (
-      row.puzzleId !== choice.id ||
-      Math.floor(Date.parse(row.at) / DAY_MS) !== choice.day
-    )
-      continue;
-    if (row.kind === 'solved') return 'solved';
-    if (row.kind === 'failed' || row.kind === 'abandoned') missed = true;
-  }
-  return missed ? 'missed' : 'new';
-}
-
-export function useDailyChoice(owner: Accessor<string>, namespace: string) {
-  const day = useVisibleUtcDay();
-  const [ready, setReady] = createSignal(false);
-  const [history, write] = createKvState<Choice[]>({
-    key: asKeyword('puzzles.daily/choices-v1'),
-    default: [],
-    codec,
-    onHydrated: () => setReady(true),
+function useDailySource(): Accessor<DailySource> {
+  const { gameId, game } = usePuzzleGame();
+  const today = useUtcToday();
+  const results = useDailyResults();
+  return () => ({
+    gameId,
+    daily: game.puzzles.daily,
+    today: today(),
+    rows: results.rows(),
   });
-  const current = createMemo(() =>
-    history().find(
-      (row) =>
-        row.owner === owner() &&
-        row.day === day() &&
-        inPuzzleNamespace(row.id, namespace)
-    )
-  );
-  return {
-    current,
-    ready: () => ready() && day() !== null && owner().length > 0,
-    choose(
-      unseen: readonly PuzzleCandidateRow[],
-      all: readonly PuzzleCandidateRow[]
-    ) {
-      const today = day();
-      if (today === null || !ready() || !owner() || current()) return;
-      const recent = history().filter(
-        (row) => row.day >= today - PUZZLE_CANDIDATE_LIMIT && row.day <= today
-      );
-      const id = selectDaily(
-        today,
-        recent.filter((row) => row.owner === owner()),
-        unseen,
-        all
-      );
-      if (id) write([...recent, { day: today, owner: owner(), id }]);
-    },
-  };
 }
+
+export function useTodaysPuzzle(): Accessor<CatalogueDaily | null> {
+  const source = useDailySource();
+  return createMemo(() => todaysPuzzle(source()));
+}
+
+export function useDailyPuzzleStanding(
+  puzzleId: Accessor<string | null>
+): Accessor<DailyStanding | null> {
+  const source = useDailySource();
+  return createMemo(() => dailyPuzzleStanding(source(), puzzleId()));
+}
+

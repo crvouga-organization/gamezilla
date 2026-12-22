@@ -13,6 +13,7 @@ const puzzleContentAttempts = defineTable({
     current_position_id: 'text',
     activity_order: { type: 'integer', backfill: { sql: '0' } },
     rules_version: { type: 'integer', backfill: { sql: '1' } },
+    active_ms: 'integer',
   },
   indexes: [
     ['owner_id', 'pack_revision_id'],
@@ -43,13 +44,37 @@ export const puzzleContentCompletions = defineTable({
     attempt_id: 'text',
     position_id: 'text',
     statistics: 'text',
+    best_moves: 'integer',
+    best_duration_ms: 'integer',
   },
   indexes: ['puzzle_revision_id'],
   uniqueIndexes: [['owner_id', 'puzzle_revision_id']],
+});
+
+const puzzleContentDailyResults = defineTable({
+  domain: 'puzzle_content',
+  name: 'puzzle_content_daily_results',
+  columns: {
+    owner_id: 'text',
+    game_id: 'text',
+    day: 'integer',
+    puzzle_id: 'text',
+    outcome: 'text',
+    moves: 'integer',
+    duration_ms: 'integer',
+    hints: 'integer',
+    stars: 'integer',
+    started_at: 'timestamp',
+    finished_at: 'timestamp',
+    solved_at: 'timestamp',
+  },
+  indexes: [['owner_id', 'day']],
+  uniqueIndexes: [['owner_id', 'game_id', 'day']],
 });
 
 export const ATTEMPT_TABLES = [
   puzzleContentAttempts,
   puzzleContentPositions,
   puzzleContentCompletions,
+  puzzleContentDailyResults,
 ] as const;

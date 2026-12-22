@@ -1,128 +1,108 @@
 import { afterEach, expect, test } from 'bun:test';
+import { dailyDayEntries } from '@libs/game-puzzle-client-ts/daily-puzzle-days-screen';
+import { linkedDaily } from '@libs/game-puzzle-client-ts/daily-puzzle-link-screen';
+import { dailyShareText } from '@libs/game-puzzle-client-ts/daily-result-text';
 import {
-  dailyResult,
-  selectDaily,
-  useDailyChoice,
+  dailyPuzzleStanding,
+  todaysPuzzle,
 } from '@libs/game-puzzle-client-ts/puzzle-daily';
 import { DailyAction } from '@libs/game-puzzle-client-ts/puzzle-daily-view';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
-import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
-import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
-import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
+import { attemptDailyLine } from '@libs/game-puzzle-client-ts/use-attempt-daily';
+import type { DailyGame } from '@libs/game-puzzle-shared-ts/daily-games';
 import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@solidjs/testing-library';
-import { createEffect, createSignal, flush, Show, untrack } from 'solid-js';
-import { dailyVisibility } from './daily-visibility';
+  type DailyResultRow,
+  dailyStanding,
+} from '@libs/game-puzzle-shared-ts/daily-results';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { mountSetup } from './puzzle-play-view-fixture';
 
 afterEach(cleanup);
 
-const a = { id: 'a', rating: 1300 };
-const b = { id: 'b', rating: 1310 };
-const c = { id: 'c', rating: 1320 };
+const GAME = 'chess';
+const daily = [{ firstNumber: 1, puzzleIds: ['a', 'b', 'c'] }];
 
-test('the daily prefers fresh puzzles and cycles the least recent when the pool is exhausted', () => {
-  const recent = [
-    { owner: 'one', day: 3, id: 'a' },
-    { owner: 'one', day: 4, id: 'b' },
-  ];
-  expect(selectDaily(5, recent, [], [])).toBeNull();
-  expect(selectDaily(5, recent, [c], [a, b])).toBe('c');
-  expect(selectDaily(5, recent, [b], [a, b, c])).toBe('c');
-  expect(selectDaily(5, recent, [b], [a, b])).toBe('a');
-  expect(selectDaily(5, recent, [], [b])).toBe('b');
-});
-
-test('an account keeps its pick across feed changes and remounts until UTC midnight', async () => {
-  const storage = new KvImplInMemory();
-  const { clock, timers } = createHarnessClock({
-    startMs: Date.parse('2026-02-01T23:59:59Z'),
-  });
-  const [owner, setOwner] = createSignal('alice');
-  function mount() {
-    let daily: ReturnType<typeof useDailyChoice> | undefined;
-    function Probe() {
-      daily = useDailyChoice(owner, '');
-      return null;
-    }
-    render(() => (
-      <ClockProvider clock={clock} timers={timers}>
-        <KvProvider value={storage}>
-          <Probe />
-        </KvProvider>
-      </ClockProvider>
-    ));
-    if (!daily) throw new Error('missing daily');
-    return daily;
-  }
-  const first = mount();
-  await waitFor(() => expect(first.ready()).toBe(true));
-  first.choose([a], [a, b]);
-  flush();
-  first.choose([b], [b]);
-  expect(first.current()?.id).toBe('a');
-  setOwner('bob');
-  flush();
-  expect(first.current()).toBeUndefined();
-  first.choose([b], [b]);
-  flush();
-  expect(first.current()?.id).toBe('b');
-  cleanup();
-  setOwner('alice');
-  const second = mount();
-  await waitFor(() => expect(second.current()?.id).toBe('a'));
-  clock.advance(1000);
-  flush();
-  expect(second.current()).toBeUndefined();
-  second.choose([a], [a, b]);
-  flush();
-  expect(second.current()?.id).toBe('b');
-  cleanup();
-  expect(clock.pendingOneShotCount()).toBe(0);
-});
-
-test('only a solve of this puzzle today completes the daily and later replays preserve it', () => {
-  const choice = { day: 1, owner: 'alice', id: 'a' };
-  const solved = {
-    puzzleId: 'a',
-    kind: 'solved' as const,
-    at: '1970-01-02T00:00:00Z',
+function resultOf(
+  number: number,
+  change: Partial<DailyResultRow> = {}
+): DailyResultRow {
+  const day = dailyDayOf(number);
+  const at = new Date(day * UTC_DAY_MS + 3_600_000).toISOString();
+  return {
+    id: `day-${number}`,
+    owner_id: 'me',
+    game_id: GAME,
+    day,
+    puzzle_id: 'a',
+    outcome: 'solved',
+    moves: 5,
+    duration_ms: 72_000,
+    hints: 0,
+    stars: 3,
+    started_at: at,
+    finished_at: at,
+    solved_at: at,
+    ...change,
   };
-  const failed = { ...solved, kind: 'failed' as const };
-  expect(
-    dailyResult(choice, [
-      { ...solved, puzzleId: 'b' },
-      { ...solved, at: '1970-01-01T23:59:59Z' },
-    ])
-  ).toBe('new');
-  expect(dailyResult(choice, [failed])).toBe('missed');
-  expect(dailyResult(choice, [failed, solved, failed])).toBe('solved');
+}
+
+const source = (today: number, rows: readonly DailyResultRow[] = []) => ({
+  gameId: GAME,
+  daily,
+  today: dailyDayOf(today),
+  rows,
 });
 
-test('setup protects pending play and routes resume and replay to the same daily', () => {
+test('the catalogue daily follows the day alone and never what this device holds', () => {
+  expect(todaysPuzzle(source(1))?.id).toBe('a');
+  expect(todaysPuzzle(source(2))?.id).toBe('b');
+  expect(todaysPuzzle(source(4))?.id).toBe('a');
+  expect(todaysPuzzle(source(0))).toBeNull();
+  expect(todaysPuzzle({ ...source(1), daily: undefined })).toBeNull();
+  expect(todaysPuzzle({ ...source(1), today: null })).toBeNull();
+});
+
+test('a finished puzzle knows the last day it was the daily puzzle', () => {
+  const rows = [resultOf(1)];
+  expect(dailyPuzzleStanding(source(2, rows), 'a')).toMatchObject({
+    number: 1,
+    score: { stars: 3, counts: true },
+  });
+  expect(dailyPuzzleStanding(source(2, rows), 'c')).toBeNull();
+  expect(dailyPuzzleStanding(source(2, rows), 'other')).toBeNull();
+});
+
+test('setup protects pending play and routes resume, retry and replay to the same daily', () => {
   const starts: string[] = [];
+  let shared = 0;
   const [pending, setPending] = createSignal<string | null>('b');
-  const [result, setResult] = createSignal<'solved' | 'missed'>('missed');
+  const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
   mountSetup({
     get daily() {
       return (
         <DailyAction
-          id="a"
+          daily={{
+            id: 'a',
+            standing: dailyStanding(rows(), GAME, dailyDayOf(1), dailyDayOf(1)),
+          }}
           pendingPuzzle={pending()}
-          result={result()}
           available
           onStart={(id) => starts.push(id)}
+          onShare={() => {
+            shared += 1;
+          }}
+          onDays={() => undefined}
         />
       );
     },
   });
   const button = () => screen.getByTestId('chess-puzzle-daily');
+  const share = () => screen.getByTestId('chess-puzzle-daily-share');
+  const result = () => screen.getByTestId('chess-puzzle-daily-result');
   expect(button().hasAttribute('disabled')).toBe(true);
   setPending('a');
   flush();
@@ -130,190 +110,121 @@ test('setup protects pending play and routes resume and replay to the same daily
   fireEvent.click(button());
   setPending(null);
   flush();
+  expect(button().textContent).toContain('Play daily puzzle');
+  expect(result().textContent).toBe('Daily puzzle No. 1 · Not played yet');
+  expect(share().hasAttribute('disabled')).toBe(true);
+  setRows([resultOf(1, { outcome: 'missed', stars: null, solved_at: null })]);
+  flush();
   expect(button().textContent).toContain('Retry daily puzzle');
-  setResult('solved');
+  expect(result().textContent).toBe('Daily puzzle No. 1 · Not solved yet');
+  setRows([resultOf(1)]);
   flush();
   expect(button().textContent).toContain('Replay daily puzzle');
+  fireEvent.click(share());
   fireEvent.click(button());
   expect(starts).toEqual(['a', 'a']);
+  expect(shared).toBe(1);
 });
 
-test('a watcher cannot start the daily and a missing board cannot spend a start', () => {
-  const [stage, setStage] = createSignal<'waiting' | 'ready'>('waiting');
+test('a missing board cannot spend a start', () => {
   mountSetup({
-    get stage() {
-      return stage();
-    },
     get daily() {
       return (
         <DailyAction
-          id="a"
+          daily={{
+            id: 'a',
+            standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
+          }}
           pendingPuzzle={null}
-          result="new"
           available={false}
           onStart={() => {
             throw new Error('missing board');
           }}
+          onShare={() => undefined}
+          onDays={() => undefined}
         />
       );
     },
   });
-  expect(screen.queryByTestId('chess-puzzle-daily')).toBeNull();
-  setStage('ready');
-  flush();
-  expect(
-    screen.getByTestId('chess-puzzle-daily').hasAttribute('disabled')
-  ).toBe(true);
+  const button = screen.getByTestId('chess-puzzle-daily');
+  expect(button.hasAttribute('disabled')).toBe(true);
+  fireEvent.click(button);
 });
 
-test('returning to a completed daily offers replay until the new UTC day', async () => {
-  const storage = new KvImplInMemory();
-  const at = '2026-03-31T23:59:59Z';
-  const { clock, timers } = createHarnessClock({ startMs: Date.parse(at) });
-  const starts: string[] = [];
-  const [solves, setSolves] = createSignal<Parameters<typeof dailyResult>[1]>(
-    []
+test('a shared result says the number, score and run and gives nothing away', () => {
+  const rows = [1, 2, 3].map((number) => resultOf(number));
+  const today = dailyDayOf(3);
+  expect(
+    dailyShareText('Sokoban', dailyStanding(rows, GAME, today, today))
+  ).toBe(
+    'Sokoban daily puzzle No. 3\n★★★ · 5 moves · 1:12\n3 days in a row'
   );
-  function ReturningPlayer() {
-    const daily = useDailyChoice(() => 'alice', '');
-    createEffect(
-      () => daily.ready() && !daily.current(),
-      (missing) => {
-        if (missing)
-          untrack(() => daily.choose(solves().length ? [b] : [a], [a, b]));
-      }
-    );
-    return (
-      <Show when={daily.current()} keyed>
-        {(pick) => (
-          <DailyAction
-            id={pick.id}
-            pendingPuzzle={null}
-            result={dailyResult(pick, solves())}
-            available
-            onStart={(id) => starts.push(id)}
-          />
-        )}
-      </Show>
-    );
-  }
-  const visit = () =>
-    mountSetup({
-      get daily() {
-        return (
-          <ClockProvider clock={clock} timers={timers}>
-            <KvProvider value={storage}>
-              <ReturningPlayer />
-            </KvProvider>
-          </ClockProvider>
-        );
-      },
-    });
-  const button = () => screen.getByTestId('chess-puzzle-daily');
-  visit();
-  await screen.findByText('Play daily puzzle');
-  fireEvent.click(button());
-  cleanup();
-  setSolves([{ kind: 'solved', puzzleId: 'a', at }]);
-  visit();
-  await screen.findByText('Replay daily puzzle');
-  fireEvent.click(button());
-  clock.advance(1000);
-  flush();
-  expect(button().textContent).toContain('Play daily puzzle');
-  fireEvent.click(button());
-  expect(starts).toEqual(['a', 'a', 'b']);
-});
-
-test('a suspended daily skips missed dates and restores today’s pick after restart', async () => {
-  const visibility = dailyVisibility();
-  const storage = new KvImplInMemory();
-  const nextDay = Date.UTC(2026, 0, 1);
-  const { clock, timers } = createHarnessClock({ startMs: nextDay - 1 });
-  const picks: string[] = [];
-  let candidate = a;
-  function Probe() {
-    const daily = useDailyChoice(() => 'alice', '');
-    createEffect(
-      () => daily.ready() && !daily.current(),
-      (missing) => {
-        if (!missing) return;
-        picks.push(candidate.id);
-        untrack(() => daily.choose([candidate], [a, b, c]));
-      }
-    );
-    return <Observation testId="daily-id">{daily.current()?.id}</Observation>;
-  }
-  const visit = () =>
-    render(() => (
-      <ClockProvider clock={clock} timers={timers} visibility={visibility}>
-        <KvProvider value={storage}>
-          <Probe />
-        </KvProvider>
-      </ClockProvider>
-    ));
-  visit();
-  await screen.findByText('a');
-  visibility.set(false);
-  candidate = b;
-  clock.reset(nextDay);
-  visibility.set(true);
-  expect(screen.getByTestId('daily-id').textContent).toBe('b');
-  expect(clock.pendingOneShotCount()).toBe(1);
-  expect(clock.nextDueAt()).toBe(nextDay + 86_400_000);
-  cleanup();
-  expect(visibility.subscribers()).toBe(0);
-  expect(clock.nextDueAt()).toBeNull();
-  candidate = c;
-  visit();
-  await screen.findByText('b');
-  visibility.set(false);
-  expect(clock.nextDueAt()).toBeNull();
-  clock.advance(2 * 86_400_000);
-  flush();
-  expect(picks).toEqual(['a', 'b']);
-  cleanup();
-  visibility.set(true);
-  visit();
-  await screen.findByText('c');
-  expect(picks).toEqual(['a', 'b', 'c']);
-});
-
-test('daily puzzle renders after practice choices and feed settings so late hydration cannot push them down', () => {
-  const [available, setAvailable] = createSignal(false);
-  mountSetup({
-    onSprint: () => undefined,
-    get daily() {
-      return (
-        <DailyAction
-          id="a"
-          pendingPuzzle={null}
-          result="new"
-          available={available()}
-          onStart={() => undefined}
-        />
-      );
-    },
+  const missed = resultOf(1, {
+    outcome: 'missed',
+    stars: null,
+    moves: null,
+    duration_ms: null,
+    started_at: null,
+    solved_at: null,
   });
-  const sprint = screen.getByText('Puzzle sprint');
-  const themes = screen.getByTestId('puzzle-theme-settings');
-  const daily = screen.getByTestId('chess-puzzle-daily');
   expect(
-    Boolean(
-      sprint.compareDocumentPosition(daily) & Node.DOCUMENT_POSITION_FOLLOWING
+    dailyShareText(
+      'Chess',
+      dailyStanding([missed], GAME, dailyDayOf(1), dailyDayOf(1))
     )
-  ).toBe(true);
-  expect(
-    Boolean(
-      themes.compareDocumentPosition(daily) & Node.DOCUMENT_POSITION_FOLLOWING
-    )
-  ).toBe(true);
-  setAvailable(true);
-  flush();
-  expect(
-    Boolean(
-      themes.compareDocumentPosition(screen.getByTestId('chess-puzzle-daily')) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    )
-  ).toBe(true);
+  ).toBe('Chess daily puzzle No. 1\nNot solved yet');
+});
+
+test('the days list is newest first and marks an earlier day solved late as practice', () => {
+  const late = new Date(dailyDayOf(3) * UTC_DAY_MS).toISOString();
+  const entries = dailyDayEntries({
+    rows: [
+      resultOf(3),
+      resultOf(1, { started_at: late, finished_at: late, solved_at: late }),
+      resultOf(2, { game_id: 'other' }),
+    ],
+    gameId: GAME,
+    today: dailyDayOf(3),
+    shown: 30,
+    locale: 'en',
+  });
+  expect(entries.map(({ number, state }) => [number, state])).toEqual([
+    [3, 'solved'],
+    [2, 'open'],
+    [1, 'solved'],
+  ]);
+  expect(entries[0]?.date).toBe('Dec 3, 2026');
+  expect(entries[0]?.result).toBe('3 stars · 5 moves · 1:12');
+  expect(entries[2]?.result).toBe('3 stars · 5 moves · 1:12 · Practice');
+});
+
+test('a daily link opens its own day, and never a day to come', () => {
+  const games: readonly DailyGame[] = [
+    { id: GAME, daily, source: 'catalogue' },
+  ];
+  const open = (gameId: string, number: string, today: number | null = 5) =>
+    linkedDaily(
+      games,
+      { gameId, number },
+      today === null ? null : dailyDayOf(today)
+    );
+  expect(open(GAME, '2')).toMatchObject({ number: 2, puzzleId: 'b' });
+  expect(open(GAME, '5')).toMatchObject({ number: 5, puzzleId: 'b' });
+  expect(open(GAME, '6')).toEqual({ kind: 'upcoming' });
+  expect(open(GAME, '0')).toEqual({ kind: 'unavailable' });
+  expect(open('hearts', '2')).toEqual({ kind: 'unavailable' });
+  expect(open(GAME, '2', null)).toEqual({ kind: 'opening' });
+});
+
+test('a solved daily says its run on its day and practice on any other', () => {
+  const rows = [resultOf(1), resultOf(2)];
+  const standing = (number: number, today: number) =>
+    dailyStanding(rows, GAME, dailyDayOf(number), dailyDayOf(today));
+  expect(attemptDailyLine(standing(2, 2), true)).toBe(
+    'Daily puzzle No. 2 · 2 days in a row'
+  );
+  expect(attemptDailyLine(standing(3, 3), true)).toBe('Daily puzzle No. 3');
+  expect(attemptDailyLine(standing(3, 9), false)).toBe(
+    'Daily puzzle No. 3 · Practice'
+  );
 });

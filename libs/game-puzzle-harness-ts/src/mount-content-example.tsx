@@ -6,6 +6,7 @@ import { ModerationProvider } from '@libs/moderation-client-ts/moderation-contex
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
+import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
 import { SecureStorageStoreProvider } from '@pkgs/secure-storage-root-client-ts/solid';
 import { createInMemorySecureStorage } from '@pkgs/secure-storage-root-shared-ts/impl-memory';
 import { createSecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
@@ -45,18 +46,22 @@ export async function mountContentExample(
         <IdProvider createId={ports.createId} random={ports.random}>
           <SyncEngineProvider value={engine ?? client.engine}>
             <MutationClientContext value={mutations}>
-              <InteractionHost scope="simulation">
-                <ModerationProvider rules={shippedModerationRules()}>
-                  <ContentExampleHost>
-                    <ContentExampleClient
-                      gameId={s.game.id}
-                      title={s.game.title}
-                      content={s.content}
-                      client={s.game.client}
-                    />
-                  </ContentExampleHost>
-                </ModerationProvider>
-              </InteractionHost>
+              <ClipboardProvider
+                value={{ writeText: () => Promise.resolve() }}
+              >
+                <InteractionHost scope="simulation">
+                  <ModerationProvider rules={shippedModerationRules()}>
+                    <ContentExampleHost>
+                      <ContentExampleClient
+                        gameId={s.game.id}
+                        title={s.game.title}
+                        content={s.content}
+                        client={s.game.client}
+                      />
+                    </ContentExampleHost>
+                  </ModerationProvider>
+                </InteractionHost>
+              </ClipboardProvider>
             </MutationClientContext>
           </SyncEngineProvider>
         </IdProvider>

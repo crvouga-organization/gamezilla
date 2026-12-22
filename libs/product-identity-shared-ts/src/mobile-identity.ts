@@ -25,6 +25,7 @@ export function mobileAssociations(
             components: [
               { '/': '/sso-callback' },
               { '/': '/chess/puzzle/*' },
+              { '/': '/daily/*' },
               { '/': '/profile/user/*' },
             ],
           },
