@@ -313,6 +313,7 @@ function useRefreshOnAppForeground(args: {
 }
 
 type CountUnshared = (accountId: string) => Promise<number | null>;
+type ForgetUnshared = (accountId: string) => Promise<void>;
 
 type RevocationChannelProp =
   | AuthRevocationSubscriber
@@ -367,7 +368,10 @@ function useSessionFacts(args: {
 function createBridgeDeps(args: {
   env: BridgeEnvironment;
   refs: AuthBridgeRefs;
-  props: { readonly countUnshared?: CountUnshared | undefined };
+  props: {
+    readonly countUnshared?: CountUnshared | undefined;
+    readonly forgetUnshared?: ForgetUnshared | undefined;
+  };
 }): Accessor<AuthBridgeRefreshDeps> {
   const { env, refs, props } = args;
   const origin = env.originAvailability;
@@ -382,6 +386,7 @@ function createBridgeDeps(args: {
     createId: env.createId,
     ...refs,
     countUnshared: props.countUnshared,
+    forgetUnshared: props.forgetUnshared,
     ...(origin?.kind === 'health'
       ? {
           waitUntilAvailable: (signal?: AbortSignal | null) =>
@@ -470,6 +475,8 @@ export function AuthBridge(
   props: ParentProps<{
     /** See {@link AuthBridgeRefreshDeps.countUnshared}. */
     readonly countUnshared?: CountUnshared;
+    /** See {@link AuthBridgeRefreshDeps.forgetUnshared}. */
+    readonly forgetUnshared?: ForgetUnshared;
     readonly revocationChannel?: RevocationChannelProp | undefined;
   }>
 ): JSX.Element {

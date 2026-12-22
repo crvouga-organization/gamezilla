@@ -118,6 +118,48 @@ test('a sign-in that ends without the person asking here: an ended session leave
   expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(GUEST_ID);
 });
 
+test('a sign-in that ends without the person asking here: changes named as not kept are forgotten before the guest arrives', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const forgotten: unknown[] = [];
+  const deps = makeDeps(store, {
+    countUnshared: async () => 2,
+    forgetUnshared: async (accountId) => {
+      forgotten.push([accountId, store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)]);
+    },
+  });
+  await refreshSession(deps);
+  expect(forgotten).toEqual([[ACCOUNT_ID, ACCOUNT_ID]]);
+});
+
+test('a sign-in that ends without the person asking here: a device with nothing unshared keeps its saved copy', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  const forgotten: string[] = [];
+  await refreshSession(
+    makeDeps(store, {
+      countUnshared: async () => 0,
+      forgetUnshared: async (accountId) => {
+        forgotten.push(accountId);
+      },
+    })
+  );
+  expect(forgotten).toEqual([]);
+});
+
+test('a sign-in that ends without the person asking here: failing to forget changes still signs the device out', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  await signedIn(store);
+  await refreshSession(
+    makeDeps(store, {
+      countUnshared: async () => 2,
+      forgetUnshared: () => Promise.reject(new Error('database is closed')),
+    })
+  );
+  expect(noticeIn(store)).toEqual({ unshared: 2 });
+  expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(GUEST_ID);
+});
+
 test('a sign-in that ends without the person asking here: a device that cannot count its changes still tells the person', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   await signedIn(store);

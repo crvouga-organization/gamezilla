@@ -1,0 +1,4 @@
+{
+  "summary": "With the puzzle feed set to Failed, Seen or a theme that few puzzles match, Next kept serving the same two or three puzzles. The feed skipped past every match because it measured the skip against all puzzles, then fell back to the closest one. Fixed by measuring against the matching puzzles and picking among the ten closest.",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-feed-covers-filter.test.tsx"
+}

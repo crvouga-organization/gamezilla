@@ -80,7 +80,6 @@ function finished(game: GameSession) {
 }
 
 type FinishedMatch = MultiplayerGame & {
-  readonly turn_times?: string | null;
   readonly created_at?: string | null;
   readonly updated_at?: string | null;
 };
@@ -331,13 +330,18 @@ function matchedResult(
   return { result: 'won', winners: [outcome] };
 }
 
+export function finishedTurnTimes(
+  game: Pick<FinishedMatch, 'revision' | 'turn_times'>,
+  moveCount: number
+) {
+  return moveCount <= game.revision
+    ? decodeTurnTimes(game.turn_times, moveCount)
+    : undefined;
+}
+
 function matchedMoves(game: FinishedMatch, rules: GamePositionRules) {
   const moves = isTurnRules(rules) ? rules.moves(game.fen, game.pgn, []) : [];
-  const turnTimes =
-    moves.length === game.revision
-      ? decodeTurnTimes(game.turn_times, moves.length)
-      : undefined;
-  return { moves, turnTimes };
+  return { moves, turnTimes: finishedTurnTimes(game, moves.length) };
 }
 
 function matchedRecords(

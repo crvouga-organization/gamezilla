@@ -8,6 +8,7 @@ import {
   encodeHearts,
   INITIAL_HEARTS,
 } from '@libs/hearts-shared-ts/hearts-position';
+import { MATCHED_HEARTS_RULES } from '@libs/hearts-shared-ts/hearts-variants';
 
 test('hand counts follow the trick winner when replaying the next lead', () => {
   const position = {
@@ -89,4 +90,26 @@ test('North looking at their turn hears Your turn', () => {
   expect(heartsFrame.turnStatus(position, null, [], () => null)).toBe(
     'North to play.'
   );
+});
+
+test('a tie that is played on says so before the next deal, and only then', () => {
+  const guidance = (scores: readonly number[]) =>
+    heartsFrame.turnStatus(
+      encodeHearts({
+        deal: 6,
+        phase: 'play',
+        rules: MATCHED_HEARTS_RULES,
+        scores,
+        lead: 0,
+        plays: [],
+        last: [0, 4, 6, 16],
+      }),
+      'white',
+      [],
+      () => null
+    );
+  expect(guidance([60, 60, 80, 113])).toContain(
+    'Tied for the lowest score, so play goes on.'
+  );
+  expect(guidance([60, 60, 80, 84])).not.toContain('Tied');
 });

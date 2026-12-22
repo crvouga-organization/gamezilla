@@ -1,0 +1,4 @@
+{
+  "summary": "After a daily game for three or four, somebody who lost was told they lost to another loser instead of the winner.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/multiplayer-notices.test.ts"
+}

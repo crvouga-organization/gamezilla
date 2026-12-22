@@ -45,6 +45,7 @@ import {
   parseActivityScopeRow,
   parseFriendsScopeRow,
 } from './social-scope-sql';
+import { spaceActivityCtes } from './space-activity-sql';
 
 type QueryDb = QueryCtx['db'];
 
@@ -187,25 +188,6 @@ function feedFriendActivity(userId: string) {
   )`;
 }
 
-function feedSpaceActivity(userId: string) {
-  return sql`, hosted_spaces AS (
-    SELECT id, title, created_at
-    FROM spaces
-    WHERE host_id = ${userId} AND deleted_at IS NULL
-    ORDER BY created_at DESC, id ASC LIMIT 6
-  ), joined_spaces AS (
-    SELECT s.id, s.title, su.created_at
-    FROM spaces_users AS su
-    INNER JOIN spaces AS s ON s.id = su.space_id
-    WHERE su.user_id = ${userId}
-      AND su.joined = ${true}
-      AND su.deleted_at IS NULL
-      AND s.deleted_at IS NULL
-      AND s.host_id != ${userId}
-    ORDER BY su.created_at DESC, su.id ASC, s.id ASC LIMIT 6
-  )`;
-}
-
 function feedFriendRows() {
   return sql`UNION ALL
     SELECT 'friendship' AS src, id, created_at, friend_id AS related_id, friend_username AS related_name
@@ -226,7 +208,7 @@ function feedCoreSql(
   flags: { readonly canFriends: boolean; readonly canPresence: boolean }
 ) {
   if (flags.canFriends && flags.canPresence) {
-    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)} ${feedSpaceActivity(userId)}
+    return sql`WITH ${feedUserJoined(userId)} ${feedFriendActivity(userId)}, ${spaceActivityCtes(userId)}
       SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
       ${feedFriendRows()} ${feedSpaceRows()}`;
   }
@@ -236,7 +218,7 @@ function feedCoreSql(
       ${feedFriendRows()}`;
   }
   if (flags.canPresence) {
-    return sql`WITH ${feedUserJoined(userId)} ${feedSpaceActivity(userId)}
+    return sql`WITH ${feedUserJoined(userId)}, ${spaceActivityCtes(userId)}
       SELECT 'joined' AS src, id, created_at, NULL AS related_id, NULL AS related_name FROM user_joined
       ${feedSpaceRows()}`;
   }

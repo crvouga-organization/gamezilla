@@ -180,6 +180,9 @@ function usePuzzleSolving(args: {
     interactionsReady: args.entity.interactionsReady,
     canRecord: args.canDrive,
     attemptKey: useSpaceRoomSelector(PuzzleResultAttr.attempt.from),
+    attemptDecided: useSpaceRoomSelector(
+      (state) => PuzzleResultAttr.outcome.from(state) !== null
+    ),
   });
   return { solver, recorder };
 }
