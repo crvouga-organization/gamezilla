@@ -405,17 +405,24 @@ const VIRTUAL_RUNTIME = defineRuntime({
 
 const CATCH_UP_MS = 3_000;
 
+function stoppedDevices({ runtime, clients }: SyncWorld): readonly string[] {
+  return [...runtime.kernel.metas.keys()].filter((id) => !clients.has(id));
+}
+
 async function recover({
   run,
   surface,
 }: ScenarioProbe<SyncWorld>): Promise<void> {
-  for (const device of surface.runtime.kernel.metas.keys())
-    if (!surface.clients.has(device)) oweRestart(surface, device);
+  surface.clearEdgeFaults();
+  for (const device of stoppedDevices(surface)) oweRestart(surface, device);
   await restoreAllNetwork(surface);
   await run.apply(recoverAll);
   try {
     await surface.runtime.kit.drainUntilInSync();
-    if (!(await inSync(surface)))
+    const stopped = stoppedDevices(surface);
+    if (stopped.length > 0)
+      surface.record.unsettled = `${stopped.join(', ')} did not start again`;
+    else if (!(await inSync(surface)))
       surface.record.unsettled = 'it agreed and differs again';
   } catch (error) {
     surface.record.unsettled =

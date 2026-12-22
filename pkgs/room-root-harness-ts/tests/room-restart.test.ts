@@ -97,6 +97,47 @@ test('a replayed command must retain its original actor even when its sequence e
   }
 });
 
+test('a command that arrives while the room is being checked is no violation', async () => {
+  await using run = await exampleSystem.run({ seed: 'checked-meanwhile' });
+  await run.apply(addClient, { id: 'alice' });
+  await expectInSync(run);
+  const kit = await run.read((s) => s.kit);
+  for (let turns = 0; turns < 40; turns += 1) {
+    const checked = kit.checkInvariants();
+    for (let turn = 0; turn < turns; turn += 1) await Promise.resolve();
+    const saved = await kit.server.injectServiceCommand({
+      id: `meanwhile-${String(turns)}`,
+      payload: AddOne({}),
+      identity: 'room:service',
+    });
+    expect(saved.ok).toBe(true);
+    expect(await checked).toBeNull();
+  }
+});
+
+test('a room that shows something else than its log is a violation', async () => {
+  await using run = await exampleSystem.run({ seed: 'other-than-its-log' });
+  await run.apply(addClient, { id: 'alice' });
+  await run.apply(dispatch, { clientId: 'alice', payload: AddOne({}) });
+  await expectInSync(run);
+  const kit = await run.read((s) => s.kit);
+  const saved = kit.storage.exportTopic(kit.topic);
+  if (saved?.dedup === undefined) throw new Error('nothing was saved');
+  const original = { ...saved, dedup: saved.dedup };
+  try {
+    kit.storage.replaceTopic(kit.topic, {
+      ...original,
+      entries: [],
+      dedup: {},
+    });
+    expect(await kit.checkInvariants()).toMatchObject({
+      invariant: 'live-vs-log',
+    });
+  } finally {
+    kit.storage.replaceTopic(kit.topic, original);
+  }
+});
+
 test('a room stopped without warning keeps every committed command and no pause of its own', async () => {
   await using s = await exampleSystem.run({ seed: 'killed-room' });
   for (const id of ['white', 'black'])

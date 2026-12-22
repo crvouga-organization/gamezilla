@@ -413,7 +413,6 @@ function domainQueriesOf<
         storage: k.storage,
         topic: k.topic,
         server: k.server,
-        seed: k.seed,
         clients: [...k.slots.values()].map((s) => ({
           key: s.key,
           room: s.room,
