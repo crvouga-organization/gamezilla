@@ -364,6 +364,47 @@ test('synthetic monitor saves lock population_users once in wave 1, expired popu
   expect(populationFenceStats(sharedMetrics).updates).toEqual([]);
 });
 
+// regression: storage-answers-quickly-wave1-split-and-extra-tx
+test('cold unhinted synthetic startSpace coalesces auth, privacy, subscriptions, config, and readAhead into one Wave-1 read before SAVEPOINT and UPDATE population_users', async () => {
+  const coldMetrics: SaveMetrics = { statements: [], waves: 0 };
+  const coldServer = await bootServer(coldMetrics);
+  const started = await postMutationsRaw(coldServer, {
+    deviceId: POP_DEVICE_ID,
+    bearerToken: POP_TOKEN,
+    mutations: [
+      {
+        name: 'startSpace',
+        args: { spaceId: '88888888-8888-4888-8888-888888888888' },
+      },
+    ],
+  });
+  expect(started.status).toBe(200);
+  const wave1 = coldMetrics.statements.filter((s) => s.wave === 1);
+  const coalesced = wave1.filter((s) =>
+    s.sql.startsWith('WITH _b0 AS MATERIALIZED')
+  );
+  expect(coalesced).toHaveLength(1);
+  const combined = coalesced[0]?.sql ?? '';
+  expect(combined).toContain('FROM client_config');
+  expect(combined).toContain('FROM billing_subscriptions');
+  expect(combined).toContain('FROM idp_sessions');
+  expect(combined).toContain('FROM profile_account_privacy');
+  expect(combined).toContain('FROM spaces');
+  const savepointIndex = wave1.findIndex((s) =>
+    s.sql.includes('SAVEPOINT sync_engine_mutation')
+  );
+  const lockIndex = wave1.findIndex((s) =>
+    s.sql.includes('UPDATE population_users')
+  );
+  const claimIndex = wave1.findIndex((s) =>
+    s.sql.includes('INSERT INTO sync_engine_mutations_applied')
+  );
+  expect(savepointIndex).toBe(1);
+  expect(lockIndex).toBeGreaterThan(savepointIndex);
+  expect(claimIndex).toBeGreaterThan(savepointIndex);
+  expect(wave1).toHaveLength(4);
+});
+
 test('markSpaceJoinAnnounced seals at write and confirms in 2 waves without post-write topic queries', async () => {
   const started = await postMutationsRaw(warmServer, {
     deviceId: MONITOR_DEVICE_ID,
