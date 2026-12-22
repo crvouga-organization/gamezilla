@@ -1,0 +1,4 @@
+{
+  "summary": "Health branch maintenance aborted with an empty error when GitHub's comparison of a long-diverged branch against main exceeded the one megabyte capture buffer. The comparison now asks GitHub for the status field alone, so the response stays small however large the diff.",
+  "regressionTest": "libs/harness-ts/scripts/branch-comparison.test.ts"
+}

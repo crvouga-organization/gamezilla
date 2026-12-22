@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { formatProposal } from './word-tiles-action';
-import { bestExchangePlan, rankMovesByEquity } from './word-tiles-equity';
+import { bestExchangePlan, movesNearBestEquity } from './word-tiles-equity';
 import { parseHand } from './word-tiles-hidden';
 import type { Lexicon } from './word-tiles-lexicon';
 import { type GeneratedMove, generateMoves } from './word-tiles-moves';
@@ -13,6 +13,8 @@ const BOT_BUDGETS: Readonly<Record<BotDifficulty, number>> = {
   medium: 40_000,
   hard: 300_000,
 };
+
+const EQUITY_TIE = 0.1;
 
 function pick<T>(items: readonly T[], random: () => number): T {
   return present(
@@ -50,8 +52,8 @@ function selectHard(
       readonly kind: 'exchange';
       readonly tiles: readonly number[];
     } {
-  const ranked = rankMovesByEquity(moves, rack, bagCount);
-  const top = present(ranked[0], 'ranked[0]');
+  const tied = movesNearBestEquity(moves, rack, bagCount, EQUITY_TIE);
+  const top = present(tied[0], 'tied[0]');
   const exchange = bestExchangePlan(rack, bagCount);
   if (
     exchange !== null &&
@@ -60,7 +62,6 @@ function selectHard(
   ) {
     return { kind: 'exchange', tiles: exchange.discard };
   }
-  const tied = ranked.filter((entry) => entry.equity >= top.equity - 0.1);
   return { kind: 'place', move: pick(tied, random).move };
 }
 
