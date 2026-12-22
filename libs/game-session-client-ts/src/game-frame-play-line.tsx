@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
+import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import {
@@ -44,33 +44,45 @@ function WatchingLine(props: { session: FramePlayProps }): JSX.Element {
     props.session.status?.plainTurn && !sharesBoard(props.session)
       ? moverName(props.session.table)
       : null;
+  const wording = () =>
+    [
+      name() ?? '',
+      props.session.status?.description ?? '',
+      String(props.session.status?.plainTurn === true),
+    ].join('|');
   return (
-    <Narrative
-      purpose="guidance"
-      meaning="inactive"
-      update="event"
+    <TurnUpdate
+      event="session"
+      actor="none"
+      ready={false}
+      pending={false}
+      hasDescription
+      routine={false}
+      context="play"
       testId="game-session-watching"
-    >
-      <Switch
-        fallback={
-          <Trans>You're watching. Moves appear as they're played.</Trans>
-        }
-      >
-        <Match when={name()}>
-          {(player) => <Trans>You're watching. {player()} to move.</Trans>}
-        </Match>
-        <Match when={props.session.status?.description}>
-          {(description) => (
-            <Show
-              when={props.session.status?.plainTurn}
-              fallback={description()}
-            >
-              <Trans>You're watching. {description()}</Trans>
-            </Show>
-          )}
-        </Match>
-      </Switch>
-    </Narrative>
+      wording={wording()}
+      title={
+        <Switch
+          fallback={
+            <Trans>You're watching. Moves appear as they're played.</Trans>
+          }
+        >
+          <Match when={name()}>
+            {(player) => <Trans>You're watching. {player()} to move.</Trans>}
+          </Match>
+          <Match when={props.session.status?.description}>
+            {(description) => (
+              <Show
+                when={props.session.status?.plainTurn}
+                fallback={description()}
+              >
+                <Trans>You're watching. {description()}</Trans>
+              </Show>
+            )}
+          </Match>
+        </Switch>
+      }
+    />
   );
 }
 

@@ -147,26 +147,43 @@ function boardKeyboard(
 
 type GutterCache = { x: number | undefined; y: number | undefined };
 
-function syncViewportGutters(
+type GutterPlan = {
+  readonly setX: number | null;
+  readonly setY: number | null;
+  readonly hasSize: boolean;
+};
+
+function planViewportGutters(
   element: HTMLDivElement,
   first: boolean,
   cache: GutterCache
-): void {
-  const x = element.offsetWidth - element.clientWidth;
-  if (x !== cache.x && (!first || x !== 0)) {
-    cache.x = x;
-    element.parentElement?.style.setProperty('--word-tile-gutter-x', `${x}px`);
-  }
-  const y = element.offsetHeight - element.clientHeight;
-  if (y !== cache.y && (!first || y !== 0)) {
-    cache.y = y;
-    element.style.setProperty('--word-tile-gutter-y', `${y}px`);
-  }
+): GutterPlan {
+  const clientWidth = element.clientWidth;
+  const clientHeight = element.clientHeight;
+  const x = element.offsetWidth - clientWidth;
+  const y = element.offsetHeight - clientHeight;
+  const setX = x !== cache.x && (!first || x !== 0) ? x : null;
+  const setY = y !== cache.y && (!first || y !== 0) ? y : null;
+  if (setX !== null) cache.x = setX;
+  if (setY !== null) cache.y = setY;
+  return { setX, setY, hasSize: clientWidth > 0 && clientHeight > 0 };
 }
+
+function applyViewportGutters(element: HTMLDivElement, plan: GutterPlan): void {
+  if (plan.setX !== null)
+    element.parentElement?.style.setProperty(
+      '--word-tile-gutter-x',
+      `${plan.setX}px`
+    );
+  if (plan.setY !== null)
+    element.style.setProperty('--word-tile-gutter-y', `${plan.setY}px`);
+}
+
+type ScrollTarget = { readonly left: number; readonly top: number };
 
 function watchPrecisionViewport(
   element: HTMLDivElement,
-  center: () => void
+  planCenter: () => ScrollTarget | null
 ): () => void {
   let disposed = false;
   let first = true;
@@ -180,11 +197,14 @@ function watchPrecisionViewport(
   element.addEventListener('keydown', movedByUser);
   const fit = () => {
     if (disposed || !element.isConnected) return;
-    syncViewportGutters(element, first, gutters);
-    if (element.clientWidth > 0 && element.clientHeight > 0) {
-      if (!userMoved) untrack(center);
-      first = false;
+    const plan = planViewportGutters(element, first, gutters);
+    const scroll = plan.hasSize && !userMoved ? untrack(planCenter) : null;
+    applyViewportGutters(element, plan);
+    if (scroll !== null) {
+      element.scrollLeft = scroll.left;
+      element.scrollTop = scroll.top;
     }
+    if (plan.hasSize) first = false;
   };
   const stopListeners = () => {
     disposed = true;
@@ -210,23 +230,38 @@ function createPrecisionCenter(
   enlarged: () => boolean,
   aim: () => number
 ): (index: number) => void {
-  const centerOn = (index: number): void => {
+  const planCenterOn = (index: number): ScrollTarget | null => {
     const element = viewport();
-    if (!element || !enlarged()) return;
+    if (!element || !enlarged()) return null;
     const cell = root()?.querySelector<HTMLElement>(`[data-index="${index}"]`);
-    if (!cell) return;
+    if (!cell) return null;
     const bounds = cell.getBoundingClientRect();
     const clip = element.getBoundingClientRect();
-    element.scrollLeft +=
-      bounds.left - clip.left - (element.clientWidth - bounds.width) / 2;
-    element.scrollTop +=
-      bounds.top - clip.top - (element.clientHeight - bounds.height) / 2;
+    return {
+      left:
+        element.scrollLeft +
+        bounds.left -
+        clip.left -
+        (element.clientWidth - bounds.width) / 2,
+      top:
+        element.scrollTop +
+        bounds.top -
+        clip.top -
+        (element.clientHeight - bounds.height) / 2,
+    };
+  };
+  const centerOn = (index: number): void => {
+    const element = viewport();
+    const scroll = planCenterOn(index);
+    if (!element || scroll === null) return;
+    element.scrollLeft = scroll.left;
+    element.scrollTop = scroll.top;
   };
   createEffect(
     () => (enlarged() ? viewport() : undefined),
     (element) =>
       element
-        ? watchPrecisionViewport(element, () => centerOn(aim()))
+        ? watchPrecisionViewport(element, () => planCenterOn(aim()))
         : undefined
   );
   return centerOn;
