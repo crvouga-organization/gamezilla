@@ -345,7 +345,9 @@
 .countdownLabel {
   display: grid;
   grid-template-columns: minmax(0, max-content);
-  justify-items: start;
+  /* The visible wording fills the cell, so its own box never resizes as the
+     wording changes; only the reserves set the cell's size. */
+  justify-items: stretch;
 }
 .stat {
   display: flex;

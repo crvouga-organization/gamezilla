@@ -315,6 +315,11 @@ function PublishedEdition(props: {
           <Trans>Published edition</Trans>
         </Narrative>
         <Section purpose="quickActions">
+          {/* Withdraw first: the view action leaves once the lead shows it, and
+              nothing below it may move when it does. */}
+          <Show when={withdrawable()}>
+            <WithdrawEdition controls={props.controls} />
+          </Show>
           <Show
             when={
               !(
@@ -330,9 +335,6 @@ function PublishedEdition(props: {
               run={() => props.controls.onViewPublication()}
               dataSet={{ testid: 'content-view-publication' }}
             />
-          </Show>
-          <Show when={withdrawable()}>
-            <WithdrawEdition controls={props.controls} />
           </Show>
         </Section>
       </Section>
