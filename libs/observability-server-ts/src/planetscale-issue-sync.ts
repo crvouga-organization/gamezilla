@@ -86,7 +86,7 @@ async function readAgent(
   const answer = await readPlanetscale(
     io,
     env,
-    `${branchUrl}/insights/agent/runs?per_page=10`
+    `${branchUrl}/insights/agent/runs?per_page=${String(PAGE_SIZE)}`
   );
   if (answer === 'denied') {
     io.print(
