@@ -215,6 +215,7 @@
       "invariants": [
         "sync.applied-pushes-only-move-forward",
         "sync.devices-agree-after-recovery",
+        "sync.devices-recover-by-themselves",
         "sync.healthy-devices-catch-up",
         "sync.queued-writes-have-their-own-number",
         "sync.refused-write-leaves-the-queue",
@@ -573,6 +574,18 @@
       "severity": "critical",
       "evidence": "the first device that differs",
       "basis": "specs/sync-engine/notes-across-devices.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    },
+    "sync.devices-recover-by-themselves": {
+      "contract": "Once the network and the server work again, a running device sends what was written on it and shows what the server holds, although nobody restarts or reconnects it.",
+      "domain": "recovery",
+      "guarantee": "eventual",
+      "scope": "every device that kept running and connected with an undamaged database of its own, within 90 seconds after the last trouble",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, and what it still has to send or how its notes differ",
+      "basis": "specs/sync-engine/notes-offline.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
     },

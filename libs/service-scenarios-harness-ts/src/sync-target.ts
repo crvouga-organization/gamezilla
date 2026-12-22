@@ -1,9 +1,6 @@
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type {
-  ScenarioProbe,
-  SystemInvariant,
-} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type {
   FaultSpec,
@@ -15,12 +12,7 @@ import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { SyncArgs } from '@pkgs/sync-engine-harness-ts/args';
 import { arbSyncArgs } from '@pkgs/sync-engine-harness-ts/args';
 import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
-import {
-  oweRestart,
-  restoreAllNetwork,
-} from '@pkgs/sync-engine-harness-ts/pool-support';
 import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import { recoverAll } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
 import {
   createSyncHarness,
@@ -28,28 +20,19 @@ import {
 } from '@pkgs/sync-engine-harness-ts/scenario-boot';
 import {
   clientIds,
-  inSync,
   queuedEdits,
 } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { SYNC_PROPERTY_DEFS } from '@pkgs/sync-engine-harness-ts/sync-properties';
-import {
-  ledgerViolations,
-  serverAppliedMarkers,
-} from '@pkgs/sync-engine-harness-ts/write-ledger';
+import { serverAppliedMarkers } from '@pkgs/sync-engine-harness-ts/write-ledger';
 import type { SyncAction } from './device-actions';
 import {
   isSyncStep,
   observeTroubles,
   SYNC_TARGET_ACTIONS,
 } from './device-actions';
+import { devicesBehind, RECOVERY, settleSync } from './device-recovery';
 import type { SyncWorld, WriteRule } from './sync-writes';
-import {
-  judgeWrites,
-  openRecord,
-  save,
-  write,
-  writesToKeep,
-} from './sync-writes';
+import { judgeWrites, openRecord, write } from './sync-writes';
 
 const SPECS = 'specs/sync-engine';
 const TIGER = 'pkgs/sync-engine-shared-ts/src/tiger-invariants.ts';
@@ -59,14 +42,6 @@ const STEP = {
   timing: 'step',
   domain: 'persistence',
   needs: ['virtualTime'],
-  trust: 'proven',
-} as const;
-
-const SETTLED = {
-  timing: 'settled',
-  domain: 'recovery',
-  guarantee: 'recovery',
-  needs: ['virtualTime', 'partition'],
   trust: 'proven',
 } as const;
 
@@ -181,64 +156,6 @@ const WRITES: readonly SystemInvariant<SyncWorld>[] = [
     evidence: 'the device, the note as it is shown and the missing text',
     basis: `${SPECS}/notes-offline.feature`,
   }),
-];
-
-const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
-  {
-    ...SETTLED,
-    id: 'sync.saved-writes-get-one-verdict',
-    contract:
-      'After recovery every saved write is on the server exactly once, or its device holds a notice that it was refused, and nothing is left to send.',
-    scope:
-      'every saved write, except on devices whose sign-in ended or whose storage was deleted',
-    severity: 'critical',
-    evidence: 'the writes without exactly one outcome',
-    basis: `${SPECS}/note-refused-edits.feature`,
-    check: async ({ run, surface }) => {
-      const open = await ledgerViolations(run, writesToKeep(surface));
-      if (open.length > 0)
-        throw new BrokenContract(
-          'a saved write has no single outcome after recovery',
-          open.join('; ')
-        );
-    },
-  },
-  {
-    ...SETTLED,
-    id: 'sync.devices-agree-after-recovery',
-    contract:
-      'Once every device is back online, each one shows exactly the notes and folders the server holds.',
-    scope: 'every device after recovery',
-    severity: 'critical',
-    evidence: 'the first device that differs',
-    basis: `${SPECS}/notes-across-devices.feature`,
-    check: ({ surface: { record } }) => {
-      if (record.unsettled !== null)
-        throw new BrokenContract(
-          'a device differs from the server after recovery',
-          record.unsettled
-        );
-    },
-  },
-  {
-    ...SETTLED,
-    id: 'sync.healthy-devices-catch-up',
-    contract:
-      'Once nothing is wrong any more, a new note reaches every open device within 3 seconds, without the device being asked to look.',
-    domain: 'realtime',
-    guarantee: 'eventual',
-    scope: 'every device, for one note written after recovery',
-    severity: 'high',
-    evidence: 'how many devices do not show the note, or that it was not saved',
-    basis: `${SPECS}/notes-arrive-quickly.feature`,
-    check: ({ surface: { record } }) => {
-      if (record.late !== null)
-        throw new BrokenContract(
-          'a healthy device did not catch up by itself',
-          record.late
-        );
-    },
-  },
 ];
 
 const FAULTS: Readonly<Record<string, FaultSpec>> = {
@@ -373,14 +290,6 @@ const FAULTS: Readonly<Record<string, FaultSpec>> = {
 
 const PLENTY = 5;
 
-async function devicesBehind(world: SyncWorld): Promise<number> {
-  const onServer = JSON.stringify(await liveNotes(world, 'server'));
-  const onDevices = await Promise.all(
-    clientIds(world).map((device) => liveNotes(world, device))
-  );
-  return onDevices.filter((notes) => JSON.stringify(notes) !== onServer).length;
-}
-
 async function observeSync(world: SyncWorld): Promise<Observation> {
   const states = [...world.clients.values()].map((client) =>
     client.connection()
@@ -411,54 +320,6 @@ const VIRTUAL_RUNTIME = defineRuntime({
   name: 'virtual',
   create: () => syncVirtual(),
 });
-
-const CATCH_UP_MS = 3_000;
-
-function stoppedDevices({ runtime, clients }: SyncWorld): readonly string[] {
-  return [...runtime.kernel.metas.keys()].filter((id) => !clients.has(id));
-}
-
-async function recover({
-  run,
-  surface,
-}: ScenarioProbe<SyncWorld>): Promise<void> {
-  surface.clearEdgeFaults();
-  for (const device of stoppedDevices(surface)) oweRestart(surface, device);
-  await restoreAllNetwork(surface);
-  await run.apply(recoverAll);
-  try {
-    await surface.runtime.kit.drainUntilInSync();
-    const stopped = stoppedDevices(surface);
-    if (stopped.length > 0)
-      surface.record.unsettled = `${stopped.join(', ')} did not start again`;
-    else if (!(await inSync(surface)))
-      surface.record.unsettled = 'it agreed and differs again';
-  } catch (error) {
-    surface.record.unsettled =
-      error instanceof Error ? error.message : String(error);
-  }
-}
-
-async function writeOnceMore(world: SyncWorld): Promise<void> {
-  const [by] = clientIds(world);
-  const { record } = world;
-  if (by === undefined || record.unsettled !== null) return;
-  const before = record.writes.length;
-  await save(world, { by, note: 0, refused: false });
-  if (record.writes.length === before) {
-    record.late = `${by} could not save a note`;
-    return;
-  }
-  await world.advance(CATCH_UP_MS);
-  if (!(await inSync(world)))
-    record.late = `${String(await devicesBehind(world))} of ${String(world.clients.size)} devices`;
-}
-
-async function settleSync(probe: ScenarioProbe<SyncWorld>): Promise<void> {
-  await recover(probe);
-  await writeOnceMore(probe.surface);
-  await judgeWrites(probe);
-}
 
 export type SyncParts = {
   readonly app?: SyncApp;

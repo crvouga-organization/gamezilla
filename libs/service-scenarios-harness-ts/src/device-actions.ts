@@ -142,11 +142,13 @@ const deletesTheDatabase =
 
 type Process = (kernel: BootedHarnessKernel) => object;
 
-const theServer: Process = ({ server }) => server;
-const thePushService: Process = ({ broker }) => broker;
+export const theServer: Process = ({ server }) => server;
+export const thePushService: Process = ({ broker }) => broker;
 
-const isDown = ({ stopped, runtime }: SyncWorld, process: Process): boolean =>
-  stopped.has(process(runtime.kernel));
+export const isDown = (
+  { stopped, runtime }: SyncWorld,
+  process: Process
+): boolean => stopped.has(process(runtime.kernel));
 
 const stops =
   (process: Process): Refinement =>

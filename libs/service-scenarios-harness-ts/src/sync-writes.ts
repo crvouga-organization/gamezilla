@@ -37,10 +37,12 @@ type WriteRecord = {
   readonly writes: LedgerWrite[];
   readonly forgotten: Set<string>;
   readonly altered: Set<string>;
+  readonly unlikeTheApp: Set<string>;
   readonly broken: Map<WriteRule, string>;
   readonly memory: AbstractMemory;
   asked: number;
   seen: number;
+  stuck: string | null;
   unsettled: string | null;
   late: string | null;
 };
@@ -55,10 +57,12 @@ export function openRecord(): WriteRecord {
     writes: [],
     forgotten: new Set(),
     altered: new Set(),
+    unlikeTheApp: new Set(),
     broken: new Map(),
     memory: emptyAbstractMemory(),
     asked: 0,
     seen: 0,
+    stuck: null,
     unsettled: null,
     late: null,
   };
@@ -121,17 +125,29 @@ export const write = defineAction({
 
 type Damage = 'corruptQueuedArgs' | 'flipDomainRow';
 
-function devicesDamaged(
+function devicesTampered(
   world: SyncWorld,
-  { action, args }: TimelineEntry,
-  damage: Damage
+  { action, args }: TimelineEntry
 ): readonly string[] {
-  const [device, how] = args;
-  return action === 'tamperLocalStorage' &&
-    how === damage &&
-    typeof device === 'string'
+  const [device] = args;
+  return action === 'tamperLocalStorage' && typeof device === 'string'
     ? [device, ...peerClientIdsSharingRawDb(world.clients, device)]
     : [];
+}
+
+function devicesDamaged(
+  world: SyncWorld,
+  entry: TimelineEntry,
+  damage: Damage
+): readonly string[] {
+  return entry.args[1] === damage ? devicesTampered(world, entry) : [];
+}
+
+function enginesOnOneDatabase({
+  action,
+  args,
+}: TimelineEntry): readonly string[] {
+  return action === 'addPeerEngine' ? args.map(String) : [];
 }
 
 function sharesItsDatabase({ clients }: SyncWorld, device: string): boolean {
@@ -156,6 +172,11 @@ function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
     ...clientIds(world).filter((device) => sharesItsDatabase(world, device)),
     ...latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow')),
   ]);
+  for (const device of latest.flatMap((entry) => [
+    ...devicesTampered(world, entry),
+    ...enginesOnOneDatabase(entry),
+  ]))
+    world.record.unlikeTheApp.add(device);
   for (const { clientId, mutationId } of writes) {
     if (emptied.has(clientId)) forgotten.add(mutationId);
     if (damaged.has(clientId)) altered.add(mutationId);

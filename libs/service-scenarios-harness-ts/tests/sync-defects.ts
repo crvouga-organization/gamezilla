@@ -157,6 +157,15 @@ const ON_DEVICES: Planted = [
     ),
   ],
   [
+    'a device files its waiting writes under another name when it is hidden, so nobody sends them',
+    'sync.devices-recover-by-themselves',
+    whileDoing(
+      'background',
+      onTheDevice,
+      sql`UPDATE sync_engine_mutations SET client_id = 'nobody' WHERE deleted_at IS NULL`
+    ),
+  ],
+  [
     'a device takes every later snapshot for an old one once it was hidden',
     'sync.healthy-devices-catch-up',
     whileDoing(
