@@ -309,7 +309,7 @@ export const SIGN_IN_TROUBLE = [
       const device = world.devices.get(id);
       const actor = world.clients.get(id);
       if (device === undefined || actor === undefined) return;
-      device.unsure = false;
+      device.unsure = device.clock.aheadMs !== 0;
       const { online, bearer } = actor;
       const reopened = world.start(id, device);
       reopened.online = online;

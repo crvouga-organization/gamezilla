@@ -34,7 +34,7 @@ import {
 } from './sign-in-people';
 import type { Act } from './sign-in-record';
 import { NO_ACT } from './sign-in-record';
-import type { SignInWorld } from './sign-in-world';
+import type { Device, SignInWorld } from './sign-in-world';
 import { undertake } from './sign-in-world';
 
 type Described<A> = (
@@ -43,6 +43,24 @@ type Described<A> = (
   actor: ActorState
 ) => Promise<Partial<Act>> | Partial<Act>;
 
+type TicketUse = 'prepared' | 'spent';
+
+function noteTicket(
+  use: TicketUse,
+  { trouble: { round } }: SignInWorld,
+  device: Device,
+  actor: ActorState
+): void {
+  const answer = actor.last?.kind;
+  if (use === 'spent' && (answer === 'ok' || answer === 'error')) {
+    actor.ticket = null;
+    device.unsure = device.clock.aheadMs !== 0;
+    return;
+  }
+  const isAlone = round?.busy.size === 1 && !round.disturbed;
+  if (!isAlone) device.unsure = true;
+}
+
 function onDevice<A>(
   action: Action<AuthSurface, [A]>,
   deviceOf: (args: A) => string,
@@ -50,7 +68,12 @@ function onDevice<A>(
     readonly describe: Described<A>;
     readonly sample?: (world: SignInWorld) => fc.Arbitrary<A>;
     readonly enabled?: (world: SignInWorld) => boolean;
-    readonly usesTicket?: boolean;
+    readonly possible?: (
+      world: SignInWorld,
+      args: A,
+      actor: ActorState
+    ) => boolean;
+    readonly ticket?: TicketUse;
     readonly weight?: number | ((world: SignInWorld) => number);
   }
 ): Action<SignInWorld, [A]> {
@@ -71,7 +94,7 @@ function onDevice<A>(
       if (device === undefined || actor === undefined) return;
       await undertake(world, {
         device: id,
-        unpredictable: how.usesTicket === true && device.unsure,
+        unpredictable: how.ticket !== undefined && device.unsure,
         describe: async () => ({
           ...NO_ACT,
           device: id,
@@ -79,12 +102,10 @@ function onDevice<A>(
         }),
         perform: async () => {
           actor.last = null;
+          if (how.possible?.(world, args, actor) === false) return false;
           await action.act(world, args);
-          if (
-            how.usesTicket === true &&
-            world.trouble.round?.disturbed === true
-          )
-            device.unsure = true;
+          if (how.ticket !== undefined)
+            noteTicket(how.ticket, world, device, actor);
           return reportedSuccess(actor);
         },
       });
@@ -166,6 +187,7 @@ const SIGNING_IN = [
           email: anyOf([...(actor.pendingLink?.emails ?? []), ...world.cast]),
         })
       ),
+    possible: (_world, _args, { pendingLink }) => pendingLink !== null,
     describe: (_world, _args, actor) => ({
       question: actor.pendingLink?.token ?? null,
     }),
@@ -181,6 +203,7 @@ const SIGNING_IN = [
           max: world.store.inbox.all().length,
         }),
       }),
+    possible: ({ store }, { number }) => number <= store.inbox.all().length,
     describe: (world, { number }) => {
       const mail = world.store.inbox.all()[number - 1];
       if (mail === undefined) return {};
@@ -227,7 +250,7 @@ const eraseAccount = defineAction<SignInWorld, [string]>({
 
 const KEEPING = [
   onDevice(linkProvider, clientOf, {
-    usesTicket: true,
+    ticket: 'spent',
     weight: 5,
     enabled: somebodyIsIn,
     sample: (world) => atProvider(world, account(world)),
@@ -237,7 +260,7 @@ const KEEPING = [
     }),
   }),
   onDevice(prepareLink, itself, {
-    usesTicket: true,
+    ticket: 'prepared',
     enabled: somebodyIsIn,
     describe: () => ({}),
   }),
@@ -263,7 +286,7 @@ const KEEPING = [
   }),
   onDevice(stealBearer, ({ to }) => to, {
     enabled: somebodyIsIn,
-    describe: () => ({ kind: 'steal' }),
+    describe: (_world, { from }) => ({ kind: 'steal', from }),
   }),
   eraseAccount,
 ] as const;

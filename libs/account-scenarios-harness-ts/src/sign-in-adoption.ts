@@ -2,7 +2,6 @@ import {
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
 } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
-import { pendingTargetOf } from '@pkgs/auth-root-harness-ts/checks';
 import type { SeenIdentity } from '@pkgs/auth-root-harness-ts/model';
 import type { ActorState, AuthSurface } from '@pkgs/auth-root-harness-ts/types';
 import {
@@ -61,25 +60,45 @@ function adoptMethods({ model }: Adopting, { methods, accounts }: Snapshot) {
   for (const account of accounts) model.users.add(account);
 }
 
-async function questionTokens({
+type Question = {
+  readonly id: string;
+  readonly token_hash: string;
+  readonly target_user_id: string;
+  readonly provider: string;
+  readonly provider_user_id: string;
+  readonly identity: unknown;
+};
+
+async function questionsKept({
   store,
   model,
-}: Adopting): Promise<ReadonlyMap<string, string>> {
-  const rows = await store.sql.query(
-    sql<{ id: string; token_hash: string }>`
-      SELECT id, token_hash FROM idp_pending_links`
-  );
-  const ids = new Map(rows.map((row) => [row.token_hash, row.id]));
+  clients,
+  facts,
+}: Adopting): Promise<ReadonlyMap<string, Question>> {
+  const rows = await store.sql.query(sql<Question>`
+    SELECT id, token_hash, target_user_id, provider, provider_user_id, identity
+    FROM idp_pending_links
+  `);
+  const kept = new Map(rows.map((row) => [row.token_hash, row]));
+  const everAsked = new Set([
+    ...model.pendings.keys(),
+    ...facts.askedAt.keys(),
+    ...[...clients.values()].flatMap(({ last }) =>
+      last?.kind === 'link_required' ? [last.token] : []
+    ),
+  ]);
   return new Map(
-    [...model.pendings.keys()].flatMap((token) => {
-      const id = ids.get(hashOf(token));
-      return id === undefined ? [] : [[id, token] as const];
+    [...everAsked].flatMap((token) => {
+      const question = kept.get(hashOf(token));
+      return question === undefined ? [] : [[token, question] as const];
     })
   );
 }
 
-async function adoptMail(world: Adopting): Promise<void> {
-  const { store, model } = world;
+async function adoptMail(
+  { store, model }: Adopting,
+  kept: ReadonlyMap<string, Question>
+): Promise<void> {
   const rows = await store.sql.query(
     sql<{
       token_hash: string;
@@ -88,7 +107,7 @@ async function adoptMail(world: Adopting): Promise<void> {
     }>`SELECT token_hash, consumed_at, pending_link_id FROM idp_email_links`
   );
   const stored = new Map(rows.map((row) => [row.token_hash, row]));
-  const questions = await questionTokens(world);
+  const questions = new Map([...kept].map(([token, { id }]) => [id, token]));
   for (const { token, email, expiresAt } of store.inbox.all()) {
     const row = stored.get(hashOf(token));
     const known = model.emailLinks.get(token);
@@ -127,20 +146,49 @@ async function adoptMail(world: Adopting): Promise<void> {
   }
 }
 
-async function adoptQuestions(
-  world: Adopting,
-  snapshot: Snapshot
-): Promise<void> {
-  const { model, clients } = world;
+function newcomer({
+  provider,
+  provider_user_id: sub,
+  identity,
+}: Question): SeenIdentity | null {
+  if (!isSignInMethodId(provider)) return null;
+  const stored: unknown =
+    typeof identity === 'string' ? JSON.parse(identity) : identity;
+  const record: Readonly<Record<string, unknown>> =
+    typeof stored === 'object' && stored !== null ? { ...stored } : {};
+  const email = record['email'];
+  return {
+    provider,
+    sub,
+    email: typeof email === 'string' ? email : null,
+    verified: record['emailVerified'] === true,
+    isPrivate: record['isPrivateEmail'] === true,
+  };
+}
+
+function adoptQuestions(
+  { model, clients, facts }: Adopting,
+  snapshot: Snapshot,
+  kept: ReadonlyMap<string, Question>
+): void {
   for (const token of [...model.pendings.keys()])
-    if ((await pendingTargetOf(world, token)) === null)
-      model.pendings.delete(token);
+    if (!kept.has(token)) model.pendings.delete(token);
+  for (const [token, question] of kept) {
+    const identity = newcomer(question);
+    if (identity === null || model.pendings.has(token)) continue;
+    const askedAt = facts.askedAt.get(token) ?? snapshot.atMs;
+    model.pendings.set(token, {
+      targetUserId: question.target_user_id,
+      identity,
+      expiresAtMs: askedAt + AUTH_PENDING_LINK_TTL_MS,
+    });
+  }
   for (const actor of clients.values()) {
     if (actor.last?.kind !== 'link_required') continue;
     const { token } = actor.last;
-    const target = await pendingTargetOf(world, token);
-    if (target === null) continue;
-    const proofs = methodsOf(snapshot, target);
+    const question = kept.get(token);
+    if (question === undefined) continue;
+    const proofs = methodsOf(snapshot, question.target_user_id);
     actor.pendingLink = {
       token,
       providers: proofs
@@ -148,40 +196,7 @@ async function adoptQuestions(
         .filter(isOauthProviderId),
       emails: proofs.flatMap(({ email }) => (email === null ? [] : [email])),
     };
-    if (!model.pendings.has(token)) await adoptQuestion(world, token, target);
   }
-}
-
-async function adoptQuestion(
-  { store, model, session }: Adopting,
-  token: string,
-  targetUserId: string
-): Promise<void> {
-  const [row] = await store.sql.query(sql<{
-    provider: string;
-    provider_user_id: string;
-    identity: unknown;
-  }>`
-    SELECT provider, provider_user_id, identity FROM idp_pending_links
-    WHERE token_hash = ${hashOf(token)}
-  `);
-  if (row === undefined || !isSignInMethodId(row.provider)) return;
-  const stored: unknown =
-    typeof row.identity === 'string' ? JSON.parse(row.identity) : row.identity;
-  const record: Readonly<Record<string, unknown>> =
-    typeof stored === 'object' && stored !== null ? { ...stored } : {};
-  const email = record['email'];
-  model.pendings.set(token, {
-    targetUserId,
-    identity: {
-      provider: row.provider,
-      sub: row.provider_user_id,
-      email: typeof email === 'string' ? email : null,
-      verified: record['emailVerified'] === true,
-      isPrivate: record['isPrivateEmail'] === true,
-    },
-    expiresAtMs: session.ports.clock.now() + AUTH_PENDING_LINK_TTL_MS,
-  });
 }
 
 export async function adoptAll(
@@ -190,6 +205,7 @@ export async function adoptAll(
 ): Promise<void> {
   adoptMethods(world, snapshot);
   adoptSignIns(world, snapshot);
-  await adoptQuestions(world, snapshot);
-  await adoptMail(world);
+  const kept = await questionsKept(world);
+  adoptQuestions(world, snapshot, kept);
+  await adoptMail(world, kept);
 }

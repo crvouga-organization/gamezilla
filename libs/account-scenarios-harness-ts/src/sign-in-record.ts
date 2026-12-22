@@ -42,6 +42,7 @@ export type ActKind =
 export type Act = {
   readonly kind: ActKind;
   readonly device: string | null;
+  readonly from: string | null;
   readonly proves: string | null;
   readonly joins: string | null;
   readonly provider: string | null;
@@ -52,6 +53,7 @@ export type Act = {
 export const NO_ACT: Act = {
   kind: 'other',
   device: null,
+  from: null,
   proves: null,
   joins: null,
   provider: null,

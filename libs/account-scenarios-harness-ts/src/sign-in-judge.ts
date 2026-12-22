@@ -105,20 +105,47 @@ function mayLeave(turn: Turn, method: Method): boolean {
   );
 }
 
+function holdersOf(
+  { acts, after }: Turn,
+  device: string,
+  token: string
+): readonly string[] {
+  return acts.reduce<readonly string[]>(
+    (holders) => {
+      const thief = holders.at(-1);
+      const from = acts.find(
+        ({ act }) => act.kind === 'steal' && act.device === thief
+      )?.act.from;
+      return from === undefined ||
+        from === null ||
+        after.held.get(from) !== token
+        ? holders
+        : [...holders, from];
+    },
+    [device]
+  );
+}
+
+function proved(turn: Turn, device: string, account: string): boolean {
+  return turn.acts.some(({ act }) => {
+    if (act.device !== device) return false;
+    if (act.kind === 'connect' && accountOn(turn.before, device) === account)
+      return true;
+    const key = act.kind === 'separate' ? act.joins : act.proves;
+    return key !== null && owners(turn, key).includes(account);
+  });
+}
+
 const onlyProvenAccountsOpen: Judge = (turn) => {
-  const { before, after, acts } = turn;
+  const { before, after } = turn;
   for (const [device, token] of after.held) {
     const account = token === null ? undefined : after.open.get(token);
     if (token === null || account === undefined || before.open.has(token))
       continue;
-    const proven = acts.some(({ act }) => {
-      if (act.device !== device) return false;
-      if (act.kind === 'connect' && accountOn(before, device) === account)
-        return true;
-      const key = act.kind === 'separate' ? act.joins : act.proves;
-      return key !== null && owners(turn, key).includes(account);
-    });
-    if (!proven) return `${device} got into ${account} without proving it`;
+    if (
+      !holdersOf(turn, device, token).some((one) => proved(turn, one, account))
+    )
+      return `${device} got into ${account} without proving it`;
   }
   return null;
 };
@@ -136,34 +163,37 @@ function matchesVerifiedMethod(turn: Turn, method: Method): boolean {
     );
 }
 
-function startsAccount({ before, after }: Turn, method: Method): boolean {
-  return (
-    !before.accounts.has(method.account) &&
-    methodsOf(after, method.account).length === 1
-  );
+function mayFound({ kind, joins, proves }: Act, { key }: Method): boolean {
+  return proves === key || (kind === 'separate' && joins === key);
 }
 
 function joinedWithProof(turn: Turn, act: Act, method: Method): boolean {
   if (act.proves === method.key)
     return (
-      startsAccount(turn, method) ||
       matchesVerifiedMethod(turn, method) ||
       (act.kind === 'connect' &&
         accountOn(turn.before, act.device) === method.account)
     );
-  if (act.joins !== method.key) return false;
-  if (act.kind === 'separate') return startsAccount(turn, method);
   return (
-    act.proves !== null && owners(turn, act.proves).includes(method.account)
+    act.joins === method.key &&
+    act.kind !== 'separate' &&
+    act.proves !== null &&
+    owners(turn, act.proves).includes(method.account)
   );
 }
 
 const methodsJoinWithProof: Judge = (turn) => {
-  for (const method of turn.after.methods.values()) {
-    const known = turn.before.methods.get(method.key);
-    if (known?.account === method.account) continue;
-    if (!turn.acts.some(({ act }) => joinedWithProof(turn, act, method)))
+  const { before, after, acts } = turn;
+  const founded = new Set(before.accounts);
+  for (const method of after.methods.values()) {
+    if (before.methods.get(method.key)?.account === method.account) continue;
+    if (acts.some(({ act }) => joinedWithProof(turn, act, method))) continue;
+    if (
+      founded.has(method.account) ||
+      !acts.some(({ act }) => mayFound(act, method))
+    )
       return `${method.key} joined ${method.account}`;
+    founded.add(method.account);
   }
   return null;
 };
@@ -448,13 +478,42 @@ export function judge(turn: Turn): void {
   rememberActs(turn);
 }
 
-const HARNESS_CLAIMS: readonly (readonly [string, SignInRule])[] = [
-  ['expected error:provider_failed', 'trouble-fails-plainly'],
-  ['mail left anyway', 'link-reaches-its-mailbox'],
-  ['expected one link in that mailbox', 'link-reaches-its-mailbox'],
+type KnownDifference = readonly [
+  text: string,
+  rule: SignInRule,
+  claim: string | null,
 ];
 
-export function reportPrediction(facts: Facts, violation: string): void {
-  const claim = HARNESS_CLAIMS.find(([text]) => violation.includes(text));
-  report(facts, claim?.[1] ?? 'answers-follow-the-rules', violation);
+const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
+  ['expected error:provider_failed', 'trouble-fails-plainly', null],
+  ['mail left anyway', 'link-reaches-its-mailbox', null],
+  ['expected one link in that mailbox', 'link-reaches-its-mailbox', null],
+  [
+    ', got ',
+    'answers-follow-the-rules',
+    'An undisturbed request gets the answer that the rules give.',
+  ],
+  [
+    ' address ',
+    'answers-follow-the-rules',
+    'A sign-in method shows the email address that its provider gave last.',
+  ],
+  [
+    ' owned by ',
+    'answers-follow-the-rules',
+    'A sign-in method belongs to the account that the rules give it.',
+  ],
+  [
+    ' identity ',
+    'answers-follow-the-rules',
+    'There are exactly the sign-in methods that the rules give.',
+  ],
+];
+
+export function reportPrediction(facts: Facts, difference: string): void {
+  const known = KNOWN_DIFFERENCES.find(([text]) => difference.includes(text));
+  report(facts, known?.[1] ?? 'answers-follow-the-rules', {
+    claim: known?.[2] ?? null,
+    evidence: difference,
+  });
 }
