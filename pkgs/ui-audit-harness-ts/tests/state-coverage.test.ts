@@ -56,6 +56,20 @@ test('an exclusion covers a missing place and is stale once it is drawn', () => 
   expect(coverage(true, exclusions).staleExclusions).toEqual([path]);
 });
 
+test('an exclusion can name one component and leave the rest of its file counted', () => {
+  const reason = 'no screen turns it on';
+  expect(coverage(false, { [`${path}#Screen`]: reason })).toMatchObject({
+    missing: [],
+    excluded: [{ owner: 'Screen' }],
+    staleExclusions: [],
+  });
+  expect(coverage(false, { [`${path}#Other`]: reason })).toMatchObject({
+    missing: [{ owner: 'Screen' }],
+    excluded: [],
+    staleExclusions: [`${path}#Other`],
+  });
+});
+
 const translated = `import { Hint } from '@pkgs/ui-semantic-client-ts/semantic-state';
 export function Screen() {
   return ready() ? <Trans>Go <b><Hint>now</Hint></b></Trans> : <p>{() => <Hint />}</p>;

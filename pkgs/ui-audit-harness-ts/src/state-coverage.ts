@@ -33,6 +33,10 @@ function positionsOf({ translation, ...site }: RenderSite): readonly string[] {
     : [at(site)];
 }
 
+function ownerKey(site: RenderSite): string {
+  return `${site.path}#${site.owner}`;
+}
+
 export function stateCoverage(input: {
   readonly root: string;
   readonly sites: readonly RenderSite[];
@@ -66,14 +70,18 @@ export function stateCoverage(input: {
       ...site,
       loaded: positionsOf(site).some((key) => loaded.has(key)),
     }));
-  const open = new Set(uncataloged.map((site) => site.path));
+  const reasonFor = (site: RenderSite) =>
+    input.exclusions[ownerKey(site)] ?? input.exclusions[site.path];
+  const open = new Set(
+    uncataloged.flatMap((site) => [site.path, ownerKey(site)])
+  );
   return {
     sites: input.sites.length,
     drawn: input.sites.length - uncataloged.length,
-    missing: uncataloged.filter((site) => !input.exclusions[site.path]),
-    excluded: uncataloged.filter((site) => input.exclusions[site.path]),
+    missing: uncataloged.filter((site) => !reasonFor(site)),
+    excluded: uncataloged.filter((site) => reasonFor(site)),
     staleExclusions: Object.keys(input.exclusions).filter(
-      (path) => !open.has(path)
+      (key) => !open.has(key)
     ),
   };
 }
