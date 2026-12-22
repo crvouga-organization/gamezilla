@@ -44,14 +44,15 @@ const INPUTS: readonly SystemInvariant<RaceWorld>[] = [
   {
     ...STEP,
     id: 'live-games.input-takes-effect-once',
-    contract: 'Every input counts once, in the order the player made it.',
+    contract:
+      'What a device sent for its player counts at most once, in the order it was sent, and never again after the room came back.',
     domain: 'gameplay',
     guarantee: 'transaction',
     scope: 'every input in every race a device was shown',
     severity: 'high',
-    evidence: 'the input that counted again',
+    evidence: 'the input that counted without being sent once more',
     basis: 'specs/games/game-session-connection.feature',
-    ...keepsRule('inputs-count-once', 'an input counted twice'),
+    ...keepsRule('inputs-count-once', 'an input counted twice or out of turn'),
   },
 ];
 

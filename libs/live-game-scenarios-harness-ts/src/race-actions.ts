@@ -54,21 +54,24 @@ type Forgery = {
 };
 type ForgedInput = Forgery & { readonly value: number };
 
-function usedNumber(
-  { state }: SimulationSnapshotPayload,
-  side: RaceSide
-): number {
-  const numbers = (decode(state)?.inputs ?? []).map((input) => {
-    const [, player, sequence] = input.split(':');
-    return player === side ? Number(sequence) : 0;
-  });
-  return Math.max(0, ...numbers);
+function runOf(epoch: string): string {
+  return epoch.slice(0, epoch.lastIndexOf(':'));
 }
 
-function forgeriesBy(
-  { race, kit, record }: RaceWorld,
-  by: string
-): readonly Forgery[] {
+function usedNumber(
+  { record }: RaceWorld,
+  { epoch, state }: SimulationSnapshotPayload,
+  side: RaceSide
+): number {
+  const race = decode(state);
+  const latest = race === null ? undefined : record.counted(side, race).at(-1);
+  return latest !== undefined && runOf(latest.epoch) === runOf(epoch)
+    ? latest.sequence
+    : 0;
+}
+
+function forgeriesBy(world: RaceWorld, by: string): readonly Forgery[] {
+  const { race, kit, record } = world;
   const state = kit.clients.get(by)?.snapshot();
   const snapshot = race.snapshots.get(by);
   if (state === undefined || snapshot === undefined) return [];
@@ -78,7 +81,7 @@ function forgeriesBy(
   > = {
     'another side': (side) => RACE_PLAYERS[side] !== by,
     'used sequence': (side) =>
-      RACE_PLAYERS[side] === by && usedNumber(snapshot, side) > 0,
+      RACE_PLAYERS[side] === by && usedNumber(world, snapshot, side) > 0,
     'earlier epoch': (side) =>
       RACE_PLAYERS[side] === by && record.earlierEpochs(by).length > 0,
   };
@@ -116,7 +119,7 @@ const forgeInput = defineAction<RaceWorld, [ForgedInput]>({
       'a snapshot to forge from'
     );
     const { epoch, tick } = snapshot;
-    const used = usedNumber(snapshot, side);
+    const used = usedNumber(world, snapshot, side);
     submitRaceInput(world, by, {
       side,
       value,

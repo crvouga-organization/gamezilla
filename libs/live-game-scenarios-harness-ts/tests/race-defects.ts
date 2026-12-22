@@ -88,7 +88,7 @@ const { codec } = present(
 
 function sendingAnother(
   module: RaceRoomModule,
-  change: (race: RaceState) => RaceState
+  change: (race: RaceState, epoch: string) => RaceState
 ): RaceRoomModule {
   return withPorts(module, ({ broadcast }) => ({
     broadcast: (payload, audience) => {
@@ -100,12 +100,27 @@ function sendingAnother(
       broadcast(
         SimulationStateChanged({
           ...payload.payload,
-          state: codec.encode(change(race)),
+          state: codec.encode(change(race, payload.payload.epoch)),
         }),
         audience
       );
     },
   }));
+}
+
+function repeatsAfterARestart(module: RaceRoomModule): RaceRoomModule {
+  const starts = new Map<string, number>();
+  return sendingAnother(module, (race, epoch) => {
+    const [game, start] = epoch.split(':');
+    const run = `${String(game)}:${String(start)}`;
+    const known = starts.get(run) ?? race.inputs.length;
+    starts.set(run, known);
+    const earlier = race.inputs.slice(0, known);
+    return {
+      ...race,
+      inputs: [...earlier, ...earlier.slice(-1), ...race.inputs.slice(known)],
+    };
+  });
 }
 
 const RACE_THAT_SLIPS_BACK = defineRace({
@@ -181,6 +196,11 @@ const FAULTY_RACES: readonly FaultyRace[] = [
           inputs: [...race.inputs, ...race.inputs.slice(-1)],
         })),
     },
+  },
+  {
+    name: 'counts the latest input again when the room comes back',
+    breaks: 'live-games.input-takes-effect-once',
+    parts: { module: repeatsAfterARestart },
   },
   {
     name: 'only says it stored the race',

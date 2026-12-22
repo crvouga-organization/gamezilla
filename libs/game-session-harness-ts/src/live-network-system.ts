@@ -11,6 +11,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Message } from '@pkgs/message-shared-ts/message';
 import type { OpenRoomHarnessArgs } from '@pkgs/room-root-harness-ts/api';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
@@ -39,7 +40,27 @@ export type LiveNetworkOptions = {
     snapshot: SimulationSnapshotPayload
   ) => void;
   readonly shown?: (identity: string, view: RaceView) => void;
+  readonly sent?: (identity: string, message: Message) => void;
 };
+
+type DeviceRoom = ReturnType<typeof simulationDeviceRoom>;
+
+function overheard(
+  room: DeviceRoom,
+  heard: (message: Message) => void
+): DeviceRoom {
+  return {
+    ...room,
+    live: {
+      ...room.live,
+      send: (message) => {
+        const id = room.live.send(message);
+        if (id !== null) heard(message);
+        return id;
+      },
+    },
+  };
+}
 
 function networkObservations() {
   return {
@@ -109,7 +130,9 @@ export async function createNetworkSurface(
       'the room of a viewer'
     );
     const connection = connectRoomSimulation({
-      room: simulationDeviceRoom(room, identity),
+      room: overheard(simulationDeviceRoom(room, identity), (message) =>
+        options.sent?.(identity, message)
+      ),
       game: present(
         GameSessionsAttr.from(room.state.read()).current,
         'GameSessionsAttr.from(room.state.read()).current'

@@ -3,6 +3,7 @@ import type { RaceState } from '@libs/game-session-harness-ts/network-race';
 import { decode } from '@libs/game-session-harness-ts/network-race';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
+import type { SimulationInputPayload } from '@libs/game-simulation-shared-ts/simulation-messages';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 
 export const RACE_PLAYERS = { white: 'alice', black: 'bob' } as const;
@@ -23,11 +24,18 @@ export type RaceRule =
 
 type ConfirmedRace = { readonly tick: number; readonly state: string };
 type Report = (rule: RaceRule, evidence: string) => void;
-type Chosen = Readonly<Record<RaceSide, Set<string>>>;
+type Steering = {
+  readonly chosen: Readonly<Record<RaceSide, Set<string>>>;
+  readonly sent: Readonly<Record<RaceSide, SimulationInputPayload[]>>;
+};
 
 type ConfirmedRecord = {
   readonly confirmed: (viewer: string, race: ConfirmedRace) => void;
   readonly furthest: () => RaceState | null;
+  readonly counted: (
+    side: RaceSide,
+    race: RaceState
+  ) => readonly SimulationInputPayload[];
 };
 type ScreenRecord = {
   readonly shown: (
@@ -57,20 +65,49 @@ export type RaceRecord = ConfirmedRecord &
       act: () => boolean
     ) => void;
     readonly latestChoice: (side: RaceSide) => number | null;
+    readonly steered: (person: string, input: SimulationInputPayload) => void;
     readonly brokenBy: (rule: RaceRule) => string | null;
   };
 
-function repeatedInput({ inputs }: RaceState): string | null {
-  const latest: Record<string, number> = {};
+function followSent(
+  { inputs }: RaceState,
+  side: RaceSide,
+  { chosen, sent }: Steering
+): {
+  readonly counted: readonly SimulationInputPayload[];
+  readonly unexplained: string | null;
+} {
+  const counted: SimulationInputPayload[] = [];
+  let next = 0;
   for (const input of inputs) {
-    const [, side = '', sequence] = input.split(':');
-    if (Number(sequence) <= (latest[side] ?? 0)) return input;
-    latest[side] = Number(sequence);
+    const [tick, player, sequence, value = ''] = input.split(':');
+    if (player !== side || !chosen[side].has(value)) continue;
+    const at = sent[side].findIndex(
+      (message, index) =>
+        index >= next &&
+        message.tick <= Number(tick) &&
+        message.sequence === Number(sequence) &&
+        String(message.value) === value
+    );
+    const message = sent[side][at];
+    if (message === undefined) return { counted, unexplained: input };
+    counted.push(message);
+    next = at + 1;
   }
-  return null;
+  return { counted, unexplained: null };
 }
 
-function foreignInput({ inputs }: RaceState, chosen: Chosen): string | null {
+function repeatedInput(race: RaceState, steering: Steering): string | null {
+  const [white, black] = RACE_SIDES.map(
+    (side) => followSent(race, side, steering).unexplained
+  );
+  return white ?? black ?? null;
+}
+
+function foreignInput(
+  { inputs }: RaceState,
+  { chosen }: Steering
+): string | null {
   return (
     inputs.find((input) => {
       const [, side, , value = ''] = input.split(':');
@@ -99,10 +136,11 @@ function inOneRace(known: Judged, next: Judged): boolean {
     : continues(known, next);
 }
 
-function recordConfirmed(report: Report, chosen: Chosen): ConfirmedRecord {
+function recordConfirmed(report: Report, steering: Steering): ConfirmedRecord {
   const furthest: { race: Judged | null } = { race: null };
   return {
     furthest: () => furthest.race?.race ?? null,
+    counted: (side, race) => followSent(race, side, steering).counted,
     confirmed: (viewer, { tick, state }) => {
       const known = furthest.race;
       if (known?.tick === tick && known.state === state) return;
@@ -111,9 +149,9 @@ function recordConfirmed(report: Report, chosen: Chosen): ConfirmedRecord {
         report('confirmed-is-kept', `${viewer} was shown ${state}`);
         return;
       }
-      const repeated = repeatedInput(race);
+      const repeated = repeatedInput(race, steering);
       if (repeated !== null) report('inputs-count-once', repeated);
-      const foreign = foreignInput(race, chosen);
+      const foreign = foreignInput(race, steering);
       if (foreign !== null) report('only-chosen-inputs', foreign);
       const next = { tick, state, race };
       if (known === null || tick >= known.tick) furthest.race = next;
@@ -232,13 +270,14 @@ function recordResults(report: Report): ResultRecord {
 
 export function createRaceRecord(): RaceRecord {
   const broken = new Map<RaceRule, string>();
-  const chosen: Chosen = { white: new Set(), black: new Set() };
+  const chosen = { white: new Set<string>(), black: new Set<string>() };
+  const sent: Steering['sent'] = { white: [], black: [] };
   const latest = new Map<RaceSide, number>();
   const report: Report = (rule, evidence) => {
     if (!broken.has(rule)) broken.set(rule, evidence);
   };
   return {
-    ...recordConfirmed(report, chosen),
+    ...recordConfirmed(report, { chosen, sent }),
     ...recordScreens(report),
     ...recordResults(report),
     ...recordTraffic(report),
@@ -250,6 +289,11 @@ export function createRaceRecord(): RaceRecord {
       if (!taken && !known) chosen[side].delete(String(value));
     },
     latestChoice: (side) => latest.get(side) ?? null,
+    steered: (person, input) => {
+      for (const side of RACE_SIDES)
+        if (input.playerId === side && RACE_PLAYERS[side] === person)
+          sent[side].push(input);
+    },
     brokenBy: (rule) => broken.get(rule) ?? null,
   };
 }
