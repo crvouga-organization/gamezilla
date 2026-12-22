@@ -104,9 +104,11 @@ function materializedRow(row: StoredRow): SummaryRow {
     provider: row.provider,
     status: row.status,
     price_key: row.price_key,
+    currency: row.currency,
     current_period_end: row.current_period_end,
     cancel_at_period_end: flag(row.cancel_at_period_end),
     credit_cents: credit(row.credit_cents),
+    disputed_at: row.disputed_at,
     confirmed_at: timestamp(row.confirmed_at),
   };
 }
@@ -117,6 +119,7 @@ function providerRow(live: LiveMembership): SummaryRow {
     provider: change.provider,
     status: change.membership.status,
     price_key: change.offerPriceKey,
+    currency: change.currency ?? null,
     current_period_end:
       change.membership.periodEndMs === null
         ? null
