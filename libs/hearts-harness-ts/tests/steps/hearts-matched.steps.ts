@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { givenMatchedStanding } from '@libs/game-matchmaking-harness-ts/matched-game-fixtures';
 import {
   computerHolds,
   everyoneHoldsTheirSeat,
@@ -22,6 +23,11 @@ import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { heartsGameShared } from '@libs/hearts-shared-ts/hearts-game';
+import {
+  decodeHearts,
+  encodeHearts,
+  HEARTS_SIDES,
+} from '@libs/hearts-shared-ts/hearts-position';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 
@@ -29,6 +35,9 @@ const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 const LEFT = 'hearts-matched:left';
 const SECOND_MS = 1_000;
 const CARDS_IN_A_DEAL = 52;
+const LAST_DEAL = 13;
+const NEAR_THE_END = 99;
+const FAR_AHEAD = 15;
 
 type Person = (typeof PEOPLE)[number];
 type MatchedGame = Awaited<ReturnType<typeof matchedGameOf>>;
@@ -98,6 +107,21 @@ async function standInPlays(w: HarnessWorld): Promise<MatchedGame> {
   return game;
 }
 
+async function reachLastDeal(w: HarnessWorld): Promise<void> {
+  const game = await matchedGameOf(w);
+  const left = seatOf(game, await ownerOf(w, personWhoLeft(w)));
+  const ahead = HEARTS_SIDES.find((side) => side !== left);
+  const fen = encodeHearts({
+    ...present(decodeHearts(game.fen), 'the Hearts position'),
+    deal: LAST_DEAL,
+    scores: HEARTS_SIDES.map((side) =>
+      side === ahead ? FAR_AHEAD : NEAR_THE_END
+    ),
+  });
+  await w.s.apply(givenMatchedStanding, 'alice', { gameId: game.id, fen });
+  await groupBoards(w, PEOPLE, (next) => next.fen === fen);
+}
+
 Given('Alice, Bob, Carol and Dave have a matched game of Hearts', async (w) => {
   await groupMatchedGame(w, {
     people: async (world, people) => {
@@ -158,6 +182,7 @@ When('a player resigns the matched game', async (w) => {
 });
 When('the other three play the Hearts game to its end', async (w) => {
   const left = await ownerOf(w, personWhoLeft(w));
+  await reachLastDeal(w);
   for (let card = 0; card < CARDS_IN_A_DEAL; card += 1) {
     const game = await matchedGameOf(w);
     if (game.outcome !== 'ongoing') return;
