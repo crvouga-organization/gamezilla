@@ -54,16 +54,16 @@ function AcceptRematchButton(props: {
           fallback={
             <Trans>
               Accept
-              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
-              rematch
+              <Supplement purpose="description">
+                {' '}
+                the multiplayer rematch
+              </Supplement>
             </Trans>
           }
         >
           {(votes) => (
             <Trans>
-              Accept
-              <Supplement purpose="description"> the multiplayer</Supplement>{' '}
-              rematch ({votes().agreed}/{votes().total})
+              Accept the multiplayer rematch ({votes().agreed}/{votes().total})
             </Trans>
           )}
         </Show>

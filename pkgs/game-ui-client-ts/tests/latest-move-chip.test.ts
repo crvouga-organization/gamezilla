@@ -60,4 +60,11 @@ test('the result command bar reserves the rematch slot before board tools with m
   expect(bar).toMatch(
     /:global\(\[data-phase\]\)\s*>\s*:global\(\s*\.btn:not\(\[data-kind="board-tool"\]\):not\(\[data-bar-overflow="true"\]\)\s*\) \{[^}]*order: -1;[^}]*flex: 1 1 0;/
   );
+  expect(bar).toMatch(/& \.primary :global\(\.btn\) \{\s*min-height: 3\.5rem;/);
+});
+
+test('a compact turn-layout move strip stays single-row and horizontally scrollable', () => {
+  expect(moves).toMatch(
+    /\[data-game-slot="history"\]\s*\.list\[data-layout="turn"\] \{[\s\S]*?overflow: auto hidden;[\s\S]*?flex-wrap: nowrap;/
+  );
 });
