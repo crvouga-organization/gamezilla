@@ -95,7 +95,45 @@ function createRelaxations(content: HTMLElement) {
   };
 }
 
-function fitContents(box: HTMLElement, content: HTMLElement) {
+function pendingRoomUpdate(
+  box: HTMLElement,
+  roomLimit?: Accessor<number | undefined>
+): boolean {
+  if (roomLimit === undefined) return false;
+  const pending = roomLimit();
+  if (pending === undefined) return false;
+  const stage = box.closest<HTMLElement>('[data-game-board-stage]');
+  if (stage === null) return false;
+  return stage.style.getPropertyValue('--game-board-room') !== `${pending}px`;
+}
+
+function pendingWorkspaceRoom(content: HTMLElement, height: number): boolean {
+  const workspace = content.querySelector<HTMLElement>(
+    '[data-word-tile-workspace][data-fill="true"]'
+  );
+  if (workspace === null) return false;
+  const room = Number.parseFloat(
+    workspace.style.getPropertyValue('--word-tile-room')
+  );
+  return Number.isFinite(room) && room > height;
+}
+
+function pendingCompositeRoom(
+  box: HTMLElement,
+  content: HTMLElement,
+  height: number,
+  roomLimit?: Accessor<number | undefined>
+): boolean {
+  return (
+    pendingRoomUpdate(box, roomLimit) || pendingWorkspaceRoom(content, height)
+  );
+}
+
+function fitContents(
+  box: HTMLElement,
+  content: HTMLElement,
+  roomLimit?: Accessor<number | undefined>
+) {
   let width = 0;
   let height = 0;
   let scale = 1;
@@ -132,6 +170,8 @@ function fitContents(box: HTMLElement, content: HTMLElement) {
       relaxations.forget();
       if (wasZoomed) return undefined;
     }
+    if (scale === 1 && pendingCompositeRoom(box, content, height, roomLimit))
+      return scale;
     if (box.scrollHeight <= height && box.scrollWidth <= width) {
       relax();
       return scale;
@@ -223,16 +263,20 @@ function observeCompositeChanges(
   };
 }
 
-export function createCompositeFit(region: ElementRef, board: ElementRef) {
+export function createCompositeFit(
+  region: ElementRef,
+  board: ElementRef,
+  roomLimit?: Accessor<number | undefined>
+) {
   createEffect(
     () => [region(), board()] as const,
     ([box, content]) => {
       const view = box?.ownerDocument.defaultView;
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
-      const read = fitContents(box, content);
+      const read = fitContents(box, content, roomLimit);
       const stop = settleBeforePaint(view, read);
-      const observer = createFitObserver(view, read);
+      const observer = createFitObserver(view, read, { after: true });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
       const stopChanges = observeCompositeChanges(
@@ -241,10 +285,16 @@ export function createCompositeFit(region: ElementRef, board: ElementRef) {
         observer,
         read
       );
+      const onResize = (event: Event): void => {
+        if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
+        else read();
+      };
+      view.addEventListener('resize', onResize);
       return () => {
         stop();
         stopChanges();
         observer?.disconnect();
+        view.removeEventListener('resize', onResize);
       };
     }
   );

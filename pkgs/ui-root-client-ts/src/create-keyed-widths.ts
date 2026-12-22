@@ -15,15 +15,23 @@ export type KeyedWidths = {
   width: (key: string) => number | undefined;
 };
 
+function entryInlineWidth(el: Element, entry?: ResizeObserverEntry): number {
+  const border = entry?.borderBoxSize[0]?.inlineSize;
+  if (border !== undefined && border > 0) return border;
+  const content = entry?.contentRect.width;
+  if (content !== undefined && content > 0) return content;
+  return el.getBoundingClientRect().width;
+}
+
 export function createKeyedWidths(): KeyedWidths {
   const [widths, setWidths] = createSignal<ReadonlyMap<string, number>>(
     new Map()
   );
   const keys = new Map<Element, string>();
-  const record = (el: Element): void => {
+  const record = (el: Element, entry?: ResizeObserverEntry): void => {
     const key = keys.get(el);
     if (key === undefined) return;
-    const next = Math.ceil(el.getBoundingClientRect().width);
+    const next = Math.ceil(entryInlineWidth(el, entry));
     if (next <= 0) return;
     setWidths((prev) => {
       if (prev.get(key) === next) return prev;
@@ -44,7 +52,7 @@ export function createKeyedWidths(): KeyedWidths {
         const view = el.ownerDocument.defaultView;
         if (observer === undefined && view !== null) {
           observer = createFrameResizeObserver(view, (entries) => {
-            for (const entry of entries) record(entry.target);
+            for (const entry of entries) record(entry.target, entry);
           });
         }
         observer?.observe(el);
@@ -68,8 +76,8 @@ export function createElementWidth(
   const [width, setWidth] = createSignal(0);
   createEffect(el, (node) => {
     if (node === null) return undefined;
-    const apply = (): void => {
-      setWidth(Math.floor(node.getBoundingClientRect().width));
+    const apply = (entry?: ResizeObserverEntry): void => {
+      setWidth(Math.floor(entryInlineWidth(node, entry)));
     };
     apply();
     return observeElementResize(node, apply);
