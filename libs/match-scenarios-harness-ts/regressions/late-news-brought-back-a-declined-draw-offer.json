@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-brought-back-a-declined-draw-offer",
+  "summary": "News of a live matched game reached its room late and brought back a draw offer that had been declined. When the other person offered a draw a moment later, the game ended as a draw that nobody had agreed to.",
+  "invariant": "matched-game.old-news-changes-nothing",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e78f3f5351377ce9",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [4000]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "declineMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["bob-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

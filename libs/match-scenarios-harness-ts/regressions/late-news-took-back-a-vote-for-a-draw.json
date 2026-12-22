@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-took-back-a-vote-for-a-draw",
+  "summary": "News of a live matched game for four people reached its room late and took back the agreement of one of them to a draw. The game went on although everybody had agreed.",
+  "invariant": "matched-game.old-news-changes-nothing",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "5853d59da5caa992",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["light-cycles-4/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [4000]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["dan-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
