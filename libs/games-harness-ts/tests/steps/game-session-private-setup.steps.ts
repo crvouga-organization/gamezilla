@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import {
   arrangeGameSessionPrivateSetup,
   gameSessionPrivateSetupShown,
 } from '@libs/game-session-harness-ts/game-session-private-setup';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-session-screen';
 import { gameSessionSetupReadySides } from '@libs/game-session-shared-ts/game-session-state';
 import { restoreNetwork } from '@libs/harness-ts/actions';

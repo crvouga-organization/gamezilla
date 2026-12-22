@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { openGameHistory } from '@libs/game-session-harness-ts/game-history-actions';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import { establishGameSession } from '@libs/game-session-harness-ts/game-session-lineup';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
 import { letTimePass } from '@libs/harness-ts/actions';
 import { actorPage } from '@libs/harness-ts/actor-page';

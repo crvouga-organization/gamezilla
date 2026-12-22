@@ -5,8 +5,10 @@ import {
   openGameChoice,
   pickGame,
 } from '@libs/game-session-harness-ts/game-navigation';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
+import {
+  agreeToRematch,
+  operateGameSession,
+} from '@libs/game-session-harness-ts/game-session-controls';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import {

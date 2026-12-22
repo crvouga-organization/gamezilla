@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
 } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import {
   attemptGameSession,
   configureGameSessionChoice,

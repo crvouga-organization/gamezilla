@@ -5,10 +5,10 @@ import {
   ownerOf,
 } from '@libs/game-matchmaking-harness-ts/matched-game-world';
 import { returnToGameIfOffered } from '@libs/game-matchmaking-harness-ts/return-to-game';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import { leaveGameSessionSpace } from '@libs/game-session-harness-ts/game-session-departure';
 import { makeGameSessionMove } from '@libs/game-session-harness-ts/game-session-moves';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-rematch-agreement';
 import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
 import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import {
