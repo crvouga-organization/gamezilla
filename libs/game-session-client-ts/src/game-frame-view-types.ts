@@ -8,7 +8,10 @@ import type {
   GameSeatStat,
   Participant,
 } from '@pkgs/game-ui-client-ts/participants';
-import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
+import type {
+  GameOptionGroup,
+  GameOutlineStep,
+} from '@pkgs/turn-game-shared-ts/game-frame';
 import type {
   BotDifficulty,
   GameSide,
@@ -241,4 +244,5 @@ export type FrameRecord = {
   readonly displayedPly: number;
   readonly error: string;
   readonly history: boolean;
+  readonly outline?: readonly GameOutlineStep[] | undefined;
 };

@@ -9,6 +9,8 @@ export const STATE_EXCLUSIONS: StateExclusions = {
     'Only delays a page while a browser starts cold.',
   'libs/battleship-client-ts/src/battleship-board.tsx#BattleshipPreviewWaters':
     'No screen turns the lobby picture on; its regression test draws it.',
+  'libs/game-session-client-ts/src/game-frame-moves-view.tsx#RecordOutline':
+    'No game lists its steps ahead today; its regression test draws it.',
   'libs/game-session-client-ts/src/game-session-test.tsx':
     'A probe for tests, which people never see.',
   'libs/profile-client-ts/src/profile-edit.tsx':

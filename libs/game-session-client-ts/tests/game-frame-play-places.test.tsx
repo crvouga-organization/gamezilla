@@ -239,6 +239,24 @@ function thePlacePart5(): void {
     );
     expect(shown('game-session-all-moves')).toBe(false);
   });
+
+  // regression: hearts-record-card-only-a-sentence
+  test('before the first move a game with steps ahead lists them, the one open now marked', () => {
+    mountFrame(() =>
+      frameProps({
+        record: record([], {
+          outline: [
+            { label: 'Deal 1', detail: 'Pass left', current: true },
+            { label: 'Deal 2', detail: 'Pass right', current: false },
+          ],
+        }),
+      })
+    );
+    const outline = screen.getByTestId('game-session-record-outline');
+    expect(outline.textContent).toContain('Deal 1');
+    expect(outline.textContent).toContain('Pass right');
+    expect(outline.textContent?.match(/Now/g)).toHaveLength(1);
+  });
 }
 
 function thePlacePart6(): void {
