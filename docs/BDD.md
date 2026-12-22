@@ -30,7 +30,7 @@ The linked glossary owns the local meanings. Its `from` entries identify the voc
 |[Puzzles](../specs/puzzles/ubiquitous-language.yml)|puzzle, author, draft|billing, chess, games, profile, runtime, spaces|
 |[Quoridor](../specs/quoridor/ubiquitous-language.yml)|Quoridor, Classic Quoridor, Four-Player King of the Hill|games, puzzles, runtime, spaces|
 |[Room](../specs/room/ubiquitous-language.yml)|room, everyone, present|kernel|
-|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, developer-tools, friends, games, profile, puzzles, sokoban, spaces|
+|[App](../specs/runtime/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, games, profile, puzzles, sokoban, spaces|
 |[Sokoban](../specs/sokoban/ubiquitous-language.yml)|Sokoban, board, board size|profile, puzzles|
 |[Spaces](../specs/spaces/ubiquitous-language.yml)|space, controlling device, Use this device|billing, chess, friends, games, kernel, profile, runtime|
 |[Sync engine](../specs/sync-engine/ubiquitous-language.yml)|note, title, body|kernel|
