@@ -8,6 +8,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { FIRST_DAILY_DAY } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { DETOUR, dailyWorld, envAt, PERFECT, time } from './daily-world';
+import { rowsOf } from './query-rows';
 
 const { db, solve, results } = dailyWorld();
 
@@ -111,7 +112,7 @@ test('everyone reads only their own results, newest day first', async () => {
     actor: 'bob',
   });
   const read = await puzzleDailyResultsOwned.run(
-    { db: db(), env: envAt(start) },
+    { db: { query: rowsOf(db()) }, env: envAt(start) },
     {}
   );
   expect(
