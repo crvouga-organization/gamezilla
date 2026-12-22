@@ -4,6 +4,7 @@ import {
   type AppStoryProps,
 } from '@libs/app-root-client-ts/app-story.example';
 import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
+import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
 import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
 import { NOTIFICATIONS_CLIENT } from '@libs/notifications-client-ts/sub-client';
 import { NOTIFICATIONS_SUB } from '@libs/notifications-shared-ts/sub';
@@ -37,6 +38,7 @@ import { FRIENDS_CLIENT } from './sub-client';
 
 const FRIENDS_APP = composeSubs([
   AUTH_SUB,
+  BILLING_SUB,
   PROFILE_SUB,
   CLIENT_CONFIG_SUB,
   SPACES_SUB,
@@ -62,6 +64,24 @@ const FRIENDS = [
   seedSpace(ROBINS_SPACE),
 ];
 
+const FRIENDS_TAB = {
+  restricted: false,
+  total: 3,
+  friends: [
+    { person: JORDAN, space: GAME_NIGHT },
+    { person: MORGAN, space: GAME_NIGHT },
+    { person: ROBIN, space: ROBINS_SPACE },
+  ].map(({ person, space }) => ({
+    userId: person.id,
+    username: person.username,
+    avatarConfig: null,
+    isMutual: false,
+    relation: 'friend',
+    liveSpaceId: space.id,
+    liveSpaceTitle: space.title,
+  })),
+};
+
 export function friendsApp(
   shown: Partial<Pick<AppStoryProps, 'path' | 'synced'>> = {}
 ): () => JSX.Element {
@@ -73,6 +93,8 @@ export function friendsApp(
       synced={shown.synced ?? FRIENDS}
       answers={{
         onlineSpaceHosts: { spaceIds: [GAME_NIGHT.id, ROBINS_SPACE.id] },
+        userActivityFeed: { restricted: false, items: [] },
+        userFriendsList: FRIENDS_TAB,
       }}
     />
   );

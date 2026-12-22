@@ -1,7 +1,9 @@
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { friendsApp } from './friends-app-story.example';
 import { ProfileFriendsPlaying } from './profile-friends-playing';
+
+const LOADED = { timeout: 15_000 };
 
 const meta = {
   id: 'screens-app-profile-friends-playing',
@@ -17,9 +19,11 @@ type Story = StoryObj<typeof meta>;
 export const TwoRooms: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const shown = await canvas.findByText('Friday game night', undefined, {
-      timeout: 15_000,
-    });
-    await expect(shown).toBeVisible();
+    const friends = await canvas.findByRole('tab', { name: 'Friends' }, LOADED);
+    await userEvent.click(friends);
+    await waitFor(
+      () => expect(canvas.getByText('Friday game night')).toBeVisible(),
+      LOADED
+    );
   },
 };

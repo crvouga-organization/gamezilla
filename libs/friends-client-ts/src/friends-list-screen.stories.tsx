@@ -8,10 +8,12 @@ import {
   JORDAN,
   seedPeople,
 } from '@libs/spaces-client-ts/example-people.example';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { friendsApp } from './friends-app-story.example';
 import { FriendsListScreen } from './friends-list-screen';
+
+const LOADED = { timeout: 15_000 };
 
 const meta = {
   id: 'screens-app-friends',
@@ -27,14 +29,10 @@ type Story = StoryObj<typeof meta>;
 export const SomeFriendsPlaying: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const shown = await canvas.findByText(
-      'Hosting Friday game night',
-      undefined,
-      {
-        timeout: 15_000,
-      }
+    await waitFor(
+      () => expect(canvas.getByText('Hosting Friday game night')).toBeVisible(),
+      LOADED
     );
-    await expect(shown).toBeVisible();
   },
 };
 
@@ -44,4 +42,11 @@ export const OnlySentRequests: Story = {
     friendsApp({
       synced: [seedPeople, seedFriends(JORDAN), seedRequest(AVERY, CASEY)],
     })(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(
+      () => expect(canvas.getByText('@jordan_plays')).toBeVisible(),
+      LOADED
+    );
+  },
 };

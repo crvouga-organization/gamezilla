@@ -4,6 +4,7 @@ import {
   type AppStoryProps,
 } from '@libs/app-root-client-ts/app-story.example';
 import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
+import { BILLING_SUB } from '@libs/billing-shared-ts/sub';
 import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
 import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
@@ -18,6 +19,7 @@ import { createSpacesClient } from './sub-client';
 
 const SPACES_APP = composeSubs([
   AUTH_SUB,
+  BILLING_SUB,
   PROFILE_SUB,
   CLIENT_CONFIG_SUB,
   SPACES_SUB,

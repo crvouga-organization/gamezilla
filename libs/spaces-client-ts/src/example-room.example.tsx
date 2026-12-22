@@ -24,6 +24,7 @@ import {
   WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import { AVERY } from './example-people.example';
 import type { ExampleSpace } from './example-spaces.example';
 import type { CreateRoomTransport } from './room-transport-factory';
 
@@ -77,10 +78,12 @@ type RoomLog = ReturnType<typeof createRoomLog>;
 
 function createRoomPeers(space: ExampleSpace) {
   const peers = new Map<string, RoomAttachment>();
-  const members = [space.host, ...space.guests].map((member) => ({
-    id: member.id,
-    clientId: `${member.username}-phone`,
-  }));
+  const others = [space.host, ...space.guests]
+    .filter((member) => member.id !== AVERY.id)
+    .map((member) => ({
+      id: member.id,
+      clientId: `${member.username}-phone`,
+    }));
   return {
     peers,
     broadcast(frame: ServerToClientWire): void {
@@ -89,7 +92,7 @@ function createRoomPeers(space: ExampleSpace) {
     roster(): readonly RoomActor[] {
       const connected = [...peers.values()].map(({ actor }) => actor);
       const here = new Set(connected.map(({ id }) => id));
-      return [...connected, ...members.filter(({ id }) => !here.has(id))];
+      return [...connected, ...others.filter(({ id }) => !here.has(id))];
     },
   };
 }

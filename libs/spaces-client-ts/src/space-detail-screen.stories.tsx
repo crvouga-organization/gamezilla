@@ -1,5 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { seedFriends } from './example-friendships.example';
 import { AVERY, JORDAN, MORGAN, seedPeople } from './example-people.example';
@@ -57,6 +57,15 @@ export const HostPicksAGame: Story = {
 /** The space keeps its own frame while its room is still being reached. */
 export const OpeningTheRoom: Story = {
   render: () => inSpace(JOINED, false)(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const shown = await canvas.findByTestId(
+      Handles.spaceLoading,
+      undefined,
+      LOADED
+    );
+    await expect(shown).toBeVisible();
+  },
 };
 
 /** The host opens Settings to rename, share or end the space. */
@@ -69,6 +78,9 @@ export const Settings: Story = {
       LOADED
     );
     await userEvent.click(target);
+    const sheet = within(document.body);
+    const shown = await sheet.findByRole('dialog', undefined, LOADED);
+    await waitFor(() => expect(shown).toBeVisible());
   },
 };
 
@@ -82,5 +94,8 @@ export const People: Story = {
       LOADED
     );
     await userEvent.click(target);
+    const sheet = within(document.body);
+    const shown = await sheet.findByRole('dialog', undefined, LOADED);
+    await waitFor(() => expect(shown).toBeVisible());
   },
 };

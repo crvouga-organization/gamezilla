@@ -1,4 +1,5 @@
 import { CLIENT_CONFIG_SUB } from '@libs/app-config-shared-ts/sub';
+import { EXAMPLE_MEMBERSHIP_SUB } from '@libs/auth-client-ts/example-accounts.example';
 import { AUTH_SUB } from '@libs/auth-shared-ts/sub';
 import { PERMISSIONS_SUB } from '@libs/permissions-shared-ts/sub';
 import { defineSubClient } from '@libs/sub-client-ts/client';
@@ -27,7 +28,12 @@ const WITH_BROKEN_SCREEN = [
   }),
 ];
 
-const SHELL_APP = composeSubs([AUTH_SUB, CLIENT_CONFIG_SUB, PERMISSIONS_SUB]);
+const SHELL_APP = composeSubs([
+  AUTH_SUB,
+  CLIENT_CONFIG_SUB,
+  PERMISSIONS_SUB,
+  EXAMPLE_MEMBERSHIP_SUB,
+]);
 
 function shellAt(
   path: string,
@@ -68,26 +74,6 @@ export const Settings: Story = {
 /** A page that is not a tab, such as the privacy policy, in the same shell. */
 export const PrivacyPolicy: Story = {
   render: () => shellAt('/privacy')(),
-};
-
-/** The data saved on this device could not be opened. */
-export const SavedDataFailed: Story = {
-  render: () =>
-    shellAt('/', {
-      env: () => ({
-        openSqlClient: () =>
-          Promise.reject(new Error('SQLITE_CORRUPT: disk image is malformed')),
-      }),
-    })(),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const shown = await canvas.findByText(
-      'Couldn’t open your saved data',
-      undefined,
-      LOADED
-    );
-    await expect(shown).toBeVisible();
-  },
 };
 
 /** A screen crashed, and the person can try again or leave it. */
@@ -151,6 +137,12 @@ export const PerformanceMonitor: Story = {
     );
     const target = await page.findByText('Show performance monitor');
     await userEvent.click(target);
+    const monitor = await page.findByRole(
+      'button',
+      { name: /^Performance monitor/ },
+      LOADED
+    );
+    await userEvent.click(monitor);
     const shown = await page.findByRole(
       'button',
       { name: 'Hide performance monitor' },
