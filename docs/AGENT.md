@@ -48,7 +48,7 @@ Use `@pkgs/ui-semantic-client-ts` and [shared tokens](../pkgs/ui-root-shared-ts/
 
 Use `GameScreen` or `PuzzleScreen` with `GameBoardStage`. Fit both axes. Keep commands clear of cells and aim for 44 px targets. Pair colors with labels. Support keyboard play and announce turns once. Spectators can inspect without submitting.
 
-Add a production story per distinct state with behavior checks. `bun run storybook:states` lists undrawn UI, `storybook:triage` ranks screens. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for inventory, single-key replay and pinned comparisons. Inspect Screens in `bun run walkthrough review`. For rival products see `bun run competitive help`.
+Add a production story per distinct state with behavior checks. `bun run storybook:states` lists undrawn UI, `storybook:triage` ranks them. Run `bun run experience:coverage --policy full` with configured identity. Use `bun pkgs/ui-quality-harness-ts/scripts/experience.ts --help` for inventory, single-key replay and pinned comparisons. Inspect Screens in `bun run walkthrough review`. For rival products see `bun run competitive help`.
 
 ## Validation and output
 
