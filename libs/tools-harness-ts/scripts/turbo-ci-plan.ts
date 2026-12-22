@@ -1,4 +1,5 @@
 // @io-wall-ok process
+import { keepTogether } from '@libs/harness-ts/pr-shard-balance';
 import {
   type Change,
   describePrSelection,
@@ -16,6 +17,7 @@ import {
   resolveRemoteHits,
   wallArtifactQuery,
 } from './turbo-preflight';
+import { sharedTypeChecks } from './type-batch-plan';
 import { readTaskCosts, type TaskCosts } from './verify-task-costs';
 
 export type PrShard = {
@@ -337,7 +339,12 @@ function pullRequestPlan(
   const shard = parsePrShard(env['VERIFY_PR_SHARD']);
   const sharded = shard !== null && shard.total > 1;
   const tasks = sharded
-    ? partitionPrTasks(selection.tasks, shard, costs)
+    ? keepTogether(
+        selection.tasks,
+        sharedTypeChecks(selection.tasks, changes, root),
+        costs,
+        (rest, weighted) => partitionPrTasks(rest, shard, weighted)
+      )
     : selection.tasks;
   if (sharded) {
     process.stdout.write(
