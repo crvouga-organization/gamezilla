@@ -232,3 +232,30 @@ describe('native foreground lifecycle cancellation for WebKit inputs', () => {
     ]);
   });
 });
+
+describe('native foreground lifecycle cancellation for resize frames', () => {
+  test('cancels pending resize frames when native lifecycle backgrounds while document stays visible', () => {
+    let active = true;
+    const listeners = new Set<() => void>();
+    const foreground: ForegroundPort = {
+      isForeground: () => active,
+      onBackground: (run) => {
+        listeners.add(run);
+        return () => listeners.delete(run);
+      },
+    };
+    const { clock, counted, host } = installWebKitSession(foreground);
+    clock.advanceTo(1_000);
+    host.fire('resize', 1_000);
+    clock.advanceTo(1_010);
+    host.flushFrame();
+    active = false;
+    for (const run of listeners) run();
+    clock.advanceTo(25_000);
+    host.fire('resize', 25_000);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('resize-frame'))).toEqual(
+      []
+    );
+  });
+});

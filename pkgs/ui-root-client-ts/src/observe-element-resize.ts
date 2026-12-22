@@ -117,23 +117,41 @@ function readAll(readers: ReadonlySet<FitReader>): {
   return { key: fits.join(' '), values };
 }
 
+function recordPassValues(args: {
+  readonly readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>;
+  readonly active: Set<FitReader>;
+  readonly latest: FitResults;
+  readonly values: FitResults;
+  readonly completedPasses: number;
+}): void {
+  for (const [reader, value] of args.values) {
+    args.latest.set(reader, value);
+    if (
+      args.readers instanceof Map &&
+      value !== undefined &&
+      args.completedPasses >= (args.readers.get(reader) ?? SETTLE_PASSES)
+    )
+      args.active.delete(reader);
+  }
+}
+
 function settle(
-  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>
+  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>,
+  initial?: { readonly key: string; readonly values: FitResults }
 ): FitResults {
   const active = new Set(readers.keys());
-  const latest: FitResults = new Map();
-  let last: string | undefined;
-  for (let pass = 0; pass < SETTLE_PASSES && active.size > 0; pass++) {
+  const latest: FitResults = new Map(initial?.values);
+  let last = initial?.key;
+  const startPass = initial === undefined ? 0 : 1;
+  for (let pass = startPass; pass < SETTLE_PASSES && active.size > 0; pass++) {
     const { key, values } = readAll(active);
-    for (const [reader, value] of values) {
-      latest.set(reader, value);
-      if (
-        readers instanceof Map &&
-        value !== undefined &&
-        pass + 1 >= (readers.get(reader) ?? SETTLE_PASSES)
-      )
-        active.delete(reader);
-    }
+    recordPassValues({
+      readers,
+      active,
+      latest,
+      values,
+      completedPasses: pass + 1,
+    });
     if (key === last) return latest;
     last = key;
   }
@@ -210,6 +228,7 @@ type Fitting = {
   frame: number | null;
   fullSettle: boolean;
   turnResults: FitResults | undefined;
+  lastResults: FitResults | undefined;
 };
 
 const fitting = new WeakMap<object, Fitting>();
@@ -229,6 +248,7 @@ function fittingFor(view: FrameScheduler): Fitting {
     frame: null,
     fullSettle: false,
     turnResults: undefined,
+    lastResults: undefined,
   };
   fitting.set(view, current);
   return current;
@@ -240,17 +260,35 @@ function drainMutationObservers(shared: Fitting): void {
 
 function settleFitting(shared: Fitting): FitResults {
   const results = settle(shared.readers);
+  shared.lastResults = results;
   drainMutationObservers(shared);
   return results;
 }
 
-function settleOncePerFrame(shared: Fitting): FitResults {
-  const { values } = readAll(shared.readers);
-  for (const value of values.values()) {
-    if (value === undefined) return settleFitting(shared);
+function needsUndefinedRetry(
+  values: FitResults,
+  previous: FitResults | undefined
+): boolean {
+  for (const [reader, value] of values) {
+    if (
+      value === undefined &&
+      (previous === undefined ||
+        !previous.has(reader) ||
+        previous.get(reader) !== undefined)
+    )
+      return true;
   }
+  return false;
+}
+
+function settleOncePerFrame(shared: Fitting): FitResults {
+  const first = readAll(shared.readers);
+  const results = needsUndefinedRetry(first.values, shared.lastResults)
+    ? settle(shared.readers, first)
+    : first.values;
+  shared.lastResults = results;
   drainMutationObservers(shared);
-  return values;
+  return results;
 }
 
 function settleOnceInTurn(shared: Fitting): FitResults {
@@ -294,6 +332,7 @@ function leaveFitting(
   read: FitReader
 ): void {
   current.readers.delete(read);
+  current.lastResults?.delete(read);
   if (current.readers.size > 0 || current.frame === null) return;
   view.cancelAnimationFrame(current.frame);
   current.frame = null;
