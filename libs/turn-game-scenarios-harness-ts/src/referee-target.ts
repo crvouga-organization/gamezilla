@@ -10,6 +10,7 @@ import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import fc from 'fast-check';
+import { prepare, reread } from './records';
 import type { Doubt, Playout, PlayoutInput, Referee } from './referee';
 import {
   advance,
@@ -29,9 +30,14 @@ export type RefereedGame<M> = {
 };
 
 const AFTER_THE_END = 3;
+const DEALS = 1_000;
 
 function going<M>({ over, doubts }: Playout<M>): boolean {
   return !over && doubts.length === 0;
+}
+
+function judging<M>({ over, doubts, tried }: Playout<M>): boolean {
+  return doubts.length === 0 && (!over || tried < AFTER_THE_END);
 }
 
 function playSome<M>(
@@ -69,8 +75,7 @@ function sittingOut<M>({ idle }: Referee<M>) {
 function attempting<M>() {
   return defineAction<Playout<M>, [number, number]>({
     name: 'attempt',
-    enabled: ({ doubts, over, tried }) =>
-      doubts.length === 0 && (!over || tried < AFTER_THE_END),
+    enabled: judging,
     weight: 2,
     sample: () => (rng) => [1 + (anyPick(rng) % 8), anyPick(rng)],
     act: (playout, count, pick) => {
@@ -84,10 +89,39 @@ function attempting<M>() {
   });
 }
 
+function preparing<M>({ prepared }: Referee<M>) {
+  if (prepared === undefined) return [];
+  return [
+    defineAction<Playout<M>, [number]>({
+      name: 'prepare',
+      enabled: ({ doubts, actions }) =>
+        doubts.length === 0 && actions.length === 0,
+      weight: 2,
+      sample: () => (rng) => [anyPick(rng)],
+      act: prepare,
+    }),
+  ];
+}
+
+function rereading<M>() {
+  return defineAction<Playout<M>, [number]>({
+    name: 'readAgain',
+    enabled: judging,
+    weight: 1.5,
+    sample: () => (rng) => [anyPick(rng)],
+    act: (playout, pick) => {
+      if (playout.over) playout.tried += 1;
+      reread(playout, pick);
+    },
+  });
+}
+
 function actionsOf<M>(referee: Referee<M>) {
   return [
     ...sittingOut(referee),
+    ...preparing(referee),
     attempting<M>(),
+    rereading<M>(),
     defineAction<Playout<M>, [number]>({
       name: 'move',
       enabled: going,
@@ -130,11 +164,14 @@ function actionsOf<M>(referee: Referee<M>) {
   ];
 }
 
+const RULES_LAWS = 'libs/game-session-harness-ts/src/game-rules-laws.ts';
+
 const ASPECTS: Readonly<
   Record<
     Doubt['about'],
     Pick<SystemInvariant<unknown>, 'contract' | 'evidence' | 'trust'> & {
       readonly claim: string;
+      readonly laws?: string;
     }
   >
 > = {
@@ -171,13 +208,36 @@ const ASPECTS: Readonly<
     evidence: 'the move, the position and both results',
     trust: 'provisional',
   },
+  records: {
+    claim: 'refuses-records-that-break-the-rules',
+    contract:
+      'A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.',
+    evidence: 'the record, the wrong step and who accepted it',
+    trust: 'proven',
+    laws: `${RULES_LAWS}, "replaying the accepted actions reproduces every position" and "only a legal action is accepted, and a finished game accepts none"; libs/game-session-shared-ts/src/game-session-position.ts, "The retained game position does not match its action history"`,
+  },
+  positions: {
+    claim: 'refuses-positions-the-game-cannot-have',
+    contract:
+      'A position the game cannot have is not recognized, and nothing can be played from it.',
+    evidence: 'the position and what the game does with it',
+    trust: 'proven',
+    laws: `${RULES_LAWS}, "every position a game reaches is recognized as this game alone"`,
+  },
+  preparation: {
+    claim: 'accepts-exactly-the-preparations-the-rules-allow',
+    contract:
+      'A secret preparation is accepted exactly when it is complete and keeps the placing rules, and it stays as it was placed.',
+    evidence: 'the preparation and both answers',
+    trust: 'proven',
+  },
 };
 
 function invariantFor<M>(
   { subject, specs }: RefereedGame<M>,
   about: Doubt['about']
 ): SystemInvariant<Playout<M>> {
-  const { claim, ...aspect } = ASPECTS[about];
+  const { claim, laws, ...aspect } = ASPECTS[about];
   return {
     ...aspect,
     id: `${subject}.${claim}`,
@@ -187,7 +247,7 @@ function invariantFor<M>(
     scope: 'one game played by its rules alone',
     timing: 'step',
     needs: [],
-    basis: specs,
+    basis: laws === undefined ? specs : `${specs}; ${laws}`,
     check: ({ surface }) => {
       const found = surface.doubts.find((item) => item.about === about);
       if (found !== undefined)
@@ -212,8 +272,15 @@ export function refereeTarget<M>(
     'refusals',
     'board',
     'ending',
+    'records',
     ...(referee.mirror === undefined ? [] : (['mirror'] as const)),
+    ...(referee.strange === undefined ? [] : (['positions'] as const)),
+    ...(referee.prepared === undefined ? [] : (['preparation'] as const)),
   ];
+  const isAlwaysAlike =
+    referee.starts === undefined &&
+    rules.hands === undefined &&
+    rules.setup === undefined;
   return systemTarget<Playout<M>>({
     id: `games/${game.id}/rules${suffix}`,
     title: `${game.name}: the rules of play against an independent referee`,
@@ -240,8 +307,7 @@ export function refereeTarget<M>(
       options: fc.array(fc.nat({ max: 60 }), {
         maxLength: referee.options.length === 0 ? 0 : 3,
       }),
-      start:
-        referee.starts === undefined ? fc.constant(0) : fc.nat({ max: 60 }),
+      start: isAlwaysAlike ? fc.constant(0) : fc.nat({ max: DEALS }),
     }),
     observe: ({ actions, over, note, model }) => ({
       moves: actions.length,

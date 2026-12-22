@@ -1,11 +1,15 @@
 import { TURN_GAMES } from '@libs/game-scenarios-harness-ts/targets';
 import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
+import {
+  penaltyPointsTaken,
+  takenPoints,
+} from '@libs/hearts-shared-ts/hearts-tricks';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { BATTLESHIP_REFEREE } from '../src/battleship-referee';
 import { CHESS_REFEREE } from '../src/chess-referee';
 import { CONNECT_FOUR_REFEREE } from '../src/connect-four-referee';
-import { HEARTS_REFEREE } from '../src/hearts-referee';
+import { HEARTS_REFEREE, tableShown } from '../src/hearts-referee';
 import { matchedTarget } from '../src/matched-target';
 import { TWO_SIDED_QUORIDOR_REFEREE } from '../src/quoridor-referee';
 import type { Referee } from '../src/referee';
@@ -22,12 +26,33 @@ const REFUSES = 'refuses-moves-the-rules-forbid';
 const BOARD = 'moves-change-the-board-as-the-rules-say';
 const ENDING = 'ends-as-the-rules-say';
 const MIRROR = 'mirrored-moves-mirror-the-result';
+const RECORDS = 'refuses-records-that-break-the-rules';
+const POSITIONS = 'refuses-positions-the-game-cannot-have';
+const PREPARATION = 'accepts-exactly-the-preparations-the-rules-allow';
 
 const COMMON: readonly Mistake[] = [
   ['offers a move twice', OFFERS, faults.OFFERS_A_MOVE_TWICE],
   ['accepts any move', REFUSES, faults.ACCEPTS_ANY_MOVE],
   ['plays another move than the chosen one', BOARD, faults.PLAYS_ANOTHER_MOVE],
   ['never ends', ENDING, faults.NEVER_ENDS],
+  [
+    'reads over a wrong step of its record',
+    RECORDS,
+    faults.READS_OVER_A_WRONG_STEP,
+  ],
+];
+
+const WITH_A_HISTORY: readonly Mistake[] = [
+  [
+    'believes the history of another position',
+    RECORDS,
+    faults.BELIEVES_ANY_HISTORY,
+  ],
+  [
+    'takes every text for one of its positions',
+    POSITIONS,
+    faults.RECOGNIZES_ANY_POSITION,
+  ],
 ];
 
 function gameNamed(id: string): TurnHarnessGame {
@@ -62,6 +87,7 @@ export const BOARD_GAME_DEFECTS: readonly KnownDefect[] = [
     ['shifts discs of the last column', MIRROR, faults.SHIFTS_THE_LAST_COLUMN],
   ]),
   ...mistakesOf('quoridor', TWO_SIDED_QUORIDOR_REFEREE, [
+    ...WITH_A_HISTORY,
     ['hides the sideways jump', OFFERS, faults.HIDES_THE_SIDEWAYS_JUMP],
     [
       'refuses walls at the right edge',
@@ -73,6 +99,7 @@ export const BOARD_GAME_DEFECTS: readonly KnownDefect[] = [
 
 export const CHESS_DEFECTS: readonly KnownDefect[] = [
   ...mistakesOf('chess', CHESS_REFEREE, [
+    ...WITH_A_HISTORY,
     ['promotes only to a queen', OFFERS, faults.PROMOTES_ONLY_TO_A_QUEEN],
     [
       'keeps the right to castle after a king or rook move',
@@ -88,9 +115,60 @@ export const CHESS_DEFECTS: readonly KnownDefect[] = [
   ]),
 ];
 
+function neighbours(points: readonly number[]): readonly number[] {
+  return [...points.slice(1), ...points.slice(0, 1)];
+}
+
+function misshown<M>(
+  id: string,
+  referee: Referee<M>,
+  mistake: {
+    readonly name: string;
+    readonly claim: string;
+    readonly change: Partial<Referee<M>>;
+  }
+): KnownDefect {
+  const correct = refereed(gameNamed(id), 'a controlled defect', referee);
+  const { change, claim, name } = mistake;
+  return {
+    name: `a game that plays like ${correct.name} but ${name}`,
+    breaks: `${correct.subject}.${claim}`,
+    faulty: refereeTarget(
+      { ...correct, referee: { ...referee, ...change } },
+      '@defect'
+    ),
+    correct: refereeTarget(correct),
+  };
+}
+
+const { readAfresh } = BATTLESHIP_REFEREE;
+
 export const HIDDEN_GAME_DEFECTS: readonly KnownDefect[] = [
+  misshown('hearts', HEARTS_REFEREE, {
+    name: 'shows the points of the neighbour during a deal',
+    claim: BOARD,
+    change: {
+      shown: tableShown({
+        penalties: (position) => neighbours(penaltyPointsTaken(position)),
+        withTheJack: takenPoints,
+      }),
+    },
+  }),
+  misshown('battleship', BATTLESHIP_REFEREE, {
+    name: 'reads over a wrong step once the server has restarted',
+    claim: RECORDS,
+    change: {
+      readAfresh: (record, position) =>
+        readAfresh?.(record, position) ??
+        readAfresh?.(record.slice(0, -1), position) ??
+        null,
+    },
+  }),
   ...mistakesOf('battleship', BATTLESHIP_REFEREE, [
     ['does not tell that a ship has sunk', BOARD, faults.HIDES_A_SINKING],
+    ['calls every shot possible', REFUSES, faults.CALLS_EVERY_SHOT_POSSIBLE],
+    ['believes any sinking', RECORDS, faults.BELIEVES_ANY_SINKING],
+    ['accepts any fleet', PREPARATION, faults.ACCEPTS_ANY_FLEET],
   ]),
   ...mistakesOf('hearts', HEARTS_REFEREE, [
     [

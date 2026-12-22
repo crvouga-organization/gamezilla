@@ -291,6 +291,23 @@ function sizeAt(position: string): number {
   return version === '1' ? 9 : Number(size);
 }
 
+function ofAnotherMode(
+  { mode }: Paths,
+  position: string,
+  pick: number
+): string {
+  const [name, version, , ...rest] = position.split(':');
+  const others = Object.keys(WALLS).filter((other) => other !== mode);
+  const [first = ''] = (rest.at(-1) ?? '').split(',');
+  return [
+    name,
+    version,
+    chosen(others, pick),
+    ...rest.slice(0, -1),
+    first,
+  ].join(':');
+}
+
 export const QUORIDOR_REFEREE: Referee<Paths> = {
   options: [
     'size:5',
@@ -321,6 +338,8 @@ export const QUORIDOR_REFEREE: Referee<Paths> = {
       walls
     );
   },
+  checksHistory: true,
+  strange: ofAnotherMode,
 };
 
 export const TWO_SIDED_QUORIDOR_REFEREE: Referee<Paths> = {

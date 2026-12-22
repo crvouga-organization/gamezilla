@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@libs/battleship-shared-ts": "workspace:*",
+    "@libs/chess-rules-shared-ts": "workspace:*",
     "@libs/connect-four-shared-ts": "workspace:*",
     "@libs/game-matchmaking-shared-ts": "workspace:*",
     "@libs/game-scenarios-harness-ts": "workspace:*",

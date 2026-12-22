@@ -70,14 +70,38 @@ function worth(card: string, spot: boolean): number {
   return spot ? rank(card) + 2 : 1;
 }
 
+type Taken = Pick<HeartsTable, 'rules' | 'taken'>;
+export type Points = {
+  readonly penalties: readonly number[];
+  readonly withTheJack: readonly number[];
+};
+
+function penalties({ rules, taken }: Taken): readonly number[] {
+  return taken.map((cards) =>
+    cards.reduce((sum, card) => sum + worth(card, rules.spot), 0)
+  );
+}
+
+function lessTheJack(
+  { rules, taken }: Taken,
+  points: readonly number[]
+): readonly number[] {
+  return points.map((own, seat) =>
+    rules.jack && taken[seat]?.includes('JD') ? own - 10 : own
+  );
+}
+
+export function pointsSoFar(table: Taken): Points {
+  const taken = penalties(table);
+  return { penalties: taken, withTheJack: lessTheJack(table, taken) };
+}
+
 function swung(
   table: HeartsTable,
   mode: 'add' | 'sub' | 'choice'
 ): readonly number[] | 'ask' {
-  const { rules, taken, won } = table;
-  const points = taken.map((cards) =>
-    cards.reduce((sum, card) => sum + worth(card, rules.spot), 0)
-  );
+  const { rules, won } = table;
+  const points = penalties(table);
   const all = rules.spot ? 129 : 26;
   const sun = rules.sun ? won.indexOf(13) : -1;
   const shooter = sun >= 0 ? sun : points.indexOf(all);
@@ -153,9 +177,7 @@ export function settled(
     );
     return { ...table, phase: 'moon', seat: seat < 0 ? shooter : seat };
   }
-  const last = swing.map((points, seat) =>
-    rules.jack && taken[seat]?.includes('JD') ? points - 10 : points
-  );
+  const last = lessTheJack(table, swing);
   const scores = last.map((points, seat) => points + (table.scores[seat] ?? 0));
   if (!decided(rules, scores))
     return dealt({ rules, deal: table.deal + 1, scores, last }, next());

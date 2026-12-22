@@ -4,6 +4,7 @@ import type {
   DealtHandsRules,
   GameRules,
   PlayedPosition,
+  PrivateSetupRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 
@@ -140,6 +141,41 @@ export const NEVER_ENDS: Fault = playing((played) => ({
   reason: null,
 }));
 
+function answered<T>(ask: () => T): T | null {
+  try {
+    return ask();
+  } catch {
+    return null;
+  }
+}
+
+export const READS_OVER_A_WRONG_STEP: Fault = (rules) => ({
+  ...rules,
+  replay: (actions, ply, current) =>
+    answered(() => rules.replay(actions, ply, current)) ??
+    rules.replay(
+      actions.slice(0, -1),
+      Math.min(ply, actions.length - 1),
+      current
+    ),
+});
+
+export const BELIEVES_ANY_HISTORY: Fault = (rules) => ({
+  ...rules,
+  moves: (position, history, actions) => {
+    const moves = answered(() => rules.moves(position, history, actions)) ?? [];
+    return moves.length === 0 ? rules.moves(position, '', []) : moves;
+  },
+  play: (position, action, history, actions) =>
+    answered(() => rules.play(position, action, history, actions)) ??
+    rules.play(position, action, '', []),
+});
+
+export const RECOGNIZES_ANY_POSITION: Fault = (rules) => ({
+  ...rules,
+  recognizes: () => true,
+});
+
 export const LETS_THE_LOSER_WIN: Fault = playing((played) => ({
   ...played,
   winner:
@@ -248,6 +284,37 @@ export const HIDES_A_SINKING: Fault = (rules) => {
         },
       };
 };
+
+function preparing(
+  change: (setup: PrivateSetupRules) => Partial<PrivateSetupRules>
+): Fault {
+  return (rules) => {
+    const { setup } = rules;
+    return setup === undefined
+      ? rules
+      : { ...rules, setup: { ...setup, ...change(setup) } };
+  };
+}
+
+export const ACCEPTS_ANY_FLEET: Fault = preparing(({ accept }) => ({
+  accept: (fleet, position) => accept(fleet, position) ?? fleet,
+}));
+
+export const CALLS_EVERY_SHOT_POSSIBLE: Fault = preparing(() => ({
+  canPropose: () => true,
+}));
+
+export const BELIEVES_ANY_SINKING: Fault = (rules) => ({
+  ...rules,
+  play: (position, action, history, actions) =>
+    rules.play(position, action, history, actions) ??
+    rules.play(
+      position,
+      action.replace(/:sunk:[^,*?]*/, ':hit'),
+      history,
+      actions
+    ),
+});
 
 function heartsScores(
   change: (gains: readonly number[]) => readonly number[]

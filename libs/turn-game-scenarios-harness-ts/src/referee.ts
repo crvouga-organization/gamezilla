@@ -4,7 +4,7 @@ import type {
   GameSide,
   PlayedPosition,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Result, Secret, Situation } from './secret-play';
+import type { Performed, Result, Secret, Situation } from './secret-play';
 import { dealSecret, offersIn, performed } from './secret-play';
 
 export type Verdict = {
@@ -17,6 +17,23 @@ export type Mirror = {
   readonly action: (action: string, position: string) => string;
   readonly winner?: (winner: string) => string;
   readonly comparable?: (position: string) => string;
+};
+
+export type Preparing<M> = {
+  readonly candidate: (model: M, pick: number) => string;
+  readonly allows: (model: M, setup: string) => boolean;
+  readonly reads: (setup: string) => string;
+};
+
+export type Afresh = {
+  readonly board: string;
+  readonly turn: GameSide;
+  readonly winner: string | null;
+};
+
+export type Answered = {
+  readonly position: string;
+  readonly action: string | null;
 };
 
 export type Referee<M> = {
@@ -38,10 +55,34 @@ export type Referee<M> = {
   readonly board: (model: M) => string;
   readonly shown: (position: string, secret: Secret) => string;
   readonly mirror?: Mirror;
+  readonly prepared?: Preparing<M>;
+  readonly checksHistory?: true;
+  readonly forged?: (
+    model: M,
+    answered: Answered,
+    pick: number
+  ) => string | null;
+  readonly readAfresh?: (
+    record: readonly string[],
+    position: string
+  ) => Afresh | null;
+  readonly strange?: (
+    model: M,
+    position: string,
+    pick: number
+  ) => string | null;
 };
 
 export type Doubt = {
-  readonly about: 'offers' | 'board' | 'ending' | 'refusals' | 'mirror';
+  readonly about:
+    | 'offers'
+    | 'board'
+    | 'ending'
+    | 'refusals'
+    | 'mirror'
+    | 'records'
+    | 'positions'
+    | 'preparation';
   readonly claim: string;
   readonly evidence: string;
 };
@@ -51,6 +92,8 @@ export type Playout<M> = {
   readonly referee: Referee<M>;
   readonly doubts: Doubt[];
   readonly actions: string[];
+  readonly trail: string[];
+  readonly histories: string[];
   readonly remembers: boolean;
   secret: Secret;
   position: string;
@@ -86,6 +129,8 @@ export function openPlayout<M>(
     referee,
     doubts: [],
     actions: [],
+    trail: [position],
+    histories: [''],
     remembers: first === usual,
     secret,
     position,
@@ -117,6 +162,13 @@ function situation<M>({
   remembers,
 }: Playout<M>): Situation {
   return { position, secret, actions: remembers ? actions : [] };
+}
+
+export function performedHere<M>(
+  playout: Playout<M>,
+  proposal: string
+): Performed | null {
+  return performed(playout.rules, situation(playout), proposal);
 }
 
 function same(text: string): string {
@@ -187,8 +239,8 @@ function compareBoard<M>({
 }
 
 export function advance<M>(playout: Playout<M>, action: string): void {
-  const { rules, referee, position } = playout;
-  const played = performed(rules, situation(playout), action);
+  const { referee, position } = playout;
+  const played = performedHere(playout, action);
   if (played === null)
     return doubt(playout, {
       about: 'offers',
@@ -201,6 +253,8 @@ export function advance<M>(playout: Playout<M>, action: string): void {
   playout.position = played.position;
   playout.secret = played.secret;
   playout.actions.push(played.action);
+  playout.trail.push(played.position);
+  playout.histories.push(played.history);
   const { winner, reason } = referee.verdict(playout.model);
   playout.over = winner !== null;
   const board = compareBoard(playout);
@@ -258,9 +312,10 @@ export function attempt<M>(playout: Playout<M>, pick: number): void {
   const { rules, referee, model, position, over } = playout;
   const action = referee.candidate(model, pick);
   const allowed = !over && referee.allows(model, action);
-  const accepted = performed(rules, situation(playout), action) !== null;
+  const accepted = performedHere(playout, action) !== null;
+  const proposed = rules.setup?.canPropose?.(position, action) ?? accepted;
   playout.note = allowed ? 'allowed' : 'forbidden';
-  if (allowed !== accepted)
+  if (allowed !== accepted || allowed !== proposed)
     doubt(playout, {
       about: allowed ? 'offers' : 'refusals',
       claim: allowed

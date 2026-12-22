@@ -33,13 +33,15 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "prepare", "race", "readAgain"],
       "faults": [],
       "invariants": [
+        "battleship.accepts-exactly-the-preparations-the-rules-allow",
         "battleship.ends-as-the-rules-say",
         "battleship.moves-change-the-board-as-the-rules-say",
         "battleship.offers-exactly-the-legal-moves",
-        "battleship.refuses-moves-the-rules-forbid"
+        "battleship.refuses-moves-the-rules-forbid",
+        "battleship.refuses-records-that-break-the-rules"
       ]
     },
     "games/chess/matched": {
@@ -79,14 +81,16 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race", "sitOut"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
       "faults": [],
       "invariants": [
         "chess.ends-as-the-rules-say",
         "chess.mirrored-moves-mirror-the-result",
         "chess.moves-change-the-board-as-the-rules-say",
         "chess.offers-exactly-the-legal-moves",
-        "chess.refuses-moves-the-rules-forbid"
+        "chess.refuses-moves-the-rules-forbid",
+        "chess.refuses-positions-the-game-cannot-have",
+        "chess.refuses-records-that-break-the-rules"
       ]
     },
     "games/connect-four/matched": {
@@ -120,14 +124,15 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
       "faults": [],
       "invariants": [
         "connect-four.ends-as-the-rules-say",
         "connect-four.mirrored-moves-mirror-the-result",
         "connect-four.moves-change-the-board-as-the-rules-say",
         "connect-four.offers-exactly-the-legal-moves",
-        "connect-four.refuses-moves-the-rules-forbid"
+        "connect-four.refuses-moves-the-rules-forbid",
+        "connect-four.refuses-records-that-break-the-rules"
       ]
     },
     "games/hearts/matched": {
@@ -158,13 +163,14 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
       "faults": [],
       "invariants": [
         "hearts.ends-as-the-rules-say",
         "hearts.moves-change-the-board-as-the-rules-say",
         "hearts.offers-exactly-the-legal-moves",
-        "hearts.refuses-moves-the-rules-forbid"
+        "hearts.refuses-moves-the-rules-forbid",
+        "hearts.refuses-records-that-break-the-rules"
       ]
     },
     "games/quoridor-four/matched": {
@@ -195,13 +201,15 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
       "faults": [],
       "invariants": [
         "quoridor.ends-as-the-rules-say",
         "quoridor.moves-change-the-board-as-the-rules-say",
         "quoridor.offers-exactly-the-legal-moves",
-        "quoridor.refuses-moves-the-rules-forbid"
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
       ]
     },
     "games/quoridor-hill/matched": {
@@ -232,13 +240,15 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
       "faults": [],
       "invariants": [
         "quoridor.ends-as-the-rules-say",
         "quoridor.moves-change-the-board-as-the-rules-say",
         "quoridor.offers-exactly-the-legal-moves",
-        "quoridor.refuses-moves-the-rules-forbid"
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
       ]
     },
     "games/quoridor/matched": {
@@ -269,14 +279,16 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain"],
       "faults": [],
       "invariants": [
         "quoridor.ends-as-the-rules-say",
         "quoridor.mirrored-moves-mirror-the-result",
         "quoridor.moves-change-the-board-as-the-rules-say",
         "quoridor.offers-exactly-the-legal-moves",
-        "quoridor.refuses-moves-the-rules-forbid"
+        "quoridor.refuses-moves-the-rules-forbid",
+        "quoridor.refuses-positions-the-game-cannot-have",
+        "quoridor.refuses-records-that-break-the-rules"
       ]
     },
     "games/word-tiles-3/matched": {
@@ -310,13 +322,14 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race", "sitOut"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
       "faults": [],
       "invariants": [
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
         "word-tiles.offers-exactly-the-legal-moves",
-        "word-tiles.refuses-moves-the-rules-forbid"
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
       ]
     },
     "games/word-tiles-4/matched": {
@@ -350,13 +363,14 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race", "sitOut"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
       "faults": [],
       "invariants": [
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
         "word-tiles.offers-exactly-the-legal-moves",
-        "word-tiles.refuses-moves-the-rules-forbid"
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
       ]
     },
     "games/word-tiles/matched": {
@@ -390,17 +404,30 @@
       "gaps": {},
       "simulation": "Only the rules of the game run. Rooms, devices and storage are left out.",
       "networks": [],
-      "actions": ["attempt", "move", "playOn", "race", "sitOut"],
+      "actions": ["attempt", "move", "playOn", "race", "readAgain", "sitOut"],
       "faults": [],
       "invariants": [
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
         "word-tiles.offers-exactly-the-legal-moves",
-        "word-tiles.refuses-moves-the-rules-forbid"
+        "word-tiles.refuses-moves-the-rules-forbid",
+        "word-tiles.refuses-records-that-break-the-rules"
       ]
     }
   },
   "invariants": {
+    "battleship.accepts-exactly-the-preparations-the-rules-allow": {
+      "contract": "A secret preparation is accepted exactly when it is complete and keeps the placing rules, and it stays as it was placed.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the preparation and both answers",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
     "battleship.ends-as-the-rules-say": {
       "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
       "domain": "gameplay",
@@ -446,6 +473,18 @@
       "severity": "critical",
       "evidence": "the accepted move and the position",
       "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "battleship.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/battleship/battleship-shots.feature, battleship-sinking.feature and battleship-fleet-placement.feature; option texts of libs/battleship-client-ts/src/battleship-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -509,6 +548,30 @@
       "needs": [],
       "trust": "proven"
     },
+    "chess.refuses-positions-the-game-cannot-have": {
+      "contract": "A position the game cannot have is not recognized, and nothing can be played from it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the position and what the game does with it",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/chess/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
     "connect-four.ends-as-the-rules-say": {
       "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
       "domain": "gameplay",
@@ -569,6 +632,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "connect-four.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/connect-four/play-connect-four.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
     "hearts.ends-as-the-rules-say": {
       "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
       "domain": "gameplay",
@@ -614,6 +689,18 @@
       "severity": "critical",
       "evidence": "the accepted move and the position",
       "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx",
+      "needs": [],
+      "trust": "proven"
+    },
+    "hearts.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/hearts/hearts-tricks.feature, hearts-breaking.feature, hearts-passing.feature and hearts-scoring.feature; option texts of libs/hearts-client-ts/src/hearts-frame.tsx; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     },
@@ -713,6 +800,30 @@
       "needs": [],
       "trust": "proven"
     },
+    "quoridor.refuses-positions-the-game-cannot-have": {
+      "contract": "A position the game cannot have is not recognized, and nothing can be played from it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the position and what the game does with it",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"every position a game reaches is recognized as this game alone\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "quoridor.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/quoridor/quoridor-movement.feature, quoridor-walls.feature, quoridor-objectives.feature and quoridor-modes.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
     "word-tiles.ends-as-the-rules-say": {
       "contract": "After every move the winner, the reason and the next turn are the ones the rules give.",
       "domain": "gameplay",
@@ -758,6 +869,18 @@
       "severity": "critical",
       "evidence": "the accepted move and the position",
       "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.refuses-records-that-break-the-rules": {
+      "contract": "A record gives back every position it went through and no other, and one with a step the rules cannot give is refused.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "one game played by its rules alone",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record, the wrong step and who accepted it",
+      "basis": "specs/word-tiles/word-tiles-turns.feature, word-tiles-racks.feature, word-tiles-scores.feature, word-tiles-words.feature and word-tiles-endings.feature; libs/game-session-harness-ts/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; libs/game-session-shared-ts/src/game-session-position.ts, \"The retained game position does not match its action history\"",
       "needs": [],
       "trust": "proven"
     }

@@ -171,8 +171,11 @@ type Order = {
   readonly cells: readonly string[];
 };
 
+const NO_ORDER: Order = { round: 'none', cells: [] };
+
 function orderIn(proposal: string): Order {
-  const [round = '', cells] = proposal.split('/');
+  const [round = '', cells, ...more] = proposal.split('/');
+  if (more.length > 0 || round === 'single') return NO_ORDER;
   return cells === undefined
     ? { round: 'single', cells: [round] }
     : { round, cells: cells.split('+') };

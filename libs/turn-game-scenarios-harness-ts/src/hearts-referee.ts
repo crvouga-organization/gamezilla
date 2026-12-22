@@ -3,11 +3,16 @@ import {
   nextPick,
   pickBelow,
 } from '@libs/game-scenarios-harness-ts/draws';
+import type { HeartsPosition } from '@libs/hearts-shared-ts/hearts-position';
 import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsHands } from '@libs/hearts-shared-ts/hearts-rules';
+import {
+  penaltyPointsTaken,
+  takenPoints,
+} from '@libs/hearts-shared-ts/hearts-tricks';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { cardsIn, DECK, isPoint, rank, suit } from './cards';
-import type { HeartsTable, HouseRules } from './hearts-table';
+import type { HeartsTable, HouseRules, Points } from './hearts-table';
 import {
   afterCard,
   afterClaim,
@@ -16,6 +21,7 @@ import {
   dealt,
   handOf,
   playable,
+  pointsSoFar,
   SEATS,
   settled,
 } from './hearts-table';
@@ -24,6 +30,10 @@ import type { Result, Secret } from './secret-play';
 import { apart, together } from './secret-play';
 
 const STRONG = 'ACKCQCADKDASKSQSAHKHQHJHTH';
+const ONLY_POINTS = 'QSAHKHQHJHTH9H8H7H6H5H4H3H';
+const START = 'hearts:1:pass:0,0,0,0:-::-';
+const LAST_DEAL_AFTER_A_MOON =
+  'hearts:2:play:0,26,26,26:1::0,26,26,26:g30.mchoice.np.rot';
 
 function amountIn(words: readonly string[], letter: string): number | null {
   const word = words.find((text) => new RegExp(`^${letter}\\d+$`).test(text));
@@ -84,15 +94,16 @@ function wholeDeck(hands: readonly (readonly string[])[]): boolean {
 }
 
 function arranged(secret: Secret, pick: number): Secret {
-  if (typeof secret !== 'string' || pick % 3 !== 0) return secret;
-  const strong = cardsIn(STRONG);
+  const given = [STRONG, ONLY_POINTS][pick % 3];
+  if (typeof secret !== 'string' || given === undefined) return secret;
+  const special = cardsIn(given);
   const others = handsIn(secret)
     .flat()
-    .filter((card) => !strong.includes(card));
+    .filter((card) => !special.includes(card));
   const seat = 1 + (nextPick(pick) % 3);
   const hands = SEATS.map((_, at) => {
     const from = 13 * (at - (at > seat ? 1 : 0));
-    return at === seat ? strong : others.slice(from, from + 13);
+    return at === seat ? special : others.slice(from, from + 13);
   });
   if (!hands[0]?.includes('2C')) {
     const holder = hands.findIndex((hand) => hand.includes('2C'));
@@ -212,14 +223,44 @@ function candidate(table: HeartsTable, pick: number): string {
 
 function tableText(
   table: Pick<HeartsTable, 'deal' | 'phase' | 'scores' | 'last' | 'trick'>,
+  { penalties: taken, withTheJack }: Points,
   hands: readonly (readonly string[])[]
 ): string {
   const { deal, phase, scores, last, trick } = table;
-  return `deal ${String(deal)} ${phase} scores ${scores.join(',')} last ${last?.join(',') ?? 'none'} trick ${trick.join(' ')} hands ${handsText(hands)}`;
+  const soFar =
+    phase === 'play' ? `${taken.join(',')} or ${withTheJack.join(',')}` : '-';
+  return `deal ${String(deal)} ${phase} scores ${scores.join(',')} last ${last?.join(',') ?? 'none'} taken ${soFar} trick ${trick.join(' ')} hands ${handsText(hands)}`;
+}
+
+type PointsShown = {
+  readonly [Kind in keyof Points]: (
+    position: HeartsPosition
+  ) => readonly number[];
+};
+
+export function tableShown({
+  penalties: charged,
+  withTheJack,
+}: PointsShown): Referee<HeartsTable>['shown'] {
+  return (position, secret) => {
+    const table = present(
+      decodeHearts(position) ?? undefined,
+      'a Hearts position'
+    );
+    const { plays } = table;
+    return tableText(
+      { ...table, trick: plays.slice(plays.length - (plays.length % 4)) },
+      { penalties: charged(table), withTheJack: withTheJack(table) },
+      typeof secret === 'string'
+        ? SEATS.map((side) => cardsIn(heartsHands.hand(secret, side)))
+        : []
+    );
+  };
 }
 
 export const HEARTS_REFEREE: Referee<HeartsTable> = {
   longRun: 160,
+  starts: [START, START, START, LAST_DEAL_AFTER_A_MOON],
   lateStarts: [
     'hearts:9:play:90,60,60,60:0::0,0,1,25:np.rot',
     'hearts:5:play:40,80,40,80:0::26,0,26,26:np.rot',
@@ -272,18 +313,9 @@ export const HEARTS_REFEREE: Referee<HeartsTable> = {
   candidate,
   turn: ({ seat }) => present(SEATS[seat], 'a seat of the table'),
   verdict: ({ verdict }) => verdict,
-  board: (table) => tableText(table, table.hands),
-  shown: (position, secret) => {
-    const table = present(
-      decodeHearts(position) ?? undefined,
-      'a Hearts position'
-    );
-    const { plays } = table;
-    return tableText(
-      { ...table, trick: plays.slice(plays.length - (plays.length % 4)) },
-      typeof secret === 'string'
-        ? SEATS.map((side) => cardsIn(heartsHands.hand(secret, side)))
-        : []
-    );
-  },
+  board: (table) => tableText(table, pointsSoFar(table), table.hands),
+  shown: tableShown({
+    penalties: penaltyPointsTaken,
+    withTheJack: takenPoints,
+  }),
 };

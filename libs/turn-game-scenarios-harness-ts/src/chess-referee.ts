@@ -1,3 +1,4 @@
+import { chessPositionDraw } from '@libs/chess-rules-shared-ts/chess-rules';
 import { chosen, nextPick } from '@libs/game-scenarios-harness-ts/draws';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Men, Step } from './chess-men';
@@ -8,8 +9,10 @@ import {
   legalSteps,
   menAt,
   moved,
+  squareName,
   written,
 } from './chess-men';
+import { numbersBelow } from './counting';
 import type { Referee, Verdict } from './referee';
 
 type ChessBoard = {
@@ -32,6 +35,7 @@ const STARTS = [
   '8/8/8/4k3/8/8/3QK3/8 w - - 0 1',
   '7k/8/5K2/6Q1/8/8/8/8 w - - 0 1',
   '8/8/8/4k3/8/8/3RK3/8 w - - 95 80',
+  '7k/8/5K2/6Q1/8/8/8/8 w - - 99 90',
   '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1',
   '8/8/4k3/3b4/8/3B4/2N1K3/8 w - - 0 1',
   'r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1',
@@ -119,8 +123,62 @@ function candidate({ men, steps }: ChessBoard, pick: number): string {
   return written({ from, to, becomes: roll % 7 === 0 ? 'q' : '' });
 }
 
-function boardText({ cells, white, rights, quiet }: Men): string {
-  return `${cells.join('')} ${white ? 'w' : 'b'} ${rights || '-'} ${String(quiet)}`;
+const HOMES = [
+  { right: 'K', king: 4, rook: 7 },
+  { right: 'Q', king: 4, rook: 0 },
+  { right: 'k', king: 60, rook: 63 },
+  { right: 'q', king: 60, rook: 56 },
+] as const;
+
+function lostRights({ cells, rights }: Men): readonly string[] {
+  return HOMES.filter(({ right, king, rook }) => {
+    const isWhite = right === right.toUpperCase();
+    return (
+      cells[king] !== (isWhite ? 'K' : 'k') ||
+      cells[rook] !== (isWhite ? 'R' : 'r')
+    );
+  }).map(({ right }) => sortedRights(`${rights}${right}`));
+}
+
+function missedPassings({ cells, white, quiet }: Men): readonly string[] {
+  const passed = white ? 40 : 16;
+  const up = white ? 8 : -8;
+  const files = numbersBelow(8).map((file) => passed + file);
+  const passable = files.filter(
+    (square) =>
+      cells[square - up] === (white ? 'p' : 'P') &&
+      cells[square] === '.' &&
+      cells[square + up] === '.'
+  );
+  if (quiet > 0 && passable.length > 0) return passable.map(squareName);
+  return files.filter((square) => !passable.includes(square)).map(squareName);
+}
+
+function impossible(
+  { men }: ChessBoard,
+  position: string,
+  pick: number
+): string {
+  const [rows, , rights, , ...clocks] = position.split(' ');
+  const turn = men.white ? 'w' : 'b';
+  const positions = [
+    ...(inCheck(men) ? [[rows, men.white ? 'b' : 'w', rights, '-']] : []),
+    ...lostRights(men).map((claimed) => [rows, turn, claimed, '-']),
+    [rows, turn, rights, chosen(missedPassings(men), nextPick(pick))],
+  ];
+  return [...chosen(positions, pick), ...clocks].join(' ');
+}
+
+function boardText(
+  { cells, white, rights, quiet }: Men,
+  drawn: string | null
+): string {
+  return `${cells.join('')} ${white ? 'w' : 'b'} ${rights || '-'} ${String(quiet)} drawn by ${drawn ?? 'nothing'}`;
+}
+
+function drawIn({ men, steps }: ChessBoard): string | null {
+  const { winner, reason } = judge(men, steps, null);
+  return winner === 'draw' ? reason : null;
 }
 
 function otherColour(text: string): string {
@@ -174,8 +232,10 @@ export const CHESS_REFEREE: Referee<ChessBoard> = {
   candidate,
   turn: ({ men }) => (men.white ? 'white' : 'black'),
   verdict: ({ verdict }) => verdict,
-  board: ({ men }) => boardText(men),
-  shown: (position) => boardText(menAt(position)),
+  board: (board) => boardText(board.men, drawIn(board)),
+  shown: (position) => boardText(menAt(position), chessPositionDraw(position)),
+  checksHistory: true,
+  strange: impossible,
   mirror: {
     position: flippedPosition,
     action: flippedRank,

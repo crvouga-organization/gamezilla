@@ -98,3 +98,8 @@ export const RULES_TARGETS: readonly ScenarioTarget[] = ENROLLED.map(
 export const MATCHED_TARGETS: readonly ScenarioTarget[] = ENROLLED.flatMap(
   ({ matched }) => matched
 );
+
+export const TURN_GAME_TARGETS: readonly ScenarioTarget[] = [
+  ...RULES_TARGETS,
+  ...MATCHED_TARGETS,
+];
