@@ -188,6 +188,8 @@
 
 .statusElapsed {
   flex: 0 0 auto;
+  min-inline-size: 11ch;
+  text-align: end;
   color: var(--ui-color-text);
   white-space: nowrap;
 }
