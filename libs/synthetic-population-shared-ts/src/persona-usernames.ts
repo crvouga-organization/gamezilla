@@ -255,7 +255,7 @@ const STYLES: readonly Style[] = [
   (random) => `${pick(FIRST_NAMES, random)}_${pick(NICKNAMES, random)}`,
 ];
 
-export function drawUsername(random: Random): string {
+function drawUsername(random: Random): string {
   return pick(STYLES, random)(random).slice(0, 24);
 }
 

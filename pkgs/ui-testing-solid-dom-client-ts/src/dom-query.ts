@@ -8,7 +8,7 @@ function escapeAttrValue(value: string): string {
   return value.replace(/["\\]/g, '\\$&');
 }
 
-export function testIdSelector(testId: string): string {
+function testIdSelector(testId: string): string {
   return `[data-testid="${escapeAttrValue(testId)}"]`;
 }
 

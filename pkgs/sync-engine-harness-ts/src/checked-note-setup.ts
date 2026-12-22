@@ -1,10 +1,8 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import { setNote } from './mutations';
 import { pumpInSync } from './pump';
 import { requireClient } from './regression-support';
 import type { SyncHarness } from './scenario-system';
-import { rows } from './sync-observations';
 
 export const prepareExistingCheckedNote = defineAction({
   name: 'prepareExistingCheckedNote',
@@ -22,16 +20,3 @@ export const prepareExistingCheckedNote = defineAction({
     await pumpInSync(s);
   },
 });
-
-export async function checkedNoteConsidered(
-  s: SyncHarness,
-  mutationId: string
-): Promise<boolean> {
-  const decisions = await rows(
-    s,
-    'considered-note',
-    'server',
-    sql`SELECT status FROM sync_engine_mutations_applied WHERE mutation_id = ${mutationId}`
-  );
-  return decisions.length === 1;
-}

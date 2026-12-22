@@ -94,12 +94,6 @@ export type UiCue = (typeof UI_CUES)[number];
 
 export type UiCuePort = (cue: UiCue) => void;
 
-const UI_CUE_SET: ReadonlySet<string> = new Set(UI_CUES);
-
-export function isUiCue(value: unknown): value is UiCue {
-  return typeof value === 'string' && UI_CUE_SET.has(value);
-}
-
 const UiCueContext = defineContext<UiCuePort>('UiCue');
 
 export const UiCueProvider: (

@@ -4,7 +4,7 @@ import type { SecureStorage } from './interface';
 
 const KEY_RE = /^[\w.-]+$/;
 
-export const SECURE_STORAGE_VALUE_MAX_BYTES = 2048;
+const SECURE_STORAGE_VALUE_MAX_BYTES = 2048;
 
 export function assertSecureStorageKey(key: string): void {
   assert.ok(typeof key === 'string', 'secure storage key must be a string');

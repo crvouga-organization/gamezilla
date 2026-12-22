@@ -270,7 +270,7 @@ export async function prepareClaimOutsideTx(args: {
   return { kind: 'ready', event: loaded.event, runBound: prep.runBound };
 }
 
-export const EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS = 60 * 60_000;
+const EXHAUSTED_DELIVERY_RETRY_INTERVAL_MS = 60 * 60_000;
 
 const UNREADABLE_DELIVERY_SET_ASIDE_MS = 365 * 24 * 60 * 60_000;
 

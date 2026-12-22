@@ -3,7 +3,7 @@ import type { ProductHarness } from '@libs/harness-ts/harness';
 import { nodeText } from '@libs/harness-ts/observations';
 import { openAbout } from './app-settings';
 
-export type LegalDocument = 'Privacy Policy' | 'Terms of Service';
+type LegalDocument = 'Privacy Policy' | 'Terms of Service';
 
 export function legalDocumentName(name: string): LegalDocument {
   if (name === 'Privacy Policy' || name === 'Terms of Service') return name;

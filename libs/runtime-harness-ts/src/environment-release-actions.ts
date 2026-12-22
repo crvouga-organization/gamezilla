@@ -119,7 +119,7 @@ export const noteReleaseFact = scenarioAction({
   },
 });
 
-export const releaseFact = (s: ProductHarness) => {
+const releaseFact = (s: ProductHarness) => {
   const fact = s.probes.releaseFact;
   if (fact === undefined) throw new Error('No release fact');
   return fact;

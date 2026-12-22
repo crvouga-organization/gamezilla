@@ -10,7 +10,7 @@ const userChannel = (params: { readonly userId: string }) => [
   `user:${params.userId}`,
 ];
 
-export const userProfileViewResultSchema = z.object({
+const userProfileViewResultSchema = z.object({
   userId: z.string().min(1),
   username: userWritten('username').nullable(),
   locationLabel: userWritten('placeName').nullable(),
@@ -51,12 +51,12 @@ export const userProfileView = defineQuery({
 
 export type UserProfileViewResult = z.infer<typeof userProfileViewResultSchema>;
 
-export const reactionSummarySchema = z.object({
+const reactionSummarySchema = z.object({
   emoji: reactionEmojiSchema,
   count,
 });
 
-export const activityFeedItemSchema = z.object({
+const activityFeedItemSchema = z.object({
   id: z.string().min(1),
   targetKey: z.string().min(1),
   kind: z.enum([
@@ -86,7 +86,7 @@ export type ActivityFeedItem = z.infer<typeof activityFeedItemSchema>;
 
 export const USER_ACTIVITY_FEED_LIMIT = 30;
 
-export const userActivityFeedResultSchema = z.object({
+const userActivityFeedResultSchema = z.object({
   restricted: z.boolean(),
   items: z.array(activityFeedItemSchema).max(USER_ACTIVITY_FEED_LIMIT),
 });
@@ -109,11 +109,7 @@ export const userActivityFeed = defineQuery({
   result: userActivityFeedResultSchema,
 });
 
-export type UserActivityFeedResult = z.infer<
-  typeof userActivityFeedResultSchema
->;
-
-export const userFriendEntrySchema = z.object({
+const userFriendEntrySchema = z.object({
   userId: z.string().min(1),
   username: userWritten('username').nullable(),
   avatarConfig: z.unknown().nullable(),
@@ -127,7 +123,7 @@ export type UserFriendEntry = z.infer<typeof userFriendEntrySchema>;
 
 export const USER_FRIENDS_LIST_LIMIT = 100;
 
-export const userFriendsListResultSchema = z.object({
+const userFriendsListResultSchema = z.object({
   restricted: z.boolean(),
   total: count,
   friends: z.array(userFriendEntrySchema).max(USER_FRIENDS_LIST_LIMIT),

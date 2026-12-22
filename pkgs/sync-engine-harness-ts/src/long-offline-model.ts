@@ -28,7 +28,7 @@ import { requiredValue } from './required-value';
 import type { ExampleSchemaVariant } from './schema-variants';
 
 export const DAY_MS = 86_400_000;
-export const MAX_AWAY_DAYS = 3650;
+const MAX_AWAY_DAYS = 3650;
 
 const SKEWS_MS = [
   0,
@@ -49,7 +49,7 @@ const VARIANTS: readonly ExampleSchemaVariant[] = [
   'epochBump',
 ];
 
-export type LongOfflineModel = {
+type LongOfflineModel = {
   readonly devices: readonly string[];
   readonly offline: Map<string, 'signal' | 'silent'>;
   readonly dead: Set<string>;
@@ -57,7 +57,7 @@ export type LongOfflineModel = {
   readonly memory: AbstractMemory;
 };
 
-export type LongOfflineReal = { readonly scenario: FaultScenario };
+type LongOfflineReal = { readonly scenario: FaultScenario };
 
 export type LongOfflineCommand = fc.AsyncCommand<
   LongOfflineModel,

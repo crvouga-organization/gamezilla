@@ -5,10 +5,8 @@ import {
 } from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { playerIdOf } from '@libs/harness-ts/identity';
 import { authorizeAppMutation } from '@libs/permissions-shared-ts/authorize-app-mutation';
 import type { MatchFormation } from '@pkgs/matchmaking-sql-shared-ts/match-pass';
-import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { multiplayerClient } from './multiplayer-client';
@@ -112,31 +110,4 @@ function receiveMatch(
       return fact.participants.map((p) => p.ownerId);
     }
   );
-}
-
-export async function multiplayerMatchFact(
-  s: Parameters<typeof playerIdOf>[0],
-  matchId: string,
-  people: readonly string[]
-): Promise<MatchFormation> {
-  const participants = [];
-  for (const actor of people) {
-    const ownerId = await playerIdOf(s, actor);
-    if (ownerId === null) throw new Error(`Missing ${actor}'s account`);
-    const current = await readCurrent(
-      s.harness.serverSql.sqlClient,
-      ownerId,
-      s.harness.clock.now()
-    );
-    if (current?.result?.status !== 'waiting')
-      throw new Error('An upstream match needs accepted waits');
-    participants.push({
-      id: current.participantId,
-      ownerId,
-      joinedAtMs: current.joinedAtMs,
-      data: current.result.data,
-      metadata: current.result.metadata ?? null,
-    });
-  }
-  return { matchId, participants };
 }

@@ -30,7 +30,7 @@ export function createMediaQuery(
   return matches;
 }
 
-export const HOVER_CAPABLE_QUERY = '(hover: hover) and (pointer: fine)';
+const HOVER_CAPABLE_QUERY = '(hover: hover) and (pointer: fine)';
 
 export function canHover(): boolean {
   return defaultMatchMedia()?.(HOVER_CAPABLE_QUERY).matches ?? false;

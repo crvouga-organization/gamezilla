@@ -61,7 +61,7 @@ export type JsonViewNodeProps = {
   renderNode: JsonViewNodeRenderer;
 };
 
-export type JsonViewNodeRenderer = (props: JsonViewNodeProps) => JSX.Element;
+type JsonViewNodeRenderer = (props: JsonViewNodeProps) => JSX.Element;
 
 export function treeItemValue(path: JsonPath): string {
   return encodeURI(formatPathLabel(path));

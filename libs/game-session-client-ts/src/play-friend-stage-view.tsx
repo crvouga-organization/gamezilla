@@ -26,7 +26,7 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
-export function commandsOffered(props: Props): boolean {
+function commandsOffered(props: Props): boolean {
   return (
     props.play.undo?.action === 'request' ||
     props.play.canOfferDraw ||

@@ -31,7 +31,7 @@ function isCellTaken(
   );
 }
 
-export function nextOpenCell(args: {
+function nextOpenCell(args: {
   readonly from: number;
   readonly direction: Direction;
   readonly board: string;

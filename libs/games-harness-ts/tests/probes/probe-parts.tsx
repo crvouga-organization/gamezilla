@@ -24,7 +24,7 @@ type BoardProps = {
   readonly testId: string;
 };
 
-export function buttonBoard(rules: GameRules) {
+function buttonBoard(rules: GameRules) {
   return function Board(props: BoardProps): JSX.Element {
     return (
       <div data-testid={props.testId} data-position={props.position}>
@@ -69,7 +69,7 @@ function seatCount(count: number): FrameSeatCount {
   return seat;
 }
 
-export function probeFrame(rules: GameRules): GameFrame<JSX.Element> {
+function probeFrame(rules: GameRules): GameFrame<JSX.Element> {
   const sides = gameSides(rules);
   return {
     drawOffers: true,

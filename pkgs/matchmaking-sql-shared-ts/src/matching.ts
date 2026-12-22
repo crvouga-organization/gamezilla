@@ -25,7 +25,7 @@ export function primaryBucket(rating: number, bucketWidth: number): number {
   return Math.floor(rating / Math.max(bucketWidth, 1));
 }
 
-export const GLOBAL_PARTITION_SIGNATURE = '\x1e';
+const GLOBAL_PARTITION_SIGNATURE = '\x1e';
 
 export function partitionSignatureFor(
   data: AttributeState,

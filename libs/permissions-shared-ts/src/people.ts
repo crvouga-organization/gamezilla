@@ -97,7 +97,7 @@ export function identityFor(person: Person): AccessIdentity {
     : { actorId: ACCOUNT_ID, accountId: ACCOUNT_ID, isAnon: false };
 }
 
-export function accessInputsFor(
+function accessInputsFor(
   person: Person,
   at: { readonly nowMs: number; readonly paymentsOffered: boolean }
 ): AccessInputs {

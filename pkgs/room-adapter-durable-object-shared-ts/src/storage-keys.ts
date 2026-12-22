@@ -2,7 +2,7 @@ import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { RoomModuleName } from '@pkgs/room-root-shared-ts/types';
 
-export const SEQ_KEY_PAD = 16;
+const SEQ_KEY_PAD = 16;
 
 export const DO_KV_MULTI_KEY_LIMIT = 128;
 

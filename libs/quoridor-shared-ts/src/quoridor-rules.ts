@@ -116,7 +116,7 @@ function playMove(game: Quoridor | null, mode: QuoridorMode, action: string) {
   };
 }
 
-export function createQuoridorRules(mode: QuoridorMode): GameRules {
+function createQuoridorRules(mode: QuoridorMode): GameRules {
   const sides =
     mode === 'classic' ? QUORIDOR_SIDES.slice(0, 2) : QUORIDOR_SIDES;
   return {

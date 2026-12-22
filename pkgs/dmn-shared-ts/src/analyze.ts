@@ -6,7 +6,7 @@ import type { DmnDecision, DmnRule } from './model';
 import type { InputClass } from './partition';
 import { inputClasses } from './partition';
 
-export type Region = Readonly<Record<string, string>>;
+type Region = Readonly<Record<string, string>>;
 
 export type Gap = {
   readonly input: DecisionInput;

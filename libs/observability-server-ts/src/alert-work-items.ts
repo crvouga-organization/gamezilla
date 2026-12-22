@@ -29,19 +29,19 @@ type ObsSpan = SiteSpan & {
   }[];
 };
 
-export type EvidenceRoute = {
+type EvidenceRoute = {
   readonly route: string;
   readonly traces: number;
   readonly errorTraces: number;
   readonly slowestMs: number;
 };
 
-export type EvidenceMessage = {
+type EvidenceMessage = {
   readonly message: string;
   readonly count: number;
 };
 
-export type EvidenceTrace = {
+type EvidenceTrace = {
   readonly traceId: string;
   readonly route: string;
   readonly durationMs: number;
@@ -115,7 +115,7 @@ export function groupFailures(
   return groups;
 }
 
-export function workItemId(failure: ObjectiveFailure): string {
+function workItemId(failure: ObjectiveFailure): string {
   return `${failure.environment ?? 'unknown'}:${failure.slo}`;
 }
 

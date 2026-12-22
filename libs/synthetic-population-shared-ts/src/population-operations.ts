@@ -7,9 +7,9 @@ import {
 } from './config';
 import { syntheticUserReplayResultSchema } from './population-views';
 
-export const POPULATION_OPERATION_EXPIRY_MS = 10 * 60_000;
-export const POPULATION_CONFIG_SERIAL_KEY = 'population-config';
-export const POPULATION_BULK_SERIAL_KEY = 'population-bulk';
+const POPULATION_OPERATION_EXPIRY_MS = 10 * 60_000;
+const POPULATION_CONFIG_SERIAL_KEY = 'population-config';
+const POPULATION_BULK_SERIAL_KEY = 'population-bulk';
 export const POPULATION_BULK_BATCH_SIZE = 500;
 
 export const POPULATION_OPERATION_REJECTIONS = {

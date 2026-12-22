@@ -202,10 +202,6 @@ export async function setHeldPlaying(
   await report(s, lease, playing ? 'playing' : 'browsing');
 }
 
-export function heldPlaying(s: ProductHarness, userId: string): boolean {
-  return workerOf(s).playing.has(userId);
-}
-
 export function setDeviceConnected(
   s: ProductHarness,
   userId: string,

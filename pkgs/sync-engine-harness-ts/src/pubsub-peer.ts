@@ -9,7 +9,7 @@ import { assertValidTopic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SyncNetwork } from './network';
 import { isWireRecord } from './wire-record';
 
-export type PeerHandler = (data: unknown) => void;
+type PeerHandler = (data: unknown) => void;
 
 export type PubSubPeer = {
   readonly endpointId: EndpointId;

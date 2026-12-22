@@ -63,7 +63,7 @@ import {
 } from './hearts-tricks';
 import { DEFAULT_HEARTS_RULES } from './hearts-variants';
 
-export const HEARTS_ID = 'hearts';
+const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';
 
 function assignTwoOfClubs(
@@ -86,7 +86,7 @@ function assignTwoOfClubs(
   holderHand[clubAt] = displaced;
 }
 
-export function dealHearts(positionText: string, random: () => number): string {
+function dealHearts(positionText: string, random: () => number): string {
   const hands = handsOf(shuffleDeck(random));
   const decoded = decodeHearts(positionText);
   if (
@@ -111,7 +111,7 @@ function writtenHand(hidden: HeartsHidden, seat: Seat): string {
   return hand;
 }
 
-export function heartsHand(hidden: string, side: GameSide): string {
+function heartsHand(hidden: string, side: GameSide): string {
   const read = readHidden(hidden);
   return read === null ? '' : writtenHand(read, seatOfSide(side));
 }

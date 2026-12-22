@@ -105,7 +105,7 @@ function parsePorts(value: unknown): StackPlan['ports'] {
   };
 }
 
-export function parseStackPlan(value: unknown): StackPlan {
+function parseStackPlan(value: unknown): StackPlan {
   const plan = requireRecord(value, 'stack plan');
   return {
     options: parseStoredOptions(plan['options']),

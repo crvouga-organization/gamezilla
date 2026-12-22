@@ -25,7 +25,7 @@ export type MatchmakingArgs = {
   readonly tuning: Partial<MatchmakingTuning>;
 };
 
-export const MATCHMAKING_START_MS = 1_700_000_000_000;
+const MATCHMAKING_START_MS = 1_700_000_000_000;
 
 function range(n: number): number[] {
   assert.nonNegativeInteger(
@@ -41,7 +41,7 @@ function range(n: number): number[] {
   return Array.from({ length: n }, (_, i) => i);
 }
 
-export function replicaConfig(args: MatchmakingArgs): ReplicaBootConfig {
+function replicaConfig(args: MatchmakingArgs): ReplicaBootConfig {
   return { schema: args.schema, radius: args.radius, tuning: args.tuning };
 }
 

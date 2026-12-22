@@ -1,4 +1,4 @@
-export type ClientCheckpoint = {
+type ClientCheckpoint = {
   readonly sql: Uint8Array;
   readonly kv: Readonly<Record<string, string>>;
 };

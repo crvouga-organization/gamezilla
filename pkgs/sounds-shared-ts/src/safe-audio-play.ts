@@ -1,4 +1,4 @@
-export function isAutoplayBlockedError(error: unknown): boolean {
+function isAutoplayBlockedError(error: unknown): boolean {
   if (error === null || typeof error !== 'object') return false;
   return 'name' in error && error.name === 'NotAllowedError';
 }

@@ -6,7 +6,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 
-export type ScreenMirrorDevice = 'phone' | 'desktop';
+type ScreenMirrorDevice = 'phone' | 'desktop';
 
 export type ScreenMirrorProps = {
   /** Accessible name: whose screen this is. */

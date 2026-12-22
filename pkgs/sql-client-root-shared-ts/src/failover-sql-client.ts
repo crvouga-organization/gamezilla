@@ -9,12 +9,12 @@ import type {
 } from './interface';
 import { classifyLocalStorageFailure } from './local-storage-failure';
 
-export type FailoverTimers = {
+type FailoverTimers = {
   readonly setTimeout: (fn: () => void, ms: number) => unknown;
   readonly clearTimeout: (handle: unknown) => void;
 };
 
-export type ResettableSqlClient = SqlClient & {
+type ResettableSqlClient = SqlClient & {
   readonly resetDatabase?: () => Promise<void>;
   readonly onChanged?: (listener: () => void) => () => void;
 };

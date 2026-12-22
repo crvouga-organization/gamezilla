@@ -17,7 +17,7 @@ import {
 
 const riding = new WeakMap<ProductHarness, Map<string, string>>();
 
-export function ridingDevice(s: ProductHarness, person: string): string {
+function ridingDevice(s: ProductHarness, person: string): string {
   return riding.get(s)?.get(person) ?? person;
 }
 

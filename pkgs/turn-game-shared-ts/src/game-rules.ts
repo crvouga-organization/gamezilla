@@ -104,7 +104,7 @@ export type CommitmentAcceptance =
   | { readonly commitment: string }
   | { readonly refusal: string };
 export type GameCommitments = Readonly<Partial<Record<GameSide, string>>>;
-export type PrivateCommitRules = {
+type PrivateCommitRules = {
   readonly sides: (position: string) => readonly GameSide[];
   readonly accept: (
     position: string,
@@ -209,7 +209,7 @@ export type GameBotChoices = {
 export type GameBots = GameBotChoices & {
   readonly choose: NonNullable<GameBotChoices['choose']>;
 };
-export type HumanPlayCapability = {
+type HumanPlayCapability = {
   readonly localPlayers?: true;
 };
 export type MatchmakingCapability = {
@@ -255,7 +255,7 @@ export const GAME_CAPABILITIES = [
   'history',
   'puzzles',
 ] as const satisfies readonly GameCapability[];
-export const CAPABILITY_REQUIRES: Readonly<
+const CAPABILITY_REQUIRES: Readonly<
   Partial<Record<GameCapability, readonly GameCapability[]>>
 > = { matchmaking: ['history'] };
 export type RegisteredGame = {
@@ -291,19 +291,6 @@ export type TurnGames = {
     capability: C
   ) => TurnGameCapabilities[C] | undefined;
 };
-export function publicAction(
-  rules: GamePositionRules,
-  position: string,
-  proposal: string,
-  setups: GameSetups | null
-): string | null {
-  if (rules.setup === undefined) return proposal;
-  if (setups === null)
-    throw new Error(
-      `${rules.id}: only the authority holding both setups resolves an action`
-    );
-  return rules.setup.resolve(position, proposal, setups);
-}
 
 export { rulesChooseTurn } from './matched-turns';
 

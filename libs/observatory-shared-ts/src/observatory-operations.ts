@@ -2,7 +2,7 @@ import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import * as z from 'zod';
 import { LIVE_WATCH_LEASE_MS, liveSessionIdSchema } from './live-session';
 
-export const WATCH_REQUEST_EXPIRY_MS = 2 * LIVE_WATCH_LEASE_MS;
+const WATCH_REQUEST_EXPIRY_MS = 2 * LIVE_WATCH_LEASE_MS;
 
 export const watchLiveSession = defineMutation({
   name: 'observatory.watchLiveSession',

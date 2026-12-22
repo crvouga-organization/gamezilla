@@ -2,7 +2,7 @@ import { arbJsonValue } from '@pkgs/property-shared-ts/json';
 import fc from 'fast-check';
 import type { LogicalColumnType } from './canonical-dump';
 
-export const INTEGER_LANDMINES: readonly number[] = [
+const INTEGER_LANDMINES: readonly number[] = [
   0,
   1,
   -1,
@@ -17,14 +17,13 @@ export const UNSAFE_INTEGER_STRINGS: readonly string[] = [
   String(-(BigInt(Number.MAX_SAFE_INTEGER) + 1n)),
 ];
 
-export const arbSafeInteger = (): fc.Arbitrary<number> =>
+const arbSafeInteger = (): fc.Arbitrary<number> =>
   fc.oneof(
     fc.constantFrom(...INTEGER_LANDMINES),
     fc.integer({ min: -10_000, max: 10_000 })
   );
 
-export const arbIntegerBind = (): fc.Arbitrary<number | string> =>
-  arbSafeInteger();
+const arbIntegerBind = (): fc.Arbitrary<number | string> => arbSafeInteger();
 
 const ISO_TIMESTAMPS = [
   '2020-01-01T00:00:00.000Z',

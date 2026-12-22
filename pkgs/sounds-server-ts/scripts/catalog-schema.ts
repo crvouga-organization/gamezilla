@@ -60,7 +60,7 @@ export type SoundCatalog = {
   readonly locations: ReadonlyMap<string, YamlLocation>;
 };
 
-export type CatalogDiagnostic = {
+type CatalogDiagnostic = {
   readonly code: string;
   readonly path: string;
   readonly fieldPath: string;

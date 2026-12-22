@@ -32,7 +32,7 @@ export type FeedbackBadge = {
   readonly cy: number;
 };
 
-export function badgeCenter(
+function badgeCenter(
   square: Square,
   corner: CellFeedbackCorner,
   orientation: BoardOrientation

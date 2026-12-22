@@ -20,18 +20,12 @@ import { pawnMoves } from './quoridor-movement';
 import { legalQuoridorWalls, wallRefusal } from './quoridor-walls';
 
 export {
-  isQuoridorBoardSize,
-  QUORIDOR_BOARD_SIZES,
-  QUORIDOR_MODES,
-  QUORIDOR_SIZE,
   type QuoridorBoardSize,
-  type QuoridorGoalDirection,
   type QuoridorMode,
   quoridorCenter,
   quoridorDefaultWalls,
   quoridorGoalDirection,
   quoridorMaxWalls,
-  quoridorStarts,
 } from './quoridor-config';
 export {
   type Quoridor,

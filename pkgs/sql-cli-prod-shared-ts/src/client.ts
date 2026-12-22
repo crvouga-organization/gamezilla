@@ -37,7 +37,7 @@ export type ClientPorts = {
   readonly progress: (line: string) => void;
 };
 
-export async function requirePushAccess(gh: Gh): Promise<string> {
+async function requirePushAccess(gh: Gh): Promise<string> {
   const repo = await gh([
     'repo',
     'view',

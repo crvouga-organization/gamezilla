@@ -8,7 +8,7 @@ import {
   visibilityLevelSchema,
 } from './social-types';
 
-export const updatePrivacySettingsArgs = z.object({
+const updatePrivacySettingsArgs = z.object({
   accountPrivate: z.boolean(),
   profileVisibility: visibilityLevelSchema,
   locationVisibility: locationVisibilitySchema,

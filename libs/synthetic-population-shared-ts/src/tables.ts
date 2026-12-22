@@ -1,6 +1,6 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 
-export const syntheticPopulationConfig = defineTable({
+const syntheticPopulationConfig = defineTable({
   domain: 'population',
   name: 'population_config',
   columns: { value: 'json', revision: 'integer' },
@@ -38,7 +38,7 @@ export const syntheticPopulationUsers = defineTable({
     },
   ],
 });
-export const syntheticPopulationSignInMail = defineTable({
+const syntheticPopulationSignInMail = defineTable({
   domain: 'population',
   name: 'population_sign_in_mail',
   columns: {
@@ -48,7 +48,7 @@ export const syntheticPopulationSignInMail = defineTable({
   },
   indexes: [['email', 'created_at']],
 });
-export const syntheticPopulationWorkers = defineTable({
+const syntheticPopulationWorkers = defineTable({
   domain: 'population',
   name: 'population_workers',
   columns: {
@@ -62,7 +62,7 @@ export const syntheticPopulationWorkers = defineTable({
   },
   indexes: ['heartbeat_at'],
 });
-export const syntheticPopulationEvents = defineTable({
+const syntheticPopulationEvents = defineTable({
   domain: 'population',
   name: 'population_events',
   columns: {
@@ -76,7 +76,7 @@ export const syntheticPopulationEvents = defineTable({
   },
   indexes: [['user_id', 'created_at'], 'created_at'],
 });
-export const syntheticPopulationCommands = defineTable({
+const syntheticPopulationCommands = defineTable({
   domain: 'population',
   name: 'population_commands',
   columns: {

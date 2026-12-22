@@ -56,7 +56,7 @@ function indexInfo(overrides: Partial<IndexInfo> = {}): IndexInfo {
   };
 }
 
-export type SafetyFault =
+type SafetyFault =
   | 'none'
   | 'before'
   | 'after'

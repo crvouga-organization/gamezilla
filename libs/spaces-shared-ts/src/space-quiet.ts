@@ -44,7 +44,7 @@ export const spaceQuietCmdNs = createMessageNamespace('space-quiet-cmd');
 export const MarkQuiet = spaceQuietCmdNs('mark-quiet', validateMark);
 
 export const spaceQuietEvtNs = createMessageNamespace('space-quiet-evt');
-export const QuietMarked = spaceQuietEvtNs('quiet-marked', validateMark);
+const QuietMarked = spaceQuietEvtNs('quiet-marked', validateMark);
 
 export const spaceQuietCommandRouter: MessageRouter<
   RoomState,

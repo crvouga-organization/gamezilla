@@ -82,7 +82,7 @@ export const returnToLobby = scenarioAction({
   act: leaveToLobby,
 });
 
-export const openLobbyCard = scenarioAction({
+const openLobbyCard = scenarioAction({
   name: 'openLobbyCard',
   act: async (s, actorId: string, hostUsername: string) => {
     await tapLobbyCard(s, actorId, hostUsername, true);
@@ -124,7 +124,7 @@ export const joinFromLobby = scenarioAction({
   },
 });
 
-export const reenterActiveSpace = scenarioAction({
+const reenterActiveSpace = scenarioAction({
   name: 'reenterActiveSpace',
   act: reenterSpace,
 });
@@ -134,7 +134,7 @@ export const returnToOwnSpace = scenarioAction({
   act: reenterOwnSpace,
 });
 
-export const tryReturnToOwnSpace = scenarioAction({
+const tryReturnToOwnSpace = scenarioAction({
   name: 'tryReturnToOwnSpace',
   act: tryReenterOwnSpace,
 });
@@ -203,7 +203,7 @@ async function advanceQuietly(
     );
 }
 
-export const stayQuiet = scenarioAction({
+const stayQuiet = scenarioAction({
   name: 'stayQuiet',
   act: async (s, actorId: string, minutes: number) => {
     await ensureActor(s, actorId);
@@ -213,7 +213,7 @@ export const stayQuiet = scenarioAction({
   },
 });
 
-export const reopenLiveSpace = scenarioAction({
+const reopenLiveSpace = scenarioAction({
   name: 'reopenLiveSpace',
   act: async (s, actorId: string, link: string) => {
     const host = await localSpaceHostUsername(s, actorId, link);

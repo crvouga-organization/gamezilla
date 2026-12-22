@@ -27,7 +27,7 @@ const EMPTY_CATALOG: IntrospectedCatalog = {
   allTableNames: new Set(),
 };
 
-export async function executeSqlitePlan(
+async function executeSqlitePlan(
   tx: SqlClient,
   plan: SealedPlan
 ): Promise<void> {

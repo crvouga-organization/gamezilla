@@ -16,7 +16,7 @@ export type GoogleProviderConfig = {
   readonly endpoints: GoogleOauthEndpoints;
 };
 
-export function buildGoogleAuthorizationUrl(args: {
+function buildGoogleAuthorizationUrl(args: {
   readonly google: GoogleProviderConfig;
   readonly redirectUri: string;
   readonly state: string;

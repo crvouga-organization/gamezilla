@@ -16,7 +16,7 @@ export type CompanionFanoutRows = ReadonlyMap<
   Readonly<Record<string, readonly QueryRow[]>>
 >;
 
-export type TopicMapRowImageGuard = {
+type TopicMapRowImageGuard = {
   readonly publish?: (row: QueryRow, ctx: TopicMapCtx) => boolean;
   readonly companionRows?: (args: {
     readonly rows: readonly QueryRow[];

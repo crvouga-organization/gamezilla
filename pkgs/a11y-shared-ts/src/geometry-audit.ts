@@ -13,7 +13,7 @@ import {
 } from './geometry-rules';
 import type { GeometrySnapshot } from './geometry-snapshot';
 
-export type { GeometryRuleId, GeometryViolation } from './geometry-rules';
+export type { GeometryViolation } from './geometry-rules';
 
 export type ProbePoint = {
   readonly id: number;

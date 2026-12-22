@@ -24,7 +24,7 @@ function normalize(value: unknown): unknown {
   return JSON.parse(json);
 }
 
-export function collectDiagnostic(
+function collectDiagnostic(
   provider: DiagnosticProvider,
   timers: Timers,
   deadlineMs: number

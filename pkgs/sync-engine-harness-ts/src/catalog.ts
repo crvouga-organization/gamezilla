@@ -4,9 +4,7 @@ import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
 import type { HarnessTraffic } from './traffic';
 
-export const CLIENT_IDS = ['c0', 'c1', 'c2'] as const;
-
-export const CRASH_EVENTS: readonly HarnessCrashEvent[] = [
+const CRASH_EVENTS: readonly HarnessCrashEvent[] = [
   'afterNextSyncResponseDelivered',
   'afterNextMutateResolved',
   'afterNextMutationsPostAccepted',
@@ -44,7 +42,7 @@ export const HTTP_FAULTS: readonly HarnessHttpFault[] = [
   { kind: 'authExpiredInFlight', route: 'query' },
 ];
 
-export const PUBSUB_FAULTS_BASE: readonly HarnessPubsubFault[] = [
+const PUBSUB_FAULTS_BASE: readonly HarnessPubsubFault[] = [
   { kind: 'corruptPubsubPayload', variant: 'truncatedJson' },
   { kind: 'corruptPubsubPayload', variant: 'flipField' },
   { kind: 'duplicatePublish', count: 1 },

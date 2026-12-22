@@ -4,24 +4,7 @@ import type {
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import {
-  confirmSnapshot,
-  confirmSnapshots,
-} from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
-
-export async function stampScopeConfirmed(
-  db: SqlTx,
-  scopeHash: string,
-  now: Date
-): Promise<void> {
-  await db.run(sql`
-    UPDATE sync_engine_scope_meta
-    SET last_active_at = ${now.toISOString()}
-    WHERE scope_hash = ${scopeHash}
-      AND deleted_at IS NULL
-  `);
-  await confirmSnapshot(db, scopeHash, now.toISOString());
-}
+import { confirmSnapshots } from '@pkgs/sync-engine-snapshots-client-ts/query-snapshots';
 
 export async function stampScopesConfirmed(
   db: SqlTx,

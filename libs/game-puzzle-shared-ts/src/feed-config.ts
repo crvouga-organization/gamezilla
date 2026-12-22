@@ -3,7 +3,7 @@ import { PUZZLE_RATING_DEFAULT } from './rating';
 export const PUZZLE_RATING_BAND_SIZE = 400;
 export const PUZZLE_FEED_RATING_MIN = 400;
 export const PUZZLE_FEED_RATING_MAX = 3000;
-export const PUZZLE_FEED_RATING_DEFAULT = PUZZLE_RATING_DEFAULT;
+const PUZZLE_FEED_RATING_DEFAULT = PUZZLE_RATING_DEFAULT;
 export const PUZZLE_FEED_AUTO_OFFSET_MIN = -400;
 export const PUZZLE_FEED_AUTO_OFFSET_MAX = 400;
 export const PUZZLE_FEED_AUTO_OFFSET_STEP = 50;
@@ -12,11 +12,11 @@ export const PUZZLE_POOL_BAND_ROW_LIMIT = 1500;
 export const PUZZLE_POOL_NEAREST_ROW_LIMIT = 100;
 export const PUZZLE_POOL_RATING_CEILING = 4000;
 
-export const PUZZLE_FEED_MODES = ['auto', 'custom'] as const;
+const PUZZLE_FEED_MODES = ['auto', 'custom'] as const;
 
 export type PuzzleFeedMode = (typeof PUZZLE_FEED_MODES)[number];
 
-export const PUZZLE_FEED_HISTORY_FILTERS = [
+const PUZZLE_FEED_HISTORY_FILTERS = [
   'any',
   'neverSeen',
   'seen',
@@ -26,7 +26,7 @@ export const PUZZLE_FEED_HISTORY_FILTERS = [
 export type PuzzleFeedHistoryFilter =
   (typeof PUZZLE_FEED_HISTORY_FILTERS)[number];
 
-export const PUZZLE_AUTO_ADVANCE = ['off', 'after1s', 'immediate'] as const;
+const PUZZLE_AUTO_ADVANCE = ['off', 'after1s', 'immediate'] as const;
 
 export type PuzzleAutoAdvance = (typeof PUZZLE_AUTO_ADVANCE)[number];
 
@@ -163,10 +163,6 @@ export function readPuzzleFeedConfig(
   };
 }
 
-export function isPuzzleFeedConfig(value: unknown): value is PuzzleFeedConfig {
-  return readPuzzleFeedConfig(value) !== undefined;
-}
-
 export function resolveEffectivePuzzleRating(args: {
   readonly config: PuzzleFeedConfig;
   readonly profileRating: number;
@@ -237,17 +233,6 @@ export function widenPuzzleFeedConfig(
   config: PuzzleFeedConfig
 ): PuzzleFeedConfig {
   return { ...config, historyFilter: 'any', themes: [] };
-}
-
-export function puzzleFeedConfigFingerprint(config: PuzzleFeedConfig): string {
-  const themes = [...config.themes].sort().join(',');
-  return [
-    config.mode,
-    String(config.customRating),
-    String(config.autoOffset),
-    themes,
-    config.historyFilter,
-  ].join('|');
 }
 
 export function encodePuzzleFeedConfig(config: PuzzleFeedConfig): string {

@@ -44,10 +44,7 @@ export function hasAuthority(
   return false;
 }
 
-export function participates(
-  connection: RoomConnection,
-  authority: boolean
-): boolean {
+function participates(connection: RoomConnection, authority: boolean): boolean {
   const mode = connection.view.mode;
   return (
     mode === 'full' ||

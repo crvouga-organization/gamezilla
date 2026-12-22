@@ -1,7 +1,7 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 
-export const notificationsActive = defineQuery({
+const notificationsActive = defineQuery({
   name: 'notificationsActive',
   limit: 500,
   async run(ctx) {

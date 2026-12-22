@@ -91,7 +91,7 @@ export function ModalFooter(props: ModalFooterProps): JSX.Element {
   );
 }
 
-export type ModalButtonVariant = 'default' | 'cancel' | 'destructive';
+type ModalButtonVariant = 'default' | 'cancel' | 'destructive';
 
 export type ModalButtonProps = {
   agentConfirm?: string | undefined;

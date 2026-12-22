@@ -11,7 +11,7 @@ import {
   type Step,
 } from '@cucumber/messages';
 
-export type StepType = 'Context' | 'Action' | 'Outcome' | 'Unknown';
+type StepType = 'Context' | 'Action' | 'Outcome' | 'Unknown';
 
 export type SpecStep = {
   readonly keyword: string;

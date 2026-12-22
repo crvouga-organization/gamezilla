@@ -2,10 +2,8 @@ import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
 export const OUTBOX_EVENTS_TABLE = 'outbox_events';
-export const OUTBOX_DELIVERIES_TABLE = 'outbox_deliveries';
-export const OUTBOX_SUBSCRIPTIONS_TABLE = 'outbox_subscriptions';
 
-export const outboxEvents = defineTable({
+const outboxEvents = defineTable({
   domain: 'outbox',
   name: 'outbox_events',
   columns: {
@@ -42,7 +40,7 @@ export const outboxDeliveries = defineTable({
   uniqueIndexes: [['event_id', 'consumer_id']],
 });
 
-export const outboxDrainRounds = defineTable({
+const outboxDrainRounds = defineTable({
   domain: 'outbox',
   name: 'outbox_drain_rounds',
   columns: {
@@ -52,7 +50,7 @@ export const outboxDrainRounds = defineTable({
   },
 });
 
-export const outboxSubscriptions = defineTable({
+const outboxSubscriptions = defineTable({
   domain: 'outbox',
   name: 'outbox_subscriptions',
   columns: {

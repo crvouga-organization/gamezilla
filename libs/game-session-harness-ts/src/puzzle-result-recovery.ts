@@ -5,7 +5,7 @@ import {
   actorLocalSql,
   localAccountIdOf,
 } from '@libs/harness-ts/identity';
-import { bringToFront, partitioned } from '@libs/harness-ts/observations';
+import { bringToFront } from '@libs/harness-ts/observations';
 import { returnToOwnSpace } from '@libs/spaces-harness-ts/space-actions';
 import {
   GLICKO2_DEFAULT,
@@ -24,15 +24,7 @@ import {
   showGamePuzzleStats,
 } from './puzzle-stats-records';
 
-export type PuzzleResult =
-  | 'Unfinished'
-  | 'CleanSolve'
-  | 'HintedSolve'
-  | 'WrongMove'
-  | 'ShownSolution'
-  | 'Skipped';
-
-export type PuzzleResultShown = {
+type PuzzleResultShown = {
   readonly gameLog: string;
   readonly ratedResult: string;
 };
@@ -54,7 +46,7 @@ export const reopenPuzzleApp = scenarioAction({
   },
 });
 
-export const retryFinishedGamePuzzle = scenarioAction({
+const retryFinishedGamePuzzle = scenarioAction({
   name: 'retryFinishedGamePuzzle',
   act: async (s, device: string, gameId: string) => {
     await Promise.resolve(retryGamePuzzle.act(s, device));
@@ -70,7 +62,7 @@ export const viewGamePuzzleStatsOnReturn = scenarioAction({
   },
 });
 
-export const viewEachDevicePuzzleStats = scenarioAction({
+const viewEachDevicePuzzleStats = scenarioAction({
   name: 'viewEachDevicePuzzleStats',
   act: async (s, devices: readonly string[], gameId: string) => {
     for (const device of devices) {
@@ -202,39 +194,6 @@ export async function readLocalPuzzleResult(
   if (owner === null || db === null)
     throw new Error(`${actor} has no account on the device`);
   return storedResult(db, owner, puzzle);
-}
-
-export async function readPuzzleResultsShown(
-  s: ProductHarness,
-  args: {
-    readonly gameId: string;
-    readonly puzzle: string;
-    readonly devices: readonly string[];
-    readonly reading: readonly string[];
-  }
-) {
-  const gameLog = new Map<string, string>();
-  const ratedResult = new Map<string, string>();
-  const open = new Map<string, boolean>();
-  const online = new Map<string, boolean>();
-  for (const device of args.devices) {
-    open.set(device, s.actors.has(device));
-    online.set(
-      device,
-      !partitioned(s).some((edge) => edge.split('|').includes(device))
-    );
-    if (!args.reading.includes(device) || !s.actors.has(device)) continue;
-    await bringToFront(s, device);
-    const shown = await readPuzzleResultShown(
-      s,
-      device,
-      args.gameId,
-      args.puzzle
-    );
-    gameLog.set(device, shown.gameLog);
-    ratedResult.set(device, shown.ratedResult);
-  }
-  return { gameLog, ratedResult, open, online };
 }
 
 export const PUZZLE_RESULT_RECOVERY_ACTIONS = [

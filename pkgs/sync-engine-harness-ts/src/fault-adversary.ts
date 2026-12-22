@@ -65,7 +65,7 @@ function planSkew(
   return { kind: 'skew', nodeId: rng.pick(clientIds), ms };
 }
 
-export function planFaultTurn(
+function planFaultTurn(
   profile: FaultProfile,
   rng: SeededRng,
   clientIds: readonly string[]
@@ -86,7 +86,7 @@ export function planFaultTurn(
   return moves;
 }
 
-export type FaultGap = {
+type FaultGap = {
   readonly clientId: string;
   readonly traffic: 'all' | 'live';
 };
@@ -126,7 +126,7 @@ function applyMove(s: SyncHarness, move: FaultMove): void {
   }
 }
 
-export const faultTurn = defineAction({
+const faultTurn = defineAction({
   name: 'faultTurn',
   act: (
     s: SyncHarness,
@@ -141,7 +141,7 @@ export const faultTurn = defineAction({
   },
 });
 
-export const healNetwork = defineAction({
+const healNetwork = defineAction({
   name: 'healNetwork',
   act: (s: SyncHarness) => {
     s.clearEdgeFaults();

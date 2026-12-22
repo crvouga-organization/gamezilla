@@ -20,13 +20,13 @@ export type HarnessLoadBalancerRoute = {
   readonly path: string;
 };
 
-export type HarnessLoadBalancerBackendStat = {
+type HarnessLoadBalancerBackendStat = {
   readonly id: string;
   readonly reachable: boolean;
   readonly requests: number;
 };
 
-export type HarnessLoadBalancerSnapshot = {
+type HarnessLoadBalancerSnapshot = {
   readonly id: string;
   readonly algorithm: 'round-robin';
   readonly cursor: number;
@@ -36,7 +36,7 @@ export type HarnessLoadBalancerSnapshot = {
   readonly recentRoutes: readonly HarnessLoadBalancerRoute[];
 };
 
-export type HarnessLoadBalancerBackend = {
+type HarnessLoadBalancerBackend = {
   readonly id: string;
   readonly fetch: ServerHttp;
 };

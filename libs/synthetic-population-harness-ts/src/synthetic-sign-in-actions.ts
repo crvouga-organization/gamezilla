@@ -86,7 +86,7 @@ function ownership(lease: Lease) {
   };
 }
 
-export async function takeSyntheticUserSignInLink(
+async function takeSyntheticUserSignInLink(
   s: ProductHarness,
   lease: Lease
 ): Promise<string | null> {

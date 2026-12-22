@@ -53,7 +53,7 @@ function observedPart(
     .join('\n');
 }
 
-export class TraceDivergence extends Error {
+class TraceDivergence extends Error {
   constructor(
     readonly step: number,
     readonly differences: readonly Mismatch[]
@@ -79,7 +79,7 @@ export class TraceDivergence extends Error {
   }
 }
 
-export type TraceFailure = {
+type TraceFailure = {
   readonly ctx: TraceContext;
   readonly trace: ItfTrace;
   readonly failedAt: number;
@@ -98,7 +98,7 @@ function causeText(cause: unknown): string {
   return String(cause);
 }
 
-export function formatTraceFailure(f: TraceFailure): string {
+function formatTraceFailure(f: TraceFailure): string {
   const steps = f.trace.states
     .map((state, i) => {
       const mark = i < f.failedAt ? '✓' : i === f.failedAt ? '✗' : '-';

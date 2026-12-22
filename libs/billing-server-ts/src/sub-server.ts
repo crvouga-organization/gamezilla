@@ -44,7 +44,7 @@ function billingServices(
   };
 }
 
-export function createBillingSubApp(
+function createBillingSubApp(
   billing: MembershipProviders | null,
   now: () => number,
   createId: CreateId,

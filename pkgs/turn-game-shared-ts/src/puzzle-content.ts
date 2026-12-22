@@ -35,13 +35,11 @@ export type PuzzleSolution =
   | { readonly status: 'unsolvable' | 'inconclusive' }
   | { readonly status: 'invalid'; readonly issues: readonly PuzzleIssue[] };
 
-export type PuzzleSolver = {
+type PuzzleSolver = {
   readonly solve: (definition: string) => PuzzleSolution;
 };
 
-export type PuzzleStatistics = Readonly<
-  Record<string, number | string | boolean>
->;
+type PuzzleStatistics = Readonly<Record<string, number | string | boolean>>;
 
 export type PuzzleMoveTarget = {
   readonly moves: number;

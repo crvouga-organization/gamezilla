@@ -5,11 +5,6 @@ import type { CreateId } from '@pkgs/uuid-shared-ts/create-id';
 
 export type DeviceSnapshot = Readonly<Record<string, string | null>>;
 
-export type EnsureDeviceInput = {
-  readonly deviceId: string;
-  readonly snapshot: DeviceSnapshot;
-};
-
 type DeviceRow = Record<string, unknown>;
 
 function normString(v: unknown): string | null {

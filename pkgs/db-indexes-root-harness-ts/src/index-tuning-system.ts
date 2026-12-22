@@ -40,7 +40,7 @@ export const TUNING_CONFIG: Partial<Config> = {
   maxIndexesPerTable: MAX_PER_TABLE,
 };
 
-export type Tuner = {
+type Tuner = {
   readonly db: HarnessDb;
   readonly clock: ReturnType<typeof createHarnessClock>;
   manifest: WorkloadManifest;
@@ -125,10 +125,6 @@ export function lastTuningChanges(s: IndexTuning): number {
   return s.tuner.lastReport?.plan.actions.length ?? 0;
 }
 
-export function tunedIndexNames(s: IndexTuning): string[] {
-  return s.tuner.db.getOwnedIndexNames().sort();
-}
-
 export const declare = defineAction({
   name: 'declare',
   act: (s: IndexTuning, lookups: readonly Lookup[]) => {
@@ -183,7 +179,7 @@ export const keepOwnIndex = defineAction({
   },
 });
 
-export const tuningInvariantsHold = defineProperty({
+const tuningInvariantsHold = defineProperty({
   name: 'tuning-invariants',
   check: async (s: IndexTuning) => {
     const report = s.tuner.lastReport;

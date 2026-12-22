@@ -3,10 +3,7 @@ import {
   readPuzzleBoardPosition,
   readPuzzleProbe,
 } from '@libs/game-session-harness-ts/puzzle-probe';
-import {
-  startPuzzles,
-  waitPuzzleState,
-} from '@libs/game-session-harness-ts/puzzle-screen';
+import { waitPuzzleState } from '@libs/game-session-harness-ts/puzzle-screen';
 import { actorUi, pollUntil } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -16,7 +13,6 @@ import { Chess } from 'chess.js';
 import { squaresOfUci } from './uci-squares';
 
 const WAIT_MS = 15_000;
-const INTERACTIVE_MS = 2_500;
 const POLL_MS = 250;
 
 async function expectedMove(s: ProductHarness, actorId: string) {
@@ -38,37 +34,6 @@ function finishedWithin(wait: Promise<unknown>): Promise<boolean> {
     () => true,
     () => false
   );
-}
-
-async function waitUntilInteractiveOrSolved(
-  s: ProductHarness,
-  actorId: string
-): Promise<boolean> {
-  return finishedWithin(
-    pollUntil(
-      s,
-      async () => {
-        if (await isPuzzleSolved(s, actorId)) return true;
-        return (await readPuzzleProbe(s, actorId))?.interactive === true
-          ? true
-          : null;
-      },
-      {
-        maxMs: INTERACTIVE_MS,
-        stepMs: POLL_MS,
-        description: 'puzzle interactive or solved',
-      }
-    )
-  );
-}
-
-export async function expectPlayReady(
-  s: ProductHarness,
-  actorId: string
-): Promise<void> {
-  await startPuzzles(s, actorId);
-  await waitBoardReady(s, actorId);
-  await waitUntilInteractiveOrSolved(s, actorId);
 }
 
 async function boardReadyNow(

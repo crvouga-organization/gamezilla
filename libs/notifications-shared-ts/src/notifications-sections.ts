@@ -46,7 +46,7 @@ export function notificationTimeCritical(item: Notification): boolean {
   return item.priority >= TIME_CRITICAL_PRIORITY && notificationNeedsYou(item);
 }
 
-export function compareNeedsYou(a: Notification, b: Notification): number {
+function compareNeedsYou(a: Notification, b: Notification): number {
   if (a.priority !== b.priority) return b.priority - a.priority;
   if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
   if (a.id === b.id) return 0;

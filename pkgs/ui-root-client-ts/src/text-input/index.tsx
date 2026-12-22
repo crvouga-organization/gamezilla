@@ -17,7 +17,7 @@ import {
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
 
-export type TextInputVariant = 'default' | 'embedded';
+type TextInputVariant = 'default' | 'embedded';
 
 export type TextInputProps = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,

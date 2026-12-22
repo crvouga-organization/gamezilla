@@ -64,7 +64,7 @@ const PEOPLE = ['alice', 'bob', 'carol', 'dave'] as const;
 
 await loadLexicon(DEFAULT_LEXICON_KEY);
 
-export type TableSetup = {
+type TableSetup = {
   readonly layout?: string;
   readonly racks: readonly string[];
   readonly words?: readonly (readonly [string, 'across' | 'down', string])[];
@@ -113,7 +113,7 @@ function fillOuterRows(layout: string, ids: readonly number[]) {
   return cells.join('');
 }
 
-export function tableOf(setup: TableSetup): WordTilesTable {
+function tableOf(setup: TableSetup): WordTilesTable {
   const seats = seatCountOf(setup.racks.length);
   const taken = new Set<number>();
   const racks = setup.racks.map((letters) => idsOf(letters, taken));
@@ -223,7 +223,7 @@ export type Placement = {
   readonly as?: string;
 };
 
-export function wordPlacements(
+function wordPlacements(
   table: WordTilesTable,
   word: string,
   span: {

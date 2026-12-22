@@ -51,7 +51,7 @@ export const LIGHTING = {
   '--ui-lighting-shade': '0.5',
 } as const;
 
-export const FEEDBACK_MOTION = {
+const FEEDBACK_MOTION = {
   '--ui-motion-lift': 'translateY(-1px)',
   '--ui-motion-press': 'translateY(2px)',
   '--ui-motion-raise': 'translateY(-2px)',

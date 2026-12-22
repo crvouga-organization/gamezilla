@@ -1,9 +1,9 @@
 import * as z from 'zod';
 
-export const VISIBILITY_LEVELS = ['everyone', 'friends', 'nobody'] as const;
+const VISIBILITY_LEVELS = ['everyone', 'friends', 'nobody'] as const;
 export type VisibilityLevel = (typeof VISIBILITY_LEVELS)[number];
 
-export const LOCATION_VISIBILITY_LEVELS = [
+const LOCATION_VISIBILITY_LEVELS = [
   'city',
   'region',
   'country',
@@ -12,31 +12,20 @@ export const LOCATION_VISIBILITY_LEVELS = [
 export type LocationVisibilityLevel =
   (typeof LOCATION_VISIBILITY_LEVELS)[number];
 
-export const FRIEND_REQUEST_POLICIES = [
+const FRIEND_REQUEST_POLICIES = [
   'everyone',
   'friends_of_friends',
   'nobody',
 ] as const;
 export type FriendRequestPolicy = (typeof FRIEND_REQUEST_POLICIES)[number];
 
-export const SPACE_INVITE_POLICIES = ['everyone', 'friends', 'nobody'] as const;
+const SPACE_INVITE_POLICIES = ['everyone', 'friends', 'nobody'] as const;
 export type SpaceInvitePolicy = (typeof SPACE_INVITE_POLICIES)[number];
 
-export const PLAY_STYLES = [
-  'casual',
-  'competitive',
-  'social',
-  'learner',
-] as const;
+const PLAY_STYLES = ['casual', 'competitive', 'social', 'learner'] as const;
 export type PlayStyle = (typeof PLAY_STYLES)[number];
 
-export const REACTION_EMOJIS = [
-  'heart',
-  'fire',
-  'clap',
-  'trophy',
-  'gg',
-] as const;
+const REACTION_EMOJIS = ['heart', 'fire', 'clap', 'trophy', 'gg'] as const;
 export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
 
 const TIME_ZONE_NAME = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){0,2}$/;

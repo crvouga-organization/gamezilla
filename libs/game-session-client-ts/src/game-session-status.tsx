@@ -159,7 +159,7 @@ function gameStateDescription(
     : t`Waiting for participants and readiness.`;
 }
 
-export function useSeatName(
+function useSeatName(
   model: GameSessionFrameModel,
   side: GameSessionSide
 ): () => string {

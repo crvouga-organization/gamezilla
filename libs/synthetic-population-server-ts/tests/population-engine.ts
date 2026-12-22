@@ -49,7 +49,7 @@ export const PERSON: Actor = {
   deviceId: 'person-device',
 };
 
-export type Submitted = {
+type Submitted = {
   readonly mutationId: string;
   readonly refused: { readonly code: string; readonly message: string } | null;
 };

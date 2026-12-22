@@ -2,7 +2,6 @@ import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { isRequestCooldown } from './friends-ui-reads';
 import { showKnownPerson } from './known-person-view';
 
 export async function requestWaitingToShare(
@@ -22,20 +21,6 @@ export async function requestUnavailableRefusal(
   const ui = await actorUi(s, actor);
   const text = await ui.get(Handles.friendRequestRefusal).text();
   return text?.includes('the person is unavailable') === true;
-}
-
-export async function requestRefusalShown(
-  s: ProductHarness,
-  actor: string,
-  other: string
-): Promise<boolean> {
-  await showKnownPerson(s, actor, other);
-  const ui = await actorUi(s, actor);
-  const toast = ui.get('toast');
-  return (
-    (await ui.get(Handles.friendRequestRefusal).isVisible()) ||
-    ((await toast.isVisible()) && isRequestCooldown(await toast.text()))
-  );
 }
 
 export async function blockRevealed(

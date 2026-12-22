@@ -15,6 +15,3 @@ export const CHESS_PUZZLES_LOAD_CSV_COLUMNS = [
   'game_url',
   'opening_tags',
 ] as const;
-
-export type ChessPuzzlesLoadCsvColumn =
-  (typeof CHESS_PUZZLES_LOAD_CSV_COLUMNS)[number];

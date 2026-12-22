@@ -17,8 +17,6 @@ import {
   SPACE_ROOM_COMPOSER,
 } from './space-room-composer';
 
-export { preloadSpaceRoomComposer };
-
 export type GamesBootstrapFromPluginsProps = {
   readonly games: readonly GameDefinition[];
   readonly clients: readonly GameClientDefinition[];

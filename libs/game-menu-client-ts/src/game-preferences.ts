@@ -18,7 +18,7 @@ type PreferenceCopy = {
   readonly caption?: (() => string) | undefined;
 };
 
-export type ChoiceOption<Key extends string> = {
+type ChoiceOption<Key extends string> = {
   readonly key: Key;
   readonly label: () => string;
 };

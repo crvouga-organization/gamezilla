@@ -32,7 +32,7 @@ export const PUZZLE_QUERIES = [
   chessPuzzleById,
 ] as const;
 
-export const PUZZLE_MUTATIONS = [
+const PUZZLE_MUTATIONS = [
   appendPuzzleInteractionMutation,
   ratePuzzleAttemptMutation,
   savePuzzleFeedSettingsMutation,

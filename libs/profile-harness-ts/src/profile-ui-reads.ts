@@ -6,13 +6,7 @@ import { moderationAlias as standInName } from '@libs/moderation-shared-ts/alias
 import { usernameText } from '@libs/moderation-shared-ts/display';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  backToProfileTab,
-  leaveUsernameEditor,
-  NAV_WAIT_MS,
-  openProfileEdit,
-  TOAST,
-} from './profile-actions';
+import { backToProfileTab, NAV_WAIT_MS, TOAST } from './profile-actions';
 
 export async function readUsernameRules(
   s: ProductHarness,
@@ -23,21 +17,7 @@ export async function readUsernameRules(
   return (await rules.isVisible()) ? rules.text() : null;
 }
 
-export async function readSavedProfileUsername(
-  s: ProductHarness,
-  actorId: string
-): Promise<string | null> {
-  await Promise.resolve(openProfileEdit.act(s, actorId));
-  const ui = await actorUi(s, actorId);
-  await ui.get(Handles.profileEditUsername).tap();
-  const input = ui.get(Handles.profileUsernameInput);
-  await input.expect.visible();
-  const name = await input.text();
-  await Promise.resolve(leaveUsernameEditor.act(s, actorId));
-  return name;
-}
-
-export async function readUsername(
+async function readUsername(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
@@ -48,42 +28,6 @@ export async function readUsername(
     return raw.startsWith('@') ? raw.slice(1) : raw;
   } catch {
     return null;
-  }
-}
-
-export async function readAvatarSeed(
-  s: ProductHarness,
-  actorId: string
-): Promise<string | null> {
-  try {
-    const ui = await actorUi(s, actorId);
-    return await ui.get(Handles.profileAvatarSeed).text();
-  } catch {
-    return null;
-  }
-}
-
-export async function readAvatarStyleLabel(
-  s: ProductHarness,
-  actorId: string
-): Promise<string | null> {
-  try {
-    const ui = await actorUi(s, actorId);
-    return await ui.get(Handles.profileAvatarStyle).text();
-  } catch {
-    return null;
-  }
-}
-
-export async function avatarTraitVisible(
-  s: ProductHarness,
-  actorId: string
-): Promise<boolean> {
-  try {
-    const ui = await actorUi(s, actorId);
-    return await ui.get(Handles.profileAvatarTrait).isVisible();
-  } catch {
-    return false;
   }
 }
 
@@ -116,7 +60,7 @@ export async function readUsernameSaveFace(
   }
 }
 
-export async function readUsernameSharedRefusalFace(
+async function readUsernameSharedRefusalFace(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {

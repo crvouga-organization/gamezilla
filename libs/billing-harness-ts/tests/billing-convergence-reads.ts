@@ -46,7 +46,7 @@ export async function localMemberships(
   }));
 }
 
-export async function providerMemberships(
+async function providerMemberships(
   world: BillingWorld
 ): Promise<readonly MembershipRow[]> {
   const rows: MembershipRow[] = [];

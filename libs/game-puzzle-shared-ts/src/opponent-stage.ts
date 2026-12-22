@@ -21,7 +21,7 @@ export const PUZZLE_SOLUTION_STEP_MS = 600;
 export const PUZZLE_REPLY_WINDOW_MS = 150;
 export const PUZZLE_OPPONENT_UNLOCK_BUFFER_MS = 80;
 
-export type OpponentStageFrame = {
+type OpponentStageFrame = {
   readonly position: string;
   readonly atMs: number;
 };

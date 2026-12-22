@@ -10,6 +10,7 @@ const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];
 
 const playing = (plays: string) => `hearts:1:play:0,0,0,0:0:${plays}:-`;
 const lastDealPlays = DECK.slice(0, 51).join('');
+const allDealPlays = DECK.join('');
 
 const TRANSITIONS: readonly {
   readonly name: string;
@@ -94,6 +95,18 @@ const TRANSITIONS: readonly {
     before: playing(lastDealPlays),
     after: 'hearts:1:done:100,20,30,40:-::5,6,7,8',
     cues: ['card-play', 'trick-taken'],
+  },
+  {
+    name: 'resolving a shoot-the-moon choice into the next deal',
+    before: `hearts:1:moon:0,0,0,0:0:${allDealPlays}:-:mchoice`,
+    after: 'hearts:2:pass:0,26,26,26:-::0,26,26,26:mchoice',
+    cues: ['shoot-the-moon', 'card-deal'],
+  },
+  {
+    name: 'resolving a shoot-the-moon choice that ends the match',
+    before: `hearts:1:moon:0,80,80,80:0:${allDealPlays}:-:mchoice`,
+    after: 'hearts:1:done:0,106,106,106:-::0,26,26,26:mchoice',
+    cues: ['shoot-the-moon'],
   },
 ];
 

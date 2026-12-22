@@ -43,7 +43,7 @@ export const turnAutomation = {
   perform: async () => {},
 };
 export const history = { record: (position: string) => position };
-export const puzzles: PuzzlesCapability = {
+const puzzles: PuzzlesCapability = {
   namespace: 'race/',
   content: { validate: () => ({ ok: true }) },
   marks: (_position, action) => ({ from: null, to: action }),

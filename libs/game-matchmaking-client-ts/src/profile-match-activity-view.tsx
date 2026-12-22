@@ -22,13 +22,13 @@ import {
 } from './profile-match-placeholders';
 import { SavedResultsCaption } from './saved-results-caption';
 
-export type MatchActivityEntry = {
+type MatchActivityEntry = {
   readonly game: string;
   readonly gameId: string | null;
   readonly result: 'won' | 'lost' | 'draw';
   readonly started: string;
 };
-export type MatchActivityValues = {
+type MatchActivityValues = {
   readonly finished: number;
   readonly won: number;
   readonly drawn: number;

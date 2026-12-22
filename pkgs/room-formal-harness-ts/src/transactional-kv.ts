@@ -4,7 +4,7 @@ import type {
   DurableObjectKvTransaction,
 } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 
-export const KV_MULTI_KEY_LIMIT = 128;
+const KV_MULTI_KEY_LIMIT = 128;
 
 export type KvFault =
   | { readonly kind: 'fail-before-commit' }

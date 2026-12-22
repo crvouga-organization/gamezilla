@@ -2,9 +2,9 @@ import { userWritten } from '@libs/moderation-shared-ts/user-written';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
 
-export const RECOMMENDED_SPACES_LIMIT = 10;
+const RECOMMENDED_SPACES_LIMIT = 10;
 
-export const spaceRecommendationReasonSchema = z.enum([
+const spaceRecommendationReasonSchema = z.enum([
   'friends_inside',
   'hosted_by_friend',
   'nearby_host',
@@ -15,7 +15,7 @@ export type SpaceRecommendationReason = z.infer<
   typeof spaceRecommendationReasonSchema
 >;
 
-export const recommendedSpaceSchema = z.object({
+const recommendedSpaceSchema = z.object({
   spaceId: z.string().min(1),
   title: userWritten('spaceTitle').nullable(),
   hostId: z.string().min(1),
@@ -30,7 +30,7 @@ export const recommendedSpaceSchema = z.object({
 
 export type RecommendedSpace = z.infer<typeof recommendedSpaceSchema>;
 
-export const recommendedSpacesResultSchema = z.object({
+const recommendedSpacesResultSchema = z.object({
   spaces: z.array(recommendedSpaceSchema).max(RECOMMENDED_SPACES_LIMIT),
 });
 
@@ -43,7 +43,3 @@ export const recommendedSpaces = defineQuery({
   entryChannel: false,
   result: recommendedSpacesResultSchema,
 });
-
-export type RecommendedSpacesResult = z.infer<
-  typeof recommendedSpacesResultSchema
->;

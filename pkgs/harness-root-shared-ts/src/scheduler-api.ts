@@ -4,7 +4,7 @@ import type { Scheduler as VirtualScheduler } from './scheduler';
 import { createScheduler as createVirtualSchedulerInner } from './scheduler';
 import type { TraceRecorder } from './trace';
 
-export type TaskBody = () => void | Promise<void>;
+type TaskBody = () => void | Promise<void>;
 
 export type Scheduler = {
   readonly virtual: boolean;

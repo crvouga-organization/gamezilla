@@ -1,4 +1,4 @@
-export type PgOpenStage = 'transport' | 'schema';
+type PgOpenStage = 'transport' | 'schema';
 export type ObservePgOpen = (
   stage: PgOpenStage,
   run: () => Promise<void>

@@ -27,7 +27,7 @@ export const SYNTHETIC_CONTROL_COMMANDS = [
   'resume',
   'restart',
 ] as const;
-export const SYNTHETIC_USER_COMMANDS = [
+const SYNTHETIC_USER_COMMANDS = [
   ...SYNTHETIC_CONTROL_COMMANDS,
   'inspect',
 ] as const;

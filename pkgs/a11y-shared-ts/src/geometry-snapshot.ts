@@ -5,16 +5,11 @@ export type GeometryRect = {
   readonly height: number;
 };
 
-export type GeometryOverflow =
-  | 'visible'
-  | 'hidden'
-  | 'clip'
-  | 'auto'
-  | 'scroll';
+type GeometryOverflow = 'visible' | 'hidden' | 'clip' | 'auto' | 'scroll';
 
-export type GeometryKind = 'control' | 'text' | 'other';
+type GeometryKind = 'control' | 'text' | 'other';
 
-export type GeometryTextClip = 'none' | 'ellipsis' | 'clamp' | 'field';
+type GeometryTextClip = 'none' | 'ellipsis' | 'clamp' | 'field';
 
 export type GeometryNode = {
   readonly id: number;
@@ -42,7 +37,7 @@ export type GeometryNode = {
   readonly shown: boolean;
 };
 
-export type GeometryPage = {
+type GeometryPage = {
   readonly overflowX: GeometryOverflow;
   readonly overflowY: GeometryOverflow;
   readonly scrollWidth: number;
@@ -70,7 +65,7 @@ const SCROLLABLE: ReadonlySet<GeometryOverflow> = new Set<GeometryOverflow>([
   'scroll',
 ]);
 
-export function overflowOf(
+function overflowOf(
   node: Pick<GeometryNode, 'overflowX' | 'overflowY'>,
   axis: GeometryAxis
 ): GeometryOverflow {

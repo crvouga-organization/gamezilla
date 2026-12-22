@@ -50,7 +50,7 @@ function isInstancePlan(value: unknown): boolean {
   );
 }
 
-export function isReplayPlan(value: unknown): value is ReplayPlan {
+function isReplayPlan(value: unknown): value is ReplayPlan {
   return isDrawPlan(value) || isInstancePlan(value);
 }
 

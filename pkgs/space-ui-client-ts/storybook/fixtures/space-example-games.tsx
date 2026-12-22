@@ -15,21 +15,6 @@ export type SpaceExampleGameKey =
 
 export type SpaceExamplePlayKey = Exclude<SpaceExampleGameKey, 'chess'>;
 
-export const SPACE_EXAMPLE_GAME_KEYS: readonly SpaceExampleGameKey[] = [
-  'lightCycles',
-  'chess',
-  'hearts',
-  'battleship',
-  'wordTiles',
-];
-
-export const SPACE_EXAMPLE_PLAY_KEYS: readonly SpaceExamplePlayKey[] = [
-  'lightCycles',
-  'hearts',
-  'battleship',
-  'wordTiles',
-];
-
 export function spaceExampleBots(key: SpaceExampleGameKey): number {
   return key === 'hearts' ? 2 : 0;
 }

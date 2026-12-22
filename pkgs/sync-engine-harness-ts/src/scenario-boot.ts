@@ -1,4 +1,3 @@
-import type { System } from '@pkgs/harness-root-shared-ts/define-system';
 import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
 import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
 import type {
@@ -24,7 +23,7 @@ import type { SyncHarness, SyncRuntime } from './scenario-system';
 import { createOwedRestart } from './scenario-system';
 import type { HarnessClientOpts } from './types';
 
-export const HARNESS_START_MS = 1_700_000_000_000;
+const HARNESS_START_MS = 1_700_000_000_000;
 const PREPARE_HYDRATION_MS = 200;
 
 const RELIABLE_KERNEL_FAULTS: NetworkFaults = toKernelFaults(RELIABLE_FAULTS);
@@ -38,8 +37,6 @@ export function syncVirtual(network?: NetworkFaults): Runtime<Ports> {
     },
   });
 }
-
-export type SyncSystemDef = System<SyncHarness, SyncArgs>;
 
 export type SyncBootOverrides = {
   readonly localSchema?: LocalDomainSchema;

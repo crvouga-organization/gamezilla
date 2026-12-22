@@ -1,7 +1,7 @@
 import type { Awaitable } from './awaitable';
 import type { Ports, Runtime } from './runtime-types';
 
-export const RUNTIME_TAG = Symbol.for('dst.RuntimeDef');
+const RUNTIME_TAG = Symbol.for('dst.RuntimeDef');
 
 export type RuntimeDef = {
   readonly [RUNTIME_TAG]: true;

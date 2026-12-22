@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-export function inlineDocumentImages(source: string, file: string): string {
+function inlineDocumentImages(source: string, file: string): string {
   return source.replace(
     /\bsrc="(\.{1,2}\/[^"?#]+\.webp)\?inline"/g,
     (_attribute, relative: string) => {

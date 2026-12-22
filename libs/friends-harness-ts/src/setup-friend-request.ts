@@ -16,10 +16,7 @@ import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import { addFriend } from './friends-actions';
 import { pendingRequestStored } from './relationship-reads';
 
-export function actorUsernameOf(
-  s: ProductHarness,
-  actor: string
-): Promise<string> {
+function actorUsernameOf(s: ProductHarness, actor: string): Promise<string> {
   return Promise.resolve(actorUsername(s, actor));
 }
 

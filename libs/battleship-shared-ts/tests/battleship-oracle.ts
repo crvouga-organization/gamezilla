@@ -44,7 +44,7 @@ export function occupancy(setup: string): ReadonlyMap<string, string> {
   }
   return cells;
 }
-export function spellFleet(ships: ReadonlyMap<string, readonly Point[]>) {
+function spellFleet(ships: ReadonlyMap<string, readonly Point[]>) {
   const entries = CANONICAL.map((ship) => {
     const cells = [...present(ships.get(ship), 'ships.get(ship)')].sort(
       (a, b) => a.r - b.r || a.c - b.c

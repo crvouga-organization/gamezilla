@@ -10,7 +10,7 @@ import { contentClient } from './content-actions';
 import type { ContentHarness } from './content-system';
 import { exampleContentCatalog } from './example-app';
 
-export async function startPuzzleAgainFor(
+async function startPuzzleAgainFor(
   s: ContentHarness,
   clientId: string,
   title: string

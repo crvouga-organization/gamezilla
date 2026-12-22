@@ -9,7 +9,7 @@ import {
 } from 'jose';
 import { isRecord } from './store-offer-map';
 
-export const APPLE_ROOT_CA_G3_SHA256 =
+const APPLE_ROOT_CA_G3_SHA256 =
   '63343ABFB89A6A03EBB57E9B3F5FA7BE7C4F5C756F3017B3A8C488C3653E9179';
 
 export type AppleJwsVerifier = (

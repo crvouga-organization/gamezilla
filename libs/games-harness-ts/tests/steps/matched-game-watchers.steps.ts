@@ -47,7 +47,7 @@ const makeMatchedBoardMove = scenarioAction({
   },
 });
 
-export async function watcherBoard(s: ProductHarness, actor: string) {
+async function watcherBoard(s: ProductHarness, actor: string) {
   const board = await multiplayerBoardShown(s, actor);
   const ui = await actorUi(s, actor);
   const announcement = await multiplayerText(

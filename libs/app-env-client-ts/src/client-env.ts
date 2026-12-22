@@ -27,7 +27,7 @@ import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { SessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity';
 import type { ClientPubSubArgs } from './create-client-pubsub';
 
-export type CreateRoomTransportArgs = {
+type CreateRoomTransportArgs = {
   readonly topic: string;
   readonly module: string;
   readonly apiUrl: string;
@@ -46,7 +46,7 @@ export type CreateRoomTransport = (
 
 export type AnimationFramePort = FramePort;
 
-export type GeolocationCoords = {
+type GeolocationCoords = {
   readonly latitude: number;
   readonly longitude: number;
 };
@@ -55,7 +55,7 @@ export type GeolocationPort = {
   readonly getCurrentPosition: () => Promise<GeolocationCoords>;
 };
 
-export type ShareLinkDetails = {
+type ShareLinkDetails = {
   readonly title?: string | undefined;
   readonly text?: string | undefined;
 };

@@ -365,7 +365,7 @@ export const stayOffline = scenarioAction({
   },
 });
 
-export const comeBackOnline = scenarioAction({
+const comeBackOnline = scenarioAction({
   name: 'comeBackOnline',
   act: backOnline,
 });

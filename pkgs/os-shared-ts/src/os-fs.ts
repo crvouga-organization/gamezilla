@@ -1,4 +1,4 @@
-export type PathExists = (absolutePath: string) => boolean;
+type PathExists = (absolutePath: string) => boolean;
 
 export type OsFs = {
   readonly pathExists: PathExists;

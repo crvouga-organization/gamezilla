@@ -11,7 +11,7 @@ export type RecordedStatement = {
   readonly inTransaction: boolean;
 };
 
-export function recordingClient(
+function recordingClient(
   inner: SqlClient,
   log: RecordedStatement[],
   inTransaction = false

@@ -29,7 +29,7 @@ export function idChunks(
   );
 }
 
-export type StagedBlobState = 'staging' | 'pending' | 'ready' | 'failed';
+type StagedBlobState = 'staging' | 'pending' | 'ready' | 'failed';
 
 export type StagedBlobRow = {
   readonly blob_id: string;
@@ -44,15 +44,6 @@ export type StagedBlobRow = {
 };
 
 const iso = (ms: number): string => new Date(ms).toISOString();
-
-export function refOf(row: StagedBlobRow): BlobRef {
-  return {
-    id: row.blob_id,
-    size: Number(row.size),
-    contentType: row.content_type,
-    sha256: row.sha256,
-  };
-}
 
 export async function openStagedBlob(
   tx: SqlTx,

@@ -1,7 +1,7 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 
-export const OPEN_DATABASE_TIMEOUT_MS = 25_000;
+const OPEN_DATABASE_TIMEOUT_MS = 25_000;
 
 export async function withOpenTimeout<T>(
   databaseName: string,

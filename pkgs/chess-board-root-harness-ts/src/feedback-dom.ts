@@ -56,7 +56,7 @@ function badgePlacement(host: HTMLElement, group: SVGGElement, square: string) {
   const y = (badge.y / side - cell.y / 100) * 8;
   return placementOf(x, y);
 }
-export function readFeedbackAppearance(w: BoardWorld) {
+function readFeedbackAppearance(w: BoardWorld) {
   return [
     ...w.app.host.querySelectorAll<SVGGElement>(
       '[data-testid="example-board-layer-feedback"] g'

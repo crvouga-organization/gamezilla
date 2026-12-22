@@ -4,8 +4,8 @@ export const GLICKO2_DEFAULT_RATING = 1500;
 export const GLICKO2_DEFAULT_RD = 350;
 export const GLICKO2_DEFAULT_VOLATILITY = 0.06;
 export const GLICKO2_DEFAULT_TAU = 0.5;
-export const GLICKO2_DEFAULT_EPSILON = 0.000001;
-export const GLICKO2_SCALE = 173.7178;
+const GLICKO2_DEFAULT_EPSILON = 0.000001;
+const GLICKO2_SCALE = 173.7178;
 
 const MAX_BRACKET_STEPS = 100;
 const MAX_ILLINOIS_STEPS = 100;
@@ -17,7 +17,7 @@ export type Glicko2Rating = {
   readonly volatility: number;
 };
 
-export type Glicko2Score = number;
+type Glicko2Score = number;
 
 export type Glicko2Result = {
   readonly opponentRating: number;

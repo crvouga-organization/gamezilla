@@ -119,7 +119,7 @@ export async function foldViewerDomainState<
   return state;
 }
 
-export async function viewerDomainHash<
+async function viewerDomainHash<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,

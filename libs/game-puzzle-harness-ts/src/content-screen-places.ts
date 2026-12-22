@@ -89,7 +89,7 @@ function enabled(view: ContentScreen, id: string): boolean {
   );
 }
 
-export function pressContentBack(view: ContentScreen): void {
+function pressContentBack(view: ContentScreen): void {
   fireEvent.click(view.getByTestId(Handles.navBack));
 }
 
@@ -193,7 +193,7 @@ function stepToList(
   return shows(view, PLACES[place].mark);
 }
 
-export async function showLibraryEntry(
+async function showLibraryEntry(
   wait: ContentScreenWait,
   view: ContentScreen,
   entry: string

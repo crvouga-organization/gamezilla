@@ -35,26 +35,25 @@ export type GameSessionRoom = {
   readonly now: number;
 };
 
-export const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] =
-  [
-    'local',
-    'rules',
-    'take',
-    'difficulty',
-    'open',
-    'close',
-    'invite',
-    'accept',
-    'decline',
-    'revoke',
-    'claim',
-    'release',
-    'ready',
-    'unready',
-    'swap',
-    'clock',
-    'untimed',
-  ];
+const GAME_SESSION_SETTING_OPERATIONS: readonly GameSessionOperation[] = [
+  'local',
+  'rules',
+  'take',
+  'difficulty',
+  'open',
+  'close',
+  'invite',
+  'accept',
+  'decline',
+  'revoke',
+  'claim',
+  'release',
+  'ready',
+  'unready',
+  'swap',
+  'clock',
+  'untimed',
+];
 const ACTIVE_PARTICIPANT_OPERATIONS: readonly GameSessionOperation[] = [
   'setup',
   'takeback',

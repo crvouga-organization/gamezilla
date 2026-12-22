@@ -1,5 +1,8 @@
 import { expect, waitFor, within } from 'storybook/test';
-import { assertClear } from './word-tiles-geometry.example';
+import {
+  assertClear,
+  precisionBoardHeight,
+} from './word-tiles-geometry.example';
 
 export async function expectPrecisionDefault(
   canvasElement: HTMLElement,
@@ -19,7 +22,9 @@ export async function expectPrecisionDefault(
   await assertClear(viewport, false);
   const bounds = viewport.getBoundingClientRect();
   await expect(bounds.width).toBeGreaterThanOrEqual(308);
-  await expect(bounds.height).toBeGreaterThanOrEqual(308);
+  await expect(bounds.height).toBeGreaterThanOrEqual(
+    precisionBoardHeight(canvasElement.ownerDocument)
+  );
   const center = canvas.getByTestId(`${testId}-cell-h8`);
   await waitFor(() => assertClear(center));
   await expect(center.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);

@@ -9,7 +9,7 @@ import { sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const LEASE_KEY = 'reconcile';
 
-export const reconcileLeaseTable = defineTable({
+const reconcileLeaseTable = defineTable({
   domain: 'db_indexes',
   name: 'db_indexes_reconcile_lease',
   columns: {
@@ -18,7 +18,7 @@ export const reconcileLeaseTable = defineTable({
   },
 });
 
-export const reconcileLeaseSchema = registerTables([reconcileLeaseTable]);
+const reconcileLeaseSchema = registerTables([reconcileLeaseTable]);
 
 export type LeaseStore = {
   readonly hold: (owner: string, ttlMs: number) => Promise<boolean>;

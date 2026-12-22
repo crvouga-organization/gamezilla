@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { type Component, type ParentProps, untrack } from 'solid-js';
 
-export type ProviderComponent = Component<ParentProps>;
+type ProviderComponent = Component<ParentProps>;
 
 export type ComposeProvidersProps = ParentProps<{
   /** Context providers to nest, listed outermost-first. */

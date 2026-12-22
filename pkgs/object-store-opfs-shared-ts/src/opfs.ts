@@ -1,4 +1,4 @@
-export type OpfsWritable = {
+type OpfsWritable = {
   write(data: Uint8Array): Promise<void>;
   close(): Promise<void>;
 };

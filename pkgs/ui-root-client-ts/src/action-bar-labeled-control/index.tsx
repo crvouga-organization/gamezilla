@@ -8,9 +8,7 @@ import { emitCue, type UiCue, useUiCue } from '../theme-context/index';
 
 const MIN_HIT_TARGET = 44;
 
-export function ActionBarInlineCaption(props: {
-  caption: JSX.Element;
-}): JSX.Element {
+function ActionBarInlineCaption(props: { caption: JSX.Element }): JSX.Element {
   return (
     <p class="text textCaption controlLabel text-text-secondary text-center w-full">
       {props.caption}
@@ -18,7 +16,7 @@ export function ActionBarInlineCaption(props: {
   );
 }
 
-export function resolveActionA11yLabel(
+function resolveActionA11yLabel(
   label: JSX.Element,
   override: string | undefined
 ): string | undefined {

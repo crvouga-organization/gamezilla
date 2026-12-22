@@ -41,30 +41,6 @@ function isHttpResponse(value: unknown): value is HarnessHttpResponse {
   );
 }
 
-export function bindHarnessHttpServer(args: {
-  readonly network: SyncNetwork;
-  readonly serverId: EndpointId;
-  readonly handlers: HarnessHttpServerHandlers;
-  readonly faults?: EdgeFaultController;
-  readonly onMutationsAccepted?: (clientNodeId: string) => void | Promise<void>;
-}): () => void {
-  args.network.register(args.serverId, async (payload) => {
-    if (!isHttpRequest(payload)) return;
-    await dispatchHarnessHttpRequest({
-      payload,
-      serverId: args.serverId,
-      network: args.network,
-      handlers: args.handlers,
-      ...(args.faults !== undefined ? { faults: args.faults } : {}),
-      ...(args.onMutationsAccepted !== undefined
-        ? { onMutationsAccepted: args.onMutationsAccepted }
-        : {}),
-    });
-  });
-
-  return () => args.network.unregister(args.serverId);
-}
-
 export function bindHarnessHttpLoadBalancer(args: {
   readonly network: SyncNetwork;
   readonly balancerId: EndpointId;

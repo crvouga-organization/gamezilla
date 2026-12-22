@@ -65,7 +65,3 @@ export const PILE_GAMES = createTurnGames([
 ]);
 
 export const PILE_OFFER = { namespace: 'pile/', source: pileSource } as const;
-
-export function pileCsv(...rows: readonly string[]): string {
-  return `${PILE_HEADER}\n${rows.join('\n')}\n`;
-}

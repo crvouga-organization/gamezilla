@@ -1,4 +1,3 @@
-import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 
@@ -11,7 +10,7 @@ export function createRng(seed: number | bigint | string): Rng {
   return wrapSeeded(createSeededRng(seed));
 }
 
-export function wrapSeeded(seeded: SeededRng): Rng {
+function wrapSeeded(seeded: SeededRng): Rng {
   return {
     next: () => seeded.random(),
     fork(name) {
@@ -41,54 +40,4 @@ export function createRngInternal(seed: number | bigint | string): RngInternal {
     },
   });
   return wrap(seeded);
-}
-
-export type RecordingRng = Rng & {
-  readonly draws: () => readonly number[];
-  readonly clear: () => void;
-};
-
-export function createRecordingRng(base: Rng): RecordingRng {
-  const buf: number[] = [];
-  const wrap = (r: Rng): RecordingRng => ({
-    next() {
-      const v = r.next();
-      buf.push(v);
-      return v;
-    },
-    fork(name) {
-      return wrap(r.fork(name));
-    },
-    draws: () => buf.slice(),
-    clear() {
-      buf.length = 0;
-    },
-  });
-  return wrap(base);
-}
-
-export type ReplayingRng = Rng & {
-  readonly remaining: () => number;
-};
-
-export function createReplayingRng(draws: readonly number[]): ReplayingRng {
-  let i = 0;
-  const next = (): number => {
-    if (i >= draws.length) {
-      throw new Error(
-        `ReplayingRng: exhausted after ${String(draws.length)} draws`
-      );
-    }
-    const value = draws[i];
-    i += 1;
-    return present(value, 'replayed draw at current index');
-  };
-  const self: ReplayingRng = {
-    next,
-    fork() {
-      return self;
-    },
-    remaining: () => draws.length - i,
-  };
-  return self;
 }

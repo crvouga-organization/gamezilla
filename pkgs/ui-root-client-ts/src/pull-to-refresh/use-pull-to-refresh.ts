@@ -43,8 +43,6 @@ export type UsePullToRefreshOptions = {
   readonly refreshFailedLabel?: (() => string) | undefined;
 };
 
-export type { PullToRefreshContentAttrs, PullToRefreshHostAttrs };
-
 export type PullToRefreshHandle = {
   readonly ref: (element: HTMLElement | undefined) => void;
   readonly phase: Accessor<PullToRefreshPhase>;

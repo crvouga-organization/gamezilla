@@ -3,7 +3,7 @@ import type { OperationOutcome } from '@pkgs/sync-engine-results-shared-ts/opera
 
 export type InboxChoiceFailure = 'connection-missing' | 'refused' | 'failed';
 
-export const OFFLINE_REFUSAL_CODE = 'OFFLINE';
+const OFFLINE_REFUSAL_CODE = 'OFFLINE';
 
 export class InboxChoiceRefused extends Error {
   readonly code: string;

@@ -97,22 +97,3 @@ export const hearRoomChangeCounted = defineAction<
     await device.room()?.persistence.flush();
   },
 });
-
-export async function roomChangeReceipts(
-  s: RoomHarness,
-  changes: Readonly<Record<string, QueuedRoomChange>>
-) {
-  const counted = new Set<string>();
-  const heard = new Set<string>();
-  for (const [logicalId, change] of Object.entries(changes)) {
-    const outcome = await s.kit.storage.getDedupOutcome(s.kit.topic, change.id);
-    if (outcome?.kind === 'committed') counted.add(logicalId);
-    if (!pendingRoomChangeIds(s, change.person).includes(change.id))
-      heard.add(logicalId);
-  }
-  return {
-    _counted: counted,
-    _heard: heard,
-    _available: !s.kit.isServerCrashed(),
-  };
-}

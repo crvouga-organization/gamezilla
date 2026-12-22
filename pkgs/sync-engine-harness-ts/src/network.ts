@@ -40,7 +40,7 @@ export type SyncNetwork = {
   readonly heldSummary: () => readonly string[];
 };
 
-export function syncNetKey(nodeId: string, traffic: HarnessTraffic): FlowKey {
+function syncNetKey(nodeId: string, traffic: HarnessTraffic): FlowKey {
   return `${nodeId}\0${traffic}`;
 }
 
@@ -56,7 +56,7 @@ export function toKernelFaults(f: HarnessFaultOptions) {
   };
 }
 
-export function fromKernelFaults(
+function fromKernelFaults(
   p: ReturnType<KernelNetwork['faults']>
 ): HarnessFaultOptions {
   return {

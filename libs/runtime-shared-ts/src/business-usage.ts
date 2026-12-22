@@ -15,7 +15,7 @@ import {
 } from '@pkgs/observability-root-shared-ts/event-analytics';
 
 const DAY_MS = 86_400_000;
-export const BUSINESS_USAGE_V1 = {
+const BUSINESS_USAGE_V1 = {
   version: 1,
   meaningfulEventNames: [
     spaceCreatedEvent.contract.name,

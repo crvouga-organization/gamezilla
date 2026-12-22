@@ -10,9 +10,9 @@ import {
 import type { Justify } from '../layout-props';
 import { spacingClass } from '../space-classes';
 
-export type ToolbarEdge = 'bottom' | 'top' | 'none';
+type ToolbarEdge = 'bottom' | 'top' | 'none';
 
-export type ToolbarDensity = 'compact' | 'regular';
+type ToolbarDensity = 'compact' | 'regular';
 
 export type ToolbarProps = {
   children?: JSX.Element | undefined;

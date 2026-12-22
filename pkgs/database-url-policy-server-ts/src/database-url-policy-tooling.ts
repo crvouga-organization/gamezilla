@@ -11,7 +11,7 @@ export type ToolingDatabaseUrlPolicyDeps = {
   readonly productionEnvs: readonly string[];
 };
 
-export async function resolveProductionDatabaseUrlsFromSecretStore(
+async function resolveProductionDatabaseUrlsFromSecretStore(
   _deps: ToolingDatabaseUrlPolicyDeps
 ): Promise<readonly string[]> {
   const url = (process.env['PRODUCTION_DATABASE_URL'] ?? '').trim();

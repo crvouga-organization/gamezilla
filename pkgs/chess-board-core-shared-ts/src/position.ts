@@ -31,7 +31,7 @@ export function pieceEq(a: Piece | null, b: Piece | null): boolean {
   return a.color === b.color && a.type === b.type;
 }
 
-export function positionKey(pos: Position): string {
+function positionKey(pos: Position): string {
   let s = '';
   for (let i = 0; i < 64; i++) {
     const p = pos[i];

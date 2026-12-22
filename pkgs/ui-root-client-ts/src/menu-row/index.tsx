@@ -28,7 +28,7 @@ export type MenuRowIconTone =
   | 'warning'
   | 'danger';
 
-export type MenuRowSubmit = {
+type MenuRowSubmit = {
   readonly name: string;
   readonly value: string;
 };

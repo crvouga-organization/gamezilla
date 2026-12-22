@@ -4,13 +4,13 @@ import { REPLAY_LOG_EVENTS } from './replay-mutation';
 
 export const RECEIPT_SETTLE_MS = 5 * 60_000;
 
-export const RECEIPT_CHECK_LIMIT = 1_000;
+const RECEIPT_CHECK_LIMIT = 1_000;
 
 export const RECEIPT_FIRST_LOOKBACK_MS = 60 * 60_000;
 
 const MARK_ID = 'mutation-receipts';
 
-export type ReceiptProblem = 'lost' | 'duplicated' | 'out_of_order';
+type ReceiptProblem = 'lost' | 'duplicated' | 'out_of_order';
 
 export type ReceiptVerdict = {
   readonly mutationId: string;

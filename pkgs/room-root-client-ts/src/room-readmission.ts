@@ -1,6 +1,6 @@
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 
-export const READMISSION_MIN_INTERVAL_MS = 5_000;
+const READMISSION_MIN_INTERVAL_MS = 5_000;
 
 export function createReadmission(args: {
   readonly clock: Clock;

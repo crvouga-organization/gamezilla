@@ -30,7 +30,7 @@ import {
   text,
 } from './json-guard';
 
-export const GOLDEN_LOG_PATH = join(FORMAL_DIR, 'golden', 'game-room-log.json');
+const GOLDEN_LOG_PATH = join(FORMAL_DIR, 'golden', 'game-room-log.json');
 
 export type GoldenLog = {
   readonly module: string;

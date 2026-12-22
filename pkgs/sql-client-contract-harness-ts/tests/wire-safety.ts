@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { RunResult } from '@pkgs/sql-client-root-shared-ts/interface';
 
-export type WireSafetyViolation = {
+type WireSafetyViolation = {
   readonly path: string;
   readonly reason: string;
 };
@@ -58,7 +58,7 @@ function nestedValues({ value, path }: PendingValue): PendingValue[] {
   }));
 }
 
-export function findWireSafetyViolations(
+function findWireSafetyViolations(
   value: unknown,
   path = '$'
 ): WireSafetyViolation[] {

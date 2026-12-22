@@ -30,7 +30,7 @@ export type DirectoryEntry = {
   readonly realUserStatus?: 0 | 1 | 2;
 };
 
-export const GOOGLE_DIRECTORY: readonly DirectoryEntry[] = [
+const GOOGLE_DIRECTORY: readonly DirectoryEntry[] = [
   { handle: 'alice' },
   { handle: 'bob' },
   { handle: 'chris' },
@@ -43,7 +43,7 @@ export const GOOGLE_DIRECTORY: readonly DirectoryEntry[] = [
   },
 ];
 
-export const APPLE_DIRECTORY: readonly DirectoryEntry[] = [
+const APPLE_DIRECTORY: readonly DirectoryEntry[] = [
   { handle: 'alice' },
   { handle: 'chris', email: 'chris@gmail.com' },
   { handle: 'uma', email: 'uma@unverified.test' },
@@ -68,7 +68,7 @@ export function emailOfEntry(
   return entry.email ?? `${entry.handle}@${DEFAULT_DOMAIN[provider]}`;
 }
 
-export function accountIdOf(email: string): string {
+function accountIdOf(email: string): string {
   return email.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 

@@ -15,7 +15,7 @@ import {
   type SoundPresetName,
 } from '@pkgs/sounds-shared-ts/sound-presets';
 
-export function sha256Bytes(bytes: Uint8Array): string {
+function sha256Bytes(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 

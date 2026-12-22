@@ -70,7 +70,7 @@ export function otherSide(side: BattleshipSide): BattleshipSide {
   return side === 'white' ? 'black' : 'white';
 }
 
-export function parseShotAction(action: string): Shot | null {
+function parseShotAction(action: string): Shot | null {
   const [cell, outcome, ship, list, extra] = action.split(':', 5);
   if (list === undefined) return SHOTS.get(action) ?? null;
   if (
@@ -94,7 +94,7 @@ export function shotAction(shot: Shot): string {
   return shot.cells === undefined ? sink : `${sink}:${shot.cells.join('+')}`;
 }
 
-export function shotLabel(shot: Shot): string {
+function shotLabel(shot: Shot): string {
   return `${cellLabel(shot.cell)} ${shot.outcome}`;
 }
 

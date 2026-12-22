@@ -1,10 +1,7 @@
-import { expect } from 'bun:test';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import sql, { type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 import type { SyncHarness } from './scenario-system';
-import { clientIds, deviceId } from './sync-observations';
 
 async function rows<T extends Record<string, unknown>>(
   s: SyncHarness,
@@ -43,30 +40,6 @@ export async function liveNote(
   return found[0] ?? null;
 }
 
-export type LiveSpaceRow = {
-  readonly title: string;
-  readonly ownerId: string;
-  readonly deletedAt: string | null;
-};
-
-export async function liveSpace(
-  s: SyncHarness,
-  nodeId: string,
-  id: string
-): Promise<LiveSpaceRow | null> {
-  const found = await rows<LiveSpaceRow>(
-    s,
-    'liveSpace',
-    nodeId,
-    sql<LiveSpaceRow>`
-      SELECT title, owner_id AS "ownerId", deleted_at AS "deletedAt"
-      FROM spaces
-      WHERE id = ${id}
-    `
-  );
-  return found[0] ?? null;
-}
-
 export type NoteRow = {
   readonly id: string;
   readonly folderId: string | null;
@@ -75,16 +48,10 @@ export type NoteRow = {
   readonly ownerId: string;
 };
 
-export type FolderRow = {
+type FolderRow = {
   readonly id: string;
   readonly title: string;
   readonly ownerId: string;
-};
-
-export type OpenSessionRow = {
-  readonly id: string;
-  readonly spaceId: string;
-  readonly deviceId: string;
 };
 
 export async function liveNotes(
@@ -121,78 +88,6 @@ export async function liveFolders(
   );
 }
 
-export type SpaceMemberRow = {
-  readonly spaceId: string;
-  readonly userId: string | null;
-};
-
-export async function spaceMembers(
-  s: SyncHarness,
-  nodeId: string
-): Promise<SpaceMemberRow[]> {
-  return rows<SpaceMemberRow>(
-    s,
-    'spaceMembers',
-    nodeId,
-    sql<SpaceMemberRow>`
-      SELECT sp.id AS "spaceId", su.user_id AS "userId"
-      FROM spaces sp
-      LEFT JOIN spaces_users su
-        ON su.space_id = sp.id AND su.deleted_at IS NULL
-      WHERE sp.deleted_at IS NULL
-      ORDER BY sp.id ASC, su.user_id ASC
-    `
-  );
-}
-
-export type TagRow = {
-  readonly id: string;
-  readonly label: string;
-};
-
-export async function liveTags(
-  s: SyncHarness,
-  nodeId: string
-): Promise<TagRow[]> {
-  return rows<TagRow>(
-    s,
-    'liveTags',
-    nodeId,
-    sql<TagRow>`
-      SELECT id, label FROM tags WHERE deleted_at IS NULL ORDER BY id ASC
-    `
-  );
-}
-
-export async function liveOpenSessions(
-  s: SyncHarness,
-  nodeId: string
-): Promise<OpenSessionRow[]> {
-  return rows<OpenSessionRow>(
-    s,
-    'liveOpenSessions',
-    nodeId,
-    sql<OpenSessionRow>`
-      SELECT id, space_id AS "spaceId", device_id AS "deviceId"
-      FROM spaces_open_sessions
-      WHERE deleted_at IS NULL
-      ORDER BY id ASC
-    `
-  );
-}
-
-export async function noteColumns(
-  s: SyncHarness,
-  nodeId: string
-): Promise<{ readonly name: string }[]> {
-  return rows<{ readonly name: string }>(
-    s,
-    'noteColumns',
-    nodeId,
-    sql<{ name: string }>`SELECT name FROM pragma_table_info('notes')`
-  );
-}
-
 export async function noteColor(
   s: SyncHarness,
   nodeId: string,
@@ -208,47 +103,6 @@ export async function noteColor(
   );
 }
 
-export async function localTable(
-  s: SyncHarness,
-  nodeId: string,
-  name: string
-): Promise<{ readonly name: string }[]> {
-  return rows<{ readonly name: string }>(
-    s,
-    `localTable:${name}`,
-    nodeId,
-    sql<{ name: string }>`
-      SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${name}
-    `
-  );
-}
-
-export async function hasLocalTable(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  name: string
-): Promise<boolean> {
-  return (await s.read(localTable, nodeId, name)).length === 1;
-}
-
-function asRow(value: JsonValue): Record<string, JsonValue> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? value
-    : null;
-}
-
-export function noteBodyIs(body: string) {
-  return (value: JsonValue): boolean => {
-    const row = asRow(value);
-    return row?.['deletedAt'] === null && row['body'] === body;
-  };
-}
-
-export const noteLive = (value: JsonValue): boolean =>
-  asRow(value)?.['deletedAt'] === null;
-
-export const noteNotLive = (value: JsonValue): boolean => !noteLive(value);
-
 export function hasTopic(topic: string) {
   return (value: JsonValue): boolean =>
     Array.isArray(value) && value.includes(topic);
@@ -257,165 +111,6 @@ export function hasTopic(topic: string) {
 export function lacksTopic(topic: string) {
   return (value: JsonValue): boolean =>
     Array.isArray(value) && !value.includes(topic);
-}
-
-export async function readLiveNoteIds(
-  s: Run<SyncHarness>,
-  nodeId: string
-): Promise<string[]> {
-  return (await s.read(liveNotes, nodeId)).map((n) => n.id);
-}
-
-export async function readNoteTombstoneAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string
-): Promise<string | null> {
-  return (await s.read(liveNote, nodeId, id))?.deletedAt ?? null;
-}
-
-export async function isNoteLiveAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string
-): Promise<boolean> {
-  const row = await s.read(liveNote, nodeId, id);
-  return row !== null && row.deletedAt === null;
-}
-
-export async function expectLiveNoteAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string,
-  expected: { readonly body: string; readonly title?: string }
-): Promise<void> {
-  const row = await s.read(liveNote, nodeId, id);
-  expect(row).not.toBeNull();
-  expect(row?.deletedAt).toBeNull();
-  expect(row?.body).toBe(expected.body);
-  if (expected.title !== undefined) {
-    expect(row?.title).toBe(expected.title);
-  }
-}
-
-export async function expectNoteNotLiveAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string
-): Promise<void> {
-  expect(await isNoteLiveAt(s, nodeId, id)).toBe(false);
-}
-
-export async function expectNotesAgree(
-  s: Run<SyncHarness>,
-  clientId: string
-): Promise<void> {
-  const local = await s.read(liveNotes, clientId);
-  const server = await s.read(liveNotes, 'server');
-  expect(local).toEqual(server);
-}
-
-export async function expectAllNotesAgree(
-  s: Run<SyncHarness>,
-  ids: readonly string[]
-): Promise<void> {
-  for (const id of ids) await expectNotesAgree(s, id);
-}
-
-export async function expectEveryClientNotesAgree(
-  s: Run<SyncHarness>
-): Promise<void> {
-  await expectAllNotesAgree(s, await s.read(clientIds));
-}
-
-export async function expectOpenSessionAt(
-  s: Run<SyncHarness>,
-  clientId: string,
-  spaceId: string
-): Promise<void> {
-  const device = await s.read(deviceId, clientId);
-  const sessions = await s.read(liveOpenSessions, clientId);
-  const owned = sessions.filter(
-    (s) => s.spaceId === spaceId && s.deviceId === device
-  );
-  expect(owned.length).toBe(1);
-}
-
-export async function expectNoForeignOpenSessionsAt(
-  s: Run<SyncHarness>,
-  clientId: string
-): Promise<void> {
-  const device = await s.read(deviceId, clientId);
-  const sessions = await s.read(liveOpenSessions, clientId);
-  expect(sessions.filter((s) => s.deviceId !== device)).toEqual([]);
-}
-
-export async function expectFoldersAgree(
-  s: Run<SyncHarness>,
-  clientId: string
-): Promise<void> {
-  const local = await s.read(liveFolders, clientId);
-  const server = await s.read(liveFolders, 'server');
-  expect(local).toEqual(server);
-}
-
-export async function isSpaceLiveAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string
-): Promise<boolean> {
-  const row = await s.read(liveSpace, nodeId, id);
-  return row !== null && row.deletedAt === null;
-}
-
-export async function expectLiveSpaceAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string,
-  expected?: { readonly title?: string; readonly ownerId?: string }
-): Promise<void> {
-  const row = await s.read(liveSpace, nodeId, id);
-  expect(row).not.toBeNull();
-  expect(row?.deletedAt).toBeNull();
-  if (expected?.title !== undefined) expect(row?.title).toBe(expected.title);
-  if (expected?.ownerId !== undefined) {
-    expect(row?.ownerId).toBe(expected.ownerId);
-  }
-}
-
-export async function expectSpaceNotLiveAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  id: string
-): Promise<void> {
-  expect(await isSpaceLiveAt(s, nodeId, id)).toBe(false);
-}
-
-export async function profileUsername(
-  s: SyncHarness,
-  nodeId: string,
-  profileId: string
-): Promise<{ readonly username: string | null }[]> {
-  return rows<{ readonly username: string | null }>(
-    s,
-    `profileUsername:${profileId}`,
-    nodeId,
-    sql<{ username: string | null }>`
-      SELECT username FROM profile
-      WHERE id = ${profileId} AND deleted_at IS NULL
-      LIMIT 1
-    `
-  );
-}
-
-export async function readProfileUsernameAt(
-  s: Run<SyncHarness>,
-  nodeId: string,
-  profileId: string
-): Promise<string | null> {
-  const found = await s.read(profileUsername, nodeId, profileId);
-  const username = found[0]?.username;
-  return typeof username === 'string' && username.length > 0 ? username : null;
 }
 
 export async function noteBodies(

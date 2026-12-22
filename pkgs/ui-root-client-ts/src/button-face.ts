@@ -14,7 +14,7 @@ export type ButtonRenderInput = {
   cue?: UiCueChoice | undefined;
 };
 
-export function buttonPhase(input: ButtonRenderInput): ButtonPhase {
+function buttonPhase(input: ButtonRenderInput): ButtonPhase {
   return input.loading === true ? 'loading' : 'idle';
 }
 

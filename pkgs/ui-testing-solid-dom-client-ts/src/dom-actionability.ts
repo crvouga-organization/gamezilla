@@ -38,7 +38,7 @@ function pointerEventsState(element: Element): 'none' | 'auto' | null {
   return null;
 }
 
-export function hasPointerEventsNone(element: Element): boolean {
+function hasPointerEventsNone(element: Element): boolean {
   for (const node of ancestorChain(element)) {
     const state = pointerEventsState(node);
     if (state === 'none') return true;
@@ -59,7 +59,7 @@ function disabledByFieldset(element: Element): boolean {
   return false;
 }
 
-export function isNativelyDisabled(element: Element): boolean {
+function isNativelyDisabled(element: Element): boolean {
   for (const node of ancestorChain(element)) {
     if (node.matches(DISABLEABLE_SELECTOR) && node.hasAttribute('disabled')) {
       return true;
@@ -139,7 +139,7 @@ function isAboveLayer(node: Element, scrimLayer: Element): boolean {
   return false;
 }
 
-export function isOccludedByModalScrim(
+function isOccludedByModalScrim(
   element: Element,
   roots: readonly ParentNode[]
 ): boolean {

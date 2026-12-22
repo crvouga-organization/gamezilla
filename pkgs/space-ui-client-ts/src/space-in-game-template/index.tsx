@@ -19,12 +19,7 @@ import { spaceDataSet } from '../space-types';
 import { SpaceActionBar } from './space-action-bar';
 import styles from './space-in-game-template.module.css';
 
-export {
-  SPACE_ACTION_BAR_MAX,
-  SpaceActionBar,
-  type SpaceActionBarProps,
-  spaceActionBarSplit,
-} from './space-action-bar';
+export { SpaceActionBar, spaceActionBarSplit } from './space-action-bar';
 
 export type SpaceInGameTemplateProps = SpaceScreenChrome & {
   /** The game being played: its `play` fills the stage. */

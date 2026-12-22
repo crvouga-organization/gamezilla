@@ -11,7 +11,7 @@ import { Experiment } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 
-export type BenchResultLine = {
+type BenchResultLine = {
   readonly label: string;
   readonly detail: string;
 };

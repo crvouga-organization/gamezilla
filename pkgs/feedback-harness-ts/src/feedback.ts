@@ -212,7 +212,7 @@ export const teamReceivesAgain = defineAction({
     return world.alice.wait(MAX_RETRY_MS);
   },
 });
-export const deviceSendsAgain = defineAction({
+const deviceSendsAgain = defineAction({
   name: 'deviceSendsAgain',
   act: async (world: World) => {
     if (!world.app.phone.connection.online()) return;
@@ -265,7 +265,6 @@ export const readScreenshotMarks = (world: World): string | null => {
   return thing && others.length === 0 ? accessibleName(thing) : '';
 };
 
-export const readKeptBugReports = (world: World) => world.alice.kept();
 export const readDescriptionFull = (_world: World) =>
   screen.toldDescriptionIsFull();
 export const readKeyboardInBugReport = (_world: World) =>
@@ -313,15 +312,6 @@ export const readTeamBugReportsSaying = async (
   (await world.app.team.received()).filter(
     (received) => describedIn(received.issue) === description
   ).length;
-
-export const readTeamBugReportsToday = async (world: World) => {
-  const today = new Date(world.session.ports.clock.now())
-    .toISOString()
-    .slice(0, 10);
-  return (await world.app.team.received()).filter((received) =>
-    received.receivedAt.startsWith(today)
-  ).length;
-};
 
 function sentBy(issue: string) {
   const said = /\*\*Sent by\*\* (.*)/.exec(issue)?.[1] ?? '';

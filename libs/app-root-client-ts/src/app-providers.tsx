@@ -1,8 +1,4 @@
-import { useClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import {
-  ActiveJourney,
-  AppPreferences,
-} from '@pkgs/design-system-client-ts/application-host';
+import { ActiveJourney } from '@pkgs/design-system-client-ts/application-host';
 import type { JSX } from '@solidjs/web';
 import { AppAuthProvider } from './app-auth-provider';
 import { AppInfrastructureProvider } from './app-infrastructure-provider';
@@ -11,8 +7,6 @@ import { AppServicesProvider } from './app-services-provider';
 import { AppShellProvider } from './app-shell-provider';
 import {
   type AppHostCapabilities,
-  BROWSER_APP_HOST,
-  EMBEDDED_APP_HOST,
   EmbeddedAppProvider,
   useAppHost,
 } from './embedded-app-context';
@@ -50,27 +44,4 @@ export function AppProvidersSession(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return <AppLocalDatabaseProvider>{props.children}</AppLocalDatabaseProvider>;
-}
-
-/** Full stack (tests / hosts that do not need a paint split). */
-export function AppProviders(props: {
-  readonly children: JSX.Element;
-  readonly embedded?: boolean | undefined;
-  readonly host?: AppHostCapabilities | undefined;
-}): JSX.Element {
-  const env = useClientEnv();
-  const host = (): AppHostCapabilities =>
-    props.host ??
-    (props.embedded === true ? EMBEDDED_APP_HOST : BROWSER_APP_HOST);
-  return (
-    <AppPreferences
-      kv={env.kv}
-      motion={env.motion}
-      location={host().documentHistory ? 'application' : 'embedded'}
-    >
-      <AppProvidersOuter embedded={props.embedded} host={host()}>
-        <AppProvidersSession>{props.children}</AppProvidersSession>
-      </AppProvidersOuter>
-    </AppPreferences>
-  );
 }

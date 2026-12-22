@@ -189,7 +189,7 @@ export async function saveContentEditor(
   if (accepted) s.editors.set(clientId, { ...editor, parentId: draftId });
 }
 
-export const saveContentDraft = defineAction({
+const saveContentDraft = defineAction({
   name: 'saveContentDraft',
   act: saveContentEditor,
 });

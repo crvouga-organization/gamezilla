@@ -1,6 +1,6 @@
 import type { RoomFaultProfile } from './network';
 
-export const MILD_NET_FAULTS: RoomFaultProfile = {
+const MILD_NET_FAULTS: RoomFaultProfile = {
   dropProbability: 0.05,
   reorderProbability: 0.1,
   latencyMeanMs: 5,

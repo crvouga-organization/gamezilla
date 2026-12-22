@@ -6,8 +6,8 @@ import type {
   TrailSlot,
 } from '@pkgs/game-board-ui-client-ts/trail-arena/types';
 
-export const ARENA_WIDTH = 40;
-export const ARENA_HEIGHT = 28;
+const ARENA_WIDTH = 40;
+const ARENA_HEIGHT = 28;
 
 type Point = readonly [number, number];
 

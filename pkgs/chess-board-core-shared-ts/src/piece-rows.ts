@@ -191,7 +191,7 @@ function claimCodeFallback(
   return out;
 }
 
-export function rematchRows(
+function rematchRows(
   prevRows: readonly ChessPieceRow[],
   position: Position,
   allocId: IdAllocator

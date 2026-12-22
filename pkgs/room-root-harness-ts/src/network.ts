@@ -18,21 +18,15 @@ export type RoomFaultProfile = {
   readonly duplicateProbability?: number;
 };
 
-export const RELIABLE_ROOM_FAULTS: RoomFaultProfile = {
-  latencyMeanMs: 0,
-  latencyJitterMs: 0,
-  dropProbability: 0,
-};
-
 export const MILD_ROOM_FAULTS: RoomFaultProfile = {
   latencyMeanMs: 5,
   latencyJitterMs: 5,
   dropProbability: 0.02,
 };
 
-export type RoomNetLinkState = 'ok' | 'hold' | 'down';
+type RoomNetLinkState = 'ok' | 'hold' | 'down';
 
-export type RoomNetDirectionalState = {
+type RoomNetDirectionalState = {
   readonly toServer?: RoomNetLinkState;
   readonly toClient?: RoomNetLinkState;
 };
@@ -78,7 +72,7 @@ function isDirectional(v: RoomNetSetArg): v is RoomNetDirectionalState {
   );
 }
 
-export function toKernelFaults(f: RoomFaultProfile): NetworkFaults {
+function toKernelFaults(f: RoomFaultProfile): NetworkFaults {
   const reorderP = f.reorderProbability ?? 0;
   return {
     latencyMeanMs: f.latencyMeanMs,

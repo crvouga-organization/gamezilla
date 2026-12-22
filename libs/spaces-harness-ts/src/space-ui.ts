@@ -11,7 +11,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { tapSpaceBarControl } from './space-bar-gestures';
 
 export const SPACE_WAIT_MS = 10_000;
-export const SPACE_HIDDEN_MS = 5_000;
+const SPACE_HIDDEN_MS = 5_000;
 
 export async function showSpacesTab(
   s: ProductHarness,
@@ -72,7 +72,7 @@ export async function returnedToSpace(ui: Visibility): Promise<boolean> {
   );
 }
 
-export async function waitReturnedToSpace(
+async function waitReturnedToSpace(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
@@ -83,7 +83,7 @@ export async function waitReturnedToSpace(
   });
 }
 
-export async function waitForLobbyCard(
+async function waitForLobbyCard(
   s: ProductHarness,
   actorId: string,
   hostUsername: string

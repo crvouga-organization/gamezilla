@@ -7,7 +7,7 @@ import type {
   SqlTransactionMode,
 } from './interface';
 
-export type SqlClientEvent =
+type SqlClientEvent =
   | {
       type: 'connect';
     }
@@ -41,7 +41,7 @@ export type SqlClientEvent =
       error: unknown;
     };
 
-export const SQL_CLIENT_TOPIC = 'sql-client';
+const SQL_CLIENT_TOPIC = 'sql-client';
 
 export class SqlClientWithPubSub implements SqlClient {
   constructor(

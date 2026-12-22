@@ -21,7 +21,7 @@ import {
   SignOutEverywhereRow,
 } from './sign-out-everywhere';
 
-export type AccountDevicesStatus = 'signedOut' | 'loading' | 'ready';
+type AccountDevicesStatus = 'signedOut' | 'loading' | 'ready';
 
 export type AccountDevicesScreenViewProps = {
   readonly status: AccountDevicesStatus;

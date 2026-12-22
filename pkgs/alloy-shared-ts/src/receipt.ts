@@ -1,4 +1,4 @@
-export type Expectation = -1 | 0 | 1;
+type Expectation = -1 | 0 | 1;
 
 export type CommandResult = {
   readonly name: string;
@@ -50,7 +50,7 @@ function stringAt(value: Json, key: string): string {
   return found;
 }
 
-export function parseAlloyType(type: string): readonly (readonly string[])[] {
+function parseAlloyType(type: string): readonly (readonly string[])[] {
   const inner = type.trim().replace(/^\{/, '').replace(/\}$/, '').trim();
   if (inner.length === 0) return [];
   return inner

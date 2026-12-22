@@ -26,15 +26,13 @@ export type SpaceActivitySheetViewProps = {
   readonly onClose: () => void;
 };
 
-export type SpaceActivityTimelineProps = {
+type SpaceActivityTimelineProps = {
   readonly days: readonly SpaceActivityDay[];
   readonly earlier: number;
   readonly onShowEarlier: () => void;
 };
 
-export function SpaceActivityTimeline(
-  props: SpaceActivityTimelineProps
-): JSX.Element {
+function SpaceActivityTimeline(props: SpaceActivityTimelineProps): JSX.Element {
   const { t } = useLingui();
   return (
     <Show

@@ -68,13 +68,3 @@ export function bumpChessBoardRender(layer: RenderLayer): void {
   if (!isChessBoardDevInstrumentation()) return;
   liveCounts.bump(layer);
 }
-
-export function chessBoardRenderSnapshot(): Readonly<
-  Record<RenderLayer, number>
-> {
-  return liveCounts.snapshot();
-}
-
-export function resetChessBoardRenderCounts(): void {
-  liveCounts.reset();
-}

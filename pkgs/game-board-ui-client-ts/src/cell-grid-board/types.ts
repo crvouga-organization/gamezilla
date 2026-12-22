@@ -1,19 +1,9 @@
 import type { JSX } from '@solidjs/web';
 
 export type CellGridTone = 'open' | 'occupied' | 'quiet' | 'alert' | 'critical';
-export type CellGridEmphasis =
-  | 'none'
-  | 'recent'
-  | 'pending'
-  | 'preview'
-  | 'refused';
+type CellGridEmphasis = 'none' | 'recent' | 'pending' | 'preview' | 'refused';
 export type CellGridEdge = 'top' | 'right' | 'bottom' | 'left';
-export type CellGridGoalDirection =
-  | 'north'
-  | 'south'
-  | 'east'
-  | 'west'
-  | 'center';
+type CellGridGoalDirection = 'north' | 'south' | 'east' | 'west' | 'center';
 
 export type CellGridCell = {
   readonly id: string;

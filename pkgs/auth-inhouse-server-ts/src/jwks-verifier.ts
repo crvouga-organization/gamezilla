@@ -9,9 +9,9 @@ import {
 } from 'jose';
 import { isRecordLike } from './json-record';
 
-export const JWT_CLOCK_TOLERANCE_S = 60;
+const JWT_CLOCK_TOLERANCE_S = 60;
 
-export type JwtExpectations = {
+type JwtExpectations = {
   readonly issuer: string;
   readonly audience: string;
 };

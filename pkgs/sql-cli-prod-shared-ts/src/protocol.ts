@@ -1,4 +1,4 @@
-export const PROD_SQL_MAX_SQL_CHARS = 32_000;
+const PROD_SQL_MAX_SQL_CHARS = 32_000;
 export const PROD_SQL_DEFAULT_ROWS = 1_000;
 export const PROD_SQL_MAX_ROWS = 20_000;
 export const PROD_SQL_STATEMENT_TIMEOUT_MS = 30_000;

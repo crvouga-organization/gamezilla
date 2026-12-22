@@ -82,7 +82,7 @@ export async function view(w: HarnessWorld, actor = 'alice') {
   return w.s.read(gameSessionView, actor);
 }
 
-export type View = Awaited<ReturnType<typeof view>>;
+type View = Awaited<ReturnType<typeof view>>;
 
 export async function setupGameSession(
   w: HarnessWorld,

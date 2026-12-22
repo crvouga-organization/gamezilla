@@ -29,7 +29,7 @@ function sameValue(a: unknown, b: unknown): boolean {
   return true;
 }
 
-export function sameSeat(a: FramePlaySeat, b: FramePlaySeat): boolean {
+function sameSeat(a: FramePlaySeat, b: FramePlaySeat): boolean {
   return sameValue(a, b);
 }
 

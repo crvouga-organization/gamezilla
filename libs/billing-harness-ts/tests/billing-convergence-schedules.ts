@@ -59,7 +59,7 @@ export const arbSchedule: fc.Arbitrary<readonly BillingStep[]> = fc
     ...steps,
   ]);
 
-export const arbNotificationFault: fc.Arbitrary<NotificationFault> = fc.oneof(
+const arbNotificationFault: fc.Arbitrary<NotificationFault> = fc.oneof(
   fc.constant({ kind: 'deliver' as const }),
   fc.constant({ kind: 'suppress' as const }),
   fc

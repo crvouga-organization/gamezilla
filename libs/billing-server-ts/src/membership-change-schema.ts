@@ -27,7 +27,7 @@ export const membershipChangeShape = z.object({
   changedAtMs: z.number().exactOptional(),
 });
 
-export const membershipChangeSchema = membershipChangeShape;
+const membershipChangeSchema = membershipChangeShape;
 
 export const nullableChangeSchema = membershipChangeSchema.nullable();
 

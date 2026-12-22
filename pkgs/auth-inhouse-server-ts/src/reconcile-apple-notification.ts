@@ -54,7 +54,7 @@ async function apply(
   });
 }
 
-export type AppleNotificationOutcome = ApplyResult['result'];
+type AppleNotificationOutcome = ApplyResult['result'];
 
 export type ReconcileAppleNotification = Reconcile<
   AppleNotification,

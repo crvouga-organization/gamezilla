@@ -24,10 +24,6 @@ function currentTurnGames(): TurnGames {
   return bootPluginsState.loaded?.turnGames ?? EMPTY_TURN_GAMES;
 }
 
-export function registerBootGamePlugins(value: LoadedBootGames): void {
-  bootPluginsState.loaded = value;
-}
-
 export function loadBootGamePlugins(): Promise<LoadedBootGames> {
   if (bootPluginsState.loaded !== null) {
     return Promise.resolve(bootPluginsState.loaded);

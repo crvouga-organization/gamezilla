@@ -10,7 +10,7 @@ const PIECE_NAMES: Record<PieceType, string> = {
   k: 'King',
 };
 
-export function pieceName(type: PieceType): string {
+function pieceName(type: PieceType): string {
   return PIECE_NAMES[type] ?? 'Piece';
 }
 

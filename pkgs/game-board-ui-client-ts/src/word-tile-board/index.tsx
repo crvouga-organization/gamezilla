@@ -21,7 +21,7 @@ import { bindWordPointers } from './word-tile-navigation';
 import { WordTileSquareDetails } from './word-tile-square-details';
 
 export type WordTileSquare = 'DL' | 'TL' | 'DW' | 'TW' | 'start';
-export type WordTileCellState = 'empty' | 'committed' | 'tentative' | 'recent';
+type WordTileCellState = 'empty' | 'committed' | 'tentative' | 'recent';
 
 export type WordTileBoardCell = {
   readonly id: string;
@@ -47,7 +47,7 @@ function sameCell(a: WordTileBoardCell, b: WordTileBoardCell): boolean {
   );
 }
 
-export function reuseUnchangedCells(
+function reuseUnchangedCells(
   previous: readonly WordTileBoardCell[],
   next: readonly WordTileBoardCell[]
 ): readonly WordTileBoardCell[] {

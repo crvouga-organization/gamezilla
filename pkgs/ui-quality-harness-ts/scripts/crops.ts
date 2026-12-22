@@ -101,7 +101,7 @@ export async function screenshotToClipCrops(
   };
 }
 
-export function safeScreenshotName(key: string): string {
+function safeScreenshotName(key: string): string {
   return `${key.replace(/[^a-zA-Z0-9._-]+/g, '_')}.png`;
 }
 
@@ -337,7 +337,7 @@ const ELEMENT_COLORS: readonly RgbColor[] = [
   [250, 204, 21],
 ];
 
-export async function renderHighlightOverlayPng(options: {
+async function renderHighlightOverlayPng(options: {
   readonly pngBuffer: Uint8Array;
   readonly width: number;
   readonly height: number;

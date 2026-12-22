@@ -10,7 +10,7 @@ import {
   StateBlockIcon,
 } from '../state-block/index';
 
-export type SuccessStateAction = {
+type SuccessStateAction = {
   label: JSX.Element;
   onClick: () => void;
 };

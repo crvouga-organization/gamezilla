@@ -1,9 +1,7 @@
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 
-export const ENTITY_STORE_TABLE = 'entity_store';
-
-export const entityStoreTable = defineTable({
+const entityStoreTable = defineTable({
   domain: 'entity_store',
   name: 'entity_store',
   columns: {

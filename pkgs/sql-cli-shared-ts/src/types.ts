@@ -9,7 +9,7 @@ export type SqlCliResult =
   | { kind: 'message'; message: string }
   | { kind: 'empty' };
 
-export type SqlCliHandler = (
+type SqlCliHandler = (
   input: string,
   client: SqlClient
 ) => Promise<SqlCliResult>;

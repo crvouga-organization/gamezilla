@@ -476,7 +476,7 @@ const server = definePoolAction<[ServerOp]>({
   },
 });
 
-export const pool = {
+const pool = {
   offline,
   online,
   disconnect,

@@ -15,20 +15,20 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export const isString: Guard<string> = (value): value is string =>
+const isString: Guard<string> = (value): value is string =>
   typeof value === 'string';
 
-export const isBoolean: Guard<boolean> = (value): value is boolean =>
+const isBoolean: Guard<boolean> = (value): value is boolean =>
   typeof value === 'boolean';
 
-export const isNumber: Guard<number> = (value): value is number =>
+const isNumber: Guard<number> = (value): value is number =>
   typeof value === 'number';
 
-export function nullable<T>(guard: Guard<T>): Guard<T | null> {
+function nullable<T>(guard: Guard<T>): Guard<T | null> {
   return (value): value is T | null => value === null || guard(value);
 }
 
-export function arrayOf<T>(guard: Guard<T>): Guard<T[]> {
+function arrayOf<T>(guard: Guard<T>): Guard<T[]> {
   return (value): value is T[] => {
     if (!Array.isArray(value)) return false;
     const items: readonly unknown[] = value;
@@ -36,18 +36,16 @@ export function arrayOf<T>(guard: Guard<T>): Guard<T[]> {
   };
 }
 
-export function recordOf<T>(
-  guard: Guard<T>
-): Guard<Readonly<Record<string, T>>> {
+function recordOf<T>(guard: Guard<T>): Guard<Readonly<Record<string, T>>> {
   return (value): value is Readonly<Record<string, T>> =>
     isRecord(value) && Object.values(value).every(guard);
 }
 
-export function oneOf<T extends string>(options: readonly T[]): Guard<T> {
+function oneOf<T extends string>(options: readonly T[]): Guard<T> {
   return (value): value is T => options.some((option) => option === value);
 }
 
-export function objectOf<T extends object>(
+function objectOf<T extends object>(
   fields: {
     readonly [K in keyof T]-?: Guard<T[K]>;
   }
@@ -58,9 +56,8 @@ export function objectOf<T extends object>(
     Object.entries(table).every(([key, guard]) => guard(value[key]));
 }
 
-export const isGameSession: Guard<GameSession> = (
-  value
-): value is GameSession => gameSessionSchema.safeParse(value).success;
+const isGameSession: Guard<GameSession> = (value): value is GameSession =>
+  gameSessionSchema.safeParse(value).success;
 
 const isGameSide: Guard<GameSide> = oneOf(GAME_SIDES);
 

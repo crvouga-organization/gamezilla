@@ -161,7 +161,7 @@ export type ConditionReading = {
   readonly holds: boolean;
 };
 
-export type PolicyState = 'firing' | 'quiet' | 'low-traffic' | 'no-data';
+type PolicyState = 'firing' | 'quiet' | 'low-traffic' | 'no-data';
 
 export type PolicyEvaluation = {
   readonly policy: AlertPolicy;

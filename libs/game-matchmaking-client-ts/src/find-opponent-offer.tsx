@@ -10,7 +10,7 @@ import { Match, Show, Switch } from 'solid-js';
 import { useMultiplayerScopeQueries } from './use-multiplayer-data';
 import { useUnfinishedGame } from './use-unfinished-game';
 
-export const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
+const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
 
 /**
  * What finding an opponent offers, said under its choice in the game's

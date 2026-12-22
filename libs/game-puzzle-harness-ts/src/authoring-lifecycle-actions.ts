@@ -7,14 +7,14 @@ import {
 import type { ContentHarness } from './content-system';
 import { arrangePublishedPuzzle } from './pack-fixtures';
 
-export const setupPrivatePuzzleAuthoring = defineAction({
+const setupPrivatePuzzleAuthoring = defineAction({
   name: 'setupPrivatePuzzleAuthoring',
   act: (s: ContentHarness) => {
     s.games.set('alice:phone', 'counting');
   },
 });
 
-export const saveAuthoringDraft = defineAction({
+const saveAuthoringDraft = defineAction({
   name: 'saveAuthoringDraft',
   act: async (
     s: ContentHarness,
@@ -60,7 +60,7 @@ export function authoringPuzzleId(s: ContentHarness, index: number): string {
   return id;
 }
 
-export const setupPrivatePackAuthoring = defineAction({
+const setupPrivatePackAuthoring = defineAction({
   name: 'setupPrivatePackAuthoring',
   act: async (s: ContentHarness) => {
     for (const title of ['River', 'Valley', 'Harbor'])

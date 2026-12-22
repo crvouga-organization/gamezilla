@@ -181,7 +181,7 @@ type UnknownKeys<T> = Exclude<
   | 'retiredTables'
 >;
 
-export type ValidateSchema<T> = [UnknownKeys<T>] extends [never]
+type ValidateSchema<T> = [UnknownKeys<T>] extends [never]
   ? T extends { readonly tables: infer Tables }
     ? DeepHasError<ValidateTablesMap<Tables>> extends true
       ? Extract<
@@ -207,27 +207,3 @@ export type ValidateSchema<T> = [UnknownKeys<T>] extends [never]
 export type SchemaInput<T> = [ValidateSchema<T>] extends [T]
   ? T
   : ValidateSchema<T>;
-
-export type SchemaLiteral = {
-  readonly tables: Record<string, Record<string, string | { type: string }>>;
-  readonly indexes?: readonly (readonly [string, ...string[]])[];
-  readonly uniqueIndexes?: readonly (readonly [string, ...string[]])[];
-  readonly partialIndexes?: readonly {
-    readonly table: string;
-    readonly columns: readonly [string, ...string[]];
-    readonly whereNull: readonly [string, ...string[]];
-  }[];
-  readonly retiredColumns?: Record<
-    string,
-    readonly {
-      readonly name: string;
-      readonly type: string;
-      readonly note: string;
-    }[]
-  >;
-  readonly retiredTables?: readonly {
-    readonly domain: string;
-    readonly name: string;
-    readonly note: string;
-  }[];
-};

@@ -13,7 +13,7 @@ WHERE type IN ('table', 'view')
 ORDER BY name
 `);
 
-export async function listTables(client: SqlClient): Promise<SqlCliResult> {
+async function listTables(client: SqlClient): Promise<SqlCliResult> {
   const rows = await client.query(LIST_TABLES_SQL);
   if (rows.length === 0) {
     return { kind: 'message', message: 'No tables found' };

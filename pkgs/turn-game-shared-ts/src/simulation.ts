@@ -25,16 +25,6 @@ export type SimulationCodec<S> = {
   readonly decode: (encoded: string) => S | null;
 };
 
-export type SimulationBots<S, I> = {
-  readonly input: (state: S, playerId: string, context: SimulationContext) => I;
-};
-
-export type SimulationInterpolation<S> = (
-  previous: S,
-  current: S,
-  fraction: number
-) => S;
-
 export type SimulationOptions = {
   readonly tickRate: number;
   readonly maxCatchUpTicks: number;

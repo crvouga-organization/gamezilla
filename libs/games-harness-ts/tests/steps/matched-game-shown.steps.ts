@@ -36,7 +36,7 @@ export function openOn(w: HarnessWorld, device: string) {
 
 const MAX_LISTED_MOVES = 1_000;
 
-export async function shownMoveLabels(
+async function shownMoveLabels(
   s: ProductHarness,
   actor: string
 ): Promise<readonly string[]> {
@@ -53,7 +53,7 @@ export async function shownMoveLabels(
   return labels;
 }
 
-export async function seesVictoryMoves(
+async function seesVictoryMoves(
   w: HarnessWorld,
   person: string,
   count: number
@@ -81,7 +81,7 @@ async function seesWinner(w: HarnessWorld, person: string, winner: string) {
   expect((await w.s.read(multiplayerBoardShown, device)).outcome).toBe(side);
 }
 
-export async function recordOffered(
+async function recordOffered(
   w: HarnessWorld,
   person: string,
   expected: boolean

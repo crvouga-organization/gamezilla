@@ -25,7 +25,7 @@ export const COLUMN_TYPES: readonly ColumnType[] = [
 
 export const COLUMN_TYPE_SET: ReadonlySet<string> = new Set(COLUMN_TYPES);
 
-export const PRODUCT_COLUMN_TYPES: readonly ColumnType[] = [
+const PRODUCT_COLUMN_TYPES: readonly ColumnType[] = [
   'uuid',
   'text',
   'integer',
@@ -81,9 +81,9 @@ export type DeclaredColumn = {
   readonly physicalSqlite?: string;
 };
 
-export type DeclaredTable = Readonly<Record<string, DeclaredColumn>>;
+type DeclaredTable = Readonly<Record<string, DeclaredColumn>>;
 
-export type DeclaredTables = Readonly<Record<string, DeclaredTable>>;
+type DeclaredTables = Readonly<Record<string, DeclaredTable>>;
 
 export type RetiredColumn = {
   readonly name: string;
@@ -182,17 +182,3 @@ export type DriftError = {
   readonly path: string;
   readonly message: string;
 };
-
-export function columnTypesOf(
-  table: DeclaredTable
-): Record<string, ColumnType> {
-  const out: Record<string, ColumnType> = {};
-  for (const [name, col] of Object.entries(table)) {
-    out[name] = col.type;
-  }
-  return out;
-}
-
-export function simpleColumn(type: ColumnType): DeclaredColumn {
-  return { type };
-}

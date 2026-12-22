@@ -17,7 +17,7 @@ import { liveNote } from './reads';
 import { restart } from './regression-random-faults-actions';
 import type { SyncHarness } from './scenario-system';
 
-export type WriteVerdict = {
+type WriteVerdict = {
   readonly token: string;
   readonly told: DurableWriteOutcome;
   readonly kept: boolean;
@@ -86,7 +86,7 @@ export async function restartAndSettle(
   };
 }
 
-export function owedApplications(write: WriteVerdict): 0 | 1 | 'atMostOnce' {
+function owedApplications(write: WriteVerdict): 0 | 1 | 'atMostOnce' {
   if (write.told === 'refused' || write.told === 'notMade') return 0;
   if (write.told === 'acknowledged' || write.kept) return 1;
   return 'atMostOnce';

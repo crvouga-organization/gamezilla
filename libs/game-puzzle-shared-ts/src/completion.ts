@@ -13,7 +13,7 @@ import { type PuzzleStars, solveStars } from './puzzle-stars';
 import { PUZZLE_RATING_DEFAULT } from './rating';
 import type { PuzzleRatingEvent } from './rating-event';
 
-export type PuzzleCompletionOutcome = PuzzleOutcomeKind;
+type PuzzleCompletionOutcome = PuzzleOutcomeKind;
 
 export type PuzzleCompletion = {
   readonly stars?: PuzzleStars | undefined;

@@ -6,7 +6,7 @@ import { BROKER, liveEndpoint, SERVER_HTTP, syncEndpoint } from './traffic';
 
 export type NetState = 'ok' | 'hold' | 'down' | Partial<HarnessFaultOptions>;
 
-export type NetEffect = Disposable & {
+type NetEffect = Disposable & {
   restore(): void;
 };
 

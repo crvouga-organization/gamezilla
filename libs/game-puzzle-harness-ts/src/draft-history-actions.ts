@@ -170,7 +170,7 @@ export const movePackPuzzleThroughScreen = defineAction({
     }),
 });
 
-export const saveEditingDraftThroughScreen = defineAction({
+const saveEditingDraftThroughScreen = defineAction({
   name: 'saveEditingDraftThroughScreen',
   act: (
     s: ContentHarness,
@@ -221,7 +221,7 @@ export const redoDraftEditThroughScreen = defineAction({
     ),
 });
 
-export const setupDraftEditing = defineAction({
+const setupDraftEditing = defineAction({
   name: 'setupDraftEditing',
   act: async (s: ContentHarness, kind: 'puzzle' | 'pack') => {
     s.games.set('alice:phone', 'counting');

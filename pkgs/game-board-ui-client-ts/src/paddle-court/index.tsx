@@ -162,9 +162,9 @@ function DragLanes(props: PaddleCourtProps): JSX.Element {
   );
 }
 
-export const BALL_DRAWN_SCALE = 2.4;
+const BALL_DRAWN_SCALE = 2.4;
 
-export const PADDLE_DRAWN_SCALE = 2;
+const PADDLE_DRAWN_SCALE = 2;
 
 function HalfControls(props: PaddleCourtProps): JSX.Element {
   return (

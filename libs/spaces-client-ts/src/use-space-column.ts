@@ -14,7 +14,7 @@ export const SpaceField = {
   hostMemberId: 'host_member_id',
 } as const;
 
-export type SpaceFieldKey = keyof typeof SpaceField;
+type SpaceFieldKey = keyof typeof SpaceField;
 
 export type SpaceFieldColumn = (typeof SpaceField)[SpaceFieldKey];
 
