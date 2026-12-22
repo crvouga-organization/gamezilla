@@ -128,21 +128,32 @@ test('a failing agent raises one issue for the owner that closes after a good ru
   expect(plan({ reading: reading(none), open }).close).toEqual([4]);
 });
 
-test('the newest finished agent run decides whether the agent is healthy', () => {
-  const run = (state: string, day: number) => ({
-    state,
-    created_at: `2026-12-${String(day)}T00:00:00Z`,
-  });
-  expect(agentHealthFromApi({ data: [] })).toBe('healthy');
+test('the newest finished run of each type decides whether the agent is healthy', () => {
+  const health = (...runs: readonly (readonly [string, string, number])[]) =>
+    agentHealthFromApi({
+      data: runs.map(([run_type, state, day]) => ({
+        run_type,
+        state,
+        created_at: `2026-12-${String(day)}T00:00:00Z`,
+      })),
+    });
+  expect(health()).toBe('healthy');
   expect(
-    agentHealthFromApi({ data: [run('completed', 10), run('failed', 12)] })
+    health(['slow_query', 'completed', 10], ['slow_query', 'failed', 12])
   ).toBe('failing');
   expect(
-    agentHealthFromApi({ data: [run('failed', 12), run('completed', 13)] })
+    health(['slow_query', 'failed', 12], ['slow_query', 'completed', 13])
   ).toBe('healthy');
   expect(
-    agentHealthFromApi({ data: [run('failed', 12), run('running', 13)] })
+    health(['slow_query', 'failed', 12], ['branch_tuning', 'completed', 13])
   ).toBe('failing');
+  expect(
+    health(['slow_query', 'failed', 12], ['slow_query', 'skipped', 13])
+  ).toBe('healthy');
+  for (const state of ['pending', 'submitting', 'running', 'cancelled'])
+    expect(
+      health(['slow_query', 'failed', 12], ['slow_query', state, 13])
+    ).toBe('failing');
 });
 
 test('a repaired issue rests for a week and a declined one is never raised again', () => {

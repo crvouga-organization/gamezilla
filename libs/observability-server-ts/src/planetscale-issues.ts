@@ -93,20 +93,29 @@ export function recommendationFromApi(value: unknown): Recommendation | null {
   };
 }
 
+const FINISHED_RUN_STATES: ReadonlySet<string> = new Set([
+  'completed',
+  'failed',
+  'skipped',
+]);
+
 export function agentHealthFromApi(value: unknown): 'healthy' | 'failing' {
   const runs =
     isRecord(value) && Array.isArray(value['data']) ? value['data'] : [];
-  const latest = runs
-    .filter(isRecord)
-    .filter(
-      (run) => !/pending|queued|running|progress/i.test(text(run['state']))
-    )
-    .map((run) => ({
-      state: text(run['state']),
-      at: Date.parse(text(run['created_at'])) || 0,
-    }))
-    .sort((a, b) => b.at - a.at)[0];
-  return latest !== undefined && /fail|error/i.test(latest.state)
+  const newest = new Map<
+    string,
+    { readonly state: string; readonly at: number }
+  >();
+  for (const run of runs) {
+    if (!isRecord(run)) continue;
+    const state = text(run['state']);
+    if (!FINISHED_RUN_STATES.has(state)) continue;
+    const type = text(run['run_type']);
+    const at = Date.parse(text(run['created_at'])) || 0;
+    const known = newest.get(type);
+    if (known === undefined || at > known.at) newest.set(type, { state, at });
+  }
+  return [...newest.values()].some((run) => run.state === 'failed')
     ? 'failing'
     : 'healthy';
 }
@@ -176,11 +185,11 @@ const AGENT_ISSUE: WantedIssue = {
   body: [
     '<!-- planetscale-insight:agent:failing -->',
     '',
-    'The latest run of the PlanetScale Insights agent failed, so it opens no pull requests. Only a person with access to the PlanetScale dashboard can repair this.',
+    'The latest PlanetScale Insights agent run of at least one type failed, so that type opens no pull requests. Only a person with access to the PlanetScale dashboard can repair this.',
     '',
     '1. Open the failed run in the PlanetScale dashboard and read its reason.',
     '2. In the database settings, disconnect GitHub and connect it again. Install the PlanetScale GitHub app on the organization that owns this repository, and pick this repository.',
-    '3. Start a new run. This issue closes by itself once a run succeeds.',
+    '3. Start a new run of the type that failed. This issue closes by itself once that type succeeds.',
   ].join('\n'),
 };
 
