@@ -109,7 +109,7 @@ function filesRunBy(
   );
 }
 
-const CONTRACT_PART_SCRIPT = /^test:contract:\d+$/;
+const CONTRACT_PART_SCRIPT = /^test:contract:[0-4]$/;
 
 function solidWithoutCompilerConfig(script: string): boolean {
   return (

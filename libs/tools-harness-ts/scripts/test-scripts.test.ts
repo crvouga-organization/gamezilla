@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
+import { MAX_CONTRACT_PARTS } from './spec-constants';
 import { testScriptViolations } from './test-scripts';
 
 const spec = 'bun run ../../libs/harness-ts/scripts/test-spec.ts';
@@ -178,6 +179,20 @@ describe('testScriptViolations: env prefixes and render contracts', () => {
         files: ['tests/quint/model-checks.test.ts'],
       })
     ).toEqual([]);
+  });
+
+  test('only the contract parts the gate schedules reach a file', () => {
+    const unreached = Array.from(
+      { length: MAX_CONTRACT_PARTS + 1 },
+      (_, part) =>
+        testScriptViolations({
+          scripts: {
+            [`test:contract:${String(part)}`]: 'bun test tests/a.test.ts',
+          },
+          files: ['tests/a.test.ts'],
+        })
+    ).flatMap((problems, part) => (problems.length > 0 ? [part] : []));
+    expect(unreached).toEqual([MAX_CONTRACT_PARTS]);
   });
 
   test('the render contract script reaches its own test file', () => {
