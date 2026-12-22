@@ -3,6 +3,10 @@ import type {
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/match-winners';
+import {
   multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
@@ -23,15 +27,14 @@ import {
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 
 export function matchVerdict(
-  game: Pick<MultiplayerGame, 'outcome'>,
-  ownSide: string | null
+  game: Pick<MultiplayerGame, 'outcome' | 'winners'>,
+  ownSide: MultiplayerSide | null
 ): MultiplayerResultShown['verdict'] {
   if (game.outcome === 'aborted') return 'aborted';
   if (game.outcome === 'ongoing') return 'pending';
-  if (game.outcome === 'draw')
-    return ownSide === null ? 'observedDraw' : 'drawn';
+  if (matchDrawn(game)) return ownSide === null ? 'observedDraw' : 'drawn';
   if (ownSide === null) return 'observed';
-  return game.outcome === ownSide ? 'won' : 'lost';
+  return matchWinners(game).includes(ownSide) ? 'won' : 'lost';
 }
 
 type GameProps = { readonly game: MultiplayerGame; readonly myId: string };

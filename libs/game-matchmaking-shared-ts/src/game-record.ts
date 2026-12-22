@@ -4,6 +4,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { MultiplayerGame } from './game-state';
 import { isFinished } from './game-state';
+import { matchWinners } from './match-winners';
 import { timeControlOf } from './time-control';
 export type GameRecordNames = {
   readonly white: string;
@@ -16,6 +17,7 @@ type RecordFields = Pick<
   | 'fen'
   | 'pgn'
   | 'outcome'
+  | 'winners'
   | 'reason'
   | 'time_control'
   | 'white_rating'
@@ -37,12 +39,13 @@ export function gameRecord(
     throw new Error(
       `${id}: a finished matched game's record needs history, yet the game offers matchmaking without it — define it with defineGame, which refuses that`
     );
+  const winners = matchWinners(game);
   return history.record(game.fen, game.pgn, {
     participants: gameSides(rules.forPosition(game.fen)).map((side) => ({
       name: names[side] ?? side,
       rating: game[`${side}_rating`] ?? null,
     })),
-    outcome: game.outcome,
+    outcome: winners.length > 1 ? winners : game.outcome,
     reason: game.reason,
     timeControl: timeControlOf(game.time_control),
   });
