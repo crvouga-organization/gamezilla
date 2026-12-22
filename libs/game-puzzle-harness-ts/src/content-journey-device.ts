@@ -168,6 +168,19 @@ async function dismissResultDialog(
   return true;
 }
 
+async function tapNavBack(device: ContentJourneyDevice): Promise<void> {
+  await dismissResultDialog(device);
+  await device.ui.get(Handles.navBack).wait('enabled', device);
+  await dismissResultDialog(device);
+  try {
+    await device.ui.get(Handles.navBack).tap(device);
+  } catch (error) {
+    if (!(await dismissResultDialog(device))) throw error;
+    await device.ui.get(Handles.navBack).wait('enabled', device);
+    await device.ui.get(Handles.navBack).tap(device);
+  }
+}
+
 async function leaveAttemptProgress(
   device: ContentJourneyDevice,
   homeId: string
@@ -223,8 +236,7 @@ async function showHub(
     const nestedPreview =
       (await ui.get('content-author-preview').isVisible()) &&
       !(await ui.get('content-step-done').isVisible());
-    await ui.get(Handles.navBack).wait('enabled', device);
-    await ui.get(Handles.navBack).tap(device);
+    await tapNavBack(device);
     await ui.get(stage.home).wait('visible', {
       ...device,
       ...(nestedPreview ? { visibleOr: ['content-step-done'] } : {}),
@@ -292,8 +304,7 @@ async function stepBackTowardSection(
     leaving === undefined
       ? []
       : [mark, choice, ...(await leaveTargets(device, leaving))];
-  await ui.get(Handles.navBack).wait('enabled', device);
-  await ui.get(Handles.navBack).tap(device);
+  await tapNavBack(device);
   if (leaving !== undefined)
     await ui.get(leaving).wait('hidden', {
       ...device,
@@ -381,8 +392,7 @@ export async function leaveContentStage(
   const leaving = await visibleRoot(device);
   const targets =
     leaving === undefined ? [] : await leaveTargets(device, leaving);
-  await device.ui.get(Handles.navBack).wait('enabled', device);
-  await device.ui.get(Handles.navBack).tap(device);
+  await tapNavBack(device);
   if (leaving !== undefined)
     await device.ui.get(leaving).wait('hidden', {
       ...device,
