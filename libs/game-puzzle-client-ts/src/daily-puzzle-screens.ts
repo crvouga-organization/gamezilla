@@ -10,7 +10,6 @@ import { DailyPuzzlesScreen } from './daily-puzzles-screen';
 
 export type DailyScreen = 'today' | 'days' | 'day';
 
-/** The three `/daily` screens over the games this app offers. */
 export function dailyPuzzleScreens(
   offered: readonly OfferedGame[]
 ): Readonly<Record<DailyScreen, () => JSX.Element>> {
