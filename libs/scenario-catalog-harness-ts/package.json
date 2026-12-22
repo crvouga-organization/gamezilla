@@ -12,7 +12,12 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests"
   },
   "dependencies": {
+    "@libs/arcade-scenarios-harness-ts": "workspace:*",
+    "@libs/game-scenarios-harness-ts": "workspace:*",
+    "@libs/live-game-scenarios-harness-ts": "workspace:*",
+    "@libs/realtime-scenarios-harness-ts": "workspace:*",
     "@libs/service-scenarios-harness-ts": "workspace:*",
+    "@libs/turn-game-scenarios-harness-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/regression-testing-harness-ts": "workspace:*",
     "zod": "catalog:"

@@ -21,6 +21,61 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
       return SERVICE_TARGETS;
     },
   },
+  {
+    name: 'realtime',
+    home: 'libs/realtime-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { REALTIME_TARGETS } = await import(
+        '@libs/realtime-scenarios-harness-ts/targets'
+      );
+      return REALTIME_TARGETS;
+    },
+  },
+  {
+    name: 'live-games',
+    home: 'libs/live-game-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { LIVE_GAME_TARGETS } = await import(
+        '@libs/live-game-scenarios-harness-ts/targets'
+      );
+      return LIVE_GAME_TARGETS;
+    },
+  },
+  {
+    name: 'games',
+    home: 'libs/game-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { GAME_TARGETS } = await import(
+        '@libs/game-scenarios-harness-ts/targets'
+      );
+      return GAME_TARGETS;
+    },
+  },
+  {
+    name: 'turn-games',
+    home: 'libs/turn-game-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { MATCHED_TARGETS, RULES_TARGETS } = await import(
+        '@libs/turn-game-scenarios-harness-ts/targets'
+      );
+      return [...RULES_TARGETS, ...MATCHED_TARGETS];
+    },
+  },
+  {
+    name: 'arcade',
+    home: 'libs/arcade-scenarios-harness-ts',
+    preloads: [COMPONENTS],
+    load: async () => {
+      const { ARCADE_TARGETS } = await import(
+        '@libs/arcade-scenarios-harness-ts/targets'
+      );
+      return ARCADE_TARGETS;
+    },
+  },
 ];
 
 export function scenarioGroup(name: string): ScenarioGroup {

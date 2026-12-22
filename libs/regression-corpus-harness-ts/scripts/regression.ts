@@ -1,6 +1,12 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ghAccess } from '@libs/exploratory-findings-server-ts/gh-command';
 import { githubIssueTracker } from '@libs/exploratory-findings-server-ts/github-issue-tracker';
@@ -166,6 +172,7 @@ async function verify({ out }: Values): Promise<number> {
     url: `https://github.com/${env['GITHUB_REPOSITORY'] ?? 'local/run'}/actions/runs/${env['GITHUB_RUN_ID'] ?? '0'}`,
     evidence,
   });
+  mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(content));
   summarize(corpusSummary(verdicts));
   summarize(

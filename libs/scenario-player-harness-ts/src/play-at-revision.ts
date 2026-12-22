@@ -1,14 +1,21 @@
 // @io-wall-ok filesystem process
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
+import { plainEnvironment } from './plain-environment';
 import type { RequestedReplay } from './replay-request';
+import { exitCodeOf } from './replay-request';
+
+const PLAYER = 'libs/scenario-player-harness-ts/scripts/scenario.ts';
 
 function run(cwd: string, cmd: readonly string[]): boolean {
-  return (
-    Bun.spawnSync([...cmd], { cwd, stdout: 'ignore', stderr: 'inherit' })
-      .exitCode === 0
-  );
+  const { exitCode } = Bun.spawnSync([...cmd], {
+    cwd,
+    env: { ...plainEnvironment(), PRODUCT_IDENTITY_MODE: 'fixture' },
+    stdout: 'ignore',
+    stderr: 'inherit',
+  });
+  return exitCode === 0;
 }
 
 function mustRun(cwd: string, cmd: readonly string[]): void {
@@ -48,18 +55,23 @@ export async function playAtRevision(
     revision,
   ]);
   try {
+    if (!existsSync(join(checkout, PLAYER))) {
+      process.stderr.write(
+        `${revision} is older than the scenario player, so it cannot replay anything\n`
+      );
+      return exitCodeOf({ verdict: 'incompatible' });
+    }
     mustRun(checkout, [
       process.execPath,
       'install',
       '--frozen-lockfile',
       '--ignore-scripts',
     ]);
+    mustRun(checkout, [process.execPath, 'run', 'generate:runtime']);
     const player = Bun.spawn(
       [
         process.execPath,
-        'run',
-        '--silent',
-        'scenario',
+        PLAYER,
         'replay',
         recorded,
         ...(fidelity === null ? [] : ['--fidelity', fidelity]),

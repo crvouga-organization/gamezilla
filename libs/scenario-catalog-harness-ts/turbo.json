@@ -4,7 +4,12 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@libs/arcade-scenarios-harness-ts#src",
+        "@libs/game-scenarios-harness-ts#src",
+        "@libs/live-game-scenarios-harness-ts#src",
+        "@libs/realtime-scenarios-harness-ts#src",
         "@libs/service-scenarios-harness-ts#src",
+        "@libs/turn-game-scenarios-harness-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/regression-testing-harness-ts#src"
       ]

@@ -30,7 +30,7 @@ const USAGE = `Scenario targets, shared by exploratory and regression testing.
 
   bun run --silent scenario list                 every target, its commands and invariants
   bun run --silent scenario show <target>        one target: commands, faults, invariants
-  bun run --silent scenario replay <file|->      play one recorded scenario
+  bun run --silent scenario replay <file|->      play a recorded scenario, a finding or a regression case
       [--fidelity ${FIDELITIES.join('|')}] [--revision <commit>]
   bun run --silent scenario record               write down what the targets cover now
   bun run --silent scenario losses --since <rev>  what was covered there and is not any more
@@ -38,6 +38,8 @@ const USAGE = `Scenario targets, shared by exploratory and regression testing.
 replay exits with 0 when it passes, 1 when it fails and 2 when it cannot run here.
 losses exits with 1 when coverage was lost without a recorded reason.
 `;
+
+const CANNOT_RUN = 2;
 
 function print(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -83,14 +85,23 @@ function show(id: string): number {
   throw new Error(`no target is named ${id}`);
 }
 
+function recordingIn(file: unknown): unknown {
+  return typeof file === 'object' && file !== null && 'replay' in file
+    ? file.replay
+    : file;
+}
+
 async function replay(
   path: string,
   { fidelity, revision }: { fidelity: Fidelity | null; revision: string | null }
 ): Promise<number> {
-  const recorded: unknown = JSON.parse(
-    readFileSync(path === '-' ? 0 : path, 'utf8')
-  );
-  const requested = { key: path, replay: recorded, fidelity };
+  const requested = {
+    key: path,
+    replay: recordingIn(
+      JSON.parse(readFileSync(path === '-' ? 0 : path, 'utf8'))
+    ),
+    fidelity,
+  };
   return withScratchFolder(async (folder) => {
     if (revision !== null) return playAtRevision(revision, requested, folder);
     const [result] = await playReplays([requested], folder);
@@ -142,7 +153,7 @@ type Command = (
 
 function usage(): number {
   print(USAGE);
-  return 2;
+  return CANNOT_RUN;
 }
 
 const COMMANDS: Readonly<Record<string, Command>> = {
@@ -172,7 +183,12 @@ async function run(): Promise<number> {
   const command = COMMANDS[name];
   if (command !== undefined) return command(subject, values);
   print(USAGE);
-  return name === 'help' ? 0 : 2;
+  return name === 'help' ? 0 : CANNOT_RUN;
 }
 
-process.exitCode = await run();
+process.exitCode = await run().catch((error: unknown) => {
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\n`
+  );
+  return CANNOT_RUN;
+});
