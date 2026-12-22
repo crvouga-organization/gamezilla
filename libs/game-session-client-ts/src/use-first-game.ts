@@ -33,14 +33,9 @@ const useFirstGames = deviceChoices(KEY, codec);
 
 type Offered = { readonly gameId: string; readonly lesson: boolean };
 
-/**
- * Settles once whether a game offers its lesson. A board already on screen
- * keeps the bar it was drawn with, so an answer that comes later is too late.
- */
 export function settleLessonOffer(facts: {
   readonly gameId: string;
   readonly first: string | undefined;
-  /** Unset while the person's lessons are still being read. */
   readonly learned: boolean | undefined;
   readonly drawn: boolean;
 }): Offered | null {
@@ -101,10 +96,13 @@ export function useFirstGameLesson(
     });
   });
   createEffect(
-    () => ({ now: played(), offered: offered() }),
-    ({ now, offered: decided }) => {
-      if (now === null || decided?.gameId !== now.gameId) return;
-      if (choices()[now.scope] === undefined) save(now.scope, now.gameId);
+    () => {
+      const now = played();
+      if (now === null || offered()?.gameId !== now.gameId) return null;
+      return choices()[now.scope] === undefined ? now : null;
+    },
+    (unsaved) => {
+      if (unsaved !== null) save(unsaved.scope, unsaved.gameId);
     }
   );
   return () => {

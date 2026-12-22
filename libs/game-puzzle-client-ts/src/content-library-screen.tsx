@@ -435,7 +435,7 @@ function useQuickPuzzle(args: {
     (pack) => {
       if (pack === undefined) return;
       quick.settle();
-      if (pack !== null) args.start(pack);
+      if (pack !== null) untrack(() => args.start(pack));
     }
   );
 }

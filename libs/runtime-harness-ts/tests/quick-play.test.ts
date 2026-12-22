@@ -1,3 +1,5 @@
+import '@libs/harness-ts/preload';
+
 import { expect, test } from 'bun:test';
 import {
   openGameChoice,
@@ -12,10 +14,10 @@ import {
 } from '@libs/spaces-harness-ts/space-actions';
 import { hostedSpaceCount } from '@libs/spaces-harness-ts/spaces-ui-reads';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { openConformanceHarness } from './conformance-world';
+import { openHarness } from './open-app-harness';
 
 const LESSON = 'play-bots-learn';
-type World = Awaited<ReturnType<typeof openConformanceHarness>>;
+type World = Awaited<ReturnType<typeof openHarness>>;
 
 const tap = scenarioAction({
   name: 'tapQuickPlayControl',
@@ -40,7 +42,7 @@ async function underWay(s: World) {
 const ui = (s: World) => s.read(actorUi, 'alice');
 
 test('a newcomer meets an easy bot, and everyone else their own last settings', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await quickPlay(s, 'chess');
   expect((await underWay(s)).difficulty.black).toBe('easy');
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
@@ -55,7 +57,7 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
 }, 120_000);
 
 test('a game from home is played in the space already hosted', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await s.apply(startSpace, 'alice');
   await quickPlay(s, 'connect-four');
   expect((await underWay(s)).gameId).toBe('connect-four');
@@ -64,7 +66,7 @@ test('a game from home is played in the space already hosted', async () => {
 }, 120_000);
 
 test('a game under way is shown again, never replaced from home', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await quickPlay(s, 'chess');
   const first = await underWay(s);
   await quickPlay(s, 'connect-four');
@@ -73,7 +75,7 @@ test('a game under way is shown again, never replaced from home', async () => {
 }, 120_000);
 
 test('how to play is offered beside the first game of a kind and not again', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await quickPlay(s, 'connect-four');
   await underWay(s);
   await (await ui(s)).get(LESSON).expect.visible();
@@ -84,7 +86,7 @@ test('how to play is offered beside the first game of a kind and not again', asy
 }, 120_000);
 
 test('the ordinary way to Play Bots still waits for its own start', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await s.apply(startSpace, 'alice');
   await s.apply(pickGame, 'alice', 'chess');
   await s.apply(openGameChoice, 'alice', 'vs-bot');
@@ -93,19 +95,19 @@ test('the ordinary way to Play Bots still waits for its own start', async () => 
 }, 120_000);
 
 test('choosing people opens the search for an opponent', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await quickPlay(s, 'chess', 'person');
   await (await ui(s)).get('multiplayer-find').expect.visible();
 }, 120_000);
 
 test('a game played alone opens on a puzzle', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await quickPlay(s, 'sokoban');
   await (await ui(s)).get('puzzle-attempt-pack-place').expect.visible();
 }, 120_000);
 
 test('a game that cannot be played with people stays in place and does nothing', async () => {
-  await using s = await openConformanceHarness();
+  await using s = await openHarness();
   await s.apply(openSpacesTab, 'alice');
   await s.apply(tap, Handles.quickPlayWith('person'));
   const sokoban = (await ui(s)).get(Handles.quickPlay('sokoban'));

@@ -36,7 +36,9 @@ function GameFoundEntry(props: {
           ? t`Open one and start solving`
           : t`Play the computer now`
       }
-      dataSet={{ testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}` }}
+      pressDataSet={{
+        testid: `${GAME_FOUND_TEST_ID}-${props.found.game.id}`,
+      }}
       run={() => props.onPlay(props.found.game.id, props.found.starts)}
       secondaryAction={
         <Show when={withPeople()}>

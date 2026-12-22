@@ -53,7 +53,7 @@ export function useQuickStartVisit(args: {
   const settle = (): void => {
     if (untrack(answered) || untrack(asked) === null) return;
     setAnswered(true);
-    router.replace(spaceDetailHref(untrack(() => session.spaceId)));
+    untrack(() => router.replace(spaceDetailHref(session.spaceId)));
   };
   createEffect(asked, (kind) => {
     if (kind === null) return;
@@ -63,7 +63,7 @@ export function useQuickStartVisit(args: {
       return;
     }
     if (untrack(args.navigation.screen) !== screen)
-      args.navigation.show(screen);
+      untrack(() => args.navigation.show(screen));
     if (!args.startsOnceShown(screen)) settle();
   });
   return { wants: (kind) => asked() === kind, settle };

@@ -50,7 +50,7 @@ function usePlacesPieces(model: GameSessionScreenModel): () => void {
       if (!choosing) return;
       setPlacing(false);
       untrack(model.privateSetup.random);
-      void model.chooseSetup().catch(() => undefined);
+      void untrack(() => model.chooseSetup()).catch(() => undefined);
     }
   );
   return () => setPlacing(true);

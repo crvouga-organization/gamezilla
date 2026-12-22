@@ -1,3 +1,5 @@
+import '@libs/harness-ts/preload';
+
 import { expect, test } from 'bun:test';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
 import { actorPage } from '@libs/harness-ts/actor-page';
@@ -6,7 +8,7 @@ import { openSpacesTab } from '@libs/spaces-harness-ts/space-actions';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
 import type { Driver } from '@pkgs/ui-testing-root-shared-ts/driver';
-import { openConformanceHarness } from './conformance-world';
+import { openHarness } from './open-app-harness';
 
 const PRESS_LIMIT = 2;
 const BOARD = 'game-session-board';
@@ -32,7 +34,7 @@ const FIRST_MOVES: Readonly<Record<string, (ui: Driver) => Promise<void>>> = {
 test.each(Object.keys(FIRST_MOVES))(
   'a newcomer moves in %s within two presses of the home screen',
   async (game) => {
-    await using s = await openConformanceHarness();
+    await using s = await openHarness();
     const actor = 'alice';
     await s.apply(openSpacesTab, actor);
     using counted = countPresses(await s.read(actorPage, actor));
