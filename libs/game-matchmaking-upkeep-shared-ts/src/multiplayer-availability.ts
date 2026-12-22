@@ -1,8 +1,3 @@
-import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
-import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
-import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import * as z from 'zod';
 import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import {
@@ -11,6 +6,11 @@ import {
   settleMultiplayerClock,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
+import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import * as z from 'zod';
 
 const availabilitySchema = z
   .object({ gameId: z.string().min(1), available: z.boolean() })
