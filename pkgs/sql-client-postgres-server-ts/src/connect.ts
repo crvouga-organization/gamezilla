@@ -24,6 +24,7 @@ import type { PostgresSqlClient } from '@pkgs/sql-client-root-shared-ts/interfac
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { quotePgIdent } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { Client as PgClient, Pool as PgPool } from 'pg';
+import { type HedgedOpenTimers, openHedgedPool } from './hedged-open';
 import { type ObservePgOpen, openSession } from './open-session';
 import { createPgClientSession } from './pg-client-session';
 import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
@@ -140,10 +141,68 @@ async function closeLanes(
   );
 }
 
+function withDisconnectCleanup(
+  client: PostgresSqlClient,
+  cleanup: () => Promise<void>
+): PostgresSqlClient {
+  return {
+    dbScope: client.dbScope,
+    connect: () => client.connect(),
+    disconnect: async () => {
+      try {
+        await client.disconnect();
+      } finally {
+        await cleanup();
+      }
+    },
+    query: (query) => client.query(query),
+    run: (query) => client.run(query),
+    prepare: (query) => client.prepare(query),
+    transaction: (fn, mode) => client.transaction(fn, mode),
+  };
+}
+
+async function openHedgedClient(args: {
+  readonly open: OpenPgConnection;
+  readonly connections: number;
+  readonly expectedReads: number;
+  readonly hedgeOpenAfterMs: number;
+  readonly timers: HedgedOpenTimers;
+}): Promise<OpenPgClientResult> {
+  const hedged = await openHedgedPool({
+    open: args.open,
+    connections: Math.max(1, args.connections),
+    expectedReads: args.expectedReads,
+    hedgeAfterMs: args.hedgeOpenAfterMs,
+    timers: args.timers,
+  });
+  if (args.connections <= 1) {
+    return {
+      client: hedged.primary.client,
+      sqlClient: withDisconnectCleanup(
+        hedged.primary.sqlClient,
+        hedged.cleanup
+      ),
+    };
+  }
+  return {
+    client: hedged.primary.client,
+    sqlClient: withReadLanes({
+      primary: hedged.primary.sqlClient,
+      openLane: async () => (await args.open('read-lane')).sqlClient,
+      openingLanes: hedged.openingLanes,
+      connections: args.connections,
+      onDisconnect: hedged.cleanup,
+    }),
+  };
+}
+
 export async function openPgClientWithReadLanes(
   args: OpenPgClientArgs & {
     readonly connections: number;
     readonly expectedReads?: number;
+    readonly hedgeOpenAfterMs?: number;
+    readonly timers?: HedgedOpenTimers;
     readonly observeConnection?: (
       open: () => Promise<OpenPgClientResult>,
       role: PgConnectionRole
@@ -154,6 +213,15 @@ export async function openPgClientWithReadLanes(
     const connect = () => openPgClient(args);
     return args.observeConnection?.(connect, role) ?? connect();
   };
+  if (args.hedgeOpenAfterMs !== undefined && args.timers !== undefined) {
+    return openHedgedClient({
+      open,
+      connections: args.connections,
+      expectedReads: args.expectedReads ?? 0,
+      hedgeOpenAfterMs: args.hedgeOpenAfterMs,
+      timers: args.timers,
+    });
+  }
   if (args.connections <= 1) return open('primary');
   const ahead = openLanesAhead(
     open,
