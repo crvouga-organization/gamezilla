@@ -1597,6 +1597,36 @@
         "typescript": "catalog:",
       },
     },
+    "libs/command-scenarios-harness-ts": {
+      "name": "@libs/command-scenarios-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/app-root-server-ts": "workspace:*",
+        "@libs/infrastructure-scenarios-harness-ts": "workspace:*",
+        "@libs/moderation-shared-ts": "workspace:*",
+        "@libs/permissions-shared-ts": "workspace:*",
+        "@libs/runtime-server-ts": "workspace:*",
+        "@libs/runtime-shared-ts": "workspace:*",
+        "@libs/spaces-harness-ts": "workspace:*",
+        "@libs/storage-scenarios-harness-ts": "workspace:*",
+        "@libs/sub-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/secret-store-shared-ts": "workspace:*",
+        "@pkgs/sql-client-postgres-server-ts": "workspace:*",
+        "@pkgs/sql-client-postgres-shared-ts": "workspace:*",
+        "@pkgs/sql-client-root-shared-ts": "workspace:*",
+        "@pkgs/sql-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+        "@pkgs/regression-testing-harness-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/command-server-harness-ts": {
       "name": "@libs/command-server-harness-ts",
       "version": "0.0.0",
@@ -4174,6 +4204,7 @@
         "@libs/account-privacy-harness-ts": "workspace:*",
         "@libs/account-privacy-server-ts": "workspace:*",
         "@libs/billing-harness-ts": "workspace:*",
+        "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
         "@libs/game-puzzle-shared-ts": "workspace:*",
         "@libs/game-session-sub-shared-ts": "workspace:*",
         "@libs/notifications-shared-ts": "workspace:*",
@@ -10722,6 +10753,8 @@
     "@libs/chess-rules-shared-ts": ["@libs/chess-rules-shared-ts@workspace:libs/chess-rules-shared-ts"],
 
     "@libs/chess-study-client-ts": ["@libs/chess-study-client-ts@workspace:libs/chess-study-client-ts"],
+
+    "@libs/command-scenarios-harness-ts": ["@libs/command-scenarios-harness-ts@workspace:libs/command-scenarios-harness-ts"],
 
     "@libs/command-server-harness-ts": ["@libs/command-server-harness-ts@workspace:libs/command-server-harness-ts"],
 

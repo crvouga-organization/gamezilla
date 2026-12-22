@@ -74,6 +74,12 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [],
   },
   {
+    name: 'commands',
+    home: 'libs/command-scenarios-harness-ts',
+    targets: 'COMMAND_TARGETS',
+    preloads: [],
+  },
+  {
     name: 'games',
     home: 'libs/game-scenarios-harness-ts',
     targets: 'GAME_TARGETS',
