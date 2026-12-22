@@ -10,7 +10,11 @@ export function GameCountdown(props: {
   deadline: number | null;
   label: JSX.Element;
   expiredLabel?: JSX.Element;
-  /** Every wording the label may take; the seconds stand clear of the longest. */
+  /**
+   * Every wording the label may take, the expired one included. They share the
+   * label's cell, so the box keeps the longest width and the tallest wrapped
+   * height whichever wording shows.
+   */
   labelRoom?: readonly string[] | undefined;
   pausedAt?: number | null;
   onSecond?: (secondsLeft: number) => void;
@@ -37,7 +41,7 @@ export function GameCountdown(props: {
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
         <span class={`${styles['countdownLabel']} min-w-0`}>
-          <span class="text textCaption">
+          <span class="text textCaption col-start-1 row-start-1">
             {seconds() === 0
               ? (props.expiredLabel ?? props.label)
               : props.label}
@@ -45,7 +49,7 @@ export function GameCountdown(props: {
           <For each={props.labelRoom ?? []}>
             {(words) => (
               <span
-                class="btnReserve text textCaption whitespace-nowrap"
+                class="controlReserve text textCaption col-start-1 row-start-1"
                 data-reserve={words}
                 aria-hidden="true"
               />

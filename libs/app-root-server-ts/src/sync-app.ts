@@ -37,7 +37,7 @@ import {
 } from './outbox-drain';
 import { capturedOutboxScope, consumersForEvents } from './outbox-event-scope';
 import { countTruncatedQuery } from './query-truncation';
-import { QUERY_BATCH_DATABASE_CONNECTIONS } from './request-db-middleware';
+import { queryBatchConnectionCount } from './request-db-middleware';
 import {
   createSaveAuthHintCache,
   resolveSaveAuth,
@@ -271,7 +271,7 @@ function syncEngineRequestSettings(
     wrapQueryBatchDb: (db, options) =>
       withPostgresReadBatching(db, {
         timestampColumns,
-        lanes: options?.lanes ?? QUERY_BATCH_DATABASE_CONNECTIONS,
+        lanes: options?.lanes ?? queryBatchConnectionCount(options?.batchSize),
       }),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(

@@ -18,8 +18,6 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
 import { createRecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import { propagateRequestMeta } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
@@ -27,33 +25,22 @@ import {
 import { noRooms } from './mounted-api.fixture';
 import {
   ACTOR_ID,
+  countingSqlClient,
+  createMetrics,
   DEVICE_ID,
   NOW_ISO,
   OTHER_DEVICE_ID,
   OTHER_USER_ID,
+  parseQueryResponseBody,
+  type QueryMetrics,
+  resetMetrics,
   SESSION_TOKEN,
+  SIGNED_IN_ID,
   SPACE_ID,
   SYNTHETIC_SESSION_TOKEN,
   seedCoalesceUsers,
+  stripCheckpoint,
 } from './query-batch-read-coalescing.fixture';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function parseQueryResponseBody(value: unknown): {
-  readonly responses: readonly Record<string, unknown>[];
-} {
-  if (!isRecord(value) || !Array.isArray(value['responses'])) {
-    throw new Error('expected { responses: [...] }');
-  }
-  const responses: Record<string, unknown>[] = [];
-  for (const item of value['responses']) {
-    if (!isRecord(item)) throw new Error('expected response record');
-    responses.push(item);
-  }
-  return { responses };
-}
 
 const pg = await startEmulatesPostgres({
   port: await freePostgresPort(),
@@ -63,52 +50,6 @@ const pg = await startEmulatesPostgres({
 afterAll(async () => {
   await pg.stop();
 });
-
-type QueryMetrics = {
-  readonly statements: string[];
-  waves: number;
-  maxWaveStatements: number;
-};
-
-function createMetrics(): QueryMetrics {
-  return { statements: [], waves: 0, maxWaveStatements: 0 };
-}
-
-function resetMetrics(metrics: QueryMetrics): void {
-  metrics.statements.length = 0;
-  metrics.waves = 0;
-  metrics.maxWaveStatements = 0;
-}
-
-function countingSqlClient(inner: SqlClient, metrics: QueryMetrics): SqlClient {
-  let inFlight = 0;
-  let waveStatements = 0;
-  return propagateRequestMeta(inner, {
-    ...('dbScope' in inner && inner.dbScope !== undefined
-      ? { dbScope: inner.dbScope }
-      : {}),
-    connect: () => inner.connect(),
-    disconnect: () => inner.disconnect(),
-    query: (q) => {
-      if (inFlight === 0) {
-        metrics.waves += 1;
-        waveStatements = 0;
-      }
-      inFlight += 1;
-      waveStatements += 1;
-      if (waveStatements > metrics.maxWaveStatements) {
-        metrics.maxWaveStatements = waveStatements;
-      }
-      metrics.statements.push(q.sql);
-      return inner.query(q).finally(() => {
-        inFlight -= 1;
-      });
-    },
-    run: (q) => inner.run(q),
-    prepare: (q) => inner.prepare(q),
-    transaction: (fn, mode) => inner.transaction(fn, mode),
-  });
-}
 
 async function bootServer(metrics: QueryMetrics) {
   const { clock, timers } = createHarnessClock({
@@ -201,13 +142,6 @@ async function migrateAndSeed(): Promise<void> {
   }
 }
 
-function stripCheckpoint(
-  entry: Record<string, unknown>
-): Record<string, unknown> {
-  const { checkpoint: _ignored, ...rest } = entry;
-  return rest;
-}
-
 const STARTUP_QUERIES = [
   ...APP.sessionQueries.map((name) => ({ name, params: {} })),
   { name: 'matchRecord', params: { userId: ACTOR_ID } },
@@ -264,9 +198,9 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
   expect(batched.responses.map(stripCheckpoint)).toEqual(
     singleResponses.map(stripCheckpoint)
   );
-  expect(startupWaves).toBeLessThanOrEqual(2);
+  expect(startupWaves).toBe(1);
   expect(startupMaxWaveStatements).toBeLessThanOrEqual(3);
-  expect(batchedStatements.length).toBeLessThanOrEqual(6);
+  expect(batchedStatements.length).toBeLessThanOrEqual(3);
   expect(
     batchedStatements.some((stmt) =>
       stmt.startsWith('WITH _b0 AS MATERIALIZED')
@@ -279,8 +213,8 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
   expect(
     extended.responses.slice(-5).every((entry) => entry['status'] === 'ok')
   ).toBe(true);
-  expect(metrics.waves).toBeLessThanOrEqual(2);
-  expect(metrics.statements.length).toBeLessThanOrEqual(7);
+  expect(metrics.waves).toBe(1);
+  expect(metrics.statements.length).toBeLessThanOrEqual(6);
 });
 
 async function measureSignedInBatch(
@@ -297,56 +231,24 @@ async function measureSignedInBatch(
     responses: body.responses,
     statuses: body.responses.map((r) => r['status']),
     waves: metrics.waves,
+    maxWaveStatements: metrics.maxWaveStatements,
     statements: [...metrics.statements],
   };
 }
 
-test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social, puzzle pool, and puzzle content batches in <=2 waves (1 wave warm)', async () => {
-  const metrics = createMetrics();
-  const server = await bootServer(metrics);
-  await postQuery(server, [{ name: 'ownUser', params: {} }], {
-    bearerToken: SESSION_TOKEN,
-  });
-
-  const rec = await measureSignedInBatch(server, metrics, [
-    { name: 'recommendedFriends', params: { limit: 8 } },
-  ]);
-  expect(rec.statuses).toEqual(['ok']);
-  expect(rec.waves).toBe(2);
-  expect(rec.statements).toHaveLength(2);
-  expect(rec.statements[0]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
-
-  const otherSocial = await measureSignedInBatch(server, metrics, [
-    { name: 'userProfileView', params: { userId: OTHER_USER_ID } },
-    { name: 'userActivityFeed', params: { userId: OTHER_USER_ID } },
-    { name: 'userFriendsList', params: { userId: OTHER_USER_ID } },
-  ]);
-  expect(otherSocial.statuses).toEqual(['ok', 'ok', 'ok']);
-  expect(otherSocial.waves).toBe(1);
-  expect(otherSocial.statements.length).toBeLessThanOrEqual(3);
-
-  const puzzlePoolBatch = [
-    {
-      name: 'chessPuzzlePool',
-      params: { ratingMin: 1200, ratingMax: 1599, namespace: '' },
-    },
-    { name: 'chessPuzzleNearest', params: { rating: 1400, namespace: '' } },
-  ] as const;
-  const poolCold = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
-  expect(poolCold.statuses).toEqual(['ok', 'ok']);
-  expect(poolCold.waves).toBe(1);
-  const poolWarm = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
-  expect(poolWarm.statuses).toEqual(['ok', 'ok']);
-  expect(poolWarm.waves).toBe(1);
-  expect(poolWarm.statements).toHaveLength(1);
-
+async function verifyContentAndSpaceBatches(
+  server: Awaited<ReturnType<typeof bootServer>>,
+  metrics: QueryMetrics
+): Promise<void> {
   const contentBatch = [
     { name: 'puzzleContentEditions', params: { ids: ['ed-1'] } },
     { name: 'puzzleContentPackItems', params: { revisionId: 'rev-1' } },
   ] as const;
   const contentCold = await measureSignedInBatch(server, metrics, contentBatch);
   expect(contentCold.statuses).toEqual(['ok', 'ok']);
-  expect(contentCold.waves).toBe(2);
+  expect(contentCold.waves).toBe(1);
+  expect(contentCold.maxWaveStatements).toBeLessThanOrEqual(2);
+  expect(contentCold.statements.length).toBeLessThanOrEqual(2);
   const contentWarm = await measureSignedInBatch(server, metrics, contentBatch);
   expect(contentWarm.statuses).toEqual(['ok', 'ok']);
   expect(contentWarm.waves).toBe(1);
@@ -359,12 +261,56 @@ test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social
   ] as const;
   const spaceLoaded = await measureSignedInBatch(server, metrics, spaceBatch);
   expect(spaceLoaded.statuses.slice(-2)).toEqual(['ok', 'ok']);
-  expect(spaceLoaded.waves).toBeLessThanOrEqual(2);
+  expect(spaceLoaded.waves).toBe(1);
 
   const deniedSpace = await postQuery(server, [
     { name: 'chessMultiplayerSpace', params: { spaceId: 'space-coalesce-1' } },
   ]);
   expect(deniedSpace.responses[0]?.['status']).toBe('denied');
+}
+
+test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social, puzzle pool, and puzzle content batches in 1 wave', async () => {
+  const metrics = createMetrics();
+  const server = await bootServer(metrics);
+  await postQuery(server, [{ name: 'ownUser', params: {} }], {
+    bearerToken: SESSION_TOKEN,
+  });
+
+  const rec = await measureSignedInBatch(server, metrics, [
+    { name: 'recommendedFriends', params: { limit: 8 } },
+  ]);
+  expect(rec.statuses).toEqual(['ok']);
+  expect(rec.waves).toBe(1);
+  expect(rec.statements).toHaveLength(1);
+  expect(rec.statements[0]?.startsWith('WITH _b0 AS MATERIALIZED')).toBe(true);
+
+  const otherSocial = await measureSignedInBatch(server, metrics, [
+    { name: 'userProfileView', params: { userId: OTHER_USER_ID } },
+    { name: 'userActivityFeed', params: { userId: OTHER_USER_ID } },
+    { name: 'userFriendsList', params: { userId: OTHER_USER_ID } },
+  ]);
+  expect(otherSocial.statuses).toEqual(['ok', 'ok', 'ok']);
+  expect(otherSocial.waves).toBe(1);
+  expect(otherSocial.maxWaveStatements).toBeLessThanOrEqual(2);
+  expect(otherSocial.statements.length).toBeLessThanOrEqual(2);
+
+  const puzzlePoolBatch = [
+    {
+      name: 'chessPuzzlePool',
+      params: { ratingMin: 1200, ratingMax: 1599, namespace: '' },
+    },
+    { name: 'chessPuzzleNearest', params: { rating: 1400, namespace: '' } },
+  ] as const;
+  const poolCold = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
+  expect(poolCold.statuses).toEqual(['ok', 'ok']);
+  expect(poolCold.waves).toBe(1);
+  expect(poolCold.maxWaveStatements).toBeLessThanOrEqual(2);
+  const poolWarm = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
+  expect(poolWarm.statuses).toEqual(['ok', 'ok']);
+  expect(poolWarm.waves).toBe(1);
+  expect(poolWarm.statements).toHaveLength(1);
+
+  await verifyContentAndSpaceBatches(server, metrics);
 });
 
 test('cold boot POST /api/query shares materialized client_config without rereading it', async () => {
@@ -404,6 +350,18 @@ test('signed-in synthetic sessions coalesce population ownership in Wave 1 and s
   expect(metrics.waves).toBe(2);
   expect(metrics.statements).toHaveLength(2);
   expect(metrics.statements[0]).toContain('population_users');
+
+  resetMetrics(metrics);
+  const syntheticWarmRes = await postQuery(
+    server,
+    [{ name: 'ownProfile', params: {} }],
+    { bearerToken: SYNTHETIC_SESSION_TOKEN, deviceId: DEVICE_ID }
+  );
+  expect(syntheticWarmRes.responses.map((r) => r['status'])).toEqual(['ok']);
+  expect(metrics.waves).toBe(1);
+  expect(metrics.statements).toHaveLength(1);
+  expect(metrics.statements[0]).toContain('FROM population_users');
+  expect(metrics.statements[0]).not.toContain('FROM population_users pu');
 
   const wrongDeviceRes = await server.request(
     'https://api.example.test/api/query',
@@ -468,6 +426,22 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
   ]);
   expect(otherProfileBatch.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
   expect(otherProfileBatch.waves).toBe(1);
+  expect(otherProfileBatch.maxWaveStatements).toBeLessThanOrEqual(2);
+  expect(
+    otherProfileBatch.statements.some((stmt) =>
+      stmt.includes('FROM population_users')
+    )
+  ).toBe(false);
+
+  const spaceRefreshBatch = await measureSignedInBatch(server, metrics, [
+    { name: 'mySpaces', params: {} },
+    { name: 'mySpaceUsers', params: {} },
+    { name: 'spaceByLink', params: { spaceId: SPACE_ID } },
+    { name: 'chessMultiplayerSpace', params: { spaceId: SPACE_ID } },
+  ]);
+  expect(spaceRefreshBatch.statuses).toEqual(['ok', 'ok', 'ok', 'ok']);
+  expect(spaceRefreshBatch.waves).toBe(1);
+  expect(spaceRefreshBatch.maxWaveStatements).toBeLessThanOrEqual(2);
 
   const spaceAndPuzzlesBatch = await measureSignedInBatch(server, metrics, [
     { name: 'chessMultiplayerSpace', params: { spaceId: SPACE_ID } },
@@ -485,7 +459,7 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
     'ok',
     'ok',
   ]);
-  expect(spaceAndPuzzlesBatch.waves).toBe(2);
+  expect(spaceAndPuzzlesBatch.waves).toBe(1);
   expectPopulatedSpaceAndPuzzles(spaceAndPuzzlesBatch.responses);
 
   const deniedSpace = await postQuery(
@@ -494,4 +468,42 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
     { bearerToken: SYNTHETIC_SESSION_TOKEN, deviceId: DEVICE_ID }
   );
   expect(deniedSpace.responses.map((r) => r['status'])).toEqual(['denied']);
+});
+
+test('POST /api/identity/refresh warms authHint with authenticatedAtMs so first signed-in startup query finishes in 1 wave without population_users join', async () => {
+  const metrics = createMetrics();
+  const server = await bootServer(metrics);
+  await postQuery(server, [{ name: 'ownUser', params: {} }]);
+
+  const refreshRes = await server.request(
+    'https://api.example.test/api/identity/refresh',
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-anon-id': DEVICE_ID,
+        authorization: `Bearer ${SESSION_TOKEN}`,
+      },
+      body: JSON.stringify({ device: {} }),
+    }
+  );
+  expect(refreshRes.status).toBe(200);
+
+  const signedInStartup = [
+    ...APP.sessionQueries.map((name) => ({ name, params: {} })),
+    { name: 'matchRecord', params: { userId: SIGNED_IN_ID } },
+    { name: 'matchActivity', params: { userId: SIGNED_IN_ID } },
+    { name: 'matchLeaderboard', params: { userId: SIGNED_IN_ID } },
+    { name: 'billingSummary', params: {} },
+  ] as const;
+
+  const startup = await measureSignedInBatch(server, metrics, signedInStartup);
+  expect(startup.responses).toHaveLength(signedInStartup.length);
+  expect(startup.statuses.slice(0, -1).every((s) => s === 'ok')).toBe(true);
+  expect(startup.waves).toBe(1);
+  expect(startup.maxWaveStatements).toBeLessThanOrEqual(3);
+  expect(startup.statements.length).toBeLessThanOrEqual(3);
+  expect(
+    startup.statements.some((stmt) => stmt.includes('FROM population_users'))
+  ).toBe(false);
 });
