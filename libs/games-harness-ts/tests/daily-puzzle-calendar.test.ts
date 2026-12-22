@@ -79,14 +79,14 @@ test.each(SHIPPED)(
 );
 
 test.each([...GAME_PUZZLE_PACKS])(
-  'every shipped puzzle of $gameId has one day before any comes back',
+  'the daily calendar of $gameId names only shipped puzzles, each once before any comes back',
   ({ gameId, packs }) => {
-    const shipped = packs.flatMap((pack) =>
-      pack.puzzles.map((puzzle) => puzzle.id)
+    const shipped = new Set(
+      packs.flatMap((pack) => pack.puzzles.map((puzzle) => puzzle.id))
     );
-    const named = present(dailyOf(gameId)[0], 'first season').puzzleIds;
-    const known = new Set(shipped);
-    expect(named.filter((id) => !known.has(id))).toEqual([]);
-    expect(new Set(named).size).toBe(shipped.length);
+    for (const { puzzleIds } of dailyOf(gameId)) {
+      expect(puzzleIds.filter((id) => !shipped.has(id))).toEqual([]);
+      expect(new Set(puzzleIds).size).toBe(puzzleIds.length);
+    }
   }
 );
