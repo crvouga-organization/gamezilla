@@ -7,12 +7,13 @@ import type {
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import type sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import type { BindableValue } from '@sqlite.org/sqlite-wasm';
+import { createRowReader, type RowReader } from './oo1-rows';
+import { parseRowList } from './row-list';
 import type { SqliteWorkerDatabase } from './sqlite-worker-host';
 
 export type Sqlite3Static = Awaited<ReturnType<typeof sqlite3InitModule>>;
 export type WasmDatabase = InstanceType<Sqlite3Static['oo1']['DB']>;
 
-const MAX_QUERY_ROWS = 10_000_000;
 const MAX_CACHED_STATEMENTS = 256;
 const CACHEABLE_SQL_RE = /^\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH)\b/i;
 const SCHEMA_INVALIDATING_SQL_RE =
@@ -71,35 +72,6 @@ function bindValues(
   if (bindings !== undefined) stmt.bind(bindings);
 }
 
-function collectRows(stmt: ReturnType<WasmDatabase['prepare']>): unknown[] {
-  const rows: unknown[] = [];
-  for (let index = 0; index < MAX_QUERY_ROWS; index++) {
-    if (!stmt.step()) return rows;
-    rows.push(stmt.get({}));
-  }
-  if (stmt.step()) {
-    throw new Error(`SQLite query returned more than ${MAX_QUERY_ROWS} rows`);
-  }
-  return rows;
-}
-
-function isRowObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isRowList<T extends Record<string, unknown>>(
-  rows: readonly unknown[]
-): rows is T[] {
-  return rows.every(isRowObject);
-}
-
-function parseRowList<T extends Record<string, unknown>>(rows: unknown[]): T[] {
-  if (!isRowList<T>(rows)) {
-    throw new Error('SQLite query returned a value that is not a row');
-  }
-  return rows;
-}
-
 export type Oo1SqlClientArgs = {
   readonly sqlite3: Sqlite3Static;
   readonly db: WasmDatabase;
@@ -115,6 +87,7 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
     bytes: Uint8Array
   ) => Promise<WasmDatabase>;
   private readonly statementCache = new Map<string, PreparedWasmStatement>();
+  private readonly readRows: RowReader;
 
   constructor(args: Oo1SqlClientArgs) {
     assert.defined(args.sqlite3, 'oo1 sql client requires sqlite3');
@@ -127,6 +100,7 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
     this.db = args.db;
     this.reopenFromBytes = args.reopenFromBytes;
     this.onDisconnect = args.onDisconnect;
+    this.readRows = createRowReader(args.sqlite3);
   }
 
   private finalizeQuietly(stmt: PreparedWasmStatement): void {
@@ -255,7 +229,7 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
   ): T[] {
     return this.withStatement(sql, (stmt) => {
       bindValues(stmt, values);
-      return parseRowList<T>(collectRows(stmt));
+      return parseRowList<T>(this.readRows(stmt));
     });
   }
 

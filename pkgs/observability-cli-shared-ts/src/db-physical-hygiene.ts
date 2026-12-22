@@ -41,7 +41,9 @@ type ParsedIndex = {
   readonly retiring: boolean;
 };
 
-function isRetiringIndex(row: IndexHygieneRow): boolean {
+export function isRetiringIndex(
+  row: Pick<IndexHygieneRow, 'index_name' | 'index_comment'>
+): boolean {
   if (!/^autoidx_[a-z][a-z0-9_]{0,39}_[0-9a-f]{8}$/.test(row.index_name)) {
     return false;
   }

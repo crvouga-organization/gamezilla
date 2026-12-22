@@ -83,6 +83,19 @@ Given(
   'an owned index is no longer needed and has no retirement date',
   (world) => world.apply(selectSafetyFixture, 'new retirement')
 );
+Given('an obsolete index led by the primary key is still scanned', (world) =>
+  world.apply(selectSafetyFixture, 'primary-led leftover')
+);
+Given('a scanned obsolete index repeats an operator index', (world) =>
+  world.apply(selectSafetyFixture, 'repeated leftover')
+);
+Given(
+  'a scanned obsolete index is a prefix of an expired wider index',
+  (world) => world.apply(selectSafetyFixture, 'covered leftover')
+);
+Given('a scanned obsolete index extends an operator index', (world) =>
+  world.apply(selectSafetyFixture, 'shadowing leftover')
+);
 Given('the scan count at retirement was 5 and is now unavailable', (world) =>
   world.apply(selectSafetyFixture, 'missing usage')
 );
@@ -181,6 +194,11 @@ Then('the owned index is present', async (world) => {
 Then('the owned index is absent', async (world) => {
   const indexes = await world.read((s) => s.db.introspectIndexes());
   expect(indexes.some((ix) => ix.name === SAFETY_INDEX)).toBe(false);
+});
+Then('the owned index is the only owned index', async (world) => {
+  expect(await world.read((s) => s.db.getOwnedIndexNames())).toEqual([
+    SAFETY_INDEX,
+  ]);
 });
 Then('every protected index is unchanged', async (world) => {
   const indexes = await world.read((s) => s.db.introspectIndexes());

@@ -49,6 +49,7 @@ function positionRow(id: string, attemptId: string, history: string) {
 
 function mount(openAttemptId: string | null) {
   const otherHistory = 'h'.repeat(50_000);
+  const earlierMoves = ['one', 'two', 'three'].map((move) => `earlier-${move}`);
   const reads: { readonly sql: string; readonly bytes: number }[] = [];
   const observe = (query: Sql<Row>, rows: readonly Row[]): void => {
     if (!query.sql.includes('puzzle_content_positions')) return;
@@ -62,6 +63,9 @@ function mount(openAttemptId: string | null) {
       ],
       puzzle_content_positions: [
         positionRow('open-pos', 'open-attempt', '{"entries":[]}'),
+        ...earlierMoves.map((id) =>
+          positionRow(id, 'other-attempt', otherHistory)
+        ),
         positionRow('other-pos', 'other-attempt', otherHistory),
       ],
       puzzle_content_completions: [
@@ -120,4 +124,21 @@ test('the puzzle library still reads saved positions when no attempt is open', (
     ?.library()
     .positions.find((position) => position.id === 'other-pos');
   expect(other?.history).toBe(otherHistory);
+});
+
+test('the puzzle library reads where each attempt stands, not every move that led there', () => {
+  const { local, read, reads, otherHistory } = mount(null);
+  const ids = () =>
+    read
+      ?.library()
+      .positions.map((position) => position.id)
+      .toSorted();
+  expect(ids()).toEqual(['open-pos', 'other-pos']);
+
+  reads.length = 0;
+  local.answer();
+  expect(ids()).toEqual(['open-pos', 'other-pos']);
+  expect(reads.length).toBeGreaterThan(0);
+  for (const entry of reads)
+    expect(entry.bytes).toBeLessThan(otherHistory.length * 2);
 });
