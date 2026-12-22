@@ -96,7 +96,9 @@ test('starting again counts time from nothing', async () => {
     { earlierAttemptId: 'a', attemptId: 'b', positionId: 'b-0' }
   );
   const [again] = await db().query(
-    sql<{ active_ms: number }>`SELECT active_ms FROM puzzle_content_attempts WHERE id = ${'b'}`
+    sql<{
+      active_ms: number;
+    }>`SELECT active_ms FROM puzzle_content_attempts WHERE id = ${'b'}`
   );
   expect(again?.active_ms).toBe(0);
 });

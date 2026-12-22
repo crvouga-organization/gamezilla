@@ -1,7 +1,10 @@
 import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import { dailyDayOf, UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import {
   changeAttemptFor,

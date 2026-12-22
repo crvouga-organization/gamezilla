@@ -299,7 +299,7 @@ function EditableContentExperience(props: ContentExperienceProps): JSX.Element {
             onPress={back}
             atLibrary={!current() && nav.subject().kind === 'library'}
           />
-          <Show when={props.section === 'play'}>
+          <Show when={props.section === 'play' && linkedDay() !== null}>
             <LinkedDailyPuzzle day={linkedDay()} />
           </Show>
           <ContentConnectionStatus>

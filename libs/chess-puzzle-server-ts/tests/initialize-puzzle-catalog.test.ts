@@ -225,7 +225,10 @@ test('a catalog filled before the daily puzzles were planned gains only those it
     const daily = new Set(chessDaily.flatMap((season) => season.puzzleIds));
     expect((await catalog.initialize.run())?.rowsInserted).toBe(daily.size - 1);
     const rows = await catalog.db.query(
-      sql<{ id: string; deleted_at: string | null }>`SELECT id, deleted_at FROM chess_puzzles`
+      sql<{
+        id: string;
+        deleted_at: string | null;
+      }>`SELECT id, deleted_at FROM chess_puzzles`
     );
     expect(
       rows.filter((row) => !daily.has(row.id)).map((row) => row.id)

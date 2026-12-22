@@ -48,9 +48,9 @@ describe('which day a solve belongs to', () => {
         })
       )
     ).toBe(false);
-    expect(
-      countsForDay(row({ solved_at: at(DAY - 1, '23:59:59.999') }))
-    ).toBe(false);
+    expect(countsForDay(row({ solved_at: at(DAY - 1, '23:59:59.999') }))).toBe(
+      false
+    );
   });
 
   test('a puzzle opened before midnight still counts for an hour after it', () => {
@@ -116,9 +116,11 @@ describe('days in a row', () => {
       finished_at: at(DAY, '09:05:00.000'),
       solved_at: at(DAY, '09:05:00.000'),
     });
-    expect(
-      dailyStreak([...days(DAY - 2, DAY), late], DAY)
-    ).toEqual({ current: 1, best: 1, today: true });
+    expect(dailyStreak([...days(DAY - 2, DAY), late], DAY)).toEqual({
+      current: 1,
+      best: 1,
+      today: true,
+    });
   });
 });
 

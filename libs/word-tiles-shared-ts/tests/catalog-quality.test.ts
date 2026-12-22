@@ -3,9 +3,7 @@ import {
   decodePuzzle,
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
-import {
-  wordTilesSeedPacks,
-} from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
+import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {

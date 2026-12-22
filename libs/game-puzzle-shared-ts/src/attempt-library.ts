@@ -86,7 +86,8 @@ export function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
 }
 
 function startedBefore(attempt: ContentAttempt, ms: number): boolean {
-  if (attempt.created_at === undefined) return false;
+  if (attempt.created_at === undefined || attempt.created_at === null)
+    return false;
   return new Date(attempt.created_at).getTime() < ms;
 }
 

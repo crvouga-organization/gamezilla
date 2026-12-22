@@ -26,7 +26,7 @@ export const COUNTING_CONTENT: PuzzleContent = {
   daily: [
     {
       firstNumber: 1,
-      puzzleIds: ['first-counts-7', 'first-counts-5', 'first-counts-9'],
+      puzzleIds: ['first-counts-5', 'first-counts-7', 'first-counts-9'],
     },
   ],
   history: 'snapshots',
