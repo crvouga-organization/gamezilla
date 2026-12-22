@@ -291,6 +291,15 @@ type ReportOptions = {
   readonly critiques?: ReadonlyMap<string, VlmCritique>;
 };
 
+function uncaptured(shards: readonly ShardOutput[]): string[] {
+  return shards.flatMap((shard) =>
+    shard.errors.map(
+      ({ key, message }) =>
+        `${key} was not captured: ${message.split('\n', 1)[0]}`
+    )
+  );
+}
+
 export function generateUiQualityReport(
   options: ReportOptions
 ): UiQualitySummary {
@@ -325,7 +334,12 @@ export function generateUiQualityReport(
     scenarioInventory(first, summary.results, experience) !==
     options.expectedInventory
   )
-    throw new Error('UI report does not match the prepared scenario inventory');
+    throw new Error(
+      [
+        'UI report does not match the prepared scenario inventory',
+        ...uncaptured(shards),
+      ].join('\n')
+    );
   writeReportArtifacts({
     outDir: options.outDir,
     summary,

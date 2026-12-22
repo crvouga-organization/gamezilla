@@ -10,6 +10,7 @@ import { resolveChromeBinary } from '../src/chrome';
 import {
   buildAuditTreeInitScript,
   runStructureInPage,
+  waitForStillLayout,
 } from '../src/page-audit';
 
 const viewport = { width: 390, height: 844 };
@@ -92,4 +93,29 @@ test('a label cut with an ellipsis stays inside its control', async () => {
     `<button style="width:120px"><p style="margin:0;white-space:nowrap;text-overflow:ellipsis;overflow:${overflow}"><span>a very long name that somebody made up</span></p></button>`;
   expect(await overflowing(label('hidden'))).toBe(false);
   expect(await overflowing(label('visible'))).toBe(true);
+});
+
+function growingRow(play: string): string {
+  return `<style>@keyframes grow{from{height:64px}to{height:172px}}</style>
+    <div id="row" style="animation:grow ${play}"></div>`;
+}
+
+test('the layout is read only after late rows take their real height', async () => {
+  const [still, height] = await onPage(
+    growingRow('200ms linear forwards'),
+    async (page) => [
+      await waitForStillLayout(page),
+      await page.locator('#row').evaluate((row) => row.clientHeight),
+    ]
+  );
+  expect(still).toBe(true);
+  expect(height).toBe(172);
+});
+
+test('a layout that never rests does not hold the capture', async () => {
+  const still = await onPage(
+    growingRow('200ms linear infinite alternate'),
+    waitForStillLayout
+  );
+  expect(still).toBe(false);
 });

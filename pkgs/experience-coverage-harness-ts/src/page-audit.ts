@@ -9,7 +9,9 @@ import {
 import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import { parseActFailures } from '@pkgs/ui-quality-shared-ts/browser-probes';
 import type { UxStructure } from '@pkgs/ui-quality-shared-ts/ux-structure';
-import type { Page } from '@playwright/test';
+import { errors, type Page } from '@playwright/test';
+
+const STILL_LAYOUT_LIMIT_MS = 500;
 
 export async function buildAuditTreeInitScript(): Promise<string> {
   const auditEntry = resolve(import.meta.dirname, 'browser-audit.ts');
@@ -79,4 +81,37 @@ export function runStructureInPage(
       throw new Error('This page was opened without the audit script');
     return collect(size);
   }, viewport);
+}
+
+type LayoutWatch = { last: string; still: number };
+
+function layoutIsStillInPage(watch: LayoutWatch): boolean {
+  const layout = Array.from(document.body.querySelectorAll('*'), (element) =>
+    element instanceof HTMLElement
+      ? `${element.offsetTop},${element.offsetLeft},${element.offsetWidth},${element.offsetHeight}`
+      : ''
+  ).join(' ');
+  watch.still = layout === watch.last ? watch.still + 1 : 0;
+  watch.last = layout;
+  return watch.still >= 2;
+}
+
+export async function waitForStillLayout(page: Page): Promise<boolean> {
+  const watch = await page.evaluateHandle<LayoutWatch>(() => ({
+    last: '',
+    still: 0,
+  }));
+  try {
+    const still = await page.waitForFunction(layoutIsStillInPage, watch, {
+      polling: 'raf',
+      timeout: STILL_LAYOUT_LIMIT_MS,
+    });
+    await still.dispose();
+    return true;
+  } catch (error) {
+    if (error instanceof errors.TimeoutError) return false;
+    throw error;
+  } finally {
+    await watch.dispose();
+  }
 }
