@@ -91,3 +91,15 @@ const sqlClientObservers: { readonly observe: SqlClientObserver } = {
 
 export const wrapSqlClientForObservability: SqlClientObserver =
   sqlClientObservers.observe;
+
+export function observeDbOpen<T>(
+  codeFilePath: string,
+  codeFunctionName: string,
+  work: () => Promise<T>
+): Promise<T> {
+  return withSpan('db.open', work, {
+    [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+    [ATTR.CODE_FILE_PATH]: codeFilePath,
+    [ATTR.CODE_FUNCTION_NAME]: codeFunctionName,
+  });
+}

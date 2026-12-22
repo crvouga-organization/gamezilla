@@ -408,7 +408,7 @@ function watchWholeBoard(
             ? `${fit}px`
             : '',
       });
-    return next;
+    return fit;
   };
   const observer = createFitObserver(view, read);
   observer?.observe(whole);
