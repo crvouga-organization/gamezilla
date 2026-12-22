@@ -102,6 +102,7 @@ function useFramePresentationFacts(model: FrameProps['model']) {
     goal: (): string | undefined => shown()?.goal?.(),
     ruleReminder: (): string | undefined => shown()?.ruleReminder?.(),
     playfield: () => shown()?.frame.playfield,
+    directBoard: () => shown()?.directBoard,
     canFlip: () => shown()?.canFlip,
   };
 }
@@ -355,6 +356,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       setupBoard={<GameSessionSetupBoard model={model} />}
       boardState={frame.boardState()}
       playfield={frame.shown.playfield()}
+      directBoard={frame.shown.directBoard()}
       canFlip={frame.shown.canFlip()}
       people={PEOPLE}
       onChoose={frame.draft.choose}
