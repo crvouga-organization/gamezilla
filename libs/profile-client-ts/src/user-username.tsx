@@ -61,14 +61,22 @@ function UserUsernameInner(props: InnerProps): JSX.Element {
   );
   return (
     <Show when={profile.missing()} fallback={view()}>
-      <MissingName {...props} otherwise={view()} />
+      <MissingName
+        profileId={props.profileId}
+        purpose={props.purpose}
+        testId={props.testId}
+        otherwise={view()}
+      />
     </Show>
   );
 }
 
-function MissingName(
-  props: InnerProps & { readonly otherwise: JSX.Element }
-): JSX.Element {
+function MissingName(props: {
+  readonly profileId: string;
+  readonly purpose: IdentityPurpose | undefined;
+  readonly testId: string | undefined;
+  readonly otherwise: JSX.Element;
+}): JSX.Element {
   const deleted = useDeletedAccount(() => props.profileId);
   return (
     <Show when={deleted()} fallback={props.otherwise}>

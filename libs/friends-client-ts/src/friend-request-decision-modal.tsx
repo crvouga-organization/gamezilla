@@ -18,11 +18,20 @@ import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Prompt, Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
 import { profileFromFriendRequestNotification } from './friend-request-notification-profile';
 import { requestIsGone, useAnswerFromInbox } from './use-accept-friend-request';
 import { useFriendRequestDecision } from './use-friend-request-decision';
+
+const ANSWERS = ['accept', 'decline'] as const;
 
 type FriendRequestDecision = ReturnType<typeof useFriendRequestDecision>;
 type RequestProfile = ReturnType<typeof profileFromFriendRequestNotification>;
@@ -34,7 +43,7 @@ type AnswerAttempt = {
 
 function AnswerButton(props: {
   onAttempt: (attempt: AnswerAttempt | undefined) => void;
-  choice: 'accept' | 'decline';
+  choice: (typeof ANSWERS)[number];
   interaction: Notification;
   actions: NotificationCardActions;
   username: string;
@@ -209,26 +218,20 @@ export function FriendRequestDecisionModal(
         outcome="choose"
         choices={
           <>
-            <AnswerButton
-              onAttempt={setAttempt}
-              choice="accept"
-              username={storedText(profile().username)}
-              interaction={props.interaction}
-              actions={props.actions}
-              onDone={props.onClose}
-              decision={decision}
-              gone={gone()}
-            />
-            <AnswerButton
-              onAttempt={setAttempt}
-              choice="decline"
-              username={storedText(profile().username)}
-              interaction={props.interaction}
-              actions={props.actions}
-              onDone={props.onClose}
-              decision={decision}
-              gone={gone()}
-            />
+            <For each={ANSWERS}>
+              {(choice) => (
+                <AnswerButton
+                  onAttempt={setAttempt}
+                  choice={choice}
+                  username={storedText(profile().username)}
+                  interaction={props.interaction}
+                  actions={props.actions}
+                  onDone={props.onClose}
+                  decision={decision}
+                  gone={gone()}
+                />
+              )}
+            </For>
             <Show when={props.interaction.deepLink}>
               <ViewProfileButton
                 interaction={props.interaction}

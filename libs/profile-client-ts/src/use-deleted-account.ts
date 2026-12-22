@@ -8,6 +8,7 @@ import type { Accessor } from 'solid-js';
 export function useDeletedAccount(
   profileId: Accessor<string>
 ): Accessor<boolean> {
-  const { rows } = createQuery(() => deletedAccountSql(profileId()));
-  return () => isErasedAccount(profileId()) || rows().length > 0;
+  const { rows, isLoading } = createQuery(() => deletedAccountSql(profileId()));
+  return () =>
+    isErasedAccount(profileId()) || (!isLoading() && rows().length > 0);
 }

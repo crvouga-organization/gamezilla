@@ -71,6 +71,18 @@ export type Block = {
   readonly lifted?: boolean;
 };
 
+function addBlocks(db: Database, blocks: readonly Block[]): void {
+  db.run(
+    'CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)'
+  );
+  for (const { blocker, blocked, lifted } of blocks)
+    db.run('INSERT INTO friends_blocks VALUES (?, ?, ?)', [
+      blocker,
+      blocked,
+      lifted ? DELETED_AT : null,
+    ]);
+}
+
 const builtTables = new Map<string, Database>();
 
 function localTables(profiles: Profiles, blocks: readonly Block[]): Database {
@@ -97,15 +109,7 @@ function localTables(profiles: Profiles, blocks: readonly Block[]): Database {
       ]
     );
   }
-  db.run(
-    'CREATE TABLE friends_blocks (blocker_id TEXT, blocked_id TEXT, deleted_at TEXT)'
-  );
-  for (const { blocker, blocked, lifted } of blocks)
-    db.run('INSERT INTO friends_blocks VALUES (?, ?, ?)', [
-      blocker,
-      blocked,
-      lifted ? DELETED_AT : null,
-    ]);
+  addBlocks(db, blocks);
   builtTables.set(key, db);
   return db;
 }
