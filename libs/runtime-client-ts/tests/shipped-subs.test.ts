@@ -294,6 +294,14 @@ describe('shipped subs', () => {
       expect(route.component).toHaveProperty('preload');
   });
 
+  test('every screen behind the tabs loads only when opened', () => {
+    const { routes } = composeSubClients(APP_SUB_CLIENTS);
+    const loadedAtStart = routes.filter(
+      (route) => route.tab !== true && !('preload' in route.component)
+    );
+    expect(loadedAtStart.map((route) => route.path)).toEqual([]);
+  });
+
   test('the client list is flat, and search sits between notifications and billing', () => {
     expect(APP_SUB_CLIENTS.map((sub) => sub.name)).toEqual([...CLIENT_NAMES]);
     expect(composeSubClients(APP_SUB_CLIENTS).subNames).toEqual([
