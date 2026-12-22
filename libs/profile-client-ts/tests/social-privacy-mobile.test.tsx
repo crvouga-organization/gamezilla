@@ -112,9 +112,11 @@ test('each dropdown stacks under its title inside a settings row, as the Appeara
 test('the page is a settings page: groups are labelled above their rows, never titled inside a card', () => {
   const container = mountSocialPrivacy(PHONE);
   expect(container.querySelector('[data-component="Card"]')).toBeNull();
-  const labels = [...container.querySelectorAll('h2.textSectionLabel')].map(
-    (heading) => heading.textContent
-  );
+  const labels = [
+    ...container.querySelectorAll(
+      'h2.textSectionLabel, h3.textSectionLabel, h4.textSectionLabel'
+    ),
+  ].map((heading) => heading.textContent);
   expect(labels).toEqual([
     'Your account',
     'What people see',

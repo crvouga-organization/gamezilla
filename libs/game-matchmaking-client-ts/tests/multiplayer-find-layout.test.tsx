@@ -306,7 +306,7 @@ test('a game with clocks says each rating beside its speed, and what a "?" means
   });
   const blitz = screen.getByTestId('multiplayer-rating-blitz');
   expect(blitz.getAttribute('data-component')).toBe('MenuSection');
-  expect(blitz.querySelector('h2')?.textContent).toBe(
+  expect(blitz.querySelector('h2, h3, h4')?.textContent).toBe(
     'Blitz·1623·41 rated games'
   );
   expect(

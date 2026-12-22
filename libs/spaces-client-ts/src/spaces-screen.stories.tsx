@@ -1,5 +1,5 @@
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
-import type { RecommendedSpacesResult } from '@libs/spaces-shared-ts/recommended-spaces-query';
+import type { RecommendedSpace } from '@libs/spaces-shared-ts/recommended-spaces-query';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -20,7 +20,7 @@ const LOADED = { timeout: 15_000 };
 function recommended(
   space: ExampleSpace,
   reason: 'hosted_by_friend' | 'active_now'
-): RecommendedSpacesResult['spaces'][number] {
+): RecommendedSpace {
   return {
     spaceId: space.id,
     title: space.title === null ? null : markWritten('spaceTitle', space.title),
@@ -35,7 +35,7 @@ function recommended(
   };
 }
 
-const RECOMMENDED: RecommendedSpacesResult = {
+const RECOMMENDED: { readonly spaces: RecommendedSpace[] } = {
   spaces: [
     recommended(GAME_NIGHT, 'hosted_by_friend'),
     recommended(ROBINS_SPACE, 'active_now'),

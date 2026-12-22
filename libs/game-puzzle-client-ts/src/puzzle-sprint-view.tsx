@@ -401,6 +401,7 @@ function RunResults(props: { report: Report; retry: () => void }) {
   );
 }
 
+/** A timed run of puzzles, with its running score and results. */
 export function PuzzleSprint(props: {
   owner: string;
   mode: SprintMode;

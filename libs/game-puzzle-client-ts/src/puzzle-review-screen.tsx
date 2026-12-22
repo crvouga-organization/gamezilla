@@ -203,6 +203,7 @@ export function PuzzleReviewBody(props: PuzzleReviewBodyProps): JSX.Element {
   );
 }
 
+/** Reviewing puzzles already solved or missed, one at a time. */
 export function PuzzleReviewScreen(): JSX.Element {
   const dispatch = useSpaceRoomDispatch();
   const gameScreen = useGameScreen();

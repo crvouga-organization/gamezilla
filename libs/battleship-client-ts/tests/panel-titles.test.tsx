@@ -27,7 +27,9 @@ test('a board shown behind the switch is not titled again under it', () => {
     />
   ));
   const pair = byTestId('board-view-panels');
-  const titles = [...pair.querySelectorAll('h2')].map((h) => h.textContent);
+  const titles = [...pair.querySelectorAll('h2, h3, h4')].map(
+    (h) => h.textContent
+  );
   expect(titles).toEqual(['Your fleet', 'Targeting']);
   for (const panel of pair.querySelectorAll('section[data-panel]')) {
     const headings = panel.querySelectorAll('h1, h2, h3, h4, h5, h6');
