@@ -9,7 +9,7 @@ import {
   gameSides,
   plainWinner,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { Account } from './account';
+import type { Account, Ending } from './account';
 import { setupPending } from './account';
 import type { Choice } from './choices';
 import { turnRulesOf } from './choices';
@@ -27,6 +27,7 @@ export type Deed =
       readonly kind:
         | 'abort'
         | 'resign'
+        | 'withdraw'
         | 'offer-draw'
         | 'accept-draw'
         | 'decline-draw'
@@ -190,18 +191,27 @@ function offered({ account, person }: Case): Verdict | null {
   return account.drawBy[0] === person ? refused('CHESS_OWN_DRAW_OFFER') : null;
 }
 
+function withoutPlayer({ account, person }: Case, reason: string): Ending {
+  if (account.seats.length > 2)
+    return { outcome: 'draw', reason: 'participant withdrew' };
+  return { outcome: person === account.seats[0] ? 'black' : 'white', reason };
+}
+
 function judgeResigning(at: Case): Verdict {
-  const { account, person, choice, nowMs } = at;
+  const { account, choice, nowMs } = at;
   if (!account.underWay || setupPending(account))
     return refused('CHESS_ABORT_INSTEAD');
-  const [first] = account.seats;
+  const ending = withoutPlayer(at, 'resignation');
+  return counts(leftEarly(account, ending, { clock: choice.clock, nowMs }));
+}
+
+function judgeWithdrawing(at: Case): Verdict {
+  const { account, choice, nowMs } = at;
+  const reason = 'account deletion';
   const ending =
-    account.seats.length > 2
-      ? { outcome: 'draw', reason: 'participant withdrew' }
-      : {
-          outcome: person === first ? 'black' : 'white',
-          reason: 'resignation',
-        };
+    account.underWay || account.seats.length > 2
+      ? withoutPlayer(at, reason)
+      : { outcome: 'aborted', reason };
   return counts(leftEarly(account, ending, { clock: choice.clock, nowMs }));
 }
 
@@ -239,7 +249,7 @@ function judgeRematch(at: Case, kind: Deed['kind']): Verdict {
 function judgeOver(at: Case, deed: Deed, justNow: boolean): Verdict {
   const { account } = at;
   const aborted = account.ending?.outcome === 'aborted';
-  if (deed.kind === 'sync') return counts(account);
+  if (deed.kind === 'sync' || deed.kind === 'withdraw') return counts(account);
   if (deed.kind === 'resign' || deed.kind === 'abort')
     return {
       next: justNow || aborted === (deed.kind === 'abort') ? account : null,
@@ -258,6 +268,8 @@ function judgeUnfinished(at: Case, deed: Deed): Verdict {
       return judgeAborting(at);
     case 'resign':
       return judgeResigning(at);
+    case 'withdraw':
+      return judgeWithdrawing(at);
     case 'offer-draw':
       return agreeToDraw(at);
     case 'accept-draw':
