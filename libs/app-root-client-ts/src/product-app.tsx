@@ -252,6 +252,7 @@ function ProductAppBody(props: {
   );
 }
 
+/** The whole product: its shell, navigation and every screen inside it. */
 export function ProductApp(props: ProductAppProps): JSX.Element {
   const env = useClientEnv();
   const host = (): AppHostCapabilities =>

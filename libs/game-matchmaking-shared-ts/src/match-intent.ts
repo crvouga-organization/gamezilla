@@ -10,6 +10,7 @@ import {
   declineDraw,
   offerDraw,
   resignGame,
+  withdrawFromGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
 import { claimWin, type MatchPresence } from './match-presence';
@@ -20,6 +21,7 @@ import { multiplayerSideOf } from './multiplayer-roster';
 const simpleKinds = z.enum([
   'abort',
   'resign',
+  'withdraw',
   'offer-draw',
   'accept-draw',
   'decline-draw',
@@ -67,15 +69,25 @@ function requireIntentParticipant(
     );
 }
 
+type MatchIntentContext = {
+  readonly started: boolean;
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+  readonly presence?: MatchPresence;
+};
+
+function claimWinNow(
+  game: MultiplayerGame,
+  actorId: string,
+  { presence = {}, nowMs }: MatchIntentContext
+): MultiplayerGame {
+  return claimWin(game, actorId, { presence, nowMs });
+}
+
 export function decideMatchIntent(
   game: MultiplayerGame,
   intent: MatchIntent,
-  context: {
-    readonly started: boolean;
-    readonly nowMs: number;
-    readonly rules: TurnGames;
-    readonly presence?: MatchPresence;
-  }
+  context: MatchIntentContext
 ): MultiplayerGame {
   requireIntentParticipant(game, intent);
   switch (intent.kind) {
@@ -93,6 +105,8 @@ export function decideMatchIntent(
       ).game;
     case 'resign':
       return resignGame(game, intent.actorId, context.started);
+    case 'withdraw':
+      return withdrawFromGame(game, intent.actorId, context.started);
     case 'abort':
       return abortGame(game, context.started);
     case 'offer-draw':
@@ -102,10 +116,7 @@ export function decideMatchIntent(
     case 'decline-draw':
       return declineDraw(game, intent.actorId);
     case 'claim-win':
-      return claimWin(game, intent.actorId, {
-        presence: context.presence ?? {},
-        nowMs: context.nowMs,
-      });
+      return claimWinNow(game, intent.actorId, context);
     case 'sync':
       return game;
   }
