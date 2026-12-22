@@ -13,20 +13,17 @@ import {
   replayRelay,
   scorePlacement,
 } from './word-tiles-relay';
-import {
-  type PlayLimits,
-  type PlaySearch,
-  relayHint,
-} from './word-tiles-relay-hint';
 
 export { placementOf, scorePlacement } from './word-tiles-relay';
+export { rackTileIds } from './word-tiles-relay-hint';
 
-import { cellName, layoutValid, neighbours, sizeFor } from './word-tiles-board';
+import { layoutValid, neighbours, sizeFor } from './word-tiles-board';
 import { lexiconIdentity, loadedLexicon } from './word-tiles-lexicon';
 import { generateMoves } from './word-tiles-moves';
 import { boardIsEmpty, isOccupied, wordCells } from './word-tiles-placement';
 
-import { BLANK, TILE_KINDS, TILES } from './word-tiles-tiles';
+import { playAction, rackTileIds, relayHint } from './word-tiles-relay-hint';
+import { BLANK, TILE_KINDS } from './word-tiles-tiles';
 
 export type WordTilesPuzzle = {
   readonly ruleset: string;
@@ -270,16 +267,6 @@ function decodeState(text: string): PuzzleState | null {
     : null;
 }
 
-export function rackTileIds(rack: string): readonly number[] {
-  const taken = new Set<number>();
-  return [...rack].map((symbol) => {
-    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
-    if (tile === undefined) throw new Error(`no ${symbol} tile for the rack`);
-    taken.add(tile.id);
-    return tile.id;
-  });
-}
-
 function apply(
   definition: string,
   state: string,
@@ -323,46 +310,30 @@ function complete(definition: string, state: string): boolean {
   return scored.valid && scored.value >= puzzle.value.target;
 }
 
-function bestPlays(
-  puzzle: Pick<WordTilesPuzzle, 'board' | 'rack' | 'ruleset' | 'lexicon'>,
-  { most, ...limits }: PlayLimits & { readonly budget: number }
-): PlaySearch & { readonly exhausted: boolean } {
-  const lexicon = loadedLexicon(puzzle.lexicon);
-  if (lexicon === null) return { plays: [], found: 0, exhausted: false };
-  const ids = rackTileIds(puzzle.rack);
-  const size = Math.sqrt(puzzle.board.length);
-  const { moves, complete: exhausted } = generateMoves({
-    board: puzzle.board,
-    rack: ids,
-    ruleset: puzzle.ruleset,
-    trie: lexicon.trie,
-    ...limits,
-  });
-  const best = moves.toSorted((a, b) => b.score - a.score).slice(0, most);
-  const plays = best.map(({ tiles, score }) => ({
-    score,
-    play: `play:${tiles
-      .map(
-        ({ cell, tile, assigned }) =>
-          `${cellName(cell, size)}=${ids.indexOf(tile)}${assigned ?? ''}`
-      )
-      .join('.')}`,
-  }));
-  return { plays, found: moves.length, exhausted };
-}
-
 function solve(definition: string): PuzzleSolution {
   const decoded = decodePuzzle(definition);
   if (!decoded.valid) return { status: 'invalid', issues: decoded.issues };
   const puzzle = decoded.value;
   if (puzzle.nextRacks) return { status: 'inconclusive' };
-  const { plays, exhausted } = bestPlays(puzzle, { most: 1, budget: 400_000 });
-  const [best] = plays;
+  const lexicon = loadedLexicon(puzzle.lexicon);
+  if (lexicon === null) return { status: 'inconclusive' };
+  const ids = rackTileIds(puzzle.rack);
+  const search = generateMoves({
+    board: puzzle.board,
+    rack: ids,
+    ruleset: puzzle.ruleset,
+    trie: lexicon.trie,
+    budget: 400_000,
+  });
+  const best = [...search.moves].sort((a, b) => b.score - a.score)[0];
   if (best === undefined || best.score < puzzle.target)
-    return exhausted ? { status: 'unsolvable' } : { status: 'inconclusive' };
+    return search.complete
+      ? { status: 'unsolvable' }
+      : { status: 'inconclusive' };
+  const played = playAction(puzzle, ids, best);
   return {
     status: 'solved',
-    state: encodeState({ played: best.play, score: best.score }),
+    state: encodeState({ played, score: best.score }),
     uniqueness: 'unknown',
   };
 }
@@ -370,11 +341,8 @@ function solve(definition: string): PuzzleSolution {
 function hint(definition: string, state: string): string | null {
   const decoded = decodePuzzle(definition);
   if (!decoded.valid || complete(definition, state)) return null;
-  const puzzle = decoded.value;
-  if (puzzle.nextRacks !== undefined)
-    return relayHint(puzzle, state, ({ board, rack }, limits) =>
-      bestPlays({ ...puzzle, board, rack }, { ...limits, budget: 200_000 })
-    );
+  if (decoded.value.nextRacks !== undefined)
+    return relayHint(decoded.value, state);
   if (decodeState(state) === null) return null;
   const found = solve(definition);
   return found.status === 'solved'

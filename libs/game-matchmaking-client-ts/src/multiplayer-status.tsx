@@ -138,10 +138,12 @@ function PlayerSeatWords(props: { readonly match: StatusProps }): JSX.Element {
         when={count() > 2}
         fallback={
           <>
-            <Trans>
-              Matched with {props.match.viewer.opponentName}, rated{' '}
-              {props.match.viewer.opponentRating}.
-            </Trans>{' '}
+            <Show when={props.match.viewer.opponentName}>
+              <Trans>
+                Matched with {props.match.viewer.opponentName}, rated{' '}
+                {props.match.viewer.opponentRating}.
+              </Trans>{' '}
+            </Show>
             <Show when={timed()}>
               <Trans>
                 Time control: {timeControlText(props.match.game.time_control)}.
@@ -348,7 +350,12 @@ function WatcherTurn(props: TurnStatusProps): JSX.Element {
 function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
   return (
     <>
-      <Show when={winnersOf(props.match.game.outcome).length > 0}>
+      <Show
+        when={
+          props.match.winnerName &&
+          winnersOf(props.match.game.outcome).length > 0
+        }
+      >
         {' '}
         <Trans>
           {props.match.winnerName} won

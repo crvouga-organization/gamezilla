@@ -145,9 +145,19 @@ describe('billing screen: which plan is held', () => {
     expect(pricing).toContain('cancel anytime from Manage subscription');
   });
 
-  test('an ended membership holds no plan', () => {
-    renderView(buildBillingView(inputFor('account', 'ended', true, true)));
+  // regression: returning-member-promised-free-trial
+  test('an ended membership holds no plan and is quoted the price from today, not a second trial', () => {
+    renderView(
+      buildBillingView(
+        account({ row: row('ended', false, PAST_END), trialEligible: false })
+      )
+    );
     expect(textOf(Handles.billingPricing)).not.toContain('Your plan');
+    expect(textOf(Handles.billingPricing)).not.toContain('free trial');
+    expect(textOf(Handles.billingSubscribe)).not.toContain('free trial');
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      '$7.00 per month. Cancel anytime.'
+    );
   });
 });
 

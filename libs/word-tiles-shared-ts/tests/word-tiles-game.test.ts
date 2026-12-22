@@ -301,6 +301,7 @@ for (const seats of [2, 3, 4] as const) {
   }
 }
 
+// regression: word-tiles-shared-win-recorded-as-draw
 test.each([2, 3, 4] as const)(
   'a %i-seat table reveals only penalties on the sixth pass and settles once',
   async (seats) => {

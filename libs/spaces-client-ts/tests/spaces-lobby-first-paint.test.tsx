@@ -198,3 +198,25 @@ test('lobby account prompt mounts fresh when hosted count or space list changes 
   expect(listedMenu).not.toBe(countedMenu);
   expect(countedMenu?.isConnected).toBe(false);
 });
+
+// regression: lobby-prompt-read-untracked
+test('the account prompt follows what the lobby is given', async () => {
+  await preloadSpacesList();
+  const settled = observeSolidDiagnostics();
+  const [named, setNamed] = createSignal(false);
+  mount(0, [], () =>
+    named() ? undefined : (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  expect(screen.getByTestId('lobby-complete-profile')).not.toBeNull();
+  setNamed(true);
+  flush();
+  expect(screen.queryByTestId('lobby-complete-profile')).toBeNull();
+  settled();
+});

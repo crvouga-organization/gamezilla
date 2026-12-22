@@ -16,6 +16,7 @@ export function useSignOut(): () => Promise<void> {
 
   return async () => {
     intent.expect();
+    await intent.forgetUnshared();
     await Promise.all([
       writeSecureStorageItem(store, LAST_LOCAL_ACCOUNT_ID_KEY, createId()),
       new SessionCapabilityStore(store).clear(),

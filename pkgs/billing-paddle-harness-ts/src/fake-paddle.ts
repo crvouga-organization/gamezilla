@@ -265,17 +265,17 @@ export class FakePaddle {
       return error(404, 'not_found', `Entity ${id} not found`);
     if (body['status'] !== 'canceled' || found.status !== 'ready')
       return error(400, 'transaction_immutable', `${id} cannot change`);
-    const canceled = { ...found, status: 'canceled' };
-    this.transactions[index] = canceled;
-    return ok(this.transactionJson(canceled));
+    this.transactions[index] = { ...found, status: 'canceled' };
+    return ok(this.transactionJson({ ...found, status: 'canceled' }));
   }
 
-  private transactionJson({ id, customerId, status }: FakePaddleTransaction) {
+  private transactionJson(row: FakePaddleTransaction) {
     return {
-      id,
-      customer_id: customerId,
-      status,
-      checkout: { url: `https://pay.example.test/checkout?_ptxn=${id}` },
+      id: row.id,
+      customer_id: row.customerId,
+      status: row.status,
+      items: [{ quantity: 1, price: this.prices.get(row.priceId) }],
+      checkout: { url: `https://pay.example.test/checkout?_ptxn=${row.id}` },
     };
   }
 

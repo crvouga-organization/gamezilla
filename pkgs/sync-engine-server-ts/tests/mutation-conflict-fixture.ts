@@ -81,10 +81,18 @@ function wrapConflictingTransactions(
   };
 }
 
+const ALICE = {
+  actorId: 'alice',
+  deviceId: 'phone',
+  accountId: 'alice',
+  isAnon: false,
+};
+
 export async function conflictHost(
   failures: readonly unknown[],
   afterCommit?: () => Promise<void>,
-  wrapClient = (client: SqlClient) => client
+  wrapClient = (client: SqlClient) => client,
+  readAuth?: (db: SqlClient) => Promise<unknown>
 ) {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -99,12 +107,10 @@ export async function conflictHost(
   });
   const client = wrapClient(wrapper);
   const app = createSyncApp({
-    resolveAuth: async () => ({
-      actorId: 'alice',
-      deviceId: 'phone',
-      accountId: 'alice',
-      isAnon: false,
-    }),
+    resolveAuth: async (_request, authDb) => {
+      if (authDb !== undefined) await readAuth?.(authDb);
+      return ALICE;
+    },
     getSql: () => client,
     queries: {},
     mutations: mutationRegistry([

@@ -27,7 +27,7 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
-import { pendingSyncEngine } from './frame-pending-status-fixture';
+import { pendingSyncEngine } from './synced-clock-fixture';
 
 afterEach(cleanup);
 

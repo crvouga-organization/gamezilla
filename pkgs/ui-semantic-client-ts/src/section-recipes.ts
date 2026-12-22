@@ -383,7 +383,13 @@ export const recipes = {
     maxWidth: 'prose',
     gap: 'lg',
   },
-  denial: { direction: 'vertical', gap: 'lg', align: 'center' },
+  denial: {
+    direction: 'vertical',
+    gap: 'lg',
+    align: 'center',
+    grow: true,
+    shrink: true,
+  },
   match: sequencePlan,
   collectionTitle: {
     direction: 'horizontal',

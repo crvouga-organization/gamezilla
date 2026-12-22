@@ -12,9 +12,13 @@ import {
   type VisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { MATCH } from './multiplayer-presentation-fixture';
+import {
+  frameFixture,
+  MATCH,
+  renderMatchFrame,
+} from './multiplayer-presentation-fixture';
 
 afterEach(cleanup);
 
@@ -54,7 +58,7 @@ test.each([
       });
       return null;
     }
-    render(() => (
+    renderMatchFrame(frameFixture(), () => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <Device person="alice" />
         <Device person="bob" />
@@ -99,7 +103,7 @@ test('a refreshed copy of the same unsettled result waits for the next retry', a
     });
     return null;
   }
-  render(() => (
+  renderMatchFrame(frameFixture(), () => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <Device />
     </ClockProvider>
@@ -151,7 +155,7 @@ test('returning from idle at zero refreshes the settled turn board even without 
     });
     return null;
   }
-  render(() => (
+  renderMatchFrame(frameFixture(), () => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <Device />
     </ClockProvider>
@@ -200,7 +204,7 @@ test('retries use bounded exponential backoff up to MAX_SETTLE_ROUNDS and stop',
     });
     return null;
   }
-  render(() => (
+  renderMatchFrame(frameFixture(), () => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <Device />
     </ClockProvider>
@@ -257,7 +261,7 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
     });
     return null;
   }
-  render(() => (
+  renderMatchFrame(frameFixture(), () => (
     <ClockProvider
       clock={time.clock}
       timers={time.timers}

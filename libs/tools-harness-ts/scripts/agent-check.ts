@@ -86,6 +86,18 @@ export async function check(o: Options): Promise<Report> {
   if (o.tests) return focused(o, files);
   return owners(o, files);
 }
+export function types(o: Options): Report {
+  const result = run(
+    ['bun', 'libs/tools-harness-ts/scripts/type-batch.ts', '--all'],
+    o
+  );
+  return {
+    ...result,
+    note:
+      (result.note ?? '') +
+      ' Packages with their own compiler options need check --path.',
+  };
+}
 function owners(o: Options, files: string[]) {
   const targets = o.path ? [o.path] : changed();
   if (!targets.length)
@@ -116,7 +128,7 @@ function owners(o: Options, files: string[]) {
   return {
     rows: [...summaries, ...failures, ...details],
     code,
-    note: 'Owner scope only. Check impact for consumers or use --full.',
+    note: 'Owner scope only. Run types for consumers or use --full.',
   };
 }
 

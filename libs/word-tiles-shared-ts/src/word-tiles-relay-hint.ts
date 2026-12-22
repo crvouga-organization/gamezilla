@@ -1,105 +1,86 @@
+import { cellName } from './word-tiles-board';
+import { loadedLexicon } from './word-tiles-lexicon';
+import { type GeneratedMove, generateMoves } from './word-tiles-moves';
 import type { WordTilesPuzzle } from './word-tiles-puzzle';
-import { relayPlays, relayState, replayRelay } from './word-tiles-relay';
+import { playRelay, type Relay, replayRelay } from './word-tiles-relay';
+import { TILES } from './word-tiles-tiles';
 
-type RankedPlay = { readonly play: string; readonly score: number };
-
-export type PlayLimits = {
-  readonly most: number;
-  readonly maxMoves?: number;
-};
-
-export type PlaySearch = {
-  readonly plays: readonly RankedPlay[];
-  readonly found: number;
-};
-
-type RackTurn = {
-  readonly board: string;
-  readonly rack: string;
-  readonly needed: number;
-  readonly last: boolean;
-};
-
-type Line = { readonly plays: readonly string[]; readonly slips: number };
-
-type SearchPlays = (turn: RackTurn, limits: PlayLimits) => PlaySearch;
-
-const BEST_PLAYS: PlayLimits = { most: 4 };
-const ANY_PLAY: PlayLimits = { most: 1, maxMoves: 1 };
-const MOST_BOARDS = 16;
-const MOST_MOVES = 20_000;
-
-function isBetter(line: Line, than: Line): boolean {
-  return line.slips === than.slips
-    ? line.plays.length > than.plays.length
-    : line.slips < than.slips;
+export function rackTileIds(rack: string): readonly number[] {
+  const taken = new Set<number>();
+  return [...rack].map((symbol) => {
+    const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
+    if (tile === undefined) throw new Error(`no ${symbol} tile for the rack`);
+    taken.add(tile.id);
+    return tile.id;
+  });
 }
 
-function takeBest(open: Line[]): Line | undefined {
-  let best = 0;
-  for (const [at, line] of open.entries()) {
-    const leader = open[best];
-    if (leader !== undefined && isBetter(line, leader)) best = at;
-  }
-  return open.splice(best, 1)[0];
-}
-
-function longerLines(
-  line: Line,
-  plays: readonly RankedPlay[]
-): readonly Line[] {
-  return plays.map(({ play }, slip) => ({
-    plays: [...line.plays, play],
-    slips: line.slips + slip,
-  }));
-}
-
-function turnAfter(
+export function playAction(
   puzzle: WordTilesPuzzle,
-  plays: readonly string[]
-): RackTurn | null {
-  const relay = replayRelay(puzzle, relayState(plays));
-  if (!relay.valid) return null;
-  const { racks, moves, board, total } = relay.value;
-  const rack = racks[moves.length];
-  if (rack === undefined) return null;
-  return {
-    board,
-    rack,
-    needed: puzzle.target - total,
-    last: moves.length === racks.length - 1,
-  };
+  ids: readonly number[],
+  move: GeneratedMove
+): string {
+  const size = Math.sqrt(puzzle.board.length);
+  const tiles = move.tiles.map(
+    (t) => `${cellName(t.cell, size)}=${ids.indexOf(t.tile)}${t.assigned ?? ''}`
+  );
+  return `play:${tiles.join('.')}`;
 }
 
-function winningLine(
+const RELAY_HINT_BUDGET = 200_000;
+const RELAY_AHEAD_BUDGET = 50_000;
+const NO_PLAY = '';
+
+function rackPlays(
   puzzle: WordTilesPuzzle,
-  played: readonly string[],
-  search: SearchPlays
-): readonly string[] | null {
-  const open: Line[] = [{ plays: played, slips: 0 }];
-  let moves = 0;
-  for (let at = 0; at < MOST_BOARDS && moves < MOST_MOVES; at++) {
-    const line = takeBest(open);
-    if (line === undefined) return null;
-    const turn = turnAfter(puzzle, line.plays);
-    if (turn === null) return null;
-    const settled = turn.needed <= 0 && line.plays.length > played.length;
-    const { plays, found } = search(turn, settled ? ANY_PLAY : BEST_PLAYS);
-    moves += found;
-    const [best] = plays;
-    if (!turn.last) open.push(...longerLines(line, plays));
-    else if (best !== undefined && best.score >= turn.needed)
-      return [...line.plays, best.play];
-  }
-  return null;
+  relay: Relay,
+  budget: number
+): readonly string[] {
+  const lexicon = loadedLexicon(puzzle.lexicon);
+  const rack = relay.racks[relay.moves.length];
+  if (lexicon === null || rack === undefined) return [];
+  const ids = rackTileIds(rack);
+  const search = generateMoves({
+    board: relay.board,
+    rack: ids,
+    ruleset: puzzle.ruleset,
+    trie: lexicon.trie,
+    budget,
+  });
+  return [...search.moves]
+    .sort((a, b) => b.score - a.score)
+    .map((move) => playAction(puzzle, ids, move));
 }
+
+function reachesTarget(
+  puzzle: WordTilesPuzzle,
+  state: string,
+  action: string
+): boolean {
+  const racks = 1 + (puzzle.nextRacks?.length ?? 0);
+  let played = playRelay(puzzle, state, action);
+  for (let turn = 0; turn < racks && played.accepted; turn += 1) {
+    const relay = replayRelay(puzzle, played.state);
+    if (!relay.valid || relay.value.finished)
+      return relay.valid && relay.value.total >= puzzle.target;
+    const [best] = rackPlays(puzzle, relay.value, RELAY_AHEAD_BUDGET);
+    played = playRelay(puzzle, played.state, best ?? NO_PLAY);
+  }
+  return false;
+}
+
+const RELAY_HINT_LEADS = 8;
 
 export function relayHint(
   puzzle: WordTilesPuzzle,
-  state: string,
-  search: SearchPlays
+  state: string
 ): string | null {
-  const played = relayPlays(state);
-  if (played === null) return null;
-  return winningLine(puzzle, played, search)?.[played.length] ?? null;
+  const relay = replayRelay(puzzle, state);
+  if (!relay.valid || relay.value.finished) return null;
+  const plays = rackPlays(puzzle, relay.value, RELAY_HINT_BUDGET);
+  const lead = plays
+    .slice(0, RELAY_HINT_LEADS)
+    .find((action) => reachesTarget(puzzle, state, action));
+  const lastRack = relay.value.moves.length === relay.value.racks.length - 1;
+  return lead ?? (lastRack ? null : (plays[0] ?? null));
 }

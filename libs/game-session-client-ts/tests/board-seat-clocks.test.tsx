@@ -7,9 +7,9 @@ import {
   newGameSession,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { useParticipant } from '@pkgs/game-ui-client-ts/participants';
+import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import {
   GAME_SIDES,
   type GameSide,
@@ -18,6 +18,8 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FrameScenario, frameProps, playSeat, status } from './frame-fixture';
+import { fixtureTurnGames } from './frame-pending-status-fixture';
+import { SyncedClock } from './synced-clock-fixture';
 
 afterEach(cleanup);
 
@@ -106,11 +108,13 @@ function mountTable(viewerSide: GameSide | null) {
   const state = initialTable();
   const { time, setCurrent, setAway } = state;
   renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <SyncedClock time={time}>
       <TaskContext viewport={{ width: 375, height: 812 }}>
-        <LiveTable state={state} viewerSide={viewerSide} />
+        <TurnGamesProvider rules={fixtureTurnGames} presentations={[]}>
+          <LiveTable state={state} viewerSide={viewerSide} />
+        </TurnGamesProvider>
       </TaskContext>
-    </ClockProvider>
+    </SyncedClock>
   ));
   return {
     advance(ms: number) {

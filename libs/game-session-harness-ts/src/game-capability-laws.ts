@@ -77,7 +77,12 @@ function nameLaws(game: HarnessGame): readonly GameLaw[] {
   return [
     law(game, 'the game and each of its sides have a name of their own', () => {
       must(presentation !== undefined, 'the game supplies no presentation');
-      must(filled(presentation.name()), 'the game has no name');
+      const title = presentation.name();
+      must(filled(title), 'the game has no name');
+      must(
+        title.charAt(0) === title.charAt(0).toUpperCase(),
+        `the game's name "${title}" starts with a small letter`
+      );
       const names = gameSides(game.shared.registration.rules).map((side) =>
         presentation.sideLabel(side)
       );

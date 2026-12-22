@@ -16,8 +16,8 @@ import {
   type GameSide,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createRoot, flush } from 'solid-js';
-import { pendingSyncEngine } from './frame-pending-status-fixture';
 import { raceGame } from './reference-race-game';
+import { pendingSyncEngine } from './synced-clock-fixture';
 
 const NEWEST_FIRST: readonly {
   readonly outcome: string;

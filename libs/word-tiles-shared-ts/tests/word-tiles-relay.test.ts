@@ -13,6 +13,10 @@ import {
   INITIAL_RELAY,
   replayRelay,
 } from '@libs/word-tiles-shared-ts/word-tiles-relay';
+import {
+  rackTileIds,
+  relayHint,
+} from '@libs/word-tiles-shared-ts/word-tiles-relay-hint';
 import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -59,46 +63,6 @@ test('relay solutions replay from every saved prefix, including blanks, cross wo
       });
     }
   }
-});
-
-function followHints(relay: string): string {
-  const start = rules.initial(relay);
-  if (!start.accepted) throw new Error('relay');
-  let position = start.state;
-  for (const rack of ['first', 'second', 'third']) {
-    const play = present(content.hint?.(relay, position), `${rack} hint`);
-    const next = rules.apply(relay, position, play);
-    if (!next.accepted) throw new Error(`the ${rack} hint was refused`);
-    position = next.state;
-  }
-  return position;
-}
-
-test.each([
-  'relay-hooks',
-  'relay-anchor',
-  'midgame-relays-04',
-  'midgame-relays-06',
-  'midgame-relays-08',
-  'midgame-relays-11',
-])('the hints of %s plan all three racks and reach the target', (id) => {
-  const relay = present(
-    wordTilesSeedPacks
-      .flatMap(({ puzzles }) => puzzles)
-      .find((entry) => entry.id === id),
-    id
-  ).definition;
-  expect(rules.complete(relay, followHints(relay))).toBe(true);
-});
-
-test('a word that puts the target out of reach leaves nothing to hint at', () => {
-  const read = decodePuzzle(definition);
-  if (!read.valid) throw new Error('puzzle');
-  const high = encodePuzzle({ ...read.value, target: 1_000 });
-  expect(content.hint?.(high, INITIAL_RELAY)).toBeNull();
-  expect(content.hint?.(high, state(1))).toBeNull();
-  expect(content.hint?.(high, state(2))).toBeNull();
-  expect(content.hint?.(definition, state(3))).toBeNull();
 });
 
 test('recompute every score and only spend bonuses once, even after undo', () => {
@@ -211,4 +175,25 @@ test('public end records explain settlement for every seat count and both ending
     expect(finalScoring(out, null)).toEqual([]);
     expect(finalScoring(out, 'pass;end:4')).toEqual([]);
   }
+});
+
+test('a relay hint falls back to the best word when no lead reaches the target', () => {
+  const read = decodePuzzle(definition);
+  if (!read.valid) throw new Error('puzzle');
+  const beyond = { ...read.value, target: 900 };
+  const best = relayHint(beyond, INITIAL_RELAY);
+  expect(best).toStartWith('play:');
+  expect(relayHint(beyond, state(2))).toBeNull();
+  const stuck = { ...beyond, nextRacks: ['V', 'V'] as const };
+  expect(relayHint(stuck, INITIAL_RELAY)).toStartWith('play:');
+});
+
+test('a relay hint waits for its word list and never deals a tile twice', () => {
+  const read = decodePuzzle(definition);
+  if (!read.valid) throw new Error('puzzle');
+  expect(
+    relayHint({ ...read.value, lexicon: 'not-loaded' }, INITIAL_RELAY)
+  ).toBeNull();
+  expect(new Set(rackTileIds('AAB??')).size).toBe(5);
+  expect(() => rackTileIds('ZZ')).toThrow('no Z tile for the rack');
 });
