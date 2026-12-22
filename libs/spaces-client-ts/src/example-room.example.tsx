@@ -84,6 +84,10 @@ function createRoomPeers(space: ExampleSpace) {
       id: member.id,
       clientId: `${member.username}-phone`,
     }));
+  const elsewhere =
+    space.controlledFrom === undefined
+      ? []
+      : [{ id: AVERY.id, clientId: space.controlledFrom }];
   return {
     peers,
     broadcast(frame: ServerToClientWire): void {
@@ -92,7 +96,11 @@ function createRoomPeers(space: ExampleSpace) {
     roster(): readonly RoomActor[] {
       const connected = [...peers.values()].map(({ actor }) => actor);
       const here = new Set(connected.map(({ id }) => id));
-      return [...connected, ...others.filter(({ id }) => !here.has(id))];
+      return [
+        ...elsewhere,
+        ...connected,
+        ...others.filter(({ id }) => !here.has(id)),
+      ];
     },
   };
 }
@@ -184,6 +192,7 @@ function openExampleRoom(
       entries: log.commit(result.events),
     });
   };
+  if (space.controlledFrom !== undefined) observePresence();
   return {
     attach(peer) {
       room.peers.set(peer.id, peer);
