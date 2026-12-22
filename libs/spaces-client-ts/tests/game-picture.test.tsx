@@ -20,18 +20,27 @@ function meanwhile(game: string): HTMLElement {
 const picture = (page: Element) =>
   page.querySelector('[data-component="GameTile"]');
 
+/** Another test in this package may have loaded the pictures already. */
+async function beforeAnyPicture() {
+  for (const path of Object.keys(require.cache))
+    if (path.endsWith('/src/game-picture/index.tsx'))
+      delete require.cache[path];
+  return import('@pkgs/collab-ui-client-ts/game-picture');
+}
+
 test('a picture on its way holds its square, or shows the printed one', async () => {
+  const fresh = await beforeAnyPicture();
   const { container } = render(() => (
     <TaskContext scope="content" viewport={PHONE}>
-      <GamePicture game="first" />
-      <GamePicture game="second" meanwhile={meanwhile} />
+      <fresh.GamePicture game="first" />
+      <fresh.GamePicture game="second" meanwhile={meanwhile} />
     </TaskContext>
   ));
   expect(picture(container)).toBeNull();
   expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(1);
   expect(container.querySelectorAll('[data-printed="second"]')).toHaveLength(1);
 
-  await loadGamePictures();
+  await fresh.loadGamePictures();
   flush();
   expect(
     container.querySelectorAll('[data-component="GameTile"] svg')
