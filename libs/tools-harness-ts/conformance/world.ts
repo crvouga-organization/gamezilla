@@ -70,10 +70,12 @@ function runsLive(
     readonly liveObjective: boolean;
   }
 ): boolean {
-  if (!input.liveTask || !scriptsOf(pkg.dir).includes(LIVE_TASK)) return false;
-  if (pkg.liveDomains.includes(input.context)) return true;
-  if (pkg.liveDomains.length === 0) return false;
-  return input.synthetic || input.liveObjective;
+  if (!input.liveTask || pkg.liveDomains.length === 0) return false;
+  const matches =
+    pkg.liveDomains.includes(input.context) ||
+    input.synthetic ||
+    input.liveObjective;
+  return matches && scriptsOf(pkg.dir).includes(LIVE_TASK);
 }
 
 function scriptsOf(dir: string): readonly string[] {
