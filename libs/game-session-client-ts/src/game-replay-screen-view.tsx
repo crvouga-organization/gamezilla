@@ -47,7 +47,12 @@ import {
   type GameHistoryPlayer,
   HistoryPlayers,
 } from './game-history-screen-view';
-import { clockText, type MoveTime, ReplayTime } from './replay-time';
+import {
+  clockText,
+  LongestTurns,
+  type MoveTime,
+  ReplayTime,
+} from './replay-time';
 import { ReplayPrompt } from './session-companion';
 
 export type GameReplayPlayer = GameHistoryPlayer & {
@@ -438,7 +443,7 @@ export function GameReplayScreenView(
       hasReview={props.review != null}
       guidance={(seek) => (
         <>
-          <ReplayTime moves={props.moves} ply={props.ply} seek={seek} />
+          <ReplayTime moves={props.moves} ply={props.ply} />
           <ReplayCompanion
             replay={props}
             openingPly={openingPly}
@@ -447,11 +452,14 @@ export function GameReplayScreenView(
         </>
       )}
       analysis={(seek) => (
-        <CompanionReviewCommands
-          review={props.review}
-          ply={props.ply}
-          onSeek={seek}
-        />
+        <>
+          <LongestTurns moves={props.moves} ply={props.ply} seek={seek} />
+          <CompanionReviewCommands
+            review={props.review}
+            ply={props.ply}
+            onSeek={seek}
+          />
+        </>
       )}
     />
   );
@@ -550,7 +558,7 @@ function ReplayPracticeButton(props: {
   return (
     <Show when={props.replay.onStudy && props.replay.moves.length > 0}>
       <Action
-        purpose="primary"
+        purpose="alternative"
         label={<Trans>Practice</Trans>}
         run={() => props.replay.onStudy?.()}
         dataSet={{ testid: 'game-history-practice' }}

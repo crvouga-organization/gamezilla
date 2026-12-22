@@ -1,6 +1,7 @@
 import { GameSetupModeContext } from '@libs/spaces-client-ts/game-setup-mode';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
+import { createMemo, snapshot } from 'solid-js';
 import {
   connectFourBoardKey,
   connectFourMoves,
@@ -86,12 +87,13 @@ export function HistoryStory(props: {
   readonly history: HistoryData;
 }): JSX.Element {
   const controls = createHistoryControls();
+  const records = createMemo(() => snapshot(props.history.records));
   return (
     <GameHistoryScreenView
       controls={controls}
       loading={props.history.loading}
       statistics={props.history.statistics}
-      records={props.history.records}
+      records={records()}
       names={props.history.names ?? RIVAL_NAMES}
       modeControl={props.history.modeControl}
       practice={props.history.practice}

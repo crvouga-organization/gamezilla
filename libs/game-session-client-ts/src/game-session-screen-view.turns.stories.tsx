@@ -218,21 +218,6 @@ const BOARD_TABLE: FrameTable = {
   ],
 };
 
-/** The steps of a phased game before its first move, with the one under way marked. */
-export const PhaseOutline: Story = {
-  args: {
-    record: {
-      ...record([]),
-      outline: [
-        { label: 'Round 1', detail: 'Choose a color', current: true },
-        { label: 'Round 2', detail: 'Drop three discs', current: false },
-        { label: 'Round 3', detail: 'Count the lines', current: false },
-      ],
-    },
-  },
-  render: (args) => onBoard([])(args),
-};
-
 const ARRANGING: FramePlaySetup = {
   showBoard: true,
   choosing: true,

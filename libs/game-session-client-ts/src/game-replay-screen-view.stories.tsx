@@ -1,7 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { createSignal, merge } from 'solid-js';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { PEOPLE, WON_LINE, WON_MOVES } from './game-frame-story.example';
@@ -358,7 +358,7 @@ export const MenuFailures: Story = {
   },
 };
 
-/** A timed game against a bot on a shared device: each player's time left and slowest turns. */
+/** A timed game against a bot on a shared device: the clock after the move, and each player's time left. */
 export const TimedGame: Story = {
   args: {
     players: [
@@ -381,12 +381,16 @@ export const TimedGame: Story = {
       },
     })),
   },
+};
+
+/** The slowest turn of each player, to jump to. */
+export const LongestTurns: Story = {
+  args: { ...TimedGame.args },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByTestId('game-history-longest'));
-    await expect(
-      await canvas.findByTestId('game-history-longest-white')
-    ).toBeVisible();
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByTestId('game-history-longest'));
+    const turn = await page.findByTestId('game-history-longest-white');
+    await waitFor(() => expect(turn).toBeVisible());
   },
 };
 

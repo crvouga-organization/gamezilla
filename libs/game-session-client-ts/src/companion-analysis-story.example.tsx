@@ -113,6 +113,8 @@ function never<T>(): Promise<T> {
   return new Promise(() => undefined);
 }
 
+const NOTEBOOKS = 'game.analysis/lines-';
+
 function storyKv(notebooks: Notebooks, storage: NotebookStorage): Kv {
   const memory = new KvImplInMemory();
   for (const [record, entries] of Object.entries(notebooks)) {
@@ -126,6 +128,7 @@ function storyKv(notebooks: Notebooks, storage: NotebookStorage): Kv {
   let reads = 0;
   return {
     get: async (key) => {
+      if (!key.startsWith(NOTEBOOKS)) return memory.get(key);
       reads += 1;
       if (storage === 'unreadable') throw new Error('Storage is unavailable');
       if (storage === 'waiting') return never();
