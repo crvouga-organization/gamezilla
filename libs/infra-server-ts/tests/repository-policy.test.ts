@@ -96,6 +96,7 @@ test('main requires independent approval after the last push and refuses deletio
     [...checks].sort((a, b) => a.context.localeCompare(b.context))
   ).toEqual([
     { context: 'factory-scope', integration_id: 15368 },
+    { context: 'pr-checks', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
   expectCodeScanning();
