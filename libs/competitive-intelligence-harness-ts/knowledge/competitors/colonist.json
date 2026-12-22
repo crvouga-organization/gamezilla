@@ -1,0 +1,633 @@
+{
+  "id": "colonist",
+  "name": "Colonist",
+  "url": "https://colonist.io/",
+  "summary": "A web platform for a well-known trading board game.",
+  "category": "single-game",
+  "games": [],
+  "platforms": ["web", "ios", "android"],
+  "priority": {
+    "relevance": 4,
+    "quality": 5,
+    "popularity": 4,
+    "innovation": 4,
+    "reason": "Exceptional guest onboarding, matchmaking and live board game polish."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Open rooms show mode, map, timer and filled seats at a glance without names.",
+    "Bot, casual and ranked play are picture-led presets with difficulty on the card.",
+    "One member can unlock paid content for a whole group of friends."
+  ],
+  "weaknesses": [
+    "Phone visitors meet app promotion and a sign-in screen before the lobby.",
+    "A start that does not proceed gave no explanation in our automated visit."
+  ],
+  "evidence": [
+    {
+      "id": "colonist.bots-preset.bots",
+      "title": "Bot game presets",
+      "description": "A Bots, Casual and Ranked switch over preset cards that show turn timer, one human and three bots, and an easy, medium or hard selector, above a single start button.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T00:24:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "bots-preset.bots",
+      "landmarks": [
+        "Bots",
+        "Casual",
+        "Easy",
+        "Hard",
+        "Leaderboards",
+        "Login",
+        "Medium",
+        "More",
+        "Play",
+        "Ranked",
+        "Rooms",
+        "Start Game",
+        "Store",
+        "heading: # Player",
+        "heading: #v#",
+        "heading: Cities & Knights",
+        "heading: Colonist Rush",
+        "heading: Gift Colonist this Christmas",
+        "heading: Shuffle"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e11849232889721e186e917a51450f93a06254636591fbff260673f77434ff0f",
+        "dhash": "c5c9980697cfc6e3"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.guest-desktop.join",
+      "title": "Join by room identifier",
+      "description": "A small dialog asks for a room identifier of up to ten characters with cancel and confirm buttons.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T00:24:51Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-desktop.join",
+      "landmarks": [
+        "Create Room",
+        "Join Room",
+        "Leaderboards",
+        "Login",
+        "More",
+        "Open Rooms",
+        "Play",
+        "Rooms",
+        "Spectate",
+        "Store",
+        "heading: Enter Room ID",
+        "heading: Gift Colonist this Christmas"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "496581fa0d32e9f0a20e3b3f2881729862af5f7eb1712ca7f88cf7ee77f8bf9f",
+        "dhash": "858d60e069fb86c3"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.guest-desktop.landing",
+      "title": "Desktop landing",
+      "description": "A live game board beside two buttons, play with friends first and play online second, with counts of players online and games played today.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T00:24:41Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-desktop.landing",
+      "landmarks": ["heading: ## Free Online Settlers of Catan Alternative"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "05c98e3bbe6109432c3c4ab051d8b5a7fe0db1587eec5fd9cf2ca2dd223c2c5a",
+        "dhash": "c0cc8c8cccccc320"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.guest-desktop.rooms",
+      "title": "Open room list",
+      "description": "Open rooms listed by mode, map and turn timer with seat icons showing filled places, above create and join by identifier buttons; no player names are shown.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T00:24:48Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "room",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-desktop.rooms",
+      "landmarks": [
+        "Create Room",
+        "Join Room",
+        "Leaderboards",
+        "Login",
+        "More",
+        "Open Rooms",
+        "Play",
+        "Rooms",
+        "Spectate",
+        "Store",
+        "heading: Gift Colonist this Christmas"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c48887f17d408a220ed1f66fa32e770e7909e186b60542e750973f20df4e981e",
+        "dhash": "c78d0aaea7a7a6cb"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.guest-desktop.store",
+      "title": "Membership tiers",
+      "description": "Three membership tiers with annual discount, listing no ads, matchmaking, replay, hosting of expansions and player colours, with a note that one member is enough for a group of friends.",
+      "url": "https://colonist.io/store",
+      "capturedAt": "2026-12-22T00:25:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "store",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "guest-desktop.store",
+      "landmarks": [
+        "Login",
+        "heading: #",
+        "heading: # Colonist Coins",
+        "heading: $#",
+        "heading: Avatars",
+        "heading: Avocado",
+        "heading: Base #-# Player",
+        "heading: Base Random",
+        "heading: Black",
+        "heading: Black Forest",
+        "heading: Bronze",
+        "heading: Cactus",
+        "heading: Christmas Hat",
+        "heading: Cities & Knights",
+        "heading: Cities & Knights #-# Player",
+        "heading: Coins",
+        "heading: Colonist",
+        "heading: Colonist Rush",
+        "heading: Colors",
+        "heading: Crown",
+        "heading: Cupid Robber",
+        "heading: Diamond",
+        "heading: Earth",
+        "heading: Elite",
+        "heading: Expansions",
+        "heading: Farmer",
+        "heading: Gear",
+        "heading: Gifter",
+        "heading: Gold",
+        "heading: Gold Rush",
+        "heading: Helmet",
+        "heading: Lakes",
+        "heading: Lunar Robber",
+        "heading: Maps",
+        "heading: Membership",
+        "heading: Mystic Blue",
+        "heading: Pink",
+        "heading: Pirate Ship",
+        "heading: Plus",
+        "heading: Pond",
+        "heading: Premium",
+        "heading: Purple",
+        "heading: Scarf",
+        "heading: Scramble",
+        "heading: Seafarers",
+        "heading: Seafarers #-# Player",
+        "heading: Seafarers + Cities & Knights",
+        "heading: Seafarers + Cities & Knights #-# Player",
+        "heading: Silver",
+        "heading: Snorkel",
+        "heading: Sombrero",
+        "heading: Swords",
+        "heading: Tie",
+        "heading: Twirl",
+        "heading: UK & Ireland",
+        "heading: USA",
+        "heading: Volcano",
+        "heading: White",
+        "heading: Worker"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "2d6a71b2d90978061f2a5b8965a29c86f97f7db547925b06b96d1c44d4d43e73",
+        "dhash": "81ece8d81293a9e1"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.phone-entry.gate",
+      "title": "Sign-in gate with guest option",
+      "description": "Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below.",
+      "url": "https://colonist.io/mobile",
+      "capturedAt": "2026-12-22T00:25:43Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "sign-in",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-entry.gate",
+      "landmarks": [
+        "Best ValuePremium$#$#/ monthBilled at $#/yearEverything inFull ReplayHost All Ex",
+        "Bots",
+        "Casual",
+        "Easy",
+        "Elite$#$#/ monthBilled at $#/yearEverything inEverything inAll Player Colors",
+        "Hard",
+        "Medium",
+        "Plus$#$#/ monthBilled at $#/yearPremium MatchmakingNo AdsBasic Replay",
+        "Ranked",
+        "Start Game",
+        "Subscribe",
+        "heading: #",
+        "heading: # Player",
+        "heading: #v#",
+        "heading: Cities & Knights",
+        "heading: Colonist Rush",
+        "heading: Elite",
+        "heading: Memberships",
+        "heading: Plus",
+        "heading: Premium",
+        "heading: Shuffle"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "c64b6098f57cb69b7ac01cab49faf02ff36c430b79a4a80dfdd8b3d6ee6766d9",
+        "dhash": "4cb271d41529294a"
+      },
+      "limitations": []
+    },
+    {
+      "id": "colonist.phone-entry.landing",
+      "title": "Phone landing",
+      "description": "The phone landing leads with App Store and Google Play badges plus an open-in-app banner; playing in the browser is a plain text link underneath.",
+      "url": "https://colonist.io/",
+      "capturedAt": "2026-12-22T00:25:36Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": null,
+      "method": "browser-automation",
+      "manifestStep": "phone-entry.landing",
+      "landmarks": [
+        "Open",
+        "heading: ## Free Online Settlers of Catan Alternative"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "b83013b5e99870d8f80738ecc1272ea1a9cd751bfdb80cb7446e5b3b5a07b29c",
+        "dhash": "22f071e8cc4d0564"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "colonist.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "Signed out, a visitor can browse open rooms, open the join-by-ID dialog and choose a bot game. In automated visits, pressing Start Game, Create Room or the phone 'Continue as Guest' left the screen unchanged while a bot-check widget was loaded, so no game was reached.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.rooms",
+        "colonist.guest-desktop.join",
+        "colonist.bots-preset.bots",
+        "colonist.phone-entry.gate"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Automated browser only; a person would probably pass the check. Nothing was worked around."
+      ],
+      "history": []
+    },
+    {
+      "id": "colonist.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A left rail holds Leaderboards, Rooms, Play, Store and More, with Login top left and a coin balance top right.",
+      "quality": {
+        "rating": 4,
+        "reason": "Five labelled destinations with icons, stable across screens."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.rooms",
+        "colonist.guest-desktop.store"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.public-open-games",
+      "feature": "public-open-games",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The Rooms tab lists open rooms with mode, map, turn timer and seat icons showing filled and empty places, with a Spectate tab beside it and no player names.",
+      "quality": {
+        "rating": 4,
+        "reason": "Seat icons show how close each room is to starting without exposing anyone; joining was not tried."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.rooms"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.private-game",
+      "feature": "private-game",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Create Room and Join Room sit under the list; Join asks for a room ID of up to ten characters.",
+      "quality": {
+        "rating": 3,
+        "reason": "Simple code entry; hosting could not be tried."
+      },
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.rooms",
+        "colonist.guest-desktop.join"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Room creation and the lobby were not reached."],
+      "history": []
+    },
+    {
+      "id": "colonist.computer-opponent",
+      "feature": "computer-opponent",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The Play tab has a Bots section with preset cards, a four player game of one person and three bots and a Colonist Rush mode, above one Start Game button.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.bots-preset.bots"],
+      "observedAt": "2026-12-22",
+      "limitations": ["No bot game was started."],
+      "history": []
+    },
+    {
+      "id": "colonist.computer-difficulty",
+      "feature": "computer-difficulty",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each bot preset carries an Easy, Medium and Hard segmented control on the card itself.",
+      "quality": {
+        "rating": 4,
+        "reason": "Difficulty is chosen in place without a settings screen."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.bots-preset.bots"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.setup-presets",
+      "feature": "setup-presets",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The Bots tab shows preset cards summarising turn timer, humans and bots with difficulty on the card, above one Start Game button; Casual and Ranked tabs sit beside it.",
+      "quality": {
+        "rating": 4,
+        "reason": "The visible choices for a bot game fit one screen as picture-led presets."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.bots-preset.bots"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The Casual and Ranked tabs were not opened and Start Game did not proceed."
+      ],
+      "history": []
+    },
+    {
+      "id": "colonist.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Three memberships, about 7, 15 and 20 US dollars a month billed yearly, include no ads and premium matchmaking, with fuller replays, hosting of all expansions and maps and all colours in higher tiers. A note says only one player needs membership to play with friends.",
+      "quality": {
+        "rating": 4,
+        "reason": "Letting one member unlock content for the whole table removes the usual friction for friend groups."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.store"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a phone the landing leads with App Store and Google Play badges and an open-in-app banner; the web is a text link.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["colonist.phone-entry.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.sign-in-methods",
+      "feature": "sign-in-methods",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The web entry on phones offers Google, Discord and Apple, with Continue as Guest as small text.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear options, but guest is visually demoted."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.phone-entry.gate"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Phone visitors pass a landing page and then a full sign-in interstitial before seeing the lobby.",
+      "quality": {
+        "rating": 2,
+        "reason": "Two screens promoting app and account stand between a phone visitor and the game."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.phone-entry.landing", "colonist.phone-entry.gate"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "colonist.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The desktop landing shows a real board and two choices, friends first, with no tutorial offered before entering; a Rules link sits in the footer.",
+      "quality": {
+        "rating": 3,
+        "reason": "Intent-first buttons are clear; newcomers to the game get no guidance here."
+      },
+      "verification": "verified",
+      "evidence": ["colonist.guest-desktop.landing"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "colonist.flow.guest-lobby",
+      "journey": "first-game-as-guest",
+      "title": "Look for a way to play without an account",
+      "objective": "Get from the landing page to a bot game or private room as a guest.",
+      "game": null,
+      "features": [
+        "guest-play",
+        "computer-opponent",
+        "setup-presets",
+        "public-open-games"
+      ],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Press Play with Friends",
+          "result": "Open room list with create and join",
+          "evidence": [
+            "colonist.guest-desktop.landing",
+            "colonist.guest-desktop.rooms"
+          ]
+        },
+        {
+          "actor": "guest",
+          "action": "Press Join Room",
+          "result": "Room ID dialog",
+          "evidence": ["colonist.guest-desktop.join"]
+        },
+        {
+          "actor": "guest",
+          "action": "Open Play and view Bots",
+          "result": "Preset cards with difficulty",
+          "evidence": ["colonist.bots-preset.bots"]
+        },
+        {
+          "actor": "guest",
+          "action": "Press Start Game",
+          "result": "No visible change and no game in the automated browser",
+          "evidence": ["colonist.bots-preset.bots"]
+        }
+      ],
+      "branches": [],
+      "completion": "No game was reached; exploration stopped at the bot check.",
+      "recovery": [],
+      "strengths": [
+        "Everything needed to pick a game is visible before any account step."
+      ],
+      "friction": ["A start press that does not proceed gave no message."],
+      "verification": "verified",
+      "evidence": [
+        "colonist.guest-desktop.landing",
+        "colonist.guest-desktop.rooms",
+        "colonist.guest-desktop.join",
+        "colonist.bots-preset.bots"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Start was pressed outside the manifest in the automated session."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "colonist.gap.in-game",
+      "subject": "Lobby, invite link, in-game board, timers, trading, results and reload recovery were not reached",
+      "reason": "automation-refused",
+      "detail": "Starting or creating a game loads a bot-check challenge that automated visits did not pass; nothing was worked around.",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "room-presence",
+        "waiting-experience",
+        "reconnect-recovery",
+        "motion-and-feedback",
+        "disconnect-handling",
+        "rematch"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

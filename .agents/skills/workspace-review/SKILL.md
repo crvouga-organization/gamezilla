@@ -5,6 +5,7 @@ description: Review a patch, trace a regression or assess a dependency update in
 
 1. Inspect `bun agent diff` and `git diff HEAD -- <paths>`. Include untracked files. For committed changes use the requested base and head.
 2. Trace each changed contract with `bun agent impact <file>`, then check actual callers or implementations. Compare failure paths and changed tests against the behavior in specs. Review generated sources at their inputs.
+   For user-facing changes compare with `bun run --silent competitive compare --feature <id>`.
 3. For dependencies, run `bun agent map --dep <name>`, check the owning manifest, root catalog and just the relevant lock entries. Review provenance, install scripts and compatibility before installing. Keep pins and workspace declarations consistent.
 4. Validate the smallest questionable case. Use owner checks and the repository cycle and unused dependency gates when edges change. Distinguish a verified failure from inferred reachability.
 5. Report findings by severity with file, line, reproduction and consequence. Include residual risks and commands run. For a handoff include only the scope, decisions, paths, checks and unresolved issues.

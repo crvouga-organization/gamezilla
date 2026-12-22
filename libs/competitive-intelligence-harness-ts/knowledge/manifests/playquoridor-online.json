@@ -1,0 +1,291 @@
+{
+  "competitor": "playquoridor-online",
+  "mask": ["div.rounded-2xl:has-text('View all')"],
+  "journeys": [
+    {
+      "id": "play-computer-desktop",
+      "title": "Play the CPU to a result",
+      "game": "quoridor",
+      "features": [
+        "guest-play",
+        "computer-opponent",
+        "wall-placement",
+        "clock-options",
+        "rematch"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playquoridor.online/"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Guest lobby",
+          "screen": "landing",
+          "describes": "The first page offers Play now without an account, a lobby with two-player casual, four-player free-for-all and a locked ranked queue, room create and join, three named CPU levels and a daily puzzle. The leaderboard is masked."
+        },
+        {
+          "do": "click",
+          "text": "Easy — Tom"
+        },
+        {
+          "do": "wait",
+          "ms": 11000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Board against the Easy CPU",
+          "screen": "board",
+          "describes": "One press on a CPU row starts a best-of-three against Tom: coordinates, goal rows tinted per player, dots on legal squares, ten wall bars and a five-minute clock per side, move history and round score."
+        },
+        {
+          "do": "tap-at",
+          "selector": "body",
+          "at": {
+            "x": 0.248,
+            "y": 0.5875
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "wall",
+          "title": "One click places a wall",
+          "screen": "board",
+          "describes": "A click on a gridline places a two-square wall at once, the wall bars fall to nine and the move history records it in coordinate notation."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Forfeit round"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Click again"
+        },
+        {
+          "do": "wait",
+          "ms": 9000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Forfeit round"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Click again"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Match result",
+          "screen": "result",
+          "describes": "The match result dialog lists rounds, walls and a POPS column per side, then Find new match, Rematch, Share result, Download clip, Analyze with engine and Leave, with a sign-up prompt below."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Analyze with engine"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "analysis",
+          "title": "Engine analysis of the match",
+          "screen": "review",
+          "describes": "The engine analysis page offered to a guest: a dark replay board with play, step, speed and a scrubber, and a move list by round where each move carries a verdict such as Best or Good, with a guide character inviting a click."
+        }
+      ]
+    },
+    {
+      "id": "play-friend-desktop",
+      "title": "Play a friend by room code",
+      "game": "quoridor",
+      "features": ["invite-by-link", "player-counts"],
+      "viewport": "desktop",
+      "actors": ["host"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playquoridor.online/",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Create room",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 2000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "create",
+          "title": "Create a room",
+          "screen": "game-setup",
+          "describes": "Room setup offers two or four players, a walls-per-player slider set to 10, best-of-three format, a five-character room code with copy, and a note that play is peer to peer with no account.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Open room",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 3000,
+          "actor": "host"
+        },
+        {
+          "do": "capture",
+          "id": "waiting",
+          "title": "Host waiting for a guest",
+          "screen": "matchmaking",
+          "describes": "After Open room the host sees the room code with copy and Share this code, a 1 of 2 counter, a blurred board with a waiting-for-players indicator, and a disabled forfeit button.",
+          "actor": "host"
+        }
+      ]
+    },
+    {
+      "id": "solve-puzzle-desktop",
+      "title": "Open the daily puzzle",
+      "game": "quoridor",
+      "features": ["daily-puzzle"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playquoridor.online/puzzle"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "daily",
+          "title": "Daily puzzle",
+          "screen": "puzzle",
+          "describes": "Daily race puzzles for a guest: a dated set of Easy, Medium and Hard with a 0 of 3 progress dots, a preset wall position, counts of your walls and the opponent's walls, whose turn it is and a reset button."
+        }
+      ]
+    },
+    {
+      "id": "play-computer-phone",
+      "title": "Play the CPU by touch",
+      "game": "quoridor",
+      "features": ["wall-placement", "phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://www.playquoridor.online/"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "home",
+          "title": "Phone lobby",
+          "screen": "landing",
+          "describes": "On a phone the main button is Sign in with a quieter play-as-guest link under it, then matchmaking tiles and room entry."
+        },
+        {
+          "do": "click",
+          "text": "Easy — Tom"
+        },
+        {
+          "do": "wait",
+          "ms": 11000
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Phone board",
+          "screen": "board",
+          "describes": "The phone board keeps coordinates and both player bars, with Horizontal and Vertical wall buttons under it and Match panel and Chat tabs fixed at the bottom."
+        },
+        {
+          "do": "drag",
+          "selector": "body",
+          "path": [
+            {
+              "x": 0.251,
+              "y": 0.665
+            },
+            {
+              "x": 0.3,
+              "y": 0.58
+            },
+            {
+              "x": 0.477,
+              "y": 0.456
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "wall",
+          "title": "Wall dragged from the tray",
+          "screen": "board",
+          "describes": "Dragging the Horizontal button onto the board and letting go places the wall with no confirmation; the wall bars drop to nine."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Match panel",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "panel",
+          "title": "Phone match panel",
+          "screen": "menu",
+          "describes": "The Match panel tab holding score, move history and match actions."
+        }
+      ]
+    }
+  ]
+}

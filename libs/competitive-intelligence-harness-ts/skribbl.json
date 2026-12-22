@@ -1,0 +1,351 @@
+{
+  "competitor": "skribbl",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "private-round",
+      "title": "Play a private room round with a guest",
+      "game": null,
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "shared-room",
+        "room-presence",
+        "rule-variants",
+        "waiting-experience",
+        "motion-and-feedback"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://skribbl.io/"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Landing with name and avatar",
+          "screen": "landing",
+          "describes": "One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news."
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Maple"
+        },
+        {
+          "do": "click",
+          "selector": ".button-create"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "value",
+          "selector": "#input-invite"
+        },
+        {
+          "do": "capture",
+          "id": "lobby",
+          "title": "Host lobby with settings",
+          "screen": "room",
+          "describes": "The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row."
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": ".input-name",
+          "value": "Birch",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": ".button-play",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friend-lobby",
+          "title": "Guest view of the lobby",
+          "screen": "room",
+          "describes": "The invited guest lands in the same lobby with the settings visible but greyed out and start disabled, and their own row marked as you.",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "#item-settings-customwords",
+          "value": "apple,house,banana,pencil,window,bottle,garden,candle,rocket,bridge"
+        },
+        {
+          "do": "click",
+          "selector": "#item-settings-customwordsonly"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "#button-start-game",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "choosing",
+          "title": "Waiting for the word choice",
+          "screen": "board",
+          "describes": "While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.",
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": ".word",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2000,
+          "actor": "friend"
+        },
+        {
+          "do": "drag",
+          "actor": "friend",
+          "selector": "#game-canvas canvas",
+          "path": [
+            {
+              "x": 0.25,
+              "y": 0.6
+            },
+            {
+              "x": 0.5,
+              "y": 0.25
+            },
+            {
+              "x": 0.75,
+              "y": 0.6
+            },
+            {
+              "x": 0.25,
+              "y": 0.6
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "guessing",
+          "title": "Guesser view while drawing",
+          "screen": "board",
+          "describes": "The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log."
+        },
+        {
+          "do": "capture",
+          "id": "drawing",
+          "title": "Drawer view while drawing",
+          "screen": "board",
+          "describes": "The drawer sees the word at the top and a toolbar with colours, brush size, pencil, fill, undo and clear.",
+          "actor": "friend"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "apple",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "house",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "banana",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "pencil",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "window",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "bottle",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "garden",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "candle",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "rocket",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "fill",
+          "selector": "#game-chat input",
+          "value": "bridge",
+          "actor": "host"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 900,
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "turn-end",
+          "title": "Turn scoring after a correct guess",
+          "screen": "result",
+          "describes": "When everyone has guessed the turn ends at once, revealing the word and each player's points gained."
+        }
+      ]
+    }
+  ]
+}

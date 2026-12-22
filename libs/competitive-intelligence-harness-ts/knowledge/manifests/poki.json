@@ -1,0 +1,253 @@
+{
+  "competitor": "poki",
+  "mask": [],
+  "journeys": [
+    {
+      "id": "landing-desktop",
+      "title": "First arrival",
+      "game": null,
+      "features": ["guest-play"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Portal home as a wall of tiles",
+          "screen": "landing",
+          "describes": "The home page is a floating icon bar (popular, new, random, search, account) over a mosaic of game tiles without text, then rows such as popular games."
+        }
+      ]
+    },
+    {
+      "id": "landing-phone",
+      "title": "First arrival on a phone",
+      "game": null,
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone home grid",
+          "screen": "landing",
+          "describes": "The same icon bar sits on top of a horizontally cut tile mosaic; popular games below carry live player counts."
+        }
+      ]
+    },
+    {
+      "id": "search-desktop",
+      "title": "Search for pong",
+      "game": null,
+      "features": ["global-search", "game-catalog"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "selector": "[aria-label*=earch]",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "fill",
+          "selector": "input",
+          "value": "pong"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "search",
+          "title": "Search overlay for pong",
+          "screen": "catalog",
+          "describes": "A side panel filters as you type and returns untitled tiles plus category cards; the pong query mixes table tennis with horse and tile games."
+        }
+      ]
+    },
+    {
+      "id": "chess-desktop",
+      "title": "Open chess and start against a bot",
+      "game": "chess",
+      "features": [
+        "time-to-first-move",
+        "computer-opponent",
+        "computer-difficulty",
+        "ad-interruption"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "loaded",
+          "title": "Chess page ready to play",
+          "screen": "game-setup",
+          "describes": "The embedded chess title is interactive inside the page with a bot ladder from 400 to 2200, colour choice, a learn prompt, mode rail and ads around it."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.81,
+            "y": 0.9
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "started",
+          "title": "Game against the 400 bot",
+          "screen": "board",
+          "describes": "The bot greets with a line of chat beside the board; move list, flip, undo and hint marked with a video-ad icon, resign and leave."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.34,
+            "y": 0.84
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "selected",
+          "title": "Legal squares shown",
+          "screen": "board",
+          "describes": "Selecting a pawn tints it and dots the two squares it can reach."
+        },
+        {
+          "do": "tap-at",
+          "selector": "iframe#game-element",
+          "at": {
+            "x": 0.34,
+            "y": 0.6
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "moved",
+          "title": "Reply played",
+          "screen": "board",
+          "describes": "The bot has answered; both moves are listed, the last move squares are tinted and undo is now enabled."
+        }
+      ]
+    },
+    {
+      "id": "chess-phone",
+      "title": "Open chess on a phone",
+      "game": "chess",
+      "features": ["phone-layout", "time-to-first-move"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en/g/chess"
+        },
+        {
+          "do": "wait",
+          "ms": 8000
+        },
+        {
+          "do": "capture",
+          "id": "chess",
+          "title": "Chess on a phone",
+          "screen": "game-home",
+          "describes": "On a phone width the page stays a tile grid around the embed, which shows the bot panel and cuts off the board to the right."
+        }
+      ]
+    },
+    {
+      "id": "two-player-desktop",
+      "title": "Browse two player games",
+      "game": null,
+      "features": ["game-catalog", "pass-and-play"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://poki.com/en"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "scroll",
+          "pixels": 30000
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "link",
+          "name": "2 Player Games"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "two-player",
+          "title": "Two player category",
+          "screen": "catalog",
+          "describes": "A category page of tiles with a few category shortcuts, including chess, tic-tac-toe and connect four entries, and no filters for players or devices."
+        }
+      ]
+    }
+  ]
+}

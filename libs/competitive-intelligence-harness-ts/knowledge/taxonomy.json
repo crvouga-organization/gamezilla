@@ -1,0 +1,1661 @@
+{
+  "families": [
+    {
+      "id": "onboarding",
+      "name": "Onboarding",
+      "question": "How quickly does a newcomer reach a first meaningful move?"
+    },
+    {
+      "id": "account",
+      "name": "Account and identity",
+      "question": "What does an account unlock, and what works without one?"
+    },
+    {
+      "id": "navigation",
+      "name": "Navigation",
+      "question": "Can a player find what they want and get back again?"
+    },
+    {
+      "id": "discovery",
+      "name": "Game discovery and setup",
+      "question": "How are games found, compared and configured before play?"
+    },
+    {
+      "id": "solo",
+      "name": "Playing alone",
+      "question": "How good is play without another person?"
+    },
+    {
+      "id": "multiplayer",
+      "name": "Playing with people",
+      "question": "How do people get into the same game and through it?"
+    },
+    {
+      "id": "matchmaking",
+      "name": "Finding opponents",
+      "question": "How are strangers paired, and what happens while waiting?"
+    },
+    {
+      "id": "social",
+      "name": "Friends and social",
+      "question": "How do people find, keep and return to each other?"
+    },
+    {
+      "id": "spaces",
+      "name": "Shared rooms",
+      "question": "What persistent or live places can a group share?"
+    },
+    {
+      "id": "spectating",
+      "name": "Watching",
+      "question": "Can other people follow a game as it happens or afterwards?"
+    },
+    {
+      "id": "ranking",
+      "name": "Ratings and rankings",
+      "question": "How is skill measured, shown and compared?"
+    },
+    {
+      "id": "tournaments",
+      "name": "Tournaments",
+      "question": "What organised competition exists beyond a single game?"
+    },
+    {
+      "id": "history",
+      "name": "History and statistics",
+      "question": "What does a player keep after a game ends?"
+    },
+    {
+      "id": "learning",
+      "name": "Learning and analysis",
+      "question": "How does the product help a player improve?"
+    },
+    {
+      "id": "puzzles",
+      "name": "Puzzles and practice",
+      "question": "How is solo problem solving selected, paced and rewarded?"
+    },
+    {
+      "id": "progression",
+      "name": "Progression and rewards",
+      "question": "What brings a player back tomorrow?"
+    },
+    {
+      "id": "customization",
+      "name": "Preferences",
+      "question": "What can a player adjust about look, sound and control?"
+    },
+    {
+      "id": "communication",
+      "name": "Communication and notices",
+      "question": "How do players talk, and how does the product call them back?"
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility",
+      "question": "Who can play without a mouse, full colour vision or full motion?"
+    },
+    {
+      "id": "resilience",
+      "name": "Loading, failure and recovery",
+      "question": "What happens on slow, broken or interrupted connections?"
+    },
+    {
+      "id": "responsive",
+      "name": "Screen sizes and performance",
+      "question": "How well does the product fit phones, tablets and desktops?"
+    },
+    {
+      "id": "monetization",
+      "name": "Monetization",
+      "question": "What is paid, how is it asked for, and what does it interrupt?"
+    },
+    {
+      "id": "board-interaction",
+      "name": "Board interaction",
+      "question": "How does moving, placing or steering actually feel?"
+    },
+    {
+      "id": "game-rules",
+      "name": "Game-specific depth",
+      "question": "Which rules, variants and options does each game carry?"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "first-game-as-guest",
+      "name": "First game as a guest",
+      "objective": "Reach the first move of any game without an account."
+    },
+    {
+      "id": "play-computer",
+      "name": "Play the computer",
+      "objective": "Start and play a game against a computer opponent."
+    },
+    {
+      "id": "play-friend-by-link",
+      "name": "Play a friend by link",
+      "objective": "Get a friend into the same game by sharing something."
+    },
+    {
+      "id": "find-opponent",
+      "name": "Find an opponent",
+      "objective": "Be paired with a stranger and start playing."
+    },
+    {
+      "id": "finish-and-rematch",
+      "name": "Finish and play again",
+      "objective": "Understand the result and start the next game."
+    },
+    {
+      "id": "review-a-game",
+      "name": "Review a finished game",
+      "objective": "Look back over a finished game and learn from it."
+    },
+    {
+      "id": "solve-a-puzzle",
+      "name": "Solve a puzzle",
+      "objective": "Choose, solve and move on from a puzzle."
+    },
+    {
+      "id": "learn-the-rules",
+      "name": "Learn the rules",
+      "objective": "Understand how to play before or during a first game."
+    },
+    {
+      "id": "watch-a-game",
+      "name": "Watch a game",
+      "objective": "Follow a game that other people are playing."
+    },
+    {
+      "id": "join-a-tournament",
+      "name": "Join a tournament",
+      "objective": "Find, enter and play in organised competition."
+    },
+    {
+      "id": "resume-unfinished",
+      "name": "Return to an unfinished game",
+      "objective": "Leave and come back without losing the game."
+    },
+    {
+      "id": "create-account",
+      "name": "Create an account",
+      "objective": "Move from guest to a kept identity."
+    },
+    {
+      "id": "customize-board",
+      "name": "Adjust the board",
+      "objective": "Change the look, sound or controls of play."
+    },
+    {
+      "id": "return-daily",
+      "name": "Come back for a daily",
+      "objective": "Complete a daily challenge and keep a streak."
+    }
+  ],
+  "screens": [
+    {
+      "id": "landing",
+      "name": "Landing"
+    },
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "catalog",
+      "name": "Game catalog"
+    },
+    {
+      "id": "game-home",
+      "name": "Game home"
+    },
+    {
+      "id": "game-setup",
+      "name": "Game setup"
+    },
+    {
+      "id": "matchmaking",
+      "name": "Finding an opponent"
+    },
+    {
+      "id": "board",
+      "name": "Board in play"
+    },
+    {
+      "id": "result",
+      "name": "Result"
+    },
+    {
+      "id": "review",
+      "name": "Game review"
+    },
+    {
+      "id": "puzzle-select",
+      "name": "Puzzle selection"
+    },
+    {
+      "id": "puzzle",
+      "name": "Puzzle in play"
+    },
+    {
+      "id": "puzzle-result",
+      "name": "Puzzle completion"
+    },
+    {
+      "id": "profile",
+      "name": "Profile"
+    },
+    {
+      "id": "stats",
+      "name": "Statistics"
+    },
+    {
+      "id": "history",
+      "name": "Game history"
+    },
+    {
+      "id": "social",
+      "name": "Friends and people"
+    },
+    {
+      "id": "room",
+      "name": "Shared room"
+    },
+    {
+      "id": "watch",
+      "name": "Watching"
+    },
+    {
+      "id": "tournament",
+      "name": "Tournament"
+    },
+    {
+      "id": "learn",
+      "name": "Learning"
+    },
+    {
+      "id": "guide",
+      "name": "Rules and guides"
+    },
+    {
+      "id": "settings",
+      "name": "Settings"
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign in"
+    },
+    {
+      "id": "store",
+      "name": "Plans and purchases"
+    },
+    {
+      "id": "error",
+      "name": "Error or recovery"
+    },
+    {
+      "id": "menu",
+      "name": "Menu"
+    }
+  ],
+  "games": [
+    {
+      "id": "chess",
+      "name": "Chess",
+      "catalogIds": ["chess"],
+      "searches": ["chess"]
+    },
+    {
+      "id": "connect-four",
+      "name": "Connect Four",
+      "catalogIds": ["connect-four"],
+      "searches": ["connect four", "four in a row"]
+    },
+    {
+      "id": "battleship",
+      "name": "Battleship",
+      "catalogIds": ["battleship"],
+      "searches": ["battleship game", "sea battle"]
+    },
+    {
+      "id": "numberlink",
+      "name": "Numberlink",
+      "catalogIds": ["numberlink"],
+      "searches": ["flow free", "numberlink", "connect dots puzzle"]
+    },
+    {
+      "id": "sokoban",
+      "name": "Sokoban",
+      "catalogIds": ["sokoban"],
+      "searches": ["sokoban", "push box puzzle"]
+    },
+    {
+      "id": "quoridor",
+      "name": "Quoridor",
+      "catalogIds": ["quoridor", "quoridor-four", "quoridor-hill"],
+      "searches": ["quoridor", "wall maze board game"]
+    },
+    {
+      "id": "word-tiles",
+      "name": "Word Tiles",
+      "catalogIds": ["word-tiles", "word-tiles-3", "word-tiles-4"],
+      "searches": ["scrabble", "words with friends", "crossword board game"]
+    },
+    {
+      "id": "hearts",
+      "name": "Hearts",
+      "catalogIds": ["hearts"],
+      "searches": ["hearts card game"]
+    },
+    {
+      "id": "pong",
+      "name": "Pong",
+      "catalogIds": ["pong"],
+      "searches": ["pong", "table tennis arcade"]
+    },
+    {
+      "id": "light-cycles",
+      "name": "Light Cycles",
+      "catalogIds": ["light-cycles", "light-cycles-3", "light-cycles-4"],
+      "searches": ["light cycles", "snake multiplayer trails"]
+    }
+  ],
+  "features": [
+    {
+      "id": "guest-play",
+      "family": "onboarding",
+      "name": "Play without an account",
+      "level": "capability",
+      "definition": "A newcomer can start a real game before giving any personal detail.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "time-to-first-move",
+      "family": "onboarding",
+      "name": "Short path to the first move",
+      "level": "quality",
+      "definition": "The number of decisions and screens between arriving and making a first move.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "onboarding-guidance",
+      "family": "onboarding",
+      "name": "First-run guidance",
+      "level": "capability",
+      "definition": "The first visit adapts to skill or intent, or teaches while the player plays.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "sign-in-methods",
+      "family": "account",
+      "name": "Sign-in methods",
+      "level": "capability",
+      "definition": "Ways to create or return to an account, such as email, social providers or passkeys.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "guest-to-account-carryover",
+      "family": "account",
+      "name": "Guest progress carries over",
+      "level": "capability",
+      "definition": "Progress made as a guest is kept when an account is created.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "cross-device-sync",
+      "family": "account",
+      "name": "Same state on every device",
+      "level": "capability",
+      "definition": "Games, progress and preferences follow the player between devices.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "primary-navigation",
+      "family": "navigation",
+      "name": "Primary navigation",
+      "level": "screen",
+      "definition": "The persistent structure that reaches play, puzzles, people and profile.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "global-search",
+      "family": "navigation",
+      "name": "Search",
+      "level": "capability",
+      "definition": "One place to find games, people or content by typing.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 2
+    },
+    {
+      "id": "resume-prompt",
+      "family": "navigation",
+      "name": "Return to unfinished play",
+      "level": "capability",
+      "definition": "Unfinished games are offered back to the player from the main screens.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "game-catalog",
+      "family": "discovery",
+      "name": "Game catalog",
+      "level": "screen",
+      "definition": "Browsing the games on offer with enough information to choose one.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "game-setup-options",
+      "family": "discovery",
+      "name": "Configurable game setup",
+      "level": "screen",
+      "definition": "Choosing opponent, time, side and rules before starting.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "setup-presets",
+      "family": "discovery",
+      "name": "One-press presets",
+      "level": "interaction",
+      "definition": "Common setups start in one press, and the last choice is remembered.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "computer-opponent",
+      "family": "solo",
+      "name": "Computer opponent",
+      "level": "capability",
+      "definition": "A full game can be played against software.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "computer-difficulty",
+      "family": "solo",
+      "name": "Graded computer difficulty",
+      "level": "capability",
+      "definition": "The computer opponent can be set across a useful range of strengths.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "computer-personalities",
+      "family": "solo",
+      "name": "Computer characters",
+      "level": "capability",
+      "definition": "Computer opponents have distinct names, faces, styles or dialogue.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "high",
+      "weight": 2
+    },
+    {
+      "id": "pass-and-play",
+      "family": "solo",
+      "name": "Two people on one device",
+      "level": "capability",
+      "definition": "Two or more people share one screen for a complete game.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "move-help-in-play",
+      "family": "solo",
+      "name": "Hints and take-back",
+      "level": "capability",
+      "definition": "Casual games allow a hint or undoing a move.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "invite-by-link",
+      "family": "multiplayer",
+      "name": "Invite by link",
+      "level": "capability",
+      "definition": "A shared link puts another person into the same game.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "invite-without-account",
+      "family": "multiplayer",
+      "name": "Guests can accept an invitation",
+      "level": "capability",
+      "definition": "The invited person plays without creating an account or installing anything.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "private-game",
+      "family": "multiplayer",
+      "name": "Private game",
+      "level": "capability",
+      "definition": "A game only invited people can find or enter.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "public-open-games",
+      "family": "multiplayer",
+      "name": "Open games to join",
+      "level": "capability",
+      "definition": "A visible list of games waiting for a player.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "correspondence-play",
+      "family": "multiplayer",
+      "name": "Play over days",
+      "level": "capability",
+      "definition": "Turns can take hours or days, with reminders.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts"
+      ],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "rematch",
+      "family": "multiplayer",
+      "name": "Rematch",
+      "level": "capability",
+      "definition": "The same players start another game from the result.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "draw-resign-abort",
+      "family": "multiplayer",
+      "name": "Ending early",
+      "level": "capability",
+      "definition": "Clear ways to resign, offer a draw or abandon a game with no moves.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "disconnect-handling",
+      "family": "multiplayer",
+      "name": "Absent opponent handling",
+      "level": "capability",
+      "definition": "The product shows and fairly resolves an opponent leaving mid-game.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "quick-pairing",
+      "family": "matchmaking",
+      "name": "Quick pairing",
+      "level": "capability",
+      "definition": "One action pairs the player with a stranger.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "skill-based-pairing",
+      "family": "matchmaking",
+      "name": "Pairing by skill",
+      "level": "capability",
+      "definition": "Pairing prefers opponents of similar strength.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "waiting-experience",
+      "family": "matchmaking",
+      "name": "Waiting for an opponent",
+      "level": "screen",
+      "definition": "What the player sees and can do while searching.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "low-population-fallback",
+      "family": "matchmaking",
+      "name": "Fallback when nobody is there",
+      "level": "capability",
+      "definition": "A useful alternative appears when no opponent is available.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "friends-list",
+      "family": "social",
+      "name": "Friends list",
+      "level": "capability",
+      "definition": "Players keep a list of people they know.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "player-profile",
+      "family": "social",
+      "name": "Player profile",
+      "level": "screen",
+      "definition": "A page describing a player, their results and activity.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "clubs-or-groups",
+      "family": "social",
+      "name": "Clubs and groups",
+      "level": "capability",
+      "definition": "Lasting groups of players with shared activity.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 2
+    },
+    {
+      "id": "activity-feed",
+      "family": "social",
+      "name": "Friend activity",
+      "level": "capability",
+      "definition": "Players see what friends are playing or have achieved.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 2
+    },
+    {
+      "id": "safety-controls",
+      "family": "social",
+      "name": "Block, report and moderation",
+      "level": "capability",
+      "definition": "Players can block or report people, and conduct is moderated.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "shared-room",
+      "family": "spaces",
+      "name": "Shared room",
+      "level": "capability",
+      "definition": "People gather in one place and play several games without inviting again.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 5
+    },
+    {
+      "id": "room-presence",
+      "family": "spaces",
+      "name": "Presence",
+      "level": "capability",
+      "definition": "It is visible who is here, away, or looking at the game now.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "voice-or-video",
+      "family": "spaces",
+      "name": "Voice or video",
+      "level": "capability",
+      "definition": "People can talk or see each other during play.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 2
+    },
+    {
+      "id": "live-spectating",
+      "family": "spectating",
+      "name": "Watch live",
+      "level": "capability",
+      "definition": "Anyone permitted can follow a game in progress.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "replay-viewer",
+      "family": "spectating",
+      "name": "Replay a finished game",
+      "level": "capability",
+      "definition": "A finished game can be stepped through move by move.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "shareable-result",
+      "family": "spectating",
+      "name": "Share a result",
+      "level": "capability",
+      "definition": "A finished game or puzzle has a link, image or text made for sharing.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "skill-rating",
+      "family": "ranking",
+      "name": "Skill rating",
+      "level": "capability",
+      "definition": "A number that tracks playing strength per game.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "leaderboards",
+      "family": "ranking",
+      "name": "Leaderboards",
+      "level": "capability",
+      "definition": "Rankings of players, overall or among friends.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "unrated-choice",
+      "family": "ranking",
+      "name": "Casual or rated choice",
+      "level": "capability",
+      "definition": "The player decides whether a game affects their rating.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "scheduled-tournaments",
+      "family": "tournaments",
+      "name": "Scheduled tournaments",
+      "level": "capability",
+      "definition": "Organised events with a start time and standings.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "player-made-tournaments",
+      "family": "tournaments",
+      "name": "Player-made tournaments",
+      "level": "capability",
+      "definition": "Any player can run an event for a group.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts",
+        "pong",
+        "light-cycles"
+      ],
+      "volatility": "medium",
+      "weight": 2
+    },
+    {
+      "id": "game-history",
+      "family": "history",
+      "name": "Game history",
+      "level": "capability",
+      "definition": "A list of finished games that can be opened again.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "personal-statistics",
+      "family": "history",
+      "name": "Personal statistics",
+      "level": "capability",
+      "definition": "Trends and breakdowns of a player's own results.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "rules-teaching",
+      "family": "learning",
+      "name": "Teaching the rules",
+      "level": "capability",
+      "definition": "Rules are taught interactively or beside the board.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "structured-lessons",
+      "family": "learning",
+      "name": "Lessons",
+      "level": "capability",
+      "definition": "A course or curriculum that builds skill in steps.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "game-analysis",
+      "family": "learning",
+      "name": "Computer analysis",
+      "level": "capability",
+      "definition": "Software evaluates a finished game and marks mistakes.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts"
+      ],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "plain-language-review",
+      "family": "learning",
+      "name": "Explained review",
+      "level": "capability",
+      "definition": "Review explains key moments in words a beginner understands.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts"
+      ],
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "in-game-assistant",
+      "family": "learning",
+      "name": "Guide during play",
+      "level": "capability",
+      "definition": "A character or assistant explains, warns or suggests during a game.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "puzzle-library",
+      "family": "puzzles",
+      "name": "Puzzle library",
+      "level": "capability",
+      "definition": "A large, graded and replayable set of puzzles.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "puzzle-adaptive-difficulty",
+      "family": "puzzles",
+      "name": "Adaptive puzzle difficulty",
+      "level": "capability",
+      "definition": "The next puzzle follows the solver's strength.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "puzzle-modes",
+      "family": "puzzles",
+      "name": "Timed and streak modes",
+      "level": "capability",
+      "definition": "Extra puzzle formats such as rush, streak or races.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "daily-puzzle",
+      "family": "puzzles",
+      "name": "Daily puzzle",
+      "level": "capability",
+      "definition": "One shared puzzle or challenge for everyone each day.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "puzzle-hints",
+      "family": "puzzles",
+      "name": "Hints and solutions",
+      "level": "capability",
+      "definition": "Graded help that leaves the solver something to do.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "puzzle-completion-feedback",
+      "family": "puzzles",
+      "name": "Completion feedback",
+      "level": "screen",
+      "definition": "What the solver sees and can do on finishing.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "puzzle-creation",
+      "family": "puzzles",
+      "name": "Make and share puzzles",
+      "level": "capability",
+      "definition": "Players build puzzles and publish or send them.",
+      "games": ["chess", "numberlink", "sokoban", "quoridor"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "streaks",
+      "family": "progression",
+      "name": "Streaks",
+      "level": "capability",
+      "definition": "Consecutive days or wins are counted and shown.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "achievements",
+      "family": "progression",
+      "name": "Achievements and levels",
+      "level": "capability",
+      "definition": "Badges, levels, trophies or paths that mark progress.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 2
+    },
+    {
+      "id": "board-appearance",
+      "family": "customization",
+      "name": "Board and piece appearance",
+      "level": "capability",
+      "definition": "Themes for boards, pieces, tiles or backgrounds.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "sound-and-haptics",
+      "family": "customization",
+      "name": "Sound and vibration",
+      "level": "interaction",
+      "definition": "Useful audio or touch feedback, with controls.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "dark-appearance",
+      "family": "customization",
+      "name": "Dark appearance",
+      "level": "capability",
+      "definition": "A dark colour scheme, preferably following the system.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "language-support",
+      "family": "customization",
+      "name": "Languages",
+      "level": "capability",
+      "definition": "The interface is available in several languages.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "in-game-chat",
+      "family": "communication",
+      "name": "Chat and quick messages",
+      "level": "capability",
+      "definition": "Players exchange text, presets or reactions during a game.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "turn-notifications",
+      "family": "communication",
+      "name": "Turn and invite notices",
+      "level": "capability",
+      "definition": "The player is told outside the product when it is their turn or they are invited.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "keyboard-play",
+      "family": "accessibility",
+      "name": "Keyboard play",
+      "level": "interaction",
+      "definition": "A complete game can be played from the keyboard.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "screen-reader-play",
+      "family": "accessibility",
+      "name": "Screen reader play",
+      "level": "capability",
+      "definition": "Board state and moves are exposed to assistive technology.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "colour-independence",
+      "family": "accessibility",
+      "name": "Colour independence",
+      "level": "quality",
+      "definition": "Play never depends on telling two colours apart.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "reduced-motion",
+      "family": "accessibility",
+      "name": "Reduced motion",
+      "level": "quality",
+      "definition": "Animation respects or offers a reduced-motion choice.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "offline-play",
+      "family": "resilience",
+      "name": "Play offline",
+      "level": "capability",
+      "definition": "Useful play continues with no connection.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 4
+    },
+    {
+      "id": "reconnect-recovery",
+      "family": "resilience",
+      "name": "Recovery after interruption",
+      "level": "capability",
+      "definition": "A reload or dropped connection returns to the same game.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "perceived-load-speed",
+      "family": "resilience",
+      "name": "Perceived load speed",
+      "level": "quality",
+      "definition": "How soon the screen is useful after opening.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "error-clarity",
+      "family": "resilience",
+      "name": "Clear errors",
+      "level": "quality",
+      "definition": "Failures say what happened and what to do next.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "phone-layout",
+      "family": "responsive",
+      "name": "Phone layout",
+      "level": "quality",
+      "definition": "Play and navigation fit a phone without zooming or hidden controls.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 5
+    },
+    {
+      "id": "wide-layout",
+      "family": "responsive",
+      "name": "Desktop use of space",
+      "level": "quality",
+      "definition": "Wide screens use the extra space for play context.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "native-app",
+      "family": "responsive",
+      "name": "Installable or native app",
+      "level": "capability",
+      "definition": "A store app or installable web app exists.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "ad-interruption",
+      "family": "monetization",
+      "name": "Advertising load",
+      "level": "quality",
+      "definition": "How much advertising appears and what it interrupts.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "paid-tier",
+      "family": "monetization",
+      "name": "Paid plan",
+      "level": "capability",
+      "definition": "What a subscription or purchase unlocks.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 3
+    },
+    {
+      "id": "paywall-timing",
+      "family": "monetization",
+      "name": "Limits and upsell timing",
+      "level": "quality",
+      "definition": "Where free use stops and how the product asks for money.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "board-direct-manipulation",
+      "family": "board-interaction",
+      "name": "Direct manipulation",
+      "level": "interaction",
+      "definition": "Moves can be made by dragging, tapping or drawing, whichever suits the player.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "legal-move-guidance",
+      "family": "board-interaction",
+      "name": "Legal move guidance",
+      "level": "interaction",
+      "definition": "The board shows what can be done before a move is committed.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "move-confirmation",
+      "family": "board-interaction",
+      "name": "Slip prevention",
+      "level": "interaction",
+      "definition": "Protection from an accidental move, such as confirm, undo or preview.",
+      "games": "all",
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "motion-and-feedback",
+      "family": "board-interaction",
+      "name": "Motion and feedback",
+      "level": "interaction",
+      "definition": "Animation and highlights that explain what just happened.",
+      "games": "all",
+      "volatility": "high",
+      "weight": 4
+    },
+    {
+      "id": "board-annotation",
+      "family": "board-interaction",
+      "name": "Marking the board",
+      "level": "interaction",
+      "definition": "Players can draw arrows or marks while thinking.",
+      "games": ["chess", "quoridor"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "premove-or-queue",
+      "family": "board-interaction",
+      "name": "Moving ahead of the turn",
+      "level": "interaction",
+      "definition": "The next move can be entered before the opponent finishes.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts"
+      ],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "clock-options",
+      "family": "game-rules",
+      "name": "Clock choices",
+      "level": "capability",
+      "definition": "Time controls from very fast to unlimited.",
+      "games": [
+        "chess",
+        "connect-four",
+        "battleship",
+        "quoridor",
+        "word-tiles",
+        "hearts"
+      ],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "rule-variants",
+      "family": "game-rules",
+      "name": "Rule variants",
+      "level": "capability",
+      "definition": "Alternative rules, boards or modes for the same game.",
+      "games": "all",
+      "volatility": "medium",
+      "weight": 3
+    },
+    {
+      "id": "player-counts",
+      "family": "game-rules",
+      "name": "More than two players",
+      "level": "capability",
+      "definition": "The game supports three, four or team play.",
+      "games": ["quoridor", "word-tiles", "hearts", "pong", "light-cycles"],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "chess-opening-explorer",
+      "family": "game-rules",
+      "name": "Opening explorer",
+      "level": "capability",
+      "definition": "Statistics of openings from many games.",
+      "games": ["chess"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "fleet-placement",
+      "family": "game-rules",
+      "name": "Fleet placement",
+      "level": "interaction",
+      "definition": "Placing ships by dragging, rotating or shuffling.",
+      "games": ["battleship"],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "battleship-turn-rules",
+      "family": "game-rules",
+      "name": "Shot rules",
+      "level": "capability",
+      "definition": "Rules such as another shot after a hit, salvos or special weapons.",
+      "games": ["battleship"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "path-drawing-tolerance",
+      "family": "game-rules",
+      "name": "Forgiving path drawing",
+      "level": "interaction",
+      "definition": "Drawing recovers from slips, gaps and crossings without punishing the solver.",
+      "games": ["numberlink"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "sokoban-undo",
+      "family": "game-rules",
+      "name": "Unlimited undo and restart",
+      "level": "interaction",
+      "definition": "Any number of moves can be undone, and a level restarts at once.",
+      "games": ["sokoban"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "sokoban-tap-to-move",
+      "family": "game-rules",
+      "name": "Tap to walk or push",
+      "level": "interaction",
+      "definition": "The player taps a destination or box rather than pressing every step.",
+      "games": ["sokoban"],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "solution-scoring",
+      "family": "game-rules",
+      "name": "Moves and best solution",
+      "level": "capability",
+      "definition": "Solutions are compared by moves, pushes, time or stars.",
+      "games": ["numberlink", "sokoban"],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "wall-placement",
+      "family": "game-rules",
+      "name": "Wall placement",
+      "level": "interaction",
+      "definition": "Placing walls precisely by touch or pointer, with previews and legality.",
+      "games": ["quoridor"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "word-validation",
+      "family": "game-rules",
+      "name": "Word checks and score preview",
+      "level": "interaction",
+      "definition": "The score and validity of a tentative word are visible before playing it.",
+      "games": ["word-tiles"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "dictionary-choice",
+      "family": "game-rules",
+      "name": "Dictionary choice",
+      "level": "capability",
+      "definition": "The word list or language can be chosen.",
+      "games": ["word-tiles"],
+      "volatility": "low",
+      "weight": 3
+    },
+    {
+      "id": "rack-tools",
+      "family": "game-rules",
+      "name": "Rack tools",
+      "level": "interaction",
+      "definition": "Shuffle, recall, exchange and arrange tiles.",
+      "games": ["word-tiles"],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "tile-tracking",
+      "family": "game-rules",
+      "name": "Tile tracking",
+      "level": "capability",
+      "definition": "Unseen tiles or the bag contents can be inspected.",
+      "games": ["word-tiles"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "card-passing",
+      "family": "game-rules",
+      "name": "Card passing and play",
+      "level": "interaction",
+      "definition": "Selecting, passing and playing cards clearly, with illegal cards marked.",
+      "games": ["hearts"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "hearts-rule-options",
+      "family": "game-rules",
+      "name": "Hearts house rules",
+      "level": "capability",
+      "definition": "Options such as shooting the moon, the jack of diamonds or the final score.",
+      "games": ["hearts"],
+      "volatility": "low",
+      "weight": 2
+    },
+    {
+      "id": "trick-visibility",
+      "family": "game-rules",
+      "name": "Trick and score visibility",
+      "level": "screen",
+      "definition": "The last trick, points taken and running score are easy to see.",
+      "games": ["hearts"],
+      "volatility": "low",
+      "weight": 4
+    },
+    {
+      "id": "realtime-responsiveness",
+      "family": "game-rules",
+      "name": "Live responsiveness",
+      "level": "quality",
+      "definition": "Steering feels immediate and stays fair over a network.",
+      "games": ["pong", "light-cycles"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "arcade-controls",
+      "family": "game-rules",
+      "name": "Touch, key and pointer control",
+      "level": "interaction",
+      "definition": "Real-time play suits keyboard, mouse and touch.",
+      "games": ["pong", "light-cycles"],
+      "volatility": "low",
+      "weight": 5
+    },
+    {
+      "id": "arcade-power-ups",
+      "family": "game-rules",
+      "name": "Power-ups and arenas",
+      "level": "capability",
+      "definition": "Optional powers, obstacles or arenas change a round.",
+      "games": ["pong", "light-cycles"],
+      "volatility": "low",
+      "weight": 2
+    }
+  ]
+}

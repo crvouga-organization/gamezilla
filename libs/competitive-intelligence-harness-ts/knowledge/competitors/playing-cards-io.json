@@ -1,0 +1,878 @@
+{
+  "id": "playing-cards-io",
+  "name": "PlayingCards.io",
+  "url": "https://playingcards.io/",
+  "summary": "A virtual tabletop entered with a room code.",
+  "category": "social-play",
+  "games": ["hearts"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 3,
+    "quality": 4,
+    "popularity": 3,
+    "innovation": 4,
+    "reason": "A model for persistent shared rooms without accounts."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A game page to a shareable room takes one press, with code, link, QR and copy on the first screen.",
+    "Live pointers and a private hand strip make a shared table understandable without setup.",
+    "Room state, including a private hand, survives reload."
+  ],
+  "weaknesses": [
+    "No rules enforcement, turn indication or automatic scoring.",
+    "Phone screens get a shrunken desktop table.",
+    "No undo control was found and no chat is offered."
+  ],
+  "evidence": [
+    {
+      "id": "playing-cards-io.doc.overview",
+      "title": "Quick start guide",
+      "description": "The quick start guide says rooms are joined by a shared room code and that the product has no chat of its own, so players use a separate call.",
+      "url": "https://playingcards.io/docs/overview",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "researcher",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.phone-join.splash",
+      "title": "Phone entry card",
+      "description": "The phone entry card shows the room code, QR and copy buttons with enter and spectate.",
+      "url": "https://playingcards.io/5mhjes",
+      "capturedAt": "2026-12-22T00:29:35Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "room",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "phone-join.splash",
+      "landmarks": [
+        "Enter",
+        "Spectate",
+        "heading: And we're back!",
+        "heading: Edit Mode -"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "911994e968029e09132732f1d0411be743f8971d02009926ef6310d38bcbc8ae",
+        "dhash": "0076292c5224000c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.phone-join.table",
+      "title": "Table on a phone",
+      "description": "The whole table is scaled to the narrow width, leaving large empty bands above and below and cards and score buttons only a few millimetres wide, with the menu moved to a bottom bar.",
+      "url": "https://playingcards.io/5mhjes",
+      "capturedAt": "2026-12-22T00:29:40Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "phone-join.table",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "735e9260414302e14b3a785bcbe69704cb7805e523fa7c7618fb5f97be6c3bc3",
+        "dhash": "0000a40a08c40000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.after-reload",
+      "title": "Hand after reloading",
+      "description": "After a reload and pressing enter again, the same face-up card is still in the hand strip and the table is unchanged.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:47Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.after-reload",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "2291bf686b800479d41e3fc761853f31a1ed05cc39badffd82de01b365eaa670",
+        "dhash": "88ca9595c8c8c8d0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.cursor",
+      "title": "Other player's pointer",
+      "description": "Just after the other person drags on the table, their pointer is still visible here as a small coloured ring that fades.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:20Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.cursor",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "e8642d6b8d81454339176ba9cfc616e8d7a21a3c45fe94e97057aed5d0247c5a",
+        "dhash": "88ca95958c888c8c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.dealt",
+      "title": "Dealt table",
+      "description": "One press of the deal button puts thirteen face-down cards on each of four seats and the counts show beside every pile; the bottom strip is a private hand.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:19Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.dealt",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "22ba055060bdf921ca3ae121f3ad91a354e7ac1da6d47518ae87e9d8e9185fff",
+        "dhash": "88ca959588888c8c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.game-page",
+      "title": "Game page before starting",
+      "description": "The game page shows a preview of the table, player count, play time and complexity, and one start game button with no sign-in.",
+      "url": "https://playingcards.io/game/hearts",
+      "capturedAt": "2026-12-22T00:29:52Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "game-home",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.game-page",
+      "landmarks": [
+        "Games",
+        "Help",
+        "Home",
+        "Import",
+        "New Custom Room",
+        "Premium",
+        "Start Game",
+        "Updates",
+        "Your AccountLog In / Sign Up",
+        "heading: Hearts",
+        "heading: How to Play Hearts",
+        "heading: Playing the Game",
+        "heading: Scoring",
+        "heading: Set-up",
+        "heading: Winning"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "d82779db44e71c0d76871a9d5930c848791ef000a4f71c9bc31b1fd385c7cc49",
+        "dhash": "3b92d093d2d2f2f2"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.landing",
+      "title": "Landing with room code box",
+      "description": "The landing page puts a room code field and join button in the top bar, explains the create-and-share steps in prose and lists featured games.",
+      "url": "https://playingcards.io/",
+      "capturedAt": "2026-12-22T00:29:46Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "landing",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.landing",
+      "landmarks": [
+        "Games",
+        "Help",
+        "Home",
+        "Import",
+        "Join",
+        "New Custom Room",
+        "Premium",
+        "Updates",
+        "Your AccountLog In / Sign Up",
+        "heading: Bring your own chat",
+        "heading: Create your room",
+        "heading: Featured Games",
+        "heading: Feedback / Contact",
+        "heading: Follow For Updates",
+        "heading: Game Night is Online!",
+        "heading: Ultra Customizable",
+        "heading: Virtual tabletop"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "fb48cb1b6bbcd2e5692dd7b660e17df2d554e9ca1666e038888eba837a26c553",
+        "dhash": "392b71232b324a70"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.menu",
+      "title": "Room menu",
+      "description": "The room menu keeps the code and QR at the top, with rename, copy, delete, import and export, share and help entries; no undo entry is listed.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:36Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "menu",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.menu",
+      "landmarks": [
+        "heading: And we're back!",
+        "heading: Edit Mode -",
+        "heading: Hearts"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "2aac59bc26e482363f3dd999744b3860cea692f2a3ed9fa47d38899c49d1bf53",
+        "dhash": "8c88959598888c1c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.participants",
+      "title": "Participants panel",
+      "description": "The participants panel lists each person with a menu, offers host controls for hands, editing and locking, and an invite players button.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:32Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "social",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.participants",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "8694c6a523d294b232c46e6ce9b96ae0b269b1ef78eef30104e11c51cb8a6d91",
+        "dhash": "88ca9595e8c88c8c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.private-hand",
+      "title": "Card in own hand",
+      "description": "A card dragged into the bottom strip and tapped turns face up for its holder only, while the source pile count drops from thirteen.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "friend",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.private-hand",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0817760056caa486233210c24fe47f95e716f6af9cb94300c9c39baba3917fff",
+        "dhash": "88ca9595c8c8c8d0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.shared-view",
+      "title": "The same moment on the other screen",
+      "description": "The other screen shows the lower pile count and the discarded card face down, and the other player's hand strip stays empty here.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:30:28Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "board",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.shared-view",
+      "landmarks": ["heading: And we're back!", "heading: Edit Mode -"],
+      "image": {
+        "storage": "withheld",
+        "sha256": "eacf7817288f68dc5c892f6e1e32eaa7872d114385d25ee3be556e4ae4a86841",
+        "dhash": "88ca9595c8c88c8c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.room-two-players.splash",
+      "title": "Room entry card with code",
+      "description": "A new room opens behind a card with its short code, QR and copy buttons, an arrow telling the host to share the code, enter and spectate choices and a rotating tip.",
+      "url": "https://playingcards.io/8dzycu",
+      "capturedAt": "2026-12-22T00:29:58Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "host",
+      "screen": "room",
+      "game": "hearts",
+      "method": "browser-automation",
+      "manifestStep": "room-two-players.splash",
+      "landmarks": [
+        "Enter",
+        "Spectate",
+        "heading: And we're back!",
+        "heading: Edit Mode -"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "1fd550590d072cc5027e614e9008d9aa9209dca9f2f1c47db9d974292590e15e",
+        "dhash": "8c8e8e8e8e8080c0"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "playing-cards-io.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A visitor opens a game page, presses Start Game and gets a live room with no account, name or setup question.",
+      "quality": {
+        "rating": 5,
+        "reason": "One button from the game page to a shareable table, with sign-in left as an optional top-bar link."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.game-page",
+        "playing-cards-io.room-two-players.splash"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.time-to-first-move",
+      "feature": "time-to-first-move",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Start Game, then Enter on the room card, then Deal: three presses to thirteen cards on every seat. The Enter button shows a clock and stays inactive for a moment while the room loads.",
+      "quality": {
+        "rating": 4,
+        "reason": "Very short, with a brief forced wait on the entry card."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.game-page",
+        "playing-cards-io.room-two-players.splash",
+        "playing-cards-io.room-two-players.dealt"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.invite-by-link.hearts",
+      "feature": "invite-by-link",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Every room has a short six-character code that is also its address. The entry card shows the code with copy and QR buttons and a hand-drawn arrow telling the host to share it; the home page has a code box and Join button.",
+      "quality": {
+        "rating": 5,
+        "reason": "Link, code, QR and copy are all on the first screen the host sees, so inviting needs no hunting."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.splash",
+        "playing-cards-io.room-two-players.landing"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.invite-without-account.hearts",
+      "feature": "invite-without-account",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A second browser opened the room address, pressed Enter and was at the table, with no name or account asked. Participants appear unnamed.",
+      "quality": {
+        "rating": 4,
+        "reason": "Frictionless, but everyone appears only as Participant."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.splash",
+        "playing-cards-io.room-two-players.participants"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.private-game.hearts",
+      "feature": "private-game",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Rooms are reachable only by code. A host panel offers an edit control and a lock control for the room.",
+      "quality": {
+        "rating": 3,
+        "reason": "Obscurity by code is adequate; lock behaviour was not tried."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.participants",
+        "playing-cards-io.room-two-players.splash"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.shared-room",
+      "feature": "shared-room",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The room keeps its table state and code, and the room menu can rename, copy, delete, export and import it.",
+      "quality": {
+        "rating": 4,
+        "reason": "A durable room that keeps its layout works well as a standing meeting place for a group."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.menu",
+        "playing-cards-io.room-two-players.splash"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "The expiry period was read from page text during the session and was not tested.",
+        "A room expiry notice was noted during a visit and is not captured."
+      ],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.room-presence",
+      "feature": "room-presence",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A participants panel lists each connected person with a menu and offers Invite Players. During play the other person's pointer is mirrored on the table as a coloured marker that fades after release.",
+      "quality": {
+        "rating": 4,
+        "reason": "Live pointers make the table feel occupied without chat, though the list has no names."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.participants",
+        "playing-cards-io.room-two-players.cursor"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.live-spectating.hearts",
+      "feature": "live-spectating",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The entry card offers Spectate beside Enter, so someone with the code can watch instead of taking part.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["playing-cards-io.room-two-players.splash"],
+      "observedAt": "2026-12-22",
+      "limitations": ["The spectator view itself was not opened."],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.reconnect-recovery",
+      "feature": "reconnect-recovery",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "After a reload the entry card appears again; pressing Enter returned the same table with the previously drawn card still face up in that person's private hand.",
+      "quality": {
+        "rating": 4,
+        "reason": "Nothing is lost, including the private hand; the only cost is pressing Enter again."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.private-hand",
+        "playing-cards-io.room-two-players.after-reload"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["Tested with one reload in the same browser."],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.board-direct-manipulation.hearts",
+      "feature": "board-direct-manipulation",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Cards are dragged freely between piles, seats, the discard area and a private hand strip, and clicked to flip. A Deal button fills four seats with thirteen cards and pile badges show counts.",
+      "quality": {
+        "rating": 4,
+        "reason": "Feels like a physical table and counts stay readable; nothing stops an illegal move."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.dealt",
+        "playing-cards-io.room-two-players.private-hand",
+        "playing-cards-io.room-two-players.shared-view"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.card-passing.hearts",
+      "feature": "card-passing",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Passing and playing are manual drags; no legal-card marking, turn enforcement or trick resolution appears, and the product says enforcing rules is up to the players.",
+      "quality": {
+        "rating": 2,
+        "reason": "A new Hearts player gets no help; the group must already know the game."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.private-hand",
+        "playing-cards-io.room-two-players.shared-view"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.trick-visibility.hearts",
+      "feature": "trick-visibility",
+      "game": "hearts",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Each seat has manual plus and minus counters for tricks and points beside its pile.",
+      "quality": {
+        "rating": 2,
+        "reason": "Scores exist only if someone remembers to press them."
+      },
+      "verification": "verified",
+      "evidence": ["playing-cards-io.room-two-players.dealt"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.move-help-in-play.hearts",
+      "feature": "move-help-in-play",
+      "game": "hearts",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "No undo control was found in the room menu, toolbar or participants panel; mistakes are corrected by dragging cards back.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": [
+        "playing-cards-io.room-two-players.menu",
+        "playing-cards-io.room-two-players.dealt"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Keyboard shortcuts and the edit toolbox were not exhaustively checked."
+      ],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.onboarding-guidance",
+      "feature": "onboarding-guidance",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The hand strip carries an inline hint (click to flip, drag to move, visible only to you), the entry card states the interaction model in two lines with a rotating tip, and the game page lists written rules.",
+      "quality": {
+        "rating": 4,
+        "reason": "Guidance sits exactly where the action happens and disappears when the strip is used."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.dealt",
+        "playing-cards-io.room-two-players.splash",
+        "playing-cards-io.room-two-players.game-page"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On a 390 pixel wide screen the whole desktop table is scaled down, leaving large empty bands above and below and cards and score buttons a few millimetres wide; the menu moves to a bottom bar.",
+      "quality": {
+        "rating": 2,
+        "reason": "Joining works but dragging individual cards on the shrunken table is very hard."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.phone-join.table",
+        "playing-cards-io.phone-join.splash"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.game-setup-options",
+      "feature": "game-setup-options",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The game page shows player count, play time, complexity and language above a single Start Game button; there is nothing to configure before the room exists.",
+      "quality": {
+        "rating": 4,
+        "reason": "Sensible defaults first, customisation later inside the room."
+      },
+      "verification": "verified",
+      "evidence": ["playing-cards-io.room-two-players.game-page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.primary-navigation",
+      "feature": "primary-navigation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The site's top bar holds Home, Games, Help, Updates, Premium and sign-in; inside a room it collapses to a four-icon rail.",
+      "quality": {
+        "rating": 3,
+        "reason": "Clear enough, though the rail icons have no visible labels."
+      },
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.landing",
+        "playing-cards-io.room-two-players.dealt"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "playing-cards-io.in-game-chat",
+      "feature": "in-game-chat",
+      "game": null,
+      "kind": "claim",
+      "availability": "not-offered",
+      "statement": "The product's quick start guide states that it has no chat; groups are told to use a separate call or video tool.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["playing-cards-io.doc.overview"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "playing-cards-io.flow.two-player-room",
+      "journey": "play-friend-by-link",
+      "title": "Open a Hearts table and bring a second person in",
+      "objective": "Start a private card table and move cards with another person.",
+      "game": "hearts",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "room-presence",
+        "board-direct-manipulation",
+        "reconnect-recovery"
+      ],
+      "preconditions": [],
+      "entryPoints": [
+        "Game page Start Game button, or the room code box on the home page."
+      ],
+      "steps": [
+        {
+          "actor": "host",
+          "action": "Open the Hearts page and press Start Game",
+          "result": "Room with a code card, QR, copy, Enter and Spectate",
+          "evidence": [
+            "playing-cards-io.room-two-players.game-page",
+            "playing-cards-io.room-two-players.splash"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Open the room address and press Enter",
+          "result": "Both are listed in the participants panel",
+          "evidence": ["playing-cards-io.room-two-players.participants"]
+        },
+        {
+          "actor": "host",
+          "action": "Press Deal",
+          "result": "Thirteen cards on four seats",
+          "evidence": ["playing-cards-io.room-two-players.dealt"]
+        },
+        {
+          "actor": "friend",
+          "action": "Drag a card into the hand strip and flip it, and another to discard",
+          "result": "Face only visible to its holder, counts update on both screens",
+          "evidence": [
+            "playing-cards-io.room-two-players.private-hand",
+            "playing-cards-io.room-two-players.shared-view",
+            "playing-cards-io.room-two-players.cursor"
+          ]
+        },
+        {
+          "actor": "friend",
+          "action": "Reload and press Enter",
+          "result": "Hand and table unchanged",
+          "evidence": ["playing-cards-io.room-two-players.after-reload"]
+        }
+      ],
+      "branches": ["Spectate instead of Enter."],
+      "completion": "Two people share a live table and state survives a reload.",
+      "recovery": ["Reload keeps the private hand."],
+      "strengths": [
+        "No account or name needed by either person.",
+        "Private hand area works without any permission setup."
+      ],
+      "friction": [
+        "No turn order, legality or scoring help.",
+        "No chat, so a separate call is needed."
+      ],
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.room-two-players.game-page",
+        "playing-cards-io.room-two-players.splash",
+        "playing-cards-io.room-two-players.participants",
+        "playing-cards-io.room-two-players.dealt",
+        "playing-cards-io.room-two-players.private-hand",
+        "playing-cards-io.room-two-players.shared-view",
+        "playing-cards-io.room-two-players.cursor",
+        "playing-cards-io.room-two-players.after-reload"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    },
+    {
+      "id": "playing-cards-io.flow.phone-join",
+      "journey": "first-game-as-guest",
+      "title": "Join a table from a phone",
+      "objective": "See what a phone guest gets.",
+      "game": "hearts",
+      "features": ["phone-layout", "invite-without-account"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Open the room address on a phone",
+          "result": "Entry card with code, QR and Enter",
+          "evidence": ["playing-cards-io.phone-join.splash"]
+        },
+        {
+          "actor": "guest",
+          "action": "Press Enter",
+          "result": "Full table scaled to the narrow screen",
+          "evidence": ["playing-cards-io.phone-join.table"]
+        }
+      ],
+      "branches": [],
+      "completion": "The guest is seated but the table is too small to handle comfortably.",
+      "recovery": [],
+      "strengths": [],
+      "friction": ["Desktop layout is shrunk rather than rearranged."],
+      "verification": "verified",
+      "evidence": [
+        "playing-cards-io.phone-join.splash",
+        "playing-cards-io.phone-join.table"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "playing-cards-io.gap.deeper",
+      "subject": "Host lock and hand controls, spectator view, room editor and premium tier were not tried",
+      "reason": "not-yet-explored",
+      "detail": "Only the default Hearts room was used with two anonymous participants.",
+      "features": ["safety-controls", "paid-tier", "rule-variants"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

@@ -1,0 +1,2884 @@
+{
+  "competitor": "ours",
+  "mask": ["[data-component=\"AppLogo\"]", "text=/ servers$/"],
+  "journeys": [
+    {
+      "id": "first-visit-desktop",
+      "title": "First visit on a computer",
+      "game": null,
+      "features": [
+        "guest-play",
+        "time-to-first-move",
+        "primary-navigation",
+        "game-catalog",
+        "onboarding-guidance"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "wait-for",
+          "text": "No spaces yet"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Front page for a new visitor",
+          "screen": "landing",
+          "describes": "The first screen is an empty list titled Spaces with a New space button. It shows no game, no picture of play and no explanation of what a space is beyond one sentence."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Game picker inside a new space",
+          "screen": "catalog",
+          "describes": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles. The last row of labels is cut off at 800 pixels of height. Settings, people, activity, minimize and stop sit above it."
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Chess\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "game-menu",
+          "title": "Chess mode menu",
+          "screen": "game-home",
+          "describes": "Pressing a game tile opens a list of nine equal rows, with rated matchmaking first and computer play third. How to play is eighth and Settings falls below the fold."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "bot-setup",
+          "title": "Chess setup against the computer",
+          "screen": "game-setup",
+          "describes": "Setup for computer play offers three strengths with one-word labels, a settings row reading Untimed and a Start game button. No choice of side is visible, only that the computer has black."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "first-board",
+          "title": "First chess board",
+          "screen": "board",
+          "describes": "The board fills the left side at full height. The side panel holds a greeting, a turn pill, an empty move list, Hint, Flip board and Resign. The panel title is written as chess in lower case while the header says Chess."
+        }
+      ]
+    },
+    {
+      "id": "chess-computer-desktop",
+      "title": "Chess against the computer",
+      "game": "chess",
+      "features": [
+        "computer-opponent",
+        "move-help-in-play",
+        "legal-move-guidance",
+        "draw-resign-abort",
+        "reconnect-recovery",
+        "plain-language-review",
+        "game-analysis",
+        "rematch",
+        "shareable-result"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Vs bots\") >> nth=0"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"e2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "capture",
+          "id": "selected-piece",
+          "title": "Selected pawn with legal squares",
+          "screen": "board",
+          "describes": "After one press the pawn is framed and its two legal squares carry dots."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"e4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"g1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"f3\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"d2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"d4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Chess after three moves each",
+          "screen": "board",
+          "describes": "After three moves each the last move is tinted on the board. The move list has shrunk to one clipped row because the players, hint and action rows take the space. Moves are numbered by half-move, so the reply on move three is listed as six."
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"play-bots-hint\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "first-hint",
+          "title": "First hint press",
+          "screen": "board",
+          "describes": "The first press of Hint only changes the speech bubble to a vague line about looking around this spot. No square or piece is marked, so there is no spot to look at."
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"play-bots-hint\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "second-hint",
+          "title": "Second hint press",
+          "screen": "board",
+          "describes": "The second press of Hint names a piece in words and still marks nothing on the board."
+        },
+        {
+          "do": "remember",
+          "as": "game",
+          "from": "url"
+        },
+        {
+          "do": "goto",
+          "url": "{game}"
+        },
+        {
+          "do": "wait-for",
+          "selector": "[data-square=\"e2\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "after-reload",
+          "title": "Same game after a page reload",
+          "screen": "board",
+          "describes": "Reloading the page mid-game brings back the same position, turn, material count and side panel without any prompt."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Resign"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "resign-confirm",
+          "title": "Resign confirmation",
+          "screen": "board",
+          "describes": "Resigning asks for confirmation, states that the game will be lost and offers Keep playing beside a red button."
+        },
+        {
+          "do": "click",
+          "selector": "[role=\"dialog\"] button:has-text(\"Resign game\")"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "resign-done",
+          "title": "Acknowledgement after resigning",
+          "screen": "result",
+          "describes": "Confirming a resignation shows a second dialog still titled Resign game, with a green tick and the words Game finished. The panel behind it gives advice about escaping check although the king was never in check."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Done"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "result",
+          "title": "Result of a lost game",
+          "screen": "result",
+          "describes": "After Done, a third dialog states the loss, the reason and the score, with Rematch, New game, Review and History."
+        },
+        {
+          "do": "click",
+          "selector": "[role=\"dialog\"] button:has-text(\"Review\")"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "review-report",
+          "title": "Game review report",
+          "screen": "review",
+          "describes": "The review report shows an advantage chart, estimated accuracy for both sides, average pawns lost per move and counts of graded moves that jump to the matching move."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start review"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "review-arrow-keys",
+          "title": "Review after three arrow-key presses",
+          "screen": "review",
+          "describes": "Three presses of the right arrow key after starting the review leave it on the first move, because nothing on the page has keyboard focus."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[role=\"application\"]",
+          "at": {
+            "x": 0.8,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "tap-at",
+          "selector": "[role=\"application\"]",
+          "at": {
+            "x": 0.8,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "capture",
+          "id": "review-step",
+          "title": "Stepping through the review",
+          "screen": "review",
+          "describes": "Two presses on the right half of the board advance the review to the third half-move, with a grade, an opening name and an advantage label in the speech bubble."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Back to the result"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Rematch"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "rematch-setup",
+          "title": "After pressing rematch against the computer",
+          "screen": "game-setup",
+          "describes": "Rematch against the computer returns to the setup page with sides swapped and needs a second press on Start game."
+        }
+      ]
+    },
+    {
+      "id": "connect-four-computer-desktop",
+      "title": "Connect Four against the computer",
+      "game": "connect-four",
+      "features": [
+        "computer-opponent",
+        "move-help-in-play",
+        "rule-variants",
+        "computer-difficulty"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Vs bots\") >> nth=1"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Connect Four setup",
+          "screen": "game-setup",
+          "describes": "Connect Four setup offers classic and pop-out rules, three strengths and a settings row for clock, board size and series length. The start button is wider than the cards above it."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"play-bots-hint\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 4500
+        },
+        {
+          "do": "capture",
+          "id": "hint-empty-board",
+          "title": "Hint pressed on an empty board",
+          "screen": "board",
+          "describes": "Hint on an empty board answers that this is a nudge in the right direction, but no column is marked and no direction is given."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 3\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Connect Four after three drops each",
+          "screen": "board",
+          "describes": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land, discs differ by shape as well as colour, and the speech bubble explains why the last reply was good."
+        }
+      ]
+    },
+    {
+      "id": "battleship-computer-desktop",
+      "title": "Battleship against the computer",
+      "game": "battleship",
+      "features": [
+        "fleet-placement",
+        "battleship-turn-rules",
+        "move-help-in-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Battleship\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Battleship setup",
+          "screen": "game-setup",
+          "describes": "Setup offers four named fleets with their board size and ship lengths, plus a custom fleet, three strengths and a settings row whose summary ends in an unexplained Off."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "placement-empty",
+          "title": "Empty fleet placement board",
+          "screen": "board",
+          "describes": "Placement shows an empty grid, five ships to choose from, rotate, undo and clear, and a random option. The status line says the private setup is incomplete, which is system language."
+        },
+        {
+          "do": "tap-at",
+          "selector": "button[aria-label^=\"C3:\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Random setup"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "placement-random",
+          "title": "Fleet placed at random",
+          "screen": "board",
+          "describes": "Random setup fills the grid in one press and unlocks a separate Choose this setup button. Ships can still be rotated, dragged or cleared."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Choose this setup"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-target-d4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-target-g7\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-target-e5\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "firing",
+          "title": "Battleship after several shots",
+          "screen": "board",
+          "describes": "Both grids are visible side by side with hits, misses and the newest shot marked, ships still afloat below, and an optional likely-spots overlay. The move list is again one row high."
+        }
+      ]
+    },
+    {
+      "id": "quoridor-computer-desktop",
+      "title": "Quoridor against the computer",
+      "game": "quoridor",
+      "features": [
+        "wall-placement",
+        "move-confirmation",
+        "move-help-in-play",
+        "legal-move-guidance"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Quoridor\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Quoridor setup",
+          "screen": "game-setup",
+          "describes": "Setup offers three modes, three board sizes and three strengths before the start button, all on one screen."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-action-e2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Place wall"
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Quoridor board\"]",
+          "at": {
+            "x": 0.4444444444444444,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "wall-preview",
+          "title": "Wall preview before confirming",
+          "screen": "board",
+          "describes": "After choosing Place wall and pressing a gap, a dashed wall is previewed with Rotate, Cancel and a second Place wall button to commit it."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Place wall"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "wall-placed",
+          "title": "After the wall is placed",
+          "screen": "board",
+          "describes": "The committed wall turns solid, the wall count drops to nine and the speech bubble judges it as a wall that did not lengthen the route. The verdict text is cut off."
+        }
+      ]
+    },
+    {
+      "id": "word-tiles-computer-desktop",
+      "title": "Word Tiles against the computer",
+      "game": "word-tiles",
+      "features": [
+        "word-validation",
+        "rack-tools",
+        "dictionary-choice",
+        "move-help-in-play"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Word Tiles\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Word Tiles setup",
+          "screen": "game-setup",
+          "describes": "Setup offers two to four players, four board layouts, three strengths and a settings row that names the word list by its technical name, ENABLE2K."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "before-hint",
+          "title": "Word Tiles before pressing Hint",
+          "screen": "board",
+          "describes": "The opening position with a seven-tile rack, a greeting in the speech bubble and an enabled Hint button."
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"play-bots-hint\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 12000
+        },
+        {
+          "do": "capture",
+          "id": "hint",
+          "title": "Twelve seconds after pressing Hint",
+          "screen": "board",
+          "describes": "Twelve seconds after pressing Hint the screen is identical: no word, tile, square or message appears and the button still looks available."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label=\"Your rack\"] >> button >> nth=0",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-cell-h8\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 400
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label=\"Your rack\"] >> button >> nth=1",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-cell-i8\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "live-check",
+          "title": "Two tentative tiles checked before playing",
+          "screen": "board",
+          "describes": "Two tentative tiles are checked before the word is played. The line under the board says the letters are not in the word list, Play word stays disabled and the rack shows where the tiles came from."
+        }
+      ]
+    },
+    {
+      "id": "hearts-computer-desktop",
+      "title": "Hearts against three computer players",
+      "game": "hearts",
+      "features": [
+        "card-passing",
+        "trick-visibility",
+        "hearts-rule-options",
+        "legal-move-guidance"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Hearts\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Hearts setup",
+          "screen": "game-setup",
+          "describes": "Setup repeats the same strength card for each of three computer players, so the third is below the fold and there is no way to set all three at once."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-card] >> nth=0",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-card] >> nth=1",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-card] >> nth=2",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "do": "capture",
+          "id": "passing",
+          "title": "Three cards chosen to pass",
+          "screen": "board",
+          "describes": "Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face."
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Pass to\")"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "first-trick",
+          "title": "First trick in Hearts",
+          "screen": "board",
+          "describes": "Unplayable cards are dimmed and the line below states why. The hand held no clubs, yet the speech bubble advises playing a high card safely below the eight of clubs."
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-card][aria-disabled=\"false\"] >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-card][aria-disabled=\"false\"] >> nth=0",
+          "at": {
+            "x": 0.3,
+            "y": 0.5
+          },
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 4500
+        },
+        {
+          "do": "capture",
+          "id": "second-trick",
+          "title": "Hearts after the first trick",
+          "screen": "board",
+          "describes": "The table marks who took the trick and its point cost, and a counter shows tricks played. The move list gives cards without saying who played them."
+        }
+      ]
+    },
+    {
+      "id": "pong-computer-desktop",
+      "title": "Pong against the computer",
+      "game": "pong",
+      "features": [
+        "realtime-responsiveness",
+        "arcade-controls",
+        "rule-variants"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Pong\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Pong setup",
+          "screen": "game-setup",
+          "describes": "Setup offers five court types, three strengths and a settings row for the target score."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "capture",
+          "id": "kick-off",
+          "title": "Pong a moment after starting",
+          "screen": "board",
+          "describes": "A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner."
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Pong a few seconds in",
+          "screen": "board",
+          "describes": "With only a few key taps the computer reached five points within seconds, and the court gives no pause button."
+        }
+      ]
+    },
+    {
+      "id": "light-cycles-computer-desktop",
+      "title": "Light Cycles against the computer",
+      "game": "light-cycles",
+      "features": [
+        "realtime-responsiveness",
+        "arcade-controls",
+        "arcade-power-ups"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Light Cycles\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Light Cycles setup",
+          "screen": "game-setup",
+          "describes": "Setup offers two to four riders, seven arenas and three strengths on one screen."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "capture",
+          "id": "round-start",
+          "title": "Light Cycles at the start of a round",
+          "screen": "board",
+          "describes": "Each round starts with a countdown, brackets around the riders, and the arrow and letter keys printed under the arena."
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Light Cycles later in the match",
+          "screen": "board",
+          "describes": "After a crash the next round begins by itself with starting sides swapped, and the speech bubble names the cause of the loss."
+        }
+      ]
+    },
+    {
+      "id": "friend-link-desktop",
+      "title": "Private game between two guests by link",
+      "game": "connect-four",
+      "features": [
+        "invite-by-link",
+        "invite-without-account",
+        "private-game",
+        "rematch",
+        "room-presence"
+      ],
+      "viewport": "desktop",
+      "actors": ["host", "friend"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Invite people"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "invite-panel",
+          "title": "Invite panel",
+          "screen": "room",
+          "describes": "The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. The address itself, a code and a scannable picture are not shown."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Close"
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "remember",
+          "as": "invite",
+          "from": "url"
+        },
+        {
+          "do": "goto",
+          "url": "{invite}",
+          "actor": "friend"
+        },
+        {
+          "do": "wait-for",
+          "role": "button",
+          "name": "Join space",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "friend-arrives",
+          "title": "What the friend sees on opening the link",
+          "screen": "room",
+          "describes": "The friend lands on a page naming the space and its host with one Join space button. It does not name a game, and no account is requested.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Join space",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "host-sees-join",
+          "title": "Host screen as the friend joins",
+          "screen": "room",
+          "describes": "The host is told the friend is back although this is the first visit. The shortcuts switch from computer play to With friends."
+        },
+        {
+          "do": "wait",
+          "ms": 4000,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Connect Four\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play with friends"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "host-setup",
+          "title": "Host setup with the friend present",
+          "screen": "game-setup",
+          "describes": "The host picks device, clock and rules, then must invite the person who has already joined, using an icon-only button. The larger button opens a table for anyone here instead."
+        },
+        {
+          "do": "capture",
+          "id": "friend-waits",
+          "title": "Friend waiting for the host",
+          "screen": "game-setup",
+          "describes": "While the host decides, the friend sees only the game title and a line saying to wait.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"play-friend-challenge\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "friend-invited",
+          "title": "Friend receives a second invitation",
+          "screen": "game-setup",
+          "describes": "Having opened the link and joined, the friend is asked a second time to accept or decline.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Accept",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 2500,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "ready-room",
+          "title": "Both players must confirm they are ready",
+          "screen": "game-setup",
+          "describes": "After acceptance both players are still marked not ready and each must press a ready button before the host can start."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "I'm ready",
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1500,
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "I'm ready"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "host"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "host"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "host"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "actor": "friend"
+        },
+        {
+          "do": "wait",
+          "ms": 1800,
+          "actor": "friend"
+        },
+        {
+          "do": "capture",
+          "id": "mid-game",
+          "title": "Friends game under way",
+          "screen": "board",
+          "describes": "The friend sees the same board, whose turn it is, and options to request a takeback, offer a draw or resign.",
+          "actor": "friend"
+        },
+        {
+          "do": "tap-at",
+          "selector": "[aria-label^=\"Drop in column 1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "host-result",
+          "title": "Winner sees the result",
+          "screen": "result",
+          "describes": "The winner sees the reason, the score and Rematch as the main button."
+        },
+        {
+          "do": "capture",
+          "id": "friend-result",
+          "title": "Loser sees the result",
+          "screen": "result",
+          "describes": "The loser sees that only the host can start the rematch, and has no button to ask for one.",
+          "actor": "friend"
+        },
+        {
+          "do": "click",
+          "selector": "[role=\"dialog\"] button:has-text(\"Rematch\")"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "rematch-ready-room",
+          "title": "Rematch returns both players to the ready room",
+          "screen": "game-setup",
+          "describes": "Rematch swaps colours but returns both players to the ready room, where each must confirm again and the host must start again."
+        }
+      ]
+    },
+    {
+      "id": "chess-puzzle-desktop",
+      "title": "Solve a chess puzzle",
+      "game": "chess",
+      "features": [
+        "puzzle-library",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "puzzle-modes",
+        "daily-puzzle"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Chess\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Solve rated puzzles"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "puzzle-menu",
+          "title": "Chess puzzle menu",
+          "screen": "puzzle-select",
+          "describes": "The puzzle page stacks sprint, survival, a sign-in notice and a daily puzzle above the main Solve puzzles button. The notice says sign in to continue, but guests can press Solve puzzles anyway."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Solve puzzles"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "puzzle",
+          "title": "First chess puzzle",
+          "screen": "puzzle",
+          "describes": "The first puzzle opens with a running clock, the last opposing move, hint, skip and share, and a count of rated puzzles left today."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Hint"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "hint",
+          "title": "Puzzle after one hint",
+          "screen": "puzzle",
+          "describes": "The first hint highlights the piece to move and the button changes to Reveal move."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Reveal move"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "after-reveal",
+          "title": "Puzzle after the move is revealed",
+          "screen": "puzzle",
+          "describes": "The second hint draws an arrow for the move, and the button changes again to Reveal and end attempt."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Reveal and end attempt"
+        },
+        {
+          "do": "wait",
+          "ms": 4500
+        },
+        {
+          "do": "capture",
+          "id": "ended",
+          "title": "Puzzle after ending the attempt",
+          "screen": "puzzle-result",
+          "describes": "Ending the attempt plays out the solution, names the themes and lowers a brand-new guest rating by 169 points on the first puzzle, without having warned that help costs rating."
+        }
+      ]
+    },
+    {
+      "id": "numberlink-puzzle-desktop",
+      "title": "Solve a Numberlink puzzle",
+      "game": "numberlink",
+      "features": [
+        "puzzle-library",
+        "path-drawing-tolerance",
+        "puzzle-hints",
+        "puzzle-completion-feedback"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Numberlink\") >> nth=0"
+        },
+        {
+          "do": "wait-for",
+          "role": "button",
+          "name": "Start",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "packs",
+          "title": "Numberlink packs",
+          "screen": "puzzle-select",
+          "describes": "The puzzle page recommends a small starter pack with a Start button, a daily ten by ten challenge marked hard, and packs with progress counts. One progress segment is filled although none is solved."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play First threads 1",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Hint"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "hint",
+          "title": "Numberlink after one hint",
+          "screen": "puzzle",
+          "describes": "One press of Hint draws a complete path between a pair of numbers."
+        },
+        {
+          "do": "drag",
+          "selector": "[data-testid=\"numberlink-board\"]",
+          "path": [
+            {
+              "x": 0.625,
+              "y": 0.375
+            },
+            {
+              "x": 0.625,
+              "y": 0.625
+            },
+            {
+              "x": 0.625,
+              "y": 0.875
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "capture",
+          "id": "two-paths",
+          "title": "Second path drawn by hand",
+          "screen": "puzzle",
+          "describes": "A path drawn by dragging snaps to the grid, uses a dash pattern distinct from the first, and updates the count of pairs joined and share of cells filled."
+        },
+        {
+          "do": "drag",
+          "selector": "[data-testid=\"numberlink-board\"]",
+          "path": [
+            {
+              "x": 0.125,
+              "y": 0.875
+            },
+            {
+              "x": 0.125,
+              "y": 0.625
+            },
+            {
+              "x": 0.125,
+              "y": 0.375
+            },
+            {
+              "x": 0.125,
+              "y": 0.125
+            },
+            {
+              "x": 0.375,
+              "y": 0.125
+            },
+            {
+              "x": 0.625,
+              "y": 0.125
+            },
+            {
+              "x": 0.875,
+              "y": 0.125
+            },
+            {
+              "x": 0.875,
+              "y": 0.375
+            },
+            {
+              "x": 0.875,
+              "y": 0.625
+            },
+            {
+              "x": 0.875,
+              "y": 0.875
+            }
+          ]
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "solved",
+          "title": "First Numberlink puzzle solved",
+          "screen": "puzzle-result",
+          "describes": "Finishing opens a dialog with two of three stars, the reason the third was lost, and Next puzzle as the main button."
+        }
+      ]
+    },
+    {
+      "id": "numberlink-early-start-desktop",
+      "title": "Press Start as soon as it appears",
+      "game": "numberlink",
+      "features": ["puzzle-library", "time-to-first-move"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Numberlink\") >> nth=0"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "pack-list",
+          "title": "Start opens the pack list instead of the puzzle",
+          "screen": "puzzle-select",
+          "describes": "Pressing Start as soon as it appears opens a numbered list of 32 puzzles that asks for another press, whereas pressing it a few seconds later opens the first puzzle directly."
+        }
+      ]
+    },
+    {
+      "id": "sokoban-puzzle-desktop",
+      "title": "Solve a Sokoban puzzle",
+      "game": "sokoban",
+      "features": [
+        "puzzle-library",
+        "sokoban-tap-to-move",
+        "sokoban-undo",
+        "puzzle-hints",
+        "puzzle-completion-feedback",
+        "solution-scoring"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Sokoban\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "game-menu",
+          "title": "Sokoban menu",
+          "screen": "game-home",
+          "describes": "The Sokoban menu lists solving, creating, history, rules and settings."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Solve puzzles",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "packs",
+          "title": "Sokoban packs",
+          "screen": "puzzle-select",
+          "describes": "The recommended first pack is a two-mover variant, while the four-puzzle pack that teaches the basics sits second in the grid. Most pack pictures are placeholders."
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Warehouse basics\") >> nth=0"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play First push"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "first-puzzle",
+          "title": "First Sokoban puzzle",
+          "screen": "puzzle",
+          "describes": "The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the speech bubble states the goal."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Hint"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "hint",
+          "title": "Sokoban after one hint",
+          "screen": "puzzle",
+          "describes": "Hint performs a move for the player and outlines the crate to push next."
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "solved",
+          "title": "First Sokoban puzzle solved",
+          "screen": "puzzle-result",
+          "describes": "Solving shows two of three stars with the advice to solve without hints for the third, and Next puzzle as the main button."
+        }
+      ]
+    },
+    {
+      "id": "find-opponent-desktop",
+      "title": "Search for a stranger and cancel",
+      "game": "battleship",
+      "features": [
+        "quick-pairing",
+        "waiting-experience",
+        "skill-based-pairing",
+        "low-population-fallback"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Battleship\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Find rated match"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "clock-choice",
+          "title": "Rated match choices",
+          "screen": "matchmaking",
+          "describes": "Rated play lists four presets and fourteen clocks in five groups, each showing a provisional rating. Five minutes is preselected and the last group is cut off by the search button."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "30+20"
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Find an opponent"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "searching",
+          "title": "Searching for an opponent",
+          "screen": "matchmaking",
+          "describes": "The search shows seconds waited, a widening rating range, people online, people searching and a typical wait, and says plainly that a bot may be matched and will be labelled."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Stop searching"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "cancelled",
+          "title": "After stopping the search",
+          "screen": "matchmaking",
+          "describes": "Stopping the search returns to the same page with the chosen clock still selected."
+        }
+      ]
+    },
+    {
+      "id": "settings-desktop",
+      "title": "Change appearance and sound",
+      "game": "chess",
+      "features": ["board-appearance", "dark-appearance", "sound-and-haptics"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/more"
+        },
+        {
+          "do": "wait-for",
+          "text": "Appearance"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "capture",
+          "id": "settings",
+          "title": "Settings before any change",
+          "screen": "settings",
+          "describes": "Settings groups account, appearance, haptics and sound. On a first visit the Billing row is briefly greyed out as unavailable right now."
+        },
+        {
+          "do": "click",
+          "text": "Dark",
+          "exact": true
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Kinds of sound"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "dark-and-sound",
+          "title": "Dark appearance with sound categories open",
+          "screen": "settings",
+          "describes": "Dark takes effect at once. Sound opens into separate switches for interface, play, voice and music."
+        },
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Chess\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Settings\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "board-settings",
+          "title": "Chess board settings",
+          "screen": "settings",
+          "describes": "Chess settings offer four board themes, four piece styles, coordinate placement, last-move and legal-move marks as text choices with no picture of the board."
+        }
+      ]
+    },
+    {
+      "id": "guest-record-desktop",
+      "title": "Guest profile, history and limits",
+      "game": null,
+      "features": [
+        "player-profile",
+        "game-history",
+        "personal-statistics",
+        "paid-tier",
+        "paywall-timing"
+      ],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "goto",
+          "url": "ours:/profile"
+        },
+        {
+          "do": "wait-for",
+          "text": "Joined the community"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "profile",
+          "title": "Guest profile",
+          "screen": "profile",
+          "describes": "A guest gets a generated name, a face and an activity list without signing in. The activity line reads joined 1 spaces."
+        },
+        {
+          "do": "click",
+          "role": "tab",
+          "name": "Stats"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "stats",
+          "title": "Guest statistics",
+          "screen": "stats",
+          "describes": "The statistics tab for a new guest is an empty leaderboard panel with a button to find a match."
+        },
+        {
+          "do": "goto",
+          "url": "ours:/more/usage"
+        },
+        {
+          "do": "wait-for",
+          "text": "Daily usage"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "limits",
+          "title": "Daily limits for a guest",
+          "screen": "store",
+          "describes": "A guest has daily allowances for matched games, online games, puzzles, rated puzzles and hints, plus one hosted space. The recharge card shows a blank area beside its sign-in button."
+        },
+        {
+          "do": "goto",
+          "url": "ours:/more/billing"
+        },
+        {
+          "do": "wait-for",
+          "text": "Plans"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "plans",
+          "title": "Plans page",
+          "screen": "store",
+          "describes": "The plans page lists a monthly price of seven dollars and a yearly price of sixty, with a seven-day trial and four benefits. The first benefit is masked here because it contains our name."
+        },
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "second-space",
+          "title": "Starting a second space",
+          "screen": "store",
+          "describes": "Pressing New space while one is open leads to an upgrade dialog instead of the space that is already open."
+        }
+      ]
+    },
+    {
+      "id": "bad-links-desktop",
+      "title": "Broken links",
+      "game": null,
+      "features": ["error-clarity"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/not/a/page"
+        },
+        {
+          "do": "wait-for",
+          "text": "Page not found"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "unknown-page",
+          "title": "Unknown address",
+          "screen": "error",
+          "describes": "An unknown address keeps the main navigation, says the link may be old or mistyped, reassures that spaces are kept and offers one way back."
+        },
+        {
+          "do": "goto",
+          "url": "ours:/space/00000000-0000-4000-8000-000000000000"
+        },
+        {
+          "do": "wait-for",
+          "text": "This space can't be found"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "capture",
+          "id": "unknown-space",
+          "title": "Invite link to a space that does not exist",
+          "screen": "error",
+          "describes": "An invite link to a space that does not exist says so in plain words and offers one button back to the list of spaces."
+        }
+      ]
+    },
+    {
+      "id": "learn-rules-desktop",
+      "title": "Read the rules before playing",
+      "game": "quoridor",
+      "features": ["rules-teaching", "onboarding-guidance"],
+      "viewport": "desktop",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Quoridor\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "How to play"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "rules",
+          "title": "How to play Quoridor",
+          "screen": "learn",
+          "describes": "How to play opens a course of four guided lessons and nine skill checks with progress and search, rather than a short summary of the rules."
+        }
+      ]
+    },
+    {
+      "id": "first-visit-phone",
+      "title": "First visit on a phone",
+      "game": "chess",
+      "features": [
+        "phone-layout",
+        "guest-play",
+        "time-to-first-move",
+        "computer-opponent"
+      ],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "wait-for",
+          "text": "No spaces yet"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Front page on a phone",
+          "screen": "landing",
+          "describes": "On a phone the same empty list fills the screen, with the New space button within thumb reach above a four-item bar."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Game picker on a phone",
+          "screen": "catalog",
+          "describes": "On a phone the shortcuts and most games fit one screen, and the header becomes seven small controls without labels, one of them stopping the space."
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Vs bots\") >> nth=0"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Chess setup on a phone",
+          "screen": "game-setup",
+          "describes": "Phone setup keeps the strength choice and settings on one screen, with Start game fixed at the bottom."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"e2\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"e4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"g1\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-square=\"f3\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
+          "id": "board",
+          "title": "Chess on a phone",
+          "screen": "board",
+          "describes": "On a phone the chessboard spans the full width. The title, speech bubble, players and turn rows take about a third of the height above it, and actions sit in a labelled bottom bar."
+        }
+      ]
+    },
+    {
+      "id": "battleship-phone",
+      "title": "Battleship on a phone",
+      "game": "battleship",
+      "features": ["phone-layout", "fleet-placement"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Battleship\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "placement",
+          "title": "Fleet placement on a phone",
+          "screen": "board",
+          "describes": "On a phone the grid is full width with the ship tray below. The instruction mentions rotating, but no rotate button is visible on this first screen."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Random setup"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Choose this setup"
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "tap-at",
+          "selector": "[data-testid=\"game-session-board-target-d4\"]",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "firing",
+          "title": "Firing on a phone",
+          "screen": "board",
+          "describes": "Firing on a phone shows one grid at a time with a switch between the two fleets, and keeps hint, moves and resign in the bottom bar."
+        }
+      ]
+    },
+    {
+      "id": "hearts-phone",
+      "title": "Hearts on a phone",
+      "game": "hearts",
+      "features": ["phone-layout", "card-passing"],
+      "viewport": "phone",
+      "actors": ["player"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "ours:/"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "New space"
+        },
+        {
+          "do": "wait-for",
+          "text": "Pick a game"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "button:has-text(\"Hearts\") >> nth=-1"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Play against bots"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "setup",
+          "title": "Hearts setup on a phone",
+          "screen": "game-setup",
+          "describes": "On a phone the three identical strength cards push the last opponent below the fold."
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Start game"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "capture",
+          "id": "passing",
+          "title": "Passing cards on a phone",
+          "screen": "board",
+          "describes": "On a phone the thirteen cards wrap into two rows of fully visible, tappable cards under the table, with the pass button below them."
+        }
+      ]
+    }
+  ],
+  "volatile": [
+    " of (?:hearts|clubs|diamonds|spades)\\b",
+    "^[A-J]# (?:your|open water|hit|miss|Carrier|Battleship|Cruiser|Submarine|Destroyer)",
+    "^[a-h]# (?:White|Black|empty)",
+    "^(?:# )?[NBRQK]?[a-h]?x?[a-h]#[+#]?$",
+    "^Move # · ",
+    "^(?:Back to )?[A-Z][a-z]+[A-Z][a-z]+#’s space"
+  ]
+}

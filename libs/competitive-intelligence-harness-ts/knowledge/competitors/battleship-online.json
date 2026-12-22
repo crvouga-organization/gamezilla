@@ -1,0 +1,431 @@
+{
+  "id": "battleship-online",
+  "name": "Battleship Online",
+  "url": "https://www.battleshiponline.org/",
+  "summary": "A portal page embedding a canvas Battleship War against the computer on a 14 by 14 grid.",
+  "category": "casual-portal",
+  "games": ["battleship"],
+  "platforms": ["web"],
+  "priority": {
+    "relevance": 2,
+    "quality": 1,
+    "popularity": 2,
+    "innovation": 1,
+    "reason": "Represents common web search results for Battleship."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public. Only a digest and an original description are kept.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "Placement with shuffle, clear, rotate and a visible exclusion halo."
+  ],
+  "weaknesses": [
+    "Computer only, unlabelled shot colours, a debug-like coordinate crosshair and a broken-feeling phone experience."
+  ],
+  "evidence": [
+    {
+      "id": "battleship-online.open-phone.page",
+      "title": "Phone portal page",
+      "description": "On a 390 pixel portrait phone a third-party classified-ads banner fills the top of the screen above the game frame, with a request to rotate the device below it.",
+      "url": "https://www.battleshiponline.org/",
+      "capturedAt": "2026-12-22T00:24:14Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "open-phone.page",
+      "landmarks": [
+        "Battleship Flash",
+        "Battleship Game",
+        "Bejeweled",
+        "Contact Page",
+        "Free Jigsaw Puzzles",
+        "How To Play Battleship",
+        "Links",
+        "Pacman",
+        "Solitaire",
+        "Sudoku",
+        "War Ship Game",
+        "heading: Battleship Game",
+        "heading: Battleship Games",
+        "heading: Please rotate your device"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "4cfba17af71f5b3f802726ffade67fb49b290cc99d852c280d26c9256d24ca93",
+        "dhash": "f2a23214cc000000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.mode",
+      "title": "Classic or Advanced",
+      "description": "Two picture tiles choose Classic or Advanced mode. No opponent, friend or difficulty choice is offered.",
+      "url": "https://www.battleshiponline.org/html5/battleship/",
+      "capturedAt": "2026-12-22T00:24:53Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-setup",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.mode",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0a7a4ae2fc402214f97af54d97ef588079ebd5bdd2059d0b6e3cdffbe9929b11",
+        "dhash": "1368e96869699692"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.page",
+      "title": "Portal page",
+      "description": "The home page wraps the game in an iframe inside a portal layout with navigation and links to other games.",
+      "url": "https://www.battleshiponline.org/",
+      "capturedAt": "2026-12-22T00:24:24Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "landing",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.page",
+      "landmarks": [
+        "Battleship Flash",
+        "Battleship Game",
+        "Bejeweled",
+        "Contact Page",
+        "Free Jigsaw Puzzles",
+        "How To Play Battleship",
+        "Links",
+        "Pacman",
+        "Solitaire",
+        "Sudoku",
+        "War Ship Game",
+        "heading: Battleship Game"
+      ],
+      "image": {
+        "storage": "withheld",
+        "sha256": "0c37c9f5952ce25531a48412907e83fa1091ad45d03d05c77bad053dd026e00f",
+        "dhash": "0a0232320282d000"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.shooting",
+      "title": "Targeting grid",
+      "description": "The shot grid is a lettered and numbered 14 by 14 panel over the sea, with own and enemy fleet silhouettes and a score.",
+      "url": "https://www.battleshiponline.org/html5/battleship/",
+      "capturedAt": "2026-12-22T00:25:15Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.shooting",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "f44596b83b13c6c94d8b5c05426ebf18a28827458655dff94a33a4a076f97354",
+        "dhash": "a46b69696969692b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.shots",
+      "title": "After several shots",
+      "description": "After three shots that missed, the fired cells are tinted green with score 0 and every own-fleet silhouette is still green. No legend explains the tint and a crosshair prints raw pixel coordinates over the grid.",
+      "url": "https://www.battleshiponline.org/html5/battleship/",
+      "capturedAt": "2026-12-22T00:25:45Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.shots",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "a643defb45d16e74c39aeb9f0380013767359c9d3c94a0ecca7d827ffa929edf",
+        "dhash": "a46b61697169692b"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.shuffled",
+      "title": "Shuffled fleet",
+      "description": "Shuffle places all six ships with their shaded halos and a play button appears.",
+      "url": "https://www.battleshiponline.org/html5/battleship/",
+      "capturedAt": "2026-12-22T00:25:08Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "board",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.shuffled",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "1d1cf55ddb8bcc9628128abb0938bc4f5a54e574a219efc1ee209637ec483eb0",
+        "dhash": "93f0d8e2e9e9f2a0"
+      },
+      "limitations": []
+    },
+    {
+      "id": "battleship-online.play-computer-desktop.title",
+      "title": "Game title screen",
+      "description": "The embedded game opens on its own title screen with a large play triangle and info, fullscreen and sound icons.",
+      "url": "https://www.battleshiponline.org/html5/battleship/",
+      "capturedAt": "2026-12-22T00:24:49Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "auth": "anonymous",
+      "role": "guest",
+      "screen": "game-home",
+      "game": "battleship",
+      "method": "browser-automation",
+      "manifestStep": "play-computer-desktop.title",
+      "landmarks": [],
+      "image": {
+        "storage": "withheld",
+        "sha256": "337c9b73be72f77511b08b31ebd1023d14fe62bf16a6370ca1976ee3263736bc",
+        "dhash": "b3b2d662ae978e96"
+      },
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "battleship-online.computer-opponent.battleship",
+      "feature": "computer-opponent",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Play is only against the computer, on a 14 by 14 grid with six ships.",
+      "quality": {
+        "rating": 2,
+        "reason": "It works, but no other opponent or difficulty can be chosen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "battleship-online.play-computer-desktop.shooting",
+        "battleship-online.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-22",
+      "limitations": ["No match was played to the end."],
+      "history": []
+    },
+    {
+      "id": "battleship-online.computer-difficulty.battleship",
+      "feature": "computer-difficulty",
+      "game": "battleship",
+      "kind": "interpretation",
+      "availability": "not-observed",
+      "statement": "After Classic or Advanced mode no strength setting is offered.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["battleship-online.play-computer-desktop.mode"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "battleship-online.fleet-placement.battleship",
+      "feature": "fleet-placement",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A side tray holds ship outlines and buttons shuffle or clear the fleet; a shaded halo surrounds each placed ship and a play button appears once all six are placed.",
+      "quality": {
+        "rating": 4,
+        "reason": "The halo shows the spacing rule without words and shuffle places a fleet in one click."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.play-computer-desktop.shuffled"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "Drag and rotate were used in a probe; the stored capture shows the shuffled result.",
+        "Dragging and rotating ships are not visible in the stored captures."
+      ],
+      "history": []
+    },
+    {
+      "id": "battleship-online.rule-variants.battleship",
+      "feature": "rule-variants",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Two picture tiles choose Classic or Advanced mode before placement.",
+      "quality": {
+        "rating": 2,
+        "reason": "The tiles do not say what differs."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.play-computer-desktop.mode"],
+      "observedAt": "2026-12-22",
+      "limitations": ["Advanced mode was not played."],
+      "history": []
+    },
+    {
+      "id": "battleship-online.motion-and-feedback.battleship",
+      "feature": "motion-and-feedback",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Missed cells tint green with no legend, a score and two ship silhouette lists sit around the grid, and a crosshair prints raw screen coordinates over it.",
+      "quality": {
+        "rating": 2,
+        "reason": "Green for a miss can read as success and the coordinate readout looks like debug output."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.play-computer-desktop.shots"],
+      "observedAt": "2026-12-22",
+      "limitations": [
+        "No hit on the enemy grid was captured, so hit feedback is unknown."
+      ],
+      "history": []
+    },
+    {
+      "id": "battleship-online.phone-layout.battleship",
+      "feature": "phone-layout",
+      "game": "battleship",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "In portrait a third-party classified-ads banner fills the top of the page and the game frame shows only a request to rotate the device.",
+      "quality": {
+        "rating": 2,
+        "reason": "A phone visitor meets an advert and a rotate request before any game; landscape was not tried."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.open-phone.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "battleship-online.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A large third-party banner with a collapse arrow is pinned to the top of the phone page, against the game frame.",
+      "quality": {
+        "rating": 2,
+        "reason": "The advert takes about a third of the visible page before play."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.open-phone.page"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "battleship-online.guest-play",
+      "feature": "guest-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "No account is asked for; the game starts after a title screen and a mode choice.",
+      "quality": {
+        "rating": 3,
+        "reason": "Free entry, but through a portal page, a title screen and a mode screen."
+      },
+      "verification": "verified",
+      "evidence": ["battleship-online.play-computer-desktop.mode"],
+      "observedAt": "2026-12-22",
+      "limitations": [],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "battleship-online.flow.computer",
+      "journey": "play-computer",
+      "title": "Place a fleet and shoot at the computer",
+      "objective": "Get from the portal to the first shots.",
+      "game": "battleship",
+      "features": ["computer-opponent", "fleet-placement"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "player",
+          "action": "Opens the game, passes the title screen and picks Classic.",
+          "result": "An empty 14 by 14 placement grid appears.",
+          "evidence": ["battleship-online.play-computer-desktop.mode"]
+        },
+        {
+          "actor": "player",
+          "action": "Presses shuffle then play.",
+          "result": "The targeting grid opens.",
+          "evidence": ["battleship-online.play-computer-desktop.shooting"]
+        },
+        {
+          "actor": "player",
+          "action": "Clicks three cells.",
+          "result": "The fired cells tint green and the score stays at zero.",
+          "evidence": ["battleship-online.play-computer-desktop.shots"]
+        }
+      ],
+      "branches": [],
+      "completion": "Shooting continues until a fleet is sunk; the end was not reached.",
+      "recovery": [],
+      "strengths": ["No-touch halo during placement."],
+      "friction": ["Unlabelled hit and miss colours and long camera moves."],
+      "verification": "verified",
+      "evidence": [
+        "battleship-online.play-computer-desktop.mode",
+        "battleship-online.play-computer-desktop.shooting",
+        "battleship-online.play-computer-desktop.shots"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "battleship-online.gap.result",
+      "subject": "Sunk-ship presentation, turn rule after a hit, result screen and Advanced weapons.",
+      "reason": "not-yet-explored",
+      "detail": "A full game on 196 cells was not completed.",
+      "features": ["battleship-turn-rules", "rematch"],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}

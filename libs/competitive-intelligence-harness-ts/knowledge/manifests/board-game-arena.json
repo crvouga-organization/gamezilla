@@ -1,0 +1,568 @@
+{
+  "competitor": "board-game-arena",
+  "mask": [
+    ".playername",
+    "[class*=playeravatar]",
+    "img.emblem",
+    "#connected_player_wrap"
+  ],
+  "volatile": [
+    "Visitor-#",
+    "Uncredited",
+    "^(?:January|February|March|April|May|June|July|August|September|October|November|December) # #$",
+    "^[A-Z]\\w+ [A-Z]\\w+, "
+  ],
+  "journeys": [
+    {
+      "id": "landing",
+      "title": "Arrive as a visitor",
+      "game": null,
+      "features": ["guest-play", "primary-navigation"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Visitor landing page",
+          "screen": "landing",
+          "describes": "Visitor landing: headline, one large Start playing free button and three scale figures (games a day, titles, players) beside a phone illustration."
+        },
+        {
+          "do": "click",
+          "text": "Start playing free",
+          "nth": 0,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "start-free",
+          "title": "Start playing free",
+          "screen": "sign-in",
+          "describes": "Pressing Start playing free opens a registration dialog: Google, Facebook, Apple, Discord or publisher account buttons, or an email address, plus a login link."
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "title": "Browse the catalog",
+      "game": null,
+      "features": ["game-catalog", "global-search"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamelist"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "list",
+          "title": "Game list",
+          "screen": "catalog",
+          "describes": "Game catalog for an anonymous visitor: quick category chips, a Filters button, then carousels for suggested, latest, trending and popular games with box art."
+        },
+        {
+          "do": "click",
+          "text": "Filters",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "filters",
+          "title": "Catalog filters",
+          "screen": "catalog",
+          "describes": "Expanded filters: number of players, play time, complexity, theme, mechanism, specific, and checkboxes for already played, never played and available tutorial."
+        },
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamelist"
+        },
+        {
+          "do": "wait",
+          "ms": 4000
+        },
+        {
+          "do": "fill",
+          "selector": "input[type=text] >> visible=true",
+          "value": "chess",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 3000
+        },
+        {
+          "do": "capture",
+          "id": "search",
+          "title": "Search for chess",
+          "screen": "catalog",
+          "describes": "Catalog with the filter panel open after typing in the site search field; the field keeps the game name while the listing below is unchanged."
+        }
+      ]
+    },
+    {
+      "id": "chess-page",
+      "title": "Read the chess page",
+      "game": "chess",
+      "features": ["rules-teaching", "rule-variants", "live-spectating"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=chess"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "chess-top",
+          "title": "chess game page",
+          "screen": "game-home",
+          "describes": "Chess game page: category tags, 2 players, 14 minutes, description saying competitive modes are disabled because helper software is easy to get, with Learn and Play buttons."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "chess-lower",
+          "title": "chess game page details",
+          "screen": "game-home",
+          "describes": "Below the chess buttons: community forum topics with names masked, community-submitted rule links with votes, and videos."
+        }
+      ]
+    },
+    {
+      "id": "connectfour-page",
+      "title": "Read the connectfour page",
+      "game": "connect-four",
+      "features": ["rules-teaching", "rule-variants", "live-spectating"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=connectfour"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "connectfour-top",
+          "title": "connectfour game page",
+          "screen": "game-home",
+          "describes": "Connect Four page: 2 players, 1 minute, complexity 1 of 5, description, side icons for watching, video, links and images, then Learn and Play."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "connectfour-lower",
+          "title": "connectfour game page details",
+          "screen": "game-home",
+          "describes": "Connect Four lower page: a latest update announcing a new arena season with a board size change from 8x9 to 9x9, forum topics about ranking, rule links and videos."
+        }
+      ]
+    },
+    {
+      "id": "quoridor-page",
+      "title": "Read the quoridor page",
+      "game": "quoridor",
+      "features": ["rules-teaching", "rule-variants", "live-spectating"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=quoridor"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "quoridor-top",
+          "title": "quoridor game page",
+          "screen": "game-home",
+          "describes": "Quoridor page: 2 to 4 players, 6 minutes, recommended for real time, designer and publisher credits, Learn and Play."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "quoridor-lower",
+          "title": "quoridor game page details",
+          "screen": "game-home",
+          "describes": "Quoridor lower page: forum topics with names masked including player-made analysis tools, rule downloads in many languages and videos."
+        }
+      ]
+    },
+    {
+      "id": "hearts-page",
+      "title": "Read the hearts page",
+      "game": "hearts",
+      "features": ["rules-teaching", "rule-variants", "live-spectating"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=hearts"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "hearts-top",
+          "title": "hearts game page",
+          "screen": "game-home",
+          "describes": "Hearts page: 2 to 8 players, 14 minutes, trick-taking and recommended-for-real-time tags, Learn and Play."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "hearts-lower",
+          "title": "hearts game page details",
+          "screen": "game-home",
+          "describes": "Hearts lower page: latest update note, forum topics about ranking and arena points, rule links and a how-to video."
+        }
+      ]
+    },
+    {
+      "id": "battleship-page",
+      "title": "Read the battleship page",
+      "game": "battleship",
+      "features": ["rules-teaching", "rule-variants", "live-spectating"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=battleship"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "battleship-top",
+          "title": "battleship game page",
+          "screen": "game-home",
+          "describes": "Battleships Pencil and Paper page: 2 players, 6 minutes, grid preview, description of secret fleet placement, Learn and Play."
+        },
+        {
+          "do": "scroll",
+          "pixels": 700
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "battleship-lower",
+          "title": "battleship game page details",
+          "screen": "game-home",
+          "describes": "Battleship lower page: arena season note listing a changed fleet configuration, forum topics with names masked and rule links."
+        }
+      ]
+    },
+    {
+      "id": "play-wall",
+      "title": "Try to start a game as a visitor",
+      "game": "connect-four",
+      "features": ["guest-play", "sign-in-methods"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=connectfour"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Play",
+          "exact": true,
+          "optional": true,
+          "nth": 1
+        },
+        {
+          "do": "click",
+          "text": "Play",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "play",
+          "title": "Play pressed without account",
+          "screen": "sign-in",
+          "describes": "Pressing Play on a game page as a visitor opens the registration dialog over the page; no guest game is offered."
+        },
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=connectfour"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "Learn",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "learn",
+          "title": "Learn pressed without account",
+          "screen": "learn",
+          "describes": "Pressing Learn turns the button pair into a Learn menu and a Play tutorial button on the game page."
+        }
+      ]
+    },
+    {
+      "id": "premium",
+      "title": "Compare free and premium",
+      "game": null,
+      "features": ["paid-tier"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/premium"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "plans",
+          "title": "Premium plans",
+          "screen": "store",
+          "describes": "Premium page for a visitor: four benefit tiles (premium games, instant start, more settings and hotseat, voice and video and statistics) and yearly and monthly plan cards."
+        },
+        {
+          "do": "click",
+          "text": "Discover more",
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "do": "scroll",
+          "pixels": 600
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "capture",
+          "id": "benefits",
+          "title": "Premium comparison",
+          "screen": "store",
+          "describes": "Expanded comparison rows such as playing from the same place and more options marked unavailable to free accounts, a mission statement, and gift code redeem and buy buttons."
+        }
+      ]
+    },
+    {
+      "id": "tournaments",
+      "title": "Look for tournaments",
+      "game": null,
+      "features": ["scheduled-tournaments"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/tournamentlist"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "list",
+          "title": "Tournament list",
+          "screen": "tournament",
+          "describes": "Tournament browser for a visitor: filters for library, status, format, type, participants and registration, tabs for own tournaments, an empty list and a create form."
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Change language",
+      "game": null,
+      "features": ["language-support"],
+      "viewport": "desktop",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamelist"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "click",
+          "text": "English",
+          "exact": true,
+          "optional": true,
+          "nth": 0
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
+          "id": "menu",
+          "title": "Language menu",
+          "screen": "menu",
+          "describes": "Language menu from the header: a three-column grid of several dozen interface languages, including right-to-left scripts."
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Browse on a phone",
+      "game": null,
+      "features": ["phone-layout"],
+      "viewport": "phone",
+      "actors": ["visitor"],
+      "steps": [
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "landing",
+          "title": "Phone landing",
+          "screen": "landing",
+          "describes": "Phone landing: headline, figures, full-width Start playing free button and two feature cards for instant start and live or turn-based play."
+        },
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamelist"
+        },
+        {
+          "do": "wait",
+          "ms": 6000
+        },
+        {
+          "do": "capture",
+          "id": "catalog",
+          "title": "Phone catalog",
+          "screen": "catalog",
+          "describes": "Phone catalog: search icon, section menu, category chips and one large card per row in horizontal carousels."
+        },
+        {
+          "do": "goto",
+          "url": "https://en.boardgamearena.com/gamepanel?game=connectfour"
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        },
+        {
+          "do": "capture",
+          "id": "game",
+          "title": "Phone game page",
+          "screen": "game-home",
+          "describes": "Phone Connect Four page: title art, players and time, description, side icons and stacked Learn and Play buttons."
+        },
+        {
+          "do": "click",
+          "text": "Play",
+          "exact": true,
+          "optional": true
+        },
+        {
+          "do": "wait",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}

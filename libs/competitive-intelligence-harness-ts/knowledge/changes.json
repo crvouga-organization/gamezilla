@@ -1,0 +1,47 @@
+{
+  "changes": [
+    {
+      "id": "ours.bad-links-desktop.unknown-space.2026-12-22",
+      "competitor": "ours",
+      "evidence": "ours.bad-links-desktop.unknown-space",
+      "detectedAt": "2026-12-22T00:54:27Z",
+      "previousCapture": "2026-12-22T01:08:54Z",
+      "visualDistance": 5,
+      "landmarkOverlap": 0.4,
+      "added": ["heading: Opening the space…"],
+      "removed": ["Back to Spaces", "heading: This space can't be found"],
+      "dhash": "ce10080000000000",
+      "landmarks": ["Account menu", "Spaces", "heading: Opening the space…"],
+      "review": "noise",
+      "note": "The capture was taken while the space was still opening. The step now waits for the message and a repeat run confirmed it."
+    },
+    {
+      "id": "papergames.friend-connect-four.winning-line.2026-12-22",
+      "competitor": "papergames",
+      "evidence": "papergames.friend-connect-four.winning-line",
+      "detectedAt": "2026-12-22T00:29:24Z",
+      "previousCapture": "2026-12-21T23:20:02Z",
+      "visualDistance": 10,
+      "landmarkOverlap": 0.38,
+      "added": [
+        "Get Plus · from $# a month",
+        "Leave room",
+        "Leave room (#)",
+        "Play again!"
+      ],
+      "removed": ["Resign"],
+      "dhash": "cdccccccccd8e861",
+      "landmarks": [
+        "Close",
+        "Get Plus · from $# a month",
+        "Leave room",
+        "Leave room (#)",
+        "Play again!",
+        "Remove ads",
+        "Send message"
+      ],
+      "review": "noise",
+      "note": "The result card replaces the board after a few seconds, and this replay was a moment later. The product did not change."
+    }
+  ]
+}

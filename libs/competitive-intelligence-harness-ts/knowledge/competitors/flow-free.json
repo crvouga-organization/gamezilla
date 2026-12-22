@@ -1,0 +1,796 @@
+{
+  "id": "flow-free",
+  "name": "Flow Free",
+  "url": "https://www.bigduckgames.com/flowfree",
+  "summary": "The leading connect the dots path puzzle app, with packs by board size, move based stars, daily puzzles, Time Trial, hints for sale and advertising.",
+  "category": "native-app",
+  "games": ["numberlink"],
+  "platforms": ["ios", "android"],
+  "priority": {
+    "relevance": 5,
+    "quality": 5,
+    "popularity": 5,
+    "innovation": 3,
+    "reason": "The product that defines how Numberlink feels on a phone."
+  },
+  "access": {
+    "images": "withheld",
+    "imageReason": "The interface is proprietary and this repository is public, so new captures are kept only as a digest and a description. Captures under docs/ui-inspo were added earlier by the repository owner and stay by their decision.",
+    "automation": "allowed",
+    "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
+  },
+  "strengths": [
+    "A second goal of one move per flow turns every solved level into something to perfect, recorded as a star in the grid.",
+    "Live flows, moves and pipe percentage plus cell tinting make remaining work obvious.",
+    "Very large library organised into packs with solved counts, on an edge to edge phone board."
+  ],
+  "weaknesses": [
+    "Banner advertising shares the screen with the completion celebration.",
+    "Hints are a metered, purchasable count.",
+    "Colour is the primary identity of a pair unless labels are switched on."
+  ],
+  "evidence": [
+    {
+      "id": "flow-free.owner.choose-pack-1",
+      "title": "choose pack 1",
+      "description": "Level pack list on an iPhone, grouped under coloured headers for intro, manias, progression and a further links group. Each pack shows solved out of total, such as 83 of 150, with untouched sizes at zero.",
+      "url": "",
+      "capturedAt": "2026-11-26",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-choose-pack-1.png",
+        "sha256": "5a46527e7a339f1aacd67cc4b05a880d042d4589e6aa47d2311a2019388e9f95",
+        "dhash": "5888888ae8a8a6b1"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.choose-puzzle-1",
+      "title": "choose puzzle 1",
+      "description": "Classic pack level grid paged by board size, here 8 by 8 with 30 numbered tiles and page dots. A tick fills solved tiles, a star marks the best solves, unsolved tiles are outlined, and neighbouring sizes peek in at both edges.",
+      "url": "",
+      "capturedAt": "2026-11-26",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-select",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-choose-puzzle-1.png",
+        "sha256": "4998ff10aa46d9c73b60dacc78561a52ce74b62f35826889a0b716220682f0cf",
+        "dhash": "72a6d150d8d81878"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.endgame-modal-1",
+      "title": "endgame modal 1",
+      "description": "Perfect solve dialog on a 6 by 6 level: it says the level took 5 moves for 5 flows, offers next level and share buttons and a close cross, and a star now sits beside the level title.",
+      "url": "",
+      "capturedAt": "2026-11-27",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-result",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-endgame-modal-1.png",
+        "sha256": "ed26f278c168b48b676fa47286d71a5e3dfba885287b72418324ec76cc2f6b46",
+        "dhash": "53323273337b7171"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.play-puzzle-1",
+      "title": "play puzzle 1",
+      "description": "Untouched 8 by 8 level with seven coloured dot pairs. A status row shows flows 0 of 7, moves, best and pipe percentage; below the board sit a dimmed undo, a hint button with a count of 3, a dimmed video button and a restart button.",
+      "url": "",
+      "capturedAt": "2026-11-26",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-play-puzzle-1.png",
+        "sha256": "58d64613f494477abb953136269995c27d70195f5cb29324f06ef00e5d83cbfc",
+        "dhash": "272326b6cbc9d971"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.play-puzzle-2",
+      "title": "play puzzle 2",
+      "description": "A 6 by 6 level in progress: connected pairs gain tick marks, filled cells are tinted in the path colour, one green path is half drawn, and the status row reads flows 3 of 4 and pipe 91 percent. The hint count is 0.",
+      "url": "",
+      "capturedAt": "2026-11-27",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-play-puzzle-2.png",
+        "sha256": "cdfdc69e6ea2e5a81df44d44928443c7474ae21eedd53a184902d169899c16e6",
+        "dhash": "03333525e5d67373"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.puzzle-completion-1",
+      "title": "puzzle completion 1",
+      "description": "Solved 8 by 8 level: a large translucent tick overlays the board, a tick joins the level title, moves and best read 9 in orange against 7 flows, the video button is lit and a banner advertisement sits under the controls.",
+      "url": "",
+      "capturedAt": "2026-12-19",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-result",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-puzzle-completion-1.png",
+        "sha256": "3ed282adb2bfc5982cd7d3b1b93e0c0d843ec9b19a3085581c60181e148acc1d",
+        "dhash": "0707665c616b5951"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.puzzle-completion-2",
+      "title": "puzzle completion 2",
+      "description": "Last moment of the same level: a large translucent disc in the path colour marks where the finger is, the status row already shows pipe 100 percent but flows 6 of 7, and a banner advertisement is shown.",
+      "url": "",
+      "capturedAt": "2026-12-19",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-puzzle-completion-2.png",
+        "sha256": "183e3fbf3bb248f413ac98f18e81aedbf5617591946d27b6a341b6ef1bde98ec",
+        "dhash": "17036664254b5959"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.owner.puzzle-completion-3",
+      "title": "puzzle completion 3",
+      "description": "Celebration frame of the solved 8 by 8 level: every endpoint pulses with a halo behind the large tick, flows read 7 of 7 and a banner advertisement occupies the strip under the controls.",
+      "url": "",
+      "capturedAt": "2026-12-19",
+      "platform": "ios",
+      "viewport": {
+        "width": 828,
+        "height": 1792
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "puzzle-result",
+      "game": "numberlink",
+      "method": "owner-capture",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "storage": "repository",
+        "path": "docs/ui-inspo/flow-free-puzzle-completion-3.png",
+        "sha256": "e5cf648a21298c6038a5f6088648af655b96a0d82fccb12958721deddc8cd2ba",
+        "dhash": "1333665c616b7978"
+      },
+      "limitations": [
+        "Owner screenshot with no recorded address or app version. The date is when the file was first committed."
+      ]
+    },
+    {
+      "id": "flow-free.store.listing",
+      "title": "App Store description",
+      "description": "The publisher lists more than 2,500 free levels, daily puzzles, ten board sizes, free and paid packs, Time Trial with 20 scored variants, fewest move scoring, Game Center achievements, sound effects and labels for players with colour vision impairment. Pipes break if they cross.",
+      "url": "https://apps.apple.com/us/app/flow-free/id526641427",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "flow-free.store.purchases",
+      "title": "App Store in app purchases",
+      "description": "The store page lists advertising and in app purchases, including 5 hints at 0.99, 20 hints at 2.99, 100 hints at 9.99, unlock all packs and remove ads at 4.99, and packs, a starter bundle and themes at 1.99 US dollars.",
+      "url": "https://apps.apple.com/us/app/flow-free/id526641427",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    },
+    {
+      "id": "flow-free.site.page",
+      "title": "Publisher product page",
+      "description": "The official page is marketing only, with links to Apple, Google Play, Amazon and Microsoft store builds and an Apple Arcade edition. No web build is offered there.",
+      "url": "https://www.bigduckgames.com/flowfree",
+      "capturedAt": "2026-12-21",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": null,
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": []
+    }
+  ],
+  "observations": [
+    {
+      "id": "flow-free.puzzle-library.numberlink",
+      "feature": "puzzle-library",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Levels are grouped into packs by theme and board size with solved counts per pack; a pack pages through sizes with 30 numbered tiles each. The publisher states more than 2,500 free levels plus paid packs.",
+      "quality": {
+        "rating": 5,
+        "reason": "Pack counts and tick or star tiles make a very large library legible and show what is left at a glance."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.choose-pack-1",
+        "flow-free.owner.choose-puzzle-1",
+        "flow-free.store.listing"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.solution-scoring.numberlink",
+      "feature": "solution-scoring",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The status row counts moves and keeps a best for the level. Solving in exactly one move per flow earns a star and a Perfect dialog; a solve with extra moves earns a tick and moves and best are shown in orange.",
+      "quality": {
+        "rating": 5,
+        "reason": "One move per flow is a clear second goal that needs no rules text and survives into the level grid as a star."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.endgame-modal-1",
+        "flow-free.owner.puzzle-completion-1",
+        "flow-free.owner.choose-puzzle-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "The meaning of the orange numbers is inferred from comparing two levels."
+      ],
+      "history": []
+    },
+    {
+      "id": "flow-free.puzzle-completion-feedback.numberlink",
+      "feature": "puzzle-completion-feedback",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Finishing pulses every endpoint and stamps a large tick over the board; a perfect solve opens a dialog with the move count, next level and share. The solved board stays visible behind.",
+      "quality": {
+        "rating": 4,
+        "reason": "The celebration happens on the board itself and next level is one press, though an advertisement shares the screen."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.puzzle-completion-3",
+        "flow-free.owner.puzzle-completion-1",
+        "flow-free.owner.endgame-modal-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "The captures do not show whether a non perfect solve also opens a dialog."
+      ],
+      "history": []
+    },
+    {
+      "id": "flow-free.motion-and-feedback",
+      "feature": "motion-and-feedback",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Cells behind a path are tinted in its colour, connected endpoints gain tick marks, a disc in the path colour follows the finger, and live flows, moves and pipe percentage update above the board.",
+      "quality": {
+        "rating": 5,
+        "reason": "Progress toward both goals, all pairs and all cells, is readable without counting."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.play-puzzle-2",
+        "flow-free.owner.puzzle-completion-2"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.path-drawing-tolerance.numberlink",
+      "feature": "path-drawing-tolerance",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher states that pipes break when they cross or overlap, so a new path cuts an older one instead of being refused.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Cutting, backtracking and gap filling behaviour could not be tried: there is no web build."
+      ],
+      "history": []
+    },
+    {
+      "id": "flow-free.board-direct-manipulation",
+      "feature": "board-direct-manipulation",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Paths are drawn from a coloured dot by touch to its partner; a finger halo shows the active stroke.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.puzzle-completion-2",
+        "flow-free.store.listing"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.move-help-in-play",
+      "feature": "move-help-in-play",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "Undo and restart buttons flank the hint control below the board; undo is dimmed before there is anything to reverse.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.play-puzzle-1",
+        "flow-free.owner.play-puzzle-2"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": ["What a single undo reverses was not tested."],
+      "history": []
+    },
+    {
+      "id": "flow-free.puzzle-hints.numberlink",
+      "feature": "puzzle-hints",
+      "game": "numberlink",
+      "kind": "fact",
+      "availability": "partial",
+      "statement": "A hint bulb shows the remaining count (3 and 0 seen) beside a video button. Hints are sold in packs of 5, 20 and 100 from 0.99 to 9.99 US dollars.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.play-puzzle-1",
+        "flow-free.owner.play-puzzle-2",
+        "flow-free.store.purchases"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "That the video button grants hints for watching an advertisement is inferred from its placement."
+      ],
+      "history": []
+    },
+    {
+      "id": "flow-free.daily-puzzle",
+      "feature": "daily-puzzle",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher states that new daily puzzles appear every day.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.puzzle-modes.numberlink",
+      "feature": "puzzle-modes",
+      "game": "numberlink",
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Besides free play, Time Trial races the clock in 20 scored variants by board size and duration.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.achievements",
+      "feature": "achievements",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Game Center achievements are awarded for solving levels and completing packs.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.colour-independence",
+      "feature": "colour-independence",
+      "game": null,
+      "kind": "claim",
+      "availability": "partial",
+      "statement": "The publisher states that labels are available for players with colour vision impairment; the owner captures, taken without them, tell pairs apart by colour alone.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing", "flow-free.owner.play-puzzle-1"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.ad-interruption",
+      "feature": "ad-interruption",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "A banner advertisement sits under the controls in the solved level captures; the pack list, level grid, untouched board and perfect dialog captures show none.",
+      "quality": {
+        "rating": 2,
+        "reason": "A banner for unrelated server hardware sits directly under the controls at the moment of celebration."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.puzzle-completion-1",
+        "flow-free.owner.puzzle-completion-3"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Frequency and full screen advertisements were not observed."
+      ],
+      "history": []
+    },
+    {
+      "id": "flow-free.paid-tier",
+      "feature": "paid-tier",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Free packs are included. A 4.99 US dollar purchase unlocks all packs and removes advertisements; extra packs, themes and a starter bundle cost 1.99 each and hints are sold separately.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.purchases"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.paywall-timing",
+      "feature": "paywall-timing",
+      "game": null,
+      "kind": "interpretation",
+      "availability": "available",
+      "statement": "Play starts free with no gate; money is asked for through extra packs, hint refills and advertisement removal.",
+      "quality": null,
+      "verification": "reported",
+      "evidence": ["flow-free.store.purchases", "flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.board-appearance",
+      "feature": "board-appearance",
+      "game": null,
+      "kind": "claim",
+      "availability": "paid",
+      "statement": "Additional themes are sold as an unlock all themes purchase.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.purchases"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.sound-and-haptics",
+      "feature": "sound-and-haptics",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "The publisher lists sound effects; a settings gear is present on every level.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.store.listing"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.phone-layout",
+      "feature": "phone-layout",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "On an iPhone the board spans the full width up to at least 8 by 8, status sits directly above it and controls sit below in thumb reach.",
+      "quality": {
+        "rating": 5,
+        "reason": "Edge to edge board gives the largest possible cells and nothing needs scrolling."
+      },
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.play-puzzle-1",
+        "flow-free.owner.puzzle-completion-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.native-app",
+      "feature": "native-app",
+      "game": null,
+      "kind": "claim",
+      "availability": "available",
+      "statement": "Store builds exist for Apple, Android, Amazon and Windows devices, with an Apple Arcade edition; no web build is offered.",
+      "quality": null,
+      "verification": "documented",
+      "evidence": ["flow-free.site.page"],
+      "observedAt": "2026-12-21",
+      "limitations": [],
+      "history": []
+    },
+    {
+      "id": "flow-free.shareable-result",
+      "feature": "shareable-result",
+      "game": null,
+      "kind": "fact",
+      "availability": "available",
+      "statement": "The perfect solve dialog offers a share button under next level.",
+      "quality": null,
+      "verification": "verified",
+      "evidence": ["flow-free.owner.endgame-modal-1"],
+      "observedAt": "2026-12-21",
+      "limitations": ["What the share sheet contains was not observed."],
+      "history": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-free.flow.choose-level",
+      "journey": "solve-a-puzzle",
+      "title": "Choose a pack and a level",
+      "objective": "Find the next unsolved level",
+      "game": "numberlink",
+      "features": ["puzzle-library"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Open the levels list",
+          "result": "Packs appear grouped with solved counts",
+          "evidence": ["flow-free.owner.choose-pack-1"]
+        },
+        {
+          "actor": "solver",
+          "action": "Open the Classic pack and swipe to a board size",
+          "result": "A grid of 30 levels shows ticks, stars and unsolved tiles",
+          "evidence": ["flow-free.owner.choose-puzzle-1"]
+        }
+      ],
+      "branches": [],
+      "completion": "A numbered tile opens the level.",
+      "recovery": [],
+      "strengths": ["Progress is visible at both pack and level depth."],
+      "friction": [],
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.choose-pack-1",
+        "flow-free.owner.choose-puzzle-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Derived from owner screenshots; the taps between them were not observed by the researcher."
+      ]
+    },
+    {
+      "id": "flow-free.flow.draw-and-finish",
+      "journey": "solve-a-puzzle",
+      "title": "Draw paths until the board is full",
+      "objective": "Connect every pair and cover the board",
+      "game": "numberlink",
+      "features": [
+        "board-direct-manipulation",
+        "motion-and-feedback",
+        "puzzle-completion-feedback"
+      ],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Open a level",
+          "result": "Dots, live counters and hint controls are shown",
+          "evidence": ["flow-free.owner.play-puzzle-1"]
+        },
+        {
+          "actor": "solver",
+          "action": "Draw paths between matching dots",
+          "result": "Cells tint, connected ends gain ticks and pipe percentage rises",
+          "evidence": ["flow-free.owner.play-puzzle-2"]
+        },
+        {
+          "actor": "solver",
+          "action": "Draw the final path",
+          "result": "Endpoints pulse and a large tick covers the board",
+          "evidence": [
+            "flow-free.owner.puzzle-completion-2",
+            "flow-free.owner.puzzle-completion-3",
+            "flow-free.owner.puzzle-completion-1"
+          ]
+        }
+      ],
+      "branches": [],
+      "completion": "The level title gains a tick and the level is recorded as solved.",
+      "recovery": [],
+      "strengths": [
+        "The two completion conditions are counted separately and live."
+      ],
+      "friction": ["A banner advertisement is present during the celebration."],
+      "verification": "verified",
+      "evidence": [
+        "flow-free.owner.play-puzzle-1",
+        "flow-free.owner.play-puzzle-2",
+        "flow-free.owner.puzzle-completion-2",
+        "flow-free.owner.puzzle-completion-3",
+        "flow-free.owner.puzzle-completion-1"
+      ],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Derived from owner screenshots; the taps between them were not observed by the researcher."
+      ]
+    },
+    {
+      "id": "flow-free.flow.perfect-and-next",
+      "journey": "solve-a-puzzle",
+      "title": "Perfect a level and continue",
+      "objective": "Finish in one move per flow and move on",
+      "game": "numberlink",
+      "features": ["solution-scoring", "shareable-result"],
+      "preconditions": [],
+      "entryPoints": [],
+      "steps": [
+        {
+          "actor": "solver",
+          "action": "Solve a level in as many moves as flows",
+          "result": "A Perfect dialog states the move count and stars the level",
+          "evidence": ["flow-free.owner.endgame-modal-1"]
+        }
+      ],
+      "branches": [],
+      "completion": "Next level continues, share sends the result, or the cross returns to the board.",
+      "recovery": [],
+      "strengths": [
+        "The primary action is the next level, so momentum is kept."
+      ],
+      "friction": [],
+      "verification": "verified",
+      "evidence": ["flow-free.owner.endgame-modal-1"],
+      "observedAt": "2026-12-21",
+      "limitations": [
+        "Derived from owner screenshots; the taps between them were not observed by the researcher."
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "flow-free.gap.drawing-behaviour",
+      "subject": "How crossing cuts, backtracking, gaps and the daily and Time Trial screens behave",
+      "reason": "native-app-only",
+      "detail": "Only store apps exist and no web build was found, so drawing tolerance is known from the publisher statement alone.",
+      "features": [
+        "path-drawing-tolerance",
+        "daily-puzzle",
+        "puzzle-modes",
+        "colour-independence"
+      ],
+      "recordedAt": "2026-12-21"
+    }
+  ]
+}
