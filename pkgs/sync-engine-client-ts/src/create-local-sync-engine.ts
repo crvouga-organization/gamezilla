@@ -48,6 +48,7 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
+import { outdateEarlierAnswers } from './scope-progress';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
@@ -84,6 +85,7 @@ type LocalEngineState = {
   revokePromise: Promise<void> | null;
   disposePush: (() => void) | null;
   refreshTopics: (() => void) | null;
+  rereadTopics: ((topics: readonly string[]) => void) | null;
   disposeExternalDbChanged: (() => void) | null;
   disposeConnectivity: (() => void) | null;
   pushPubSub: PubSub | null;
@@ -142,12 +144,18 @@ function createUploadQueue(
       markInterrupted: (ids) => readState(stateRef).blobs.markInterrupted(ids),
     }),
     lifecycle: options.lifecycle,
-    onAckFence: async (mutationIds) => {
+    onAckFence: async (mutationIds, change) => {
       const written = await tablesAtRisk(options, mutationIds);
       const state = readState(stateRef);
       state.runtime.fenceAcknowledged(written);
       state.refreshTopics?.();
+      return outdateEarlierAnswers(
+        options.queryRegistry ?? options.push?.queryRegistry,
+        written,
+        change
+      );
     },
+    onPushesSkipped: (topics) => readState(stateRef).rereadTopics?.(topics),
     requiresOnline: async (name) => {
       const registry = await resolveMutationRegistry(options.mutationRegistry);
       return registry[name]?.requiresOnline === true;
@@ -253,8 +261,7 @@ function createState(
   const stateRef: LocalEngineStateRef = { current: null };
   const reachability = openReachability(options, bus, stateRef, status);
   const runtime = createRuntime(options, stateRef, reachability);
-  const onError: ServiceErrorSink = (error) =>
-    handleError(readState(stateRef), error);
+  const onError: ServiceErrorSink = engineError(stateRef);
   const { watches, observers } = createReadServices(options, {
     bus,
     appDb,
@@ -292,6 +299,7 @@ function createState(
     revokePromise: null,
     disposePush: null,
     refreshTopics: null,
+    rereadTopics: null,
     pushPubSub: null,
     disposeExternalDbChanged: relayCacheChanges(options, bus),
     disposeConnectivity: null,
