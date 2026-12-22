@@ -59,13 +59,13 @@ export function spacesApp(
     readonly offline?: boolean;
   } = {}
 ): () => JSX.Element {
+  const subs =
+    shown.games === undefined ? SPACES_AND_PROFILE : withGames(shown.games);
   return () => (
     <AppStory
       path={shown.path ?? '/'}
       app={SPACES_APP}
-      subs={
-        shown.games === undefined ? SPACES_AND_PROFILE : withGames(shown.games)
-      }
+      subs={subs}
       visitor={shown.visitor}
       synced={shown.synced ?? [seedPeople]}
       answers={shown.answers}
