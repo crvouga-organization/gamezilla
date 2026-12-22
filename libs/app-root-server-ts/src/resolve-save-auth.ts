@@ -242,6 +242,40 @@ function prepareSubscriptionPrefetch(
   return undefined;
 }
 
+function populationOwnershipPrefetchKind(
+  request: Request
+): 'mutation' | 'query' | null {
+  if (isMutationsSaveRequest(request)) return 'mutation';
+  return isQueryRequest(request) ? 'query' : null;
+}
+
+function startHintedPopulationOwnershipPrefetch(
+  db: SqlClient,
+  accountId: string,
+  kind: 'mutation' | 'query'
+): DirectPrefetch {
+  skipLinkedPopulationOwnershipPrefetch(db);
+  const read =
+    kind === 'mutation'
+      ? db.query(sql<Record<string, unknown>>`
+          UPDATE population_users
+          SET updated_at = updated_at
+          WHERE account_id = ${accountId}
+            AND deleted_at IS NULL
+          RETURNING id, device_id, worker_id, lease_until
+        `)
+      : db.query(sql<Record<string, unknown>>`
+          SELECT id, account_id, device_id, worker_id, lease_until
+          FROM population_users
+          WHERE account_id = ${accountId}
+            AND deleted_at IS NULL
+          LIMIT 1
+        `);
+  void read.catch(() => undefined);
+  void shareLockedPopulationOwnership(db, accountId, () => read);
+  return { id: accountId, read };
+}
+
 function preparePopulationOwnershipPrefetch(
   request: Request,
   db: SqlClient | undefined,
@@ -251,33 +285,20 @@ function preparePopulationOwnershipPrefetch(
   if (
     options?.prefetchPopulationOwnership !== true ||
     db === undefined ||
-    !isMutationsSaveRequest(request) ||
     !hasBearerToken(request)
   ) {
     return undefined;
   }
-  if (authHint !== undefined && authHint.synthetic === false) {
+  const kind = populationOwnershipPrefetchKind(request);
+  if (kind === null) return undefined;
+  if (authHint?.synthetic === false) {
     skipLinkedPopulationOwnershipPrefetch(db);
     return undefined;
   }
-  if (
-    authHint !== undefined &&
-    authHint.synthetic === true &&
-    authHint.accountId !== null
-  ) {
-    skipLinkedPopulationOwnershipPrefetch(db);
-    const read = db.query(sql<Record<string, unknown>>`
-      UPDATE population_users
-      SET updated_at = updated_at
-      WHERE account_id = ${authHint.accountId}
-        AND deleted_at IS NULL
-      RETURNING id, device_id, worker_id, lease_until
-    `);
-    void read.catch(() => undefined);
-    void shareLockedPopulationOwnership(db, authHint.accountId, () => read);
-    return { id: authHint.accountId, read };
+  if (authHint?.synthetic === true && authHint.accountId !== null) {
+    return startHintedPopulationOwnershipPrefetch(db, authHint.accountId, kind);
   }
-  enableLinkedPopulationOwnershipPrefetch(db);
+  if (kind === 'mutation') enableLinkedPopulationOwnershipPrefetch(db);
   return undefined;
 }
 
