@@ -7,10 +7,12 @@ metadata:
   displayName: Cost-efficiency SLO checks within infrastructure budgets
 spec:
   description: >-
-    Of the scheduled infrastructure cost-efficiency checks, the share in which
-    variable cost per MAU (< $0.01), cost per completed multiplayer game
-    (< $0.001), idle connected presence (< $0.0001/hr), zero-cost local
-    gameplay, and Durable Object hibernation invariants all pass.
+    Of the scheduled infrastructure cost checks, the share in which the usage
+    the hosting provider metered for production stays within budget: at most
+    $1 of projected monthly overage beyond the fixed plans over the last seven
+    complete days, no Durable Object awake for more than a quarter of the last
+    complete day, and no minute in those seven days that kept more than half of
+    the database's connections busy. Usage that cannot be read counts as a failed check.
   ratioMetric:
     counter: false
     good:
@@ -18,14 +20,14 @@ spec:
         type: product
         spec:
           measures: >-
-            Every scheduled cost-efficiency verification run whose financial,
-            resource-consumption, and architectural cost invariants pass.
+            Every scheduled run whose metered production usage was read and
+            stayed within every cost budget.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every scheduled cost-efficiency verification run.
+            Every scheduled run of the measured cost check.
 ---
 apiVersion: openslo/v1
 kind: SLO
@@ -37,10 +39,8 @@ metadata:
     tier: "1"
 spec:
   description: >-
-    The app keeps steady-state variable infrastructure cost below $0.0001 per
-    MAU, below $0.00001 per completed multiplayer game, below $0.000001 per
-    foreground idle connected hour, zero PlanetScale queries per live
-    multiplayer move, and zero marginal server cost for purely local gameplay.
+    Running the app costs its fixed plans and at most $1 a month of metered
+    overage, and nothing it runs stays awake, and billed, while nobody plays.
   service: runtime
   indicatorRef: cost-efficiency-slos-passing
   timeWindow:

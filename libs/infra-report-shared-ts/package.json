@@ -2,13 +2,7 @@
   "name": "@libs/infra-report-shared-ts",
   "version": "0.0.0",
   "private": true,
-  "exports": {
-    "./infra-cost-benchmarks": "./src/infra-cost-benchmarks.ts",
-    "./infra-cost-floor": "./src/infra-cost-floor.ts",
-    "./infra-cost-forecast": "./src/infra-cost-forecast.ts",
-    "./infra-cost-model": "./src/infra-cost-model.ts",
-    "./infra-cost-slos": "./src/infra-cost-slos.ts"
-  },
+  "exports": {},
   "scripts": {
     "generate:infra-map": "bun run scripts/render-infra-map.ts",
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",

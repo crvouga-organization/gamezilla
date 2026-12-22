@@ -333,6 +333,9 @@ jobs:
     env:
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+      HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
       OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
       OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
       OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
@@ -376,6 +379,13 @@ jobs:
           PASSED=$(cat .cache/db-hygiene-passed 2>/dev/null || echo false)
           bun run apps/product-ts/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
 
+      - name: Check measured infrastructure cost
+        id: cost
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          bun run apps/product-ts/scripts/cost-efficiency.ts | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: health:objectives
         id: objectives
         if: ${{ !cancelled() }}
@@ -402,7 +412,7 @@ jobs:
       - name: Queue failing objectives as factory issues
         if: ${{ !cancelled() }}
         env:
-          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
+          SLO_RECOVERY_CONFIRMED: ${{ inputs.spec == '' && needs.health-prd.result == 'success' && steps.hygiene.outcome == 'success' && steps.cost.outcome == 'success' && steps.objectives.outcome == 'success' && steps.evidence.outcome == 'success' && steps.alerts.outcome == 'success' }}
           GH_TOKEN: ${{ github.token }}
           CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
         run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts

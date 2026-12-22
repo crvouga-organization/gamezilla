@@ -22,7 +22,7 @@ import {
 } from './synthetic-checks';
 
 export const DATABASE_HYGIENE_CHECK: RecordedCheck = 'runtime.database-hygiene';
-const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
+export const COST_EFFICIENCY_CHECK: RecordedCheck = 'runtime.cost-efficiency';
 
 import type { ProbeCheck } from './synthetic-monitoring';
 import {

@@ -18,7 +18,7 @@ import {
   METRICS_INGEST_PATH,
   sendMetricsAggregateRequest,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import { observeBackgroundWork } from '@pkgs/observability-root-server-ts/observe-background-work';
+import { observedWaitUntil } from '@pkgs/observability-root-server-ts/observe-background-work';
 import {
   createWorkerMetrics,
   createWorkerTelemetry,
@@ -34,13 +34,17 @@ import {
   pipelineHeartbeatContract,
 } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
+import { createCoalescedFlush } from './coalesced-flush';
 import { createOnceCell } from './once-cell';
 import {
   collector,
   deployedMetricsAggregate,
+  flushesTogether,
   isDeployed,
   localMetricsCollector,
   ROOM_SERVICE_NAME,
+  telemetryIsDisabled,
+  traceSampleRatioForEnv,
 } from './telemetry-config';
 
 export type DbOpenObserver = <T>(work: () => Promise<T>) => Promise<T>;
@@ -79,15 +83,7 @@ type RoomTelemetryEnv = Pick<
   | 'PUBSUB_HUB'
 >;
 
-const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
-
-export function traceSampleRatioForEnv(
-  env: Pick<ApiWorkerEnv, 'DEPLOYMENT_ENVIRONMENT'>
-): number {
-  return env.DEPLOYMENT_ENVIRONMENT?.trim() === 'production'
-    ? PRODUCTION_TRACE_SAMPLE_RATIO
-    : 1;
-}
+const SCHEDULED_ROUND_SPAN = 'outbox.drain';
 
 const METRIC_DATA_FIELDS = [
   'sum',
@@ -181,6 +177,7 @@ function buildRoomTelemetry(
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
     traceSampleRatio: traceSampleRatioForEnv(env),
+    keepFailedTraces: true,
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...(logsUrl === undefined ? {} : { logsUrl }),
     ...(aggregate !== undefined
@@ -259,14 +256,6 @@ export function ensureWorkerTelemetry(
   );
 }
 
-function telemetryIsDisabled(env: ApiWorkerEnv): boolean {
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  return (
-    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
-    (collectorUrl === undefined && !isDeployed(env))
-  );
-}
-
 function buildWorkerTelemetry(
   env: ApiWorkerEnv,
   createId: () => string,
@@ -295,6 +284,8 @@ function buildWorkerTelemetry(
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
     buildSha,
     traceSampleRatio: traceSampleRatioForEnv(env),
+    keepFailedTraces: true,
+    alwaysSampledRoots: [SCHEDULED_ROUND_SPAN],
     ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
     ...trailRecordOptions(env),
     ...(logsUrl === undefined ? {} : { logsUrl }),
@@ -313,9 +304,22 @@ function buildWorkerTelemetry(
       ? {}
       : { otlpHeaders: { Authorization: authorization } }),
   });
+  return withTracedFetch(env, runtime);
+}
+
+function withTracedFetch(
+  env: ApiWorkerEnv,
+  runtime: Pick<WorkerTelemetryRuntime, 'flushWith' | 'forceFlush'>
+): WorkerTelemetryRuntime {
+  const { forceFlush } = runtime;
+  const { now } = wallClock;
+  const flushWith = flushesTogether(env)
+    ? createCoalescedFlush({ forceFlush, now, timers: wallTimers })
+    : runtime.flushWith;
+  const telemetry = { forceFlush, flushWith };
   return {
-    ...runtime,
-    traceFetch: (args) => runTracedWorkerFetch(runtime, args),
+    ...telemetry,
+    traceFetch: (args) => runTracedWorkerFetch(telemetry, args),
   };
 }
 
@@ -325,8 +329,7 @@ async function runTracedWorkerFetch(
 ): Promise<Response> {
   const { request, ctx, codeFilePath, run } = args;
   const observedCtx: ExecutionContext = {
-    waitUntil: (work) =>
-      ctx.waitUntil(observeBackgroundWork(work, telemetry.forceFlush)),
+    waitUntil: observedWaitUntil(ctx.waitUntil.bind(ctx), telemetry.flushWith),
     passThroughOnException: () => ctx.passThroughOnException(),
   };
   const observeDbOpen: DbOpenObserver = (work) =>
