@@ -425,3 +425,29 @@ test('profile match queries reuse chessMultiplayerSession games scan in the same
     await db.disconnect();
   }
 });
+
+test('a shared win counts as won for each winner and as lost for the rest', async () => {
+  const { db, record, activity } = await open();
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, created_at, fen, white_id, black_id, red_id, outcome, winners)
+      VALUES ('shared', '2026-10-29', 'game-a-fen', 'ann', 'ben', 'cat', 'draw', 'white,red')`);
+    const seen = [];
+    for (const userId of ['ann', 'ben', 'cat']) {
+      const { won, drawn } = plain(
+        await record.run(ctxFor(db, userId), { userId })
+      );
+      const { recent } = plain(
+        await activity.run(ctxFor(db, userId), { userId })
+      );
+      seen.push([userId, won, drawn, recent[0]?.result]);
+    }
+    expect(seen).toEqual([
+      ['ann', 1, 0, 'won'],
+      ['ben', 0, 0, 'lost'],
+      ['cat', 1, 0, 'won'],
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});
