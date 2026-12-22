@@ -399,6 +399,7 @@ test('the pack overview shows a retry toast only for a non-empty failure', () =>
         loading={false}
         failure={failure()}
         onRetry={onRetry}
+        onReturnToLibrary={unused}
         onOpen={unused}
       />
     </StageProviders>

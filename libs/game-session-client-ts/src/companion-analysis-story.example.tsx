@@ -352,14 +352,20 @@ export function AnalysisStory(props: {
 
 export function WideBoardAnalysisStory(props: {
   readonly args: AnalysisStoryArgs;
+  readonly game?: AnalysisSource | undefined;
 }): JSX.Element {
   const args = untrack(() => props.args);
+  const game = untrack(() => props.game);
+  const source =
+    game === undefined
+      ? WIDE_BOARD_GAME
+      : { ...game, notebook: { owner: OWNER, record: GAME_ID } };
   return (
-    <StoryDevice kv={storyKv({}, args.storage)}>
+    <StoryDevice kv={storyKv({ [GAME_ID]: args.entries }, args.storage)}>
       <ReviewedGame
         args={args}
-        source={WIDE_BOARD_GAME}
-        board={(ply) => <WideBoardAfter ply={ply} />}
+        source={source}
+        board={(ply) => <WideBoardAfter ply={ply} game={source} />}
       />
     </StoryDevice>
   );

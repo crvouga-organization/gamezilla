@@ -13,12 +13,10 @@ import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
 import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
-import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Selection } from '@pkgs/ui-semantic-client-ts/semantic-selection';
-import { Status } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { CompanionReviewCommands } from './companion-review-commands';
 import {
   CompanionReviewPanel,
@@ -131,40 +129,6 @@ function RecordMoves(
   );
 }
 
-function RecordOutline(props: { readonly record: FrameRecord }): JSX.Element {
-  return (
-    <Region
-      purpose="moves"
-      name={t`Moves`}
-      dataSet={{
-        testid: 'game-session-record-outline',
-      }}
-    >
-      <Section purpose="navigation">
-        <For each={props.record.outline ?? []}>
-          {(step) => (
-            <Section purpose="accessory">
-              <Section purpose="heading">
-                <Narrative purpose="metadata">{step.label}</Narrative>
-                <Narrative purpose={step.current ? 'label' : 'body'}>
-                  {step.detail}
-                </Narrative>
-              </Section>
-              <Show when={step.current}>
-                <Status
-                  subject="participant"
-                  label={<Trans>Now</Trans>}
-                  meaning="current"
-                />
-              </Show>
-            </Section>
-          )}
-        </For>
-      </Section>
-    </Region>
-  );
-}
-
 /** The history strip opens a selected move on the review board. */
 export function FrameMovesCard(props: {
   readonly session: FramePlayProps;
@@ -182,16 +146,9 @@ export function FrameMovesCard(props: {
           <Show
             when={recordPlayed(record())}
             fallback={
-              <Show
-                when={(record().outline?.length ?? 0) > 0}
-                fallback={
-                  <Narrative purpose="metadata">
-                    <Trans>No moves yet.</Trans>
-                  </Narrative>
-                }
-              >
-                <RecordOutline record={record()} />
-              </Show>
+              <Narrative purpose="metadata">
+                <Trans>No moves yet.</Trans>
+              </Narrative>
             }
           >
             <RecordMoves

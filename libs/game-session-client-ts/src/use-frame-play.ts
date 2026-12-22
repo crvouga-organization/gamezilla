@@ -276,7 +276,6 @@ export function useFrameRecord(
       error: refusal(review.error()),
       history:
         model.current()?.status !== 'active' && model.openHistory !== undefined,
-      outline: presentation(review.fen()).frame.outline?.(review.fen()) ?? [],
     };
   });
 }
