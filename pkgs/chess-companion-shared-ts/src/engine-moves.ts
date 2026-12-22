@@ -1,4 +1,4 @@
-import { encodeMove, MOVE_FLAG } from './engine-move-code';
+import { encodeMove, MOVE_FLAG, moveFlag, moveTo } from './engine-move-code';
 import {
   at,
   BISHOP,
@@ -146,10 +146,31 @@ export function pseudoMoves(
   return into.moves;
 }
 
+export function pieceMoves(position: EnginePosition, kind: number): number[] {
+  const into: Collector = { position, moves: [], capturesOnly: false };
+  const piece = kind * position.side;
+  for (let square = 0; square < 120; square++)
+    if (at(position.squares, square) === piece) MOVERS[kind]?.(into, square);
+  return into.moves;
+}
+
+export function isCapture(position: EnginePosition, move: number): boolean {
+  return (
+    at(position.squares, moveTo(move)) !== 0 ||
+    moveFlag(move) === MOVE_FLAG.enPassant
+  );
+}
+
+export function isLegal(position: EnginePosition, move: number): boolean {
+  if (!position.make(move)) return false;
+  position.unmake();
+  return true;
+}
+
 export function engineLegalMoves(position: EnginePosition): number[] {
-  return pseudoMoves(position).filter((move) => {
-    if (!position.make(move)) return false;
-    position.unmake();
-    return true;
-  });
+  return pseudoMoves(position).filter((move) => isLegal(position, move));
+}
+
+export function hasLegalMove(position: EnginePosition): boolean {
+  return pseudoMoves(position).some((move) => isLegal(position, move));
 }

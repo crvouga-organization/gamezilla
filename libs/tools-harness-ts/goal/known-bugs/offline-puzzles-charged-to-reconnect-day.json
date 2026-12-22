@@ -1,0 +1,4 @@
+{
+  "summary": "Rated puzzles, hints and puzzle starts made offline were counted on the day the device reconnected instead of the day they happened, so a guest who played on a train yesterday had no puzzles left today.",
+  "regressionTest": "libs/permissions-shared-ts/tests/consume-quota.test.ts"
+}

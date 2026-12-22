@@ -11,6 +11,7 @@ import {
   type StoryObj,
 } from 'storybook-solidjs-vite';
 import { SignOutConfirmationModal } from './sign-out-confirmation-modal';
+import { SignOutIntentContext } from './sign-out-intent';
 
 type Logger = LoggerProviderProps['value'];
 
@@ -51,6 +52,31 @@ async function confirmSignOut(canvasElement: HTMLElement): Promise<void> {
 
 /** Sign out (this device only) is confirm-first and says its scope. */
 export const Confirm: Story = {};
+
+/** Changes made here are not shared yet: the question says they are dropped. */
+export const UnsharedChanges: Story = {
+  decorators: [
+    createJSXDecorator((Story) => (
+      <SignOutIntentContext
+        value={{
+          expect: () => undefined,
+          cancel: () => undefined,
+          countUnshared: async () => 2,
+          forgetUnshared: async () => undefined,
+        }}
+      >
+        <Story />
+      </SignOutIntentContext>
+    )),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByText(
+        /not been shared yet will not be kept/
+      )
+    ).toBeVisible();
+  },
+};
 
 /** Confirmed: the dialog waits while this device signs out. */
 export const SigningOut: Story = {

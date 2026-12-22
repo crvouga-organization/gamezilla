@@ -1,28 +1,27 @@
 import { type Accessor, createContext, useContext } from 'solid-js';
-import type { AuthBridgeRefreshDeps } from './auth-bridge-refresh';
+import {
+  AuthBridgeRefresh,
+  type AuthBridgeRefreshDeps,
+} from './auth-bridge-refresh';
 
 export type SignOutIntent = {
   readonly expect: () => void;
   readonly cancel: () => void;
+  readonly countUnshared: () => Promise<number>;
+  readonly forgetUnshared: () => Promise<void>;
 };
 
 const NO_BRIDGE: SignOutIntent = {
   expect: () => undefined,
   cancel: () => undefined,
+  countUnshared: async () => 0,
+  forgetUnshared: async () => undefined,
 };
 
 export const SignOutIntentContext = createContext<SignOutIntent>(NO_BRIDGE);
 
 export function signOutIntentOf(
-  deps: Accessor<
-    Pick<
-      AuthBridgeRefreshDeps,
-      | 'signOutIntentRef'
-      | 'lastSyncedTokenRef'
-      | 'pendingTokenRef'
-      | 'signingInTokenRef'
-    >
-  >
+  deps: Accessor<AuthBridgeRefreshDeps>
 ): SignOutIntent {
   return {
     expect: () => {
@@ -35,6 +34,8 @@ export function signOutIntentOf(
     cancel: () => {
       deps().signOutIntentRef.current = false;
     },
+    countUnshared: () => new AuthBridgeRefresh(deps()).countUnshared(),
+    forgetUnshared: () => new AuthBridgeRefresh(deps()).forgetUnshared(),
   };
 }
 

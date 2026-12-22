@@ -9,8 +9,8 @@ import {
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
+import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { TimeLeft } from '@pkgs/game-ui-client-ts/participants';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
 import type { JSX } from '@solidjs/web';
@@ -53,7 +53,7 @@ export function MultiplayerClock(props: {
   const gameSideLabel = useGameSideLabel();
   const offlineSince = useOfflineSince();
   const daily = () => isDailyTimeControl(props.game.time_control);
-  const time = createTimedValue(
+  const time = createServerTimedValue(
     (now) => {
       const at = offlineSince() ?? now;
       const left = clockLeftMs(props.game, props.side, at);

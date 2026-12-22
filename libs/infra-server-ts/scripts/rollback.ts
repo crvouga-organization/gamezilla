@@ -385,7 +385,9 @@ async function runProbeAttempt(
   }
   onStatus(0);
   const response = await io.send(ctx.url, {
-    headers: ctx.headers,
+    headers: ctx.retryable
+      ? { ...ctx.headers, connection: 'close' }
+      : ctx.headers,
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(remainingMs),

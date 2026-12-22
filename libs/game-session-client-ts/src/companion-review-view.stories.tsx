@@ -10,6 +10,7 @@ import {
 } from './companion-analysis-story.example';
 import { CompanionReviewPanel } from './companion-review-view';
 import { inputWithin } from './story-field.example';
+import { LONG_GAME, LONGEST_LINE } from './wide-board-story.example';
 
 const meta = {
   id: 'screens-history-review',
@@ -374,6 +375,25 @@ export const ShareLine: Story = {
     await press(canvasElement, 'companion-line-share', 'companion-line-copy');
     await expect(
       await pageOf(canvasElement).findByText('Line copied')
+    ).toBeVisible();
+  },
+};
+
+/** One move past the longest line that fits in a code: the line cannot be sent, and it says how long one may be. */
+export const ShareLineTooLong: Story = {
+  args: { ply: 2, entries: [LONGEST_LINE] },
+  render: (args) => <WideBoardAnalysisStory args={args} game={LONG_GAME} />,
+  play: async ({ canvasElement }) => {
+    await press(
+      canvasElement,
+      OPEN,
+      'companion-line-saved',
+      'companion-line-restore'
+    );
+    await playMoves(canvasElement, ['A1']);
+    await press(canvasElement, 'companion-line-share');
+    await expect(
+      await pageOf(canvasElement).findByText(/Can’t share this line/)
     ).toBeVisible();
   },
 };

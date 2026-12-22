@@ -36,8 +36,10 @@ async function gameTopicsByRow(
       ? row['id']
       : ''
   );
-  const direct = await multiplayerTopicsByRow(owners, db);
-  const fallback = await multiplayerTopicsByGameId(fallbackIds, db);
+  const [direct, fallback] = await Promise.all([
+    multiplayerTopicsByRow(owners, db),
+    multiplayerTopicsByGameId(fallbackIds, db),
+  ]);
   return direct.map(
     (topics, index) => fallback.get(fallbackIds[index] ?? '') ?? topics
   );

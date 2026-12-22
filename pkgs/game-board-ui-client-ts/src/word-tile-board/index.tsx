@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -150,6 +151,8 @@ type GutterCache = { x: number | undefined; y: number | undefined };
 type GutterPlan = {
   readonly setX: number | null;
   readonly setY: number | null;
+  readonly width: number;
+  readonly height: number;
   readonly hasSize: boolean;
 };
 
@@ -166,7 +169,13 @@ function planViewportGutters(
   const setY = y !== cache.y && (!first || y !== 0) ? y : null;
   if (setX !== null) cache.x = setX;
   if (setY !== null) cache.y = setY;
-  return { setX, setY, hasSize: clientWidth > 0 && clientHeight > 0 };
+  return {
+    setX,
+    setY,
+    width: clientWidth,
+    height: clientHeight,
+    hasSize: clientWidth > 0 && clientHeight > 0,
+  };
 }
 
 function applyViewportGutters(element: HTMLDivElement, plan: GutterPlan): void {
@@ -181,44 +190,86 @@ function applyViewportGutters(element: HTMLDivElement, plan: GutterPlan): void {
 
 type ScrollTarget = { readonly left: number; readonly top: number };
 
+type PendingViewportUpdate = {
+  readonly element: HTMLDivElement;
+  readonly plan: GutterPlan;
+  readonly scroll: ScrollTarget | null;
+};
+
+function applyViewportUpdate(update: PendingViewportUpdate): void {
+  applyViewportGutters(update.element, update.plan);
+  if (update.scroll !== null) {
+    update.element.scrollLeft = update.scroll.left;
+    update.element.scrollTop = update.scroll.top;
+  }
+}
+
+function listenUserViewportMove(
+  element: HTMLDivElement,
+  onMove: () => void
+): () => void {
+  element.addEventListener('pointerdown', onMove, { passive: true });
+  element.addEventListener('wheel', onMove, { passive: true });
+  element.addEventListener('keydown', onMove);
+  return () => {
+    element.removeEventListener('pointerdown', onMove);
+    element.removeEventListener('wheel', onMove);
+    element.removeEventListener('keydown', onMove);
+  };
+}
+
 function watchPrecisionViewport(
   element: HTMLDivElement,
-  planCenter: () => ScrollTarget | null
+  planCenter: () => ScrollTarget | null,
+  scheduleWrite: (update: PendingViewportUpdate) => void
 ): () => void {
   let disposed = false;
   let first = true;
   let userMoved = false;
+  let lastWidth: number | undefined;
+  let lastHeight: number | undefined;
   const gutters: GutterCache = { x: undefined, y: undefined };
-  const movedByUser = () => {
+  const stopMove = listenUserViewportMove(element, () => {
     userMoved = true;
-  };
-  element.addEventListener('pointerdown', movedByUser, { passive: true });
-  element.addEventListener('wheel', movedByUser, { passive: true });
-  element.addEventListener('keydown', movedByUser);
-  const fit = () => {
-    if (disposed || !element.isConnected) return;
+  });
+  const read = (deferWrite: boolean): number | undefined => {
+    if (disposed || !element.isConnected) return undefined;
     const plan = planViewportGutters(element, first, gutters);
-    const scroll = plan.hasSize && !userMoved ? untrack(planCenter) : null;
-    applyViewportGutters(element, plan);
-    if (scroll !== null) {
-      element.scrollLeft = scroll.left;
-      element.scrollTop = scroll.top;
-    }
-    if (plan.hasSize) first = false;
+    if (!plan.hasSize) return undefined;
+    const sizeChanged = plan.width !== lastWidth || plan.height !== lastHeight;
+    const guttersChanged = plan.setX !== null || plan.setY !== null;
+    if (!sizeChanged && !guttersChanged) return plan.height;
+    const scroll = !userMoved ? untrack(planCenter) : null;
+    const update: PendingViewportUpdate = { element, plan, scroll };
+    if (deferWrite) scheduleWrite(update);
+    else applyViewportUpdate(update);
+    lastWidth = plan.width;
+    lastHeight = plan.height;
+    first = false;
+    return plan.height;
   };
   const stopListeners = () => {
     disposed = true;
-    element.removeEventListener('pointerdown', movedByUser);
-    element.removeEventListener('wheel', movedByUser);
-    element.removeEventListener('keydown', movedByUser);
+    stopMove();
   };
+  const view = element.ownerDocument.defaultView;
+  const cancelSettle =
+    view !== null
+      ? settleBeforePaint(view, () => read(true), { passes: 1 })
+      : undefined;
   if (typeof ResizeObserver === 'undefined') {
-    queueMicrotask(fit);
-    return stopListeners;
+    if (cancelSettle === undefined) queueMicrotask(() => read(false));
+    return () => {
+      cancelSettle?.();
+      stopListeners();
+    };
   }
-  const observer = new ResizeObserver(fit);
+  const observer = new ResizeObserver(() => {
+    read(false);
+  });
   observer.observe(element);
   return () => {
+    cancelSettle?.();
     stopListeners();
     observer.disconnect();
   };
@@ -230,6 +281,11 @@ function createPrecisionCenter(
   enlarged: () => boolean,
   aim: () => number
 ): (index: number) => void {
+  const [pendingWrite, setPendingWrite] =
+    createSignal<PendingViewportUpdate | null>(null, { equals: false });
+  createEffect(pendingWrite, (update) => {
+    if (update?.element.isConnected) applyViewportUpdate(update);
+  });
   const planCenterOn = (index: number): ScrollTarget | null => {
     const element = viewport();
     if (!element || !enlarged()) return null;
@@ -261,7 +317,11 @@ function createPrecisionCenter(
     () => (enlarged() ? viewport() : undefined),
     (element) =>
       element
-        ? watchPrecisionViewport(element, () => planCenterOn(aim()))
+        ? watchPrecisionViewport(
+            element,
+            () => planCenterOn(aim()),
+            setPendingWrite
+          )
         : undefined
   );
   return centerOn;

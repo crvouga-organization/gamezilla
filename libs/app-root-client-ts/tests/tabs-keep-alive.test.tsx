@@ -446,3 +446,15 @@ test('a prewarmed tab that loads after the tabs were left never mounts', async (
   flush();
   expect(app.mounts().search).toBe(0);
 });
+
+// regression: address-in-capitals-blank
+test.each(['/Search', '/SEARCH/'])(
+  'the address %s shows the screen it opens',
+  async (address) => {
+    const app = mountKeepAliveTabs({ persistent: true });
+    await waitFor(() => expect(paneActive('/')).toBe('true'));
+    app.open(address);
+    await waitFor(() => expect(paneActive('/search')).toBe('true'));
+    expect(paneActive('/')).toBe('false');
+  }
+);

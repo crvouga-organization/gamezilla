@@ -500,3 +500,34 @@ test('balances heavy CTE reads across lanes and splits oversized heavy waves to 
     expect(count).toBeLessThanOrEqual(5);
   }
 });
+
+test('discounts CAST(NULL AS ...) projection padding so UNION ALL bundles do not spill past available lanes', async () => {
+  const seen: string[] = [];
+  const rawClient = createMockPgClient(async (text) => {
+    seen.push(text);
+    const count = (text.match(/AS _r\d+/g) ?? []).length;
+    if (count === 0) return [{ id: 'single' }];
+    const row: Record<string, unknown> = {};
+    for (let i = 0; i < count; i += 1) row[`_r${String(i)}`] = [{ id: i }];
+    return [row];
+  });
+  const nullPadding = Array.from(
+    { length: 45 },
+    (_, idx) => `CAST(NULL AS TEXT) AS c${String(idx)}`
+  ).join(', ');
+  const bundleQuery = (tag: string) =>
+    sql<Record<string, unknown>>`
+      WITH sel AS (SELECT id FROM items WHERE tag = ${tag})
+      SELECT id, ${raw(nullPadding)} FROM sel
+      UNION ALL
+      SELECT id, ${raw(nullPadding)} FROM sel
+    `;
+  const db = withPostgresReadBatching(rawClient, { lanes: 3 });
+  const results = await Promise.all(
+    Array.from({ length: 9 }, (_, idx) =>
+      db.query(bundleQuery(`b${String(idx)}`))
+    )
+  );
+  expect(results).toHaveLength(9);
+  expect(seen).toHaveLength(3);
+});

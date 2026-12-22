@@ -52,12 +52,12 @@ Feature: Switch payment provider
       And Alice's membership has been canceled immediately
       And the team has switched payment provider
       When Alice subscribes to Plus
-      Then Alice's membership is trialing
+      Then Alice's membership is active
       And Alice's billing portal is the second payment provider's
 
     Scenario: After switching back, subscribing again starts at the first payment provider
       Given Alice's memberships have ended at both payment providers
       And the team has switched back to the first payment provider
       When Alice subscribes to Plus
-      Then Alice's membership is trialing
+      Then Alice's membership is active
       And Alice's billing portal is the first payment provider's

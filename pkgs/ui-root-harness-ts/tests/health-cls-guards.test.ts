@@ -35,6 +35,22 @@ test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses
   expect(matches[0]?.index ?? -1).toBeGreaterThan(narrowBlock);
 });
 
+// regression: phone-header-cuts-space-name
+test('on a phone the space name uses the connection mark’s place and gives way to it without moving', () => {
+  const css = readPkgCss(
+    'space-ui-client-ts/src/space-shell/space-shell.module.css'
+  );
+  const phoneBlock = css.slice(
+    css.indexOf('@container space-bar (22rem <= width < 30rem)')
+  );
+  expect(phoneBlock).toMatch(
+    /^@container[^{]*\{\s*\.shell\[data-layout="compact"\]\s+\.statusPlace\s*\{[^}]*inline-size:\s*0;/
+  );
+  expect(phoneBlock).toMatch(
+    /^[^@]*@container[^@]*\.spaceBarContext:has\(\.statusPlace \[role="status"\]\)\s+\.placeName\s*\{\s*visibility:\s*hidden;/
+  );
+});
+
 test('seat GameClockValue keeps one box across active and inactive turns', () => {
   const css = readPkgCss(
     'game-ui-client-ts/src/game-player-rail/game-player-rail.module.css'
@@ -54,4 +70,23 @@ test('compact PuzzleScreen bounds PuzzleTimeline and PuzzleInfo to independent f
   expect(css).toMatch(
     /& > \[data-component="PuzzleInfo"\] \{[^}]*flex:\s*1 1 0;[^}]*min-width:\s*0;/s
   );
+});
+
+test('phone horizontal GameMoveList takes leading earlier-moves out of flex flow so the move strip never shifts at ply 41', () => {
+  const css = readPkgCss(
+    'game-ui-client-ts/src/game-move-list/game-move-list.module.css'
+  );
+  const narrow = css.slice(
+    css.indexOf('@container game-column (max-width: 879.98px)')
+  );
+  expect(narrow).toMatch(
+    /& > :not\(\.turns,\s*\.heading\)\s*\{[^}]*position:\s*absolute;[^}]*clip-path:\s*inset\(50%\);/s
+  );
+});
+
+test('BattleshipConfirmationSlot clips its inner content so lock-on countdown never inflates scrollHeight', () => {
+  const css = readPkgCss(
+    'game-board-ui-client-ts/src/battleship-target-layout/battleship-target-layout.module.css'
+  );
+  expect(css).toMatch(/\.confirmationSlot\s*\{[^}]*overflow:\s*clip;/s);
 });

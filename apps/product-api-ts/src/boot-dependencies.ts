@@ -6,6 +6,7 @@ import type { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store
 import type { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { createRoomAuthorityIndex } from '@libs/room-app-server-ts/room-authority-hub';
 import { createRoomService } from '@libs/room-app-shared-ts/create-room-service';
+import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 
@@ -116,6 +117,8 @@ export async function openSqlClientForBoot(args: {
   readonly dbScope: ReturnType<typeof appPostgresDbScope>;
   readonly connections?: number | undefined;
   readonly expectedReads?: number | undefined;
+  readonly hedgeOpenAfterMs?: number | undefined;
+  readonly timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'> | undefined;
   readonly now: () => number;
 }) {
   const override = args.databaseUrlOverride?.trim();
@@ -132,9 +135,35 @@ export async function openSqlClientForBoot(args: {
       now: args.now,
       connections: args.connections ?? REQUEST_DATABASE_CONNECTIONS,
       expectedReads: args.expectedReads,
+      ...(args.hedgeOpenAfterMs === undefined
+        ? {}
+        : { hedgeOpenAfterMs: args.hedgeOpenAfterMs }),
+      ...(args.timers === undefined ? {} : { timers: args.timers }),
     }
   );
   return opened.sqlClient;
+}
+
+export function createRequestSqlOpener(args: {
+  readonly env: ApiWorkerEnv;
+  readonly secretStore: ReturnType<typeof createApiSecretStore>;
+  readonly databaseUrlOverride: string | null | undefined;
+  readonly dbScope: ReturnType<typeof appPostgresDbScope>;
+  readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
+  readonly now: () => number;
+}): OpenSqlClient {
+  return (sqlArgs) =>
+    openSqlClientForBoot({
+      env: args.env,
+      secretStore: args.secretStore,
+      databaseUrlOverride: args.databaseUrlOverride,
+      dbScope: args.dbScope,
+      connections: sqlArgs?.connections,
+      expectedReads: sqlArgs?.expectedReads,
+      hedgeOpenAfterMs: sqlArgs?.hedgeOpenAfterMs,
+      timers: args.timers,
+      now: args.now,
+    });
 }
 
 export function createWorkerRoomService(args: {

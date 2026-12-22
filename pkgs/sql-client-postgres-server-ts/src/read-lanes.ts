@@ -34,6 +34,7 @@ type ReadLanesArgs = {
   readonly openLane: () => Promise<SqlClient>;
   readonly connections: number;
   readonly openingLanes?: readonly Promise<SqlClient>[];
+  readonly onDisconnect?: () => Promise<void>;
 };
 
 function hasRoom(lane: Lane): lane is ReadyLane {
@@ -78,24 +79,33 @@ function readOn<T extends Record<string, unknown>>(
 
 async function openInto(
   pool: Pool,
-  openLane: () => Promise<SqlClient>
+  openLane: () => Promise<SqlClient>,
+  isClosed: () => boolean
 ): Promise<void> {
   const lane: Lane = { client: null, inFlight: 0 };
   pool.lanes.push(lane);
+  let client: SqlClient;
   try {
-    lane.client = await openLane();
+    client = await openLane();
   } catch {
     return;
   }
+  if (isClosed()) {
+    await client.disconnect().catch(() => undefined);
+    return;
+  }
+  lane.client = client;
   dispatch(pool);
 }
 
 function createLanes(args: ReadLanesArgs) {
-  const { primary, openLane, connections } = args;
+  const { primary, openLane, connections, onDisconnect } = args;
   const first: ReadyLane = { client: primary, inFlight: 0 };
   const pool: Pool = { lanes: [first], waiting: [], unanswered: 0 };
+  let closed = false;
+  const isClosed = (): boolean => closed;
   const opening = (args.openingLanes ?? []).map((lane) =>
-    openInto(pool, () => lane)
+    openInto(pool, () => lane, isClosed)
   );
 
   const read = <T extends Record<string, unknown>>(
@@ -111,10 +121,11 @@ function createLanes(args: ReadLanesArgs) {
       }
       pool.waiting.push(send);
       if (
+        !closed &&
         pool.unanswered > pool.lanes.length &&
         pool.lanes.length < connections
       )
-        opening.push(openInto(pool, openLane));
+        opening.push(openInto(pool, openLane, isClosed));
       dispatch(pool);
     });
 
@@ -123,9 +134,23 @@ function createLanes(args: ReadLanesArgs) {
   };
 
   const disconnect = async (): Promise<void> => {
+    closed = true;
     sendWaitingToFirst();
-    await Promise.all(opening);
-    await Promise.all(pool.lanes.map((lane) => lane.client?.disconnect()));
+    const readyDisconnects = pool.lanes.map((lane) => {
+      const client = lane.client;
+      lane.client = null;
+      return client?.disconnect();
+    });
+    const pendingOpens = Promise.all(opening).then(() =>
+      Promise.all(
+        pool.lanes.map((lane) => {
+          const client = lane.client;
+          lane.client = null;
+          return client?.disconnect();
+        })
+      )
+    );
+    await Promise.all([...readyDisconnects, pendingOpens, onDisconnect?.()]);
   };
 
   return { read, sendWaitingToFirst, disconnect };

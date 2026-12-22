@@ -1,0 +1,4 @@
+{
+  "summary": "Turning the chess board while looking at an earlier move kept it turned after returning to the live game, where nothing on the board could turn it back.",
+  "regressionTest": "pkgs/chess-board-root-client-ts/tests/board-review.test.tsx"
+}

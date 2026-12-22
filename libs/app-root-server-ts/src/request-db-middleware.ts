@@ -219,7 +219,10 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
-export const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
+export const QUERY_DB_OPEN_HEDGE_AFTER_MS = 50;
+const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
+const LARGE_QUERY_BATCH_DATABASE_CONNECTIONS = 4;
+const LARGE_QUERY_BATCH_MIN = 35;
 const SMALL_QUERY_BATCH_DATABASE_CONNECTIONS = 2;
 const SMALL_QUERY_BATCH_MAX = 6;
 
@@ -230,6 +233,9 @@ export function queryBatchConnectionCount(
   if (batchSize <= 1) return 1;
   if (batchSize <= SMALL_QUERY_BATCH_MAX) {
     return SMALL_QUERY_BATCH_DATABASE_CONNECTIONS;
+  }
+  if (batchSize >= LARGE_QUERY_BATCH_MIN) {
+    return LARGE_QUERY_BATCH_DATABASE_CONNECTIONS;
   }
   return QUERY_BATCH_DATABASE_CONNECTIONS;
 }
@@ -296,18 +302,29 @@ async function requestConnections(
   if (pathname !== QUERY_PATH) return undefined;
   const expectedReads = await queryBatchSize(request);
   if (expectedReads === undefined) {
-    return { connections: QUERY_BATCH_DATABASE_CONNECTIONS };
+    return {
+      connections: QUERY_BATCH_DATABASE_CONNECTIONS,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    };
   }
   if (expectedReads <= 1) {
-    return { connections: 1 };
+    return {
+      connections: 1,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    };
   }
   if (expectedReads <= SMALL_QUERY_BATCH_MAX) {
     return {
       connections: SMALL_QUERY_BATCH_DATABASE_CONNECTIONS,
       expectedReads: 1,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
     };
   }
-  return { connections: QUERY_BATCH_DATABASE_CONNECTIONS, expectedReads };
+  return {
+    connections: queryBatchConnectionCount(expectedReads),
+    expectedReads,
+    hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+  };
 }
 
 type WaitUntil = (work: Promise<unknown>) => void;
@@ -404,6 +421,7 @@ function buildRequestStore(args: {
     createId: options.createId,
     ...(options.pubsub === undefined ? {} : { pubsub: options.pubsub }),
     ...(waitUntil === undefined ? {} : { afterResponse: followOns.start }),
+    openFreshSqlClient: () => openRequestSqlClient(options, { connections: 1 }),
   };
 }
 

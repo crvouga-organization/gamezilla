@@ -42,6 +42,7 @@ function fixedStage() {
   whole.append(aim);
   content.getBoundingClientRect = () => box(1180, drawn());
   Object.defineProperty(content, 'scrollHeight', {
+    configurable: true,
     get: () => Math.ceil(drawn()),
   });
   document.body.append(cell);
@@ -228,5 +229,122 @@ test('vertically stacked paired boards share one equal fit that fills a tall fix
   } finally {
     owned.dispose();
     cell.remove();
+  }
+});
+
+test('steadyFit stops settleBeforePaint on a 1px bounce instead of looping extra layout passes', async () => {
+  const { cell, whole } = fixedStage();
+  let owned: ReturnType<typeof createWholeBoardFit> | undefined;
+  let dispose: (() => void) | undefined;
+  try {
+    const content = whole.parentElement;
+    if (!content) throw new Error('Missing board content');
+    let passes = 0;
+    const heightForPass = () => (passes === 1 ? 552.125 : 551.125);
+    content.getBoundingClientRect = () => {
+      passes += 1;
+      return box(1180, heightForPass());
+    };
+    Object.defineProperty(content, 'scrollHeight', {
+      configurable: true,
+      get: () => Math.ceil(heightForPass()),
+    });
+    createRoot((stop) => {
+      dispose = stop;
+      owned = createWholeBoardFit(() => whole);
+    });
+    flush();
+    await Promise.resolve();
+    expect(owned?.()).toBe(425);
+    expect(passes).toBe(2);
+  } finally {
+    dispose?.();
+    cell.remove();
+  }
+});
+
+function singlePanelPairedStage() {
+  const cell = document.createElement('div');
+  const stage = document.createElement('div');
+  const region = document.createElement('div');
+  const content = document.createElement('div');
+  const pair = document.createElement('div');
+  const ownPanel = document.createElement('section');
+  const targetPanel = document.createElement('section');
+  const ownWhole = document.createElement('div');
+  const targetWhole = document.createElement('div');
+  stage.setAttribute('data-game-board-stage', '');
+  region.setAttribute('data-game-board', '');
+  content.setAttribute('data-game-board-content', '');
+  pair.setAttribute('data-side-by-side', 'wide');
+  ownPanel.setAttribute('data-panel', 'own');
+  targetPanel.setAttribute('data-panel', 'target');
+  ownWhole.setAttribute('data-board-fits', 'itself');
+  targetWhole.setAttribute('data-board-fits', 'itself');
+  cell.style.setProperty('--game-stage-room', '1');
+  ownPanel.append(ownWhole);
+  targetPanel.append(targetWhole);
+  pair.append(ownPanel, targetPanel);
+  content.append(pair);
+  region.append(content);
+  stage.append(region);
+  cell.append(stage);
+  document.body.append(cell);
+
+  let shown: 'target' | 'own' = 'target';
+  Object.defineProperty(region, 'clientHeight', { value: 480 });
+  region.getBoundingClientRect = () => box(390, 480);
+  const currentFit = () =>
+    Number.parseFloat(pair.style.getPropertyValue('--whole-board-fit')) || 390;
+  ownPanel.getBoundingClientRect = () =>
+    shown === 'own' ? box(390, currentFit() + 101) : box(0, 0);
+  targetPanel.getBoundingClientRect = () =>
+    shown === 'target' ? box(390, currentFit() + 106) : box(0, 0);
+  ownWhole.getBoundingClientRect = () =>
+    shown === 'own' ? box(currentFit(), currentFit()) : box(0, 0);
+  targetWhole.getBoundingClientRect = () =>
+    shown === 'target' ? box(currentFit(), currentFit()) : box(0, 0);
+  const drawn = () => currentFit() + (shown === 'target' ? 106 : 101);
+  content.getBoundingClientRect = () => box(390, drawn());
+  Object.defineProperty(content, 'scrollHeight', {
+    configurable: true,
+    get: () => Math.ceil(drawn()),
+  });
+  return {
+    cell,
+    pair,
+    ownWhole,
+    targetWhole,
+    show: (panel: 'target' | 'own') => {
+      shown = panel;
+    },
+  };
+}
+
+test('paired single-panel BattleshipWholeBoard keeps the shared pair fit across panel switches instead of growing post-paint', async () => {
+  const fixture = singlePanelPairedStage();
+  const owned = createRoot((dispose) => ({
+    dispose,
+    own: createWholeBoardFit(() => fixture.ownWhole),
+    target: createWholeBoardFit(() => fixture.targetWhole),
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    expect(owned.target()).toBe(374);
+    expect(fixture.pair.style.getPropertyValue('--whole-board-fit')).toBe(
+      '374px'
+    );
+
+    fixture.show('own');
+    window.dispatchEvent(new (eventConstructor(window))('resize'));
+    flush();
+    expect(owned.own()).toBe(374);
+    expect(fixture.pair.style.getPropertyValue('--whole-board-fit')).toBe(
+      '374px'
+    );
+  } finally {
+    owned.dispose();
+    fixture.cell.remove();
   }
 });

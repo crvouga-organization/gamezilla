@@ -132,12 +132,13 @@ export const RestartedWhileAway: Story = {
     await userEvent.click(await screen.findByTestId('content-restart-confirm'));
     await userEvent.keyboard('{Escape}');
     slowSave.finish();
-    const open = await canvas.findByTestId(
-      'content-open-restart',
-      {},
-      { timeout: 5000 }
-    );
-    await expect(open).toBeVisible();
+    await canvas.findByTestId('content-open-restart', {}, { timeout: 5000 });
+    if (!canvas.queryByRole('button', { name: 'Open new attempt' })) {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
+    await expect(
+      await canvas.findByRole('button', { name: 'Open new attempt' })
+    ).toBeVisible();
     await expect(args.onOpen).not.toHaveBeenCalled();
   },
 };

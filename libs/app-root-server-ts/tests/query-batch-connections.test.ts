@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { createRequestDbMiddleware } from '@libs/app-root-server-ts/request-db-middleware';
+import {
+  createRequestDbMiddleware,
+  QUERY_DB_OPEN_HEDGE_AFTER_MS,
+} from '@libs/app-root-server-ts/request-db-middleware';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import type { ApiHonoEnv } from '@libs/auth-shared-ts/api-hono-env';
 import type { AuthContext } from '@libs/auth-shared-ts/types';
@@ -71,16 +74,39 @@ const batch = (size: number) =>
   });
 
 test('the database is told how many reads a load is about to make as it opens', async () => {
-  expect(await openedFor('/api/query', batch(1))).toEqual([{ connections: 1 }]);
+  expect(await openedFor('/api/query', batch(1))).toEqual([
+    { connections: 1, hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS },
+  ]);
   expect(await openedFor('/api/query', batch(4))).toEqual([
-    { connections: 2, expectedReads: 1 },
+    {
+      connections: 2,
+      expectedReads: 1,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    },
   ]);
   expect(await openedFor('/api/query', batch(30))).toEqual([
-    { connections: 3, expectedReads: 30 },
+    {
+      connections: 3,
+      expectedReads: 30,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    },
+  ]);
+  expect(await openedFor('/api/query', batch(35))).toEqual([
+    {
+      connections: 4,
+      expectedReads: 35,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    },
   ]);
   expect(
     await openedFor('/api/query', batch(30), { omitContentLength: true })
-  ).toEqual([{ connections: 3, expectedReads: 30 }]);
+  ).toEqual([
+    {
+      connections: 3,
+      expectedReads: 30,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    },
+  ]);
 });
 
 test('mutations pin one connection and other requests or unreadable batches open the database as before', async () => {
@@ -89,7 +115,7 @@ test('mutations pin one connection and other requests or unreadable batches open
   ]);
   expect(await openedFor('/api/other', batch(30))).toEqual([undefined]);
   expect(await openedFor('/api/query', 'not json')).toEqual([
-    { connections: 3 },
+    { connections: 3, hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS },
   ]);
 });
 

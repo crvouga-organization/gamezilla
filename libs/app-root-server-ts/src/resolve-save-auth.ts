@@ -1,5 +1,6 @@
 import { resolveSessionReplayAuth } from '@libs/app-root-shared-ts/query-auth';
 import { prefetchSignedInAccountSubscriptions } from '@libs/auth-server-ts/prefetch-account-subscriptions';
+import { prefetchOwnExternalAccounts } from '@libs/auth-shared-ts/own-external-accounts-query';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
 import {
   readAccessConfig,
@@ -22,6 +23,7 @@ import {
   takeLinkedPopulationOwnershipLock,
 } from '@pkgs/auth-root-shared-ts/population-ownership-prefetch';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { requestReadSharing } from '@pkgs/sql-client-root-shared-ts/statement-cache';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { isAuthErrorBody } from '@pkgs/sync-engine-server-ts/auth-error';
 import type { SyncAppAuth } from '@pkgs/sync-engine-server-ts/sync-app-auth';
@@ -281,25 +283,42 @@ function preparePopulationOwnershipPrefetch(
   db: SqlClient | undefined,
   options: ResolveSaveAuthOptions | undefined,
   authHint: SyncAppAuth | undefined
-): DirectPrefetch | undefined {
+): {
+  readonly hinted?: DirectPrefetch;
+  readonly deferredMutationLock?: () => DirectPrefetch;
+} {
   if (
     options?.prefetchPopulationOwnership !== true ||
     db === undefined ||
     !hasBearerToken(request)
   ) {
-    return undefined;
+    return {};
   }
   const kind = populationOwnershipPrefetchKind(request);
-  if (kind === null) return undefined;
+  if (kind === null) return {};
   if (authHint?.synthetic === false) {
     skipLinkedPopulationOwnershipPrefetch(db);
-    return undefined;
+    return {};
   }
   if (authHint?.synthetic === true && authHint.accountId !== null) {
-    return startHintedPopulationOwnershipPrefetch(db, authHint.accountId, kind);
+    if (kind === 'mutation') {
+      skipLinkedPopulationOwnershipPrefetch(db);
+      const accountId = authHint.accountId;
+      return {
+        deferredMutationLock: () =>
+          startHintedPopulationOwnershipPrefetch(db, accountId, kind),
+      };
+    }
+    return {
+      hinted: startHintedPopulationOwnershipPrefetch(
+        db,
+        authHint.accountId,
+        kind
+      ),
+    };
   }
   if (kind === 'mutation') enableLinkedPopulationOwnershipPrefetch(db);
-  return undefined;
+  return {};
 }
 
 function matchingPrefetch(
@@ -349,6 +368,32 @@ function rememberResolvedPrefetches(
   );
 }
 
+function prepareBillingExternalAccountsPrefetch(
+  request: Request,
+  db: SqlClient | undefined,
+  authHint: SyncAppAuth | undefined
+): void {
+  if (
+    db === undefined ||
+    authHint === undefined ||
+    !hasBearerToken(request) ||
+    !isQueryRequest(request)
+  ) {
+    return;
+  }
+  const batchNames = requestReadSharing.getBatchQueryNames(db);
+  if (
+    batchNames === undefined ||
+    !batchNames.has('billingSummary') ||
+    batchNames.has('ownExternalAccounts')
+  ) {
+    return;
+  }
+  void prefetchOwnExternalAccounts(db, authHint.actorId)?.catch(
+    () => undefined
+  );
+}
+
 export async function resolveSaveAuth(
   request: Request,
   db?: SqlClient,
@@ -360,22 +405,29 @@ export async function resolveSaveAuth(
     batchNeedsAccessConfig(options?.mutationNames);
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
+  void config?.catch(() => undefined);
+  prepareBillingExternalAccountsPrefetch(request, db, authHint);
+  const privacy = prepareAccountPrivacyPrefetch(request, db, options, authHint);
+  const hintedSubscriptions = prepareSubscriptionPrefetch(
+    request,
+    db,
+    needsConfig,
+    authHint
+  );
+  const populationPrefetch = preparePopulationOwnershipPrefetch(
+    request,
+    db,
+    options,
+    authHint
+  );
+  const authP = resolveSessionReplayAuth(request, db);
   const prefetches: SaveAuthPrefetches = {
-    privacy: prepareAccountPrivacyPrefetch(request, db, options, authHint),
-    hintedSubscriptions: prepareSubscriptionPrefetch(
-      request,
-      db,
-      needsConfig,
-      authHint
-    ),
-    hintedPopulationLock: preparePopulationOwnershipPrefetch(
-      request,
-      db,
-      options,
-      authHint
-    ),
+    privacy,
+    hintedSubscriptions,
+    hintedPopulationLock:
+      populationPrefetch.hinted ?? populationPrefetch.deferredMutationLock?.(),
   };
-  const auth = await resolveSessionReplayAuth(request, db);
+  const auth = await authP;
   if (config !== undefined) await config;
   rememberResolvedPrefetches(db, auth, prefetches);
   options?.authHintCache?.remember(request, auth);

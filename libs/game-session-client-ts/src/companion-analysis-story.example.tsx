@@ -44,7 +44,7 @@ const DAY = 86_400_000;
 const NOW = 1_700_000_000_000;
 const OWNER = PEOPLE.avery;
 
-export const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
+const REVIEWED_COLUMNS = [3, 2, 4, 2, 5, 2, 6];
 const GAME_ID = 'reviewed-game';
 
 function gameRecord(
@@ -100,7 +100,7 @@ export const DUE_LATER = {
   misses: 0,
 } as const;
 
-export type NotebookStorage =
+type NotebookStorage =
   | 'ready'
   | 'unreadable'
   | 'read-only'
@@ -352,14 +352,20 @@ export function AnalysisStory(props: {
 
 export function WideBoardAnalysisStory(props: {
   readonly args: AnalysisStoryArgs;
+  readonly game?: AnalysisSource | undefined;
 }): JSX.Element {
   const args = untrack(() => props.args);
+  const game = untrack(() => props.game);
+  const source =
+    game === undefined
+      ? WIDE_BOARD_GAME
+      : { ...game, notebook: { owner: OWNER, record: GAME_ID } };
   return (
-    <StoryDevice kv={storyKv({}, args.storage)}>
+    <StoryDevice kv={storyKv({ [GAME_ID]: args.entries }, args.storage)}>
       <ReviewedGame
         args={args}
-        source={WIDE_BOARD_GAME}
-        board={(ply) => <WideBoardAfter ply={ply} />}
+        source={source}
+        board={(ply) => <WideBoardAfter ply={ply} game={source} />}
       />
     </StoryDevice>
   );

@@ -6,7 +6,6 @@ import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-stat
 import type { Tournament } from '@libs/game-session-shared-ts/space-tournament';
 import { useSpaceRoomSelector } from '@libs/spaces-client-ts/use-space-room-selector';
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
@@ -16,6 +15,7 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { createSignal, Show } from 'solid-js';
+import { createServerTimedValue } from './server-time';
 import type { Actions } from './use-tournament-actions';
 
 export function ArenaDuration(props: {
@@ -38,7 +38,7 @@ export function ArenaDuration(props: {
 }
 
 export function useArenaExpired(endsAt: () => number | undefined) {
-  return createTimedValue(
+  return createServerTimedValue(
     (now) => {
       const end = endsAt();
       return end !== undefined && now >= end;
@@ -58,7 +58,7 @@ export function ArenaTime(props: {
   minutes: number;
   closed: boolean;
 }) {
-  const seconds = createTimedValue(
+  const seconds = createServerTimedValue(
     (now) => {
       if (props.closed) return 0;
       if (props.endsAt === undefined) return undefined;

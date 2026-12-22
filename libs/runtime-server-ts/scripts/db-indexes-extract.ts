@@ -1,7 +1,7 @@
 // @io-wall-ok process
 
 import { extractAppWorkload } from '@libs/runtime-server-ts/app-workload';
-import { renderPlanMarkdown } from '@pkgs/db-indexes-root-shared-ts/render';
+import { renderPlanMarkdown } from './render-index-plan';
 
 async function main(): Promise<void> {
   const manifest = await extractAppWorkload();

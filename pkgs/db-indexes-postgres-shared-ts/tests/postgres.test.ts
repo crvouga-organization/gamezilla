@@ -438,6 +438,7 @@ test('introspectIndexes preserves compound and bare partial predicates without c
           indexname: 'ix_compound_pred',
           tablename: 'notes',
           predicate: '(a = 1) AND (b = 2)',
+          method: 'btree',
           key_columns: ['a', 'b'],
           include_columns: [],
           indisunique: false,
@@ -448,6 +449,7 @@ test('introspectIndexes preserves compound and bare partial predicates without c
           indexname: 'ix_bare_pred',
           tablename: 'notes',
           predicate: 'active = true',
+          method: 'btree',
           key_columns: JSON.stringify(['active']),
           include_columns: null,
           indisunique: false,
@@ -474,4 +476,23 @@ test('introspectIndexes preserves compound and bare partial predicates without c
       predicate: '(a = 1) AND (b = 2)',
     }),
   ]);
+});
+
+test('an index that cannot serve ordered prefixes never counts as covering a btree key', async () => {
+  const row = {
+    indexname: 'ix_notes_tags',
+    tablename: 'notes',
+    predicate: null,
+    method: 'gin',
+    key_columns: ['user_id'],
+    include_columns: [],
+    indisunique: false,
+    indisprimary: false,
+    indisvalid: true,
+  };
+  const { client } = createStubClient({ query: () => [row] });
+  const [gin] = await createPostgresPort(client, {
+    clock: FIXED_CLOCK,
+  }).introspectIndexes();
+  expect(gin?.columns).toEqual(['gin:user_id']);
 });

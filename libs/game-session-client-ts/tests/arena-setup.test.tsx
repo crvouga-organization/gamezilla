@@ -8,7 +8,6 @@ import {
 import { TournamentsAttr } from '@libs/game-session-shared-ts/space-tournament';
 import { SPACE_ROOM_NAME } from '@libs/spaces-client-ts/use-space-room-selector';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import {
   OFFLINE_STATUS,
@@ -22,6 +21,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { FrameScenario, hostSetup, setupProps } from './frame-fixture';
+import { SyncedClock } from './synced-clock-fixture';
 
 afterEach(cleanup);
 
@@ -84,13 +84,13 @@ function renderArenaSetup() {
     );
   }
   renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <SyncedClock time={time}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <RoomClientsProvider rooms={new Map([[SPACE_ROOM_NAME, room]])}>
           <Lobby />
         </RoomClientsProvider>
       </TaskContext>
-    </ClockProvider>
+    </SyncedClock>
   ));
   return { time, game, paired, change, setHost };
 }

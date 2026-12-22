@@ -1,5 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { settleAll } from '@pkgs/async-root-shared-ts/settle-all';
 import { bindIdentity } from '@pkgs/observability-root-shared-ts/identity-scope';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -118,6 +119,7 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
     mutationNames?: readonly string[]
   ) => Promise<SyncAppAuth | AuthErrorBody>;
   readonly resolveAuthHint?: (request: Request) => SyncAppAuth | undefined;
+  readonly wrapMutationBatchDb?: (db: SqlClient) => SqlClient;
   readonly getSql: () => SqlClient;
   readonly mutations: MutationRegistry;
   readonly now: () => number;
@@ -149,15 +151,16 @@ async function notifyAfterCommit(
 ): Promise<void> {
   const { db, auth, notified } = committed;
   const { result, push } = notified;
-  const publishWork =
-    deps.pubsub !== undefined && push !== undefined
-      ? publishPushMessages({
-          ...push,
-          pubsub: deps.pubsub,
-          checkpoint: deps.nextCheckpoint(),
-          label: result.applied.map((applied) => applied.name).join(','),
-        })
-      : Promise.resolve();
+  const publishWork = (async () => {
+    if (deps.pubsub !== undefined && push !== undefined) {
+      await publishPushMessages({
+        ...push,
+        pubsub: deps.pubsub,
+        checkpoint: deps.nextCheckpoint(),
+        label: result.applied.map((applied) => applied.name).join(','),
+      });
+    }
+  })();
   const postCommitWork = (async () => {
     if (result.accepted > 0) await deps.onOperationsAccepted?.();
     const captures = result.applied.map((item) => item.capture);
@@ -172,7 +175,7 @@ async function notifyAfterCommit(
       ...(appliedIds.length === captures.length ? { captures } : {}),
     });
   })();
-  await Promise.all([publishWork, postCommitWork]);
+  await settleAll([publishWork, postCommitWork]);
 }
 
 type MutationsContext = Context<{ Variables: SyncSqlVariables }>;
@@ -222,21 +225,23 @@ async function replayMutationsOnce(input: {
       tx,
       attempt === 1 ? getRequestReadScope(db) : undefined
     );
+    const batched = deps.wrapMutationBatchDb?.(scoped) ?? scoped;
     const authHint =
       attempt === 1 ? deps.resolveAuthHint?.(c.req.raw) : undefined;
     const mutationNames = parsed.mutations.map((row) => row.name);
     const authP = deps
-      .resolveAuth(c.req.raw, scoped, mutationNames)
+      .resolveAuth(c.req.raw, batched, mutationNames)
       .then((auth) => {
         if (isAuthErrorBody(auth)) throw new SaveAuthRejected(auth);
         return auth;
       });
+    void authP.catch(() => undefined);
     const notified = await prepareMutationNotifyIn({
       deps,
       auth: authP,
       authHint,
       mutationRows: parsed.mutations,
-      tx: scoped,
+      tx: batched,
     });
     rememberAuth(await authP);
     return notified;

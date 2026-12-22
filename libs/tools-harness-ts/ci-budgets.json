@@ -176,6 +176,9 @@
       "workflows": [
         {
           "file": "slo-watch.yml"
+        },
+        {
+          "file": "planetscale-insights.yml"
         }
       ]
     },

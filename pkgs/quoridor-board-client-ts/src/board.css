@@ -278,7 +278,7 @@
     inline-size: 14rem;
   }
 }
-@container game-column (width < 880px) and (440px <= height <= 640px) {
+@container game-column (width < 880px) and (height >= 440px) {
   [data-game-column]
     > [data-game-fixed="true"]:has([data-quoridor-coordinates])
     [data-game-board-stage]

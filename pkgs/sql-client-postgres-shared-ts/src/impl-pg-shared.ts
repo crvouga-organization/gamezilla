@@ -265,6 +265,11 @@ function execGuardedPgSql(
   });
 }
 
+function reportedByTransaction<T>(statement: Promise<T>): Promise<T> {
+  void statement.catch(() => undefined);
+  return statement;
+}
+
 export function createPgSessionClient(
   poolClient: PgExecutor,
   dbScope: PostgresDbScope,
@@ -277,9 +282,13 @@ export function createPgSessionClient(
     connect: async () => {},
     disconnect: async () => {},
     query: <T extends Record<string, unknown>>(query: Sql<T>): Promise<T[]> =>
-      runSql(query.sql, query.values).then((res) => pgQueryRows(res, query)),
+      reportedByTransaction(
+        runSql(query.sql, query.values).then((res) => pgQueryRows(res, query))
+      ),
     run: (query: Sql<unknown>): Promise<RunResult> =>
-      runSql(query.sql, query.values).then(pgRunResultFromQuery),
+      reportedByTransaction(
+        runSql(query.sql, query.values).then(pgRunResultFromQuery)
+      ),
     prepare: <T extends Record<string, unknown>>(
       query: Sql<T>
     ): PreparedStatement<T> => ({

@@ -44,6 +44,44 @@ Feature: Retire only indexes that remain unused
       Then the owned index is present
       And no removal was attempted
 
+  Rule: A redundant index is removed without waiting for its window
+
+    Scenario: An index led by the primary key is removed while it is still scanned
+      Given an obsolete index led by the primary key is still scanned
+      When the reconciler runs
+      Then the owned index is absent
+
+    Scenario: An obsolete index repeats an operator index
+      Given a scanned obsolete index repeats an operator index
+      When the reconciler runs
+      Then the owned index is absent
+      And every protected index is unchanged
+
+    Scenario: The wider of two obsolete indexes takes over the use of the narrower one
+      Given a scanned obsolete index is a prefix of an expired wider index
+      When the reconciler runs
+      Then the owned index is the only owned index
+      And the retirement window starts now
+
+    Scenario: An obsolete index that no other index covers waits for its window
+      Given an owned index is no longer needed and has no retirement date
+      When the reconciler runs
+      Then the owned index is present
+      And no removal was attempted
+
+  Rule: Use does not extend retirement beside a kept index that the obsolete index starts with
+
+    Scenario Outline: A scanned wider index is removed at the thirty-day boundary — <days> days
+      Given a scanned obsolete index extends an operator index
+      And the retirement age is <days> days
+      When the reconciler runs
+      Then the owned index is <presence>
+
+      Examples:
+        | days | presence |
+        | 29   | present  |
+        | 30   | absent   |
+
   Rule: A desired index stops retiring
 
     Scenario: Reintroducing a lookup clears its retirement

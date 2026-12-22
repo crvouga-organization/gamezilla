@@ -1,13 +1,17 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { parseCell } from '../src/word-tiles-board';
 import { chooseWordTilesProposal } from '../src/word-tiles-bot';
 import {
   benchmarkRack,
   bestExchangePlan,
+  evaluateMoveEquity,
   leaveEquity,
+  movesNearBestEquity,
   openTripleWordRisk,
 } from '../src/word-tiles-equity';
 import { DEFAULT_LEXICON_KEY } from '../src/word-tiles-lexicon';
+import { generateMoves } from '../src/word-tiles-moves';
 import { EMPTY_BOARD, newPosition } from '../src/word-tiles-position';
 import { TILES } from '../src/word-tiles-tiles';
 import { lexicon } from './word-tiles-fixtures';
@@ -85,3 +89,22 @@ describe('rack-leave equity engine', () => {
     expect(bench.bestScore).toBeGreaterThanOrEqual(70);
   });
 });
+
+test.each([0, 6, 50])(
+  'with %i tiles in the bag the moves near the best equity match judging every move alone',
+  async (bag) => {
+    const { trie } = await lexicon();
+    const rack = idsOf('RETAIN?');
+    const search = { board: EMPTY_BOARD, rack, trie, budget: 40_000 };
+    const { moves } = generateMoves(search);
+    const judged = moves
+      .map((move) => evaluateMoveEquity(move, rack, bag))
+      .sort((a, b) => b.equity - a.equity || b.move.score - a.move.score);
+    const { equity } = present(judged[0], 'the best move');
+    expect(judged.length).toBeGreaterThan(1_000);
+    for (const margin of [0, 0.1, 5, 1_000])
+      expect(movesNearBestEquity(moves, rack, bag, margin)).toEqual(
+        judged.filter((move) => move.equity >= equity - margin)
+      );
+  }
+);

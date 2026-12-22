@@ -14,7 +14,6 @@ import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import {
   Application,
   Journey,
-  Visit,
 } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import {
   Destinations,
@@ -24,7 +23,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { AppBarView } from './app-bar-view';
 import { AppHeaderGlobalMenuView } from './app-header-global-menu-view';
 import { AppTabBarView } from './app-tab-bar-view';
@@ -49,26 +48,6 @@ function toTabSpecs(subs: readonly SubClient[]): readonly AppTabSpec[] {
     alsoActiveUnder: tab.alsoActiveUnder,
     showInSpaceBar: tab.showInSpaceBar,
   }));
-}
-
-function StaticSpaceBarDestinations(props: {
-  readonly tabs: readonly AppTabSpec[];
-}): JSX.Element {
-  const shown = createMemo(() =>
-    props.tabs.filter((tab) => tab.showInSpaceBar)
-  );
-  return (
-    <For each={shown()}>
-      {(tab) => (
-        <Visit
-          label={tab.label}
-          run={NOOP}
-          testId={`${tab.testID}-space-bar`}
-          destination={tab.destination}
-        />
-      )}
-    </For>
-  );
 }
 
 function StaticHomeDeck(props: {
@@ -112,7 +91,7 @@ function StaticApplicationChrome(props: {
             onNavigate={NOOP}
           />
         }
-        notifications={<StaticSpaceBarDestinations tabs={tabs()} />}
+        notifications={null}
         navigation={<AppBarView tabs={tabs()} pathname="/" onSelect={NOOP} />}
       >
         <StaticHomeDeck tabs={tabs()} home={props.home} />

@@ -2,12 +2,13 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { boundedWalk } from '@pkgs/async-root-shared-ts/bounded-iteration';
 import ts from 'typescript';
 
-export type RenderSite = {
+type SitePosition = { readonly line: number; readonly column: number };
+
+export type RenderSite = SitePosition & {
   readonly path: string;
-  readonly line: number;
-  readonly column: number;
   readonly component: string;
   readonly owner: string;
+  readonly translation?: SitePosition;
 };
 
 const DRAWN =
@@ -47,6 +48,24 @@ function ownerOf(node: ts.Node): string {
   return owner;
 }
 
+function positionOf(file: ts.SourceFile, node: ts.Node): SitePosition {
+  const at = file.getLineAndCharacterOfPosition(node.getStart(file));
+  return { line: at.line + 1, column: at.character + 1 };
+}
+
+function translationOf(
+  file: ts.SourceFile,
+  node: ts.JsxOpeningElement | ts.JsxSelfClosingElement
+): SitePosition | undefined {
+  let current = ts.isJsxOpeningElement(node) ? node.parent.parent : node.parent;
+  for (let depth = 0; depth < MAX_DEPTH && ts.isJsxElement(current); depth++) {
+    if (current.openingElement.tagName.getText(file) === 'Trans')
+      return positionOf(file, current);
+    current = current.parent;
+  }
+  return undefined;
+}
+
 function childrenOf(node: ts.Node): readonly ts.Node[] {
   const children: ts.Node[] = [];
   ts.forEachChild(node, (child) => {
@@ -71,13 +90,13 @@ export function renderSites(path: string, text: string): readonly RenderSite[] {
       ts.isIdentifier(node.tagName) &&
       drawn.has(node.tagName.text)
     ) {
-      const at = file.getLineAndCharacterOfPosition(node.getStart(file));
+      const translation = translationOf(file, node);
       sites.push({
         path,
-        line: at.line + 1,
-        column: at.character + 1,
+        ...positionOf(file, node),
         component: node.tagName.text,
         owner: ownerOf(node),
+        ...(translation ? { translation } : {}),
       });
     }
   };

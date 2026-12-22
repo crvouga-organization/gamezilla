@@ -7,6 +7,7 @@ import {
 import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -111,4 +112,82 @@ test('lobby account prompt stays inside the active panel below empty and listed 
         Node.DOCUMENT_POSITION_FOLLOWING
     )
   ).toBe(true);
+});
+
+test('lobby account prompt mounts fresh when hosted count or space list changes instead of shifting in place', async () => {
+  await preloadSpacesList();
+  const space = present(LOBBY_SPACES[0], 'a space to list');
+  const [hostedCount, setHostedCount] = createSignal(0);
+  const [spaces, setSpaces] = createSignal<typeof LOBBY_SPACES>([]);
+  const time = createHarnessClock();
+  const size = { width: 390, height: 844 };
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={size} collection={size}>
+        <SpacesScreenView
+          status="ready"
+          hostedCount={hostedCount()}
+          spaces={spaces()}
+          showDiscover
+          accountAction={
+            <LobbyAccountActionView
+              canUseFriends
+              needsName
+              signIn={() => undefined}
+              chooseName={() => undefined}
+            />
+          }
+          onStartSpace={() => Promise.resolve()}
+          onOpenSpace={() => undefined}
+          cardActions={{ onCopyLink: () => undefined }}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  const emptyMenu = screen
+    .getByTestId('lobby-complete-profile')
+    .closest('[data-component="MenuList"]');
+  expect(emptyMenu).not.toBeNull();
+
+  setHostedCount(1);
+  flush();
+  const countedMenu = screen
+    .getByTestId('lobby-complete-profile')
+    .closest('[data-component="MenuList"]');
+  expect(countedMenu).not.toBeNull();
+  expect(countedMenu).not.toBe(emptyMenu);
+  expect(emptyMenu?.isConnected).toBe(false);
+
+  setSpaces([space]);
+  flush();
+  await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
+  const listedMenu = screen
+    .getByTestId('lobby-complete-profile')
+    .closest('[data-component="MenuList"]');
+  expect(listedMenu).not.toBeNull();
+  expect(listedMenu).not.toBe(countedMenu);
+  expect(countedMenu?.isConnected).toBe(false);
+});
+
+// regression: lobby-prompt-read-untracked
+test('the account prompt follows what the lobby is given', async () => {
+  await preloadSpacesList();
+  const settled = observeSolidDiagnostics();
+  const [named, setNamed] = createSignal(false);
+  mount(0, [], () =>
+    named() ? undefined : (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  expect(screen.getByTestId('lobby-complete-profile')).not.toBeNull();
+  setNamed(true);
+  flush();
+  expect(screen.queryByTestId('lobby-complete-profile')).toBeNull();
+  settled();
 });
