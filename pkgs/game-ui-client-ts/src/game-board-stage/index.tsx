@@ -158,13 +158,19 @@ function createBoardFit(
   const square = (): boolean => fit() === 'square' && !preview();
   const limit = createViewportSquareFit(root, square, surface, content);
   const [narrowed, setNarrowed] = createSignal(false);
+  let latestRoom: number | undefined;
   const room = createStageRoomFit(
     root,
     surface,
     createMemo(() => (workspace() ? undefined : content())),
-    setNarrowed
+    {
+      onNarrowed: setNarrowed,
+      onLimit: (fit) => {
+        latestRoom = fit;
+      },
+    }
   );
-  createCompositeFit(surface, content);
+  createCompositeFit(surface, content, () => latestRoom);
   return { setRoot, setSurface, setContent, limit, room, narrowed };
 }
 

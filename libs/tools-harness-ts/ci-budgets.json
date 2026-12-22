@@ -1,6 +1,7 @@
 {
   "requiredChecks": {
     "factory-scope": "factory-scope.yml",
+    "pr-checks": "pr-checks.yml",
     "verify:end": "verify-pr.yml"
   },
   "mandatedMaxSeconds": {
@@ -192,6 +193,9 @@
       "workflows": [
         {
           "file": "ci-failure-issues.yml"
+        },
+        {
+          "file": "pr-checks.yml"
         },
         {
           "file": "ci-watchdog.yml"
