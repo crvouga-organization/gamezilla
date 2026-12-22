@@ -391,12 +391,6 @@ function ExpandedMetrics(props: {
           <MetricChip label="LTn" value={String(props.snap.longTaskCount)} />
           <MetricChip label="heap" value={heapLabel()} />
         </Section>
-        <Show when={props.snap.longestScript}>
-          {(script) => <Narrative purpose="detail">{script()}</Narrative>}
-        </Show>
-        <Show when={props.snap.inpTarget}>
-          {(target) => <Narrative purpose="detail">{target()}</Narrative>}
-        </Show>
         <Activate
           intent="dismiss-monitor"
           testId="perf-hud-hide"
@@ -407,6 +401,12 @@ function ExpandedMetrics(props: {
             {'Hide'}
           </Narrative>
         </Activate>
+        <Show when={props.snap.longestScript}>
+          {(script) => <Narrative purpose="detail">{script()}</Narrative>}
+        </Show>
+        <Show when={props.snap.inpTarget}>
+          {(target) => <Narrative purpose="detail">{target()}</Narrative>}
+        </Show>
       </Section>
     </Supplementary>
   );
