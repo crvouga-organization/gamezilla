@@ -16,8 +16,7 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
   const whatWasNotSaved = (name: string): string | undefined => {
     const copy: Readonly<Record<RefusedChangeToldInContext, () => string>> = {
       renameSpace: () => t`Your space wasn't renamed`,
-      setSpaceDiscoverable: () =>
-        t`Who can find your space wasn't changed`,
+      setSpaceDiscoverable: () => t`Who can find your space wasn't changed`,
       stopSpace: () => t`Your space wasn't ended`,
       leaveSpace: () => t`You didn't leave the space`,
       startSpace: () => t`Your new space wasn't created`,

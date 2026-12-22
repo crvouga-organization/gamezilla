@@ -42,9 +42,7 @@ export function gamesFound(
   const puzzle = puzzleWord !== '' && typed.some(asksPuzzle);
   const named = puzzle ? typed.filter((part) => !asksPuzzle(part)) : typed;
   return games
-    .filter((game) =>
-      begins(wordsOf(`${game.name} ${game.alsoCalled}`), named)
-    )
+    .filter((game) => begins(wordsOf(`${game.name} ${game.alsoCalled}`), named))
     .flatMap((game) => {
       const starts = puzzle
         ? game.kinds.find((kind) => kind === 'puzzle')

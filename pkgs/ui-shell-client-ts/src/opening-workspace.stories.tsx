@@ -91,9 +91,7 @@ export const WithLead: Story = {
       routes={args.routes}
       currentRoute={args.currentRoute}
       onSelectRoute={args.onSelectRoute}
-      lead={() => (
-        <p class="text textBody">Something to do right away</p>
-      )}
+      lead={() => <p class="text textBody">Something to do right away</p>}
     />
   ),
   play: async ({ canvasElement }) => {

@@ -128,7 +128,9 @@ test('nobody but the host can list the space', async () => {
 test('a space started before the choice existed keeps its place', async () => {
   const db = await openWorld();
   await start(db);
-  await db.run(sql`UPDATE spaces SET discoverable = ${null} WHERE id = ${SPACE}`);
+  await db.run(
+    sql`UPDATE spaces SET discoverable = ${null} WHERE id = ${SPACE}`
+  );
   expect(await discovered(db, STRANGER)).toEqual([SPACE]);
 });
 

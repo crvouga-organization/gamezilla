@@ -244,6 +244,7 @@ export function RecommendedSpacesView(props: Recommendations): JSX.Element {
                     onClick: props.onPickGame,
                   }
             }
+            besideMainAction
           />
         }
       >
