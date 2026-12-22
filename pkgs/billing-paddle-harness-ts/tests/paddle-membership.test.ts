@@ -190,6 +190,31 @@ describe('PaddleMembershipBilling checkout', () => {
   });
 });
 
+// regression: paddle-checkout-reopens-other-plan
+test('picking another plan after leaving checkout opens that plan and closes the old one', async () => {
+  const { paddle, billing } = open();
+  const urls: string[] = [];
+  const keys = Object.keys(CONTRACT_OFFER.prices);
+  expect(keys.length).toBeGreaterThan(1);
+  for (const priceKey of [...keys, ...keys, keys.at(-1)]) {
+    const result = await billing.startCheckout({
+      accountId: 'acct-1',
+      customerId: null,
+      email: 'one@people.test',
+      returnUrl: RETURN_URL,
+      ...(priceKey === undefined ? {} : { priceKey }),
+    });
+    if (result.kind !== 'checkout') throw new Error(result.kind);
+    urls.push(result.url);
+    const payable = paddle.transactions.filter((t) => t.status === 'ready');
+    expect(
+      payable.map((t) => paddle.prices.get(t.priceId)?.description)
+    ).toEqual([CONTRACT_OFFER.prices[priceKey ?? '']?.catalogPriceId]);
+    expect(result.url).toContain(payable[0]?.id ?? 'no payable checkout');
+  }
+  expect(urls.at(-1)).toBe(urls.at(-2));
+});
+
 describe('PaddleMembershipBilling checkout links', () => {
   test('a hosted checkout link carries the transaction', async () => {
     const { paddle, billing } = open(

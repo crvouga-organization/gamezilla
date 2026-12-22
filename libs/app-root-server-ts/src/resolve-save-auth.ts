@@ -405,6 +405,7 @@ export async function resolveSaveAuth(
     batchNeedsAccessConfig(options?.mutationNames);
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
+  void config?.catch(() => undefined);
   prepareBillingExternalAccountsPrefetch(request, db, authHint);
   const privacy = prepareAccountPrivacyPrefetch(request, db, options, authHint);
   const hintedSubscriptions = prepareSubscriptionPrefetch(

@@ -12,7 +12,6 @@ import {
 } from '@libs/game-session-shared-ts/game-session-takeback';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { SessionPosition } from '@pkgs/game-ui-client-ts/game-activity';
 import {
   useGamePresentation,
@@ -37,6 +36,7 @@ import type {
 } from './game-frame-view-types';
 import { useRefusalText } from './game-session-error';
 import { frameViewerHeld, usePersonName } from './game-session-status';
+import { createServerTimedValue } from './server-time';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
   GameSessionFrameModel,
@@ -103,7 +103,7 @@ function useCanClaimWin(model: GameSessionFrameModel): Accessor<boolean> {
       return null;
     return gameSessionAwayClaimAt(game, side, model.awaySince);
   });
-  return createTimedValue(
+  return createServerTimedValue(
     (now) => {
       const at = deadline();
       return at !== null && now >= at;

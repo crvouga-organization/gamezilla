@@ -263,6 +263,21 @@
   }
 }
 
+@container space-bar (22rem <= width < 30rem) {
+  .shell[data-layout="compact"] .statusPlace {
+    z-index: 1;
+    display: flex;
+    flex: none;
+    inline-size: 0;
+    pointer-events: none;
+  }
+  .shell[data-layout="compact"]
+    .spaceBarContext:has(.statusPlace [role="status"])
+    .placeName {
+    visibility: hidden;
+  }
+}
+
 @container space-bar (max-width: 600px) {
   .spaceBarTools {
     gap: var(--ui-space-none);

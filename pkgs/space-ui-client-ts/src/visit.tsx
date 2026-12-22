@@ -236,7 +236,7 @@ function GatherBody(props: Gathering): JSX.Element {
         games={props.games}
         quickActions={props.quickActions}
         invite={props.invite}
-        onPrepare={canChoose() ? props.prepare : undefined}
+        onPrepare={(key) => (canChoose() ? props.prepare?.(key) : undefined)}
         onChoose={canChoose() ? choose : undefined}
         opening={opening()}
         onAction={canChoose() ? open : undefined}

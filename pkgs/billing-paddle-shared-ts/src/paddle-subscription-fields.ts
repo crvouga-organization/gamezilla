@@ -41,6 +41,20 @@ export function checkoutItemFor(
   };
 }
 
+export type PaddlePick = {
+  readonly catalogPriceId: string;
+  readonly trialEligible: boolean | undefined;
+};
+
+export function chargesFor(row: PaddleTransaction, pick: PaddlePick): boolean {
+  return (row.items ?? []).every(
+    ({ price }) =>
+      price.custom_data?.[PADDLE_CUSTOM_DATA.catalogPriceId] ===
+        pick.catalogPriceId &&
+      (pick.trialEligible !== false || price.trial_period === null)
+  );
+}
+
 export function checkReady(row: PaddleTransaction, customerId: string) {
   if (
     row.customer_id !== customerId ||

@@ -62,6 +62,7 @@ function createFakeEngine() {
     lastSyncedAtMs: null,
     lastError: null,
     upgradeRequired: false,
+    serverAheadMs: 0,
   });
   const watch = (query: Sql<Row>): WatchSubscription<readonly Row[]> => {
     const key = `${query.sql}|${JSON.stringify(query.values)}`;

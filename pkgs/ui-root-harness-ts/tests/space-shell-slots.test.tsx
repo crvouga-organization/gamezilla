@@ -25,7 +25,7 @@ import {
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush, Show } from 'solid-js';
+import { createMemo, createSignal, flush, Loading, Show } from 'solid-js';
 import { renderUi } from './render';
 
 function renderSpace(ui: () => JSX.Element) {
@@ -256,6 +256,56 @@ describe('SpaceHomeDeck stage scroll mode', () => {
     setAtHome(false);
     flush();
     expect(scrollMode()).toBe('fixed');
+  });
+});
+
+describe('Gather', () => {
+  // regression: tile-press-loses-preload
+  test('pressing a game while the viewer’s role is being read again still prepares it', async () => {
+    const [reading, setReading] = createSignal<Promise<SpaceViewerCan>>(
+      Promise.resolve(HOST)
+    );
+    const prepare = mock();
+    const choose = mock();
+    const visit = { ...CHROME, title: 'Quoridor', hostName: 'bob' };
+    function Space() {
+      const can = createMemo(() => reading());
+      return (
+        <Loading fallback={null}>
+          <Gather
+            visit={visit}
+            notice={null}
+            roleKnown
+            offer={null}
+            permissions={can()}
+            present={2}
+            games={[
+              {
+                key: 'chess',
+                name: 'Chess',
+                players: { counts: [2], bots: true },
+                testId: 'chess',
+              },
+            ]}
+            quickActions={[]}
+            prepare={prepare}
+            choose={choose}
+            open={() => {}}
+            references={{
+              waiting: 'space-waiting',
+              shortcuts: 'space-shortcuts',
+              loading: 'space-loading',
+            }}
+          />
+        </Loading>
+      );
+    }
+    renderSpace(() => <Space />);
+    const tile = await screen.findByTestId('chess');
+    setReading(new Promise<SpaceViewerCan>(() => {}));
+    flush();
+    fireEvent.pointerDown(tile);
+    expect(prepare).toHaveBeenCalledWith('chess');
   });
 });
 

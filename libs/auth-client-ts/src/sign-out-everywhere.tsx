@@ -5,6 +5,7 @@ import { Entry } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
+import { UnsharedChangesNote } from './unshared-changes-note';
 
 /**
  * A destructive row in the account's danger zone at the foot of the screen,
@@ -42,10 +43,13 @@ export function SignOutEverywhereConfirm(props: {
       onClose={() => props.onClose()}
       title={<Trans>Sign out of all devices?</Trans>}
       message={
-        <Trans>
-          Every device signed in to this account, including this one, will be
-          signed out.
-        </Trans>
+        <>
+          <Trans>
+            Every device signed in to this account, including this one, will be
+            signed out.
+          </Trans>
+          <UnsharedChangesNote />
+        </>
       }
       submitLabel={<Trans>Sign out everywhere</Trans>}
       operation={() => props.onConfirm()}

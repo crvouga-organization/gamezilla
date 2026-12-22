@@ -4,6 +4,7 @@ import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
+import { UnsharedChangesNote } from './unshared-changes-note';
 
 export type SignOutConfirmationModalProps = {
   readonly visible: boolean;
@@ -32,10 +33,13 @@ export function SignOutConfirmationModal(
       onClose={props.onClose}
       title={<Trans>Sign out?</Trans>}
       message={
-        <Trans>
-          This device goes back to playing as a guest. Your other devices stay
-          signed in, and you can sign in here again at any time.
-        </Trans>
+        <>
+          <Trans>
+            This device goes back to playing as a guest. Your other devices stay
+            signed in, and you can sign in here again at any time.
+          </Trans>
+          <UnsharedChangesNote />
+        </>
       }
       submitLabel={<Trans>Sign out</Trans>}
       operation={operation}

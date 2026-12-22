@@ -1,15 +1,22 @@
 import { changeAvailability } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { bothHaveMoved, endMultiplayerGame } from './game-state';
+import { tryRunLiveMatchCommand } from './live-match-command';
+import { isDoAuthoritativeTurnGame } from './match-intent';
 import { settleMultiplayerClock } from './multiplayer-clock';
 import { multiplayerSides } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { projectOpponentSearch } from './search-projection';
+
+const ABORT_INSTEAD = 'CHESS_ABORT_INSTEAD';
 
 function withdrawnGame(
   game: MultiplayerGame,
@@ -26,6 +33,42 @@ function withdrawnGame(
   );
 }
 
+function playedInRoom(ctx: MutationCtx, game: MultiplayerGame): boolean {
+  const rules = requireTurnGames(ctx.env);
+  return (
+    rules.simulation(rules.forPosition(game.fen).id) !== undefined ||
+    isDoAuthoritativeTurnGame(game, rules)
+  );
+}
+
+async function withdrawnInRoom(
+  ctx: MutationCtx,
+  stored: MultiplayerGame
+): Promise<MultiplayerGame | null> {
+  const rooms = ctx.env.rooms;
+  if (rooms === undefined || !playedInRoom(ctx, stored)) return null;
+  const decide = (kind: 'sync' | 'resign' | 'abort') =>
+    tryRunLiveMatchCommand(
+      rooms,
+      stored,
+      { kind, actorId: ctx.env.actorId },
+      `account-deletion:${stored.id}:${kind}`
+    );
+  try {
+    const live = await decide('sync');
+    if (live === null || live.outcome !== 'ongoing') return live;
+    const left = await decide('resign').catch((error: unknown) => {
+      if (error instanceof MutationError && error.code === ABORT_INSTEAD)
+        return decide('abort');
+      throw error;
+    });
+    if (left === null || multiplayerSides(left).length > 2) return left;
+    return { ...left, reason: 'account deletion' };
+  } catch {
+    return null;
+  }
+}
+
 export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
   const games = await ctx.tx.query(sql<{
@@ -39,11 +82,9 @@ export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
       ctx.env.actorId,
       ctx.env.serverNow === undefined ? undefined : nowMs
     );
-    const game = settleMultiplayerClock(
-      stored,
-      nowMs,
-      requireTurnGames(ctx.env)
-    );
+    const game =
+      (await withdrawnInRoom(ctx, stored)) ??
+      settleMultiplayerClock(stored, nowMs, requireTurnGames(ctx.env));
     await repository.save(
       stored,
       game.outcome === 'ongoing' ? withdrawnGame(game, ctx.env.actorId) : game,

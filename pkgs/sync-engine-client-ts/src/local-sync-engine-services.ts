@@ -133,6 +133,7 @@ export async function tablesAtRisk(
 type PushArgs = Parameters<typeof attachPushIfConfigured>;
 
 export type UploadingState = PushArgs[0] & {
+  readonly options: Pick<ResolvedLocalSyncEngineOptions, 'uploadsHandedOver'>;
   readonly uploads: { enabled: boolean };
   readonly uploadQueue: Pick<MutationUploadQueue, 'start' | 'wake'>;
   readonly blobs: Pick<EngineBlobRuntime, 'start' | 'wake'>;
@@ -156,7 +157,9 @@ export async function attachLiveUpdates(
   state: UploadingState,
   getMergeDeps: PushArgs[1]
 ): Promise<void> {
-  if (!state.uploads.enabled) return;
+  const anotherTabOwns =
+    !state.uploads.enabled && state.options.uploadsHandedOver !== undefined;
+  if (anotherTabOwns) return;
   await attachPushIfConfigured(state, getMergeDeps);
 }
 
