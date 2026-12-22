@@ -1,6 +1,7 @@
 {
   "requiredChecks": {
     "factory-scope": "factory-scope.yml",
+    "pr-checks": "pr-checks.yml",
     "verify:end": "verify-pr.yml"
   },
   "mandatedMaxSeconds": {
