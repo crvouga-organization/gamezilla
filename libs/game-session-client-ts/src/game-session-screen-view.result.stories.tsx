@@ -69,7 +69,7 @@ export const BotOpponent: Story = {
 
 /** The companion has read the whole bot game: the result carries what it made of the play. */
 export const BotGameReviewed: Story = {
-  render: BotOpponent.render,
+  render: (args) => onBoard(WON_MOVES, 'vs-bot')(args),
   args: { ...BotOpponent.args, companionReview: botGameReview(WON_MOVES) },
   play: async ({ canvasElement }) => {
     const dialog = await within(canvasElement).findByRole('dialog', {
