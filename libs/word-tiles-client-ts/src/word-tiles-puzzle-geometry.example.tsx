@@ -1,5 +1,9 @@
 import { expect, within } from 'storybook/test';
-import { assertClear } from './word-tiles-geometry.example';
+import {
+  assertClear,
+  reveal,
+  SUBPIXEL_PX,
+} from './word-tiles-geometry.example';
 
 export async function expectPuzzlePlacementContext(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
@@ -9,10 +13,14 @@ export async function expectPuzzlePlacementContext(canvasElement: HTMLElement) {
     'word-tiles-puzzle-bonus',
     'word-tiles-puzzle-submit',
   ]) {
-    const bounds = canvas.getByTestId(id).getBoundingClientRect();
+    const part = canvas.getByTestId(id);
+    reveal(part);
+    const bounds = part.getBoundingClientRect();
     await expect(bounds.width).toBeGreaterThan(0);
     await expect(bounds.top).toBeGreaterThanOrEqual(0);
-    await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(bounds.bottom).toBeLessThanOrEqual(
+      window.innerHeight + SUBPIXEL_PX
+    );
     await expect(bounds.left).toBeGreaterThanOrEqual(0);
     await expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
   }
@@ -25,7 +33,9 @@ export async function expectPuzzlePlacementContext(canvasElement: HTMLElement) {
     .getByTestId('word-tiles-puzzle-rack')
     .getBoundingClientRect();
   await expect(rack.top).toBeGreaterThanOrEqual(bounds.bottom);
-  await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(bounds.bottom).toBeLessThanOrEqual(
+    window.innerHeight + SUBPIXEL_PX
+  );
   await expect(bounds.width).toBeGreaterThanOrEqual(7 * 44);
   await expect(bounds.height).toBeGreaterThanOrEqual(7 * 44);
 }

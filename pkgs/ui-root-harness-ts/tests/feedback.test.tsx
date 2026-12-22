@@ -198,6 +198,19 @@ describe('State blocks', () => {
     expect(compact).toHaveAttribute('data-variant', 'compact');
   });
 
+  test('a fill StateBlock in a short parent scrolls, so its action is never cut off', () => {
+    renderUi(() => (
+      <StateBlock variant="fill" dataSet={{ testid: 'fill' }}>
+        <span>a</span>
+      </StateBlock>
+    ));
+    const fill = mustQuery('[data-testid="fill"]');
+    expect(fill).toHaveClass('overflow-y-auto');
+    expect(fill).toHaveClass('min-h-0');
+    expect(fill).not.toHaveClass('min-h-min');
+    expect(fill.firstElementChild).toHaveClass('my-auto');
+  });
+
   test('a whole-screen LoadingState shows the large spinner, an inline one the default', () => {
     renderUi(() => (
       <div data-settles="together">
