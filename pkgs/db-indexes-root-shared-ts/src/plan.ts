@@ -10,6 +10,12 @@ import type { IngestedStatement } from './ingest';
 import { ingestManifest } from './ingest';
 import { assertWithinLimit, LIMITS } from './limits';
 import { assertIsOwnedName, isOwnedName } from './naming';
+import {
+  isOwnedRedundant,
+  isReconcilable,
+  leftoversInheriting,
+  shadowsKeptIndex,
+} from './redundancy';
 import { keyServes, predicateServes } from './schema-coverage';
 import type {
   Candidate,
@@ -27,6 +33,8 @@ import type {
   WorkloadStatement,
 } from './types';
 import { asOwnedIndexName } from './types';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function tableRowCount(tables: readonly TableInfo[], name: string): number {
   for (let i = 0; i < tables.length; i++) {
@@ -169,27 +177,31 @@ function pushCreateActions(args: {
   }
 }
 
-function columnsCoveredBy(
-  targetCols: readonly string[],
-  existingCols: readonly string[]
-): boolean {
-  return keyServes(existingCols, targetCols, 0);
-}
-
-export function isOwnedCoveredByValidIndex(
-  owned: IndexInfo,
+export function catalogueAfterBuilds(
   indexes: readonly IndexInfo[],
-  desiredNames: ReadonlySet<string>
-): boolean {
-  return indexes.some(
-    (other) =>
-      other.name !== owned.name &&
-      other.isValid &&
-      other.table === owned.table &&
-      (!other.isOwned || desiredNames.has(other.name)) &&
-      predicateServes(other.predicate, owned.predicate) &&
-      columnsCoveredBy(owned.columns, other.columns)
+  desired: readonly Candidate[]
+): readonly IndexInfo[] {
+  const reservedNames = reservedIndexNames(indexes);
+  const builds = desired.filter(
+    (cand) =>
+      !reservedNames.has(cand.name) &&
+      !indexes.some((ix) => ix.name === cand.name && ix.isValid)
   );
+  const rebuilt = new Set<string>(builds.map((cand) => cand.name));
+  return [
+    ...indexes.filter((ix) => !rebuilt.has(ix.name)),
+    ...builds.map((cand) => ({
+      name: cand.name,
+      table: cand.definition.table,
+      columns: cand.definition.columns.map((column) => column.name),
+      include: cand.definition.include,
+      predicate: cand.definition.predicate,
+      isUnique: false,
+      isPrimary: false,
+      isValid: true,
+      isOwned: true,
+    })),
+  ];
 }
 
 function filterSchemaCoveredCandidates(args: {
@@ -197,7 +209,9 @@ function filterSchemaCoveredCandidates(args: {
   readonly indexes: readonly IndexInfo[];
   readonly skipped: SkippedItem[];
 }): Candidate[] {
-  const nonOwned = args.indexes.filter((ix) => ix.isValid && !ix.isOwned);
+  const nonOwned = args.indexes.filter(
+    (ix) => ix.isValid && !isReconcilable(ix)
+  );
   if (nonOwned.length === 0) return [...args.candidates];
   const out: Candidate[] = [];
   for (const cand of args.candidates) {
@@ -243,7 +257,7 @@ function pushOwnedDropAction(
   });
 }
 
-function pushDeprecateDropActions(args: {
+type RetirementArgs = {
   readonly ownedActual: readonly IndexInfo[];
   readonly indexes: readonly IndexInfo[];
   readonly desiredByName: ReadonlyMap<string, Candidate>;
@@ -252,41 +266,65 @@ function pushDeprecateDropActions(args: {
   readonly config: Config;
   readonly now: number;
   readonly actions: PlanAction[];
-}): void {
-  const windowMs = args.config.deprecationWindowDays * 24 * 60 * 60 * 1000;
+};
+
+function windowElapsed(args: RetirementArgs, name: string): boolean {
+  const since = metaFor(args.metas, name)?.deprecatedAt;
+  if (since == null) return false;
+  assert.nonNegative(
+    since,
+    'I3: drop requires valid non-negative deprecation timestamp'
+  );
+  return args.now - since >= args.config.deprecationWindowDays * DAY_MS;
+}
+
+function unusedForWindow(args: RetirementArgs, name: string): boolean {
+  const meta = metaFor(args.metas, name);
+  return (
+    meta !== undefined &&
+    windowElapsed(args, name) &&
+    usageChange(meta, usageRow(args.usage, name)) === 'unchanged'
+  );
+}
+
+function pushDeprecateAction(ix: IndexInfo, args: RetirementArgs): void {
+  args.actions.push({
+    kind: 'deprecate',
+    name: asOwnedIndexName(ix.name),
+    definition: null,
+    estimatedMs: args.config.metaEstimatedMs,
+    table: ix.table,
+    priority: 0,
+  });
+}
+
+function pushDeprecateDropActions(args: RetirementArgs): void {
+  const { indexes } = args;
   const desiredNames = new Set(args.desiredByName.keys());
-  for (let i = 0; i < args.ownedActual.length; i++) {
-    const ix = present(args.ownedActual[i], 'args.ownedActual[i]');
-    if (!ix.isValid || !isOwnedName(ix.name) || args.desiredByName.has(ix.name))
-      continue;
-    if (isOwnedCoveredByValidIndex(ix, args.indexes, desiredNames)) {
-      pushOwnedDropAction(ix, args.config.dropEstimatedMs, args.actions);
-      continue;
-    }
-    const m = metaFor(args.metas, ix.name);
-    if (m?.deprecatedAt == null) {
-      args.actions.push({
-        kind: 'deprecate',
-        name: asOwnedIndexName(ix.name),
-        definition: null,
-        estimatedMs: args.config.metaEstimatedMs,
-        table: ix.table,
-        priority: 0,
-      });
-      continue;
-    }
-    const elapsed = args.now - m.deprecatedAt;
-    const usageUnchanged =
-      usageChange(m, usageRow(args.usage, ix.name)) === 'unchanged';
-    if (elapsed >= windowMs && usageUnchanged) {
-      assert.nonNegative(
-        m.deprecatedAt,
-        'I3: drop requires valid non-negative deprecation timestamp'
-      );
-      assert.ok(
-        elapsed >= windowMs,
-        'I3: drop requires deprecation window elapsed'
-      );
+  const leftovers = args.ownedActual.filter(
+    (ix) =>
+      ix.isValid && isOwnedName(ix.name) && !args.desiredByName.has(ix.name)
+  );
+  const retired = (ix: IndexInfo) =>
+    shadowsKeptIndex(ix, indexes, desiredNames)
+      ? windowElapsed(args, ix.name)
+      : unusedForWindow(args, ix.name);
+  const redundant = new Set(
+    leftovers.filter((ix) => isOwnedRedundant(ix, indexes, desiredNames))
+  );
+  const inheriting = new Set<string>();
+  for (const ix of redundant) {
+    pushOwnedDropAction(ix, args.config.dropEstimatedMs, args.actions);
+    if (retired(ix)) continue;
+    const [heir] = leftoversInheriting(ix, indexes, desiredNames);
+    if (heir !== undefined) inheriting.add(heir.name);
+  }
+  for (const ix of leftovers) {
+    if (redundant.has(ix)) continue;
+    const starting = metaFor(args.metas, ix.name)?.deprecatedAt == null;
+    if (starting || inheriting.has(ix.name)) {
+      pushDeprecateAction(ix, args);
+    } else if (retired(ix)) {
       pushOwnedDropAction(ix, args.config.dropEstimatedMs, args.actions);
     }
   }
@@ -350,7 +388,7 @@ export function diffOwnedIndexes(args: {
   });
   pushDeprecateDropActions({
     ownedActual,
-    indexes,
+    indexes: catalogueAfterBuilds(indexes, desired),
     desiredByName,
     metas,
     usage,
@@ -460,7 +498,13 @@ export async function planIndexes(args: {
   });
 
   const evals = await args.db.evaluateCandidates(stmts, uncovered);
-  const consolidated = consolidateCandidates(uncovered, evals, tables, config);
+  const consolidated = consolidateCandidates({
+    candidates: uncovered,
+    evals,
+    tables,
+    config,
+    existing: indexes.filter((ix) => ix.isValid && isReconcilable(ix)),
+  });
   skipped.push(...consolidated.skipped);
 
   const metas = await args.db.readOwnedMeta();

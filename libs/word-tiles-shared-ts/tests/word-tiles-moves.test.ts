@@ -178,6 +178,10 @@ const BOARDS = [
     ['i8', 'down', 'TEA'],
   ]),
   boardWith([['a1', 'across', 'SEAT']]),
+  boardWith([
+    ['g8', 'across', 'CaT'],
+    ['i8', 'down', 'TeA'],
+  ]),
 ] as const;
 
 function expectReferencePlacements(board: string, letters: string): void {
@@ -298,9 +302,9 @@ describe('move generation budgets', () => {
       budget: 2_000,
       trie: {
         ...trie,
-        forEachChild: (...args: Parameters<typeof trie.forEachChild>) => {
+        letters: (node: number) => {
           branches++;
-          trie.forEachChild(...args);
+          return trie.letters(node);
         },
       },
     };

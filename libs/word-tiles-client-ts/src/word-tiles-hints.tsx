@@ -12,7 +12,7 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import {
   bestExchangePlan,
-  rankMovesByEquity,
+  movesNearBestEquity,
 } from '@libs/word-tiles-shared-ts/word-tiles-equity';
 import { parseHand } from '@libs/word-tiles-shared-ts/word-tiles-hidden';
 import {
@@ -261,7 +261,7 @@ export function searchWordTilesHint({
     if (position.pending !== undefined)
       return answerHint(position, position.pending, lexicon);
     const moves = search?.result().moves ?? [];
-    const best = rankMovesByEquity(moves, rack, position.bag)[0];
+    const best = movesNearBestEquity(moves, rack, position.bag, 0)[0];
     return best === undefined
       ? withoutAWord(position, rack)
       : playHint(position, best.move);

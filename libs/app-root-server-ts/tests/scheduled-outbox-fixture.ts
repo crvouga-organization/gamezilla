@@ -34,7 +34,7 @@ export function pingRegistry(seen: string[]): OutboxConsumerRegistry {
   return registry;
 }
 
-export function countedService(counted: string[]) {
+function countedService(counted: string[]) {
   return createServiceRecorder((_value, dimensions) => {
     counted.push(
       `${dimensions['app.service.target']}:${dimensions['app.outcome']}`

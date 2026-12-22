@@ -26,6 +26,7 @@ import { bindDecisions } from '@pkgs/dmn-shared-ts/registry';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { turnGamesHeldTo } from '../conformance-world';
+import { gamesSharingAllowance } from './shared-allowance';
 
 const [consumeQuota] = PERMISSIONS_MUTATIONS;
 
@@ -38,6 +39,8 @@ function otherGame(game: TurnHarnessGame): TurnHarnessGame {
     throw new Error('The daily puzzle limit needs two games offering puzzles');
   return other;
 }
+
+const SHARED_ALLOWANCE_GAMES = gamesSharingAllowance(GAMES);
 
 async function insertStartsOf(
   db: SqlClient,
@@ -138,7 +141,7 @@ bindDecisions({
       tables: BILLING_TABLES,
     }),
     ...Object.fromEntries(
-      GAMES.map((game) => [
+      SHARED_ALLOWANCE_GAMES.map((game) => [
         `server enforcement of the rated result in ${game.label}`,
         ratedResultServerLayer(game),
       ])

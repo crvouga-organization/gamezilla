@@ -18,6 +18,7 @@ const START = epochSeconds(CREATED);
 const HOLDER: RunSnapshot = {
   id: 1,
   event: 'pull_request_target',
+  headBranch: 'main',
   path: '.github/workflows/factory-scope.yml',
   displayTitle: 'Factory Scope · pr #1',
   status: 'in_progress',

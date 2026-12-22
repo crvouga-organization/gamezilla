@@ -16,6 +16,11 @@ test('index retirement protects live data under every scripted mutation', () => 
       'erase-new-owner-meta',
       'deprecate-after-repair',
       'create-without-repair',
+      'keep-primary-led-index',
+      'drop-both-twins',
+      'forget-window-handover',
+      'scan-restarts-shadow',
+      'trust-planned-handover',
     ])
   );
 }, 30_000);

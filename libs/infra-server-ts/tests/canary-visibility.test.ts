@@ -104,6 +104,57 @@ test('a version that takes 14 seconds to propagate is judged after it arrives', 
   expect(w.posts).toHaveLength(2);
 });
 
+// regression: canary-judged-before-version-propagated
+test('a version that takes 24 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 24_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
+// regression: canary-judged-before-version-propagated
+test('a version that takes 30 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 30_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
+test('every retry for a new version opens its own connection', async () => {
+  const connections: (string | null)[] = [];
+  let clock = 0;
+  const reached = await healthy(
+    `https://www.example.test${MANIFEST_PATH}?sha256=${sha256(releaseManifest(REQUEST.commit))}`,
+    10_000,
+    { 'Cloudflare-Workers-Version-Overrides': 'worker="version"' },
+    {
+      send: async (_url, init) => {
+        connections.push(new Headers(init.headers).get('connection'));
+        return new Response(
+          releaseManifest(
+            connections.length < 3 ? 'c'.repeat(40) : REQUEST.commit
+          )
+        );
+      },
+      report: () => undefined,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+    }
+  );
+  expect(reached).toBe(true);
+  expect(connections).toEqual(['close', 'close', 'close']);
+});
+
 for (const [fault, response] of [
   [
     'keeps serving the old release',

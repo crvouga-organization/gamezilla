@@ -1,6 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { IndexPlan, WorkloadManifest } from './types';
+import type {
+  IndexPlan,
+  WorkloadManifest,
+} from '@pkgs/db-indexes-root-shared-ts/types';
 
 export function renderPlanMarkdown(
   plan: IndexPlan,

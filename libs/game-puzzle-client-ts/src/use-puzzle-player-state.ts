@@ -28,10 +28,7 @@ import {
 } from 'solid-js';
 import type { PuzzleAttempt, PuzzleCompanionLine } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
-import {
-  usePuzzleAllInteractions,
-  usePuzzleEntityAndInteractions,
-} from './puzzle-play-queries';
+import { usePuzzleEntityAndInteractions } from './puzzle-play-queries';
 import { usePuzzleAutoAdvance } from './use-puzzle-auto-advance';
 import { usePuzzleClock } from './use-puzzle-clock';
 import { usePuzzleCompletion } from './use-puzzle-completion';
@@ -155,7 +152,6 @@ function usePuzzleEntity(puzzleId: Accessor<string>) {
     interactionsReady: createMemo(
       () => entity.interactionsReady && !entity.isLoading
     ),
-    allInteractionsRead: usePuzzleAllInteractions(),
     startedAtMs: useSpaceRoomSelector(PuzzlePlayAttr.startedAtMs.from),
     endedAtMs: useSpaceRoomSelector(PuzzlePlayAttr.endedAtMs.from),
     driverIdentity: useSpaceRoomSelector(PuzzlePlayAttr.driverIdentity.from),
@@ -217,8 +213,6 @@ function usePuzzlePlayerModel(args: {
     ratingDeviation: entity.ratingDeviation,
     themes: entity.themes,
     interactions: entity.interactions,
-    allInteractions: entity.allInteractionsRead.rows,
-    allInteractionsLoading: entity.allInteractionsRead.isLoading,
     movesStr,
     initialPosition: fen,
     displayPosition: solver.displayPosition,
@@ -254,8 +248,6 @@ function usePuzzleInteractionUi(args: {
   const completion = usePuzzleCompletion({
     puzzleId: args.m.puzzleId,
     interactions: args.m.interactions,
-    allInteractions: args.m.allInteractions,
-    loading: args.m.allInteractionsLoading,
     status: args.m.status,
   });
   const controls = usePuzzlePlayerControls({

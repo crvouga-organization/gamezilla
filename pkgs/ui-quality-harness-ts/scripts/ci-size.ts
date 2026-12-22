@@ -157,6 +157,7 @@ const KNOWN_WORKFLOW_SLOTS: ReadonlyMap<string, number> = new Map([
   ['.github/workflows/ci-failure-issues.yml', 0],
   ['.github/workflows/security-alerts.yml', 0],
   ['.github/workflows/slo-watch.yml', 0],
+  ['.github/workflows/planetscale-insights.yml', 0],
   ['.github/workflows/verify-pr.yml', 1],
   ['.github/workflows/typecheck-cache.yml', 1],
   ['dynamic/github-code-scanning/codeql', 1],
