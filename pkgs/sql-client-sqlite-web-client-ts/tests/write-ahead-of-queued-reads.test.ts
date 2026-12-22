@@ -81,8 +81,11 @@ async function openRuntime() {
   log.length = 0;
   const read = (name: string) =>
     send('query', { sql: `SELECT '${name}' AS name`, values: [] });
-  const write = async (name: string) => {
-    const begun = await send('beginTx', {});
+  const write = async (name: string, priority?: 'foreground') => {
+    const begun = await send(
+      'beginTx',
+      priority === 'foreground' ? { priority: 'foreground' } : {}
+    );
     if (!begun.ok) return;
     const { result } = begun;
     if (
@@ -198,6 +201,38 @@ describe('a change the person makes during sync housekeeping', () => {
       'b',
       'bookkeeping',
       'c',
+    ]);
+    await db.close();
+  });
+});
+
+describe('a foreground local-write while background sync transactions are queued', () => {
+  test('overtakes queued background transactions while preserving foreground order', async () => {
+    const db = await openRuntime();
+    await Promise.all([
+      db.write('bg-1'),
+      db.write('bg-2'),
+      db.write('fg-1', 'foreground'),
+      db.write('fg-2', 'foreground'),
+    ]);
+    expect(statementsOf(db.log)).toEqual(['fg-1', 'fg-2', 'bg-1', 'bg-2']);
+    await db.close();
+  });
+
+  test('cannot starve a queued background transaction beyond the overtake cap', async () => {
+    const db = await openRuntime();
+    const bg = db.write('bg');
+    const fgs = ['1', '2', '3', '4', '5'].map((name) =>
+      db.write(`fg-${name}`, 'foreground')
+    );
+    await Promise.all([bg, ...fgs]);
+    expect(statementsOf(db.log)).toEqual([
+      'fg-1',
+      'fg-2',
+      'fg-3',
+      'fg-4',
+      'bg',
+      'fg-5',
     ]);
     await db.close();
   });

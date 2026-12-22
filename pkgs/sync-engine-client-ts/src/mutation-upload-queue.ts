@@ -12,7 +12,6 @@ import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
 import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
-import { recordPushApplied } from '@pkgs/sync-engine-shared-ts/push-applied';
 import type {
   MutationBatchResponse,
   MutationRequestItem,
@@ -24,8 +23,10 @@ import {
   toWireRow,
 } from '@pkgs/sync-engine-snapshots-client-ts/stored-mutation-rows';
 import { MutationRetries } from './cancel-unaccepted-mutation';
-import { markMutationsDeleted, storeRejection } from './mutation-status';
-import { clearOptimisticRowsForMutation } from './optimistic-own-rows';
+import {
+  buildUploadAckStatements,
+  runPipelinedAckStatements,
+} from './optimistic-own-rows';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
@@ -84,49 +85,26 @@ export type MutationUploadQueueOptions = {
     | undefined;
 };
 
-type StoreVerdictsArgs = {
-  tx: SqlClient;
-  options: MutationUploadQueueOptions;
-  pending: readonly StoredMutation[];
-  result: MutationUploadResult;
-  nowIso: string;
-};
-
-async function storeVerdictsInTx(args: StoreVerdictsArgs): Promise<void> {
-  const { tx, options, pending, result, nowIso } = args;
-  const clientId = options.clientId();
+async function resolveClearOptimisticIds(
+  options: MutationUploadQueueOptions,
+  pending: readonly StoredMutation[],
+  result: MutationUploadResult
+): Promise<readonly string[]> {
+  const clearIds: string[] = [];
   for (const verdict of result.verdicts) {
-    if (verdict.status === 'rejected') {
-      const origin = pending.find((row) => row.id === verdict.mutationId);
-      if (
-        origin !== undefined &&
-        (await options.retainsLocalRows?.(origin.name)) === true
-      ) {
-        await clearOptimisticRowsForMutation(tx, verdict.mutationId, nowIso);
-      }
-      await storeRejection(tx, clientId, verdict, nowIso);
-    } else {
-      await clearOptimisticRowsForMutation(tx, verdict.mutationId, nowIso);
+    if (verdict.status !== 'rejected') {
+      clearIds.push(verdict.mutationId);
+      continue;
+    }
+    const origin = pending.find((row) => row.id === verdict.mutationId);
+    if (
+      origin !== undefined &&
+      (await options.retainsLocalRows?.(origin.name)) === true
+    ) {
+      clearIds.push(verdict.mutationId);
     }
   }
-  await markMutationsDeleted(
-    tx,
-    result.verdicts.map((v) => v.mutationId),
-    nowIso
-  );
-}
-
-async function recordTopicPushes(
-  db: SqlClient,
-  options: MutationUploadQueueOptions,
-  result: MutationUploadResult
-): Promise<void> {
-  if (result.topicPushSeqs === undefined) return;
-  for (const [topic, pushSeq] of Object.entries(result.topicPushSeqs)) {
-    await recordPushApplied(db, topic, pushSeq, {
-      now: options.now,
-    });
-  }
+  return clearIds;
 }
 
 function scheduleRejectedHook(
@@ -177,13 +155,19 @@ async function applyUploadResult(
   }
 
   const nowIso = new Date(now()).toISOString();
+  const clearIds = await resolveClearOptimisticIds(options, pending, result);
   if (result.verdicts.some((v) => v.status !== 'rejected')) {
     await options.onAckFence?.(pending.map((mutation) => mutation.id));
   }
-  await options.db.transaction(async (tx) => {
-    await storeVerdictsInTx({ tx, options, pending, result, nowIso });
-    await recordTopicPushes(tx, options, result);
+  const statements = buildUploadAckStatements({
+    clientId: options.clientId(),
+    clearIds,
+    result,
+    nowIso,
   });
+  await options.db.transaction((tx) =>
+    runPipelinedAckStatements(tx, statements)
+  );
   options.onCommitted?.(
     result.verdicts.map((verdict) => verdict.mutationId),
     result.verdicts.some((verdict) => verdict.status === 'rejected')

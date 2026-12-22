@@ -6,6 +6,7 @@ import {
   type PreparedStatement,
   type RunResult,
   type SqlClient,
+  type SqlTransactionMode,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type {
   CreateOwnerRuntimeArgs,
@@ -388,24 +389,32 @@ async function rollbackWebTx(
     });
 }
 
-async function runTransaction<T>(
-  transport: WebSqlTransport,
-  prepare: SqlClient['prepare'],
-  fn: (tx: SqlClient) => Promise<T>,
-  logger: Logger
-): Promise<T> {
-  const begin = await transport.request('beginTx', {});
-  const txId = parseTxId(begin);
-  const tx = openWebTx(transport, prepare, txId, begin);
-  const scheduledCommit = armPipelinedCommit(transport, tx, txId);
-  try {
-    const result = await fn(tx);
-    await (scheduledCommit() ?? transport.request('commitTx', { txId }));
-    return result;
-  } catch (error: unknown) {
-    await rollbackWebTx(transport, txId, scheduledCommit(), logger);
-    throw error;
-  }
+async function runTransaction<T>(args: {
+  readonly gate: ConnectionGate;
+  readonly transport: WebSqlTransport;
+  readonly prepare: SqlClient['prepare'];
+  readonly logger: Logger;
+  readonly fn: (tx: SqlClient) => Promise<T>;
+  readonly mode?: SqlTransactionMode | undefined;
+}): Promise<T> {
+  const { gate, transport, prepare, fn, logger, mode } = args;
+  return gate.use(async () => {
+    const begin = await transport.request(
+      'beginTx',
+      mode === 'foreground-local-write' ? { priority: 'foreground' } : {}
+    );
+    const txId = parseTxId(begin);
+    const tx = openWebTx(transport, prepare, txId, begin);
+    const scheduledCommit = armPipelinedCommit(transport, tx, txId);
+    try {
+      const result = await fn(tx);
+      await (scheduledCommit() ?? transport.request('commitTx', { txId }));
+      return result;
+    } catch (error: unknown) {
+      await rollbackWebTx(transport, txId, scheduledCommit(), logger);
+      throw error;
+    }
+  });
 }
 
 type DatabaseFileOps = Pick<
@@ -465,7 +474,6 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
-
   const client: WebSqlClient = {
     dbName,
     isOwner: () => transport.isOwner(),
@@ -495,12 +503,16 @@ export function createWebSqlClient(
         cache: prepared,
         key: nextPreparedKey(),
       }),
-    transaction: <T>(fn: (tx: SqlClient) => Promise<T>) =>
-      gate.use(() =>
-        runTransaction(transport, client.prepare, fn, options.logger)
-      ),
+    transaction: (fn, mode) =>
+      runTransaction({
+        gate,
+        transport,
+        prepare: client.prepare,
+        logger: options.logger,
+        fn,
+        mode,
+      }),
   };
-
   attachLifecycle(client, transport, options.wipeChannel, (hidden) =>
     gate.setHidden(hidden)
   );

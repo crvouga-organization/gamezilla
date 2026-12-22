@@ -3,6 +3,7 @@ import { createRecordingSqlClient } from '@pkgs/db-schema-root-shared-ts/fake-sq
 
 import { acknowledgeWriteRejectionMutation as acknowledge } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
 import {
+  buildPushAppliedUpsertStatement,
   clearRemovedPushApplied,
   compareCheckpoint,
   isContiguousNext,
@@ -160,4 +161,16 @@ test('acknowledgement is conditional on the originating device and an active, un
         schemaIssuesToFailures(result.issues, acknowledge.name)[0]
       ).toMatchObject({ code: 'INVALID_ARGS', rule: acknowledge.name });
   }
+});
+
+test('buildPushAppliedUpsertStatement skips legacy wall-clock checkpoints and guards monotonic raises', () => {
+  expect(
+    buildPushAppliedUpsertStatement('notes', '1000000000000000', ts)
+  ).toBeNull();
+  const stmt = buildPushAppliedUpsertStatement('notes', '14', ts);
+  expect(stmt).not.toBeNull();
+  expect(stmt?.sql).toContain('ON CONFLICT (id) DO UPDATE SET');
+  expect(stmt?.sql).toContain(
+    'CAST(sync_engine_push_applied.last_push_seq AS BIGINT) < CAST(excluded.last_push_seq AS BIGINT)'
+  );
 });

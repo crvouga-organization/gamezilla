@@ -2,6 +2,7 @@ import {
   copyPipelinedCommit,
   type PreparedStatement,
   type SqlClient,
+  type SqlTransactionMode,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { bindTxToDb } from './merge-upsert';
@@ -92,13 +93,13 @@ export function createTableChangeSqlClient(
         changed.clear();
       });
     },
-    transaction: async (fn) => {
+    transaction: async (fn, mode?: SqlTransactionMode) => {
       const changed = new Set<string>();
       const result = await db.transaction(async (tx) => {
         const wrapped = transactionClient(tx, changed);
         bindTxToDb(wrapped, client);
         return fn(wrapped);
-      });
+      }, mode);
       bus.emit([...changed]);
       return result;
     },

@@ -3,6 +3,10 @@ import { openConformanceDb } from '@libs/permissions-shared-ts/world';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import { SPACE_TABLES } from '@libs/spaces-harness-ts/space-decision-world';
 import { addSpaceUserMutation } from '@libs/spaces-shared-ts/add-space-user-mutation';
+import {
+  closeEndedOpenSessionsMutation,
+  closeStoppedOpenSessionsMutation,
+} from '@libs/spaces-shared-ts/close-stopped-open-sessions-mutation';
 import { joinSpaceMutation } from '@libs/spaces-shared-ts/join-space-mutation';
 import { leaveSpaceMutation } from '@libs/spaces-shared-ts/leave-space-mutation';
 import { removeSpaceUserMutation } from '@libs/spaces-shared-ts/remove-space-user-mutation';
@@ -229,6 +233,47 @@ test('client-side addSpaceUser and removeSpaceUser coalesce into at most 2 waves
       sql<{ id: string }>`SELECT id FROM outbox_events`
     );
     expect(outbox).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('closeStoppedOpenSessions and closeEndedOpenSessions are app-started and coalesce in at most 2 waves without LocalWriteReplay', async () => {
+  expect(closeStoppedOpenSessionsMutation.startedByApp).toBe(true);
+  expect(closeEndedOpenSessionsMutation.startedByApp).toBe(true);
+  const db = await openConformanceDb([...SPACE_TABLES, ...PROFILE_TABLES]);
+  await reconcileOutbox(db);
+  const env = {
+    actorId: HOST,
+    deviceId: HOST,
+    accountId: HOST,
+    isAnon: false,
+    now: () => new Date('2026-12-19T00:00:02.000Z'),
+    createId: () => 'local-space-id',
+  };
+  try {
+    await runCoalescedClientWrite(db, HOST, (tx) =>
+      startSpaceMutation.run({ tx, env }, { spaceId: SPACE })
+    );
+    await db.run(sql`
+      UPDATE spaces
+      SET stopped_at = ${'2026-12-19T00:00:01.000Z'},
+          ended_at = ${'2026-12-19T00:00:01.000Z'}
+      WHERE id = ${SPACE}
+    `);
+
+    const closed = await runCoalescedClientWrite(db, HOST, (tx) =>
+      closeStoppedOpenSessionsMutation.run(
+        { tx, env: { ...env, coalescedLocalWrite: true } },
+        {}
+      )
+    );
+    expect(closed.waves).toBeLessThanOrEqual(2);
+
+    const openSessions = await db.query(sql<{ id: string }>`
+      SELECT id FROM spaces_open_sessions WHERE deleted_at IS NULL
+    `);
+    expect(openSessions).toEqual([]);
   } finally {
     await db.disconnect();
   }

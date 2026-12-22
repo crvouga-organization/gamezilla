@@ -29,27 +29,28 @@ export const confirmAccountDeletionMutation = defineMutation({
       ON CONFLICT (owner_id) DO UPDATE SET deletion_at = ${now}, erase_by = ${eraseBy}, export_status = ${'Expired'}, export_detail = ${null}, export_summary = ${null}, cancellation_status = ${'pending'}
     `);
     bumpRequestReadVersion(ctx.tx, 'account-privacy');
-    if (ctx.env.serverNow !== undefined) {
-      await ctx.tx.run(sql`
+    if (ctx.env.serverNow === undefined) return;
+    const outbox = new Outbox(ctx);
+    await Promise.all([
+      ctx.tx.run(sql`
         INSERT INTO profile_deletion_receipts (id, owner_id, confirmed_at, erase_by)
         VALUES (${ctx.env.actorId}, ${ctx.env.actorId}, ${now}, ${eraseBy})
         ON CONFLICT (owner_id) DO NOTHING
-      `);
-    }
-    const outbox = new Outbox(ctx);
-    await outbox.send({
-      id: ctx.env.createId(),
-      message: withdrawAccount({ accountId: ctx.env.actorId }),
-    });
-    await outbox.send({
-      id: ctx.env.createId(),
-      message: eraseAccount({ accountId: ctx.env.actorId }),
-      availableAt: new Date(eraseByMs - ERASE_AHEAD_OF_DEADLINE_MS),
-    });
-    await schedulePrivacyRequestDue(ctx, {
-      accountId: ctx.env.actorId,
-      request: 'deletion',
-      deadlineAtMs: eraseByMs,
-    });
+      `),
+      outbox.send({
+        id: ctx.env.createId(),
+        message: withdrawAccount({ accountId: ctx.env.actorId }),
+      }),
+      outbox.send({
+        id: ctx.env.createId(),
+        message: eraseAccount({ accountId: ctx.env.actorId }),
+        availableAt: new Date(eraseByMs - ERASE_AHEAD_OF_DEADLINE_MS),
+      }),
+      schedulePrivacyRequestDue(ctx, {
+        accountId: ctx.env.actorId,
+        request: 'deletion',
+        deadlineAtMs: eraseByMs,
+      }),
+    ]);
   },
 });
