@@ -153,7 +153,12 @@ function RequestSummary(props: {
       <Show when={props.attempt?.operation.failureMessage()}>
         {(message) => (
           <>
-            <Narrative purpose="annotation" meaning="failure" update="urgent">
+            <Narrative
+              purpose="annotation"
+              meaning="failure"
+              update="urgent"
+              testId={Handles.friendRequestRefusal}
+            >
               {message()}
             </Narrative>
             <Action
