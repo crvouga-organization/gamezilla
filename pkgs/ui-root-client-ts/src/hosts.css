@@ -563,13 +563,12 @@
 }
 
 @layer components {
-  [data-companion-focus],
-  [data-companion-hint]:not(:focus-visible) {
+  [data-companion-focus] {
     outline: 3px solid var(--ui-color-primary) !important;
     outline-offset: 2px !important;
   }
 
-  [data-companion-cell]:is([data-companion-focus], [data-companion-hint]) {
+  [data-companion-cell][data-companion-focus] {
     outline-offset: -3px !important;
   }
 }
