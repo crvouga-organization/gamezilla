@@ -10,8 +10,10 @@ import {
   type Meter,
   type MetricAttributes,
   metrics,
+  ProxyTracerProvider,
   type Span,
   type Tracer,
+  type TracerProvider,
   trace,
 } from '@opentelemetry/api';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
@@ -248,10 +250,20 @@ function recordingTracer(events: string[]): Tracer {
   return { startSpan: () => noopSpan, startActiveSpan };
 }
 
+function currentTracerDelegate(): TracerProvider | undefined {
+  const provider = trace.getTracerProvider();
+  return provider instanceof ProxyTracerProvider
+    ? provider.getDelegate()
+    : undefined;
+}
+
 test('a scheduled round records db.open before db.query instead of charging connection setup to the first query span', async () => {
   const events: string[] = [];
   const tracer = recordingTracer(events);
-  trace.setGlobalTracerProvider({ getTracer: () => tracer });
+  const previousDelegate = currentTracerDelegate();
+  trace.disable();
+  const noopDelegate = currentTracerDelegate();
+  expect(trace.setGlobalTracerProvider({ getTracer: () => tracer })).toBe(true);
   try {
     await withRoundConnection(
       {
@@ -267,6 +279,9 @@ test('a scheduled round records db.open before db.query instead of charging conn
     );
   } finally {
     trace.disable();
+    if (previousDelegate !== undefined && previousDelegate !== noopDelegate) {
+      trace.setGlobalTracerProvider(previousDelegate);
+    }
   }
   const openStart = events.indexOf('start:db.open');
   const openEnd = events.indexOf('end:db.open');
