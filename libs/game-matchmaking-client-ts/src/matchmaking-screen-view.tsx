@@ -101,7 +101,7 @@ export type MatchmakingScreenViewProps = {
   readonly game: MultiplayerGameView | null;
   readonly commands: MultiplayerGameCommands;
   /** The matched game's seats around its board. */
-  readonly board?: MultiplayerBoardSlot | undefined;
+  readonly board: MultiplayerBoardSlot;
   readonly boardPending?: boolean | undefined;
   /** The one line that says where the matched game stands. */
   readonly status?: JSX.Element;

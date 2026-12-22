@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import {
   GameInformation,
-  PendingPlayfield,
   PlaySession,
 } from '@pkgs/game-ui-client-ts/game-activity';
 import {
@@ -36,7 +35,7 @@ type PlayProps = MultiplayerPlaceFrame & {
   readonly goal?: string | undefined;
   readonly menuOpen: boolean;
   /** The seats around the board on the live position, with its information. */
-  readonly board: MultiplayerBoardSlot | undefined;
+  readonly board: MultiplayerBoardSlot;
   /** The line that says whose turn it is. */
   readonly status: JSX.Element;
   /** A refused move, drawn on the board. */
@@ -390,9 +389,7 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
         }
         history={props.movesOpen ? undefined : <MatchHistory match={props} />}
       >
-        {props.board?.({ feedback: props.actionFeedback }) ?? (
-          <PendingPlayfield />
-        )}
+        {props.board({ feedback: props.actionFeedback })}
       </PlaySession>
     </MultiplayerStagePlace>
   );

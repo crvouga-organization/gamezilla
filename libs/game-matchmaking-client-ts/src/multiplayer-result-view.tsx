@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import {
   GameInformation,
-  PendingPlayfield,
   PlaySession,
 } from '@pkgs/game-ui-client-ts/game-activity';
 import { GameCommand, TurnActions } from '@pkgs/game-ui-client-ts/game-command';
@@ -29,7 +28,7 @@ import {
 type ResultProps = MultiplayerPlaceFrame & {
   readonly title: string;
   /** The seats around the board on the final position. */
-  readonly board: MultiplayerBoardSlot | undefined;
+  readonly board: MultiplayerBoardSlot;
   /** How the game ended, why, and the rating change: the screen's announcement. */
   readonly result: MultiplayerResultShown | undefined;
   readonly game: MultiplayerGameView;
@@ -297,7 +296,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
           </Show>
         }
       >
-        {props.board?.({}) ?? <PendingPlayfield />}
+        {props.board({})}
       </PlaySession>
     </MultiplayerStagePlace>
   );

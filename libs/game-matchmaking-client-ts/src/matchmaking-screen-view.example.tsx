@@ -342,6 +342,7 @@ export function storyArgs(): MatchmakingScreenViewProps {
     ratings: [{ pool: 'game', rating: 1512, games: 34 }],
     game: null,
     commands: storyCommands(),
+    board: () => null,
     confirming: null,
     manyPlayers: false,
     onConfirm: resolved(),

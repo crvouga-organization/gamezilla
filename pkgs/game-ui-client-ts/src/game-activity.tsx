@@ -520,19 +520,6 @@ export function PlaySession(props: Session): JSX.Element {
     </FixedGameSession>
   );
 }
-/** Keep the play session available while its initial position is being prepared. */
-export function PendingPlayfield(props: {
-  preparation?: JSX.Element;
-}): JSX.Element {
-  const information = useContext(Briefing);
-  return (
-    <>
-      {information.information}
-      {props.preparation}
-    </>
-  );
-}
-
 export { SessionTerms } from './game-facts/index';
 export { RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';
