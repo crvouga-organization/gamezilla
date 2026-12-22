@@ -18,6 +18,8 @@ const RESTORED = [
 ] as const;
 
 const WAITING_FOR_HOST = 'content-waiting-for-host';
+const WATCHING_ATTEMPT = 'content-attempt-watching';
+const TAKE_CONTROL = 'space-use-this-device';
 
 const GAME_OPEN = [Handles.gameChoices, ...RESTORED] as const;
 
@@ -31,9 +33,18 @@ export async function openContentLibrary(
     description: `${gameId} menu or its choices after space navigation`,
     visibleOr: [...GAME_OPEN, WAITING_FOR_HOST],
   });
-  const wasWaiting = await ui.get(WAITING_FOR_HOST).isVisible();
+  const wasFollowing =
+    (await ui.get(WAITING_FOR_HOST).isVisible()) ||
+    (await ui.get(WATCHING_ATTEMPT).isVisible());
+  if (wasFollowing && !(await ui.get(TAKE_CONTROL).isVisible())) {
+    await ui.get(TAKE_CONTROL).wait('visible', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      description: 'space control takeover on following device',
+      visibleOr: [Handles.gameMenu(gameId), 'content-open-progress'],
+    });
+  }
   await takeSpaceControlIfNeeded(ui);
-  if (wasWaiting) {
+  if (wasFollowing) {
     await ui.get(Handles.gameMenu(gameId)).wait('visible', {
       timeoutMs: JOURNEY_WAIT_MS,
       description: `${gameId} menu or its choices after taking control`,
