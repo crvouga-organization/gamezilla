@@ -26,14 +26,17 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
-function commandsOffered(props: Props): boolean {
+function commandsOffered(
+  props: Props,
+  history = props.record?.history === true
+): boolean {
   return (
     props.play.undo?.action === 'request' ||
     props.play.canOfferDraw ||
     props.play.offerAgainLater ||
     props.play.canResign ||
     (props.play.canCancel && !props.play.heldResign) ||
-    props.record?.history === true
+    history
   );
 }
 
@@ -142,7 +145,7 @@ function FriendTurnActions(props: {
       <FrameUndoActions session={props.session} />
       <FramePlayMenu
         session={props.session}
-        offered={commandsOffered(props.session)}
+        offered={commandsOffered(props.session, props.bar.history())}
         bar={props.bar}
       />
       <LivePrimaryAction session={props.session} />
@@ -188,7 +191,7 @@ function LiveActions(props: { readonly session: Props }): JSX.Element {
           />
           <FramePlayMenu
             session={props.session}
-            offered={commandsOffered(props.session)}
+            offered={commandsOffered(props.session, bar.history())}
             bar={bar}
           />
         </>

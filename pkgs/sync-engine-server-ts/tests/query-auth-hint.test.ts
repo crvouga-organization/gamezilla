@@ -331,3 +331,97 @@ test('authorized entity, grouped, and singleStatement result queries overlap rea
     await rawDb.disconnect();
   }
 });
+
+const composedProbeQuery = defineQuery({
+  name: 'composedProbe',
+  params: z.object({}).strict(),
+  sampleParams: {},
+  sources: ['games'],
+  result: z.object({ ok: z.boolean() }),
+});
+
+async function openComposedOverlapHarness() {
+  const rawDb = await openGamesDb();
+  const time = createHarnessClock({ startMs: 1_000 });
+  const slowReadRelease = Promise.withResolvers<void>();
+  const state = {
+    composedStartedWhileSlowReadPending: false,
+    slowReadFinished: false,
+  };
+  const slowEntity = defineQuery({
+    name: 'slowEntity',
+    limit: 1,
+    async run(ctx) {
+      await slowReadRelease.promise;
+      state.slowReadFinished = true;
+      return { games: await ctx.db.query(sql`SELECT id FROM games`) };
+    },
+  });
+  const composedRunner = implementQuery(composedProbeQuery, {
+    async compose(ctx) {
+      state.composedStartedWhileSlowReadPending = !state.slowReadFinished;
+      await ctx.db.query(sql`SELECT id FROM games`);
+      return { ok: true };
+    },
+  });
+  const auth: SyncAppAuth = {
+    actorId: 'alice',
+    deviceId: 'dev-1',
+    accountId: 'alice',
+    isAnon: false,
+  };
+  const app = createSyncApp({
+    resolveAuth: async () => auth,
+    resolveAuthHint: () => auth,
+    getSql: () => rawDb,
+    queries: queryRegistry([slowEntity, composedProbeQuery]),
+    queryRunners: resultRunnerRegistry([composedRunner]),
+    mutations: mutationRegistry([]),
+    composed: {
+      external: {
+        invalidate: () => undefined,
+        read: async (_options, load) => ({
+          value: await load(),
+          asOfMs: time.clock.now(),
+          origin: 'provider',
+        }),
+      },
+      timers: time.timers,
+    },
+    now: time.clock.now,
+    createId: () => 'id-1',
+    nextCheckpoint: () => '1',
+  });
+  return { rawDb, app, slowReadRelease, state };
+}
+
+test('finishSpeculativeBatch starts composed result queries as soon as auth verifies without waiting for slow speculative reads', async () => {
+  const { rawDb, app, slowReadRelease, state } =
+    await openComposedOverlapHarness();
+  try {
+    const responsePromise = app.request('http://test/query', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        [SYNC_PROTOCOL_HEADER]: String(SYNC_PROTOCOL_VERSION),
+      },
+      body: JSON.stringify({
+        queries: [
+          { name: 'slowEntity', params: {} },
+          { name: 'composedProbe', params: {} },
+        ],
+      }),
+    });
+    for (let tick = 0; tick < 20; tick += 1) await Promise.resolve();
+    expect(state.composedStartedWhileSlowReadPending).toBe(true);
+    slowReadRelease.resolve();
+    const res = await responsePromise;
+    expect(res.status).toBe(200);
+    const body = z
+      .object({ responses: z.array(z.object({ status: z.string() })) })
+      .parse(await res.json());
+    expect(body.responses.map((r) => r.status)).toEqual(['ok', 'ok']);
+  } finally {
+    await rawDb.disconnect();
+  }
+});

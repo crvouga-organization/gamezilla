@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -150,6 +151,8 @@ type GutterCache = { x: number | undefined; y: number | undefined };
 type GutterPlan = {
   readonly setX: number | null;
   readonly setY: number | null;
+  readonly width: number;
+  readonly height: number;
   readonly hasSize: boolean;
 };
 
@@ -166,7 +169,13 @@ function planViewportGutters(
   const setY = y !== cache.y && (!first || y !== 0) ? y : null;
   if (setX !== null) cache.x = setX;
   if (setY !== null) cache.y = setY;
-  return { setX, setY, hasSize: clientWidth > 0 && clientHeight > 0 };
+  return {
+    setX,
+    setY,
+    width: clientWidth,
+    height: clientHeight,
+    hasSize: clientWidth > 0 && clientHeight > 0,
+  };
 }
 
 function applyViewportGutters(element: HTMLDivElement, plan: GutterPlan): void {
@@ -188,6 +197,8 @@ function watchPrecisionViewport(
   let disposed = false;
   let first = true;
   let userMoved = false;
+  let lastWidth: number | undefined;
+  let lastHeight: number | undefined;
   const gutters: GutterCache = { x: undefined, y: undefined };
   const movedByUser = () => {
     userMoved = true;
@@ -195,16 +206,23 @@ function watchPrecisionViewport(
   element.addEventListener('pointerdown', movedByUser, { passive: true });
   element.addEventListener('wheel', movedByUser, { passive: true });
   element.addEventListener('keydown', movedByUser);
-  const fit = () => {
-    if (disposed || !element.isConnected) return;
+  const fit = (): number | undefined => {
+    if (disposed || !element.isConnected) return undefined;
     const plan = planViewportGutters(element, first, gutters);
-    const scroll = plan.hasSize && !userMoved ? untrack(planCenter) : null;
+    if (!plan.hasSize) return undefined;
+    const sizeChanged = plan.width !== lastWidth || plan.height !== lastHeight;
+    const guttersChanged = plan.setX !== null || plan.setY !== null;
+    if (!sizeChanged && !guttersChanged) return plan.height;
+    const scroll = !userMoved ? untrack(planCenter) : null;
     applyViewportGutters(element, plan);
     if (scroll !== null) {
       element.scrollLeft = scroll.left;
       element.scrollTop = scroll.top;
     }
-    if (plan.hasSize) first = false;
+    lastWidth = plan.width;
+    lastHeight = plan.height;
+    first = false;
+    return plan.height;
   };
   const stopListeners = () => {
     disposed = true;
@@ -212,13 +230,22 @@ function watchPrecisionViewport(
     element.removeEventListener('wheel', movedByUser);
     element.removeEventListener('keydown', movedByUser);
   };
+  const view = element.ownerDocument.defaultView;
+  const cancelSettle =
+    view !== null ? settleBeforePaint(view, fit, { passes: 1 }) : undefined;
   if (typeof ResizeObserver === 'undefined') {
-    queueMicrotask(fit);
-    return stopListeners;
+    if (cancelSettle === undefined) queueMicrotask(fit);
+    return () => {
+      cancelSettle?.();
+      stopListeners();
+    };
   }
-  const observer = new ResizeObserver(fit);
+  const observer = new ResizeObserver(() => {
+    fit();
+  });
   observer.observe(element);
   return () => {
+    cancelSettle?.();
     stopListeners();
     observer.disconnect();
   };

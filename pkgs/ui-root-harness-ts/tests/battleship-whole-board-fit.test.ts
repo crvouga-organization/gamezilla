@@ -42,6 +42,7 @@ function fixedStage() {
   whole.append(aim);
   content.getBoundingClientRect = () => box(1180, drawn());
   Object.defineProperty(content, 'scrollHeight', {
+    configurable: true,
     get: () => Math.ceil(drawn()),
   });
   document.body.append(cell);
@@ -227,6 +228,37 @@ test('vertically stacked paired boards share one equal fit that fills a tall fix
     expect(drawn()).toBeLessThanOrEqual(1083);
   } finally {
     owned.dispose();
+    cell.remove();
+  }
+});
+
+test('steadyFit stops settleBeforePaint on a 1px bounce instead of looping extra layout passes', async () => {
+  const { cell, whole } = fixedStage();
+  let owned: ReturnType<typeof createWholeBoardFit> | undefined;
+  let dispose: (() => void) | undefined;
+  try {
+    const content = whole.parentElement;
+    if (!content) throw new Error('Missing board content');
+    let passes = 0;
+    const heightForPass = () => (passes === 1 ? 552.125 : 551.125);
+    content.getBoundingClientRect = () => {
+      passes += 1;
+      return box(1180, heightForPass());
+    };
+    Object.defineProperty(content, 'scrollHeight', {
+      configurable: true,
+      get: () => Math.ceil(heightForPass()),
+    });
+    createRoot((stop) => {
+      dispose = stop;
+      owned = createWholeBoardFit(() => whole);
+    });
+    flush();
+    await Promise.resolve();
+    expect(owned?.()).toBe(425);
+    expect(passes).toBe(2);
+  } finally {
+    dispose?.();
     cell.remove();
   }
 });
