@@ -5,6 +5,7 @@ import type { SpacePlace } from './space-people';
 export type SpaceArrival = {
   readonly person: string;
   readonly place: SpacePlace;
+  readonly admitted: boolean;
   readonly payload: Message;
 };
 
@@ -31,9 +32,10 @@ export function createSpaceTraffic(): SpaceTraffic {
       chosen.add(commandId);
     },
     arrived: (commandId, arrival) => {
-      if (arrivals.has(commandId)) return;
+      const sentAgain = arrivals.has(commandId);
       arrivals.set(commandId, arrival);
-      if (!chosen.has(commandId)) unprompted.push(kindOf(arrival.payload));
+      if (!sentAgain && !chosen.has(commandId))
+        unprompted.push(kindOf(arrival.payload));
     },
     authorOf: (commandId) => arrivals.get(commandId) ?? null,
     someoneActed: () => {

@@ -1,6 +1,7 @@
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { connected, crashedIds } from '@pkgs/room-root-harness-ts/observations';
 import { devicesInTheSpace } from './space-actions';
 import type { SpaceRule } from './space-audit';
 import type { SpaceWorld } from './space-world';
@@ -18,6 +19,7 @@ const SETTLED = {
 } as const;
 
 export const COMMANDS_WHILE_QUIET = 10;
+const WAITS_FOR_AN_ANSWER_MS = 11_000;
 
 function keepsRule(
   rule: SpaceRule,
@@ -29,6 +31,20 @@ function keepsRule(
       if (evidence !== null) throw new BrokenContract(claim, evidence);
     },
   };
+}
+
+function restingTimers(
+  { deviceTimers }: SpaceWorld,
+  closed: readonly string[]
+): void {
+  const running = closed.filter((device) => deviceTimers.running(device) > 0);
+  if (running.length > 0)
+    throw new BrokenContract(
+      'a closed space still runs timers',
+      running
+        .map((id) => `${id}: ${String(deviceTimers.running(id))}`)
+        .join(', ')
+    );
 }
 
 function seatedPeople(world: SpaceWorld): readonly string[] {
@@ -147,7 +163,7 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     ...STEP,
     id: 'spaces.only-the-controlling-device-acts',
     contract:
-      'Of all devices of one person, only the one in control changes the space.',
+      'Of all devices of one person, only the one in control changes the space. Leaving the space ends its control.',
     domain: 'spaces',
     guarantee: 'safety',
     scope: 'every event a person wrote to the room',
@@ -155,6 +171,33 @@ const RIGHTS: readonly SystemInvariant<SpaceWorld>[] = [
     evidence: 'the author, the event and its place in the log',
     basis: 'specs/spaces/space-device-control.feature',
     ...keepsRule('one-device-acts', 'a device without control acted'),
+  },
+  {
+    ...STEP,
+    id: 'spaces.one-handoff-wins',
+    contract:
+      'A device takes control only from the control its request names, so of two requests based on the same control exactly one wins.',
+    domain: 'spaces',
+    guarantee: 'transaction',
+    scope: 'every accepted request to take control',
+    severity: 'high',
+    evidence: 'the author, the event and its place in the log',
+    basis: 'specs/spaces/space-device-control.feature',
+    ...keepsRule('one-handoff-wins', 'an outdated request took control'),
+  },
+  {
+    ...STEP,
+    id: 'spaces.ended-session-changes-nothing',
+    contract:
+      'Once the session of a device has ended, nothing it sends changes the space until it was admitted again.',
+    domain: 'spaces',
+    guarantee: 'safety',
+    scope: 'every event a person wrote to the room',
+    severity: 'critical',
+    evidence: 'the author, the event and its place in the log',
+    basis:
+      'pkgs/room-root-harness-ts/tests/session-readmission.contract.test.ts',
+    ...keepsRule('admitted-only', 'a device acted after its session ended'),
   },
 ];
 
@@ -209,6 +252,49 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     },
   },
   {
+    ...STEP,
+    id: 'spaces.silent-connection-is-replaced',
+    contract:
+      'A device that has waited 10 seconds for the first answer on an open connection opens it afresh.',
+    domain: 'recovery',
+    guarantee: 'recovery',
+    scope: 'every connected device that does not know the room yet',
+    severity: 'medium',
+    evidence: 'the devices and how long they have waited',
+    basis: 'pkgs/room-root-client-ts/tests/room-sync-retry.test.ts',
+    check: ({ surface: world }) => {
+      const waiting = connected(world).filter(
+        (device) =>
+          world.kit.clients.get(device)?.isSynced() === false &&
+          world.connections.unansweredMs(device) > WAITS_FOR_AN_ANSWER_MS
+      );
+      if (waiting.length > 0)
+        throw new BrokenContract(
+          'a device keeps waiting on a silent connection',
+          waiting
+            .map(
+              (id) => `${id}: ${String(world.connections.unansweredMs(id))} ms`
+            )
+            .join(', ')
+        );
+    },
+  },
+  {
+    ...STEP,
+    id: 'spaces.closed-space-rests',
+    contract:
+      'As soon as a device has closed the space none of its timers run, whatever was still under way.',
+    domain: 'resources',
+    guarantee: 'resource',
+    scope: 'the timers of every device whose space is closed',
+    severity: 'medium',
+    evidence: 'the devices and how many timers they still run',
+    basis: 'pkgs/room-root-client-ts/tests/room-sync-retry.test.ts',
+    check: ({ surface: world }) => {
+      restingTimers(world, crashedIds(world));
+    },
+  },
+  {
     id: 'spaces.nothing-ticks-after-closing',
     timing: 'closed',
     needs: ['virtualTime'],
@@ -220,17 +306,8 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     severity: 'medium',
     evidence: 'the devices and how many timers they still run',
     basis: 'pkgs/room-root-client-ts/src/room-client.ts',
-    check: ({ surface: { deviceTimers } }) => {
-      const running = deviceTimers
-        .devices()
-        .filter((device) => deviceTimers.running(device) > 0);
-      if (running.length > 0)
-        throw new BrokenContract(
-          'a closed space still runs timers',
-          running
-            .map((id) => `${id}: ${String(deviceTimers.running(id))}`)
-            .join(', ')
-        );
+    check: ({ surface: world }) => {
+      restingTimers(world, world.deviceTimers.devices());
     },
   },
 ];

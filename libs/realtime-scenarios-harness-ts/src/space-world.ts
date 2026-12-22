@@ -22,6 +22,8 @@ import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 import type { SpaceAudit } from './space-audit';
 import { createSpaceAudit } from './space-audit';
+import type { DeviceConnections } from './space-device-connection';
+import { createDeviceConnections } from './space-device-connection';
 import { SpaceDeviceStorage } from './space-device-storage';
 import type { DeviceTimers } from './space-device-timers';
 import { createDeviceTimers } from './space-device-timers';
@@ -29,6 +31,8 @@ import { spaceGame } from './space-game';
 import type { MembershipChange, SpaceMembership } from './space-membership';
 import { createSpaceMembership } from './space-membership';
 import { devicesOf, grantsOf, HOST, SPACE_DEVICES } from './space-people';
+import type { SpaceSessions } from './space-sessions';
+import { createSpaceSessions } from './space-sessions';
 import type { SpaceTraffic } from './space-traffic';
 import { createSpaceTraffic } from './space-traffic';
 
@@ -36,6 +40,7 @@ export type SpaceArgs = {
   readonly guests: readonly string[];
   readonly devices: number;
   readonly aheadMs: Readonly<Record<string, number>>;
+  readonly sessionMs?: number | null;
 };
 
 export type SpaceWorld = RoomHarness & {
@@ -43,6 +48,8 @@ export type SpaceWorld = RoomHarness & {
   readonly traffic: SpaceTraffic;
   readonly audit: SpaceAudit;
   readonly deviceTimers: DeviceTimers;
+  readonly connections: DeviceConnections;
+  readonly sessions: SpaceSessions;
   readonly clockOf: (device: string) => Clock;
 };
 
@@ -59,6 +66,8 @@ export type SpaceParts = {
   readonly serverModule: SpaceRoomModule;
   readonly clientModule: (clock: Clock) => ReturnType<typeof spaceModule>;
   readonly grantsOf: typeof grantsOf;
+  readonly sessionGrant: (until: number) => string;
+  readonly openAfresh: (closeConnection: () => void) => void;
   readonly opened: (
     room: Awaited<ReturnType<OpenClient>>,
     device: string,
@@ -98,14 +107,26 @@ export function productionSpaceParts(clock: Clock): SpaceParts {
     serverModule: spaceModule(true, clock),
     clientModule: (deviceClock) => spaceModule(false, deviceClock),
     grantsOf,
+    sessionGrant: (until) => `session-until:${String(until)}`,
+    openAfresh: (closeConnection) => closeConnection(),
     opened: () => undefined,
   };
 }
 
+type SpaceBooks = Pick<
+  SpaceWorld,
+  | 'membership'
+  | 'traffic'
+  | 'deviceTimers'
+  | 'connections'
+  | 'sessions'
+  | 'clockOf'
+>;
+
 function clientOpener(
   parts: SpaceParts,
-  clockOf: SpaceWorld['clockOf'],
-  deviceTimers: DeviceTimers
+  { clockOf, deviceTimers, connections }: SpaceBooks,
+  openAfresh: (device: string) => void
 ): OpenClient {
   return async ({
     actor,
@@ -124,7 +145,9 @@ function clientOpener(
       kv: storage.kv,
       myId: actor.id,
       hostsSpace: actor.id === HOST,
-      transport,
+      transport: connections.watched(device, transport, () =>
+        openAfresh(device)
+      ),
       clientId: () => device,
     });
     parts.opened(room, device, watched);
@@ -178,22 +201,19 @@ function cutOff(room: RoomHarness | null, person: string): void {
       room.kit.net(device).set('down');
 }
 
-type SpaceBooks = Pick<
-  SpaceWorld,
-  'membership' | 'traffic' | 'deviceTimers' | 'clockOf'
->;
-
 async function bootSpaceRoom(
   session: Session,
   parts: SpaceParts,
-  { membership, traffic, deviceTimers, clockOf }: SpaceBooks
+  books: SpaceBooks
 ): Promise<RoomHarness> {
+  const { membership, traffic, sessions } = books;
   const opened: { room: RoomHarness | null } = { room: null };
   const authorize: Authorizer = (identity, topic, command, grants) => {
     if (devicesOf(identity).length > 0)
       traffic.arrived(command.id, {
         person: identity,
         place: membership.placeOf(identity),
+        admitted: !sessions.ended(command.clientId ?? identity),
         payload: command.payload,
       });
     if (traffic.unprompted().length > FLOOD) cutOff(opened.room, identity);
@@ -212,10 +232,16 @@ async function bootSpaceRoom(
     {
       topic: TOPIC,
       authorize,
-      grantsFor: ({ id }) => parts.grantsOf(membership.placeOf(id)),
+      grantsFor: ({ id, clientId }) => {
+        const until = sessions.admit(clientId);
+        const place = parts.grantsOf(membership.placeOf(id));
+        return until === null ? place : [...place, parts.sessionGrant(until)];
+      },
       openClientStorage: ({ clientId }) =>
         new SpaceDeviceStorage(SPACE_ID, clientId),
-      openClient: clientOpener(parts, clockOf, deviceTimers),
+      openClient: clientOpener(parts, books, (device) => {
+        parts.openAfresh(() => opened.room?.kit.node(device).closeFromServer());
+      }),
       carryOnAfterMs: 500,
       healthyNetwork: NEARBY,
     }
@@ -244,6 +270,8 @@ export async function openSpaceWorld(
     membership: createSpaceMembership(),
     traffic: createSpaceTraffic(),
     deviceTimers: createDeviceTimers(),
+    connections: createDeviceConnections(clock),
+    sessions: createSpaceSessions(clock, args.sessionMs ?? null),
     clockOf: (device) => ({
       now: () => clock.now() + (args.aheadMs[device] ?? 0),
     }),

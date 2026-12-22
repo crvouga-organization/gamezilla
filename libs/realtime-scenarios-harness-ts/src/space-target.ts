@@ -33,7 +33,13 @@ import {
 } from './space-world';
 
 const CLOCKS_AHEAD_MS = [0, 0, 0, 2_000, 30_000, -2_000, -30_000];
-const ALL_TOGETHER: SpaceArgs = { guests: GUESTS, devices: 4, aheadMs: {} };
+const SESSIONS_MS = [null, null, 15_000];
+const ALL_TOGETHER: SpaceArgs = {
+  guests: GUESTS,
+  devices: 4,
+  aheadMs: {},
+  sessionMs: null,
+};
 
 function arbSpace(): fc.Arbitrary<SpaceArgs> {
   return fc.record({
@@ -44,6 +50,7 @@ function arbSpace(): fc.Arbitrary<SpaceArgs> {
         SPACE_DEVICES.map(({ id }) => [id, fc.constantFrom(...CLOCKS_AHEAD_MS)])
       )
     ),
+    sessionMs: fc.constantFrom(...SESSIONS_MS),
   });
 }
 

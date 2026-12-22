@@ -14,6 +14,7 @@ export const SPACE_DEVICES: readonly SpaceDevice[] = [
   { id: 'carol-phone', person: 'carol' },
   { id: 'alice-laptop', person: HOST },
   { id: 'bob-tablet', person: 'bob' },
+  { id: 'alice-tablet', person: HOST },
 ];
 
 export function devicesOf(person: string): readonly string[] {

@@ -1,8 +1,9 @@
+import type { SpaceDeviceControl } from '@libs/spaces-device-shared-ts/space-device-state';
+import { SpaceDeviceControlChanged } from '@libs/spaces-device-shared-ts/space-device-state';
 import { GameScreenShown, GameSelected } from '@libs/spaces-shared-ts/games';
 import {
   isSpaceDevicePassiveCommand,
   SpaceDeviceCommand,
-  SpaceDeviceControlAttr,
   UseSpaceDevice,
 } from '@libs/spaces-shared-ts/space-device-control';
 import {
@@ -30,6 +31,8 @@ export type SpaceRule =
   | 'members-only'
   | 'host-leads'
   | 'one-device-acts'
+  | 'one-handoff-wins'
+  | 'admitted-only'
   | 'service-decides'
   | 'host-stays';
 
@@ -46,13 +49,23 @@ const DECIDED_BY_THE_SERVICE: ReadonlySet<string> = new Set([
   SpaceAwayChanged.type,
 ]);
 
+type Controls = Map<string, SpaceDeviceControl>;
+type Before = { readonly room: RoomState; readonly controls: Controls };
+
+function followControl(controls: Controls, event: Message): void {
+  if (SpaceDeviceControlChanged.is(event)) {
+    const { memberId, clientId, token } = event.payload;
+    controls.set(memberId, { clientId, token });
+  }
+  if (SpaceSeatLeft.is(event)) controls.delete(event.payload.memberId);
+}
+
 function actsFromTheControllingDevice(
-  before: RoomState,
-  { person, payload }: Pick<SpaceArrival, 'person' | 'payload'>
+  control: SpaceDeviceControl | undefined,
+  payload: Message
 ): boolean {
   if (isSpaceDevicePassiveCommand(payload) || UseSpaceDevice.is(payload))
     return true;
-  const control = SpaceDeviceControlAttr.controls.from(before)[person];
   return (
     SpaceDeviceCommand.is(payload) &&
     control?.clientId === payload.payload.clientId &&
@@ -60,20 +73,34 @@ function actsFromTheControllingDevice(
   );
 }
 
+function takesOverWhatItSaw(
+  control: SpaceDeviceControl | undefined,
+  payload: Message
+): boolean {
+  return (
+    !UseSpaceDevice.is(payload) ||
+    payload.payload.expectedToken === (control?.token ?? null)
+  );
+}
+
 function rulesBroken(
-  before: RoomState,
+  { room, controls }: Before,
   event: Message,
   author: SpaceArrival
 ): readonly SpaceRule[] {
-  const seated = SpaceMembersRoomAttr.seats.from(before)[author.person];
+  const seated = SpaceMembersRoomAttr.seats.from(room)[author.person];
+  const control = controls.get(author.person);
   const broken: SpaceRule[] = [];
   if (seated === undefined && author.place === null)
     broken.push('members-only');
   if (LED_BY_THE_HOST.has(event.type) && author.person !== HOST)
     broken.push('host-leads');
   if (DECIDED_BY_THE_SERVICE.has(event.type)) broken.push('service-decides');
-  if (!actsFromTheControllingDevice(before, author))
+  if (!actsFromTheControllingDevice(control, author.payload))
     broken.push('one-device-acts');
+  if (!takesOverWhatItSaw(control, author.payload))
+    broken.push('one-handoff-wins');
+  if (!author.admitted) broken.push('admitted-only');
   return broken;
 }
 
@@ -104,19 +131,24 @@ export function createSpaceAudit(args: {
 }): SpaceAudit {
   const { module, storage, topic, authorOf } = args;
   const broken = new Map<SpaceRule, string>();
-  const audited = { room: module.initial(), count: 0 };
+  const audited = {
+    room: module.initial(),
+    controls: new Map<string, SpaceDeviceControl>(),
+    count: 0,
+  };
   const judge = (
     { seq, event }: LogEntry,
     author: SpaceArrival | undefined
   ): void => {
     if (author !== undefined)
-      for (const rule of rulesBroken(audited.room, event, author))
+      for (const rule of rulesBroken(audited, event, author))
         if (!broken.has(rule))
           broken.set(
             rule,
             `${author.person} wrote ${event.type} at ${String(seq)}`
           );
     audited.room = module.reduce(audited.room, event);
+    followControl(audited.controls, event);
     const host = SpaceMembersRoomAttr.hostMemberId.from(audited.room);
     if (host !== null && host !== HOST && !broken.has('host-stays'))
       broken.set('host-stays', `${host} hosts at ${String(seq)}`);

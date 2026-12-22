@@ -268,6 +268,7 @@ const redeliverMembership = defineAction<SpaceWorld, [string]>({
 const FORGERIES = [
   'another-device',
   'old-token',
+  'old-claim',
   'bare-command',
   'own-seat',
 ] as const;
@@ -285,6 +286,11 @@ function forgedPayload(
       ? ApplySpaceMembership({ memberId: person, change: 'joined' })
       : ShowGameScreen({ screen: 'forged' });
   if (forgery === 'bare-command') return command;
+  if (forgery === 'old-claim')
+    return UseSpaceDevice({
+      clientId: device,
+      expectedToken: `initial:${device}`,
+    });
   const control = SpaceDeviceControlAttr.controls.from(state)[person];
   return SpaceDeviceCommand({
     clientId:
