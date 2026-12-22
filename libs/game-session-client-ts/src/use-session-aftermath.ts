@@ -10,6 +10,8 @@ import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { tournamentAward } from './tournament-award';
 
+type RematchStanding = Accessor<GameSessionRematchStanding | null>;
+
 export type SessionAftermath = ReturnType<typeof useSessionAftermath>;
 
 export function useSessionAftermath(
@@ -28,11 +30,12 @@ export function useSessionAftermath(
           competitiveGame(rules, fen)
         )
   );
+  const rematch: RematchStanding = createMemo(() => {
+    const current = standing();
+    return current.state === 'none' ? null : current;
+  });
   return {
-    rematch: createMemo((): GameSessionRematchStanding | null => {
-      const current = standing();
-      return current.state === 'none' ? null : current;
-    }),
+    rematch,
     earlyEnd: useSpaceRoomSelector((state) =>
       gameSessionEarlyEnd(state, game())
     ),
