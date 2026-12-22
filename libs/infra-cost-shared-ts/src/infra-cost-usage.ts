@@ -18,6 +18,41 @@ export const MEASURED_COST_LIMITS = {
   databaseBusyShare: 0.5,
 } as const;
 
+export const MEASURED_CPU_LIMITS = {
+  player: {
+    name: 'request',
+    minInvocations: 1,
+    meanMs: 25,
+    p90Ms: 75,
+    p99Ms: 225,
+  },
+  round: {
+    name: 'background round',
+    minInvocations: 1_300,
+    meanMs: 125,
+    p90Ms: 200,
+    p99Ms: 325,
+  },
+  cron: {
+    name: 'cron trigger',
+    minInvocations: 1_300,
+    meanMs: 1,
+    p90Ms: 1,
+    p99Ms: 2,
+  },
+} as const;
+
+export type CpuPerInvocation = {
+  readonly invocations: number;
+  readonly meanMs: number;
+  readonly p90Ms: number;
+  readonly p99Ms: number;
+};
+
+export type MeasuredCpu = Readonly<
+  Record<keyof typeof MEASURED_CPU_LIMITS, CpuPerInvocation>
+>;
+
 export type MeasuredUsage = {
   readonly days: number;
   readonly workerRequests: number;
@@ -32,6 +67,7 @@ export type MeasuredUsage = {
   readonly r2ClassAOps: number;
   readonly r2ClassBOps: number;
   readonly r2StoredBytes: number;
+  readonly cpu: MeasuredCpu;
 };
 
 export type MeasuredCostCheck = {
@@ -65,6 +101,24 @@ function databaseBusyShare(busyMs: number): number {
   return busyMs / availableMs;
 }
 
+function cpuChecks(
+  measured: CpuPerInvocation,
+  limits: (typeof MEASURED_CPU_LIMITS)[keyof typeof MEASURED_CPU_LIMITS]
+): readonly MeasuredCostCheck[] {
+  const { name, minInvocations } = limits;
+  return [
+    {
+      name: `${name} count on the last day (at least)`,
+      value: measured.invocations,
+      limit: minInvocations,
+      passed: measured.invocations >= minInvocations,
+    },
+    atMost(`mean CPU per ${name} (ms)`, measured.meanMs, limits.meanMs),
+    atMost(`p90 CPU per ${name} (ms)`, measured.p90Ms, limits.p90Ms),
+    atMost(`p99 CPU per ${name} (ms)`, measured.p99Ms, limits.p99Ms),
+  ];
+}
+
 function measuredChecks(
   usage: MeasuredUsage,
   overageUsd: number
@@ -91,15 +145,26 @@ function measuredChecks(
       databaseBusyShare(usage.databaseBusiestMinuteMs),
       MEASURED_COST_LIMITS.databaseBusyShare
     ),
+    ...cpuChecks(usage.cpu.player, MEASURED_CPU_LIMITS.player),
+    ...cpuChecks(usage.cpu.round, MEASURED_CPU_LIMITS.round),
+    ...cpuChecks(usage.cpu.cron, MEASURED_CPU_LIMITS.cron),
   ];
 }
 
-export function judgeMeasuredCost(usage: MeasuredUsage): MeasuredCost {
-  for (const [name, value] of Object.entries(usage))
+function assertMeasured(readings: Readonly<Record<string, number>>): void {
+  for (const [name, value] of Object.entries(readings))
     assert.ok(
       Number.isFinite(value) && value >= 0,
       `measured usage ${name} must be a non-negative number`
     );
+}
+
+export function judgeMeasuredCost(usage: MeasuredUsage): MeasuredCost {
+  const { cpu, ...totals } = usage;
+  assertMeasured(totals);
+  assertMeasured(cpu.player);
+  assertMeasured(cpu.round);
+  assertMeasured(cpu.cron);
   const monthly = (total: number) =>
     usage.days === 0 ? 0 : (total / usage.days) * DAYS_PER_MONTH;
   const cost = estimateMonthlyInfrastructureCost({

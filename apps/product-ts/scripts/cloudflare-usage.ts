@@ -1,4 +1,6 @@
+import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
 import {
+  type CpuPerInvocation,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
 } from '@libs/infra-cost-shared-ts/infra-cost-usage';
@@ -37,7 +39,19 @@ const namespacesSchema = z.object({
   ),
 });
 
+const cpuSchema = z
+  .array(
+    z.object({
+      sum: z.object({ requests: count, cpuTimeUs: count }),
+      quantiles: z.object({ cpuTimeP90: count, cpuTimeP99: count }),
+    })
+  )
+  .max(1);
+
 const usageSchema = z.object({
+  playerCpu: cpuSchema,
+  roundCpu: cpuSchema,
+  cronCpu: cpuSchema,
   worker: z.array(
     z.object({
       sum: z.object({ requests: count, cpuTimeUs: count }),
@@ -71,9 +85,17 @@ const NAMESPACES_QUERY = `query($account:string!,$from:Date!,$to:Date!,$script:s
   }}
 }`;
 
+function cpuQuery(alias: string, filter: string): string {
+  return `${alias}:workersInvocationsAdaptive(limit:2,filter:{date:$to,scriptName:$script,${filter}}){sum{requests cpuTimeUs} quantiles{cpuTimeP90 cpuTimeP99} dimensions{date}}`;
+}
+
+const ROUND_STATUS = String(PLACED_ROUND_STATUS);
 const USAGE_QUERY = `query($account:string!,$from:Date!,$to:Date!,$script:string!,$bucket:string!,$database:string!,$namespaces:[string!]){
   viewer{accounts(filter:{accountTag:$account}){
     worker:workersInvocationsAdaptive(limit:100,filter:{date_geq:$from,date_leq:$to,scriptName:$script}){sum{requests cpuTimeUs} dimensions{date}}
+    ${cpuQuery('playerCpu', `eventType:"fetch",httpResponseStatus_neq:${ROUND_STATUS}`)}
+    ${cpuQuery('roundCpu', `eventType:"fetch",httpResponseStatus:${ROUND_STATUS}`)}
+    ${cpuQuery('cronCpu', 'eventType:"cron"')}
     duration:durableObjectsPeriodicGroups(limit:1,filter:{date_geq:$from,date_leq:$to,namespaceId_in:$namespaces}){sum{duration rowsRead rowsWritten}}
     busiest:durableObjectsPeriodicGroups(limit:1,filter:{date:$to,namespaceId_in:$namespaces},orderBy:[sum_activeTime_DESC]){sum{activeTime} dimensions{objectId}}
     database:hyperdriveQueriesAdaptiveGroups(limit:1,filter:{date_geq:$from,date_leq:$to,configId:$database},orderBy:[sum_queryLatency_DESC]){sum{queryLatency} dimensions{datetimeMinute}}
@@ -85,6 +107,18 @@ const USAGE_QUERY = `query($account:string!,$from:Date!,$to:Date!,$script:string
 
 function sumOf<T>(rows: readonly T[], read: (row: T) => number): number {
   return rows.reduce((total, row) => total + read(row), 0);
+}
+
+function cpuPerInvocation(rows: z.infer<typeof cpuSchema>): CpuPerInvocation {
+  const [row] = rows;
+  if (row === undefined || row.sum.requests === 0)
+    return { invocations: 0, meanMs: 0, p90Ms: 0, p99Ms: 0 };
+  return {
+    invocations: row.sum.requests,
+    meanMs: row.sum.cpuTimeUs / row.sum.requests / 1_000,
+    p90Ms: row.quantiles.cpuTimeP90 / 1_000,
+    p99Ms: row.quantiles.cpuTimeP99 / 1_000,
+  };
 }
 
 type UsageRequest = {
@@ -180,5 +214,10 @@ export async function readCloudflareUsage(
       usage.r2Storage,
       (row) => row.max.payloadSize + row.max.metadataSize
     ),
+    cpu: {
+      player: cpuPerInvocation(usage.playerCpu),
+      round: cpuPerInvocation(usage.roundCpu),
+      cron: cpuPerInvocation(usage.cronCpu),
+    },
   };
 }

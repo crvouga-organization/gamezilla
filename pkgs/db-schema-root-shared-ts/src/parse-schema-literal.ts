@@ -1,11 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assertColumnType, parseTableColumnMap } from './column-spec';
-import {
-  fingerprintForIndexDef,
-  fingerprintForPartialIndexDef,
-  indexKey,
-  partialIndexKey,
-} from './index-fingerprint';
+import { indexKey, indexNameFits, partialIndexKey } from './index-fingerprint';
 import { assertSnakeCaseIdent } from './snake-case';
 import type {
   DeclaredColumn,
@@ -182,7 +177,7 @@ function parseIndexEntry(
   }
   assertIndexColumns(path, table, columns, ctx);
   const def: IndexDef = [table, ...columns];
-  if (fingerprintForIndexDef(def).length > 63) {
+  if (!indexNameFits(table)) {
     throw new Error(`${path}: computed index name exceeds 63 bytes`);
   }
   return def;
@@ -255,7 +250,7 @@ function parsePartialIndexEntry(
     columns: [firstCol, ...rawCols.slice(1)],
     whereNull: [firstWhere, ...whereNull.slice(1)],
   };
-  if (fingerprintForPartialIndexDef(def).length > 63) {
+  if (!indexNameFits(table)) {
     throw new Error(`${path}: computed index name exceeds 63 bytes`);
   }
   return def;

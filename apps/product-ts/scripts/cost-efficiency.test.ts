@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { PLACED_ROUND_STATUS } from '@apps/product-api-ts/placed-schedule';
 import { judgeMeasuredCost } from '@libs/infra-cost-shared-ts/infra-cost-usage';
 import {
   lastCompleteDays,
@@ -46,6 +47,22 @@ test('storage operations are priced by their billing class', () => {
   expect(r2OperationClass('AbortMultipartUpload')).toBe('free');
 });
 
+const lastDayCpu = {
+  playerCpu: [
+    {
+      sum: { requests: 40_000, cpuTimeUs: 1_000_000_000 },
+      quantiles: { cpuTimeP90: 60_000, cpuTimeP99: 180_000 },
+    },
+  ],
+  roundCpu: [],
+  cronCpu: [
+    {
+      sum: { requests: 1_440, cpuTimeUs: 432_000 },
+      quantiles: { cpuTimeP90: 400, cpuTimeP99: 700 },
+    },
+  ],
+};
+
 test('the week the hub never slept is reported over budget', async () => {
   const { usage, sent } = read([
     account({
@@ -58,6 +75,7 @@ test('the week the hub never slept is reported over budget', async () => {
         sum: { requests: 40_000, cpuTimeUs: 900_000_000 },
         dimensions: { date },
       })),
+      ...lastDayCpu,
       duration: [
         { sum: { duration: 40_000, rowsRead: 10, rowsWritten: 200_000 } },
       ],
@@ -79,9 +97,16 @@ test('the week the hub never slept is reported over budget', async () => {
     r2ClassAOps: 70_000,
     r2ClassBOps: 0,
     r2StoredBytes: 8,
+    cpu: {
+      player: { invocations: 40_000, meanMs: 25, p90Ms: 60, p99Ms: 180 },
+      round: { invocations: 0 },
+      cron: { invocations: 1_440, meanMs: 0.3, p90Ms: 0.4, p99Ms: 0.7 },
+    },
   });
   expect(sent[1]).toContain('"namespaces":["h"]');
   expect(sent[1]).toContain('"database":"database"');
+  expect(sent[1]).toContain(`httpResponseStatus:${PLACED_ROUND_STATUS}`);
+  expect(sent[1]).toContain(`httpResponseStatus_neq:${PLACED_ROUND_STATUS}`);
   const cost = judgeMeasuredCost(measured);
   expect(cost.overageUsd).toBe(0);
   expect(cost.passed).toBe(false);

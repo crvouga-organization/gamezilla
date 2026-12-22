@@ -209,12 +209,12 @@ function committedMutationsDrain(
 }
 
 function collectTimestampColumns(
-  tables: ComposedSubs['schema']['_declared']['tables']
+  tables: ComposedSubs['tables']
 ): ReadonlySet<string> {
   const columns = new Set<string>(['created_at', 'updated_at', 'deleted_at']);
   const nonTimestamp = new Set<string>();
-  for (const table of Object.values(tables)) {
-    for (const [name, col] of Object.entries(table)) {
+  for (const table of tables) {
+    for (const [name, col] of Object.entries(table._slice.columns)) {
       if (col.type === 'timestamp') columns.add(name);
       else nonTimestamp.add(name);
     }
@@ -234,13 +234,12 @@ function syncEngineRequestSettings(
   authorize: MutationAuthorize,
   nextCheckpoint: () => string
 ): SyncEngineRequestSettings {
-  const timestampColumns = collectTimestampColumns(
-    deps.app.schema._declared.tables
+  const timestampColumns = collectTimestampColumns(deps.app.tables);
+  const prefetchAccountPrivacy = deps.app.tableNames.includes(
+    'profile_account_privacy'
   );
-  const prefetchAccountPrivacy =
-    'profile_account_privacy' in deps.app.schema._declared.tables;
   const prefetchPopulationOwnership =
-    'population_users' in deps.app.schema._declared.tables;
+    deps.app.tableNames.includes('population_users');
   const authHintCache = deps.authHintCache ?? createSaveAuthHintCache(deps.now);
   return {
     blobs: requestBlobStore,

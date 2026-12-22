@@ -2,7 +2,7 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
-import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
+import { registerTablesOnFirstUse } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 import { sql } from '@pkgs/sql-root-shared-ts/sql';
@@ -18,7 +18,7 @@ const reconcileLeaseTable = defineTable({
   },
 });
 
-const reconcileLeaseSchema = registerTables([reconcileLeaseTable]);
+const reconcileLeaseSchema = registerTablesOnFirstUse([reconcileLeaseTable]);
 
 export type LeaseStore = {
   readonly hold: (owner: string, ttlMs: number) => Promise<boolean>;
