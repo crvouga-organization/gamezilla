@@ -24,6 +24,12 @@ export const DEFAULT_HEARTS_RULES: HeartsRulesConfig = {
   breaking: 'standard',
 };
 
+export const MATCHED_HEARTS_RULES: HeartsRulesConfig = {
+  ...DEFAULT_HEARTS_RULES,
+  passing: 'none',
+  rotateLead: true,
+};
+
 const MATCH_TARGET = 100;
 export const JACK_OF_DIAMONDS_BONUS = -10;
 
@@ -47,6 +53,10 @@ export function rulesEqual(
   b: HeartsRulesConfig
 ): boolean {
   return encodeHeartsRules(a) === encodeHeartsRules(b);
+}
+
+export function tiesPlayOn(rules: HeartsRulesConfig): boolean {
+  return rulesEqual(rules, MATCHED_HEARTS_RULES);
 }
 
 export function canScoreNegative(rules: HeartsRulesConfig): boolean {

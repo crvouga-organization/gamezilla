@@ -305,3 +305,58 @@ test('zero inventory disables both wall tools even when pawn moves remain', () =
     ).toBe(true);
   view.unmount();
 });
+
+test('a finished Quoridor board keeps the turn footer slot mounted without buttons so the board does not resize on game end', () => {
+  const won = replayQuoridor('classic', [
+    'e2',
+    'e8',
+    'e3',
+    'e7',
+    'e4',
+    'e6',
+    'e5',
+    'd6',
+    'e6',
+    'd5',
+    'e7',
+    'd4',
+    'e8',
+    'd3',
+    'e9',
+  ]);
+  expect(won.winner).toBe(0);
+  const [position, setPosition] = createSignal(
+    encodeQuoridor(newQuoridor('classic'))
+  );
+  const [interactive, setInteractive] = createSignal(true);
+  const { clock, timers } = createHarnessClock();
+  const view = render(() => {
+    const session = createQuoridorBoard({
+      ...BOARD,
+      get position() {
+        return position();
+      },
+      get interactive() {
+        return interactive();
+      },
+      testId: 'finish-keep',
+      onAction: () => undefined,
+    });
+    return (
+      <ClockProvider clock={clock} timers={timers}>
+        <TaskContext scope="content">{session.Board()}</TaskContext>
+      </ClockProvider>
+    );
+  });
+  expect(view.container.querySelector('[data-quoridor-turn]')).not.toBeNull();
+  expect(view.queryByTestId('finish-keep-turn-move')).not.toBeNull();
+  setPosition(encodeQuoridor(won));
+  setInteractive(false);
+  flush();
+  const turnSlot = view.container.querySelector('[data-quoridor-turn]');
+  expect(turnSlot).not.toBeNull();
+  expect(turnSlot?.querySelectorAll('button')).toHaveLength(0);
+  expect(view.container.querySelector('[data-quoridor-access]')).not.toBeNull();
+  expect(view.queryByTestId('finish-keep-coordinates')).toBeNull();
+  view.unmount();
+});

@@ -223,9 +223,40 @@ test('a solved daily says its run on its day and practice on any other', () => {
       dailyStanding(rows, GAME, dailyDayOf(number), dailyDayOf(today)),
       dailyDayOf(today)
     );
-  expect(line(2, 2)).toBe(
-    'Daily puzzle No. 2 · 2 days in a row'
-  );
+  expect(line(2, 2)).toBe('Daily puzzle No. 2 · 2 days in a row');
   expect(line(3, 3)).toBe('Daily puzzle No. 3');
   expect(line(3, 9)).toBe('Daily puzzle No. 3 · Practice');
+});
+
+test('daily puzzle guidance replaces its inner text element when availability changes so centered copy never shifts in place', () => {
+  const [available, setAvailable] = createSignal(false);
+  const [pending, setPending] = createSignal<string | null>(null);
+  mountSetup({
+    get daily() {
+      return (
+        <DailyAction
+          daily={{
+            id: 'a',
+            standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
+          }}
+          pendingPuzzle={pending()}
+          available={available()}
+          onStart={() => undefined}
+          onShare={() => undefined}
+          onDays={() => undefined}
+        />
+      );
+    },
+  });
+  const waiting = screen.getByText('Waiting for the daily puzzle to sync.');
+  setAvailable(true);
+  flush();
+  const ready = screen.getByText("Solve today's puzzle to start a run.");
+  expect(waiting.isConnected).toBe(false);
+  expect(ready).not.toBe(waiting);
+  setPending('other');
+  flush();
+  const blocked = screen.getByText('Finish your current puzzle first.');
+  expect(ready.isConnected).toBe(false);
+  expect(blocked).not.toBe(ready);
 });

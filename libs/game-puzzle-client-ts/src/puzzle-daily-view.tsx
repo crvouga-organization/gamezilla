@@ -74,13 +74,21 @@ export function DailyAction(props: DailyActionProps): JSX.Element {
         run={() => props.onStart(props.daily.id)}
         dataSet={{ testid: 'chess-puzzle-daily' }}
       />
-      <Narrative purpose="guidance" testId="chess-puzzle-daily-result">
+      <Narrative
+        purpose="guidance"
+        testId="chess-puzzle-daily-result"
+        liveValue
+      >
         <Trans>
           Daily puzzle No. {props.daily.standing.number} ·{' '}
           {dailyScoreText(score())}
         </Trans>
       </Narrative>
-      <Narrative purpose="guidance" testId="chess-puzzle-daily-streak">
+      <Narrative
+        purpose="guidance"
+        testId="chess-puzzle-daily-streak"
+        liveValue
+      >
         {blocked() ? (
           <Trans>Finish your current puzzle first.</Trans>
         ) : !props.available ? (

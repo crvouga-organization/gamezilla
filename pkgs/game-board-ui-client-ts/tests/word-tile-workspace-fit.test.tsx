@@ -121,13 +121,18 @@ test('WordTileWorkspace directly inside a fixed match stage receives the full bo
   Object.defineProperty(region, 'clientHeight', { value: 1083 });
   Object.defineProperty(content, 'offsetHeight', { value: 1083 });
   Object.defineProperty(workspace, 'offsetHeight', { value: 480 });
-  workspace.getBoundingClientRect = () => new DOMRect(0, 0, 776, 480);
+  let rectReads = 0;
+  workspace.getBoundingClientRect = () => {
+    rectReads += 1;
+    return new DOMRect(0, 0, 776, 480);
+  };
 
   await settledPaint();
 
   expect(workspace.dataset['fill']).toBe('true');
   expect(workspace.dataset['layout']).toBe('wide');
   expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('1083px');
+  expect(rectReads).toBe(1);
 });
 
 test('short landscape matches reserve seven touch targets beside the rack', () => {

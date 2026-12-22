@@ -190,7 +190,7 @@ function DisputedNotice(props: { readonly disputed: boolean }): JSX.Element {
       <Alert severity="error" dataSet={{ notice: 'disputed' }}>
         <Trans>
           There is an open payment dispute on your membership. Resolve it with
-          your payment provider or contact support.
+          your bank or card provider.
         </Trans>
       </Alert>
     </Show>
