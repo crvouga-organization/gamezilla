@@ -14,9 +14,9 @@ import {
 const PACKAGE_DIR = join(import.meta.dir, '..');
 const OUT_DIR = join(PACKAGE_DIR, '.cache/cold-worker-modules');
 const ENTRY_STATIC_BYTE_CEILING = 30_000;
-const COLD_READINESS_BYTE_CEILING = 180_000;
-const COLD_READINESS_GZIP_CEILING = 65_000;
-const COLD_READINESS_MODULE_CEILING = 32;
+const COLD_READINESS_BYTE_CEILING = 135_000;
+const COLD_READINESS_GZIP_CEILING = 50_000;
+const COLD_READINESS_MODULE_CEILING = 30;
 const COLD_API_BYTE_CEILING = 1_990_000;
 const COLD_API_MODULE_CEILING = 56;
 const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
@@ -31,6 +31,13 @@ const FORBIDDEN_COLD = [
   'open-request-db-postgres',
   'pg-pool',
   'pg/lib/native',
+  'pgpass/lib',
+  'split2',
+  'hedged-open',
+  'read-lanes',
+  'caching-secret-store',
+  'database-url-policy',
+  'worker-http',
 ] as const;
 const FORBIDDEN_ENTRY = [
   'room-root-shared-ts/src/wire.ts',
@@ -41,6 +48,7 @@ const FORBIDDEN_ENTRY = [
 const FORBIDDEN_WORKER = [
   'pg-pool',
   'pg/lib/native',
+  'pgpass/lib',
   '@opentelemetry/sdk-trace-node',
   '@opentelemetry/context-async-hooks',
 ] as const;
@@ -242,6 +250,11 @@ function assertColdReadinessGraph(
   for (const forbidden of FORBIDDEN_ENTRY) {
     expect(entryInputs.some((path) => path.includes(forbidden))).toBe(false);
   }
+  expect(
+    internalImports(outputFor(outputs, 'worker.js'), 'dynamic-import').some(
+      (name) => name.includes('readiness-db')
+    )
+  ).toBe(true);
   expect(
     internalImports(outputFor(outputs, 'worker.js'), 'dynamic-import').some(
       (name) => name.includes('product-server')

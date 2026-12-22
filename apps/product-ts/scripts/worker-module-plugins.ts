@@ -14,6 +14,7 @@ const NODE_BUILTIN_NAMESPACE = 'node-built-in-modules';
 const UNENV_ALIAS_NAMESPACE = 'required-unenv-alias';
 const UNENV_GLOBAL_NAMESPACE = 'unenv-global';
 const WORKER_PG_NAMESPACE = 'worker-pg-client';
+const WORKER_PGPASS_NAMESPACE = 'worker-pgpass-noop';
 const FIRST_USE_NAMESPACE = 'package-loaded-on-first-use';
 const NATIVE_BIG_INTEGER_NAMESPACE = 'native-big-integer';
 
@@ -387,24 +388,34 @@ function nodeSpecifier(resolved: string): string {
   return resolved.startsWith('node:') ? resolved : `node:${resolved}`;
 }
 
+function resolveWorkerPgOverride(
+  args: OnResolveArgs
+): OnResolveResult | undefined {
+  if (args.path === 'pg') {
+    return { path: args.resolveDir, namespace: WORKER_PG_NAMESPACE };
+  }
+  if (args.path === 'pgpass') {
+    return { path: 'pgpass', namespace: WORKER_PGPASS_NAMESPACE };
+  }
+  return undefined;
+}
+
+function isLocalPath(path: string): boolean {
+  return path.startsWith('.') || path.startsWith('/') || path.startsWith('\0');
+}
+
 function resolvePackage(args: OnResolveArgs): OnResolveResult | undefined {
-  if (skippedNamespace(args.namespace)) return undefined;
+  if (skippedNamespace(args.namespace) || isLocalPath(args.path)) {
+    return undefined;
+  }
   if (args.path.startsWith('node:') || args.path.startsWith('cloudflare:')) {
     return { path: args.path, external: true };
-  }
-  if (
-    args.path.startsWith('.') ||
-    args.path.startsWith('/') ||
-    args.path.startsWith('\0')
-  ) {
-    return undefined;
   }
   if (isBuiltin(args.path)) {
     return { path: nodeSpecifier(args.path), external: true };
   }
-  if (args.path === 'pg') {
-    return { path: args.resolveDir, namespace: WORKER_PG_NAMESPACE };
-  }
+  const pgOverride = resolveWorkerPgOverride(args);
+  if (pgOverride !== undefined) return pgOverride;
   if (OPTIONAL_EXTERNAL_PACKAGES.has(args.path)) {
     return { path: args.path, external: true };
   }
@@ -463,6 +474,13 @@ export function packageResolvePlugin(): WorkerModulePlugin {
             "import Client from 'pg/lib/client';\nexport { Client };\nexport const Pool = undefined;\n",
           loader: 'js',
           resolveDir: args.path,
+        })
+      );
+      build.onLoad(
+        { filter: /.*/, namespace: WORKER_PGPASS_NAMESPACE },
+        () => ({
+          contents: 'module.exports = function pgpass(_conn, cb) { cb(); };\n',
+          loader: 'js',
         })
       );
     },
