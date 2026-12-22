@@ -134,7 +134,8 @@ function promoteOwner(state: BrokerState, dbName: string, slot: DbSlot): void {
 function releasePortFromDb(
   state: BrokerState,
   portId: string,
-  dbName: string
+  dbName: string,
+  saidGoodbye: boolean
 ): void {
   const slot = state.slots.get(dbName);
   if (slot === undefined || !slot.portIds.has(portId)) return;
@@ -143,10 +144,12 @@ function releasePortFromDb(
   slot.refCount = Math.max(0, slot.refCount - 1);
   if (wasOwner) {
     promoteOwner(state, dbName, slot);
-    rejectPendingRoutes(state, {
+    const leftUnanswered = rejectPendingRoutes(state, {
       deadPortId: portId,
       reason: 'Database owner disconnected',
     });
+    if (leftUnanswered || !saidGoodbye)
+      fanoutDbChanged(state, portId, { type: 'db-changed', dbName });
   }
   if (slot.refCount === 0) scheduleClose(state, dbName, slot);
 }
@@ -200,7 +203,7 @@ function handleDisconnect(
   request: RpcRequest<'disconnect'>
 ): void {
   const release = () => {
-    releasePortFromDb(state, portId, request.dbName);
+    releasePortFromDb(state, portId, request.dbName, true);
     post(state, portId, { id: request.id, ok: true, result: null });
   };
   const chain = state.connectChains.get(request.dbName);
@@ -369,12 +372,23 @@ function handleForceReleaseAll(
   );
 }
 
+function rejoin(state: BrokerState, portId: string, dbName: string): void {
+  if (!state.ports.has(portId)) return;
+  const slot = getOrCreateSlot(state, dbName);
+  if (slot.portIds.has(portId)) return;
+  slot.portIds.add(portId);
+  slot.refCount += 1;
+  if (slot.ownerPortId === null) promoteOwner(state, dbName, slot);
+  post(state, portId, { type: 'db-changed', dbName });
+}
+
 function handleRpcRequest(
   state: BrokerState,
   portId: string,
   message: RpcRequest
 ): void {
   if (message.op === 'heartbeat') {
+    rejoin(state, portId, message.dbName);
     post(state, portId, { id: message.id, ok: true, result: null });
     return;
   }
@@ -430,7 +444,8 @@ function rejectPendingRoutes(
     readonly rejectAll?: boolean;
     readonly reason: string;
   }
-): void {
+): boolean {
+  let leftUnanswered = false;
   const error = serializeError(leaderLostError(opts.reason));
   for (const [id, route] of [...state.pendingRoutes]) {
     const ownerDead =
@@ -439,6 +454,7 @@ function rejectPendingRoutes(
     if (!ownerDead && !fromDead) continue;
     state.pendingRoutes.delete(id);
     if (ownerDead && !fromDead) {
+      leftUnanswered = true;
       post(state, route.fromPortId, {
         id: route.requestId,
         ok: false,
@@ -446,11 +462,12 @@ function rejectPendingRoutes(
       });
     }
   }
+  return leftUnanswered;
 }
 
 function detachPort(state: BrokerState, portId: string): void {
   for (const dbName of [...state.slots.keys()]) {
-    releasePortFromDb(state, portId, dbName);
+    releasePortFromDb(state, portId, dbName, false);
   }
   rejectPendingRoutes(state, {
     deadPortId: portId,
