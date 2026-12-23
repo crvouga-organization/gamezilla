@@ -7,7 +7,7 @@
   "issue": 3550,
   "failedAt": "7edef60fce201959d98bb3c6b64751f411105813",
   "minimumSteps": 8,
-  "supersededBy": null,
+  "supersededBy": "left-page-during-shared-worker-reset-reopened-database",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

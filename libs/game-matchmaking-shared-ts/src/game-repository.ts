@@ -235,7 +235,11 @@ export class MultiplayerGameRepository {
         : decided;
     const game =
       server && ended
-        ? await rateFinishedGame(this.tx, stopped, nowMs)
+        ? await rateFinishedGame(this.tx, stopped, nowMs, {
+            waitingOwners: standInSides(before).map((s) =>
+              multiplayerOwner(before, s)
+            ),
+          })
         : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
     const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
@@ -244,21 +248,7 @@ export class MultiplayerGameRepository {
       return game;
     }
     const followed = Promise.all([
-      publish === undefined
-        ? Promise.resolve()
-        : publishMatchGame(
-            {
-              tx: this.tx,
-              env: {
-                now: () => new Date(nowMs),
-                createId: publish.createId,
-                ...(publish.serverNow === undefined
-                  ? {}
-                  : { serverNow: publish.serverNow }),
-              },
-            },
-            game
-          ),
+      this.publishSaved(game, nowMs, publish),
       this.afterServerWrite(before, game, nowMs, {
         ended,
         synthetic: publish?.synthetic,
@@ -269,6 +259,32 @@ export class MultiplayerGameRepository {
     await written;
     await followed;
     return game;
+  }
+
+  private publishSaved(
+    game: MultiplayerGame,
+    nowMs: number,
+    publish:
+      | {
+          readonly createId: () => string;
+          readonly serverNow?: () => Date;
+        }
+      | undefined
+  ): Promise<void> {
+    if (publish === undefined) return Promise.resolve();
+    return publishMatchGame(
+      {
+        tx: this.tx,
+        env: {
+          now: () => new Date(nowMs),
+          createId: publish.createId,
+          ...(publish.serverNow === undefined
+            ? {}
+            : { serverNow: publish.serverNow }),
+        },
+      },
+      game
+    );
   }
 
   private async afterServerWrite(

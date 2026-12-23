@@ -20,6 +20,11 @@
     "evidence": "libs/browser-device-scenarios-harness-ts/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in libs/app-root-shared-ts/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
   },
   {
+    "retired": "regression left-page-kept-the-file-open",
+    "reason": "The corpus keeps one active case per fingerprint. After #3549 shifted browser-model timing, left-page-kept-the-file-open stopped landing in the resetDatabase close window and passed even on commits before #3589 fixed OwnerRuntimeImpl.resetDatabase; left-page-during-shared-worker-reset-reopened-database (issue 3550) has the same fingerprint (fa71d17f57cc175a) on browser-database/shared-worker and fails on 0f64c0abbb immediately before #3589.",
+    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/left-page-kept-the-file-open.json is marked superseded by left-page-during-shared-worker-reset-reopened-database, and both left-page-during-shared-worker-reset-reopened-database and unit tests in pkgs/sql-client-sqlite-web-client-ts/tests/owner-open-unload.test.ts fail without the #3589 fix."
+  },
+  {
     "retired": "regression seat-back-after-room-ended-live-game",
     "reason": "The corpus keeps one active case per fingerprint, and the case seat-back-after-room-ended-turn-game (issue 3547) has the same fingerprint (23a17193d7c1340b) and the same broken contract (matched-command.answer-says-what-happened) on matches/groups, covering DO-authoritative turn games where the room ended the game before a conflicting DB save persisted it.",
     "evidence": "libs/match-scenarios-harness-ts/regressions/seat-back-after-room-ended-live-game.json is marked superseded by seat-back-after-room-ended-turn-game. Live simulation games where the room ended before the record heard of it are still checked by libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts, and both seat-back-after-room-ended-turn-game and the DO-authoritative turn-game unit tests in libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts fail without the fix."

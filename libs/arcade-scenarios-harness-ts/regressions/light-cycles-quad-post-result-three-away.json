@@ -1,0 +1,123 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "light-cycles-quad-post-result-three-away",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while blue was away (592 ticks in 20055 ms) the arena stalled while white…",
+  "invariant": "absent-riders",
+  "issue": 3602,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 22,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "ec74b3423a3bccb0",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 29,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "advanceArena",
+          "args": [1667]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3791]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3318]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["dave", 44, 35]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "burst"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3407]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["intruder"]
+        },
+        {
+          "action": "replaceConnection",
+          "args": ["erin"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["unauthenticated"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3840]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["unauthenticated"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["carol", 93, 46]
+        },
+        {
+          "action": "impairLink",
+          "args": ["carol", 54, 41]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3049]
+        },
+        {
+          "action": "impairLink",
+          "args": ["bob", 21, 13]
+        },
+        {
+          "action": "steerRider",
+          "args": ["blue", "reversed"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "reversed"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3028]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2413]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
