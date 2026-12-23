@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
   "minimumSteps": 2,
-  "supersededBy": null,
+  "supersededBy": "hidden-takeover-never-holds-lock",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
