@@ -54,7 +54,7 @@ async function findOfferedAction(
   if (!interaction.actions.some((action) => action.id === offered.actionId))
     throw new NotificationsError(
       'NOTIFICATIONS_UNKNOWN_ACTION',
-      `Unknown notification action: ${offered.actionId}`
+      'Unknown notification action'
     );
   return interaction;
 }

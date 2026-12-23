@@ -179,6 +179,7 @@ describe('performNotificationAction refusals at acceptance', () => {
         actionId: 'delete-everything',
       });
       expect(submitted.refused?.code).toBe('NOTIFICATIONS_UNKNOWN_ACTION');
+      expect(submitted.refused?.message).not.toContain('delete-everything');
       expect(w.calls).toHaveLength(0);
     }));
 
