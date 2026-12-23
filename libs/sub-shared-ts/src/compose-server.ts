@@ -10,6 +10,7 @@ import { flattenSubs } from './flatten';
 import type {
   ExternalEventHandlerDeclaration,
   PubSubTopicCtx,
+  RoomAdmittedCtx,
   RoomGrantsCtx,
   SessionAdmissionCtx,
   SubRouter,
@@ -24,6 +25,7 @@ export type ComposedSubServers = {
   readonly outboxConsumers: OutboxConsumerRegistry;
   readonly pubsubTopics: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
   readonly roomGrants: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
+  readonly roomAdmitted: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly authorizeMutation: MutationAuthorize;
   readonly queryRunners: ResultRunnerRegistry;
   readonly mutationExecutors: MutationExecutorRegistry;
@@ -40,6 +42,15 @@ export function composeRoomGrants(
       subs.map(async (s) => (s.roomGrants ? await s.roomGrants(ctx) : []))
     );
     return [...new Set(granted.flat())].sort();
+  };
+}
+
+export function composeRoomAdmitted(
+  servers: readonly SubServer[]
+): (ctx: RoomAdmittedCtx) => Promise<void> {
+  const subs = flattenSubs(servers, 'composeRoomAdmitted');
+  return async (ctx) => {
+    await Promise.all(subs.map((s) => s.roomAdmitted?.(ctx)));
   };
 }
 
@@ -62,6 +73,7 @@ export function composeSubServers(
       return [...new Set(granted.flat())].sort();
     },
     roomGrants: composeRoomGrants(servers),
+    roomAdmitted: composeRoomAdmitted(servers),
     queryRunners: resultRunnerRegistry(
       subs.flatMap((server) => server.queryRunners ?? [])
     ),

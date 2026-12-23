@@ -66,6 +66,7 @@ function connection(args: {
   readonly topic?: string;
   readonly rights: () => Promise<Rights>;
   readonly afterResponse?: (work: () => Promise<void>) => void;
+  readonly admitted?: Parameters<typeof createRoomApp>[1];
 }) {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   const store = {
@@ -77,8 +78,9 @@ function connection(args: {
     afterResponse: args.afterResponse,
   };
   const room = slowRoom();
-  const app = createRoomApp(({ db }) =>
-    rememberRead(db, 'rights', args.rights, isRights)
+  const app = createRoomApp(
+    ({ db }) => rememberRead(db, 'rights', args.rights, isRights),
+    args.admitted
   );
   const topic = encodeURIComponent(args.topic ?? SPACE);
   const answer = apiRequestAsyncLocalStorage.run(store, async () =>
@@ -158,4 +160,35 @@ test('the connection is answered without waiting for the second look', async () 
   removal.resolve(VISITOR);
   await Promise.all(later);
   expect(room.rightsOf(INSTALL_ID)).toBeNull();
+});
+
+async function admissionsOf(...answers: readonly (() => Promise<Rights>)[]) {
+  const told: { readonly grants: Rights; readonly topic: string }[] = [];
+  const later: Promise<void>[] = [];
+  const { room, answer } = connection({
+    rights: rightsInTurn(...answers).read,
+    afterResponse: (work) => later.push(work()),
+    admitted: ({ grants, topic }) => {
+      told.push({ grants, topic });
+      return Promise.resolve();
+    },
+  });
+  room.arrive();
+  expect((await answer).status).toBe(200);
+  await Promise.all(later);
+  return told;
+}
+
+test('the space is told about a member who is let in', async () => {
+  expect(await admissionsOf(member, member)).toEqual([
+    { grants: MEMBER, topic: SPACE },
+  ]);
+});
+
+test('the space is not told about somebody who only visits it', async () => {
+  expect(await admissionsOf(visitor)).toEqual([]);
+});
+
+test('the space is not told about somebody removed while connecting', async () => {
+  expect(await admissionsOf(member, visitor)).toEqual([]);
 });
