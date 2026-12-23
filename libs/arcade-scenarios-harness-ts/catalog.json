@@ -791,6 +791,24 @@
       "replays": "75a670e9e6d87e4c",
       "minimumSteps": 28
     },
+    "light-cycles-quad-post-result-blue-black": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "7da016ac6f3de9f0",
+      "minimumSteps": 21
+    },
+    "light-cycles-quad-post-result-late-spectators": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "8e6872af45a63311",
+      "minimumSteps": 22
+    },
+    "light-cycles-quad-post-result-three-away": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "386a10bd41137116",
+      "minimumSteps": 22
+    },
     "pong-showed-an-unconfirmed-point": {
       "target": "games/pong/room",
       "invariant": "pong-room.interruptions",
