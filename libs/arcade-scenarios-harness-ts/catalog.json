@@ -815,6 +815,24 @@
       "replays": "117601a882213725",
       "minimumSteps": 2
     },
+    "quad-stall-after-all-away-cancel": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "f7af536078f1178e",
+      "minimumSteps": 30
+    },
+    "quad-stall-after-all-away-cancel-forged": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "47742df7aae39deb",
+      "minimumSteps": 46
+    },
+    "quad-stall-after-all-away-cancel-staggered": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "32fbdf65b4669fb1",
+      "minimumSteps": 49
+    },
     "quad-stall-after-result": {
       "target": "light-cycles-quad-network",
       "invariant": "absent-riders",
