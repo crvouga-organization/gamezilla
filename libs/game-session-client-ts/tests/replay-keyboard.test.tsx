@@ -182,15 +182,31 @@ test('a modal keeps keyboard commands away from the replay underneath', () => {
   expect(ply()).toBe(1);
 });
 
-test.each(['read-only', 'live'] as const)(
-  '%s controls leave replay shortcuts unclaimed',
-  (mode) => {
-    const { ply, tick } = mount(mode);
-    expectNativeKeys(document);
-    tick();
-    expect(ply()).toBe(1);
-  }
-);
+test('read-only controls leave replay shortcuts unclaimed', () => {
+  const { ply, tick } = mount('read-only');
+  expectNativeKeys(document);
+  tick();
+  expect(ply()).toBe(1);
+});
+
+// regression: first-review-ignores-arrow-keys
+test('the first review steps with the same keys as history, and Space stays free', () => {
+  const { ply } = mount('live');
+  expect(prevented(' ')).toBe(false);
+  expect(prevented('ArrowRight')).toBe(true);
+  expect(ply()).toBe(2);
+  expect(prevented('ArrowLeft')).toBe(true);
+  expect(ply()).toBe(1);
+  expect(prevented('Home')).toBe(true);
+  expect(ply()).toBe(0);
+  expect(prevented('End')).toBe(true);
+  expect(ply()).toBe(4);
+  expect(
+    screen
+      .getByTestId('game-session-review-back')
+      .getAttribute('aria-keyshortcuts')
+  ).toBe('ArrowLeft');
+});
 
 test('replay controls announce their keyboard shortcuts', () => {
   mount();
