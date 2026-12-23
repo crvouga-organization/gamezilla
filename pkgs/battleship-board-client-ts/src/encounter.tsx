@@ -431,38 +431,42 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
           />
         )}
       </Show>
-      <PairedPanels
-        label={t`Boards`}
-        testId={`${props.testId}-view`}
-        keys={['own', 'target']}
-        labels={props.labels.views ?? props.labels}
-        selected={view()}
-        onSelect={setView}
-        titled
-        sideBySide="wide"
-        switchPlacement="below"
-        actions={
-          <EncounterActions
-            battle={props}
-            view={view}
-            showTarget={() => setView('target')}
+      <Show when={props.finished ? 'finished' : 'active'} keyed>
+        {(_phase) => (
+          <PairedPanels
+            label={t`Boards`}
+            testId={`${props.testId}-view`}
+            keys={['own', 'target']}
+            labels={props.labels.views ?? props.labels}
+            selected={view()}
+            onSelect={setView}
+            titled
+            sideBySide="wide"
+            switchPlacement="below"
+            actions={
+              <EncounterActions
+                battle={props}
+                view={view}
+                showTarget={() => setView('target')}
+              />
+            }
+            first={
+              <OwnBoardPanel
+                preferences={props.preferences}
+                label={props.labels.own}
+                testId={props.testId}
+                cells={props.own}
+                ships={props.ownShips}
+                roster={props.ownRoster}
+                hasOwnFleet={props.ships}
+                finished={props.finished}
+                focus={panelFocus(props.liveFocus, view(), 'own')}
+              />
+            }
+            second={<RivalWaters battle={props} view={view} />}
           />
-        }
-        first={
-          <OwnBoardPanel
-            preferences={props.preferences}
-            label={props.labels.own}
-            testId={props.testId}
-            cells={props.own}
-            ships={props.ownShips}
-            roster={props.ownRoster}
-            hasOwnFleet={props.ships}
-            finished={props.finished}
-            focus={panelFocus(props.liveFocus, view(), 'own')}
-          />
-        }
-        second={<RivalWaters battle={props} view={view} />}
-      />
+        )}
+      </Show>
     </Section>
   );
 }

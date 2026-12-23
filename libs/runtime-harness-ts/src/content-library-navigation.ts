@@ -20,8 +20,38 @@ const RESTORED = [
 const WAITING_FOR_HOST = 'content-waiting-for-host';
 const WATCHING_ATTEMPT = 'content-attempt-watching';
 const TAKE_CONTROL = 'space-use-this-device';
+const RESULT_CLOSE = 'game-result-close';
 
 const GAME_OPEN = [Handles.gameChoices, ...RESTORED] as const;
+
+async function waitForTakeoverOrControl(
+  ui: Driver,
+  gameId: string
+): Promise<void> {
+  const ready = [
+    Handles.gameMenu(gameId),
+    'content-open-progress',
+    'content-attempt-progress',
+  ];
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await dismissGameResult(ui, JOURNEY_WAIT_MS);
+    if (await ui.get(TAKE_CONTROL).isVisible()) return;
+    await ui.get(TAKE_CONTROL).wait('visible', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      description: 'space control takeover on following device',
+      visibleOr: [RESULT_CLOSE, ...ready],
+    });
+    if (!(await ui.get(RESULT_CLOSE).isVisible())) return;
+  }
+  await dismissGameResult(ui, JOURNEY_WAIT_MS);
+  if (!(await ui.get(TAKE_CONTROL).isVisible())) {
+    await ui.get(TAKE_CONTROL).wait('visible', {
+      timeoutMs: JOURNEY_WAIT_MS,
+      description: 'space control takeover on following device',
+      visibleOr: ready,
+    });
+  }
+}
 
 export async function openContentLibrary(
   ui: Driver,
@@ -33,6 +63,7 @@ export async function openContentLibrary(
     description: `${gameId} menu or its choices after space navigation`,
     visibleOr: [...GAME_OPEN, WAITING_FOR_HOST],
   });
+  await dismissGameResult(ui, JOURNEY_WAIT_MS);
   const attemptWithoutProgress =
     (await ui.get('content-attempt').isVisible()) &&
     !(await ui.get('content-open-progress').isVisible()) &&
@@ -41,17 +72,8 @@ export async function openContentLibrary(
     (await ui.get(WAITING_FOR_HOST).isVisible()) ||
     (await ui.get(WATCHING_ATTEMPT).isVisible()) ||
     attemptWithoutProgress;
-  if (wasFollowing && !(await ui.get(TAKE_CONTROL).isVisible())) {
-    await ui.get(TAKE_CONTROL).wait('visible', {
-      timeoutMs: JOURNEY_WAIT_MS,
-      description: 'space control takeover on following device',
-      visibleOr: [
-        Handles.gameMenu(gameId),
-        'content-open-progress',
-        'content-attempt-progress',
-      ],
-    });
-  }
+  if (wasFollowing && !(await ui.get(TAKE_CONTROL).isVisible()))
+    await waitForTakeoverOrControl(ui, gameId);
   await takeSpaceControlIfNeeded(ui);
   if (wasFollowing) {
     await ui.get(Handles.gameMenu(gameId)).wait('visible', {
