@@ -397,3 +397,35 @@ test('cancelFriendRequest closes sibling pending requests and falls back by toUs
     await db.disconnect();
   }
 });
+
+test('sendFriendRequest from a second device is recorded as cancelled so that device stops showing it as pending', async () => {
+  const db = await openFriendsTestDb();
+  try {
+    const aliceEnv = serverEnv(ALICE);
+    await sendFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-first-device', toUserId: BOB }
+    );
+    await sendFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-second-device', toUserId: BOB }
+    );
+    await sendFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-first-device', toUserId: BOB }
+    );
+    const rows = await db.query(sql<{
+      readonly id: string;
+      readonly status: string;
+    }>`
+      SELECT id, status FROM friends_requests
+      WHERE from_user_id = ${ALICE} AND to_user_id = ${BOB} ORDER BY id
+    `);
+    expect(rows).toEqual([
+      { id: 'req-first-device', status: 'pending' },
+      { id: 'req-second-device', status: 'cancelled' },
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});

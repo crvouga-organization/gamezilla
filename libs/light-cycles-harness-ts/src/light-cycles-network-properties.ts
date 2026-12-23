@@ -3,9 +3,11 @@ import {
   simulationRoomResult,
 } from '@libs/game-session-harness-ts/simulation-room-fixture';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import {
   type ArenaSample,
+  type ArenaViolation,
   arenaViolations,
   transitionViolations,
 } from './light-cycles-arena-invariants';
@@ -27,8 +29,16 @@ const RIDER_COUNT = Object.keys(LIGHT_CYCLES_RIDERS).length;
 const ticksIn = (ms: number) =>
   Math.floor((ms * LIGHT_CYCLES_TIMING.tickRate) / 1000);
 
-function fail(problems: readonly string[]): void {
-  if (problems.length > 0) throw new Error(problems.slice(0, 5).join('\n'));
+function fail(problems: readonly ArenaViolation[]): void {
+  const first = problems[0];
+  if (first === undefined) return;
+  throw new BrokenContract(
+    first.claim,
+    problems
+      .slice(0, 5)
+      .map((problem) => problem.detail)
+      .join('\n')
+  );
 }
 
 const samples = new WeakMap<Emission, ArenaSample>();
@@ -38,7 +48,10 @@ export function sampleOf(emission: Emission): ArenaSample {
   if (known !== undefined) return known;
   const state = decodeArena(emission.state);
   if (state === null)
-    throw new Error(`revision ${emission.revision} is not a Quad arena`);
+    throw new BrokenContract(
+      'a publication is not a valid Quad arena',
+      `revision ${emission.revision} is not a Quad arena`
+    );
   const sample = {
     revision: emission.revision,
     tick: emission.tick,
@@ -50,13 +63,13 @@ export function sampleOf(emission: Emission): ArenaSample {
   return sample;
 }
 
-function forgedAcknowledged(emission: Emission): string[] {
+function forgedAcknowledged(emission: Emission): ArenaViolation[] {
   return Object.entries(emission.acknowledged)
     .filter(([, sequence]) => sequence >= FORGED_SEQUENCE_BASE)
-    .map(
-      ([seat, sequence]) =>
-        `revision ${emission.revision}: ${seat} acknowledged forged command ${sequence}`
-    );
+    .map(([seat, sequence]) => ({
+      claim: 'the arena acknowledged a forged command',
+      detail: `revision ${emission.revision}: ${seat} acknowledged forged command ${sequence}`,
+    }));
 }
 
 type ArenaModel = { seen: number; readonly last: Map<string, ArenaSample> };
@@ -65,11 +78,14 @@ export const authoritativeArena = defineProperty({
   name: 'authoritative-arena',
   setup: (): ArenaModel => ({ seen: 0, last: new Map() }),
   check: (world: LightCyclesWorld, model: ArenaModel) => {
-    const problems: string[] = [];
+    const problems: ArenaViolation[] = [];
     for (const emission of world.tap.emissions.slice(model.seen)) {
       const sample = sampleOf(emission);
       if (emission.paused)
-        problems.push(`revision ${emission.revision} paused the arena`);
+        problems.push({
+          claim: 'the arena paused',
+          detail: `revision ${emission.revision} paused the arena`,
+        });
       problems.push(
         ...forgedAcknowledged(emission),
         ...arenaViolations(sample)
@@ -116,7 +132,7 @@ function ridingPastGraceViolations(
   absence: LightCyclesAbsence,
   emissions: readonly Emission[],
   retireBy: number
-): string[] {
+): ArenaViolation[] {
   return emissions.flatMap((emission) => {
     const state = sampleOf(emission).state;
     const rider = present(
@@ -126,7 +142,10 @@ function ridingPastGraceViolations(
     const playing = state.phase === 'countdown' || state.phase === 'running';
     return emission.tick >= retireBy && playing && rider.alive
       ? [
-          `${absence.seat} still rides at tick ${emission.tick} after its grace (by ${retireBy})`,
+          {
+            claim: 'an absent rider kept riding past its grace period',
+            detail: `${absence.seat} still rides at tick ${emission.tick} after its grace (by ${retireBy})`,
+          },
         ]
       : [];
   });
@@ -145,7 +164,7 @@ function stalledWhileAwayViolations(
   absence: LightCyclesAbsence,
   end: number,
   newest: number
-): string[] {
+): ArenaViolation[] {
   const riding =
     end - absence.leftAtMs - stalledMs(world, absence.leftAtMs, end);
   if (
@@ -154,7 +173,10 @@ function stalledWhileAwayViolations(
     newest < absence.tickBefore + ticksIn(riding) - 8
   )
     return [
-      `the arena stalled while ${absence.seat} was away (${newest - absence.tickBefore} ticks in ${riding} ms)`,
+      {
+        claim: 'the arena stalled while a rider was away',
+        detail: `the arena stalled while ${absence.seat} was away (${newest - absence.tickBefore} ticks in ${riding} ms)`,
+      },
     ];
   return [];
 }
@@ -188,11 +210,16 @@ function cancelledAtMs(world: LightCyclesWorld): number | null {
     : null;
 }
 
+type AbsenceCheck = {
+  readonly ridingPastGrace: readonly ArenaViolation[];
+  readonly stalledWhileAway: readonly ArenaViolation[];
+};
+
 function absenceViolations(
   world: LightCyclesWorld,
   absence: LightCyclesAbsence,
   cancelledAt: number | null
-): string[] {
+): AbsenceCheck {
   const end = absence.returnedAtMs ?? world.session.ports.clock.now();
   const retireBy = absenceTickBound(absence) + GRACE_TICKS;
   const away = emissionsWhileAway(world, absence, end);
@@ -201,14 +228,19 @@ function absenceViolations(
     absence.tickBefore
   );
   const stallEnd = cancelledAt === null ? end : Math.min(end, cancelledAt);
-  return [
-    ...ridingPastGraceViolations(absence, away, retireBy),
-    ...stalledWhileAwayViolations(world, absence, stallEnd, newest),
-  ];
+  return {
+    ridingPastGrace: ridingPastGraceViolations(absence, away, retireBy),
+    stalledWhileAway: stalledWhileAwayViolations(
+      world,
+      absence,
+      stallEnd,
+      newest
+    ),
+  };
 }
 
-function retirementViolations(world: LightCyclesWorld): string[] {
-  const problems: string[] = [];
+function retirementViolations(world: LightCyclesWorld): ArenaViolation[] {
+  const problems: ArenaViolation[] = [];
   const reported = new Set<string>();
   for (const emission of world.tap.emissions) {
     const state = sampleOf(emission).state;
@@ -223,19 +255,25 @@ function retirementViolations(world: LightCyclesWorld): string[] {
           emission.tick >= absence.tickBefore + 1 + GRACE_TICKS
       );
       if (!excused)
-        problems.push(
-          `${crash.seat} was retired at tick ${emission.tick} without being away for its grace`
-        );
+        problems.push({
+          claim: 'a rider was retired without being away for its grace period',
+          detail: `${crash.seat} was retired at tick ${emission.tick} without being away for its grace`,
+        });
     }
   }
   return problems;
 }
 
-function controllerViolations(world: LightCyclesWorld): string[] {
+function controllerViolations(world: LightCyclesWorld): ArenaViolation[] {
   return Object.values(LIGHT_CYCLES_RIDERS).flatMap((person) => {
     const live = world.kit.server.connectionIdsForActor(person, person);
     return live.length > 1
-      ? [`${person} has ${live.length} live connections to the arena`]
+      ? [
+          {
+            claim: 'a rider held more than one live connection to the arena',
+            detail: `${person} has ${live.length} live connections to the arena`,
+          },
+        ]
       : [];
   });
 }
@@ -244,17 +282,33 @@ export const absentRiders = defineProperty({
   name: 'absent-riders',
   check: (world: LightCyclesWorld) => {
     const cancelledAt = cancelledAtMs(world);
+    const absences = world.absences.map((absence) =>
+      absenceViolations(world, absence, cancelledAt)
+    );
     fail([
-      ...world.absences.flatMap((absence) =>
-        absenceViolations(world, absence, cancelledAt)
-      ),
+      ...absences.flatMap(({ ridingPastGrace }) => ridingPastGrace),
+      ...absences.flatMap(({ stalledWhileAway }) => stalledWhileAway),
       ...retirementViolations(world),
       ...controllerViolations(world),
     ]);
   },
 });
 
+function deviceErrorClaim(detail: string): string {
+  if (detail.includes('presented an invalid arena'))
+    return 'a device presented an invalid arena';
+  if (detail.includes('presentation rewound'))
+    return 'a device presentation rewound';
+  return 'a device presentation failed';
+}
+
 export const devicesStayValid = defineProperty({
   name: 'devices-stay-valid',
-  check: (world: LightCyclesWorld) => fail(world.errors),
+  check: (world: LightCyclesWorld) =>
+    fail(
+      world.errors.map((detail) => ({
+        claim: deviceErrorClaim(detail),
+        detail,
+      }))
+    ),
 });

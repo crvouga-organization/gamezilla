@@ -46,6 +46,7 @@ const LIMITS = {
   comparisonHours: 48,
   inconclusiveShare: 0.8,
   unfiledRuns: 12,
+  unfiledRecentGenerations: 2,
   unconfirmedHours: 72,
   unverifiedHours: 24,
   unfixedHours: 7 * 24,
@@ -300,13 +301,22 @@ function remediation({ findings, now }: HealthFacts): readonly Signal[] {
   ];
 }
 
-function filing({ findings }: HealthFacts, state: ExplorationState): Signal {
+function filing(
+  { findings }: HealthFacts,
+  state: ExplorationState,
+  recent: readonly Generation[]
+): Signal {
   const tracked = new Set(
     findings.flatMap(({ record }) => record.fingerprints)
   );
+  const cutoff = recent.at(-LIMITS.unfiledRecentGenerations)?.endedAt;
+  const stillSeen = (lastSeen: string): boolean =>
+    cutoff === undefined || Date.parse(lastSeen) >= Date.parse(cutoff);
   const unfiled = Object.entries(state.sightings).flatMap(
-    ([fingerprint, { runs }]) =>
-      runs >= LIMITS.unfiledRuns && !tracked.has(fingerprint)
+    ([fingerprint, { runs, lastSeen }]) =>
+      runs >= LIMITS.unfiledRuns &&
+      stillSeen(lastSeen) &&
+      !tracked.has(fingerprint)
         ? [fingerprint]
         : []
   );
@@ -379,7 +389,7 @@ export function healthSignals(facts: HealthFacts): readonly Signal[] {
   const measured = [
     lanesSurvive(recent),
     throughput(recent),
-    filing(facts, state),
+    filing(facts, state, recent),
   ];
   return [
     ...always,

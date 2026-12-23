@@ -77,7 +77,16 @@ export function modelSend(
   if (from === to) return 'FRIENDS_SELF';
   if (blockedEither(m, from, to)) return 'FRIENDS_BLOCKED';
   if (m.friends.has(pairKey(from, to))) return 'FRIENDS_ALREADY_FRIENDS';
-  if (pending(m, from, to)) return 'ok';
+  if (pending(m, from, to)) {
+    m.requests.push({
+      id,
+      from,
+      to,
+      status: 'cancelled',
+      respondedAtMs: m.nowMs,
+    });
+    return 'ok';
+  }
   if (pending(m, to, from)) return 'FRIENDS_REQUEST_EXISTS';
   if (inCooldown(m, from, to)) return 'FRIENDS_COOLDOWN';
   m.requests.push({ id, from, to, status: 'pending', respondedAtMs: null });
@@ -108,9 +117,15 @@ export function modelClose(
   if (request === undefined) return 'FRIENDS_NOT_FOUND';
   const party = as === 'declined' ? request.to : request.from;
   if (party !== actor) return 'FRIENDS_FORBIDDEN';
-  if (request.status === 'pending') {
-    request.status = as;
-    request.respondedAtMs = m.nowMs;
+  for (const sibling of m.requests) {
+    if (
+      sibling.from === request.from &&
+      sibling.to === request.to &&
+      sibling.status === 'pending'
+    ) {
+      sibling.status = as;
+      sibling.respondedAtMs = m.nowMs;
+    }
   }
   return 'ok';
 }
