@@ -104,10 +104,10 @@ export async function seeWhereItIs(
   const link = await readSpaceLink(s, device);
   const space = model.spaces.find((one) => one.link === link) ?? null;
   const member = memberHere(model, device);
-  model.devices[device].at =
-    space !== null && member !== null && mayBeInside(space, member)
-      ? space
-      : null;
+  const inside =
+    space !== null && member !== null && mayBeInside(space, member);
+  model.devices[device].at = inside ? space : null;
+  if (inside && member === space.host) space.hostDevices.add(device);
 }
 
 function decide({ effects, answer }: Outcome): void {

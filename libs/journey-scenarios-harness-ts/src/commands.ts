@@ -62,10 +62,14 @@ export function defineCommand<Args extends JsonValue[]>({
     },
     act: (s, ...args) => {
       const world = worldOf(s);
+      const validWhenAsked = options(world).some((option) =>
+        sameArgs(option, args)
+      );
       return takeTurn(s, name, async () => {
         const chosen = options(world).find((option) => sameArgs(option, args));
         if (chosen !== undefined) await act(s, world, ...chosen);
-        else world.hands.impossible.push(`${name} ${args.join(' ')}`);
+        else if (!validWhenAsked)
+          world.hands.impossible.push(`${name} ${args.join(' ')}`);
       });
     },
   });
