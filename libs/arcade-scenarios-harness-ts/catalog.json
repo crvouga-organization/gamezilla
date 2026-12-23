@@ -803,11 +803,23 @@
       "replays": "631b6d49791dc385",
       "minimumSteps": 11
     },
+    "quad-stall-after-result-forged-commands": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "820a0dd93bc9d630",
+      "minimumSteps": 12
+    },
     "quad-stall-after-result-late-spectator": {
       "target": "light-cycles-quad-network",
       "invariant": "absent-riders",
       "replays": "e6407a0798242ee3",
       "minimumSteps": 13
+    },
+    "quad-stall-after-result-red-win": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "1975c0422afb2ea2",
+      "minimumSteps": 10
     },
     "quad-stall-after-result-replaced-rider": {
       "target": "light-cycles-quad-network",
@@ -815,11 +827,23 @@
       "replays": "98e83fde8f33f13e",
       "minimumSteps": 16
     },
+    "quad-stall-after-result-stale-basis": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "b624cb4fd142e540",
+      "minimumSteps": 18
+    },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",
       "replays": "bd0f3e5ddf352238",
       "minimumSteps": 3
+    },
+    "room-lifecycle-tick-probe-isolation": {
+      "target": "games/light-cycles/room-lifecycle",
+      "invariant": "light-cycles.room-resources",
+      "replays": "fbd927c676a77374",
+      "minimumSteps": 1
     },
     "turn-after-coming-back-was-taken-for-an-earlier-one": {
       "target": "games/light-cycles/online",

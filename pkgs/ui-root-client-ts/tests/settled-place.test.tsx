@@ -32,6 +32,10 @@ test.each([
     '<div class="flex-1"><p id="wait"></p></div><p>After</p>',
   ],
   [
+    'outside a box that reserves its room',
+    '<div data-holds-size><div><p id="wait"></p></div></div><p>After</p>',
+  ],
+  [
     'in a dialog replaced whole',
     '<div data-settles="together"><p id="wait"></p><p>After</p></div>',
   ],

@@ -219,6 +219,20 @@ function SpaceJoinHostAway(props: { readonly member: boolean }): JSX.Element {
   );
 }
 
+function SpaceJoinDestinationHeading(props: {
+  readonly title: string;
+}): JSX.Element {
+  return (
+    <Show
+      when={props.title}
+      fallback={<Heading purpose="destination">{props.title}</Heading>}
+      keyed
+    >
+      {(title) => <Heading purpose="destination">{title}</Heading>}
+    </Show>
+  );
+}
+
 function SpaceJoinInvitationBody(
   props: Omit<SpaceJoinInvitationProps, 'explained'>
 ): JSX.Element {
@@ -228,7 +242,7 @@ function SpaceJoinInvitationBody(
     <>
       <Section purpose="invitation">
         <Section purpose="setup">
-          <Heading purpose="destination">{props.space.title}</Heading>
+          <SpaceJoinDestinationHeading title={props.space.title} />
           <Section purpose="host">
             <Show when={props.space.host}>
               {(host) => <SpacePersonAvatar person={host()} purpose="host" />}
@@ -239,10 +253,13 @@ function SpaceJoinInvitationBody(
               </Narrative>
             </Section>
           </Section>
-          <Show when={props.host === 'ready' && props.space.gameTitle}>
+          <Show
+            when={props.host === 'ready' ? props.space.gameTitle : undefined}
+            keyed
+          >
             {(game) => (
               <Narrative purpose="annotation">
-                <Trans>Playing {game()}</Trans>
+                <Trans>Playing {game}</Trans>
               </Narrative>
             )}
           </Show>

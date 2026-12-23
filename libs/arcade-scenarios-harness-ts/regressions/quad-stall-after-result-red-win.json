@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "quad-stall-after-result-red-win",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while blue was away (480 ticks in 16308 ms) the arena stalled while black…",
+  "invariant": "absent-riders",
+  "issue": 3593,
+  "failedAt": "3fc03e25a011b16599971f35ee0514660169e53c",
+  "minimumSteps": 10,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "ce295979be966a08",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 693326273,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "advanceArena",
+          "args": [1288]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2546]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3755]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2855]
+        },
+        {
+          "action": "advanceArena",
+          "args": [411]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3059]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3532]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

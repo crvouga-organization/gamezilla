@@ -178,17 +178,30 @@ test('a line marks data-tight synchronously on ResizeObserver deliveries before 
 
     await Promise.resolve();
     expect(titleLine.hasAttribute('data-tight')).toBe(false);
+    const initialSpan = titleLine.firstElementChild;
+    const initialThinking = titleLine.querySelector(
+      '[data-component="GameTurnThinking"]'
+    );
 
     ControlledResizeObserver.latest?.emit(titleLine, 175, 44);
     expect(titleLine.hasAttribute('data-tight')).toBe(true);
+    const tightSpan = titleLine.firstElementChild;
+    const tightThinking = titleLine.querySelector(
+      '[data-component="GameTurnThinking"]'
+    );
+    expect(tightSpan).not.toBe(initialSpan);
+    expect(tightThinking).not.toBe(initialThinking);
 
     setLineMetrics(titleLine, { width: 360, height: 44, scrollHeight: 32 });
     ControlledResizeObserver.latest?.emit(titleLine, 360, 44);
     expect(titleLine.hasAttribute('data-tight')).toBe(false);
+    const wideSpan = titleLine.firstElementChild;
+    expect(wideSpan).not.toBe(tightSpan);
 
     setLineMetrics(titleLine, { width: 175, height: 30, scrollHeight: 55 });
     ControlledResizeObserver.latest?.emit(titleLine, 175, 30);
     expect(titleLine.hasAttribute('data-tight')).toBe(true);
+    expect(titleLine.firstElementChild).not.toBe(wideSpan);
   } finally {
     env.restore();
   }

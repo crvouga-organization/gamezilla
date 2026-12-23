@@ -185,6 +185,7 @@ export function SocialSignInRoom(props: {
         height: props.waiting ? `${PROVIDERS_ROOM_PX}px` : undefined,
       }}
       data-component="SocialSignInRoom"
+      data-holds-size
     >
       {props.children}
     </div>
