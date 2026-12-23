@@ -9,7 +9,7 @@ export type TestPackage = {
 
 const SOLID =
   'bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests';
-const MAX_PACKAGES = 8;
+const MAX_PACKAGES = 4;
 
 function profile(item: TestPackage): 'plain' | 'solid' | null {
   if (!/^(libs|pkgs)\/[a-z0-9-]+-ts$/.test(item.directory)) return null;

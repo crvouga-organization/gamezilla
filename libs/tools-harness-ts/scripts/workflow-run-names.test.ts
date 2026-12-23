@@ -47,10 +47,6 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'monitors.yml': { name: 'Monitors', jobs: 'monitors' },
   'ops.yml': { name: 'Ops', jobs: 'ops' },
   'mobile.yml': { name: 'Mobile', jobs: 'mobile' },
-  'numberlink-android.yml': {
-    name: 'Numberlink Android',
-    jobs: 'numberlink-android',
-  },
   'prod-sql.yml': { name: 'Prod SQL', jobs: 'prod-sql' },
   'browser-contracts.yml': {
     name: 'Browser Contracts',

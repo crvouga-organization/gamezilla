@@ -305,14 +305,52 @@ test('a pull request runs every exploratory and regression suite', () => {
   expect(night('tests/room-defects.test.ts')).toBe('');
   expect(night('tests/save-latency-regression.test.ts')).toBe('');
   const inPullRequests = PR_TASKS.filter((task) => task.startsWith('test'));
-  expect(inPullRequests).toEqual(['test', 'test:unit:1', 'test:unit:2']);
+  expect(inPullRequests).toEqual([
+    'test',
+    'test:unit:1',
+    'test:unit:2',
+    'test:unit:3',
+    'test:unit:4',
+  ]);
   const shards = inPullRequests.map(
     (name, i) =>
-      [name, `bun test --shard=${i + 1}/3 ${suites.join(' ')}`] as const
+      [
+        name,
+        `bun test --shard=${i + 1}/${inPullRequests.length} ${suites.join(' ')}`,
+      ] as const
   );
   expect(
     testScriptViolations({ scripts: Object.fromEntries(shards), files: suites })
   ).toEqual([]);
+});
+
+test('a five-shard suite passes while mismatched shard totals fail', () => {
+  const scripts = {
+    test: 'bun test --shard=1/5 tests',
+    'test:unit:1': 'bun test --shard=2/5 tests',
+    'test:unit:2': 'bun test --shard=3/5 tests',
+    'test:unit:3': 'bun test --shard=4/5 tests',
+    'test:unit:4': 'bun test --shard=5/5 tests',
+  };
+  const files = ['tests/a.test.ts', 'tests/b.test.ts'];
+  expect(testScriptViolations({ scripts, files })).toEqual([]);
+  for (const broken of [
+    {
+      test: scripts.test,
+      'test:unit:1': scripts['test:unit:1'],
+      'test:unit:2': scripts['test:unit:2'],
+      'test:unit:3': scripts['test:unit:3'],
+    },
+    {
+      ...scripts,
+      'test:unit:4': 'bun test --shard=5/6 tests',
+      'test:unit:5': 'bun test --shard=6/6 tests',
+    },
+  ]) {
+    expect(testScriptViolations({ scripts: broken, files }).join()).toContain(
+      'Unit shards'
+    );
+  }
 });
 
 test('recorded cases and explorations block a pull request however long they take', () => {

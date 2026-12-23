@@ -280,7 +280,6 @@ test('completion reporting covers all main workflows without running failed sour
     'Ops',
     'UI Quality',
     'Mobile',
-    'Numberlink Android',
     'Browser Contracts',
     'Exploratory Testing',
     'Regression Testing',
