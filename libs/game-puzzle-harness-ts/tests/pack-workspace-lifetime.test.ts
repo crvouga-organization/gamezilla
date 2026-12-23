@@ -1,14 +1,15 @@
 import { expect, test } from 'bun:test';
-import { contentSystem } from '@libs/game-puzzle-harness-ts/content-system';
+import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
 import { arrangePackDraft } from '@libs/game-puzzle-harness-ts/pack-actions';
 import { previewDuringPackReorder } from '@libs/game-puzzle-harness-ts/pack-workspace-actions';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 
 test('preview cannot unmount the pack editor while its chosen order is being saved', async () => {
   // regression: builder-pack-preview-locked-by-puzzle-readable
   // regression: puzzle-pack-preview-drops-pending-order
-  await using run = await contentSystem.run({
-    seed: 'pack-preview-during-reorder',
-  });
+  await using run = await CONTENT_TARGET.open(
+    exampleSetup('pack-preview-during-reorder')
+  );
   await run.apply(arrangePackDraft, {
     title: 'Rivers',
     titles: ['River', 'Valley'],

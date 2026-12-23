@@ -9,15 +9,15 @@ import {
   contentClient,
 } from '@libs/game-puzzle-harness-ts/content-actions';
 import { publishContentDraft } from '@libs/game-puzzle-harness-ts/content-publication-actions';
-import { contentSystem } from '@libs/game-puzzle-harness-ts/content-system';
+import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
 import { startPublishedThroughScreen } from '@libs/game-puzzle-harness-ts/start-screen-actions';
 import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 
 test('the shared screen hydrates its requested edition without a global content session', async () => {
-  await using run = await contentSystem.run({
-    seed: 'scoped-content-entry',
-    args: { initialContent: false },
-  });
+  await using run = await CONTENT_TARGET.open(
+    exampleSetup('scoped-content-entry', { initialContent: false })
+  );
   await run.apply(arrangeContentDraft, 'alice:phone', {
     title: 'River',
     valid: true,

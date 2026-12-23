@@ -10,7 +10,7 @@ import {
   sendContentMutation,
 } from './content-actions';
 import { publishCurrentContent } from './content-publication-actions';
-import { selectContentDocument, selectPackEditor } from './content-selection';
+import { selectContentDocument } from './content-selection';
 import { waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
 import {
@@ -49,6 +49,7 @@ async function arrangeOfflinePublication(
 }
 
 export const chooseOfflinePackPublication = defineAction({
+  pool: false,
   name: 'chooseOfflinePackPublication',
   act: arrangeOfflinePublication,
 });
@@ -66,11 +67,13 @@ async function withdrawChosenPuzzleFor(
 }
 
 export const withdrawChosenRecoveryPuzzle = defineAction({
+  pool: false,
   name: 'withdrawChosenRecoveryPuzzle',
   act: withdrawChosenPuzzleFor,
 });
 
 export const arrangeRefusedPackPublication = defineAction({
+  pool: false,
   name: 'arrangeRefusedPackPublication',
   act: async (
     s: ContentHarness,
@@ -113,6 +116,7 @@ async function prepareChosenPuzzleFor(
 }
 
 export const prepareChosenRecoveryPuzzle = defineAction({
+  pool: false,
   name: 'prepareChosenRecoveryPuzzle',
   act: (s: ContentHarness, title: string) =>
     prepareChosenPuzzleFor(s, 'alice:phone', title),
@@ -131,12 +135,8 @@ async function republishChosenPuzzleFor(
     );
 }
 
-const republishRecoveryPuzzle = defineAction({
-  name: 'republishRecoveryPuzzle',
-  act: republishChosenPuzzleFor,
-});
-
 export const republishChosenRecoveryPuzzle = defineAction({
+  pool: false,
   name: 'republishChosenRecoveryPuzzle',
   act: async (s: ContentHarness, title: string) => {
     await republishChosenPuzzleFor(s, title);
@@ -151,30 +151,10 @@ export const republishChosenRecoveryPuzzle = defineAction({
   },
 });
 
-const setupPublicationRecovery = defineAction({
-  name: 'setupPublicationRecovery',
-  act: (s: ContentHarness) =>
-    arrangeRecoveryPack(s, {
-      pack: 'Rivers',
-      titles: 'River, Valley',
-    }),
-});
-
-const chooseRecoveryPublication = defineAction({
-  name: 'chooseRecoveryPublication',
-  act: async (s: ContentHarness) => {
-    await selectPackEditor(s, 'alice:phone');
-    await publishCurrentContent(s, 'alice:phone');
-  },
-});
-
 export const PUBLICATION_RECOVERY_ACTIONS = [
   chooseOfflinePackPublication,
   withdrawChosenRecoveryPuzzle,
   arrangeRefusedPackPublication,
   prepareChosenRecoveryPuzzle,
   republishChosenRecoveryPuzzle,
-  republishRecoveryPuzzle,
-  setupPublicationRecovery,
-  chooseRecoveryPublication,
 ] as const;

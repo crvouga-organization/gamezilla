@@ -8,24 +8,21 @@ import type {
   AttemptHistory,
   decodeAttemptHistory,
 } from '@libs/game-puzzle-shared-ts/attempt-types';
+import type {
+  Puzzle,
+  PuzzleGuide,
+  Refused,
+  Ruled,
+  Umpire,
+} from '@libs/puzzle-models-harness-ts/umpire';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type {
-  BundledPuzzle,
   PuzzleChange,
   PuzzleContent,
   replayPuzzleEvidence,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { Doubt } from './doubts';
-import type { Referee, Refused, Ruled, Umpire } from './umpire';
-
-export type Puzzle = Pick<BundledPuzzle, 'id' | 'definition' | 'witness'>;
-
-export type PuzzleGuide = {
-  readonly stray: (puzzle: Puzzle, state: string, pick: number) => string;
-  readonly made?: (shape: readonly number[]) => Puzzle;
-  readonly referee?: Referee;
-};
 
 export type AttemptDesk = {
   readonly advance: typeof advanceAttemptHistory;

@@ -52,6 +52,7 @@ function delayedHeads(engine: SyncEngine) {
 }
 
 export const observeAttemptAdoption = defineAction({
+  pool: false,
   name: 'observeAttemptAdoption',
   act: async (s: ContentHarness, clientId: string) => {
     const selection = selectedPlay(s, clientId);

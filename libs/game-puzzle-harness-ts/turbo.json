@@ -35,6 +35,7 @@
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/db-schema-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/dmn-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/logger-client-ts#src",

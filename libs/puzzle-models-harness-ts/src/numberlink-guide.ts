@@ -3,16 +3,16 @@ import {
   nextPick,
   pickBelow,
 } from '@libs/game-scenarios-harness-ts/draws';
-import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
-import type { NumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-types';
 import {
-  neighbors,
-  sameCell,
-} from '@libs/numberlink-shared-ts/numberlink-types';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Puzzle, PuzzleGuide } from './attempt';
-import { madeThreads, threadDefinition } from './thread-boards';
-import type { Place, Thread, ThreadBoard } from './threads';
+  threadBoardOf,
+  threadsOf,
+} from '@libs/numberlink-harness-ts/drawing-model';
+import { isNumberlinkAction } from '@libs/numberlink-harness-ts/numberlink-fixtures';
+import type {
+  Place,
+  Thread,
+  ThreadBoard,
+} from '@libs/numberlink-harness-ts/threads';
 import {
   brokenRules,
   cellAt,
@@ -20,10 +20,20 @@ import {
   drawnThrough,
   isFinished,
   placeOf,
-} from './threads';
+} from '@libs/numberlink-harness-ts/threads';
+import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
+import type {
+  NumberlinkAction as Drawing,
+  NumberlinkDefinition,
+} from '@libs/numberlink-shared-ts/numberlink-types';
+import {
+  neighbors,
+  sameCell,
+} from '@libs/numberlink-shared-ts/numberlink-types';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import { madeThreads, threadDefinition } from './thread-boards';
+import type { Puzzle, PuzzleGuide } from './umpire';
 import { refereeFor } from './umpire';
-
-type Drawing = { readonly pairId: string; readonly cells: readonly Place[] };
 
 type Sheet = {
   readonly board: ThreadBoard;
@@ -42,33 +52,10 @@ const SPECIAL = [
   'gates',
 ] as const;
 
-function isPlace(value: unknown): value is Place {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'x' in value &&
-    'y' in value &&
-    typeof value.x === 'number' &&
-    typeof value.y === 'number'
-  );
-}
-
-function isDrawing(value: unknown): value is Drawing {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'pairId' in value &&
-    'cells' in value &&
-    typeof value.pairId === 'string' &&
-    Array.isArray(value.cells) &&
-    value.cells.every(isPlace)
-  );
-}
-
 export function readDrawing(action: string): Drawing | null {
   try {
     const drawing: unknown = JSON.parse(action);
-    return isDrawing(drawing) ? drawing : null;
+    return isNumberlinkAction(drawing) ? drawing : null;
   } catch {
     return null;
   }
@@ -80,23 +67,6 @@ export function definitionOf(definition: string): NumberlinkDefinition {
     board.valid ? board.value : null,
     `a playable board: ${definition}`
   );
-}
-
-function threadBoardOf({
-  width,
-  height,
-  pairs,
-}: NumberlinkDefinition): ThreadBoard {
-  const board: ThreadBoard = { width, height, ends: new Map() };
-  return {
-    ...board,
-    ends: new Map(
-      pairs.map(({ id, endpoints: [a, b] }) => [
-        id,
-        [cellAt(board, a), cellAt(board, b)],
-      ])
-    ),
-  };
 }
 
 function drawn({ board, threads }: Sheet, action: string) {
@@ -118,17 +88,14 @@ function pathsIn(state: string): readonly Drawing[] | null {
     typeof saved === 'object' && saved !== null && 'paths' in saved
       ? saved.paths
       : null;
-  return Array.isArray(paths) && paths.every(isDrawing) ? paths : null;
+  return Array.isArray(paths) && paths.every(isNumberlinkAction) ? paths : null;
 }
 
 export function threadsIn(
   board: ThreadBoard,
   state: string
 ): readonly Thread[] {
-  return (pathsIn(state) ?? []).map(({ pairId, cells }) => ({
-    pair: pairId,
-    cells: cells.map((place) => cellAt(board, place)),
-  }));
+  return threadsOf(board, pathsIn(state) ?? []);
 }
 
 function shown(state: string): string {

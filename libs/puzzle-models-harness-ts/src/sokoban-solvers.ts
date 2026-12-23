@@ -393,7 +393,11 @@ export function sokobanSolverTarget(
     title:
       'sokoban: solvers, hints and the board check against exhaustive search',
     domain: 'gameplay',
-    sources: ['libs/sokoban-shared-ts', 'libs/sokoban-mechanics-shared-ts'],
+    sources: [
+      'libs/puzzle-models-harness-ts',
+      'libs/sokoban-shared-ts',
+      'libs/sokoban-mechanics-shared-ts',
+    ],
     mechanisms: ['property-based', 'model-based', 'metamorphic'],
     input: fc.array(fc.nat({ max: 999 }), { minLength: 8, maxLength: 60 }),
     isInput: (value): value is number[] =>

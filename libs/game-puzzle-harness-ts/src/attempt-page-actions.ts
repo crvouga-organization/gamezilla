@@ -8,6 +8,7 @@ import type { ContentHarness } from './content-system';
 import { mountContentExample } from './mount-content-example';
 
 export const seedEqualTimeAttempts = defineAction({
+  pool: false,
   name: 'seedEqualTimeAttempts',
   act: async (s: ContentHarness) => {
     const source = currentContentEditor(s, 'alice:phone');
@@ -80,6 +81,7 @@ function watchListEnds(): {
 }
 
 export const loadEarlierAttemptsThroughScreen = defineAction({
+  pool: false,
   name: 'loadEarlierAttemptsThroughScreen',
   act: async (s: ContentHarness) => {
     const listEnds = watchListEnds();
