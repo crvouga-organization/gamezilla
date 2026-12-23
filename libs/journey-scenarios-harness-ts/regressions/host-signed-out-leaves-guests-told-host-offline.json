@@ -1,0 +1,58 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "host-signed-out-leaves-guests-told-host-offline",
+  "summary": "journeys/app breaks app.recovers-from-outages: Somebody is not back in the space but sees droppedOut. Once the connection is back nobody is…",
+  "invariant": "app.recovers-from-outages",
+  "issue": 3540,
+  "failedAt": "b3c65f4b950eb43d4de148dc3bb7c21f4526da87",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "daf9712e73b294b7",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 1183156284,
+      "input": {
+        "game": 0,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["tablet"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

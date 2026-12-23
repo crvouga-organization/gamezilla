@@ -642,6 +642,12 @@
       "replays": "d47c076d2083f9ca",
       "minimumSteps": 4
     },
+    "cancel-request-finishes-on-slow-phone-and-two-devices": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "7642a9d8f7a6bfa8",
+      "minimumSteps": 8
+    },
     "closed-device-stays-signed-in-after-signing-out-everywhere": {
       "target": "journeys/app",
       "invariant": "accounts.device-shows-its-account",
@@ -654,6 +660,12 @@
       "replays": "242d7a0799279288",
       "minimumSteps": 22
     },
+    "host-signed-out-leaves-guests-told-host-offline": {
+      "target": "journeys/app",
+      "invariant": "app.recovers-from-outages",
+      "replays": "f2d41f67b43edacc",
+      "minimumSteps": 5
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",
@@ -665,6 +677,12 @@
       "invariant": "friends.both-sides-agree",
       "replays": "a6d44c1e063e5465",
       "minimumSteps": 3
+    },
+    "slow-host-space-not-assumed-on-server-before-upload": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "842a5c62746f308a",
+      "minimumSteps": 4
     }
   }
 }

@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "seat-change-republished",
+  "summary": "matches/groups breaks matched-game.old-news-changes-nothing: old news puts a matched game back to an earlier state: {\"before\":{\"id\":\"match-…",
+  "invariant": "matched-game.old-news-changes-nothing",
+  "issue": 3545,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "24c3d22bdf804678",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 16,
+      "input": {
+        "begins": "under way",
+        "choices": ["hearts/play"],
+        "opening": {
+          "from": "hearts:5:play:40,80,40,80:0::26,0,26,26:np.rot",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-laptop", "8D", 0]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "playMultiplayerMove",
+                "args": ["cat-phone", "KS", 0]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": ["ann-laptop"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 38,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

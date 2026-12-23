@@ -1,0 +1,76 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "slow-host-space-not-assumed-on-server-before-upload",
+  "summary": "A very slow host phone whose startSpace mutation has not yet uploaded to the server is not assumed to have reached the server when another device joins by link.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3546,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "96cdc21bd8e608d1",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 2147483639,
+      "input": {
+        "game": 0,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "reloadApp",
+                "args": ["bob"]
+              },
+              {
+                "action": "reloadApp",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "startSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "joinSpace",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "openPuzzles",
+                "args": ["alice", 0]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
