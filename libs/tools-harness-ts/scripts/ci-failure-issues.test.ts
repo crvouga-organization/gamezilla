@@ -116,6 +116,7 @@ function runContext() {
       workflow: { name: 'Infra' },
       workflow_run: {
         id: 46357145523,
+        workflow_id: 100,
         run_attempt: 1,
         run_number: 734,
         event: 'push',
@@ -154,45 +155,64 @@ function labelMethods(issues: Entry[]) {
   };
 }
 
+function issueRestMethods(
+  issues: Entry[],
+  comments: { issue_number: number; body: string }[]
+) {
+  return {
+    listForRepo: (query: IssueQuery) =>
+      issues.filter((issue) => matches(issue, query)),
+    listComments: (query: { issue_number: number }) =>
+      comments.filter((comment) => comment.issue_number === query.issue_number),
+    listLabelsForRepo: () => [{ name: 'ci-failure' }],
+    createLabel: async () => {},
+    create: async (entry: NewEntry) => {
+      issues.push(
+        issueOf(issues.length + 1, entry, new Date(NOW).toISOString())
+      );
+    },
+    update: async (entry: {
+      issue_number: number;
+      body?: string;
+      state?: 'open' | 'closed';
+    }) => {
+      const target = present(
+        issues.find((issue) => issue.number === entry.issue_number),
+        `issue #${String(entry.issue_number)}`
+      );
+      if (entry.body !== undefined) target.body = entry.body;
+      if (entry.state !== undefined) target.state = entry.state;
+    },
+    createComment: async (entry: { issue_number: number; body: string }) => {
+      comments.push(entry);
+    },
+    ...labelMethods(issues),
+  };
+}
+
 function reporter(owner = 'owner') {
   const issues: Entry[] = [];
   const comments: { issue_number: number; body: string }[] = [];
+  const jobRuns = [
+    {
+      name: 'Foundation',
+      conclusion: 'failure',
+      html_url: 'https://example.test/job',
+    },
+  ];
+  const recentRuns: { id: number; run_number: number }[] = [];
   const context = runContext();
   const github = {
     paginate: async (method: (params: unknown) => unknown, params: unknown) =>
       method(params),
     rest: {
       actions: {
-        listJobsForWorkflowRun: () => [
-          {
-            name: 'Foundation',
-            conclusion: 'failure',
-            html_url: 'https://example.test/job',
-          },
-        ],
+        listJobsForWorkflowRun: () => jobRuns,
+        listWorkflowRuns: async () => ({
+          data: { workflow_runs: recentRuns },
+        }),
       },
-      issues: {
-        listForRepo: (query: IssueQuery) =>
-          issues.filter((issue) => matches(issue, query)),
-        listComments: (query: { issue_number: number }) =>
-          comments.filter(
-            (comment) => comment.issue_number === query.issue_number
-          ),
-        listLabelsForRepo: () => [{ name: 'ci-failure' }],
-        createLabel: async () => {},
-        create: async (entry: NewEntry) => {
-          issues.push(
-            issueOf(issues.length + 1, entry, new Date(NOW).toISOString())
-          );
-        },
-        createComment: async (entry: {
-          issue_number: number;
-          body: string;
-        }) => {
-          comments.push(entry);
-        },
-        ...labelMethods(issues),
-      },
+      issues: issueRestMethods(issues, comments),
     },
   };
   const seed = (title: string, labels: string[], minutesAgo: number) => {
@@ -207,6 +227,8 @@ function reporter(owner = 'owner') {
   return {
     issues,
     comments,
+    jobRuns,
+    recentRuns,
     context,
     seed,
     run: () => execute(github, context, { env: { CI_TRIAGE_OWNER: owner } }),
@@ -217,7 +239,7 @@ const labelNames = (issue: Entry | undefined) =>
   present(issue, 'issue').labels.map((label) => label.name);
 
 // regression: important-ci-failures-without-issues
-test('Infra failure creates a queued issue with evidence and repeat delivery is idempotent', async () => {
+test('Infra failure upserts issue in place, preserves red history, and comments only on signature change', async () => {
   const report = reporter();
   await report.run();
   await report.run();
@@ -233,24 +255,38 @@ test('Infra failure creates a queued issue with evidence and repeat delivery is 
   await report.run();
   await report.run();
   expect(report.issues).toHaveLength(1);
+  expect(report.issues[0]?.body).toContain('attempt 2');
+  expect(report.comments).toHaveLength(0);
+  report.context.payload.workflow_run.head_sha = 'def';
+  report.context.payload.workflow_run.id = 46357145525;
+  report.context.payload.workflow_run.html_url =
+    'https://example.test/run/46357145525';
+  await report.run();
+  expect(report.issues).toHaveLength(1);
   expect(report.comments).toHaveLength(1);
+  expect(report.issues[0]?.body).toContain('red-runs=2');
+  expect(report.issues[0]?.body).toContain(
+    'red-since=https://example.test/run/46357145523'
+  );
 });
 
-test('completion reporting covers all important workflows without running failed source', () => {
+test('completion reporting covers all main workflows without running failed source', () => {
   expect(workflow.on.workflow_run.workflows).toEqual([
-    'Verify Full',
     'Verify Nightly',
+    'Verify Full',
     'Release',
     'Infra',
     'Health',
-    'SLO Watch',
-    'CI Watchdog',
-    'Security Alerts',
-    'PlanetScale Insights',
+    'Monitors',
+    'Ops',
     'UI Quality',
-    'Regression Testing',
-    'Exploratory Testing Health',
+    'Mobile',
+    'Numberlink Android',
     'Browser Contracts',
+    'Exploratory Testing',
+    'Regression Testing',
+    'Prod SQL',
+    'Experience Walkthroughs',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);
   expect(ciFailureJob.if).toContain(
@@ -258,6 +294,12 @@ test('completion reporting covers all important workflows without running failed
   );
   expect(ciFailureJob.if).toContain(
     'github.event.workflow_run.head_repository.full_name == github.repository'
+  );
+  expect(ciFailureJob.if).toContain(
+    "github.event.workflow_run.conclusion == 'cancelled'"
+  );
+  expect(ciFailureJob.if).toContain(
+    "github.event.workflow_run.conclusion == 'success'"
   );
   expect(script).not.toContain('exec(');
 });
@@ -287,7 +329,49 @@ test('only trusted scheduled UI failures create one reproducible issue per workf
   run.run_attempt++;
   await report.run();
   expect(report.issues).toHaveLength(1);
-  expect(report.comments[0]?.body).toContain('ui-quality-report-46357145523-2');
+  expect(report.issues[0]?.body).toContain('ui-quality-report-46357145523-2');
+});
+
+test('cancelled runs open issues unless superseded by a newer run', async () => {
+  const report = reporter();
+  report.context.payload.workflow_run.conclusion = 'cancelled';
+  report.recentRuns.push({ id: 99999, run_number: 735 });
+  await report.run();
+  expect(report.issues).toHaveLength(0);
+  report.recentRuns.length = 0;
+  await report.run();
+  expect(report.issues).toHaveLength(1);
+});
+
+test('success auto-closes only when every tracked failed job succeeded on a non-diagnostic run', async () => {
+  const report = reporter();
+  await report.run();
+  expect(report.issues[0]?.state).toBe('open');
+  report.context.payload.workflow_run.conclusion = 'success';
+  report.context.payload.workflow_run.name = 'Infra · diagnostic';
+  report.jobRuns[0] = {
+    name: 'Foundation',
+    conclusion: 'success',
+    html_url: 'https://example.test/job',
+  };
+  await report.run();
+  expect(report.issues[0]?.state).toBe('open');
+  report.context.payload.workflow_run.name = 'Infra · schedule';
+  report.jobRuns[0] = {
+    name: 'Foundation',
+    conclusion: 'skipped',
+    html_url: 'https://example.test/job',
+  };
+  await report.run();
+  expect(report.issues[0]?.state).toBe('open');
+  report.jobRuns[0] = {
+    name: 'Foundation',
+    conclusion: 'success',
+    html_url: 'https://example.test/job',
+  };
+  await report.run();
+  expect(report.issues[0]?.state).toBe('closed');
+  expect(report.comments.at(-1)?.body).toContain('Recovered in');
 });
 
 test('fork main failures cannot update the production workflow issue', async () => {
@@ -332,7 +416,8 @@ test('every run of a workflow shares its issue whatever the run is titled', asyn
   expect(report.issues.map((issue) => issue.title)).toEqual([
     'Infra is failing on main',
   ]);
-  expect(report.comments).toHaveLength(1);
+  expect(report.issues[0]?.body).toContain('ci-failure-report:46357145524:1');
+  expect(report.comments).toHaveLength(0);
 });
 
 test('a new failure issue is labeled ci-failure without auto-pausing on multiple failures', async () => {

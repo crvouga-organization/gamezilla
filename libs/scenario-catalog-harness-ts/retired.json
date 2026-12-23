@@ -38,5 +38,10 @@
     "retired": "regression dropped-working-index",
     "reason": "The corpus keeps one active case per fingerprint, and the case dropped-index-rebuilt-by-another-server (issue 3518) has the same fingerprint (14e706e21948dd78) and the same broken contract (schema.nothing-that-works-is-removed) on storage/schema, with a shorter history: an interrupted index build, then several servers starting at once, one of which drops the index another has just rebuilt.",
     "evidence": "libs/storage-scenarios-harness-ts/regressions/dropped-working-index.json is marked superseded by dropped-index-rebuilt-by-another-server. The abandoned index being checked and dropped under the reconcile lock is still checked by pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts, and the superseded history (an index left by another server, then servers starting together) is covered by the same race."
+  },
+  {
+    "retired": "regression a-stored-resignation-was-answered-with-game-over",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-stored-draw-agreement-was-answered-with-game-over (issue 3670) has the same fingerprint (eceef7f5b90538a3) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, exposing the underlying DO-authoritative room replay omission for any command (not only resignation) whose room end was stored by a concurrent synchronizeLiveMatch.",
+    "evidence": "libs/command-scenarios-harness-ts/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by libs/game-matchmaking-shared-ts/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and libs/game-matchmaking-shared-ts/tests/live-ended-command-replay.test.ts fail without the fix."
   }
 ]

@@ -42,28 +42,20 @@ test('a two-core Verification runner never starts twenty concurrent test process
 const EXPECTED_WORKFLOW_FILES = [
   'browser-contracts.yml',
   'ci-failure-issues.yml',
-  'ci-watchdog.yml',
-  'competitive-intelligence.yml',
   'deploy.yml',
-  'exploratory-testing-health.yml',
   'exploratory-testing.yml',
   'factory-scope.yml',
   'health.yml',
   'infra.yml',
   'mobile.yml',
+  'monitors.yml',
   'numberlink-android.yml',
-  'planetscale-insights.yml',
-  'populate.yml',
+  'ops.yml',
   'pr-checks.yml',
   'prod-sql.yml',
-  'production-diagnostics.yml',
   'regression-testing.yml',
-  'security-alerts.yml',
-  'slo-watch.yml',
-  'typecheck-cache.yml',
   'ui-quality.yml',
   'verify-full.yml',
-  'verify-merge-queue.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
   'walkthroughs.yml',
@@ -129,4 +121,20 @@ test('every native local action reference has a committed manifest, including ne
       if (manifest !== undefined) pending.push(manifest);
     }
   }
+});
+
+test('walkthrough recording runs journeys in parallel so a full scope fits the one-hour ceiling', () => {
+  const text = readFileSync(
+    join(ROOT, '.github/workflows/walkthroughs.yml'),
+    'utf8'
+  );
+  const commands = text.match(/bun run [^\n]*--no-review[^\n]*/g) ?? [];
+  expect(commands).toHaveLength(2);
+  for (const command of commands) expect(command).toContain('--jobs=3');
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/walkthroughs.yml')
+  );
+  expect(
+    valueAt(workflow, 'jobs', 'walkthroughs-record', 'timeout-minutes')
+  ).toBe(60);
 });

@@ -199,7 +199,7 @@ test('secret alerts the token can read are queued, and a blind token files one b
 
 test('the workflow queues alerts on main and does not enable code quality', () => {
   const workflow = readFileSync(
-    join(ROOT, '.github/workflows/security-alerts.yml'),
+    join(ROOT, '.github/workflows/monitors.yml'),
     'utf8'
   );
   expect(workflow).toContain('security-alert-issues.ts');

@@ -152,12 +152,7 @@ function verdict(name: string, patch: Record<string, unknown> = {}) {
 }
 
 function admit(stage: string, response: string, attestor = '40') {
-  const merge = stage === 'merge';
-  const check = command(
-    merge ? 'verify-merge-queue' : 'deploy',
-    merge ? 'verify-end' : 'release-build',
-    'check-runs?'
-  );
+  const check = command('deploy', 'release-build', 'check-runs?');
   const fixture = `timeout() {
     [[ "$1 $2 $3 $4" == "15 gh api repos/o/r/commits/$GITHUB_SHA/check-runs?check_name=factory%2F${stage}&filter=latest" ]] || return 1
     printf '%s' "$RESPONSE"
@@ -170,7 +165,7 @@ function admit(stage: string, response: string, attestor = '40') {
   });
 }
 
-test.each(['merge', 'production'])(
+test.each(['production'])(
   'only an unambiguous fresh independent %s verdict authorizes this SHA',
   (stage) => {
     const payload = (runs: unknown[]) =>
@@ -205,6 +200,8 @@ test.each(['merge', 'production'])(
   }
 );
 
+const RECOVERY = ['release-recover', 'deploy-rollback'];
+
 test('all automatic writers run the same admission check before checkout, with recovery independent', () => {
   const gate = command('deploy', 'release-build', 'check-runs?');
   for (const [file, jobs] of [
@@ -232,10 +229,9 @@ test('all automatic writers run the same admission check before checkout, with r
     ],
   ] as const) {
     const workflow = readYamlFixture(
-      join(import.meta.dirname, '../../../.github/workflows', file + '.yml')
+      join(ROOT, '.github/workflows', `${file}.yml`)
     );
-    const exceptions =
-      file === 'deploy' ? ['release-recover', 'deploy-rollback'] : [];
+    const exceptions = file === 'deploy' ? RECOVERY : ['infra-drift'];
     expect(Object.keys(workflow['jobs'] ?? {}).sort()).toEqual(
       [...jobs, ...exceptions].sort()
     );
@@ -266,26 +262,6 @@ test('all automatic writers run the same admission check before checkout, with r
     ).toBe(false);
 });
 
-test('merge queue requires both completed gates and rejects incomplete execution', () => {
-  const gate = command('verify-merge-queue', 'verify-end', 'CRITICAL_RESULT');
-  for (const result of [
-    'success',
-    'failure',
-    'skipped',
-    'cancelled',
-    'timed_out',
-    '',
-  ]) {
-    const expected = result === 'success' ? 0 : 1;
-    expect(
-      shell(gate, { VERIFY_RESULT: result, CRITICAL_RESULT: 'success' })
-    ).toBe(expected);
-    expect(
-      shell(gate, { VERIFY_RESULT: 'success', CRITICAL_RESULT: result })
-    ).toBe(expected);
-  }
-});
-
 test('unverified migration mode blocks publication before any data write', () => {
   const gate = command('deploy', 'release-build', 'Only immutable');
   expect(shell(gate, { MODE: 'version' })).toBe(0);
@@ -300,40 +276,6 @@ test('unverified migration mode blocks publication before any data write', () =>
   expect(valueAt(workflow, 'jobs', 'release-data', 'needs')).toEqual([
     'release-integrity',
   ]);
-});
-
-test('merge queue verdict cannot skip the independent check or its prerequisites', () => {
-  const file = 'verify-merge-queue';
-  const workflow = readYamlFixture(
-    join(import.meta.dirname, '../../../.github/workflows', file + '.yml')
-  );
-  const job = valueAt(workflow, 'jobs', 'verify-end');
-  expect(fieldOf(job, 'needs')).toEqual(['verify', 'verify-critical']);
-  expect(valueAt(job, 'permissions', 'checks')).toBe('read');
-  expect(fieldOf(job, 'if')).toBe('always()');
-  expect(fieldOf(job, 'continue-on-error')).toBeUndefined();
-  const checks = steps(file, 'verify-end');
-  expect(checks).toHaveLength(2);
-  const privileged = valueAt(workflow, 'jobs', 'verify');
-  expect(fieldOf(privileged, 'needs')).toEqual(['verify-admission']);
-  expect(fieldOf(privileged, 'if')).toBeUndefined();
-  const admission = valueAt(workflow, 'jobs', 'verify-admission');
-  expect(fieldOf(admission, 'permissions')).toEqual({ checks: 'read' });
-  expect(fieldOf(admission, 'continue-on-error')).toBeUndefined();
-  expect(steps(file, 'verify-admission')).toEqual([checks[1]]);
-  for (const step of checks) {
-    expect(fieldOf(step, 'if')).toBeUndefined();
-    expect(fieldOf(step, 'continue-on-error')).toBeUndefined();
-  }
-  expect(valueAt(checks[0], 'env', 'CRITICAL_RESULT')).toBe(
-    '${{ needs.verify-critical.result }}'
-  );
-  expect(valueAt(checks[0], 'env', 'VERIFY_RESULT')).toBe(
-    '${{ needs.verify.result }}'
-  );
-  expect(valueAt(checks[1], 'env', 'ATTESTOR')).toBe(
-    '${{ vars.FACTORY_ATTESTOR_APP_ID }}'
-  );
 });
 
 test('an infrastructure approval cannot authorize a stale apply or an unreadable main ref', () => {

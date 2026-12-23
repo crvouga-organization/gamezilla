@@ -17,6 +17,20 @@ export function heldForAnswer(
     : held;
 }
 
+export function askedFor(
+  entry: PendingEntry,
+  held: Held | undefined
+): {
+  readonly heldWhenAsked?: Held | undefined;
+  readonly keepHeldRows: boolean;
+} {
+  const heldWhenAsked = heldForAnswer(entry, held);
+  return {
+    heldWhenAsked,
+    keepHeldRows: held !== undefined && heldWhenAsked === undefined,
+  };
+}
+
 export function mustAskAgain(
   ctx: { readonly askAgain?: (scope: string) => void },
   entry: PendingEntry,

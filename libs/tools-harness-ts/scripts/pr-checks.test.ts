@@ -61,7 +61,6 @@ type Status = {
 
 const FILES: Readonly<Record<string, string>> = {
   'Verify PR': 'verify-pr.yml',
-  'Verify Merge Queue': 'verify-merge-queue.yml',
   'UI Quality': 'ui-quality.yml',
   Mobile: 'mobile.yml',
 };
@@ -191,14 +190,6 @@ test('the finished run counts even when the listing has not caught up', async ()
   expect(
     (await verdict(finished, [run('Verify PR', 'success'), stale]))?.state
   ).toBe('success');
-});
-
-test('a merge queue commit is judged by its own verification', async () => {
-  const event = 'merge_group';
-  const ui = run('UI Quality', 'success', { event });
-  expect((await verdict(ui, [ui]))?.state).toBe('pending');
-  const queue = run('Verify Merge Queue', 'success', { event });
-  expect((await verdict(queue, [queue, ui]))?.state).toBe('success');
 });
 
 test('scheduled and manual runs report nothing', async () => {
