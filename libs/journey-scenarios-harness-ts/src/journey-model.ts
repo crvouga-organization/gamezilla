@@ -23,6 +23,7 @@ export type SpaceFacts = {
   readonly link: string;
   readonly host: Member;
   readonly hostDevice: Device;
+  readonly hostDevices: Set<Device>;
   readonly server: { heardOfIt: boolean };
   readonly status: Belief<'open' | 'stopped', 'stop'>;
   readonly visitors: Map<Member, Belief<'in' | 'out', 'join' | 'leave'>>;
