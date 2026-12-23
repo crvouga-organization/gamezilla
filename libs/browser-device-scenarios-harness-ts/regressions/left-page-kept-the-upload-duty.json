@@ -3,7 +3,7 @@
   "version": 1,
   "id": "left-page-kept-the-upload-duty",
   "summary": "A page that Chromium keeps for a return keeps its locks, and a tab that already waits never gets them. Nobody uploaded saved work after the owner page was left.",
-  "invariant": "browser-device.a-running-tab-uploads",
+  "invariant": "browser-device.a-left-page-hands-over-uploads",
   "issue": null,
   "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
   "minimumSteps": 2,
@@ -11,7 +11,7 @@
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
-    "fingerprint": "dee1c0a99474fb87",
+    "fingerprint": "fe68f2e7ca1706bd",
     "scenario": {
       "target": "browser-device/kept-values",
       "fidelity": "in-process",

@@ -72,6 +72,29 @@ const onPage =
     };
   };
 
+const deafOnceLeft = (globals: BrowserGlobals): BrowserGlobals => {
+  const state = { hasLeft: false };
+  const view = globals.document.defaultView;
+  view?.addEventListener('pagehide', () => {
+    state.hasLeft = true;
+  });
+  view?.addEventListener('pageshow', () => {
+    state.hasLeft = false;
+  });
+  return onPage(
+    (listen) =>
+      (type, hear, ...rest) =>
+        listen(
+          type,
+          (event: unknown) =>
+            state.hasLeft || typeof hear !== 'function'
+              ? undefined
+              : hear(event),
+          ...rest
+        )
+  )(globals);
+};
+
 const forDeviceLocks =
   (instead: Change): Change =>
   (request) => {
@@ -116,6 +139,18 @@ function defect(
     correct: present(correct, 'the target'),
   };
 }
+
+const waitsInLineOnce: Change = (request) => {
+  const state = { isWaiting: false };
+  return (name, how, ...rest) => {
+    const waits = Reflect.get(Object(how), 'ifAvailable') !== true;
+    if (!waits || !String(name).startsWith('sync-owner:'))
+      return request(name, how, ...rest);
+    if (state.isWaiting) return new Promise(() => undefined);
+    state.isWaiting = true;
+    return request(name, {}, ...rest);
+  };
+};
 
 export const KEPT_DEFECTS: readonly KnownDefect[] = [
   defect(
@@ -166,7 +201,12 @@ export const TAB_DEFECTS: readonly KnownDefect[] = [
   defect(
     'keeps-the-upload-duty-while-away',
     'a-running-tab-uploads',
-    onPage(deafTo(['pagehide', 'freeze', 'visibilitychange']))
+    onPage(deafTo(['freeze', 'visibilitychange']))
+  ),
+  defect(
+    'keeps-the-upload-duty-when-left',
+    'a-left-page-hands-over-uploads',
+    (globals) => onLocks(waitsInLineOnce)(deafOnceLeft(globals))
   ),
   defect(
     'never-gets-its-turn',

@@ -90,6 +90,19 @@ export const DEVICE_INVARIANTS = keptContracts(
       trust: 'proven',
     },
     {
+      rule: 'hands over',
+      timing: 'settled',
+      guarantee: 'liveness',
+      id: 'browser-device.a-left-page-hands-over-uploads',
+      contract:
+        'A page that was left does not keep the duty to upload while another tab runs and nobody uploads.',
+      scope: 'every page the browser keeps for a return',
+      severity: 'critical',
+      evidence: 'the left page that keeps the duty',
+      basis: LEASE_TESTS,
+      trust: 'proven',
+    },
+    {
       rule: 'uploads',
       timing: 'settled',
       guarantee: 'liveness',

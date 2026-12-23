@@ -17,6 +17,7 @@ type Rule =
   | 'code'
   | 'answered'
   | 'views'
+  | 'hands over'
   | 'uploads'
   | 'works';
 

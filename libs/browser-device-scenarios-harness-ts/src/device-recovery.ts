@@ -15,12 +15,24 @@ const NEWS_MS = 1_000;
 type Probe = ScenarioProbe<DeviceWorld>;
 
 function judgeUploads(
-  { findings }: DeviceWorld,
+  { findings, tabs, browser }: DeviceWorld,
   running: readonly Tab<DeviceApp>[],
   when: string
 ): void {
   const apps = running.flatMap(({ app }) => (app === null ? [] : [app]));
   if (apps.length === 0 || apps.some(({ device }) => device.uploads())) return;
+  const keeper = tabs.find(
+    ({ state, app }) =>
+      state === 'left' &&
+      app !== null &&
+      browser.locks.heldBy(app.page.thread).length > 0
+  );
+  if (keeper !== undefined)
+    breakRule(
+      findings,
+      'hands over',
+      `${when}, the left tab ${String(keeper.at)} keeps the duty`
+    );
   const pages = apps.map(({ id }) => id).join(', ');
   breakRule(findings, 'uploads', `${when}, none of the pages ${pages} uploads`);
 }
