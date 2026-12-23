@@ -250,8 +250,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'storage/an-interrupted-index-stays-broken',
     kind: 'broken recovery',
     file: 'pkgs/db-schema-postgres-shared-ts/src/driver.ts',
-    find: '!(await isAbandonedPostgresIndex(client, op.name))',
-    replace: '(await isAbandonedPostgresIndex(client, op.name))',
+    find: '      await runIndexOp(tx, op, false);',
+    replace: '      void op;',
     breaks:
       'specs/db-indexes/execution.feature: a fresh run converges from every interrupted build outcome',
   },
