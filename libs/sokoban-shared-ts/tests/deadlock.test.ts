@@ -217,3 +217,31 @@ test('editor solvability checker classifies solvable, deadlocked, unsolvable and
   const incomplete = mustBoard(['#####', '# @ #', '#####']);
   expect(checkSokobanBoardSolvability(incomplete).status).toBe('incomplete');
 });
+
+test('editor solvability pairs moves and pushes from the same solution', () => {
+  const weightedSuboptimal = mustBoard(['    ~', '  $ .', '.  $@', '   ~ ']);
+  expect(checkSokobanBoardSolvability(weightedSuboptimal)).toEqual({
+    status: 'solvable',
+    optimalMoves: 6,
+    moves: 6,
+    pushes: 5,
+  });
+
+  const fallbackSolved = mustBoard(['#####', '#@$.#', '#####']);
+  expect(
+    checkSokobanBoardSolvability(fallbackSolved, { maxExpansions: 1 })
+  ).toEqual({
+    status: 'solvable',
+    optimalMoves: 1,
+    moves: 1,
+    pushes: 1,
+  });
+
+  const manyCrates = mustBoard(['###########', '#@$.******#', '###########']);
+  expect(checkSokobanBoardSolvability(manyCrates)).toEqual({
+    status: 'solvable',
+    optimalMoves: null,
+    moves: 1,
+    pushes: 1,
+  });
+});

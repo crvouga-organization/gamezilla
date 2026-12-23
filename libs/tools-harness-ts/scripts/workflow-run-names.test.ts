@@ -3,10 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { isRecord, type JsonRecord } from './json-narrow';
-import {
-  NIGHTLY_COVERAGE_JOBS,
-  NIGHTLY_VISUAL_JOBS,
-} from './verify-nightly-verdict';
 import { fieldOf, parseWorkflowYaml, recordEntries } from './workflow-yaml';
 
 const WORKFLOWS_DIR = join(import.meta.dirname, '../../../.github/workflows');
@@ -40,7 +36,6 @@ type Workflow = {
 
 const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'verify-nightly.yml': { name: 'Verify Nightly', jobs: 'verify-nightly' },
-  'verify-full.yml': { name: 'Verify Full', jobs: 'verify' },
   'ci-failure-issues.yml': {
     name: 'CI Failure Issues',
     jobs: 'ci-failure-issues',
@@ -173,17 +168,8 @@ type JobSite = {
   readonly id: string;
 };
 
-function nightlySplitJobName(file: string, id: string): string | undefined {
-  if (file !== 'verify-nightly.yml') return undefined;
-  if (NIGHTLY_VISUAL_JOBS.includes(id))
-    return 'verify-nightly:visual (${{ matrix.shard }}/8)';
-  if (NIGHTLY_COVERAGE_JOBS.includes(id))
-    return 'verify-nightly:coverage (${{ matrix.shard }}/2)';
-  return undefined;
-}
-
 function expectNamedByMatrix(site: JobSite, job: WorkflowJob): void {
-  const { file, prefix, stage, id } = site;
+  const { prefix, stage, id } = site;
   const matrix = job.matrix;
   if (matrix['revision'] !== undefined) {
     expect(job.name).toBe(`${prefix}${stage} (${'${{ matrix.revision }}'})`);
@@ -193,12 +179,6 @@ function expectNamedByMatrix(site: JobSite, job: WorkflowJob): void {
     expect(job.name).toBe(
       "${{ inputs.group && inputs.group != 'all' && 'verify-nightly:diagnostic' || 'verify-nightly:end' }}"
     );
-    return;
-  }
-  const splitName = nightlySplitJobName(file, id);
-  if (splitName !== undefined) {
-    expect(matrix['shard'] !== undefined, id).toBe(true);
-    expect(job.name, id).toBe(splitName);
     return;
   }
   if (matrix['shard'] !== undefined) {

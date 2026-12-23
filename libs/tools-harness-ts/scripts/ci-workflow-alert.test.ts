@@ -94,7 +94,7 @@ const ROOT = join(import.meta.dirname, '../../..');
 // regression: release-red-for-days-unnoticed
 test.each([
   ['health.yml', 'health-verdict', 'health', false],
-  ['verify-nightly.yml', 'verify-nightly-end', 'verify-nightly', true],
+  ['verify-nightly.yml', 'verify-nightly-end', 'verify-nightly', false],
 ])(
   '%s summarizes its verdict and records its result in the telemetry archive after every job',
   (file, jobName, metricName, writesIssues) => {

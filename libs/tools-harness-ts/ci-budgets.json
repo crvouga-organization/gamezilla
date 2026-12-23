@@ -120,10 +120,6 @@
       "workflows": [
         {
           "file": "verify-nightly.yml"
-        },
-        {
-          "file": "verify-full.yml",
-          "reusable": true
         }
       ]
     },

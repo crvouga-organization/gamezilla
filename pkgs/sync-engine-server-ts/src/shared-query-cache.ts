@@ -6,6 +6,7 @@ export type SharedQueryCacheEntry = {
   readonly seq: string;
   readonly hash: string;
   readonly tables: QueryTables;
+  readonly truncated?: boolean;
 };
 
 export type SharedQueryCache = {

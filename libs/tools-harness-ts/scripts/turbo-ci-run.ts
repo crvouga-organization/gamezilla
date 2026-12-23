@@ -1,7 +1,6 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { planSharded } from '@libs/harness-ts/pr-shard-balance';
 import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
@@ -42,8 +41,6 @@ import {
   type RunPlan,
   restoreEveryHit,
 } from './turbo-preflight';
-import { sharedTypeChecks } from './type-batch-plan';
-import { readTaskCosts } from './verify-task-costs';
 
 export {
   MAIN_VERIFY_TASKS,
@@ -407,12 +404,7 @@ async function main(started: bigint): Promise<void> {
     ...runModeFlags(mode),
   ];
   const planned = await timed('plan', () =>
-    planSharded(
-      planOrNull,
-      { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
-      readTaskCosts(),
-      (tasks) => sharedTypeChecks(tasks, changes)
-    )
+    planOrNull({ runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT })
   );
   const finish = (status: number, ran: boolean) =>
     exitWithDurations(

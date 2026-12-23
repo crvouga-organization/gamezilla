@@ -77,6 +77,7 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@libs/command-scenarios-harness-ts#test': 80,
   '@libs/tools-harness-ts#test': 78,
   '@libs/match-scenarios-harness-ts#test': 77,
+  '@libs/membership-scenarios-harness-ts#test': 47,
   '@libs/runtime-server-ts#test': 74,
   '@libs/service-scenarios-harness-ts#test': 48,
   '@libs/service-scenarios-harness-ts#test:unit:1': 48,

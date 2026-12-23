@@ -289,16 +289,19 @@ test('the capped puzzle pool has the same hash on Postgres and SQLite with missi
       { db: { query: rowsOf(sqlite) }, env: env() },
       params
     );
+    expect(localRows['chess_puzzles']).toHaveLength(PUZZLE_POOL_BAND_ROW_LIMIT);
     const localPrefix = applyHardLimit(localRows, PUZZLE_POOL_BAND_ROW_LIMIT);
     expect(localPrefix['chess_puzzles']).toHaveLength(
       PUZZLE_POOL_BAND_ROW_LIMIT
     );
+    const truncations: string[] = [];
     const result = await runQuery(
       {
         db: postgres,
         registry: { [chessPuzzlePool.name]: chessPuzzlePool },
         auth: env(),
         nextCheckpoint: () => '1',
+        onTruncated: (clip) => truncations.push(clip.queryName),
       },
       {
         name: chessPuzzlePool.name,
@@ -307,6 +310,7 @@ test('the capped puzzle pool has the same hash on Postgres and SQLite with missi
       }
     );
     expect(result.status).toBe('not_modified');
+    expect(truncations).toEqual([]);
   } finally {
     await sqlite.disconnect();
     await postgres.disconnect();

@@ -124,7 +124,11 @@ async function finalizeItem(
   helpers: GroupedQueryHelpers,
   deps: RunQueryDeps,
   item: StartedItem,
-  scope: { readonly env: QueryCtx['env']; readonly limit: number }
+  scope: {
+    readonly queryName: string;
+    readonly env: QueryCtx['env'];
+    readonly limit: number;
+  }
 ): Promise<Preparation> {
   if (!item.parsed.ok || item.auth === undefined || item.shared === undefined) {
     return { response: { status: 'denied' } };
@@ -133,6 +137,9 @@ async function finalizeItem(
   if (!authorized) return { response: { status: 'denied' } };
   const checkpoint = deps.nextCheckpoint();
   if (shared !== null && shared.hit !== null) {
+    if (shared.hit.truncated === true) {
+      deps.onTruncated?.({ queryName: scope.queryName, limit: scope.limit });
+    }
     return {
       response: helpers.responseFromCached(
         shared.hit,
@@ -262,7 +269,9 @@ export async function runGroupedQueryWith(
     limit,
   });
   const preparations = await Promise.all(
-    started.map((item) => finalizeItem(helpers, deps, item, { env, limit }))
+    started.map((item) =>
+      finalizeItem(helpers, deps, item, { queryName: def.name, env, limit })
+    )
   );
   const neededIndices: number[] = [];
   const requests: PreparedQuery[] = [];

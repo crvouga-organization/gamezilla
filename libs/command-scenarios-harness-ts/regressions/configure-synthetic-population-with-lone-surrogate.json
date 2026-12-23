@@ -1,0 +1,61 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "configure-synthetic-population-with-lone-surrogate",
+  "summary": "A modified client sent configureSyntheticPopulation with a lone UTF-16 surrogate in preferredVersion; parseArgsJson accepted it into sync_engine_operations, and every worker attempt failed with PostgreSQL 22P02 invalid input syntax for type json when updating population_config.value.",
+  "invariant": "commands.accepted-work-finishes",
+  "issue": 3687,
+  "failedAt": "3a72ae81d275711cba3204a46597fab9f7f89bf5",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0ad3ed9c8a8be5be",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 11,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "modifiedClientSends",
+          "args": [
+            "moderator",
+            "configureSyntheticPopulation",
+            {
+              "actionIntervalMs": 500,
+              "capacityPerWorker": 1,
+              "desired": 0,
+              "leaseMs": 15000,
+              "preferredVersion": {
+                "#text": 10
+              },
+              "revision": {
+                "#count revision": 2
+              },
+              "sessionMs": 60000
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [178996]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

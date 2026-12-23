@@ -62,6 +62,8 @@ function openHost(db: SqlClient, withExecutor: boolean) {
       : []
   );
   const accepted: string[] = [];
+  let idCounter = 0;
+  const createId = () => `id-${String((idCounter += 1))}`;
   const app = createSyncApp({
     resolveAuth: async () => ({
       actorId: 'alice',
@@ -77,12 +79,9 @@ function openHost(db: SqlClient, withExecutor: boolean) {
       accepted.push('accepted');
     },
     now: time.clock.now,
-    createId: (() => {
-      let n = 0;
-      return () => `id-${String((n += 1))}`;
-    })(),
+    createId,
   });
-  return { app, db, time, sent, accepted, executors };
+  return { app, db, time, sent, accepted, executors, createId };
 }
 
 type Host = ReturnType<typeof openHost>;
@@ -150,7 +149,7 @@ async function drainWorker(host: Host): Promise<void> {
     mutations: mutationRegistry([notify]),
     executors: host.executors,
     now: host.time.clock.now,
-    createId: () => 'token',
+    createId: host.createId,
     timers: host.time.timers,
     workerId: 'w',
   });
@@ -206,6 +205,38 @@ test('malformed arguments are refused before anything is accepted', async () =>
       { mutationId: 'bad', status: 'rejected', code: 'INVALID_ARGS' },
     ]);
     expect(host.accepted).toEqual([]);
+  }));
+
+test('lone UTF-16 surrogates and NUL characters are refused before acceptance, while valid surrogate pairs and literal escapes pass', async () =>
+  withHost(true, async (host) => {
+    for (const [id, rawArgs] of [
+      ['nul', '{"to":"bob\\u0000"}'],
+      ['high-surrogate', '{"to":"bob\\ud83d"}'],
+      ['low-surrogate', '{"to":"bob\\ude00"}'],
+      ['reversed-surrogates', '{"to":"\\ude00\\ud83d"}'],
+      ['surrogate-key', '{"to":"bob","k\\ud83d":1}'],
+      ['raw-surrogate', `{"to":"bob\ud83d"}`],
+    ] as const) {
+      const rejected = await post(host.app, '/mutations', upload(rawArgs, id));
+      expect(rejected.json['verdicts']).toMatchObject([
+        { mutationId: id, status: 'rejected', code: 'INVALID_ARGS' },
+      ]);
+    }
+    expect(host.accepted).toEqual([]);
+
+    for (const [id, rawArgs] of [
+      ['escaped-pair', '{"to":"hi \\ud83d\\ude00"}'],
+      ['raw-pair', '{"to":"hi 😀"}'],
+      ['literal-escape', '{"to":"hi \\\\ud83d"}'],
+      ['literal-nul', '{"to":"hi \\\\u0000"}'],
+    ] as const) {
+      const accepted = await post(host.app, '/mutations', upload(rawArgs, id));
+      expect(accepted.json['verdicts']).toEqual([
+        { mutationId: id, status: 'applied' },
+      ]);
+      await drainWorker(host);
+    }
+    expect(host.sent).toEqual(['hi 😀', 'hi 😀', 'hi \\ud83d', 'hi \\u0000']);
   }));
 
 for (const [name, fields] of Object.entries({

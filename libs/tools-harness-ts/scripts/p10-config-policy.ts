@@ -204,7 +204,6 @@ export const BLOCKING_WORKFLOWS = [
   'factory-scope.yml',
   'ui-quality.yml',
   'verify-pr.yml',
-  'verify-full.yml',
   'deploy.yml',
   'verify-nightly.yml',
   'infra.yml',
@@ -216,11 +215,11 @@ const EVASIONS = [
 ];
 
 function blockingText(name: string, text: string): string {
-  if (name !== 'verify-full.yml') return text;
+  if (name !== 'verify-nightly.yml') return text;
   return text
     .replaceAll(
-      "continue-on-error: ${{ github.workflow != 'Release' }}",
-      'continue-on-error: false'
+      /(- name: Build shared prerequisites and warm their cache\n[ \t]*continue-on-error:[ \t]*)true/g,
+      '$1false'
     )
     .replaceAll(
       /continue-on-error:[ \t]*true(?=[ \t]*\n[ \t]*uses:[ \t]*actions\/upload-artifact@[^\n]*\n[ \t]*with:[ \t]*\n[ \t]*name:[ \t]*(?:observability-traces-|turbo-summary-))/g,
