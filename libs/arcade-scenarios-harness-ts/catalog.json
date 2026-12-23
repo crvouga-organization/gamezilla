@@ -785,6 +785,12 @@
     }
   ],
   "regressions": {
+    "decaying-trails-closing-perimeter": {
+      "target": "games/light-cycles/match",
+      "invariant": "light-cycles.riders-follow-the-rules",
+      "replays": "75a670e9e6d87e4c",
+      "minimumSteps": 28
+    },
     "pong-showed-an-unconfirmed-point": {
       "target": "games/pong/room",
       "invariant": "pong-room.interruptions",
