@@ -47,24 +47,31 @@ export function parsePrShard(spec: string | undefined): PrShard | null {
 function reserveRunner(
   assigned: Set<number>,
   index: number,
-  total: number
+  total: number,
+  skipFirst = false
 ): void {
   assigned.add(index);
-  if (assigned.size === total) assigned.clear();
+  const available = skipFirst ? total - 1 : total;
+  const count =
+    skipFirst && assigned.has(0) ? assigned.size - 1 : assigned.size;
+  if (count >= available) assigned.clear();
 }
 
 function lightestBucketIndex(
   loads: readonly number[],
-  assigned?: Set<number>
+  assigned?: Set<number>,
+  skipFirst = false
 ): number {
-  let best = 0;
+  let best = -1;
   let minimum = Infinity;
   for (const [index, load] of loads.entries()) {
+    if (skipFirst && index === 0) continue;
     if (load >= minimum || assigned?.has(index)) continue;
     best = index;
     minimum = load;
   }
-  if (assigned) reserveRunner(assigned, best, loads.length);
+  if (best === -1) best = 0;
+  if (assigned) reserveRunner(assigned, best, loads.length, skipFirst);
   return best;
 }
 
@@ -151,13 +158,17 @@ function usesWebBuild(task: DryRunTask): boolean {
 
 function runnerForTask(loads: readonly number[]) {
   const paired = new Map<string, number>();
-  return (task: DryRunTask, assigned?: Set<number>): number => {
+  return (
+    task: DryRunTask,
+    assigned?: Set<number>,
+    skipFirst = false
+  ): number => {
     const [pkg, kind] = task.taskId.split('#');
     if (!pkg || (kind !== 'tc' && kind !== 'test'))
-      return lightestBucketIndex(loads, assigned);
+      return lightestBucketIndex(loads, assigned, skipFirst);
     const sibling = paired.get(pkg);
     const weights = loads.map((load, i) => (i === sibling ? load + 30 : load));
-    const runner = lightestBucketIndex(weights, assigned);
+    const runner = lightestBucketIndex(weights, assigned, skipFirst);
     paired.set(pkg, runner);
     return runner;
   };
@@ -167,23 +178,57 @@ function reservesSuiteSlot(task: DryRunTask): boolean {
   return task.taskId === '@apps/product-ts#tc' || usesWebBuild(task);
 }
 
-function balancedRunner(loads: readonly number[]) {
-  const typeChecks = new Set<number>();
-  const clientChecks = new Set<number>();
-  const longTests = new Set<number>();
-  const lints = new Set<number>();
+type RunnerSets = {
+  readonly typeChecks: Set<number>;
+  readonly clientChecks: Set<number>;
+  readonly longTests: Set<number>;
+  readonly lints: Set<number>;
+};
+
+function assignedRunnerSet(
+  task: DryRunTask,
+  cost: number,
+  runnerCount: number,
+  sets: RunnerSets
+): Set<number> | undefined {
+  if (task.taskId.endsWith('#lint') && runnerCount >= 4) return sets.lints;
+  if (largeTypeCheck(task.taskId)) return sets.typeChecks;
+  if (task.taskId.endsWith('-client-ts#tc')) return sets.clientChecks;
+  if (task.taskId.endsWith('#test') && cost >= 30) return sets.longTests;
+  return undefined;
+}
+
+function balancedRunner(loads: readonly number[], heavyPreflight: boolean) {
+  const sets: RunnerSets = {
+    typeChecks: new Set<number>(),
+    clientChecks: new Set<number>(),
+    longTests: new Set<number>(),
+    lints: new Set<number>(),
+  };
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
-    let assigned: Set<number> | undefined;
-    if (task.taskId.endsWith('#lint') && loads.length >= 4) assigned = lints;
-    else if (largeTypeCheck(task.taskId)) assigned = typeChecks;
-    else if (task.taskId.endsWith('-client-ts#tc')) assigned = clientChecks;
-    else if (task.taskId.endsWith('#test') && cost >= 30) assigned = longTests;
-    const target = chooseRunner(task, assigned);
+    const assigned = assignedRunnerSet(task, cost, loads.length, sets);
+    const deferFirst =
+      heavyPreflight && (loads[0] ?? 0) > Math.max(...loads.slice(1));
+    const target = chooseRunner(task, assigned, deferFirst);
     if (loads.length >= 4 && reservesSuiteSlot(task))
-      reserveRunner(longTests, target, loads.length);
+      reserveRunner(sets.longTests, target, loads.length, deferFirst);
     return target;
   };
+}
+
+function preflightLoad(
+  ordered: readonly DryRunTask[],
+  totalTasks: number,
+  shardTotal: number,
+  priority: (task: DryRunTask) => number
+): number {
+  const totalCost = ordered.reduce(
+    (sum, task) => sum + runnerLoad(task, priority(task)),
+    0
+  );
+  if (totalCost >= 500) return Math.min(440, totalCost * 0.45);
+  return shardTotal >= 4 ? Math.min(32, (2 * totalTasks) / shardTotal) : 0;
 }
 
 function uiOrHarness(taskId: string): boolean {
@@ -220,9 +265,14 @@ export function partitionPrTasks(
     });
   const loads = Array.from({ length: shard.total }, () => 0);
   const buckets: DryRunTask[][] = Array.from({ length: shard.total }, () => []);
-  const preflightWork = Math.min(32, (2 * tasks.length) / shard.total);
-  if (shard.total >= 4) loads[0] = preflightWork;
-  const chooseRunner = balancedRunner(loads);
+  const preflightWork = preflightLoad(
+    ordered,
+    tasks.length,
+    shard.total,
+    priority
+  );
+  loads[0] = preflightWork;
+  const chooseRunner = balancedRunner(loads, preflightWork >= 100);
   for (const task of ordered) {
     const cost = priority(task);
     const target = chooseRunner(task, cost);

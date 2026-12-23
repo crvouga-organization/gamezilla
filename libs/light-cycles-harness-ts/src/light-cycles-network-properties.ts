@@ -1,3 +1,4 @@
+import { simulationRoomResult } from '@libs/game-session-harness-ts/simulation-room-fixture';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import {
@@ -126,6 +127,14 @@ function ridingPastGraceViolations(
   });
 }
 
+function gameIsOver(world: LightCyclesWorld): boolean {
+  const latest = world.tap.latest();
+  return (
+    (latest !== null && sampleOf(latest).state.phase === 'completed') ||
+    simulationRoomResult(world.kit.server.getCommittedState()) !== null
+  );
+}
+
 function stalledWhileAwayViolations(
   world: LightCyclesWorld,
   absence: LightCyclesAbsence,
@@ -134,10 +143,8 @@ function stalledWhileAwayViolations(
 ): string[] {
   const riding =
     end - absence.leftAtMs - stalledMs(world, absence.leftAtMs, end);
-  const latest = world.tap.latest();
-  const over = latest !== null && sampleOf(latest).state.phase === 'completed';
   if (
-    !over &&
+    !gameIsOver(world) &&
     riding >= 300 &&
     newest < absence.tickBefore + ticksIn(riding) - 8
   )

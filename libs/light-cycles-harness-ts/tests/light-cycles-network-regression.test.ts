@@ -95,3 +95,22 @@ test('the five devices converge when the win arrives during reconnection', async
     convergence: [],
   });
 });
+
+test('an arena that ended by its committed result is not counted as stalled while riders were away', async () => {
+  const { observed } = await verifyLightCyclesRecording(
+    lightCyclesRecording(2147483633, [
+      { action: 'dropConnection', args: ['alice'] },
+      { action: 'advanceArena', args: [1217] },
+      { action: 'dropConnection', args: ['bob'] },
+      { action: 'advanceArena', args: [1157] },
+      { action: 'advanceArena', args: [2974] },
+      { action: 'advanceArena', args: [3652] },
+      { action: 'dropConnection', args: ['carol'] },
+      { action: 'advanceArena', args: [2723] },
+      { action: 'advanceArena', args: [2307] },
+      { action: 'advanceArena', args: [1952] },
+      { action: 'advanceArena', args: [2844] },
+    ])
+  );
+  expect(observed).toMatchObject({ round: 4, scores: [0, 0, 0, 3] });
+});

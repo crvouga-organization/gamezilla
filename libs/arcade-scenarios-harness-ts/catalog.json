@@ -797,6 +797,24 @@
       "replays": "117601a882213725",
       "minimumSteps": 2
     },
+    "quad-stall-after-result": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "631b6d49791dc385",
+      "minimumSteps": 11
+    },
+    "quad-stall-after-result-late-spectator": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "e6407a0798242ee3",
+      "minimumSteps": 13
+    },
+    "quad-stall-after-result-replaced-rider": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "98e83fde8f33f13e",
+      "minimumSteps": 16
+    },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",
