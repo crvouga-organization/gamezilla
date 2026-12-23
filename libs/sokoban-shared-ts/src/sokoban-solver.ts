@@ -134,6 +134,7 @@ export function solveSokoban(
 
 const BEST = 0;
 const REMAINING = 1;
+const PUSHES = 2;
 const MAX_EXACT_CRATES = 10;
 
 const CRATES_PLACED = new Int32Array(1 << MAX_EXACT_CRATES).map((_, goals) =>
@@ -235,7 +236,7 @@ function createMoveSearch(board: SokobanBoard): MoveSearch | null {
     grid,
     crates,
     mark: board.worker.y * board.width + board.worker.x,
-    facts: [0, 0],
+    facts: [0, 0, 0],
   });
   const search: MoveSearch = {
     grid,
@@ -257,7 +258,12 @@ function createMoveSearch(board: SokobanBoard): MoveSearch | null {
   return search;
 }
 
-function reachState(search: MoveSearch, move: CrateMove, moves: number): void {
+function reachState(
+  search: MoveSearch,
+  move: CrateMove,
+  moves: number,
+  pushes: number
+): void {
   const { states } = search;
   const known = findCrateState(states, move, move.from);
   if (known !== -1) {
@@ -265,6 +271,7 @@ function reachState(search: MoveSearch, move: CrateMove, moves: number): void {
     if (best <= moves || factOf(states, known, REMAINING) >= UNREACHABLE)
       return;
     setFact(states, known, BEST, moves);
+    setFact(states, known, PUSHES, pushes);
     enqueue(search, known, moves);
     return;
   }
@@ -273,6 +280,7 @@ function reachState(search: MoveSearch, move: CrateMove, moves: number): void {
   const remaining = remainingPushes(search, row);
   setFact(states, row, BEST, moves);
   setFact(states, row, REMAINING, remaining);
+  setFact(states, row, PUSHES, pushes);
   if (remaining < UNREACHABLE) enqueue(search, row, moves);
 }
 
@@ -293,6 +301,7 @@ function pushTarget(
 function expandMoves(search: MoveSearch, parent: number, moves: number): void {
   const { grid, states, walk } = search;
   const { occupied } = states;
+  const pushes = factOf(states, parent, PUSHES) + 1;
   placeCrates(states, parent);
   walkFrom(walk, grid, occupied, markOf(states, parent));
   for (let index = 0; index < states.crateCount; index += 1) {
@@ -305,7 +314,12 @@ function expandMoves(search: MoveSearch, parent: number, moves: number): void {
       occupied[from] = 0;
       occupied[to] = 1;
       if (!freezesCrate(grid, occupied, to))
-        reachState(search, { parent, index, from, to }, moves + steps + 1);
+        reachState(
+          search,
+          { parent, index, from, to },
+          moves + steps + 1,
+          pushes
+        );
       occupied[to] = 0;
       occupied[from] = 1;
     }
@@ -319,10 +333,10 @@ function everyCrateHome(search: MoveSearch, row: number): boolean {
   return true;
 }
 
-export function solveSokobanOptimalMoves(
+export function solveSokobanOptimalMoveSummary(
   board: SokobanBoard,
   options: SokobanMoveSolverOptions
-): number | null {
+): { readonly moves: number; readonly pushes: number } | null {
   if (options.maxExpansions < 1) return null;
   const search = createMoveSearch(board);
   if (search === null) return null;
@@ -334,11 +348,22 @@ export function solveSokobanOptimalMoves(
     const next = dequeue(search, cursor);
     if (next === null) return null;
     if (factOf(search.states, next.row, BEST) < next.moves) continue;
-    if (everyCrateHome(search, next.row)) return next.moves;
+    if (everyCrateHome(search, next.row))
+      return {
+        moves: next.moves,
+        pushes: factOf(search.states, next.row, PUSHES),
+      };
     expanded += 1;
     expandMoves(search, next.row, next.moves);
   }
   return null;
+}
+
+export function solveSokobanOptimalMoves(
+  board: SokobanBoard,
+  options: SokobanMoveSolverOptions
+): number | null {
+  return solveSokobanOptimalMoveSummary(board, options)?.moves ?? null;
 }
 
 function fnv1a(text: string, seed: number): number {

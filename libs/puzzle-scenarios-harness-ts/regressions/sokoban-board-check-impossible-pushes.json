@@ -1,0 +1,27 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "sokoban-board-check-impossible-pushes",
+  "summary": "games/sokoban/solvers breaks sokoban.boards-are-checked-rightly: the builder shows an impossible number of pushes: 7 pushes in 6 moves, at …",
+  "invariant": "sokoban.boards-are-checked-rightly",
+  "issue": 3691,
+  "failedAt": "1e15782ef9d25d7d21dca0bde3be9584218a8e6a",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "aae3b6ea785b8464",
+    "scenario": {
+      "target": "games/sokoban/solvers",
+      "fidelity": "in-process",
+      "seed": 0,
+      "input": [
+        197, 375, 357, 690, 978, 59, 653, 905, 606, 0, 895, 0, 91, 235, 5
+      ],
+      "network": null,
+      "steps": [],
+      "decisions": null
+    }
+  }
+}

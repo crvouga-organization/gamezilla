@@ -360,12 +360,18 @@ async function finishQuery(
   const truncated = enforceQueryLimit(deps, def, tables, limit);
   const limited = applyHardLimit(tables, limit);
   const hash = hashQueryTables(limited);
+  const cacheable = !truncated || def.limitIsDefault !== true;
   if (shared !== null) {
     const seq = await shared.seq;
     if (seq !== null) {
       shared.cache.setTopicSeq?.(shared.topicKey, seq);
-      if (!truncated && shared.storeSeq !== null && seq === shared.storeSeq) {
-        shared.cache.set(shared.key, { seq, hash, tables: limited });
+      if (cacheable && shared.storeSeq !== null && seq === shared.storeSeq) {
+        shared.cache.set(shared.key, {
+          seq,
+          hash,
+          tables: limited,
+          ...(truncated ? { truncated: true } : {}),
+        });
       }
     }
   }
@@ -452,6 +458,9 @@ async function runGatedDefinedQuery(
   const checkpoint = deps.nextCheckpoint();
   if (shared !== null && shared.hit !== null) {
     await speculative;
+    if (shared.hit.truncated === true) {
+      deps.onTruncated?.({ queryName: def.name, limit });
+    }
     return responseFromCached(shared.hit, input.lastHash, checkpoint);
   }
   const prepared: PreparedQuery = {

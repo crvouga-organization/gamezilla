@@ -3,6 +3,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
 import { COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
@@ -129,7 +130,7 @@ test('changed request fields replay on the same server without joining the rando
   expect(executionDigest(replay)).toBe(executionDigest(original));
 });
 
-test('nested NUL characters and keys are rejected as invalid arguments, while escaped text stays valid', () => {
+test('nested NUL characters, lone surrogates, and keys are rejected as invalid arguments, while escaped text and valid surrogate pairs stay valid', () => {
   const upload = commandNamed('uploadCatalogueSource');
   const validArgs = {
     key: 'lichess',
@@ -145,7 +146,19 @@ test('nested NUL characters and keys are rejected as invalid arguments, while es
   expect(upload.isValid({ ...validArgs, filename: 'puzzles\\u0000.csv' })).toBe(
     true
   );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\\ud83d.csv' })).toBe(
+    true
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles😀.csv' })).toBe(
+    true
+  );
   expect(upload.isValid({ ...validArgs, filename: 'puzzles\0.csv' })).toBe(
+    false
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\ud83d.csv' })).toBe(
+    false
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\ude00.csv' })).toBe(
     false
   );
   expect(
@@ -154,5 +167,64 @@ test('nested NUL characters and keys are rejected as invalid arguments, while es
       file: { ...validArgs.file, contentType: 'text/\0csv' },
     })
   ).toBe(false);
+  expect(
+    upload.isValid({
+      ...validArgs,
+      file: { ...validArgs.file, contentType: 'text/\ud83dcsv' },
+    })
+  ).toBe(false);
   expect(upload.isValid({ ...validArgs, 'extra\0key': 'ignored' })).toBe(false);
+  expect(upload.isValid({ ...validArgs, 'extra\ud83dkey': 'ignored' })).toBe(
+    false
+  );
+});
+
+const LONE_SURROGATE_TEXT: JsonValue = { '#text': 10 };
+
+function withLoneSurrogates(recipe: JsonValue): JsonValue {
+  const rewritten: unknown = JSON.parse(
+    JSON.stringify(recipe),
+    (_key, value: unknown) => {
+      if (typeof value === 'string') return `${value}\ud83d`;
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
+        const keys = Object.keys(value);
+        if (
+          keys.length === 1 &&
+          (keys[0] === '#text' || keys[0] === '#long' || keys[0] === '#name')
+        )
+          return LONE_SURROGATE_TEXT;
+      }
+      return value;
+    }
+  );
+  return assertJsonValue(rewritten);
+}
+
+test('a text with a lone UTF-16 surrogate is refused before acceptance and never crashes or stalls background work', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const failing: string[] = [];
+  for (const name of NAMES) {
+    const rng = createRng(`surrogate ${name}`);
+    const able = await script.read(({ point }) =>
+      point.devices.filter((one) => hasRight(one, name))
+    );
+    const device = oneOf(rng, able);
+    const recipe = withLoneSurrogates(recipeFor(commandNamed(name), rng));
+    await script.apply(
+      COMMAND_STEPS.modifiedClientSends,
+      device.name,
+      name,
+      recipe
+    );
+    const { answer } = await script.read(latest);
+    if (answer.status >= 500) failing.push(name);
+  }
+  const finished = await script.finish();
+  expect(failing).toEqual([]);
+  expect(finished.failure).toBeNull();
 });

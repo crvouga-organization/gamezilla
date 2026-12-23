@@ -1,6 +1,64 @@
 // @io-wall-ok network timers
-import { type CommitRelation, parseRelation } from './promotion.ts';
+import { type CommitRelation, parseRelation, retryRead } from './promotion.ts';
+import {
+  PROMOTION_SMOKE_POLICY,
+  ROLLBACK_BUDGET_SECONDS,
+  ROLLBACK_READ_TIMEOUT_MS,
+  smokeWorstCaseSeconds,
+} from './release-health.ts';
 import { fieldOf } from './wire-shape.ts';
+
+export function postSwitchReserveMs(): number {
+  return (
+    1000 *
+    (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS)
+  );
+}
+
+type RetriablePorts = {
+  readonly call: (
+    method: 'GET' | 'POST' | 'PUT',
+    path: string,
+    body?: unknown
+  ) => Promise<unknown>;
+  readonly relation?: (
+    liveCommit: string,
+    candidate: string
+  ) => Promise<CommitRelation>;
+  readonly sleep: (ms: number) => Promise<void>;
+  readonly remainingMs?: () => number;
+};
+
+export function withReadRetries<T extends RetriablePorts>(
+  ports: T,
+  reserveMs?: number
+): T {
+  const budget =
+    reserveMs === undefined
+      ? undefined
+      : {
+          remainingMs: ports.remainingMs,
+          reserveMs: ROLLBACK_READ_TIMEOUT_MS + reserveMs,
+        };
+  const { relation } = ports;
+  return {
+    ...ports,
+    call: (method, path, body) =>
+      method === 'GET'
+        ? retryRead(() => ports.call(method, path, body), ports.sleep, budget)
+        : ports.call(method, path, body),
+    ...(relation
+      ? {
+          relation: (liveCommit: string, candidate: string) =>
+            retryRead(
+              () => relation(liveCommit, candidate),
+              ports.sleep,
+              budget
+            ),
+        }
+      : {}),
+  };
+}
 
 export function requireReleaseWorkflow(
   environment: Readonly<Record<string, string | undefined>>
