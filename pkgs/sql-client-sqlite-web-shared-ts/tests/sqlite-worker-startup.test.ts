@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/protocol';
 import { attachInitializingSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-startup';
+import { SQLITE_WORKER_API_CONFIG } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
 
 // regression: sqlite-worker-initialization-rejection-hides-cause
 test('an early open receives the WASM initialization error instead of timing out', async () => {
@@ -33,4 +34,10 @@ test('an early open receives the WASM initialization error instead of timing out
       }),
     },
   ]);
+});
+
+test('worker bootstrap config disables unused OPFS proxy VFSes even without URL flags', () => {
+  expect(SQLITE_WORKER_API_CONFIG.disable.vfs.opfs).toBe(true);
+  expect(SQLITE_WORKER_API_CONFIG.disable.vfs['opfs-wl']).toBe(true);
+  expect('opfs-sahpool' in SQLITE_WORKER_API_CONFIG.disable.vfs).toBe(false);
 });

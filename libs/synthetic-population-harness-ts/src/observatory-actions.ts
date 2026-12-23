@@ -1,4 +1,4 @@
-import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { runScopedCreateId } from '@libs/harness-ts/run-scope';
 import {
@@ -62,7 +62,18 @@ export const changeDesiredSyntheticPopulation = scenarioAction({
     await present(s.actors.get(actor), 's.actors.get(actor)').openLink(
       SYNTHETIC_POPULATION_SETTINGS_PATH
     );
-    if (await ui.get('synthetic-population-config-denied').isVisible()) return;
+    const shown = await pollUntil(
+      s,
+      async () => {
+        if (await ui.get('synthetic-population-config-denied').isVisible())
+          return 'denied';
+        if (await ui.get('synthetic-population-desired-input').isVisible())
+          return 'form';
+        return null;
+      },
+      { maxMs: 10_000, description: 'synthetic population settings' }
+    );
+    if (shown === 'denied') return;
     await ui.get('synthetic-population-desired-input').clear();
     await ui.get('synthetic-population-desired-input').input(String(desired));
     await ui.get('synthetic-population-save').tap();

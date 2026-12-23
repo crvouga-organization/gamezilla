@@ -89,7 +89,7 @@ function assertMacrosCompile(): void {
   if (broken.length === 0) return;
   console.error(
     `[ci:i18n] Lingui macros compile only in .tsx modules and throw in the ` +
-      `browser anywhere else. Rename to .tsx: ${broken.join(', ')}`
+      `browser anywhere else. Use a .tsx file extension: ${broken.join(', ')}`
   );
   process.exit(1);
 }
