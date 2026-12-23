@@ -5,21 +5,6 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from './game-facts.module.css';
 
-/**
- * `GameFacts` + `GameFact` -- a game's settings as one quiet line of words
- * (`Unrated · Untimed`, `Rated · 5+0`): plain secondary text with a dot
- * between facts, never a filled pill, so nothing about it looks pressable.
- * The same line sits beside a game's title and above a search's command,
- * so a setting reads the same wherever it is said.
- *
- * @example
- * ```tsx
- * <GameFacts>
- *   <GameFact label="Unrated" />
- *   <GameFact label="Untimed" />
- * </GameFacts>
- * ```
- */
 function GameFacts(props: {
   children: JSX.Element;
   testId?: string | undefined;
@@ -36,7 +21,6 @@ function GameFacts(props: {
   );
 }
 
-/** One fact in a `GameFacts` line. */
 function GameFact(props: {
   label: JSX.Element;
   wrap?: boolean;
@@ -87,7 +71,8 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
  * A table game's terms under its title (`Unrated · Untimed`). `opponent`
  * names who the viewer plays when no seat on the stage says it (a bot and
  * its level: `Against Bot (hard)`), so who is across the table is never
- * left out.
+ * left out. The terms are plain secondary text with a dot between them, never
+ * a filled pill, so nothing about them looks pressable.
  */
 export function SessionTerms(props: {
   readonly status: Terms | null;
