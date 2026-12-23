@@ -197,10 +197,27 @@ function matchesTransientMessage(message: string): boolean {
   return false;
 }
 
-export function isTransientPingError(error: unknown): boolean {
+const MAX_TRANSIENT_ERROR_NODES = 16;
+
+function isSingleTransientPingError(error: unknown): boolean {
   if (!(error instanceof Error)) return true;
   if (TRANSIENT_ERROR_CODES.has(readErrorCode(error))) return true;
   const msg = error.message.toLowerCase();
   if (isPermanentConfigError(msg)) return false;
   return matchesTransientMessage(msg);
+}
+
+export function isTransientPingError(error: unknown): boolean {
+  const stack: unknown[] = [error];
+  for (let seen = 0; seen < MAX_TRANSIENT_ERROR_NODES; seen++) {
+    if (stack.length === 0) return true;
+    const current = stack.pop();
+    if (current instanceof AggregateError) {
+      if (current.errors.length === 0) return false;
+      for (const entry of current.errors) stack.push(entry);
+      continue;
+    }
+    if (!isSingleTransientPingError(current)) return false;
+  }
+  return stack.length === 0;
 }
