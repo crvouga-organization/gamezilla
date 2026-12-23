@@ -155,6 +155,7 @@ export function multiplayerGameFromRoom(game: MatchRoomGame): MultiplayerGame {
     turn_due_ms: nullIfAbsent(game.turn_due_ms),
     turn_due_revision: nullIfAbsent(game.turn_due_revision),
     stand_ins: nullIfAbsent(game.stand_ins),
+    seat_changes: nullIfAbsent(game.seat_changes),
     stakes: nullIfAbsent(game.stakes),
   };
 }
