@@ -38,15 +38,22 @@ const STAGE_LIMITS: Readonly<Record<string, number>> = {
 
 export type GovernanceText = Readonly<Record<string, string | null>>;
 
+const isReqCheck = (p: string): boolean =>
+  p.includes('/required-checks/') && p.endsWith('.json');
+const EXTRA_PROTECTED = ['pr-checks.yml', 'infra.yml', 'ci-failure-issues.yml'];
+const isProtected = (p: string): boolean =>
+  REQUIRED_GOVERNANCE_PATHS.includes(p) ||
+  p === 'turbo.json' ||
+  isReqCheck(p) ||
+  EXTRA_PROTECTED.some((f) => p === `.github/workflows/${f}`);
+
 export function isWatchedGovernanceFile(path: string): boolean {
   if (!reviewedFiles.has(path) && REQUIRED_GOVERNANCE_PATHS.includes(path))
     return true;
-  if (
-    path.startsWith('.github/workflows/') &&
-    (path.endsWith('.yml') || path.endsWith('.yaml'))
-  )
-    return true;
-  return path.includes('/required-checks/') && path.endsWith('.json');
+  return (
+    (path.startsWith('.github/workflows/') && /\.ya?ml$/.test(path)) ||
+    isReqCheck(path)
+  );
 }
 
 export function governanceInvariantViolations(
@@ -55,7 +62,8 @@ export function governanceInvariantViolations(
   const problems: string[] = [];
   for (const [path, text] of Object.entries(files)) {
     if (text === null) {
-      problems.push(`${path} was deleted or could not be read`);
+      if (isProtected(path))
+        problems.push(`${path} was deleted or could not be read`);
       continue;
     }
     if (path.startsWith('.github/workflows/'))

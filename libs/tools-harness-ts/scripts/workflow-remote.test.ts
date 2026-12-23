@@ -174,12 +174,12 @@ test('release indexes stay off the promotion path and leave cancellations to the
       jsonString(step['run'])?.includes('ci-watchdog-cli')
     )
   ).toBe(false);
-  const watchdog = readYamlFixture(join(WORKFLOWS, 'ci-watchdog.yml'));
-  expect(valueAt(watchdog, 'on', 'schedule')).toEqual([
-    { cron: '*/5 * * * *' },
+  const monitors = readYamlFixture(join(WORKFLOWS, 'monitors.yml'));
+  expect(valueAt(monitors, 'on', 'schedule')).toEqual([
+    { cron: '*/15 * * * *' },
   ]);
   expect(
-    valueAt(watchdog, 'jobs', 'ci-watchdog', 'permissions', 'actions')
+    valueAt(monitors, 'jobs', 'monitors-ci-reconcile', 'permissions', 'actions')
   ).toBe('write');
 });
 

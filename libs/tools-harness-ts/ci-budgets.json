@@ -167,19 +167,16 @@
         }
       ]
     },
-    "slo_watch": {
+    "monitors": {
       "targetSeconds": {
         "min": 15,
-        "max": 120
+        "max": 300
       },
-      "ceilingSeconds": 300,
+      "ceilingSeconds": 1500,
       "cancelOnBreach": true,
       "workflows": [
         {
-          "file": "slo-watch.yml"
-        },
-        {
-          "file": "planetscale-insights.yml"
+          "file": "monitors.yml"
         }
       ]
     },
@@ -209,19 +206,6 @@
         }
       ]
     },
-    "exploratory_testing_health": {
-      "targetSeconds": {
-        "min": 20,
-        "max": 180
-      },
-      "ceilingSeconds": 900,
-      "cancelOnBreach": true,
-      "workflows": [
-        {
-          "file": "exploratory-testing-health.yml"
-        }
-      ]
-    },
     "browser_contracts": {
       "targetSeconds": {
         "min": 60,
@@ -248,12 +232,6 @@
         },
         {
           "file": "pr-checks.yml"
-        },
-        {
-          "file": "ci-watchdog.yml"
-        },
-        {
-          "file": "security-alerts.yml"
         },
         {
           "file": "factory-scope.yml"
@@ -329,9 +307,6 @@
       "workflows": [
         {
           "file": "populate.yml"
-        },
-        {
-          "file": "typecheck-cache.yml"
         }
       ]
     },

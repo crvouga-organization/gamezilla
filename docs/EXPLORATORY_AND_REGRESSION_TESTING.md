@@ -97,7 +97,7 @@ What a fidelity cannot do is part of the target (`gaps`): commands it cannot per
 |---|---|---|
 | `exploratory-testing.yml` | Each run starts the next one; twice an hour a schedule picks up a broken chain | plan → explore on 8 runners → compare with a real stack once a day → merge → file findings → continue |
 | `regression-testing.yml` | Push to `main`, hourly | Replays every case and every open finding on `main`, then marks findings fixed or returned |
-| `exploratory-testing-health.yml` | Twice an hour | Checks the limits below from outside and restarts a stopped chain |
+| `monitors.yml` (`exploratory-health`) | Every 2 hours | Checks the limits below from outside and restarts a stopped chain |
 
 - **Seeds**: every generation draws a campaign seed; a shard and a lane derive their own from it, so no two do the same work. `seed` in a manual run repeats a generation.
 - **Effort** goes where it pays: to targets that changed, that found something new lately or that waited longest. Strategies are random, scheduled (few preemptions first), fault-heavy, corpus mutation and boundary values.

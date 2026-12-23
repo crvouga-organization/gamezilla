@@ -14,7 +14,7 @@ const CREATORS: readonly { file: string; label: string }[] = [
     label: 'ci-failure',
   },
   {
-    file: 'libs/tools-harness-ts/scripts/ci-run-sweep.ts',
+    file: 'libs/tools-harness-ts/scripts/ci-run-sweep-report.ts',
     label: 'ci-failure',
   },
   { file: '.github/workflows/ci-failure-issues.yml', label: 'ci-failure' },
