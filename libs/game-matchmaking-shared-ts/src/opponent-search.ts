@@ -263,7 +263,11 @@ export async function beginOpponentSearch(
   const control =
     candidateControl ??
     requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env));
-  await reconcileLiveGames(ctx, input.requestId, await gates.ongoing);
+  const reconciled = await reconcileLiveGames(
+    ctx,
+    input.requestId,
+    await gates.ongoing
+  );
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   const now = () => serverNow().getTime();
@@ -271,7 +275,7 @@ export async function beginOpponentSearch(
     input,
     control,
     now,
-    prefetchedRating: gates.rating,
+    prefetchedRating: reconciled ? undefined : gates.rating,
   });
   const startedAtMs = now();
   await Promise.all([

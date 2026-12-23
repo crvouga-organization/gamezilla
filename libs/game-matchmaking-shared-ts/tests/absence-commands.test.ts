@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
+import {
+  OPPONENT_POOL_KEY,
+  OPPONENT_RATING_KEY,
+  OPPONENT_TIME_CONTROL_KEY,
+} from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
@@ -381,4 +386,81 @@ test('people who left lose to everyone who stayed and settle nothing between the
   expect(pairScore(shared, 'black', 'red')).toBe(1);
   expect(pairScore(shared, 'red', 'blue')).toBe(0);
   expect(pairScore(shared, 'white', 'red')).toBe(0);
+});
+
+async function seedWaitingSearch(
+  timeControl: string,
+  rating: number
+): Promise<void> {
+  const data = JSON.stringify({
+    [OPPONENT_POOL_KEY]: timeControl,
+    [OPPONENT_RATING_KEY]: rating,
+    [OPPONENT_TIME_CONTROL_KEY]: timeControl,
+  });
+  await db().run(
+    sql`UPDATE matchmaking_owners SET current_id = ${'search-1'}, available = ${true} WHERE id = ${ME}`
+  );
+  await db().run(sql`INSERT INTO matchmaking_waiting
+    (id, owner_id, data, formulas, joined_at, primary_rating, primary_bucket)
+    VALUES (${'search-1'}, ${ME}, ${data}, ${'[]'}, ${START_MS + 5_500}, ${rating}, ${Math.floor(rating / 50)})`);
+}
+
+async function finishTableForRemainingPlayers(): Promise<void> {
+  const repo = new MultiplayerGameRepository(db());
+  const before = await saved();
+  await repo.save(
+    before,
+    {
+      ...before,
+      revision: before.revision + 1,
+      turn: '',
+      outcome: 'black',
+      reason: 'finished',
+    },
+    START_MS + 10_000,
+    { server: true }
+  );
+}
+
+test('finishing a rated game updates an active waiting search of a prior stand-in in the same rating pool', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await seedWaitingSearch('four-seat-reference/play', 1500);
+  await finishTableForRemainingPlayers();
+
+  const [ratingRow] = await db().query(sql<{ rating: number }>`
+    SELECT rating FROM chess_multiplayer_ratings WHERE owner_id = ${ME}`);
+  const [waitingRow] = await db().query(
+    sql<{
+      data: string;
+      primary_rating: number;
+      primary_bucket: number;
+    }>`SELECT data, primary_rating, primary_bucket FROM matchmaking_waiting WHERE id = ${'search-1'}`
+  );
+  expect(ratingRow?.rating).toBeLessThan(1500);
+  expect(waitingRow?.primary_rating).toBe(ratingRow?.rating);
+  expect(waitingRow?.primary_bucket).toBe(
+    Math.floor((ratingRow?.rating ?? 0) / 50)
+  );
+  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(
+    ratingRow?.rating
+  );
+});
+
+test('finishing a rated game leaves a prior stand-in waiting search in another rating pool unchanged', async () => {
+  await startTable();
+  await roundPlayed();
+  await resignMultiplayerMutation.run(at(START_MS + 5_000), asked('resign'));
+  await seedWaitingSearch('counting/5+0', 1500);
+  await finishTableForRemainingPlayers();
+
+  const [waitingRow] = await db().query(
+    sql<{
+      data: string;
+      primary_rating: number;
+    }>`SELECT data, primary_rating FROM matchmaking_waiting WHERE id = ${'search-1'}`
+  );
+  expect(waitingRow?.primary_rating).toBe(1500);
+  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(1500);
 });

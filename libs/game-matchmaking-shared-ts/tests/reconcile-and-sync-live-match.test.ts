@@ -115,7 +115,9 @@ test('reconcileLiveGames skips when rooms are absent, empty, or mismatched', asy
         turnGames: GAMES,
       },
     };
-    await reconcileLiveGames(withoutRooms, 'req-no-rooms', ongoing);
+    expect(
+      await reconcileLiveGames(withoutRooms, 'req-no-rooms', ongoing)
+    ).toBe(false);
 
     let sendCalls = 0;
     const countSend = () => {
@@ -132,21 +134,23 @@ test('reconcileLiveGames skips when rooms are absent, empty, or mismatched', asy
       'req-empty',
       ongoing
     );
-    await reconcileLiveGames(
-      {
-        tx: db,
-        env: {
-          ...withoutRooms.env,
-          rooms: roomServiceFor(
-            () => ({ [MATCH_GAME_KEY]: { ...storedGame, id: 'other-game' } }),
-            undefined,
-            countSend
-          ),
+    expect(
+      await reconcileLiveGames(
+        {
+          tx: db,
+          env: {
+            ...withoutRooms.env,
+            rooms: roomServiceFor(
+              () => ({ [MATCH_GAME_KEY]: { ...storedGame, id: 'other-game' } }),
+              undefined,
+              countSend
+            ),
+          },
         },
-      },
-      'req-mismatch',
-      ongoing
-    );
+        'req-mismatch',
+        ongoing
+      )
+    ).toBe(false);
     expect(sendCalls).toBe(0);
   } finally {
     await db.disconnect();
@@ -167,25 +171,27 @@ test('reconcileLiveGames syncs when the live room is ahead of SQL', async () => 
       turn: 'bob',
     };
     let sendCalls = 0;
-    await reconcileLiveGames(
-      {
-        tx: db,
-        env: {
-          ...baseEnv,
-          serverNow: () => new Date(CASE_NOW_MS),
-          turnGames: GAMES,
-          rooms: roomServiceFor(
-            () => ({ [MATCH_GAME_KEY]: aheadGame }),
-            () => ({ [MATCH_GAME_KEY]: aheadGame }),
-            () => {
-              sendCalls += 1;
-            }
-          ),
+    expect(
+      await reconcileLiveGames(
+        {
+          tx: db,
+          env: {
+            ...baseEnv,
+            serverNow: () => new Date(CASE_NOW_MS),
+            turnGames: GAMES,
+            rooms: roomServiceFor(
+              () => ({ [MATCH_GAME_KEY]: aheadGame }),
+              () => ({ [MATCH_GAME_KEY]: aheadGame }),
+              () => {
+                sendCalls += 1;
+              }
+            ),
+          },
         },
-      },
-      'req-ahead',
-      ongoing
-    );
+        'req-ahead',
+        ongoing
+      )
+    ).toBe(true);
     expect(sendCalls).toBe(2);
     const saved = await new MultiplayerGameRepository(db).byId('live-game-1');
     expect(saved?.revision).toBe(2);
