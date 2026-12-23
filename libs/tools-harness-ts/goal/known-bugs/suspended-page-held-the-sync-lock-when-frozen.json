@@ -1,0 +1,4 @@
+{
+  "summary": "A hidden page that took over the upload duty asked for the sync lock and could freeze before it ran. The lock then stayed with the frozen page and no running tab got the duty. A hidden page now only looks whether the lock is free.",
+  "regressionTest": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts"
+}
