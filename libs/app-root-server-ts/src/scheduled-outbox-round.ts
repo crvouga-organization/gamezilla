@@ -101,6 +101,7 @@ async function pruneExpiredHistory(
   if (Math.floor(nowMs / MINUTE_MS) % PRUNE_EVERY_MINUTES !== 0) return;
   const reconciledMs = round.reconcileSinceMs;
   try {
+    await retirePlayerReports(db, nowMs);
     await pruneInBatches(
       (limit) => pruneSettledOutbox(db, { nowMs, reconciledMs, limit }),
       round.shouldYield
@@ -186,7 +187,6 @@ export async function runScheduledOutboxRound(
         registry,
       });
       await sweepQuietLiveSessions(args.db, args.clock.now());
-      await retirePlayerReports(args.db, args.clock.now());
       const deliver = createPrioritizedDelivery({
         base: args,
         registry,

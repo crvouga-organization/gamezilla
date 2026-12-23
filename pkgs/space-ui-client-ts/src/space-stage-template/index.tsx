@@ -35,6 +35,7 @@ export function SpaceStageTemplate(
       onMinimize={props.onMinimize}
       onLeave={props.onLeave}
       onStop={props.onStop}
+      endActionPending={props.endActionPending}
       notice={props.notice}
       testIds={props.testIds}
       stage={props.stage}

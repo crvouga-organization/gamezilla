@@ -120,6 +120,7 @@ export function SpaceVisit(props: Room & { children: JSX.Element }) {
             onMinimize={props.visit.onMinimize}
             onLeave={props.visit.onLeave}
             onStop={props.visit.onStop}
+            endActionPending={props.visit.endActionPending}
             notice={props.notice}
             testIds={props.visit.testIds}
             nameAs={active()?.nameAs ?? 'context'}
@@ -296,6 +297,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       onMinimize={props.visit.onMinimize}
       onLeave={props.visit.onLeave}
       onStop={props.visit.onStop}
+      endActionPending={props.visit.endActionPending}
       onPersonAction={props.visit.onPersonAction}
       personCapabilities={props.visit.personCapabilities}
       notice={props.notice}

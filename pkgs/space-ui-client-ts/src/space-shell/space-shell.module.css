@@ -179,6 +179,11 @@
 .shell[data-layout="compact"] .toolsDivider {
   margin-inline: var(--ui-space-none);
 }
+.endActionReserve {
+  flex: none;
+  inline-size: calc(var(--ui-space-hairline) + var(--ui-control-size-md));
+  block-size: var(--ui-control-size-md);
+}
 .statusPlace {
   display: contents;
 }
