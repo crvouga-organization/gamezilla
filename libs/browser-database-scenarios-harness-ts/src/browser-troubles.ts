@@ -1,8 +1,8 @@
+import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
+import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { DATABASE } from './browser-page';
-import type { BrowserThread } from './browser-thread';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFiles } from './kept-rows';
-import { killTab } from './tabs';
 import { beginLoss, endLoss } from './work-ledger';
 
 const HEADER_BYTES = 100;
@@ -11,10 +11,8 @@ const NONSENSE = 0x5a;
 export function databaseWorkersInUse({
   browser,
 }: World): readonly BrowserThread[] {
-  const { databaseWorkers, files } = browser;
-  return [...databaseWorkers.keys()].filter(
-    (thread) => files.heldBy(thread) > 0
-  );
+  const { workers, files } = browser;
+  return [...workers.keys()].filter((thread) => files.heldBy(thread) > 0);
 }
 
 export function canDamageFile({ browser }: World): boolean {

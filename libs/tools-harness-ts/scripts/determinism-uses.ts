@@ -17,6 +17,8 @@ import {
   dateUse,
   dynamicCodeUse,
   intlUse,
+  lifecycleListenerUse,
+  lifecyclePropertyUse,
   localeMethodUse,
 } from './determinism-value-uses';
 
@@ -53,6 +55,8 @@ function visitCall(
   if (ts.isCallExpression(node)) {
     const method = localeMethodUse(node);
     if (method !== undefined) collector.add(node, 'locale', method);
+    const listened = lifecycleListenerUse(node);
+    if (listened !== undefined) collector.add(node, 'lifecycle', listened);
   }
 }
 
@@ -222,6 +226,8 @@ function visitNode(node: ts.Node, collector: Collector): ts.Node[] {
   if (ts.isImportDeclaration(node)) visitImport(node, collector);
   if (ts.isCallExpression(node) || ts.isNewExpression(node))
     visitCall(node, collector);
+  const lifecycle = lifecyclePropertyUse(node);
+  if (lifecycle !== undefined) collector.add(node, 'lifecycle', lifecycle);
   const reference = referenceOf(node);
   if (reference !== undefined && classifyReference(reference, collector))
     return [];

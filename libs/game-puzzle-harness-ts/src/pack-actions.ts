@@ -17,14 +17,17 @@ import {
 } from './pack-fixtures';
 
 export const createPackDraft = defineAction({
+  pool: false,
   name: 'createPackDraft',
   act: createPackFor,
 });
 export const arrangePackDraft = defineAction({
+  pool: false,
   name: 'arrangePackDraft',
   act: arrangePackFor,
 });
 export const arrangePackPuzzle = defineAction({
+  pool: false,
   name: 'arrangePackPuzzle',
   act: arrangePublishedPuzzle,
 });
@@ -55,12 +58,8 @@ export async function editPackFor(
   }
 }
 
-const editPackDraft = defineAction({
-  name: 'editPackDraft',
-  act: editPackFor,
-});
-
 export const createPuzzleInPack = defineAction({
+  pool: false,
   name: 'createPuzzleInPack',
   act: async (s: ContentHarness, title: string) => {
     await selectPackEditor(s, 'alice:phone');
@@ -96,6 +95,7 @@ export const createPuzzleInPack = defineAction({
 });
 
 export const publishPackDraft = defineAction({
+  pool: false,
   name: 'publishPackDraft',
   act: async (s: ContentHarness) => {
     await selectPackEditor(s, 'alice:phone');
@@ -107,7 +107,6 @@ export const PACK_ACTIONS = [
   createPackDraft,
   arrangePackDraft,
   arrangePackPuzzle,
-  editPackDraft,
   createPuzzleInPack,
   publishPackDraft,
 ] as const;

@@ -1,8 +1,11 @@
 import type { PuzzleContentClient } from '@libs/game-puzzle-client-ts/puzzle-content-client';
 import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
 import type { ContentBody } from '@libs/game-puzzle-shared-ts/content-types';
+import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
 import {
@@ -16,26 +19,26 @@ import type {
   PuzzleContent,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { ATTEMPT_ACTIONS } from './attempt-actions';
+import { observeAttemptAdoption } from './attempt-adoption-actions';
 import { ATTEMPT_FIXTURES } from './attempt-fixtures';
-import { ATTEMPT_LIFECYCLE_ACTIONS } from './attempt-lifecycle-actions';
 import {
   loadEarlierAttemptsThroughScreen,
   seedEqualTimeAttempts,
 } from './attempt-page-actions';
+import { playTwoMovesAtOnce } from './attempt-queue-actions';
 import { ATTEMPT_REOPEN_ACTIONS } from './attempt-reopen-actions';
 import { playTwoStepsThroughScreen } from './attempt-screen-actions';
-import { AUTHORING_LIFECYCLE_ACTIONS } from './authoring-lifecycle-actions';
-import { BUILDER_ACTIONS, type BuilderSession } from './builder-session';
+import type { BuilderSession } from './builder-session';
 import { CONTENT_ACTIONS } from './content-actions';
 import { countingContentClient } from './content-example-client';
 import { contentActorId } from './content-identity';
+import { PRIVATE_CONTENT } from './content-invariants';
 import { PUBLICATION_ACTIONS } from './content-publication-actions';
 import { createContentThroughScreen } from './content-screen-actions';
 import { DAILY_PUZZLE_ACTIONS } from './daily-puzzle-actions';
 import { DRAFT_CHOICE_ACTIONS } from './draft-choice-actions';
 import { DRAFT_HISTORY_ACTIONS } from './draft-history-actions';
 import { EDITION_RULES_ACTIONS } from './edition-rules-actions';
-import { EDITION_RULES_LIFECYCLE_ACTIONS } from './edition-rules-lifecycle';
 import { createContentExampleApp } from './example-app';
 import { exampleContentBootstrapQuery } from './example-app-query';
 import {
@@ -47,19 +50,17 @@ import { NAMED_PACK_ACTIONS } from './named-pack-actions';
 import { OFFLINE_ACTIONS } from './offline-actions';
 import { OFFLINE_FIXTURES } from './offline-fixtures';
 import { PACK_ACTIONS } from './pack-actions';
-import { PACK_AUTHORING_LIFECYCLE_ACTIONS } from './pack-authoring-lifecycle-actions';
 import { PACK_PLAY_ACTIONS } from './pack-play-actions';
-import { PACK_PUBLICATION_LIFECYCLE_ACTIONS } from './pack-publication-lifecycle-actions';
-import { previewDuringPackReorder } from './pack-workspace-actions';
-import { PROGRESSION_LIFECYCLE_ACTIONS } from './progression-lifecycle-actions';
-import { PUBLICATION_LIFECYCLE_ACTIONS } from './publication-lifecycle-actions';
+import {
+  previewDuringPackReorder,
+  reorderWhileAddingPuzzle,
+} from './pack-workspace-actions';
 import { PUBLICATION_RECOVERY_ACTIONS } from './publication-recovery-actions';
 import {
   publishThroughScreen,
   validateThroughScreen,
 } from './publication-screen-actions';
 import { RETAINED_CONTENT_ACTIONS } from './retained-content-actions';
-import { STALE_EDITOR_ACTIONS } from './stale-editor-actions';
 import { startPublishedThroughScreen } from './start-screen-actions';
 
 export type ContentEditor = {
@@ -92,6 +93,7 @@ const COUNTING_GAME: ContentHarnessGame = {
 
 export type ContentHarness = SyncHarness & {
   readonly game: ContentHarnessGame;
+  readonly screens: Set<() => void>;
   readonly rules: ExampleRules;
   readonly content: PuzzleContent;
   readonly documents: Map<string, string>;
@@ -113,25 +115,80 @@ export type ContentHarness = SyncHarness & {
     string,
     { readonly documentId: string; readonly draftId: string }
   >;
-  readonly lifecycleDrafts: string[];
-  readonly lifecyclePuzzles: string[];
-  readonly lifecycleAttempts: string[];
 };
 
-export const contentSystem = defineSystem<
-  ContentHarness,
-  { initialContent: boolean }
->({
-  name: 'puzzle-content',
-  args: { initialContent: true },
-  actions: [
+export function contentDefinition(
+  game: ContentHarnessGame,
+  actions: readonly CatalogAction<ContentHarness>[],
+  {
+    name,
+    ...details
+  }: { readonly name: string } & Pick<
+    SystemDefinition<ContentHarness>,
+    'id' | 'title' | 'sources' | 'simulation'
+  >
+): SystemDefinition<ContentHarness> {
+  return {
+    ...details,
+    domain: 'persistence',
+    mechanisms: ['invariant', 'fault-injection'],
+    system: defineSystem<ContentHarness, { initialContent: boolean }>({
+      name,
+      args: { initialContent: true },
+      actions: [...actions, ...OFFLINE_ACTIONS],
+      runtimes: [
+        defineRuntime({
+          name: 'virtual',
+          default: true,
+          create: () => syncVirtual(),
+        }),
+      ],
+      create: (session, args) => createContentWorld(session, args, game),
+    }),
+    faults: {
+      contentDeviceOffline: {
+        fault: 'disconnect',
+        level: 'ordinary',
+        boundary: 'device to sync server',
+        contract:
+          'A device can lose connectivity while keeping local drafts and positions.',
+      },
+      reopenContentDevice: {
+        fault: 'process-restart',
+        level: 'ordinary',
+        boundary: 'app on one device',
+        contract:
+          'The app can restart with its saved database and no in-memory editor.',
+      },
+    },
+    invariants: [PRIVATE_CONTENT],
+    observe: (s) => ({
+      notices: Object.fromEntries(s.notices),
+      drafts: s.editors.size,
+      attempts: s.playSelections.size,
+      packs: s.selectedPacks.size,
+      offline: s.offline.size,
+      rejected: [...s.lastResult.values()].filter((result) => !result.ok)
+        .length,
+      rules: s.rules.version,
+    }),
+    maxSteps: 8,
+  };
+}
+
+export const CONTENT = contentDefinition(
+  COUNTING_GAME,
+  [
     createContentThroughScreen,
     previewDuringPackReorder,
+    reorderWhileAddingPuzzle,
     playTwoStepsThroughScreen,
     publishThroughScreen,
     validateThroughScreen,
     saveMetadataThroughScreen,
     startPublishedThroughScreen,
+    observeAttemptAdoption,
+    playTwoMovesAtOnce,
     seedEqualTimeAttempts,
     loadEarlierAttemptsThroughScreen,
     ...CONTENT_ACTIONS,
@@ -143,32 +200,29 @@ export const contentSystem = defineSystem<
     ...ATTEMPT_ACTIONS,
     ...ATTEMPT_FIXTURES,
     ...PACK_PLAY_ACTIONS,
-    ...OFFLINE_ACTIONS,
     ...OFFLINE_FIXTURES,
     ...RETAINED_CONTENT_ACTIONS,
-    ...PUBLICATION_LIFECYCLE_ACTIONS,
-    ...PACK_PUBLICATION_LIFECYCLE_ACTIONS,
-    ...ATTEMPT_LIFECYCLE_ACTIONS,
     ...ATTEMPT_REOPEN_ACTIONS,
-    ...AUTHORING_LIFECYCLE_ACTIONS,
-    ...PACK_AUTHORING_LIFECYCLE_ACTIONS,
-    ...STALE_EDITOR_ACTIONS,
-    ...PROGRESSION_LIFECYCLE_ACTIONS,
     ...PUBLICATION_RECOVERY_ACTIONS,
-    ...BUILDER_ACTIONS,
     ...EDITION_RULES_ACTIONS,
-    ...EDITION_RULES_LIFECYCLE_ACTIONS,
     ...DAILY_PUZZLE_ACTIONS,
   ],
-  runtimes: [
-    defineRuntime({
-      name: 'virtual',
-      default: true,
-      create: () => syncVirtual(),
-    }),
-  ],
-  create: (session, args) => createContentWorld(session, args, COUNTING_GAME),
-});
+  {
+    name: 'puzzle-content',
+    id: 'puzzles/content',
+    title:
+      'Puzzle drafts, publication, packs and saved attempts on two devices per person',
+    sources: [
+      'libs/game-puzzle-harness-ts',
+      'libs/game-puzzle-client-ts',
+      'libs/game-puzzle-server-ts',
+      'libs/game-puzzle-shared-ts',
+    ],
+    simulation:
+      'Uses the counting example with the shipped puzzle screens, mutations and queries. Four clients sync with an in-process server on virtual time.',
+  }
+);
+export const CONTENT_TARGET = systemTarget(CONTENT);
 
 function contentSyncApp(
   game: ContentHarnessGame,
@@ -209,11 +263,16 @@ async function seedContentPacks(
   ]);
 }
 
-export async function createContentWorld(
+async function createContentWorld(
   session: Parameters<typeof createSyncHarness>[0],
   args: { readonly initialContent: boolean },
   game: ContentHarnessGame
 ): Promise<ContentHarness> {
+  const screens = new Set<() => void>();
+  session.onDispose(() => {
+    for (const unmount of screens) unmount();
+    screens.clear();
+  });
   const rules: ExampleRules = { version: 1 };
   const content = game.content(rules);
   const app = contentSyncApp(game, content, args.initialContent);
@@ -231,6 +290,7 @@ export async function createContentWorld(
     });
   const harness: ContentHarness = {
     ...sync,
+    screens,
     game,
     rules,
     content,
@@ -250,9 +310,6 @@ export async function createContentWorld(
     rememberedStates: new Map(),
     rememberedEditions: new Map(),
     publishedDrafts: new Map(),
-    lifecycleDrafts: [],
-    lifecyclePuzzles: [],
-    lifecycleAttempts: [],
   };
   return harness;
 }

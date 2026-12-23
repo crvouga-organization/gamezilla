@@ -28,26 +28,26 @@ const ALICE = 'alice:phone';
 type World = Parameters<Parameters<typeof Given>[1]>[0];
 
 const edit = (w: World, tool: SokobanTool, square: string) =>
-  w.run.apply(editSokobanSquare, tool, square);
+  w.s.apply(editSokobanSquare, tool, square);
 
 Given(
   'Alice is building a Sokoban board laid out as:',
   async (w, table: LayoutTable) => {
-    await w.run.apply(buildSokobanBoard, table);
+    await w.s.apply(buildSokobanBoard, table);
   }
 );
 
 Given(
   'Alice owns the Sokoban draft {string} laid out as:',
   async (w, title: string, table: LayoutTable) => {
-    await w.run.apply(ownSokobanDraft, title, table);
+    await w.s.apply(ownSokobanDraft, title, table);
   }
 );
 
 When(
   'Alice changes the board size to {int} columns and {int} rows',
   async (w, columns: number, rows: number) => {
-    await w.run.apply(resizeSokobanBoard, columns, rows);
+    await w.s.apply(resizeSokobanBoard, columns, rows);
   }
 );
 
@@ -70,7 +70,7 @@ Given(
   'Alice has undone painting {string} as a wall',
   async (w, square: string) => {
     await edit(w, 'wall', square);
-    await w.run.apply(undoDraftEditInBuilder, ALICE);
+    await w.s.apply(undoDraftEditInBuilder, ALICE);
   }
 );
 When('Alice places the worker on {string}', (w, square: string) =>
@@ -85,29 +85,27 @@ When('Alice removes the crate on {string}', (w, square: string) =>
 When('Alice erases {string}', (w, square: string) => edit(w, 'erase', square));
 
 When('Alice reopens the app', async (w) => {
-  await w.run.apply(reopenContentDevice, ALICE);
+  await w.s.apply(reopenContentDevice, ALICE);
 });
 When('Alice undoes her last draft edit', async (w) => {
-  await w.run.apply(undoDraftEditInBuilder, ALICE);
+  await w.s.apply(undoDraftEditInBuilder, ALICE);
 });
 When('Alice redoes her last draft edit', async (w) => {
-  await w.run.apply(redoDraftEditInBuilder, ALICE);
+  await w.s.apply(redoDraftEditInBuilder, ALICE);
 });
 
 Then("Alice's board is laid out as:", async (w, table: LayoutTable) => {
-  expect(boardWords(await w.run.read(builtDefinition))).toEqual(
+  expect(boardWords(await w.s.read(builtDefinition))).toEqual(
     tableWords(table)
   );
 });
 
 Then("Alice's board is unchanged", async (w) => {
-  expect(await w.run.read(builtDefinition)).toBe(
-    await w.run.read(boardBeforeEdit)
-  );
+  expect(await w.s.read(builtDefinition)).toBe(await w.s.read(boardBeforeEdit));
 });
 
 async function size(w: World) {
-  const board = decodeSokobanBoard(await w.run.read(builtDefinition));
+  const board = decodeSokobanBoard(await w.s.read(builtDefinition));
   return board.valid
     ? { columns: board.value.width, rows: board.value.height }
     : null;
@@ -121,9 +119,9 @@ Then(
 );
 
 const refusedWith = async (w: World, code: string) =>
-  expect((await w.run.read(builderSays)).refusal).toBe(code);
+  expect((await w.s.read(builderSays)).refusal).toBe(code);
 const corrects = async (w: World, code: string) =>
-  expect((await w.run.read(builderSays)).corrections).toContain(code);
+  expect((await w.s.read(builderSays)).corrections).toContain(code);
 
 Then('Alice is told a board has at most 20 columns and 20 rows', (w) =>
   refusedWith(w, 'board_too_large')
@@ -147,7 +145,7 @@ Then('Alice is told the board needs as many crates as goals', (w) =>
   corrects(w, 'crate_goal_mismatch')
 );
 Then("Alice's board has nothing to correct", async (w) => {
-  expect(await w.run.read(builderSays)).toMatchObject({
+  expect(await w.s.read(builderSays)).toMatchObject({
     ready: true,
     corrections: [],
   });
@@ -156,7 +154,7 @@ Then("Alice's board has nothing to correct", async (w) => {
 Then(
   'Alice is told the smaller board removed:',
   async (w, table: LayoutTable) => {
-    expect((await w.run.read(builderSays)).removed).toBe(
+    expect((await w.s.read(builderSays)).removed).toBe(
       table.map(([kind, square]) => `${kind} ${square}`).join(',')
     );
   }
@@ -165,11 +163,11 @@ Then(
 Then(
   "the preview of Alice's board is laid out as:",
   async (w, table: LayoutTable) => {
-    expect(await w.run.read(previewWords)).toEqual(tableWords(table));
+    expect(await w.s.read(previewWords)).toEqual(tableWords(table));
   }
 );
 
-const offered = (w: World) => w.run.read(offeredDraftEdits, ALICE);
+const offered = (w: World) => w.s.read(offeredDraftEdits, ALICE);
 Then('Alice is offered undo but no redo for her draft', async (w) => {
   expect(await offered(w)).toEqual({ undo: true, redo: false });
 });

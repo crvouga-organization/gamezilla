@@ -94,7 +94,7 @@ export function turnConformanceGameOf(
   return game;
 }
 
-const CONFORMANCE_SYSTEM = gameSystem('games', CONFORMANCE_GAMES, {
+export const CONFORMANCE_SYSTEM = gameSystem('games', CONFORMANCE_GAMES, {
   knownPuzzles: true,
 });
 

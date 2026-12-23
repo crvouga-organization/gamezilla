@@ -79,6 +79,10 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Competitive Intelligence',
     jobs: 'competitive-intelligence',
   },
+  'browser-contracts.yml': {
+    name: 'Browser Contracts',
+    jobs: 'browser-contracts',
+  },
   'exploratory-testing.yml': {
     name: 'Exploratory Testing',
     jobs: 'exploratory-testing',

@@ -1,7 +1,9 @@
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
@@ -72,7 +74,7 @@ export function inputQueueTarget({
   fault,
 }: {
   readonly fault?: QueueFault;
-} = {}): ScenarioTarget {
+} = {}): SystemTarget<InputQueue> {
   return systemTarget<InputQueue>({
     id: 'games/arcade/input-queue',
     title: 'What a real-time game server does with the inputs of its players',

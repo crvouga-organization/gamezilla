@@ -57,7 +57,6 @@ function worldOver(
   };
   return {
     memo,
-    calls: [],
     ctx: {
       packageName: 'game-matchmaking-harness-ts',
       featureUri: 'multiplayer-board-agreement.test.ts',

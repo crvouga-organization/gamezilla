@@ -124,3 +124,26 @@ test('a mutation modal opens, runs and finishes with cues from its lifecycle', a
   await settle();
   expect(cues).toEqual(['modal-open', 'space-left']);
 });
+
+test('a toast-feedback mutation modal plays its success cue once without a duplicate toast cue', async () => {
+  const cues: UiCue[] = [];
+  renderUi(() => (
+    <UiCueProvider value={(cue) => cues.push(cue)}>
+      <SurfaceStackProvider>
+        <MutationModal
+          visible
+          onClose={() => {}}
+          title="Restart this puzzle?"
+          message="A new attempt starts at the beginning."
+          submitLabel="Restart"
+          operation={() => Promise.resolve()}
+          successTitle="New attempt saved"
+          successFeedback="toast"
+        />
+      </SurfaceStackProvider>
+    </UiCueProvider>
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+  await settle();
+  expect(cues).toEqual(['modal-open', 'success']);
+});

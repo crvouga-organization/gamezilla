@@ -1,74 +1,37 @@
-import type {
-  Matchmaking,
-  MatchmakingTuning,
-} from '@pkgs/matchmaking-root-shared-ts/matchmaking';
+import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
+import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
 import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import type { RadiusOptions } from '@pkgs/matchmaking-root-shared-ts/types';
 import { MatchmakingImplSql } from '@pkgs/matchmaking-sql-server-ts/matchmaking';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
-import { createSeededCreateId } from './create-id';
-import type { HarnessStore } from './store';
 
-export type ReplicaClock = {
-  readonly now: () => number;
-};
-
-export type ReplicaBootConfig = {
-  readonly schema: MatchmakingSchema;
-  readonly radius: RadiusOptions | undefined;
-  readonly tuning: Partial<MatchmakingTuning>;
-};
-
-function tuningFromPartial(
-  partial: Partial<MatchmakingTuning>,
-  now: () => number,
-  createId: () => string
-): MatchmakingTuning {
-  return {
-    ...(partial.maxPairsPerPass !== undefined
-      ? { maxPairsPerPass: partial.maxPairsPerPass }
-      : {}),
-    now,
-    createId,
+function createSeededCreateId(random: () => number): () => string {
+  return () => {
+    const bytes = new Uint8Array(16);
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(random() * 256);
+    }
+    bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+    bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+    const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   };
 }
 
-function buildReplicaMatchmaking(args: {
-  readonly sqlClient: SqlClient;
-  readonly clock: ReplicaClock;
-  readonly rng: SeededRng;
-  readonly replicaId: string;
-  readonly config: ReplicaBootConfig;
-}): Matchmaking {
-  const createId = createSeededCreateId(
-    args.rng.fork(`replica:${args.replicaId}`).random
-  );
-  return new MatchmakingImplSql({
-    sqlClient: args.sqlClient,
-    schema: args.config.schema,
-    ...(args.config.radius !== undefined ? { radius: args.config.radius } : {}),
-    tuning: tuningFromPartial(
-      args.config.tuning,
-      () => args.clock.now(),
-      createId
-    ),
-  });
-}
-
-export async function bootReplicaOnStore(args: {
-  readonly store: HarnessStore;
-  readonly clock: ReplicaClock;
-  readonly rng: SeededRng;
-  readonly replicaId: string;
-  readonly config: ReplicaBootConfig;
-}): Promise<Matchmaking> {
-  const mm = buildReplicaMatchmaking({
-    sqlClient: args.store.openClient(),
-    clock: args.clock,
-    rng: args.rng,
-    replicaId: args.replicaId,
-    config: args.config,
+export async function startReplica(
+  session: Session,
+  sqlClient: SqlClient,
+  id: string,
+  schema: MatchmakingSchema
+): Promise<Matchmaking> {
+  const rng = asSeededRng(session.ports.rng).fork(`replica:${id}`);
+  const mm = new MatchmakingImplSql({
+    sqlClient,
+    schema,
+    tuning: {
+      now: () => session.ports.clock.now(),
+      createId: createSeededCreateId(rng.random),
+    },
   });
   await mm.ready();
   return mm;

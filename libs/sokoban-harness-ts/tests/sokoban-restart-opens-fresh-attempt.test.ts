@@ -6,11 +6,13 @@ import {
   shownPlay,
 } from '@libs/sokoban-harness-ts/sokoban-play';
 import { playView } from '@libs/sokoban-harness-ts/sokoban-screen';
-import { sokobanSystem } from '@libs/sokoban-harness-ts/sokoban-system';
+import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import { screen } from '@solidjs/testing-library';
 
 // regression: puzzle-restart-leaves-earlier-attempt-on-board
-test('dismissing a saved restart puts the fresh attempt on the board, at its start', async () => {
-  await using run = await sokobanSystem.run({ seed: '9b4e1d7c2a6f3058' });
+test('confirming a restart puts the fresh attempt on the board with toast feedback and no success modal', async () => {
+  await using run = await SOKOBAN_TARGET.open(exampleSetup('9b4e1d7c2a6f3058'));
   await run.apply(playOwnSokobanBoard, 'alice:phone', [
     ['', 'A', 'B', 'C', 'D', 'E'],
     ['1', 'worker', 'floor', 'floor', 'crate', 'goal'],
@@ -32,4 +34,10 @@ test('dismissing a saved restart puts the fresh attempt on the board, at its sta
   expect(await shownAttempt()).not.toBe(earlier);
   expect(await shownMoves()).toBe(0);
   expect((await shownBoard()) === earlierBoard).toBe(false);
+  expect(
+    await run.read(() => screen.queryByTestId('toast')?.textContent)
+  ).toContain('New attempt saved');
+  expect(
+    await run.read(() => screen.queryByRole('button', { name: 'Done' }))
+  ).toBeNull();
 });

@@ -6,6 +6,7 @@ import type {
   MutationRegistry,
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import type { SavedMutation } from './abstract-state';
 import type { SyncHarnessRuntime } from './api';
 import type { HarnessSubscription } from './client';
 import type { HarnessInfra } from './harness-boot';
@@ -51,6 +52,7 @@ export type SyncRuntime = {
   readonly queryRegistry?: QueryRegistry;
   readonly owed: OwedRestart;
   readonly poolSubscriptions: Set<Disposable>;
+  readonly savedMutations: SavedMutation[];
   readonly lastMutation: Map<string, LastMutation>;
   readonly subscriptions: Map<string, PinnedSubscription>;
   readonly lastPost: Map<string, LastPost>;

@@ -96,8 +96,7 @@ Feature: Private setups in a game session
     Scenario: A rematch needs new private setups
       Given Alice and Bob have a game session under way
       And Alice has resigned the game session
-      When Alice asks for a rematch
-      And Alice and Bob start the rematch game session
+      When Alice and Bob agree to a rematch
       Then neither person has a private setup in the new game session
 
     Scenario: An earlier private setup cannot confirm the rematch

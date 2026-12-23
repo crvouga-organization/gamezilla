@@ -1,9 +1,13 @@
-import type { Serve } from '@libs/membership-scenarios-harness-ts/server-trouble';
+import type { SignInParts } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import {
+  SIGN_IN_TARGET,
+  signInDefinition,
+} from '@pkgs/auth-root-harness-ts/system';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { Serve } from '@pkgs/sql-client-root-harness-ts/server-trouble';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { SIGN_IN_TARGET, signInTarget } from '../src/sign-in-target';
-import type { SignInParts } from '../src/sign-in-world';
 import type { Tampering } from './tampered-database';
 import { tampered, withoutTransactions } from './tampered-database';
 
@@ -199,7 +203,9 @@ const defects = (...controls: readonly Control[]): readonly KnownDefect[] =>
   controls.map(([name, claim, parts]) => ({
     name,
     breaks: `sign-in.${claim}`,
-    faulty: signInTarget(`services/sign-in with ${name}`, parts),
+    faulty: systemTarget(
+      signInDefinition(`services/sign-in with ${name}`, parts)
+    ),
     correct: SIGN_IN_TARGET,
   }));
 

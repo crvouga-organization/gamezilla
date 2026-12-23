@@ -1,0 +1,4 @@
+{
+  "summary": "A player on iOS reported a very low frame rate in a Sokoban puzzle pack. A crate marked as deadlocked ran its breathing scale animation forever (infinite), so the board kept producing animation frames and re-evaluating its :has() style rules for as long as the stuck crate stayed on screen. The warning now pulses three times and then rests.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/phone-puzzle-layout-css.test.ts"
+}

@@ -5,6 +5,7 @@ import {
   type FetchInstrumentationConfig,
 } from '@opentelemetry/instrumentation-fetch';
 import { WebTracerProvider } from '@opentelemetry/sdk-trace-web';
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import {
@@ -23,10 +24,7 @@ const BROWSER_EVENTS = [WEB_VITAL_EVENT, LAYOUT_STABILITY_EVENT] as const;
 export const CONTEXT_CAPABILITY = 'callback' as const;
 
 type BrowserTelemetryOptions = Omit<TelemetryOptions, 'otlpHeaders'> & {
-  readonly document?: Pick<
-    Document,
-    'addEventListener' | 'removeEventListener'
-  >;
+  readonly page?: Pick<PageLifecycle, 'onVisibility'>;
   readonly instrumentFetch?: boolean;
   readonly propagateTraceHeaderCorsUrls?: FetchInstrumentationConfig['propagateTraceHeaderCorsUrls'];
 };
@@ -103,18 +101,17 @@ export function createBrowserTelemetry(
             }),
           ],
         });
-  const documentRef = options.document;
   const flushOnHidden = () => {
     void Promise.allSettled([provider.forceFlush(), signals.forceFlush()]);
   };
-  documentRef?.addEventListener('visibilitychange', flushOnHidden);
+  const stopListening = options.page?.onVisibility(flushOnHidden);
   return {
     provider,
     forceFlush: async () => {
       await Promise.all([provider.forceFlush(), signals.forceFlush()]);
     },
     async shutdown() {
-      documentRef?.removeEventListener('visibilitychange', flushOnHidden);
+      stopListening?.();
       unregisterFetch?.();
       await Promise.all([provider.shutdown(), signals.shutdown()]);
     },

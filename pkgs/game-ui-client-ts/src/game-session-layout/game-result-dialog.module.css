@@ -71,6 +71,13 @@
   .actions:not(:empty) {
   min-block-size: calc(88px + var(--ui-space-2));
 }
+.body:has([data-result-offer]) .actions {
+  --result-action-flex: 1 1 calc(50% - var(--ui-space-2));
+  --result-action-min-w: 0;
+}
+.body:has([data-result-offer]) .actions :global(.btn) {
+  padding-inline: var(--ui-space-2);
+}
 .actions {
   order: 3;
 }

@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
+    "@pkgs/browser-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
     "@pkgs/sql-client-root-shared-ts": "workspace:*",

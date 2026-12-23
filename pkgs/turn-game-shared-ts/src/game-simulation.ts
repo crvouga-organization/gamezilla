@@ -40,6 +40,7 @@ export type SimulationCommands<S> = {
 };
 export type SimulationPresentation<S> = {
   canPresentPrediction?(confirmed: S, predicted: S): boolean;
+  presentPrediction?(confirmed: S, predicted: S): S;
   interpolate(previous: S, current: S, fraction: number): S;
   settle(state: S, shown: S, corrected: S, weight: number): S;
   predictionError?(
@@ -245,14 +246,25 @@ function erasedCommands<S>(
 function erasedPresentation<S>(
   presentation: SimulationPresentation<S>
 ): Pick<RegisteredSimulation, 'presentation'> {
-  const { canPresentPrediction, interpolate, predictionError, settle } =
-    presentation;
+  const {
+    canPresentPrediction,
+    presentPrediction,
+    interpolate,
+    predictionError,
+    settle,
+  } = presentation;
   return {
     presentation: {
       interpolate: (previous: S, current: S, fraction: number) =>
         interpolate(previous, current, fraction),
       settle: (state: S, shown: S, corrected: S, weight: number) =>
         settle(state, shown, corrected, weight),
+      ...(presentPrediction === undefined
+        ? {}
+        : {
+            presentPrediction: (confirmed: S, predicted: S) =>
+              presentPrediction(confirmed, predicted),
+          }),
       ...(canPresentPrediction === undefined
         ? {}
         : {

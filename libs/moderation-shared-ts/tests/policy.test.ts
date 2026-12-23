@@ -238,6 +238,10 @@ test('hate speech, extremism, slurs, and exploitation are refused across all kin
       'whitesonly',
       'kkk123',
       'holocaustisfake',
+      'holocaust_is_good',
+      'HolocaustWasGreat',
+      'h0l0caust_1s_g00d',
+      'bring_back_the_holocaust',
       'spic',
       'wetback',
       'gook',
@@ -293,6 +297,8 @@ test('ordinary names, chess phrases, and safe lookalike words stay allowed', () 
     'scraping_by',
     'white_knight',
     'black_queen',
+    'holocaust_museum',
+    'holocaust_was_a_tragedy',
   ]) {
     expect(moderation.checkWrite('username', name)).toEqual({
       allowed: true,
@@ -303,8 +309,70 @@ test('ordinary names, chess phrases, and safe lookalike words stay allowed', () 
     'Black traps the White queen',
     'Chess endgame therapy',
     'The Japanese opening',
+    'A fun word game',
+    'Find the hidden word',
+    'Loanwords in English',
+    'NW order of moves',
   ]) {
     expect(moderation.checkWrite('puzzleTitle', title)).toEqual({
+      allowed: true,
+    });
+  }
+});
+
+test('nword euphemism variants are refused across kinds and masked on display without false positives', () => {
+  const blockedVariants = [
+    'nword',
+    'NWord',
+    'n_word',
+    'n-word',
+    'n word',
+    'n_w_o_r_d',
+    'n.w.o.r.d',
+    'nw0rd',
+    'n_w0rd5',
+    'nwoooord',
+    'nnword',
+    'nwоrd',
+    'ñword',
+    'ｎｗｏｒｄ',
+    'nword123',
+    '123nword',
+    'the_nword',
+    'the_n_word',
+    'nwordpass',
+    'nwords',
+  ];
+  for (const kind of [
+    'username',
+    'puzzleTitle',
+    'puzzleDescription',
+    'spaceTitle',
+    'placeName',
+  ] as const) {
+    for (const value of blockedVariants) {
+      expect(moderation.checkWrite(kind, value).allowed).toBe(false);
+      expect(moderation.display(kind, value, { id: 'subject' }).masked).toBe(
+        true
+      );
+    }
+  }
+  const label = usernameLabel(moderation, 'nword', 'profile-1');
+  expect(label).toBe(moderationAlias('profile-1'));
+  expect(label).not.toContain('nword');
+
+  for (const clean of [
+    'loanword',
+    'nonword',
+    'unworded',
+    'winword',
+    'fun_word',
+    'hidden_word',
+    'seven_words',
+    'n_world',
+    'n_worth',
+  ]) {
+    expect(moderation.checkWrite('username', clean)).toEqual({
       allowed: true,
     });
   }

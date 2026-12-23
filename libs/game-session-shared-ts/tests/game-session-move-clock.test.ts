@@ -98,6 +98,8 @@ test('the reducer records each side in turn and preserves the old game on rematc
     expect(times()[id]?.[ply]).toEqual(clock);
   }
   expect(room.current().status).toBe('completed');
+  for (const person of PEOPLE.slice(1))
+    expect(room.send(person, { operation: 'rematch' }, now).ok).toBe(true);
   const result = room.send('alice', { operation: 'rematch' }, now);
   if (!result.ok) throw new Error(JSON.stringify(result.error));
   const event = present(result.events.find(GameSessionsChanged.is), 'rematch');
@@ -111,9 +113,7 @@ test('the reducer records each side in turn and preserves the old game on rematc
   const rematch = room.current().id;
   expect(rematch).not.toBe(id);
   expect(room.current().white.person).toBe('dave');
-  for (const person of PEOPLE)
-    expect(room.send(person, { operation: 'ready' }, now).ok).toBe(true);
-  expect(room.send('alice', { operation: 'start' }, now).ok).toBe(true);
+  expect(room.current().status).toBe('active');
   advance(room, now + 100);
   expect(times()[rematch]?.[0]).toEqual({
     side: 'white',

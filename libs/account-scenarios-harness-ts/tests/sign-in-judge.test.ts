@@ -1,8 +1,18 @@
 import { expect, test } from 'bun:test';
-import type { Facts, SignInRule } from '../src/sign-in-judge';
-import { judge, reportPrediction } from '../src/sign-in-judge';
-import type { Act, Method, Snapshot } from '../src/sign-in-record';
-import { NO_ACT } from '../src/sign-in-record';
+import type {
+  Facts,
+  SignInRule,
+} from '@pkgs/auth-root-harness-ts/sign-in-judge';
+import {
+  judge,
+  reportPrediction,
+} from '@pkgs/auth-root-harness-ts/sign-in-judge';
+import type {
+  Act,
+  Method,
+  Snapshot,
+} from '@pkgs/auth-root-harness-ts/sign-in-record';
+import { NO_ACT } from '@pkgs/auth-root-harness-ts/sign-in-record';
 
 const NOTHING: Snapshot = {
   atMs: 1_700_000_000_000,

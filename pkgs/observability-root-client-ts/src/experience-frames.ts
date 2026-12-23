@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import {
   busyShare,
@@ -147,8 +148,9 @@ export function installIdleExperience(args: {
     if (due.memory) recordIdleMemory(window, args.send);
   };
   const active = (): void => idle.active(args.now());
+  const page = webPageLifecycle(window.document);
   const visibility = (): void => {
-    if (window.document.visibilityState === 'hidden') {
+    if (page.isHidden()) {
       idle.hidden(args.now());
       heartbeat?.hidden();
       recordMinute(onScreen.hidden(args.now()));
@@ -161,7 +163,7 @@ export function installIdleExperience(args: {
   };
   const options = { capture: true, passive: true } as const;
   for (const type of ACTIVITY) window.addEventListener(type, active, options);
-  window.document.addEventListener('visibilitychange', visibility);
+  const stopListening = page.onVisibility(visibility);
   visibility();
   const interval = args.timers.setInterval(check, IDLE_CHECK_MS);
   return () => {
@@ -170,7 +172,7 @@ export function installIdleExperience(args: {
     heartbeat?.hidden();
     for (const type of ACTIVITY)
       window.removeEventListener(type, active, options);
-    window.document.removeEventListener('visibilitychange', visibility);
+    stopListening();
   };
 }
 
@@ -181,9 +183,9 @@ export function installResizeExperience(args: {
 }): () => void {
   const { window } = args;
   const frames = createResizeFrames();
+  const page = webPageLifecycle(window.document);
   const isHidden = (): boolean =>
-    window.document.visibilityState === 'hidden' ||
-    args.foreground?.isForeground() === false;
+    page.isHidden() || args.foreground?.isForeground() === false;
   const drawing = createResizeDrawing(window, frames, isHidden);
   const resized = (): void => {
     if (isHidden()) return;
@@ -194,24 +196,23 @@ export function installResizeExperience(args: {
     drawing.cancel();
     frames.reset();
   };
-  const visibility = (): void => {
-    if (window.document.visibilityState === 'hidden') hidden();
-  };
   const orientation = window.screen?.orientation;
   const unbindForeground = args.foreground?.onBackground(hidden);
   window.addEventListener('resize', resized);
   orientation?.addEventListener('change', resized);
-  window.document.addEventListener('visibilitychange', visibility);
-  window.document.addEventListener('freeze', hidden);
-  window.addEventListener('pagehide', hidden, true);
+  const stopListening = [
+    page.onVisibility((isHiddenNow) => {
+      if (isHiddenNow) hidden();
+    }),
+    page.onFreeze(hidden),
+    page.onLeave(hidden, { first: true }),
+  ];
   return () => {
     drawing.cancel();
     unbindForeground?.();
     window.removeEventListener('resize', resized);
     orientation?.removeEventListener('change', resized);
-    window.document.removeEventListener('visibilitychange', visibility);
-    window.document.removeEventListener('freeze', hidden);
-    window.removeEventListener('pagehide', hidden, true);
+    for (const stop of stopListening) stop();
   };
 }
 

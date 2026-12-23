@@ -10,12 +10,10 @@ import {
   readPersonalArrowReport,
   supplyFeedbackMarks,
 } from '@pkgs/chess-board-root-harness-ts/annotation-appearance';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import { readFeedbackAt } from '@pkgs/chess-board-root-harness-ts/feedback-dom';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given('Alice has a centered green tick on e4', (w) =>
   w.apply(supplyFeedbackMarks, 'centered')
 );

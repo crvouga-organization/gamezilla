@@ -31,6 +31,8 @@
     "@opentelemetry/resources": "catalog:",
     "@opentelemetry/sdk-metrics": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
+    "@pkgs/browser-root-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",

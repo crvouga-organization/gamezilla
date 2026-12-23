@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
 import type { BrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
 import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
 import {
@@ -36,9 +37,9 @@ afterAll(async () => {
 });
 
 function page() {
-  const state = { nowMs: START_MS, visibility: 'visible' };
+  const state = { nowMs: START_MS };
   let probe: (() => void) | null = null;
-  const listeners = new Set<() => void>();
+  const tab = createInMemoryPage();
   const remove = installMainThreadStallWatch({
     now: () => state.nowMs,
     timers: {
@@ -51,13 +52,7 @@ function page() {
         probe = null;
       },
     },
-    document: {
-      get visibilityState() {
-        return state.visibility;
-      },
-      addEventListener: (_type, listener) => listeners.add(listener),
-      removeEventListener: (_type, listener) => listeners.delete(listener),
-    },
+    page: tab.page,
   });
   return {
     remove,
@@ -67,8 +62,7 @@ function page() {
       probe?.();
     },
     show(visibility: 'visible' | 'hidden') {
-      state.visibility = visibility;
-      for (const listener of [...listeners]) listener();
+      tab.setHidden(visibility === 'hidden');
     },
     elapse(ms: number) {
       state.nowMs += ms;

@@ -5,7 +5,7 @@ import {
   noteChange,
   openLedger,
   waitsOf,
-} from '../src/matchmaking-ledger';
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-ledger';
 
 const WISH = { rating: 1000, range: 50, pool: null, groupSize: 2 } as const;
 

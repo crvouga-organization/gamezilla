@@ -11,19 +11,6 @@ import { createVirtualScheduler } from '@pkgs/harness-root-shared-ts/scheduler-a
 import { createTraceRecorder } from '@pkgs/harness-root-shared-ts/trace';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
-import { exampleApp } from './example-app';
-
-const app = exampleApp();
-
-async function walk(seed: number, steps: number) {
-  await using run = await app.run({ seed });
-  const report = await run.randomActions({ steps });
-  return {
-    steps: report.steps,
-    transitions: report.transitions,
-    count: report.count,
-  };
-}
 
 async function tieOrder(seed: number, tasks: number): Promise<number[]> {
   const clock = createVirtualClock(0);
@@ -60,34 +47,6 @@ async function expectTieOrderRepeats(
 }
 
 describe('the same seed and inputs give the same run (tested, not proven)', () => {
-  test('a random walk repeats exactly', async () => {
-    await assertProperty(
-      'walk repeats',
-      fc.asyncProperty(
-        fc.integer({ min: 0, max: 2 ** 31 - 1 }),
-        fc.integer({ min: 1, max: 40 }),
-        async (seed, steps) => {
-          expect(await walk(seed, steps)).toEqual(await walk(seed, steps));
-        }
-      )
-    );
-  });
-
-  test('replaying a recorded walk reproduces it without a failure', async () => {
-    await assertProperty(
-      'replay reproduces',
-      fc.asyncProperty(
-        fc.integer({ min: 0, max: 2 ** 31 - 1 }),
-        async (seed) => {
-          await using run = await app.run({ seed });
-          const recorded = await run.randomActions({ steps: 25 });
-          const report = await app.replay(recorded);
-          expect(report.ok).toBe(true);
-        }
-      )
-    );
-  });
-
   test('tasks due together run in a seed-chosen order that repeats, and every order is a permutation', async () => {
     await assertProperty(
       'tie order repeats',
@@ -108,9 +67,8 @@ describe('the same seed and inputs give the same run (tested, not proven)', () =
 });
 
 describe('a run reaches for no ambient time, entropy or network', () => {
-  test('a seeded walk and its tie-breaking run under the trap', async () => {
+  test('a seeded schedule runs under the trap', async () => {
     await withoutAmbientAccess(async () => {
-      await walk(5, 30);
       await tieOrder(5, 6);
     });
   });

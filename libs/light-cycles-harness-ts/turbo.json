@@ -15,6 +15,7 @@
         "@libs/light-cycles-shared-ts#src",
         "@libs/spaces-harness-ts#src",
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/room-root-harness-ts#src",
         "@pkgs/room-root-shared-ts#src",

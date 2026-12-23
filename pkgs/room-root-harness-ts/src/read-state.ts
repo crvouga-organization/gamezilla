@@ -13,12 +13,14 @@ import {
 import type { RejectionView } from './room-state-guard';
 import { isRejectionView, requireRoomState } from './room-state-guard';
 
-export async function readServer(s: Run<RoomHarness>): Promise<RoomState> {
+export async function readServer(
+  s: Pick<Run<RoomHarness>, 'read'>
+): Promise<RoomState> {
   return requireRoomState(await s.read(serverState), 'server state');
 }
 
 export async function readClient(
-  s: Run<RoomHarness>,
+  s: Pick<Run<RoomHarness>, 'read'>,
   id: string
 ): Promise<RoomState> {
   const all = await s.read(clientState);
@@ -26,7 +28,7 @@ export async function readClient(
 }
 
 async function readClientHash(
-  s: Run<RoomHarness>,
+  s: Pick<Run<RoomHarness>, 'read'>,
   id: string
 ): Promise<string> {
   const all = await s.read(clientHash);
@@ -34,14 +36,14 @@ async function readClientHash(
 }
 
 export async function expectHashMatch(
-  s: Run<RoomHarness>,
+  s: Pick<Run<RoomHarness>, 'read'>,
   id: string
 ): Promise<void> {
   expect(await readClientHash(s, id)).toBe(await s.read(serverHash));
 }
 
 export async function readRejection(
-  s: Run<RoomHarness>,
+  s: Pick<Run<RoomHarness>, 'read'>,
   id: string
 ): Promise<RejectionView | null> {
   const all = await s.read(lastRejection);

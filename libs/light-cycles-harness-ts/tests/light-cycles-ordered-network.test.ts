@@ -1,11 +1,9 @@
 import { expect, test } from 'bun:test';
 import { orderedNetwork } from '@libs/light-cycles-harness-ts/light-cycles-ordered-network';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
-import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
+import { roomVirtual } from '@pkgs/room-root-harness-ts/boot';
 import fc from 'fast-check';
 
 type Link = {
@@ -21,10 +19,9 @@ function numberPayload(payload: unknown): number {
   return payload;
 }
 
-const links = defineSystem({
-  name: 'light-cycles-ordered-links',
-  runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: (session: Session): Link => {
+async function withLinks(seed: number, check: (links: Link) => Promise<void>) {
+  const session = await roomVirtual().open(seed);
+  try {
     const tapped: number[] = [];
     const network = orderedNetwork(session, (_from, _to, payload) =>
       tapped.push(numberPayload(payload))
@@ -38,33 +35,32 @@ const links = defineSystem({
         );
       });
     }
-    return { session, network, received, tapped };
-  },
-});
+    await check({ session, network, received, tapped });
+  } finally {
+    await session.dispose();
+  }
+}
 
-const sendBursts = defineAction({
-  name: 'sendBursts',
-  act: async (
-    link: Link,
-    plan: {
-      readonly latency: number;
-      readonly jitter: number;
-      readonly gaps: readonly number[];
-    }
-  ) => {
-    link.network.setFaults(
-      { latencyMeanMs: plan.latency, latencyJitterMs: plan.jitter },
-      'to-a'
-    );
-    const scheduler = link.session.scheduler.underlying;
-    for (const [index, gap] of plan.gaps.entries()) {
-      link.network.send('server', 'a', index, { key: 'to-a' });
-      link.network.send('server', 'b', index, { key: 'to-b' });
-      await scheduler.runFor(gap);
-    }
-    await scheduler.runFor(plan.latency + plan.jitter + 1);
-  },
-});
+async function sendBursts(
+  link: Link,
+  plan: {
+    readonly latency: number;
+    readonly jitter: number;
+    readonly gaps: readonly number[];
+  }
+) {
+  link.network.setFaults(
+    { latencyMeanMs: plan.latency, latencyJitterMs: plan.jitter },
+    'to-a'
+  );
+  const scheduler = link.session.scheduler.underlying;
+  for (const [index, gap] of plan.gaps.entries()) {
+    link.network.send('server', 'a', index, { key: 'to-a' });
+    link.network.send('server', 'b', index, { key: 'to-b' });
+    await scheduler.runFor(gap);
+  }
+  await scheduler.runFor(plan.latency + plan.jitter + 1);
+}
 
 test('every frame on a connection arrives once and in order, whatever its latency and jitter', async () => {
   await assertProperty(
@@ -79,30 +75,29 @@ test('every frame on a connection arrives once and in order, whatever its latenc
           maxLength: 40,
         }),
       }),
-      async (seed, plan) => {
-        await using run = await links.run({ seed });
-        await run.apply(sendBursts, plan);
-        const seen = await run.read((link: Link) => ({
-          a: present(link.received.get('a'), "link.received.get('a')"),
-          b: present(link.received.get('b'), "link.received.get('b')"),
-          tapped: link.tapped.length,
-          queued: link.network.queued(),
-        }));
-        const sent = plan.gaps.map((_, index) => index);
-        expect(seen).toEqual({
-          a: sent,
-          b: sent,
-          tapped: 2 * sent.length,
-          queued: 0,
-        });
-      }
+      (seed, plan) =>
+        withLinks(seed, async (link) => {
+          await sendBursts(link, plan);
+          const seen = {
+            a: present(link.received.get('a'), "link.received.get('a')"),
+            b: present(link.received.get('b'), "link.received.get('b')"),
+            tapped: link.tapped.length,
+            queued: link.network.queued(),
+          };
+          const sent = [...plan.gaps.keys()];
+          expect(seen).toEqual({
+            a: sent,
+            b: sent,
+            tapped: 2 * sent.length,
+            queued: 0,
+          });
+        })
     )
   );
 });
 
 test('a held flow waits, an interrupted connection loses what was in flight, and unordered faults are refused', async () => {
-  await using run = await links.run({ seed: 5 });
-  const seen = await run.read(async (link: Link) => {
+  await withLinks(5, async (link) => {
     const scheduler = link.session.scheduler.underlying;
     link.network.hold('to-a');
     link.network.send('server', 'a', 1, { key: 'to-a' });
@@ -116,15 +111,14 @@ test('a held flow waits, an interrupted connection loses what was in flight, and
     link.network.send('server', 'b', 2, { key: 'to-b' });
     link.network.partition('server', 'b');
     await scheduler.runFor(50);
-    return {
+    const seen = {
       whileHeld,
       a: present(link.received.get('a'), "link.received.get('a')"),
       b: present(link.received.get('b'), "link.received.get('b')"),
       inFlight: link.network.inFlight(),
     };
-  });
-  expect(seen).toEqual({ whileHeld: [], a: [1], b: [], inFlight: 0 });
-  await run.read((link: Link) => {
+    expect(seen).toEqual({ whileHeld: [], a: [1], b: [], inFlight: 0 });
+
     for (const fault of [
       { dropProbability: 0.1 },
       { duplicateProbability: 0.1 },

@@ -21,5 +21,8 @@
     "typescript": "catalog:"
   },
   "category": "isomorphic",
-  "language": "typescript"
+  "language": "typescript",
+  "wallModules": {
+    "src/layout-stability-monitor.ts": "notes the page visibility next to each layout shift it records"
+  }
 }

@@ -80,7 +80,7 @@ export async function playtestByMutation(
   return attemptId;
 }
 
-export async function arrangePublishedSokoban(
+async function arrangePublishedSokoban(
   s: SokobanHarness,
   args: { readonly title: string; readonly definition: string }
 ): Promise<string> {

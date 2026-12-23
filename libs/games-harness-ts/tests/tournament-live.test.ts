@@ -1,10 +1,14 @@
 import { expect, test } from 'bun:test';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
 } from '@libs/game-session-harness-ts/game-session-lineup';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
-import { attemptGameSession } from '@libs/game-session-harness-ts/game-session-ui';
+import {
+  attemptGameSession,
+  configureGameSessionChoice,
+} from '@libs/game-session-harness-ts/game-session-ui';
 import type { GameSession } from '@libs/game-session-shared-ts/game-session-state';
 import { bringToFront } from '@libs/harness-ts/observations';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
@@ -12,7 +16,7 @@ import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
 import { FOOLS_MATE } from './tournament-chess';
-import { acceptAndStart, openTournament, readyAndStart } from './tournament-ui';
+import { acceptAndStart, openTournament } from './tournament-ui';
 
 async function startFixture(s: OpenHarness) {
   const alice = await openTournament(s, 'alice');
@@ -93,8 +97,13 @@ test('a host cannot cancel a live Chess fixture, a spectator can reopen it and o
   });
 
   await s.read(bringToFront, 'alice');
-  await alice.get('game-session-rematch').tap();
-  await readyAndStart(s);
+  await alice
+    .get('game-session-outcome')
+    .expect.text('You earned 0 points. You are 2nd with 0 points.', {
+      exact: false,
+    });
+  await alice.get('game-session-rematch').expect.hidden();
+  await s.apply(agreeToRematch, 'alice', 'bob');
   await s.apply(playRemainingGameSessionMoves, 'bob', 'alice', FOOLS_MATE);
   const rematch = await s.read(gameSessionView, 'alice');
   expect(rematch.current?.outcome).toBe('black wins by checkmate');
@@ -111,4 +120,22 @@ test('a host cannot cancel a live Chess fixture, a spectator can reopen it and o
   await leader.expect.text(winner, { exact: false });
   await leader.expect.text('1 game', { exact: false });
   await leader.expect.text('3 points', { exact: false });
+}, 120_000);
+
+test('a finished fixture shows the points it earned and leads back to the standings', async () => {
+  await using s = await openConformanceHarness({ mode: 'fast' });
+  await s.apply(establishGameSession, 'chess', {});
+  await s.apply(attemptGameSession, 'alice', { operation: 'cancel' });
+  const alice = await startFixture(s);
+  await s.apply(configureGameSessionChoice, 'bob', { operation: 'resign' });
+  await s.read(bringToFront, 'alice');
+  await alice
+    .get('game-session-outcome')
+    .expect.text('You earned 3 points. You are 1st with 3 points.', {
+      exact: false,
+    });
+  await alice.get('game-session-standings').tap();
+  await alice
+    .get('tournament-standing')
+    .expect.text('3 points', { exact: false });
 }, 120_000);

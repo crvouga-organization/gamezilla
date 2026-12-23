@@ -7,6 +7,7 @@ import { hasEarlyCrash } from '@libs/app-env-client-ts/early-crash-capture';
 import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { setDeferredDownloadObserver } from '@pkgs/async-root-client-ts/deferred-component';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { LAYOUT_STABILITY_GLOBAL } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
 import { createBrowserTelemetry } from '@pkgs/observability-root-client-ts/browser';
@@ -58,12 +59,13 @@ function attachRuntimeListeners(args: {
   const removeBoundaries = installBrowserObservabilityBoundaries({
     timeOriginMs: args.obs.timeOriginMs,
   });
+  const page = webPageLifecycle();
   const removeStallWatch = installMainThreadStallWatch({
     now: args.obs.env.clock.now,
     timers: args.obs.env.timers,
-    document,
+    page,
   });
-  window.addEventListener('pagehide', () => {
+  page.onLeave(() => {
     setDeferredDownloadObserver(undefined);
     removePerformance();
     removeBoundaries();
@@ -123,12 +125,13 @@ function openTelemetry(
 ) {
   const http = outbox.http;
   const tracesUrl = signalUrl(args.env.serverUrl, 'traces');
+  const page = webPageLifecycle();
   return createBrowserTelemetry({
     instanceId: args.env.createId(),
     monotonicNow: args.monotonicNow,
     performanceTimers: args.env.timers,
     ...(deviceOs === undefined ? {} : { deviceOs }),
-    syncCohort: () => browserSyncCohort(window),
+    syncCohort: () => browserSyncCohort(window, page),
     metricExporter: acknowledgedMetricExporter(
       signalUrl(args.env.serverUrl, 'metrics'),
       { fetch: createOfflineHttp(args.offline, args.env.server) },
@@ -140,7 +143,7 @@ function openTelemetry(
     buildSha,
     traceSampleRatio: BROWSER_TRACE_SAMPLE_RATIO,
     identity: browserObservabilityIdentity,
-    document,
+    page,
     exporter: createHttpSpanExporter({ url: tracesUrl, http }),
     otlpUrl: tracesUrl,
     logExporter: new AcknowledgedLogExporter(

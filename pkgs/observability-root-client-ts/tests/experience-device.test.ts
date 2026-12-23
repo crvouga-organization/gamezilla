@@ -105,12 +105,16 @@ function asBrowserWindow(candidate: object): BrowserWindow {
   return candidate;
 }
 
+function visibleDocument(defaultView: ReturnType<typeof emitter>) {
+  return { ...emitter(), visibilityState: 'visible', defaultView };
+}
+
 function fakeWindow(
   supportedEntryTypes: readonly string[],
   usedHeapBytes?: number
 ) {
   const events = emitter();
-  const document = { ...emitter(), visibilityState: 'visible' };
+  const document = visibleDocument(events);
   const eventCounts = new Map<string, number>();
   const queued: { name: string; duration: number }[] = [];
   class Observer {

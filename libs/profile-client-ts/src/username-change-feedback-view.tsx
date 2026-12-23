@@ -1,10 +1,9 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
-import { Alert, Failure } from '@pkgs/ui-semantic-client-ts/semantic-state';
+import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
-import { useUsernameErrorText } from './username-error-label';
 
 export type UsernameChange =
   | { readonly status: 'confirmed' }
@@ -36,12 +35,10 @@ function PendingUsernameNotice(props: {
   );
 }
 
-/** The profile offers a path back to the editor. The editor owns field errors. */
+/** Shows pending and confirmed username sync outcomes. The username form owns refusal errors. */
 export function UsernameChangeFeedbackView(props: {
   readonly change: UsernameChange | null;
-  readonly onChoose?: (() => void) | undefined;
 }): JSX.Element {
-  const errorText = useUsernameErrorText();
   return (
     <Switch>
       <Match
@@ -56,29 +53,6 @@ export function UsernameChangeFeedbackView(props: {
         >
           <Trans>Saved</Trans>
         </Alert>
-      </Match>
-      <Match
-        when={
-          props.onChoose && props.change?.status === 'rejected'
-            ? props.change
-            : undefined
-        }
-      >
-        {(rejected) => (
-          <Failure
-            scope="section"
-            title={errorText(rejected())}
-            body={<Trans>Your username hasn’t changed.</Trans>}
-            next={{
-              label: <Trans>Choose a username</Trans>,
-              onClick: () => props.onChoose?.(),
-            }}
-            dataSet={{
-              testid: Handles.profileUsernameRefusal,
-              code: rejected().code,
-            }}
-          />
-        )}
       </Match>
     </Switch>
   );

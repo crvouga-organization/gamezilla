@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
   lightCyclesRecording,
-  observeLightCyclesRecording,
   verifyLightCyclesRecording,
 } from './light-cycles-network-checks';
 
@@ -69,7 +68,7 @@ test('the scenario that found it: three riders away across a stalled authority a
 
 test('the five devices converge when the win arrives during reconnection', async () => {
   // regression: light-cycles-completed-arena-reported-stale
-  const { outcome } = await observeLightCyclesRecording(
+  const { observed } = await verifyLightCyclesRecording(
     lightCyclesRecording(1, [
       { action: 'advanceArena', args: [3518] },
       { action: 'dropConnection', args: ['bob'] },
@@ -89,7 +88,7 @@ test('the five devices converge when the win arrives during reconnection', async
       { action: 'forgeCommand', args: ['spectator'] },
     ])
   );
-  expect(outcome).toMatchObject({
+  expect(observed).toMatchObject({
     tick: 522,
     result: 'blue wins by target score',
     scores: [0, 0, 0, 3],

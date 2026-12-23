@@ -1,11 +1,11 @@
-import { expect, test } from 'bun:test';
+import { afterAll, expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { DEFECT_SEARCH } from '@pkgs/exploratory-testing-shared-ts/find-defect';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import { everyStanding } from '../src/actions';
 import { recipeFor } from '../src/arguments';
 import type { Command } from '../src/commands';
@@ -13,13 +13,13 @@ import { COMMANDS, commandNamed, fieldsIn } from '../src/commands';
 import { RIGHTS_INVARIANTS } from '../src/invariants';
 import type { Device } from '../src/people';
 import { MODERATOR } from '../src/people';
+import { argumentsFrom } from '../src/recipes';
 import type { Decision } from '../src/rights';
 import { decisionOn, RIGHTS, rightFor } from '../src/rights';
-import { PRODUCTION_PARTS } from '../src/stage';
-import { START_MS, startingPoint } from '../src/starting-point';
-import { rightsTarget } from '../src/targets';
+import { START_MS } from '../src/starting-point';
+import { RIGHTS_TARGET as TARGET } from '../src/targets';
 import type { World } from '../src/world';
-import { envelopeFor, openWorld, signInOf } from '../src/world';
+import { signInOf } from '../src/world';
 import type { Rights } from './broken-rights';
 import { withRights } from './broken-rights';
 import { RIGHTS_DEFECTS } from './rights-defects';
@@ -50,7 +50,6 @@ const CHECK_THE_RIGHT_THEMSELVES: ReadonlySet<string> = new Set(
   ].map((name) => commandNamed(name).name)
 );
 
-const TARGET = rightsTarget();
 const MOST_DRAWS = 80;
 
 type Sender = 'allowed' | 'refused' | 'signed in long ago';
@@ -66,24 +65,33 @@ type Draw = {
   readonly step: ScenarioStep;
 };
 
-const opened = openWorld(
-  await virtualTimeRuntime({ startTime: START_MS }).open('senders'),
-  { point: await startingPoint(), parts: PRODUCTION_PARTS },
-  null
-);
+const senders = await TARGET.open(exampleSetup('senders', { leaver: null }));
+afterAll(() => senders[Symbol.asyncDispose]());
 
 function drawn(world: World, command: Command, nth: number): Draw {
   const { name } = command;
   const rng = createRng(`${name} ${String(nth)}`);
   const device = everyStanding(world, command, rng);
   const recipe = recipeFor(command, rng);
-  const { args } = envelopeFor(world, device, { name, recipe });
+  let made = 0;
+  const args = argumentsFrom(
+    {
+      contents: world.memory.contents,
+      known: world.point.known,
+      nextNumber: () => {
+        made += 1;
+        return made;
+      },
+    },
+    device,
+    recipe
+  );
   const signIn = signInOf(world, device);
   const decision = decisionOn({
     before: world.memory.contents,
     device,
     command: name,
-    args: fieldsIn(args),
+    args: fieldsIn(JSON.stringify(args)),
     isGone: false,
     proofAgesMs: signIn === null ? [] : [START_MS - signIn.atMs],
   });
@@ -92,11 +100,10 @@ function drawn(world: World, command: Command, nth: number): Draw {
 }
 
 async function stepsFor(command: Command): Promise<Steps> {
-  const world = await opened;
   const { crowd, needsRecentProof } = rightFor(command.name);
   const isForTheTeam = crowd === 'the team';
-  const draws = Array.from({ length: MOST_DRAWS }, (_, nth) =>
-    drawn(world, command, nth)
+  const draws = await senders.read((world) =>
+    Array.from({ length: MOST_DRAWS }, (_, nth) => drawn(world, command, nth))
   );
   const first = (
     rule: Decision['rule'],

@@ -7,6 +7,7 @@ import type { RestartClientOpts } from './lifecycle';
 export type DomainOp = {
   readonly clientId: string;
   readonly mutation: string;
+  readonly pending?: boolean;
   readonly args: Record<string, unknown>;
 };
 

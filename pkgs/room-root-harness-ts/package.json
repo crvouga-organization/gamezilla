@@ -26,6 +26,7 @@
     "./room-actions": "./src/room-actions.ts",
     "./scenario-app": "./src/scenario-app.ts",
     "./system": "./src/system.ts",
+    "./testing/steps": "./tests/steps/index.ts",
     "./wire-helpers": "./src/wire-helpers.ts"
   },
   "scripts": {

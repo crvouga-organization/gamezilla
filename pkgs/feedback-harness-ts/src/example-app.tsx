@@ -10,7 +10,11 @@ import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { createFeedbackSubject } from '@pkgs/ui-shell-client-ts/testing/feedback';
 import { createExamplePhone } from './example-phone';
-import { createExampleTeam, EXAMPLE_ORIGIN } from './example-team';
+import {
+  type ConfigureRecords,
+  createExampleTeam,
+  EXAMPLE_ORIGIN,
+} from './example-team';
 
 export type ApplicationCondition =
   | 'working'
@@ -168,8 +172,11 @@ function createAppLifecycle(
   };
 }
 
-export function createExampleApp(session: Session) {
-  const team = createExampleTeam(session.ports.clock);
+export function createExampleApp(
+  session: Session,
+  configure?: ConfigureRecords
+) {
+  const team = createExampleTeam(session.ports.clock, configure);
   const phone = createExamplePhone();
   const lifecycle = createAppLifecycle(session, team, phone);
   let guest = true;

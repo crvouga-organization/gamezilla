@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import '../fonts';
 import '../application.css';
 import type { JSX } from '@solidjs/web';
@@ -23,9 +24,9 @@ export function mountApplication(
   const dispose = renderApplication(root, host);
   const onPageHide = options.onPageHide;
   if (onPageHide === undefined) return dispose;
-  window.addEventListener('pagehide', onPageHide);
+  const stopListening = webPageLifecycle().onLeave(() => onPageHide());
   return () => {
-    window.removeEventListener('pagehide', onPageHide);
+    stopListening();
     dispose();
   };
 }

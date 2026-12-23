@@ -3,7 +3,7 @@ import {
   JORDAN,
   seedPeople,
 } from '@libs/spaces-client-ts/example-people.example';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendRequestsEntry } from './friend-requests-entry';
 import { friendsApp } from './friends-app-story.example';
@@ -30,6 +30,11 @@ export const SearchFindsWhoAskedYou: Story = {
       timeout: 15_000,
     });
     await expect(asked).toBeVisible();
+    await waitFor(() => {
+      const [tag] = canvas.getAllByText('Asked you');
+      const list = tag?.closest('[role="list"]');
+      return expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
+    });
   },
 };
 

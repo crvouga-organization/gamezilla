@@ -1,5 +1,6 @@
-// @io-wall-ok random storage platform dynamic
+// @io-wall-ok random platform
 
+import { webCacheStorage } from '@pkgs/browser-client-ts/web-cache-storage';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
@@ -100,17 +101,10 @@ function replayEarlyBugReportEvents(
 }
 
 function createBrowserStore() {
-  try {
-    if ('caches' in globalThis) {
-      return createCacheApiObjectStore({
-        baseDir: 'bug-reports',
-        caches: globalThis.caches,
-      });
-    }
-  } catch {
-    return new ObjectStoreImplInMemory();
-  }
-  return new ObjectStoreImplInMemory();
+  const caches = webCacheStorage();
+  return caches === null
+    ? new ObjectStoreImplInMemory()
+    : createCacheApiObjectStore({ baseDir: 'bug-reports', caches });
 }
 
 export function mountBrowserBugReports(

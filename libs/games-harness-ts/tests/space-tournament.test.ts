@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { gameHistoryReviewPosition } from '@libs/game-session-harness-ts/game-history-review';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
@@ -25,7 +26,6 @@ async function playAliceWin(
   side: 'white' | 'black',
   moves: readonly string[]
 ) {
-  await readyAndStart(s);
   const white = side === 'white' ? 'alice' : 'bob';
   const black = side === 'black' ? 'alice' : 'bob';
   await s.apply(playRemainingGameSessionMoves, white, black, moves);
@@ -74,9 +74,10 @@ test('a private Chess tournament scores only the first game after Start and reop
   await s.read(bringToFront, 'bob');
   await bob.get('game-session-black-invitation').expect.visible();
   await bob.get('game-session-black-accept').tap();
+  await readyAndStart(s);
   await playAliceWin(s, 'white', scored);
 
-  await alice.get('game-session-rematch').tap();
+  await s.apply(agreeToRematch, 'alice', 'bob');
   await playAliceWin(s, 'black', FOOLS_MATE);
   await openTournament(s, 'alice');
   const leader = alice.get('tournament-standing');

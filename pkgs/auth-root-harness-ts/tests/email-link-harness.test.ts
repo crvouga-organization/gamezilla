@@ -1,38 +1,37 @@
 import { describe, expect, test } from 'bun:test';
 import { AUTH_EMAIL_LINK_THROTTLED_ERROR } from '@pkgs/auth-inhouse-client-ts/email-link-auth-client';
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/actions';
-import {
-  advanceClock,
-  confirmPendingLink,
-  declinePendingLink,
-  setOnline,
-  signIn,
-  signOut,
-  stealBearer,
-  unlinkProvider,
-} from '@pkgs/auth-root-harness-ts/actions';
 import {
   emailAccount,
   emailLinksMailed,
   latestEmailLink,
-  openEmailLink,
-  requestEmailLink,
-  requestEmailLinkAsProof,
-  setMailAvailable,
-  setupEmailAccount,
-} from '@pkgs/auth-root-harness-ts/email-link-actions';
-import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-root-harness-ts/relying-party';
+} from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
 import {
   accountsOnRecord,
-  auth,
   awaitingProof,
-  invariantViolations,
   lastOutcome,
   signedInUser,
-} from '@pkgs/auth-root-harness-ts/system';
-import type { AuthSurface } from '@pkgs/auth-root-harness-ts/types';
+} from '@pkgs/auth-inhouse-harness-ts/reads';
+import { UNSERVED_EMAIL_DOMAIN } from '@pkgs/auth-inhouse-harness-ts/relying-party';
+import {
+  confirmPendingLink,
+  declinePendingLink,
+  openEmailLinkNumber,
+  requestEmailLink,
+  requestEmailLinkAsProof,
+  signIn,
+  signOut,
+  stealBearer,
+  unlinkProvider,
+} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+import {
+  mailWorks,
+  setOnline,
+} from '@pkgs/auth-root-harness-ts/sign-in-events';
+import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
+import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 
 const BOOT_TIMEOUT_MS = 30_000;
 const PHONE = 'c0';
@@ -43,11 +42,8 @@ const UNVERIFIED_AT_GOOGLE = 'uma@unverified.test';
 const MINUTE_MS = 60_000;
 const ASKS_BEFORE_THROTTLE = 10;
 
-async function open(seed: string): Promise<Run<AuthSurface>> {
-  return await auth.run({
-    seed: `email-link:${seed}`,
-    args: { fabric: 'emulates-sqlite', clientCount: 2 },
-  });
+async function open(seed: string): Promise<SystemScript<SignInWorld>> {
+  return await SIGN_IN_TARGET.open(signInSetup(`email-link:${seed}`, 2));
 }
 
 function google(clientId: string, email: string): ProviderStepArgs {
@@ -58,12 +54,8 @@ function google(clientId: string, email: string): ProviderStepArgs {
   };
 }
 
-async function expectAgreement(s: Run<AuthSurface>): Promise<void> {
-  expect(await s.read(invariantViolations)).toEqual([]);
-}
-
 async function expectUnservedAskingIsSilent(
-  s: Run<AuthSurface>,
+  s: SystemScript<SignInWorld>,
   unserved: string
 ): Promise<void> {
   await s.apply(requestEmailLink, { clientId: PHONE, email: unserved });
@@ -72,7 +64,7 @@ async function expectUnservedAskingIsSilent(
 }
 
 async function expectAskingFailsWhenOffline(
-  s: Run<AuthSurface>
+  s: SystemScript<SignInWorld>
 ): Promise<void> {
   await s.apply(requestEmailLink, {
     clientId: PHONE,
@@ -105,29 +97,27 @@ async function askingSaysTheSame(): Promise<void> {
     message: AUTH_EMAIL_LINK_THROTTLED_ERROR,
   });
   expect(await s.read(emailLinksMailed)).toHaveLength(ASKS_BEFORE_THROTTLE);
-  await s.apply(advanceClock, 11 * MINUTE_MS);
+  await s.advanceTime(11 * MINUTE_MS);
   await s.apply(requestEmailLink, { clientId: PHONE, email: ALICE });
   expect(await s.read(lastOutcome, PHONE)).toEqual({ kind: 'ok' });
-  await expectAgreement(s);
 }
 
 async function mailAbsentOpensNoLink(): Promise<void> {
   await using s = await open('no-mail');
   await s.apply(requestEmailLink, { clientId: PHONE, email: ALICE });
-  await s.apply(setMailAvailable, false);
+  await s.apply(mailWorks, false);
   await s.apply(requestEmailLink, { clientId: PHONE, email: ALICE });
   expect(await s.read(lastOutcome, PHONE)).toMatchObject({
     kind: 'failed',
   });
-  await s.apply(openEmailLink, { clientId: PHONE, email: ALICE });
+  await s.apply(openEmailLinkNumber, { clientId: PHONE, number: 1 });
   expect(await s.read(signedInUser, PHONE)).toBeNull();
   expect(await s.read(emailLinksMailed)).toHaveLength(1);
   await s.apply(signIn, google(LAPTOP, VERIFIED_AT_GOOGLE));
   expect(await s.read(signedInUser, LAPTOP)).not.toBeNull();
-  await s.apply(setMailAvailable, true);
-  await s.apply(openEmailLink, { clientId: PHONE, email: ALICE });
+  await s.apply(mailWorks, true);
+  await s.apply(openEmailLinkNumber, { clientId: PHONE, number: 1 });
   expect(await s.read(signedInUser, PHONE)).not.toBeNull();
-  await expectAgreement(s);
 }
 
 async function linkJoinsVerifiedAccount(): Promise<void> {
@@ -138,10 +128,7 @@ async function linkJoinsVerifiedAccount(): Promise<void> {
     clientId: LAPTOP,
     email: VERIFIED_AT_GOOGLE,
   });
-  await s.apply(openEmailLink, {
-    clientId: LAPTOP,
-    email: VERIFIED_AT_GOOGLE,
-  });
+  await s.apply(openEmailLinkNumber, { clientId: LAPTOP, number: 1 });
   expect(await s.read(signedInUser, LAPTOP)).toBe(account);
   expect(await s.read(emailAccount, VERIFIED_AT_GOOGLE)).toBe(account);
   await s.apply(unlinkProvider, { clientId: LAPTOP, provider: 'email' });
@@ -151,7 +138,6 @@ async function linkJoinsVerifiedAccount(): Promise<void> {
     kind: 'error',
     code: AUTH_ERROR.lastIdentity,
   });
-  await expectAgreement(s);
 }
 
 async function linkWaitsForProof(): Promise<void> {
@@ -164,9 +150,9 @@ async function linkWaitsForProof(): Promise<void> {
       clientId: device,
       email: UNVERIFIED_AT_GOOGLE,
     });
-    await s.apply(openEmailLink, {
+    await s.apply(openEmailLinkNumber, {
       clientId: device,
-      email: UNVERIFIED_AT_GOOGLE,
+      number: device === PHONE ? 1 : 2,
     });
     expect(await s.read(lastOutcome, device)).toMatchObject({
       kind: 'link_required',
@@ -179,7 +165,6 @@ async function linkWaitsForProof(): Promise<void> {
   expect(await s.read(emailAccount, UNVERIFIED_AT_GOOGLE)).toBe(account);
   await s.apply(declinePendingLink, LAPTOP);
   expect(await s.read(signedInUser, LAPTOP)).toBe(account);
-  await expectAgreement(s);
 }
 
 async function declinedLinkStaysApart(): Promise<void> {
@@ -190,24 +175,22 @@ async function declinedLinkStaysApart(): Promise<void> {
     clientId: LAPTOP,
     email: UNVERIFIED_AT_GOOGLE,
   });
-  await s.apply(openEmailLink, {
-    clientId: LAPTOP,
-    email: UNVERIFIED_AT_GOOGLE,
-  });
+  await s.apply(openEmailLinkNumber, { clientId: LAPTOP, number: 1 });
   await s.apply(declinePendingLink, LAPTOP);
   const own = await s.read(signedInUser, LAPTOP);
   expect(own).not.toBeNull();
   expect(own).not.toBe(account);
   expect(await s.read(emailAccount, UNVERIFIED_AT_GOOGLE)).toBe(own);
-  await expectAgreement(s);
 }
 
 async function emailedLinkProvesAccount(): Promise<void> {
   await using s = await open('proves');
-  await s.apply(setupEmailAccount, {
+  await s.apply(requestEmailLink, {
     clientId: PHONE,
     email: UNVERIFIED_AT_GOOGLE,
   });
+  await s.apply(openEmailLinkNumber, { clientId: PHONE, number: 1 });
+  await s.apply(signOut, PHONE);
   const account = await s.read(emailAccount, UNVERIFIED_AT_GOOGLE);
   await s.apply(signIn, google(PHONE, UNVERIFIED_AT_GOOGLE));
   expect(await s.read(awaitingProof, PHONE)).toBe(true);
@@ -215,10 +198,7 @@ async function emailedLinkProvesAccount(): Promise<void> {
     clientId: PHONE,
     email: UNVERIFIED_AT_GOOGLE,
   });
-  await s.apply(openEmailLink, {
-    clientId: PHONE,
-    email: UNVERIFIED_AT_GOOGLE,
-  });
+  await s.apply(openEmailLinkNumber, { clientId: PHONE, number: 2 });
   expect(await s.read(lastOutcome, PHONE)).toEqual({ kind: 'ok' });
   expect(await s.read(signedInUser, PHONE)).toBe(account);
   expect(await s.read(awaitingProof, PHONE)).toBe(false);
@@ -231,7 +211,6 @@ async function emailedLinkProvesAccount(): Promise<void> {
       ],
     },
   ]);
-  await expectAgreement(s);
 }
 
 async function linkReplacesSignIn(): Promise<void> {
@@ -240,12 +219,11 @@ async function linkReplacesSignIn(): Promise<void> {
   await s.apply(stealBearer, { from: PHONE, to: LAPTOP });
   expect(await s.read(signedInUser, LAPTOP)).not.toBeNull();
   await s.apply(requestEmailLink, { clientId: PHONE, email: ALICE });
-  await s.apply(openEmailLink, { clientId: PHONE, email: ALICE });
+  await s.apply(openEmailLinkNumber, { clientId: PHONE, number: 1 });
   expect(await s.read(signedInUser, PHONE)).toBe(
     await s.read(emailAccount, ALICE)
   );
   expect(await s.read(signedInUser, LAPTOP)).toBeNull();
-  await expectAgreement(s);
 }
 
 describe('the email-link actions agree with the reference model', () => {

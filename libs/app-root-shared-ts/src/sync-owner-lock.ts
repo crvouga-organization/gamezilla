@@ -1,4 +1,6 @@
-// @io-wall-ok platform
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
+import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   OWNER_WITHOUT_LOCK,
   type SyncLeasePort,
@@ -7,135 +9,180 @@ import {
 
 export type { SyncLeasePort, SyncOwnerLease };
 
+const ASK_AGAIN_MS = 10_000;
+
 function syncOwnerLockName(dbName: string): string {
   return `sync-owner:${dbName}`;
 }
 
-function readLockManager(): LockManager | null {
-  const locks: LockManager | undefined =
-    typeof navigator === 'undefined' ? undefined : navigator.locks;
-  return locks ?? null;
+type OneTime = {
+  readonly happened: Promise<void>;
+  readonly happen: () => void;
+};
+
+function oneTime(): OneTime {
+  const state = { resolve: (): void => undefined };
+  const happened = new Promise<void>((resolve) => {
+    state.resolve = resolve;
+  });
+  return { happened, happen: () => state.resolve() };
 }
 
 function heldLease(): {
   readonly lease: SyncOwnerLease;
   readonly hold: Promise<void>;
 } {
-  let released = false;
-  let releaseHold: (() => void) | null = null;
-  const hold = new Promise<void>((release) => {
-    releaseHold = release;
-  });
-  return {
-    hold,
-    lease: {
-      isOwner: true,
-      release: () => {
-        if (released) return;
-        released = true;
-        releaseHold?.();
-      },
-    },
-  };
+  const { happened, happen } = oneTime();
+  return { hold: happened, lease: { isOwner: true, release: happen } };
 }
 
 export async function tryAcquireSyncOwnerLease(
+  locks: TabLocks | null,
   dbName: string,
   requireLock = false
 ): Promise<SyncOwnerLease> {
   const fallback = requireLock
     ? { isOwner: false, release: () => undefined }
     : OWNER_WITHOUT_LOCK;
-  const locks = readLockManager();
   if (locks === null) return fallback;
-
-  return new Promise<SyncOwnerLease>((resolve) => {
-    const ownAlone = (): void => resolve(fallback);
-    const onLock = (lock: unknown): Promise<void> | undefined => {
-      if (lock === null) {
-        resolve({ isOwner: false, release: () => undefined });
-        return undefined;
-      }
-      const held = heldLease();
-      resolve(held.lease);
-      return held.hold;
-    };
-    try {
-      locks
-        .request(
-          syncOwnerLockName(dbName),
-          { mode: 'exclusive', ifAvailable: true },
-          onLock
-        )
-        .catch(ownAlone);
-    } catch {
-      ownAlone();
+  const answer = Promise.withResolvers<SyncOwnerLease>();
+  const work = (isMine: boolean): Promise<void> | undefined => {
+    if (!isMine) {
+      answer.resolve({ isOwner: false, release: () => undefined });
+      return undefined;
     }
-  });
+    const held = heldLease();
+    answer.resolve(held.lease);
+    return held.hold;
+  };
+  void Promise.try(() =>
+    locks.hold(syncOwnerLockName(dbName), { ifAvailable: true }, work)
+  ).catch(() => answer.resolve(fallback));
+  return answer.promise;
 }
 
-function waitForSyncOwnerLease(dbName: string): SyncOwnerLease | null {
-  const locks = readLockManager();
-  if (locks === null) return null;
-  const held = heldLease();
-  const waiting = new AbortController();
-  const handedOver = new Promise<void>((resolve) => {
-    locks
-      .request(
-        syncOwnerLockName(dbName),
-        { mode: 'exclusive', signal: waiting.signal },
-        () => {
-          if (waiting.signal.aborted) return undefined;
-          resolve();
-          return held.hold;
-        }
-      )
-      .catch(() => undefined);
+type SuspendablePage = Pick<
+  PageLifecycle,
+  | 'announcesFreezing'
+  | 'isHidden'
+  | 'onFreeze'
+  | 'onLeave'
+  | 'onResume'
+  | 'onReturn'
+  | 'onVisibility'
+>;
+
+type Suspension = {
+  readonly isSuspended: () => boolean;
+  readonly watch: (
+    hear: (isSuspended: boolean) => void,
+    signal: AbortSignal
+  ) => void;
+};
+
+function suspensionOf(page: SuspendablePage): Suspension {
+  const mayFreezeUnannounced = (): boolean =>
+    !page.announcesFreezing() && page.isHidden();
+  const state = { isSuspended: mayFreezeUnannounced() };
+  const hearers = new Set<(isSuspended: boolean) => void>();
+  const become = (isSuspended: boolean): void => {
+    if (state.isSuspended === isSuspended) return;
+    state.isSuspended = isSuspended;
+    for (const hear of hearers) hear(isSuspended);
+  };
+  page.onLeave(() => become(true));
+  page.onFreeze(() => become(true));
+  page.onResume(() => become(false));
+  page.onReturn(() => become(mayFreezeUnannounced()));
+  page.onVisibility(() => {
+    if (!page.announcesFreezing()) become(page.isHidden());
   });
   return {
+    isSuspended: () => state.isSuspended,
+    watch: (hear, signal) => {
+      hearers.add(hear);
+      signal.addEventListener('abort', () => hearers.delete(hear));
+    },
+  };
+}
+
+function releasedOnceSuspended(
+  lease: SyncOwnerLease,
+  suspension: Suspension
+): SyncOwnerLease {
+  const life = new AbortController();
+  const release = (): void => {
+    life.abort();
+    lease.release();
+  };
+  suspension.watch(release, life.signal);
+  if (suspension.isSuspended()) release();
+  return { ...lease, release };
+}
+
+function waitForSyncOwnerLease(
+  { locks, timers }: { readonly locks: TabLocks; readonly timers: Timers },
+  suspension: Suspension,
+  dbName: string
+): SyncOwnerLease {
+  const handedOver = oneTime();
+  const held = heldLease();
+  const life = new AbortController();
+  const state = { asking: new AbortController(), isMine: false };
+  const taken = async (signal: AbortSignal): Promise<void> => {
+    if (signal.aborted || life.signal.aborted) return;
+    state.isMine = true;
+    timers.clearInterval(askingAgain);
+    handedOver.happen();
+    if (suspension.isSuspended()) held.lease.release();
+    await held.hold;
+  };
+  const ask = (): void => {
+    state.asking.abort();
+    state.asking = new AbortController();
+    const { signal } = state.asking;
+    const how = suspension.isSuspended() ? { ifAvailable: true } : { signal };
+    void locks
+      .hold(syncOwnerLockName(dbName), how, (isMine) =>
+        isMine ? taken(signal) : undefined
+      )
+      .catch(() => undefined);
+  };
+  const askingAgain = timers.setInterval(ask, ASK_AGAIN_MS);
+  suspension.watch((isSuspended) => {
+    if (state.isMine) held.lease.release();
+    else if (isSuspended) state.asking.abort();
+    else ask();
+  }, life.signal);
+  ask();
+  return {
     isOwner: false,
-    handedOver,
+    handedOver: handedOver.happened,
     release: () => {
-      waiting.abort();
+      timers.clearInterval(askingAgain);
+      life.abort();
+      state.asking.abort();
       held.lease.release();
     },
   };
 }
 
-type HideablePage = {
-  readonly visibilityState: DocumentVisibilityState;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-};
-
-export function releaseLeaseOnceHidden(
-  page: HideablePage,
-  lease: SyncOwnerLease
-): SyncOwnerLease {
-  const reportsSuspension = 'onfreeze' in page;
-  if (reportsSuspension) return lease;
-  const releaseIfHidden = (): void => {
-    if (page.visibilityState === 'hidden') lease.release();
-  };
-  const watch = (): void =>
-    page.addEventListener('visibilitychange', releaseIfHidden);
-  if (lease.isOwner) watch();
-  void lease.handedOver?.then(() => {
-    releaseIfHidden();
-    watch();
-  });
-  return lease;
-}
-
-export function wallWebSyncLeasePort(): SyncLeasePort {
+export function createSyncLeasePort({
+  locks,
+  page,
+  timers,
+}: {
+  readonly locks: TabLocks | null;
+  readonly page: SuspendablePage;
+  readonly timers: Timers;
+}): SyncLeasePort {
+  const suspension = suspensionOf(page);
   return {
     acquire: async (dbName) => {
-      const tried = await tryAcquireSyncOwnerLease(dbName);
-      const lease = tried.isOwner
-        ? tried
-        : (waitForSyncOwnerLease(dbName) ?? tried);
-      return typeof document === 'undefined'
-        ? lease
-        : releaseLeaseOnceHidden(document, lease);
+      const tried = await tryAcquireSyncOwnerLease(locks, dbName);
+      return tried.isOwner || locks === null
+        ? releasedOnceSuspended(tried, suspension)
+        : waitForSyncOwnerLease({ locks, timers }, suspension, dbName);
     },
   };
 }

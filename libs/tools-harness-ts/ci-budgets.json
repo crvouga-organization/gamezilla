@@ -222,6 +222,19 @@
         }
       ]
     },
+    "browser_contracts": {
+      "targetSeconds": {
+        "min": 60,
+        "max": 300
+      },
+      "ceilingSeconds": 1200,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "browser-contracts.yml"
+        }
+      ]
+    },
     "reporting": {
       "targetSeconds": {
         "min": 5,

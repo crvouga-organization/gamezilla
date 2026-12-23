@@ -1,14 +1,10 @@
-// @io-wall-ok dynamic
+import { webCacheStorage } from '@pkgs/browser-client-ts/web-cache-storage';
+import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
 import type { CacheStorageLike } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
 import { createCacheApiObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-cache-api';
 import { createOpfsObjectStore } from '@pkgs/object-store-opfs-shared-ts/impl-opfs';
 import type { OpfsDirHandle } from '@pkgs/object-store-opfs-shared-ts/opfs';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-
-type BrowserStorageGlobals = {
-  navigator?: { storage?: { getDirectory?: () => Promise<unknown> } };
-  caches?: CacheStorageLike;
-};
 
 const OPFS_DIR_METHODS = [
   'getFileHandle',
@@ -16,10 +12,6 @@ const OPFS_DIR_METHODS = [
   'removeEntry',
   'keys',
 ] as const;
-
-function browserGlobals(): BrowserStorageGlobals {
-  return globalThis;
-}
 
 function isOpfsDirHandle(value: unknown): value is OpfsDirHandle {
   return (
@@ -32,11 +24,10 @@ function isOpfsDirHandle(value: unknown): value is OpfsDirHandle {
 }
 
 export function wallOpfsRoot(): (() => Promise<OpfsDirHandle>) | null {
-  const storage = browserGlobals().navigator?.storage;
-  const getDirectory = storage?.getDirectory;
-  if (storage === undefined || typeof getDirectory !== 'function') return null;
+  const openRoot = webPrivateFiles();
+  if (openRoot === null) return null;
   return async () => {
-    const root: unknown = await getDirectory.call(storage);
+    const root: unknown = await openRoot();
     if (!isOpfsDirHandle(root)) {
       throw new Error(
         'wallOpfsRoot: navigator.storage.getDirectory did not return a directory handle'
@@ -47,9 +38,7 @@ export function wallOpfsRoot(): (() => Promise<OpfsDirHandle>) | null {
 }
 
 export function wallCacheStorage(): CacheStorageLike | null {
-  const caches = browserGlobals().caches;
-  if (caches === undefined || typeof caches.open !== 'function') return null;
-  return caches;
+  return webCacheStorage();
 }
 
 export function createBrowserObjectStore(options: {
