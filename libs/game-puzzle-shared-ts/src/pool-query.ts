@@ -69,7 +69,7 @@ export const chessPuzzlePool = defineQuery({
         AND ${puzzleNamespaceCondition(namespace)}
       ORDER BY popularity DESC NULLS LAST, nb_plays DESC NULLS LAST, id ASC
 `);
-    return { chess_puzzles: rows };
+    return { chess_puzzles: rows.slice(0, PUZZLE_POOL_BAND_ROW_LIMIT) };
   },
 });
 
