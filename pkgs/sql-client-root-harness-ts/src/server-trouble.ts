@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   SqlClient,
@@ -78,23 +79,23 @@ export function createServerTrouble(args: {
 }): ServerTrouble {
   const { turnstile } = args;
   const state: { at: number | null; seen: number } = { at: null, seen: 0 };
-  const stopped = new Set<string | null>();
+  const calls = new AsyncLocalStorage<{ stopped: boolean }>();
   const statement = (): void => {
-    const flow = turnstile.moving();
-    if (stopped.has(flow)) throw new ServerStopped('the server has stopped');
+    const call = calls.getStore();
+    if (call?.stopped === true)
+      throw new ServerStopped('the server has stopped');
     if (state.at === null) return;
     state.seen += 1;
     if (state.seen !== state.at) return;
     state.at = null;
-    stopped.add(flow);
+    if (call !== undefined) call.stopped = true;
     args.struck();
     throw new ServerStopped('the server stopped');
   };
   const during = async <T>(work: () => Promise<T>): Promise<T> => {
-    const settled = await Promise.allSettled([work()]);
-    const flow = turnstile.moving();
-    if (stopped.has(flow)) {
-      stopped.delete(flow);
+    const call = { stopped: false };
+    const settled = await calls.run(call, () => Promise.allSettled([work()]));
+    if (call.stopped) {
       await args.restart();
       throw new TypeError('the server closed the connection');
     }

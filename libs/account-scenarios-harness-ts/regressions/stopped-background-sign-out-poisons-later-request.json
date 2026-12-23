@@ -1,0 +1,89 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "stopped-background-sign-out-poisons-later-request",
+  "summary": "services/sign-in breaks sign-in.answers-follow-the-rules: An undisturbed request gets the answer that the rules give.: c1 open the email li…",
+  "invariant": "sign-in.answers-follow-the-rules",
+  "issue": 3606,
+  "failedAt": "9247397fccfbd9c750c133bcaeeafd196e36853b",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "94c1c210836af2ac",
+    "scenario": {
+      "target": "services/sign-in",
+      "fidelity": "in-process",
+      "seed": 18,
+      "input": {
+        "cast": [],
+        "devices": 2,
+        "fabric": "emulates-postgres"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": [
+            {
+              "answers": {
+                "consent": "allow",
+                "email": "uma@unverified.test",
+                "emailChoice": "share"
+              },
+              "clientId": "c1",
+              "provider": "google"
+            }
+          ]
+        },
+        {
+          "action": "requestTrouble",
+          "args": [
+            {
+              "at": 1,
+              "device": "c1",
+              "kind": "answer-is-lost"
+            }
+          ]
+        },
+        {
+          "action": "serverStops",
+          "args": [2]
+        },
+        {
+          "action": "signOut",
+          "args": ["c1"]
+        },
+        {
+          "action": "requestEmailLink",
+          "args": [
+            {
+              "clientId": "c0",
+              "email": "uma@unverified.test"
+            }
+          ]
+        },
+        {
+          "action": "openEmailLinkNumber",
+          "args": [
+            {
+              "clientId": "c1",
+              "number": 1
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
