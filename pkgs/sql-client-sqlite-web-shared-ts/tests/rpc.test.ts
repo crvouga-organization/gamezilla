@@ -7,6 +7,7 @@ import {
   leaderLostError,
   RPC_ERROR_TIMEOUT,
   rehydrateError,
+  responseTxId,
   serializeError,
   serializeSql,
   settleRpcResponse,
@@ -49,20 +50,31 @@ describe('web rpc pending responses', () => {
     const bad = new Promise<unknown>((resolve, reject) => {
       pending.set('2', { resolve, reject, timerId: 2 });
     });
-    settleRpcResponse(
-      pending,
-      { id: '1', ok: true, result: { role: 'owner' } },
-      timers
-    );
-    settleRpcResponse(
-      pending,
-      {
-        id: '2',
-        ok: false,
-        error: { name: 'Error', message: 'nope' },
-      },
-      timers
-    );
+    expect(
+      settleRpcResponse(
+        pending,
+        { id: '1', ok: true, result: { role: 'owner' } },
+        timers
+      )
+    ).toBe(true);
+    expect(
+      settleRpcResponse(
+        pending,
+        {
+          id: '2',
+          ok: false,
+          error: { name: 'Error', message: 'nope' },
+        },
+        timers
+      )
+    ).toBe(true);
+    expect(
+      settleRpcResponse(
+        pending,
+        { id: 'missing', ok: true, result: { txId: 'tx_1' } },
+        timers
+      )
+    ).toBe(false);
     await expect(ok).resolves.toEqual({ role: 'owner' });
     await expect(bad).rejects.toMatchObject({ message: 'nope' });
   });
@@ -71,6 +83,29 @@ describe('web rpc pending responses', () => {
     const next = createRpcIdFactory('x');
     expect(next()).toBe('x_1');
     expect(next()).toBe('x_2');
+  });
+});
+
+describe('responseTxId', () => {
+  test('extracts txId only from successful beginTx responses', () => {
+    expect(
+      responseTxId({
+        id: '1',
+        ok: true,
+        result: { txId: 'tx_1', supportsRunBatch: true },
+      })
+    ).toBe('tx_1');
+    expect(
+      responseTxId({
+        id: '2',
+        ok: false,
+        error: { name: 'Error', message: 'failed' },
+      })
+    ).toBeUndefined();
+    expect(
+      responseTxId({ id: '3', ok: true, result: [{ txId: 'tx_row' }] })
+    ).toBeUndefined();
+    expect(responseTxId({ id: '4', ok: true, result: null })).toBeUndefined();
   });
 });
 

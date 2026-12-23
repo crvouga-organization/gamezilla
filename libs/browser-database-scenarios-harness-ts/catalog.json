@@ -594,6 +594,12 @@
       "replays": "83053d94757f3707",
       "minimumSteps": 3
     },
+    "orphaned-transactions-stalled-owner-queue": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-tab-works-again",
+      "replays": "a9fccf6741d7a88b",
+      "minimumSteps": 37
+    },
     "refrozen-busy-tab-stayed-hidden": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.every-tab-shows-the-same",
@@ -628,12 +634,6 @@
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.a-tab-keeps-its-order",
       "replays": "124bdea72cf9f34c",
-      "minimumSteps": 4
-    },
-    "two-tabs-hidden-together-blocked-the-database": {
-      "target": "browser-database/shared-worker",
-      "invariant": "browser-database.every-tab-works-again",
-      "replays": "46cad3cf192db971",
       "minimumSteps": 4
     },
     "two-transactions-had-the-same-number": {

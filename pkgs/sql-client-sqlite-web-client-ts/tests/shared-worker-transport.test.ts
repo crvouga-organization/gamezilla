@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
 import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
 import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { holdLivenessLock } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
@@ -449,6 +450,60 @@ test('no page ever holds the liveness lock of a page before it', async () => {
   expect(next?.name).not.toBe(gone?.name);
   expect(next?.name).toStartWith('page:');
   expect(await locks.held()).toHaveLength(1);
+});
+
+describe('shared-worker transport orphaned transactions', () => {
+  afterEach(uninstallSharedWorker);
+
+  test('a late beginTx response arriving after RPC timeout is rolled back immediately', async () => {
+    installSharedWorker();
+    const clock = createHarnessClock();
+    const deferred = Promise.withResolvers<void>();
+    const rolledBack: string[] = [];
+    const owner = createPage(({ dbName }) => ({
+      ...stubOwnerRuntime(dbName, noop),
+      handleRequest: async (request) => {
+        if (request.op === 'beginTx') {
+          await deferred.promise;
+          return { id: request.id, ok: true, result: { txId: 'tx_late_1' } };
+        }
+        if (
+          request.op === 'rollbackTx' &&
+          typeof request.payload === 'object' &&
+          request.payload !== null &&
+          'txId' in request.payload &&
+          typeof request.payload.txId === 'string'
+        ) {
+          rolledBack.push(request.payload.txId);
+        }
+        return { id: request.id, ok: true, result: null };
+      },
+    }));
+    const proxy = createSharedWorkerTransport({
+      dbName: 'app',
+      logger: createNoopLogger(),
+      timers: clock.timers,
+      workerUrl: '/db-host-shared-worker.js',
+      createOwnerRuntimeFn: ({ dbName }) => stubOwnerRuntime(dbName, noop),
+    });
+    try {
+      expect((await owner.connect()).role).toBe('owner');
+      expect((await proxy.connect()).role).toBe('proxy');
+      const timedOut = proxy.request('beginTx', {}).then(
+        () => 'ok',
+        (error: unknown) => error
+      );
+      clock.clock.advance(31_000);
+      expect(await timedOut).toBeInstanceOf(Error);
+
+      deferred.resolve();
+      for (let turn = 0; turn < 30; turn++) await Promise.resolve();
+      expect(rolledBack).toEqual(['tx_late_1']);
+    } finally {
+      proxy.leaveOnUnload();
+      owner.leaveOnUnload();
+    }
+  });
 });
 
 describe('canUseSharedWorker', () => {

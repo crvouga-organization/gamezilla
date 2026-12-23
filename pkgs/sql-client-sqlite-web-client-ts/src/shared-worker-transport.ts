@@ -25,6 +25,7 @@ import {
   HEARTBEAT_INTERVAL_MS,
   isRpcTimeoutError,
   leaderLostError,
+  responseTxId,
   settleRpcResponse,
   unwrapRpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
@@ -159,13 +160,27 @@ class SharedWorkerTransport implements WebSqlTransport {
     }
   }
 
+  private abandonLateTx(txId: string): void {
+    const { dbName } = this.args;
+    this.post({
+      id: this.nextId(),
+      dbName,
+      op: 'rollbackTx',
+      payload: { txId },
+      origin: this.originId,
+    });
+  }
+
   private async onMessage(message: BrokerToTabMessage): Promise<void> {
     assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.unansweredBeats = 0;
     if (isDbChanged(message)) this.hear(message);
-    else if (isRpcResponse(message))
-      settleRpcResponse(this.pending, message, this.args.timers);
-    else if (isRpcRequest(message)) await this.onRpcRequest(message);
+    else if (isRpcResponse(message)) {
+      if (!settleRpcResponse(this.pending, message, this.args.timers)) {
+        const txId = responseTxId(message);
+        if (txId !== undefined) this.abandonLateTx(txId);
+      }
+    } else if (isRpcRequest(message)) await this.onRpcRequest(message);
   }
 
   private async onRpcRequest(request: RpcRequest): Promise<void> {
