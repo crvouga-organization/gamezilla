@@ -14,11 +14,6 @@ import {
   validateAlertingDeployment,
 } from '@libs/infra-shared-ts/alerting-deployment';
 import { envFile } from '@libs/infra-shared-ts/envs';
-import {
-  grafanaRestore,
-  needsGrafanaRestore,
-} from '@libs/infra-shared-ts/grafana-restore';
-import { releasePlanExclusions } from '@libs/infra-shared-ts/grafana-retirement';
 import type { PlanJson } from '@libs/infra-shared-ts/plan-policy';
 import { evaluatePlanPolicy } from '@libs/infra-shared-ts/plan-policy';
 import {
@@ -56,8 +51,6 @@ import {
   migrateToBucket,
   useLocalBackend,
 } from './bootstrap-backend';
-import { restoreGrafana } from './grafana-restore';
-import { planGrafanaScope, retireArchivedGrafana } from './grafana-retirement';
 import { repairRenamedDatabaseState } from './renamed-database-state';
 import { forgetRetiredProviderState } from './retired-provider-state';
 import { applyRetirements, stackRetirementSources } from './retirement';
@@ -80,7 +73,6 @@ type Cli = {
   readonly repositoryPolicy: boolean;
   readonly alerting: boolean;
   readonly alertingStage: AlertingStage;
-  readonly exclusions: readonly string[];
 };
 
 function flag(argv: readonly string[], name: string): string | null {
@@ -109,11 +101,6 @@ function parseCli(argv: readonly string[]): Cli {
     repositoryPolicy,
     alerting,
     alertingStage: ALERTING_SCOPE,
-    exclusions: releasePlanExclusions(
-      command,
-      stack,
-      process.env['TOFU_RUNTIME_FOUNDATION']
-    ),
   };
 }
 
@@ -174,7 +161,7 @@ async function planTarget(
     fail(`${target.stack}: tofu init failed`);
   const args = planArgsFor(target, cli);
   for (let attempt = 1; attempt <= PLAN_ATTEMPTS; attempt += 1) {
-    const result = spawnTool('tofu', [...args, ...cli.exclusions], {
+    const result = spawnTool('tofu', [...args], {
       env,
       capture: true,
     });
@@ -257,56 +244,6 @@ async function retire(
   return 'done';
 }
 
-async function prepareFoundation(
-  cli: Cli,
-  target: Target,
-  initialEnv: Record<string, string>,
-  label: string
-): Promise<Record<string, string> | 'done'> {
-  const { command } = cli;
-  let env = initialEnv;
-  if (target.stack !== 'foundation') return env;
-  if (cli.exclusions.length > 0) {
-    writeLine(
-      '[infra] Grafana views are reconciled by a full foundation apply.'
-    );
-  } else {
-    const lock = planOptionsFor(cli).lock;
-    const scope = await planGrafanaScope({ paths: PATHS, target, env, lock });
-    const previewed = await retireArchivedGrafana({
-      paths: PATHS,
-      target,
-      env,
-      policyDir: POLICY_DIR,
-      preview: command !== 'apply',
-      plan: scope,
-    });
-    if (previewed) {
-      if (command === 'drift')
-        fail(`${label}: archived Grafana state needs retirement`);
-      return 'done';
-    }
-    const restore = grafanaRestore(scope);
-    if (command === 'apply' && needsGrafanaRestore(restore))
-      env = await restoreGrafana({
-        paths: PATHS,
-        target,
-        env,
-        policyDir: POLICY_DIR,
-        lock,
-        restore,
-      });
-    else if (restore.untaint.length > 0) {
-      if (command === 'drift') fail(`${label}: Grafana views need a restore`);
-      writeLine(
-        `[infra] preview: Grafana restore follows on apply for ${restore.untaint.join(', ')}`
-      );
-      return 'done';
-    }
-  }
-  return env;
-}
-
 function labelOf(target: Target): string {
   return `${target.stack}/${target.env ?? 'global'}`;
 }
@@ -346,7 +283,7 @@ async function runOnce(
   target: Target,
   firstRun: boolean
 ): Promise<'done' | 'retry'> {
-  let env = toolEnvironment(target, cli);
+  const env = toolEnvironment(target, cli);
   const label = labelOf(target);
   if (planOptionsFor(cli).lock && !firstRun)
     await releaseAbandonedLock({ paths: PATHS, target, env, now: new Date() });
@@ -370,9 +307,6 @@ async function runOnce(
     return 'done';
   }
   if ((await retire(cli, target, env, label)) === 'done') return 'done';
-  const prepared = await prepareFoundation(cli, target, env, label);
-  if (prepared === 'done') return 'done';
-  env = prepared;
   const status = await planTarget(target, env, cli);
   checkPolicy(target, env, cli);
   if (status === 0) {

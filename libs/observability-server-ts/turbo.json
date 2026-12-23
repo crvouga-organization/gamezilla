@@ -21,8 +21,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/specs/**",
-        "$TURBO_ROOT$/apps/product-ts/package.json",
-        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/**"
+        "$TURBO_ROOT$/apps/product-ts/package.json"
       ]
     },
     "generate:slo": {
@@ -35,10 +34,7 @@
         "$TURBO_ROOT$/pkgs/openslo-shared-ts/src/**",
         "package.json"
       ],
-      "outputs": [
-        "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/observability-views/alert-rules.generated.json",
-        "slo-alert-policies.openslo.yaml"
-      ]
+      "outputs": ["slo-alert-policies.openslo.yaml"]
     }
   }
 }

@@ -6,12 +6,9 @@ import { join, relative, resolve } from 'node:path';
 import { renderAlertDocuments } from '@pkgs/openslo-shared-ts/alert-yaml';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { parseObjectiveFiles } from '../src/objective-files';
-import { generateAlertRules, renderAlertRules } from '../src/slo-alert-rules';
 import { sloAlertBundle } from '../src/slo-alerts';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
-export const RULES_FILE =
-  'libs/infra-shared-ts/tofu/modules/observability-views/alert-rules.generated.json';
 export const POLICIES_FILE =
   'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
 
@@ -35,12 +32,8 @@ function objectiveTexts(): { path: string; text: string }[] {
 if (import.meta.main) {
   const docs = parseObjectiveFiles(objectiveTexts()).map((file) => file.doc);
   writeFileSync(
-    join(REPO_ROOT, RULES_FILE),
-    renderAlertRules(generateAlertRules(docs))
-  );
-  writeFileSync(
     join(REPO_ROOT, POLICIES_FILE),
     renderAlertDocuments(sloAlertBundle(docs))
   );
-  process.stdout.write(`wrote ${RULES_FILE} and ${POLICIES_FILE}\n`);
+  process.stdout.write(`wrote ${POLICIES_FILE}\n`);
 }

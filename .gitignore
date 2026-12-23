@@ -177,7 +177,6 @@ apps/product-client-swift/src/assets.xcassets/table-*.colorset/Contents.json
 /apps/product-ts/public/pwa/manifest-icon-512.maskable.png
 /apps/product-ts/public/pwa/manifest.webmanifest
 /apps/product-ts/public/pwa/mark.svg
-/libs/infra-shared-ts/tofu/modules/observability-views/alert-rules.generated.json
 /libs/product-identity/product-identity.json
 
 /apps/product-client-ts/dist-mobile/
