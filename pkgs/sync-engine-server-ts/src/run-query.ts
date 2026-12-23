@@ -31,10 +31,23 @@ import {
 import type { ComposedQueryEnv } from './run-result-query';
 import { runResultQuery } from './run-result-query';
 import {
+  createSharedQueryCache,
+  type QueryTables,
+  type SharedQueryCache,
+  type SharedQueryCacheEntry,
+} from './shared-query-cache';
+import {
   collectTopicsFromItems,
   collectTopicsFromNames,
   sharedTopicForParams,
 } from './shared-topic-collect';
+
+export {
+  createSharedQueryCache,
+  type QueryTables,
+  type SharedQueryCache,
+  type SharedQueryCacheEntry,
+};
 
 export type RunQueryInput = {
   readonly name: string;
@@ -53,46 +66,6 @@ type RunQueryAuth = {
   readonly now: () => Date;
   readonly authenticatedAtMs?: number;
 };
-
-export type SharedQueryCacheEntry = {
-  readonly seq: string;
-  readonly hash: string;
-  readonly tables: QueryTables;
-};
-
-export type SharedQueryCache = {
-  get(key: string): SharedQueryCacheEntry | undefined;
-  set(key: string, entry: SharedQueryCacheEntry): void;
-  clear(): void;
-};
-
-const SHARED_QUERY_CACHE_LIMIT = 512;
-
-export function createSharedQueryCache(
-  maxEntries = SHARED_QUERY_CACHE_LIMIT
-): SharedQueryCache {
-  const entries = new Map<string, SharedQueryCacheEntry>();
-  return {
-    get(key) {
-      const hit = entries.get(key);
-      if (hit === undefined) return undefined;
-      entries.delete(key);
-      entries.set(key, hit);
-      return hit;
-    },
-    set(key, entry) {
-      if (entries.has(key)) entries.delete(key);
-      else if (entries.size >= maxEntries) {
-        const oldest = entries.keys().next().value;
-        if (oldest !== undefined) entries.delete(oldest);
-      }
-      entries.set(key, entry);
-    },
-    clear() {
-      entries.clear();
-    },
-  };
-}
 
 export type RunQueryDeps = {
   readonly db: Pick<SqlClient, 'query'> &
@@ -137,8 +110,6 @@ class QueryLimitExceeded extends Error {
     this.limit = limit;
   }
 }
-
-export type QueryTables = Awaited<ReturnType<QueryDef<unknown>['run']>>;
 
 export async function runQuery(
   deps: RunQueryDeps,
@@ -232,6 +203,11 @@ function sharedCacheKey(
   return `${schema}\0${def.name}\0${canonicalJson(params)}`;
 }
 
+function sharedTopicKey(deps: Pick<RunQueryDeps, 'db'>, topic: Topic): string {
+  const schema = deps.db.dbScope?.schema ?? 'default';
+  return `${schema}\0${topic}`;
+}
+
 export function hasWarmSharedCacheEntry(
   deps: Pick<RunQueryDeps, 'db' | 'sharedQueryCache'>,
   def: QueryDef<unknown>,
@@ -239,7 +215,7 @@ export function hasWarmSharedCacheEntry(
 ): boolean {
   if (
     deps.sharedQueryCache === undefined ||
-    def.sharedCacheTopic === undefined
+    sharedTopicForParams(def, params) === undefined
   ) {
     return false;
   }
@@ -313,7 +289,9 @@ function responseFromCached(
 type SharedCacheContext = {
   readonly cache: SharedQueryCache;
   readonly key: string;
+  readonly topicKey: string;
   readonly seq: Promise<string | null>;
+  readonly storeSeq: string | null;
 };
 
 export type SharedCacheResolution =
@@ -329,24 +307,35 @@ export type SharedCacheResolution =
 async function resolveSharedCache(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
-  params: unknown
+  params: unknown,
+  awaitSeqBeforeRun: boolean
 ): Promise<SharedCacheResolution | null> {
   const cache = deps.sharedQueryCache;
   const topic = sharedTopicForParams(def, params);
   if (cache === undefined || topic === undefined) return null;
   const key = sharedCacheKey(deps, def, params);
+  const topicKey = sharedTopicKey(deps, topic);
+  const batchSeq =
+    def.prefetch === undefined ? deps.batchTopicSeqs?.get(topic) : undefined;
+  const knownSeq =
+    batchSeq !== undefined ? batchSeq : (cache.getTopicSeq?.(topicKey) ?? null);
   const existing = cache.get(key);
   const seqPromise = readSharedTopicSeq(deps, topic);
-  if (existing === undefined) {
-    return { hit: null, write: { cache, key, seq: seqPromise } };
+  if (!awaitSeqBeforeRun) {
+    return {
+      hit: null,
+      write: { cache, key, topicKey, seq: seqPromise, storeSeq: knownSeq },
+    };
   }
   const seq = await seqPromise;
   const write: SharedCacheContext = {
     cache,
     key,
+    topicKey,
     seq: Promise.resolve(seq),
+    storeSeq: seq,
   };
-  if (seq !== null && existing.seq === seq) {
+  if (existing !== undefined && seq !== null && existing.seq === seq) {
     return { hit: existing, write };
   }
   return { hit: null, write };
@@ -371,10 +360,13 @@ async function finishQuery(
   const truncated = enforceQueryLimit(deps, def, tables, limit);
   const limited = applyHardLimit(tables, limit);
   const hash = hashQueryTables(limited);
-  if (!truncated && shared !== null) {
+  if (shared !== null) {
     const seq = await shared.seq;
     if (seq !== null) {
-      shared.cache.set(shared.key, { seq, hash, tables: limited });
+      shared.cache.setTopicSeq?.(shared.topicKey, seq);
+      if (!truncated && shared.storeSeq !== null && seq === shared.storeSeq) {
+        shared.cache.set(shared.key, { seq, hash, tables: limited });
+      }
     }
   }
   return responseFromCached(
@@ -418,7 +410,7 @@ function runDirectDefinedQuery(
   if (!(def.allowAnon === true || deps.auth.actorId.length > 0)) {
     return Promise.resolve({ status: 'denied' });
   }
-  const sharedPromise = resolveSharedCache(deps, def, parsed.params);
+  const sharedPromise = resolveSharedCache(deps, def, parsed.params, false);
   const tablesPromise = runPrepared(deps, def, parsed);
   return Promise.all([sharedPromise, tablesPromise]).then(([shared, tables]) =>
     finishQuery(
@@ -448,7 +440,7 @@ async function runGatedDefinedQuery(
 ): Promise<QueryResponse> {
   const { params, env, limit, warm } = parsed;
   const authPromise = isAuthorized(deps, def, env, params);
-  const sharedPromise = resolveSharedCache(deps, def, params);
+  const sharedPromise = resolveSharedCache(deps, def, params, warm);
   const speculative = warm
     ? undefined
     : startSpeculativeRun(() => runPrepared(deps, def, { params, env, limit }));
