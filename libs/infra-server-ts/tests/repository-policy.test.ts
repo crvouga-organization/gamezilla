@@ -326,7 +326,7 @@ function workflow(name: string): Readonly<Record<string, PolicyJob>> {
 test('CI applies repository policy before production infrastructure and checks drift without applying', () => {
   const infra = workflow('infra.yml');
   const apply = infra['infra-repository-policy'];
-  const drift = workflow('health.yml')['health-repository-policy'];
+  const drift = workflow('infra.yml')['infra-drift'];
   expect(infra['infra-production']?.needs).toContain('infra-repository-policy');
   for (const job of [apply, drift]) {
     expect(job?.environment).toBe('production');

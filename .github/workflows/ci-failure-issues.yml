@@ -2,7 +2,7 @@ name: CI Failure Issues
 run-name: "CI Failure Issues · completed"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Verify Full, Verify Nightly, Release, Infra, Health, SLO Watch, CI Watchdog, Security Alerts, PlanetScale Insights, UI Quality, Regression Testing, Exploratory Testing Health, Browser Contracts]
+    workflows: [Verify Nightly, Verify Full, Release, Infra, Health, Monitors, UI Quality, Mobile, Numberlink Android, Browser Contracts, Exploratory Testing, Regression Testing, Competitive Intelligence, Populate, Production diagnostics, Prod SQL, Experience Walkthroughs]
     branches: [main]
     types: [completed]
 permissions:
@@ -22,13 +22,15 @@ jobs:
         github.event.workflow_run.conclusion == 'failure' ||
         github.event.workflow_run.conclusion == 'timed_out' ||
         github.event.workflow_run.conclusion == 'action_required' ||
-        github.event.workflow_run.conclusion == 'startup_failure'
+        github.event.workflow_run.conclusion == 'startup_failure' ||
+        github.event.workflow_run.conclusion == 'cancelled' ||
+        github.event.workflow_run.conclusion == 'success'
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
-      issues: write # create issues and append deduplicated failure reports
-      actions: read # read failed job names and URLs
+      issues: write # upsert and auto-close deduplicated failure issues
+      actions: read # read failed/succeeded job statuses and newer runs
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -37,20 +39,25 @@ jobs:
           script: |
             const run = context.payload.workflow_run;
             const repo = context.repo;
-            const ui = context.payload.workflow.name === 'UI Quality';
+            const workflowName = context.payload.workflow.name;
+            const ui = workflowName === 'UI Quality';
             if (ui && (run.event !== 'schedule' || run.path !== '.github/workflows/ui-quality.yml' ||
                 run.head_branch !== 'main' || run.head_repository.full_name !== `${repo.owner}/${repo.repo}`)) return;
-            const isDeployOrInfraPaused = async () => {
-              if (!['Release', 'Infra'].includes(context.payload.workflow.name)) return false;
-              const pausedIssues = (await github.paginate(github.rest.issues.listForRepo, {
-                ...repo, state: 'open', labels: 'factory-paused', per_page: 100
-              })).filter(issue => !issue.pull_request);
-              return pausedIssues.length > 0;
-            };
+            const label = 'ci-failure';
             const scope = run.head_branch === 'main' && run.head_repository.full_name === `${repo.owner}/${repo.repo}`
               ? 'main' : `${run.head_repository.full_name}:${run.head_branch}`;
-            const title = `${context.payload.workflow.name} is failing on ${scope}`;
-            const label = 'ci-failure';
+            const title = `${workflowName} is failing on ${scope}`;
+            const redConclusions = ['failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'];
+            const parseTrackedJobs = body => {
+              const matched = (body || '').match(/<!-- ci-failure:jobs=(\[[^\n]*?\]) -->/);
+              if (!matched) return [];
+              try {
+                const parsed = JSON.parse(matched[1]);
+                return Array.isArray(parsed) ? parsed.filter(name => typeof name === 'string') : [];
+              } catch {
+                return [];
+              }
+            };
             const issues = await github.paginate(github.rest.issues.listForRepo, {
               ...repo, state: 'open', labels: label, per_page: 100
             });
@@ -58,8 +65,69 @@ jobs:
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
               ...repo, run_id: run.id, filter: 'latest', per_page: 100
             });
-            const failed = jobs.filter(job => ['failure', 'timed_out', 'action_required', 'startup_failure'].includes(job.conclusion));
+            const succeededNames = new Set(jobs.filter(job => job.conclusion === 'success').map(job => job.name));
+            const trackedJobs = parseTrackedJobs(existing?.body);
+            if (run.conclusion === 'success') {
+              if (!existing) return;
+              if ((run.name || '').includes(' · diagnostic')) return;
+              if (trackedJobs.length > 0) {
+                const remaining = trackedJobs.filter(name => !succeededNames.has(name));
+                if (remaining.length > 0) {
+                  if (remaining.length < trackedJobs.length) {
+                    const nextBody = (existing.body || '').replace(
+                      /<!-- ci-failure:jobs=\[[^\n]*?\] -->/,
+                      `<!-- ci-failure:jobs=${JSON.stringify(remaining)} -->`
+                    );
+                    await github.rest.issues.update({ ...repo, issue_number: existing.number, body: nextBody });
+                  }
+                  return;
+                }
+              } else if (jobs.length === 0 || jobs.some(job => job.conclusion !== 'success')) {
+                return;
+              }
+              await github.rest.issues.createComment({
+                ...repo,
+                issue_number: existing.number,
+                body: `Recovered in ${run.html_url} (attempt ${run.run_attempt}) at commit \`${run.head_sha}\`.`
+              });
+              await github.rest.issues.update({
+                ...repo,
+                issue_number: existing.number,
+                state: 'closed',
+                state_reason: 'completed'
+              });
+              return;
+            }
+            if (run.conclusion === 'cancelled') {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                ...repo,
+                workflow_id: run.workflow_id,
+                branch: run.head_branch,
+                per_page: 5
+              });
+              if ((data?.workflow_runs || []).some(entry => entry.id !== run.id && entry.run_number > run.run_number)) return;
+            }
+            const isDeployOrInfraPaused = async () => {
+              if (!['Release', 'Infra'].includes(workflowName)) return false;
+              const pausedIssues = (await github.paginate(github.rest.issues.listForRepo, {
+                ...repo, state: 'open', labels: 'factory-paused', per_page: 100
+              })).filter(issue => !issue.pull_request);
+              return pausedIssues.length > 0;
+            };
+            if (await isDeployOrInfraPaused()) return;
             const marker = `<!-- ci-failure-report:${run.id}:${run.run_attempt} -->`;
+            if (existing?.body?.includes(marker)) return;
+            const failed = jobs.filter(job => redConclusions.includes(job.conclusion));
+            const nextTracked = [...new Set([
+              ...trackedJobs.filter(name => !succeededNames.has(name)),
+              ...failed.map(job => job.name)
+            ])].sort();
+            const sig = `<!-- ci-failure:sig=${run.head_sha}:${nextTracked.join(',')} -->`;
+            const history = (existing?.body || '').match(/<!-- ci-failure red-since=(\S+) red-runs=(\d+) -->/);
+            const since = history?.[1] ?? run.html_url;
+            const before = history ? Number(history[2]) : 0;
+            const repeated = Boolean(existing?.body?.includes(`<!-- ci-failure last-run=${run.html_url} -->`));
+            const runs = repeated ? Math.max(before, 1) : before + 1;
             const report = [
               `Run: ${run.html_url} (attempt ${run.run_attempt})`,
               `Commit: ${run.head_sha}`,
@@ -76,26 +144,29 @@ jobs:
                 'Required screens must pass with screenshots. Treat missing evidence or infrastructure errors as incomplete verification and confirm a product defect before changing the UI.',
                 ''
               ] : []),
-              'Read the linked job logs, fix the root cause in a pull request, and add regression coverage. Close this issue after verifying recovery.',
+              'Read the linked job logs, fix the root cause in a pull request, and add regression coverage. This issue closes automatically once every previously failed job passes on main.',
               '',
+              `Red since ${since}. Red runs since then: ${String(runs)}.`,
+              '',
+              `<!-- ci-failure red-since=${since} red-runs=${String(runs)} -->`,
+              `<!-- ci-failure last-run=${run.html_url} -->`,
+              `<!-- ci-failure:jobs=${JSON.stringify(nextTracked)} -->`,
+              sig,
               marker
             ].join('\n');
-            if (await isDeployOrInfraPaused()) return;
             if (existing) {
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                ...repo, issue_number: existing.number, per_page: 100
-              });
-              if (![existing, ...comments].some(entry => entry.body?.includes(marker))) {
-                await github.rest.issues.createComment({...repo, issue_number: existing.number, body: report});
-                if ((existing.labels || []).some(entry => entry.name === 'triage')) {
-                  await github.rest.issues.removeLabel({...repo, issue_number: existing.number, name: 'triage'});
-                }
+              await github.rest.issues.update({ ...repo, issue_number: existing.number, body: report });
+              if ((existing.labels || []).some(entry => entry.name === 'triage')) {
+                await github.rest.issues.removeLabel({ ...repo, issue_number: existing.number, name: 'triage' });
+              }
+              if (!existing.body?.includes(sig)) {
+                await github.rest.issues.createComment({ ...repo, issue_number: existing.number, body: report });
               }
               return;
             }
-            const labels = await github.paginate(github.rest.issues.listLabelsForRepo, {...repo, per_page: 100});
+            const labels = await github.paginate(github.rest.issues.listLabelsForRepo, { ...repo, per_page: 100 });
             if (!labels.some(entry => entry.name === label)) {
-              await github.rest.issues.createLabel({...repo, name: label, color: 'b60205', description: 'A workflow failed on main; the factory repairs it'});
+              await github.rest.issues.createLabel({ ...repo, name: label, color: 'b60205', description: 'A workflow failed on main; the factory repairs it' });
             }
             const owner = process.env.CI_TRIAGE_OWNER;
-            await github.rest.issues.create({...repo, title, body: report, labels: [label], ...(owner ? {assignees: [owner]} : {})});
+            await github.rest.issues.create({ ...repo, title, body: report, labels: [label], ...(owner ? { assignees: [owner] } : {}) });

@@ -48,7 +48,9 @@ test('a failed run whose completion event filed nothing opens an issue', () => {
 });
 
 test('a missed failure joins the open issue for its workflow', () => {
-  expect(missedFailureReport(completed(), [issue()], NOW)?.openIssue).toBe('7');
+  expect(
+    missedFailureReport(completed(), [issue()], NOW)?.openIssue?.number
+  ).toBe('7');
 });
 
 test('a cancelled latest run is red', () => {
@@ -129,12 +131,25 @@ function nightlyAnswer(createdAt: string | undefined): string {
   return createdAt === undefined ? '' : JSON.stringify({ createdAt });
 }
 
+const ACTIVE_WORKFLOWS = [
+  'deploy.yml',
+  'infra.yml',
+  'verify-nightly.yml',
+  'health.yml',
+  'monitors.yml',
+  'regression-testing.yml',
+  'browser-contracts.yml',
+  'verify-pr.yml',
+  'ci-failure-issues.yml',
+];
+
 function world(options: {
   readonly latest: Record<string, CompletedRun | undefined>;
   readonly nightlyCreatedAt: string | undefined;
   readonly issues: readonly unknown[];
   readonly annotation?: string;
   readonly dispatchFailure?: string;
+  readonly jobConclusion?: string;
 }): { readonly gh: Gh; readonly writes: Call[]; readonly dispatches: Call[] } {
   const writes: Call[] = [];
   const { dispatches, dispatch } = dispatcher(options.dispatchFailure);
@@ -146,7 +161,20 @@ function world(options: {
       return '';
     }
     const path = args.find((arg) => arg.startsWith('repos/')) ?? '';
+    if (path.endsWith('/actions/workflows'))
+      return ACTIVE_WORKFLOWS.map((file) =>
+        JSON.stringify({ path: `.github/workflows/${file}` })
+      ).join('\n');
     if (path.endsWith('/dispatches')) return dispatch(args);
+    if (path.endsWith('/jobs'))
+      return options.jobConclusion
+        ? JSON.stringify({
+            id: 1,
+            name: 'Promote release',
+            conclusion: options.jobConclusion,
+            url: 'https://github.com/o/r/actions/runs/4242/job/1',
+          })
+        : (jobsAnswerFor(path, options.annotation) ?? '');
     const jobsAnswer = jobsAnswerFor(path, options.annotation);
     if (jobsAnswer !== undefined) return jobsAnswer;
     const workflow = /workflows\/([^/]+)\/runs/.exec(path)?.[1] ?? '';
@@ -248,7 +276,7 @@ test('dispatching a missed Verify Nightly closes the open absence issue', () => 
   expect(missed.writes.map((call) => call.slice(0, 3))).toEqual([
     ['issue', 'close', '9'],
   ]);
-  expect(missed.writes[0]?.at(-1)).toContain('Health dispatched');
+  expect(missed.writes[0]?.at(-1)).toContain('Monitors dispatched');
 });
 
 test('a Verify Nightly that cannot be dispatched opens one issue, refreshes it while absent and closes it when a run appears', () => {
@@ -377,3 +405,31 @@ test.each(['success', ...RED_CONCLUSIONS])(
     );
   }
 );
+
+test('sweep discovers active workflows dynamically and auto-closes only when every tracked job passed', () => {
+  const open = {
+    number: 12,
+    title: 'Release is failing on main',
+    state: 'OPEN',
+    body: '<!-- ci-failure:jobs=["Promote release"] -->',
+    comments: [],
+  };
+  const partial = world({
+    latest: { 'deploy.yml': completed({ conclusion: 'success' }) },
+    nightlyCreatedAt: '2026-11-30T10:23:00Z',
+    issues: [open],
+    jobConclusion: 'skipped',
+  });
+  sweep(partial.gh);
+  expect(partial.writes.filter((call) => call[1] === 'close')).toEqual([]);
+  const recovered = world({
+    latest: { 'deploy.yml': completed({ conclusion: 'success' }) },
+    nightlyCreatedAt: '2026-11-30T10:23:00Z',
+    issues: [open],
+    jobConclusion: 'success',
+  });
+  sweep(recovered.gh);
+  expect(recovered.writes.map((call) => call.slice(0, 3))).toEqual([
+    ['issue', 'close', '12'],
+  ]);
+});
