@@ -1,0 +1,160 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "sign-in-methods-room-holds-size-long",
+  "summary": "journeys/people breaks app.account-menu-stays-in-reach: global action menu not visible for actor(s): alice — alice at an unreadable page (e…",
+  "invariant": "app.account-menu-stays-in-reach",
+  "issue": 3607,
+  "failedAt": "9247397fccfbd9c750c133bcaeeafd196e36853b",
+  "minimumSteps": 23,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "09eba50ca1d36689",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 1178134834,
+      "input": {
+        "game": 1,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "closeApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "openApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["carol"]
+        },
+        {
+          "action": "searchFor",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "openApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [3875]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signOut",
+                "args": ["alice"]
+              },
+              {
+                "action": "searchFor",
+                "args": ["carol", "bob"]
+              },
+              {
+                "action": "signOut",
+                "args": ["tablet"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["alice"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["tablet"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "lookAtInbox",
+                "args": ["carol"]
+              },
+              {
+                "action": "signOut",
+                "args": ["bob"]
+              },
+              {
+                "action": "searchFor",
+                "args": ["carol", "alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

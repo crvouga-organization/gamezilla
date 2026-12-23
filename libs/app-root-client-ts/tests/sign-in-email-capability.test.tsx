@@ -13,6 +13,7 @@ import { i18n } from '@lingui/core';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
+import { Prompt } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
@@ -124,6 +125,26 @@ describe('a person choosing how to sign in', () => {
     expect(screen.getByTestId(Handles.authLinkWith('google'))).toBeTruthy();
     expect(screen.queryByTestId(Handles.authMethodEmail)).toBeNull();
   });
+});
+
+test('a person waiting for sign-in methods keeps the Not now footer in place', () => {
+  const [loading, setLoading] = createSignal(true);
+  renderWith(PERSON, () => (
+    <Prompt outcome="cancel" label="Not now" leave={() => undefined}>
+      <SignInModalBody
+        methodsLoading={loading()}
+        providers={['google', 'apple']}
+        signInUnavailableReason={null}
+        onPress={() => undefined}
+        onContinueWithEmail={() => undefined}
+      />
+    </Prompt>
+  ));
+  expect(screen.getByText('Loading sign-in methods…')).toBeTruthy();
+  expect(screen.getByText('Not now')).toBeTruthy();
+  setLoading(false);
+  flush();
+  expect(screen.getByTestId(Handles.authMethodGoogle)).toBeTruthy();
 });
 
 describe("a Synthetic User's application host", () => {
