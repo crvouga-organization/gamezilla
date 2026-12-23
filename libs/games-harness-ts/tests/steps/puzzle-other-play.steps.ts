@@ -9,7 +9,10 @@ import {
   leavePuzzleForGameChoices,
   openGamePuzzles,
 } from '@libs/game-session-harness-ts/puzzle-screen';
-import { attemptGoBackToGameChoice } from '@libs/game-session-harness-ts/space-game-choice';
+import {
+  attemptGoBackToGameChoice,
+  leaveToGameChoice,
+} from '@libs/game-session-harness-ts/space-game-choice';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import { focusActor } from '@libs/harness-ts/shell-actions';
@@ -74,7 +77,7 @@ Given(
 
 When('{actor} returns to the puzzle in the space', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
-  await w.s.apply(attemptGoBackToGameChoice, actor, puzzleGameId(w));
+  await w.s.apply(leaveToGameChoice, actor, puzzleGameId(w));
   await w.s.apply(openGamePuzzles, actor, puzzleGameId(w));
 });
 

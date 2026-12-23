@@ -88,9 +88,10 @@ function catalogueRows(
 
 export const stockKnownPuzzle = scenarioAction({
   name: 'stockKnownPuzzle',
-  act: async (s, gameId: string, puzzleId: string) => {
+  act: async (s, gameId: string, puzzleId: string, rating?: number) => {
     const game = turnHarnessGameOf(s, gameId);
-    const { record } = knownPuzzle(game, puzzleId);
+    const base = knownPuzzle(game, puzzleId).record;
+    const record = rating === undefined ? base : { ...base, rating };
     const rows = catalogueRows(game, [record]);
     const at = new Date(s.harness.clock.now()).toISOString();
     await writeServerFixture(s, GAME_PUZZLE_SUB.topicMap, (db) =>

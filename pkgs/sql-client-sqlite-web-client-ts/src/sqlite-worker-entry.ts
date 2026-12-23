@@ -8,6 +8,7 @@ import type { SqliteWorkerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/pro
 import type { SqliteWorkerBackend } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
 import { createSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-host';
 import { attachInitializingSqliteWorkerHost } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-startup';
+import { SQLITE_WORKER_API_CONFIG } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
@@ -29,6 +30,7 @@ if (typeof globalThis.addEventListener === 'function') {
 }
 
 attachInitializingSqliteWorkerHost(workerScope, async () => {
+  Reflect.set(globalThis, 'sqlite3ApiConfig', SQLITE_WORKER_API_CONFIG);
   const sqlite3 = await sqlite3InitModule();
   return createSqliteWorkerHost(pickBackend(sqlite3));
 });
