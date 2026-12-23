@@ -17,6 +17,7 @@ export type CompanionPrompt = {
   readonly query: CompanionQuery;
   readonly message?: string | undefined;
   readonly exactOnly?: boolean | undefined;
+  readonly answers?: boolean | undefined;
   readonly focus?: CompanionFocus | undefined;
   readonly idle?: CompanionQuery | undefined;
   readonly idleFocus?: CompanionFocus | undefined;
@@ -148,8 +149,8 @@ export class CompanionDirector {
     if (this.prompt?.key === prompt.key) return;
     if (
       this.active &&
-      sameScope &&
-      INTERRUPT_ON_STEP_SCOPES.has(prompt.scope)
+      (prompt.answers === true ||
+        (sameScope && INTERRUPT_ON_STEP_SCOPES.has(prompt.scope)))
     ) {
       this.finish();
       this.restUntil = 0;

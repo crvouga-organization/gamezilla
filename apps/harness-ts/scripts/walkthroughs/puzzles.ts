@@ -116,6 +116,8 @@ async function shared(d: Director) {
     'Only Basil sees the highlighted piece on the shared puzzle',
     async () => {
       await b.hit(H.chessPuzzleActionHint);
+      await b.attribute('puzzle-assistant', 'data-observation', 'idea');
+      await b.hit(H.chessPuzzleActionHint);
       const hinted = 'button[data-square][aria-label*="Hint:"]';
       await b.verify('Hint stays on the recipient’s board', async () => {
         await expect(b.page.locator(hinted)).toHaveCount(1);

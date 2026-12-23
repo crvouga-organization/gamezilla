@@ -6,7 +6,7 @@ import {
 } from 'xstate';
 import chart from './play-navigation.machine.json';
 
-export type ExitAction = 'abort' | 'resign' | 'exit';
+export type ExitAction = 'abort' | 'resign';
 
 export type PlayBoard =
   | { phase: 'setup' }
@@ -18,11 +18,10 @@ export type PlayBoard =
   | { phase: 'watching'; leave: () => void }
   | { phase: 'locked' }
   | { phase: 'finished'; id: string }
-  | { phase: 'playing'; id: string; action: 'exit' }
   | {
       phase: 'playing';
       id: string;
-      action: 'abort' | 'resign';
+      action: ExitAction;
       draw?: boolean;
       resignMessage?: string | undefined;
       submit: () => Promise<boolean | void>;
@@ -50,7 +49,6 @@ const context: Context = chart.context;
 export const playSpec = chart.states;
 export const playMachine = createMachine({ ...chart, context }).provide({
   guards: {
-    localExit: ({ context }) => context.action === 'exit',
     sameTicket: ({ context, event }) =>
       context.ticket === (event['ticket'] ?? null),
     sameRound: ({ context, event }) => context.id === event['id'],

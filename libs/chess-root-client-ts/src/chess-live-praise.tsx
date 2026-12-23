@@ -1,13 +1,13 @@
+import {
+  firstTold,
+  forkedNames,
+  pieceName,
+} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
 import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
 import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
 import type { CompanionRemark } from '@pkgs/turn-game-shared-ts/game-companion';
-import {
-  firstTold,
-  forkedNames,
-  type Lines,
-  pieceName,
-} from './chess-companion-names';
+import type { Lines } from './chess-companion-names';
 import { openingIdea } from './chess-opening-lines';
 
 type PieceFact = Extract<

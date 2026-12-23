@@ -84,6 +84,25 @@ export const Settings: Story = {
   },
 };
 
+/** Settings opened on a second device: the take-over bar waits under the sheet. */
+export const SettingsOnASecondDevice: Story = {
+  render: () => inSpace({ ...HOSTED, controlledFrom: 'avery-laptop' })(),
+  play: async (context) => {
+    const page = within(document.body);
+    const takeOver = await page.findByTestId(
+      'space-use-this-device',
+      undefined,
+      LOADED
+    );
+    await waitFor(() => expect(takeOver).toBeVisible());
+    await Settings.play?.(context);
+    const notice = document.querySelector(
+      '[data-component="SpaceSessionNotice"]'
+    );
+    if (notice !== null) await expect(notice).not.toBeVisible();
+  },
+};
+
 /** The people in the space, with the ways to add more. */
 export const People: Story = {
   play: async ({ canvasElement }) => {

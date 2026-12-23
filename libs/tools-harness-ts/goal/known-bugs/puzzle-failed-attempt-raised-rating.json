@@ -1,0 +1,4 @@
+{
+  "summary": "A wrong move or a hinted solve scores half credit, and against a puzzle rated far above the solver half credit is more than expected, so a failed attempt could raise the puzzle rating. Half credit now lowers the rating or leaves it where it was; only a clean solve raises it.",
+  "regressionTest": "specs/games/puzzle-rating.feature"
+}

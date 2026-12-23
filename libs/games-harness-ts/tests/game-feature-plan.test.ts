@@ -49,7 +49,7 @@ function unitCaseIds(
 }
 
 // regression: games-feature-variants-overfill-spec-part
-test('the five features in release part 113 retain all 138 cases across bounded parts', () => {
+test('the five features in release part 113 retain all 141 cases across bounded parts', () => {
   const failed = [
     ['game-turns.feature', 1, 2],
     ['matched-game-abort.feature', 2, 3],
@@ -73,7 +73,7 @@ test('the five features in release part 113 retain all 138 cases across bounded 
     );
     expect(actual.sort()).toEqual(expected.sort());
   }
-  expect(previousCases).toBe(138);
+  expect(previousCases).toBe(141);
   expect(previousCases).toBeGreaterThan(PART_LOAD);
   const specParts = present(
     readPackageManifest(join(PACKAGE, 'package.json')).specParts,

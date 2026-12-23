@@ -507,25 +507,32 @@ export function PortraitAttribute(props: Attribute): JSX.Element {
   );
 }
 
+const NO_BACKGROUND = 'transparent';
+
+/** One background color, or `null` to let the seed pick it (Random). */
 export function PortraitBackground(props: {
   name: string;
-  choices: string[];
-  selection: string[];
-  choose: (value: string[]) => void;
+  choices: readonly string[];
+  selection: string | null;
+  choose: (value: string | null) => void;
 }): JSX.Element {
-  const available = createMemo(() => [
-    ...new Set([...props.choices, ...props.selection]),
-  ]);
+  const selected = () => (props.selection === null ? [] : [props.selection]);
+  const available = createMemo(() =>
+    [...new Set([...props.choices, ...selected()])].filter(
+      (color) => color !== NO_BACKGROUND
+    )
+  );
   return (
     <PickerSection label={props.name}>
       <MultiSelectSwatchGrid
         label={null}
         palette={available()}
-        defaultPalette={props.choices}
-        value={props.selection}
+        defaultPalette={[]}
+        value={selected()}
         allowTransparent
+        transparentToken={NO_BACKGROUND}
         allowCustomEntry={false}
-        onChange={(next) => props.choose(next.slice(-1))}
+        onChange={(next) => props.choose(next.at(-1) ?? null)}
       />
     </PickerSection>
   );

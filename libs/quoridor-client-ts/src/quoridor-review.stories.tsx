@@ -135,7 +135,7 @@ function practiceLine(trial: 'finish' | 'defense', title: string) {
     position,
     actions: [best.action],
     title,
-    explanation: best.steps.at(-1) ?? '',
+    explanation: best.steps.at(-1)?.message ?? '',
   };
 }
 
