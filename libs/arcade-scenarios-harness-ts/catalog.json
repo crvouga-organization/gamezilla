@@ -881,6 +881,18 @@
       "replays": "b624cb4fd142e540",
       "minimumSteps": 18
     },
+    "quad-stall-all-away-forged-late-spectators": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "4df73a9332dc1df1",
+      "minimumSteps": 54
+    },
+    "quad-stall-all-away-rejoin-race": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "95de8bf2b5685e2c",
+      "minimumSteps": 34
+    },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",
