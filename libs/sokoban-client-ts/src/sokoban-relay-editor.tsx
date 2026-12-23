@@ -172,7 +172,7 @@ export function RelayEditor(props: EditorProps) {
         <RelayReplay rows={draft.rows()} close={() => setChecking(false)} />
       }
     >
-      <Region purpose="boardEditor">
+      <Region purpose="levelEditor">
         <DepotBuilder
           rows={draft.rows()}
           allowed={relaySymbols}

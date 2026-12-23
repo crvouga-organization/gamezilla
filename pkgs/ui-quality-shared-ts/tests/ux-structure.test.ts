@@ -73,15 +73,29 @@ test('one name stands for one action, except a way out that is always there', ()
 });
 
 test('touch size counts on a phone only', () => {
-  const small = uxControl({ rect: { x: 0, y: 0, width: 70, height: 24 } });
+  const small = uxControl({ rect: { x: 16, y: 0, width: 70, height: 24 } });
   expect(rules({ controls: [small] })).toEqual(['small-touch-target']);
   expect(
     rules({ controls: [small], viewport: { width: 1440, height: 900 } })
   ).toEqual([]);
 });
 
+test('a control keeps a side margin on a phone', () => {
+  const at = (x: number, width: number, over = {}) =>
+    rules({
+      controls: [uxControl({ rect: { x, y: 0, width, height: 48 }, ...over })],
+    });
+  expect(at(0, 120)).toEqual(['control-at-screen-edge']);
+  expect(at(268, 120)).toEqual(['control-at-screen-edge']);
+  expect(at(16, 120)).toEqual([]);
+  expect(at(0, 390)).toEqual([]);
+  expect(at(-40, 60)).toEqual([]);
+  expect(at(0, 120, { bleeds: true })).toEqual([]);
+  expect(at(0, 120, { board: true })).toEqual(['control-at-screen-edge']);
+});
+
 test('repeats of one rule cannot outrank a screen with several problems', () => {
-  const small = uxControl({ rect: { x: 0, y: 0, width: 24, height: 24 } });
+  const small = uxControl({ rect: { x: 16, y: 0, width: 24, height: 24 } });
   const many = evaluateUxStructure(
     uxPage({
       controls: Array.from({ length: 10 }, (_, i) => ({
@@ -110,7 +124,7 @@ test('every gated rule names the guideline it comes from', () => {
 test('a main action has to be on screen on arrival', () => {
   const below = uxControl({
     primary: true,
-    rect: { x: 0, y: 5000, width: 200, height: 48 },
+    rect: { x: 16, y: 5000, width: 200, height: 48 },
   });
   expect(rules({ controls: [below] })).toEqual(['primary-action-below-fold']);
   expect(

@@ -275,7 +275,7 @@ export function createCompositeFit(
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
       const read = fitContents(box, content, roomLimit);
-      const stop = settleBeforePaint(view, read);
+      const stop = settleBeforePaint(view, read, { after: true });
       const observer = createFitObserver(view, read, { after: true });
       for (const element of [box, content, ...content.children])
         observer?.observe(element, { mutations: false });
