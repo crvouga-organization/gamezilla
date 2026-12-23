@@ -21,7 +21,8 @@ module "object_store" {
   bucket_name = module.names.bucket
   token_name  = module.names.s3_token
 
-  release_archive_prefix = "${var.project}/release-assets/"
+  release_archive_prefix   = "${var.project}/release-assets/"
+  telemetry_archive_prefix = "${var.project}/telemetry/${var.env}/"
 }
 
 module "observability" {

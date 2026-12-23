@@ -70,7 +70,6 @@ const RETIRED: ReadonlySet<string> = new Set([
   'module.report_access.cloudflare_account_token.read',
   'module.report_access.cloudflare_account_token.write',
   'module.secrets.random_password.generated_value["POPULATION_CREDENTIAL_SECRET"]',
-  'module.secrets.random_password.generated_value["EMQX_JWT_SECRET"]',
 ]);
 
 const isRetired = (address: string): boolean => RETIRED.has(address);
@@ -227,7 +226,6 @@ describe('policy/stateful.rego: retirements', () => {
       expect(
         verdictFor('POPULATION_CREDENTIAL_SECRET', protection).allowed
       ).toBe(true);
-      expect(verdictFor('EMQX_JWT_SECRET', protection).allowed).toBe(true);
       for (const name of ['AUTH_SECRET', 'SYNTHETIC_MONITOR_TOKEN'])
         expect(verdictFor(name, protection).allowed).toBe(false);
     }
