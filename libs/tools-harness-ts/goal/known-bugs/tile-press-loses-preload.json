@@ -1,0 +1,4 @@
+{
+  "summary": "Pressing a game while the space was still reading the viewer's role failed inside the press, so the game was not fetched ahead and an error was reported.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/space-shell-slots.test.tsx"
+}

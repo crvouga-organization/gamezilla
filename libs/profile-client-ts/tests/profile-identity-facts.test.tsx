@@ -21,7 +21,7 @@ import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation'
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -240,6 +240,34 @@ test('a record that has not started is named instead of counted as zeros', () =>
   const record = screen.getByTestId('profile-record-not-started');
   expect(record.textContent).toContain('No matches yet');
   expect(screen.queryByText('Win rate')).toBeNull();
+});
+
+const lineStyles = (card: Element | null) =>
+  [...(card?.querySelectorAll('.text') ?? [])]
+    .map((line) =>
+      [...line.classList].filter((name) => /^text[A-Z]/.test(name)).join(' ')
+    )
+    .sort();
+
+// regression: profile-jumps-when-record-is-empty
+test('an empty record takes the place its placeholder held', () => {
+  const [view, setView] = createSignal<UserProfileViewResult | null>(null);
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView view={view()} reserveStats hideFriendsCount />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const held = lineStyles(
+    screen.getByText('Win rate').closest('[data-component="Pressable"]')
+  );
+  expect(held).toHaveLength(2);
+  setView(SOCIAL_VIEW);
+  flush();
+  expect(lineStyles(screen.getByTestId('profile-record-not-started'))).toEqual(
+    held
+  );
 });
 
 test("another person's profile still counts their matches from zero", () => {

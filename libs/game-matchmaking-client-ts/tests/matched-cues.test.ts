@@ -111,3 +111,10 @@ test('checkmate and stalemate endings carry their dramatic ending event cue', ()
   ).toBeNull();
   expect(matchedMoment(facts).endingEvent).toBeNull();
 });
+
+test('a shared win sounds like a win to the winners and a loss to the others', () => {
+  const shared = { ...over('draw', 'level on points'), winners: 'black,red' };
+  expect(matchedEnding(shared, 'black')).toBe('win');
+  expect(matchedEnding(shared, 'red')).toBe('win');
+  expect(matchedEnding(shared, 'white')).toBe('lose');
+});

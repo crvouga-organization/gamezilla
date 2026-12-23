@@ -27,6 +27,7 @@
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/pubsub-server-ts": "workspace:*",
+    "@libs/room-app-shared-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",

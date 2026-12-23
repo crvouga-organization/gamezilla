@@ -200,7 +200,7 @@ function ActiveSpacesPanel(props: {
   );
   const account = (): JSX.Element => (
     <Show when={accountSlot()} keyed>
-      {(_slot) => props.accountAction}
+      {(_slot) => <>{props.accountAction}</>}
     </Show>
   );
   return (

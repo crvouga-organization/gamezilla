@@ -95,7 +95,6 @@ export async function smokeCheck(
 }
 
 export const MANIFEST_PATH = '/artifact-provenance.json';
-const VERSION_OVERRIDE_HEADER = 'cloudflare-workers-version-overrides';
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
   400, 800, 1200, 800, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
   2000, 2000, 2000, 2000, 2000, 2000, 2000,
@@ -111,13 +110,6 @@ const releaseManifestShape = shape({
   algorithm: literal('sha256'),
   files: list(shape({ path: text, sha256: isDigest })),
 });
-
-function hasVersionOverride(headers: ProbeHeaders): boolean {
-  return Object.entries(headers).some(
-    ([name, value]) =>
-      name.toLowerCase() === VERSION_OVERRIDE_HEADER && value.trim().length > 0
-  );
-}
 
 function isReleaseManifestBytes(bytes: Uint8Array): boolean {
   try {
@@ -167,10 +159,7 @@ export function createProbeContext(
   const { pathname, searchParams } = new URL(url);
   const expected =
     pathname === MANIFEST_PATH ? searchParams.get('sha256') : null;
-  const retryable =
-    pathname === MANIFEST_PATH &&
-    isDigest(expected) &&
-    hasVersionOverride(headers);
+  const retryable = pathname === MANIFEST_PATH && isDigest(expected);
   return {
     url,
     pathname,

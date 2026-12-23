@@ -244,6 +244,7 @@ export function orderedNetwork(
       else core.overrides.delete(key);
     },
     inFlight: () => dueCount(core),
+    lostSinceRegistered: () => 0,
     queued: () => queuedCount(core),
     partitions: () => [...core.partitioned].sort().map(partitionPair),
   };

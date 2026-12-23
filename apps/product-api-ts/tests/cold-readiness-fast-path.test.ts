@@ -129,7 +129,25 @@ test('cold health, readiness, and pubsub probes answer without loading product-s
     disconnectsAfterWaitUntil: 1,
     missingSecretsStatus: 503,
     missingSecretsBody: { error: 'api misconfigured' },
+    missingDbUrlStatus: 503,
+    missingDbUrlBody: { error: 'api misconfigured' },
     missingHubStatus: 503,
+  });
+}, 60_000);
+
+test('untraced production liveness probes answer directly without loading root-health-boot', async () => {
+  const result = await runFixture('health-only');
+  expect(result).toMatchObject({
+    counts: {
+      productServerLoaded: 0,
+      rootHealthBootLoaded: 0,
+      openRequestDbLoaded: 0,
+      dbOpens: 0,
+      hubPublishes: 0,
+    },
+    healthStatus: 200,
+    healthBody: { status: 'ok' },
+    headStatus: 200,
   });
 }, 60_000);
 

@@ -49,8 +49,8 @@ type SearchHitRow = {
   readonly avatar_config: string | null;
 };
 
-type BlockerIdRow = {
-  readonly blocker_id: string;
+type HiderRow = {
+  readonly id: string;
 };
 
 function emptySearchSql(): Sql<SearchHitRow> {
@@ -60,6 +60,23 @@ function emptySearchSql(): Sql<SearchHitRow> {
       CAST(NULL AS TEXT) AS username,
       CAST(NULL AS TEXT) AS avatar_config
     WHERE false
+  `;
+}
+
+function localHidersSql(myId: string): Sql<HiderRow> {
+  if (myId.length === 0) {
+    return sql<HiderRow>`SELECT CAST(NULL AS TEXT) AS id WHERE false`;
+  }
+  return sql<HiderRow>`
+    SELECT their_block.blocker_id AS id
+    FROM friends_blocks AS their_block
+    LEFT JOIN friends_blocks AS my_block
+      ON my_block.blocker_id = ${myId}
+        AND my_block.blocked_id = their_block.blocker_id
+        AND my_block.deleted_at IS NULL
+    WHERE their_block.deleted_at IS NULL
+      AND their_block.blocked_id = ${myId}
+      AND my_block.blocker_id IS NULL
   `;
 }
 
@@ -78,24 +95,10 @@ function localProfilesSql(myId: string, query: string): Sql<SearchHitRow> {
       AND p.username_norm <> ''
       AND NOT EXISTS (
         SELECT 1
-        FROM friends_blocks AS b
-        WHERE b.deleted_at IS NULL
-          AND b.blocker_id = p.id
-          AND b.blocked_id = ${myId}
+        FROM (${localHidersSql(myId)}) AS hider
+        WHERE hider.id = p.id
       )
     ORDER BY p.username_norm ASC
-  `;
-}
-
-function localBlockersSql(myId: string): Sql<BlockerIdRow> {
-  if (myId.length === 0) {
-    return sql<BlockerIdRow>`SELECT CAST(NULL AS TEXT) AS blocker_id WHERE false`;
-  }
-  return sql<BlockerIdRow>`
-    SELECT b.blocker_id
-    FROM friends_blocks AS b
-    WHERE b.deleted_at IS NULL
-      AND b.blocked_id = ${myId}
   `;
 }
 
@@ -332,28 +335,28 @@ export function createUserSearchState(input: UserSearchStateInputs) {
   };
 }
 
-function useBlockerIds(myId: Accessor<string>): {
+function useHiderIds(myId: Accessor<string>): {
   readonly ids: Accessor<ReadonlySet<string>>;
   readonly isLoading: Accessor<boolean>;
 } {
-  const blockers = createQuery(() => localBlockersSql(myId()));
+  const hiders = createQuery(() => localHidersSql(myId()));
   const ids = createMemo(
     () =>
       new Set(
-        blockers
+        hiders
           .rows()
-          .map((row) => row.blocker_id)
+          .map((row) => row.id)
           .filter((id) => id.length > 0)
       )
   );
-  return { ids, isLoading: blockers.isLoading };
+  return { ids, isLoading: hiders.isLoading };
 }
 
 function selectSearchResults(args: {
   readonly remote: RemoteSnapshot | null;
   readonly localResults: readonly UserSearchResult[];
   readonly myId: string;
-  readonly blocked: ReadonlySet<string>;
+  readonly hidden: ReadonlySet<string>;
   readonly policy: ReturnType<typeof useModeration>;
 }): readonly UserSearchResult[] {
   if (args.remote === null) return args.localResults;
@@ -366,7 +369,7 @@ function selectSearchResults(args: {
       return values.results.filter(
         (hit) =>
           hit.userId !== args.myId &&
-          !args.blocked.has(hit.userId) &&
+          !args.hidden.has(hit.userId) &&
           !displayUsername(moderation, hit.username, hit.userId).masked
       );
     },
@@ -392,14 +395,14 @@ export function useDebouncedUserSearchEffect(
     debouncedQuery,
     moderation
   );
-  const blockers = useBlockerIds(myId);
+  const hiders = useHiderIds(myId);
   const remoteFlags = createMemo(() => deriveRemoteFlags(remoteState()));
   const results = createMemo(() =>
     selectSearchResults({
       remote: remoteState(),
       localResults: localResults(),
       myId: myId(),
-      blocked: blockers.ids(),
+      hidden: hiders.ids(),
       policy: moderation,
     })
   );
@@ -410,8 +413,8 @@ export function useDebouncedUserSearchEffect(
     canSearch,
     localLoading: () =>
       remoteFlags().ready
-        ? blockers.isLoading()
-        : local.isLoading() || blockers.isLoading(),
+        ? hiders.isLoading()
+        : local.isLoading() || hiders.isLoading(),
     results,
     awaitingSync: () => remoteFlags().awaitingSync,
     rateLimited: () => remoteFlags().rateLimited,

@@ -4,8 +4,8 @@ import type {
   RoomEvent,
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
-import type { RoomKernel } from './clients';
 import type { RoomHarnessClient } from './handles';
+import type { RoomKernel } from './room-kernel';
 import { isRoomError } from './room-state-guard';
 import type { RoomHarnessClientSlot } from './wait-for-idle';
 import { clientDomainHash } from './wait-for-idle';

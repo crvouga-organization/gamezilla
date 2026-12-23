@@ -1,0 +1,4 @@
+{
+  "summary": "A live matched game ended by deleting an account was resigned or stopped in its room, so the opponent read that the person had resigned while their history said an account was deleted. The room now ends the game with the same reason as the saved record.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/live-game-account-deletion.test.ts"
+}

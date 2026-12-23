@@ -142,6 +142,7 @@ function useSignedInToast(args: {
   });
 }
 
+/** Signs a guest in to an account without leaving the screen they are on. */
 export function SignInModal(props: SignInModalProps): JSX.Element {
   const capabilities = useSignInCapabilities();
   const lifecycle = useSignInModalLifecycle({

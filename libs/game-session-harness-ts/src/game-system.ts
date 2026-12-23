@@ -35,6 +35,7 @@ import {
   ADMINISTRATION_PATH,
   PUZZLE_CATALOGUE_PATH,
 } from '@libs/observatory-shared-ts/observatory-routes';
+import { OBSERVATORY_SUB } from '@libs/observatory-shared-ts/sub';
 import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-slice';
 import { SEARCH_HARNESS_SLICE } from '@libs/search-harness-ts/search-harness-slice';
 import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
@@ -93,6 +94,7 @@ export function gameSystem(
     ...gamePuzzleSlices(turnGames, games, options, definitions),
     catalogueSlice(turnGames, games),
     BILLING_HARNESS_SLICE,
+    ...liveSessionTables(options.beside),
     ...(options.beside ?? []),
   ]);
   registerHarnessGames(composition, games);
@@ -129,6 +131,23 @@ function gameSlices(
     const { seedServer: _ownContent, ...withoutContent } = slice;
     return [withoutContent];
   });
+}
+
+function liveSessionTables(
+  beside: readonly HarnessSlice[] = []
+): readonly HarnessSlice[] {
+  if (beside.some((slice) => slice.name === 'observatory')) return [];
+  return [
+    {
+      name: 'observatory',
+      sub: {
+        ...OBSERVATORY_SUB,
+        queries: [],
+        sessionQueries: [],
+        mutations: async () => [],
+      },
+    },
+  ];
 }
 
 function gameSessionSlice(

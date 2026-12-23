@@ -1,0 +1,4 @@
+{
+  "summary": "On a new player's own profile the tabs and everything below them jumped up 8 pixels when the empty match record replaced its placeholder, so a tap could land on the wrong thing.",
+  "regressionTest": "libs/profile-client-ts/tests/profile-identity-facts.test.tsx"
+}

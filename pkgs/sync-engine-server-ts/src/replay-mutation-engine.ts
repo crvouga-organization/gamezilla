@@ -216,6 +216,7 @@ async function finishAppliedMutation(args: {
   if (args.deps.sealWrites === true && args.mutation.sealsAtWrite === true) {
     armSaveWave(args.txc, topicMapCtxFromEnv(args.env), () => {
       observability = args.hooks.rememberPersisted(args.txc, args.deps, args.m);
+      void observability.catch(() => undefined);
     });
   }
   const capture = await applyOrAccept(args);
@@ -247,6 +248,7 @@ async function applyReplayMutationInTxn(args: {
 }): Promise<ReplayOutcome> {
   const { txc, m, mutation, parsedValue, hooks, hintAuth } = args;
   const claimP = claimAppliedInTxn({ txc, deps: args.deps, m });
+  void claimP.catch(() => undefined);
   const auth = await hooks.settleAuth(args.deps.auth);
   let topicsPrefetched = args.topicsPrefetched;
   if (hintAuth !== undefined && !authMatchesHint(auth, hintAuth)) {
@@ -364,7 +366,10 @@ type ParsedArgsJson =
   | { readonly ok: true; readonly value: unknown }
   | { readonly ok: false };
 
+const HOLDS_NUL = /(?<!\\)(?:\\\\)*\\u0000/;
+
 function parseArgsJson(args: string): ParsedArgsJson {
+  if (HOLDS_NUL.test(args)) return { ok: false };
   try {
     return { ok: true, value: JSON.parse(args) as unknown };
   } catch (e) {
@@ -373,7 +378,7 @@ function parseArgsJson(args: string): ParsedArgsJson {
   }
 }
 
-type MutationInput =
+export type PreparedMutationInput =
   | {
       readonly ok: true;
       readonly mutation: NonNullable<MutationRegistry[string]>;
@@ -381,11 +386,11 @@ type MutationInput =
     }
   | { readonly ok: false; readonly failure: MutationFailure };
 
-async function readMutationInput(
-  deps: ReplayMutationDeps,
+export async function preparseMutationInput(
+  registry: MutationRegistry,
   m: MutationRow
-): Promise<MutationInput> {
-  const mutation = deps.registry[m.name];
+): Promise<PreparedMutationInput> {
+  const mutation = registry[m.name];
   if (mutation === undefined) {
     return {
       ok: false,
@@ -421,32 +426,48 @@ async function readMutationInput(
   return { ok: true, mutation, parsedValue: parsed.value };
 }
 
-async function replayInTxn(
+type PreparedMutationReads = {
+  readonly topicsPrefetched: boolean;
+  readonly hintAuth: ReplayAuth | undefined;
+};
+
+function prepareMutationReads(
   txc: Pick<SqlClient, 'query' | 'run'>,
   deps: ReplayMutationDeps,
-  m: MutationRow,
-  hooks: ReplayTxnHooks
-): Promise<ReplayOutcome> {
+  input: PreparedMutationInput
+): PreparedMutationReads {
   forgetReads(txc);
   resetSaveWaveMutation(txc);
-  const input = await readMutationInput(deps, m);
-  if (input.ok) {
-    const settled = deps.auth instanceof Promise ? undefined : deps.auth;
-    const hintAuth = settled === undefined ? deps.authHint : undefined;
-    const prefetchAuth = settled ?? hintAuth;
-    input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth);
-    let topicsPrefetched = false;
-    if (
-      prefetchAuth !== undefined &&
-      input.mutation.prefetchTopics !== undefined
-    ) {
-      const ctx = topicMapCtxFromEnv(prefetchAuth);
-      const rows = input.mutation.prefetchTopics(input.parsedValue, ctx);
-      if (rows.length > 0) {
-        prefetchSaveWaveTopics(txc, rows, ctx);
-        topicsPrefetched = true;
-      }
+  if (!input.ok) return { topicsPrefetched: false, hintAuth: undefined };
+  const settled = deps.auth instanceof Promise ? undefined : deps.auth;
+  const hintAuth = settled === undefined ? deps.authHint : undefined;
+  const prefetchAuth = settled ?? hintAuth;
+  input.mutation.readAhead?.(txc, input.parsedValue, prefetchAuth);
+  let topicsPrefetched = false;
+  if (
+    prefetchAuth !== undefined &&
+    input.mutation.prefetchTopics !== undefined
+  ) {
+    const ctx = topicMapCtxFromEnv(prefetchAuth);
+    const rows = input.mutation.prefetchTopics(input.parsedValue, ctx);
+    if (rows.length > 0) {
+      prefetchSaveWaveTopics(txc, rows, ctx);
+      topicsPrefetched = true;
     }
+  }
+  return { topicsPrefetched, hintAuth };
+}
+
+async function replayPreparedInTxn(args: {
+  readonly txc: Pick<SqlClient, 'query' | 'run'>;
+  readonly deps: ReplayMutationDeps;
+  readonly m: MutationRow;
+  readonly hooks: ReplayTxnHooks;
+  readonly input: PreparedMutationInput;
+  readonly prepared: PreparedMutationReads;
+}): Promise<ReplayOutcome> {
+  const { txc, deps, m, hooks, input, prepared } = args;
+  if (input.ok) {
     return applyReplayMutationInTxn({
       txc,
       deps,
@@ -454,11 +475,12 @@ async function replayInTxn(
       mutation: input.mutation,
       parsedValue: input.parsedValue,
       hooks,
-      topicsPrefetched,
-      hintAuth,
+      topicsPrefetched: prepared.topicsPrefetched,
+      hintAuth: prepared.hintAuth,
     });
   }
   const claimP = claimAppliedInTxn({ txc, deps, m });
+  void claimP.catch(() => undefined);
   const auth = await hooks.settleAuth(deps.auth);
   const resolved: SettledReplayDeps = { ...deps, auth };
   if (!(await claimP)) return duplicateVerdict(txc, resolved, m);
@@ -497,9 +519,24 @@ export async function replayMutationCore(
   hooks: ReplayTxnHooks
 ): Promise<ReplayOutcome> {
   try {
-    return await deps.serverDb.transaction((txc) =>
-      replayInTxn(txc, deps, m, hooks)
-    );
+    const input =
+      deps.preparsedInput ?? (await preparseMutationInput(deps.registry, m));
+    if (deps.runInSavepoint !== undefined) {
+      let prepared: PreparedMutationReads = {
+        topicsPrefetched: false,
+        hintAuth: undefined,
+      };
+      return await deps.runInSavepoint(
+        (txc) => {
+          prepared = prepareMutationReads(txc, deps, input);
+        },
+        (txc) => replayPreparedInTxn({ txc, deps, m, hooks, input, prepared })
+      );
+    }
+    return await deps.serverDb.transaction((txc) => {
+      const prepared = prepareMutationReads(txc, deps, input);
+      return replayPreparedInTxn({ txc, deps, m, hooks, input, prepared });
+    });
   } catch (e) {
     return rejectThrownError(deps, m, e, hooks);
   }

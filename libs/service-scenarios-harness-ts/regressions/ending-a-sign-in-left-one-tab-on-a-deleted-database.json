@@ -1,0 +1,91 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "ending-a-sign-in-left-one-tab-on-a-deleted-database",
+  "summary": "Two tabs of one device had separate databases after one of them started again. Ending the sign-in in one tab deleted both databases, but only that tab counted as signed out, so the checks read a deleted database.",
+  "invariant": "sync.saved-write-is-never-lost",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 11,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "fcc0b2b262b5ab24",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "atAppPace": false,
+        "bufferOutboundLive": true,
+        "clientCount": 2,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": true
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "armCrashAt",
+          "args": ["c0", "afterNextMutateResolved"]
+        },
+        {
+          "action": "elapse",
+          "args": [43]
+        },
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c0",
+              "note": 2,
+              "refused": false
+            }
+          ]
+        },
+        {
+          "action": "clearLocalData",
+          "args": ["c1"]
+        },
+        {
+          "action": "addPeerEngine",
+          "args": ["c2", "c1"]
+        },
+        {
+          "action": "brokerRestart",
+          "args": []
+        },
+        {
+          "action": "restart",
+          "args": ["c1"]
+        },
+        {
+          "action": "restartWithSchema",
+          "args": ["c1", "baseline"]
+        },
+        {
+          "action": "restart",
+          "args": ["c1"]
+        },
+        {
+          "action": "auth",
+          "args": ["c2", "revoked"]
+        },
+        {
+          "action": "brokerRestart",
+          "args": []
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

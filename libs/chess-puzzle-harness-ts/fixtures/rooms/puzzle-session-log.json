@@ -1296,14 +1296,15 @@
               "furthestSolveIdx": 1,
               "status": "solving",
               "layoutKey": 1,
-              "attemptId": "command-24~1"
+              "attemptId": "command-24~1",
+              "startedAtMs": 1700000028000
             }
           }
         ]
       },
       "state": {
         "chess.puzzle.play/display-fen": "7k/RR6/8/8/p7/8/8/6K1 w - - 0 2",
-        "chess.puzzle.play/ended-at-ms": 1700000027000,
+        "chess.puzzle.play/ended-at-ms": null,
         "chess.puzzle.play/expected-from-square": null,
         "chess.puzzle.play/expected-to-square": null,
         "chess.puzzle.play/fen": "7k/RR6/8/p7/8/8/8/6K1 b - - 0 1",
@@ -1316,7 +1317,7 @@
         "chess.puzzle.play/recommendations": {},
         "chess.puzzle.play/solution-revealed": 0,
         "chess.puzzle.play/solve-idx": 1,
-        "chess.puzzle.play/started-at-ms": 1700000024000,
+        "chess.puzzle.play/started-at-ms": 1700000028000,
         "chess.puzzle.play/status": "solving",
         "chess.puzzle.play/wrong-to-square": null,
         "chess.puzzle.play/wrong-uci": null,
@@ -1371,7 +1372,7 @@
         "chess.puzzle.play/recommendations": {},
         "chess.puzzle.play/solution-revealed": 0,
         "chess.puzzle.play/solve-idx": 2,
-        "chess.puzzle.play/started-at-ms": 1700000024000,
+        "chess.puzzle.play/started-at-ms": 1700000028000,
         "chess.puzzle.play/status": "solved",
         "chess.puzzle.play/wrong-to-square": null,
         "chess.puzzle.play/wrong-uci": null,

@@ -65,7 +65,8 @@ function resolving(
             resolved(actions, actions.length)
           );
     },
-    replay: (proposals, ply) => rules.replay(resolved(proposals, ply), ply),
+    replay: (proposals, ply, retained) =>
+      rules.replay(resolved(proposals, ply), ply, retained),
     moves: (position, history, proposals) =>
       rules.moves(position, history, resolved(proposals, proposals.length)),
   };

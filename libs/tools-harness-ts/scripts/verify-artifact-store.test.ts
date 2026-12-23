@@ -1,5 +1,12 @@
 import { expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
@@ -112,5 +119,29 @@ test('completed artifacts warm independent runs without sharing writable cache f
     );
   } finally {
     removeTree(root, { whenLocked: 'leave' });
+  }
+});
+
+test('publishing reclaims only stale abandoned artifact scratch', () => {
+  const store = mkdtempSync(join(tmpdir(), 'verify-staging-'));
+  try {
+    const abandoned = join(store, '.pending-99999999-AbC123');
+    const live = join(store, '.pending-' + String(process.pid) + '-abcdef');
+    const unknown = join(store, '.pending-99999999-abc123');
+    const fresh = join(store, '.pending-99999999-abc124');
+    for (const path of [abandoned, live, unknown, fresh]) {
+      mkdirSync(path);
+      writeFileSync(
+        join(path, path === unknown ? 'notes.txt' : 'abc.tar.zst'),
+        'data'
+      );
+      if (path !== fresh) utimesSync(path, 1, 1);
+    }
+    publishVerifyArtifacts(join(store, 'missing'), store, null);
+    expect(
+      [abandoned, live, unknown, fresh].map((path) => existsSync(path))
+    ).toEqual([false, true, true, true]);
+  } finally {
+    removeTree(store);
   }
 });

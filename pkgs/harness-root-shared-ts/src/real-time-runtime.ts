@@ -2,6 +2,7 @@
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import { createRuntime, disposeHooks } from './create-runtime';
+import { NO_DECISIONS } from './decisions';
 import { createNetwork } from './network';
 import type { Network, NetworkFaults } from './network-state';
 import { RELIABLE_NETWORK } from './network-state';
@@ -59,6 +60,7 @@ function noopNetwork(): Network {
     setFaults() {},
     clearFaults() {},
     inFlight: () => 0,
+    lostSinceRegistered: () => 0,
     partitions: () => [],
   };
 }
@@ -118,6 +120,7 @@ function makeRealTimeSession(
     scheduler: world.scheduler,
     network: world.network,
     trace: NOOP_TRACE_RECORDER,
+    decisions: () => NO_DECISIONS,
     caps: world.caps,
     fork(childName) {
       const existing = world.forks.get(childName);
@@ -202,6 +205,9 @@ export function realTimeRuntime(opts: RealTimeRuntimeOptions): Runtime<Ports> {
   const faults: NetworkFaults = opts.networkFaults ?? RELIABLE_NETWORK;
   return createRuntime({
     caps,
-    open: (seed) => openRealTimeSession(opts, caps, faults, seed),
+    open: async (seed, plan) => {
+      if (plan !== undefined) throw new CapabilityError('decisions');
+      return openRealTimeSession(opts, caps, faults, seed);
+    },
   });
 }

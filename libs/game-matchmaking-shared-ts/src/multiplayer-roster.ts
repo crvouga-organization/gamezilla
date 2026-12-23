@@ -6,8 +6,11 @@ import type { MultiplayerGame } from './game-state';
 export const MULTIPLAYER_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type MultiplayerRoster = Pick<
   MultiplayerGame,
-  'white_id' | 'black_id' | 'red_id' | 'blue_id'
->;
+  'white_id' | 'black_id'
+> & {
+  readonly red_id?: string | null | undefined;
+  readonly blue_id?: string | null | undefined;
+};
 
 export function multiplayerOwner(
   game: MultiplayerRoster,

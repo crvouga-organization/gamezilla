@@ -15,6 +15,11 @@ const rating = {
     /\(fail\) rating rounds agree with an independent fixed point solver/,
 };
 const skew = /\(fail\) delayed and paused observations never mint time/;
+const result = {
+  file: 'libs/game-matchmaking-shared-ts/src/game-record.ts',
+  test: 'tests/shared-match-win.test.ts',
+  evidence: /\(fail\) a rated game some players tie for first/,
+};
 const mutants: readonly Mutant[] = [
   {
     ...clock,
@@ -86,6 +91,34 @@ const mutants: readonly Mutant[] = [
     id: 'freeze-volatility',
     find: 'next.volatility * VOLATILITY_SCALE',
     replace: 'player.volatilityMicros',
+  },
+  {
+    ...result,
+    id: 'record-shared-victory-as-draw',
+    find: "winners: plain.join(',')",
+    replace: 'winners: null',
+  },
+  {
+    ...result,
+    id: 'read-only-first-winner',
+    find: 'named.includes(side)',
+    replace: 'named[0] === side',
+  },
+  {
+    id: 'rate-winners-as-beating-each-other',
+    file: 'libs/game-matchmaking-shared-ts/src/rate-finished-game.ts',
+    test: 'tests/rate-shared-victory.test.ts',
+    evidence: /\(fail\) ratings after/,
+    find: 'if (won === winners.includes(opponent))',
+    replace: 'if (!won && !winners.includes(opponent))',
+  },
+  {
+    id: 'credit-only-sole-winner',
+    file: 'libs/game-matchmaking-shared-ts/src/profile-match-standings.ts',
+    test: 'tests/profile-match-standings.test.ts',
+    evidence: /\(fail\) the wins on a board are the times/,
+    find: 'if (winners.includes(side))',
+    replace: 'if (winners.length === 1 && winners.includes(side))',
   },
 ];
 export const matchmakingCampaign = { entry: import.meta, mutants };

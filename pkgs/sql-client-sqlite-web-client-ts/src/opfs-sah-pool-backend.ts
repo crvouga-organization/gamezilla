@@ -61,8 +61,11 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
 
   constructor(
     private readonly sqlite3: Sqlite3Static,
-    private readonly installPool: InstallOpfsSahPool = (opts) =>
-      sqlite3.installOpfsSAHPoolVfs(opts).then(poolFromSahUtil)
+    private readonly installPool: InstallOpfsSahPool = async (opts) => {
+      const util = await sqlite3.installOpfsSAHPoolVfs(opts);
+      await util.reserveMinimumCapacity(INITIAL_POOL_CAPACITY);
+      return poolFromSahUtil(util);
+    }
   ) {}
 
   private async pool(dbName: string): Promise<OpfsSahPool> {

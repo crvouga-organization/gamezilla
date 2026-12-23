@@ -1,0 +1,249 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { bulk, join } from '@pkgs/sql-root-shared-ts/sql';
+import { querySqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
+import {
+  compareCheckpoint,
+  isContiguousNext,
+} from '@pkgs/sync-engine-shared-ts/push-applied';
+import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
+import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
+
+const NAMES_PER_READ = 200;
+export const NAMES_PER_WRITE = 100;
+
+export type ScopeOfQuery = {
+  readonly scope: string;
+  readonly queryName?: string | undefined;
+};
+
+export type Held = {
+  readonly checkpoint: string | null;
+  readonly changedUnloaded: string | null;
+};
+
+export type Answer = {
+  readonly checkpoint: string;
+  readonly heldWhenAsked?: Held | undefined;
+};
+
+export type RowPush = {
+  readonly checkpoint?: string | undefined;
+  readonly topic: string;
+  readonly pushSeq: string;
+  readonly holdsAllUpTo?: string | undefined;
+  readonly scopes: readonly ScopeOfQuery[];
+  readonly rowScopes: ReadonlySet<string>;
+};
+
+const unloadedRowOf = (queryName: string): string => `unloaded:${queryName}`;
+
+export async function readHeld(
+  db: SqlClient,
+  asked: readonly ScopeOfQuery[]
+): Promise<ReadonlyMap<string, Held>> {
+  const names = new Set(
+    asked.flatMap(({ scope, queryName }) =>
+      queryName === undefined ? [scope] : [scope, unloadedRowOf(queryName)]
+    )
+  );
+  const rows = await querySqlChunks([...names], NAMES_PER_READ, (chunk) =>
+    db.query(sql<{
+      scope_hash: string;
+      last_checkpoint: string | null;
+      last_hash: string | null;
+    }>`
+      SELECT scope_hash, last_checkpoint, last_hash FROM sync_engine_scope_meta
+      WHERE scope_hash IN (${join(chunk.map((name) => sql`${name}`))})
+    `)
+  );
+  const stored = new Map(rows.map((row) => [row.scope_hash, row]));
+  return new Map(
+    asked.map(({ scope, queryName }) => [
+      scope,
+      {
+        checkpoint: stored.get(scope)?.last_checkpoint ?? null,
+        changedUnloaded:
+          stored.get(unloadedRowOf(queryName ?? ''))?.last_hash ?? null,
+      },
+    ])
+  );
+}
+
+const NOTHING_HELD: Held = { checkpoint: null, changedUnloaded: null };
+
+export async function readHeldOf(
+  db: SqlClient,
+  scope: string,
+  queryName?: string
+): Promise<Held> {
+  const held = await readHeld(db, [{ scope, queryName }]);
+  return held.get(scope) ?? NOTHING_HELD;
+}
+
+export function isOutdated(answer: Answer, held: Held): boolean {
+  const asked = answer.heldWhenAsked;
+  if (asked !== undefined)
+    return (
+      held.checkpoint !== asked.checkpoint ||
+      (held.checkpoint === null &&
+        held.changedUnloaded !== asked.changedUnloaded)
+    );
+  return (
+    held.checkpoint !== null &&
+    compareCheckpoint(answer.checkpoint, held.checkpoint) <= 0
+  );
+}
+
+export function movedPast(checkpoint: string, held: string | null): string {
+  if (held === null || compareCheckpoint(checkpoint, held) > 0)
+    return checkpoint;
+  return /^\d+$/.test(held) ? (BigInt(held) + 1n).toString() : checkpoint;
+}
+
+export type PushTarget = {
+  readonly overtaken: boolean;
+  readonly checkpoint: string | undefined;
+  readonly unloaded: readonly string[];
+};
+
+export async function readPushTarget(
+  tx: SqlClient,
+  push: RowPush
+): Promise<PushTarget> {
+  const [positions, held] = await Promise.all([
+    readPushPositions(tx, [push.topic]),
+    readHeld(tx, push.scopes),
+  ]);
+  const position = positions.get(push.topic);
+  const upTo = push.holdsAllUpTo;
+  const isBehind = ({ scope }: ScopeOfQuery): boolean => {
+    const reached = held.get(scope)?.checkpoint ?? null;
+    return (
+      upTo !== undefined &&
+      reached !== null &&
+      push.rowScopes.has(scope) &&
+      compareCheckpoint(upTo, reached) < 0
+    );
+  };
+  const unloaded = push.scopes.flatMap(({ scope, queryName }) =>
+    queryName !== undefined && (held.get(scope)?.checkpoint ?? null) === null
+      ? [queryName]
+      : []
+  );
+  const own = push.checkpoint;
+  return {
+    checkpoint:
+      own === undefined
+        ? undefined
+        : [...push.rowScopes].reduce(
+            (raised, scope) =>
+              movedPast(raised, held.get(scope)?.checkpoint ?? null),
+            own
+          ),
+    overtaken:
+      (position !== undefined &&
+        compareCheckpoint(push.pushSeq, position) <= 0) ||
+      push.scopes.some(isBehind),
+    unloaded: [...new Set(unloaded)],
+  };
+}
+
+export async function readPushPositions(
+  db: SqlClient,
+  topics: readonly string[]
+): Promise<ReadonlyMap<string, string>> {
+  const rows = await querySqlChunks(topics, NAMES_PER_READ, (chunk) =>
+    db.query(sql<{ topic: string; last_push_seq: string }>`
+      SELECT topic, last_push_seq FROM sync_engine_push_applied
+      WHERE topic IN (${join(chunk)}) AND deleted_at IS NULL
+    `)
+  );
+  return new Map(rows.map((row) => [row.topic, row.last_push_seq]));
+}
+
+export function topicsWithSkippedPushes(
+  before: ReadonlyMap<string, string>,
+  reached: Readonly<Record<string, string>>
+): readonly string[] {
+  return Object.entries(reached)
+    .filter(([topic, pushSeq]) => {
+      const last = before.get(topic) ?? null;
+      return (
+        last !== null &&
+        compareCheckpoint(pushSeq, last) > 0 &&
+        !isContiguousNext(last, pushSeq)
+      );
+    })
+    .map(([topic]) => topic);
+}
+
+export function outdateFirstAnswers(
+  queryNames: readonly string[],
+  change: string,
+  nowIso: string
+): Sql<unknown> {
+  assert.ok(
+    queryNames.length > 0 && queryNames.length <= NAMES_PER_WRITE,
+    'one statement outdates the first answers of 1 to 100 queries'
+  );
+  return sql`
+    INSERT INTO sync_engine_scope_meta (
+      id, scope_hash, last_hash, created_at, updated_at
+    )
+    VALUES ${bulk(
+      queryNames.map((name) => [
+        unloadedRowOf(name),
+        unloadedRowOf(name),
+        change,
+        nowIso,
+        nowIso,
+      ])
+    )}
+    ON CONFLICT (id) DO UPDATE SET
+      last_hash = excluded.last_hash,
+      updated_at = excluded.updated_at
+  `;
+}
+
+export function outdateEarlierAnswers(
+  registry: QueryRegistry | undefined,
+  written: ReadonlySet<string> | null,
+  change: { readonly id: string; readonly at: string }
+): readonly Sql<unknown>[] {
+  if (written !== null && written.size === 0) return [];
+  const names = Object.entries(registry ?? {})
+    .filter(([, query]) => {
+      const sources = isResultQuery(query) ? query.sources : query.hydrates;
+      return (
+        written === null ||
+        sources.length === 0 ||
+        sources.some((table) => written.has(table))
+      );
+    })
+    .map(([name]) => name);
+  if (names.length === 0) return [];
+  return [
+    sql`
+      UPDATE sync_engine_scope_meta
+      SET last_checkpoint = CAST(CAST(last_checkpoint AS BIGINT) + 1 AS TEXT)
+      WHERE last_checkpoint IS NOT NULL
+        AND scope_hash IN (
+          SELECT scope_hash FROM sync_engine_query_snapshots
+          WHERE query_name IN (${join(names.map((name) => sql`${name}`))})
+        )
+    `,
+    ...names.flatMap((_, first) =>
+      first % NAMES_PER_WRITE === 0
+        ? [
+            outdateFirstAnswers(
+              names.slice(first, first + NAMES_PER_WRITE),
+              change.id,
+              change.at
+            ),
+          ]
+        : []
+    ),
+  ];
+}

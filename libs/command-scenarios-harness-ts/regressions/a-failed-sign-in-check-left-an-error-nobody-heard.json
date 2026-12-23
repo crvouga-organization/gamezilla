@@ -1,0 +1,45 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-failed-sign-in-check-left-an-error-nobody-heard",
+  "summary": "The database refused the first question of a save because of a deadlock. The save was repeated and succeeded, but the error of the first try had nobody who waited for it, which can end the whole server process.",
+  "invariant": "commands.no-failure-goes-unheard",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "8de2b5d27fef913f",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextStatementMeetsDeadlock",
+          "args": [1]
+        },
+        {
+          "action": "ensureProfile",
+          "args": ["ada", {}]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

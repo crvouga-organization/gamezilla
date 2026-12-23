@@ -1,0 +1,51 @@
+import { DATABASE } from './browser-page';
+import type { BrowserThread } from './browser-thread';
+import type { World } from './browser-world';
+import { DATA_STARTS_AT, mainFile } from './kept-rows';
+import { killTab } from './tabs';
+import { beginLoss, endLoss } from './work-ledger';
+
+const HEADER_BYTES = 100;
+const NONSENSE = 0x5a;
+
+export function databaseWorkersInUse({
+  browser,
+}: World): readonly BrowserThread[] {
+  const { databaseWorkers, files } = browser;
+  return [...databaseWorkers.keys()].filter(
+    (thread) => files.heldBy(thread) > 0
+  );
+}
+
+export function canDamageFile({ browser }: World): boolean {
+  const file = mainFile(browser.files, DATABASE);
+  return (
+    file !== undefined &&
+    file.holders.size === 0 &&
+    file.size > DATA_STARTS_AT + HEADER_BYTES
+  );
+}
+
+export function damageFile(world: World): void {
+  const file = mainFile(world.browser.files, DATABASE);
+  if (file === undefined || !canDamageFile(world)) return;
+  file.bytes.fill(NONSENSE, DATA_STARTS_AT, DATA_STARTS_AT + HEADER_BYTES);
+  world.browser.files.touch();
+  const loss = beginLoss(world.ledger);
+  if (world.kept().state === 'readable') endLoss(world.ledger, loss, false);
+}
+
+export function canEvict({ tabs }: World): boolean {
+  return tabs.every(({ state }) => state === 'closed');
+}
+
+export function evictStorage(world: World): void {
+  if (!canEvict(world)) return;
+  const loss = beginLoss(world.ledger);
+  world.browser.files.evict();
+  endLoss(world.ledger, loss, true);
+}
+
+export function endBrowser(world: World): void {
+  for (const { at } of world.tabs) killTab(world, at);
+}

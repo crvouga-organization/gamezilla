@@ -1,4 +1,6 @@
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Decisions } from './decisions';
+import { createDecisions } from './decisions';
 import { networkSend, releaseHeldKey } from './network-send';
 import type { Network, NetworkFaults, NetworkState } from './network-state';
 import {
@@ -16,6 +18,7 @@ export type CreateNetworkArgs = {
   readonly scheduler: Scheduler;
   readonly rng: SeededRng;
   readonly faults?: NetworkFaults;
+  readonly decisions?: Decisions;
   readonly trace?: TraceRecorder;
 };
 
@@ -27,12 +30,14 @@ function createNetworkState(args: CreateNetworkArgs): NetworkState {
   return {
     scheduler: args.scheduler,
     rng: args.rng,
+    decisions: args.decisions ?? createDecisions(),
     trace: args.trace,
     endpoints: new Map(),
     partitioned: new Set(),
     heldKeys: new Set(),
     holdQueues: new Map(),
     overrides: new Map(),
+    lost: new Map(),
     defaults,
     nextMessageId: 0,
     inFlight: 0,
@@ -41,10 +46,14 @@ function createNetworkState(args: CreateNetworkArgs): NetworkState {
 
 function endpointApi(
   state: NetworkState
-): Pick<Network, 'register' | 'unregister' | 'send' | 'inFlight'> {
+): Pick<
+  Network,
+  'register' | 'unregister' | 'send' | 'inFlight' | 'lostSinceRegistered'
+> {
   return {
     register(id, deliver) {
       state.endpoints.set(id, deliver);
+      state.lost.delete(id);
     },
     unregister(id) {
       state.endpoints.delete(id);
@@ -60,6 +69,9 @@ function endpointApi(
     },
     inFlight() {
       return state.inFlight;
+    },
+    lostSinceRegistered(id) {
+      return state.lost.get(id) ?? 0;
     },
   };
 }

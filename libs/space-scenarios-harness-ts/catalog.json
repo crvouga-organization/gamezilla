@@ -1,0 +1,271 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/space-membership": {
+      "title": "Space membership: from the database through the outbox to the room",
+      "domain": "spaces",
+      "system": "space.membership",
+      "sources": [
+        "libs/spaces-shared-ts",
+        "libs/spaces-server-ts",
+        "libs/permissions-shared-ts",
+        "libs/game-session-shared-ts",
+        "pkgs/outbox-shared-ts",
+        "pkgs/room-root-server-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Production changes, tables, outbox and consumer run on an in-memory database, and the production room on in-memory storage. Calls to the room, workers and phones are simulated: one phone per person, whose connection can take long to open but never stalls afterwards.",
+      "networks": [],
+      "actions": [
+        "addPerson",
+        "changeMindAtOnce",
+        "deleteAccount",
+        "joinSpace",
+        "leaveSpace",
+        "nextAdmissionIsLate",
+        "nextAnswerIsLost",
+        "nextCallFails",
+        "nextCallIsLate",
+        "openLink",
+        "removePerson",
+        "roomIsUnreachable",
+        "roomRestarts",
+        "startGame",
+        "stopSpace",
+        "tapCounter",
+        "workerStopsAfterSaving",
+        "workerStopsDuringTheCall"
+      ],
+      "faults": [
+        "nextAdmissionIsLate",
+        "nextAnswerIsLost",
+        "nextCallFails",
+        "nextCallIsLate",
+        "roomIsUnreachable",
+        "roomRestarts",
+        "workerStopsAfterSaving",
+        "workerStopsDuringTheCall"
+      ],
+      "invariants": [
+        "space-membership.database-keeps-who-is-in",
+        "space-membership.departed-cannot-act",
+        "space-membership.departed-lose-their-connection",
+        "space-membership.departure-is-told-once",
+        "space-membership.every-change-arrives",
+        "space-membership.host-keeps-the-seat",
+        "space-membership.members-are-let-in",
+        "space-membership.only-a-departure-ends-a-game",
+        "space-membership.seats-are-the-members",
+        "space-membership.stopped-space-stays-empty"
+      ]
+    }
+  },
+  "invariants": {
+    "space-membership.database-keeps-who-is-in": {
+      "contract": "The database says who is in the space, who was only added, and whether it was stopped, exactly as people chose. Adding a removed person again does not bring back their participation.",
+      "domain": "spaces",
+      "guarantee": "transaction",
+      "scope": "the space and its people in the database",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the people whose stored place differs from what they chose",
+      "basis": "specs/spaces/space-add-person.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.departed-cannot-act": {
+      "contract": "Somebody who is not in the space does nothing in it: once the room knows that they left or were removed, it refuses their commands.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every command of somebody who is out, on any connection",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the people whose commands the room accepted",
+      "basis": "specs/spaces/space-roles.dmn",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.departed-lose-their-connection": {
+      "contract": "Once the room knows that somebody left or was removed, or that the space was stopped, the connection they opened as a member is closed.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "the connections people opened while they were members",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the people who are out and still connected as members",
+      "basis": "specs/spaces/space-disconnect-reconnect.feature",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "space-membership.departure-is-told-once": {
+      "contract": "The room tells of a departure at most once, however often it is delivered.",
+      "domain": "spaces",
+      "guarantee": "transaction",
+      "scope": "the departures in the log of the room",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the people, how often they left and how often it was told",
+      "basis": "libs/spaces-harness-ts/tests/space-membership-delivery.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "space-membership.every-change-arrives": {
+      "contract": "Once the room can be reached and workers run again, every change is delivered within a bounded time, and none is delivered for ever.",
+      "domain": "spaces",
+      "guarantee": "recovery",
+      "scope": "the changes that still wait after recovery",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the changes that still wait",
+      "basis": "specs/runtime/background-work.openslo.yaml",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "space-membership.host-keeps-the-seat": {
+      "contract": "From its founding until it is stopped, the room of a space seats its host, whoever else comes, goes or is removed.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "the seats and the host of the room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the people seated and the host the room names",
+      "basis": "specs/spaces/space-host-leaves.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.members-are-let-in": {
+      "contract": "After recovery every member is connected and takes part, however often they left or were removed before.",
+      "domain": "spaces",
+      "guarantee": "liveness",
+      "scope": "every member of a space that was not stopped",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the members and what became of a command they sent",
+      "basis": "specs/spaces/space-remove-person.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.only-a-departure-ends-a-game": {
+      "contract": "A game under way that nobody finishes ends only when a player leaves the space after it started or the space stops. A departure from before the game does not end it, however late the room hears of it.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "every game two members started",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "how the game ended and who played it",
+      "basis": "specs/games/game-session-completion.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.seats-are-the-members": {
+      "contract": "Once every change has been delivered, the people seated in the room are exactly the members in the database, in whatever order the changes arrived.",
+      "domain": "spaces",
+      "guarantee": "eventual",
+      "scope": "the seats of the room and the people in the database",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the people seated and the members",
+      "basis": "specs/spaces/space-live-presence.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "space-membership.stopped-space-stays-empty": {
+      "contract": "Once its room knows that a space was stopped, nobody is seated there again, whatever arrives later.",
+      "domain": "spaces",
+      "guarantee": "safety",
+      "scope": "the seats of the room after the stop was delivered",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the people seated and whether the room is stopped",
+      "basis": "specs/spaces/space-disconnect-reconnect.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "nextAdmissionIsLate",
+      "fault": "message-reordering",
+      "boundary": "request worker to room, while a phone is being connected",
+      "level": "ordinary",
+      "contract": "A worker reads the rights of a person first and connects them to the room second; a removal can reach the room in between."
+    },
+    {
+      "action": "nextAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "room to outbox worker",
+      "level": "harsh",
+      "contract": "A call can take effect although the worker never hears the answer, so the outbox delivers it again."
+    },
+    {
+      "action": "nextCallFails",
+      "fault": "failed-request",
+      "boundary": "outbox worker to room",
+      "level": "ordinary",
+      "contract": "A call to a room can fail before it arrives."
+    },
+    {
+      "action": "nextCallIsLate",
+      "fault": "message-reordering",
+      "boundary": "outbox worker to room",
+      "level": "ordinary",
+      "contract": "A call can be on its way for seconds, and a call sent after it can arrive first."
+    },
+    {
+      "action": "roomIsUnreachable",
+      "fault": "failed-request",
+      "boundary": "outbox worker to room",
+      "level": "harsh",
+      "contract": "A room can refuse every call for a while, for instance while it is deployed or overloaded."
+    },
+    {
+      "action": "roomRestarts",
+      "fault": "process-restart",
+      "boundary": "room process",
+      "level": "harsh",
+      "contract": "A room can be evicted without warning; its connections close and it starts again from storage."
+    },
+    {
+      "action": "workerStopsAfterSaving",
+      "fault": "process-restart",
+      "boundary": "request worker, between the commit and the first delivery",
+      "level": "harsh",
+      "contract": "A worker can be stopped as soon as its change is saved; the round of every minute delivers what it left."
+    },
+    {
+      "action": "workerStopsDuringTheCall",
+      "fault": "process-restart",
+      "boundary": "outbox worker, while a call to the room is on its way",
+      "level": "harsh",
+      "contract": "A worker can be stopped at any await; its call may arrive or not, and its lease on the delivery runs out."
+    }
+  ],
+  "regressions": {
+    "late-departure-resigned-a-newer-game": {
+      "target": "services/space-membership",
+      "invariant": "space-membership.only-a-departure-ends-a-game",
+      "replays": "6f87bb49f9f1c48b",
+      "minimumSteps": 5
+    },
+    "late-membership-change-undid-a-newer-one": {
+      "target": "services/space-membership",
+      "invariant": "space-membership.seats-are-the-members",
+      "replays": "ae680d12d95874c3",
+      "minimumSteps": 4
+    },
+    "person-removed-while-connecting-stayed-connected": {
+      "target": "services/space-membership",
+      "invariant": "space-membership.departed-lose-their-connection",
+      "replays": "72ec0d8afc496419",
+      "minimumSteps": 4
+    }
+  }
+}

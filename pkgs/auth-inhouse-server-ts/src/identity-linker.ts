@@ -89,6 +89,8 @@ export class IdentityLinker {
     userId: string,
     identity: ProviderIdentity
   ): Promise<LinkOutcome> {
+    if ((await this.users.holdUser(userId)) === null)
+      return error(AUTH_ERROR.expired);
     const holder = await this.identities.find(
       identity.provider,
       identity.providerUserId
@@ -197,6 +199,8 @@ export class IdentityLinker {
     target: IdentityRow,
     identity: ProviderIdentity
   ): Promise<LinkOutcome> {
+    if ((await this.users.holdUser(target.userId)) === null)
+      return error(AUTH_ERROR.expired);
     const theirs = await this.identities.listForUser(target.userId);
     const providers = [...new Set(theirs.map((row) => row.provider))];
     const token = await this.pending.create({

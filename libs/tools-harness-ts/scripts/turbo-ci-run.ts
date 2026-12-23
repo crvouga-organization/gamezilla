@@ -1,10 +1,7 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import {
-  batchableUnitTasks,
-  planSharded,
-} from '@libs/harness-ts/pr-shard-balance';
+import { planSharded } from '@libs/harness-ts/pr-shard-balance';
 import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
@@ -19,6 +16,7 @@ import {
   isHost,
   workspaceManifests,
 } from './package-hosts';
+import { turboRunArgs } from './planned-run-args';
 import { type Change, localPrChanges, prChanges } from './pr-selection';
 import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { solverSlots } from './solver-slots';
@@ -43,7 +41,7 @@ import {
   type RunPlan,
   restoreEveryHit,
 } from './turbo-preflight';
-import { configureBatches, unitAssignments } from './unit-batch';
+import { sharedTypeChecks } from './type-batch-plan';
 import { readTaskCosts } from './verify-task-costs';
 
 export {
@@ -406,7 +404,8 @@ async function main(): Promise<void> {
     planSharded(
       planOrNull,
       { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
-      readTaskCosts()
+      readTaskCosts(),
+      (tasks) => sharedTypeChecks(tasks, changes)
     )
   );
   if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
@@ -418,7 +417,8 @@ async function main(): Promise<void> {
     );
   }
   await warmInputs(plan, env);
-  const runArgs = turboRunArgs(fullRunArgs, plan, restore, env);
+  const context = { restore, changes, root: REPO_ROOT, env };
+  const runArgs = turboRunArgs(fullRunArgs, plan, context);
   return timed('turbo', () =>
     executeRun({ runArgs, cache, logOrder, ui, plan, deadlineSeconds, env })
   ).then((status) => {
@@ -479,29 +479,6 @@ function prepareTaskArgs(raw: readonly string[]): string[] {
   const args = flattenVerifyAggregators(raw);
   if (args.includes('@libs/tools-harness-ts#ci:audit')) captureAudit(REPO_ROOT);
   return args;
-}
-
-function turboRunArgs(
-  fullRunArgs: readonly string[],
-  plan: RunPlan | null,
-  restoreOutputs: boolean,
-  env: NodeJS.ProcessEnv
-): string[] {
-  if (restoreOutputs) return [...fullRunArgs, '--continue'];
-  if (plan === null) return [...fullRunArgs];
-  const { ids, slots } = unitAssignments(
-    batchableUnitTasks(plan.tasks, REPO_ROOT)
-  );
-  if (slots.length)
-    process.stdout.write(
-      `turbo-ci-run: shared Bun batches for ${ids.size} suites across ${slots.length} Turbo tasks\n`
-    );
-  const remaining = plan.toExecute.filter((task) => !ids.has(task.taskId));
-  return [
-    'run',
-    ...remaining.map((task) => task.taskId),
-    ...configureBatches(slots, env),
-  ];
 }
 
 const RESTORE_OUTPUTS_FLAG = '--restore-outputs';

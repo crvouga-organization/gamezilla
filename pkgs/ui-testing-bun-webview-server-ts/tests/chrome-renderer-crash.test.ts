@@ -53,3 +53,28 @@ test('a page call that answers before any crash keeps its answer', async () => {
   });
   expect(await crashAwareView(answering).evaluate('true')).toBe(true);
 });
+
+test('a click reaches the browser with the limit it was given', async () => {
+  const time = createHarnessClock();
+  const { view } = crashingView();
+  const clicks: unknown[] = [];
+  const clicked = Object.assign(view, {
+    click: async (...click: unknown[]) => {
+      clicks.push(click);
+    },
+  });
+  const passedOn = browserCallDiagnostics(time.clock, time.timers).view(
+    crashAwareView(clicked),
+    'opener'
+  );
+  await passedOn.click('#continue');
+  await passedOn.click('#continue', { timeout: 2_000 });
+  await passedOn.click(10, 20);
+  await passedOn.click(10, 20, { button: 'right' });
+  expect(clicks).toEqual([
+    ['#continue'],
+    ['#continue', { timeout: 2_000 }],
+    [10, 20],
+    [10, 20, { button: 'right' }],
+  ]);
+});

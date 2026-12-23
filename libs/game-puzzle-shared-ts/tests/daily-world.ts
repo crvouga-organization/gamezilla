@@ -1,5 +1,6 @@
 import { afterEach, beforeEach } from 'bun:test';
 import { BILLING_TABLES } from '@libs/billing-shared-ts/tables';
+import { GAME_PLATFORM_NAMESPACE } from '@libs/game-matchmaking-shared-ts/durable-names';
 import type { DailyResultRow } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import {
   bundledDocumentId,
@@ -10,6 +11,7 @@ import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { startPuzzleAttemptMutation } from '@libs/game-puzzle-shared-ts/start-attempt-mutation';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -157,12 +159,20 @@ export const DETOUR = [
   { action: 'step' },
 ];
 
+const importTable = defineTable({
+  domain: GAME_PLATFORM_NAMESPACE,
+  name: 'chess_puzzle_load',
+  columns: { cursor: 'text', status: 'text', requested_by: 'text' },
+});
+
 async function openSqlite(): Promise<SqlClient> {
   const db = SqlClientImplBunSqlite.openMemory();
   await db.connect();
   await reconcileSqliteSchema(
     db,
-    registerTables(uniqueTables([...PUZZLE_TABLES, ...BILLING_TABLES]))
+    registerTables(
+      uniqueTables([...PUZZLE_TABLES, ...BILLING_TABLES, importTable])
+    )
   );
   return db;
 }

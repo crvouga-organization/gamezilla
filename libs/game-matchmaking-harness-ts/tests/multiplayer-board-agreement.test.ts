@@ -117,6 +117,18 @@ test('after Alice resigns, a failed winner read identifies each device, the disp
     expect(failure).toContain(detail);
 });
 
+function deviceShowing(name: string, revision: number) {
+  return {
+    ...device(name, ongoing),
+    network: { isOffline: () => false },
+    ui: {
+      get: () => ({ layout: async () => null }),
+      snapshotHtml: async () =>
+        `<div data-testid="multiplayer-game" data-game-id="match" data-outcome="ongoing" data-revision="${revision}"></div>`,
+    },
+  };
+}
+
 test('sameBoards agrees on ongoing room moves once both screens display the room revision', async () => {
   const roomOngoing = {
     ...ongoing,
@@ -125,18 +137,10 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
     pgn: '1. e4',
     draw_offer_by: 'alice',
   };
-  const liveDevice = (name: string) => ({
-    ...device(name, ongoing),
-    ui: {
-      get: () => ({ layout: async () => null }),
-      snapshotHtml: async () =>
-        '<div data-testid="multiplayer-game" data-game-id="match" data-outcome="ongoing" data-revision="1"></div>',
-    },
-  });
   const harness = partialProductHarness({
     actors: new Map([
-      ['alice', liveDevice('alice')],
-      ['bob', liveDevice('bob')],
+      ['alice', deviceShowing('alice', 1)],
+      ['bob', deviceShowing('bob', 1)],
     ]),
     harness: {
       client: async () => ({}),
@@ -156,4 +160,46 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
   expect(agreed.revision).toBe(1);
   expect(agreed.fen).toBe('live-position-after-e4');
   expect(agreed.draw_offer_by).toBe('alice');
+});
+
+test('while a live game moves on in its room, the boards are what each device keeps, also after Alice loses the connection', async () => {
+  const roomRunning = {
+    ...ongoing,
+    revision: 5,
+    fen: 'live-position-five-steps-on',
+    execution: {
+      epoch: 'match:1',
+      generation: 1,
+      inputGeneration: 1,
+      tick: 300,
+      acknowledged: {},
+      phase: 'running',
+      started: true,
+      missing: [],
+      expiresAt: null,
+    },
+  };
+  const harness = partialProductHarness({
+    actors: new Map([
+      [
+        'alice',
+        { ...deviceShowing('alice', 5), network: { isOffline: () => true } },
+      ],
+      ['bob', deviceShowing('bob', 5)],
+    ]),
+    harness: {
+      client: async () => ({}),
+      roomNode: {
+        services: { read: async () => ({ [MATCH_GAME_KEY]: roomRunning }) },
+      },
+    },
+  });
+  const world = worldOver(harness, new Map([['multiplayer:game', ongoing]]));
+  const agreed = await sameBoards(
+    world,
+    'alice',
+    'bob',
+    (g) => g.outcome === 'ongoing'
+  );
+  expect<unknown>(agreed).toEqual(ongoing);
 });

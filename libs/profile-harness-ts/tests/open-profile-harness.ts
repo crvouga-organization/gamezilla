@@ -1,6 +1,7 @@
 import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@libs/account-privacy-harness-ts/account-privacy-harness-slice';
 import { BILLING_HARNESS_SLICE } from '@libs/billing-harness-ts/billing-harness-slice';
 import { FRIENDS_SUB } from '@libs/friends-shared-ts/sub';
+import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
 import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
 import { createGameSessionSub } from '@libs/game-session-sub-shared-ts/sub';
 import { defineProductSystem } from '@libs/harness-ts/define-product-system';
@@ -20,6 +21,7 @@ const PROFILE_SYSTEM = defineProductSystem(
     { name: 'spaces', sub: privacyStore(SPACES_SUB) },
     { name: 'friends', sub: privacyStore(FRIENDS_SUB) },
     { name: 'game-puzzle', sub: privacyStore(GAME_PUZZLE_SUB) },
+    { name: 'puzzle-catalogue', sub: privacyStore(PUZZLE_CATALOGUE_SUB) },
     { name: 'notifications', sub: privacyStore(NOTIFICATIONS_SUB) },
     { name: 'game-session', sub: privacyStore(createGameSessionSub([])) },
     ACCOUNT_PRIVACY_HARNESS_SLICE,

@@ -13,7 +13,10 @@ import { decodePackDefinition } from './content-pack';
 import type { ContentMutationCtx } from './content-store';
 import { contentGame, requireDraftOf } from './content-store';
 import { contentBody, contentBodySchema, contentId } from './content-types';
-import { createPuzzleContentMutation } from './create-content-mutation';
+import {
+  createPuzzleContentMutation,
+  REUSED_CONTENT_IDS,
+} from './create-content-mutation';
 import {
   readContentDocumentCached,
   readContentDraftPairCached,
@@ -158,6 +161,7 @@ export const createPuzzleFromPackMutation = (
         body: contentBodySchema,
       })
       .strict(),
+    constraintErrors: REUSED_CONTENT_IDS,
     run: (baseCtx, args) =>
       runCreatePuzzleFromPack({ ...baseCtx, puzzleContents }, args),
   });

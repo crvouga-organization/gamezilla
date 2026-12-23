@@ -19,12 +19,10 @@ export type TestLocalSql = {
   executeStatements(statements: readonly SqlStatement[]): Promise<string>;
 };
 
-const env = import.meta.env;
-
 export function exposeLocalSqlForTests(
   client: SqlClient
 ): (() => void) | undefined {
-  if (env.VITE_TEST_HOOKS !== '1') return;
+  if (import.meta.env.VITE_TEST_HOOKS !== '1') return;
   const hook = createTestLocalSql(client);
   Reflect.set(globalThis, TEST_LOCAL_SQL_GLOBAL, hook);
   return () => {

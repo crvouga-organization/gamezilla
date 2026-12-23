@@ -27,7 +27,12 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
           ),
         ] as const
     );
-    return Object.fromEntries(entries);
+    const imports = await tx.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT cursor AS filename, status, finished_at FROM chess_puzzle_load WHERE requested_by = ${env.actorId}`
+    );
+    return { ...Object.fromEntries(entries), puzzle_imports: imports };
   },
   withdraw: async ({ tx, env }) => {
     const deletedAt = (env.serverNow ?? env.now)().toISOString();
@@ -87,6 +92,9 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
     );
     await tx.run(
       sql`UPDATE chess_puzzle_feed_settings SET owner_id = ${null}, config = ${null} WHERE owner_id = ${env.actorId}`
+    );
+    await tx.run(
+      sql`UPDATE chess_puzzle_load SET requested_by = ${null}, cursor = ${null}, status = CASE WHEN status = ${'adding'} THEN ${'stopped'} ELSE status END WHERE requested_by = ${env.actorId}`
     );
   },
 };

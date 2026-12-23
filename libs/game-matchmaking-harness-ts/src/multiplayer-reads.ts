@@ -68,13 +68,17 @@ async function shownBoardRevision(
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-async function readAheadOngoingRoom(s: ProductHarness, row: MultiplayerGame) {
+async function readAheadOngoingTurnRoom(
+  s: ProductHarness,
+  row: MultiplayerGame
+) {
   const readRoom = s.harness?.roomNode?.services?.read;
   if (readRoom === undefined) return null;
   const room = matchRoomGame(await readRoom(matchRoomTopic(row.id)));
   const ahead =
     room !== null &&
     room.id === row.id &&
+    room.execution === undefined &&
     room.outcome === 'ongoing' &&
     room.revision > row.revision;
   return ahead ? room : null;
@@ -87,7 +91,7 @@ async function overlayLiveOngoingTurnRoom(
 ): Promise<MultiplayerGame | null> {
   if (row === null || row.outcome !== 'ongoing' || isActorCutOff(s, actor))
     return row;
-  const room = await readAheadOngoingRoom(s, row);
+  const room = await readAheadOngoingTurnRoom(s, row);
   if (room === null) return row;
   const screenRevision = await shownBoardRevision(s, actor, row.id);
   if (screenRevision !== null && screenRevision < room.revision) return row;

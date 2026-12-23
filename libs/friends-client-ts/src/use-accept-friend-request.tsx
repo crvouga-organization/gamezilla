@@ -9,14 +9,26 @@ import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { explained } from '@pkgs/ui-semantic-client-ts/semantic-content';
 
+const ACCOUNT_DELETED = 'account_deleted';
+
+export function requestIsGone(error: unknown): boolean {
+  return error instanceof Error && error.cause === ACCOUNT_DELETED;
+}
+
+function gone(reason: string): Error {
+  const error = explained(reason);
+  error.cause = ACCOUNT_DELETED;
+  return error;
+}
+
 function useAcceptRefusal(): (refusal: {
   readonly code?: string | undefined;
   readonly message?: string | undefined;
 }) => Error {
   const { t } = useLingui();
   return (refusal) =>
-    refusal.code === 'account_deleted'
-      ? explained(
+    refusal.code === ACCOUNT_DELETED
+      ? gone(
           t`This request is no longer available because the account was deleted.`
         )
       : new Error(refusal.message);
