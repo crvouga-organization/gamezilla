@@ -347,7 +347,7 @@ test('no workflow calls an external secrets action', () => {
   for (const file of [
     'deploy.yml',
     'health.yml',
-    'populate.yml',
+    'ops.yml',
     'verify-full.yml',
     'verify-nightly.yml',
     'verify-pr.yml',
@@ -389,7 +389,7 @@ test('build hashes its toolchain, shared compiler configs and output-affecting e
 const WORKFLOW_FILES = [
   'deploy.yml',
   'health.yml',
-  'populate.yml',
+  'ops.yml',
   'verify-full.yml',
   'verify-nightly.yml',
   'verify-pr.yml',

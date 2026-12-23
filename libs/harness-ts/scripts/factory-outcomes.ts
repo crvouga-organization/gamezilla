@@ -116,12 +116,7 @@ export function verificationMetrics(value: unknown) {
   };
 }
 
-const WORKFLOWS = [
-  'Verify PR',
-  'Verify Merge Queue',
-  'Verify Nightly',
-  'Release',
-];
+const WORKFLOWS = ['Verify PR', 'Verify Nightly', 'Release'];
 
 function seconds(value: unknown) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)

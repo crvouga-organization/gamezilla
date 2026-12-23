@@ -409,7 +409,8 @@ function collectStraightRay(
     if (
       next.outcome !== 'extended' ||
       drawingReachedMatch(board, next.drawing) ||
-      pathAt(board, state, at)
+      pathAt(board, state, at) ||
+      autoFinishForced(board, state, next.drawing) !== null
     )
       break;
     cells.push(at.y * board.width + at.x);

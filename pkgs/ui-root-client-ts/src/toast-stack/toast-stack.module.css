@@ -49,6 +49,13 @@
   .host[data-placement="top"] {
     top: calc(env(safe-area-inset-top, 0px) + 60px);
     transform: none;
+    @media (max-height: 440px) {
+      top: auto;
+      bottom: calc(var(--toast-safe-bottom) + var(--ui-space-2));
+      left: var(--ui-space-2);
+      right: auto;
+      width: min(296px, calc(50vw - var(--ui-space-2)));
+    }
   }
   .host[data-placement="dialog"] {
     --toast-lift: calc(var(--toast-safe-bottom) + var(--ui-space-4));

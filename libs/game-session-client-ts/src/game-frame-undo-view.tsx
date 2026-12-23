@@ -3,6 +3,7 @@ import { TurnUpdate } from '@pkgs/game-ui-client-ts/game-command';
 import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Collection } from '@pkgs/ui-semantic-client-ts/semantic-collection';
+import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -93,7 +94,11 @@ export function FrameUndoActions(props: {
         <Action
           purpose="primary"
           task="accept"
-          label={<Trans>Approve takeback</Trans>}
+          label={
+            <Trans>
+              Approve<Supplement purpose="description"> takeback</Supplement>
+            </Trans>
+          }
           pending={choices.pending() === 'approveUndo'}
           disabled={choices.pending() !== null}
           run={() => choose('approveUndo')}
@@ -102,7 +107,11 @@ export function FrameUndoActions(props: {
         <Action
           purpose="alternative"
           task="cancel"
-          label={<Trans>Decline takeback</Trans>}
+          label={
+            <Trans>
+              Decline<Supplement purpose="description"> takeback</Supplement>
+            </Trans>
+          }
           pending={choices.pending() === 'declineUndo'}
           disabled={choices.pending() !== null}
           run={() => choose('declineUndo')}

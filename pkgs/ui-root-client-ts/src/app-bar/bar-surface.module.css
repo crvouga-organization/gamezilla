@@ -217,6 +217,16 @@
   .barFrame[data-layout="compact"] > .bar {
     min-height: var(--ui-control-size-md);
   }
+  [data-component="CollectionScreen"] [data-component="ScreenBody"] {
+    padding-block: var(--ui-space-xs);
+    gap: var(--ui-space-xs);
+  }
+  [data-component="CollectionScreen"] [data-component="ScreenFooter"] > div {
+    padding-block: var(--ui-space-xs);
+  }
+  [data-component="CollectionScreen"] [role="tablist"] [role="tab"] {
+    min-height: var(--ui-control-size-md);
+  }
 }
 
 @container (max-width: 340px) {

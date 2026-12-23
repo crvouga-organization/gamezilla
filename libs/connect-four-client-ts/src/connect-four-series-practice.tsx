@@ -146,7 +146,8 @@ export function withSeriesPractice(
               purpose="alternative"
               task="play"
               opens="dialog"
-              label={t`Extra practice · ${drills.length} defenses`}
+              label={t`Extra practice (${drills.length})`}
+              name={t`Extra practice · ${drills.length} defenses`}
               run={() => open(0)}
               dataSet={{ testid: 'practice-series' }}
             />
