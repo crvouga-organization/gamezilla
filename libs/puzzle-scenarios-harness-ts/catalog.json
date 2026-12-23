@@ -779,6 +779,12 @@
     }
   ],
   "regressions": {
+    "sokoban-shown-play-with-solved-dialog": {
+      "target": "games/sokoban/workspace",
+      "invariant": "sokoban.saved-counters-agree-with-the-board",
+      "replays": "7659d9829b4204fe",
+      "minimumSteps": 4
+    },
     "word-relay-hints-led-to-a-dead-end": {
       "target": "games/word-tiles/puzzle",
       "invariant": "puzzle.hints-lead-to-the-solution",

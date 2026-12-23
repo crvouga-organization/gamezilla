@@ -26,9 +26,9 @@ import type { RoomHarnessClient } from '@pkgs/room-root-harness-ts/handles';
 import { ROOM_RESOURCES } from './light-cycles-lifecycle-invariant';
 import { orderedNetwork } from './light-cycles-ordered-network';
 import {
-  activeTickSubscriptions,
   countingRoom,
   type SubscriptionLedger,
+  withTickSubscriptionScope,
 } from './light-cycles-resource-probes';
 import { type TimerProbe, timerProbe } from './light-cycles-timer-probe';
 
@@ -66,6 +66,7 @@ type Room = {
   readonly people: readonly RoomHarnessClient[];
   readonly room: TimerProbe;
   readonly device: TimerProbe;
+  readonly ticks: SubscriptionLedger;
   readonly subscriptions: SubscriptionLedger;
   readonly queued: () => number;
   readonly record: LifecycleRecord;
@@ -89,7 +90,7 @@ function sample(room: Room): ResourceSample {
   return {
     roomTimers: room.room.outstanding(),
     deviceTimers: room.device.outstanding(),
-    tickSubscriptions: activeTickSubscriptions(),
+    tickSubscriptions: room.ticks.active,
     roomSubscriptions: room.subscriptions.active,
     queuedFrames: room.queued(),
     pendingCommands: room.people.reduce(
@@ -103,7 +104,8 @@ function sample(room: Room): ResourceSample {
 async function openRoom(
   world: LifecycleWorld,
   mode: LifecycleMode,
-  requested: number
+  requested: number,
+  ticks: SubscriptionLedger
 ): Promise<Room> {
   const { session } = world;
   const network = orderedNetwork(session);
@@ -151,6 +153,7 @@ async function openRoom(
     people,
     room: roomTimers,
     device: timerProbe(session.ports.clock, session.ports.timers),
+    ticks,
     subscriptions: { active: 0 },
     queued: network.queued,
     record,
@@ -215,41 +218,41 @@ export const playRoomLifecycle = defineAction({
     rng.next() < 0.5 ? 'duel-practice' : 'quad-shared',
     1 + Math.floor(rng.next() * 3),
   ],
-  act: async (world: LifecycleWorld, mode: LifecycleMode, games: number) => {
-    const room = await openRoom(world, mode, games);
-    for (let game = 0; game < games; game++) {
-      if (game > 0) await rematch(room);
-      room.record.games.push(
-        present(
-          current(present(room.people[0], 'room.people[0]')),
-          'current(room.people[0]!)'
-        ).id
-      );
-      const screens = mountScreens(world, room);
-      try {
+  act: (world: LifecycleWorld, mode: LifecycleMode, games: number) => {
+    const ticks: SubscriptionLedger = { active: 0 };
+    return withTickSubscriptionScope(ticks, async () => {
+      const room = await openRoom(world, mode, games, ticks);
+      for (let game = 0; game < games; game++) {
+        if (game > 0) await rematch(room);
+        room.record.games.push(
+          present(
+            current(present(room.people[0], 'room.people[0]')),
+            'current(room.people[0]!)'
+          ).id
+        );
+        const screens = mountScreens(world, room);
+        try {
+          await room.kit.runFor(100);
+          await playToCompletion(room);
+        } finally {
+          for (const screen of screens) screen.dispose();
+        }
         await room.kit.runFor(100);
-        await playToCompletion(room);
-      } finally {
-        for (const screen of screens) screen.dispose();
+        room.record.between.push(sample(room));
       }
-      await room.kit.runFor(100);
-      room.record.between.push(sample(room));
-    }
-    await room.kit.dispose();
-    const scheduler = world.session.scheduler.underlying;
-    Object.assign(world.session, { waitForIdle: () => scheduler.runFor(0) });
-    await scheduler.runFor(1000);
-    room.record.after = sample(room);
+      await room.kit.dispose();
+      const scheduler = world.session.scheduler.underlying;
+      Object.assign(world.session, { waitForIdle: () => scheduler.runFor(0) });
+      await scheduler.runFor(1000);
+      room.record.after = sample(room);
+    });
   },
 });
 
 const lightCyclesLifecycleSystem = defineSystem({
   name: 'light-cycles-room-lifecycle',
   runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: (session: Session): LifecycleWorld => {
-    activeTickSubscriptions();
-    return { session, records: [] };
-  },
+  create: (session: Session): LifecycleWorld => ({ session, records: [] }),
   actions: [playRoomLifecycle],
 });
 

@@ -5,6 +5,7 @@ import {
 import { openLibraryEntry } from '@libs/game-puzzle-harness-ts/content-screen-places';
 import { waitForContent } from '@libs/game-puzzle-harness-ts/content-sync';
 import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-example';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { fireEvent } from '@solidjs/testing-library';
 import type { SokobanHarness } from './sokoban-system';
 
@@ -79,6 +80,19 @@ export function playView(s: SokobanHarness, clientId: string): View {
   const play = screensOf(s, clientId).play;
   if (play === null) throw new Error(`${clientId} is not playing`);
   return play.view;
+}
+
+export function activeOpenProgress(view: View): HTMLElement | null {
+  const active = view
+    .queryAllByTestId('content-open-progress')
+    .filter(
+      (element) => element.closest('[inert], [aria-hidden="true"]') === null
+    );
+  assert.ok(
+    active.length <= 1,
+    `expected at most one active content-open-progress control, found ${String(active.length)}`
+  );
+  return active[0] ?? null;
 }
 
 export async function settlePlay(

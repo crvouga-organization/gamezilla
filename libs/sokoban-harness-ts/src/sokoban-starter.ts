@@ -12,6 +12,7 @@ import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { fireEvent } from '@solidjs/testing-library';
 import { completeOnScreen } from './sokoban-play';
 import {
+  activeOpenProgress,
   clickWhenReady,
   closePlay,
   devicePlay,
@@ -190,7 +191,7 @@ export async function offeredStarter(
   clientId: string
 ): Promise<number> {
   const view = screensOf(s, clientId).play?.view;
-  const onward = view?.queryByTestId('content-open-progress') ?? null;
+  const onward = view ? activeOpenProgress(view) : null;
   if (onward !== null) fireEvent.click(onward);
   const offer = view?.queryByTestId('content-next-puzzle')?.textContent ?? '';
   const board = view?.queryByTestId('content-return-board') ?? null;

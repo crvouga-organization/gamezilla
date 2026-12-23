@@ -178,3 +178,35 @@ describe('a page that waits for the sync lease', () => {
     expect(locks.waiting(LOCK)).toBe(0);
   });
 });
+
+describe('a hidden page that takes over', () => {
+  // regression: suspended-page-held-the-sync-lock-when-frozen
+  test('a hidden page that takes over never holds the lock, so a tab that runs still gets it', async () => {
+    const locks = createInMemoryTabLocks();
+    const { timers, clock } = createHarnessClock();
+    const page = { isFrozen: false };
+    const freezesAfterGrant: TabLocks = {
+      ...locks,
+      hold: (name, how, work) =>
+        page.isFrozen && how.ifAvailable === true
+          ? locks.hold(name, how, () => new Promise<never>(() => undefined))
+          : locks.hold(name, how, work),
+    };
+    const open = (tabLocks: TabLocks, page: InMemoryPage) =>
+      createSyncLeasePort({ locks: tabLocks, page: page.page, timers }).acquire(
+        'db'
+      );
+    const first = await open(locks, createInMemoryPage());
+    const hidden = createInMemoryPage({ announcesFreezing: false });
+    const second = await open(freezesAfterGrant, hidden);
+    hidden.setHidden(true);
+    page.isFrozen = true;
+    first.release();
+    await heldLater(locks);
+    clock.advance(10_000);
+    await second.handedOver;
+    await heldLater(locks);
+    const third = await open(locks, createInMemoryPage());
+    expect(third.isOwner).toBe(true);
+  });
+});

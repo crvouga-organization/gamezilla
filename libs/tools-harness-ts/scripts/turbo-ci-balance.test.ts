@@ -141,3 +141,38 @@ test('a heavy two-shard PR leaves headroom on shard 1 for coverage and CI contra
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
   ).toEqual(tasks.map((t) => t.taskId).sort());
 });
+
+test('slow harness lints and tools tests are priced accurately so shard 1 stays under preflight headroom', () => {
+  const tasks = [
+    '@libs/journey-scenarios-harness-ts#test',
+    '@libs/journey-scenarios-harness-ts#test:unit:1',
+    '@libs/journey-scenarios-harness-ts#test:unit:2',
+    '@libs/arcade-scenarios-harness-ts#test',
+    '@libs/game-scenarios-harness-ts#test',
+    '@libs/match-scenarios-harness-ts#test',
+    '@libs/turn-game-scenarios-harness-ts#test',
+    '@libs/tools-harness-ts#test',
+    '@libs/games-harness-ts#lint',
+    '@libs/light-cycles-harness-ts#lint',
+    '@libs/game-scenarios-harness-ts#lint',
+    '@libs/synthetic-population-harness-ts#lint',
+    '@apps/product-ts#lint',
+  ].map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'libs/x',
+    dependencies: [],
+  }));
+  const [shard1, shard2] = [1, 2].map((index) =>
+    partitionPrTasks(tasks, { index, total: 2 }, {})
+  );
+  const s1Ids = new Set((shard1 ?? []).map((t) => t.taskId));
+  expect(
+    s1Ids.has('@libs/games-harness-ts#lint') &&
+      s1Ids.has('@libs/tools-harness-ts#test')
+  ).toBe(false);
+  expect(
+    [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
+  ).toEqual(tasks.map((t) => t.taskId).sort());
+});
