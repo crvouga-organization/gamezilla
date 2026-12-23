@@ -1,0 +1,53 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "two-first-writers-refused-each-other",
+  "summary": "Two callers wrote the same new key at the same moment, and one of them got an error instead of overwriting.",
+  "invariant": "key-value.callers-do-not-refuse-each-other",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "5a123595a6a91c50",
+    "scenario": {
+      "target": "infrastructure/key-value",
+      "fidelity": "in-process",
+      "seed": 163222712,
+      "input": {
+        "callers": 2,
+        "engine": "postgres"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "put",
+                "args": [0, 0]
+              },
+              {
+                "action": "put",
+                "args": [0, 0]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

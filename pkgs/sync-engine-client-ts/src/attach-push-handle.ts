@@ -12,14 +12,15 @@ import {
 } from '@pkgs/sync-engine-shared-ts/push-applied';
 import { fanoutRowsWithinCap } from '@pkgs/sync-engine-shared-ts/select-fanout-rows';
 import type { PushMessage } from '@pkgs/sync-engine-shared-ts/v2';
-import type { RowImageCheckpointRaise } from './merge';
 import { applyRowImages } from './merge';
-import type { PushSubscriptions } from './push-subscriptions';
+import type { OrderedPush, PushSubscriptions } from './push-subscriptions';
 import {
   filterScopesByTables,
+  inTopicOrder,
   parsePush,
   resultScopesAmong,
 } from './push-subscriptions';
+import type { RowPush } from './scope-progress';
 
 async function fenceScopesAtPush(
   bag: PushSubscriptions,
@@ -27,8 +28,10 @@ async function fenceScopesAtPush(
   payload: PushMessage
 ): Promise<void> {
   if (payload.checkpoint === undefined) return;
-  const scopes = bag.topicToScopes.get(topic);
-  if (scopes === undefined || scopes.size === 0) return;
+  const topicScopes = bag.topicToScopes.get(topic);
+  if (topicScopes === undefined) return;
+  const scopes = filterScopesByTables(bag, topicScopes, payload.tables);
+  if (scopes.size === 0) return;
   try {
     await raiseScopeCheckpoints(
       bag.options.db,
@@ -41,12 +44,27 @@ async function fenceScopesAtPush(
   }
 }
 
-function raiseFor(
-  payload: PushMessage,
-  scopes: ReadonlySet<string> | undefined
-): { readonly raise: RowImageCheckpointRaise } | Record<string, never> {
-  if (payload.checkpoint === undefined || scopes === undefined) return {};
-  return { raise: { checkpoint: payload.checkpoint, scopes: [...scopes] } };
+function rowPushOf(
+  bag: PushSubscriptions,
+  topic: Topic,
+  payload: OrderedPush,
+  scopes: ReadonlySet<string>
+): RowPush {
+  const computed = resultScopesAmong(bag, scopes);
+  const names = new Map(
+    bag.options.runtime.listActive().map(({ scope, name }) => [scope, name])
+  );
+  return {
+    topic,
+    pushSeq: payload.pushSeq,
+    checkpoint: payload.checkpoint,
+    holdsAllUpTo: payload.holdsAllUpTo,
+    scopes: [...scopes].map((scope) => ({
+      scope,
+      queryName: names.get(scope),
+    })),
+    rowScopes: new Set([...scopes].filter((scope) => !computed.has(scope))),
+  };
 }
 
 function fanoutOf(bag: PushSubscriptions, payload: PushMessage) {
@@ -60,15 +78,19 @@ function fanoutOf(bag: PushSubscriptions, payload: PushMessage) {
 async function tryApplyRows(
   bag: PushSubscriptions,
   topic: Topic,
-  payload: PushMessage,
-  fenced: ReadonlySet<string> | undefined
+  payload: OrderedPush,
+  scopes: ReadonlySet<string>
 ): Promise<boolean> {
   const fanout = fanoutOf(bag, payload);
   if (fanout === undefined) return false;
   try {
-    const raise = raiseFor(payload, fenced);
-    await applyRowImages(fanout.getMergeDeps(), fanout.rows, raise);
-    return true;
+    const push = rowPushOf(bag, topic, payload, scopes);
+    const outcome = await applyRowImages(
+      fanout.getMergeDeps(),
+      fanout.rows,
+      push
+    );
+    return outcome === 'applied';
   } catch (error) {
     warnPush('[push] row fanout apply failed; falling back', topic, error);
     return false;
@@ -78,15 +100,15 @@ async function tryApplyRows(
 async function tryApplyInOrder(
   bag: PushSubscriptions,
   topic: Topic,
-  payload: PushMessage
+  payload: OrderedPush,
+  scopes: ReadonlySet<string>
 ): Promise<boolean> {
   if (bag.pendingTopicPushSeqs.has(topic)) return false;
   if (fanoutOf(bag, payload) === undefined) return false;
   const clock: PushAppliedClock = { now: bag.options.now };
   const last = await readLastPushSeq(bag.options.db, topic, clock);
   if (!isContiguousNext(last, payload.pushSeq)) return false;
-  const fenced = bag.topicToScopes.get(topic);
-  if (!(await tryApplyRows(bag, topic, payload, fenced))) return false;
+  if (!(await tryApplyRows(bag, topic, payload, scopes))) return false;
   try {
     await recordPushApplied(bag.options.db, topic, payload.pushSeq, clock);
     return true;
@@ -99,7 +121,7 @@ async function tryApplyInOrder(
 async function tryApplyAheadOfRefetch(
   bag: PushSubscriptions,
   topic: Topic,
-  payload: PushMessage,
+  payload: OrderedPush,
   scopes: Set<string>
 ): Promise<boolean> {
   if (payload.checkpoint === undefined) return false;
@@ -195,11 +217,11 @@ async function advanceUnsubscribedPushSeq(
 async function applyOrQueueRefetch(
   bag: PushSubscriptions,
   topic: Topic,
-  payload: PushMessage,
+  payload: OrderedPush,
   scopes: Set<string>
 ): Promise<void> {
   const shown = beginSyncMeasurement('peer');
-  if (await tryApplyInOrder(bag, topic, payload)) {
+  if (await tryApplyInOrder(bag, topic, payload, scopes)) {
     shown(true);
     wakeResultProjections(bag, scopes);
     return;
@@ -221,14 +243,15 @@ export async function handlePush(
   data: unknown
 ): Promise<void> {
   if (bag.disposed) return;
-  const payload = parsePush(data);
-  if (payload === null) return;
+  const parsed = parsePush(data);
+  if (parsed === null) return;
   const topicScopes = bag.topicToScopes.get(topic);
   if (topicScopes === undefined) return;
-  if (payload.optimistic === true) {
-    wakeOptimisticScopes(bag, topicScopes, payload);
+  if (parsed.optimistic === true) {
+    wakeOptimisticScopes(bag, topicScopes, parsed);
     return;
   }
+  const payload = inTopicOrder(bag, topic, parsed);
 
   const read = await readLastPushSeqOrWarn(bag, topic);
   if (read === null) return;

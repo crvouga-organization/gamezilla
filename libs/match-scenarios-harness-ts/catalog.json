@@ -1,0 +1,786 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "matches/groups": {
+      "title": "Matched games of three and four people",
+      "domain": "multiplayer",
+      "system": "matches.groups",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/game-matchmaking-search-shared-ts",
+        "libs/game-session-server-ts",
+        "libs/game-session-shared-ts",
+        "libs/notifications-server-ts",
+        "pkgs/matchmaking-sql-shared-ts",
+        "pkgs/outbox-shared-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/sync-engine-server-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Production commands, permissions, receipts, outbox, consumers and match rooms run on an in-memory database and in-memory rooms. Devices and their connections are simulated from what the client does; screens, push messages and the control of one space by several devices are not.",
+      "networks": [],
+      "actions": [
+        "abortMultiplayer",
+        "acceptMultiplayerDraw",
+        "acceptMultiplayerRematch",
+        "connectionBreaksAfterNextAnswer",
+        "declineMultiplayerDraw",
+        "declineMultiplayerRematch",
+        "deviceComesBack",
+        "deviceGoesOffline",
+        "dismissMultiplayerResultNotice",
+        "findChessOpponent",
+        "findNewChessOpponent",
+        "matchRoomRestarts",
+        "moveInMatchRoom",
+        "nextAnswerIsLost",
+        "nextDeliveriesConflict",
+        "nextDeliveryFails",
+        "nextDeliveryLosesItsAnswer",
+        "nextRequestArrivesAgain",
+        "nextRequestIsLate",
+        "nextRequestIsLost",
+        "nextRoomCallFails",
+        "nextRoomCallIsLate",
+        "nextRoomCallLosesItsAnswer",
+        "nextSaveFails",
+        "nextSaveLosesItsAnswer",
+        "nextSavesConflict",
+        "offerMultiplayerDraw",
+        "offerMultiplayerRematch",
+        "playMultiplayerMove",
+        "resignMultiplayer",
+        "serverStopsAfterSaving",
+        "settleMultiplayerClock",
+        "stopFindingChessOpponent",
+        "synchronizeLiveMatch",
+        "takeMultiplayerSeatBack",
+        "timePasses"
+      ],
+      "faults": [
+        "connectionBreaksAfterNextAnswer",
+        "deviceGoesOffline",
+        "matchRoomRestarts",
+        "nextAnswerIsLost",
+        "nextDeliveriesConflict",
+        "nextDeliveryFails",
+        "nextDeliveryLosesItsAnswer",
+        "nextRequestArrivesAgain",
+        "nextRequestIsLate",
+        "nextRequestIsLost",
+        "nextRoomCallFails",
+        "nextRoomCallIsLate",
+        "nextRoomCallLosesItsAnswer",
+        "nextSaveFails",
+        "nextSaveLosesItsAnswer",
+        "nextSavesConflict",
+        "serverStopsAfterSaving"
+      ],
+      "invariants": [
+        "match-room.never-fails-by-itself",
+        "match-room.rests-once-the-game-is-over",
+        "matched-command.answer-says-what-happened",
+        "matched-command.is-always-answered",
+        "matched-game.accepted-moves-count-once-and-stay",
+        "matched-game.begins-fresh-for-people-who-waited",
+        "matched-game.clock-decides-when-the-time-is-used-up",
+        "matched-game.clock-ends-it-without-anybody-looking",
+        "matched-game.computer-plays-only-for-people-who-left",
+        "matched-game.draw-needs-everybody",
+        "matched-game.everybody-is-shown-what-happened",
+        "matched-game.old-news-changes-nothing",
+        "matched-game.one-final-result",
+        "matched-game.record-keeps-what-the-room-decided",
+        "matched-game.result-reaches-the-record",
+        "matched-game.thinking-time-is-charged-to-the-side-to-move",
+        "matched-game.turn-passes-in-order",
+        "matched-notice.arrives-and-leaves-in-time",
+        "matched-notice.tells-its-people-the-truth-and-stays-dismissed",
+        "matched-outbox.runs-empty-within-its-tries",
+        "matched-person.is-in-one-unfinished-game",
+        "matched-rating.moves-once-the-right-way",
+        "matched-rematch.needs-everybody-and-passes-the-sides-on",
+        "opponent-search.compatible-people-are-paired",
+        "opponent-search.ends-with-a-game-or-a-stop",
+        "opponent-search.pairs-people-who-accept-each-other"
+      ]
+    },
+    "matches/pairs": {
+      "title": "Matched games of two people, from the search to the rematch",
+      "domain": "multiplayer",
+      "system": "matches.pairs",
+      "sources": [
+        "libs/game-matchmaking-shared-ts",
+        "libs/game-matchmaking-search-shared-ts",
+        "libs/game-session-server-ts",
+        "libs/game-session-shared-ts",
+        "libs/notifications-server-ts",
+        "pkgs/matchmaking-sql-shared-ts",
+        "pkgs/outbox-shared-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/sync-engine-server-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Production commands, permissions, receipts, outbox, consumers and match rooms run on an in-memory database and in-memory rooms. Devices and their connections are simulated from what the client does; screens, push messages and the control of one space by several devices are not.",
+      "networks": [],
+      "actions": [
+        "abortMultiplayer",
+        "acceptMultiplayerDraw",
+        "acceptMultiplayerRematch",
+        "chooseMultiplayerSetup",
+        "connectionBreaksAfterNextAnswer",
+        "declineMultiplayerDraw",
+        "declineMultiplayerRematch",
+        "deviceComesBack",
+        "deviceGoesOffline",
+        "dismissMultiplayerResultNotice",
+        "findChessOpponent",
+        "findNewChessOpponent",
+        "matchRoomRestarts",
+        "moveInMatchRoom",
+        "nextAnswerIsLost",
+        "nextDeliveriesConflict",
+        "nextDeliveryFails",
+        "nextDeliveryLosesItsAnswer",
+        "nextRequestArrivesAgain",
+        "nextRequestIsLate",
+        "nextRequestIsLost",
+        "nextRoomCallFails",
+        "nextRoomCallIsLate",
+        "nextRoomCallLosesItsAnswer",
+        "nextSaveFails",
+        "nextSaveLosesItsAnswer",
+        "nextSavesConflict",
+        "offerMultiplayerDraw",
+        "offerMultiplayerRematch",
+        "playMultiplayerMove",
+        "resignMultiplayer",
+        "serverStopsAfterSaving",
+        "settleMultiplayerClock",
+        "stopFindingChessOpponent",
+        "synchronizeLiveMatch",
+        "timePasses"
+      ],
+      "faults": [
+        "connectionBreaksAfterNextAnswer",
+        "deviceGoesOffline",
+        "matchRoomRestarts",
+        "nextAnswerIsLost",
+        "nextDeliveriesConflict",
+        "nextDeliveryFails",
+        "nextDeliveryLosesItsAnswer",
+        "nextRequestArrivesAgain",
+        "nextRequestIsLate",
+        "nextRequestIsLost",
+        "nextRoomCallFails",
+        "nextRoomCallIsLate",
+        "nextRoomCallLosesItsAnswer",
+        "nextSaveFails",
+        "nextSaveLosesItsAnswer",
+        "nextSavesConflict",
+        "serverStopsAfterSaving"
+      ],
+      "invariants": [
+        "match-room.never-fails-by-itself",
+        "match-room.rests-once-the-game-is-over",
+        "matched-command.answer-says-what-happened",
+        "matched-command.is-always-answered",
+        "matched-game.accepted-moves-count-once-and-stay",
+        "matched-game.begins-fresh-for-people-who-waited",
+        "matched-game.clock-decides-when-the-time-is-used-up",
+        "matched-game.clock-ends-it-without-anybody-looking",
+        "matched-game.draw-needs-everybody",
+        "matched-game.everybody-is-shown-what-happened",
+        "matched-game.old-news-changes-nothing",
+        "matched-game.one-final-result",
+        "matched-game.record-keeps-what-the-room-decided",
+        "matched-game.result-reaches-the-record",
+        "matched-game.setup-is-chosen-once",
+        "matched-game.thinking-time-is-charged-to-the-side-to-move",
+        "matched-game.turn-passes-in-order",
+        "matched-notice.arrives-and-leaves-in-time",
+        "matched-notice.tells-its-people-the-truth-and-stays-dismissed",
+        "matched-outbox.runs-empty-within-its-tries",
+        "matched-person.is-in-one-unfinished-game",
+        "matched-rating.moves-once-the-right-way",
+        "matched-rematch.needs-everybody-and-passes-the-sides-on",
+        "opponent-search.compatible-people-are-paired",
+        "opponent-search.ends-with-a-game-or-a-stop",
+        "opponent-search.first-side-is-shared-fairly",
+        "opponent-search.pairs-people-who-accept-each-other"
+      ]
+    }
+  },
+  "invariants": {
+    "match-room.never-fails-by-itself": {
+      "contract": "The room of a matched game deals with everything it is sent, old news and scheduled work included: it decides, refuses or ignores, and never fails by itself.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every message, all scheduled work and live play in a match room",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the room, what it was dealing with and its error",
+      "basis": "specs/games/matched-game-abort.feature, pkgs/room-root-server-ts/src/room-server-entries.ts and libs/observability-server-ts/src/pipeline-alerts.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "match-room.rests-once-the-game-is-over": {
+      "contract": "A finished matched game leaves no alarm in its room: nothing wakes the room for a game that is over.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the room of every matched game that is over",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the game, its ending and the moment of the alarm",
+      "basis": "specs/runtime/cost-efficiency.openslo.yaml",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-command.answer-says-what-happened": {
+      "contract": "A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "every answered command, from any device",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the command, the reasons that were true and the answer",
+      "basis": "specs/games/matched-game-over.feature, specs/games/matched-game-turns.feature, specs/games/matched-game-draw-offers.feature, specs/games/matched-game-rematch.feature and specs/games/finding-an-opponent.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-command.is-always-answered": {
+      "contract": "Every command that a device sent is answered once the connections are back.",
+      "domain": "multiplayer",
+      "guarantee": "recovery",
+      "scope": "every command of every device",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the command that still waits",
+      "basis": "specs/games/matched-game-offline.feature and specs/games/matched-game-recovery.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.accepted-moves-count-once-and-stay": {
+      "contract": "Every accepted move of the person to move stands on the board exactly once and stays there; a refused or repeated move changes nothing.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "board, history and count of moves after every change",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the board before, as the accepted moves make it and as it is",
+      "basis": "specs/games/matched-game-turns.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.begins-fresh-for-people-who-waited": {
+      "contract": "A matched game begins fresh, with full clocks and no offers, for exactly the people who were waiting for this game and this clock.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every matched game when it begins",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the new game and the searches it ended",
+      "basis": "specs/games/finding-an-opponent.feature and specs/games/finding-an-opponent-clock-choices.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.clock-decides-when-the-time-is-used-up": {
+      "contract": "The clock ends a matched game exactly when the time of the side to move is used up, never earlier, and before anything that arrives at that moment. A missed first move aborts a pair and draws a larger group; a win on time needs a side that can still win.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every ending by the clock, and everything that arrives after it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moment, the clocks and the ending",
+      "basis": "specs/games/matched-game-clock.feature, specs/games/matched-game-cannot-win.feature and specs/games/four-seat-matchmaking.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.clock-ends-it-without-anybody-looking": {
+      "contract": "A matched game with a clock ends by itself soon after the time is used up, also when nobody looks at it.",
+      "domain": "multiplayer",
+      "guarantee": "liveness",
+      "scope": "every matched game with a clock",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the game that goes on",
+      "basis": "specs/games/matched-game-clock.feature and specs/games/matched-game-daily-clock.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.computer-plays-only-for-people-who-left": {
+      "contract": "In a game with a time for each turn, the computer plays for a person who left or let the time run out, soon and by the rules, and for nobody else. The person gets the side back by asking for it or by playing on their turn. The last person who stayed wins, or the game is aborted when it was not under way yet.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "who plays each side, and until when, after every change",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the game before, as it should be and as it is",
+      "basis": "specs/hearts/hearts-matched-turn-limit.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.draw-needs-everybody": {
+      "contract": "A matched game is drawn by agreement only when everybody agreed to an offer that still stands. An offer ends when somebody it was made to declines it or moves.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "draw offers and drawn games",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the offer before, as its people left it and as it is",
+      "basis": "specs/games/matched-game-draw-offers.feature and specs/games/multi-seat-games.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.everybody-is-shown-what-happened": {
+      "contract": "Everybody is shown every accepted move and the result as soon as they count: the same board, turn and ending that the matched game really has. Once the connections are back, the clocks and offers are the same too.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every matched game as its record and its room show it together",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the game as it is, as it is shown and as it is recorded",
+      "basis": "specs/games/matched-game-turns.feature, specs/games/matched-game-results.feature and specs/games/matched-game-recovery.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.old-news-changes-nothing": {
+      "contract": "News that reaches the room of a matched game late changes nothing: the room never shows or decides from a state that is already past.",
+      "domain": "multiplayer",
+      "guarantee": "recovery",
+      "scope": "every publication that reaches a match room",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the room before and after the news, and all states of the game",
+      "basis": "specs/games/matched-game-abort.feature, specs/games/matched-game-recovery.feature and specs/games/matched-game-draw-offers.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.one-final-result": {
+      "contract": "A matched game ends once, in the way its rules, its people or its clock ended it. Whatever arrives later is told that the game is over and changes nothing.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the ending of every matched game, in its record and in its room",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the game before, as it should be and as it is",
+      "basis": "specs/games/matched-game-over.feature, specs/games/matched-game-results.feature and specs/games/matched-game-abort.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.record-keeps-what-the-room-decided": {
+      "contract": "The record of a live matched game only takes over what its room decided, and never goes back to something older.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "games whose room decides while they are live",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the record and every state the room decided",
+      "basis": "specs/games/matched-game-record.feature and specs/games/matched-game-recovery.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.result-reaches-the-record": {
+      "contract": "The result of a live matched game reaches its record soon, also when the device that ended it disappears, so that ratings move and everybody can play again.",
+      "domain": "multiplayer",
+      "guarantee": "eventual",
+      "scope": "games that ended in their room",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the ending in the room and the record",
+      "basis": "specs/games/matched-game-over.feature and specs/games/matched-game-ratings.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.setup-is-chosen-once": {
+      "contract": "Everybody chooses a complete setup once; it is final, and play begins when all have chosen.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "games that begin with a private setup",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "who is ready before, who chose and who is ready now",
+      "basis": "specs/games/matched-game-private-setup.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.thinking-time-is-charged-to-the-side-to-move": {
+      "contract": "Only the side to move spends time, exactly as long as it thinks, once everybody made a first move; an accepted move adds the increment, and in a daily game gives everybody the full days again.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the clocks after every change",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the clocks before, as thinking makes them and as they are",
+      "basis": "specs/games/matched-game-clock.feature and specs/games/matched-game-daily-clock.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.turn-passes-in-order": {
+      "contract": "After an accepted move the turn passes to the side that moves next; nothing else passes it on.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "the side to move after every change",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the game before, as it should be and as it is",
+      "basis": "specs/games/matched-game-turns.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-notice.arrives-and-leaves-in-time": {
+      "contract": "Soon after a change of a daily game the person to move has one unread turn notice about this turn, nobody else has one, and once it is over everybody has a result notice.",
+      "domain": "multiplayer",
+      "guarantee": "eventual",
+      "scope": "the notices of every daily game once deliveries are done",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the game, the person and their notices",
+      "basis": "specs/games/matched-game-turn-notices.feature and specs/games/matched-game-result-notices.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-notice.tells-its-people-the-truth-and-stays-dismissed": {
+      "contract": "Only the people of a daily game get notices of it. A turn notice comes to the person to move, a result notice tells everybody how the game ended for them and why, and stays until its person dismisses it, then never comes back.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every change of a notice",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the notice before and after, and its game",
+      "basis": "specs/games/matched-game-result-notices.feature and specs/games/matched-game-turn-notices.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-outbox.runs-empty-within-its-tries": {
+      "contract": "Once the trouble is over, all work of the outbox that is due gets done, and no delivery fails more often than its retry policy allows.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "every delivery of the outbox",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the deliveries that are left, their failed tries and when they were due",
+      "basis": "specs/runtime/background-work.openslo.yaml and pkgs/outbox-shared-ts/src/types.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-person.is-in-one-unfinished-game": {
+      "contract": "Nobody has two unfinished matched games, and nobody looks for an opponent while playing one.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every new game and every new search",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and the game they are still playing",
+      "basis": "specs/games/finding-an-opponent.feature and specs/games/matched-game-rematch.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-rating.moves-once-the-right-way": {
+      "contract": "A finished matched game moves the rating of each of its people for its speed exactly once and the right way: up for the winner, down for the loser, unchanged for a draw between equals. An aborted game and everybody else keep their ratings.",
+      "domain": "multiplayer",
+      "guarantee": "transaction",
+      "scope": "the ratings of everybody after every change",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the ratings before and after, and the games that finished",
+      "basis": "specs/games/matched-game-ratings.feature and specs/games/shared-victories.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-rematch.needs-everybody-and-passes-the-sides-on": {
+      "contract": "A rematch begins only when everybody agreed after a finished game, at the same clock, and gives everybody the next side.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "rematch offers and the games they begin",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the finished game, its offer and the new game",
+      "basis": "specs/games/matched-game-rematch.feature and specs/games/four-seat-matchmaking.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "opponent-search.compatible-people-are-paired": {
+      "contract": "People who wait for the same game and clock and accept each other are paired; nobody has to look again for it.",
+      "domain": "multiplayer",
+      "guarantee": "liveness",
+      "scope": "everybody who has waited for a minute without trouble",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the people who still wait, their ratings and since when",
+      "basis": "specs/matchmaking/waiting-for-a-match.feature and specs/matchmaking/complete-groups.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "opponent-search.ends-with-a-game-or-a-stop": {
+      "contract": "A search begins only because its person asked for it, and ends only with a matched game or because its person stopped it. A search that was withdrawn before it began never begins.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every search for an opponent",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the search and what ended it",
+      "basis": "specs/games/finding-an-opponent.feature, specs/games/finding-an-opponent-devices.feature and specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "opponent-search.first-side-is-shared-fairly": {
+      "contract": "The person who had the first side more often than the second gets the second side next.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every game of two people that a search began",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the seats and both side balances",
+      "basis": "specs/games/matched-game-sides.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "opponent-search.pairs-people-who-accept-each-other": {
+      "contract": "People are only paired when each of them accepts the rating of every other after the time they waited: 50 points at first, 10 more every second, at most 400.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every game that a search began",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the people, their ratings and how long they waited",
+      "basis": "specs/matchmaking/rating-ranges.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "connectionBreaksAfterNextAnswer",
+      "fault": "disconnect",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A device can lose its connection at any moment, also right after an answer."
+    },
+    {
+      "action": "deviceGoesOffline",
+      "fault": "disconnect",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A device can be without a connection for any time."
+    },
+    {
+      "action": "matchRoomRestarts",
+      "fault": "process-restart",
+      "boundary": "match room process",
+      "level": "harsh",
+      "contract": "A room can be evicted without warning and starts again from storage."
+    },
+    {
+      "action": "nextAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A command can take effect although its answer never arrives, so the device sends it again."
+    },
+    {
+      "action": "nextDeliveriesConflict",
+      "fault": "transaction-failure",
+      "boundary": "server to database, in an outbox delivery",
+      "level": "ordinary",
+      "contract": "The transaction of a delivery can be refused because another one was faster; the event is delivered later."
+    },
+    {
+      "action": "nextDeliveryFails",
+      "fault": "persistence-failure",
+      "boundary": "server to database, in an outbox delivery",
+      "level": "ordinary",
+      "contract": "The connection to the database can be lost during a delivery; the event is delivered later."
+    },
+    {
+      "action": "nextDeliveryLosesItsAnswer",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to database, in an outbox delivery",
+      "level": "harsh",
+      "contract": "A delivery can be saved although the server never hears of it."
+    },
+    {
+      "action": "nextRequestArrivesAgain",
+      "fault": "message-duplication",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A device that waited too long sends its command again, and the first request can still arrive."
+    },
+    {
+      "action": "nextRequestIsLate",
+      "fault": "latency",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A request can be on its way for seconds while another device is faster."
+    },
+    {
+      "action": "nextRequestIsLost",
+      "fault": "failed-request",
+      "boundary": "device to server",
+      "level": "ordinary",
+      "contract": "A request can fail before it arrives; the device sends the same command again."
+    },
+    {
+      "action": "nextRoomCallFails",
+      "fault": "failed-request",
+      "boundary": "server to match room",
+      "level": "ordinary",
+      "contract": "A call to a room can fail before it arrives."
+    },
+    {
+      "action": "nextRoomCallIsLate",
+      "fault": "message-reordering",
+      "boundary": "server to match room",
+      "level": "ordinary",
+      "contract": "A call can be on its way for seconds, and a call sent after it can arrive first."
+    },
+    {
+      "action": "nextRoomCallLosesItsAnswer",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to match room",
+      "level": "harsh",
+      "contract": "A call can take effect in a room although the server never hears the answer."
+    },
+    {
+      "action": "nextSaveFails",
+      "fault": "persistence-failure",
+      "boundary": "server to database, in a command",
+      "level": "ordinary",
+      "contract": "The connection to the database can be lost before the commit; nothing is saved."
+    },
+    {
+      "action": "nextSaveLosesItsAnswer",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to database, in a command",
+      "level": "harsh",
+      "contract": "The connection to the database can be lost after the commit; the server does not know that it was saved."
+    },
+    {
+      "action": "nextSavesConflict",
+      "fault": "transaction-failure",
+      "boundary": "server to database, in a command",
+      "level": "ordinary",
+      "contract": "A transaction can be refused because another one was faster; the server runs the command again."
+    },
+    {
+      "action": "serverStopsAfterSaving",
+      "fault": "process-restart",
+      "boundary": "server, between the commit and the first delivery",
+      "level": "harsh",
+      "contract": "A server can be stopped as soon as its change is saved; the round of every minute delivers what it left."
+    }
+  ],
+  "regressions": {
+    "a-clock-ran-on-after-an-agreed-draw": {
+      "target": "matches/groups",
+      "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
+      "replays": "782f8bc66a7f1925",
+      "minimumSteps": 5
+    },
+    "a-draw-offer-after-the-time-was-up-was-confirmed": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "1210dd12d4ae4510",
+      "minimumSteps": 2
+    },
+    "a-game-that-everybody-left-ended-ten-minutes-late": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.clock-ends-it-without-anybody-looking",
+      "replays": "d86811a80cbb7062",
+      "minimumSteps": 4
+    },
+    "a-group-game-that-everybody-left-ended-minutes-late": {
+      "target": "matches/groups",
+      "invariant": "matched-game.clock-ends-it-without-anybody-looking",
+      "replays": "cc0d49b7b110b7a8",
+      "minimumSteps": 6
+    },
+    "a-late-resignation-took-back-a-rematch-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
+      "replays": "0357b5e959574da4",
+      "minimumSteps": 3
+    },
+    "a-late-resignation-took-back-a-vote-for-a-rematch": {
+      "target": "matches/groups",
+      "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
+      "replays": "4a27ccff004da26d",
+      "minimumSteps": 3
+    },
+    "a-move-after-the-time-was-up-was-confirmed": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "2d14ff0b347a1757",
+      "minimumSteps": 2
+    },
+    "a-result-stayed-in-its-room-when-the-winner-went-away": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.result-reaches-the-record",
+      "replays": "a6b286155aee9303",
+      "minimumSteps": 7
+    },
+    "an-abort-after-a-resignation-was-confirmed": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "a474d65f155cebdf",
+      "minimumSteps": 5
+    },
+    "late-news-brought-back-a-declined-draw-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.old-news-changes-nothing",
+      "replays": "71702af868f33933",
+      "minimumSteps": 5
+    },
+    "late-news-brought-back-an-ended-rematch-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.everybody-is-shown-what-happened",
+      "replays": "e0d6eb7649f4ca34",
+      "minimumSteps": 5
+    },
+    "late-news-crashed-the-room-of-a-game-with-hands": {
+      "target": "matches/groups",
+      "invariant": "match-room.never-fails-by-itself",
+      "replays": "2f231894c4c07920",
+      "minimumSteps": 3
+    },
+    "late-news-crashed-the-room-of-a-game-with-setups": {
+      "target": "matches/pairs",
+      "invariant": "match-room.never-fails-by-itself",
+      "replays": "e839e497cfa8f157",
+      "minimumSteps": 3
+    },
+    "late-news-took-back-a-vote-for-a-draw": {
+      "target": "matches/groups",
+      "invariant": "matched-game.old-news-changes-nothing",
+      "replays": "75b473bb3ebb8462",
+      "minimumSteps": 6
+    },
+    "the-last-thought-before-a-resignation-cost-no-time": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
+      "replays": "a733a4728670ba18",
+      "minimumSteps": 4
+    },
+    "two-moves-at-once-left-no-turn-notice": {
+      "target": "matches/pairs",
+      "invariant": "matched-notice.arrives-and-leaves-in-time",
+      "replays": "060aa441cf074a47",
+      "minimumSteps": 3
+    }
+  }
+}

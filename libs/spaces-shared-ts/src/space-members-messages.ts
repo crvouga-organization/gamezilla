@@ -35,21 +35,22 @@ function parseSeats(v: unknown): SpaceSeatsMap {
   return out;
 }
 
-export type SpaceAwayMap = Readonly<Record<string, number>>;
+export function isWholeNumber(v: unknown): v is number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0;
+}
 
-function parseAway(v: unknown): SpaceAwayMap {
+type PersonNumbers = Readonly<Record<string, number>>;
+
+function parsePersonNumbers(v: unknown): PersonNumbers {
   if (!isPlainRecord(v)) return {};
   const out: Record<string, number> = {};
-  for (const [memberId, since] of Object.entries(v))
-    if (
-      isNonEmptyString(memberId) &&
-      typeof since === 'number' &&
-      Number.isInteger(since) &&
-      since >= 0
-    )
-      out[memberId] = since;
+  for (const [memberId, value] of Object.entries(v))
+    if (isNonEmptyString(memberId) && isWholeNumber(value))
+      out[memberId] = value;
   return out;
 }
+
+export type SpaceAwayMap = PersonNumbers;
 
 export type SpaceRestrictions = readonly (readonly [string, string])[];
 
@@ -85,33 +86,42 @@ export const SpaceMembersRoomAttr = {
     typeof value === 'string' && value.length > 0 ? value : null
   ),
   seats: seatsNs.json('seats', parseSeats),
+  revisions: seatsNs.json('revisions', parsePersonNumbers),
   stopped: seatsNs.boolean('ended', (value) => value === true),
-  away: seatsNs.json('away', parseAway),
+  away: seatsNs.json('away', parsePersonNumbers),
   restrictions: seatsNs.array('restrictions', parseRestrictions),
 } as const;
+
+type SeatChange = { readonly memberId: string; readonly revision?: number };
+
+function isSeatChange(p: unknown): p is SeatChange {
+  return (
+    isPlainRecord(p) &&
+    (p['revision'] === undefined || isWholeNumber(p['revision'])) &&
+    validateMemberPayload(p)
+  );
+}
 
 export const spaceMembersEvtNs = createMessageNamespace('space-members-evt');
 export const SpaceHostObserved = spaceMembersEvtNs(
   'host-observed',
   validateMemberPayload
 );
-export const SpaceSeatJoined = spaceMembersEvtNs(
-  'seat-joined',
-  validateMemberPayload
-);
+export const SpaceSeatJoined = spaceMembersEvtNs('seat-joined', isSeatChange);
 export const SpaceSeatLeft = spaceMembersEvtNs(
   'seat-left',
-  (p): p is { readonly memberId: string; readonly by?: string } =>
+  (p): p is SeatChange & { readonly by?: string } =>
     isPlainRecord(p) &&
-    isNonEmptyString(p['memberId']) &&
-    (p['by'] === undefined || isNonEmptyString(p['by']))
+    (p['by'] === undefined || isNonEmptyString(p['by'])) &&
+    isSeatChange(p)
 );
 export const SpaceAwayChanged = spaceMembersEvtNs(
   'away-changed',
   (p): p is { readonly away: SpaceAwayMap } =>
     isPlainRecord(p) &&
     isPlainRecord(p['away']) &&
-    Object.keys(parseAway(p['away'])).length === Object.keys(p['away']).length
+    Object.keys(parsePersonNumbers(p['away'])).length ===
+      Object.keys(p['away']).length
 );
 export const SpaceRestrictionsChanged = spaceMembersEvtNs(
   'restrictions-changed',
@@ -121,6 +131,18 @@ export const SpaceRestrictionsChanged = spaceMembersEvtNs(
 
 function readSeats(state: RoomState): SpaceSeatsMap {
   return SpaceMembersRoomAttr.seats.from(state);
+}
+
+function knownRevision(
+  state: RoomState,
+  { memberId, revision }: SeatChange
+): RoomState {
+  return revision === undefined
+    ? {}
+    : SpaceMembersRoomAttr.revisions({
+        ...SpaceMembersRoomAttr.revisions.from(state),
+        [memberId]: revision,
+      });
 }
 
 export function createSpaceMembersEventReducer(
@@ -138,7 +160,11 @@ export function createSpaceMembersEventReducer(
           joinedAt: new Date(now()).toISOString(),
         };
       }
-      return { ...state, ...SpaceMembersRoomAttr.seats(seats) };
+      return {
+        ...state,
+        ...SpaceMembersRoomAttr.seats(seats),
+        ...knownRevision(state, evt.payload),
+      };
     })
     .on(SpaceSeatLeft, (state, _ctx, evt) => {
       const seats = { ...readSeats(state) };
@@ -158,6 +184,7 @@ export function createSpaceMembersEventReducer(
             .filter((actor) => actor.id !== evt.payload.memberId)
         ),
         ...(wasAway ? SpaceMembersRoomAttr.away(away) : {}),
+        ...knownRevision(state, evt.payload),
       };
     })
     .on(SpaceAwayChanged, (state, _ctx, evt) => ({

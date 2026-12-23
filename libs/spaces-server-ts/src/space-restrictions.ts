@@ -28,6 +28,8 @@ export type SpaceBlockRelation = {
   }>;
 };
 
+const MOST_LOOKS = 5;
+
 export async function refreshSpaceRestrictions(args: {
   readonly tx: SqlTx;
   readonly rooms: RoomServicePort;
@@ -37,19 +39,23 @@ export async function refreshSpaceRestrictions(args: {
   readonly sent?: RoomServiceReceipt;
 }): Promise<void> {
   const topic = spaceRoomTopic(args.spaceId);
-  const state =
+  let state =
     args.sent?.ok === true ? args.sent.state : await args.rooms.read(topic);
-  const seated = spaceSeatMemberIds(state);
-  const blocks =
-    seated.length < 2 ? [] : await args.relation.blocks(args.tx, seated);
-  const pairs = spaceRestrictionPairs(blocks);
-  const current = SpaceMembersRoomAttr.restrictions.from(state);
-  if (JSON.stringify(pairs) === JSON.stringify(current)) return;
-  await args.rooms.send(
-    topic,
-    args.commandId,
-    ApplySpaceRestrictions({ blocks })
-  );
+  for (let look = 0; look < MOST_LOOKS; look += 1) {
+    const seated = spaceSeatMemberIds(state);
+    const blocks =
+      seated.length < 2 ? [] : await args.relation.blocks(args.tx, seated);
+    const pairs = spaceRestrictionPairs(blocks);
+    const current = SpaceMembersRoomAttr.restrictions.from(state);
+    if (JSON.stringify(pairs) === JSON.stringify(current)) return;
+    const receipt = await args.rooms.send(
+      topic,
+      look === 0 ? args.commandId : `${args.commandId}:${String(look)}`,
+      ApplySpaceRestrictions({ blocks })
+    );
+    if (!receipt.ok) return;
+    state = receipt.state;
+  }
 }
 
 async function liveSpacesOf(

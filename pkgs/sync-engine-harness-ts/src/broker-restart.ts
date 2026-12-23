@@ -25,7 +25,7 @@ export async function restartBrokerImpl(k: BootedHarnessKernel): Promise<void> {
   }
   k.broker.dispose();
   k.broker = createBroker(k);
-  k.serverPub = k.broker.createPubSub(SERVER_PUB);
+  Object.assign(k.serverPub, k.broker.createPubSub(SERVER_PUB));
   for (const client of live) {
     await client.connect();
   }

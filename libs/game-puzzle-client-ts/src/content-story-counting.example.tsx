@@ -23,6 +23,12 @@ const NO_TARGET = {
 
 export const COUNTING_CONTENT: PuzzleContent = {
   rulesVersion: 1,
+  daily: [
+    {
+      firstNumber: 1,
+      puzzleIds: ['first-counts-5', 'first-counts-7', 'first-counts-9'],
+    },
+  ],
   history: 'snapshots',
   rules: {
     validateDefinition: (definition) =>

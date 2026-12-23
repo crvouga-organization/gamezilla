@@ -22,7 +22,7 @@ test('GameMenuScreen keeps existing choice buttons connected when choices refres
   const choices = (): readonly GameMenuChoice[] => [
     {
       key: 'multiplayer',
-      title: 'Find rated match',
+      title: 'Find a match',
       status: status(),
       destination: 'matchmaking',
       dataSet: { testid: 'game-choice-multiplayer' },

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import type { LivenessLocks } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
+import { holdLivenessLock } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,
@@ -471,6 +472,19 @@ describe('shared-worker transport owner liveness', () => {
       background.leaveOnUnload();
     }
   });
+});
+
+test('no page ever holds the liveness lock of a page before it', async () => {
+  const locks = fakeLocks();
+  const gone = await holdLivenessLock(locks, 'page');
+  gone?.release();
+  for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+  expect(locks.held()).toEqual([]);
+
+  const next = await holdLivenessLock(locks, 'page');
+  expect(next?.name).not.toBe(gone?.name);
+  expect(next?.name).toStartWith('page:');
+  expect(locks.held()).toHaveLength(1);
 });
 
 describe('canUseSharedWorker', () => {

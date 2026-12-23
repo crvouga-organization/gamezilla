@@ -16,6 +16,7 @@ type Selection = {
   content: ContentLibrary;
   play: AttemptLibrary;
   pages: ContentPages;
+  dailyEditionIds?: readonly string[] | undefined;
 };
 type Attempt = AttemptLibrary['attempts'][number];
 
@@ -201,6 +202,7 @@ export function contentSubscriptionPlan(selection: Selection): Plan {
     ...sharedRequests(selection),
     ...viewRequests(selection),
     ...rootBatchRequests(rootIds, definitionItems(selection, rootIds)),
+    ...batches('puzzleContentEditions', selection.dailyEditionIds ?? []),
     ...packIds.flatMap((id) => packRequests(selection.gameId, id)),
   ];
 }

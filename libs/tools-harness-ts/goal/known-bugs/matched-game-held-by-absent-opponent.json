@@ -1,0 +1,4 @@
+{
+  "summary": "An opponent closed a matched two-player game and never came back. The player who stayed could only wait for the clock to run out, up to half an hour, or resign a game they had not lost. A game started inside a space already let them claim the win after a minute. A matched game now offers the same choice, except when each move may take days.",
+  "regressionTest": "libs/game-session-shared-ts/tests/match-away-claim.test.ts"
+}

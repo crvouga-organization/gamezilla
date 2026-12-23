@@ -9,8 +9,8 @@ import {
   OpponentRequested,
   OpponentRetryDue,
 } from '@libs/game-matchmaking-shared-ts/opponent-requested';
-import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
 import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
+import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@libs/game-session-shared-ts/game-session-permissions';
 import { decideGrantsOnServer } from '@libs/permissions-server-ts/decide-on-server';
 import { storedSpacePresence } from '@libs/spaces-shared-ts/stored-space-presence';

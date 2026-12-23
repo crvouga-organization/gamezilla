@@ -1,0 +1,56 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "the-copy-of-personal-data-lacked-the-browser-of-a-device",
+  "summary": "The copy of the personal data did not contain which browser and which build of the app a device had reported, although the product keeps both.",
+  "invariant": "commands.export-holds-what-was-written",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "52d61d18aae5533e",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": "ada"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "ensureDevice",
+          "args": [
+            "ada",
+            {
+              "app_build_number": null,
+              "app_version": null,
+              "device_brand": null,
+              "device_model_name": null,
+              "device_name": null,
+              "os_name": null,
+              "os_version": null,
+              "platform": null,
+              "user_agent": {
+                "#text": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

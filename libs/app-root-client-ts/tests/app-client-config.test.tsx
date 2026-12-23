@@ -34,6 +34,7 @@ function configSource(hydrated = true) {
   const registry = createSharedWatchRegistry(() => ({
     getSnapshot: () => rows,
     getHydrated: () => hydrated,
+    isCurrent: () => hydrated,
     subscribe: (listener) => {
       notify = listener;
       return () => {};

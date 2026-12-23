@@ -113,6 +113,12 @@ function createWebKitHost(clock: ReturnType<typeof createClock>) {
   return {
     win,
     fire: events.fire,
+    flushFramesOnly: () => {
+      for (const run of frames.splice(0)) run();
+    },
+    flushTimeoutsOnly: () => {
+      for (const run of timeouts.splice(0)) run();
+    },
     flushFrame: () => {
       for (const run of frames.splice(0)) run();
       for (const run of timeouts.splice(0)) run();
@@ -125,7 +131,10 @@ afterEach(() => {
   for (const release of releases.splice(0)) release();
 });
 
-function installWebKitSession(foreground?: ForegroundPort) {
+function installWebKitSession(options?: {
+  readonly foreground?: ForegroundPort | undefined;
+  readonly beforePostPaint?: ((run: () => void) => () => void) | undefined;
+}) {
   const clock = createClock();
   const counted: string[] = [];
   releases.push(
@@ -150,7 +159,8 @@ function installWebKitSession(foreground?: ForegroundPort) {
       timers: clock.timers,
       paint: browserPaintSchedulers(host.win),
       send: () => undefined,
-      foreground,
+      foreground: options?.foreground,
+      beforePostPaint: options?.beforePostPaint,
     })
   );
   return { clock, counted, host };
@@ -191,6 +201,107 @@ describe('browserPaintSchedulers ordering with afterPaint timers', () => {
       'input-tail:bad',
     ]);
   });
+
+  test('coalesces same-frame pointerup and click ahead of afterPaint scheduled inside pointerup', () => {
+    const { clock, counted, host } = installWebKitSession();
+    clock.advanceTo(1_000);
+    host.fire('pointerup', 1_000);
+    scheduleAfterPaintWork(host.win, () => clock.block(260));
+    host.fire('click', 1_001);
+    clock.advanceTo(1_016);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+      'input-fast:good',
+      'input-tail:good',
+    ]);
+  });
+});
+
+describe('follow-up inputs blocked by post-paint work', () => {
+  test('still records a follow-up tap blocked by a 260 ms afterPaint task as input-tail:bad', () => {
+    const { clock, counted, host } = installWebKitSession();
+    clock.advanceTo(1_000);
+    host.fire('pointerup', 1_000);
+    scheduleAfterPaintWork(host.win, () => clock.block(260));
+    host.fire('click', 1_001);
+    clock.advanceTo(1_016);
+    host.flushFrame();
+
+    host.fire('click', 1_050);
+    clock.advanceTo(1_292);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+      'input-fast:good',
+      'input-tail:good',
+      'input-fast:bad',
+      'input-tail:bad',
+    ]);
+  });
+});
+
+function createBeforePostPaintBus() {
+  const listeners = new Set<() => void>();
+  return {
+    subscribe: (run: () => void) => {
+      listeners.add(run);
+      return () => {
+        listeners.delete(run);
+      };
+    },
+    notify: () => {
+      for (const run of listeners) run();
+    },
+  };
+}
+
+describe('beforePostPaint flushing for WebKit inputs', () => {
+  test('flushes already-painted inputs before an earlier-registered same-frame afterPaint callback runs', () => {
+    const bus = createBeforePostPaintBus();
+    const { clock, counted, host } = installWebKitSession({
+      beforePostPaint: bus.subscribe,
+    });
+    clock.advanceTo(1_000);
+    scheduleAfterPaintWork(host.win, () => {
+      bus.notify();
+      clock.block(260);
+    });
+    host.fire('click', 1_001);
+    clock.advanceTo(1_016);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+    ]);
+  });
+
+  test('never flushes inputs whose animation frame has not run yet when an earlier afterPaint blocks the next paint', () => {
+    const bus = createBeforePostPaintBus();
+    const { clock, counted, host } = installWebKitSession({
+      beforePostPaint: bus.subscribe,
+    });
+    clock.advanceTo(1_000);
+    scheduleAfterPaintWork(host.win, () => {
+      bus.notify();
+      clock.block(260);
+    });
+    clock.advanceTo(1_016);
+    host.flushFramesOnly();
+
+    host.fire('click', 1_017);
+    host.flushTimeoutsOnly();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([]);
+
+    clock.advanceTo(1_292);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([
+      'input-fast:bad',
+      'input-tail:bad',
+    ]);
+  });
 });
 
 describe('native foreground lifecycle cancellation for WebKit inputs', () => {
@@ -204,7 +315,7 @@ describe('native foreground lifecycle cancellation for WebKit inputs', () => {
         return () => listeners.delete(run);
       },
     };
-    const { clock, counted, host } = installWebKitSession(foreground);
+    const { clock, counted, host } = installWebKitSession({ foreground });
     clock.advanceTo(1_000);
     host.fire('pointerup', 1_000);
     host.fire('click', 1_002);
@@ -244,7 +355,7 @@ describe('native foreground lifecycle cancellation for resize frames', () => {
         return () => listeners.delete(run);
       },
     };
-    const { clock, counted, host } = installWebKitSession(foreground);
+    const { clock, counted, host } = installWebKitSession({ foreground });
     clock.advanceTo(1_000);
     host.fire('resize', 1_000);
     clock.advanceTo(1_010);

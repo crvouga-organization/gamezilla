@@ -84,6 +84,7 @@ async function insertFinishedGame(db: SqlClient): Promise<void> {
     CREATE TABLE chess_multiplayer_games (
       id TEXT PRIMARY KEY,
       outcome TEXT,
+      winners TEXT,
       white_id TEXT,
       black_id TEXT,
       red_id TEXT,
@@ -445,4 +446,30 @@ test('mutual friends create a suggestion only while the person accepts discovery
     sql`INSERT INTO friends_requests(id,from_user_id,to_user_id,status) VALUES ('ac','alice','cara','declined')`
   );
   expect(await people()).toEqual([]);
+});
+
+test('a profile counts and lists a shared win as a win for each winner only', async () => {
+  const db = await openConformanceDb(SOCIAL_TABLES);
+  for (const id of ['alice', 'bob', 'carol']) await insertProfile(db, id);
+  await insertFinishedGame(db);
+  await db.run(sql`
+    UPDATE chess_multiplayer_games
+    SET outcome = 'draw', winners = 'white,red', red_id = 'carol'
+  `);
+  const seen = [];
+  for (const userId of ['alice', 'bob', 'carol']) {
+    const view = plain(
+      await userProfileViewRunner.run(ctx(db, userId), { userId })
+    );
+    const feed = plain(
+      await userActivityFeedRunner.run(ctx(db, userId), { userId })
+    );
+    const match = feed.items.find((item) => item.kind === 'match');
+    seen.push([userId, view.matchesCount, view.winsCount, match?.matchResult]);
+  }
+  expect(seen).toEqual([
+    ['alice', 1, 1, 'won'],
+    ['bob', 1, 0, 'lost'],
+    ['carol', 1, 1, 'won'],
+  ]);
 });

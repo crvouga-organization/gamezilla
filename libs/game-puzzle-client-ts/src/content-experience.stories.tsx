@@ -6,6 +6,7 @@ import type {
 } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { StoryCountingPreview } from '@libs/puzzle-workspace-client-ts/content-story.example';
 import { SpacesNavProvider } from '@libs/spaces-client-ts/spaces-nav-context';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { Show, untrack } from 'solid-js';
 import { expect, fn, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -60,16 +61,25 @@ function clientWith(room: RoomPuzzlePack | undefined): PuzzleContentClient {
 
 function ExperienceStory(props: ExperienceStoryProps) {
   const client = clientWith(untrack(() => props.room));
-  const game = () => (
-    <ContentExperience
-      gameId={COUNTING}
-      title="Counting"
-      content={COUNTING_CONTENT}
-      client={client}
-      section={props.section}
-      onBack={() => undefined}
-    />
-  );
+  const Router = createRouter({
+    routes: [
+      {
+        path: '*',
+        component: () => (
+          <ContentExperience
+            gameId={COUNTING}
+            title="Counting"
+            content={COUNTING_CONTENT}
+            client={client}
+            section={props.section}
+            onBack={() => undefined}
+          />
+        ),
+      },
+    ],
+    history: memoryHistory(),
+  });
+  const game = () => <Router>{(route) => route.children}</Router>;
   return (
     <StoryDevice
       tables={{ ...spaceTables(props.role ?? 'unknown'), ...props.tables }}

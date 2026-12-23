@@ -148,12 +148,24 @@ function pressStep(
   return queuedPressStep(state, counts, sent);
 }
 
-function sendNativeClick(
+export type PressTarget =
+  | string
+  | { readonly selector: string; readonly timeoutMs: number }
+  | { readonly x: number; readonly y: number };
+
+function selectorOf(target: PressTarget): string | undefined {
+  if (typeof target === 'string') return target;
+  return 'selector' in target ? target.selector : undefined;
+}
+
+export function sendNativeClick(
   view: BunWebView,
-  target: string | { readonly x: number; readonly y: number },
-  button: PointerButton
+  target: PressTarget,
+  button: PointerButton = 'primary'
 ): Promise<void> {
   if (typeof target === 'string') return view.click(target);
+  if ('selector' in target)
+    return view.click(target.selector, { timeout: target.timeoutMs });
   return view.click(target.x, target.y, {
     button: button === 'secondary' ? 'right' : 'left',
   });
@@ -161,7 +173,7 @@ function sendNativeClick(
 
 export async function nativeClick(
   view: BunWebView,
-  target: string | { readonly x: number; readonly y: number },
+  target: PressTarget,
   button: PointerButton = 'primary',
   completion: 'pointer' | 'click' = 'pointer'
 ): Promise<void> {
@@ -172,7 +184,7 @@ export async function nativeClick(
     unseenPolls: 0,
     pressed: false,
   };
-  const selector = typeof target === 'string' ? target : undefined;
+  const selector = selectorOf(target);
   for (let attempt = 1; attempt <= NATIVE_CLICK_ATTEMPTS; attempt += 1) {
     if (attempt > 1) await view.evaluate(RESEND_PAUSE);
     const before = await readPointerCounts(view, selector);

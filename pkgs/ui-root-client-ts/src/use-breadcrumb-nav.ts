@@ -10,10 +10,11 @@ export function useBreadcrumbNav(): (fallbackHref: Href) => () => void {
 
 export function changeDestination(
   router: AppRouter,
-  intent: { visit: Href } | { returnTo: Href }
+  intent: { visit: Href } | { returnTo: Href } | { leaveFor: Href }
 ): void {
   releaseWebFocus();
   if ('visit' in intent) router.push(intent.visit);
+  else if ('leaveFor' in intent) router.replace(intent.leaveFor);
   else if (router.canGoBack()) router.back();
   else router.replace(intent.returnTo);
 }

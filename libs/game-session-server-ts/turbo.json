@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@libs/game-matchmaking-shared-ts#src",
+        "@libs/game-matchmaking-upkeep-shared-ts#src",
         "@libs/game-session-shared-ts#src",
         "@libs/game-session-sub-shared-ts#src",
         "@libs/notifications-server-ts#src",

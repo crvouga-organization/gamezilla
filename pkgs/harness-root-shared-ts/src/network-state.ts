@@ -1,4 +1,5 @@
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { Decisions } from './decisions';
 import type { Scheduler } from './scheduler';
 import type { TraceRecorder } from './trace';
 
@@ -48,6 +49,7 @@ export type Network = {
   readonly setFaults: (partial: Partial<NetworkFaults>, key?: FlowKey) => void;
   readonly clearFaults: (key?: FlowKey) => void;
   readonly inFlight: () => number;
+  readonly lostSinceRegistered: (id: EndpointId) => number;
   readonly partitions: () => readonly (readonly [EndpointId, EndpointId])[];
 };
 
@@ -61,12 +63,14 @@ type HeldMessage = {
 export type NetworkState = {
   readonly scheduler: Scheduler;
   readonly rng: SeededRng;
+  readonly decisions: Decisions;
   readonly trace: TraceRecorder | undefined;
   readonly endpoints: Map<EndpointId, Deliver>;
   readonly partitioned: Set<string>;
   readonly heldKeys: Set<FlowKey>;
   readonly holdQueues: Map<FlowKey, HeldMessage[]>;
   readonly overrides: Map<FlowKey, Partial<NetworkFaults>>;
+  readonly lost: Map<EndpointId, number>;
   defaults: NetworkFaults;
   nextMessageId: number;
   inFlight: number;

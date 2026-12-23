@@ -1,0 +1,208 @@
+import { expect, test } from 'bun:test';
+import { NO_VOLUME } from '@libs/exploratory-testing-harness-ts/generation';
+import type { HealthFacts } from '../src/health-signals';
+import { healthSignals, shouldRestart } from '../src/health-signals';
+import { workflowRun } from './fake-github';
+import {
+  finding,
+  generation,
+  HEALTHY,
+  hoursAgo,
+  RECENT_GENERATIONS,
+  state,
+} from './health-facts';
+import { NOW } from './surroundings';
+
+function unhealthy(facts: HealthFacts): readonly string[] {
+  return healthSignals(facts).flatMap(({ name, healthy }) =>
+    healthy ? [] : [name]
+  );
+}
+
+const last = (changes: Parameters<typeof generation>[1]) =>
+  state([...RECENT_GENERATIONS.slice(0, -1), generation(20, changes)]);
+const failedRun = () =>
+  workflowRun({ conclusion: 'failure', updated_at: hoursAgo(0.5) });
+const judged = (kind: string) =>
+  Array.from({ length: 5 }, () => finding([`finding:${kind}`]));
+
+test('a system that explores, checks and fixes is healthy', () => {
+  expect(unhealthy(HEALTHY)).toEqual([]);
+});
+
+test('nothing is expected of a system that was switched on a moment ago', () => {
+  const fresh: HealthFacts = {
+    ...HEALTHY,
+    state: null,
+    exploration: [],
+    regression: [],
+    findings: [],
+    healthRuns: 5,
+  };
+  expect(unhealthy(fresh)).toEqual([]);
+  expect(unhealthy({ ...fresh, healthRuns: 6 })).toEqual([
+    'Exploration runs',
+    'Regression testing runs',
+    'Exploration remembers what it learned',
+  ]);
+});
+
+test.each<readonly [string, Partial<HealthFacts>]>([
+  [
+    'The workflows are switched on',
+    { switchedOff: ['exploratory-testing.yml (disabled_inactivity)'] },
+  ],
+  [
+    'Exploration runs',
+    { exploration: [workflowRun({ updated_at: hoursAgo(4) })] },
+  ],
+  [
+    'Exploration runs succeed',
+    {
+      exploration: [
+        failedRun(),
+        failedRun(),
+        workflowRun({ updated_at: hoursAgo(1) }),
+        failedRun(),
+      ],
+    },
+  ],
+  [
+    'Regression testing runs',
+    { regression: [workflowRun({ updated_at: hoursAgo(7) })] },
+  ],
+  ['Lanes and runners survive', { state: last({ lanes: { crashed: 30 } }) }],
+  ['Lanes and runners survive', { state: last({ lostRunners: 2 }) }],
+  [
+    'Exploration keeps its speed',
+    {
+      state: last({
+        volume: { ...NO_VOLUME, laneMs: 28_800_000, commands: 10_000 },
+      }),
+    },
+  ],
+  [
+    'Every invariant is checked daily',
+    {
+      state: state(RECENT_GENERATIONS, {
+        coverage: { 'services/purse': { 'act:pay': [90, 20] } },
+      }),
+    },
+  ],
+  [
+    'Replays are checked for determinism',
+    {
+      state: state(
+        RECENT_GENERATIONS.map((recent) => ({
+          ...recent,
+          volume: { ...recent.volume, determinismAudits: 0 },
+        }))
+      ),
+    },
+  ],
+  [
+    'The simulation is compared with a real stack',
+    {
+      state: state(
+        RECENT_GENERATIONS.map((recent) => ({ ...recent, comparisons: {} }))
+      ),
+    },
+  ],
+  [
+    'The simulation is compared with a real stack',
+    { state: last({ comparisons: { inconclusive: 60 } }) },
+  ],
+  [
+    'Findings get a classification',
+    {
+      findings: [finding(['finding:unconfirmed'], { createdAt: hoursAgo(80) })],
+    },
+  ],
+  [
+    'Confirmed product bugs get fixed',
+    {
+      findings: [
+        finding(['finding:product-bug'], { createdAt: hoursAgo(200) }),
+      ],
+    },
+  ],
+  [
+    'Closed findings are checked on main',
+    {
+      findings: [
+        finding(['finding:product-bug'], {
+          state: 'closed',
+          closedAt: hoursAgo(30),
+        }),
+      ],
+    },
+  ],
+  [
+    'Findings become issues',
+    {
+      state: state(RECENT_GENERATIONS, {
+        sightings: {
+          ['f'.repeat(16)]: {
+            occurrences: 40,
+            runs: 13,
+            lastSeen: hoursAgo(1),
+            lastSha: 'c'.repeat(40),
+          },
+        },
+      }),
+    },
+  ],
+  ['Findings are worth reading', { findings: judged('false-positive') }],
+  ['Exploration remembers what it learned', { state: null }],
+])('%s: a breach is noticed, and only that', (name, change) => {
+  expect(unhealthy({ ...HEALTHY, ...change })).toEqual([name]);
+});
+
+test('a target nobody explores is noticed together with its invariants', () => {
+  expect(
+    unhealthy({
+      ...HEALTHY,
+      state: state(RECENT_GENERATIONS, { coverage: {} }),
+    })
+  ).toEqual([
+    'Every target is explored daily',
+    'Every invariant is checked daily',
+  ]);
+});
+
+test('coverage is not judged before exploration had a day', () => {
+  const young = state(RECENT_GENERATIONS, { coverage: {} });
+  expect(
+    unhealthy({
+      ...HEALTHY,
+      state: { ...young, history: { ...young.history, since: hoursAgo(5) } },
+    })
+  ).toEqual([]);
+});
+
+test('no comparison is expected where nothing runs on a real stack', () => {
+  const [target] = HEALTHY.targets;
+  if (target === undefined) throw new Error('the healthy facts have a target');
+  expect(
+    unhealthy({
+      ...HEALTHY,
+      targets: [{ ...target, fidelities: ['in-process'] }],
+      state: state(
+        RECENT_GENERATIONS.map((recent) => ({ ...recent, comparisons: {} }))
+      ),
+    })
+  ).toEqual([]);
+});
+
+test('exploration restarts only when none is active and none started lately', () => {
+  const ended = (hours: number) => workflowRun({ created_at: hoursAgo(hours) });
+  expect(shouldRestart([], NOW)).toBe(true);
+  expect(shouldRestart([ended(2)], NOW)).toBe(true);
+  expect(shouldRestart([ended(0.5)], NOW)).toBe(false);
+  expect(
+    shouldRestart(
+      [ended(2), workflowRun({ status: 'queued', created_at: hoursAgo(3) })],
+      NOW
+    )
+  ).toBe(false);
+});

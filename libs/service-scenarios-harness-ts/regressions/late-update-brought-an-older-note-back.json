@@ -1,0 +1,81 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-update-brought-an-older-note-back",
+  "summary": "While the live connection of a device was stalled for four seconds, its regular refresh already showed the newest note. The first of the stalled updates then put the older text back until the next refresh, up to half a minute later.",
+  "invariant": "sync.shown-text-never-goes-back",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "ed44d1f884146916",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "atAppPace": true,
+        "bufferOutboundLive": false,
+        "clientCount": 2,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": true
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [26000]
+        },
+        {
+          "action": "pauseNetwork",
+          "args": ["c1", "live"]
+        },
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c0",
+              "note": 0,
+              "refused": false
+            }
+          ]
+        },
+        {
+          "action": "publishFault",
+          "args": [1]
+        },
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c0",
+              "note": 0,
+              "refused": false
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [4000]
+        },
+        {
+          "action": "resumeNetwork",
+          "args": ["c1", "live"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

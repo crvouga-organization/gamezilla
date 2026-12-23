@@ -225,24 +225,40 @@ const V2_PATTERN = new RegExp(
   `^quoridor:2:(classic|four|hill):(5|7|9):(\\d{1,2}):(${ACTIONS_PATTERN})$`
 );
 
-export function decodeQuoridor(position: string): Quoridor {
+type QuoridorText = {
+  readonly mode: QuoridorMode;
+  readonly setup: QuoridorSetupOptions;
+  readonly actions: readonly string[];
+};
+
+function readQuoridorText(position: string): QuoridorText {
   const v1 = V1_PATTERN.exec(position);
-  if (v1 !== null) {
-    const raw = present(v1[2], 'v1[2]');
-    return replayQuoridor(
-      quoridorModeOf(v1[1]),
-      raw === '' ? [] : raw.split(',')
-    );
-  }
+  if (v1 !== null)
+    return {
+      mode: quoridorModeOf(v1[1]),
+      setup: {},
+      actions: quoridorActions(present(v1[2], 'v1[2]')),
+    };
   const v2 = V2_PATTERN.exec(position);
   if (v2 === null) throw new Error('Invalid Quoridor position');
-  const mode = quoridorModeOf(v2[1]);
   const size = Number(v2[2]);
-  const walls = Number(v2[3]);
   if (!isQuoridorBoardSize(size)) throw new Error('Invalid Quoridor position');
-  const raw = present(v2[4], 'v2[4]');
-  return replayQuoridor(mode, raw === '' ? [] : raw.split(','), undefined, {
-    size,
-    walls,
-  });
+  return {
+    mode: quoridorModeOf(v2[1]),
+    setup: { size, walls: Number(v2[3]) },
+    actions: quoridorActions(present(v2[4], 'v2[4]')),
+  };
+}
+
+function quoridorActions(text: string): readonly string[] {
+  return text === '' ? [] : text.split(',');
+}
+
+export function quoridorSetup(position: string): QuoridorSetupOptions {
+  return readQuoridorText(position).setup;
+}
+
+export function decodeQuoridor(position: string): Quoridor {
+  const { mode, setup, actions } = readQuoridorText(position);
+  return replayQuoridor(mode, actions, undefined, setup);
 }

@@ -8,6 +8,7 @@ import type {
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
+import { assertDailyPuzzles } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type {
   ContinuousAutomation,
   GameAutomation,
@@ -230,11 +231,16 @@ function assertLocalPlay<C extends TurnGameCapabilities>(game: Game<C>): void {
     );
 }
 
+function assertPuzzleParts(id: string, content: PuzzleContent): void {
+  assertPuzzleContentRegistration(id, content);
+  if (content.daily !== undefined) assertDailyPuzzles(id, content.daily);
+}
+
 function assertParts<C extends TurnGameCapabilities>(game: Game<C>): void {
   const id = game.rules.id;
   assertGameId(id);
   if (game.puzzleContent !== undefined)
-    assertPuzzleContentRegistration(id, game.puzzleContent);
+    assertPuzzleParts(id, game.puzzleContent);
   assertTurnGameCapabilities(id, game.capabilities, game.simulation);
   assertLocalPlay(game);
   if (!isTurnRules(game.rules) && game.simulation === undefined)
@@ -268,7 +274,7 @@ export function defineGame<C extends TurnGameCapabilities>(
 ): GameRegistration<C> | PuzzleGameDefinition {
   if (game.rules === undefined) {
     assertGameId(game.id);
-    assertPuzzleContentRegistration(game.id, game.puzzleContent);
+    assertPuzzleParts(game.id, game.puzzleContent);
     return new DefinedPuzzleGame(game);
   }
   assertParts(game);

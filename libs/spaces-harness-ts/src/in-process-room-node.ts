@@ -3,6 +3,7 @@ import type {
   HarnessRoomNode,
 } from '@libs/harness-ts/composition';
 import {
+  leftWhileConnecting,
   matchRoomAdmits,
   spaceRoomAdmits,
 } from '@libs/permissions-shared-ts/space-roles';
@@ -54,6 +55,11 @@ type ChangeListeners = {
   readonly clear: () => void;
 };
 
+type Admission = {
+  readonly grants: readonly string[];
+  readonly afterOpening: () => Promise<void>;
+};
+
 type RoomNodeState = {
   readonly env: EnvTime;
   readonly gateway: HarnessRoomGateway;
@@ -65,7 +71,8 @@ type RoomNodeState = {
 
 function withReadyGate(
   inner: ClientTransport,
-  ready: (cancelled: () => boolean) => Promise<void>
+  ready: (cancelled: () => boolean) => Promise<void>,
+  afterOpening: () => Promise<void>
 ): ClientTransport {
   let destroyed = false;
   return {
@@ -78,7 +85,9 @@ function withReadyGate(
       } catch (cause) {
         if (!destroyed) throw cause;
       }
-      if (!destroyed) return inner.connect();
+      if (destroyed) return;
+      await inner.connect();
+      await afterOpening();
     },
     sendJson(payload) {
       inner.sendJson(payload);
@@ -268,38 +277,47 @@ function refusalReason(
   return args.module === 'space' ? 'not in the space' : 'not in a match space';
 }
 
+function admitWith(grants: readonly string[]): Admission {
+  return { grants, afterOpening: () => Promise.resolve() };
+}
+
 function buildLoopbackTransport(
   env: EnvTime,
   entry: TopicEntry,
   args: Pick<TransportArgs, 'identity' | 'clientId'>,
-  admit: (cancelled: () => boolean) => Promise<readonly string[]>
+  admit: (cancelled: () => boolean) => Promise<Admission>
 ): ClientTransport {
   const connectionId = env.createId();
-  let grants: readonly string[] = [];
+  let admission = admitWith([]);
   const transport: LoopbackRoomTransport = new LoopbackRoomTransport({
     server: loopbackHostFor(
       entry,
-      () => grants,
+      () => admission.grants,
       () => transport.closeFromServer()
     ),
     connectionId,
     identity: args.identity,
     clientId: args.clientId,
   });
-  return withReadyGate(transport, async (cancelled) => {
-    await entry.ready;
-    if (cancelled()) return;
-    grants = await admit(cancelled);
-  });
+  return withReadyGate(
+    transport,
+    async (cancelled) => {
+      await entry.ready;
+      if (cancelled()) return;
+      admission = await admit(cancelled);
+    },
+    () => admission.afterOpening()
+  );
 }
 
 async function admitLoopbackTransport(
-  gateway: HarnessRoomGateway,
+  state: RoomNodeState,
   args: TransportArgs,
   cancelled: () => boolean
-): Promise<readonly string[]> {
+): Promise<Admission> {
+  const { gateway } = state;
   const token = await args.getSessionToken();
-  if (cancelled()) return [];
+  if (cancelled()) return admitWith([]);
   const resolved =
     gateway.resolveActor === undefined
       ? { ...actorOf(args), sessionUnrecognised: false }
@@ -307,18 +325,27 @@ async function admitLoopbackTransport(
           token: token ?? null,
           deviceId: args.installId,
         });
-  if (cancelled()) return [];
-  const grants = await gateway.roomGrants({
-    topic: args.topic,
-    actor: resolved,
-  });
+  if (cancelled()) return admitWith([]);
+  const readGrants = async () =>
+    gateway.roomGrants({ topic: args.topic, actor: resolved });
+  const grants = await readGrants();
   if (admissionDenied(args, grants)) {
     throw new Error(refusalReason(args, resolved.sessionUnrecognised));
   }
   if (resolved.memberId !== args.identity) {
     throw new Error('session identity mismatch');
   }
-  return grants;
+  if (args.module !== 'space') return admitWith(grants);
+  return {
+    grants,
+    afterOpening: async () => {
+      const left = await leftWhileConnecting(grants, () =>
+        readGrants().catch(() => null)
+      );
+      if (left && !state.disposed)
+        await createRoomServices(state).disconnect(args.topic, args.identity);
+    },
+  };
 }
 
 function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
@@ -413,7 +440,7 @@ function disposeRoomNode(state: RoomNodeState): void {
 function roomTransports(
   state: RoomNodeState
 ): Pick<HarnessRoomNode, 'createTransport' | 'createAdmittedTransport'> {
-  const { env, getOrCreate, gateway } = state;
+  const { env, getOrCreate } = state;
   return {
     createTransport: (args) => {
       if (state.disposed) throw new Error('RoomServerApp: disposed');
@@ -421,13 +448,13 @@ function roomTransports(
         env,
         getOrCreate(args.topic),
         args,
-        (cancelled) => admitLoopbackTransport(gateway, args, cancelled)
+        (cancelled) => admitLoopbackTransport(state, args, cancelled)
       );
     },
     createAdmittedTransport: (args) => {
       if (state.disposed) throw new Error('RoomServerApp: disposed');
       return buildLoopbackTransport(env, getOrCreate(args.topic), args, () =>
-        Promise.resolve(args.grants)
+        Promise.resolve(admitWith(args.grants))
       );
     },
   };

@@ -220,6 +220,24 @@ async function duplicateReusesMessageId(): Promise<void> {
   expect(delivers[1]).toMatchObject({ detail: 0 });
 }
 
+async function lossesBelongToOneRegistration(): Promise<void> {
+  const scheduler = createScheduler(createVirtualClock(0));
+  const network = createNetwork({ scheduler, rng: createSeededRng(1) });
+  network.register('a', () => {});
+  network.register('b', () => {});
+  network.partition('a', 'b');
+  network.send('a', 'b', 'cut');
+  expect(network.lostSinceRegistered('b')).toBe(0);
+  network.heal('a', 'b');
+  network.setFaults({ dropProbability: 1 });
+  network.send('a', 'b', 'lost');
+  await scheduler.runFor(0);
+  expect(network.lostSinceRegistered('a')).toBe(1);
+  expect(network.lostSinceRegistered('b')).toBe(1);
+  network.register('b', () => {});
+  expect(network.lostSinceRegistered('b')).toBe(0);
+}
+
 describe('Network contract', () => {
   test('local send delivers without RNG', localSendDeliversWithoutRng);
 
@@ -253,4 +271,9 @@ describe('Network contract', () => {
   );
 
   test('duplicate reuses messageId', duplicateReusesMessageId);
+
+  test(
+    'silent losses are counted until an endpoint registers again',
+    lossesBelongToOneRegistration
+  );
 });

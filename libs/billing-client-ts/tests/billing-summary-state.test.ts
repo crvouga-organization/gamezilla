@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   membershipRowOf,
   summaryIsLoading,
+  summaryTrialEligible,
 } from '@libs/billing-client-ts/billing-summary-state';
 import type { BillingSummaryValue } from '@libs/billing-shared-ts/billing-summary-query';
 import type {
@@ -74,6 +75,22 @@ describe('the billing screen reads one query state', () => {
       summaryIsLoading({
         availability: 'not_downloaded',
         sync: { kind: 'failed', reason: 'error' },
+      })
+    ).toBe(false);
+  });
+
+  test('a free trial is left only when the server said so', () => {
+    const none = { membership: null, confirmedBy: 'materialized' } as const;
+    const told = (trialEligible: boolean) =>
+      summaryTrialEligible(available({ ...none, trialEligible }));
+    expect([told(true), told(false)]).toEqual([true, false]);
+    expect(summaryTrialEligible(available(none))).toBe(false);
+    expect(summaryTrialEligible({ availability: 'reading' })).toBe(false);
+    expect(summaryTrialEligible({ availability: 'denied' })).toBe(false);
+    expect(
+      summaryTrialEligible({
+        availability: 'not_downloaded',
+        sync: { kind: 'offline' },
       })
     ).toBe(false);
   });

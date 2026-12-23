@@ -297,6 +297,7 @@ test('snapshot and hydration reads validate each published row array only once',
   const registry = createSharedWatchRegistry(() => ({
     getSnapshot: () => rows,
     getHydrated: () => hydrated,
+    isCurrent: () => hydrated,
     subscribe: () => () => {},
     close: () => {},
   }));

@@ -1,12 +1,13 @@
 // @io-wall-ok filesystem
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { ProductIdentity } from '@libs/product-identity-shared-ts/product-identity';
 import {
   type BrandImageArtifact,
   LAUNCH_CANVAS_COLORS,
   renderBrandImage,
 } from '@libs/ui-identity-harness-ts/artwork';
+import { writeGenerated } from './write-generated';
 
 const root = join(import.meta.dirname, '../../..');
 const client = 'apps/product-client-ts';
@@ -90,10 +91,9 @@ export function launchCanvasColorset(): string {
   );
 }
 
-async function write(path: string, data: string | Buffer) {
+function write(path: string, data: string | Buffer) {
   const file = join(root, path);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, data);
+  writeGenerated(file, data);
 }
 
 export function createBrandImageRenderer(): (
@@ -135,7 +135,7 @@ export async function generateMobileArtwork(
   const colorset = launchCanvasColorset();
   await Promise.all([
     ...mobileImages().map(async (image) => {
-      await write(image.path, await render(image, identity));
+      write(image.path, await render(image, identity));
     }),
     readFile(join(root, ios + metadata)).then((data) =>
       write(swift + metadata, data)

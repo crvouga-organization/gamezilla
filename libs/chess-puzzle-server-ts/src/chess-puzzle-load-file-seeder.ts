@@ -20,6 +20,7 @@ export type ChessPuzzleLoadFileSeederArgs = {
   readonly loadFileStore: ObjectStore;
   readonly loadFileKey?: string;
   readonly now: Clock['now'];
+  readonly only?: ReadonlySet<string>;
 };
 
 export type PuzzleIngestSummary = {
@@ -45,6 +46,7 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
   readonly #loadFileStore: ObjectStore;
   readonly #loadFileKey: string;
   readonly #now: Clock['now'];
+  readonly #only: ReadonlySet<string> | undefined;
 
   constructor(args: ChessPuzzleLoadFileSeederArgs) {
     const loadFileKey = args.loadFileKey ?? CHESS_PUZZLES_LOAD_FILE_RELATIVE;
@@ -59,6 +61,7 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
     this.#loadFileStore = args.loadFileStore;
     this.#loadFileKey = loadFileKey;
     this.#now = args.now;
+    this.#only = args.only;
   }
 
   async seed(ctx: DatabaseSeederContext): Promise<void> {
@@ -89,7 +92,7 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
     const rows: CatalogueRow[] = [];
     for (const record of records) {
       const row = tally.accept(record);
-      if (row !== null) rows.push(row);
+      if (row !== null && this.#only?.has(row.id) !== false) rows.push(row);
     }
 
     for (const batch of batchesOf(rows, BATCH_SIZE)) {

@@ -1,7 +1,7 @@
 import {
   changeMultiplayerAvailability,
   MultiplayerAvailability,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
+} from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
 import { defineOutboxConsumer } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 

@@ -435,6 +435,18 @@ Given('{actor} has blocked {actor}', async (w, actor: Actor, other: Actor) => {
   await w.s.until((s) => sharedBlockStored(s, blockerId, blockedId));
 });
 
+Given(
+  '{actor} and {actor} have blocked each other',
+  async (w, one: Actor, other: Actor) => {
+    const oneId = await accountId(w, one);
+    const otherId = await accountId(w, other);
+    await w.s.apply(setupBlock, one, other);
+    await w.s.apply(setupBlock, other, one);
+    await w.s.until((s) => sharedBlockStored(s, oneId, otherId));
+    await w.s.until((s) => sharedBlockStored(s, otherId, oneId));
+  }
+);
+
 When(
   '{actor} blocks {actor} from their request',
   async (w, actor: Actor, other: Actor) => {

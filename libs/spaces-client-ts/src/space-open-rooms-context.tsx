@@ -111,7 +111,7 @@ function SpaceRoomCandidate(props: {
   );
   const preview = useSpaceJoinSnapshot(
     () => props.spaceId,
-    () => true
+    () => false
   );
   const moduleReady = useSpaceModuleReady();
   const ensureGamesLoaded = useEnsureGamesLoaded();

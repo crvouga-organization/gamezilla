@@ -49,14 +49,21 @@ const FINISHED: MultiplayerGame = {
 
 function rematchOffered(
   blocks: readonly Block[],
-  game: MultiplayerGame = FINISHED
+  game: MultiplayerGame = FINISHED,
+  profiles: Record<string, string | null> = {}
 ) {
   let shown: ReturnType<typeof useMultiplayerGameView> | undefined;
   const time = createHarnessClock();
   function Probe() {
     shown = useMultiplayerGameView(
-      { game: () => game, myId: () => 'alice', execution: () => undefined },
-      useOwnBoard(() => game)
+      {
+        game: () => game,
+        myId: () => 'alice',
+        execution: () => undefined,
+        presence: () => ({}),
+      },
+      useOwnBoard(() => game),
+      () => true
     );
     return null;
   }
@@ -74,7 +81,7 @@ function rematchOffered(
         </KvProvider>
       </ClockProvider>
     ),
-    {},
+    profiles,
     blocks
   );
   return shown?.()?.rematch;
@@ -98,4 +105,18 @@ test('a rematch stays on offer when the block was lifted, was of someone else or
       { blocker: 'bob', blocked: 'alice' },
     ])
   ).toBe('offer');
+});
+
+// regression: rematch-offered-to-deleted-account
+test('a rematch is not offered against an account that was deleted', () => {
+  expect(rematchOffered([], { ...FINISHED, reason: 'account deletion' })).toBe(
+    'none'
+  );
+  expect(rematchOffered([], FINISHED, { bob: null })).toBe('none');
+  expect(
+    rematchOffered([], { ...FINISHED, black_id: 'deleted:match:black' })
+  ).toBe('none');
+  expect(rematchOffered([], FINISHED, { bob: 'Bob', carol: null })).toBe(
+    'offer'
+  );
 });

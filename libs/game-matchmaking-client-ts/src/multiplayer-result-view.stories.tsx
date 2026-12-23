@@ -224,3 +224,64 @@ export const LostOnTime: Story = {
       },
     })(args),
 };
+
+/** A casual game says its result left the rating alone. */
+export const Casual: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'won',
+        players: duel('1', '0'),
+        title: 'You won',
+        caption: 'By resignation.',
+        rating: (
+          <Status
+            subject="result"
+            meaning="neutral"
+            label="Casual game, rating unchanged"
+          />
+        ),
+      },
+    })(args),
+  args: { game: { ...STORY_FINISHED_GAME, stakes: 'casual' } },
+};
+
+/** The win of a person who waited a minute for somebody who left. */
+export const WonByStaying: Story = {
+  render: (args) =>
+    renderStory({
+      result: { ...won(), ...caption('The other player stayed away.', 8) },
+    })(args),
+};
+
+/** The others finished the game; leaving it counts as a loss. */
+export const LeftBeforeTheEnd: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'lost',
+        title: 'You lost',
+        ...caption('You left before the end, so it counts as a loss.', -8),
+      },
+    })(args),
+  args: {
+    title: 'Hearts',
+    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
+  },
+};
+
+/** The last person at the table wins when everybody else left. */
+export const EveryoneElseLeft: Story = {
+  render: (args) =>
+    renderStory({
+      result: {
+        verdict: 'won',
+        title: 'You won',
+        ...caption('Everyone else left.', 8),
+      },
+    })(args),
+  args: {
+    title: 'Hearts',
+    game: { ...STORY_FINISHED_GAME, players: 4, rematch: 'none' },
+  },
+};

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { realTimeRuntime } from '@pkgs/harness-root-shared-ts/real-time-runtime';
+import { CapabilityError } from '@pkgs/harness-root-shared-ts/runtime-types';
 
 test('a wall session clock progresses without advancing its scheduler', async () => {
   // regression: wall-session-clock-stalls
@@ -12,4 +13,10 @@ test('a wall session clock progresses without advancing its scheduler', async ()
   } finally {
     await session.dispose();
   }
+});
+
+test('a wall runtime refuses pinned decisions instead of ignoring them', async () => {
+  const runtime = realTimeRuntime({ network: 'model' });
+  expect(runtime.caps.has('decisions')).toBe(false);
+  await expect(runtime.open(1, {})).rejects.toBeInstanceOf(CapabilityError);
 });

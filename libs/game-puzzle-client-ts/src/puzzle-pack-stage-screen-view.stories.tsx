@@ -29,6 +29,10 @@ function render(args: PuzzlePackStageScreenViewProps) {
       complete={args.complete}
       packComplete={args.packComplete}
       solvedBefore={args.solvedBefore}
+      hintsUsed={args.hintsUsed}
+      moveTarget={args.moveTarget}
+      scorecard={args.scorecard}
+      daily={args.daily}
       rulesChanged={args.rulesChanged}
       unopenable={args.unopenable}
       unreadable={args.unreadable}
@@ -209,6 +213,44 @@ function StoryNextPuzzle(): JSX.Element {
 /** A pack puzzle solved with more left: Next puzzle leads, Progress beside it. */
 export const PackNextPuzzle: Story = {
   args: { pack: PACK, complete: true },
+  render: (args) => render({ ...args, next: <StoryNextPuzzle /> }),
+};
+
+/** Today's puzzle in the fewest moves there are, without a hint: a perfect solve, ready to share. */
+export const DailyPerfect: Story = {
+  args: {
+    pack: PACK,
+    complete: true,
+    moveTarget: { moves: 5, optimalMoves: 5 },
+    scorecard: {
+      moves: { now: 5, best: 5 },
+      time: { now: 72_000, best: 58_000 },
+      leastMoves: 5,
+    },
+    daily: { line: 'Daily puzzle No. 22 · 5 days in a row', onShare: fn() },
+  },
+  render: (args) => render({ ...args, next: <StoryNextPuzzle /> }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText('Perfect!')).toBeVisible();
+    await userEvent.click(await canvas.findByTestId('puzzle-solved-share'));
+    await expect(args.daily?.onShare).toHaveBeenCalled();
+  },
+};
+
+/** An earlier day, solved in more moves than needed, while the result is still being saved. */
+export const DailyPractice: Story = {
+  args: {
+    pack: PACK,
+    complete: true,
+    moveTarget: { moves: 8, optimalMoves: 5 },
+    scorecard: {
+      moves: { now: 8, best: null },
+      time: { now: null, best: null },
+      leastMoves: 5,
+    },
+    daily: { line: 'Daily puzzle No. 9 · Practice', onShare: undefined },
+  },
   render: (args) => render({ ...args, next: <StoryNextPuzzle /> }),
 };
 

@@ -5,7 +5,12 @@ import type {
 } from '@pkgs/harness-root-shared-ts/effect';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
+import type {
+  RoomCommandPayload,
+  RoomEvent,
+  RoomState,
+} from '@pkgs/room-root-shared-ts/types';
+import type { OpenRoomHarnessArgs } from './api';
 import type { RoomArgs } from './args';
 import { createRoomHarnessRuntime } from './create-room-harness';
 import type { RoomHarness } from './harness';
@@ -36,10 +41,10 @@ export const ROOM_VIRTUAL_RUNTIME = defineRuntime({
   create: roomVirtual,
 });
 
-export type BootRoomOpts = {
-  readonly topic?: string;
-  readonly storage?: InMemoryRoomStorage;
-};
+export type BootRoomOpts = Omit<
+  OpenRoomHarnessArgs<RoomState, RoomCommandPayload, RoomEvent>,
+  'session' | 'module' | 'mildFaults' | 'delivery'
+>;
 
 export async function bootRoomHarness(
   session: Session,
@@ -48,11 +53,11 @@ export async function bootRoomHarness(
   opts?: BootRoomOpts
 ): Promise<RoomHarness> {
   const kit = await createRoomHarnessRuntime({
+    ...opts,
     session,
     module: app.module,
     mildFaults: args.mildFaults,
-    ...(opts?.topic !== undefined ? { topic: opts.topic } : {}),
-    ...(opts?.storage !== undefined ? { storage: opts.storage } : {}),
+    delivery: 'socket',
   });
   for (let i = 0; i < args.clientCount; i += 1) {
     await kit.addClient({ id: `c${String(i)}` });
