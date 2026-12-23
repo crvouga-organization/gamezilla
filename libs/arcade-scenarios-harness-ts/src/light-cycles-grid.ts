@@ -8,6 +8,8 @@ const COUNTDOWN = 90;
 const PAUSE = 60;
 const KEPT_CELLS = 24;
 const QUEUED_TURNS = 2;
+const CLOSING_START = 60 * 30;
+const CLOSING_STEP = 45;
 const PACE = { chill: 4, standard: 3, hyper: 2 } as const;
 const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   up: [0, -1],
@@ -120,16 +122,27 @@ function placeOf(
 
 type Try = { readonly rider: Rider; readonly cell: number | null };
 
+function closingInset(state: LightCyclesState): number {
+  if (state.trailLimit === undefined || state.phase !== 'running') return 0;
+  const tick = state.phaseTick + 1;
+  if (tick < CLOSING_START) return 0;
+  const limit = Math.ceil(Math.min(state.width, state.height) / 2);
+  return Math.min(limit, Math.floor((tick - CLOSING_START) / CLOSING_STEP) + 1);
+}
+
 function destination(state: LightCyclesState, rider: Rider): number | null {
   const [right, down] = stepOf(rider.heading);
   const { width, height } = state;
   assert.positive(width, 'a grid has columns');
   assert.positive(height, 'a grid has rows');
-  const x = rider.x + right;
-  const y = rider.y + down;
-  if (state.torus)
-    return ((y + height) % height) * width + ((x + width) % width);
-  return x < 0 || y < 0 || x >= width || y >= height ? null : y * width + x;
+  const rawX = rider.x + right;
+  const rawY = rider.y + down;
+  const x = state.torus ? (rawX + width) % width : rawX;
+  const y = state.torus ? (rawY + height) % height : rawY;
+  const inset = closingInset(state);
+  return x < inset || y < inset || x >= width - inset || y >= height - inset
+    ? null
+    : y * width + x;
 }
 
 function drawn(
@@ -137,6 +150,7 @@ function drawn(
   moves: readonly (Try & { readonly crashed: boolean })[]
 ): string {
   const cells = [...state.trails];
+  const limit = state.trailLimit ?? KEPT_CELLS;
   for (const [index, { rider, cell, crashed }] of moves.entries()) {
     if (cell === null || crashed) continue;
     const mark = String(index);
@@ -145,7 +159,7 @@ function drawn(
     if (
       tail !== undefined &&
       oldest !== undefined &&
-      tail.length >= KEPT_CELLS &&
+      tail.length >= limit &&
       cells[oldest] === mark
     )
       cells[oldest] = '.';

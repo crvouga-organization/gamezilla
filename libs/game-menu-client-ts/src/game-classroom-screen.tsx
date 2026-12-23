@@ -9,8 +9,15 @@ import type {
   ClassroomProgress,
 } from '@libs/how-to-play-client-ts/classroom';
 import type { GameLesson } from '@libs/how-to-play-client-ts/lesson';
-import { ClassroomView } from '@libs/how-to-play-client-ts/tour';
+import {
+  ClassroomView,
+  GameHowToPlayView,
+} from '@libs/how-to-play-client-ts/tour';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
+import {
+  type LessonOffer,
+  LessonOfferContext,
+} from '@libs/quick-play-client-ts/lesson-offer-context';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';
@@ -32,8 +39,14 @@ import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
-
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  dynamicComponent,
+  Show,
+} from 'solid-js';
+import type { GameClient } from './game-client';
 import { useLessonReview } from './lesson-review';
 
 function removeId(prev: ReadonlySet<string>, id: string): ReadonlySet<string> {
@@ -228,5 +241,91 @@ export function GameClassroomScreen(props: {
         room={room}
       />
     </>
+  );
+}
+
+type Place = { readonly step: string | undefined };
+
+function LessonPlace(props: {
+  readonly game: GameClient;
+  readonly lesson: GameLesson;
+  readonly progress: ReturnType<typeof useMyLessonProgress>;
+  readonly place: Place;
+  readonly onPlace: (place: Place | null) => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const cuePort = useGameCuePort();
+  const Subtitle = dynamicComponent(() => props.game.subtitle);
+  const syllabus = () => props.onPlace({ step: undefined });
+  return (
+    <>
+      <DefineBackButton
+        onPress={() =>
+          props.place.step === undefined ? props.onPlace(null) : syllabus()
+        }
+        label={props.place.step === undefined ? t`your game` : t`Syllabus`}
+      />
+      <GameHowToPlayView
+        title={props.game.title}
+        summary={<Subtitle />}
+        gameId={props.game.shared.id}
+        lesson={props.lesson}
+        cues={props.game.puzzleContent?.cues ?? props.game.presentation?.cues}
+        onCue={cuePort.play}
+        progress={props.progress}
+        activeId={props.place.step}
+        onOpen={(step) => props.onPlace({ step })}
+        onSyllabus={syllabus}
+      />
+    </>
+  );
+}
+
+function CourseBesidePlay(props: {
+  readonly game: GameClient;
+  readonly lesson: GameLesson;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const progress = useMyLessonProgress(() => props.game.shared.id);
+  const [place, setPlace] = createSignal<Place | null>(null);
+  const offer: LessonOffer = {
+    learned: () => props.lesson.some((step) => progress.completed(step.id)),
+    ready: () => progress.ready?.() ?? true,
+    open: () => setPlace({ step: undefined }),
+  };
+  return (
+    <LessonOfferContext value={offer}>
+      <Show when={place()} fallback={props.children}>
+        {(shown) => (
+          <LessonPlace
+            game={props.game}
+            lesson={props.lesson}
+            progress={progress}
+            place={shown()}
+            onPlace={setPlace}
+          />
+        )}
+      </Show>
+    </LessonOfferContext>
+  );
+}
+
+/**
+ * Lets the board offer the game's lesson and return to the same game after
+ * it. The board leaves this device's screen meanwhile, so nothing covers it
+ * and the room keeps showing everyone else the game.
+ */
+export function LessonBesidePlay(props: {
+  readonly game: GameClient;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Show when={props.game.lesson} keyed fallback={props.children}>
+      {(lesson) => (
+        <CourseBesidePlay game={props.game} lesson={lesson}>
+          {props.children}
+        </CourseBesidePlay>
+      )}
+    </Show>
   );
 }

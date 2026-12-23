@@ -154,13 +154,16 @@ export function boardOf(space: SpaceView): string {
   return `${status} ${outcome} ${turn} [${movesOn(space)}]`;
 }
 
+const ONLY_THE_HOST_IS_HERE = /\bInvite\b/;
+
 async function readCount(
   s: ProductHarness,
   device: Device
 ): Promise<number | null> {
   const people = await nodeText(s, device, [Handles.spaceMembersButton]);
   const count = /\d+/.exec(people ?? '')?.[0];
-  return count === undefined ? null : Number(count);
+  if (count !== undefined) return Number(count);
+  return ONLY_THE_HOST_IS_HERE.test(people ?? '') ? 1 : null;
 }
 
 async function readSpace(

@@ -7,4 +7,7 @@ export const OpeningHandles = {
   spaceStart: 'space-start',
   spacesHostingCount: 'spaces-hosting-count',
   spacesListReady: 'spaces-list-ready',
+  spacesDiscoverTab: 'spaces-discover-tab',
+  quickPlay: (family: string) => `quick-play-${family}`,
+  quickPlayWith: (kind: string) => `quick-play-with-${kind}`,
 } as const;

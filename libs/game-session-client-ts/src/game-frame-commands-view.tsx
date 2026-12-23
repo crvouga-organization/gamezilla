@@ -197,8 +197,12 @@ function commandBarPlay(play: Props['play']) {
 }
 
 export function sessionFacts(props: Props) {
+  const play = commandBarPlay(props.play);
   return {
-    play: commandBarPlay(props.play),
+    play:
+      props.onLearn === undefined
+        ? play
+        : { ...play, sessionActions: [...play.sessionActions, 'learn'] },
     canFlip: !!props.canFlip,
     observing: props.viewerSide === null,
     accompanied: props.viewerSide !== null && !!props.companion,

@@ -73,6 +73,7 @@ function withSlots(
       viewerId={args.viewerId}
       onRemovePerson={args.onRemovePerson}
       onClose={args.onClose}
+      anyoneCanFind={args.anyoneCanFind}
       addPeople={add?.trigger}
       addPeopleFeedback={add?.feedback}
     />
@@ -136,6 +137,22 @@ type Story = StoryObj<typeof meta>;
 
 /** The host: unified people list with Add person and Copy link in the action bar. */
 export const Host: Story = {};
+
+/** The host has let anyone find the space: strangers see it under Discover. */
+export const AnyoneCanFind: Story = { args: { anyoneCanFind: true } };
+
+/** The switch moves without moving anything around it. */
+export const LetAnyoneFind: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const choice = await body.findByRole('switch', {
+      name: 'Let anyone find this space',
+    });
+    await expect(choice).not.toBeChecked();
+    await userEvent.click(choice);
+    await expect(choice).toBeChecked();
+  },
+};
 
 /** A guest: the people list and the Copy link button, nothing to manage. */
 export const Guest: Story = {

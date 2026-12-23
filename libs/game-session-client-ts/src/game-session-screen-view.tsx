@@ -49,8 +49,10 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
   readonly otherGame?: JSX.Element | undefined;
   /** Set when the person may not watch this space's games. */
   readonly denial?: DenialView | undefined;
-  /** The game's stage: nobody navigates it. */
+  /** The game's stage: nobody navigates it. A game asked for from outside the space is `opening` until it starts. */
   readonly phase: FramePhase;
+  /** Opens the game's lesson; there for the whole of someone's first game. */
+  readonly onLearn?: (() => void) | undefined;
   /** The viewer's own seat; `null` while watching. */
   readonly viewerSide: GameSide | null;
   readonly watchers: number;

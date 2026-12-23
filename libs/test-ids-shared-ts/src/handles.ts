@@ -64,6 +64,7 @@ export const Handles = {
   spaceSettings: 'space-settings',
   spaceManagementTabs: 'space-management-tabs',
   spaceCopyLink: 'space-copy-link',
+  spaceLetAnyoneFind: 'space-let-anyone-find',
   spaceSettingsName: 'space-settings-name',
   spaceInviteFriends: 'space-invite-friends',
   spaceShareClose: 'space-share-close',

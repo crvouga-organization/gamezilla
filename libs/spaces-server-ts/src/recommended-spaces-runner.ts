@@ -128,6 +128,22 @@ function spaceCandidatesCtes(viewerId: string) {
         AND NOT EXISTS (
           SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_account_id
         )
+        AND (
+          COALESCE(s.discoverable, ${true}) = ${true}
+          OR EXISTS (
+            SELECT 1 FROM viewer_friends AS knows_host
+            WHERE knows_host.friend_id = s.host_account_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM viewer_friends AS knows_member
+            WHERE knows_member.friend_id = s.host_member_id
+          )
+          OR EXISTS (
+            SELECT 1 FROM spaces_users AS invited
+            WHERE invited.space_id = s.id AND invited.user_id = ${viewerId}
+              AND invited.deleted_at IS NULL
+          )
+        )
       ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
       LIMIT ${CANDIDATE_SPACES}
     )
