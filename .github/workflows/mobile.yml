@@ -117,7 +117,7 @@ jobs:
           identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
           api-origin: https://127.0.0.1:18443
       - run: date -u '+%FT%TZ restore derived data' >> "$RUNNER_TEMP/ios-phases.log"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: ios_cache
         timeout-minutes: 5
         with:
@@ -131,8 +131,9 @@ jobs:
           STARTED: ${{ steps.ios_start.outputs.epoch }}
         run: |
           date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
-          # Leave two minutes of the 25-minute job for diagnostics and cleanup.
-          minutes=$(( (23 * 60 - ($(date +%s) - STARTED)) / 60 ))
+          # Leave five minutes of the 25-minute job for the runner to stop a
+          # stuck xcodebuild, upload diagnostics and clean up.
+          minutes=$(( (20 * 60 - ($(date +%s) - STARTED)) / 60 ))
           if (( minutes < 1 )); then
             echo "::error::Native preparation exhausted the iOS test budget"
             exit 1
@@ -149,8 +150,35 @@ jobs:
           phase() {
             date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
           }
+          pick_device() {
+            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid'
+          }
+          diagnose() {
+            {
+              echo "--- $1: $(date -u '+%FT%TZ')"
+              df -h "$HOME" | tail -1
+              vm_stat | head -4
+              pgrep -lf 'CoreSimulator|Simulator' | head -5 || true
+              xcrun simctl list devices | grep -E 'iPhone|Booted' | head -8 || true
+            } >> "$RUNNER_TEMP/ios-phases.log" 2>&1
+          }
+          # A long build can leave CoreSimulator without the device xcodebuild
+          # was given, so pick it again after restarting the service.
+          ensure_simulator() {
+            available=$(xcrun simctl list devices available)
+            if [[ "$available" != *"$device"* ]]; then
+              phase "simulator $device is gone, restarting CoreSimulator"
+              diagnose "simulator lost"
+              xcrun simctl shutdown all || true
+              killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+              sleep 5
+              device=$(pick_device)
+            fi
+            xcrun simctl boot "$device" 2>/dev/null || true
+            xcrun simctl bootstatus "$device" -b
+          }
           phase "select simulator"
-          device=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          device=$(pick_device)
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
           let lastTarget
@@ -194,18 +222,32 @@ jobs:
             echo "iOS build-for-testing failed with status ${build_status}" >&2
             exit "$build_status"
           fi
-          tests=(xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building)
+          echo "built=true" >> "$GITHUB_OUTPUT"
+          diagnose "build finished"
+          run_tests() {
+            xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
+          }
           phase "offline storage tests"
+          ensure_simulator
           offline_status=0
-          "${tests[@]}" -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
+          run_tests -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
+          diagnose "offline storage tests finished"
           phase "prepare Google sign-in"
           source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
           phase "Google sign-in tests"
-          "${tests[@]}" -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
+          ensure_simulator
+          run_tests -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
           phase "verify OAuth callback"
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
           exit "$offline_status"
+      - if: always() && steps.simulator.outputs.built == 'true' && steps.ios_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 3
+        with:
+          path: ~/Library/Caches/mobile-ios-derived
+          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
       - if: always()
+        timeout-minutes: 3
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-phases-${{ github.sha }}-${{ github.run_attempt }}
@@ -215,6 +257,7 @@ jobs:
           overwrite: true
           retention-days: 3
       - if: always()
+        timeout-minutes: 3
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-tests-${{ github.sha }}-${{ github.run_attempt }}
