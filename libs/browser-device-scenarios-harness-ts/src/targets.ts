@@ -9,10 +9,10 @@ import {
   LINUX_WEBKIT,
 } from '@pkgs/browser-model-harness-ts/browser-kinds';
 import { closedTabs } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { BrowserGlobals } from '@pkgs/browser-model-harness-ts/scripts';
 import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';
+import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';

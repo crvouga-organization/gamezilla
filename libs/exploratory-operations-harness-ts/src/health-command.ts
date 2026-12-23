@@ -40,15 +40,8 @@ async function switchedOff(access: GitHubAccess): Promise<readonly string[]> {
 
 async function measured({ github, clock }: CommandSurroundings) {
   const access = github();
-  const [
-    { state },
-    exploration,
-    regression,
-    contracts,
-    health,
-    off,
-    findings,
-  ] = await Promise.all([
+  const [{ state }, exploration, regression, contracts, health, off, findings] =
+    await Promise.all([
       withScratchFolder((folder) => downloadState(access, folder)),
       runsOnMain(access, EXPLORATORY_WORKFLOW),
       runsOnMain(access, REGRESSION_WORKFLOW),

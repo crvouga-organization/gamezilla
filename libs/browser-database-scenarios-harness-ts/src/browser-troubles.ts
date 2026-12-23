@@ -1,5 +1,5 @@
-import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
+import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { DATABASE } from './browser-page';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFiles } from './kept-rows';

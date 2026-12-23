@@ -355,11 +355,6 @@
       "reason": "repository guard: scans every package source and script for unapproved raw DDL and bypass hatches"
     }
   },
-  "globalDependencies": [
-    "tsconfig.base.json",
-    "mise.toml"
-  ],
-  "globalEnv": [
-    "VERIFY_TIME_LIMITS"
-  ]
+  "globalDependencies": ["tsconfig.base.json", "mise.toml"],
+  "globalEnv": ["VERIFY_TIME_LIMITS"]
 }

@@ -1,5 +1,4 @@
 import { AWAKE, tabAt } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import {
   browserAction,
   LONGEST_PAUSE_MS,
@@ -9,6 +8,7 @@ import {
   tabTroubles,
   visitingActions,
 } from '@pkgs/browser-model-harness-ts/tab-actions';
+import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';

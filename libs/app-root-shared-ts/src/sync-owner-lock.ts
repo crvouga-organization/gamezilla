@@ -15,26 +15,25 @@ function syncOwnerLockName(dbName: string): string {
   return `sync-owner:${dbName}`;
 }
 
+type OneTime = {
+  readonly happened: Promise<void>;
+  readonly happen: () => void;
+};
+
+function oneTime(): OneTime {
+  const state = { resolve: (): void => undefined };
+  const happened = new Promise<void>((resolve) => {
+    state.resolve = resolve;
+  });
+  return { happened, happen: () => state.resolve() };
+}
+
 function heldLease(): {
   readonly lease: SyncOwnerLease;
   readonly hold: Promise<void>;
 } {
-  let released = false;
-  let releaseHold: (() => void) | null = null;
-  const hold = new Promise<void>((release) => {
-    releaseHold = release;
-  });
-  return {
-    hold,
-    lease: {
-      isOwner: true,
-      release: () => {
-        if (released) return;
-        released = true;
-        releaseHold?.();
-      },
-    },
-  };
+  const { happened, happen } = oneTime();
+  return { hold: happened, lease: { isOwner: true, release: happen } };
 }
 
 export async function tryAcquireSyncOwnerLease(
@@ -126,7 +125,7 @@ function waitForSyncOwnerLease(
   suspension: Suspension,
   dbName: string
 ): SyncOwnerLease {
-  const handedOver = Promise.withResolvers<void>();
+  const handedOver = oneTime();
   const held = heldLease();
   const life = new AbortController();
   const state = { asking: new AbortController(), isMine: false };
@@ -134,7 +133,7 @@ function waitForSyncOwnerLease(
     if (signal.aborted || life.signal.aborted) return;
     state.isMine = true;
     timers.clearInterval(askingAgain);
-    handedOver.resolve();
+    handedOver.happen();
     if (suspension.isSuspended()) held.lease.release();
     await held.hold;
   };
@@ -158,7 +157,7 @@ function waitForSyncOwnerLease(
   ask();
   return {
     isOwner: false,
-    handedOver: handedOver.promise,
+    handedOver: handedOver.happened,
     release: () => {
       timers.clearInterval(askingAgain);
       life.abort();

@@ -83,8 +83,7 @@ function lastSuccess(
   if (last === undefined)
     return {
       name,
-      healthy:
-        justStarted(facts) || (runs.length > 0 && runs.every(isActive)),
+      healthy: justStarted(facts) || (runs.length > 0 && runs.every(isActive)),
       detail:
         runs.length === 0
           ? 'no run yet'

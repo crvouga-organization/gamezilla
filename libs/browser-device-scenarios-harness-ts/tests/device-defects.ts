@@ -74,17 +74,21 @@ const onPage =
 
 const deafOnceLeft = (globals: BrowserGlobals): BrowserGlobals => {
   const state = { hasLeft: false };
-  const view = globals.document.defaultView;
-  view?.addEventListener('pagehide', () => {
-    state.hasLeft = true;
-  });
-  view?.addEventListener('pageshow', () => {
-    state.hasLeft = false;
-  });
+  const view: unknown = Reflect.get(Object(globals.document), 'defaultView');
+  const listen: unknown = Reflect.get(Object(view), 'addEventListener');
+  if (!isWork(listen)) throw new Error('the page has no window');
+  const follow = (type: string, hasLeft: boolean): void => {
+    const hear = (): void => {
+      state.hasLeft = hasLeft;
+    };
+    Reflect.apply(listen, view, [type, hear]);
+  };
+  follow('pagehide', true);
+  follow('pageshow', false);
   return onPage(
-    (listen) =>
+    (request) =>
       (type, hear, ...rest) =>
-        listen(
+        request(
           type,
           (event: unknown) =>
             state.hasLeft || typeof hear !== 'function'
@@ -118,13 +122,11 @@ const THREE_NOTES = /\d,\d+,\d/u;
 
 const nothing: Change = () => () => undefined;
 
-const refusesALongList: Change =
-  (setItem) =>
-  (key, value) => {
-    if (THREE_NOTES.test(String(value)))
-      throw new DOMException('the area is full', 'QuotaExceededError');
-    return setItem(key, value);
-  };
+const refusesALongList: Change = (setItem) => (key, value) => {
+  if (THREE_NOTES.test(String(value)))
+    throw new DOMException('the area is full', 'QuotaExceededError');
+  return setItem(key, value);
+};
 
 function defect(
   name: string,
@@ -216,16 +218,18 @@ export const TAB_DEFECTS: readonly KnownDefect[] = [
   defect(
     'breaks-when-a-page-returns',
     'no-failure-is-left-alone',
-    onPage((listen) => (type, hear, ...rest) =>
-      listen(
-        type,
-        type === 'pageshow'
-          ? () => {
-              throw new Error('nobody handles this');
-            }
-          : hear,
-        ...rest
-      )
+    onPage(
+      (listen) =>
+        (type, hear, ...rest) =>
+          listen(
+            type,
+            type === 'pageshow'
+              ? () => {
+                  throw new Error('nobody handles this');
+                }
+              : hear,
+            ...rest
+          )
     )
   ),
 ];

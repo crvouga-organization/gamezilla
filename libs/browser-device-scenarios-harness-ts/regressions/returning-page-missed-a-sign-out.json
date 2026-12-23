@@ -25,45 +25,27 @@
       "steps": [
         {
           "action": "signIn",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         },
         {
           "action": "hideTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         },
         {
           "action": "returnToTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         },
         {
           "action": "leaveTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         },
         {
           "action": "signOut",
-          "args": [
-            1,
-            40
-          ]
+          "args": [1, 40]
         },
         {
           "action": "returnToTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         }
       ],
       "decisions": {

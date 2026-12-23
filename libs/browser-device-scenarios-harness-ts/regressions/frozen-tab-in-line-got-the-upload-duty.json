@@ -25,17 +25,11 @@
       "steps": [
         {
           "action": "freezeTab",
-          "args": [
-            1,
-            2000
-          ]
+          "args": [1, 2000]
         },
         {
           "action": "closeTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         }
       ],
       "decisions": {

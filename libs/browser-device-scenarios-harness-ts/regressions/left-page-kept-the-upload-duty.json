@@ -25,16 +25,11 @@
       "steps": [
         {
           "action": "elapse",
-          "args": [
-            40
-          ]
+          "args": [40]
         },
         {
           "action": "leaveTab",
-          "args": [
-            0,
-            40
-          ]
+          "args": [0, 40]
         }
       ],
       "decisions": {
