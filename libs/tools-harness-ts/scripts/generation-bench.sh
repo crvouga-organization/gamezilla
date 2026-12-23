@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# From the repository root, benchmark a committed tree without touching live outputs.
 set -euo pipefail
 revision=$(git rev-parse --verify "${1:-HEAD}^{tree}")
 scratch=$(mktemp -d)
