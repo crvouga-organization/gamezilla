@@ -36,6 +36,17 @@ export function requireAttemptRules(
     );
 }
 
+export const REUSED_ATTEMPT_IDS = {
+  puzzle_content_attempts_pkey: {
+    code: 'PUZZLE_ATTEMPT_ID_REUSED',
+    message: 'This attempt identity is already used. Start a new attempt.',
+  },
+  puzzle_content_positions_pkey: {
+    code: 'PUZZLE_POSITION_ID_REUSED',
+    message: 'Choose a new starting position identity.',
+  },
+} as const;
+
 async function reopenContentAttempt(
   ctx: ContentMutationCtx,
   args: AttemptStart,

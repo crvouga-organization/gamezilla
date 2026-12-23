@@ -1,0 +1,78 @@
+import { describe, expect, test } from 'bun:test';
+import { postgres } from '@pkgs/db-schema-postgres-shared-ts/driver';
+import { indexFingerprintName } from '@pkgs/db-schema-root-shared-ts/index-fingerprint';
+import type { NotesScript } from './notes-database';
+import { NOTES, notesDatabase } from './notes-database';
+
+const BODY_INDEX = indexFingerprintName('notes', ['body'], false);
+const NEWER_INDEX = indexFingerprintName('notes', ['slug'], false);
+
+describe('another run changes an index after this run has made its plan', () => {
+  test('a broken index that the other run left is rebuilt, not taken for the declared one', async () => {
+    const { client, indexes, indexStatements } = notesDatabase({
+      anotherRun: ({ set }) => set(BODY_INDEX, 'broken'),
+    });
+    await postgres(NOTES, client).reconcile();
+    expect(indexes.state(BODY_INDEX)).toBe('working');
+    expect(indexStatements()).toEqual(['CREATE', 'DROP', 'CREATE']);
+  });
+
+  test('a working index that the other run has built is kept, even if this run dies', async () => {
+    const { client, indexes, indexStatements } = notesDatabase({
+      start: { [BODY_INDEX]: 'broken' },
+      anotherRun: ({ set }) => set(BODY_INDEX, 'working'),
+      build: () => {
+        throw new Error('connection terminated');
+      },
+    });
+    await expect(postgres(NOTES, client).reconcile()).rejects.toThrow(
+      'connection terminated'
+    );
+    expect(indexes.state(BODY_INDEX)).toBe('working');
+    expect(indexStatements()).toEqual(['CREATE']);
+  });
+
+  test('an index that the other run is still building is waited for, not dropped', async () => {
+    const { client, indexes, indexStatements } = notesDatabase({
+      start: { [BODY_INDEX]: 'being built' },
+      build: ({ set }) => set(BODY_INDEX, 'working'),
+    });
+    await postgres(NOTES, client).reconcile();
+    expect(indexes.state(BODY_INDEX)).toBe('working');
+    expect(indexStatements()).toEqual(['CREATE']);
+  });
+
+  test('a build of a newer version neither fails this run nor is dropped by it', async () => {
+    const { client, indexes, indexStatements } = notesDatabase({
+      start: { [BODY_INDEX]: 'working', [NEWER_INDEX]: 'being built' },
+    });
+    await postgres(NOTES, client).reconcile();
+    expect(indexes.state(NEWER_INDEX)).toBe('being built');
+    expect(indexStatements()).toEqual([]);
+  });
+});
+
+test('a run whose index never works stops after three rounds and names it', async () => {
+  const { client, indexStatements } = notesDatabase({
+    build: ({ set }) => set(BODY_INDEX, 'broken'),
+  });
+  await expect(postgres(NOTES, client).reconcile()).rejects.toThrow(
+    `declared indexes are still missing or broken after 3 rounds: ${BODY_INDEX} on notes (body)`
+  );
+  expect(indexStatements().filter((verb) => verb === 'CREATE')).toHaveLength(3);
+});
+
+test('a build adds one read of the indexes, and a run with nothing to build adds none', async () => {
+  const readsAfterTables = async (script: NotesScript): Promise<number> => {
+    const { client } = notesDatabase({
+      ...script,
+      anotherRun: () => client.clear(),
+    });
+    await postgres(NOTES, client).reconcile();
+    return client.calls.filter(({ kind }) => kind === 'query').length;
+  };
+  expect(await readsAfterTables({ start: { [BODY_INDEX]: 'working' } })).toBe(
+    0
+  );
+  expect(await readsAfterTables({})).toBe(1);
+});

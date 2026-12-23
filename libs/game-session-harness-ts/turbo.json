@@ -12,6 +12,7 @@
         "@libs/friends-shared-ts#src",
         "@libs/game-matchmaking-client-ts#src",
         "@libs/game-matchmaking-harness-ts#src",
+        "@libs/game-matchmaking-shared-ts#src",
         "@libs/game-menu-client-ts#src",
         "@libs/game-puzzle-catalogue-shared-ts#src",
         "@libs/game-puzzle-client-ts#src",

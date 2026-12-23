@@ -1,6 +1,7 @@
 import {
   consumeQuotaMutation,
   prepareConsume,
+  REUSED_CHARGE_IDS,
   writeConsumeCharge,
 } from '@libs/permissions-shared-ts/consume-quota-mutation';
 import {
@@ -22,7 +23,11 @@ import {
   readEditionWithStatusRows,
 } from './content-store';
 import { type ContentRevision, contentId } from './content-types';
-import { attemptStartSchema, createContentAttempt } from './create-attempt';
+import {
+  attemptStartSchema,
+  createContentAttempt,
+  REUSED_ATTEMPT_IDS,
+} from './create-attempt';
 
 function requirePackChoice(
   pack: EditionWithStatus | null,
@@ -86,12 +91,13 @@ export const startPuzzleAttemptMutation = (
     args: attemptStartSchema
       .extend({ revisionId: contentId, packRevisionId: contentId.nullable() })
       .strict(),
+    constraintErrors: { ...REUSED_ATTEMPT_IDS, ...REUSED_CHARGE_IDS },
     readAhead(tx, args) {
       void readEditionWithStatusRows(tx, args.revisionId);
       if (args.packRevisionId !== null) {
         void readEditionWithStatusRows(tx, args.packRevisionId);
       }
-      void readContentAttempt(tx, args.attemptId);
+      void readContentAttempt(tx, args.attemptId).catch(() => undefined);
     },
     async run(baseCtx, args) {
       const ctx: ContentMutationCtx = { ...baseCtx, puzzleContents };

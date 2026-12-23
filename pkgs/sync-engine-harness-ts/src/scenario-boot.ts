@@ -1,3 +1,4 @@
+import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
 import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
 import type {
@@ -43,6 +44,7 @@ export type SyncBootOverrides = {
   readonly mutationRegistry?: MutationRegistry;
   readonly queryRegistry?: QueryRegistry;
   readonly sessionQuery?: HarnessSessionQuery;
+  readonly localWorkKeepsUp?: boolean;
 };
 
 function clientOptsFor(
@@ -56,6 +58,7 @@ function clientOptsFor(
     rowImageFanout: args.rowImageFanout,
     liveResendOnReconnect: args.liveResendOnReconnect,
     bufferOutboundLive: args.bufferOutboundLive,
+    atAppPace: args.atAppPace === true,
     ...(sessionQuery !== undefined ? { sessionQuery } : {}),
     ...(overrides.localSchema !== undefined
       ? { localSchema: overrides.localSchema }
@@ -89,7 +92,9 @@ function buildSurface(
     seed: kit.seed,
     rng: kit.rng,
     clients: kit.clients,
-    server: kit.server,
+    get server() {
+      return kit.server;
+    },
     kit: { network: kit.network },
     net: kit.net,
     node: kit.node,
@@ -115,6 +120,18 @@ function buildSurface(
   };
 }
 
+const LOCAL_WORK_MS = 100;
+
+function letLocalWorkFinish(session: Session): void {
+  const { timers } = session.ports;
+  const beat = timers.setInterval(() => {
+    session.scheduler.underlying.scheduleAfter(0, waitQuiescence);
+  }, LOCAL_WORK_MS);
+  session.onDispose(() => {
+    timers.clearInterval(beat);
+  });
+}
+
 export async function createSyncHarness(
   session: Session,
   app: SyncApp,
@@ -122,6 +139,8 @@ export async function createSyncHarness(
   overrides: SyncBootOverrides = {}
 ): Promise<SyncHarness> {
   const clientOpts = clientOptsFor(app, args, overrides);
+  if (args.atAppPace === true || overrides.localWorkKeepsUp === true)
+    letLocalWorkFinish(session);
   const deps = bootDeps(session);
   const network = wrapHarnessNetwork(session.network, RELIABLE_FAULTS);
   const infra = bootHarnessInfra({ clientOpts, injected: { deps, network } });

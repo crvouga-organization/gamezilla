@@ -1,19 +1,14 @@
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import type { SyncHarness } from './scenario-system';
-import {
-  inSync,
-  invariantViolations,
-  partitioned,
-  quiet,
-} from './sync-observations';
+import { inSync, partitioned, quiet } from './sync-observations';
 
 const invariantsHold = defineProperty({
   name: 'invariants',
   check: async (s: SyncHarness) => {
-    const violations = await invariantViolations(s);
-    if (violations.length > 0) {
-      throw new Error(violations.join('; '));
-    }
+    const broken = await s.runtime.kit.checkInvariants();
+    if (broken !== null)
+      throw new BrokenContract(broken.invariant, broken.detail);
   },
 });
 

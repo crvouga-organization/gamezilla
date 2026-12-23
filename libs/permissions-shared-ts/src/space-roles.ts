@@ -9,11 +9,21 @@ export function resolveSpaceRoles(
   return [];
 }
 
+export function takesPartInSpace(grants: readonly string[]): boolean {
+  return grants.includes(PERMISSION.spacesParticipate);
+}
+
 export function spaceRoomAdmits(grants: readonly string[]): boolean {
-  return (
-    grants.includes(PERMISSION.spacesParticipate) ||
-    grants.includes(PERMISSION.spacesJoin)
-  );
+  return takesPartInSpace(grants) || grants.includes(PERMISSION.spacesJoin);
+}
+
+export async function leftWhileConnecting(
+  admittedWith: readonly string[],
+  readGrants: () => Promise<readonly string[] | null>
+): Promise<boolean> {
+  if (!takesPartInSpace(admittedWith)) return false;
+  const grants = await readGrants();
+  return grants !== null && !takesPartInSpace(grants);
 }
 
 export function matchRoomAdmits(grants: readonly string[]): boolean {

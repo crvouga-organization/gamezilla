@@ -26,6 +26,7 @@ import {
   liveStripeSubscription,
 } from './stripe-checkout-reuse';
 import { listStripeMemberships } from './stripe-membership-listing';
+import { lastPaymentRefunded } from './stripe-refunds';
 import { startStripeCheckout } from './stripe-start-checkout';
 import type { UnknownRecord } from './stripe-subscription-fields';
 import {
@@ -238,38 +239,6 @@ export class StripeMembershipBilling implements MembershipBilling {
     }
   }
 
-  private async invoiceRefunded(invoiceId: string): Promise<boolean> {
-    const payments = await this.stripe.invoicePayments.list({
-      invoice: invoiceId,
-      limit: 10,
-    });
-    const paid = payments.data.filter(
-      (payment) =>
-        payment.status === 'paid' &&
-        payment.amount_paid !== null &&
-        payment.amount_paid > 0 &&
-        payment.payment.type === 'payment_intent'
-    );
-    if (paid.length === 0) return false;
-    for (const payment of paid) {
-      const intent = payment.payment.payment_intent;
-      const intentId = typeof intent === 'string' ? intent : intent?.id;
-      if (intentId === undefined) return false;
-      const charge = asRecord(
-        (
-          await this.stripe.paymentIntents.retrieve(intentId, {
-            expand: ['latest_charge'],
-          })
-        ).latest_charge
-      );
-      const amount = readNumber(charge, 'amount');
-      const refundedAmount = readNumber(charge, 'amount_refunded');
-      if (amount === null || refundedAmount === null) return false;
-      if (refundedAmount < amount) return false;
-    }
-    return true;
-  }
-
   private async subscriptionPaidBy(
     charge: UnknownRecord
   ): Promise<string | null> {
@@ -475,10 +444,16 @@ export class StripeMembershipBilling implements MembershipBilling {
   ): Promise<Membership> {
     const membership = toMembership(subscription, deleted);
     if (membership.status !== 'ended') return membership;
+    const subscriptionId = readString(subscription, 'id');
     const latestInvoice = readId(subscription, 'latest_invoice');
-    if (latestInvoice === null) return membership;
-    if (!(await this.invoiceRefunded(latestInvoice))) return membership;
-    return { status: 'ended', periodEndMs: null, endsAtPeriodEnd: false };
+    if (subscriptionId === null || latestInvoice === null) return membership;
+    return (await lastPaymentRefunded(
+      this.stripe,
+      subscriptionId,
+      latestInvoice
+    ))
+      ? { status: 'ended', periodEndMs: null, endsAtPeriodEnd: false }
+      : membership;
   }
 }
 

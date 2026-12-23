@@ -41,6 +41,7 @@ async function finalizePrepared(
 }
 
 const HIDDEN_IDLE_MS = 250;
+const RETURN_PAUSE_MS = 1_000;
 
 type ConnectionGateArgs = {
   readonly transport: WebSqlTransport;
@@ -52,17 +53,20 @@ type ConnectionGateArgs = {
 
 class ConnectionGateImpl {
   private connecting: Promise<void> | null = null;
-  private yielding: Promise<void> | null = null;
+  private leaving: Promise<unknown> | null = null;
   private missedChanges = false;
   private disconnected = false;
   private hidden = false;
   private inUse = 0;
   private idleTimer: unknown = null;
+  private returnTimer: unknown = null;
+  private returning = false;
 
   constructor(private readonly args: ConnectionGateArgs) {}
 
   private async connectOnce(): Promise<void> {
-    if (this.yielding !== null) await this.yielding;
+    await this.leaving;
+    if (this.disconnected) throw new Error('SQLite page released');
     await this.args.transport.connect();
   }
 
@@ -98,13 +102,13 @@ class ConnectionGateImpl {
       this.inUse === 0 && this.connecting === null,
       'handOver requires an idle detached connection gate'
     );
-    const { transport, logger } = this.args;
     try {
-      await transport.disconnect();
+      await this.forgetConnection();
     } catch (error: unknown) {
-      logger.warn('failed to hand over the database while hidden', { error });
+      this.args.logger.warn('failed to hand over the database while hidden', {
+        error,
+      });
     }
-    this.yielding = null;
   }
 
   private yieldIfIdle(): void {
@@ -116,7 +120,7 @@ class ConnectionGateImpl {
     if (this.connecting === null || this.disconnected) return;
     this.connecting = null;
     this.missedChanges = true;
-    this.yielding = this.handOver();
+    void this.handOver();
   }
 
   private yieldSoon(): void {
@@ -151,28 +155,76 @@ class ConnectionGateImpl {
     }
   }
 
+  private async comeBack(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer when coming back'
+    );
+    if (this.returning) return;
+    this.returning = true;
+    try {
+      await this.returnToPage();
+    } catch (error: unknown) {
+      this.args.logger.warn('failed to reopen the database on return', {
+        error,
+      });
+    }
+    this.returning = false;
+  }
+
+  private comeBackOrStop(): void {
+    if (this.missedChanges && !this.hidden && !this.disconnected)
+      void this.comeBack();
+    else this.args.timers.clearInterval(this.returnTimer);
+  }
+
+  private keepComingBack(): void {
+    assert.ok(
+      this.missedChanges,
+      'only a page that missed changes has to come back'
+    );
+    const { timers } = this.args;
+    timers.clearInterval(this.returnTimer);
+    this.returnTimer = timers.setInterval(
+      () => this.comeBackOrStop(),
+      RETURN_PAUSE_MS
+    );
+  }
+
   setHidden(hidden: boolean): void {
     assert.boolean(hidden, 'hidden flag must be a boolean');
-    const { timers, logger } = this.args;
     this.hidden = hidden;
-    timers.clearTimeout(this.idleTimer);
+    this.args.timers.clearTimeout(this.idleTimer);
     if (hidden) {
       this.yieldIfIdle();
       return;
     }
     if (!this.missedChanges || this.disconnected) return;
-    this.returnToPage().catch((error: unknown) => {
-      logger.warn('failed to reopen the database on return', { error });
-    });
+    void this.comeBack();
+    this.keepComingBack();
   }
 
-  async forgetConnection(): Promise<void> {
+  loseConnection(error: unknown): void {
+    assert.nonNegativeInteger(
+      this.inUse,
+      'in-use count must be a non-negative integer when losing connection'
+    );
+    this.args.logger.warn('lost the connection to the database', { error });
+    if (this.connecting === null) return;
+    this.connecting = null;
+    this.missedChanges = true;
+    this.keepComingBack();
+  }
+
+  forgetConnection(): Promise<void> {
     assert.nonNegativeInteger(
       this.inUse,
       'in-use count must be a non-negative integer when forgetting connection'
     );
-    await this.args.transport.disconnect();
     this.connecting = null;
+    const left = this.args.transport.disconnect();
+    this.leaving = Promise.allSettled([this.leaving, left]);
+    return left;
   }
 
   async disconnect(): Promise<void> {
@@ -182,6 +234,7 @@ class ConnectionGateImpl {
     );
     if (this.disconnected) return;
     this.disconnected = true;
+    this.args.timers.clearInterval(this.returnTimer);
     const { transport, prepared, logger } = this.args;
     await finalizePrepared(transport, prepared, logger);
     await this.forgetConnection();
@@ -190,7 +243,12 @@ class ConnectionGateImpl {
 
 export type ConnectionGate = Pick<
   ConnectionGateImpl,
-  'ensureConnected' | 'use' | 'setHidden' | 'forgetConnection' | 'disconnect'
+  | 'ensureConnected'
+  | 'use'
+  | 'setHidden'
+  | 'loseConnection'
+  | 'forgetConnection'
+  | 'disconnect'
 >;
 
 export function createConnectionGate(args: ConnectionGateArgs): ConnectionGate {

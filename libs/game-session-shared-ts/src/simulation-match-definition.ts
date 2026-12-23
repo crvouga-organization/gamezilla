@@ -21,7 +21,10 @@ import {
   matchRoomModule,
   SubmitMatchMove,
 } from '@libs/game-matchmaking-shared-ts/match-room';
-import { settleMultiplayerClock } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import {
+  settleMultiplayerClock,
+  stopMultiplayerClock,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,
   multiplayerSideOf,
@@ -176,10 +179,14 @@ function decideDoTurnMatch(
 ): HandleResult {
   const base = multiplayerGameFromRoom(current);
   const settled = settleMultiplayerClock(base, nowMs, rules);
+  const leaves =
+    message.payload.kind === 'abort' || message.payload.kind === 'resign';
+  const endedNow =
+    current.outcome === 'ongoing' && settled.outcome !== 'ongoing';
   const intent =
-    settled.outcome === 'ongoing'
-      ? message.payload
-      : { ...message.payload, kind: 'sync' as const };
+    endedNow && leaves
+      ? { ...message.payload, kind: 'sync' as const }
+      : message.payload;
   try {
     const decided = decideMatchIntent(settled, intent, {
       started: bothHaveMoved(settled),
@@ -191,7 +198,8 @@ function decideDoTurnMatch(
         ok: true,
         events: [MatchMoveApplied(buildMoveApplied(current, decided))],
       };
-    return { ok: true, events: [MultiplayerGameChanged(decided)] };
+    const stopped = stopMultiplayerClock(settled, decided, nowMs);
+    return { ok: true, events: [MultiplayerGameChanged(stopped)] };
   } catch (error) {
     if (!(error instanceof MutationError)) throw error;
     return refuseMatchSimulation(error.message, error.code);
@@ -288,31 +296,47 @@ function decideLiveMatch(
   }
 }
 
+function toldLiveMatch(
+  current: MatchRoomGame,
+  incoming: MatchRoomGame
+): MatchRoomGame {
+  if (incoming.revision < (current.record_revision ?? 0)) return current;
+  return {
+    ...incoming,
+    record_revision: incoming.revision,
+    fen: current.fen,
+    pgn: current.pgn,
+    revision: current.revision,
+    turn: current.turn,
+    outcome: current.outcome,
+    reason: current.reason,
+    draw_offer_by: current.draw_offer_by,
+    draw_votes: current.draw_votes,
+    execution: current.execution,
+  };
+}
+
 function preserveIncomingSnapshot(
   current: MatchRoomGame,
   incoming: MatchRoomGame,
   rules: TurnGames
 ): MatchRoomGame | null {
-  if (current.execution !== undefined)
-    return {
-      ...incoming,
-      fen: current.fen,
-      pgn: current.pgn,
-      revision: current.revision,
-      turn: current.turn,
-      outcome: current.outcome,
-      reason: current.reason,
-      draw_offer_by: current.draw_offer_by,
-      execution: current.execution,
-    };
+  if (current.execution !== undefined) return toldLiveMatch(current, incoming);
+  if (!isDoAuthoritativeTurnGame(current, rules) || current.id !== incoming.id)
+    return null;
   if (
-    isDoAuthoritativeTurnGame(current, rules) &&
-    current.id === incoming.id &&
-    (current.revision > incoming.revision ||
-      (current.outcome !== 'ongoing' && incoming.outcome === 'ongoing'))
+    current.revision > incoming.revision ||
+    (current.outcome !== 'ongoing' && incoming.outcome === 'ongoing')
   )
     return current;
-  return null;
+  return current.revision === incoming.revision &&
+    incoming.outcome === 'ongoing'
+    ? {
+        ...incoming,
+        draw_offer_by: current.draw_offer_by,
+        draw_votes: current.draw_votes,
+      }
+    : null;
 }
 
 function simulationMatchDecision(

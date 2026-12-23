@@ -1,4 +1,8 @@
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import type {
+  BunWebView,
+  BunWebViewClick,
+} from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import { passClick } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
 
 type ChromeView = BunWebView &
   Pick<Bun.WebView, 'url' | 'title' | 'loading' | 'cdp'>;
@@ -42,10 +46,7 @@ export function crashAwareView(view: EventTarget & ChromeView): ChromeView {
     },
     navigate: (url) => settle(() => view.navigate(url)),
     evaluate: (script) => settle(() => view.evaluate(script)),
-    click: (...args: [string] | Parameters<BunWebView['click']>) =>
-      settle(() =>
-        args.length === 1 ? view.click(args[0]) : view.click(...args)
-      ),
+    click: (...click: BunWebViewClick) => settle(() => passClick(view, click)),
     press: (key) => settle(() => view.press(key)),
     screenshot: () => settle(() => view.screenshot()),
     cdp: <T>(method: string, params?: Record<string, unknown>) =>

@@ -71,6 +71,16 @@ export class IdpRepository {
     return rows[0] ?? null;
   }
 
+  async holdUser(id: string): Promise<IdpUserRow | null> {
+    const rows = await this.db.query(sql<IdpUserRow>`
+      UPDATE idp_users
+      SET updated_at = updated_at
+      WHERE id = ${id} AND deleted_at IS NULL
+      RETURNING id, email, name, image
+    `);
+    return rows[0] ?? null;
+  }
+
   async insertUser(user: IdpUserRow): Promise<void> {
     const now = this.nowIso();
     await this.db.run(sql`

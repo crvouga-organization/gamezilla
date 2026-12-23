@@ -1,0 +1,39 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "matched-hearts-tie-could-not-end",
+  "summary": "The last card of a matched Hearts game was not accepted when several players tied for the lowest score, so the game could not be finished.",
+  "invariant": "matched-play.accepts-every-legal-move",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "4f95def0fd50dbcb",
+    "scenario": {
+      "target": "games/hearts/matched",
+      "fidelity": "in-process",
+      "seed": 19,
+      "input": 992,
+      "network": null,
+      "steps": [
+        {
+          "action": "race",
+          "args": [52, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

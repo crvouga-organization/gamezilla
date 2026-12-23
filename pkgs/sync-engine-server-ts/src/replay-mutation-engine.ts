@@ -366,7 +366,10 @@ type ParsedArgsJson =
   | { readonly ok: true; readonly value: unknown }
   | { readonly ok: false };
 
+const HOLDS_NUL = /(?<!\\)(?:\\\\)*\\u0000/;
+
 function parseArgsJson(args: string): ParsedArgsJson {
+  if (HOLDS_NUL.test(args)) return { ok: false };
   try {
     return { ok: true, value: JSON.parse(args) as unknown };
   } catch (e) {

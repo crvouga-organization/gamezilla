@@ -59,7 +59,6 @@ async function createPushEngine(args: {
     timers: time.timers,
     createId: () => 'id',
     reconcileIntervalMs: 0,
-    enableMutationUpload: false,
     push: {
       queryRegistry: { [notesAllQuery.name]: notesAllQuery },
       createPubSub: () => pubsub,

@@ -37,13 +37,13 @@ import {
 } from './synthetic-monitor';
 
 const ERASED_WITH_AN_ACCOUNT = [
+  idpUsers,
   idpEmailLinks,
   idpSessions,
   idpAccounts,
   idpLinkTickets,
   idpPendingLinks,
   idpOauthStates,
-  idpUsers,
 ].map((table) => table.name);
 
 export type LinkedSessionPrefetchHook = (
@@ -230,6 +230,9 @@ export function createAuthServerAdapter(
             ),
         }),
     deleteUser: async (externalUserId, tx) => {
+      await tx.run(
+        sql`DELETE FROM idp_users WHERE idp_users.id = ${externalUserId}`
+      );
       await tx.run(sql`
         DELETE FROM idp_email_links WHERE idp_email_links.email IN (
           SELECT provider_user_id FROM idp_accounts
@@ -250,9 +253,6 @@ export function createAuthServerAdapter(
       );
       await tx.run(
         sql`DELETE FROM idp_oauth_states WHERE idp_oauth_states.user_id = ${externalUserId} OR idp_oauth_states.link_user_id = ${externalUserId}`
-      );
-      await tx.run(
-        sql`DELETE FROM idp_users WHERE idp_users.id = ${externalUserId}`
       );
     },
   };

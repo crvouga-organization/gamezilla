@@ -88,9 +88,17 @@ function egressVia(idps: AuthIdps): HttpClient {
   };
 }
 
+type Serve = (url: string, init?: RequestInit) => Promise<Response>;
+
+export type StoreOptions = {
+  readonly fabric: AuthFabric;
+  readonly servedSql?: (sql: SqlClient) => SqlClient;
+  readonly arriving?: (serve: Serve) => Serve;
+};
+
 export async function startStore(
   session: Session,
-  opts: { readonly fabric: AuthFabric }
+  opts: StoreOptions
 ): Promise<AuthStore> {
   const { ports } = session;
   const seed = Math.floor(ports.rng.fork('sql').next() * 0xffffffff) || 1;
@@ -99,9 +107,10 @@ export async function startStore(
   const inbox = createEmailInboxEmulator({ accepts: exampleAppServes });
   const mail = { available: true };
   const host: AppHost = { app: null, egress: null, mailless: null };
-  const route: AppRoute = { host, sql, ports, mail };
-  const toApp = async (url: string, init?: RequestInit): Promise<Response> =>
-    await serveApp(route, url, init);
+  const served = opts.servedSql?.(sql) ?? sql;
+  const route: AppRoute = { host, sql: served, ports, mail };
+  const serve: Serve = async (url, init) => await serveApp(route, url, init);
+  const toApp = opts.arriving?.(serve) ?? serve;
   const idps = await startIdpNodes({
     ports,
     egress: {
@@ -116,7 +125,11 @@ export async function startStore(
   };
   const egress = egressVia(idps);
   host.egress = egress;
-  host.app = await buildExampleApp(sql, ports, egress, inbox.delivery);
+  const restart = async (): Promise<void> => {
+    host.mailless = null;
+    host.app = await buildExampleApp(served, ports, egress, inbox.delivery);
+  };
+  await restart();
   return {
     fabric: opts.fabric,
     sql,
@@ -136,5 +149,6 @@ export async function startStore(
         init
       ),
     wire,
+    restart,
   };
 }

@@ -13,11 +13,19 @@ import {
   multiplayerVotes,
 } from './multiplayer-roster';
 
+const RESIGNATION = 'resignation';
+
+function wonWithout(game: MultiplayerGame, actorId: string): 'white' | 'black' {
+  return game.white_id === actorId ? 'black' : 'white';
+}
+
 export function resignGame(
   game: MultiplayerGame,
   actorId: string,
   started = bothHaveMoved(game)
 ): MultiplayerGame {
+  const winner = wonWithout(game, actorId);
+  if (game.reason === RESIGNATION && game.outcome === winner) return game;
   requireUnfinished(game);
   if (matchActions(game, started).leave !== 'resign')
     throw new MutationError(
@@ -26,11 +34,7 @@ export function resignGame(
     );
   if (multiplayerSides(game).length > 2)
     return endMultiplayerGame(game, 'draw', 'participant withdrew');
-  return endMultiplayerGame(
-    game,
-    game.white_id === actorId ? 'black' : 'white',
-    'resignation'
-  );
+  return endMultiplayerGame(game, winner, RESIGNATION);
 }
 
 export function withdrawFromGame(
@@ -44,7 +48,7 @@ export function withdrawFromGame(
   if (!started) return endMultiplayerGame(game, 'aborted', 'account deletion');
   return endMultiplayerGame(
     game,
-    game.white_id === actorId ? 'black' : 'white',
+    wonWithout(game, actorId),
     'account deletion'
   );
 }

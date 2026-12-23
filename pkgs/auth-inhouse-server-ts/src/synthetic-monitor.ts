@@ -4,6 +4,7 @@ import { isTrustedCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/trusted-origi
 import type { Context } from 'hono';
 import { readBearer, readStringField, repo } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';
+import { whileHoldingUser } from './held-user';
 import {
   createMonitorContinuation,
   readMonitorContinuation,
@@ -108,10 +109,11 @@ export async function handleSyntheticMonitorCode(
   if (oauthState === null) {
     return c.json({ error: 'state_missing' }, 500);
   }
-  const code = await r.attachExchangeCode({
-    stateId: oauthState.id,
-    userId,
-  });
+  const code = await whileHoldingUser(ctx.deps, userId, (users) =>
+    users.attachExchangeCode({ stateId: oauthState.id, userId })
+  );
+  if (code === null)
+    return c.json({ error: 'invalid_monitor_continuation' }, 400);
   const redirect = new URL(callbackUrl);
   redirect.searchParams.set(AUTH_CALLBACK_PARAM.code, code);
   return c.json(

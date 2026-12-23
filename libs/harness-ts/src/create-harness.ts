@@ -25,6 +25,8 @@ import type { HarnessBrowser } from './browser';
 import { seedCompanionAudio } from './companion-fixture';
 import type { HarnessComposition, HarnessRoomNode } from './composition';
 import { createHarnessHandle } from './create-harness-handle';
+import type { HarnessDeviceDataDelays } from './device-data-delay';
+import { createHarnessDeviceDataDelays } from './device-data-delay';
 import { type HarnessEmulator, harnessEmulators } from './emulators';
 import { harnessAuthProvider } from './harness-auth-provider';
 import { buildServerEnv } from './harness-server-env';
@@ -109,6 +111,7 @@ export type Harness = {
   setClientForeground(id: string, foreground: boolean): void;
   readonly appBuilds: HarnessAppBuilds;
   setAccountReadyDelay(id: string, delayMs: number): void;
+  setDeviceDataDelay(id: string, delayMs: number): void;
   hostSyntheticUser(id: string): void;
   damageDeviceData(id: string): void;
   unansweredServerRequests(): readonly string[];
@@ -146,6 +149,7 @@ export type HarnessKernel = {
   readonly accountReadyDelays: HarnessAccountReadyDelays;
   readonly syntheticUserDevices: HarnessSyntheticUserDevices;
   readonly unusableDeviceData: Set<string>;
+  readonly deviceDataDelays: HarnessDeviceDataDelays;
   readonly serverEgress: HarnessServerEgress;
   readonly disposed: { value: boolean };
 };
@@ -239,12 +243,13 @@ function sharedServerServices(
   });
 }
 
-function createHarnessDeviceState() {
+function createHarnessDeviceState(timers: Timers) {
   return {
     appBuilds: createHarnessAppBuilds(),
     accountReadyDelays: createHarnessAccountReadyDelays(),
     syntheticUserDevices: createHarnessSyntheticUserDevices(),
     unusableDeviceData: new Set<string>(),
+    deviceDataDelays: createHarnessDeviceDataDelays(timers),
   };
 }
 
@@ -437,7 +442,7 @@ async function bootHarnessKernel(
     servers,
     loadBalancer,
     primaryEnv: await servers.ensureEnv(HARNESS_PRIMARY_SERVER_ID),
-    ...createHarnessDeviceState(),
+    ...createHarnessDeviceState(timers),
     serverEgress,
     disposed,
   };

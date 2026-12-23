@@ -26,7 +26,11 @@ export type Prediction =
       readonly kind: 'link_required';
       readonly targetUserIds: readonly string[];
     }
-  | { readonly kind: 'error'; readonly code: AuthErrorCode };
+  | {
+      readonly kind: 'error';
+      readonly code: AuthErrorCode;
+      readonly provesAccount?: true;
+    };
 
 export type ModelEmailLink = {
   readonly email: string;
@@ -128,6 +132,10 @@ export function predictLink(
   return { kind: 'linked', userIds: [userId] };
 }
 
+function provenInVain(code: AuthErrorCode): Prediction {
+  return { kind: 'error', code, provesAccount: true };
+}
+
 export function predictConfirm(
   model: AuthModel,
   token: string,
@@ -147,10 +155,10 @@ export function predictConfirm(
   if (owner !== undefined) {
     return owner.userId === known.userId
       ? { kind: 'existing', userId: known.userId }
-      : { kind: 'error', code: AUTH_ERROR.identityAlreadyLinked };
+      : provenInVain(AUTH_ERROR.identityAlreadyLinked);
   }
   if (hasProvider(model, known.userId, parked.provider)) {
-    return { kind: 'error', code: AUTH_ERROR.providerAlreadyLinked };
+    return provenInVain(AUTH_ERROR.providerAlreadyLinked);
   }
   return { kind: 'linked', userIds: [known.userId] };
 }

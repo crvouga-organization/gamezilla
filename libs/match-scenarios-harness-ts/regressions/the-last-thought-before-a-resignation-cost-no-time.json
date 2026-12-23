@@ -1,0 +1,59 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "the-last-thought-before-a-resignation-cost-no-time",
+  "summary": "A live matched game ended by a resignation while somebody was thinking. The time of this last thought was never taken from their clock.",
+  "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "ba483281f54a04f6",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "0", 0]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "1", 0]
+        },
+        {
+          "action": "timePasses",
+          "args": [20000]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["bob-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

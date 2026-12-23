@@ -8,8 +8,7 @@ function unrecordedLiveResult(
   return shown !== null &&
     shown.outcome !== 'ongoing' &&
     stored?.id === shown.id &&
-    stored.outcome === 'ongoing' &&
-    stored.turn === ''
+    stored.outcome === 'ongoing'
     ? shown.id
     : null;
 }

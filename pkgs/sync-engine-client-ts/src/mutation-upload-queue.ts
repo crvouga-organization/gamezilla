@@ -8,7 +8,7 @@ import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { events } from '@pkgs/observability-root-shared-ts/events';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { MAX_MUTATIONS_BATCH } from '@pkgs/sync-engine-shared-ts/bounds';
 import { mutationOriginLink } from '@pkgs/sync-engine-shared-ts/mutation-observability';
@@ -27,6 +27,7 @@ import {
   buildUploadAckStatements,
   runPipelinedAckStatements,
 } from './optimistic-own-rows';
+import { readPushPositions, topicsWithSkippedPushes } from './scope-progress';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
@@ -69,8 +70,12 @@ export type MutationUploadQueueOptions = {
     requiresRepair: boolean
   ) => void;
   readonly onAckFence?:
-    | ((mutationIds: readonly string[]) => Promise<void>)
+    | ((
+        mutationIds: readonly string[],
+        change: { readonly id: string; readonly at: string }
+      ) => Promise<readonly Sql<unknown>[] | undefined>)
     | undefined;
+  readonly onPushesSkipped?: ((topics: readonly string[]) => void) | undefined;
   readonly onRejected?: (() => Promise<void>) | undefined;
   readonly requiresOnline?: ((name: string) => Promise<boolean>) | undefined;
   readonly retainsLocalRows?:
@@ -156,18 +161,28 @@ async function applyUploadResult(
 
   const nowIso = new Date(now()).toISOString();
   const clearIds = await resolveClearOptimisticIds(options, pending, result);
-  if (result.verdicts.some((v) => v.status !== 'rejected')) {
-    await options.onAckFence?.(pending.map((mutation) => mutation.id));
-  }
+  const fence = result.verdicts.some((v) => v.status !== 'rejected')
+    ? await options.onAckFence?.(
+        pending.map((mutation) => mutation.id),
+        { id: pending.at(-1)?.id ?? nowIso, at: nowIso }
+      )
+    : undefined;
   const statements = buildUploadAckStatements({
     clientId: options.clientId(),
     clearIds,
     result,
     nowIso,
   });
-  await options.db.transaction((tx) =>
-    runPipelinedAckStatements(tx, statements)
-  );
+  const reached = result.topicPushSeqs ?? {};
+  const before = await options.db.transaction(async (tx) => {
+    const [positions] = await Promise.all([
+      readPushPositions(tx, Object.keys(reached)),
+      runPipelinedAckStatements(tx, [...(fence ?? []), ...statements]),
+    ]);
+    return positions;
+  });
+  const skipped = topicsWithSkippedPushes(before, reached);
+  if (skipped.length > 0) options.onPushesSkipped?.(skipped);
   options.onCommitted?.(
     result.verdicts.map((verdict) => verdict.mutationId),
     result.verdicts.some((verdict) => verdict.status === 'rejected')

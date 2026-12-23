@@ -55,5 +55,5 @@ test('a live result the durable game lacks is settled now, not at the next sweep
       { ...liveGame('ongoing'), turn: 'bob' },
       now
     )
-  ).toBeNull();
+  ).toBe('live-match');
 });

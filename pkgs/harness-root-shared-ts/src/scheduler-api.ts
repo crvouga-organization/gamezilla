@@ -1,5 +1,6 @@
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { VirtualClock } from './clock';
+import type { Decisions } from './decisions';
 import type { Scheduler as VirtualScheduler } from './scheduler';
 import { createScheduler as createVirtualSchedulerInner } from './scheduler';
 import type { TraceRecorder } from './trace';
@@ -19,6 +20,7 @@ export type Scheduler = {
 export type CreateVirtualSchedulerOpts = {
   readonly clock: VirtualClock;
   readonly choiceRng?: SeededRng;
+  readonly decisions?: Decisions;
   readonly trace?: TraceRecorder;
 };
 
@@ -27,6 +29,7 @@ export function createVirtualScheduler(
 ): Scheduler {
   const underlying = createVirtualSchedulerInner(opts.clock, {
     ...(opts.choiceRng !== undefined ? { choiceRng: opts.choiceRng } : {}),
+    ...(opts.decisions !== undefined ? { decisions: opts.decisions } : {}),
     ...(opts.trace !== undefined ? { trace: opts.trace } : {}),
   });
   const cancelled = new WeakSet<object>();

@@ -135,7 +135,7 @@ test('a search needs no more than five round trips and skips reading back the ne
   expect(found.waveOf('FROM matchmaking_waiting')).toBeUndefined();
 });
 
-test('searching again publishes the cleared rematch offer at the same move number', async () => {
+test('searching again publishes the cleared rematch offer as a later state of the finished game', async () => {
   const { publications } = await findInWaves(true);
   expect(Object.keys(publications[0]).sort()).toEqual(
     [...MULTIPLAYER_GAME_COLUMNS].sort()
@@ -143,7 +143,7 @@ test('searching again publishes the cleared rematch offer at the same move numbe
   expect(publications).toMatchObject([
     {
       id: 'drawn',
-      revision: 2,
+      revision: 3,
       outcome: 'draw',
       rematch_offer_by: '',
       rematch_votes: null,

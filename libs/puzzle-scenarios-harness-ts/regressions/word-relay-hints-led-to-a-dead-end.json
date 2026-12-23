@@ -1,0 +1,42 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "word-relay-hints-led-to-a-dead-end",
+  "summary": "In a three-rack word relay the hints played the best word of each rack without looking ahead, so the target was out of reach on the last rack and no further hint was given.",
+  "invariant": "puzzle.hints-lead-to-the-solution",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "82022745055e2059",
+    "scenario": {
+      "target": "games/word-tiles/puzzle",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "puzzle": 8,
+        "shape": []
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "followHints",
+          "args": []
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
