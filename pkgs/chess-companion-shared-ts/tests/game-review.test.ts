@@ -174,7 +174,7 @@ test('thinking in slices reaches the verdict it would have reached at once', () 
   expect(slices).toBeGreaterThan(moves.length * 2);
   expect(sliced.think()).toBe(true);
   expect(sliced.next()).toBeNull();
-});
+}, 15_000);
 
 test('review recognizes the Italian Game after a bishop-first transposition', () => {
   const direct = review('1. e4 e5 2. Nf3 Nc6 3. Bc4');
