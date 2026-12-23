@@ -10,8 +10,8 @@ test('Infra applies alerting before production and Health detects drift under th
     "infra['infra-repository-policy']"
   );
   const drift = present(
-    workflowJobs('health.yml')['health-repository-policy'],
-    "jobs('health.yml')['health-repository-policy']"
+    workflowJobs('infra.yml')['infra-drift'],
+    "jobs('infra.yml')['infra-drift']"
   );
   expect(
     present(infra['infra-production'], "infra['infra-production']").needs
@@ -34,8 +34,8 @@ test('Infra applies alerting before production and Health detects drift under th
 
 test('Health detects drift in every stack CI applies without a global stack going unchecked', () => {
   const drift = present(
-    workflowJobs('health.yml')['health-repository-policy'],
-    "jobs('health.yml')['health-repository-policy']"
+    workflowJobs('infra.yml')['infra-drift'],
+    "jobs('infra.yml')['infra-drift']"
   );
   const infra = workflowJobs('infra.yml');
   const appliesFleet = Object.values(infra).some((job) =>

@@ -39,10 +39,6 @@ type Workflow = {
 };
 
 const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
-  'typecheck-cache.yml': {
-    name: 'Warm TypeScript cache',
-    jobs: 'typecheck-cache',
-  },
   'verify-nightly.yml': { name: 'Verify Nightly', jobs: 'verify-nightly' },
   'verify-full.yml': { name: 'Verify Full', jobs: 'verify' },
   'ci-failure-issues.yml': {
@@ -54,7 +50,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'deploy.yml': { name: 'Release', jobs: 'deploy' },
   'infra.yml': { name: 'Infra', jobs: 'infra' },
   'health.yml': { name: 'Health', jobs: 'health' },
-  'slo-watch.yml': { name: 'SLO Watch', jobs: 'slo-watch' },
+  'monitors.yml': { name: 'Monitors', jobs: 'monitors' },
   'mobile.yml': { name: 'Mobile', jobs: 'mobile' },
   'numberlink-android.yml': {
     name: 'Numberlink Android',
@@ -64,17 +60,8 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Production diagnostics',
     jobs: 'production-diagnostics',
   },
-  'security-alerts.yml': {
-    name: 'Security Alerts',
-    jobs: 'security-alerts',
-  },
-  'planetscale-insights.yml': {
-    name: 'PlanetScale Insights',
-    jobs: 'planetscale-insights',
-  },
   'populate.yml': { name: 'Populate', jobs: 'populate' },
   'prod-sql.yml': { name: 'Prod SQL', jobs: 'prod-sql' },
-  'ci-watchdog.yml': { name: 'CI Watchdog', jobs: 'ci-watchdog' },
   'competitive-intelligence.yml': {
     name: 'Competitive Intelligence',
     jobs: 'competitive-intelligence',
@@ -86,10 +73,6 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'exploratory-testing.yml': {
     name: 'Exploratory Testing',
     jobs: 'exploratory-testing',
-  },
-  'exploratory-testing-health.yml': {
-    name: 'Exploratory Testing Health',
-    jobs: 'exploratory-testing-health',
   },
   'pr-checks.yml': { name: 'PR Checks', jobs: 'pr-checks' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
@@ -118,6 +101,7 @@ const DESCRIBED_JOBS: Record<string, Record<string, string>> = {
     'infra-repository-policy': 'Repository policy and alerting',
     'infra-fleet': 'Shared services',
     'infra-production': 'Production foundation and edge',
+    'infra-drift': 'Detect infrastructure drift',
     'infra-restore-drill': 'Restore drill',
     'retire-ci-bucket': 'Retire unused CI artifact bucket',
   },

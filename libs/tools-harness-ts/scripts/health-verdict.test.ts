@@ -61,10 +61,10 @@ if [ "$2" = list ]; then echo '[{"number":42,"title":"Health is failing on main"
   }
 }
 
-test('only complete production Health can clear an existing incident', () => {
+test('only complete production Health can emit a passing verdict', () => {
   expect(report('full', green)).toEqual({
     status: 0,
-    calls: 'issue list\nissue close\n',
+    calls: '',
     output: 'passed=true\n',
   });
   for (const [scope, results] of [
@@ -79,26 +79,25 @@ test('only complete production Health can clear an existing incident', () => {
   }
 });
 
-test('incomplete evidence never clears an incident or emits success', () => {
+test('incomplete evidence never emits success', () => {
   for (const results of [
     {},
     ...needs.map((job) => ({ ...green, [job]: { result: 'skipped' } })),
   ]) {
     const result = report('full', results);
     expect(result.status).not.toBe(0);
-    expect(result.calls).not.toContain('issue close');
     expect(result.output).not.toContain('passed=true');
   }
   expect(report('', green).status).not.toBe(0);
 });
 
-test('failures still reach the existing incident on limited runs', () => {
+test('failures still emit passed=false on limited runs', () => {
   for (const scope of ['diagnostic', 'deferred', 'full']) {
     expect(
       report(scope, { ...green, 'health-objectives': { result: 'failure' } })
     ).toEqual({
       status: 0,
-      calls: 'issue list\nissue edit\n',
+      calls: '',
       output: 'passed=false\n',
     });
   }

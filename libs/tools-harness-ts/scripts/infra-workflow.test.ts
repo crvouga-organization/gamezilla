@@ -129,7 +129,7 @@ test('production applies its foundation, then its edge', () => {
   expect(order).toEqual(['apply:foundation', 'apply:edge']);
 });
 
-test('only the Infra and Health workflows run OpenTofu', () => {
+test('only the Infra workflow runs OpenTofu', () => {
   for (const file of readdirSync(WORKFLOWS).filter((entry) =>
     /\.ya?ml$/.test(entry)
   )) {
@@ -137,7 +137,7 @@ test('only the Infra and Health workflows run OpenTofu', () => {
     const runsTofu = Object.values(workflow.jobs).some((job) =>
       job.steps.some((step) => TOFU_TASK.test(step.run ?? ''))
     );
-    expect(runsTofu, file).toBe(file === 'infra.yml' || file === 'health.yml');
+    expect(runsTofu, file).toBe(file === 'infra.yml');
   }
 });
 

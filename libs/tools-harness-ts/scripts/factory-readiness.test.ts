@@ -205,6 +205,8 @@ test.each(['merge', 'production'])(
   }
 );
 
+const RECOVERY = ['release-recover', 'deploy-rollback'];
+
 test('all automatic writers run the same admission check before checkout, with recovery independent', () => {
   const gate = command('deploy', 'release-build', 'check-runs?');
   for (const [file, jobs] of [
@@ -232,10 +234,9 @@ test('all automatic writers run the same admission check before checkout, with r
     ],
   ] as const) {
     const workflow = readYamlFixture(
-      join(import.meta.dirname, '../../../.github/workflows', file + '.yml')
+      join(ROOT, '.github/workflows', `${file}.yml`)
     );
-    const exceptions =
-      file === 'deploy' ? ['release-recover', 'deploy-rollback'] : [];
+    const exceptions = file === 'deploy' ? RECOVERY : ['infra-drift'];
     expect(Object.keys(workflow['jobs'] ?? {}).sort()).toEqual(
       [...jobs, ...exceptions].sort()
     );

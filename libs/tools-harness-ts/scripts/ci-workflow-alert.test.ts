@@ -93,11 +93,11 @@ const ROOT = join(import.meta.dirname, '../../..');
 
 // regression: release-red-for-days-unnoticed
 test.each([
-  ['health.yml', 'health-verdict', 'health'],
-  ['verify-nightly.yml', 'verify-nightly-end', 'verify-nightly'],
+  ['health.yml', 'health-verdict', 'health', false],
+  ['verify-nightly.yml', 'verify-nightly-end', 'verify-nightly', true],
 ])(
-  '%s files its failure issue and records its result in Grafana after every job',
-  (file, jobName, metricName) => {
+  '%s summarizes its verdict and records its result in Grafana after every job',
+  (file, jobName, metricName, writesIssues) => {
     const { jobs } = workflow(file);
     const job = jobs[jobName];
     expect(job).toBeDefined();
@@ -107,7 +107,9 @@ test.each([
         .filter((name) => name !== jobName && !OUTSIDE_VERDICT.has(name))
         .sort()
     );
-    expect(job?.permissions?.['issues']).toBe('write');
+    expect(job?.permissions?.['issues']).toBe(
+      writesIssues ? 'write' : undefined
+    );
     expect(runs(job)).toMatch(
       /ci-workflow-alert\.ts|verify-nightly-verdict\.ts/
     );

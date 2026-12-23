@@ -6,7 +6,6 @@ import {
   failedChecks,
   syncCheckIssues,
 } from './ci-check-issues';
-import { failureIssueTitle, fileFailureIssue } from './ci-failure-issue';
 import type { Verdict } from './verify-verdict';
 
 function printLine(text: string): void {
@@ -125,13 +124,11 @@ type RunContext = {
   readonly sha: string;
   readonly owner: string;
   readonly verdictPath: string | undefined;
-  readonly reportMarker: string | undefined;
 };
 
 function runContext(env: NodeJS.ProcessEnv): RunContext {
   const repository = env['GITHUB_REPOSITORY'] ?? '';
   const runId = env['GITHUB_RUN_ID']?.trim() ?? '';
-  const attempt = env['GITHUB_RUN_ATTEMPT']?.trim() || '1';
   return {
     workflow: env['CI_WORKFLOW']?.trim() || 'CI',
     repository,
@@ -139,10 +136,6 @@ function runContext(env: NodeJS.ProcessEnv): RunContext {
     sha: env['GITHUB_SHA'] ?? '',
     owner: env['CI_TRIAGE_OWNER'] ?? '',
     verdictPath: env['CI_VERDICT_PATH'],
-    reportMarker:
-      runId === ''
-        ? undefined
-        : `<!-- ci-failure-report:${runId}:${attempt} -->`,
   };
 }
 
@@ -174,25 +167,6 @@ function reportJobs(
   );
 }
 
-function fileWorkflowIssue(
-  context: RunContext,
-  markdown: string,
-  red: readonly JobVerdict[]
-): void {
-  const action = fileFailureIssue({
-    repository: context.repository,
-    title: failureIssueTitle(context.workflow),
-    markdown,
-    red: red.length > 0,
-    owner: context.owner,
-    runUrl: context.url,
-    ...(context.reportMarker === undefined
-      ? {}
-      : { reportMarker: context.reportMarker }),
-  });
-  printLine(`${context.workflow}: issue ${action.kind}`);
-}
-
 function fileCheckIssues(context: RunContext, verdict: Verdict | null): void {
   if (verdict === null) {
     if (context.verdictPath)
@@ -212,14 +186,7 @@ function fileCheckIssues(context: RunContext, verdict: Verdict | null): void {
   );
 }
 
-const healthJobs = [
-  'health-repository-policy',
-  'health-cleanup',
-  'health-idle',
-  'health-reconcile',
-  'health-prd',
-  'health-objectives',
-];
+const healthJobs = ['health-idle', 'health-prd', 'health-objectives'];
 
 function completeHealth(
   scope: string | undefined,
@@ -265,10 +232,8 @@ function main(env: NodeJS.ProcessEnv): number {
   });
   writeStepOutputs(env, markdown, red);
   reportJobs(context.workflow, verdicts, red);
-  if (env['GITHUB_REF'] === 'refs/heads/main') {
-    fileWorkflowIssue(context, markdown, red);
+  if (env['GITHUB_REF'] === 'refs/heads/main' && verdict !== null)
     fileCheckIssues(context, verdict);
-  }
   return 0;
 }
 
