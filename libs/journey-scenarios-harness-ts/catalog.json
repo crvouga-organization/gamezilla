@@ -666,6 +666,12 @@
       "replays": "242d7a0799279288",
       "minimumSteps": 22
     },
+    "host-other-device-never-in-space-still-host-offline": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "c1ba5c5ae62faf8e",
+      "minimumSteps": 15
+    },
     "host-signed-out-leaves-guests-told-host-offline": {
       "target": "journeys/app",
       "invariant": "app.recovers-from-outages",
@@ -683,6 +689,12 @@
       "invariant": "friends.both-sides-agree",
       "replays": "a6d44c1e063e5465",
       "minimumSteps": 3
+    },
+    "remove-button-stays-mounted-when-roster-updates": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "faa507e7e4f2b0f7",
+      "minimumSteps": 25
     },
     "sign-in-methods-room-holds-size": {
       "target": "journeys/people",
