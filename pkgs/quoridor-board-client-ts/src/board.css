@@ -194,6 +194,14 @@
       grid-area: 2 / 2;
     }
     @container quoridor-room (width < 28rem) {
+      &:has(> [data-quoridor-coordinates])
+        > :is(
+          [data-quoridor-tools],
+          [data-quoridor-coordinates],
+          [data-quoridor-confirmation]
+        ) {
+        padding-inline: 0;
+      }
       &:has(> [data-quoridor-tools] > button:only-child) {
         --board-height: calc(100cqb - 2 * var(--row-room));
         & > [data-quoridor-routes] {
