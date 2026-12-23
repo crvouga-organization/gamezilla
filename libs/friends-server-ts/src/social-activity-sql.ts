@@ -121,19 +121,19 @@ export function coreSocialActivitySql(
 export function userMatchesSql(userId: string): Sql<unknown> {
   return sql`
     WITH user_matches AS (
-      SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
       WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
       WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
       WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id, created_at
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id, created_at
       FROM chess_multiplayer_games
       WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
     )

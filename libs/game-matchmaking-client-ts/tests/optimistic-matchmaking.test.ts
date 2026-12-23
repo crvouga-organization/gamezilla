@@ -9,8 +9,10 @@ import {
 } from '@libs/game-matchmaking-client-ts/optimistic-matchmaking';
 import { useUnmatchedSearch } from '@libs/game-matchmaking-client-ts/use-multiplayer-data';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   createTurnGames,
+  type DealtHandsRules,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -83,6 +85,68 @@ const FIXTURE_RULES: GameRules = {
     return null;
   },
 };
+
+const PRIVATE_HANDS: DealtHandsRules = {
+  deal: () => '',
+  hand: () => '',
+  resolve: (_fen, action) => ({ action, hidden: '' }),
+  proposals: () => ['step', 'win'],
+};
+
+function wonByAliceAndCarol(capability: Pick<GameRules, 'hands'>) {
+  const rules: GameRules = {
+    ...FIXTURE_RULES,
+    ...capability,
+    sides: ['white', 'black', 'red', 'blue'],
+    play: (...turn) => {
+      const step = FIXTURE_RULES.play(...turn);
+      return step?.winner ? { ...step, winner: ['white', 'red'] } : step;
+    },
+  };
+  return createTurnGames([{ rules, capabilities: {} }]);
+}
+
+test('a move that wins for several people is shown at once and its result is left to the server', () => {
+  const before = makeGame({ red_id: 'carol', blue_id: 'dan' });
+  const predicted = computeOptimisticMove(
+    before,
+    { actorId: 'alice', uci: 'win', nowMs: 2_000 },
+    wonByAliceAndCarol({})
+  );
+  const after = { fen: 'turn:black:win', revision: 1, turn: '' };
+  expect(predicted).toMatchObject({
+    ...after,
+    outcome: 'ongoing',
+    reason: null,
+  });
+  const patch = {
+    kind: 'move' as const,
+    token: 1,
+    gameId: before.id,
+    baseRevision: before.revision,
+    next: present(predicted, 'the predicted game'),
+  };
+  expect(applyOptimisticGame(before, patch)).toEqual(patch.next);
+  const decided = {
+    ...before,
+    ...after,
+    outcome: 'draw' as const,
+    winners: 'white,red',
+  };
+  expect(isOptimisticGameSettled(decided, patch)).toBe(true);
+  expect(applyOptimisticGame(decided, patch)).toEqual(decided);
+});
+
+test('a game with private hands waits for the server, also for the move that wins for several people', () => {
+  const before = makeGame({ red_id: 'carol', blue_id: 'dan' });
+  expect(
+    computeOptimisticMove(
+      before,
+      { actorId: 'alice', uci: 'win', nowMs: 2_000 },
+      wonByAliceAndCarol({ hands: PRIVATE_HANDS })
+    )
+  ).toBeNull();
+});
 
 test('a late waiting update cannot replace a result, but a new search can', () => {
   const waiting = {

@@ -254,13 +254,15 @@ function runPolicy(workflow: Workflow, id: string) {
   return { group: group(job), cancel: !keepsActiveRun(job) };
 }
 export async function readReleasePolicy(): Promise<ReleasePolicy> {
-  const [deploy, check, scopeCheck, required, guarded] = await Promise.all([
-    workflow('deploy.yml'),
-    workflow('verify-pr.yml'),
-    workflow('factory-scope.yml'),
-    requiredChecks(),
-    mainTakesOnlyCheckedChanges(),
-  ]);
+  const [deploy, check, scopeCheck, verdict, required, guarded] =
+    await Promise.all([
+      workflow('deploy.yml'),
+      workflow('verify-pr.yml'),
+      workflow('factory-scope.yml'),
+      workflow('pr-checks.yml'),
+      requiredChecks(),
+      mainTakesOnlyCheckedChanges(),
+    ]);
   return {
     requiredChecks: required,
     proposal: { group: group(check), cancel: !keepsActiveRun(check) },
@@ -268,7 +270,7 @@ export async function readReleasePolicy(): Promise<ReleasePolicy> {
     promotion: runPolicy(deploy, 'release-promote'),
     shipNeedsPassingCheck:
       shipsOnlyMain(deploy) &&
-      releaseCheckIsRequired([check, scopeCheck], required) &&
+      releaseCheckIsRequired([check, scopeCheck, verdict], required) &&
       Object.values(check.jobs).some((job) => job.name === 'verify:end') &&
       guarded,
     newerProposalReplacesCheck: proposalReplacesCheck(check),

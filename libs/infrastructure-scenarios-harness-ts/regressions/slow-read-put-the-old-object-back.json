@@ -1,0 +1,46 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "slow-read-put-the-old-object-back",
+  "summary": "A read that began before a write filled the cache with the old answer after the write was acknowledged.",
+  "invariant": "objects.a-cache-shows-its-own-writes",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "304b82fba6e8c31d",
+    "scenario": {
+      "target": "infrastructure/objects",
+      "fidelity": "in-process",
+      "seed": 1119898930,
+      "input": {
+        "lifetimeMs": 2000
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "changeWhileReading",
+          "args": [1, 0, 2]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 4,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

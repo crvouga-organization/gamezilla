@@ -10,7 +10,9 @@ import {
   resumeMonitors,
 } from './checkpoint';
 import { initializeSession } from './create-runtime';
+import type { DecisionPlan } from './decisions';
 import type { CatalogAction, Read } from './effect';
+import { recordRunEvidence } from './evidence';
 import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
@@ -25,12 +27,14 @@ type ArgsOption<Args> = [Args] extends [void]
 export type RunOptions<_S, Args = void> = {
   readonly seed: number | bigint | string;
   readonly runtime?: RuntimeOption;
+  readonly decisions?: DecisionPlan;
 } & ArgsOption<Args>;
 
 export type OpenRunRequest = {
   readonly seed: number | bigint | string;
   readonly runtime: RuntimeOption | undefined;
   readonly args: unknown;
+  readonly decisions?: DecisionPlan | undefined;
 };
 
 const ELAPSE_ACTION = 'elapse';
@@ -262,6 +266,7 @@ function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
     [Symbol.asyncDispose]: () =>
       disposeRun(internal.monitors, internal.surface, internal.session),
   };
+  recordRunEvidence(s, internal);
   return { run: s, internal };
 }
 
@@ -270,7 +275,7 @@ export async function openRun<S>(
   request: OpenRunRequest
 ): Promise<RunHandle<S>> {
   const resolved = await resolveRuntime(system, request.runtime);
-  const session = await resolved.runtime.open(request.seed);
+  const session = await resolved.runtime.open(request.seed, request.decisions);
   return initializeSession(session, async () => {
     const systemArgs = mergeArgs(system.args, request.args);
     const surface: S = await system.create(session, systemArgs);
@@ -300,6 +305,7 @@ export async function run<S, Args = void>(
     seed: opts.seed,
     runtime: opts.runtime,
     args: 'args' in opts ? opts.args : undefined,
+    decisions: opts.decisions,
   });
   return handle.run;
 }

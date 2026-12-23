@@ -1,6 +1,8 @@
 import { opponentSearchId } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
-import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import type {
   ActiveSearchSession,

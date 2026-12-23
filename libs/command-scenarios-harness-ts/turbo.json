@@ -1,0 +1,27 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/app-root-server-ts#src",
+        "@libs/infrastructure-scenarios-harness-ts#src",
+        "@libs/moderation-shared-ts#src",
+        "@libs/permissions-shared-ts#src",
+        "@libs/runtime-server-ts#src",
+        "@libs/runtime-shared-ts#src",
+        "@libs/spaces-harness-ts#src",
+        "@libs/storage-scenarios-harness-ts#src",
+        "@libs/sub-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/secret-store-shared-ts#src",
+        "@pkgs/sql-client-postgres-server-ts#src",
+        "@pkgs/sql-client-postgres-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sql-root-shared-ts#src"
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "turn-after-coming-back-was-taken-for-an-earlier-one",
+  "summary": "A player on a slow connection turned, left the page for a moment, came back and turned again before the first turn had been confirmed. Their device gave the new turn the number of the first one. The server took it for the turn it already had and dropped it without a word, so the rider never made the second turn.",
+  "invariant": "online.steering-counts-in-order",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 12,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "84a168810db65731",
+    "scenario": {
+      "target": "games/light-cycles/online",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "options": [],
+        "seed": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "travel",
+          "args": [0, 5, 0]
+        },
+        {
+          "action": "wait",
+          "args": [600]
+        },
+        {
+          "action": "wait",
+          "args": [600]
+        },
+        {
+          "action": "wait",
+          "args": [600]
+        },
+        {
+          "action": "wait",
+          "args": [600]
+        },
+        {
+          "action": "wait",
+          "args": [600]
+        },
+        {
+          "action": "steer",
+          "args": [0, 0]
+        },
+        {
+          "action": "wait",
+          "args": [200]
+        },
+        {
+          "action": "comeBack",
+          "args": [0]
+        },
+        {
+          "action": "wait",
+          "args": [150]
+        },
+        {
+          "action": "steer",
+          "args": [0, 2]
+        },
+        {
+          "action": "wait",
+          "args": [400]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

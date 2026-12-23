@@ -77,6 +77,52 @@ test('the server withholds a blocker from search while preserving the unblock ro
   }
 });
 
+test('two people who block each other can each find the person they blocked', async () => {
+  const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
+  try {
+    await seedBlockedPair(db);
+    await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+      VALUES (${'bob-blocks-alice'}, ${'bob'}, ${'alice'}, ${STAMP}, ${STAMP})`);
+    const namesShownTo = async (person: string, other: string) => {
+      const context = queryCtxOver(db, {
+        actorId: person,
+        accountId: person,
+        deviceId: person,
+        isAnon: false,
+        now: () => new Date(STAMP),
+      });
+      const found = await searchProfiles.run(context, { query: other });
+      const opened = await profilesByIds.run(context, { ids: [other] });
+      return {
+        found: (found['profile'] ?? []).map((row) => row['username']),
+        opened: (opened['profile'] ?? []).map((row) => row['username']),
+      };
+    };
+    expect(await namesShownTo('alice', 'bob')).toEqual({
+      found: ['bob'],
+      opened: ['bob'],
+    });
+    expect(await namesShownTo('bob', 'alice')).toEqual({
+      found: ['alice'],
+      opened: ['alice'],
+    });
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at = ${STAMP} WHERE id = ${'alice-blocks-bob'}`
+    );
+    expect(await namesShownTo('alice', 'bob')).toEqual({
+      found: [],
+      opened: [''],
+    });
+    expect(await namesShownTo('bob', 'alice')).toEqual({
+      found: ['alice'],
+      opened: ['alice'],
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('non-discoverable profiles are hidden from strangers but visible to friends', async () => {
   const db = await openConformanceDb([...FRIENDS_TABLES, ...PROFILE_TABLES]);
   try {

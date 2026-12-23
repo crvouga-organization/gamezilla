@@ -1,6 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { CreateId, Random } from '@pkgs/uuid-shared-ts/create-id';
+import type { DecisionLog, DecisionPlan } from './decisions';
 import type {
   Deliver,
   EndpointId,
@@ -11,7 +12,7 @@ import type { Rng } from './rng';
 import type { Scheduler } from './scheduler-api';
 import type { TraceRecorder } from './trace';
 
-export type Capability = 'virtualTime' | 'partition' | 'trace';
+export type Capability = 'virtualTime' | 'partition' | 'trace' | 'decisions';
 
 export class CapabilityError extends Error {
   readonly capability: Capability;
@@ -48,6 +49,7 @@ export type Session<P extends Ports = Ports> = {
   readonly network: Network;
   readonly trace?: TraceRecorder;
   readonly caps: ReadonlySet<Capability>;
+  readonly decisions: () => DecisionLog;
   readonly fork: (name: string) => Session<P>;
   readonly dispose: () => Promise<void>;
   readonly waitForIdle: () => Promise<void>;
@@ -57,7 +59,10 @@ export type Session<P extends Ports = Ports> = {
 
 export type Runtime<P extends Ports = Ports> = {
   readonly caps: ReadonlySet<Capability>;
-  readonly open: (seed: number | bigint | string) => Promise<Session<P>>;
+  readonly open: (
+    seed: number | bigint | string,
+    decisions?: DecisionPlan
+  ) => Promise<Session<P>>;
   readonly with: <Q extends Record<string, unknown>>(
     extra: (s: Session<P>) => Q | Promise<Q>
   ) => Runtime<P & Q>;

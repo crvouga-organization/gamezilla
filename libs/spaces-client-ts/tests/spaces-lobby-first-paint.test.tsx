@@ -142,6 +142,35 @@ test('an app without games has no shelf standing empty', () => {
   expect(document.querySelector('[data-component="PlayShelf"]')).toBeNull();
 });
 
+test('lobby account prompt follows the screen while the hosted count and the space list stay the same', () => {
+  const finish = observeSolidDiagnostics();
+  const [canUseFriends, setCanUseFriends] = createSignal(false);
+  mount(0, [], () =>
+    canUseFriends() ? (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    ) : (
+      <LobbyAccountActionView
+        canUseFriends={false}
+        needsName={false}
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  screen.getByTestId('lobby-sign-in');
+
+  setCanUseFriends(true);
+  flush();
+  expect(screen.queryByTestId('lobby-sign-in')).toBeNull();
+  screen.getByTestId('lobby-complete-profile');
+  finish();
+});
+
 test('lobby account prompt mounts fresh when hosted count or space list changes instead of shifting in place', async () => {
   await preloadSpacesList();
   const space = present(LOBBY_SPACES[0], 'a space to list');

@@ -43,6 +43,8 @@ function writeIsolationFixture(source: string): void {
   writeFileSync(join(source, 'input.ts'), 'committed');
   gitIn(source, ['add', '.']);
   commitFixture(source, 'fixture');
+  mkdirSync(join(source, '.git/modules/unused'), { recursive: true });
+  writeFileSync(join(source, '.git/modules/unused/config'), 'private');
   writeFileSync(join(source, 'input.ts'), 'dirty input');
   writeFileSync(join(source, 'untracked.ts'), 'new input');
   mkdirSync(join(source, 'node_modules'), { recursive: true });
@@ -62,6 +64,7 @@ function expectIsolatedRun(root: string, head: string): void {
     'dirty input'
   );
   expect(readFileSync(join(root, 'untracked.ts'), 'utf8')).toBe('new input');
+  expect(existsSync(join(root, '.git/modules'))).toBe(false);
   expect(existsSync(join(root, '.cache/evidence.json'))).toBe(false);
   for (const path of ['.cache', '.turbo', 'dist']) mkdirSync(join(root, path));
   writeFileSync(join(root, '.cache/evidence.json'), root);

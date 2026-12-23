@@ -82,17 +82,12 @@ export class KvImplPostgres implements Kv {
     assertKvRecord(hotAssert(), value, 'kv postgres put');
     const iso = new Date(this.now()).toISOString();
     const payload = JSON.stringify(value);
-    const updated = await this.sqlClient.run(
-      sql<void>`
-        UPDATE kv
-        SET value = ${payload}, updated_at = ${iso}, deleted_at = NULL
-        WHERE key = ${key}`
-    );
-    if (updated.changes > 0) return;
     await this.sqlClient.run(
       sql<void>`
         INSERT INTO kv (id, key, value, created_at, updated_at, deleted_at)
-        VALUES (${key}, ${key}, ${payload}, ${iso}, ${iso}, ${null})`
+        VALUES (${key}, ${key}, ${payload}, ${iso}, ${iso}, ${null})
+        ON CONFLICT (id) DO UPDATE
+        SET value = excluded.value, updated_at = excluded.updated_at, deleted_at = NULL`
     );
   }
 

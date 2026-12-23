@@ -1,0 +1,306 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/live-games": {
+      "title": "Live games: two players and a watcher in one race",
+      "domain": "multiplayer",
+      "system": "live.games",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-shared-ts",
+        "libs/game-session-client-ts",
+        "libs/game-session-harness-ts",
+        "libs/spaces-shared-ts",
+        "pkgs/room-root-client-ts",
+        "pkgs/room-root-server-ts",
+        "pkgs/room-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Three devices run the production live game client against the production room over in-memory sockets that keep order and fall silent after a loss. Screens refresh in virtual time.",
+      "networks": ["ordinary"],
+      "actions": [
+        "asymmetricLink",
+        "connect",
+        "disconnect",
+        "down",
+        "forgeInput",
+        "partition",
+        "pauseNetwork",
+        "reloadDevice",
+        "restoreNetwork",
+        "resumeNetwork",
+        "serverCrash",
+        "serverKill",
+        "serverRestart",
+        "setFaults",
+        "steer"
+      ],
+      "faults": [
+        "asymmetricLink",
+        "disconnect",
+        "down",
+        "forgeInput",
+        "partition",
+        "pauseNetwork",
+        "reloadDevice",
+        "serverCrash",
+        "serverKill",
+        "setFaults"
+      ],
+      "invariants": [
+        "live-games.confirmed-race-is-kept",
+        "live-games.each-moment-is-sent-once",
+        "live-games.finished-stays-finished",
+        "live-games.input-takes-effect-once",
+        "live-games.nothing-ticks-after-closing",
+        "live-games.one-answer-per-question",
+        "live-games.one-loop-each",
+        "live-games.only-chosen-inputs-count",
+        "live-games.result-is-earned",
+        "live-games.room-keeps-its-log",
+        "live-games.room-rests-without-play",
+        "live-games.shown-race-never-runs-backwards",
+        "live-games.viewers-agree-after-recovery"
+      ]
+    }
+  },
+  "invariants": {
+    "live-games.confirmed-race-is-kept": {
+      "contract": "What the room has shown anybody stays part of the race: later moments continue it, for every viewer and after a restart of the room.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "every race the room sent to a device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the two moments that contradict each other",
+      "basis": "specs/games/game-sessions.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.each-moment-is-sent-once": {
+      "contract": "The room sends every moment of a race once.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every moment the room hands to its connections",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the part of the game and the number of the moment",
+      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.finished-stays-finished": {
+      "contract": "A finished race keeps its result and its last position. No returning device and no restart revives it.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "the race in the room after it ended",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the first result and the later one",
+      "basis": "specs/games/game-session-connection.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.input-takes-effect-once": {
+      "contract": "What a device sent for its player counts at most once, in the order it was sent, and never again after the room came back.",
+      "domain": "gameplay",
+      "guarantee": "transaction",
+      "scope": "every input in every race a device was shown",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the input that counted without being sent once more",
+      "basis": "specs/games/game-session-connection.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.nothing-ticks-after-closing": {
+      "contract": "Once the room and the devices have closed a live game, none of its timers, screen updates or alarms are left.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "everything the room and every device started for the game",
+      "timing": "closed",
+      "severity": "medium",
+      "evidence": "who still runs something and how much",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.one-answer-per-question": {
+      "contract": "A device gets a moment of its own only after asking for it, once for each question.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "every moment the room sends to one device alone",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device and the moment it did not ask for",
+      "basis": "libs/game-session-harness-ts/tests/concurrent-live-rooms.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.one-loop-each": {
+      "contract": "The room and every device run a live game in one loop each, however often a player drops and returns.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the timers and screen updates of the room and every device",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "who runs more than one loop and how many",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.only-chosen-inputs-count": {
+      "contract": "A side moves only by what its own player chose. Nobody else can steer it, and nothing sent for an earlier part of the game counts.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "every input in every race a device was shown",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the input nobody chose",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.result-is-earned": {
+      "contract": "A race ends at the finish line, or after somebody was away for 30 seconds: one player away loses it, both away call it off.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "the moment the race ends in the room",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the result and what was missing for it",
+      "basis": "specs/light-cycles/light-cycles-connection.feature",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "live-games.room-keeps-its-log": {
+      "contract": "The room of a live game is its event log: numbered without gaps, one outcome per command, and every unsent command also in durable storage.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the log, the command outcomes and the durable queues",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the broken law and the values that differ",
+      "basis": "pkgs/room-root-shared-ts/src/tiger-invariants.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.room-rests-without-play": {
+      "contract": "When a live game has ended or a player is away, nothing ticks in its room. The only alarm it may keep is the one that ends the wait for a missing player.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the timers and the alarm of the room",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "what still runs, the status of the game and who is away",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.shown-race-never-runs-backwards": {
+      "contract": "While a race runs on a screen, its progress never goes back, however late the news arrives.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "what each device shows between two pauses",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the viewer and the two distances",
+      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "live-games.viewers-agree-after-recovery": {
+      "contract": "Once every fault is lifted, both players and everybody watching see the race the room holds.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device and the room",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the viewers that differ and how",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": ["virtualTime", "partition"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "asymmetricLink",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device link, from the room",
+      "level": "ordinary",
+      "contract": "A socket can stall in one direction before the other notices."
+    },
+    {
+      "action": "disconnect",
+      "fault": "disconnect",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can close at any time."
+    },
+    {
+      "action": "down",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its network; its socket falls silent until a heartbeat misses."
+    },
+    {
+      "action": "forgeInput",
+      "fault": "stale-response",
+      "boundary": "room inbox",
+      "level": "harsh",
+      "contract": "An outdated or hostile device can send any input over its own socket."
+    },
+    {
+      "action": "partition",
+      "fault": "partition",
+      "boundary": "device to room",
+      "level": "harsh",
+      "contract": "A device and the room can stop reaching each other while the socket looks open."
+    },
+    {
+      "action": "pauseNetwork",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device socket",
+      "level": "ordinary",
+      "contract": "A socket can stay open while its packets stop arriving."
+    },
+    {
+      "action": "reloadDevice",
+      "fault": "process-restart",
+      "boundary": "device process",
+      "level": "ordinary",
+      "contract": "A player can reload the page in the middle of a race."
+    },
+    {
+      "action": "serverCrash",
+      "fault": "process-restart",
+      "boundary": "room process",
+      "level": "harsh",
+      "contract": "A room can be told to stop, and starts again from storage when it is needed."
+    },
+    {
+      "action": "serverKill",
+      "fault": "process-restart",
+      "boundary": "room process, between two storage writes",
+      "level": "extreme",
+      "contract": "A room can be evicted without warning, and starts again from storage."
+    },
+    {
+      "action": "setFaults",
+      "fault": "latency",
+      "boundary": "device link",
+      "level": "harsh",
+      "contract": "Packets can be late, repeated or lost; a socket hides that until a lost packet silences it."
+    }
+  ],
+  "regressions": {}
+}

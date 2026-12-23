@@ -242,6 +242,8 @@ export function queryBatchConnectionCount(
 const MUTATIONS_PATH = '/api/mutations';
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
+const ROOM_PATH = '/api/room';
+const ROOM_TICKET_PATH = '/api/room/ticket';
 const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
 const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
@@ -258,6 +260,8 @@ function defersClientConfigMaterialization(
   return (
     pathname === MUTATIONS_PATH ||
     pathname === QUERY_PATH ||
+    pathname === ROOM_PATH ||
+    pathname === ROOM_TICKET_PATH ||
     isBlobsPath(pathname)
   );
 }
@@ -278,6 +282,8 @@ function skipsClientConfigMaterialization(
 const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
+  ROOM_PATH,
+  ROOM_TICKET_PATH,
   AUTH_SESSION_PATH,
   IDENTITY_ANON_ENSURE_PATH,
   BUG_REPORTER_TRUST_PATH,

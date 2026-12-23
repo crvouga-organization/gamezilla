@@ -1,4 +1,7 @@
-import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFrameResizeObserver,
+  settleBeforePaint,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
@@ -8,43 +11,65 @@ import glance from '../game-session-layout/game-session-layout.module.css';
 import styles from '../game-ui.module.css';
 
 export function markTight(line: HTMLElement): void {
-  line.removeAttribute('data-tight');
-  line.toggleAttribute('data-tight', line.scrollHeight > line.clientHeight + 1);
+  if (line.hasAttribute('data-tight')) line.removeAttribute('data-tight');
+  if (line.scrollHeight > line.clientHeight + 1)
+    line.setAttribute('data-tight', '');
 }
 
 function createLineFit(): (line: HTMLElement) => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   const widths = new WeakMap<Element, number>();
   let cancelSettle: (() => void) | undefined;
-  const measure = (target: HTMLElement): number | undefined => {
-    const width = target.clientWidth;
+  let observer: ReturnType<typeof createFrameResizeObserver> | ResizeObserver;
+  const measure = (
+    target: HTMLElement,
+    entry?: ResizeObserverEntry
+  ): number | undefined => {
+    const observed = entry?.borderBoxSize[0]?.inlineSize;
+    const width =
+      observed !== undefined && observed > 0
+        ? Math.round(observed)
+        : target.clientWidth;
     if (width <= 0) return undefined;
-    if (widths.get(target) === width) return width;
+    const previous = widths.get(target);
+    if (previous === width) return width;
     widths.set(target, width);
+    if (
+      previous !== undefined &&
+      width < previous &&
+      target.hasAttribute('data-tight')
+    )
+      return width;
     markTight(target);
     return width;
   };
-  const observer = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      if (!(target instanceof HTMLElement)) continue;
-      measure(target);
-    }
-  });
-  onCleanup(() => {
-    cancelSettle?.();
-    observer.disconnect();
-  });
-  return (line) => {
+  const disconnect = (): void => {
     cancelSettle?.();
     cancelSettle = undefined;
-    observer.disconnect();
+    observer?.disconnect();
+    observer = undefined;
+  };
+  onCleanup(disconnect);
+  return (line) => {
+    disconnect();
     const view = line.ownerDocument.defaultView;
     if (view !== null) {
       cancelSettle = settleBeforePaint(view, () => measure(line), {
         passes: 1,
       });
+      observer = createFrameResizeObserver(view, (entries) => {
+        for (const entry of entries) {
+          if (entry.target instanceof HTMLElement) measure(entry.target, entry);
+        }
+      });
+    } else {
+      observer = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target instanceof HTMLElement) measure(entry.target, entry);
+        }
+      });
     }
-    observer.observe(line);
+    observer?.observe(line);
   };
 }
 

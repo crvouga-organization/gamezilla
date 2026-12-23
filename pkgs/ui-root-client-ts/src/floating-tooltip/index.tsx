@@ -30,6 +30,35 @@ function computeTooltipPosition(args: {
   return { translate: `${x}px ${y}px` };
 }
 
+function scheduleTooltipPosition(args: {
+  readonly view: Window | null;
+  readonly scrollTarget: ParentNode | undefined;
+  readonly immediate: boolean;
+  readonly update: () => void;
+}): () => void {
+  const { view, scrollTarget, immediate, update } = args;
+  let pendingFrame: number | null = null;
+  const schedule = () => {
+    if (view === null || typeof view.requestAnimationFrame !== 'function') {
+      update();
+      return;
+    }
+    if (pendingFrame !== null) return;
+    pendingFrame = view.requestAnimationFrame(() => {
+      pendingFrame = null;
+      update();
+    });
+  };
+  if (immediate) update();
+  else schedule();
+  scrollTarget?.addEventListener('scroll', schedule, true);
+  return () => {
+    if (pendingFrame !== null && view !== null)
+      view.cancelAnimationFrame(pendingFrame);
+    scrollTarget?.removeEventListener('scroll', schedule, true);
+  };
+}
+
 function useFloatingTooltipPosition(args: {
   readonly visible: () => boolean;
   readonly anchor: () => HTMLElement | undefined;
@@ -40,6 +69,7 @@ function useFloatingTooltipPosition(args: {
   const hostFrame = useOverlayPortalHostFrame();
   const { layout } = useThemeLayout();
   const [position, setPosition] = createSignal<JSX.CSSProperties>({});
+  let positioned = false;
   const shown = () =>
     args.visible()
       ? {
@@ -51,7 +81,10 @@ function useFloatingTooltipPosition(args: {
         }
       : undefined;
   createEffect(shown, (tip) => {
-    if (tip === undefined) return undefined;
+    if (tip === undefined) {
+      positioned = false;
+      return undefined;
+    }
     const { anchor, placement, contained, frame, viewport } = tip;
     const boundsWidth =
       contained !== undefined && frame.width > 0 ? frame.width : viewport.width;
@@ -59,26 +92,26 @@ function useFloatingTooltipPosition(args: {
       contained !== undefined && frame.height > 0
         ? frame.height
         : viewport.height;
-    const update = () => {
-      const rect = anchor?.getBoundingClientRect();
-      const el = args.bubble();
-      if (!rect || !el) return;
-      setPosition(
-        computeTooltipPosition({
-          rect,
-          size: el.getBoundingClientRect(),
-          placement,
-          boundsWidth,
-          boundsHeight,
-        })
-      );
-    };
-    update();
-    const scrollTarget = contained?.parentElement ?? anchor?.ownerDocument;
-    scrollTarget?.addEventListener('scroll', update, true);
-    return () => {
-      scrollTarget?.removeEventListener('scroll', update, true);
-    };
+    return scheduleTooltipPosition({
+      view: anchor?.ownerDocument.defaultView ?? null,
+      scrollTarget: contained?.parentElement ?? anchor?.ownerDocument,
+      immediate: !positioned,
+      update: () => {
+        const rect = anchor?.getBoundingClientRect();
+        const el = args.bubble();
+        if (!rect || !el) return;
+        positioned = true;
+        setPosition(
+          computeTooltipPosition({
+            rect,
+            size: el.getBoundingClientRect(),
+            placement,
+            boundsWidth,
+            boundsHeight,
+          })
+        );
+      },
+    });
   });
   return position;
 }

@@ -1,0 +1,241 @@
+import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { Parts } from '../src/stage';
+import { PRODUCTION_PARTS } from '../src/stage';
+import type { Scope } from '../src/targets';
+import { everybodyTarget } from '../src/targets';
+import type { Tampering } from './tampered-connection';
+import { WITHOUT_TRANSACTIONS, withTampering } from './tampered-connection';
+
+type Planted = Pick<KnownDefect, 'name' | 'breaks'> & {
+  readonly parts: Parts;
+  readonly among: readonly string[];
+  readonly leaver?: string | null;
+  readonly otherwise?: Parts;
+};
+
+function planted({
+  name,
+  breaks,
+  parts,
+  among,
+  leaver = null,
+  otherwise = PRODUCTION_PARTS,
+}: Planted): KnownDefect {
+  const scope: Scope = {
+    actions: among,
+    invariants: [breaks],
+    leaver,
+    maxSteps: 6,
+  };
+  return {
+    name,
+    breaks,
+    faulty: everybodyTarget({ ...scope, parts }),
+    correct: everybodyTarget({ ...scope, parts: otherwise }),
+  };
+}
+
+const RECEIPTS_ARE_NOT_KEPT: Tampering = {
+  on: 'INSERT INTO sync_engine_mutations_applied',
+  instead: <T>() => sql<T>`SELECT 'claimed' AS id`,
+};
+
+export const SAVE_DEFECTS: readonly KnownDefect[] = [
+  planted({
+    name: 'a column that the database does not have',
+    breaks: 'commands.every-save-gets-a-declared-answer',
+    parts: withTampering({
+      on: 'UPDATE spaces SET updated_at = ?, title = ?',
+      fails: 'column "titel" of relation "spaces" does not exist',
+    }),
+    among: ['renameSpace', 'leaveSpace'],
+  }),
+  planted({
+    name: 'keeping what an odd request had written before it failed',
+    breaks: 'commands.odd-requests-do-no-harm',
+    parts: withTampering(
+      {
+        on: 'INSERT INTO sync_engine_observability_events',
+        fails: 'value too long for type character varying(8)',
+      },
+      {
+        on: 'ROLLBACK TO SAVEPOINT sync_engine_mutation',
+        instead: <T>() => sql<T>`COMMIT`,
+      }
+    ),
+    among: ['modifiedClientSends', 'renameSpace'],
+  }),
+  planted({
+    name: 'forgetting which commands were already carried out',
+    breaks: 'commands.sent-again-changes-nothing',
+    parts: withTampering(RECEIPTS_ARE_NOT_KEPT),
+    among: ['renameSpace', 'arrivesAgain'],
+  }),
+  planted({
+    name: 'keeping what a refused command had written',
+    breaks: 'commands.refusal-leaves-no-trace',
+    parts: withTampering({
+      on: 'ROLLBACK TO SAVEPOINT sync_engine_mutation',
+      instead: <T>() => sql<T>`SELECT 1 AS kept`,
+    }),
+    among: ['stopFindingChessOpponent', 'consumeQuota'],
+  }),
+  planted({
+    name: 'renaming every space instead of one',
+    breaks: 'commands.bystanders-stay-untouched',
+    parts: withTampering({
+      on: 'UPDATE spaces SET updated_at = ?, title = ?',
+      instead: <T>([, title]: readonly unknown[]) =>
+        sql<T>`UPDATE spaces SET title = ${String(title)}`,
+    }),
+    among: ['renameSpace', 'leaveSpace'],
+  }),
+  planted({
+    name: 'letting anybody read the notification of somebody else',
+    breaks: 'commands.only-the-entitled-have-an-effect',
+    parts: withTampering(
+      {
+        on: 'SELECT id FROM notifications WHERE id = ? AND user_id = ?',
+        instead: <T>() => sql<T>`SELECT 'any' AS id`,
+      },
+      {
+        on: 'UPDATE notifications SET read_at = ?, updated_at = ? WHERE id = ?',
+        instead: <T>([at, , id]: readonly unknown[]) =>
+          sql<T>`UPDATE notifications SET read_at = ${String(at)} WHERE id = ${String(id)}`,
+      }
+    ),
+    among: ['markNotificationRead'],
+  }),
+  planted({
+    name: 'saves that see the unfinished work of each other',
+    breaks: 'commands.overlapping-saves-act-in-turn',
+    parts: WITHOUT_TRANSACTIONS,
+    among: [
+      'acceptFriendRequest',
+      'cancelFriendRequest',
+      'declineFriendRequest',
+      'removeFriend',
+    ],
+  }),
+  planted({
+    name: 'forgetting a command whose answer was lost',
+    breaks: 'commands.trouble-changes-no-outcome',
+    parts: withTampering(RECEIPTS_ARE_NOT_KEPT),
+    among: ['leaveSpace', 'nextRequestArrivesTwice', 'nextAnswerIsLost'],
+  }),
+];
+
+function failUnheard(): void {
+  process.emit(
+    'unhandledRejection',
+    new Error('nobody waits for this'),
+    Promise.resolve()
+  );
+}
+
+const NOBODY_IN_PARTICULAR = 'nobody in particular';
+
+const NOTIFICATIONS_OF_OTHERS_ARE_ERASED: Tampering = {
+  on: 'UPDATE notifications SET updated_at = ?, user_id = ?',
+  then: (values) => sql`
+    UPDATE notifications
+    SET title = NULL, avatar_fallback_label = NULL, avatar_config = NULL,
+      deep_link_params = NULL, payload = NULL
+    WHERE CAST(payload AS TEXT) LIKE ${`%${String(values.at(-1))}%`}`,
+};
+
+const PUZZLE_RESULTS = [
+  'ratePuzzleAttempt',
+  'ratesTwice',
+  'appendPuzzleInteraction',
+] as const;
+
+const PUZZLE_DEFECTS: readonly KnownDefect[] = [
+  planted({
+    name: 'counting a puzzle with another strength than its own',
+    breaks: 'commands.a-puzzle-moves-the-rating-once-and-fairly',
+    parts: withTampering({
+      on: 'SELECT fen, rating, rating_deviation, moves FROM chess_puzzles',
+      instead: <T>([id]: readonly unknown[]) => sql<T>`
+        SELECT fen, 3000 AS rating, 30 AS rating_deviation, moves
+        FROM chess_puzzles WHERE id = ${String(id)}`,
+    }),
+    among: PUZZLE_RESULTS,
+  }),
+  planted({
+    name: 'counting a puzzle as solved without its solution',
+    breaks: 'commands.a-puzzle-result-is-earned',
+    parts: withTampering({
+      on: 'SELECT kind, uci FROM chess_puzzle_interactions',
+      instead: <T>() => sql<T>`SELECT 'moved' AS kind, 'a7a6' AS uci`,
+    }),
+    among: PUZZLE_RESULTS,
+  }),
+];
+
+export const COURSE_DEFECTS: readonly KnownDefect[] = [
+  ...PUZZLE_DEFECTS,
+  planted({
+    name: 'a background round that cannot read what is due',
+    breaks: 'commands.follow-up-work-never-crashes',
+    parts: withTampering({
+      on: 'UPDATE outbox_deliveries SET claimed_until',
+      fails: 'relation "outbox_delivery" does not exist',
+    }),
+    among: ['sendFriendRequest', 'backgroundRound'],
+  }),
+  planted({
+    name: 'work that nobody waits for',
+    breaks: 'commands.no-failure-goes-unheard',
+    parts: withTampering({
+      on: 'UPDATE spaces SET updated_at = ?, title = ?',
+      meanwhile: failUnheard,
+    }),
+    among: ['renameSpace', 'leaveSpace'],
+  }),
+  planted({
+    name: 'never noting that a delivery is done',
+    breaks: 'commands.accepted-work-finishes',
+    parts: withTampering({
+      on: 'UPDATE outbox_deliveries SET processed_at',
+      instead: <T>([, , , id]: readonly unknown[]) =>
+        sql<T>`UPDATE outbox_deliveries SET last_error = NULL WHERE id = ${String(id)}`,
+    }),
+    among: ['sendFriendRequest', 'backgroundRound'],
+  }),
+  planted({
+    name: 'copying the details of everybody',
+    breaks: 'commands.bystanders-keep-their-data',
+    parts: withTampering({
+      on: 'interests, play_style FROM profile_details WHERE owner_id = ?',
+      instead: <T>() => sql<T>`SELECT city FROM profile_details ORDER BY id`,
+    }),
+    among: ['updateProfileDetails'],
+  }),
+  planted({
+    name: 'leaving the details out of the copy',
+    breaks: 'commands.export-holds-what-was-written',
+    parts: withTampering({
+      on: 'interests, play_style FROM profile_details WHERE owner_id = ?',
+      instead: <T>() =>
+        sql<T>`SELECT city FROM profile_details WHERE id = ${NOBODY_IN_PARTICULAR}`,
+    }),
+    among: ['updateProfileDetails'],
+    leaver: 'cleo',
+  }),
+  planted({
+    name: 'keeping the details after the account is deleted',
+    breaks: 'commands.deleted-person-leaves-nothing',
+    parts: withTampering(NOTIFICATIONS_OF_OTHERS_ARE_ERASED, {
+      on: 'UPDATE profile_details SET updated_at = ?, display_name = ?',
+      instead: <T>(values: readonly unknown[]) =>
+        sql<T>`
+          UPDATE profile_details SET updated_at = ${String(values[0])}
+          WHERE owner_id = ${String(values.at(-1))} RETURNING *`,
+    }),
+    otherwise: withTampering(NOTIFICATIONS_OF_OTHERS_ARE_ERASED),
+    among: ['updateProfileDetails'],
+    leaver: 'cleo',
+  }),
+];

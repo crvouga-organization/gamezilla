@@ -37,6 +37,7 @@ export type HarnessClientOpts = {
   readonly rowImageFanout?: boolean;
   readonly liveResendOnReconnect?: boolean;
   readonly bufferOutboundLive?: boolean;
+  readonly atAppPace?: boolean;
   readonly domain: HarnessDomainPack;
   readonly localSchema?: LocalDomainSchema;
   readonly mutationRegistry?: MutationRegistry;
@@ -77,6 +78,7 @@ export type BootedHarnessKernel = {
   readonly metas: Map<string, ClientMeta>;
   readonly authByDevice: Map<string, ClientMeta>;
   readonly authStatusByDevice: Map<string, HarnessAuthStatus>;
+  readonly outdatedTabs: Set<string>;
   readonly storagePressure: import('./storage-pressure').StoragePressureController;
   readonly durableCrashPoints: import('./durable-crash-points').DurableCrashPointController<HarnessClientDbBundle>;
   readonly frozenClients: Set<string>;
@@ -87,5 +89,5 @@ export type BootedHarnessKernel = {
   readonly nowFor: (nodeId: string) => number;
   readonly faults: EdgeFaultController;
   unbindHttp: () => void;
-  serverPub: ReturnType<HarnessPubSubBroker['createPubSub']>;
+  readonly serverPub: ReturnType<HarnessPubSubBroker['createPubSub']>;
 };

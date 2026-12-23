@@ -89,15 +89,6 @@ Given(
     await remember(w);
   }
 );
-Given(
-  '{actor} and {actor} are ready for the game session with random fleets',
-  async (w, first: string, second: string) => {
-    await setupPlacing(w);
-    await readyWithRandomFleet(w, first);
-    await readyWithRandomFleet(w, second);
-    await remember(w);
-  }
-);
 
 When(
   '{actor} places her {word} {word} from {word}',
@@ -220,8 +211,3 @@ Then(
     expect((await sees(w, actor)).screen.error).toBe('connection needed');
   }
 );
-Then('{actor} is told every person must be ready', async (w, actor: string) => {
-  expect((await sees(w, actor)).screen.error).toBe(
-    'every person must be ready'
-  );
-});

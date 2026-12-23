@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "quick-turn-overtook-the-one-before-it",
+  "summary": "About a second after a player’s connection became much slower, their device set its estimate of the server’s time back and planned the second of two quick turns for an earlier moment than the first. The server used only the second one, so the rider never made the first turn.",
+  "invariant": "online.steering-counts-in-order",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "a36ed2633bc2b7a7",
+    "scenario": {
+      "target": "games/light-cycles/online",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "options": [],
+        "seed": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "travel",
+          "args": [0, 5, 0]
+        },
+        {
+          "action": "steerQuickly",
+          "args": [0, 0, 8, 106]
+        },
+        {
+          "action": "steerQuickly",
+          "args": [0, 0, 8, 94]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

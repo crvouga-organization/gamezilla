@@ -29,6 +29,7 @@ export type WatchSqlHandle<
 > = {
   getSnapshot(): readonly T[];
   getHydrated(): boolean;
+  isCurrent(): boolean;
   subscribe(listener: () => void): () => void;
   close(): void;
 };
@@ -170,7 +171,7 @@ function rememberWarmSnapshot(
   query: Sql<Record<string, unknown>>,
   handle: WatchSqlHandle
 ): void {
-  if (!handle.getHydrated()) return;
+  if (!handle.isCurrent()) return;
   const dependencies = queryTableNames(query.sql);
   if (dependencies.size === 0) return;
   warm.delete(key);

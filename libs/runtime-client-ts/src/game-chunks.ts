@@ -69,6 +69,7 @@ export const CLIENT_STAGES = {
 export const DEFERRED_SCREEN_ENTRIES = [
   '/@ui-sdk/core/dist/foundation/platform/announce.js',
   '/ui-root-client-ts/src/icons.ts',
+  '/permissions-client-ts/src/use-permissions.ts',
   '/game-ui-client-ts/src/game-tile/index.tsx',
   '/spaces-client-ts/src/space-refused-change-notice.tsx',
   '/spaces-client-ts/src/reconcile-stopped-open-sessions.tsx',

@@ -64,7 +64,9 @@ const queueSchema = registerTables([syncEngineMutations]);
 
 export async function markPendingForCacheReplay(db: SqlClient): Promise<void> {
   await reconcileSqliteSchema(db, queueSchema);
-  await db.run(sql`UPDATE sync_engine_mutations SET cache_replay_required = 1
+  await db.run(sql`UPDATE sync_engine_mutations
+    SET cache_replay_required = 1,
+      optimistic_writes = CASE WHEN optimistic_writes = 0 THEN 0 END
     WHERE deleted_at IS NULL AND cache_replay_required IS NULL`);
 }
 

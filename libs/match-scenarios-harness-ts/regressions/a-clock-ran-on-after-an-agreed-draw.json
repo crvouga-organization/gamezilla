@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-clock-ran-on-after-an-agreed-draw",
+  "summary": "Everybody in a matched game agreed to a draw, but the first attempt to save it failed. The clock of the side to move was charged until the second attempt instead of until the agreement.",
+  "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "cc81578838339249",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["quoridor-four/3d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "nextSaveFails",
+          "args": []
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["dan-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
