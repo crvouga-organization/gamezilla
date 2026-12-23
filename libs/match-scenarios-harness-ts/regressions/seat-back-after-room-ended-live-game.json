@@ -7,7 +7,7 @@
   "issue": 3547,
   "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
   "minimumSteps": 6,
-  "supersededBy": null,
+  "supersededBy": "seat-back-after-room-ended-turn-game",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
