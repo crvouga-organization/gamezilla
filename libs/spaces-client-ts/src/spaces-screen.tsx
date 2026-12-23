@@ -1,10 +1,12 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@pkgs/clock-client-ts/solid';
+import { useWaitForPaint } from '@pkgs/clock-client-ts/use-wait-for-paint';
 import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
@@ -15,12 +17,12 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
-import { preloadSpaceRoomComposer } from './space-room-composer';
 import { openSpaceDetail } from './space-routes';
-import { SPACE_SCREEN } from './space-screen-module';
+import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
+import { useQuickPlay } from './use-quick-play';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
@@ -43,38 +45,10 @@ const LobbyRefusedChangeNotice = deferredComponent(
   { fallback: () => null }
 );
 
-function preloadSpaceEntry(): void {
-  void SPACE_SCREEN.load();
-  void preloadSpaceRoomComposer();
-}
-
 function useOpenNewSpace(): Creation['operation'] {
   const router = useRouter();
   const startSpace = useStartSpace();
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
-  const waiting = new Set<() => void>();
-  let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-    for (const cancel of waiting) cancel();
-    waiting.clear();
-  });
-  const waitForPaint = (): Promise<boolean> => {
-    if (!frame?.synchronizedWithPaint || timers === undefined)
-      return Promise.resolve(true);
-    return new Promise<boolean>((resolve) => {
-      const stop = afterPaint(frame, timers, () => {
-        waiting.delete(cancel);
-        resolve(!disposed);
-      });
-      const cancel = () => {
-        stop();
-        resolve(false);
-      };
-      waiting.add(cancel);
-    });
-  };
+  const waitForPaint = useWaitForPaint();
   return async () => {
     if (!(await waitForPaint())) return 'declined';
     preloadSpaceEntry();
@@ -126,8 +100,14 @@ function StoppedTabContent(props: {
 
 function DiscoverTabContent(props: {
   readonly joinSpace: (spaceId: string) => void;
+  readonly pickGame: () => void;
 }): JSX.Element {
-  return <RecommendedSpacesSection onJoinSpace={props.joinSpace} />;
+  return (
+    <RecommendedSpacesSection
+      onJoinSpace={props.joinSpace}
+      onPickGame={props.pickGame}
+    />
+  );
 }
 
 function DeferredLobby(props: {
@@ -144,13 +124,32 @@ function DeferredLobby(props: {
   return <Show when={ready()}>{props.children()}</Show>;
 }
 
+function LobbyNotice(): JSX.Element {
+  const unheard = useUnheardRefusals();
+  return (
+    <Show when={unheard.refusals().length > 0}>
+      <LobbyRefusedChangeNotice />
+    </Show>
+  );
+}
+
+function QuickPlayShelf(): JSX.Element {
+  const quick = useQuickPlay();
+  return (
+    <QuickPlayShelfView
+      opening={quick.opening()}
+      onPrepare={preloadSpaceEntry}
+      onPlay={quick.play}
+    />
+  );
+}
+
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
   const startSpace = useOpenNewSpace();
   const listReady = useSpacesListReady();
   const lobby = useSpacesLobby();
-  const unheard = useUnheardRefusals();
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
@@ -164,6 +163,7 @@ export function SpacesScreen(): JSX.Element {
         status={listReady() ? lobby.status() : 'loading'}
         hostedCount={lobby.hostedCount()}
         spaces={lobby.spaces()}
+        play={<QuickPlayShelf />}
         filter={filter()}
         onFilterChange={setFilter}
         accountAction={
@@ -176,14 +176,13 @@ export function SpacesScreen(): JSX.Element {
             <StoppedTabContent openSpace={openSpace} />
           ) : undefined
         }
-        notice={
-          <Show when={unheard.refusals().length > 0}>
-            <LobbyRefusedChangeNotice />
-          </Show>
-        }
+        notice={<LobbyNotice />}
         recommended={
           filter() === 'discover' ? (
-            <DiscoverTabContent joinSpace={openSpace} />
+            <DiscoverTabContent
+              joinSpace={openSpace}
+              pickGame={() => setFilter('active')}
+            />
           ) : undefined
         }
         onStartSpace={startSpace}

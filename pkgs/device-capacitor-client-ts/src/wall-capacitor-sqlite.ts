@@ -5,6 +5,7 @@ import {
   type PreparedStatement,
   type RunResult,
   type SqlClient,
+  type SqlTransactionMode,
 } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql, Value } from '@pkgs/sql-root-shared-ts/sql';
 import { createNativeSqlQueue, laneOfSql } from './sqlite-queue';
@@ -261,11 +262,18 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
           lane
         ),
       run: (params?: Value[]) =>
-        this.runExclusive(() => this.execRun(q.sql, params ?? q.values)),
+        this.runExclusive(() => this.execRun(q.sql, params ?? q.values), lane),
     };
   }
 
-  transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+  transaction<T>(
+    fn: (tx: SqlClient) => Promise<T>,
+    mode?: SqlTransactionMode
+  ): Promise<T> {
+    const lane =
+      mode === 'foreground-local-write'
+        ? 'foreground-transaction'
+        : 'transaction';
     return this.runExclusive(async () => {
       await this.execRun('BEGIN', []);
       let commitPromise: Promise<RunResult> | undefined;
@@ -287,7 +295,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
         }
         throw error;
       }
-    }, 'transaction');
+    }, lane);
   }
 }
 

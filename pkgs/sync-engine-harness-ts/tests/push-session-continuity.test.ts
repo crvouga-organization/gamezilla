@@ -49,6 +49,10 @@ for (const transition of ['leave', 'end'] as const) {
       });
     }
     await s.apply(mutate, 'Alice', createSpace, { id: 'Trip' });
+    await s.until((h) => subscribedTopics(h, 'Alice'), {
+      maxMs: SETTLE_MS,
+      pred: hasTopic(roomTopic('Trip')),
+    });
     await s.apply(mutate, 'Bob', joinSpace, { spaceId: 'Trip' });
     await s.until((h) => subscribedTopics(h, 'Bob'), {
       maxMs: SETTLE_MS,

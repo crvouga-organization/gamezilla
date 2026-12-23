@@ -15,7 +15,7 @@ const LEADING_SELECT_RE = /^\s*SELECT\b/i;
 const LEADING_WITH_RE = /^\s*WITH\b/i;
 const WRITE_KEYWORD_RE = /\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i;
 const SYNC_BOOKKEEPING_RE =
-  /^\s*UPDATE\s+sync_engine_(?:scope_meta|query_snapshots)\b/i;
+  /^\s*(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+"?sync_engine_(?:scope_meta|query_snapshots|push_applied|optimistic_peer_rows|stopped_retries)"?\b/i;
 
 function isReadOnlySql(sqlText: string): boolean {
   if (LEADING_SELECT_RE.test(sqlText)) return true;

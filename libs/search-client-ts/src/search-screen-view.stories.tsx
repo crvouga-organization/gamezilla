@@ -194,7 +194,7 @@ export const LongQuery: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('searchbox', { name: 'Search people' })
+      canvas.getByRole('searchbox', { name: 'Search games and people' })
     ).toHaveValue(args.query);
     await expect(
       canvas.getByText('No people found', { exact: true })

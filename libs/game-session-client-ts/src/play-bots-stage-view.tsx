@@ -74,6 +74,20 @@ function companionItems(
   ];
 }
 
+function lessonItems(learn: Props['onLearn']): readonly TurnOperation[] {
+  if (learn === undefined) return [];
+  return [
+    {
+      id: 'learn',
+      label: t`How to play`,
+      intent: 'learn',
+      testId: 'play-bots-learn',
+      run: learn,
+      enabled: true,
+    },
+  ];
+}
+
 function BotTurnActions(props: {
   readonly session: Props;
   readonly bar: ReturnType<typeof useBarFacts>;
@@ -102,6 +116,7 @@ function BotTurnActions(props: {
             props.session.viewerSide === null ? null : props.session.companion,
             props.bar.hintSpent()
           ),
+          ...lessonItems(props.session.onLearn),
         ]}
       >
         <ClaimWinAction session={props.session} />

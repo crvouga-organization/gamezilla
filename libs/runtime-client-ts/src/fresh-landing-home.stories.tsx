@@ -6,6 +6,7 @@ const meta = {
   id: 'screens-app-fresh-landing',
   title: 'Screens/App/Fresh landing',
   component: FreshLandingHome,
+  parameters: { appViewport: true },
 } satisfies Meta<typeof FreshLandingHome>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -16,5 +17,9 @@ export const Served: Story = {
     const canvas = within(canvasElement);
     const shown = await canvas.findByText('No spaces yet');
     await expect(shown).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Play Chess against the computer' })
+    ).toBeVisible();
+    await expect(canvas.getByText('Ads never interrupt a game.')).toBeVisible();
   },
 };

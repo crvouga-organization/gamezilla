@@ -33,13 +33,15 @@ for (const interrupted of [false, true]) {
       });
     }
     await s.apply(mutate, 'alice', createSpace, { id: 'Trip', title: 'Trip' });
+    await s.until((h) => subscribedTopics(h, 'alice'), {
+      maxMs: 15_000,
+      pred: hasTopic(roomTopic('Trip')),
+    });
     await s.apply(mutate, 'bob', joinSpace, { spaceId: 'Trip' });
-    for (const actor of ['alice', 'bob']) {
-      await s.until((h) => subscribedTopics(h, actor), {
-        maxMs: 15_000,
-        pred: hasTopic(roomTopic('Trip')),
-      });
-    }
+    await s.until((h) => subscribedTopics(h, 'bob'), {
+      maxMs: 15_000,
+      pred: hasTopic(roomTopic('Trip')),
+    });
     await s.apply(httpFault, 'alice', { kind: 'dropMutationsResponse' });
     await s.apply(mutate, 'alice', setSpaceNote, {
       id: 'Groceries',

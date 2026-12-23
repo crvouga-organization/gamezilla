@@ -1,7 +1,9 @@
 import { FreshLandingShell } from '@libs/app-root-client-ts/fresh-landing-shell';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
 import type { JSX } from '@solidjs/web';
 import { APP_SUB_CLIENTS } from './app-sub-clients';
+import { QuickPlayGames } from './quick-play-games';
 
 const NOOP_START = (): Promise<void> => Promise.resolve();
 const NOOP_OPEN = (): void => undefined;
@@ -21,6 +23,11 @@ export function FreshLandingHome(props: {
           status="ready"
           hostedCount={0}
           spaces={[]}
+          play={
+            <QuickPlayGames>
+              <QuickPlayShelfView onPlay={NOOP_OPEN} />
+            </QuickPlayGames>
+          }
           filter="active"
           showDiscover
           stoppedCount={0}

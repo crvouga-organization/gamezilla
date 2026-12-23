@@ -1,4 +1,7 @@
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import {
+  BUNDLED_PUBLISHED_EPOCH_MS,
+  platformEditions,
+} from '@libs/game-puzzle-shared-ts/bundled-content';
 import { decodePackDefinition } from '@libs/game-puzzle-shared-ts/content-pack';
 import { PLATFORM_PACK_LIMIT } from '@libs/game-puzzle-shared-ts/content-queries';
 import {
@@ -39,7 +42,7 @@ export type PlatformPackSummary = {
   readonly replaced: number;
 };
 
-const PUBLISHED_EPOCH_MS = Date.UTC(2026, 0, 1);
+const PUBLISHED_EPOCH_MS = BUNDLED_PUBLISHED_EPOCH_MS;
 const ROWS_PER_STATEMENT = 400;
 const PLATFORM_TABLES = [
   'puzzle_content_documents',

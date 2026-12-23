@@ -57,21 +57,34 @@ export function chooseEvictions(
   return evicted;
 }
 
+export function readRetainedResults(
+  tx: Pick<SqlTx, 'query'>
+): Promise<RetainedResult[]> {
+  return tx.query(sql<RetainedResult>`
+    SELECT scope_hash, retention, bytes, last_read_at, validated_at
+    FROM sync_engine_query_snapshots
+    WHERE kind = 'result' AND state = 'present' AND deleted_at IS NULL
+  `);
+}
+
+export async function deleteEvictedResults(
+  tx: Pick<SqlTx, 'run'>,
+  evicted: readonly string[]
+): Promise<void> {
+  if (evicted.length === 0) return;
+  await tx.run(sql`
+    DELETE FROM sync_engine_query_snapshots
+    WHERE sync_engine_query_snapshots.scope_hash IN (${join(evicted.map((scope) => sql`${scope}`))})
+  `);
+}
+
 export async function evictRetainedResults(
   tx: SqlTx,
   pinned: ReadonlySet<string>,
   limits: RetentionLimits
 ): Promise<readonly string[]> {
-  const retained = await tx.query(sql<RetainedResult>`
-    SELECT scope_hash, retention, bytes, last_read_at, validated_at
-    FROM sync_engine_query_snapshots
-    WHERE kind = 'result' AND state = 'present' AND deleted_at IS NULL
-  `);
+  const retained = await readRetainedResults(tx);
   const evicted = chooseEvictions(retained, pinned, limits);
-  if (evicted.length === 0) return evicted;
-  await tx.run(sql`
-    DELETE FROM sync_engine_query_snapshots
-    WHERE sync_engine_query_snapshots.scope_hash IN (${join(evicted.map((scope) => sql`${scope}`))})
-  `);
+  await deleteEvictedResults(tx, evicted);
   return evicted;
 }

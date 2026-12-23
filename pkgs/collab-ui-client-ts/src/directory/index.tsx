@@ -11,7 +11,6 @@ export {
   InvitationHost,
   spaceCardOthers,
 } from './listing';
-export { useSpaceCardsComplete } from './space-card-details';
 export type { SpaceCardData, SpaceCardQuickActions } from './space-card-types';
 
 export { GameReference, InvitationSubject } from './subject';

@@ -3,7 +3,12 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import {
+  LINGUI_CATALOG_SOURCES,
+  macrosNeverCompiled,
+} from '../catalog/lingui-scope';
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);
@@ -67,6 +72,28 @@ function assertDescriptorFieldsKept(): void {
   }
 }
 
+function catalogModules(): readonly { path: string; text: string }[] {
+  const modules = new Bun.Glob('**/*.ts');
+  return LINGUI_CATALOG_SOURCES.flatMap((source) =>
+    [...modules.scanSync(join(REPO_ROOT, source))].map((path) => ({
+      path: `${source}/${path}`,
+      text: readFileSync(join(REPO_ROOT, source, path), 'utf8'),
+    }))
+  );
+}
+
+function assertMacrosCompile(): void {
+  const modules = catalogModules();
+  assert.ok(modules.length > 0, 'the catalog sources hold no modules');
+  const broken = macrosNeverCompiled(modules);
+  if (broken.length === 0) return;
+  console.error(
+    `[ci:i18n] Lingui macros compile only in .tsx modules and throw in the ` +
+      `browser anywhere else. Rename to .tsx: ${broken.join(', ')}`
+  );
+  process.exit(1);
+}
+
 export function scratchConfigSource(repoRoot: string): string {
   return [
     "import base from '../../lingui.config';",
@@ -103,5 +130,6 @@ function assertCatalogCompiles(): void {
 
 if (import.meta.main) {
   assertDescriptorFieldsKept();
+  assertMacrosCompile();
   assertCatalogCompiles();
 }

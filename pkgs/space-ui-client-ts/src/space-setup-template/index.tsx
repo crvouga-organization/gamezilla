@@ -210,6 +210,7 @@ export function SpaceSetupTemplate(
       backDisabled={props.backDisabled}
       onMembers={props.onMembers}
       presentCount={props.presentCount}
+      inviting={props.inviting}
       onActivity={props.onActivity}
       activity={props.activity}
       onSettings={props.onSettings}

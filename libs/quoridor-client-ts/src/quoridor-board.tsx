@@ -185,22 +185,17 @@ function UndoWall(props: { readonly game: BoardControls }) {
 }
 
 function BoardReview(props: {
-  board: QuoridorProps;
-  game: Quoridor;
+  review: ReturnType<typeof collectReview>;
+  testId: string;
 }): JSX.Element {
-  const review = createMemo(() =>
-    collectReview(props.game, props.board.playedMoves, {
-      completedReplay: props.board.completedReplay,
-    })
-  );
   return (
     <>
       <TacticReview
-        tactics={review().tactics}
+        tactics={props.review.tactics}
         Board={PracticeBoard}
-        testId={props.board.testId}
+        testId={props.testId}
       />
-      <WallReview changes={review().changes} testId={props.board.testId} />
+      <WallReview changes={props.review.changes} testId={props.testId} />
     </>
   );
 }
@@ -316,9 +311,13 @@ function PracticeBoard(
   );
 }
 
-function QuoridorBoardView(
-  props: BoardViewProps & { hideControls?: boolean; review?: JSX.Element }
-): JSX.Element {
+type QuoridorBoardViewProps = BoardViewProps & {
+  hideControls?: boolean;
+  review?: JSX.Element;
+  reviewKey?: string | undefined;
+};
+
+function QuoridorBoardView(props: QuoridorBoardViewProps): JSX.Element {
   const game = (): Quoridor => props.state.game();
   const selection = createBoardSelection(props);
   const routes = createRoutes(props, selection);
@@ -334,6 +333,7 @@ function QuoridorBoardView(
               {props.review}
             </Show>
           }
+          reviewKey={props.reviewKey}
           board={props}
           routes={routes}
           selected={selection.selected() !== null}
@@ -435,6 +435,23 @@ export function createQuoridorBoard(
   props: QuoridorProps
 ): GameFrameBoardSession<JSX.Element> {
   const state = createPlayingState(props);
+  const canReview = () =>
+    (props.completedReplay ?? state.game().winner !== null) &&
+    !state.interactive() &&
+    !props.training;
+  const review = createMemo(() =>
+    canReview()
+      ? collectReview(state.game(), props.playedMoves, {
+          completedReplay: props.completedReplay,
+        })
+      : null
+  );
+  const reviewKey = createMemo(() => {
+    const current = review();
+    return current === null
+      ? 'none'
+      : `${current.tactics.length > 0}:${current.changes.length > 0}`;
+  });
   return {
     Board: () => (
       <QuoridorBoardView
@@ -444,7 +461,14 @@ export function createQuoridorBoard(
         onAction={state.commitAction}
         testId={props.testId}
         training={props.training}
-        review={<BoardReview board={props} game={state.game()} />}
+        review={
+          <Show when={review()}>
+            {(current) => (
+              <BoardReview review={current()} testId={props.testId} />
+            )}
+          </Show>
+        }
+        reviewKey={reviewKey()}
         completedReplay={props.completedReplay}
         state={state}
       />

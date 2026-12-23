@@ -155,7 +155,7 @@ function MiniFigure(props: {
 
 /** Two full-scale playing figures on a four-square crop. */
 export function Checkered(): JSX.Element {
-  const squares = createUniqueId();
+  const squares = `checkered-icon-${createUniqueId()}`;
   return (
     <>
       <defs>

@@ -4,7 +4,6 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
@@ -17,6 +16,7 @@ import type { SpacePerson } from './space-person-view';
 import { SpaceShareAddPeople } from './space-share-add-people';
 import { SpaceSharingPanel } from './space-sharing-panel';
 import { useSpaceCan } from './use-space-can';
+import { useSpaceDiscovery } from './use-space-discovery';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePeople } from './use-space-people';
 import { useSpaceUserEntries } from './use-space-user-entries';
@@ -52,6 +52,7 @@ function SpacePeopleActions(props: {
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
+  const discovery = useSpaceDiscovery(() => props.spaceId);
   const youHost = () => myId() !== '' && myId() === props.hostId;
   const nativeShare = () => env?.shareLink !== undefined;
   const onShare = async (): Promise<void> => {
@@ -88,6 +89,7 @@ function SpacePeopleActions(props: {
             addPeople={parts.trigger}
             addPeopleFeedback={parts.feedback}
             youHost={youHost()}
+            discovery={discovery()}
           />
         )}
       </SpaceShareAddPeople>

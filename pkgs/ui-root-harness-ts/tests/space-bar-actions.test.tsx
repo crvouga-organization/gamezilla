@@ -124,3 +124,35 @@ test('permission changes update the bar; Minimize stays, before any destructive 
     )
   );
 });
+
+test.each([390, 1440])(
+  'at %ipx a host alone is offered to invite people from the button that later counts them',
+  (width) => {
+    const open = mock();
+    const [alone, setAlone] = createSignal(true);
+    const { container } = renderUi(
+      () => (
+        <SpaceShell
+          spaceName="Game night"
+          onBack={mock()}
+          onMembers={open}
+          presentCount={alone() ? 1 : 2}
+          inviting={alone()}
+        >
+          <p>Chess</p>
+        </SpaceShell>
+      ),
+      { width }
+    );
+    const bar = within(within(container).getByRole('banner'));
+    const invite = bar.getByRole('button', { name: 'Invite people' });
+    fireEvent.click(invite);
+    expect(open).toHaveBeenCalledTimes(1);
+    setAlone(false);
+    flush();
+    expect(bar.getByRole('button', { name: 'People, 2 in this space' })).toBe(
+      invite
+    );
+    expect(bar.queryByRole('button', { name: 'Invite people' })).toBeNull();
+  }
+);
