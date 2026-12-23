@@ -114,3 +114,28 @@ test('an arena that ended by its committed result is not counted as stalled whil
   );
   expect(observed).toMatchObject({ round: 4, scores: [0, 0, 0, 3] });
 });
+
+test('an arena called off after all four riders stay away for 30 seconds is not counted as stalled and converges', async () => {
+  const { observed } = await verifyLightCyclesRecording(
+    lightCyclesRecording(708143916, [
+      { action: 'dropConnection', args: ['bob'] },
+      { action: 'dropConnection', args: ['alice'] },
+      { action: 'dropConnection', args: ['carol'] },
+      { action: 'dropConnection', args: ['dave'] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'advanceArena', args: [5000] },
+      { action: 'joinLateSpectator', args: [] },
+      { action: 'advanceArena', args: [1000] },
+    ])
+  );
+  expect(observed).toMatchObject({
+    result: 'cancelled',
+    scores: [0, 0, 0, 0],
+    convergence: [],
+    errors: [],
+  });
+});
