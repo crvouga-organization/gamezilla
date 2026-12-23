@@ -23,8 +23,7 @@ test.each([null, undefined])('a page whose locks are %p has none', (locks) => {
 test.each([null, undefined])(
   'a page whose storage is %p has none and refuses to keep anything',
   (offered) => {
-    const reach = (): Storage | undefined => Reflect.get({ offered }, 'offered');
-    const area = webStorageArea(reach);
+    const area = webStorageArea(() => offered);
     expect(area.isAvailable()).toBe(false);
     expect(() => area.set('key', 'value')).toThrow('no storage');
   }

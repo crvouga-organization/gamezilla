@@ -3,7 +3,7 @@ import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area'
 import { maybeMissing } from './maybe-missing';
 
 export function webStorageArea(
-  reach: () => Storage | undefined
+  reach: () => Storage | null | undefined
 ): StorageAreaPort {
   const open = (): Storage => {
     const area = maybeMissing(reach());
