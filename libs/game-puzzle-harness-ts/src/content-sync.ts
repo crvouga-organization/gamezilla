@@ -1,6 +1,11 @@
 import { waitUntil } from '@pkgs/sync-engine-harness-ts/wait-until';
 import type { ContentHarness } from './content-system';
 
+const HARNESS_RPC_TIMEOUT_MS = 5_000;
+const CLIENT_QUERY_RETRY_MS = 1_000;
+const CONTENT_SYNC_BUDGET_MS =
+  2 * (HARNESS_RPC_TIMEOUT_MS + CLIENT_QUERY_RETRY_MS);
+
 export function contentWait(
   s: ContentHarness
 ): (ready: () => boolean) => Promise<void> {
@@ -17,6 +22,7 @@ export async function waitForContent(
       scheduler: s.session.scheduler.underlying,
       network: s.session.network,
     },
-    predicate
+    predicate,
+    { withinMs: CONTENT_SYNC_BUDGET_MS }
   );
 }
