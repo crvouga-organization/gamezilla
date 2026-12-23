@@ -12,6 +12,7 @@ import { catalogue } from './catalogue';
 import { chessLessons } from './chess-lessons';
 import { competition } from './competition';
 import { continuity } from './continuity';
+import { dailyPuzzles } from './daily-puzzles';
 import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
@@ -219,6 +220,7 @@ export const expansion = [
   ...firstUse,
   ...quickPlay,
   ...chessLessons,
+  ...dailyPuzzles,
   ...signals,
   ...matchedPlay,
   ...recovery,

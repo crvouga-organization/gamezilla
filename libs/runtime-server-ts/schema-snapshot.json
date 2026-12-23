@@ -465,6 +465,7 @@
         "stats_visibility": "text"
       },
       "puzzle_content_attempts": {
+        "active_ms": "integer",
         "activity_order": "integer",
         "current_position_id": "text",
         "game_id": "text",
@@ -477,11 +478,27 @@
       },
       "puzzle_content_completions": {
         "attempt_id": "text",
+        "best_duration_ms": "integer",
+        "best_moves": "integer",
         "owner_id": "text",
         "position_id": "text",
         "puzzle_id": "text",
         "puzzle_revision_id": "text",
         "statistics": "text"
+      },
+      "puzzle_content_daily_results": {
+        "day": "integer",
+        "duration_ms": "integer",
+        "finished_at": "timestamp",
+        "game_id": "text",
+        "hints": "integer",
+        "moves": "integer",
+        "outcome": "text",
+        "owner_id": "text",
+        "puzzle_id": "text",
+        "solved_at": "timestamp",
+        "stars": "integer",
+        "started_at": "timestamp"
       },
       "puzzle_content_documents": {
         "game_id": "text",
@@ -701,6 +718,7 @@
       ["profile_details", "owner_id"],
       ["profile_privacy_settings", "owner_id"],
       ["puzzle_content_completions", "owner_id", "puzzle_revision_id"],
+      ["puzzle_content_daily_results", "owner_id", "day", "game_id"],
       ["puzzle_content_pack_items", "pack_revision_id", "position"],
       ["puzzle_content_pack_items", "pack_revision_id", "puzzle_id"],
       ["spaces_open_sessions", "device_id", "space_id"],

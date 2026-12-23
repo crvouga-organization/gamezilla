@@ -230,8 +230,83 @@ test('solving slightly over optimal moves awards 2 stars and solving optimally a
   });
   expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
   expect(screen.getByTestId('puzzle-solved').textContent).toContain(
-    'Three stars! You solved it in optimal moves.'
+    "Three stars! It can't be done in fewer moves."
   );
+});
+
+test('a result compares the solve with the best and calls only the proven least perfect', () => {
+  const figures = () => screen.getByTestId('puzzle-scorecard').textContent;
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 18, optimalMoves: 16 },
+    scorecard: {
+      moves: { now: 18, best: 17 },
+      time: { now: 72_000, best: 65_000 },
+      leastMoves: 16,
+    },
+  });
+  expect(screen.getByTestId('puzzle-solved-title').textContent).toBe(
+    'Puzzle solved!'
+  );
+  for (const text of ['18', 'Your best 17', '1:12', 'Your best 1:05', '16'])
+    expect(figures()).toContain(text);
+  cleanup();
+
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    moveTarget: { moves: 16, optimalMoves: 16 },
+    scorecard: {
+      moves: { now: 16, best: null },
+      time: { now: null, best: null },
+      leastMoves: 16,
+    },
+  });
+  expect(screen.getByTestId('puzzle-solved-title').textContent).toBe(
+    'Perfect!'
+  );
+  expect(figures()).toContain('Your best –');
+  cleanup();
+
+  mount({
+    complete: true,
+    hintsUsed: 1,
+    moveTarget: { moves: 16, optimalMoves: 16 },
+  });
+  expect(screen.getByTestId('puzzle-solved-title').textContent).toBe(
+    'Puzzle solved!'
+  );
+  cleanup();
+
+  mount({
+    complete: true,
+    hintsUsed: 0,
+    scorecard: { time: { now: 72_000, best: 65_000 } },
+  });
+  expect(figures()).not.toContain('Best possible');
+});
+
+test('a daily puzzle says its number and run, and shares once the day has a result', () => {
+  const shared: string[] = [];
+  mount({
+    complete: true,
+    daily: { line: 'Daily puzzle No. 22', onShare: undefined },
+  });
+  expect(screen.getByTestId('puzzle-solved-share')).toBeDisabled();
+  cleanup();
+  mount({
+    complete: true,
+    daily: {
+      line: 'Daily puzzle No. 22 · 5 days in a row',
+      onShare: () => shared.push('result'),
+    },
+  });
+  expect(screen.getByTestId('puzzle-solved-daily').textContent).toBe(
+    'Daily puzzle No. 22 · 5 days in a row'
+  );
+  fireEvent.click(screen.getByTestId('puzzle-solved-share'));
+  expect(shared).toEqual(['result']);
 });
 
 test('progress view explains optimal move targets before and after solving', () => {

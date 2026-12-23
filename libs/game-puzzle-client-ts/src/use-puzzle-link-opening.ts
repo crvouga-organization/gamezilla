@@ -24,6 +24,7 @@ export type PuzzleLinkOpening =
   | { readonly kind: 'opening' }
   | { readonly kind: 'offline' }
   | { readonly kind: 'unavailable' }
+  | { readonly kind: 'upcoming' }
   | { readonly kind: 'spaceLimited'; readonly decision: Decision };
 
 type PuzzleRow = { readonly id: string; readonly deleted_at: unknown };
@@ -98,7 +99,7 @@ async function openPuzzleLink(
   else setOpening(space);
 }
 
-function useOwnSpace(
+export function useOwnSpace(
   hosted: ReturnType<typeof useHostedSpaceId>
 ): () => Promise<string | PuzzleLinkOpening> {
   const startSpace = useStartSpace();

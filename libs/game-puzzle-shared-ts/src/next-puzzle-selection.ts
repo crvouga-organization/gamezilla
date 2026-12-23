@@ -3,7 +3,11 @@ import type { Sql, SqlFragment } from '@pkgs/sql-root-shared-ts/sql';
 import sql, { empty, join } from '@pkgs/sql-root-shared-ts/sql';
 
 import type { PuzzleFeedHistoryFilter } from './feed-config';
-import { PUZZLE_RATING_BAND_SIZE } from './feed-config';
+import {
+  PUZZLE_MIN_PLAYS,
+  PUZZLE_MIN_POPULARITY,
+  PUZZLE_RATING_BAND_SIZE,
+} from './feed-config';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceCondition } from './puzzle-namespace';
 import {
@@ -31,8 +35,6 @@ export function puzzleSelectionHalfWindow(ratingDeviation: number): number {
   );
 }
 
-export const PUZZLE_MIN_POPULARITY = 50;
-export const PUZZLE_MIN_PLAYS = 5;
 export const PUZZLE_CANDIDATE_LIMIT = 50;
 export const PUZZLE_CANDIDATE_MAX_OFFSET = 150;
 

@@ -6,14 +6,12 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import * as z from 'zod';
 import {
+  PUZZLE_MIN_PLAYS,
+  PUZZLE_MIN_POPULARITY,
   PUZZLE_POOL_BAND_ROW_LIMIT,
   PUZZLE_POOL_NEAREST_ROW_LIMIT,
   PUZZLE_POOL_RATING_CEILING,
 } from './feed-config';
-import {
-  PUZZLE_MIN_PLAYS,
-  PUZZLE_MIN_POPULARITY,
-} from './next-puzzle-selection';
 import {
   isPuzzleNamespace,
   puzzleNamespaceCondition,

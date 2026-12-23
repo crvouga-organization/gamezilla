@@ -1,10 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
   ContentPackChallenges,
+  type LibraryDaily,
   LibraryPlayerProvider,
 } from '@libs/game-puzzle-client-ts/content-daily-challenge';
 import { ContentPlayPacksView } from '@libs/game-puzzle-client-ts/content-library-hub-view';
 import type { ContentPlay } from '@libs/game-puzzle-client-ts/use-content-play';
+import {
+  type DailyResultRow,
+  dailyStanding,
+} from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
 import { indexPacks } from '@libs/game-puzzle-shared-ts/pack-progress';
@@ -15,6 +20,10 @@ import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-con
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
+import {
+  FIRST_DAILY_DAY,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
@@ -26,8 +35,11 @@ import { packFixture } from './pack-replay-fixture';
 
 afterEach(cleanup);
 
+const day = (days: number) => (FIRST_DAILY_DAY + days) * UTC_DAY_MS;
+
 const game: PuzzleContent = {
   rulesVersion: 1,
+  daily: [{ firstNumber: 1, puzzleIds: ['one', 'two'] }],
   rules: {
     initial: () => ({ accepted: true, state: 'start' }),
     validateDefinition: () => ({ valid: true }),
@@ -70,15 +82,62 @@ function earlierCredit(): AttemptLibrary['completions'] {
   ];
 }
 
+function firstDayResult(): DailyResultRow {
+  const solvedAt = new Date(day(0) + 3_600_000).toISOString();
+  return {
+    id: 'result',
+    owner_id: 'me',
+    game_id: gameId,
+    day: FIRST_DAILY_DAY,
+    puzzle_id: 'one',
+    outcome: 'solved',
+    moves: 5,
+    duration_ms: 72_000,
+    hints: 0,
+    stars: 3,
+    started_at: solvedAt,
+    finished_at: solvedAt,
+    solved_at: solvedAt,
+  };
+}
+
+function libraryDaily(
+  rows: () => readonly DailyResultRow[] = () => [],
+  shared: number[] = []
+): LibraryDaily {
+  return {
+    standing: (today) => dailyStanding(rows(), gameId, today, today),
+    share: (standing) => shared.push(standing.number),
+    openDays: () => undefined,
+  };
+}
+
+function playerWith(play: ContentPlay['play'] = () => undefined): ContentPlay {
+  return {
+    allowed: () => true,
+    starting: () => null,
+    failure: () => null,
+    retry: () => undefined,
+    play,
+  };
+}
+
 function mountDaily(
   player: ContentPlay,
   play: () => AttemptLibrary,
-  visibility?: ReturnType<typeof dailyVisibility>,
-  startMs = 86_399_999
+  options: {
+    readonly visibility?: ReturnType<typeof dailyVisibility>;
+    readonly startMs?: number;
+    readonly daily?: ReturnType<typeof libraryDaily>;
+    readonly shipped?: Pick<typeof editions, 'documents' | 'revisions'>;
+  } = {}
 ) {
-  const { clock, timers } = createHarnessClock({ startMs });
+  const { visibility, daily = libraryDaily(), shipped = editions } = options;
+  const { clock, timers } = createHarnessClock({
+    startMs: options.startMs ?? day(1) - 1,
+  });
   const { data, context } = packFixture(gameId, game, play, () => ({
-    ...editions,
+    ...shipped,
     drafts: [],
   }));
   const rules = shippedModerationRules();
@@ -91,6 +150,7 @@ function mountDaily(
               <LibraryPlayerProvider
                 value={{
                   ...player,
+                  daily,
                   packIndex: () =>
                     indexPacks(data.content(), play(), {
                       owner: 'me',
@@ -115,51 +175,68 @@ function mountDaily(
   return clock;
 }
 
-test('a standalone daily card rotates its preview and play target at UTC midnight without losing saved credit', () => {
+test('the daily card shows its number, result and run, and moves on at UTC midnight', () => {
   const [pack, one, two] = editions.revisions;
   if (!pack || !one || !two) throw new Error('missing pack editions');
-  const [play, update] = createSignal<AttemptLibrary>({
-    attempts: [],
-    positions: [],
-    completions: [],
-  });
+  const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
   const opened: unknown[] = [];
+  const shared: number[] = [];
   const clock = mountDaily(
-    {
-      allowed: () => true,
-      starting: () => null,
-      failure: () => null,
-      retry: () => undefined,
-      play: (edition, source) => opened.push([edition, source]),
-    },
-    play
+    playerWith((...args) => opened.push(args)),
+    () => ({ attempts: [], positions: [], completions: [] }),
+    { daily: libraryDaily(rows, shared) }
   );
   const button = () => screen.getByTestId('content-daily-play');
+  const share = () => screen.getByTestId('content-daily-share');
+  const card = () => screen.getByTestId('content-daily-challenge').textContent;
+  const streak = () => screen.getByTestId('content-daily-streak').textContent;
   const preview = () => screen.getByTestId('preview').textContent;
+  expect(card()).toContain('Daily puzzle No. 1');
   expect(preview()).toBe('One');
-  expect(screen.getByRole('status').textContent).toBe('One · Not started');
-  update({
-    ...play(),
-    completions: earlierCredit(),
-  });
+  expect(screen.getByRole('status').textContent).toBe('One · Not played yet');
+  expect(streak()).toBe("Solve today's puzzle to start a run.");
+  expect(share().hasAttribute('disabled')).toBe(true);
+  setRows([firstDayResult()]);
   flush();
-  expect(button().textContent).toContain('Play again');
-  expect(screen.getByRole('status').textContent).toBe('One · Solved');
+  expect(button().textContent).toBe('Play again');
+  expect(screen.getByRole('status').textContent).toBe(
+    'One · 3 stars · 5 moves · 1:12'
+  );
+  expect(streak()).toBe("1 day in a row. That's your best yet.");
+  fireEvent.click(share());
+  expect(shared).toEqual([1]);
   fireEvent.click(button());
   clock.advance(1);
   flush();
+  expect(card()).toContain('Daily puzzle No. 2');
   expect(preview()).toBe('Two');
-  expect(screen.getByRole('status').textContent).toBe('Two · Not started');
-  expect(button().textContent).toContain('Play daily challenge');
+  expect(screen.getByRole('status').textContent).toBe('Two · Not played yet');
+  expect(button().textContent).toBe('Play daily puzzle');
+  expect(streak()).toBe("1 day in a row. Solve today's puzzle to add one.");
   fireEvent.click(button());
   expect(opened).toEqual([
-    [one.id, pack.id],
-    [two.id, pack.id],
+    [one.id, pack.id, day(0)],
+    [two.id, pack.id, day(1)],
   ]);
   clock.advance(86_400_000);
   flush();
   expect(preview()).toBe('One');
-  expect(button().textContent).toContain('Play again');
+  expect(button().textContent).toBe('Play daily puzzle');
+  expect(streak()).toBe("Solve today's puzzle to start a run.");
+});
+
+test('before a pack arrives the daily card keeps its place and cannot be played', () => {
+  mountDaily(
+    playerWith(),
+    () => ({ attempts: [], positions: [], completions: [] }),
+    { shipped: { documents: [], revisions: [] } }
+  );
+  expect(screen.getByTestId('content-daily-challenge').textContent).toContain(
+    "Getting today's puzzle…"
+  );
+  expect(
+    screen.getByTestId('content-daily-play').hasAttribute('disabled')
+  ).toBe(true);
 });
 
 test('after a suspended or closed app skips midnight the pack preview and action use the current UTC date', () => {
@@ -169,40 +246,33 @@ test('after a suspended or closed app skips midnight the pack preview and action
   const opened: unknown[] = [];
   const visit = (now: number) =>
     mountDaily(
-      {
-        allowed: () => true,
-        starting: () => null,
-        failure: () => null,
-        retry: () => undefined,
-        play: (edition, source) => opened.push([edition, source]),
-      },
+      playerWith((...args) => opened.push(args)),
       () => ({ attempts: [], positions: [], completions: [] }),
-      visibility,
-      now
+      { visibility, startMs: now }
     );
   const preview = () => screen.getByTestId('preview').textContent;
   const play = () => fireEvent.click(screen.getByTestId('content-daily-play'));
-  const clock = visit(86_399_999);
+  const clock = visit(day(1) - 1);
   expect(preview()).toBe('One');
   visibility.set(false);
-  clock.reset(86_400_000 * 3 + 1);
+  clock.reset(day(3) + 1);
   visibility.set(true);
   expect(preview()).toBe('Two');
   play();
   expect(clock.pendingOneShotCount()).toBe(1);
-  expect(clock.nextDueAt()).toBe(86_400_000 * 3 + 60_000);
+  expect(clock.nextDueAt()).toBe(day(3) + 60_000);
   visibility.set(false);
   expect(clock.nextDueAt()).toBeNull();
   cleanup();
   expect(visibility.subscribers()).toBe(0);
-  const reopened = visit(86_400_000 * 4);
+  const reopened = visit(day(4));
   expect(reopened.nextDueAt()).toBeNull();
   visibility.set(true);
   expect(preview()).toBe('One');
   play();
   expect(opened).toEqual([
-    [two.id, pack.id],
-    [one.id, pack.id],
+    [two.id, pack.id, day(3)],
+    [one.id, pack.id, day(4)],
   ]);
 });
 
@@ -222,6 +292,7 @@ function savedBoard(state: string): AttemptLibrary {
         rules_version: game.rulesVersion,
         activity_order: 2,
         current_position_id: 'current',
+        created_at: new Date(day(0)).toISOString(),
         updated_at: '',
         deleted_at: null,
       },
@@ -244,58 +315,41 @@ function savedBoard(state: string): AttemptLibrary {
   };
 }
 
-test('the daily announces unfinished attempts and retained credit separately from its countdown', () => {
+test('the daily announces a started try and its practice separately from its countdown', () => {
   const [pack, one] = editions.revisions;
   if (!pack || !one) throw new Error('missing daily challenge');
   const [play, update] = createSignal(savedBoard('start'));
-  const opened: unknown[] = [];
-  const clock = mountDaily(
-    {
-      allowed: () => true,
-      starting: () => null,
-      failure: () => null,
-      retry: () => undefined,
-      play: (edition, source) => opened.push([edition, source]),
-    },
-    play,
-    undefined,
-    86_400_000 - 61 * 60_000
-  );
+  const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
+  const clock = mountDaily(playerWith(), play, {
+    startMs: day(1) - 61 * 60_000,
+    daily: libraryDaily(rows),
+  });
   const status = screen.getByRole('status');
   const card = screen.getByTestId('content-daily-challenge');
   const button = screen.getByTestId('content-daily-play');
   expect(status.getAttribute('aria-live')).toBe('polite');
   expect(status.textContent).toBe('One · In progress');
-  expect(button.textContent).toBe('Continue daily challenge');
+  expect(button.textContent).toBe('Continue daily puzzle');
   expect(card.textContent).toContain('Next puzzle in 1 h 1 min · 00:00 UTC');
   clock.advance(60_000);
   flush();
   expect(card.textContent).toContain('Next puzzle in 1 h · 00:00 UTC');
-  expect(status.textContent).toBe('One · In progress');
-  fireEvent.click(button);
   update(savedBoard('done'));
+  setRows([firstDayResult()]);
   flush();
-  expect(status.textContent).toBe('One · Solved');
+  expect(status.textContent).toBe('One · 3 stars · 5 moves · 1:12');
   expect(button.textContent).toBe('Play again');
-  update({
-    ...savedBoard('start'),
-    completions: earlierCredit(),
-  });
+  update(savedBoard('start'));
   clock.advance(3_599_999);
   flush();
   expect(card.textContent).toContain('Next puzzle within 1 min · 00:00 UTC');
-  expect(status.textContent).toBe('One · Solved · Replay in progress');
-  expect(button.textContent).toBe('Continue daily challenge');
-  fireEvent.click(button);
-  expect(opened).toEqual([
-    [one.id, pack.id],
-    [one.id, pack.id],
-  ]);
+  expect(status.textContent).toBe('One · 3 stars · 5 moves · 1:12');
+  expect(button.textContent).toBe('Continue practice');
   clock.advance(1);
   flush();
-  expect(status.textContent).toBe('Two · Not started');
+  expect(status.textContent).toBe('Two · Not played yet');
   expect(card.textContent).toContain('Next puzzle in 24 h · 00:00 UTC');
-  expect(button.textContent).toBe('Play daily challenge');
+  expect(button.textContent).toBe('Play daily puzzle');
 });
 
 function practiceHistory(state: string, stars: number): AttemptLibrary {
@@ -304,7 +358,7 @@ function practiceHistory(state: string, stars: number): AttemptLibrary {
     ...saved,
     attempts: saved.attempts.map((row) => ({
       ...row,
-      updated_at: '1970-01-01T10:00:00.000Z',
+      updated_at: new Date(day(0) + 36_000_000).toISOString(),
     })),
     completions: earlierCredit().map((row) => ({
       ...row,
@@ -368,13 +422,12 @@ test('a perfect score comes back for review after a week, only when allowed and 
       play: () => undefined,
     },
     () => practiceHistory('done', 3),
-    visibility,
-    86_400_000 * 5
+    { visibility, startMs: day(5) }
   );
   const card = () => screen.queryByTestId('content-pack-practice');
   expect(card()).toBeNull();
   visibility.set(false);
-  clock.reset(86_400_000 * 7);
+  clock.reset(day(7));
   expect(card()).toBeNull();
   visibility.set(true);
   expect(card()?.textContent).toContain('Last played 7 days ago');
@@ -385,7 +438,7 @@ test('a perfect score comes back for review after a week, only when allowed and 
 });
 
 function mountPlayPacksWithChallenges() {
-  const { clock, timers } = createHarnessClock({ startMs: 86_400_000 });
+  const { clock, timers } = createHarnessClock({ startMs: day(1) });
   const play = () => practiceHistory('done', 1);
   const { data, context } = packFixture(gameId, game, play, () => ({
     ...editions,
@@ -408,11 +461,8 @@ function mountPlayPacksWithChallenges() {
             <ContentLibraryProvider value={data}>
               <LibraryPlayerProvider
                 value={{
-                  allowed: () => true,
-                  starting: () => null,
-                  failure: () => null,
-                  retry: () => undefined,
-                  play: () => undefined,
+                  ...playerWith(),
+                  daily: libraryDaily(),
                   packIndex: () =>
                     indexPacks(data.content(), play(), {
                       owner: 'me',

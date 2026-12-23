@@ -70,6 +70,12 @@ async function loadTurnGames() {
   return loaded.turnGames;
 }
 
+async function loadGames() {
+  await GAME_REGISTRY.load();
+  const loaded = await loadBundledPlugins();
+  return loaded.definitions;
+}
+
 const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
 });
@@ -106,7 +112,10 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
     chrome: QuickPlayGames,
   }),
   SPACES_CLIENT,
-  createPuzzleLinkClient(loadTurnGames),
+  createPuzzleLinkClient({
+    turnGames: loadTurnGames,
+    games: loadGames,
+  }),
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,
