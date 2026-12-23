@@ -1,21 +1,22 @@
 import { serviceSyncActor } from '@libs/auth-shared-ts/auth-context';
+import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import {
+  matchRoomGame,
+  matchRoomTopic,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+import { settleMatchedGame } from '@libs/game-matchmaking-shared-ts/match-stand-in';
+import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { scheduleEarlyLook } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
+import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
+import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { MutationEnv } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import { MultiplayerGameRepository } from './game-repository';
-import type { MultiplayerGame } from './game-state';
-import { isDoAuthoritativeTurnGame } from './match-intent';
-import { matchRoomGame, matchRoomTopic } from './match-room';
-import {
-  multiplayerDeadlineMs,
-  settleMultiplayerClock,
-} from './multiplayer-clock';
-import { scheduleEarlyLook } from './multiplayer-deadline';
-import { multiplayerPeople } from './multiplayer-roster';
-import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
 type Projection = {
   stored: MultiplayerGame;
@@ -120,7 +121,12 @@ export async function settleDueGame(
   }
   const projection = { stored, nowMs, ...publish };
   const current = await playedSoFar(tx, projection, rules, rooms);
-  const settled = settleMultiplayerClock(current, nowMs, rules);
+  const settled = await settleMatchedGame(current, {
+    tx,
+    nowMs,
+    createId,
+    rules,
+  });
   if (settled !== current)
     await repository.save(current, settled, nowMs, { server: true, publish });
   return settled === stored ? [] : multiplayerPeople(stored);

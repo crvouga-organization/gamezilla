@@ -28,7 +28,7 @@ async function startIn(
 }
 
 function fileCase(
-  how: Pick<ContractCase, 'id' | 'says' | 'expected'> & {
+  how: Pick<ContractCase, 'id' | 'says' | 'expected' | 'differs'> & {
     readonly steps: JsonValue;
   }
 ): ContractCase {
@@ -36,6 +36,7 @@ function fileCase(
     id: how.id,
     says: how.says,
     expected: how.expected,
+    ...(how.differs === undefined ? {} : { differs: how.differs }),
     capability: 'files',
     basis: STANDARD,
     cannot: NO_FILES,
@@ -163,6 +164,49 @@ export const FILE_CASES: readonly ContractCase[] = [
       'removed',
       [],
     ],
+  }),
+  fileCase({
+    id: 'files/a-pointer-to-a-removed-file-finds-nothing',
+    says: 'Whoever still points at a file finds nothing once its folder is removed, and finds the new file made in its place.',
+    steps: [
+      ['folder', 'box', true],
+      ['file', 'box/a', true],
+      ['point at', 'box/a', 'p'],
+      ['remove', 'box', true],
+      ['hold known', 'p'],
+      ['make beside known', 'p', 'b'],
+      ['folder', 'box', true],
+      ['file', 'box/a', true],
+      ['hold known', 'p'],
+    ],
+    expected: [
+      'there',
+      'there',
+      'known',
+      'removed',
+      'NotFoundError',
+      'NotFoundError',
+      'there',
+      'there',
+      'held',
+    ],
+    differs: {
+      firefox: {
+        expected: [
+          'there',
+          'there',
+          'known',
+          'removed',
+          'NotFoundError',
+          'UnknownError',
+          'there',
+          'there',
+          'held',
+        ],
+        because:
+          'Firefox names the failure to make a file in a removed folder an unknown error. The standard says not found.',
+      },
+    },
   }),
   fileCase({
     id: 'files/an-open-file-is-not-removed',

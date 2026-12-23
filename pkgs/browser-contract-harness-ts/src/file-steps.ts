@@ -6,11 +6,17 @@ type Folder = FileSystemDirectoryHandle;
 
 const MOST_BYTES = 1 << 20;
 const handles = new Map<string, FileSystemSyncAccessHandle>();
+const folders = new Map<string, Folder>();
+const files = new Map<string, FileSystemFileHandle>();
+
+function known<T>(kept: ReadonlyMap<string, T>, id: string): T {
+  const found = kept.get(id);
+  if (found === undefined) throw new Error('NotKnown');
+  return found;
+}
 
 function held(id: string): FileSystemSyncAccessHandle {
-  const handle = handles.get(id);
-  if (handle === undefined) throw new Error('NotHeld');
-  return handle;
+  return known(handles, id);
 }
 
 function namesIn(path: string): readonly string[] {
@@ -54,6 +60,20 @@ const PLAYS = {
     const file = await folder.getFileHandle(name);
     handles.set(id, await file.createSyncAccessHandle());
     return 'held';
+  },
+  'point at': async (path: string, id: string) => {
+    const { folder, name } = await around(path);
+    folders.set(id, folder);
+    files.set(id, await folder.getFileHandle(name));
+    return 'known';
+  },
+  'hold known': async (id: string) => {
+    handles.set(id, await known(files, id).createSyncAccessHandle());
+    return 'held';
+  },
+  'make beside known': async (id: string, name: string) => {
+    await known(folders, id).getFileHandle(name, { create: true });
+    return 'there';
   },
   write: (id: string, text: string, at?: number) =>
     held(id).write(

@@ -116,7 +116,10 @@ export function openBrowser(
     kind: how.kind,
     programs: how.programs,
     tampering,
-    files: createOriginFiles(letGo, tampering.sharesFiles),
+    files: createOriginFiles(letGo, {
+      sharesFiles: tampering.sharesFiles,
+      lostFolder: how.kind.lostFolder,
+    }),
     locks: createWebLocks(),
     channels: createBroadcastChannels(tampering.betweenTabs),
     deviceArea: createAreaStore({ saveLater }),

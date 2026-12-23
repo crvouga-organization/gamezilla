@@ -13,6 +13,7 @@ import {
   withdrawFromGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
+import { claimWin, type MatchPresence } from './match-presence';
 import type { MatchRoomGame } from './match-room';
 import { multiplayerHandsRules } from './multiplayer-hands';
 import { multiplayerSideOf } from './multiplayer-roster';
@@ -24,6 +25,7 @@ const simpleKinds = z.enum([
   'offer-draw',
   'accept-draw',
   'decline-draw',
+  'claim-win',
   'sync',
 ]);
 const simpleDecision = z.object({ kind: simpleKinds });
@@ -67,14 +69,25 @@ function requireIntentParticipant(
     );
 }
 
+type MatchIntentContext = {
+  readonly started: boolean;
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+  readonly presence?: MatchPresence;
+};
+
+function claimWinNow(
+  game: MultiplayerGame,
+  actorId: string,
+  { presence = {}, nowMs }: MatchIntentContext
+): MultiplayerGame {
+  return claimWin(game, actorId, { presence, nowMs });
+}
+
 export function decideMatchIntent(
   game: MultiplayerGame,
   intent: MatchIntent,
-  context: {
-    readonly started: boolean;
-    readonly nowMs: number;
-    readonly rules: TurnGames;
-  }
+  context: MatchIntentContext
 ): MultiplayerGame {
   requireIntentParticipant(game, intent);
   switch (intent.kind) {
@@ -102,6 +115,8 @@ export function decideMatchIntent(
       return acceptDraw(game, intent.actorId);
     case 'decline-draw':
       return declineDraw(game, intent.actorId);
+    case 'claim-win':
+      return claimWinNow(game, intent.actorId, context);
     case 'sync':
       return game;
   }
@@ -137,6 +152,10 @@ export function multiplayerGameFromRoom(game: MatchRoomGame): MultiplayerGame {
     draw_votes: nullIfAbsent(game.draw_votes),
     rematch_votes: nullIfAbsent(game.rematch_votes),
     setup_ready: nullIfAbsent(game.setup_ready),
+    turn_due_ms: nullIfAbsent(game.turn_due_ms),
+    turn_due_revision: nullIfAbsent(game.turn_due_revision),
+    stand_ins: nullIfAbsent(game.stand_ins),
+    stakes: nullIfAbsent(game.stakes),
   };
 }
 

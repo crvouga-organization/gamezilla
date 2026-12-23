@@ -5,7 +5,7 @@ import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-stat
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Account } from './account';
-import { accountOf, sameAccount } from './account';
+import { accountOf, isPlayedBy, sameAccount } from './account';
 import { choiceNamed, isOffered } from './choices';
 import { timeUpAtMs } from './clock-rules';
 import type { Doubt, Doubts } from './doubts';
@@ -25,7 +25,7 @@ import {
 } from './pairing';
 import { PEOPLE } from './people';
 import type { Deed, Ruling } from './rulings';
-import { isRematch, OVER } from './rulings';
+import { isRematch, OVER, outcomeLike } from './rulings';
 
 export type Wish =
   | { readonly kind: 'play'; readonly game: string; readonly deed: Deed }
@@ -278,7 +278,9 @@ export class MatchLedger {
   }
 
   private isOver(life: Life): boolean {
-    const upAtMs = timeUpAtMs(truthOf(life), life.choice.clock);
+    const { choice } = life;
+    const upAtMs =
+      choice.turnMs === null ? timeUpAtMs(truthOf(life), choice.clock) : null;
     return !isUnfinished(life) || (upAtMs !== null && this.now() >= upAtMs);
   }
 
@@ -294,7 +296,10 @@ export class MatchLedger {
     if (!isOffered(choice)) reasons.add('CHESS_TIME_CONTROL_NOT_OFFERED');
     const isBusy = this.lives
       .livesOf(person)
-      .some((life) => isUnfinished(life) || this.isStillRecording(life));
+      .some(
+        (life) =>
+          isPlayedBy(truthOf(life), person) || this.isStillRecording(life)
+      );
     if (isBusy) reasons.add(BUSY);
   }
 
@@ -342,7 +347,9 @@ export class MatchLedger {
   }
 
   private playingTwice(person: string, what: string): readonly Doubt[] {
-    const other = this.lives.livesOf(person).find((life) => !this.isOver(life));
+    const other = this.lives
+      .livesOf(person)
+      .find((life) => isPlayedBy(truthOf(life), person) && !this.isOver(life));
     return other === undefined
       ? []
       : [
@@ -377,7 +384,8 @@ export class MatchLedger {
     actual: Account,
     { ask, ruling, nowMs }: Saving
   ): void {
-    const expected = ruling?.next ?? ruling?.settled ?? truthOf(life);
+    const expected =
+      ruling === null ? truthOf(life) : outcomeLike(ruling, actual);
     this.lives.compare(life, expected, actual, {
       by: ask,
       atMs: nowMs,
@@ -391,12 +399,13 @@ export class MatchLedger {
     actual: Account,
     { ask, nowMs }: Saving
   ): void {
-    const { settled } = this.lives.rule(life, {
+    const ruling = this.lives.rule(life, {
       person: '',
       deed: { kind: 'sync' },
       nowMs,
       secrets: secretsOf(this.facts, actual.id),
     });
+    const settled = outcomeLike(ruling, actual);
     const expected =
       ask?.wish.kind === 'find' && settled.seats.includes(ask.person)
         ? { ...settled, rematchBy: [] }

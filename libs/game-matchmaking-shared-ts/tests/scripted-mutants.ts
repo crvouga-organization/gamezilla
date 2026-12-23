@@ -16,7 +16,7 @@ const rating = {
 };
 const skew = /\(fail\) delayed and paused observations never mint time/;
 const result = {
-  file: 'libs/game-matchmaking-shared-ts/src/game-record.ts',
+  file: 'libs/game-matchmaking-shared-ts/src/match-winners.ts',
   test: 'tests/shared-match-win.test.ts',
   evidence: /\(fail\) a rated game some players tie for first/,
 };

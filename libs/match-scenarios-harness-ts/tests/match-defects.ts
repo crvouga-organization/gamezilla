@@ -8,7 +8,7 @@ import {
   matchRoomGame,
   SubmitMatchMove,
 } from '@libs/game-matchmaking-shared-ts/match-room';
-import { acceptMultiplayerRematchMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
+import { acceptMultiplayerRematchMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-rematch';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -280,6 +280,14 @@ const skipsSomebody = roomsMaking((after, before) => {
     : after;
 });
 
+const forgetsWhoLeft = afterDeliveries(
+  ['chess.settle-multiplayer-deadline'],
+  ({ tx }) =>
+    tx.run(sql`
+      UPDATE chess_multiplayer_games SET stand_ins = ${null}
+       WHERE outcome = ${'ongoing'} AND stand_ins IS NOT NULL`)
+);
+
 type Fault = readonly [
   name: string,
   breaks: keyof typeof INVARIANT,
@@ -391,6 +399,7 @@ export const LATER_DEFECTS = defectsIn('pairs', [
 export const GROUP_DEFECTS = defectsIn('groups', [
   ['a draw that half of a group agrees on', 'draws', agreesWithHalfOfTheGroup],
   ['a turn that skips somebody', 'turns', skipsSomebody],
+  ['a missed turn after which nobody has left', 'seats', forgetsWhoLeft],
   [
     'a group rematch that one person starts alone',
     'rematches',

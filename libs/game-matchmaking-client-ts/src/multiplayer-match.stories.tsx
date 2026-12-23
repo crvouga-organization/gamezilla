@@ -1,3 +1,4 @@
+import { TURN_GRACE_MS } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   AVERY,
   CASEY,
@@ -186,6 +187,27 @@ export const WatchedToADraw: Story = {
 
 /** Four people at one table: every seat with its points and cards. */
 export const FourPlayers: Story = { args: { game: heartsMatch() } };
+
+/** Eight seconds left to play a card before a computer player takes the seat. */
+export const LowOnTurnTime: Story = {
+  args: {
+    game: heartsMatch({
+      turn: AVERY.id,
+      turn_due_ms: STORY_NOW + 8_000 + TURN_GRACE_MS,
+      turn_due_revision: 40,
+    }),
+  },
+};
+
+/** Someone left: a computer player plays their cards, and their seat says so. */
+export const ComputerTookASeat: Story = {
+  args: { game: heartsMatch({ stand_ins: 'red' }) },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-seat-red-stand-in')
+    ).toHaveTextContent('Stand-in bot');
+  },
+};
 
 /** A four-player game that someone else won: the winner by name. */
 export const FourPlayersFinished: Story = {

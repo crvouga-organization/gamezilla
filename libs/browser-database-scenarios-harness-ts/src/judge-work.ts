@@ -3,7 +3,7 @@ import { SPINNING } from '@pkgs/browser-model-harness-ts/browser-workers';
 import { DATABASE } from './browser-page';
 import type { AppPage, World } from './browser-world';
 import type { KeptRow } from './kept-rows';
-import { mainFile } from './kept-rows';
+import { mainFiles } from './kept-rows';
 import type { Work } from './work-ledger';
 import { fateOf, isAnyLossOpen } from './work-ledger';
 
@@ -107,7 +107,9 @@ function judgeKeptWork(world: World, all: readonly KeptRow[]): void {
 }
 
 function judgeOwners({ browser, findings }: World): void {
-  const holders = mainFile(browser.files, DATABASE)?.holders.size ?? 0;
+  const holders = new Set(
+    mainFiles(browser.files, DATABASE).flatMap((file) => [...file.holders])
+  ).size;
   if (holders > 1)
     breakRule(findings, 'one worker', `${holders} workers have it open`);
 }

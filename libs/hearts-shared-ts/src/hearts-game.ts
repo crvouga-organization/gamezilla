@@ -1,4 +1,5 @@
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   type GameRecordMetadata,
   type GameSide,
@@ -75,6 +76,19 @@ export function heartsRecord(
   ].join('\n');
 }
 
+const MATCHED_TURN_SECONDS = 30;
+
+export function heartsWinnersAmong(
+  position: string,
+  sides: readonly GameSide[]
+): readonly GameSide[] {
+  const scores = present(decodeHearts(position), 'a Hearts position').scores;
+  const scoreOf = (side: GameSide): number =>
+    present(scores[HEARTS_SIDES.indexOf(side)], 'the score of a Hearts seat');
+  const lowest = Math.min(...sides.map(scoreOf));
+  return sides.filter((side) => scoreOf(side) === lowest);
+}
+
 export const heartsGameShared = defineGame({
   rules: heartsRules,
   capabilities: {
@@ -82,6 +96,7 @@ export const heartsGameShared = defineGame({
     'vs-bot': { bots: heartsBots },
     matchmaking: {
       namespace: 'hearts/',
+      turnLimit: { seconds: MATCHED_TURN_SECONDS, winners: heartsWinnersAmong },
       notice: {
         side: heartsSideLabel,
         ending: (reason) =>

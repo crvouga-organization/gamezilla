@@ -69,6 +69,7 @@ type StatsAccumulator = {
   onlinePlayers: number;
   searchingInGame: number;
   activeGames: number;
+  readonly searchingAt: Map<string, number>;
   readonly poolWaits: number[];
   readonly gameWaits: number[];
 };
@@ -94,6 +95,8 @@ function recordSearchRow(
   const standing = asText(row['standing']);
   if (standing === 'waiting') {
     acc.searchingInGame += 1;
+    if (control !== null)
+      acc.searchingAt.set(control, (acc.searchingAt.get(control) ?? 0) + 1);
     return;
   }
   const joined = asInt(row['joined_at_ms']);
@@ -114,6 +117,7 @@ function summarizeStatsRows(
     onlinePlayers: 0,
     searchingInGame: 0,
     activeGames: 0,
+    searchingAt: new Map(),
     poolWaits: [],
     gameWaits: [],
   };
@@ -137,6 +141,12 @@ function summarizeStatsRows(
     typicalWaitSeconds: medianWaitSeconds(
       acc.poolWaits.length > 0 ? acc.poolWaits : acc.gameWaits
     ),
+    searchingAt: [...acc.searchingAt]
+      .map(([timeControl, searching]) => ({
+        timeControl,
+        searching: wireCount(searching),
+      }))
+      .toSorted((a, b) => (a.timeControl < b.timeControl ? -1 : 1)),
   };
 }
 

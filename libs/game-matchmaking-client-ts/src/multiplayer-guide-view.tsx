@@ -19,9 +19,12 @@ export function MultiplayerGuideView(): JSX.Element {
         <Entry
           behavior="read"
           topic="ratedPlay"
-          title={<Trans>Every match is rated</Trans>}
+          title={<Trans>Casual or rated, you choose</Trans>}
           description={
-            <Trans>Win, lose or draw, your rating moves once.</Trans>
+            <Trans>
+              A match is rated only when everyone in it chose Rated. Then your
+              rating moves once.
+            </Trans>
           }
         />
         <Entry

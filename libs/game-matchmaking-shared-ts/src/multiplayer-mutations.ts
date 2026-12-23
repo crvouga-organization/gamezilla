@@ -6,6 +6,10 @@ import {
   findOpponentMutation,
 } from './find-opponent-mutation';
 import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from './multiplayer-absence-mutations';
+import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
   offerMultiplayerDrawMutation,
@@ -14,7 +18,7 @@ import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from './multiplayer-rematch-mutations';
+} from './multiplayer-rematch';
 import { playMultiplayerMoveMutation } from './play-multiplayer-move-mutation';
 import { resignMultiplayerMutation } from './resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from './settle-multiplayer-clock-mutation';
@@ -28,6 +32,8 @@ export const MULTIPLAYER_MUTATIONS = [
   chooseMultiplayerSetupMutation,
   playMultiplayerMoveMutation,
   resignMultiplayerMutation,
+  takeSeatBackMutation,
+  claimWinMutation,
   abortMultiplayerMutation,
   offerMultiplayerDrawMutation,
   acceptMultiplayerDrawMutation,

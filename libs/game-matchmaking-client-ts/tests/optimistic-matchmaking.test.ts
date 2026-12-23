@@ -218,8 +218,13 @@ describe('optimistic search overlays', () => {
       search_id: 'pending:req-1',
       standing: 'waiting',
       time_control: 'fixture/5+0',
+      stakes: null,
       joined_at_ms: 5_000,
     });
+    expect(
+      applyOptimisticSearch(null, previous, { ...pending, stakes: 'casual' })
+        ?.stakes
+    ).toBe('casual');
     expect(isOptimisticSearchSettled(null, previous, pending)).toBe(false);
 
     expect(isOptimisticSearchSettled(serverSearch, previous, pending)).toBe(

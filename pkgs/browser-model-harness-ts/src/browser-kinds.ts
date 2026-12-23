@@ -1,3 +1,5 @@
+import type { LostFolder } from './origin-files';
+
 export type BrowserKind = {
   readonly hasSharedWorkers: boolean;
   readonly hasOriginFiles: boolean;
@@ -6,6 +8,7 @@ export type BrowserKind = {
   readonly keepsPages: boolean;
   readonly keepsLocksOfKeptPages: boolean;
   readonly cutsOffLeavingPages: boolean;
+  readonly lostFolder: LostFolder;
   readonly savesAreasAfterMs: number;
 };
 
@@ -17,6 +20,7 @@ export const CHROMIUM: BrowserKind = {
   keepsPages: true,
   keepsLocksOfKeptPages: true,
   cutsOffLeavingPages: false,
+  lostFolder: 'NotFoundError',
   savesAreasAfterMs: 5_000,
 };
 
@@ -28,6 +32,7 @@ export const FIREFOX: BrowserKind = {
   keepsPages: true,
   keepsLocksOfKeptPages: false,
   cutsOffLeavingPages: true,
+  lostFolder: 'UnknownError',
   savesAreasAfterMs: 5_000,
 };
 
@@ -39,5 +44,6 @@ export const LINUX_WEBKIT: BrowserKind = {
   keepsPages: false,
   keepsLocksOfKeptPages: false,
   cutsOffLeavingPages: false,
+  lostFolder: 'NotFoundError',
   savesAreasAfterMs: 0,
 };

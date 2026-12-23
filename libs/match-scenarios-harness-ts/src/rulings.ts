@@ -10,11 +10,19 @@ import {
   plainWinner,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Account, Ending } from './account';
-import { setupPending } from './account';
+import { sameAccount, setupPending, stayedIn } from './account';
 import type { Choice } from './choices';
 import { turnRulesOf } from './choices';
 import type { Chances } from './clock-rules';
-import { afterThinking, afterTime, endedAs, leftEarly } from './clock-rules';
+import {
+  afterLeaving,
+  afterReturning,
+  afterThinking,
+  afterTime,
+  endedAs,
+  leftEarly,
+  withTimeForTurn,
+} from './clock-rules';
 
 export type Deed =
   | {
@@ -28,6 +36,7 @@ export type Deed =
         | 'abort'
         | 'resign'
         | 'withdraw'
+        | 'take-back'
         | 'offer-draw'
         | 'accept-draw'
         | 'decline-draw'
@@ -47,6 +56,7 @@ export type Ruling = {
   readonly next: Account | null;
   readonly refusals: readonly string[];
   readonly starts?: true;
+  readonly mayBe?: readonly Account[];
 };
 
 type Play = (
@@ -63,6 +73,7 @@ type Matter = {
   readonly nowMs: number;
   readonly secrets: Secrets;
   readonly hindrances: (seat: string, asker: string) => readonly string[];
+  readonly occupations: (person: string) => readonly string[];
 };
 
 type Case = Matter & { readonly person: string };
@@ -83,6 +94,7 @@ export function rememberedPlay(): Play {
 }
 
 export const OVER = 'CHESS_GAME_OVER';
+const SEAT_LEFT = 'CHESS_SEAT_LEFT';
 
 function counts(next: Account): Verdict {
   return { next, refusals: [] };
@@ -128,14 +140,45 @@ function judgeMove(
   at: Case,
   { version, action }: { readonly version: number; readonly action: string }
 ): Verdict {
-  const { account, person, games, choice, nowMs } = at;
-  const refusals = moveRefusals(at, version);
+  const { account, person } = at;
+  const isBack = account.mover === person && account.standIns.includes(person);
+  const refusals = [
+    ...moveRefusals(at, version),
+    ...(isBack ? at.occupations(person) : []),
+  ];
   if (refusals.length > 0) return refused(...refusals);
-  const { position, seats, drawBy } = account;
+  const own = isBack ? afterReturning(account, person, at) : account;
+  const moved = movedOn({ ...at, account: own }, action);
+  return moved === null ? refused('CHESS_ILLEGAL_MOVE') : counts(moved);
+}
+
+function winnersAmongStayed(
+  { games, choice }: Case,
+  account: Account,
+  winner: string | readonly string[]
+): string {
+  const named = typeof winner === 'string' ? winner : winner.join(',');
+  const limit = games.capability(choice.game, 'matchmaking')?.turnLimit;
+  if (limit === undefined || account.standIns.length === 0) return named;
+  const stayed = stayedIn(account);
+  const sides = GAME_SIDES.filter((_, seat) =>
+    stayed.includes(account.seats[seat] ?? '')
+  );
+  const rules = turnRulesOf(games, account.position);
+  const best = plainWinner(
+    limit.winners(account.position, sides),
+    gameSides(rules)
+  );
+  return typeof best === 'string' ? best : best.join(',');
+}
+
+function movedOn(at: Case, action: string): Account | null {
+  const { account, person, games, choice, nowMs } = at;
+  const { position, seats, drawBy, version } = account;
   const rules = turnRulesOf(games, position);
   const taken = resolved(rules, position, action, at.secrets);
   const played = taken === null ? null : at.play(rules, account, taken);
-  if (played === null) return refused('CHESS_ILLEGAL_MOVE');
+  if (played === null) return null;
   const moved: Account = {
     ...afterThinking(account, choice.clock, nowMs),
     position: played.position,
@@ -145,14 +188,50 @@ function judgeMove(
     mover: seats[GAME_SIDES.indexOf(played.turn)] ?? '',
     drawBy: drawBy[0] === person ? drawBy : [],
   };
-  if (played.winner === null) return counts(moved);
+  if (played.winner === null) return withTimeForTurn(moved, at);
   const winner = plainWinner(played.winner, gameSides(rules));
-  return counts(
-    endedAs(moved, {
-      outcome: typeof winner === 'string' ? winner : winner.join(','),
-      reason: played.reason ?? '',
-    })
-  );
+  return endedAs(moved, {
+    outcome: winnersAmongStayed(at, moved, winner),
+    reason: played.reason ?? '',
+  });
+}
+
+function playsFor({ account, games, secrets }: Case): readonly string[] {
+  const rules = turnRulesOf(games, account.position);
+  const side = GAME_SIDES[account.seats.indexOf(account.mover)];
+  if (rules.hands === undefined) return rules.legal(account.position);
+  return secrets.hidden === null || side === undefined
+    ? []
+    : rules.hands.proposals(
+        account.position,
+        rules.hands.hand(secrets.hidden, side)
+      );
+}
+
+function judgeTurnTime(at: Case): Verdict {
+  const { account, nowMs } = at;
+  const { mover, standIns, turnDueMs } = account;
+  if (turnDueMs === null || nowMs < turnDueMs) return counts(account);
+  const left = standIns.includes(mover)
+    ? account
+    : afterLeaving(account, mover, at);
+  if (left.ending !== null) return counts(left);
+  const seat = { ...at, account: left, person: mover };
+  const mayBe = playsFor(seat).flatMap((action) => {
+    const moved = movedOn(seat, action);
+    return moved === null ? [] : [moved];
+  });
+  return { ...counts(mayBe[0] ?? left), mayBe };
+}
+
+function judgeReturning(at: Case): Verdict {
+  const { account, person } = at;
+  if (!account.standIns.includes(person))
+    return refused('CHESS_SEAT_NOT_TAKEN');
+  const reasons = at.occupations(person);
+  return reasons.length > 0
+    ? refused(...reasons)
+    : counts(afterReturning(account, person, at));
 }
 
 function judgeSetup(at: Case, setup: string): Verdict {
@@ -176,7 +255,7 @@ function judgeSetup(at: Case, setup: string): Verdict {
 function agreeToDraw({ account, person, choice, nowMs }: Case): Verdict {
   const drawBy = agreed(account.drawBy, person);
   return counts(
-    drawBy.length < account.seats.length
+    stayedIn(account).some((seat) => !drawBy.includes(seat))
       ? { ...account, drawBy }
       : leftEarly(
           account,
@@ -201,6 +280,8 @@ function judgeResigning(at: Case): Verdict {
   const { account, choice, nowMs } = at;
   if (!account.underWay || setupPending(account))
     return refused('CHESS_ABORT_INSTEAD');
+  if (choice.turnMs !== null)
+    return counts(afterLeaving(account, at.person, at));
   const ending = withoutPlayer(at, 'resignation');
   return counts(leftEarly(account, ending, { clock: choice.clock, nowMs }));
 }
@@ -249,13 +330,16 @@ function judgeRematch(at: Case, kind: Deed['kind']): Verdict {
 function judgeOver(at: Case, deed: Deed, justNow: boolean): Verdict {
   const { account } = at;
   const aborted = account.ending?.outcome === 'aborted';
+  const over = account.standIns.includes(at.person)
+    ? [OVER, SEAT_LEFT]
+    : [OVER];
   if (deed.kind === 'sync' || deed.kind === 'withdraw') return counts(account);
   if (deed.kind === 'resign' || deed.kind === 'abort')
     return {
       next: justNow || aborted === (deed.kind === 'abort') ? account : null,
-      refusals: [OVER],
+      refusals: over,
     };
-  return refused(OVER);
+  return refused(...over);
 }
 
 const WHILE_PLAYED: Readonly<
@@ -264,15 +348,34 @@ const WHILE_PLAYED: Readonly<
   abort: judgeAborting,
   resign: judgeResigning,
   withdraw: judgeWithdrawing,
+  'take-back': judgeReturning,
+  sync: judgeTurnTime,
   'offer-draw': agreeToDraw,
   'accept-draw': (at) => offered(at) ?? agreeToDraw(at),
   'decline-draw': (at) => offered(at) ?? counts({ ...at.account, drawBy: [] }),
 };
 
+const FOR_THE_SEAT: ReadonlySet<Deed['kind']> = new Set<Deed['kind']>([
+  'abort',
+  'resign',
+  'offer-draw',
+  'accept-draw',
+  'decline-draw',
+]);
+
 function judgeUnfinished(at: Case, deed: Deed): Verdict {
+  if (FOR_THE_SEAT.has(deed.kind) && at.account.standIns.includes(at.person))
+    return refused(SEAT_LEFT);
   if (deed.kind === 'move') return judgeMove(at, deed);
   if (deed.kind === 'setup') return judgeSetup(at, deed.setup);
   return WHILE_PLAYED[deed.kind]?.(at) ?? counts(at.account);
+}
+
+export function outcomeLike(
+  { mayBe = [], next, settled }: Ruling,
+  actual: Account
+): Account {
+  return mayBe.find((each) => sameAccount(each, actual)) ?? next ?? settled;
 }
 
 export function isRematch({ kind }: Deed): boolean {

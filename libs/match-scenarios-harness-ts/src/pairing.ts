@@ -111,12 +111,13 @@ type Change = {
   readonly person: string;
   readonly was: Rating;
   readonly is: Rating;
-  readonly score: number;
+  readonly score: number | null;
 };
 
 function rightWay(changes: readonly Change[]): boolean {
   const equal = new Set(changes.map(({ was }) => was.rating)).size === 1;
   return changes.every(({ was, is, score }) => {
+    if (score === null) return true;
     const moved = is.rating - was.rating;
     if (score === 0.5) return !equal || moved === 0;
     if (changes.length > 2 && !equal) return true;
@@ -124,21 +125,28 @@ function rightWay(changes: readonly Change[]): boolean {
   });
 }
 
+function scoreOf(account: Account, person: string): number | null {
+  const winners = winnersOf(account);
+  const { standIns } = account;
+  if (standIns.includes(person)) return 0;
+  if (winners.includes(person)) return 1;
+  if (standIns.length > 0) return winners.length === 0 ? 1 : null;
+  return winners.length === 0 ? 0.5 : 0;
+}
+
 function ratingDoubts(
   account: Account,
   before: Facts,
   { after, pool }: { readonly after: Facts; readonly pool: string }
 ): readonly Doubt[] {
-  const winners = winnersOf(account);
-  const changes = account.seats.map((person): Change => {
-    const won = winners.includes(person) ? 1 : 0;
-    return {
+  const changes = account.seats.map(
+    (person): Change => ({
       person,
       was: ratingIn(before, person, pool),
       is: ratingIn(after, person, pool),
-      score: winners.length === 0 ? 0.5 : won,
-    };
-  });
+      score: scoreOf(account, person),
+    })
+  );
   const evidence = { game: account.id, ending: account.ending, pool, changes };
   if (changes.some(({ was, is }) => is.games !== was.games + 1))
     return [
@@ -193,6 +201,8 @@ export function freshDoubts(
     sinceMs: nowMs,
     leftMs: clock.kind === 'none' ? [] : seats.map(() => clock.startMs),
     drawBy: [],
+    standIns: [],
+    turnDueMs: choice.turnMs === null ? null : nowMs + choice.turnMs,
     ending: null,
     rematchBy: [],
     rematchOf,

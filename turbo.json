@@ -4268,6 +4268,26 @@
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-171/**"]
     },
+    "test:spec:172": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-172.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-172/**"]
+    },
     "//#task:alerts": {
       "cache": false,
       "passThroughEnv": ["*"]
