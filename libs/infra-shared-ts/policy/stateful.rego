@@ -32,7 +32,6 @@ deletable := {
 retired := {
 	"module.report_access.cloudflare_account_token.read",
 	"module.report_access.cloudflare_account_token.write",
-	"module.secrets.random_password.generated_value[\"EMQX_JWT_SECRET\"]",
 	"module.secrets.random_password.generated_value[\"POPULATION_CREDENTIAL_SECRET\"]",
 	"module.database.planetscale_neki_branch.production[0]",
 	"module.database.planetscale_neki_branch.standard[0]",

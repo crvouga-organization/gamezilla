@@ -78,8 +78,6 @@ test('OpenTofu applies when the stacks, the plan policy or the sources of the ge
   expect(workflow.on.push?.paths).toEqual([
     'libs/infra-shared-ts/tofu/**',
     'libs/infra-shared-ts/policy/**',
-    'libs/infra-shared-ts/src/legacy-infisical-state.ts',
-    'libs/infra-server-ts/scripts/legacy-infisical-state.ts',
     'libs/infra-server-ts/scripts/tofu.ts',
     'libs/observability-server-ts/src/**',
     'libs/observability-server-ts/scripts/**',

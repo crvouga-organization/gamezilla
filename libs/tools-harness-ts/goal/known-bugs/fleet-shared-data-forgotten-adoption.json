@@ -1,4 +1,4 @@
 {
-  "summary": "After a state entry is forgotten, Fleet must adopt the live R2 bucket and matching GitHub environment variables into their managed addresses. The earlier Infisical token and secret adoption flow was removed when Fleet switched to GitHub secrets.",
+  "summary": "After a state entry is forgotten, Fleet must adopt the live R2 bucket and matching GitHub environment variables into their managed addresses.",
   "regressionTest": "libs/infra-server-ts/tests/fleet-shared-data.test.ts"
 }
