@@ -12,7 +12,7 @@ import {
   type ContentRevision,
   contentDraftOf,
 } from '@libs/game-puzzle-shared-ts/content-types';
-import sql from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
@@ -75,7 +75,8 @@ export function useContentLibrary(
 export function usePlatformPacksReady(
   gameId: Accessor<string>,
   ready: Accessor<boolean>,
-  library: Accessor<ContentLibrary>
+  library: Accessor<ContentLibrary>,
+  editionIds: Accessor<readonly string[]> = () => []
 ): Accessor<boolean> {
   const packs = createQuery(
     () => sql<{ id: string }>`SELECT r.id
@@ -85,15 +86,30 @@ export function usePlatformPacksReady(
         AND p.kind = 'pack' AND p.status = 'published'
         AND p.deleted_at IS NULL AND r.deleted_at IS NULL`
   );
+  const editions = createQuery(() => {
+    const ids = ready() ? [...new Set(editionIds())].sort() : [];
+    if (ids.length === 0)
+      return sql<{
+        id: string;
+      }>`SELECT id FROM puzzle_content_revisions WHERE 1 = 0`;
+    return sql<{ id: string }>`SELECT id
+      FROM puzzle_content_revisions
+      WHERE id IN (${join(ids.map((id) => sql`${id}`))})
+        AND deleted_at IS NULL`;
+  });
   return createMemo(() => {
     if (!ready() || packs.isLoading()) return false;
+    if (editionIds().length > 0 && editions.isLoading()) return false;
     const { documents, revisions } = library();
-    return packs
-      .rows()
-      .every(
-        ({ id }) =>
-          documents.some((row) => row.published_revision_id === id) &&
-          revisions.some((row) => row.id === id)
-      );
+    return (
+      packs
+        .rows()
+        .every(
+          ({ id }) =>
+            documents.some((row) => row.published_revision_id === id) &&
+            revisions.some((row) => row.id === id)
+        ) &&
+      editions.rows().every(({ id }) => revisions.some((row) => row.id === id))
+    );
   });
 }

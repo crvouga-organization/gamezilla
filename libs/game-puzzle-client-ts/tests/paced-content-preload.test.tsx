@@ -1,12 +1,16 @@
 import { afterEach, expect, test } from 'bun:test';
+import { usePlatformPacksReady } from '@libs/game-puzzle-client-ts/use-content-library';
 import {
   CONTENT_PRELOAD_OPTIONS,
   useContentSubscriptions,
 } from '@libs/game-puzzle-client-ts/use-content-subscriptions';
+import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
+import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { SyncEngineQuerySubscriptionSpec } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createEffect, createMemo, createSignal, flush } from 'solid-js';
+import { slowLocalEngine } from './slow-local-engine';
 import { syncEngineDouble } from './sync-engine-double';
 
 afterEach(cleanup);
@@ -141,4 +145,151 @@ test('paced preload keeps puzzleContentPackProgress immediate, bounds in-flight 
   expect(recorder.maxConcurrentPaced()).toBe(6);
   expect(recorder.unsubscribed).toHaveLength(0);
   expect(readyAccessor()).toBe(true);
+});
+
+test('useContentSubscriptions clears ready synchronously when a newly planned spec such as the daily edition is added', async () => {
+  const recorder = createRecordingSyncEngine();
+  const baseSpec: SyncEngineQuerySubscriptionSpec = {
+    name: 'puzzleContentPlatformPacks',
+    params: { gameId: 'garden' },
+  };
+  const dailySpec: SyncEngineQuerySubscriptionSpec = {
+    name: 'puzzleContentEditions',
+    params: { ids: ['bundled:garden:daily-1:aaaaaaaa'] },
+  };
+  const [hasDaily, setHasDaily] = createSignal(false);
+  let readyAccessor: () => boolean = () => false;
+  let knownAccessor: () => boolean = () => false;
+
+  function Probe() {
+    readyAccessor = useContentSubscriptions(() =>
+      hasDaily() ? [baseSpec, dailySpec] : [baseSpec]
+    );
+    knownAccessor = createMemo(
+      (was: boolean | undefined) =>
+        was === true || (hasDaily() && readyAccessor())
+    );
+    createEffect(knownAccessor, () => undefined);
+    return null;
+  }
+
+  render(() => (
+    <SyncEngineProvider value={recorder.engine}>
+      <Probe />
+    </SyncEngineProvider>
+  ));
+
+  await flushMicrotasks();
+  expect(readyAccessor()).toBe(false);
+
+  for (const entry of recorder.pending.splice(0)) entry.resolve(true);
+  await flushMicrotasks();
+  expect(readyAccessor()).toBe(true);
+
+  setHasDaily(true);
+  flush();
+  expect(readyAccessor()).toBe(false);
+  expect(knownAccessor()).toBe(false);
+
+  await flushMicrotasks();
+  expect(recorder.pending).toHaveLength(1);
+  expect(readyAccessor()).toBe(false);
+  expect(knownAccessor()).toBe(false);
+
+  for (const entry of recorder.pending.splice(0)) entry.resolve(true);
+  await flushMicrotasks();
+  expect(readyAccessor()).toBe(true);
+  expect(knownAccessor()).toBe(true);
+});
+
+function makePackLibraryFixtures(packRevId: string, dailyRevId: string) {
+  const packDoc = {
+    id: 'bundled:garden:pack-1',
+    owner_id: 'bundled',
+    game_id: 'garden',
+    kind: 'pack' as const,
+    working_draft_id: null,
+    published_revision_id: packRevId,
+    publication_count: 1,
+    status: 'published' as const,
+    published_at: null,
+    deleted_at: null,
+  };
+  const makeRevision = (id: string, kind: 'pack' | 'puzzle') => ({
+    id,
+    document_id: id,
+    owner_id: 'bundled',
+    game_id: 'garden',
+    kind,
+    edition: 1,
+    title: markWritten('puzzleTitle', id),
+    description: markWritten('puzzleDescription', ''),
+    difficulty: '',
+    definition: '{}',
+    rules_version: 1,
+    deleted_at: null,
+  });
+  return {
+    packDoc,
+    packRev: makeRevision(packRevId, 'pack'),
+    dailyRev: makeRevision(dailyRevId, 'puzzle'),
+  };
+}
+
+test('usePlatformPacksReady waits until synced daily edition rows are reflected in library revisions', () => {
+  const packRevId = 'bundled:garden:pack-1:aaaaaaaa';
+  const dailyRevId = 'bundled:garden:daily-1:bbbbbbbb';
+  const { packDoc, packRev, dailyRev } = makePackLibraryFixtures(
+    packRevId,
+    dailyRevId
+  );
+  const local = slowLocalEngine({
+    puzzle_content_publications: [
+      {
+        id: packDoc.id,
+        game_id: 'garden',
+        owner_id: 'bundled',
+        kind: 'pack',
+        status: 'published',
+        published_revision_id: packRevId,
+        deleted_at: null,
+      },
+    ],
+    puzzle_content_revisions: [
+      { id: packRevId, deleted_at: null },
+      { id: dailyRevId, deleted_at: null },
+    ],
+  });
+  const [library, setLibrary] = createSignal<ContentLibrary>({
+    documents: [packDoc],
+    drafts: [],
+    revisions: [packRev],
+  });
+  let packsReady: () => boolean = () => false;
+
+  function Probe() {
+    packsReady = usePlatformPacksReady(
+      () => 'garden',
+      () => true,
+      library,
+      () => [dailyRevId]
+    );
+    return null;
+  }
+
+  render(() => (
+    <local.Provider>
+      <Probe />
+    </local.Provider>
+  ));
+  local.answer();
+  expect(packsReady()).toBe(false);
+
+  setLibrary({
+    documents: [packDoc],
+    drafts: [],
+    revisions: [packRev, dailyRev],
+  });
+  flush();
+  expect(packsReady()).toBe(true);
 });
