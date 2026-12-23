@@ -11,6 +11,7 @@ import {
 } from './agent-output';
 
 const help = `bun agent COMMAND [query] [options]
+scope --path workspace-or-file              owner, local issue overlaps, consumers
 map [topic] [--dep name] [--symbol name]    workspaces or modules
 inspect Name [--path file]                   signature + references + callers in one program
 symbol | signature | refs | callers | implementations Name [--path file]
@@ -74,6 +75,7 @@ async function dispatch(o: Options): Promise<Report> {
   if (o.path) o.path = safePath(o.path);
   const direct = await dispatchStatic(o);
   if (direct !== undefined) return direct;
+  if (o.cmd === 'scope') return (await import('./agent-scope')).scope(o.path);
   if (o.cmd === 'metrics') return (await import('./agent-metrics')).metrics(o);
   if (o.cmd === 'bench') return (await import('./agent-bench')).benchmark(o);
   if (o.cmd === 'fix') return (await import('./refactor-cli')).fix(o);

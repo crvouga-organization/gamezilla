@@ -110,6 +110,7 @@ export function startBrowserObservability(
             if (event === 'background') run();
           }),
       },
+      beforePostPaint: args.env.frame.onBeforePostPaint,
     });
   attachRuntimeListeners({ obs: args, runtime, outbox });
 }

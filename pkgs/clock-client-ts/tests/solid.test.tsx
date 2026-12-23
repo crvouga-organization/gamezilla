@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  afterPaint,
   ClockProvider,
   type FramePort,
   useClock,
@@ -122,5 +123,36 @@ describe('useShownChoice', () => {
     } finally {
       view.unmount();
     }
+  });
+});
+
+describe('afterPaint beforePostPaint hook', () => {
+  test('invokes frame.beforePostPaint right before a painted afterPaint callback', () => {
+    const harness = createHarnessClock();
+    const { frame: base, paint } = createControlledFramePort();
+    const order: string[] = [];
+    const frame: FramePort = {
+      ...base,
+      beforePostPaint: () => order.push('before'),
+    };
+    afterPaint(frame, harness.timers, () => order.push('work'));
+    expect(order).toEqual([]);
+    paint();
+    expect(order).toEqual([]);
+    harness.clock.advance(0);
+    expect(order).toEqual(['before', 'work']);
+  });
+
+  test('does not invoke beforePostPaint on the synchronous fallback path without synchronized paint', () => {
+    const harness = createHarnessClock();
+    const order: string[] = [];
+    const frame: FramePort = {
+      synchronizedWithPaint: false,
+      request: () => 0,
+      cancel: () => undefined,
+      beforePostPaint: () => order.push('before'),
+    };
+    afterPaint(frame, harness.timers, () => order.push('sync'));
+    expect(order).toEqual(['sync']);
   });
 });
