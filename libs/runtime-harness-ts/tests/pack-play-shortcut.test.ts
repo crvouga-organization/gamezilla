@@ -22,7 +22,7 @@ const actor = 'alice';
 async function leaveBoard(s: OpenHarness) {
   const ui = await s.read(actorUi, actor);
   await s.apply(goBackInGame, actor);
-  await ui.get('game-back-confirm').tap();
+  await ui.get('game-back-confirm').expect.hidden();
   await ui.get('content-attempt').expect.hidden();
 }
 

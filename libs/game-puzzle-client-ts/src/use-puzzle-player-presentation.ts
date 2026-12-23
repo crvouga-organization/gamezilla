@@ -11,8 +11,20 @@ export function usePuzzleStatusKind(
 }
 
 export function usePuzzleCompanion(
-  attempt: PuzzleAttempt
+  attempt: PuzzleAttempt,
+  idea: Accessor<string | null>
 ): Accessor<PuzzleCompanionLine | null> {
   const { client } = usePuzzleGame();
-  return createMemo(() => client.companion?.(attempt) ?? null);
+  return createMemo(() => {
+    const line = client.companion?.(attempt) ?? null;
+    const text = idea();
+    if (line === null || text === null) return line;
+    return {
+      ...line,
+      kind: 'idea',
+      mood: 'curious',
+      positionKey: `${line.positionKey}|idea`,
+      text,
+    };
+  });
 }

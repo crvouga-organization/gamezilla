@@ -1,0 +1,4 @@
+{
+  "summary": "Hints in Chess, Connect Four, Quoridor and Battleship were words only until the last step, and some named the move at once, so a player had to translate a sentence into a place on the board or was handed the answer. Every step now marks the squares it is about, from an area to a piece or column to the move, and one check runs over every game that offers hints.",
+  "regressionTest": "libs/games-harness-ts/tests/hints-point-at-the-board.test.tsx"
+}

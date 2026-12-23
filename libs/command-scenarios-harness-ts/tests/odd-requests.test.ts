@@ -90,17 +90,52 @@ test('a text with a character that the database cannot store is refused, not a s
   inWorld(async (world) => {
     const failing: string[] = [];
     for (const name of NAMES) {
-      const { status } = await sent(world, `nul ${name}`, {
+      const { args, status } = await sent(world, `nul ${name}`, {
         name,
-        changed: (args) =>
+        changed: (fields) =>
           Object.fromEntries(
-            Object.entries(args).map(([field, value]) => [
+            Object.entries(fields).map(([field, value]) => [
               field,
               typeof value === 'string' ? `${value}\0` : value,
             ])
           ),
       });
       if (status >= 500) failing.push(name);
+      if (
+        Object.values(args).some(
+          (value) => typeof value === 'string' && value.includes('\0')
+        ) &&
+        commandNamed(name).isValid(args)
+      )
+        failing.push(`${name} counted as valid with NUL`);
     }
     expect(failing).toEqual([]);
   }));
+
+test('nested NUL characters and keys are rejected as invalid arguments, while escaped text stays valid', () => {
+  const upload = commandNamed('uploadCatalogueSource');
+  const validArgs = {
+    key: 'lichess',
+    filename: 'puzzles.csv',
+    file: {
+      id: '00000000-0000-4000-8000-000000000000',
+      size: 1,
+      contentType: 'text/csv',
+      sha256: 'a'.repeat(64),
+    },
+  };
+  expect(upload.isValid(validArgs)).toBe(true);
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\\u0000.csv' })).toBe(
+    true
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\0.csv' })).toBe(
+    false
+  );
+  expect(
+    upload.isValid({
+      ...validArgs,
+      file: { ...validArgs.file, contentType: 'text/\0csv' },
+    })
+  ).toBe(false);
+  expect(upload.isValid({ ...validArgs, 'extra\0key': 'ignored' })).toBe(false);
+});

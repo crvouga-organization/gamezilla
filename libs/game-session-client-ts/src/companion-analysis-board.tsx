@@ -76,7 +76,7 @@ function LineAdvice(props: LineProps): JSX.Element {
           {(move) => (
             <Section purpose="sequence">
               <Narrative purpose="metadata" testId="companion-analysis-reason">
-                {move().steps.at(-1)}
+                {move().steps.at(-1)?.message}
               </Narrative>
               <Action
                 purpose="primary"

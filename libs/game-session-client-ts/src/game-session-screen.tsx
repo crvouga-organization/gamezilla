@@ -14,6 +14,7 @@ import {
   DefineBackButton,
   useGameChoicesName,
 } from '@libs/spaces-client-ts/spaces-nav-context';
+import { HintMarks } from '@pkgs/game-companion-client-ts/guidance';
 import type { CompanionFacts } from '@pkgs/game-companion-shared-ts/companion-session';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { JSX } from '@solidjs/web';
@@ -155,7 +156,8 @@ function useBoardTip(
     if (playing && current.mode !== 'vs-bot') return null;
     const position = review.reviewing() ? review.fen() : heard.position();
     if (!position) return null;
-    return presentation(position).companionTip?.(position, side) ?? null;
+    const hand = position === current.fen ? model.ownHand() : null;
+    return presentation(position).companionTip?.(position, side, hand) ?? null;
   });
 }
 
@@ -388,6 +390,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
     <>
       {frame.other.title()}
       <ModeScreens navigation={frame.leave} setup={screen} play={screen} />
+      <HintMarks cells={frame.review.live() ? frame.live.marks() : []} />
       <FrameConfirmDialog
         botTakeback={frame.model.current()?.mode === 'vs-bot'}
         confirm={frame.confirm}

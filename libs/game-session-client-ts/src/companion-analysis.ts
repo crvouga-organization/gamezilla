@@ -54,7 +54,7 @@ function recommendation(
   better: MoveVerdict['better']
 ): CompanionSuggestion | null {
   if (!better) return source.suggest(position);
-  return { ...better, steps: [better.reason] };
+  return { ...better, steps: [{ message: better.reason, cells: [] }] };
 }
 
 function knownOpening({ moves, rules }: AnalysisSource) {

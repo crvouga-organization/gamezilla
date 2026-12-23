@@ -23,6 +23,17 @@ function hasSolutionSlot(
   return slots.some((s) => s.id === 'solution');
 }
 
+describe('the puzzle hint button after the idea is said', () => {
+  test('once the idea is said, the hint offers the piece until it is marked', () => {
+    const label = (partial: Partial<PuzzleActionBarPlanInput>) => {
+      const hint = buildPuzzleActionBarPlan(input(partial))[0];
+      return hint?.id === 'hint' ? hint.hintLabel : null;
+    };
+    expect(label({ ideaShown: true })).toBe('piece');
+    expect(label({ ideaShown: true, hintStage: 'highlight' })).toBe('solution');
+  });
+});
+
 describe('buildPuzzleActionBarPlan', () => {
   test('solving never offers Solution twice; the hint button escalates', () => {
     const stages = ['none', 'highlight', 'solution'] as const;

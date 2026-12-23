@@ -172,6 +172,29 @@ describe('§8 puzzle rating properties', () => {
   });
 });
 
+describe('§8 puzzle rating without a clean solve', () => {
+  test('only a clean solve ever raises the rating', () => {
+    assertProperty(
+      'puzzle rating never rises without a clean solve',
+      fc.property(
+        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
+        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
+        fc.integer({ min: PUZZLE_RATING_RD_MIN, max: PUZZLE_RATING_RD_MAX }),
+        fc.constantFrom(PUZZLE_SCORE_PERMILLE.loss, PUZZLE_SCORE_PERMILLE.half),
+        (rating, puzzleRating, ratingDeviation, scorePermille) => {
+          const next = applyPuzzleAttemptRating({
+            player: { rating, ratingDeviation, volatilityMicros: 60_000 },
+            puzzleRating,
+            puzzleRatingDeviation: 80,
+            scorePermille,
+          });
+          expect(next.rating).toBeLessThanOrEqual(rating);
+        }
+      )
+    );
+  });
+});
+
 describe('§8 puzzle rating properties of outcomes', () => {
   test('a solve never ends below a fail on the same attempt', () => {
     assertProperty(

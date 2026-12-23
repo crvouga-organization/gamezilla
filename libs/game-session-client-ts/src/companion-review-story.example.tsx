@@ -4,6 +4,7 @@ import {
 } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
+import { HintMarks } from '@pkgs/game-companion-client-ts/guidance';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type {
@@ -189,9 +190,11 @@ export function renderCompanionReview(
 export type AccompaniedGameStoryArgs = FrameCompanion['line'] & {
   readonly canHint: boolean;
   readonly onHint: () => void;
+  readonly marks: readonly string[];
 };
 
 export const ACCOMPANIED_GAME_ARGS = {
+  marks: [],
   canHint: true,
   onHint: fn(),
 };
@@ -211,42 +214,45 @@ export function renderAccompaniedGame(
     readonly moves: readonly string[];
     readonly board: JSX.Element;
   },
-  companion: FrameCompanion
+  companion: FrameCompanion & Partial<Pick<AccompaniedGameStoryArgs, 'marks'>>
 ): JSX.Element {
   return (
-    <FrameStory
-      session={frameArgs()}
-      mode="vs-bot"
-      stage={FRAME_PLAYING}
-      changes={{
-        get title() {
-          return game.title;
-        },
-        playfield: 'square-grid',
-        get status() {
-          return status({ lineup: 'White: avery. Black: Bot (medium).' });
-        },
-        get table(): FrameTable {
-          return {
-            shape: 'strip',
-            near: playSeat({ ...AVERY, ...WHITE }, { deciding: true }),
-            others: [playSeat({ ...BOT, ...BLACK })],
-          };
-        },
-        get play() {
-          return { ...FRAME_NO_PLAY, canResign: true };
-        },
-        get record() {
-          return { ...record(game.moves), moveHeading: '', movers: [] };
-        },
-        get companion() {
-          return companion;
-        },
-        get board() {
-          return game.board;
-        },
-      }}
-    />
+    <>
+      <HintMarks cells={companion.marks ?? []} />
+      <FrameStory
+        session={frameArgs()}
+        mode="vs-bot"
+        stage={FRAME_PLAYING}
+        changes={{
+          get title() {
+            return game.title;
+          },
+          playfield: 'square-grid',
+          get status() {
+            return status({ lineup: 'White: avery. Black: Bot (medium).' });
+          },
+          get table(): FrameTable {
+            return {
+              shape: 'strip',
+              near: playSeat({ ...AVERY, ...WHITE }, { deciding: true }),
+              others: [playSeat({ ...BOT, ...BLACK })],
+            };
+          },
+          get play() {
+            return { ...FRAME_NO_PLAY, canResign: true };
+          },
+          get record() {
+            return { ...record(game.moves), moveHeading: '', movers: [] };
+          },
+          get companion() {
+            return companion;
+          },
+          get board() {
+            return game.board;
+          },
+        }}
+      />
+    </>
   );
 }
 
@@ -344,6 +350,9 @@ function LiveAccompaniedGame(
           },
           get onHint() {
             return companion().onHint;
+          },
+          get marks() {
+            return live.marks();
           },
         }
       )}
