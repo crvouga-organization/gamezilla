@@ -2,11 +2,13 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { isJsonRecord, stringsOf } from './json-shape';
+import { preparedConfiguredReleaseEnv } from './release';
 import {
   prepareReleasePublic,
   releaseArtifacts,
@@ -165,4 +167,31 @@ test('Turbo owns exactly each release task’s report and browser evidence roots
       )
     );
   }
+});
+
+test('preparedConfiguredReleaseEnv validates prepared configured identity and skips unprepared or fixture runs', () => {
+  expect(preparedConfiguredReleaseEnv({})).toBeNull();
+  expect(
+    preparedConfiguredReleaseEnv({
+      PRODUCT_IDENTITY_PREPARED: 'configured',
+      PRODUCT_IDENTITY_MODE: 'fixture',
+    })
+  ).toBeNull();
+  expect(() =>
+    preparedConfiguredReleaseEnv({
+      PRODUCT_IDENTITY_PREPARED: 'configured',
+      PRODUCT_IDENTITY_MODE: 'configured',
+    })
+  ).toThrow('PRODUCT_IDENTITY_JSON is required');
+  const configured = preparedConfiguredReleaseEnv({
+    PRODUCT_IDENTITY_PREPARED: 'configured',
+    PRODUCT_IDENTITY_MODE: 'configured',
+    PRODUCT_IDENTITY_JSON: JSON.stringify(PRODUCT),
+    DATABASE_URL: 'postgres://fixture:fixture@localhost/db',
+  });
+  expect(configured).toMatchObject({
+    PRODUCT_IDENTITY_PREPARED: 'configured',
+    PRODUCT_IDENTITY_MODE: 'configured',
+    DATABASE_URL: 'postgres://fixture:fixture@localhost/db',
+  });
 });
