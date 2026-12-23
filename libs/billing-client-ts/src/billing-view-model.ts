@@ -49,6 +49,7 @@ export type BillingViewInput = {
   readonly subscribeUnlockLabel: string | null;
   readonly hasCustomer: boolean;
   readonly row: MembershipRow | null;
+  readonly trialEligible: boolean;
   readonly nowMs: number;
   readonly graceMs: number;
   readonly confirmedAtMs: number | null;
@@ -73,6 +74,7 @@ export type BillingView = {
   readonly askProvider: boolean;
   readonly notice: BillingNotice | null;
   readonly showPricing: boolean;
+  readonly trialOffered: boolean;
   readonly creditCents: number;
 };
 
@@ -295,6 +297,7 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     askProvider: asksProvider(input, state, unverified),
     notice: noticeOf(input, { state, primary, checkout, unverified }),
     showPricing: input.canView,
+    trialOffered: !input.canManage || input.trialEligible,
     creditCents: creditCentsOf(row),
   };
 }

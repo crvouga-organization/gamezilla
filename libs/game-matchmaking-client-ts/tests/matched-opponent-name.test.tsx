@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test';
+import {
+  matchVerdict,
+  multiplayerResultShown,
+} from '@libs/game-matchmaking-client-ts/multiplayer-outcome';
+import { MultiplayerResultCard } from '@libs/game-matchmaking-client-ts/multiplayer-result-card';
 import { MultiplayerSeat } from '@libs/game-matchmaking-client-ts/multiplayer-seat';
 import { useMultiplayerViewer } from '@libs/game-matchmaking-client-ts/use-multiplayer-viewer';
+import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { createSignal, flush } from 'solid-js';
 import {
   frameFixture,
@@ -92,3 +98,66 @@ test('the opponent name alone never determines whether a Bot badge appears', () 
   expect(human.queryByTestId('account-automation-bob')).toBeNull();
   human.unmount();
 });
+
+// regression: deleted-opponent-nameless-on-result
+test.each([
+  ['bob', { alice: 'Alice', bob: null }],
+  ['deleted:match:black', { alice: 'Alice' }],
+])('the result names %s as a deleted account', (opponent, profiles) => {
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerResultCard
+        result={multiplayerResultShown(
+          {
+            ...MATCH,
+            black_id: opponent,
+            outcome: 'white',
+            reason: 'account deletion',
+          },
+          'alice'
+        )}
+      />
+    ),
+    profiles
+  );
+  const card = view.getByTestId('multiplayer-announcement').textContent;
+  expect(card).toContain('Alice');
+  expect(card).toContain('Deleted account');
+  view.unmount();
+});
+
+const SHARED_WIN = {
+  ...MATCH,
+  red_id: 'carol',
+  blue_id: 'dan',
+  outcome: 'draw',
+  winners: 'black,red',
+  reason: 'level on points',
+} as const;
+const FOUR = { alice: 'Alice', bob: 'Bob', carol: 'Carol', dan: 'Dan' };
+
+test.each([
+  ['alice', 'lost', 'Bob and Carol won the multiplayer game.'],
+  ['bob', 'won', 'You shared the win with Carol in the multiplayer game.'],
+  ['watcher', 'observed', 'Bob and Carol won the multiplayer game.'],
+] as const)(
+  'a win two players share reads right for %s',
+  (myId, verdict, words) => {
+    const side = multiplayerSideOf(SHARED_WIN, myId);
+    expect(matchVerdict(SHARED_WIN, side)).toBe(verdict);
+    const view = renderMatchFrame(
+      frameFixture(),
+      () => (
+        <MultiplayerResultCard
+          result={multiplayerResultShown(SHARED_WIN, myId)}
+        />
+      ),
+      FOUR
+    );
+    const card = view.getByTestId('multiplayer-announcement');
+    expect(card).toHaveTextContent(words);
+    expect(card).not.toHaveTextContent('drawn');
+    view.unmount();
+  }
+);

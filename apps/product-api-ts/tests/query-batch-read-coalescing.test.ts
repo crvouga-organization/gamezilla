@@ -249,6 +249,9 @@ async function verifyContentAndSpaceBatches(
   expect(contentCold.waves).toBe(1);
   expect(contentCold.maxWaveStatements).toBeLessThanOrEqual(2);
   expect(contentCold.statements.length).toBeLessThanOrEqual(2);
+  const contentFill = await measureSignedInBatch(server, metrics, contentBatch);
+  expect(contentFill.statuses).toEqual(['ok', 'ok']);
+  expect(contentFill.waves).toBe(1);
   const contentWarm = await measureSignedInBatch(server, metrics, contentBatch);
   expect(contentWarm.statuses).toEqual(['ok', 'ok']);
   expect(contentWarm.waves).toBe(1);
@@ -305,6 +308,9 @@ test('signed-in POST /api/query coalesces Wave-1 auth/prefetch and serves social
   expect(poolCold.statuses).toEqual(['ok', 'ok']);
   expect(poolCold.waves).toBe(1);
   expect(poolCold.maxWaveStatements).toBeLessThanOrEqual(2);
+  const poolFill = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
+  expect(poolFill.statuses).toEqual(['ok', 'ok']);
+  expect(poolFill.waves).toBe(1);
   const poolWarm = await measureSignedInBatch(server, metrics, puzzlePoolBatch);
   expect(poolWarm.statuses).toEqual(['ok', 'ok']);
   expect(poolWarm.waves).toBe(1);

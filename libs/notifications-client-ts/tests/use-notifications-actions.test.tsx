@@ -110,7 +110,6 @@ describe('performing a notification action', () => {
       },
     ]);
     expect(opened).toEqual([{ mutationId: 'm1' }]);
-    expect(actions.lastActionId()).toBe('m1');
   });
 
   test('rejects with the server refusal and its message', async () => {
@@ -133,7 +132,6 @@ describe('performing a notification action', () => {
     const error = await failureOf(actions.performAction('n1', 'accept'));
     expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
     expect(opened).toEqual([]);
-    expect(actions.lastActionId()).toBeNull();
   });
 
   test('an outcome that cannot be known rejects as a failure', async () => {
@@ -166,8 +164,7 @@ test('the retryable answer owns offline feedback even when marking read settles 
   const inbox = reportingActions(
     actions,
     (failure) => reports.push(failure),
-    () => false,
-    () => undefined
+    () => false
   );
   await inbox.markRead('n1');
   expect(reports).toEqual(['connection-missing']);

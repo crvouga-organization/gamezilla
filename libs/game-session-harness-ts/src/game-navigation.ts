@@ -2,11 +2,14 @@ import { MULTIPLAYER_SCREEN } from '@libs/game-matchmaking-harness-ts/multiplaye
 import { actorUi, pollUntil, scenarioAction } from '@libs/harness-ts/actor-ui';
 import { chooseGameMode, gameTile } from '@libs/harness-ts/game-tiles';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import { bringToFront } from '@libs/harness-ts/observations';
+import { bringToFront, visible } from '@libs/harness-ts/observations';
 import { tapSpaceBarControl } from '@libs/spaces-harness-ts/space-bar-gestures';
 import { SPACE_WAIT_MS } from '@libs/spaces-harness-ts/space-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
-import { closeGameSessionSheets } from './game-session-places';
+import {
+  closeGameSessionSheets,
+  gameSessionScreen,
+} from './game-session-places';
 
 export const SHARED_SCREEN_MARK = {
   'vs-human': 'game-session-content',
@@ -98,13 +101,43 @@ export async function showsGameScreen(
 
 type Node = ReturnType<Awaited<ReturnType<typeof actorUi>>['get']>;
 
-async function tapWhileShown(node: Node): Promise<void> {
-  if ((await node.attribute('aria-busy')) === 'true') return;
+async function pressWhileShown(
+  node: Node,
+  press: () => Promise<void>
+): Promise<boolean> {
   try {
-    await node.tap();
+    await press();
   } catch (error) {
     if (await node.isVisible()) throw error;
   }
+  return true;
+}
+
+async function tapUnlessBusy(node: Node): Promise<boolean> {
+  if ((await node.attribute('aria-busy')) === 'true') return false;
+  return pressWhileShown(node, () => node.tap());
+}
+
+const SCREEN_CHANGE_MS = 2_000;
+const UNKNOWN_SCREEN = 'elsewhere';
+
+type PressOncePerScreen = (
+  screen: string,
+  remainingMs: () => number,
+  press: () => Promise<boolean>
+) => Promise<void>;
+
+function oncePerScreen(): PressOncePerScreen {
+  let last: { readonly screen: string; readonly remainingMs: number } | null =
+    null;
+  return async (screen, remainingMs, press) => {
+    const stillChanging =
+      last !== null &&
+      [last.screen, UNKNOWN_SCREEN].includes(screen) &&
+      last.remainingMs - remainingMs() < SCREEN_CHANGE_MS;
+    if (stillChanging) return;
+    if (await press()) last = { screen, remainingMs: remainingMs() };
+  };
 }
 
 export async function showGameSessions(
@@ -115,15 +148,18 @@ export async function showGameSessions(
 ): Promise<void> {
   const ui = await actorUi(s, actor);
   const content = ui.get(SHARED_SCREEN_MARK[mode]);
+  const pressOnce = oncePerScreen();
   await pollUntil(
     s,
-    async () => {
+    async (remainingMs) => {
       await bringToFront(s, actor);
       if (!(await content.isVisible())) {
         const choice = ui.get(Handles.gameChoice(mode));
         const tile = ui.get(gameTile(s, gameId));
-        if (await choice.isVisible()) await tapWhileShown(choice);
-        else if (await tile.isVisible()) await tapWhileShown(tile);
+        if (await choice.isVisible())
+          await pressOnce('choices', remainingMs, () => tapUnlessBusy(choice));
+        else if (await tile.isVisible())
+          await pressOnce('games', remainingMs, () => tapUnlessBusy(tile));
         if (!(await content.isVisible())) return null;
       }
       return (await chooseGameMode(ui, gameId)) ? null : true;
@@ -142,16 +178,32 @@ export const openGameSessions = scenarioAction({
   act: showGameSessions,
 });
 
+async function screenInSpace(
+  s: ProductHarness,
+  actor: string,
+  gameId: string
+): Promise<string> {
+  if (await visible(s, actor, [Handles.gameChoices])) return 'choices';
+  if (await visible(s, actor, [gameTile(s, gameId)])) return 'games';
+  return (await gameSessionScreen(s, actor)) ?? UNKNOWN_SCREEN;
+}
+
 export const switchSpaceGame = scenarioAction({
   name: 'switchSpaceGame',
   act: async (s, host: string, gameId: string) => {
     const ui = await actorUi(s, host);
+    const pressOnce = oncePerScreen();
     await pollUntil(
       s,
-      async () => {
+      async (remainingMs) => {
         await bringToFront(s, host);
-        if (await ui.get(gameTile(s, gameId)).isVisible()) return true;
-        await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
+        const screen = await screenInSpace(s, host, gameId);
+        if (screen === 'games') return true;
+        await pressOnce(screen, remainingMs, () =>
+          pressWhileShown(ui.get(Handles.navBack), () =>
+            tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS)
+          )
+        );
         return null;
       },
       {

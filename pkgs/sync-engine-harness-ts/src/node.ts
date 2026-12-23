@@ -136,6 +136,11 @@ export function createHarnessNode(
       }
       const meta = k.metas.get(nodeId);
       if (meta === undefined) throw new Error(`unknown client ${nodeId}`);
+      if (status === 'upgrade_required') {
+        k.outdatedTabs.add(nodeId);
+        return;
+      }
+      k.outdatedTabs.delete(nodeId);
       k.authStatusByDevice.set(meta.deviceId, status);
     },
     skewClock(ms) {

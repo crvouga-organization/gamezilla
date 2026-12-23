@@ -1,0 +1,35 @@
+{
+  "name": "@libs/exploratory-self-test-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@libs/exploratory-findings-server-ts": "workspace:*",
+    "@libs/exploratory-testing-harness-ts": "workspace:*",
+    "@libs/scenario-catalog-harness-ts": "workspace:*",
+    "@libs/scenario-player-harness-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/clock-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/outbox-formal-harness-ts": "workspace:*",
+    "@pkgs/property-shared-ts": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

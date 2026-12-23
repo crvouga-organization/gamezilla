@@ -1,0 +1,4 @@
+{
+  "summary": "Chess was the only game whose title began with a small letter: the game panel, the opponent search and the match status said \"chess\" beside \"Connect Four\" and \"Hearts\".",
+  "regressionTest": "libs/games-harness-ts/tests/conformance/rules/presentation.test.ts"
+}

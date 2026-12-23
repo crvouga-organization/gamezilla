@@ -25,12 +25,14 @@ const PLAYWRIGHT_FILE = /\.checks\.ts$/;
 const PROPERTY_FILE = /\.property\.(?:test\.tsx?|checks\.ts)$/;
 const FEATURE_FILE = /\.feature$/;
 const QUINT_BINDING = /(?:^|\/)tests\/quint\/[^/]+\.binding\.ts$/;
+const REGRESSION_CASE = /(?:^|\/)regressions\/[^/]+\.json$/;
 
-type RegressionKind = 'feature' | 'quint' | 'playwright' | 'test';
+type RegressionKind = 'feature' | 'quint' | 'playwright' | 'case' | 'test';
 
 function regressionKind(path: string): RegressionKind | undefined {
   if (FEATURE_FILE.test(path)) return 'feature';
   if (QUINT_BINDING.test(path)) return 'quint';
+  if (REGRESSION_CASE.test(path)) return 'case';
   if (PLAYWRIGHT_FILE.test(path)) return 'playwright';
   if (TEST_FILE.test(path)) return 'test';
   return undefined;
@@ -65,10 +67,14 @@ type ProofTarget = {
   readonly files: ProofFiles;
 };
 
+function markerFor(kind: RegressionKind, bugId: string): string {
+  if (kind === 'feature') return regressionTag(bugId);
+  return kind === 'case' ? `"id": "${bugId}"` : regressionMarker(bugId);
+}
+
 function proofFailures(target: ProofTarget): string[] {
   const { bug, kind, path, body, files } = target;
-  const marker =
-    kind === 'feature' ? regressionTag(bug.id) : regressionMarker(bug.id);
+  const marker = markerFor(kind, bug.id);
   const failures: string[] = [];
   if (!body.includes(marker))
     failures.push(`does not contain marker "${marker}"`);
@@ -87,7 +93,7 @@ function validateRegressionTest(
   const kind = typeof path === 'string' ? regressionKind(path) : undefined;
   if (kind === undefined) {
     errors.push(
-      `${label}: regressionTest must be a *.test.ts(x) or *.feature file, a marked Playwright *.checks.ts test, or a pinned tests/quint/*.binding.ts registration`
+      `${label}: regressionTest must be a *.test.ts(x) or *.feature file, a marked Playwright *.checks.ts test, a regressions/*.json case, or a pinned tests/quint/*.binding.ts registration`
     );
     return;
   }

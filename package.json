@@ -48,6 +48,8 @@
     "dev:client": "SECRETS_ENV=dev bun run own -- bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @apps/product-client-ts#dev --",
     "dev:harness": "bun run own -- turbo run @apps/harness-ts#dev --",
     "experience:coverage": "turbo run @pkgs/ui-quality-harness-ts#experience:coverage --ui=stream --log-prefix=none --",
+    "exploratory": "bun run --silent libs/exploratory-operations-harness-ts/scripts/exploratory.ts",
+    "on-stack": "bun run --silent libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run --silent --cwd apps/product-ts scripts/run-on-stack.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -57,7 +59,7 @@
     "fmt:package-json": "sort-package-json \"**/package.json\" -i \"**/node_modules/**\"",
     "fmt:swift": "bun run libs/tools-harness-ts/scripts/swift-format.ts",
     "gc": "turbo run //#task:gc --",
-    "generate": "turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo",
+    "generate": "bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo",
     "generate:runtime": "turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts",
     "git:hygiene": "turbo run //#task:git:hygiene --",
     "git-sync": "turbo run //#task:git-sync --",
@@ -88,6 +90,8 @@
     "prod:sql": "turbo run //#task:prod:sql --ui=stream --",
     "proof": "turbo run //#task:proof --",
     "puzzles:seed-packs": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate:packs --only --",
+    "regression": "bun run --silent libs/regression-corpus-harness-ts/scripts/regression.ts",
+    "scenario": "bun run --silent libs/scenario-player-harness-ts/scripts/scenario.ts",
     "sounds:check": "turbo run //#task:sounds:check --",
     "sounds:generate": "turbo run //#task:sounds:generate",
     "sounds:plan": "turbo run //#task:sounds:plan --",
@@ -339,7 +343,10 @@
     "@huggingface/jinja": "^0.5.11"
   },
   "patchedDependencies": {
+    "@biomejs/biome@2.5.7": "patches/biome@2.5.7.patch",
+    "emulates@1.4.2": "patches/emulates@1.4.2.patch",
     "storybook@10.6.5": "patches/storybook@10.6.5.patch",
+    "typescript@7.1.2": "patches/typescript@7.1.2.patch",
     "vitefu@1.1.3": "patches/vitefu@1.1.3.patch"
   },
   "trustedDependencies": [

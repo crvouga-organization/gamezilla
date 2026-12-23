@@ -15,8 +15,6 @@ import type {
 } from '@pkgs/billing-root-shared-ts/membership';
 import { BILLING_LIFECYCLE_METRICS } from '@pkgs/observability-root-shared-ts/billing-metrics';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { ExecuteCtx } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { requireAction } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import { implementMutation } from '@pkgs/sync-engine-server-ts/implement-mutation';
@@ -36,6 +34,7 @@ import {
   nullableChangeSchema,
   startCheckoutResultSchema,
 } from './membership-change-schema';
+import { isTrialEligible } from './trial-eligibility';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 const SWITCHABLE_PRICE_KEYS: ReadonlySet<string> = new Set(
@@ -50,25 +49,6 @@ function resolvePriceKey(priceKey: string | undefined): string {
       'Requested billing plan is not available.'
     );
   return priceKey;
-}
-
-async function isTrialEligible(
-  db: SqlClient,
-  accountId: string
-): Promise<boolean> {
-  const [subscriptions, payments] = await Promise.all([
-    db.query(sql<{ readonly found: number }>`
-      SELECT 1 AS found FROM billing_subscriptions
-      WHERE account_id = ${accountId}
-      LIMIT 1
-    `),
-    db.query(sql<{ readonly found: number }>`
-      SELECT 1 AS found FROM billing_payment_evidence
-      WHERE account_id = ${accountId}
-      LIMIT 1
-    `),
-  ]);
-  return subscriptions.length === 0 && payments.length === 0;
 }
 
 async function projectLiveMembership(

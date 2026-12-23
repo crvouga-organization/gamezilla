@@ -1,0 +1,4 @@
+{
+  "summary": "When a player dropped and returned while the room was still busy with other work, the live game ran on two timers, and one of them kept going after the game was paused or had ended.",
+  "regressionTest": "libs/game-session-shared-ts/tests/simulation-driver.test.ts"
+}

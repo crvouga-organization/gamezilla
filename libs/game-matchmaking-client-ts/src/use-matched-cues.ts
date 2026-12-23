@@ -1,6 +1,11 @@
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
-import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
-import { multiplayerOfferStatus } from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
+import {
+  awaitingSetups,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/match-winners';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import {
   type GameCueEnding,
@@ -14,6 +19,7 @@ import type { TableCue } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { OwnBoard } from './use-own-board';
 
 export type SimulationReport = {
@@ -44,8 +50,8 @@ export function matchedEnding(
 ): GameCueEnding | null {
   if (game.outcome === 'ongoing' || game.outcome === 'aborted') return null;
   if (side === null) return 'game-end';
-  if (game.outcome === 'draw') return 'draw';
-  return game.outcome === side ? 'win' : lossEnding(game.reason);
+  if (matchDrawn(game)) return 'draw';
+  return matchWinners(game).includes(side) ? 'win' : lossEnding(game.reason);
 }
 
 function matchedEndingEvent(game: MultiplayerGame): TableCue | null {

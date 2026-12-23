@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "closed-device-stays-signed-in-after-signing-out-everywhere",
+  "summary": "A phone whose app was closed while its account signed out everywhere kept showing that account after it was opened again, and every read and change it sent was refused.",
+  "invariant": "accounts.device-shows-its-account",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "eab0f2cd5ec0e3a9",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "state": 1,
+        "game": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["tablet"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

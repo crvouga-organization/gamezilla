@@ -1,0 +1,4 @@
+{
+  "summary": "When some but not all players of a three- or four-player Word Tiles game tied for the best score, the game was recorded as a draw for everyone: the players who shared the win were not named and the players behind them were not shown as losing.",
+  "regressionTest": "libs/word-tiles-shared-ts/tests/word-tiles-game.test.ts"
+}

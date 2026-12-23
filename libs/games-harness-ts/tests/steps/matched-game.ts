@@ -2,6 +2,7 @@ import {
   abortedByFirst,
   acceptedMoves,
   drawnByAgreement,
+  type Pairing,
   pairMatchedGame,
   pairOf,
   refusal,
@@ -47,17 +48,28 @@ export async function readyPeople(w: HarnessWorld, people: readonly string[]) {
   }
 }
 
-export async function pairedAt(
+export function pairedAt(
   w: HarnessWorld,
   first: string,
   second: string,
   clock?: string
 ) {
+  return pairedFor(w, { first, second, clock });
+}
+
+export async function pairedFor(
+  w: HarnessWorld,
+  ask: Pick<Pairing, 'first' | 'second' | 'stakes'> & {
+    readonly clock: string | undefined;
+  }
+) {
+  const { first, second } = ask;
   const game = await pairMatchedGame(w, {
     people: readyPeople,
     first,
     second,
-    timeControl: timeControlFor(w, clock),
+    timeControl: timeControlFor(w, ask.clock),
+    stakes: ask.stakes,
   });
   for (const actor of [first, second])
     await w.s.apply(openFindingAnOpponent, actor, gameOf(w).shared.id);

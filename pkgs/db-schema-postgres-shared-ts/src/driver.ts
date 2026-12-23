@@ -22,6 +22,8 @@ import {
 } from '@pkgs/sql-root-shared-ts/sql-batches';
 import {
   createSchemaSql,
+  isAbandonedPostgresIndex,
+  readDeclaredPostgresIndexes,
   readPostgresCatalog,
   reconcileIsolationSql,
   reconcileLockSql,
@@ -52,6 +54,8 @@ export type PostgresDriverOptions = {
 export type PostgresDriver = {
   reconcile(): Promise<void>;
 };
+
+const INDEX_PHASE_ROUNDS = 3;
 
 type IndexOp = Extract<
   ServerOperation,
@@ -157,7 +161,7 @@ async function executeTablePlan(
 }
 
 async function executeIndexPlan(
-  client: SqlClient,
+  client: PostgresSqlClient,
   plan: SealedPlan,
   concurrently: boolean
 ): Promise<void> {
@@ -166,7 +170,42 @@ async function executeIndexPlan(
     if (!isIndexOperation(op)) {
       throw new Error(`db-schema refused plan: ${op.kind} in index phase`);
     }
+    if (
+      op.kind === 'drop_invalid_index' &&
+      !(await isAbandonedPostgresIndex(client, op.name))
+    )
+      continue;
     await runIndexOp(client, op, concurrently);
+  }
+}
+
+function indexesToCreate(plan: SealedPlan): readonly string[] {
+  return plan.operations.flatMap((op) =>
+    op.kind === 'create_index'
+      ? [`${op.name} on ${op.table} (${op.columns.join(', ')})`]
+      : []
+  );
+}
+
+async function runIndexRounds(
+  client: PostgresSqlClient,
+  declared: ReadonlyDeclaredSchema,
+  catalog: IntrospectedCatalog,
+  concurrently: boolean
+): Promise<void> {
+  let plan = planFor(declared, catalog, 'index');
+  await retrySqlBounded(INDEX_PHASE_ROUNDS, async () => {
+    if (plan.operations.length === 0) return { done: true, value: true };
+    await executeIndexPlan(client, plan, concurrently);
+    const indexes = await readDeclaredPostgresIndexes(client, declared);
+    plan = planFor(declared, { ...catalog, indexes }, 'index');
+    return { done: false };
+  });
+  const missing = indexesToCreate(plan);
+  if (missing.length > 0) {
+    throw new Error(
+      `db-schema postgres reconcile failed: declared indexes are still missing or broken after ${String(INDEX_PHASE_ROUNDS)} rounds: ${missing.join('; ')}`
+    );
   }
 }
 
@@ -225,8 +264,7 @@ export function postgres(
       (options?.preloadedCatalog !== undefined && indexPhase === 'only'
         ? sliceCatalogForSchema(options.preloadedCatalog, declared)
         : await readPostgresCatalog(client, declared));
-    const plan = planFor(declared, catalog, 'index');
-    await executeIndexPlan(client, plan, !alreadyInTransaction);
+    await runIndexRounds(client, declared, catalog, !alreadyInTransaction);
   };
 
   return {

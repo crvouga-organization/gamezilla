@@ -1,0 +1,57 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "the-puzzle-import-of-a-deleted-moderator-stayed",
+  "summary": "A moderator imported a file of puzzles. The name of the file was missing from the copy of their personal data and stayed after the account was deleted.",
+  "invariant": "commands.export-holds-what-was-written",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6196d8cccef79b6a",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": "moderator"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startPuzzleImport",
+          "args": [
+            "moderator",
+            {
+              "chunks": 1,
+              "filename": {
+                "#text": 0
+              },
+              "namespace": "",
+              "source": "lichess",
+              "sourceId": {
+                "#fresh": 0
+              },
+              "uploadId": {
+                "#fresh": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

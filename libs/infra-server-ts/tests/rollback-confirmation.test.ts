@@ -178,14 +178,61 @@ test('a persistent stale manifest exhausts bounded retries and logs its observed
   ]);
 });
 
-test('a non-manifest body or unpinned manifest probe fails immediately without retrying', async () => {
+test('an unpinned full-traffic manifest probe retries a previous-release manifest on fresh connections within its timeout', async () => {
+  let clock = 10_000;
+  let calls = 0;
+  const delays: number[] = [];
+  const connections: (string | null)[] = [];
+  const lines: string[] = [];
+
+  const ok = await healthy(
+    CANDIDATE_MANIFEST_URL,
+    5000,
+    {},
+    {
+      now: () => clock,
+      sleep: async (ms) => {
+        delays.push(ms);
+        clock += ms;
+      },
+      send: async (_url, init) => {
+        calls += 1;
+        clock += 50;
+        connections.push(new Headers(init.headers).get('connection'));
+        return new Response(calls < 3 ? PRIOR_MANIFEST : CANDIDATE_MANIFEST);
+      },
+      report: (line) => lines.push(line),
+    }
+  );
+
+  expect(ok).toBe(true);
+  expect(calls).toBe(3);
+  expect(delays).toEqual([400, 800]);
+  expect(connections).toEqual(['close', 'close', 'close']);
+  expect(lines).toEqual([]);
+});
+
+test('a non-manifest body or manifest probe without a valid expected digest fails immediately without retrying', async () => {
   for (const scenario of [
-    { body: '<html>unexpected</html>', headers: CANDIDATE_OVERRIDE },
-    { body: PRIOR_MANIFEST, headers: {} },
+    {
+      url: CANDIDATE_MANIFEST_URL,
+      body: '<html>unexpected</html>',
+      headers: CANDIDATE_OVERRIDE,
+    },
+    {
+      url: CANDIDATE_MANIFEST_URL,
+      body: '<html>unexpected</html>',
+      headers: {},
+    },
+    {
+      url: 'https://app.test/artifact-provenance.json',
+      body: PRIOR_MANIFEST,
+      headers: {},
+    },
   ]) {
     let calls = 0;
     const delays: number[] = [];
-    const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, scenario.headers, {
+    const ok = await healthy(scenario.url, 5000, scenario.headers, {
       sleep: async (ms) => {
         delays.push(ms);
       },

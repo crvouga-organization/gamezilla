@@ -200,15 +200,20 @@ export function GameSearchFallbackBoard(props: {
   );
 }
 
-/** Wraps a game's initial board inert behind the searching loading overlay. */
+/**
+ * Wraps the board of a search: a game's initial board, inert behind the
+ * searching overlay, or a live one to practice on in the same place.
+ */
 export function GameSearchPreviewBoard(props: {
+  readonly live?: boolean | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
     <div
       class={styles['previewBoard']}
-      inert
-      aria-hidden="true"
+      inert={props.live !== true}
+      aria-hidden={props.live === true ? undefined : 'true'}
+      data-live={String(props.live === true)}
       data-game-slot="search-board-preview"
     >
       {props.children}
@@ -249,7 +254,7 @@ export function GameSearchStatusPanel(props: {
   );
 }
 
-/** Live matchmaking stats and search details in the sidebar panel. */
+/** What the search is doing and why, in words, over its live numbers: a short screen cuts the numbers. */
 export function GameSearchDetailsPanel(props: {
   readonly stats?: readonly GameSearchStatItem[] | undefined;
   readonly description: JSX.Element;
@@ -261,6 +266,16 @@ export function GameSearchDetailsPanel(props: {
       class={styles['detailsPanel']}
       {...dataAttrs({ component: 'GameSearchDetails', ...props.dataSet })}
     >
+      <div class={styles['copyGroup']}>
+        <Show when={props.outlook}>
+          <div class={`text textCaption ${styles['outlook']}`}>
+            {props.outlook}
+          </div>
+        </Show>
+        <div role="status" aria-live="polite">
+          {props.description}
+        </div>
+      </div>
       <Show when={(props.stats?.length ?? 0) > 0}>
         <div class={styles['statsGrid']} data-testid="multiplayer-search-stats">
           <For each={props.stats}>
@@ -275,12 +290,6 @@ export function GameSearchDetailsPanel(props: {
           </For>
         </div>
       </Show>
-      <div class={styles['copyGroup']}>
-        <div role="status" aria-live="polite">
-          {props.description}
-        </div>
-        <Show when={props.outlook}>{props.outlook}</Show>
-      </div>
     </div>
   );
 }

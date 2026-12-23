@@ -8,6 +8,7 @@
         "@libs/auth-shared-ts#src",
         "@libs/game-matchmaking-search-shared-ts#src",
         "@libs/game-matchmaking-shared-ts#src",
+        "@libs/game-matchmaking-upkeep-shared-ts#src",
         "@libs/harness-ts#src",
         "@libs/notifications-harness-ts#src",
         "@libs/notifications-shared-ts#src",

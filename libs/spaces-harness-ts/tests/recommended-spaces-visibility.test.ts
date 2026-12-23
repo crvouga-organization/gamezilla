@@ -371,6 +371,43 @@ test('recommendedSpaces uses batch onlineAuthorities with limit and stops early 
   expect(fallbackProbed).toHaveLength(3);
 });
 
+async function openAmongAbandoned(args: {
+  readonly abandoned: number;
+  readonly open: readonly string[];
+  readonly limit: number;
+}): Promise<readonly string[]> {
+  const db = await openWorld();
+  for (let index = 0; index < args.abandoned; index += 1) {
+    await seedSpace(db, {
+      id: `abandoned-${String(index).padStart(3, '0')}`,
+      host: STRANGER,
+      visibility: 'public',
+    });
+  }
+  for (const id of args.open)
+    await seedSpace(db, { id, host: STRANGER, visibility: 'public' });
+  const runner = createRecommendedSpacesRunner({
+    hasAuthority: async (topic) => args.open.includes(topic.slice(6)),
+  });
+  const result = await runner.run(queryCtx(db), { limit: args.limit });
+  const { spaces } = isComputedResult(result) ? result.value : result;
+  return spaces.map((space) => space.spaceId);
+}
+
+// regression: abandoned-spaces-hide-open-ones
+test('open spaces are recommended past more abandoned ones than used to be read', async () => {
+  expect(
+    await openAmongAbandoned({ abandoned: 60, open: ['open-a'], limit: 10 })
+  ).toEqual(['open-a']);
+});
+
+test('every candidate is asked when some of the best ones are closed', async () => {
+  const open = ['open-a', 'open-b', 'open-c'];
+  expect(await openAmongAbandoned({ abandoned: 5, open, limit: 3 })).toEqual(
+    open
+  );
+});
+
 test('onlineSpaceHosts batches non-connecting space checks through onlineAuthorities', async () => {
   const db = await openWorld();
   await seedSpace(db, { id: 'recent', host: FRIEND, visibility: 'public' });

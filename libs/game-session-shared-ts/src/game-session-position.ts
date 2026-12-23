@@ -69,7 +69,7 @@ function replaySession(
 ): string {
   if (actions.length === 0 && turns.configuration)
     return turns.configuration.restart(position);
-  return turns.replay(actions, ply);
+  return turns.replay(actions, ply, position);
 }
 export function gameSessionPositionAt(
   game: GameSession,

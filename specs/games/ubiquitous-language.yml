@@ -221,7 +221,10 @@ terms:
       host of the space is here: a person alone with bots gets none, and
       while the host is away the space waits, so nobody's time away counts
       and no stand-in comes for anyone, the host included. A game session with two sides has no
-      stand-in: the other participant may claim the win instead.
+      stand-in: the other participant may claim the win instead. In a
+      matched game with more than two sides whose turns have a time limit, a
+      stand-in takes the side of a person who runs out of it or resigns, and
+      the side never wins while its person is gone.
     forms: [stand-ins, stand-in's]
     avoid: [substitute, replacement bot, takeover, autopilot]
     published: true
@@ -474,7 +477,8 @@ terms:
     definition: >-
       Give up a game under way. In a two-sided game the opponent wins; a
       game with more than two sides finishes as a draw because a participant
-      withdrew. In a matched game, resigning is refused before it is under
+      withdrew, unless its turns have a time limit: then a stand-in takes the
+      side and the others play on. In a matched game, resigning is refused before it is under
       way, and the person is told to abort instead; from then on any
       participant may resign, whoever's turn it is when there are turns, and
       resigning again keeps the result. Leaving the space resigns a
@@ -624,13 +628,23 @@ terms:
       when they stop seeking; once paired there is no search left to stop.
     forms: [searches]
 
+  - term: practice game
+    definition: >-
+      A game against the computer on the board a person looks at while their
+      search goes on. It is played on that device only and is not kept,
+      rated or shown to anyone. It never changes the search, and it is over
+      the moment the search is.
+    forms: [practice games, practices, practicing]
+    avoid: [warm-up, training game]
+
   - term: clock choice
     definition: >-
       How much time each participant has to play, written as the minutes
       each side starts with plus the seconds each move adds, such as 5+0. A
       matched game's clock choice belongs to one speed. A game may offer no
       clock choice: seeking, waiting and being paired then show no clock
-      choice, and the matched game has no clock. When a game offers clock
+      choice, and the matched game has no clock, though each turn of it may
+      have a time limit. When a game offers clock
       choices, finding an opponent offers 1+0 and 2+1 (bullet); 3+0, 3+2, 5+0 and 5+3 (blitz); 10+0, 10+5
       and 15+10 (rapid); 30+0 and 30+20 (classical); and 1 day, 3 days or 7
       days per move (daily); any other is not offered. A game session may
@@ -669,19 +683,21 @@ terms:
 
   - term: away
     definition: >-
-      A participant of a game session under way who has no connection to it.
-      Being away never gives up the game session on its own, and a timed
-      game session's clock keeps running for them. Coming back before anyone
-      claims the win continues the game session as it is.
+      A participant of a game session or matched game under way who has no
+      connection to it. Being away never gives up the game on its own, and
+      its clock keeps running for them. Coming back before anyone claims the
+      win continues the game as it is. Somebody who is connected and thinking
+      is not away.
     forms: [stays away, stayed away]
 
   - term: claim the win
     definition: >-
-      In a game session under way between two people, a participant finishing
-      it with a victory because the other participant has been away for 60
-      seconds. Earlier, they are told the other participant may still
-      return. Watchers cannot claim the win, and a finished game session
-      keeps its result.
+      In a game session or matched game under way between two people, a
+      participant finishing it with a victory because the other participant
+      has been away for 60 seconds. Earlier, they are told the other
+      participant may still return. Watchers cannot claim the win, a finished
+      game keeps its result, and in a daily game nobody may claim the win for
+      an absence.
     forms: [claims the win, claimed the win]
 
   - term: paused
@@ -717,12 +733,14 @@ terms:
       is shown with a "?" until it settles. Finding an opponent pairs people
       up by their rating for the chosen clock choice's speed, or for the game
       itself when there is no clock choice, and each
-      paired person sees their opponent's. A finished matched game is a
-      rated matched game: it changes both people's rating for that speed or game
-      exactly once, however often it is resigned, and never the rating of
-      another speed; an aborted matched game changes none. A game session is
-      unrated: it changes nobody's rating.
-    forms: [ratings, bullet rating, blitz rating, rapid rating, classical rating, daily rating, unrated, rated matched game, rated matched games]
+      paired person sees their opponent's. A finished matched game that
+      everyone in it asked to be rated is a rated matched game: it changes
+      both people's rating for that speed or game exactly once, however often
+      it is resigned, and never the rating of another speed. When anyone in
+      it asked for a casual game it is casual and changes no rating, and an
+      aborted matched game changes none. A game session is unrated: it
+      changes nobody's rating.
+    forms: [ratings, casual, casual game, casual matched game, bullet rating, blitz rating, rapid rating, classical rating, daily rating, unrated, rated matched game, rated matched games]
 
   - term: settle
     definition: >-

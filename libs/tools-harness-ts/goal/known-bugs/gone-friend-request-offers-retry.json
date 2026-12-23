@@ -1,0 +1,4 @@
+{
+  "summary": "Accepting a friend request from an account that was deleted in the meantime said the request was gone and still offered Accept, Decline and Try again, none of which could ever work. The dialog now keeps the reason and offers only the way out.",
+  "regressionTest": "libs/friends-client-ts/tests/friend-request-exclusive-answer.test.tsx"
+}

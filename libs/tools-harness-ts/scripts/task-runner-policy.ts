@@ -12,6 +12,10 @@ export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
   tools: 'private browser workspace for people',
   obs: 'its stdout is the data agents parse (`--json`)',
   own: 'supervises an arbitrary command it is handed',
+  scenario: 'lists, describes and replays scenarios on stdout',
+  exploratory: 'a stop signal must reach the exploration it runs',
+  regression: 'replays known defects and answers on stdout',
+  'on-stack': 'runs a command it is handed against a real local stack',
 };
 
 export const TURBO_ENTRY_PROGRAMS = [
@@ -135,7 +139,10 @@ function classifyRoot(
   scripts: Scripts,
   tasks: TurboTasks
 ): RootScript {
-  const bare = stripEnvironment(command);
+  const bare = stripEnvironment(command).replace(
+    'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
+    'turbo run '
+  );
   const turbo = /^turbo run (.+)$/.exec(bare);
   if (turbo !== null) {
     const words = (turbo[1] ?? '').split(/\s+/);

@@ -1,5 +1,3 @@
-// @io-wall-ok random
-
 import { PUBSUB_HEALTH_TOPIC } from '@libs/app-root-server-ts/pubsub-health-topic';
 import {
   HEALTH_HEADERS,
@@ -11,19 +9,12 @@ import {
   ConfigurationError,
   readDeploymentProtection,
   readOptionalDatabaseUrlOverride,
-  workerEnvToSecretRecord,
 } from '@libs/app-root-shared-ts/env';
-import { ApiSecretName } from '@libs/app-root-shared-ts/secret-names';
-import { createApiSecretStore } from '@libs/app-root-shared-ts/secret-store';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
-import { assertNonProdDatabaseUrl } from '@libs/db-shared-ts/database-url-policy';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-client';
 import { createHubPublisher } from '@pkgs/pubsub-websocket-server-ts/hub-publisher';
-import { isSecretStoreError } from '@pkgs/secret-store-shared-ts/is-secret-store-error';
-import { runWorkerHttp } from './worker-http';
 import {
   corsAllowedOriginsForEnv,
   corsHeadersForRequest,
@@ -32,9 +23,25 @@ import {
 } from './worker-route-responses';
 import type { DbOpenObserver } from './worker-telemetry';
 
-const rootHealthHttp = createScopedHttpClient(createGlobalHttpClient());
+type LoadReadinessDb = () => Promise<typeof import('./readiness-db')>;
+
 const verifiedNonProdDbUrls = new Set<string>();
 const passthroughDbOpen: DbOpenObserver = (work) => work();
+
+async function runRootHealthHttp(
+  env: ApiWorkerEnv,
+  ctx: ExecutionContext,
+  invoke: (ctx: ExecutionContext) => Promise<Response>
+): Promise<Response> {
+  if (readDeploymentProtection(env) === 'production') return invoke(ctx);
+  const { runNonProdRootHealthHttp } = await import('./health-probe-support');
+  return runNonProdRootHealthHttp({
+    http: createGlobalHttpClient(),
+    env,
+    ctx,
+    invoke,
+  });
+}
 
 async function withOptionalTrace(
   request: Request,
@@ -48,30 +55,14 @@ async function withOptionalTrace(
   if (!request.headers.has('traceparent')) {
     return run(ctx, passthroughDbOpen);
   }
-  const { ensureWorkerTelemetry } = await import('./worker-telemetry');
-  const telemetry = ensureWorkerTelemetry(
-    env,
-    () => crypto.randomUUID(),
-    rootHealthHttp
-  );
-  if (telemetry.traceFetch === undefined) {
-    return run(ctx, passthroughDbOpen);
-  }
-  return telemetry.traceFetch({
+  const { traceRootHealthFetch } = await import('./health-probe-support');
+  return traceRootHealthFetch({
+    http: createGlobalHttpClient(),
     request,
+    env,
     ctx,
-    codeFilePath: 'apps/product-api-ts/src/root-health-boot.ts',
     run,
   });
-}
-
-async function resolveReadinessDatabaseUrl(
-  env: ApiWorkerEnv,
-  secretStore: ReturnType<typeof createApiSecretStore>
-): Promise<string> {
-  const override = readOptionalDatabaseUrlOverride(env);
-  if (override !== null) return override;
-  return (await secretStore.getRequired(ApiSecretName.dbUrl)).readSecretValue();
 }
 
 async function verifyNonProdDatabaseUrl(
@@ -82,6 +73,7 @@ async function verifyNonProdDatabaseUrl(
   if (protection === 'production') return;
   const cacheKey = `${protection}:${databaseUrl}`;
   if (verifiedNonProdDbUrls.has(cacheKey)) return;
+  const { assertNonProdDatabaseUrl } = await import('./health-probe-support');
   await assertNonProdDatabaseUrl(databaseUrl, {
     surface: 'api-worker',
     protection,
@@ -89,42 +81,41 @@ async function verifyNonProdDatabaseUrl(
   verifiedNonProdDbUrls.add(cacheKey);
 }
 
-async function resolveReadinessInputs(env: ApiWorkerEnv): Promise<
+function resolveReadinessInputs(env: ApiWorkerEnv):
   | {
       readonly ok: true;
       readonly databaseUrl: string;
     }
-  | { readonly ok: false }
-> {
+  | { readonly ok: false } {
   try {
     assertSecretsEnvBinding(env);
-    const secretStore = createApiSecretStore(
-      workerEnvToSecretRecord(env),
-      wallClock.now
-    );
-    const databaseUrl = await resolveReadinessDatabaseUrl(env, secretStore);
+    const databaseUrl = readOptionalDatabaseUrlOverride(env);
+    if (databaseUrl === null) return { ok: false };
     return { ok: true, databaseUrl };
   } catch (error: unknown) {
-    if (error instanceof ConfigurationError || isSecretStoreError(error)) {
+    if (error instanceof ConfigurationError) {
       return { ok: false };
     }
     throw error;
   }
 }
 
-async function respondToReadiness(
-  request: Request,
-  env: ApiWorkerEnv,
-  ctx: ExecutionContext,
-  observeDbOpen: DbOpenObserver
-): Promise<Response> {
-  const inputs = await resolveReadinessInputs(env);
+async function respondToReadiness(args: {
+  readonly request: Request;
+  readonly env: ApiWorkerEnv;
+  readonly ctx: ExecutionContext;
+  readonly observeDbOpen: DbOpenObserver;
+  readonly preloadDb?: LoadReadinessDb;
+}): Promise<Response> {
+  const { request, env, ctx, observeDbOpen, preloadDb } = args;
+  const inputs = resolveReadinessInputs(env);
   if (!inputs.ok) return fatalConfigResponse(request, env);
   await verifyNonProdDatabaseUrl(inputs.databaseUrl, env);
   const dbScope = appPostgresDbScope();
   const pubsub =
     env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB);
-  const loadReadinessDb = () => import('./readiness-db');
+  const loadReadinessDb: LoadReadinessDb =
+    preloadDb ?? (() => import('./readiness-db'));
   const body = await readinessWithDatabase(
     { clock: wallClock, timers: wallTimers, pubsub },
     async () => {
@@ -203,18 +194,28 @@ async function respondToPubSubHealth(
   });
 }
 
-export function handleRootHealth(
-  request: Request,
-  pathname: string,
-  env: ApiWorkerEnv,
-  ctx: ExecutionContext
-): Promise<Response> {
-  return runWorkerHttp(rootHealthHttp, env, ctx, (scopedCtx) =>
+type RootHealthRequest = {
+  readonly request: Request;
+  readonly pathname: string;
+  readonly env: ApiWorkerEnv;
+  readonly ctx: ExecutionContext;
+  readonly preloadDb?: LoadReadinessDb;
+};
+
+export function handleRootHealth(args: RootHealthRequest): Promise<Response> {
+  const { request, pathname, env, ctx, preloadDb } = args;
+  return runRootHealthHttp(env, ctx, (scopedCtx) =>
     withOptionalTrace(request, env, scopedCtx, async (tracedCtx, observe) => {
       const liveness = handleHealthRequest(request, pathname, env);
       if (liveness !== null) return liveness;
       if (pathname === '/api/health/ready') {
-        return respondToReadiness(request, env, tracedCtx, observe);
+        return respondToReadiness({
+          request,
+          env,
+          ctx: tracedCtx,
+          observeDbOpen: observe,
+          ...(preloadDb === undefined ? {} : { preloadDb }),
+        });
       }
       return respondToPubSubHealth(request, env);
     })

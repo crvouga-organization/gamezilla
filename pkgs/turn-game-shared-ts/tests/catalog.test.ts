@@ -243,6 +243,47 @@ test('matched games refuse turns the rules name', () => {
   ).toHaveLength(1);
 });
 
+test('a matched turn limit needs whole seconds, open turns and a computer player', () => {
+  const bots = { difficulties: ['medium'], choose: () => null } as const;
+  const limited = (
+    seconds: number,
+    capabilities: TurnGameCapabilities = { 'vs-bot': { bots } },
+    rules: GameRules = game
+  ) =>
+    createTurnGames([
+      registration(
+        {
+          ...capabilities,
+          matchmaking: {
+            namespace: 'counter/',
+            notice,
+            turnLimit: { seconds, winners: (_position, stayed) => stayed },
+          },
+          history,
+        },
+        rules
+      ),
+    ]);
+  expect(limited(30).games).toHaveLength(1);
+  for (const seconds of [0, -1, 1.5, Number.NaN])
+    expect(() => limited(seconds)).toThrow('positive whole number of seconds');
+  expect(() => limited(30, {})).toThrow('hands an absent seat to a computer');
+  expect(() =>
+    limited(
+      30,
+      { 'vs-bot': { bots } },
+      {
+        ...game,
+        setup: {
+          accept: String,
+          random: () => 'hidden',
+          resolve: () => null,
+        },
+      }
+    )
+  ).toThrow('without private setups');
+});
+
 test('matched games refuse private commitments', () => {
   const committing: GameRules = {
     ...game,

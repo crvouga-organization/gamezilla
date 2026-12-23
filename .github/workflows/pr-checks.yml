@@ -1,0 +1,54 @@
+name: PR Checks
+run-name: "PR Checks · completed"
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Verify PR, Verify Merge Queue, UI Quality, Mobile, Experience Walkthroughs]
+    types: [completed]
+permissions:
+  contents: none # the verdict never reads repository source
+concurrency:
+  group: pr-checks-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+jobs:
+  pr-checks:
+    name: pr-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read # read every workflow run on the tested commit
+      statuses: write # report one verdict on that commit
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const finished = context.payload.workflow_run;
+            const required = finished.event === 'pull_request'
+              ? '.github/workflows/verify-pr.yml'
+              : finished.event === 'merge_group'
+                ? '.github/workflows/verify-merge-queue.yml'
+                : undefined;
+            if (!required) return;
+            const listed = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+              ...context.repo, head_sha: finished.head_sha, event: finished.event, per_page: 100
+            });
+            const latest = new Map();
+            for (const run of [finished, ...listed]) {
+              const known = latest.get(run.workflow_id);
+              if (!known || run.id > known.id || (run.id === known.id && run.run_attempt > known.run_attempt))
+                latest.set(run.workflow_id, run);
+            }
+            const runs = [...latest.values()];
+            const title = run => run.name.split(' · ')[0];
+            const passed = ['success', 'skipped', 'neutral'];
+            const failed = runs.filter(run => run.status === 'completed' && !passed.includes(run.conclusion));
+            const waiting = runs.filter(run => run.status !== 'completed').map(title);
+            if (!runs.some(run => run.path === required)) waiting.push(required.split('/').at(-1));
+            const state = failed.length ? 'failure' : waiting.length ? 'pending' : 'success';
+            const description = failed.length ? 'Failed: ' + failed.map(title).join(', ')
+              : waiting.length ? 'Waiting for ' + waiting.join(', ')
+              : 'Every check on this commit passed';
+            await github.rest.repos.createCommitStatus({
+              ...context.repo, sha: finished.head_sha, context: 'pr-checks', state,
+              description: description.slice(0, 140), target_url: (failed[0] ?? finished).html_url
+            });
+            core.info(`${state}: ${description}`);

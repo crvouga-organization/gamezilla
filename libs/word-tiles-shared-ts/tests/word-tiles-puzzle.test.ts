@@ -8,6 +8,7 @@ import {
   scorePlacement,
   wordTilesPuzzleContent,
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
+import { wordTilesSeedPacks } from '@libs/word-tiles-shared-ts/word-tiles-seed-packs';
 import { WORD_TILES_STARTER } from '@libs/word-tiles-shared-ts/word-tiles-starter';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { boardWith, lexicon } from './word-tiles-fixtures';
@@ -34,6 +35,22 @@ function definition(board: string, rack: string, target: number) {
     rack,
     target,
   });
+}
+
+const MOST_HINTS = 10;
+
+function playHints(puzzle: string): string {
+  const start = rules.initial(puzzle);
+  if (!start.accepted) throw new Error('definition refused');
+  let { state } = start;
+  for (let taken = 0; taken < MOST_HINTS; taken += 1) {
+    const action = wordTilesPuzzleContent.hint?.(puzzle, state) ?? null;
+    if (action === null) return state;
+    const played = rules.apply(puzzle, state, action);
+    if (!played.accepted) throw new Error(`${action} refused`);
+    ({ state } = played);
+  }
+  throw new Error('the hints never end');
 }
 
 describe('one-move challenges', () => {
@@ -111,7 +128,9 @@ describe('definitions and publication', () => {
       'unsolvable'
     );
   });
+});
 
+describe('hints', () => {
   test('a hint plays the placement that reaches the target, and none once it is reached', () => {
     for (const puzzle of WORD_TILES_STARTER.puzzles) {
       const initial = rules.initial(puzzle.definition);
@@ -129,6 +148,17 @@ describe('definitions and publication', () => {
       ).toBeNull();
     }
   });
+
+  // regression: relay-hints-lead-to-dead-end
+  test('following only the hints solves every shipped relay', () => {
+    const relays = wordTilesSeedPacks.flatMap((pack) => pack.puzzles);
+    expect(relays.length).toBeGreaterThan(0);
+    for (const relay of relays)
+      expect({
+        title: relay.title,
+        solved: rules.complete(relay.definition, playHints(relay.definition)),
+      }).toEqual({ title: relay.title, solved: true });
+  }, 30_000);
 
   test('no hint is offered when the target cannot be reached', () => {
     const impossible = definition(EMPTY_BOARD, 'QZ', 500);

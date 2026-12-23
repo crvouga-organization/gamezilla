@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { NetworkSurface } from './live-network-system';
-import { decode } from './network-race';
+import type { NetworkSurface } from '../src/live-network-system';
+import { decode } from '../src/network-race';
 
 export function networkObservation(s: NetworkSurface) {
   return {

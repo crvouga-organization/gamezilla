@@ -134,7 +134,8 @@ test('readinessWithDatabase starts the hedge timer after prepareDb so cold modul
     expect(released).toEqual(['hedge', 'stalled']);
   }));
 
-test('probePubSub replaces a failed hedge while the first publish is still stalled', async () => {
+test('probePubSub hedges at the same 50 ms budget as Postgres and replaces a failed hedge while the first publish is still stalled', async () => {
+  expect(READINESS_PUBSUB_HEDGE_AFTER_MS).toBe(READINESS_HEDGE_AFTER_MS);
   const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
   const stalled = Promise.withResolvers<void>();
   let publishes = 0;

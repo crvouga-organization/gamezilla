@@ -1,10 +1,10 @@
 // @io-wall-ok filesystem
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import ts from 'typescript';
 import type { DbcFinding } from './dbc-rules';
-import { analyzeDbcWithTypeChecker } from './dbc-type-check';
+import { analyzeDbcWithTypeChecker, asksForTypes } from './dbc-type-check';
 
 const cachedLibs = new Map<string, ts.SourceFile>();
 
@@ -47,24 +47,29 @@ export function analyzePackageTypes(
     }
   );
   if (parsed === undefined || parsed.errors.length > 0) return [];
+  const rootPrefix = `${slashPath(repoRoot)}/`;
+  const pathInPackage = (fileName: string): string | null => {
+    const normalized = slashPath(fileName);
+    return normalized.startsWith(`${rootPrefix}${pkgDir}/`)
+      ? normalized.slice(rootPrefix.length)
+      : null;
+  };
+  const typesAreAsked = parsed.fileNames.some((fileName) => {
+    const path = pathInPackage(fileName);
+    return path !== null && asksForTypes(path, readFileSync(fileName, 'utf8'));
+  });
+  if (!typesAreAsked) return [];
   const program = ts.createProgram({
     rootNames: parsed.fileNames,
     options: parsed.options,
     host: cachedCompilerHost(parsed.options),
   });
   const checker = program.getTypeChecker();
-  const rootPrefix = `${slashPath(repoRoot)}/`;
-  const pkgPrefix = `${pkgDir}/`;
-  const results: TypeCheckedFinding[] = [];
-  for (const sourceFile of program.getSourceFiles()) {
-    if (sourceFile.isDeclarationFile) continue;
-    const normalized = slashPath(sourceFile.fileName);
-    if (!normalized.startsWith(rootPrefix)) continue;
-    const rel = normalized.slice(rootPrefix.length);
-    if (!rel.startsWith(pkgPrefix)) continue;
-    for (const finding of analyzeDbcWithTypeChecker(sourceFile, checker, rel)) {
-      results.push({ path: rel, finding });
-    }
-  }
-  return results;
+  return program.getSourceFiles().flatMap((sourceFile) => {
+    const path = pathInPackage(sourceFile.fileName);
+    if (path === null || sourceFile.isDeclarationFile) return [];
+    return analyzeDbcWithTypeChecker(sourceFile, checker, path).map(
+      (finding) => ({ path, finding })
+    );
+  });
 }

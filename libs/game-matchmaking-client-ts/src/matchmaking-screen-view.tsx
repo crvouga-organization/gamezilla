@@ -1,3 +1,4 @@
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { useResultReveal } from '@pkgs/game-ui-client-ts/game-activity';
 import { Trans, useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -13,7 +14,9 @@ import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
+import { handOverText } from './hand-over-text';
 import {
+  type MatchedGamesLeftView,
   MatchmakingHomeView,
   type MultiplayerFindChoice,
 } from './matchmaking-home-view';
@@ -46,6 +49,7 @@ import {
   multiplayerPlaying,
 } from './use-multiplayer-stage';
 import type { UnfinishedGame } from './use-unfinished-game';
+import type { WaitingCrowd, WaitingHelp } from './waiting-help-view';
 
 export type MultiplayerBoardSlot = (slots: {
   setup?: JSX.Element;
@@ -72,6 +76,7 @@ export type MatchmakingScreenViewProps = {
   /** What a new search is for, at the time control this device chose. */
   readonly find: MultiplayerFindChoice;
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
   /** The person's unfinished game, offered in place of the search's command. */
@@ -79,6 +84,8 @@ export type MatchmakingScreenViewProps = {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
+  /** Today's matched games left, once few are, with the way to unlimited. */
+  readonly gamesLeft?: MatchedGamesLeftView | undefined;
   /** The search under way; set in the `searching` stage. */
   readonly search: MultiplayerSearchView | null;
   readonly onStop: () => Promise<void>;
@@ -88,6 +95,10 @@ export type MatchmakingScreenViewProps = {
   readonly searchBoard?: MultiplayerSearchBoard | undefined;
   /** Live queue and online stats for the searching sidebar. */
   readonly searchStats?: MultiplayerSearchStats | null | undefined;
+  /** What fills the wait for an opponent without ending the search. */
+  readonly waitingHelp?: WaitingHelp | undefined;
+  /** Who else is waiting, for the words of a slow search. */
+  readonly waitingCrowd?: WaitingCrowd | null | undefined;
   readonly ratings: readonly MultiplayerRatingView[];
   /** The matched game; set in the `setup`, `playing` and `finished` stages. */
   readonly game: MultiplayerGameView | null;
@@ -183,6 +194,42 @@ function ConfirmFailure(props: { readonly abort: boolean }): JSX.Element {
   );
 }
 
+function ConfirmMessage(
+  props: ConfirmationRequest & { readonly unavailable: string | null }
+): JSX.Element {
+  return (
+    <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
+      <Match when={props.unavailable}>
+        {(reason) => (
+          <Phrase purpose="citation" update="event">
+            {reason()}
+          </Phrase>
+        )}
+      </Match>
+      <Match when={props.match.confirming === 'abort'}>
+        <Trans>The game ends with no result and no rating change.</Trans>
+      </Match>
+      <Match when={props.match.game?.seat === 'kept'}>{handOverText()}</Match>
+      <Match when={props.match.manyPlayers}>
+        <Trans>The round will end in a draw for all players.</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
+function ConfirmSuccess(props: ConfirmationRequest): JSX.Element {
+  return (
+    <Switch fallback={<Trans>Game resigned</Trans>}>
+      <Match when={props.match.confirming === 'abort'}>
+        <Trans>Game aborted</Trans>
+      </Match>
+      <Match when={props.match.game?.seat === 'kept'}>
+        <Trans>You left the game</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
 /** The resign and abort confirmation, which outlives the screen under it. */
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
@@ -196,21 +243,7 @@ export function MatchmakingConfirmView(
       onClose={() => props.match.onCloseConfirm()}
       title={<ConfirmQuestion abort={props.match.confirming === 'abort'} />}
       message={
-        <Switch fallback={<Trans>Your opponent will win this game.</Trans>}>
-          <Match when={unavailable()}>
-            {(reason) => (
-              <Phrase purpose="citation" update="event">
-                {reason()}
-              </Phrase>
-            )}
-          </Match>
-          <Match when={props.match.confirming === 'abort'}>
-            <Trans>The game ends with no result and no rating change.</Trans>
-          </Match>
-          <Match when={props.match.manyPlayers}>
-            <Trans>The round will end in a draw for all players.</Trans>
-          </Match>
-        </Switch>
+        <ConfirmMessage match={props.match} unavailable={unavailable()} />
       }
       submitDisabled={unavailable() !== null}
       errorTitle={<ConfirmFailure abort={props.match.confirming === 'abort'} />}
@@ -228,14 +261,7 @@ export function MatchmakingConfirmView(
           <Trans>View result</Trans>
         </Show>
       }
-      successTitle={
-        <Show
-          when={props.match.confirming === 'abort'}
-          fallback={<Trans>Game resigned</Trans>}
-        >
-          <Trans>Game aborted</Trans>
-        </Show>
-      }
+      successTitle={<ConfirmSuccess match={props.match} />}
       submitDataSet={{ testid: 'multiplayer-confirm' }}
       dismissDataSet={{ testid: 'multiplayer-dismiss' }}
       cancelDataSet={{ testid: 'multiplayer-cancel' }}
@@ -267,6 +293,7 @@ function StatusPlace(props: { readonly match: Props }): JSX.Element {
       stage={props.match.stage}
       clock={props.match.game?.timeControl}
       target={props.match.game?.target}
+      stakes={props.match.game?.stakes}
       notices={<MatchNotices match={props.match} />}
       title={props.match.title}
       denial={props.match.denial}
@@ -281,6 +308,7 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       stage={props.match.stage}
       clock={props.match.game?.timeControl}
       target={props.match.game?.target}
+      stakes={props.match.game?.stakes}
       notices={<MatchNotices match={props.match} />}
       title={props.match.title}
       goal={props.match.goal}
@@ -292,10 +320,12 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       offline={!props.match.online}
       ratings={props.match.ratings}
       onChooseTimeControl={props.match.onChooseTimeControl}
+      onChooseStakes={props.match.onChooseStakes}
       onFind={props.match.onFind}
       returnTo={props.match.returnTo}
       onReturn={props.match.onReturn}
       onReview={props.match.onReview}
+      gamesLeft={props.match.gamesLeft}
     />
   );
 }
@@ -308,11 +338,14 @@ function SearchingPlace(props: { readonly match: Props }): JSX.Element {
           stage={props.match.stage}
           clock={props.match.game?.timeControl}
           target={props.match.game?.target}
+          stakes={props.match.game?.stakes}
           notices={<MatchNotices match={props.match} />}
           search={search()}
           you={props.match.you}
           searchBoard={props.match.searchBoard}
           stats={props.match.searchStats}
+          help={props.match.waitingHelp}
+          crowd={props.match.waitingCrowd}
           onStop={props.match.onStop}
           devicePending={props.match.devicePending === true}
           offline={!props.match.online}
@@ -361,6 +394,7 @@ function PrivateSetupPlace(
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
+        stakes={props.match.game?.stakes}
         notices={<MatchNotices match={props.match} />}
         title={props.match.title}
         setup={props.match.setup}
@@ -411,6 +445,7 @@ function PlayPlace(
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
+        stakes={props.match.game?.stakes}
         notices={<MatchNotices match={props.match} />}
         title={props.match.title}
         board={props.match.board}
@@ -454,6 +489,7 @@ function ResultPlace(
         stage={props.match.stage}
         clock={props.match.game?.timeControl}
         target={props.match.game?.target}
+        stakes={props.match.game?.stakes}
         notices={<MatchNotices match={props.match} />}
         title={props.match.title}
         board={props.match.board}

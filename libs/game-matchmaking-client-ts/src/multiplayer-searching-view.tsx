@@ -24,6 +24,11 @@ import {
   WaitingRange,
   waitingSeatLabel,
 } from './multiplayer-waiting';
+import {
+  type WaitingCrowd,
+  type WaitingHelp,
+  WaitingHelpControl,
+} from './waiting-help-view';
 
 type SearchingProps = MultiplayerPlaceFrame & {
   readonly search: MultiplayerSearchView;
@@ -37,6 +42,10 @@ type SearchingProps = MultiplayerPlaceFrame & {
   readonly stats?: MultiplayerSearchStats | null | undefined;
   /** No connection: the search holds still and says it resumes online. */
   readonly offline?: boolean | undefined;
+  /** What fills the wait without ending the search. */
+  readonly help?: WaitingHelp | undefined;
+  /** Who else is waiting, for the words of a slow search. */
+  readonly crowd?: WaitingCrowd | null | undefined;
 };
 
 function SearchingSeats(props: {
@@ -69,16 +78,33 @@ function SearchingSeats(props: {
 function SearchingCommands(props: {
   readonly watching?: boolean | undefined;
   readonly disabled: boolean;
+  readonly help: WaitingHelp | undefined;
   readonly onStop: () => Promise<void>;
 }): JSX.Element {
   return (
     <Show when={!props.watching}>
       <TurnActions scope="session" name={t`Search actions`}>
+        <WaitingHelpControl help={props.help} />
         <MultiplayerStopSearch
           disabled={props.disabled}
           onStop={props.onStop}
         />
       </TurnActions>
+    </Show>
+  );
+}
+
+function SearchingOutlook(props: {
+  readonly searching: SearchingProps;
+  readonly offline: boolean;
+}): JSX.Element {
+  return (
+    <Show when={!props.offline && !props.searching.search.watching}>
+      <MultiplayerSearchOutlook
+        search={props.searching.search}
+        crowd={props.searching.crowd ?? null}
+        practice={props.searching.help?.practice?.standing ?? null}
+      />
     </Show>
   );
 }
@@ -97,6 +123,7 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
       stage={props.stage}
       clock={props.search.timeControl ?? undefined}
       target={props.search.timeControl === null ? t`Untimed` : undefined}
+      stakes={props.search.stakes}
       title={props.search.gameName}
     >
       <OpponentSearch
@@ -109,6 +136,7 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
             ? {
                 field: props.searchBoard.field,
                 content: props.searchBoard.board,
+                live: props.searchBoard.live,
               }
             : undefined
         }
@@ -129,14 +157,11 @@ export function MultiplayerSearchingView(props: SearchingProps): JSX.Element {
         description={
           <WaitingDescriptionSlot search={props.search} offline={offline()} />
         }
-        outlook={
-          <Show when={!offline() && !props.search.watching}>
-            <MultiplayerSearchOutlook players={props.search.players} />
-          </Show>
-        }
+        outlook={<SearchingOutlook searching={props} offline={offline()} />}
         commands={
           <SearchingCommands
             watching={props.search.watching}
+            help={props.help}
             disabled={offline() || props.devicePending === true}
             onStop={props.onStop}
           />

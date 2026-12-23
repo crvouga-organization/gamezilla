@@ -1,0 +1,4 @@
+{
+  "summary": "In a timed game where the clocks were more than a minute apart, a move could be saved without reaching the other player. The reminder to check the game early waited for an earlier write, so it reached the database after the save had committed. The server answered with an error, and the retry was told the change was already made without sending it to anyone. Both reminders now leave together, before the commit.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/timed-move-save.test.ts"
+}
