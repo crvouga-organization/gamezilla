@@ -28,7 +28,9 @@ import {
   isDoAuthoritativeTurnGame,
   isMatchIntentKind,
   type MatchDecision,
+  multiplayerGameFromRoom,
 } from './match-intent';
+import { matchRoomGame, matchRoomTopic } from './match-room';
 import { computerPlays, matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
@@ -233,6 +235,29 @@ async function decideInLiveRoom(
   };
 }
 
+function isSimulationGame(stored: MultiplayerGame, rules: TurnGames): boolean {
+  return rules.simulation(rules.forPosition(stored.fen).id) !== undefined;
+}
+
+async function decideSeatBackAfterRoomEnded(
+  ctx: MutationCtx,
+  stored: MultiplayerGame,
+  { nowMs, decide }: Deciding
+): Promise<CommandDecision> {
+  const shown =
+    ctx.env.rooms === undefined
+      ? null
+      : matchRoomGame(await ctx.env.rooms.read(matchRoomTopic(stored.id)));
+  const current =
+    shown?.id === stored.id && shown.outcome !== 'ongoing'
+      ? multiplayerGameFromRoom(shown)
+      : stored;
+  return {
+    game: await decide(current, ctx.env.actorId, nowMs, ctx.tx),
+    decidedInRoom: false,
+  };
+}
+
 async function decideCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -242,6 +267,8 @@ async function decideCommand(
   const { rules } = deciding;
   requireOwnSeat(stored, args.kind, ctx.env.actorId);
   const kind = commandKind(args);
+  if (args.kind === 'take-seat-back' && isSimulationGame(stored, rules))
+    return decideSeatBackAfterRoomEnded(ctx, stored, deciding);
   if (isSimulationCommand(stored, rules, kind))
     return decideInLiveRoom(ctx, args, stored);
   if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
