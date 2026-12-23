@@ -1,4 +1,4 @@
-import { IndexedTraceStore } from './indexed';
+import { IndexedTraceStore, wholeLoad } from './indexed';
 import type { NarrateSpan } from './narrate';
 import { isObjectValue, spansFromDocument } from './normalize';
 
@@ -20,9 +20,9 @@ type ExplorerQuery = {
 export class LocalExplorerTraceStore extends IndexedTraceStore {
   constructor(baseUrl: string, fetchFn: QueryFetch) {
     let cache: Promise<readonly NarrateSpan[]> | undefined;
-    super(`local-explorer:${baseUrl}`, () => {
+    super(`local-explorer:${baseUrl}`, async () => {
       cache ??= loadLocalExplorer(baseUrl, fetchFn);
-      return cache;
+      return wholeLoad(await cache);
     });
   }
 }

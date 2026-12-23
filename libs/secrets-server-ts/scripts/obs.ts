@@ -1,4 +1,8 @@
-// @io-wall-ok process environment
+// @io-wall-ok process environment network
+import {
+  missingTelemetryArchiveSettings,
+  telemetryArchiveStore,
+} from '@libs/app-root-server-ts/telemetry-archive-store';
 import { PRODUCTION_ENV_NAMES, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { exportSecretsMap } from '@libs/secrets-server-ts/secrets-io';
 import {
@@ -6,19 +10,21 @@ import {
   OBS_QUERY_KEYS,
   PLATFORM_QUERY_KEYS,
   productionQueryRequested,
+  queryKeysUnset,
   takeEnvFlag,
 } from '@libs/secrets-shared-ts/obs-query-env';
 
 async function loadQueryCredentials(
   argv: readonly string[],
-  named: string | undefined
+  named: string | undefined,
+  env: string
 ): Promise<void> {
   if (!productionQueryRequested(argv)) return;
-  const env = named ?? PRODUCTION_ENV_NAMES[0];
-  if (env === undefined) return;
-  process.env['OBS_DEPLOYMENT_ENVIRONMENT'] = env;
   const keys = argv[0] === 'platform' ? PLATFORM_QUERY_KEYS : OBS_QUERY_KEYS;
-  if (named !== undefined) for (const key of keys) delete process.env[key];
+  const ownEnvironment = named === process.env['SECRETS_ENV'];
+  if (named !== undefined && !ownEnvironment)
+    for (const key of keys) delete process.env[key];
+  if (queryKeysUnset(process.env, keys).length === 0) return;
   try {
     const values = await exportSecretsMap(env);
     fillUnsetEnv(process.env, values, keys);
@@ -40,6 +46,16 @@ if (named !== undefined) {
     process.exit(2);
   }
 }
+const environment = named ?? PRODUCTION_ENV_NAMES[0] ?? 'prd';
 process.argv = [...process.argv.slice(0, 2), ...argv];
-await loadQueryCredentials(argv, named);
-await import('@pkgs/observability-cli-server-ts/cli-io');
+await loadQueryCredentials(argv, named, environment);
+const { runObsCli } = await import('@pkgs/observability-cli-server-ts/cli-io');
+await runObsCli({
+  production: () => ({
+    environment,
+    store: telemetryArchiveStore(process.env, {
+      fetch: (input, init) => globalThis.fetch(input, init),
+    }),
+    missing: missingTelemetryArchiveSettings(process.env),
+  }),
+});

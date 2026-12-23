@@ -1,18 +1,25 @@
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { spansFromDocument } from '@pkgs/observability-root-shared-ts/normalize';
-import { safeName } from './production-diagnostics';
+import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
+import {
+  allOf,
+  attributeMatches,
+  named,
+  slowerThan,
+} from '@pkgs/observability-root-shared-ts/span-filter';
+import { safeName, secondsBefore } from './production-diagnostics';
 
-const searchLimit = 20;
 const sampleLimit = 5;
 const spanLimit = 250;
 const route = /^\/api\/[a-z0-9_:/-]{0,60}$/i;
 const firstTable = /\b(?:from|into|update|join)\s+([a-z_][a-z0-9_]{0,62})\b/i;
 
 const slowLoads = {
-  device: 'span:name = "sync.work.read" && span:duration > 1s',
-  server: 'span.http.route =~ ".*query" && span:duration > 750ms',
-  session:
-    'span.http.route =~ "/api/(auth|identity|pubsub).*" && span:duration > 250ms',
+  device: allOf(named('sync.work.read'), slowerThan(1000)),
+  server: allOf(attributeMatches(ATTR.HTTP_ROUTE, /query$/), slowerThan(750)),
+  session: allOf(
+    attributeMatches(ATTR.HTTP_ROUTE, /^\/api\/(auth|identity|pubsub)/),
+    slowerThan(250)
+  ),
 } as const;
 
 export const slowTraceSources = ['device', 'server', 'session'] as const;
@@ -22,12 +29,8 @@ export function loadHangQueries(end: number) {
     [3600, 86_400].map((seconds) => ({
       source,
       seconds,
-      params: new URLSearchParams({
-        q: `{ resource."deployment.environment.name" = "prd" && ${slowLoads[source]} }`,
-        start: String(end - seconds),
-        end: String(end),
-        limit: String(searchLimit),
-      }),
+      window: secondsBefore(end, seconds),
+      filter: slowLoads[source],
     }))
   );
 }
@@ -50,10 +53,8 @@ function tableOf(statement: unknown): string | null {
     : null;
 }
 
-export function summarizeTraceSpans(response: unknown) {
-  const spans = spansFromDocument(response).sort(
-    (a, b) => a.startTimeMs - b.startTimeMs
-  );
+export function summarizeTraceSpans(traceSpans: readonly NarrateSpan[]) {
+  const spans = [...traceSpans].sort((a, b) => a.startTimeMs - b.startTimeMs);
   const startedAtMs = spans[0]?.startTimeMs ?? 0;
   return {
     capped: spans.length > spanLimit,

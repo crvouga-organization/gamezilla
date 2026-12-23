@@ -6,7 +6,6 @@ import type {
 import { assertTraceHasSpan } from '@pkgs/observability-root-shared-ts/assert-trace';
 import { LocalExplorerTraceStore } from '@pkgs/observability-root-shared-ts/local-explorer';
 import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
-import { TempoTraceStore } from '@pkgs/observability-root-shared-ts/tempo';
 
 function memoryStore(files: Readonly<Record<string, string>>): ObjectStore {
   const values = new Map(Object.entries(files));
@@ -213,109 +212,6 @@ describe('NDJSON TraceStore', () => {
   );
 });
 
-async function tempoSearchesAreBoundedByTimeAndResultCount(): Promise<void> {
-  let requested = '';
-  const store = new TempoTraceStore({
-    baseUrl: 'https://tempo.example',
-    now: () => 2_000,
-    async fetch(input) {
-      requested = input;
-      return Response.json({ traces: [] });
-    },
-  });
-  await store.recent({ startMs: 1_000, endMs: 2_000 });
-  const url = new URL(requested);
-  expect(url.pathname).toBe('/api/search');
-  expect(url.searchParams.get('start')).toBe('1');
-  expect(url.searchParams.get('end')).toBe('2');
-  expect(url.searchParams.get('limit')).toBe('50');
-}
-
-async function tempoMutationSearchCoversSpanResourceAndEventAttributes(): Promise<void> {
-  let requested = '';
-  const store = new TempoTraceStore({
-    baseUrl: 'https://tempo.example',
-    now: () => 2_000,
-    async fetch(input) {
-      requested = input;
-      return Response.json({ traces: [] });
-    },
-  });
-  await store.findByMutation('offline-1');
-  const query = new URL(requested).searchParams.get('q') ?? '';
-  expect(query).toContain('span."app.mutation.id" = "offline-1"');
-  expect(query).toContain('resource."app.mutation.id" = "offline-1"');
-  expect(query).toContain('event."app.mutation.id" = "offline-1"');
-}
-
-async function tempoUsesBasicAuthForGrafanaCloudUserAndReadToken(): Promise<void> {
-  let authorization = '';
-  const store = new TempoTraceStore({
-    baseUrl: 'https://tempo.example',
-    now: () => 2_000,
-    username: 'stack-123',
-    token: 'read-only-token',
-    async fetch(_input, init) {
-      authorization = new Headers(init?.headers).get('authorization') ?? '';
-      return Response.json({ traces: [] });
-    },
-  });
-  await store.recent({ startMs: 1_000, endMs: 2_000 });
-  expect(authorization).toBe(`Basic ${btoa('stack-123:read-only-token')}`);
-  expect(authorization).not.toContain('Bearer');
-}
-
-async function tempoFindSkipsDirectTraceLookupForNonTraceIdentifiers(): Promise<void> {
-  const requests: string[] = [];
-  const store = new TempoTraceStore({
-    baseUrl: 'https://tempo.example',
-    now: () => 2_000,
-    async fetch(input) {
-      requests.push(input);
-      return Response.json({ traces: [] });
-    },
-  });
-  expect(
-    await store.find('session-that-tempo-would-reject', {
-      startMs: 1_000,
-      endMs: 2_000,
-    })
-  ).toBeNull();
-  expect(requests.some((request) => request.includes('/api/traces/'))).toBe(
-    false
-  );
-}
-
-async function tempoSchemaDiscoversLiveSpanAndEventNames(): Promise<void> {
-  const store = new TempoTraceStore({
-    baseUrl: 'https://tempo.example',
-    now: () => 2_000,
-    async fetch(input) {
-      const url = new URL(input);
-      if (url.pathname === '/api/v2/search/tags') {
-        return Response.json({ scopes: [{ tags: ['span.db.system.name'] }] });
-      }
-      if (url.pathname === '/api/search') {
-        return Response.json({ traces: [{ traceID: TRACE_ID }] });
-      }
-      return Response.json({
-        traceId: TRACE_ID,
-        spanId: '9999999999999999',
-        name: 'db.query',
-        startTimeMs: 1_000,
-        durationMs: 4,
-        attributes: { 'db.system.name': 'postgresql' },
-        events: [{ name: 'app.query.plan', timeMs: 1_001 }],
-      });
-    },
-  });
-  expect(await store.schema()).toEqual({
-    attributeNames: ['db.system.name', 'span.db.system.name'],
-    eventNames: ['app.query.plan'],
-    spanNames: ['db.query'],
-  });
-}
-
 function localExplorerOpenApi(): Response {
   return Response.json({
     paths: {
@@ -397,32 +293,7 @@ async function localExplorerDiscoversSqlEndpointAndMapsTabularRows(): Promise<vo
   expect(queryBody).toEqual({ query: 'SELECT * FROM "otel_spans" LIMIT 1000' });
 }
 
-describe('remote TraceStore adapters', () => {
-  test(
-    'Tempo searches are bounded by time and result count',
-    tempoSearchesAreBoundedByTimeAndResultCount
-  );
-
-  test(
-    'Tempo mutation search covers span, resource, and event attributes',
-    tempoMutationSearchCoversSpanResourceAndEventAttributes
-  );
-
-  test(
-    'Tempo uses Basic auth for a Grafana Cloud user and read token',
-    tempoUsesBasicAuthForGrafanaCloudUserAndReadToken
-  );
-
-  test(
-    'Tempo find skips direct trace lookup for non-trace identifiers',
-    tempoFindSkipsDirectTraceLookupForNonTraceIdentifiers
-  );
-
-  test(
-    'Tempo schema discovers live span and event names from recent traces',
-    tempoSchemaDiscoversLiveSpanAndEventNames
-  );
-
+describe('Local Explorer TraceStore', () => {
   test(
     'Local Explorer discovers SQL endpoint and maps tabular rows',
     localExplorerDiscoversSqlEndpointAndMapsTabularRows

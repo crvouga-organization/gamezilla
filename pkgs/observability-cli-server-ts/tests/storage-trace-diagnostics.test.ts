@@ -4,38 +4,22 @@ import {
   recentStorageTraceIds,
   storageQueries,
 } from '../src/storage-trace-diagnostics';
+import { archiveTraces, attribute, otlpSpan } from './archive-fixture';
 
 const end = '2026-12-22T02:00:00Z';
 const now = Date.parse(end);
+const slowBase = now - 60_000;
+const errorBase = now - 30_000;
 const slowId = '11'.repeat(16);
 const errorId = '22'.repeat(16);
 
-function attribute(key: string, value: string) {
-  return { key, value: { stringValue: value } };
-}
-
-function span(args: {
-  readonly traceId: string;
-  readonly spanId: string;
-  readonly parentSpanId?: string;
-  readonly name: string;
-  readonly startMs: number;
-  readonly endMs: number;
-  readonly error?: boolean;
-  readonly attributes?: ReturnType<typeof attribute>[];
-}) {
-  return {
-    traceId: args.traceId,
-    spanId: args.spanId,
-    ...(args.parentSpanId === undefined
-      ? {}
-      : { parentSpanId: args.parentSpanId }),
-    name: args.name,
-    startTimeUnixNano: String(args.startMs * 1_000_000),
-    endTimeUnixNano: String(args.endMs * 1_000_000),
-    ...(args.error === true ? { status: { code: 2 } } : {}),
-    attributes: args.attributes ?? [],
-  };
+function span(args: Parameters<typeof otlpSpan>[0]) {
+  const base = args.traceId === slowId ? slowBase - 1_000 : errorBase - 2_000;
+  return otlpSpan({
+    ...args,
+    startMs: base + args.startMs,
+    endMs: base + args.endMs,
+  });
 }
 
 const slowSpans = [
@@ -120,53 +104,15 @@ const errorSpans = [
   }),
 ];
 
-function answerTempo(url: URL): Response {
-  if (url.pathname === `/tempo/api/traces/${slowId}`) {
-    return Response.json({ batches: [{ scopeSpans: [{ spans: slowSpans }] }] });
-  }
-  if (url.pathname === `/tempo/api/traces/${errorId}`) {
-    return Response.json({
-      batches: [{ scopeSpans: [{ spans: errorSpans }] }],
-    });
-  }
-  const query = url.searchParams.get('q') ?? '';
-  if (query.includes('span:name = "db.query" && span:duration > 50ms')) {
-    return Response.json({
-      traces: [
-        {
-          traceID: slowId,
-          startTimeUnixNano: String(now * 1_000_000 - 60_000_000_000),
-          durationMs: 240,
-        },
-      ],
-    });
-  }
-  if (query.includes('span:name = "db.query" && span:status = error')) {
-    return Response.json({
-      traces: [
-        {
-          traceID: errorId,
-          startTimeUnixNano: String(now * 1_000_000 - 30_000_000_000),
-          durationMs: 40,
-        },
-      ],
-    });
-  }
-  return Response.json({ traces: [] });
-}
-
 async function slowStorageReport() {
   const result = await collectProductionDiagnostics({
-    env: {
-      DIAGNOSTICS_WINDOW_END: end,
-      OBS_TEMPO_URL: 'https://tempo.example/tempo',
-      OBS_TEMPO_TOKEN: 'tempo-token-value',
-    },
+    env: { DIAGNOSTICS_WINDOW_END: end },
+    traces: await archiveTraces([...slowSpans, ...errorSpans], now),
     now,
     signal: new AbortController().signal,
-    fetch: async (input) => answerTempo(new URL(input)),
+    fetch: async () => new Response('', { status: 500 }),
   });
-  const section = result.text.split('## Slow-storage Tempo samples')[1] ?? '';
+  const section = result.text.split('## Slow-storage trace samples')[1] ?? '';
   const report: unknown = JSON.parse(
     section.split('```json')[1]?.split('```')[0] ?? ''
   );
@@ -256,12 +202,29 @@ test('slow and failed storage statements are sampled with route, tables, overlap
     expectedSlowTrace,
     expectedErrorTrace,
   ]);
-  expect(text).not.toMatch(/private|secret|token-value/);
-  for (const query of storageQueries(now / 1000)) {
-    expect(query.params.get('q')).toContain('"prd"');
-    expect(query.params.get('q')).toContain('span:name = "db.query"');
-    expect(query.params.get('limit')).toBe('20');
-  }
+  expect(text).not.toMatch(/private|secret/);
+  expect(report).toHaveProperty('windows.0', {
+    source: 'slow',
+    seconds: 1800,
+    capped: false,
+    traces: [
+      {
+        id: slowId,
+        startTimeUnixNano: `${String(slowBase)}000000`,
+        durationMs: 240,
+      },
+    ],
+  });
+  expect(
+    storageQueries(now / 1000).map((query) => [query.source, query.seconds])
+  ).toEqual([
+    ['slow', 1800],
+    ['slow', 3600],
+    ['slow', 86_400],
+    ['error', 1800],
+    ['error', 3600],
+    ['error', 86_400],
+  ]);
 });
 
 const burstWindows = [

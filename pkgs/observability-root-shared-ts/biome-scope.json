@@ -24,7 +24,6 @@
     "!**/pkgs/observability-root-shared-ts/src/person-trouble.ts",
     "!**/pkgs/observability-root-shared-ts/src/pg-stats.ts",
     "!**/pkgs/observability-root-shared-ts/src/place.ts",
-    "!**/pkgs/observability-root-shared-ts/src/tempo.ts",
     "!**/pkgs/observability-root-shared-ts/src/types.ts"
   ],
   "plugin:./libs/tools-harness-ts/biome-plugins/observability-core-no-runtime.grit": [

@@ -39,31 +39,74 @@ const KIND_ORDER = [
   'device',
 ] as const satisfies readonly Kind[];
 
+const RECENT_LIMIT = 50;
+
+export const ADJACENT_REACH_MS = 6 * 60 * 60 * 1000;
+
+export type SpanLoad = {
+  readonly spans: readonly NarrateSpan[];
+  readonly partial: boolean;
+};
+
+export type SpanLoader = (range: TimeRange | undefined) => Promise<SpanLoad>;
+
+export type SpanFilter = (span: NarrateSpan) => boolean;
+
+export function wholeLoad(spans: readonly NarrateSpan[]): SpanLoad {
+  return { spans, partial: false };
+}
+
 export class IndexedTraceStore implements TraceStore {
   constructor(
     readonly source: string,
-    private readonly load: () => Promise<readonly NarrateSpan[]>
+    private readonly load: SpanLoader
   ) {}
-
-  private async all(): Promise<readonly NarrateSpan[]> {
-    return this.load();
-  }
 
   async recent(
     window: TimeRange,
     options?: RecentOptions
   ): Promise<readonly TraceRef[]> {
+    const shared = { ...options, limit: options?.limit ?? RECENT_LIMIT };
+    const errors = await this.findWhere(window, isError, {
+      ...shared,
+      search: 'errors',
+    });
+    if (options?.errorsOnly === true) return errors;
+    const newest = await this.findWhere(window, () => true, {
+      ...shared,
+      search: 'recent',
+    });
+    const merged = new Map(errors.map((ref) => [ref.traceId, ref]));
+    for (const ref of newest) merged.set(ref.traceId, ref);
+    return [...merged.values()].sort(errorsFirst);
+  }
+
+  async findWhere(
+    window: TimeRange,
+    filter: SpanFilter,
+    options?: SearchOptions & { readonly search?: string }
+  ): Promise<TraceRef[]> {
+    const loaded = await this.load(window);
+    const ids = new Set(
+      loaded.spans
+        .filter((span) => startsIn(span, window) && filter(span))
+        .map((span) => span.traceId)
+    );
     const refs = traceRefsOf(
-      (await this.all()).filter(
-        (span) =>
-          span.startTimeMs >= window.startMs && span.startTimeMs <= window.endMs
-      )
-    ).filter((ref) => options?.errorsOnly !== true || ref.errorCount > 0);
-    return shapeRefs(refs, 'recent', options);
+      loaded.spans.filter((span) => ids.has(span.traceId))
+    );
+    return this.shaped(refs, loaded, {
+      search: options?.search ?? 'matching spans',
+      options,
+    });
   }
 
   async adjacent(window: TimeRange): Promise<AdjacentActivity> {
-    return adjacentOf(traceRefsOf(await this.all()), window);
+    const loaded = await this.load({
+      startMs: window.startMs - ADJACENT_REACH_MS,
+      endMs: window.endMs + ADJACENT_REACH_MS,
+    });
+    return adjacentOf(traceRefsOf(loaded.spans), window);
   }
 
   private async by(
@@ -71,12 +114,34 @@ export class IndexedTraceStore implements TraceStore {
     value: string,
     scope: { readonly window?: TimeRange; readonly options?: SearchOptions }
   ): Promise<TraceRef[]> {
-    const refs = tracesWithAttribute(await this.all(), {
+    const loaded = await this.load(scope.window);
+    const refs = tracesWithAttribute(loaded.spans, {
       key: KEYS[kind],
       value,
       ...(scope.window === undefined ? {} : { window: scope.window }),
     });
-    return shapeRefs(refs, `${KEYS[kind]} = ${value}`, scope.options);
+    return this.shaped(refs, loaded, {
+      search: `${KEYS[kind]} = ${value}`,
+      options: scope.options,
+    });
+  }
+
+  private shaped(
+    refs: readonly TraceRef[],
+    loaded: SpanLoad,
+    query: {
+      readonly search: string;
+      readonly options: SearchOptions | undefined;
+    }
+  ): TraceRef[] {
+    const kept = shapeRefs(refs, query.search, query.options);
+    if (loaded.partial)
+      query.options?.onTruncated?.({
+        search: query.search,
+        kept: kept.length,
+        reason: 'range',
+      });
+    return kept;
   }
 
   findByUser(
@@ -126,13 +191,22 @@ export class IndexedTraceStore implements TraceStore {
     return null;
   }
 
-  async getTrace(traceId: string): Promise<Trace | null> {
-    const spans = (await this.all()).filter((span) => span.traceId === traceId);
+  getTrace(traceId: string): Promise<Trace | null> {
+    return this.traceIn(traceId, undefined);
+  }
+
+  async traceIn(
+    traceId: string,
+    window: TimeRange | undefined
+  ): Promise<Trace | null> {
+    const spans = (await this.load(window)).spans.filter(
+      (span) => span.traceId === traceId
+    );
     return spans.length === 0 ? null : { traceId, spans };
   }
 
   async schema(): Promise<TraceSchema> {
-    const spans = await this.all();
+    const { spans } = await this.load(undefined);
     return {
       attributeNames: [
         ...new Set(spans.flatMap((span) => Object.keys(span.attributes))),
@@ -147,6 +221,22 @@ export class IndexedTraceStore implements TraceStore {
       ),
     };
   }
+}
+
+function isError(span: NarrateSpan): boolean {
+  return span.status === 'error';
+}
+
+function errorsFirst(a: TraceRef, b: TraceRef): number {
+  return (
+    Number(b.errorCount > 0) - Number(a.errorCount > 0) ||
+    b.startedAtMs - a.startedAtMs ||
+    compareCodeUnit(a.traceId, b.traceId)
+  );
+}
+
+function startsIn(span: NarrateSpan, window: TimeRange): boolean {
+  return span.startTimeMs >= window.startMs && span.startTimeMs <= window.endMs;
 }
 
 function scopeOf(
