@@ -20,7 +20,43 @@ function run(overrides: Partial<RunSnapshot>): RunSnapshot {
   };
 }
 
+function watchdogEnv(
+  dir: string,
+  parentEnv: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv {
+  const {
+    GITHUB_EVENT_NAME: _event,
+    GITHUB_REF: _ref,
+    GITHUB_SHA: _sha,
+    GITHUB_STEP_SUMMARY: _summary,
+    RECOVER_PROMOTION: _recover,
+    ...rest
+  } = parentEnv;
+  return {
+    ...rest,
+    PATH: `${dir}:${parentEnv['PATH'] ?? ''}`,
+    GITHUB_REPOSITORY: 'o/r',
+  };
+}
+
 describe('workflow scope', () => {
+  test('isolates CI workflow env vars so scheduled main runs do not trigger promotion recovery', () => {
+    const env = watchdogEnv('/tmp/bin', {
+      PATH: '/usr/bin',
+      GITHUB_REF: 'refs/heads/main',
+      GITHUB_EVENT_NAME: 'schedule',
+      GITHUB_SHA: 'abc123',
+      GITHUB_STEP_SUMMARY: '/tmp/summary.md',
+      RECOVER_PROMOTION: 'true',
+    });
+    expect(env['GITHUB_REF']).toBeUndefined();
+    expect(env['GITHUB_EVENT_NAME']).toBeUndefined();
+    expect(env['GITHUB_SHA']).toBeUndefined();
+    expect(env['GITHUB_STEP_SUMMARY']).toBeUndefined();
+    expect(env['RECOVER_PROMOTION']).toBeUndefined();
+    expect(env['GITHUB_REPOSITORY']).toBe('o/r');
+  });
+
   test.each([
     [
       'pull_request',
@@ -59,11 +95,7 @@ describe('workflow scope', () => {
           'bun',
           [join(import.meta.dirname, 'ci-watchdog-cli.ts')],
           {
-            env: {
-              ...process.env,
-              PATH: `${dir}:${process.env['PATH']}`,
-              GITHUB_REPOSITORY: 'o/r',
-            },
+            env: watchdogEnv(dir),
           }
         );
         expect(result.status).toBe(status);

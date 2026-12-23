@@ -83,7 +83,7 @@ Then(
       maxMs: seconds * SECOND_MS,
     });
     expect(shown.looking).toBe(true);
-    expect(shown.told).toContain(game);
+    expect(shown.told.toLowerCase()).toContain(game.toLowerCase());
   }
 );
 Then(

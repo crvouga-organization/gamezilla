@@ -69,12 +69,18 @@ const DEEPEST_SCREEN = 4;
 
 async function backToGameChoices(
   s: ProductHarness,
-  actor: string
+  actor: string,
+  confirmLeave = false
 ): Promise<boolean> {
   const ui = await actorUi(s, actor);
   for (let step = 0; step < DEEPEST_SCREEN; step += 1) {
     if (await ui.get(GAME_CHOICES).isVisible()) return true;
     if (await ui.get('game-back-stay').isVisible()) {
+      if (confirmLeave && (await ui.get('game-back-confirm').isVisible())) {
+        await ui.get('game-back-confirm').tap();
+        await s.session.waitForIdle();
+        continue;
+      }
       await ui.get('game-back-stay').tap();
       return false;
     }
@@ -169,8 +175,36 @@ export const attemptOpenGameChoice = scenarioAction({
   },
 });
 
+export const leaveToGameChoice = scenarioAction({
+  name: 'leaveToGameChoice',
+  act: async (s, actor: string, gameId: string) => {
+    await bringToFront(s, actor);
+    const shown = await waitForOneOf(
+      s,
+      actor,
+      [gameTile(s, gameId), GAME_CHOICES, GAME_SESSION, Handles.navBack],
+      'the space view'
+    );
+    if (shown === gameTile(s, gameId)) return;
+    if (!(await backToGameChoices(s, actor, true))) return;
+    const ui = await actorUi(s, actor);
+    await ui.get(Handles.navBack).tap();
+    await waitForOneOf(
+      s,
+      actor,
+      [
+        gameTile(s, gameId),
+        Handles.spaceHostChoosesGame,
+        Handles.statusConnectionMissing,
+      ],
+      'the game choice, or why not'
+    );
+  },
+});
+
 export const SPACE_GAME_CHOICE_ACTIONS = [
   attemptPickGame,
   attemptGoBackToGameChoice,
+  leaveToGameChoice,
   attemptOpenGameChoice,
 ];

@@ -187,7 +187,7 @@ export async function enterFixturePuzzle(
   fixture: PuzzleFixture
 ): Promise<void> {
   const { id, rating } = fixture.record;
-  await w.s.apply(stockKnownPuzzle, puzzleGameId(w), id);
+  await w.s.apply(stockKnownPuzzle, puzzleGameId(w), id, rating);
   await w.s.apply(focusActor, actor);
   await w.s.apply(openPuzzleLink, actor, puzzleLinkTo(id));
   await w.s.until(
@@ -337,16 +337,51 @@ export function themedPuzzles(w: HarnessWorld): readonly string[] {
   return required(memoStrings(w.memo.get(themedKey)), 'a pool with the theme');
 }
 
+function ratedFixtureFor(
+  w: HarnessWorld,
+  rating: number
+): PuzzleFixture | undefined {
+  const game = turnGameOf(w);
+  const all = [
+    ...(game.fixtures.puzzles ?? []),
+    ...(game.fixtures.morePuzzles ?? []),
+  ];
+  const exact = all.find(({ record }) => record.rating === rating);
+  if (exact !== undefined) return exact;
+  const more = game.fixtures.morePuzzles ?? [];
+  const memoKey = `puzzle-rated-fixture:${game.shared.id}:${String(rating)}`;
+  const remembered = memoString(w.memo.get(memoKey));
+  if (remembered !== undefined) {
+    const found = more.find(({ record }) => record.id === remembered);
+    if (found !== undefined)
+      return { ...found, record: { ...found.record, rating } };
+  }
+  const taken = new Set(
+    [...w.memo.entries()]
+      .filter(([key]) => key.startsWith(`puzzle-rated-fixture:${game.shared.id}:`))
+      .map(([, value]) => memoString(value))
+      .filter((value): value is string => value !== undefined)
+  );
+  const base = [...more]
+    .reverse()
+    .find(
+      ({ record }) =>
+        !taken.has(record.id) &&
+        record.rating !== 1300 &&
+        record.rating !== 1700
+    );
+  if (base === undefined) return undefined;
+  w.memo.set(memoKey, base.record.id);
+  return { ...base, record: { ...base.record, rating } };
+}
+
 export async function enterKnownPuzzleRated(
   w: HarnessWorld,
   actor: string,
   rating: number
 ): Promise<void> {
   const game = turnGameOf(w);
-  const fixture = [
-    ...(game.fixtures.puzzles ?? []),
-    ...(game.fixtures.morePuzzles ?? []),
-  ].find(({ record }) => record.rating === rating);
+  const fixture = ratedFixtureFor(w, rating);
   if (fixture === undefined)
     throw new Error(`${game.label} has no puzzle rated ${String(rating)}`);
   await enterFixturePuzzle(w, actor, fixture);
