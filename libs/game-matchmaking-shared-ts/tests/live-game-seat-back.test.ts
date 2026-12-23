@@ -41,9 +41,14 @@ const SIMULATION = defineSimulation<number, number>(
     initialize: () => 0,
     step: (state) => state,
     parseInput: (value) => (typeof value === 'number' ? value : null),
-    result: () => null,
+    result: (state) =>
+      state >= 10 ? { winner: 'black', reason: 'simulation finished' } : null,
   },
-  { encode: (state) => String(state), decode: (encoded) => Number(encoded) },
+  {
+    encode: (state) => `live:${String(state)}`,
+    decode: (encoded) =>
+      encoded.startsWith('live:') ? Number(encoded.slice(5)) : null,
+  },
   {
     tickRate: 30,
     snapshotRate: 15,
@@ -89,6 +94,7 @@ const GAMES = createTurnGames([
 async function openGame(
   options: {
     readonly fen?: string;
+    readonly revision?: number;
     readonly nowMs?: number;
     readonly timeControl?: string | null;
     readonly whiteMs?: number | null;
@@ -123,7 +129,7 @@ async function openGame(
     white_id: env.actorId,
     black_id: 'bob',
     fen: options.fen ?? 'live:0',
-    revision: 0,
+    revision: options.revision ?? 0,
     turn: options.turn ?? '',
     outcome: 'ongoing',
     time_control: options.timeControl ?? null,
@@ -146,38 +152,41 @@ async function openGame(
 }
 
 function roomThatKnows(
-  game: Partial<MatchRoomGame>,
+  game: Partial<MatchRoomGame> | null,
   fen = 'live:0'
 ): RoomServicePort {
-  const state = {
-    [MATCH_GAME_KEY]: {
-      id: 'game-1',
-      white_id: mutationEnvFor('free account', CASE_NOW_MS).actorId,
-      black_id: 'bob',
-      red_id: null,
-      blue_id: null,
-      fen,
-      pgn: '',
-      revision: 0,
-      turn: '',
-      outcome: 'ongoing',
-      reason: null,
-      time_control: null,
-      white_ms: null,
-      black_ms: null,
-      red_ms: null,
-      blue_ms: null,
-      clock_at_ms: null,
-      paused_at_ms: null,
-      draw_offer_by: '',
-      rematch_offer_by: '',
-      rematch_of: null,
-      setup_ready: null,
-      draw_votes: null,
-      rematch_votes: null,
-      ...game,
-    } satisfies MatchRoomGame,
-  };
+  const state =
+    game === null
+      ? {}
+      : {
+          [MATCH_GAME_KEY]: {
+            id: 'game-1',
+            white_id: mutationEnvFor('free account', CASE_NOW_MS).actorId,
+            black_id: 'bob',
+            red_id: null,
+            blue_id: null,
+            fen,
+            pgn: '',
+            revision: 0,
+            turn: '',
+            outcome: 'ongoing',
+            reason: null,
+            time_control: null,
+            white_ms: null,
+            black_ms: null,
+            red_ms: null,
+            blue_ms: null,
+            clock_at_ms: null,
+            paused_at_ms: null,
+            draw_offer_by: '',
+            rematch_offer_by: '',
+            rematch_of: null,
+            setup_ready: null,
+            draw_votes: null,
+            rematch_votes: null,
+            ...game,
+          } satisfies MatchRoomGame,
+        };
   return {
     read: async () => state,
     hasAuthority: async () => false,
@@ -190,7 +199,7 @@ function roomThatKnows(
 }
 
 async function takeSeatBack(
-  room: Partial<MatchRoomGame>,
+  room: Partial<MatchRoomGame> | null,
   options: Parameters<typeof openGame>[0] = {}
 ) {
   const { db, env } = await openGame(options);
@@ -223,6 +232,46 @@ test('a seat asked back in a live game the room has ended is refused as over, ev
 
 test('a seat asked back in a live game that is still under way was never left', async () => {
   expect(await takeSeatBack({})).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('a seat asked back in a live game whose projected simulation already finished is refused as over', async () => {
+  expect(await takeSeatBack({ fen: 'live:10' })).toBe('CHESS_GAME_OVER');
+});
+
+test('a seat asked back in a DO-authoritative turn game when the room is empty falls back to the stored record', async () => {
+  expect(
+    await takeSeatBack(null, {
+      fen: 'turn:0',
+      timeControl: '5+0',
+      turn: 'white',
+    })
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('a seat asked back in a DO-authoritative turn game ignores an expired clock on a stale room revision', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  expect(
+    await takeSeatBack(
+      {
+        revision: 1,
+        turn: actorId,
+        time_control: '5+0',
+        white_ms: 1_000,
+        black_ms: 300_000,
+        clock_at_ms: CASE_NOW_MS,
+      },
+      {
+        fen: 'turn:0',
+        revision: 2,
+        nowMs: CASE_NOW_MS + 5_000,
+        timeControl: '5+0',
+        whiteMs: 300_000,
+        blackMs: 300_000,
+        clockAtMs: CASE_NOW_MS,
+        turn: actorId,
+      }
+    )
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
 });
 
 test('a seat asked back in a DO-authoritative turn game the room has ended is refused as over, even when the DB save conflicted', async () => {
