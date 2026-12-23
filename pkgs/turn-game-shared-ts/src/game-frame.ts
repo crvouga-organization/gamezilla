@@ -45,7 +45,7 @@ export type GameStanding = {
   readonly score: string | null;
 };
 
-export type GameResultSummary = {
+type GameResultSummary = {
   readonly scoreLabel: string | null;
   readonly standings: readonly GameStanding[];
 };

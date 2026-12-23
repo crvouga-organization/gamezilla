@@ -37,7 +37,7 @@ function lowest(table: Table, sides: readonly GameSide[]): readonly GameSide[] {
   return sides.filter((side) => score(side) === best);
 }
 
-export const CARD_TABLE: GameRules = {
+const CARD_TABLE: GameRules = {
   id: 'card-table',
   sides: SIDES,
   recognizes: (position) => position.startsWith(PREFIX),

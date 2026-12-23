@@ -52,8 +52,7 @@ export function waitingCrowd(
   };
 }
 
-/** Why it takes this long, only as far as the counts can say. */
-export function SlowSearchReason(props: {
+function SlowSearchReason(props: {
   readonly players: number;
   readonly crowd: WaitingCrowd | null;
 }): JSX.Element {
@@ -101,8 +100,7 @@ export function SlowSearchReason(props: {
   );
 }
 
-/** Where the practice game stands, in place of the words about the wait. */
-export function PracticeLine(props: {
+function PracticeLine(props: {
   readonly standing: PracticeStanding;
 }): JSX.Element {
   return (

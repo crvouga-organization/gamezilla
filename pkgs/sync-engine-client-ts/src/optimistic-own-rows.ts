@@ -190,7 +190,7 @@ export function buildUploadAckStatements(args: {
   return statements;
 }
 
-export async function runPipelinedAckStatements(
+async function runPipelinedAckStatements(
   tx: SqlClient,
   statements: readonly Sql<unknown>[]
 ): Promise<void> {

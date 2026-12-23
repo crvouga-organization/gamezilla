@@ -78,7 +78,7 @@ export function heartsRecord(
 
 const MATCHED_TURN_SECONDS = 30;
 
-export function heartsWinnersAmong(
+function heartsWinnersAmong(
   position: string,
   sides: readonly GameSide[]
 ): readonly GameSide[] {
