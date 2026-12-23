@@ -9,6 +9,7 @@ import {
   render,
   run,
 } from './agent-output';
+import { runLocalCommand } from './local-verify-command';
 
 const help = `bun agent COMMAND [query] [options]
 scope --path workspace-or-file              owner, local issue overlaps, consumers
@@ -64,8 +65,9 @@ async function dispatchStatic(o: Options): Promise<Report | undefined> {
   if (o.cmd === 'help') return { rows: help.split('\n') };
   if (o.cmd === 'doctor') return doctor();
   if (o.cmd === 'search') return search(o);
-  if (o.cmd === 'check') return check(o);
-  if (o.cmd === 'types') return types(o);
+  if (o.cmd === 'check')
+    return o.full || o.tests ? check(o) : runLocalCommand(() => check(o));
+  if (o.cmd === 'types') return runLocalCommand(async () => types(o));
   if (o.cmd === 'diff') return diff();
   if (o.cmd === 'run') return run(o.argv, o);
   return undefined;
