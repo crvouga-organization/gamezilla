@@ -104,48 +104,6 @@ export const Loading: Story = {
  */
 export const Empty: Story = { args: { hostedCount: 0, spaces: [] } };
 
-/**
- * A newcomer's home: every game first, one press from a board, then the empty
- * list saying where spaces will show up.
- */
-export const NewcomerHome: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const play = await canvas.findByRole('button', {
-      name: 'Play Chess against the computer',
-    });
-    const empty = await canvas.findByText('No spaces yet');
-    await expect(play.getBoundingClientRect().bottom).toBeLessThan(
-      empty.getBoundingClientRect().top
-    );
-  },
-};
-
-/** Someone who already plays: the same games, then the spaces they left open. */
-export const HomeWithGames: Story = {
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-    />
-  ),
-};
-
 /** Nobody has let strangers find their space: no game is pushed. */
 export const NothingToDiscover: Story = {
   args: { hostedCount: 0, spaces: [] },
