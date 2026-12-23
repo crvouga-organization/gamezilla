@@ -1,8 +1,9 @@
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
-import {
-  readProfileUsernameShown,
-  readUsernameSaveFace,
-} from './profile-ui-reads';
+import { bringToFront } from '@libs/harness-ts/observations';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { openUsernameEditor } from './profile-actions';
+import { readUsernameSaveFace } from './profile-ui-reads';
 
 const REFUSAL_FACES: Readonly<Record<string, string>> = {
   'it is shorter than 3 characters': 'Username needs at least 3 characters',
@@ -23,8 +24,10 @@ export async function usernameRefusalShown(
   const expected = REFUSAL_FACES[reason];
   if (expected === undefined)
     throw new Error(`unknown username refusal: ${reason}`);
-  const editor = await readUsernameSaveFace(s, actorId);
-  if (editor !== null) return editor === expected;
-  await readProfileUsernameShown(s, actorId);
+  await bringToFront(s, actorId);
+  const ui = await actorUi(s, actorId);
+  if (!(await ui.get(Handles.profileUsernameInput).isVisible())) {
+    await Promise.resolve(openUsernameEditor.act(s, actorId));
+  }
   return (await readUsernameSaveFace(s, actorId)) === expected;
 }

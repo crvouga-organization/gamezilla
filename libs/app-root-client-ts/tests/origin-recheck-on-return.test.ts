@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { onDeviceReturn } from '@libs/app-root-client-ts/on-device-return';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createWebAppLifecycle } from '@pkgs/device-shared-ts/web-app-lifecycle';
 import { createHealthOriginAvailability } from '@pkgs/http-client-shared-ts/origin-availability';
@@ -13,20 +14,16 @@ function browser() {
   const on = (type: string, listener: () => void): void => {
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   };
-  const document = {
-    visibilityState: 'visible',
-    addEventListener: on,
-  };
+  const tab = createInMemoryPage();
   const window = { navigator: { onLine: true }, addEventListener: on };
   const fire = (type: string): void => {
     for (const listener of listeners.get(type) ?? []) listener();
   };
   return {
-    document,
+    page: tab.page,
     window,
     show(state: 'visible' | 'hidden') {
-      document.visibilityState = state;
-      fire('visibilitychange');
+      tab.setHidden(state === 'hidden');
     },
     connect(online: boolean) {
       window.navigator.onLine = online;

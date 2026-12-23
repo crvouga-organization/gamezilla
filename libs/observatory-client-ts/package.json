@@ -29,6 +29,7 @@
     "@lingui/core": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/async-root-client-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/http-client-client-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",

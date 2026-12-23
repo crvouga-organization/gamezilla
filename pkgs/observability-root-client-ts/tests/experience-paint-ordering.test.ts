@@ -77,7 +77,11 @@ function createClock() {
 
 function createWebKitHost(clock: ReturnType<typeof createClock>) {
   const events = emitter();
-  const document = { ...emitter(), visibilityState: 'visible' };
+  const document = {
+    ...emitter(),
+    visibilityState: 'visible',
+    defaultView: events,
+  };
   const frames: (() => void)[] = [];
   const timeouts: (() => void)[] = [];
   class Observer {

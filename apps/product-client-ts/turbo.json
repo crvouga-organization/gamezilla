@@ -16,6 +16,7 @@
         "@libs/runtime-shared-ts#src",
         "@libs/spaces-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/dev-owner-server-ts#src",

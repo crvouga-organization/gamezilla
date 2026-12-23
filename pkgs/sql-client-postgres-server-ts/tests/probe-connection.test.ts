@@ -50,3 +50,32 @@ test('a disconnected client is transient when rollback reports it as unqueryable
     )
   ).toBe(true);
 });
+
+test('an aggregate rollback error is transient only when every nested error is transient', () => {
+  const reset = Object.assign(new Error('read ECONNRESET'), {
+    code: 'ECONNRESET',
+  });
+  const unqueryable = new Error(
+    'Client has encountered a connection error and is not queryable'
+  );
+  const denied = Object.assign(new Error('permission denied'), {
+    code: '42501',
+  });
+  expect(
+    isTransientPingError(
+      new AggregateError(
+        [reset, unqueryable],
+        'Postgres query failed and transaction rollback also failed'
+      )
+    )
+  ).toBe(true);
+  expect(
+    isTransientPingError(
+      new AggregateError(
+        [denied, unqueryable],
+        'Postgres query failed and transaction rollback also failed'
+      )
+    )
+  ).toBe(false);
+  expect(isTransientPingError(new AggregateError([], 'empty'))).toBe(false);
+});

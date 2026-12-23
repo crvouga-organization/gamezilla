@@ -1,4 +1,5 @@
-// @io-wall-ok platform
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import type { Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 
@@ -22,10 +23,11 @@ const inProcess = createWriteQueue();
 export async function deviceTransaction<T>(
   kv: Kv,
   key: Keyword,
-  edit: (tx: Kv) => Promise<T>
+  edit: (tx: Kv) => Promise<T>,
+  locks: TabLocks | null = webTabLocks()
 ): Promise<T> {
   const run = () => kv.tx(edit);
-  const locks = globalThis.navigator?.locks;
-  if (locks) return locks.request(`device:${key}`, run);
-  return inProcess(key, run);
+  return locks === null
+    ? inProcess(key, run)
+    : locks.hold(`device:${key}`, {}, run);
 }

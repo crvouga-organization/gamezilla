@@ -1,3 +1,4 @@
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { startSpan } from '@pkgs/observability-root-shared-ts/span';
 
@@ -9,16 +10,10 @@ type StallTimers = {
   readonly clearInterval: (handle: unknown) => void;
 };
 
-type VisibilitySource = {
-  readonly visibilityState: string;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-  removeEventListener(type: 'visibilitychange', listener: () => void): void;
-};
-
 export function installMainThreadStallWatch(args: {
   readonly now: () => number;
   readonly timers: StallTimers;
-  readonly document: VisibilitySource;
+  readonly page: Pick<PageLifecycle, 'isHidden' | 'onVisibility'>;
 }): () => void {
   let handle: unknown = null;
   let expectedAt = 0;
@@ -38,13 +33,13 @@ export function installMainThreadStallWatch(args: {
     handle = args.timers.setInterval(probe, STALL_PROBE_MS);
   };
   const follow = (): void => {
-    if (args.document.visibilityState === 'visible') start();
-    else stop();
+    if (args.page.isHidden()) stop();
+    else start();
   };
-  args.document.addEventListener('visibilitychange', follow);
+  const stopListening = args.page.onVisibility(follow);
   follow();
   return () => {
-    args.document.removeEventListener('visibilitychange', follow);
+    stopListening();
     stop();
   };
 }

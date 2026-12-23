@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import {
   type ExperienceOsFamily,
   recordExperience,
@@ -34,12 +36,9 @@ function readDeviceOs(window: BrowserWindow): ExperienceOsFamily {
 
 type AutomatableWindow = {
   readonly navigator: { readonly webdriver?: boolean };
-  readonly document: { readonly visibilityState: string };
 };
 
-function drivenByAutomation(
-  window: Pick<AutomatableWindow, 'navigator'>
-): boolean {
+function drivenByAutomation(window: AutomatableWindow): boolean {
   return window.navigator.webdriver === true;
 }
 
@@ -50,11 +49,12 @@ export function personDeviceOs(
   return readDeviceOs(window);
 }
 
-export function browserSyncCohort(window: AutomatableWindow): SyncCohort {
+export function browserSyncCohort(
+  window: AutomatableWindow,
+  page: Pick<PageLifecycle, 'isHidden'>
+): SyncCohort {
   if (drivenByAutomation(window)) return 'synthetic';
-  return window.document.visibilityState === 'visible'
-    ? 'foreground'
-    : 'background';
+  return page.isHidden() ? 'background' : 'foreground';
 }
 
 function platformOf(data: unknown): string | undefined {
@@ -191,7 +191,7 @@ function observeInputsToPaint(args: {
     now: args.now,
     record: (ms) => recordExperience('input', ms),
     isHidden: () =>
-      args.window.document.visibilityState === 'hidden' ||
+      webPageLifecycle(args.window.document).isHidden() ||
       args.foreground?.isForeground() === false,
   });
   const unbindBeforePostPaint = args.beforePostPaint?.(painted.flushPainted);
@@ -244,29 +244,29 @@ function createVisit(window: BrowserWindow) {
 function bindDeviceListeners(
   window: BrowserWindow,
   handlers: {
-    readonly visibility: () => void;
+    readonly visibility: (isHidden: boolean) => void;
     readonly ended: () => void;
     readonly blurred: () => void;
-    readonly shown: (event: PageTransitionEvent) => void;
+    readonly shown: (isRestored: boolean, atMs: number) => void;
     readonly failed: (event: Event) => void;
   }
 ): () => void {
   const { document } = window;
-  document.addEventListener('visibilitychange', handlers.visibility);
-  document.addEventListener('freeze', handlers.ended);
+  const page = webPageLifecycle(document);
+  const stopListening = [
+    page.onVisibility(handlers.visibility),
+    page.onFreeze(handlers.ended),
+    page.onLeave(handlers.ended, { first: true }),
+    page.onReturn(handlers.shown),
+  ];
   window.addEventListener('blur', handlers.blurred);
-  window.addEventListener('pagehide', handlers.ended, true);
-  window.addEventListener('pageshow', handlers.shown);
   window.addEventListener('error', handlers.failed);
   window.addEventListener('unhandledrejection', handlers.failed);
   window.addEventListener('vite:preloadError', handlers.failed);
   document.addEventListener('product-crash', handlers.failed);
   return () => {
-    document.removeEventListener('visibilitychange', handlers.visibility);
-    document.removeEventListener('freeze', handlers.ended);
+    for (const stop of stopListening) stop();
     window.removeEventListener('blur', handlers.blurred);
-    window.removeEventListener('pagehide', handlers.ended, true);
-    window.removeEventListener('pageshow', handlers.shown);
     window.removeEventListener('error', handlers.failed);
     window.removeEventListener('unhandledrejection', handlers.failed);
     window.removeEventListener('vite:preloadError', handlers.failed);
@@ -285,7 +285,6 @@ export function installDeviceExperience(args: {
   readonly beforePostPaint?: ((run: () => void) => () => void) | undefined;
 }): () => void {
   const { window } = args;
-  const document = window.document;
   const launch = installLaunchExperience({ window, now: args.now });
   const inputs = observeInputs(window, args.timers);
   const paintedInputs = observeInputsToPaint(args);
@@ -300,14 +299,14 @@ export function installDeviceExperience(args: {
   const blurred = (): void => {
     paintedInputs?.hidden();
   };
-  const visibility = (): void => {
-    if (document.visibilityState === 'hidden') ended();
+  const visibility = (isHidden: boolean): void => {
+    if (isHidden) ended();
     else visit.begin(false);
   };
-  const shown = (event: PageTransitionEvent): void => {
-    if (!event.persisted) return;
+  const shown = (isRestored: boolean, atMs: number): void => {
+    if (!isRestored) return;
     visit.begin(true);
-    launch.restored(event.timeStamp);
+    launch.restored(atMs);
   };
   const failed = (event: Event): void => {
     if (!benign(event) && visit.failed()) args.send();

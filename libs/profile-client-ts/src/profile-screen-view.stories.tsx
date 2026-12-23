@@ -58,7 +58,6 @@ const meta = {
     onChangeAvatar: fn(),
     onEditProfile: fn(),
     onOpenSettings: fn(),
-    onChooseUsername: fn(),
     onRetry: fn(),
   },
   render: (args) => (
@@ -154,11 +153,6 @@ export const UsernameChangeSharing: Story = {
 /** Offline, the username change waits for the connection to return. */
 export const UsernameChangeOffline: Story = {
   args: { usernameChange: { status: 'pending', online: false } },
-};
-
-/** The server refused the username change; the person can choose another. */
-export const UsernameChangeRefused: Story = {
-  args: { usernameChange: { status: 'rejected', code: 'USERNAME_TAKEN' } },
 };
 
 /** An avatar change that showed at once and was then refused is told here. */
@@ -262,7 +256,6 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
       onChangeAvatar={profile.onChangeAvatar}
       onEditProfile={profile.onEditProfile}
       onOpenSettings={profile.onOpenSettings}
-      onChooseUsername={profile.onChooseUsername}
       onRetry={profile.onRetry}
     />
   );

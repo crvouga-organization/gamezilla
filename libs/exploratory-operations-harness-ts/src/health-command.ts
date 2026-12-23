@@ -16,6 +16,7 @@ import { healthSignals, shouldRestart } from './health-signals';
 import { downloadState } from './saved-state';
 import { readFindings } from './tracked-findings';
 import {
+  CONTRACTS_WORKFLOW,
   EXPLORATORY_WORKFLOW,
   HEALTH_WORKFLOW,
   REGRESSION_WORKFLOW,
@@ -25,10 +26,12 @@ import {
 
 async function switchedOff(access: GitHubAccess): Promise<readonly string[]> {
   const states = await Promise.all(
-    [EXPLORATORY_WORKFLOW, REGRESSION_WORKFLOW].map(async (workflow) => ({
-      workflow,
-      state: await workflowState(access, workflow),
-    }))
+    [EXPLORATORY_WORKFLOW, REGRESSION_WORKFLOW, CONTRACTS_WORKFLOW].map(
+      async (workflow) => ({
+        workflow,
+        state: await workflowState(access, workflow),
+      })
+    )
   );
   return states.flatMap(({ workflow, state }) =>
     state === 'active' ? [] : [`${workflow} (${state})`]
@@ -37,11 +40,12 @@ async function switchedOff(access: GitHubAccess): Promise<readonly string[]> {
 
 async function measured({ github, clock }: CommandSurroundings) {
   const access = github();
-  const [{ state }, exploration, regression, health, off, findings] =
+  const [{ state }, exploration, regression, contracts, health, off, findings] =
     await Promise.all([
       withScratchFolder((folder) => downloadState(access, folder)),
       runsOnMain(access, EXPLORATORY_WORKFLOW),
       runsOnMain(access, REGRESSION_WORKFLOW),
+      runsOnMain(access, CONTRACTS_WORKFLOW),
       runsOnMain(access, HEALTH_WORKFLOW),
       switchedOff(access),
       readFindings(access),
@@ -64,6 +68,7 @@ async function measured({ github, clock }: CommandSurroundings) {
       targets,
       exploration,
       regression,
+      contracts,
       healthRuns: health.length,
       switchedOff: off,
       findings,

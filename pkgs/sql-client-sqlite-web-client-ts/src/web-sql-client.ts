@@ -1,4 +1,8 @@
-// @io-wall-ok network random
+// @io-wall-ok random
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
+import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -39,6 +43,7 @@ export { warmWebSqlClient } from './warm-web-sql-client';
 export type WebSqlClientOptions = {
   readonly timers: Timers;
   readonly wipeChannel: string;
+  readonly page?: PageLifecycle;
   readonly logger: Logger;
   readonly sharedWorkerUrl?: string;
   readonly forceLeaderElection?: boolean;
@@ -123,11 +128,11 @@ type PrepareWipeMessage = {
 
 function onPrepareWipeMessage(
   client: WebSqlClient,
-  wipeChannel: BroadcastChannel,
+  wipeChannel: TabChannel,
   data: PrepareWipeMessage
 ): void {
   void client.disconnect().finally(() => {
-    wipeChannel.postMessage({
+    wipeChannel.post({
       type: 'wipe-ready',
       requestId: data.requestId,
     });
@@ -138,56 +143,43 @@ function attachWipeChannelLifecycle(
   client: WebSqlClient,
   channelName: string
 ): void {
-  if (typeof BroadcastChannel === 'undefined') return;
-  const wipeChannel = new BroadcastChannel(channelName);
-  wipeChannel.onmessage = (event: MessageEvent<PrepareWipeMessage>) => {
-    const data = event.data;
+  const wipeChannel = webTabChannels()?.open(channelName);
+  wipeChannel?.listen((data: PrepareWipeMessage | null) => {
     if (data === null || typeof data !== 'object') return;
     if (data.type === 'prepare-wipe') {
       onPrepareWipeMessage(client, wipeChannel, data);
     }
-  };
+  });
 }
 
-type PageLifecycleTarget = {
-  addEventListener(
-    type: 'pagehide' | 'pageshow',
-    listener: (event: { readonly persisted: boolean }) => void
-  ): void;
-};
-
 export function releaseOnPageHide(
-  target: PageLifecycleTarget,
+  page: Pick<PageLifecycle, 'onLeave' | 'onReturn'>,
   client: Pick<WebSqlClient, 'disconnect'>,
   transport: Pick<WebSqlTransport, 'leaveOnUnload'>,
   reload: () => void
 ): void {
-  target.addEventListener('pagehide', () => {
+  page.onLeave(() => {
     transport.leaveOnUnload();
     void client.disconnect();
   });
-  target.addEventListener('pageshow', (event) => {
-    if (event.persisted) reload();
+  page.onReturn((isRestored) => {
+    if (isRestored) reload();
   });
 }
 
-type FreezeTarget = {
-  addEventListener(type: 'freeze' | 'resume', listener: () => void): void;
-};
-
 export function releaseOnFreeze(
-  target: FreezeTarget,
+  page: Pick<PageLifecycle, 'onFreeze' | 'onResume'>,
   client: Pick<WebSqlClient, 'disconnect'>,
   transport: Pick<WebSqlTransport, 'leaveOnUnload'>,
   reload: () => void
 ): void {
   let frozen = false;
-  target.addEventListener('freeze', () => {
+  page.onFreeze(() => {
     frozen = true;
     transport.leaveOnUnload();
     void client.disconnect();
   });
-  target.addEventListener('resume', () => {
+  page.onResume(() => {
     if (frozen) reload();
   });
 }
@@ -195,16 +187,16 @@ export function releaseOnFreeze(
 function attachLifecycle(
   client: WebSqlClient,
   transport: WebSqlTransport,
-  wipeChannel: string,
+  { wipeChannel, page = webPageLifecycle() }: WebSqlClientOptions,
   gate: ConnectionGate
 ): void {
   if (typeof window !== 'undefined') {
     const reload = () => {
       window.location.reload();
     };
-    releaseOnPageHide(window, client, transport, reload);
-    releaseOnFreeze(window.document, client, transport, reload);
-    yieldWhileHidden(window.document, (hidden) => gate.setHidden(hidden));
+    releaseOnPageHide(page, client, transport, reload);
+    releaseOnFreeze(page, client, transport, reload);
+    yieldWhileHidden(page, (hidden) => gate.setHidden(hidden));
     attachWipeChannelLifecycle(client, wipeChannel);
   }
 }
@@ -507,6 +499,6 @@ export function createWebSqlClient(
         mode,
       }),
   };
-  attachLifecycle(client, transport, options.wipeChannel, gate);
+  attachLifecycle(client, transport, options, gate);
   return client;
 }

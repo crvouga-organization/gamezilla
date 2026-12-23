@@ -5,6 +5,8 @@ import {
   type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import { browserSyncCohort } from '@pkgs/observability-root-client-ts/experience-device';
 import {
   beginSyncMeasurement,
@@ -13,15 +15,15 @@ import {
 
 afterEach(() => metrics.disable());
 
-type Browser = Parameters<typeof browserSyncCohort>[0];
+type Browser = {
+  readonly navigator: { readonly webdriver?: boolean };
+  readonly page: PageLifecycle;
+};
 
-function browser(
-  webdriver: boolean | undefined,
-  visibilityState: DocumentVisibilityState = 'visible'
-): Browser {
+function browser(webdriver: boolean | undefined, isHidden = false): Browser {
   return {
     navigator: webdriver === undefined ? {} : { webdriver },
-    document: { visibilityState },
+    page: createInMemoryPage({ isHidden }).page,
   };
 }
 
@@ -39,7 +41,7 @@ function cohortsOfOneLoad(window: Browser): ReadonlySet<unknown> {
   };
   metrics.setGlobalMeterProvider({ getMeter: () => meter });
   const stop = installSyncPerformance(() => 0, {
-    cohort: () => browserSyncCohort(window),
+    cohort: () => browserSyncCohort(window, window.page),
   });
   beginSyncMeasurement('read')(true);
   stop();
@@ -54,7 +56,7 @@ describe('whose load the device timed', () => {
 
   test("a person's load is judged as theirs only while the page is on screen", () => {
     expect(cohortsOfOneLoad(browser(false))).toEqual(new Set(['foreground']));
-    expect(cohortsOfOneLoad(browser(undefined, 'hidden'))).toEqual(
+    expect(cohortsOfOneLoad(browser(undefined, true))).toEqual(
       new Set(['background'])
     );
   });

@@ -23,11 +23,12 @@ function createFakeTarget(initial: {
   const state = { visibility: initial.visibility, onLine: initial.onLine };
   return {
     state,
-    document: {
-      get visibilityState() {
-        return state.visibility;
+    page: {
+      isHidden: () => state.visibility === 'hidden',
+      onVisibility: (hear: (isHidden: boolean) => void) => {
+        on('visibilitychange', () => hear(state.visibility === 'hidden'));
+        return () => undefined;
       },
-      addEventListener: on,
     },
     window: {
       navigator: {

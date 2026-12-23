@@ -16,6 +16,7 @@ import {
   preloadNavigation,
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   AfterReveal,
@@ -113,12 +114,9 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
     timeOriginMs: performance.timeOrigin,
     startWhen: (start) => setObsTrigger({ start }),
   });
-  const onPageHide = (): void => {
-    void client.close();
-  };
-  window.addEventListener('pagehide', onPageHide);
+  const stopListening = webPageLifecycle().onLeave(() => void client.close());
   onCleanup(() => {
-    window.removeEventListener('pagehide', onPageHide);
+    stopListening();
     props.onDisposeAgent();
     void client.close();
   });

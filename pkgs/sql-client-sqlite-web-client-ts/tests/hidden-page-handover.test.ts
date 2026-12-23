@@ -1,5 +1,6 @@
 // @io-wall-ok timers
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
 import { yieldWhileHidden } from '@pkgs/sql-client-sqlite-web-client-ts/connection-gate';
@@ -48,26 +49,6 @@ function installSharedWorker(): void {
   Object.assign(globalThis, { SharedWorker: FakeSharedWorker });
 }
 
-function fakeDocument() {
-  const listeners = new Set<() => void>();
-  const initial: { visibilityState: DocumentVisibilityState } = {
-    visibilityState: 'visible',
-  };
-  const target = {
-    ...initial,
-    addEventListener: (type: string, listener: () => void) => {
-      if (type === 'visibilitychange') listeners.add(listener);
-    },
-  };
-  return {
-    target,
-    show: (state: DocumentVisibilityState) => {
-      target.visibilityState = state;
-      for (const listener of listeners) listener();
-    },
-  };
-}
-
 const original = new Map<string, PropertyDescriptor | undefined>();
 const GLOBALS = ['window', 'location', 'BroadcastChannel', 'SharedWorker'];
 
@@ -77,10 +58,8 @@ function openPage(
   ]
 ) {
   const { clock, timers } = createHarnessClock();
-  const document = fakeDocument();
-  Object.assign(globalThis, {
-    window: { document: document.target, addEventListener: () => undefined },
-  });
+  const tab = createInMemoryPage({ announcesFreezing: false });
+  Object.assign(globalThis, { window: {} });
   let open = false;
   const runtime: OwnerRuntime = {
     dbName: 'app',
@@ -111,8 +90,9 @@ function openPage(
     logger: createNoopLogger(),
     sharedWorkerUrl: '/db-host-shared-worker.js',
     createOwnerRuntime: () => runtime,
+    page: tab.page,
   });
-  return { client, clock, show: document.show, isOpen: () => open };
+  return { client, clock, show: tab.setHidden, isOpen: () => open };
 }
 
 async function settle(): Promise<void> {
@@ -146,7 +126,7 @@ describe('a hidden page without a freeze event', () => {
     await first.client.connect();
     expect(first.isOpen()).toBe(true);
 
-    first.show('hidden');
+    first.show(true);
     await settle();
     expect(first.isOpen()).toBe(false);
 
@@ -163,9 +143,9 @@ describe('a hidden page without a freeze event', () => {
       changes += 1;
     });
 
-    page.show('hidden');
+    page.show(true);
     await settle();
-    page.show('visible');
+    page.show(false);
     await settle();
 
     expect(page.isOpen()).toBe(true);
@@ -185,7 +165,7 @@ describe('work around a hidden page', () => {
     const reading = page.client.query(SELECT);
     await settle();
 
-    page.show('hidden');
+    page.show(true);
     await settle();
     expect(page.isOpen()).toBe(true);
 
@@ -203,7 +183,7 @@ describe('work around a hidden page', () => {
     page.client.onChanged(() => {
       changes += 1;
     });
-    page.show('hidden');
+    page.show(true);
     await settle();
 
     expect(await page.client.query(SELECT)).toEqual([{ kept: 1 }]);
@@ -215,12 +195,10 @@ describe('work around a hidden page', () => {
 });
 
 test('a browser that reports freezing keeps its database while hidden', () => {
-  const document = fakeDocument();
+  const tab = createInMemoryPage();
   const hidden: boolean[] = [];
-  yieldWhileHidden(Object.assign(document.target, { onfreeze: null }), (next) =>
-    hidden.push(next)
-  );
-  document.show('hidden');
+  yieldWhileHidden(tab.page, (next) => hidden.push(next));
+  tab.setHidden(true);
   expect(hidden).toEqual([]);
 });
 

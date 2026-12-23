@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
-import type { LivenessLocks } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
 import { holdLivenessLock } from '@pkgs/sql-client-sqlite-web-client-ts/broker-liveness';
 import type {
   OwnerRuntime,
@@ -85,43 +87,10 @@ function uninstallSharedWorker(): void {
   Reflect.deleteProperty(globalThis, 'SharedWorker');
 }
 
-function fakeLocks(): LivenessLocks & {
-  readonly watch: BrokerLiveness;
-  readonly held: () => readonly string[];
-} {
-  const held = new Set<string>();
-  const queues = new Map<string, (() => void)[]>();
-  const grant = (name: string, callback: (lock: Lock | null) => unknown) => {
-    held.add(name);
-    void Promise.resolve(callback({ name, mode: 'exclusive' })).finally(() => {
-      held.delete(name);
-      queues.get(name)?.shift()?.();
-    });
-  };
-  const request = (
-    name: string,
-    second: LockOptions | ((lock: Lock | null) => unknown),
-    third?: (lock: Lock | null) => unknown
-  ): Promise<unknown> => {
-    const options = typeof second === 'function' ? {} : second;
-    const callback = typeof second === 'function' ? second : third;
-    if (callback === undefined) throw new Error('lock callback missing');
-    if (!held.has(name)) grant(name, callback);
-    else if (options.ifAvailable === true) void callback(null);
-    else {
-      const queue = queues.get(name) ?? [];
-      queue.push(() => grant(name, callback));
-      queues.set(name, queue);
-    }
-    return Promise.resolve();
-  };
-  return {
-    request: request,
-    watch: (lock, gone) => {
-      void request(lock, () => gone());
-      return true;
-    },
-    held: () => [...held],
+function watchOf(locks: TabLocks): BrokerLiveness {
+  return (lock, gone) => {
+    void locks.hold(lock, {}, gone);
+    return true;
   };
 }
 
@@ -147,7 +116,7 @@ function stubOwnerRuntime(dbName: string, onRelease: () => void): OwnerRuntime {
 
 function createPage(
   createOwnerRuntimeFn: TransportOwnerRuntimeFactory,
-  locks?: LivenessLocks
+  locks?: TabLocks
 ): WebSqlTransport {
   return createSharedWorkerTransport({
     dbName: 'app',
@@ -193,14 +162,10 @@ function openPage() {
       storeReleased = true;
     })
   );
-  const listeners = new Map<string, (event: { persisted: boolean }) => void>();
+  const tab = createInMemoryPage();
   let reloads = 0;
   releaseOnPageHide(
-    {
-      addEventListener: (type, listener) => {
-        listeners.set(type, listener);
-      },
-    },
+    tab.page,
     { disconnect: () => new Promise<void>(() => undefined) },
     transport,
     () => {
@@ -209,9 +174,8 @@ function openPage() {
   );
   return {
     connect: (): Promise<ConnectResult> => transport.connect(),
-    pageHide: () => listeners.get('pagehide')?.({ persisted: true }),
-    pageShow: (persisted: boolean) =>
-      listeners.get('pageshow')?.({ persisted }),
+    pageHide: () => tab.leave(true),
+    pageShow: (persisted: boolean) => tab.comeBack(persisted),
     storeReleased: () => storeReleased,
     reloads: () => reloads,
   };
@@ -315,10 +279,10 @@ describe('shared-worker transport page visibility and handoff', () => {
     const transport = createPage(({ dbName }) =>
       stubOwnerRuntime(dbName, markReleased)
     );
-    const listeners = new Map<string, () => void>();
+    const tab = createInMemoryPage();
     let reloads = 0;
     releaseOnFreeze(
-      { addEventListener: (type, listener) => listeners.set(type, listener) },
+      tab.page,
       { disconnect: () => new Promise<void>(() => undefined) },
       transport,
       () => {
@@ -327,14 +291,14 @@ describe('shared-worker transport page visibility and handoff', () => {
     );
     expect((await transport.connect()).role).toBe('owner');
 
-    listeners.get('resume')?.();
+    tab.resume();
     expect(reloads).toBe(0);
 
-    listeners.get('freeze')?.();
+    tab.freeze();
     expect(released).toBe(true);
     expect((await openPage().connect()).role).toBe('owner');
 
-    listeners.get('resume')?.();
+    tab.resume();
     expect(reloads).toBe(1);
   });
 
@@ -433,9 +397,9 @@ describe('shared-worker transport owner liveness', () => {
   // regression: sqlite-throttled-owner-reaped
   test('a background owner whose heartbeats stop keeps serving the next tab', async () => {
     let now = 0;
-    const locks = fakeLocks();
+    const locks = createInMemoryTabLocks();
     const broker = installSharedWorker({
-      liveness: locks.watch,
+      liveness: watchOf(locks),
       now: () => now,
     });
     const page = (name: string) =>
@@ -466,7 +430,7 @@ describe('shared-worker transport owner liveness', () => {
       for (let turn = 0; turn < 20; turn++) await Promise.resolve();
 
       expect(foreground.isOwner()).toBe(true);
-      expect(locks.held()).toHaveLength(1);
+      expect(await locks.held()).toHaveLength(1);
     } finally {
       foreground.leaveOnUnload();
       background.leaveOnUnload();
@@ -475,16 +439,16 @@ describe('shared-worker transport owner liveness', () => {
 });
 
 test('no page ever holds the liveness lock of a page before it', async () => {
-  const locks = fakeLocks();
+  const locks = createInMemoryTabLocks();
   const gone = await holdLivenessLock(locks, 'page');
   gone?.release();
   for (let turn = 0; turn < 20; turn++) await Promise.resolve();
-  expect(locks.held()).toEqual([]);
+  expect(await locks.held()).toEqual([]);
 
   const next = await holdLivenessLock(locks, 'page');
   expect(next?.name).not.toBe(gone?.name);
   expect(next?.name).toStartWith('page:');
-  expect(locks.held()).toHaveLength(1);
+  expect(await locks.held()).toHaveLength(1);
 });
 
 describe('canUseSharedWorker', () => {
