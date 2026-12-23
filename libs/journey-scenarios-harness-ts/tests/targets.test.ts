@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
 import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { begun } from '../src/belief';
+import { begun, createBelief } from '../src/belief';
+import type { SpaceFacts } from '../src/journey-model';
 import {
   createJourneyModel,
   mayBeBlocked,
   tieBetween,
 } from '../src/journey-model';
+import type { JourneyWorld } from '../src/journey-world';
+import { isHosting } from '../src/journey-world';
 import { OUTAGE_COMMANDS } from '../src/outages';
 import {
   gameAfter,
@@ -91,4 +94,40 @@ test('nobody is expected to start a game while a block may lie between them', ()
   block.finish();
   choose('unblock').finish();
   expect(mayBeBlocked(model, 'alice', 'bob')).toBe(false);
+});
+
+test('a host is only hosting a space from devices that have opened that space', () => {
+  const world: Pick<JourneyWorld, 'model' | 'outages'> = {
+    model: createJourneyModel(),
+    outages: new Map(),
+  };
+  begun(world.model.devices.bob.holder, {
+    kind: 'sign in',
+    person: 'bob',
+  }).finish();
+  begun(world.model.devices.tablet.holder, {
+    kind: 'sign in',
+    person: 'bob',
+  }).finish();
+  world.model.devices.bob.app = 'open';
+  world.model.devices.tablet.app = 'open';
+  const space: SpaceFacts = {
+    link: '/space/test',
+    host: 'bob',
+    hostDevice: 'tablet',
+    hostDevices: new Set(['tablet']),
+    server: { heardOfIt: true },
+    status: createBelief<'open' | 'stopped', 'stop'>('open', () => ['stopped']),
+    visitors: new Map(),
+    table: { game: null, puzzles: null },
+  };
+  expect(isHosting(world, space)).toBe(true);
+  world.outages.set('room lost on tablet', {
+    device: 'tablet',
+    kind: 'room lost',
+    lift: async () => undefined,
+  });
+  expect(isHosting(world, space)).toBe(false);
+  space.hostDevices.add('bob');
+  expect(isHosting(world, space)).toBe(true);
 });
