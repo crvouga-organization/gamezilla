@@ -1,0 +1,4 @@
+{
+  "summary": "After a resignation at a table of four the result played the draw sound, because the session stores that ending as a draw. An ending with no winner that someone caused now plays the plain game-over sound.",
+  "regressionTest": "libs/game-session-client-ts/tests/session-cues.test.tsx"
+}

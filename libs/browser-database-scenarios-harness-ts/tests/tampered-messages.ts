@@ -1,4 +1,4 @@
-import type { OnTheWay } from '../src/messages';
+import type { OnTheWay } from '@pkgs/browser-model-harness-ts/messages';
 
 export type Message = Readonly<Record<string, unknown>>;
 

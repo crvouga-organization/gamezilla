@@ -204,9 +204,7 @@ async function choose(
 
 async function rematch(room: Room): Promise<void> {
   const [host] = room.people;
-  await choose(room, present(host, 'host'), 'rematch');
-  for (const person of room.people) await choose(room, person, 'ready');
-  await choose(room, present(host, 'host'), 'start');
+  for (const person of room.people) await choose(room, person, 'rematch');
   if (current(present(host, 'host'))?.status !== 'active')
     throw new Error(`the ${room.record.mode} rematch did not start`);
 }

@@ -1,4 +1,4 @@
-// @io-wall-ok platform clock
+// @io-wall-ok clock coordination storage
 
 import { chooseGlobalMenuItem } from '@libs/harness-ts/driver-gestures';
 import { openTab } from '@libs/runtime-harness-ts/journey-gestures';

@@ -131,6 +131,23 @@
         "process-restart"
       ]
     },
+    "pkgs/browser-root-shared-ts": {
+      "exploredBy": [
+        "browser-database/leader-election",
+        "browser-database/shared-worker",
+        "browser-device/kept-values"
+      ],
+      "faults": [
+        "delayed-acknowledgement",
+        "failed-request",
+        "latency",
+        "lifecycle-race",
+        "memory-loss",
+        "persistence-failure",
+        "process-restart",
+        "resource-exhaustion"
+      ]
+    },
     "pkgs/chess-board-root-shared-ts": {
       "excluded": "Draws a board inside one page. It crosses no boundary, so no fault of the outside world can reach it.",
       "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"

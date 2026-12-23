@@ -10,6 +10,7 @@ export function PlayFriendScreen(props: PlayScreenProps): JSX.Element {
       onBack={props.onBack}
       title={props.title}
       onHistory={props.onHistory}
+      onStandings={props.onStandings}
       onBackFromBoard={props.onBackFromBoard}
       mode="vs-human"
       fallbackTitle={<Trans>Play with friends</Trans>}

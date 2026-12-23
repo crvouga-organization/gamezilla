@@ -1,4 +1,3 @@
-// @io-wall-ok storage
 import { createClient } from '@libs/app-root-client-ts/create-client';
 import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
 import { wallClientEnv } from '@libs/app-root-client-ts/wall-client-env';
@@ -7,6 +6,11 @@ import { DEVICE_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import { APP_SUB_CLIENTS } from '@libs/runtime-client-ts/app-sub-clients';
 import { APP } from '@libs/runtime-shared-ts/app-subs';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
+import {
+  deviceStorageArea,
+  tabStorageArea,
+} from '@pkgs/browser-client-ts/web-storage-area';
+import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
 import { globalHttpFetch } from '@pkgs/http-client-shared-ts/global';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
@@ -19,8 +23,7 @@ export async function createApplicationHost(
     deviceId: string;
   }
 ) {
-  localStorage.clear();
-  sessionStorage.clear();
+  for (const area of [deviceStorageArea, tabStorageArea]) clearPrefix(area, '');
   const devicePorts = createInMemoryClientPorts();
   const offline = wallOfflineNetworkController();
   await offline.ready();

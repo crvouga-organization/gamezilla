@@ -1,4 +1,3 @@
-// @io-wall-ok network
 import { afterEach, expect, test } from 'bun:test';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';

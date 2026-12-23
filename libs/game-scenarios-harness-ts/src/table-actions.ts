@@ -11,14 +11,13 @@ import {
   currentGame,
   deviceOf,
   mustSend,
-  PEOPLE,
   personAt,
   seatedSides,
   WATCHER,
 } from './table';
 import type { Trick } from './table-attempts';
 import { mover, TRICKS, trial } from './table-attempts';
-import { beginPlay } from './table-opening';
+import { agreeToRematch } from './table-opening';
 import { inputFor, openTurns, ownHand, playOffered, tryOn } from './table-play';
 import { openRoom } from './table-room';
 
@@ -272,8 +271,7 @@ const rematch = defineAction<Table, [number]>({
   sample: () => (rng) => [1 + anyPick(rng)],
   act: (table, deal) => {
     clearNotes(table);
-    mustSend(table, PEOPLE[0], { operation: 'rematch' });
-    beginPlay(table, deal);
+    agreeToRematch(table, deal);
     table.plies.length = 0;
     table.latest = null;
     table.drawTalk = NO_DRAW_TALK;

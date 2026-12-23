@@ -1,0 +1,47 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "frozen-tab-in-line-got-the-upload-duty",
+  "summary": "A tab that waited for the upload duty stayed in line while it was frozen. It got the duty when the owner closed, and the running tab behind it never uploaded.",
+  "invariant": "browser-device.a-running-tab-uploads",
+  "issue": null,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "dee1c0a99474fb87",
+    "scenario": {
+      "target": "browser-device/kept-values",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "engine": "firefox",
+        "refusesStorage": false,
+        "tabs": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "freezeTab",
+          "args": [1, 2000]
+        },
+        {
+          "action": "closeTab",
+          "args": [0, 40]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

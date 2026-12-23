@@ -1,5 +1,8 @@
-// @io-wall-ok network platform
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
+import type { TabLockOptions } from '@pkgs/browser-root-shared-ts/tab-locks';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   isDbChanged,
@@ -48,8 +51,8 @@ class LeaderTransportImpl implements WebSqlTransport {
   private joining: Promise<ConnectResult> | null = null;
   private inLine: AbortController | null = null;
   private ownerRuntime: OwnerRuntime | null = null;
-  private rpcChannel: BroadcastChannel | null = null;
-  private changedChannel: BroadcastChannel | null = null;
+  private rpcChannel: TabChannel | null = null;
+  private changedChannel: TabChannel | null = null;
   private releaseLock: (() => void) | null = null;
 
   constructor(private readonly args: LeaderTransportArgs) {
@@ -68,15 +71,15 @@ class LeaderTransportImpl implements WebSqlTransport {
     if (generation !== this.generation) throw new Error('SQLite page released');
   }
 
-  private async holdLock(options: LockOptions): Promise<boolean> {
+  private async holdLock(options: TabLockOptions): Promise<boolean> {
     const { generation } = this;
     assert.nonNegativeInteger(generation, VALID_GENERATION);
-    const { locks } = navigator;
-    if (locks === undefined) return true;
+    const locks = webTabLocks();
+    if (locks === null) return true;
     return new Promise<boolean>((resolve, reject) => {
       locks
-        .request(`db-owner:${this.args.dbName}`, options, (lock) => {
-          const isMine = lock !== null && generation === this.generation;
+        .hold(`db-owner:${this.args.dbName}`, options, (granted) => {
+          const isMine = granted && generation === this.generation;
           resolve(isMine);
           if (!isMine) return;
           return new Promise<void>((release) => {
@@ -93,7 +96,7 @@ class LeaderTransportImpl implements WebSqlTransport {
   }
 
   private announce(notify: DbChangedNotify): void {
-    this.changedChannel?.postMessage(notify);
+    this.changedChannel?.post(notify);
     this.hear(notify);
   }
 
@@ -136,7 +139,7 @@ class LeaderTransportImpl implements WebSqlTransport {
     if (runtime === null || !isRpcRequest(message)) return;
     if (message.from === tabId || message.dbName !== dbName) return;
     const response = await runtime.handleRequest(message);
-    this.rpcChannel?.postMessage({ ...response, from: tabId });
+    this.rpcChannel?.post({ ...response, from: tabId });
   }
 
   private ensureChannels(): void {
@@ -145,15 +148,16 @@ class LeaderTransportImpl implements WebSqlTransport {
       this.args.dbName,
       'leader transport dbName must be non-empty before opening channels'
     );
-    if (typeof BroadcastChannel === 'undefined') return;
-    this.rpcChannel = new BroadcastChannel(`db-rpc:${dbName}`);
-    this.rpcChannel.onmessage = (event) => {
-      void this.onRpcMessage(event.data);
-    };
-    this.changedChannel = new BroadcastChannel(`db-changed:${dbName}`);
-    this.changedChannel.onmessage = (event) => {
-      if (isDbChanged(event.data)) this.hear(event.data);
-    };
+    const channels = webTabChannels();
+    if (channels === null) return;
+    this.rpcChannel = channels.open(`db-rpc:${dbName}`);
+    this.rpcChannel.listen((message: BrokerToTabMessage) => {
+      void this.onRpcMessage(message);
+    });
+    this.changedChannel = channels.open(`db-changed:${dbName}`);
+    this.changedChannel.listen((message: BrokerToTabMessage) => {
+      if (isDbChanged(message)) this.hear(message);
+    });
   }
 
   private async join(): Promise<ConnectResult> {
@@ -201,7 +205,7 @@ class LeaderTransportImpl implements WebSqlTransport {
       op,
       pending: this.pending,
       timers,
-      send: () => this.rpcChannel?.postMessage({ ...message, from: tabId }),
+      send: () => this.rpcChannel?.post({ ...message, from: tabId }),
     });
   }
 

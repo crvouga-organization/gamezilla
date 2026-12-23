@@ -51,7 +51,11 @@ function createFakeResizeWindow() {
   const winEvents = emitter();
   const docEvents = emitter();
   const orientation = emitter();
-  const document = { ...docEvents, visibilityState: 'visible' };
+  const document = {
+    ...docEvents,
+    visibilityState: 'visible',
+    defaultView: winEvents,
+  };
   let rafId = 0;
   const rafs = new Map<number, FrameRequestCallback>();
   const window = asBrowserWindow({

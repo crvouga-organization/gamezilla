@@ -82,11 +82,11 @@ function TwoPlayers(): JSX.Element {
 
 function EightPlayers(): JSX.Element {
   return (
-    <ExampleSection title="Eight players with readiness for a rematch">
+    <ExampleSection title="Eight players">
       <StackVertical gap="lg">
         <GameResultHeadline
           title="Erin wins"
-          caption="Host starts the rematch"
+          caption="A rematch starts when all 8 players agree"
         />
         <GameStandings
           aria-label="Standings"

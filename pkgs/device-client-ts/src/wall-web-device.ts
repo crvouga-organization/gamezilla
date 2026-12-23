@@ -1,4 +1,5 @@
 // @io-wall-ok dynamic
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { ClipboardPort } from '@pkgs/device-shared-ts/clipboard';
 import type { HapticsPort } from '@pkgs/device-shared-ts/haptics';
 import {
@@ -13,7 +14,6 @@ import type { AppLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 type BrowserGlobals = {
   navigator?: BrowserNavigator | undefined;
   window?: BrowserWindow | undefined;
-  document?: BrowserDocument | undefined;
 };
 
 type BrowserShareData = {
@@ -34,11 +34,6 @@ type BrowserNavigator = {
 type BrowserWindow = {
   addEventListener(type: string, listener: () => void): void;
   removeEventListener(type: string, listener: () => void): void;
-};
-
-type BrowserDocument = {
-  visibilityState: string;
-  addEventListener(type: string, listener: () => void): void;
 };
 
 function isObjectValue(value: unknown): value is object {
@@ -104,14 +99,6 @@ function isWindowValue(value: unknown): value is BrowserWindow {
   );
 }
 
-function isDocumentValue(value: unknown): value is BrowserDocument {
-  return (
-    isObjectValue(value) &&
-    requiredMember(value, 'visibilityState', isStringValue) &&
-    requiredMember(value, 'addEventListener', isFunctionValue)
-  );
-}
-
 function readGlobal<T>(
   key: string,
   isType: (value: unknown) => value is T
@@ -124,7 +111,6 @@ function browser(): BrowserGlobals {
   return {
     navigator: readGlobal('navigator', isNavigatorValue),
     window: readGlobal('window', isWindowValue),
-    document: readGlobal('document', isDocumentValue),
   };
 }
 
@@ -153,13 +139,12 @@ export function wallWebNetworkStatePort(): NetworkStatePort {
 }
 
 export function wallWebAppLifecycle(): AppLifecycle {
-  const doc = browser().document;
   const win = browser().window;
-  if (doc === undefined || win === undefined) {
-    throw new Error('wallWebAppLifecycle: document / window not available');
+  if (win === undefined) {
+    throw new Error('wallWebAppLifecycle: window not available');
   }
   return createWebAppLifecycle({
-    document: doc,
+    page: webPageLifecycle(),
     window: {
       navigator: browser().navigator,
       addEventListener: win.addEventListener.bind(win),

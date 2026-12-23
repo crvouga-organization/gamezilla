@@ -1,93 +1,108 @@
-// @io-wall-ok storage
+import { webBrowserPorts } from '@pkgs/browser-client-ts/web-browser-ports';
+import {
+  deviceStorageArea,
+  tabStorageArea,
+} from '@pkgs/browser-client-ts/web-storage-area';
+import type { BrowserPorts } from '@pkgs/browser-root-shared-ts/browser-ports';
+import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
+import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
 import { wrapSecureStorage } from '@pkgs/secure-storage-root-shared-ts/contract';
 import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
 
-export function createWebSecureStorage(): SecureStorage {
-  return persistentStorage('');
+type SecureStoragePorts = Pick<BrowserPorts, 'deviceArea' | 'tabArea' | 'page'>;
+
+export function createWebSecureStorage(
+  ports: SecureStoragePorts = webBrowserPorts()
+): SecureStorage {
+  return persistentStorage('', ports);
 }
 
 export function createNamespacedWebSecureStorage(
-  namespace: string
+  namespace: string,
+  ports: SecureStoragePorts = webBrowserPorts()
 ): SecureStorage {
-  return persistentStorage(`${namespace}.`);
+  return persistentStorage(`${namespace}.`, ports);
 }
 
-function persistentStorage(prefix: string): SecureStorage {
+function availabilityCheckOf(area: StorageAreaPort): () => void {
+  return () => {
+    if (!area.isAvailable())
+      throw new Error(
+        'localStorage is not available — SecureStorage cannot be used on this platform'
+      );
+  };
+}
+
+function onChangeByOthers(
+  { deviceArea, page }: SecureStoragePorts,
+  known: ReadonlySet<string>,
+  hear: (physicalKey: string) => void
+): () => void {
+  const stops = [
+    deviceArea.onChangeElsewhere(hear),
+    page.onReturn((isRestored) => {
+      if (isRestored) for (const key of known) hear(key);
+    }),
+  ];
+  return () => {
+    for (const stop of stops) stop();
+  };
+}
+
+function persistentStorage(
+  prefix: string,
+  ports: SecureStoragePorts
+): SecureStorage {
+  const { deviceArea, tabArea } = ports;
+  const known = new Set<string>();
+  const assertLocalStorageAvailable = availabilityCheckOf(deviceArea);
+  const physical = (key: string): string => {
+    known.add(prefix + key);
+    return prefix + key;
+  };
+  const fromEarlierVersions = (key: string): string | null =>
+    tabArea.isAvailable() ? tabArea.get(key) : null;
+  const forgetInTab = (key: string): void => {
+    if (tabArea.isAvailable()) tabArea.remove(key);
+  };
   return wrapSecureStorage({
     peekItem(key: string): string | null {
-      if (typeof globalThis.localStorage === 'undefined') return null;
-      const physicalKey = prefix + key;
-      return (
-        globalThis.localStorage.getItem(physicalKey) ??
-        globalThis.sessionStorage?.getItem(physicalKey) ??
-        null
-      );
+      const physicalKey = physical(key);
+      if (!deviceArea.isAvailable()) return null;
+      return deviceArea.get(physicalKey) ?? fromEarlierVersions(physicalKey);
     },
     async getItem(key: string): Promise<string | null> {
+      const physicalKey = physical(key);
       assertLocalStorageAvailable();
-      const physicalKey = prefix + key;
-      const persisted = globalThis.localStorage.getItem(physicalKey);
+      const persisted = deviceArea.get(physicalKey);
       if (persisted !== null) return persisted;
-      const previous = globalThis.sessionStorage?.getItem(physicalKey) ?? null;
+      const previous = fromEarlierVersions(physicalKey);
       if (previous !== null) {
-        globalThis.localStorage.setItem(physicalKey, previous);
-        globalThis.sessionStorage.removeItem(physicalKey);
+        deviceArea.set(physicalKey, previous);
+        forgetInTab(physicalKey);
       }
       return previous;
     },
     async setItem(key: string, value: string): Promise<void> {
+      const physicalKey = physical(key);
       assertLocalStorageAvailable();
-      globalThis.localStorage.setItem(prefix + key, value);
-      globalThis.sessionStorage?.removeItem(prefix + key);
+      deviceArea.set(physicalKey, value);
+      forgetInTab(physicalKey);
     },
     async deleteItem(key: string): Promise<void> {
+      const physicalKey = physical(key);
       assertLocalStorageAvailable();
-      globalThis.localStorage.removeItem(prefix + key);
-      globalThis.sessionStorage?.removeItem(prefix + key);
+      deviceArea.remove(physicalKey);
+      forgetInTab(physicalKey);
     },
-    subscribe(listener: (key: string) => void): () => void {
-      if (typeof globalThis.addEventListener !== 'function')
-        return () => undefined;
-      const onStorage = (event: StorageEvent): void => {
-        if (event.storageArea !== globalThis.localStorage) return;
-        if (event.key === null || !event.key.startsWith(prefix)) return;
-        listener(event.key.slice(prefix.length));
-      };
-      globalThis.addEventListener('storage', onStorage);
-      return () => {
-        globalThis.removeEventListener('storage', onStorage);
-      };
-    },
+    subscribe: (listener) =>
+      onChangeByOthers(ports, known, (key) => {
+        if (key.startsWith(prefix)) listener(key.slice(prefix.length));
+      }),
   });
 }
 
 export function clearNamespacedWebSecureStorage(namespace: string): void {
-  const prefix = `${namespace}.`;
-  clearStorageKeysWithPrefix(globalThis.localStorage, prefix);
-  clearStorageKeysWithPrefix(globalThis.sessionStorage, prefix);
-}
-
-function clearStorageKeysWithPrefix(
-  storage: Storage | undefined,
-  prefix: string
-): void {
-  if (storage === undefined) return;
-  const toRemove: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (key !== null && key.startsWith(prefix)) {
-      toRemove.push(key);
-    }
-  }
-  for (const key of toRemove) {
-    storage.removeItem(key);
-  }
-}
-
-function assertLocalStorageAvailable(): void {
-  if (typeof globalThis.localStorage === 'undefined') {
-    throw new Error(
-      'localStorage is not available — SecureStorage cannot be used on this platform'
-    );
-  }
+  for (const area of [deviceStorageArea, tabStorageArea])
+    if (area.isAvailable()) clearPrefix(area, `${namespace}.`);
 }

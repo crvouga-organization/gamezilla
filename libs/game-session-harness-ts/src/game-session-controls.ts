@@ -13,7 +13,11 @@ import {
 } from './game-session-places';
 import type { GameSessionProbe } from './game-session-probe';
 import { readGameSessionProbe } from './game-session-probe';
-import { chooseGameSession, waitGameSessionSettled } from './game-session-ui';
+import {
+  chooseGameSession,
+  configureGameSession,
+  waitGameSessionSettled,
+} from './game-session-ui';
 import { isTurnHarnessGame } from './harness-game';
 import { harnessGameAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
@@ -279,5 +283,17 @@ export const createGameSessionIn = scenarioAction({
     await showGameSessions(s, host, gameId, mode);
     if (actor !== host) await showGameSessions(s, actor, gameId, mode);
     await operateGameSessionControls(s, actor, { operation: 'create', mode });
+  },
+});
+
+export const agreeToRematch = scenarioAction({
+  name: 'agreeToRematch',
+  act: async (s, first: string, ...others: readonly string[]) => {
+    const people = [first, ...others];
+    for (const [index, person] of people.entries()) {
+      if (index === people.length - 1)
+        await dealKnownHandsOnStart(s, person, 'start');
+      await configureGameSession(s, person, { operation: 'rematch' });
+    }
   },
 });

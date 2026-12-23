@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "returning-page-missed-a-sign-out",
+  "summary": "Firefox tells a page that it keeps for a return nothing about changes in other tabs. After somebody signed out in another tab, the page still showed them as signed in when they went back to it.",
+  "invariant": "browser-device.every-tab-knows-who-is-signed-in",
+  "issue": null,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "60696b757ef49faf",
+    "scenario": {
+      "target": "browser-device/kept-values",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "engine": "firefox",
+        "refusesStorage": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": [0, 40]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 40]
+        },
+        {
+          "action": "returnToTab",
+          "args": [0, 40]
+        },
+        {
+          "action": "leaveTab",
+          "args": [0, 40]
+        },
+        {
+          "action": "signOut",
+          "args": [1, 40]
+        },
+        {
+          "action": "returnToTab",
+          "args": [0, 40]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

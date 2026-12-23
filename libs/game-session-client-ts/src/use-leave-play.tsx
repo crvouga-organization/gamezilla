@@ -56,16 +56,20 @@ export function useLeavePlay(
     setupBack?: () => void;
     draw?: () => boolean;
     canCancel?: () => boolean;
+    close?: (id: string) => void;
   }
 ) {
   const { t } = useLingui();
   const withdraws = useSpaceRoomSelector((state) =>
     isArenaResignation(state, model.current())
   );
-  const resignMessage = () =>
-    withdraws()
-      ? t`Resigning withdraws you from this Arena. This game is void and no one earns points for it. You keep your previous points.`
+  const resignMessage = () => {
+    if (withdraws())
+      return t`Resigning withdraws you from this Arena. This game is void and no one earns points for it. You keep your previous points.`;
+    return options?.draw?.() === true
+      ? t`The game ends for everyone and nobody wins.`
       : undefined;
+  };
   const navigation = usePlayNavigation(
     () => {
       const game = model.current();
@@ -87,7 +91,11 @@ export function useLeavePlay(
         leave,
       });
     },
-    { menu: () => backFromBoard(false), setupBack: options?.setupBack }
+    {
+      menu: () => backFromBoard(false),
+      setupBack: options?.setupBack,
+      ...(options?.close === undefined ? {} : { close: options.close }),
+    }
   );
   return { ...navigation, resignMessage };
 }
