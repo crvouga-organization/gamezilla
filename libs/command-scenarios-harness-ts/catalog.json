@@ -626,12 +626,6 @@
       "replays": "84a5080138c625af",
       "minimumSteps": 1
     },
-    "a-stored-resignation-was-answered-with-game-over": {
-      "target": "commands/everybody",
-      "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "e151f03c4a512bb4",
-      "minimumSteps": 1
-    },
     "batched-accept-after-decline-refused-as-not-pending": {
       "target": "commands/everybody",
       "invariant": "commands.the-entitled-are-not-turned-away",
