@@ -1,0 +1,15 @@
+diff --git a/bin/biome b/bin/biome
+--- a/bin/biome
++++ b/bin/biome
+@@ -47,3 +47,8 @@
+-	const result = require("child_process").spawnSync(
+-		require.resolve(binPath),
+-		process.argv.slice(2),
++	const args = process.argv.slice(2);
++	const gated = !env.TURBO_LOCAL_VERIFY_PID && env.CI !== "true" && env.GITHUB_ACTIONS !== "true"
++		&& ["check", "lint", "format", "ci"].includes(args[0]) && !args.some(arg => arg.startsWith("--stdin-file-path"));
++	const root = __dirname.split(require("path").sep + "node_modules" + require("path").sep)[0];
++	const gate = require("path").join(root, "libs/tools-harness-ts/scripts/local-verify-command.ts");
++	const result = require("child_process").spawnSync(
++		gated ? "bun" : require.resolve(binPath),
++		gated ? [gate, require.resolve(binPath), ...args] : args,
