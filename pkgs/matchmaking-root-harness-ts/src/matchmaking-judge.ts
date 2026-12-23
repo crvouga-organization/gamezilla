@@ -266,17 +266,33 @@ export function compatiblePairs(ledger: Ledger, now: number): number {
   return willingPairs(ledger, now).length;
 }
 
+function completeGroup(
+  ledger: Ledger,
+  now: number,
+  [one, other]: readonly [Known, Known],
+  open: readonly Known[]
+): boolean {
+  if (one.wait.groupSize === 2) return true;
+  const candidates = open.filter(
+    (third) =>
+      couldMatch(ledger, one, third, now) &&
+      couldMatch(ledger, other, third, now)
+  );
+  if (one.wait.groupSize === 3) return candidates.length > 0;
+  return (
+    one.wait.groupSize === 4 &&
+    candidates.some((third, index) =>
+      candidates
+        .slice(index + 1)
+        .some((fourth) => couldMatch(ledger, third, fourth, now))
+    )
+  );
+}
+
 export function unmatchedGroup(ledger: Ledger, now: number): string | null {
-  const complete = willingPairs(ledger, now).find(
-    ([one, other]) =>
-      one.wait.groupSize === 2 ||
-      openWaits(ledger).some(
-        (third) =>
-          third !== one &&
-          third !== other &&
-          couldMatch(ledger, one, third, now) &&
-          couldMatch(ledger, other, third, now)
-      )
+  const open = openWaits(ledger);
+  const complete = willingPairs(ledger, now).find((pair) =>
+    completeGroup(ledger, now, pair, open)
   );
   return complete === undefined
     ? null

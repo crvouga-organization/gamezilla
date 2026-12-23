@@ -1,37 +1,40 @@
 import { expect } from 'bun:test';
-import { tick } from '@pkgs/matchmaking-root-harness-ts/actions';
 import {
-  restriction,
-  stopWaiting,
-} from '@pkgs/matchmaking-root-harness-ts/lobby';
+  pairUp,
+  setRestriction,
+  stop,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import { pairAllowed } from '@pkgs/matchmaking-root-harness-ts/observations';
 import {
   expectMatchedWith,
   standing,
   waitsForMatch,
 } from './matchmaking.steps';
-import type { MatchmakingWorld } from './world';
+import type { MatchmakingSteps } from './world';
 import { Given, Step, Then, When } from './world';
 
 async function restricted(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string,
   other: string
 ): Promise<void> {
-  await w.harness.apply(restriction, { person, other, restricted: true });
+  await w.s.apply(setRestriction, {
+    people: [person, other],
+    restricted: true,
+  });
 }
 Step(
   '{actor} and {actor} cannot be matched together',
   async (w, person: string, other: string) => {
     if (w.phase === 'Given') await restricted(w, person, other);
-    else expect(await w.harness.read(pairAllowed, person, other)).toBe(false);
+    else expect(await w.s.read(pairAllowed, person, other)).toBe(false);
   }
 );
 When('{actor} and {actor} become unable to be matched together', restricted);
 When(
   '{actor} and {actor} can be matched together again',
   async (w, person: string, other: string) =>
-    w.harness.apply(restriction, { person, other, restricted: false })
+    w.s.apply(setRestriction, { people: [person, other], restricted: false })
 );
 Given(
   '{actor} and {actor} are waiting but cannot be matched together',
@@ -47,7 +50,7 @@ Given(
     await waitsForMatch(w, person);
     await waitsForMatch(w, other);
     await restricted(w, person, other);
-    await w.harness.apply(stopWaiting, { person });
+    await w.s.apply(stop, { person });
   }
 );
 Step(
@@ -60,7 +63,7 @@ Step(
     }
     await waitsForMatch(w, person, { range: 200 });
     await waitsForMatch(w, other, { range: 200 });
-    await w.harness.apply(tick, {});
+    await w.s.apply(pairUp, 0);
     const view = await standing(w, person);
     if (view?.status !== 'matched')
       throw new Error('setup did not form a match');
@@ -71,5 +74,5 @@ Step(
 Then(
   '{actor} and {actor} can be matched together',
   async (w, person: string, other: string) =>
-    expect(await w.harness.read(pairAllowed, person, other)).toBe(true)
+    expect(await w.s.read(pairAllowed, person, other)).toBe(true)
 );

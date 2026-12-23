@@ -27,7 +27,7 @@ import {
   dispatch,
   addClient as join,
 } from '@pkgs/room-root-harness-ts/room-actions';
-import { exampleSystem as rooms } from '@pkgs/room-root-harness-ts/system';
+import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
 import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
 import { deleteNote, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { liveNote, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
@@ -164,7 +164,7 @@ export async function notes(w: AppWorld): Promise<Path> {
   };
 }
 export async function room(w: AppWorld): Promise<Path> {
-  const r = await independent(w, rooms.run({ seed: w.ctx.testId }));
+  const r = await independent(w, ROOM_TARGET.open(roomSetup(w.ctx.testId)));
   const state = () => readServer(r);
   const settle = () => r.until(inSync, { stepMs: 25, maxMs: 15000 });
   const verify = async () => {

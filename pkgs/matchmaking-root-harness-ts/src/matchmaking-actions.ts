@@ -2,22 +2,13 @@ import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenar
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import {
-  NameAttr,
-  RatingAttr,
-  RegionAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
-import {
-  deviceAt,
-  deviceConnected,
-  deviceView,
-} from '@pkgs/matchmaking-root-harness-ts/devices';
-import type { DistanceFormula } from '@pkgs/matchmaking-root-shared-ts/types';
 import fc from 'fast-check';
+import type { PersonDevice } from './devices';
+import { deviceAt, deviceConnected } from './devices';
+import { httpStatus } from './http';
 import { unmatchedGroup } from './matchmaking-judge';
-import type { Asked, Known, Ledger } from './matchmaking-ledger';
-import { isAvailable, openWaits, waitsOf } from './matchmaking-ledger';
+import type { Ledger } from './matchmaking-ledger';
+import { isAvailable, openWaits } from './matchmaking-ledger';
 import {
   GROUP_SIZES,
   PEOPLE,
@@ -27,20 +18,10 @@ import {
   RANGES,
   RATINGS,
 } from './matchmaking-people';
+import type { Begin, TargetWait, WaitRef } from './matchmaking-requests';
+import { begin, repeatRequest, updateWait } from './matchmaking-requests';
 import type { MatchmakingWorld } from './matchmaking-world';
-import {
-  answeredAt,
-  finishAct,
-  nextRequest,
-  serverAt,
-} from './matchmaking-world';
-
-type At = {
-  readonly person: string;
-  readonly place: string;
-  readonly server: number;
-};
-type WaitRef = { readonly of: string; readonly back: number };
+import { finishAct, serverAt } from './matchmaking-world';
 
 const server = fc.nat({ max: 2 });
 const place = fc.constantFrom(...PLACES);
@@ -52,34 +33,6 @@ function claimForThisTurn({ claimed }: Ledger, what: string): boolean {
   if (claimed.has(what)) return false;
   claimed.add(what);
   return true;
-}
-
-function deviceOf(world: MatchmakingWorld, at: At) {
-  const { id: replicaId } = serverAt(world, at.server);
-  return deviceAt(world.matchmaking, {
-    person: at.person,
-    place: at.place,
-    replicaId,
-  });
-}
-
-function formulasFor(
-  range: number,
-  pool: string | null
-): readonly DistanceFormula[] {
-  return [
-    {
-      ...ratingWithin(range),
-      ...(pool === null ? {} : { partition: [{ tag: RegionAttr }] }),
-    },
-  ];
-}
-
-function waitAt(
-  { ledger }: MatchmakingWorld,
-  { of, back }: WaitRef
-): Known | undefined {
-  return waitsOf(ledger, of).at(-1 - back);
 }
 
 function anyWait({ ledger }: MatchmakingWorld): fc.Arbitrary<WaitRef> {
@@ -97,7 +50,7 @@ function anyWait({ ledger }: MatchmakingWorld): fc.Arbitrary<WaitRef> {
   );
 }
 
-const wait = defineAction({
+export const wait = defineAction<MatchmakingWorld, [Begin]>({
   name: 'wait',
   weight: 5,
   sample: ({ ledger }: MatchmakingWorld) => {
@@ -118,50 +71,12 @@ const wait = defineAction({
       })
     );
   },
-  act: async (
-    world: MatchmakingWorld,
-    {
-      rating,
-      range,
-      pool,
-      groupSize,
-      ...at
-    }: At & {
-      readonly rating: number;
-      readonly range: number;
-      readonly pool: string | null;
-      readonly groupSize: number;
-    }
-  ) => {
-    const requestId = nextRequest(world);
-    const input = {
-      ownerId: at.person,
-      requestId,
-      data: {
-        ...RatingAttr(rating),
-        ...NameAttr(at.person),
-        ...(pool === null ? {} : RegionAttr(pool)),
-      },
-      formulas: formulasFor(range, pool),
-      groupSize,
-    };
-    world.ledger.asked.set(requestId, {
-      kind: 'begin',
-      person: at.person,
-      input,
-      wish: { rating, range, pool, groupSize },
-    });
-    const device = deviceOf(world, at);
-    const answer = await world.database.persist(() => device.begin(input));
-    if (answer?.outcome === 'started' && answer.participantId !== null)
-      world.matchmaking.owners.set(answer.participantId, at.person);
-    await finishAct(world);
-  },
+  act: begin,
 });
 
-const stop = defineAction({
+export const stop = defineAction<MatchmakingWorld, [TargetWait]>({
   name: 'stop',
-  enabled: ({ ledger }: MatchmakingWorld) => ledger.waits.size > 0,
+  weight: ({ ledger }: MatchmakingWorld) => (ledger.waits.size > 0 ? 1 : 0),
   sample: (world: MatchmakingWorld) =>
     gen(
       anyWait(world).chain((whose) =>
@@ -173,28 +88,15 @@ const stop = defineAction({
         })
       )
     ),
-  act: async (
-    world: MatchmakingWorld,
-    { whose, ...at }: At & { readonly whose: WaitRef }
-  ) => {
-    const participantId = waitAt(world, whose)?.wait.id ?? 'nobody-s-wait';
-    const requestId = nextRequest(world);
-    world.ledger.asked.set(requestId, {
-      kind: 'stop',
-      person: at.person,
-      waitId: participantId,
-    });
-    const device = deviceOf(world, at);
-    await world.database.persist(() =>
-      device.stop({ participantId, requestId })
-    );
-    await finishAct(world);
-  },
+  act: (world: MatchmakingWorld, spec: TargetWait) => updateWait(world, spec),
 });
 
-const changeRange = defineAction({
+export const changeRange = defineAction<
+  MatchmakingWorld,
+  [TargetWait & { readonly range: number }]
+>({
   name: 'changeRange',
-  enabled: ({ ledger }: MatchmakingWorld) => ledger.waits.size > 0,
+  weight: ({ ledger }: MatchmakingWorld) => (ledger.waits.size > 0 ? 1 : 0),
   sample: (world: MatchmakingWorld) =>
     gen(
       anyWait(world).chain((whose) =>
@@ -207,71 +109,24 @@ const changeRange = defineAction({
         })
       )
     ),
-  act: async (
+  act: (
     world: MatchmakingWorld,
-    {
-      whose,
-      range,
-      ...at
-    }: At & { readonly whose: WaitRef; readonly range: number }
-  ) => {
-    const known = waitAt(world, whose);
-    const waitId = known?.wait.id ?? 'nobody-s-wait';
-    const requestId = nextRequest(world);
-    world.ledger.asked.set(requestId, {
-      kind: 'change',
-      person: at.person,
-      waitId,
-      range,
-    });
-    const device = deviceOf(world, at);
-    await world.database.persist(() =>
-      device.change(
-        { participantId: waitId, requestId },
-        formulasFor(range, known?.wait.pool ?? null)
-      )
-    );
-    await finishAct(world);
-  },
+    spec: TargetWait & { readonly range: number }
+  ) => updateWait(world, spec),
 });
 
-async function sendAgain(
-  world: MatchmakingWorld,
-  [requestId, asked]: readonly [string, Asked],
-  index: number
-): Promise<void> {
-  const { mm } = serverAt(world, index);
-  if (asked.kind === 'begin') {
-    await mm.join(asked.input);
-    return;
-  }
-  const request = {
-    ownerId: asked.person,
-    participantId: asked.waitId,
-    requestId,
-  };
-  if (asked.kind === 'stop') {
-    await mm.leave(request);
-    return;
-  }
-  const pool = world.ledger.waits.get(asked.waitId)?.wait.pool ?? null;
-  await mm.updateFormulas(request, formulasFor(asked.range, pool));
-}
-
-const requestArrivesAgain = defineAction({
+export const requestArrivesAgain = defineAction<
+  MatchmakingWorld,
+  [number, number, string?]
+>({
   name: 'requestArrivesAgain',
   enabled: ({ ledger }: MatchmakingWorld) => ledger.answers.size > 0,
   sample: ({ ledger }: MatchmakingWorld) =>
     gen(fc.tuple(fc.nat({ max: ledger.answers.size - 1 }), server)),
-  act: async (world: MatchmakingWorld, back: number, index: number) => {
-    const answered = answeredAt(world.ledger, back);
-    if (answered === undefined) return;
-    await world.database.persist(() => sendAgain(world, answered, index));
-    await finishAct(world);
-  },
+  act: repeatRequest,
 });
 
-const setAvailable = defineAction({
+export const setAvailable = defineAction({
   name: 'setAvailable',
   sample: ({ ledger }: MatchmakingWorld) =>
     gen(
@@ -290,17 +145,17 @@ const setAvailable = defineAction({
     }: {
       readonly person: string;
       readonly available: boolean;
-      readonly server: number;
+      readonly server?: number;
     }
   ) => {
     if (!claimForThisTurn(world.ledger, person)) return;
-    const { mm } = serverAt(world, index);
+    const mm = serverAt(world, index ?? 0);
     await world.database.persist(() => mm.setAvailable(person, available));
     await finishAct(world);
   },
 });
 
-const setRestriction = defineAction({
+export const setRestriction = defineAction({
   name: 'setRestriction',
   sample: ({ ledger }: MatchmakingWorld) =>
     gen(
@@ -321,47 +176,44 @@ const setRestriction = defineAction({
     if (one === undefined || other === undefined || one === other) return;
     if (!claimForThisTurn(world.ledger, pairOf(one, other))) return;
     await world.database.persist(() =>
-      world.matchmaking.mm.setRestriction(one, other, restricted)
+      world.mm.setRestriction(one, other, restricted)
     );
     await finishAct(world);
   },
 });
 
-const connection = defineAction({
+export const connection = defineAction({
   name: 'connection',
   sample: (world: MatchmakingWorld) =>
     gen(
       fc.record({ person: anybody, place }).map((device) => ({
         ...device,
-        connected: !deviceConnected(world.matchmaking, device),
+        connected: !deviceConnected(world, device),
       }))
     ),
   act: async (
     world: MatchmakingWorld,
-    {
-      connected,
-      ...device
-    }: Omit<At, 'server'> & { readonly connected: boolean }
+    { connected, ...device }: PersonDevice & { readonly connected: boolean }
   ) => {
-    const key = `${device.person} ${device.place}`;
-    const shown = JSON.stringify(deviceView(world.matchmaking, device));
-    await deviceAt(world.matchmaking, device).setConnected(connected);
+    const key = deviceAt(world, device);
+    const shown = JSON.stringify(key.view());
+    await key.setConnected(connected);
     if (connected) world.lastViews.delete(key);
     else if (!world.lastViews.has(key)) world.lastViews.set(key, shown);
     await finishAct(world);
   },
 });
 
-function likelyToPair({ ledger, matchmaking }: MatchmakingWorld): number {
-  return unmatchedGroup(ledger, matchmaking.ports.clock.now()) === null ? 1 : 8;
+function likelyToPair({ ledger, ports }: MatchmakingWorld): number {
+  return unmatchedGroup(ledger, ports.clock.now()) === null ? 1 : 8;
 }
 
-const pairUp = defineAction({
+export const pairUp = defineAction({
   name: 'pairUp',
   weight: likelyToPair,
   sample: () => gen(fc.tuple(server)),
   act: async (world: MatchmakingWorld, index: number) => {
-    await world.database.attempt(() => serverAt(world, index).mm.tick());
+    await world.database.attempt(() => serverAt(world, index).tick());
     await finishAct(world);
   },
 });
@@ -371,7 +223,7 @@ const pairUpEverywhere = defineAction({
   weight: (world: MatchmakingWorld) => likelyToPair(world) / 4,
   act: async (world: MatchmakingWorld) => {
     await Promise.all(
-      [...world.matchmaking.replicas.values()].map(({ mm }) =>
+      [...world.replicas.values()].map(({ mm }) =>
         world.database.attempt(() => mm.tick())
       )
     );
@@ -379,9 +231,18 @@ const pairUpEverywhere = defineAction({
   },
 });
 
+export const ready = defineAction({
+  name: 'ready',
+  pool: false,
+  act: async (world: MatchmakingWorld, index: number) => {
+    await serverAt(world, index).ready();
+    await finishAct(world);
+  },
+});
+
 const LAST_STATEMENT = 12;
 
-const statementFails = defineAction({
+export const statementFails = defineAction({
   name: 'statementFails',
   enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
   sample: () => gen(fc.tuple(fc.integer({ min: 1, max: LAST_STATEMENT }))),
@@ -390,7 +251,7 @@ const statementFails = defineAction({
   },
 });
 
-const answerIsLost = defineAction({
+export const answerIsLost = defineAction({
   name: 'answerIsLost',
   enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
   act: ({ database }: MatchmakingWorld) => {
@@ -399,21 +260,22 @@ const answerIsLost = defineAction({
 });
 
 const DECLARED_VALUES: Readonly<Record<string, readonly unknown[]>> = {
-  person: PEOPLE,
-  of: PEOPLE,
-  place: PLACES,
+  person: [...PEOPLE, 'dave', 'eve'],
+  of: [...PEOPLE, 'dave', 'eve'],
+  place: [...PLACES, 'computer'],
   server: [0, 1, 2],
-  rating: RATINGS,
-  range: RANGES,
-  pool: POOLS,
-  groupSize: GROUP_SIZES,
+  pool: [...POOLS, 'nearby', 'elsewhere'],
+  groupSize: [...GROUP_SIZES, 4],
 };
 
 function hasDeclaredValues(value: JsonValue): boolean {
   if (typeof value !== 'object' || value === null) return true;
-  return Object.entries(value).every(
-    ([field, given]) => DECLARED_VALUES[field]?.includes(given) ?? true
-  );
+  return Object.entries(value).every(([field, given]) => {
+    if (field === 'rating') return given === null || typeof given === 'number';
+    if (field === 'range')
+      return typeof given === 'number' && (given === -1 || given >= 0);
+    return DECLARED_VALUES[field]?.includes(given) ?? true;
+  });
 }
 
 export function isMatchmakingStep({ action, args }: ScenarioStep): boolean {
@@ -435,6 +297,8 @@ export const MATCHMAKING_ACTIONS = [
   pairUpEverywhere,
   statementFails,
   answerIsLost,
+  ready,
+  httpStatus,
 ];
 
 export const OVERLAPPING_ACTIONS = [

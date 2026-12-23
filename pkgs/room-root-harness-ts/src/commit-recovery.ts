@@ -1,6 +1,5 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_WIRE_KIND, WIRE_VERSION } from '@pkgs/room-root-shared-ts/wire';
 import type { RoomHarness } from './harness';
 
 export type QueuedRoomChange = {
@@ -19,27 +18,6 @@ export function pendingRoomChangeIds(
   return room.diagnostics.pendingIds();
 }
 
-export const holdRoomChanges = defineAction<RoomHarness, [readonly string[]]>({
-  name: 'holdRoomChanges',
-  act: (s, people) => {
-    for (const person of people) s.kit.net(person).set('hold');
-  },
-});
-
-export const deliverQueuedRoomChange = defineAction<
-  RoomHarness,
-  [QueuedRoomChange]
->({
-  name: 'deliverQueuedRoomChange',
-  act: async (s, change) => {
-    await s.kit.server.injectCommand({
-      id: change.id,
-      identity: change.person,
-      payload: change.payload,
-    });
-  },
-});
-
 class InterruptedCommit extends Error {}
 
 export const stopAsRoomChangeCounts = defineAction<
@@ -47,6 +25,7 @@ export const stopAsRoomChangeCounts = defineAction<
   [QueuedRoomChange]
 >({
   name: 'stopAsRoomChangeCounts',
+  pool: false,
   act: async (s, change) => {
     const storage = s.kit.storage;
     const original = storage.commitCommand;
@@ -66,34 +45,5 @@ export const stopAsRoomChangeCounts = defineAction<
       storage.commitCommand = original;
     }
     await s.kit.serverCrash();
-  },
-});
-
-export const hearRoomChangeCounted = defineAction<
-  RoomHarness,
-  [QueuedRoomChange]
->({
-  name: 'hearRoomChangeCounted',
-  act: async (s, change) => {
-    const outcome = await s.kit.storage.getDedupOutcome(s.kit.topic, change.id);
-    if (outcome?.kind !== 'committed')
-      throw new Error('Change has not counted');
-    const device = s.kit.clients.get(change.person);
-    if (device === undefined) throw new Error('Missing maker');
-    const entries = await s.kit.storage.loadEventsAfter(s.kit.topic, 0);
-    device.injectFromServer({
-      v: WIRE_VERSION,
-      kind: ROOM_WIRE_KIND.welcome,
-      fromSeq: 0,
-      entries,
-      lastSeq: entries.at(-1)?.seq ?? 0,
-    });
-    device.injectFromServer({
-      v: WIRE_VERSION,
-      kind: ROOM_WIRE_KIND.committed,
-      commandId: change.id,
-      entries: outcome.entries,
-    });
-    await device.room()?.persistence.flush();
   },
 });

@@ -41,14 +41,19 @@ import {
   runSafetyReconcile,
   selectSafetyFixture,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { tick } from '@pkgs/matchmaking-root-harness-ts/actions';
-import { waitForMatch } from '@pkgs/matchmaking-root-harness-ts/lobby';
+import {
+  pairUp,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
   participantIds,
   statusOf,
 } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 import { independent, notes, room } from './model-examples';
 import { checkpoints, openTools, permitted } from './model-tools';
 
@@ -147,10 +152,10 @@ function investigation(w: AppWorld): Transition[] {
 async function pairing(w: AppWorld): Promise<Transition[]> {
   const r = await independent(
     w,
-    matchmaking.run({ seed: w.ctx.testId, args: { replicas: 3 } })
+    MATCHMAKING_TARGET.open(matchmakingSetup(w.ctx.testId))
   );
-  const wait = (person: string) =>
-    r.apply(waitForMatch, { person, rating: 1500, range: 50 });
+  const begin = (person: string) =>
+    r.apply(wait, { person, rating: 1500, range: 50 });
   const status = async (person: string) =>
     expectStatus(await r.read(statusOf, person));
   return [
@@ -165,13 +170,13 @@ async function pairing(w: AppWorld): Promise<Transition[]> {
       'Starts an allowed matchmaking wait',
       'Matchmaking: Waiting',
       async () => {
-        await wait('alice');
+        await begin('alice');
         expect((await status('alice'))?.status).toBe('waiting');
       }
     ),
     via('MatchFormed', 'Matchmaking: Complete match', async () => {
-      await wait('bob');
-      await r.apply(tick, {});
+      await begin('bob');
+      await r.apply(pairUp, 0);
       const first = await status('alice');
       if (first?.status !== 'matched')
         throw new Error('The two players never matched');

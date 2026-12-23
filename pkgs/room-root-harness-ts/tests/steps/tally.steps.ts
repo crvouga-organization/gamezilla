@@ -1,10 +1,5 @@
 import { expect } from 'bun:test';
 import {
-  holdRoomChanges,
-  pendingRoomChangeIds,
-  stopAsRoomChangeCounts,
-} from '@pkgs/room-root-harness-ts/commit-recovery';
-import {
   AddOne,
   readTally,
   TakeOne,
@@ -17,14 +12,15 @@ import {
   resumeNetwork,
   serverRestart,
 } from '@pkgs/room-root-harness-ts/room-actions';
+import { interruptedRoomChange } from '../interrupted-room-change';
 import { everyone, SECOND_MS, settleEveryone } from './room.steps';
 import type { RoomWorld } from './world';
-import { Given, room, Then, When } from './world';
+import { Given, Then, When } from './world';
 
 const STILL_FOR_MS = 5 * SECOND_MS;
 
 async function addOne(w: RoomWorld, id: string): Promise<void> {
-  await room(w).apply(dispatch, { clientId: id, payload: AddOne({}) });
+  await w.apply(dispatch, { clientId: id, payload: AddOne({}) });
 }
 
 function tallyShownTo(id: string) {
@@ -38,27 +34,27 @@ function tallyShownTo(id: string) {
 When('{actor} adds one to the tally', addOne);
 
 When('{actor} takes one off the tally', async (w, id: string) => {
-  await room(w).apply(dispatch, { clientId: id, payload: TakeOne({}) });
+  await w.apply(dispatch, { clientId: id, payload: TakeOne({}) });
 });
 
 Given('{actor} has added one to the tally', async (w, id: string) => {
   await addOne(w, id);
-  await settleEveryone(room(w));
+  await settleEveryone(w);
 });
 
 Given(
   '{actor} has added one to the tally {int} times',
   async (w, id: string, times: number) => {
     for (let i = 0; i < times; i += 1) await addOne(w, id);
-    await settleEveryone(room(w));
-    expect(readTally(await readServer(room(w)))).toBe(times);
+    await settleEveryone(w);
+    expect(readTally(await readServer(w))).toBe(times);
   }
 );
 
 Given(
   '{actor} has added one to the tally while offline',
   async (w, id: string) => {
-    await room(w).apply(disconnect, id);
+    await w.apply(disconnect, id);
     await addOne(w, id);
   }
 );
@@ -66,24 +62,14 @@ Given(
 Given(
   '{actor} has added one while the room became unavailable',
   async (w, id: string) => {
-    const s = room(w);
-    await s.apply(holdRoomChanges, await everyone(s));
-    await addOne(w, id);
-    const commandId = (await s.read(pendingRoomChangeIds, id)).at(-1);
-    if (commandId === undefined) throw new Error('Chosen change was not kept');
-    await s.apply(stopAsRoomChangeCounts, {
-      person: id,
-      id: commandId,
-      payload: AddOne({}),
-    });
+    await interruptedRoomChange(w, id, AddOne({}));
   }
 );
 
 async function availableAgain(w: RoomWorld): Promise<void> {
-  const s = room(w);
-  await s.apply(serverRestart);
-  for (const id of await everyone(s)) await s.apply(resumeNetwork, id);
-  await settleEveryone(s);
+  await w.apply(serverRestart);
+  for (const id of await everyone(w)) await w.apply(resumeNetwork, id);
+  await settleEveryone(w);
 }
 
 When('the room is available again', availableAgain);
@@ -91,7 +77,7 @@ When('the room is available again', availableAgain);
 Then(
   '{actor} (still )sees a tally of {int}',
   async (w, id: string, n: number) => {
-    await room(w).never(tallyShownTo(id), {
+    await w.never(tallyShownTo(id), {
       forMs: STILL_FOR_MS,
       pred: (shown) => shown !== n,
     });
@@ -99,10 +85,9 @@ Then(
 );
 
 Then('everyone (still )sees a tally of {int}', async (w, n: number) => {
-  const s = room(w);
-  await settleEveryone(s);
-  expect(readTally(await readServer(s))).toBe(n);
-  for (const id of await everyone(s)) {
-    expect(readTally(await readClient(s, id))).toBe(n);
+  await settleEveryone(w);
+  expect(readTally(await readServer(w))).toBe(n);
+  for (const id of await everyone(w)) {
+    expect(readTally(await readClient(w, id))).toBe(n);
   }
 });

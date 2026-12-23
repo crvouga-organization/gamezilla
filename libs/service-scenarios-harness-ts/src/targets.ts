@@ -1,6 +1,6 @@
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
-import { MATCHMAKING_TARGET } from './matchmaking-target';
-import { ROOM_TARGET } from './room-target';
+import { MATCHMAKING_TARGET } from '@pkgs/matchmaking-root-harness-ts/system';
+import { ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
 import { SYNC_TARGET } from './sync-target';
 
 export const SERVICE_TARGETS: readonly ScenarioTarget[] = [
