@@ -770,6 +770,12 @@
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
     },
+    "seat-back-after-room-ended-live-game": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "f1f667aade37b4b9",
+      "minimumSteps": 6
+    },
     "seat-change-republished": {
       "target": "matches/groups",
       "invariant": "matched-game.old-news-changes-nothing",
