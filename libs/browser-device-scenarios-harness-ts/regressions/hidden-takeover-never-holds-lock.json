@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "hidden-takeover-never-holds-lock",
+  "summary": "browser-device/kept-values breaks browser-device.a-running-tab-uploads: As long as any tab runs, one of them uploads saved work. A tab that…",
+  "invariant": "browser-device.a-running-tab-uploads",
+  "issue": 3592,
+  "failedAt": "06845ac6d63dbf8e10aef4c4784f71bce2813cc8",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "dee1c0a99474fb87",
+    "scenario": {
+      "target": "browser-device/kept-values",
+      "fidelity": "in-process",
+      "seed": 455640898,
+      "input": {
+        "engine": "firefox",
+        "refusesStorage": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "hideTab",
+          "args": [1, 1]
+        },
+        {
+          "action": "killTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "elapse",
+          "args": [9997]
+        },
+        {
+          "action": "freezeTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "openTab",
+          "args": [2, 0]
+        },
+        {
+          "action": "leaveTab",
+          "args": [2, 1002]
+        },
+        {
+          "action": "openTab",
+          "args": [0, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

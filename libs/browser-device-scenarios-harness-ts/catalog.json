@@ -227,11 +227,11 @@
     }
   ],
   "regressions": {
-    "frozen-tab-in-line-got-the-upload-duty": {
+    "hidden-takeover-never-holds-lock": {
       "target": "browser-device/kept-values",
       "invariant": "browser-device.a-running-tab-uploads",
-      "replays": "098ae5926c6dd6df",
-      "minimumSteps": 2
+      "replays": "aba5e909ba782c2d",
+      "minimumSteps": 7
     },
     "left-page-kept-the-upload-duty": {
       "target": "browser-device/kept-values",
