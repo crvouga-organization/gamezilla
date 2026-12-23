@@ -30,6 +30,7 @@ import type { ContentMutationCtx } from './content-store';
 import { contentGame } from './content-store';
 import { contentId } from './content-types';
 import { requireAttemptRules } from './create-attempt';
+import { attemptActiveMs } from './puzzle-clock';
 import { saveAttemptPosition } from './save-attempt-position';
 
 function readPositionPair(
@@ -174,8 +175,10 @@ export const changePuzzleAttemptMutation = (
           'PUZZLE_POSITION_INVALID',
           validation.issues[0]?.message ?? 'Choose another kept position.'
         );
+      const activeMs = attemptActiveMs(attempt, ctx.env.now().getTime());
       await saveAttemptPosition(ctx, {
         attempt,
+        activeMs,
         positionId: args.positionId,
         parentId: parent.id,
         history: JSON.stringify(next),
@@ -189,6 +192,7 @@ export const changePuzzleAttemptMutation = (
             definition,
             state,
             hintsUsed: next.hintsUsed ?? 0,
+            activeMs,
           }),
       });
     },

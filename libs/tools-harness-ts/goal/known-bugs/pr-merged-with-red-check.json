@@ -1,0 +1,4 @@
+{
+  "summary": "Main required only verify:end and factory-scope, so a pull request could merge while UI Quality was red. The broken story then failed UI Quality on every later pull request.",
+  "regressionTest": "libs/tools-harness-ts/scripts/pr-checks.test.ts"
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/game-session-harness-ts#src",
+        "@libs/game-session-shared-ts#src",
+        "@libs/game-simulation-shared-ts#src",
+        "@libs/realtime-scenarios-harness-ts#src",
+        "@libs/spaces-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/message-shared-ts#src",
+        "@pkgs/room-root-harness-ts#src",
+        "@pkgs/room-root-shared-ts#src"
+      ]
+    }
+  }
+}

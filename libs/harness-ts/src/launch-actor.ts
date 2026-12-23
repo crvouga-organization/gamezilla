@@ -31,7 +31,7 @@ import { inProcessCheckpoint } from './in-process-checkpoint';
 import { inProcessMutations } from './in-process-mutations';
 import { injectWebViewSnapshotAuth } from './inject-webview-snapshot-auth';
 import type { ProductUi } from './ports';
-import { HARNESS_PRIMARY_SERVER_ID } from './server-nodes';
+import { runningServerIds } from './server-nodes';
 import { solidActorRoot } from './solid-actor-root';
 import { createHarnessWaitPump } from './wait-pump';
 import {
@@ -197,10 +197,6 @@ function inProcessExternalPagePort(
     },
   };
 }
-function activeHarnessServerIds(harness: Harness): readonly string[] {
-  const ids = harness.serverIds();
-  return ids.length > 0 ? ids : [HARNESS_PRIMARY_SERVER_ID];
-}
 
 function inProcessNetworkPort(
   harness: Harness,
@@ -208,7 +204,7 @@ function inProcessNetworkPort(
 ): ActorNetworkPort {
   return {
     cut: () => {
-      for (const serverId of activeHarnessServerIds(harness)) {
+      for (const serverId of runningServerIds(harness)) {
         harness.session.network.partition(serverId, actorId);
         harness.partition(serverId, actorId);
       }
@@ -216,14 +212,14 @@ function inProcessNetworkPort(
       return Promise.resolve();
     },
     restore: () => {
-      for (const serverId of activeHarnessServerIds(harness)) {
+      for (const serverId of runningServerIds(harness)) {
         harness.session.network.heal(serverId, actorId);
         harness.heal(serverId, actorId);
       }
       return Promise.resolve();
     },
     isOffline: () =>
-      activeHarnessServerIds(harness).every((serverId) =>
+      runningServerIds(harness).every((serverId) =>
         harness.session.network.isPartitioned(serverId, actorId)
       ),
   };

@@ -19,6 +19,7 @@ import {
 import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
 import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
 import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
+import { numberlinkDaily } from '@libs/numberlink-shared-ts/numberlink-daily';
 import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
@@ -28,6 +29,10 @@ import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { syncVirtual } from '@pkgs/sync-engine-harness-ts/scenario-boot';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { isNumberlinkAction } from '../src/numberlink-fixtures';
@@ -116,6 +121,19 @@ async function openShipped(s: ContentHarness): Promise<View> {
   });
   return view;
 }
+
+const reachShippedDaily = defineAction({
+  name: 'reachShippedDaily',
+  act: (s: ContentHarness) => {
+    const shipped = new Set(
+      SHIPPED_PACKS.flatMap((pack) => pack.puzzles).map((entry) => entry.id)
+    );
+    const at = present(numberlinkDaily[0], 'season').puzzleIds.findIndex((id) =>
+      shipped.has(id)
+    );
+    s.session.scheduler.clock.set(dailyDayOf(at + 1) * UTC_DAY_MS);
+  },
+});
 
 const syncShippedPack = defineAction({
   name: 'syncShippedPack',
@@ -251,9 +269,9 @@ const solveDaily = defineAction({
   act: async (s: ContentHarness) => {
     const view = await mountContentExample(s, BOB);
     try {
-      const { id, source } = await openDaily(s, view, 'Play daily challenge');
+      const { id, source } = await openDaily(s, view, 'Play daily puzzle');
       const puzzle = present(
-        SHIPPED_PACKS[0]?.puzzles.find((entry) =>
+        SHIPPED_PACKS.flatMap((pack) => pack.puzzles).find((entry) =>
           source.startsWith('bundled:numberlink:' + entry.id + ':')
         ),
         'daily puzzle'
@@ -379,6 +397,7 @@ const retryDaily = defineAction({
 const catalogSystem = defineSystem<ContentHarness>({
   name: 'numberlink-catalog',
   actions: [
+    reachShippedDaily,
     syncShippedPack,
     playShippedPuzzle,
     contentDeviceOffline,
@@ -441,6 +460,7 @@ test('Numberlink daily paths can be reviewed by keyboard from a solved attempt a
   await using run = await catalogSystem.run({
     seed: 'numberlink-daily-review',
   });
+  await run.apply(reachShippedDaily);
   await run.apply(syncShippedPack);
   await run.apply(contentDeviceOffline, BOB);
   await run.apply(solveDaily);

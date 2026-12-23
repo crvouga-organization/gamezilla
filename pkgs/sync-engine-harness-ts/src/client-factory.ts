@@ -29,7 +29,10 @@ import {
 import { decorateHarnessClient } from './decorate-harness-client';
 import type { DurableCrashPointController } from './durable-crash-points';
 import type { EdgeFaultController } from './edge-faults';
-import type { HarnessPushChannels } from './harness-domain-pack';
+import type {
+  HarnessPushChannels,
+  HarnessSessionQuery,
+} from './harness-domain-pack';
 import type { HarnessHttpClient } from './http-bridge';
 import { createSerialSqlClient } from './serial-sql';
 import type { HarnessServer } from './server';
@@ -53,6 +56,7 @@ export type BuildHarnessClientArgs = {
   readonly tableRegistry: LocalDomainSchema;
   readonly mutationRegistry: MutationRegistry;
   readonly queryRegistry: QueryRegistry;
+  readonly alsoOpen?: readonly HarnessSessionQuery[];
   readonly sessionQuery: {
     readonly name: string;
     readonly params: Readonly<Record<string, unknown>>;
@@ -68,6 +72,7 @@ export type BuildHarnessClientArgs = {
   ) => readonly Topic[];
   readonly rowImageFanout?: boolean;
   readonly bufferOutboundLive?: boolean;
+  readonly atAppPace?: boolean;
   readonly authControl?: HarnessAuthControl;
   readonly schemaEpoch?: number;
   readonly faults?: EdgeFaultController;
@@ -114,6 +119,15 @@ function mutationEnvFromArgs(args: BuildHarnessClientArgs): () => MutationEnv {
   });
 }
 
+function topicParts(args: BuildHarnessClientArgs) {
+  return {
+    ...(args.topicMap !== undefined ? { topicMap: args.topicMap } : {}),
+    ...(args.defaultEntryChannel !== undefined
+      ? { defaultEntryChannel: args.defaultEntryChannel }
+      : {}),
+  };
+}
+
 async function connectEngine(
   args: BuildHarnessClientArgs,
   db: SqlClient,
@@ -137,15 +151,14 @@ async function connectEngine(
     createId: args.createId,
     createPubSub: args.createPubSub,
     sessionQuery: args.sessionQuery,
+    ...(args.alsoOpen === undefined ? {} : { alsoOpen: args.alsoOpen }),
     rowImageFanout: args.rowImageFanout !== false,
     bufferOutboundLive: args.bufferOutboundLive === true,
+    atAppPace: args.atAppPace === true,
     ...(args.createPushChannels !== undefined
       ? { createPushChannels: args.createPushChannels }
       : {}),
-    ...(args.topicMap !== undefined ? { topicMap: args.topicMap } : {}),
-    ...(args.defaultEntryChannel !== undefined
-      ? { defaultEntryChannel: args.defaultEntryChannel }
-      : {}),
+    ...topicParts(args),
     ...(args.authControl !== undefined
       ? { authControl: args.authControl }
       : {}),

@@ -1,5 +1,7 @@
+import type { DailyResultRow } from '@libs/game-puzzle-daily-shared-ts/daily-results';
 import type { AttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
+import { utcDayOf } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import {
   createTurnGames,
   type GameRules,
@@ -11,11 +13,13 @@ import { ContentLibraryScreen } from './content-library-screen';
 import { playedPuzzles } from './content-story-attempts.example';
 import { COUNTING } from './content-story-counting.example';
 import { shippedEdition } from './content-story-editions.example';
+import { STORY_ME, STORY_NOW } from './content-story-engine.example';
 import { NOTHING_PLAYED, StoryPuzzleGame } from './content-story-game.example';
 import { StorySpace, spaceTables } from './content-story-space.example';
 
 type ChallengeStoryProps = {
   readonly play: AttemptLibrary;
+  readonly results?: readonly DailyResultRow[] | undefined;
   readonly rules?: (() => Promise<void>) | undefined;
   readonly onOpen: (subject: unknown) => void;
 };
@@ -40,7 +44,10 @@ function ChallengeStory(props: ChallengeStoryProps) {
     <StoryPuzzleGame
       play={props.play}
       open={props.onOpen}
-      tables={spaceTables('host')}
+      tables={{
+        ...spaceTables('host'),
+        puzzle_content_daily_results: () => props.results ?? [],
+      }}
     >
       {() => (
         <Show when={props.rules} keyed fallback={<ContentLibraryScreen />}>
@@ -66,7 +73,12 @@ const meta = {
   title: 'Screens/Space/Puzzle packs/Home challenges',
   component: ContentLibraryScreen,
   render: (args) => (
-    <ChallengeStory play={args.play} rules={args.rules} onOpen={args.onOpen} />
+    <ChallengeStory
+      play={args.play}
+      results={args.results}
+      rules={args.rules}
+      onOpen={args.onOpen}
+    />
   ),
   parameters: {
     appRouter: true,
@@ -90,9 +102,29 @@ export const DailyNotStarted: Story = {
   },
 };
 
+const minutesAgo = (minutes: number) =>
+  new Date(STORY_NOW - minutes * 60_000).toISOString();
+
+const SOLVED_TODAY: DailyResultRow = {
+  id: 'story-result',
+  owner_id: STORY_ME,
+  game_id: COUNTING,
+  day: utcDayOf(STORY_NOW),
+  puzzle_id: 'first-counts-5',
+  outcome: 'solved',
+  moves: 3,
+  duration_ms: 41_000,
+  hints: 0,
+  stars: 3,
+  started_at: minutesAgo(9),
+  finished_at: minutesAgo(8),
+  solved_at: minutesAgo(8),
+};
+
 /** Today's puzzle is solved, and an older one with a star to win is suggested. */
 export const DailySolvedWithPractice: Story = {
   args: {
+    results: [SOLVED_TODAY],
     play: playedPuzzles([
       { source: FIVE, pack: PACK, counts: [0, 2, 4, 5], stars: 3 },
       {
@@ -105,8 +137,12 @@ export const DailySolvedWithPractice: Story = {
     ]),
   },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     await expect(
-      await within(canvasElement).findByTestId('content-practice-play')
+      await canvas.findByTestId('content-practice-play')
+    ).toBeEnabled();
+    await expect(
+      await canvas.findByTestId('content-daily-share')
     ).toBeEnabled();
   },
 };
@@ -121,7 +157,7 @@ export const DailyUnavailable: Story = {
   args: { rules: () => Promise.reject(new Error('offline')) },
   play: async ({ canvasElement }) => {
     await expect(
-      await within(canvasElement).findByText(/^Daily challenge unavailable/)
+      await within(canvasElement).findByText(/^Daily puzzle unavailable/)
     ).toBeVisible();
   },
 };

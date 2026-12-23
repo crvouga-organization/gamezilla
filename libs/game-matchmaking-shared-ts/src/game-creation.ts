@@ -11,6 +11,7 @@ import {
 import type { RegisteredSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import type { MultiplayerGame } from './game-state';
 import { matchChoiceOf, matchPresetPosition } from './match-choice';
+import { withTurnDue } from './match-turn-limit';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { dealMultiplayerHands } from './multiplayer-hands';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -35,6 +36,7 @@ export type NewMultiplayerGame = {
   readonly preloadedRatings?: ReadonlyMap<string, string>;
   readonly createId?: () => string;
   readonly initialPosition?: string;
+  readonly stakes?: string | null;
 };
 
 export async function readShownRatings(
@@ -139,7 +141,8 @@ function buildInitialMultiplayerGame(
     matchPresetPosition(rules, input.timeControl) ??
     startingPosition(input, gameRules, simulation);
   requireRecognizedPosition(position, gameRules, simulation);
-  return {
+  const limit = rules.capability(gameRules.id, 'matchmaking')?.turnLimit;
+  const game: MultiplayerGame = {
     id: input.id,
     white_id: input.whiteId,
     black_id: input.blackId,
@@ -165,7 +168,9 @@ function buildInitialMultiplayerGame(
     red_rating_diff: null,
     blue_rating_diff: null,
     setup_ready: initialSetupReady(rules, input.timeControl),
+    stakes: input.stakes ?? null,
   };
+  return limit === undefined ? game : withTurnDue(game, limit, input.nowMs);
 }
 
 function requirePlayers(input: NewMultiplayerGame, rules: TurnGames): void {
@@ -200,12 +205,14 @@ async function insertGame(
   await tx.run(sql`INSERT INTO chess_multiplayer_games
     (id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, time_control,
       white_ms, black_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by, rematch_of, white_rating,
-      black_rating, white_rating_diff, black_rating_diff, red_id, blue_id, red_ms, blue_ms, red_rating, blue_rating, red_rating_diff, blue_rating_diff, draw_votes, rematch_votes, setup_ready, created_at, updated_at, deleted_at)
+      black_rating, white_rating_diff, black_rating_diff, red_id, blue_id, red_ms, blue_ms, red_rating, blue_rating, red_rating_diff, blue_rating_diff, draw_votes, rematch_votes, setup_ready,
+      turn_due_ms, turn_due_revision, stakes, created_at, updated_at, deleted_at)
     VALUES (${game.id}, ${game.id}, ${game.white_id}, ${game.black_id}, ${game.fen}, ${game.pgn},
       ${game.revision}, ${game.turn}, ${game.outcome}, ${game.reason}, ${game.time_control},
       ${game.white_ms}, ${game.black_ms}, ${game.clock_at_ms}, ${game.paused_at_ms}, ${game.draw_offer_by},
       ${game.rematch_offer_by}, ${game.rematch_of}, ${game.white_rating}, ${game.black_rating},
-      ${null}, ${null}, ${game.red_id}, ${game.blue_id}, ${game.red_ms}, ${game.blue_ms}, ${game.red_rating}, ${game.blue_rating}, ${null}, ${null}, ${null}, ${null}, ${game.setup_ready}, ${iso}, ${iso}, ${null})`);
+      ${null}, ${null}, ${game.red_id}, ${game.blue_id}, ${game.red_ms}, ${game.blue_ms}, ${game.red_rating}, ${game.blue_rating}, ${null}, ${null}, ${null}, ${null}, ${game.setup_ready},
+      ${game.turn_due_ms ?? null}, ${game.turn_due_revision ?? null}, ${game.stakes ?? null}, ${iso}, ${iso}, ${null})`);
 }
 
 export async function createMultiplayerGame(

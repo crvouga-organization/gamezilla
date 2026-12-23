@@ -31,7 +31,7 @@ import {
   STORY_NOW,
   type StoryTables,
 } from './content-story-engine.example';
-import { StoryDevice } from './content-story-game.example';
+import { StoryDevice, StoryToday } from './content-story-game.example';
 import { StorySpace, spaceTables } from './content-story-space.example';
 import type { GamePuzzlesClient, PuzzleBoardProps } from './puzzle-client';
 import { PuzzleFeedContext } from './puzzle-feed-context';
@@ -108,6 +108,16 @@ const puzzles: PuzzlesCapability = {
     to: action.slice(2, 4),
   }),
   isCell: (cell) => /^[a-h][1-8]$/.test(cell),
+  daily: [
+    {
+      firstNumber: 1,
+      puzzleIds: [
+        `${NAMESPACE}trap`,
+        `${NAMESPACE}last-move`,
+        `${NAMESPACE}net`,
+      ],
+    },
+  ],
   source: {
     key: 'story-puzzles',
     name: 'story puzzles',
@@ -368,25 +378,27 @@ export function StoryPuzzleTraining(props: {
     kv: props.kv?.(),
   }));
   return (
-    <StoryDevice tables={options.tables} kv={options.kv}>
-      <TurnGamesProvider rules={GAMES} presentations={[PRESENTATION]}>
-        <PuzzleGameProvider gameId={GAME} client={options.client}>
-          <PuzzleFeedContext.Provider
-            value={{
-              config: () => DEFAULT_PUZZLE_FEED_CONFIG,
-              setConfig: () => undefined,
-              poolReady: () => true,
-              configReady: () => true,
-            }}
-          >
-            <StorySpace state={props.state}>
-              <GameScreenProvider game={GAME}>
-                {props.children()}
-              </GameScreenProvider>
-            </StorySpace>
-          </PuzzleFeedContext.Provider>
-        </PuzzleGameProvider>
-      </TurnGamesProvider>
-    </StoryDevice>
+    <StoryToday>
+      <StoryDevice tables={options.tables} kv={options.kv}>
+        <TurnGamesProvider rules={GAMES} presentations={[PRESENTATION]}>
+          <PuzzleGameProvider gameId={GAME} client={options.client}>
+            <PuzzleFeedContext.Provider
+              value={{
+                config: () => DEFAULT_PUZZLE_FEED_CONFIG,
+                setConfig: () => undefined,
+                poolReady: () => true,
+                configReady: () => true,
+              }}
+            >
+              <StorySpace state={props.state}>
+                <GameScreenProvider game={GAME}>
+                  {props.children()}
+                </GameScreenProvider>
+              </StorySpace>
+            </PuzzleFeedContext.Provider>
+          </PuzzleGameProvider>
+        </TurnGamesProvider>
+      </StoryDevice>
+    </StoryToday>
   );
 }

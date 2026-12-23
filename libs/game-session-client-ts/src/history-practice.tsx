@@ -418,6 +418,7 @@ export function HistoryPractice(props: {
   );
 }
 
+/** Practices the saved moves that are due again from past games. */
 export function PracticeButton(props: { scope: () => Scope | undefined }) {
   const [session, open] = createSignal<Scope>();
   return (

@@ -178,6 +178,39 @@ async function readPostgresIndexes(
   return indexes;
 }
 
+export function readDeclaredPostgresIndexes(
+  client: CatalogReader,
+  declared: ReadonlyDeclaredSchema
+): Promise<readonly IntrospectedIndex[]> {
+  return readPostgresIndexes(
+    client,
+    client.dbScope.schema,
+    new Set(Object.keys(declared.tables))
+  );
+}
+
+export async function isAbandonedPostgresIndex(
+  client: CatalogReader,
+  name: string
+): Promise<boolean> {
+  const rows = await client.query<{ indexname: string }>(sql`
+    SELECT ic.relname AS indexname
+    FROM pg_index i
+    JOIN pg_class ic ON ic.oid = i.indexrelid
+    JOIN pg_namespace n ON n.oid = ic.relnamespace
+    WHERE n.nspname = ${client.dbScope.schema}
+      AND ic.relname = ${name}
+      AND NOT i.indisvalid
+      AND NOT EXISTS (
+        SELECT 1
+        FROM pg_stat_progress_create_index p
+        WHERE p.index_relid = i.indexrelid
+          AND p.datname = current_database()
+      )
+  `);
+  return rows.length > 0;
+}
+
 export async function readPostgresCatalogForTables(
   client: CatalogReader,
   tableNames: readonly string[]

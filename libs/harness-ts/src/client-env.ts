@@ -49,6 +49,7 @@ import { clearProductHarnessClientDurable } from './client-durable';
 import { harnessClientServerFetch } from './client-server-fetch';
 import { harnessClientSql } from './client-sql';
 import type { HarnessComposition, HarnessRoomNode } from './composition';
+import type { HarnessDeviceDataDelays } from './device-data-delay';
 import { harnessFramePort } from './harness-frame-port';
 import type { HarnessIdps } from './idp';
 import { harnessBrowserFetch } from './idp';
@@ -56,10 +57,7 @@ import type { HarnessLoadBalancer } from './load-balancer';
 import type { HarnessNet } from './net';
 import { partitionAwarePubSub } from './partition-aware-pubsub';
 import { partitionAwareRoomTransport } from './partition-aware-room-transport';
-import {
-  HARNESS_PRIMARY_SERVER_ID,
-  HARNESS_ROOM_HOST_ID,
-} from './server-nodes';
+import { HARNESS_ROOM_HOST_ID, runningServerIds } from './server-nodes';
 import { fixtureSignupName } from './signup-fixture';
 import type { HarnessSql } from './sql-types';
 import type { HarnessSyntheticUserDevices } from './synthetic-user-devices';
@@ -82,6 +80,7 @@ export type HarnessClientEnvDeps = {
   readonly accountReadyDelays: HarnessAccountReadyDelays;
   readonly syntheticUserDevices: HarnessSyntheticUserDevices;
   readonly unusableDeviceData: ReadonlySet<string>;
+  readonly deviceDataDelays: HarnessDeviceDataDelays;
 };
 
 function hasWebLocalStorage(): boolean {
@@ -120,18 +119,11 @@ function clientServerFetch(deps: HarnessClientEnvDeps, id: string) {
   });
 }
 
-function activeServerIds(
-  deps: Pick<HarnessClientEnvDeps, 'serverIds'>
-): readonly string[] {
-  const ids = deps.serverIds?.() ?? [];
-  return ids.length > 0 ? ids : [HARNESS_PRIMARY_SERVER_ID];
-}
-
 function hasReachableServer(
   deps: Pick<HarnessClientEnvDeps, 'net' | 'serverIds'>,
   from: string
 ): boolean {
-  return activeServerIds(deps).some((serverId) =>
+  return runningServerIds(deps).some((serverId) =>
     deps.net.isReachable(from, serverId)
   );
 }
@@ -141,7 +133,7 @@ function isDeviceOnline(
   id: string
 ): boolean {
   if (deps.net.isCrashed(id)) return false;
-  return activeServerIds(deps).some(
+  return runningServerIds(deps).some(
     (serverId) => !deps.net.isPartitioned(id, serverId)
   );
 }
@@ -184,6 +176,7 @@ function clientSqlOpener(
     clock: deps.session.ports.clock,
     seed: deps.seed,
     storage,
+    throughWorker: (database) => deps.deviceDataDelays.clientOf(id, database),
     unusable: () => deps.unusableDeviceData.has(id),
   });
 }

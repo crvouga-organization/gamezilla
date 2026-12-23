@@ -98,6 +98,7 @@ export function inputFor(
     subscribeUnlockLabel: account ? null : UNLOCK_LABEL,
     hasCustomer,
     row: ROW_KINDS[kind],
+    trialEligible: account && ROW_KINDS[kind] === null,
     nowMs: NOW,
     graceMs: 0,
     confirmedAtMs: null,

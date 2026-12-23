@@ -1,0 +1,49 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "what-a-deleted-person-had-typed-stayed-in-finished-work",
+  "summary": "Somebody asked for work that only the server does and deleted the account later. What the person had typed stayed in the record of the finished work.",
+  "invariant": "commands.deleted-person-leaves-nothing",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bf9213d670c37a8d",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "leaver": "ada"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "performNotificationAction",
+          "args": [
+            "ada",
+            {
+              "actionId": "accept",
+              "notificationId": {
+                "#known notification_id": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -158,3 +158,64 @@ test('a tied owner past row 25 keeps their shared place only in the relevant gam
   });
   expect(boardOf(matches, 'z-owner').outsideLeaders).toBeUndefined();
 });
+
+const TABLE = { red_id: 'cat', blue_id: 'dan' };
+
+function sharedBy(winners: string) {
+  return game('me', 'ann', 'draw', { ...TABLE, winners });
+}
+
+test('everybody who shares a victory counts a win and nobody else at the table does', () => {
+  const shared = sharedBy('white,red');
+  expect(
+    ['me', 'ann', 'cat', 'dan', 'visitor'].map((viewer) =>
+      matchResultFor(shared, viewer)
+    )
+  ).toEqual(['won', 'lost', 'won', 'lost', 'lost']);
+  expect(boardOf([shared, sharedBy('black,red,blue')]).entries).toEqual([
+    { person: 'cat', wins: 2, games: 2, rank: 1 },
+    { person: 'ann', wins: 1, games: 2, rank: 2 },
+    { person: 'dan', wins: 1, games: 2, rank: 2 },
+    { person: 'me', wins: 1, games: 2, rank: 2 },
+  ]);
+});
+
+const SEATED = [
+  { person: 'me', side: 'white' },
+  { person: 'ann', side: 'black' },
+  { person: 'cat', side: 'red' },
+  { person: 'dan', side: 'blue' },
+];
+
+type Seated = (typeof SEATED)[number];
+
+function endedBy(winners: readonly Seated[]) {
+  const sides = winners.map(({ side }) => side).join(',');
+  if (winners.length === 1) return game('me', 'ann', sides, TABLE);
+  return winners.length === SEATED.length
+    ? game('me', 'ann', 'draw', TABLE)
+    : sharedBy(sides);
+}
+
+function victoriesOf(seat: Seated, endings: readonly Seated[][]): number {
+  return endings.filter(
+    (winners) => winners.length < SEATED.length && winners.includes(seat)
+  ).length;
+}
+
+test('the wins on a board are the times a person was named without the whole table', async () => {
+  await assertProperty(
+    'shared victories on a board',
+    fc.property(
+      fc.array(fc.subarray(SEATED, { minLength: 1 }), { maxLength: 30 }),
+      (endings) => {
+        const { entries } = boardOf(endings.map(endedBy));
+        const wins = new Map(
+          entries.map((entry) => [entry.person, entry.wins])
+        );
+        for (const seat of SEATED)
+          expect(wins.get(seat.person) ?? 0).toBe(victoriesOf(seat, endings));
+      }
+    )
+  );
+});

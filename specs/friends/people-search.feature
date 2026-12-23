@@ -2,9 +2,9 @@
 Feature: People search
   When a person wants to find someone, they want people search to be forgiving
   and find them by any public identifiable information — partial or closely
-  spelled usernames, user IDs, or visible profile details like location and
-  play style — in any letter case, and to always give an answer, so they never
-  wait forever on "Searching…".
+  spelled usernames, a person's ID, or visible profile details like location
+  and play style — in any letter case, and to always give an answer, so they
+  never wait forever on "Searching…".
 
   Rule: People search finds other people forgivingly by username or public profile information regardless of letter case
 

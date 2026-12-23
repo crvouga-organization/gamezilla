@@ -1,0 +1,54 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "back-to-spaces-leads-to-the-page-before",
+  "summary": "The button \"Back to Spaces\" on the page of a stopped space went one step back in the history, so whoever came from another page was sent to that page, often to another stopped space, and not to Spaces.",
+  "invariant": "spaces.way-back-leads-to-spaces",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "357876148f451881",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "game": 0,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["alice"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

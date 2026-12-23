@@ -3,6 +3,8 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   createTurnGames,
   type GameRules,
+  type GameWinner,
+  type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 
 const sides = ['white', 'black', 'red', 'blue'] as const;
@@ -29,21 +31,35 @@ export const MULTISEAT_RULES: GameRules = {
   },
 };
 
-export const MULTISEAT_GAMES = createTurnGames([
-  {
-    rules: MULTISEAT_RULES,
-    capabilities: {
-      matchmaking: {
-        clockChoices: true,
-        namespace: 'four-seat-reference/',
-        notice: { side: String, ending: String, timeoutDraw: String },
-      },
-      history: {
-        record: (_position, _history, metadata) => JSON.stringify(metadata),
+function multiseatGames(rules: GameRules): TurnGames {
+  return createTurnGames([
+    {
+      rules,
+      capabilities: {
+        matchmaking: {
+          clockChoices: true,
+          namespace: 'four-seat-reference/',
+          notice: { side: String, ending: String, timeoutDraw: String },
+        },
+        history: {
+          record: (_position, _history, metadata) => JSON.stringify(metadata),
+        },
       },
     },
-  },
-]);
+  ]);
+}
+
+export const MULTISEAT_GAMES = multiseatGames(MULTISEAT_RULES);
+
+export function multiseatGamesWonBy(winner: GameWinner): TurnGames {
+  return multiseatGames({
+    ...MULTISEAT_RULES,
+    play: (...turn) => {
+      const step = MULTISEAT_RULES.play(...turn);
+      return step === null || step.winner === null ? step : { ...step, winner };
+    },
+  });
+}
 
 export function multiseatGame(
   patch: Partial<MultiplayerGame> = {}

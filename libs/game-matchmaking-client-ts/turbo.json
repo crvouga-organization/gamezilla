@@ -15,6 +15,7 @@
         "@libs/permissions-client-ts#src",
         "@libs/permissions-shared-ts#src",
         "@libs/profile-client-ts#src",
+        "@libs/profile-shared-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/spaces-device-shared-ts#src",
         "@libs/sub-client-ts#src",

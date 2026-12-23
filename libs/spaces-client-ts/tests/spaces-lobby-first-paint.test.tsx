@@ -7,6 +7,7 @@ import {
 import { LOBBY_SPACES } from '@libs/spaces-client-ts/spaces-story.example';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { observeSolidDiagnostics } from '@pkgs/bun-test-solid-client-ts/diagnostics';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -113,6 +114,35 @@ test('lobby account prompt stays inside the active panel below empty and listed 
   ).toBe(true);
 });
 
+test('lobby account prompt follows the screen while the hosted count and the space list stay the same', () => {
+  const finish = observeSolidDiagnostics();
+  const [canUseFriends, setCanUseFriends] = createSignal(false);
+  mount(0, [], () =>
+    canUseFriends() ? (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    ) : (
+      <LobbyAccountActionView
+        canUseFriends={false}
+        needsName={false}
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  screen.getByTestId('lobby-sign-in');
+
+  setCanUseFriends(true);
+  flush();
+  expect(screen.queryByTestId('lobby-sign-in')).toBeNull();
+  screen.getByTestId('lobby-complete-profile');
+  finish();
+});
+
 test('lobby account prompt mounts fresh when hosted count or space list changes instead of shifting in place', async () => {
   await preloadSpacesList();
   const space = present(LOBBY_SPACES[0], 'a space to list');
@@ -167,4 +197,26 @@ test('lobby account prompt mounts fresh when hosted count or space list changes 
   expect(listedMenu).not.toBeNull();
   expect(listedMenu).not.toBe(countedMenu);
   expect(countedMenu?.isConnected).toBe(false);
+});
+
+// regression: lobby-prompt-read-untracked
+test('the account prompt follows what the lobby is given', async () => {
+  await preloadSpacesList();
+  const settled = observeSolidDiagnostics();
+  const [named, setNamed] = createSignal(false);
+  mount(0, [], () =>
+    named() ? undefined : (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  expect(screen.getByTestId('lobby-complete-profile')).not.toBeNull();
+  setNamed(true);
+  flush();
+  expect(screen.queryByTestId('lobby-complete-profile')).toBeNull();
+  settled();
 });

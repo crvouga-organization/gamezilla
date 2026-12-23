@@ -1,0 +1,4 @@
+{
+  "summary": "Match clocks compared the server's times with the device's own clock, so on a phone set half a minute slow your clock stood still for half a minute and you lost with time still showing.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/match-clock-device-time.test.tsx"
+}

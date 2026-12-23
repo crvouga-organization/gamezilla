@@ -1,9 +1,10 @@
-// @io-wall-ok process
+// @io-wall-ok process random
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
   isDbChanged,
+  isRpcRequest,
   isRpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-message-guards';
 import type {
@@ -21,7 +22,9 @@ import {
   createRpcIdFactory,
   HEARTBEAT_INTERVAL_MS,
   isRpcTimeoutError,
+  leaderLostError,
   settleRpcResponse,
+  unwrapRpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
@@ -47,50 +50,49 @@ export type WebSqlTransport = {
   leaveOnUnload: () => void;
   request: <O extends RpcOp>(
     op: O,
-    payload: RpcRequest<O>['payload'],
-    opts?: { timeoutMs?: number }
+    payload: RpcRequest<O>['payload']
   ) => Promise<unknown>;
   onChanged: (listener: (notify: DbChangedNotify) => void) => () => void;
   isOwner: () => boolean;
-  getOwnerRuntime: () => OwnerRuntime | null;
 };
 
-const nextTransportOriginId = createRpcIdFactory('origin');
+const VALID_GENERATION = 'transport generation must be valid';
+const UNANSWERED_BEATS = 2;
+
+type SharedWorkerTransportArgs = {
+  readonly dbName: string;
+  readonly logger: Logger;
+  readonly timers: Timers;
+  readonly workerUrl: string;
+  readonly createOwnerRuntimeFn: TransportOwnerRuntimeFactory;
+  readonly protocolVersion?: number;
+  readonly locks?: LivenessLocks;
+  readonly onLost?: (error: unknown) => void;
+};
 
 class SharedWorkerTransport implements WebSqlTransport {
   private generation = 0;
   private pageReleased = false;
-  private readonly originId = nextTransportOriginId();
-  private readonly dbName: string;
-  private readonly logger: Logger;
-  private readonly timers: Timers;
-  private readonly workerUrl: string;
+  private readonly originId = crypto.randomUUID();
   private readonly protocolVersion: number;
-  private readonly createOwnerRuntimeFn: TransportOwnerRuntimeFactory;
+  private readonly locks: LivenessLocks | undefined;
   private readonly nextId = createRpcIdFactory('sw');
   private readonly pending = new Map<string, PendingRpc>();
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
+  private joining: Promise<ConnectResult> | null = null;
   private worker: SharedWorker | null = null;
   private port: MessagePort | null = null;
-  private role: 'owner' | 'proxy' | null = null;
   private ownerRuntime: OwnerRuntime | null = null;
-  private unsubOwnerChanged: (() => void) | null = null;
-  private heartbeatTimer: unknown | null = null;
-  private connected = false;
-  private readonly locks: LivenessLocks | undefined;
+  private readonly closing = new Set<OwnerRuntime>();
+  private heartbeatTimer: unknown = null;
+  private unansweredBeats = 0;
+  private ownWork = 0;
+  private successor = 0;
   private liveness: HeldLock | null = null;
 
-  constructor(args: {
-    readonly dbName: string;
-    readonly logger: Logger;
-    readonly timers: Timers;
-    readonly workerUrl: string;
-    readonly createOwnerRuntimeFn: TransportOwnerRuntimeFactory;
-    readonly protocolVersion?: number;
-    readonly locks?: LivenessLocks;
-  }) {
+  constructor(private readonly args: SharedWorkerTransportArgs) {
     assert.nonEmptyString(
       args.dbName,
       'shared worker dbName must be non-empty'
@@ -100,11 +102,6 @@ class SharedWorkerTransport implements WebSqlTransport {
       'shared worker URL must be non-empty'
     );
     this.locks = args.locks ?? defaultLocks();
-    this.dbName = args.dbName;
-    this.logger = args.logger;
-    this.timers = args.timers;
-    this.workerUrl = args.workerUrl;
-    this.createOwnerRuntimeFn = args.createOwnerRuntimeFn;
     this.protocolVersion = args.protocolVersion ?? SQL_DB_HOST_PROTOCOL_VERSION;
   }
 
@@ -112,103 +109,106 @@ class SharedWorkerTransport implements WebSqlTransport {
     this.port?.postMessage(message);
   }
 
+  private tellBroker(op: 'disconnect' | 'heartbeat'): void {
+    const { dbName } = this.args;
+    this.post({ id: this.nextId(), dbName, op, payload: {} });
+  }
+
+  private mustBeCurrent(generation: number): void {
+    if (generation !== this.generation) throw new Error('SQLite page released');
+  }
+
+  private hear(notify: DbChangedNotify): void {
+    if (notify.origin === this.originId) return;
+    for (const listener of this.changeListeners) listener(notify);
+  }
+
+  private announce(notify: DbChangedNotify): void {
+    this.post(notify);
+    this.hear(notify);
+  }
+
   private async takeOwnership(): Promise<void> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     const generation = this.generation;
-    this.ownerRuntime ??= this.createOwnerRuntimeFn({
-      dbName: this.dbName,
-      timers: this.timers,
-    });
-    const runtime = this.ownerRuntime;
-    this.role = 'owner';
-    try {
-      this.unsubOwnerChanged?.();
-      this.unsubOwnerChanged = runtime.onChanged((notify) => {
-        this.post(notify);
-        if (notify.origin === this.originId) return;
-        for (const listener of this.changeListeners) listener(notify);
-      });
-      await runtime.open();
-      if (generation !== this.generation) {
-        runtime.release();
-        throw new Error('SQLite page released');
-      }
-    } catch (error: unknown) {
-      if (generation === this.generation) await this.dropOwnership();
-      throw error;
+    const { dbName, timers, createOwnerRuntimeFn } = this.args;
+    if (this.ownerRuntime === null) {
+      this.ownerRuntime = createOwnerRuntimeFn({ dbName, timers });
+      this.ownerRuntime.onChanged((notify) => this.announce(notify));
     }
+    await this.ownerRuntime.open();
+    this.mustBeCurrent(generation);
   }
 
   private async dropOwnership(): Promise<void> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
-    this.unsubOwnerChanged?.();
-    this.unsubOwnerChanged = null;
-    if (this.ownerRuntime !== null) {
-      await this.ownerRuntime.close();
-      this.ownerRuntime = null;
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
+    const runtime = this.ownerRuntime;
+    if (runtime === null) return;
+    this.ownerRuntime = null;
+    this.closing.add(runtime);
+    await runtime.close();
+  }
+
+  private async succeedOwner(): Promise<void> {
+    const { dbName, logger } = this.args;
+    try {
+      await this.takeOwnership();
+    } catch (error: unknown) {
+      logger.warn('failed to take over the database', { dbName, error });
     }
-    if (this.role === 'owner') this.role = 'proxy';
   }
 
   private async onMessage(message: BrokerToTabMessage): Promise<void> {
-    if (isDbChanged(message)) {
-      if (message.origin === this.originId) return;
-      for (const listener of this.changeListeners) listener(message);
-      return;
-    }
-    if (isRpcResponse(message)) {
-      settleRpcResponse(this.pending, message, this.timers);
-      return;
-    }
-    await this.onRpcRequest(message);
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
+    this.unansweredBeats = 0;
+    if (isDbChanged(message)) this.hear(message);
+    else if (isRpcResponse(message))
+      settleRpcResponse(this.pending, message, this.args.timers);
+    else if (isRpcRequest(message)) await this.onRpcRequest(message);
   }
 
-  private async onRpcRequest(message: BrokerToTabMessage): Promise<void> {
-    if (
-      typeof message !== 'object' ||
-      message === null ||
-      !('op' in message) ||
-      typeof message.id !== 'string'
-    ) {
+  private async onRpcRequest(request: RpcRequest): Promise<void> {
+    const { id, op, dbName } = request;
+    if (dbName !== this.args.dbName) return;
+    if (op === 'becomeOwner') await this.succeedOwner();
+    else if (op === 'releaseOwner') await this.dropOwnership();
+    else {
+      if (this.ownerRuntime !== null)
+        this.post(await this.ownerRuntime.handleRequest(request));
       return;
     }
-    const request = message;
-    if (request.dbName !== this.dbName) return;
-    if (request.op === 'becomeOwner') {
-      await this.takeOwnership();
-      this.post({ id: request.id, ok: true, result: null });
-      return;
-    }
-    if (request.op === 'releaseOwner') {
-      await this.dropOwnership();
-      this.post({ id: request.id, ok: true, result: null });
-      return;
-    }
-    if (this.role !== 'owner' || this.ownerRuntime === null) return;
-    this.post(await this.ownerRuntime.handleRequest(request));
+    this.post({ id, ok: true, result: null });
   }
 
   private rejectAllPending(error: Error): void {
     for (const [, entry] of this.pending) {
-      this.timers.clearTimeout(entry.timerId);
+      this.args.timers.clearTimeout(entry.timerId);
       entry.reject(error);
     }
     this.pending.clear();
   }
 
   private releaseLiveness(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.liveness?.release();
     this.liveness = null;
+  }
+
+  private ask<T>(
+    op: RpcOp,
+    payload: RpcRequest['payload'],
+    timeoutMs?: number
+  ): Promise<T> {
+    const { dbName, timers } = this.args;
+    const id = this.nextId();
+    return awaitRpcResponse<T>({
+      id,
+      op,
+      pending: this.pending,
+      timers,
+      ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+      send: () => this.post({ id, dbName, op, payload, origin: this.originId }),
+    });
   }
 
   private async openBrokerPort(
@@ -224,21 +224,17 @@ class SharedWorkerTransport implements WebSqlTransport {
       'broker successor must be non-negative'
     );
     this.releaseLiveness();
-    const workerName = sqlDbHostSharedWorkerName(
-      this.protocolVersion,
-      successor
-    );
+    const name = sqlDbHostSharedWorkerName(this.protocolVersion, successor);
     const liveness = await holdLivenessLock(
       this.locks,
-      sqlDbHostPageLockPrefix(workerName)
+      sqlDbHostPageLockPrefix(name)
     );
-    if (generation !== this.generation) {
-      liveness?.release();
-      throw new Error('SQLite page released');
-    }
+    if (generation !== this.generation) liveness?.release();
+    this.mustBeCurrent(generation);
     this.liveness = liveness;
-    this.worker = new SharedWorker(this.workerUrl, {
-      name: workerName,
+    this.successor = successor;
+    this.worker = new SharedWorker(this.args.workerUrl, {
+      name,
       type: 'module',
     });
     this.worker.onerror = (event) => {
@@ -249,29 +245,15 @@ class SharedWorkerTransport implements WebSqlTransport {
       if (generation === this.generation) void this.onMessage(event.data);
     };
     this.port.start();
-    const id = this.nextId();
-    return await awaitRpcResponse({
-      id,
-      op: 'connect',
-      pending: this.pending,
-      timers: this.timers,
-      timeoutMs: CONNECT_HANDSHAKE_TIMEOUT_MS,
-      send: () => {
-        this.post({
-          id,
-          dbName: this.dbName,
-          op: 'connect',
-          payload: liveness === null ? {} : { liveness: liveness.name },
-        });
-      },
-    });
+    return this.ask(
+      'connect',
+      liveness === null ? {} : { liveness: liveness.name },
+      CONNECT_HANDSHAKE_TIMEOUT_MS
+    );
   }
 
   private abandonBrokerPort(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.port?.close();
     this.port = null;
     if (this.worker !== null) this.worker.onerror = null;
@@ -291,6 +273,12 @@ class SharedWorkerTransport implements WebSqlTransport {
         result: await this.openBrokerPort(generation, successor),
       };
     } catch (error: unknown) {
+      const { dbName, logger } = this.args;
+      logger.warn('no answer from the database broker', {
+        dbName,
+        successor,
+        error,
+      });
       if (generation === this.generation) this.abandonBrokerPort();
       return { ok: false, error };
     }
@@ -318,167 +306,90 @@ class SharedWorkerTransport implements WebSqlTransport {
     throw finalOutcome.error;
   }
 
-  private stopHeartbeat(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
-    if (this.heartbeatTimer === null) return;
-    this.timers.clearInterval(this.heartbeatTimer);
-    this.heartbeatTimer = null;
+  private async beat(): Promise<void> {
+    const { generation } = this;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    this.unansweredBeats += 1;
+    const newest = await liveBrokerSuccessor(this.locks, this.protocolVersion);
+    if (generation !== this.generation) return;
+    if (this.unansweredBeats > UNANSWERED_BEATS || newest > this.successor) {
+      this.cancelConnection();
+      this.args.onLost?.(leaderLostError('Database broker gone'));
+    } else this.tellBroker('heartbeat');
   }
 
-  private sendHeartbeat(): void {
-    this.post({
-      id: this.nextId(),
-      dbName: this.dbName,
-      op: 'heartbeat',
-      payload: {},
-    });
+  private async join(): Promise<ConnectResult> {
+    const { generation } = this;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    try {
+      const result = await this.handshakeWithBroker(generation);
+      this.mustBeCurrent(generation);
+      if (result.role === 'owner') await this.takeOwnership();
+      this.heartbeatTimer = this.args.timers.setInterval(
+        () => void this.beat(),
+        HEARTBEAT_INTERVAL_MS
+      );
+      return result;
+    } catch (error: unknown) {
+      if (generation === this.generation) this.cancelConnection();
+      throw error;
+    }
   }
 
   async connect(): Promise<ConnectResult> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     if (this.pageReleased) throw new Error('SQLite page released');
-    if (this.connected && this.role !== null) return { role: this.role };
-    const generation = this.generation;
-    const result = await this.handshakeWithBroker(generation);
-    if (generation !== this.generation) throw new Error('SQLite page released');
-    this.role = result.role;
-    if (result.role === 'owner') await this.takeOwnership();
-    if (generation !== this.generation) throw new Error('SQLite page released');
-    this.connected = true;
-    this.heartbeatTimer = this.timers.setInterval(
-      () => this.sendHeartbeat(),
-      HEARTBEAT_INTERVAL_MS
-    );
-    return result;
+    this.joining ??= this.join();
+    return this.joining;
   }
 
   async disconnect(): Promise<void> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
-    if (!this.connected) {
-      this.cancelConnection();
-      return;
-    }
-    this.connected = false;
-    this.stopHeartbeat();
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
+    const { generation } = this;
     await this.dropOwnership();
-    try {
-      const id = this.nextId();
-      await awaitRpcResponse({
-        id,
-        op: 'disconnect',
-        pending: this.pending,
-        timers: this.timers,
-        timeoutMs: 5_000,
-        send: () => {
-          this.post({
-            id,
-            dbName: this.dbName,
-            op: 'disconnect',
-            payload: {},
-          });
-        },
-      });
-    } catch (error: unknown) {
-      this.logger.warn('broker did not acknowledge disconnect', {
-        dbName: this.dbName,
-        error,
-      });
-    }
-    this.port?.close();
-    this.port = null;
-    if (this.worker !== null) {
-      this.worker.onerror = null;
-    }
-    this.worker = null;
-    this.role = null;
-    this.releaseLiveness();
+    if (generation === this.generation) this.cancelConnection();
   }
 
   leaveOnUnload(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.pageReleased = true;
     this.cancelConnection();
   }
 
   private cancelConnection(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'transport generation must be valid'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.generation += 1;
-    this.connected = false;
+    this.joining = null;
+    this.args.timers.clearInterval(this.heartbeatTimer);
     this.rejectAllPending(new Error('SQLite page released'));
-    this.stopHeartbeat();
-    if (this.port === null) {
-      this.releaseLiveness();
-      return;
-    }
-    this.unsubOwnerChanged?.();
-    this.unsubOwnerChanged = null;
     this.ownerRuntime?.release();
     this.ownerRuntime = null;
-    if (this.role === 'owner') this.role = 'proxy';
-    this.post({
-      id: this.nextId(),
-      dbName: this.dbName,
-      op: 'disconnect',
-      payload: {},
-    });
-    this.releaseLiveness();
+    for (const runtime of this.closing) runtime.release();
+    this.closing.clear();
+    if (this.ownWork > 0)
+      this.post({ type: 'db-changed', dbName: this.args.dbName });
+    this.tellBroker('disconnect');
+    this.abandonBrokerPort();
   }
 
   async request<O extends RpcOp>(
     op: O,
-    payload: RpcRequest<O>['payload'],
-    opts?: { timeoutMs?: number }
+    payload: RpcRequest<O>['payload']
   ): Promise<unknown> {
     if (this.pageReleased) throw new Error('SQLite page released');
-    if (this.role === 'owner' && this.ownerRuntime !== null) {
-      const response = await this.ownerRuntime.handleRequest({
-        id: this.nextId(),
-        dbName: this.dbName,
-        op,
-        payload,
-        origin: this.originId,
-      });
-      if (!response.ok) {
-        throw Object.assign(new Error(response.error.message), {
-          name: response.error.name,
-          code: response.error.code,
-          stack: response.error.stack,
-        });
-      }
-      return response.result;
-    }
-    const id = this.nextId();
-    return awaitRpcResponse({
-      id,
+    if (this.ownerRuntime === null || this.pending.size > 0)
+      return this.ask(op, payload);
+    this.ownWork += 1;
+    const response = await this.ownerRuntime.handleRequest({
+      id: this.nextId(),
+      dbName: this.args.dbName,
       op,
-      pending: this.pending,
-      timers: this.timers,
-      ...(opts?.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
-      send: () => {
-        this.post({
-          id,
-          dbName: this.dbName,
-          op,
-          payload,
-          origin: this.originId,
-        });
-      },
+      payload,
+      origin: this.originId,
     });
+    this.ownWork -= 1;
+    assert.nonNegativeInteger(this.ownWork, 'own work must be counted');
+    return unwrapRpcResponse(response);
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {
@@ -489,23 +400,13 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   isOwner(): boolean {
-    return this.role === 'owner';
-  }
-
-  getOwnerRuntime(): OwnerRuntime | null {
-    return this.ownerRuntime;
+    return this.ownerRuntime !== null;
   }
 }
 
-export function createSharedWorkerTransport(args: {
-  readonly dbName: string;
-  readonly logger: Logger;
-  readonly timers: Timers;
-  readonly workerUrl: string;
-  readonly createOwnerRuntimeFn: TransportOwnerRuntimeFactory;
-  readonly protocolVersion?: number;
-  readonly locks?: LivenessLocks;
-}): WebSqlTransport {
+export function createSharedWorkerTransport(
+  args: SharedWorkerTransportArgs
+): WebSqlTransport {
   return new SharedWorkerTransport(args);
 }
 

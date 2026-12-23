@@ -24,6 +24,14 @@ export type InstallOpfsSahPool = (
   opts: Parameters<Sqlite3Static['installOpfsSAHPoolVfs']>[0]
 ) => Promise<OpfsSahPool>;
 
+export type OpfsPoolLocks = {
+  readonly request: <T>(
+    name: string,
+    options: LockOptions,
+    callback: LockGrantedCallback<T>
+  ) => Promise<T>;
+};
+
 function poolFromSahUtil(util: SahPoolUtil): OpfsSahPool {
   return {
     openDb: (filename) => new util.OpfsSAHPoolDb(filename),
@@ -52,8 +60,19 @@ function opfsSahPoolVfsName(dbName: string): string {
   return `sahpool-${dbName}`;
 }
 
+function opfsSahPoolLockName(dbName: string): string {
+  assertDatabaseName(dbName);
+  return `opfs-sahpool:${dbName}`;
+}
+
 function poolDbFilename(dbName: string): string {
   return `/${dbName}.sqlite3`;
+}
+
+function defaultOpfsPoolLocks(
+  realm: OpfsGlobals = globalThis
+): OpfsPoolLocks | undefined {
+  return realm.navigator?.locks;
 }
 
 export class OpfsSahPoolBackend implements SqliteWorkerBackend {
@@ -61,11 +80,33 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
 
   constructor(
     private readonly sqlite3: Sqlite3Static,
-    private readonly installPool: InstallOpfsSahPool = (opts) =>
-      sqlite3.installOpfsSAHPoolVfs(opts).then(poolFromSahUtil)
+    private readonly installPool: InstallOpfsSahPool = async (opts) => {
+      const util = await sqlite3.installOpfsSAHPoolVfs(opts);
+      await util.reserveMinimumCapacity(INITIAL_POOL_CAPACITY);
+      return poolFromSahUtil(util);
+    },
+    private readonly locks?: OpfsPoolLocks
   ) {}
 
-  private async pool(dbName: string): Promise<OpfsSahPool> {
+  private async withPoolLock<T>(
+    dbName: string,
+    run: () => Promise<T>
+  ): Promise<T> {
+    const lockName = opfsSahPoolLockName(dbName);
+    const locks = this.locks ?? defaultOpfsPoolLocks();
+    if (locks === undefined) return run();
+    return locks.request(lockName, { ifAvailable: true }, (lock) => {
+      if (lock === null) {
+        throw new DOMException(
+          `NoModificationAllowedError: OPFS pool for "${dbName}" is busy in another worker`,
+          'NoModificationAllowedError'
+        );
+      }
+      return run();
+    });
+  }
+
+  private async acquirePool(dbName: string): Promise<OpfsSahPool> {
     const existing = this.pools.get(dbName);
     if (existing !== undefined) {
       await existing.unpauseVfs();
@@ -83,47 +124,52 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
   }
 
   async open(dbName: string): Promise<SqliteWorkerOpenedDatabase> {
-    const util = await this.pool(dbName);
-    const filename = poolDbFilename(dbName);
-    const openDb = (): WasmDatabase => {
-      const handle = util.openDb(filename);
-      try {
-        handle.exec(
-          'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
-        );
-        return handle;
-      } catch (error) {
-        handle.close();
-        util.pauseVfs();
-        throw error;
-      }
-    };
-    const db = new Oo1SqlClient({
-      sqlite3: this.sqlite3,
-      db: openDb(),
-      onDisconnect: () => {
-        util.pauseVfs();
-      },
-      reopenFromBytes: async (bytes) => {
-        await util.importDb(filename, bytes);
-        return openDb();
-      },
+    return this.withPoolLock(dbName, async () => {
+      const util = await this.acquirePool(dbName);
+      const filename = poolDbFilename(dbName);
+      const openDb = (): WasmDatabase => {
+        const handle = util.openDb(filename);
+        try {
+          handle.exec(
+            'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
+          );
+          return handle;
+        } catch (error) {
+          handle.close();
+          util.pauseVfs();
+          throw error;
+        }
+      };
+      const db = new Oo1SqlClient({
+        sqlite3: this.sqlite3,
+        db: openDb(),
+        onDisconnect: () => {
+          util.pauseVfs();
+        },
+        reopenFromBytes: async (bytes) => {
+          await util.importDb(filename, bytes);
+          return openDb();
+        },
+      });
+      return { db, persistent: true, vfs: opfsSahPoolVfsName(dbName) };
     });
-    return { db, persistent: true, vfs: opfsSahPoolVfsName(dbName) };
   }
 
   async wipe(dbName: string): Promise<void> {
-    const util = await this.pool(dbName);
-    try {
-      await util.wipeFiles();
-    } finally {
-      util.pauseVfs();
-    }
+    await this.withPoolLock(dbName, async () => {
+      const util = await this.acquirePool(dbName);
+      try {
+        await util.wipeFiles();
+      } finally {
+        util.pauseVfs();
+      }
+    });
   }
 }
 
 type OpfsGlobals = {
   readonly navigator?: {
+    readonly locks?: OpfsPoolLocks;
     readonly storage?: { readonly getDirectory?: unknown };
   };
   readonly FileSystemFileHandle?: { readonly prototype: object };

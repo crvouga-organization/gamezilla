@@ -1,5 +1,6 @@
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
+import { shownText } from '@libs/harness-ts/observations';
 import { actorUsername } from '@libs/harness-ts/run-scope';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 
@@ -34,13 +35,7 @@ export const acceptShownRequest = scenarioAction({
 
 export async function requestDeletionReason(
   s: ProductHarness,
-  actor: string,
-  from: string
-) {
-  const ui = await actorUi(s, actor);
-  const toast = ui.get('toast');
-  if (await toast.isVisible()) return toast.text();
-  return ui
-    .get(Handles.notificationsFriendRequestAccept(actorUsername(s, from)))
-    .text();
+  actor: string
+): Promise<string | null> {
+  return shownText(s, actor, [Handles.friendRequestRefusal]);
 }

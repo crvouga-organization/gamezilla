@@ -5,6 +5,7 @@ import type {
 } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { Topic } from '@pkgs/pubsub-root-shared-ts/topic';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { compareCheckpoint } from '@pkgs/sync-engine-shared-ts/push-applied';
 import type {
   QueryChannelsCtx,
   QueryRegistry,
@@ -14,6 +15,7 @@ import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 import { subscribeTables } from '@pkgs/sync-engine-shared-ts/topic-map';
 import type { PushMessage, QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 import type { MergeApplierDeps } from './merge';
+import { movedPast } from './scope-progress';
 import type { SubscriptionRuntime } from './subscription-runtime';
 
 export type AttachPushOptions = {
@@ -28,6 +30,9 @@ export type AttachPushOptions = {
   readonly rowImageFanout?: boolean;
   readonly getMergeDeps?: () => MergeApplierDeps;
   readonly onBindTopicRefresh?: (refresh: () => void) => void;
+  readonly onBindTopicReread?: (
+    reread: (topics: readonly string[]) => void
+  ) => void;
   readonly onTablesChanged?: (
     listener: (tables: ReadonlySet<string>) => void
   ) => () => void;
@@ -38,6 +43,15 @@ export type AttachPushOptions = {
     ctx: QueryChannelsCtx
   ) => readonly Topic[];
   readonly canSubscribe?: (topic: Topic, ctx: QueryChannelsCtx) => boolean;
+};
+
+type LatestPush = {
+  readonly pushSeq: string;
+  readonly checkpoint: string;
+};
+
+export type OrderedPush = PushMessage & {
+  readonly holdsAllUpTo?: string | undefined;
 };
 
 export type PushSubscriptions = {
@@ -52,6 +66,7 @@ export type PushSubscriptions = {
   readonly topicUnsubs: Map<Topic, () => void>;
   readonly topicToScopes: Map<Topic, Set<string>>;
   readonly pendingTopicPushSeqs: Map<Topic, string>;
+  readonly latestPushes: Map<Topic, LatestPush>;
   readonly pendingPeerShows: Map<Topic, Array<(shown: boolean) => void>>;
   readonly scopeRowTopics: Map<string, readonly Topic[]>;
   readonly subscribeTables: ReadonlySet<string>;
@@ -77,6 +92,7 @@ export function createPushSubscriptions(
     topicUnsubs: new Map(),
     topicToScopes: new Map(),
     pendingTopicPushSeqs: new Map(),
+    latestPushes: new Map(),
     pendingPeerShows: new Map(),
     scopeRowTopics: new Map(),
     subscribeTables:
@@ -143,6 +159,25 @@ export function parsePush(data: unknown): PushMessage | null {
     ...(tables !== undefined ? { tables } : {}),
     ...(rows !== undefined ? { rows } : {}),
     ...(checkpoint !== undefined ? { checkpoint } : {}),
+  };
+}
+
+export function inTopicOrder(
+  bag: PushSubscriptions,
+  topic: Topic,
+  push: PushMessage
+): OrderedPush {
+  if (push.checkpoint === undefined) return push;
+  const latest = bag.latestPushes.get(topic);
+  const { checkpoint: own, pushSeq } = push;
+  if (latest !== undefined && compareCheckpoint(pushSeq, latest.pushSeq) <= 0)
+    return { ...push, holdsAllUpTo: own };
+  const checkpoint = movedPast(own, latest?.checkpoint ?? null);
+  bag.latestPushes.set(topic, { pushSeq, checkpoint });
+  return {
+    ...push,
+    checkpoint,
+    holdsAllUpTo: checkpoint === own ? own : latest?.checkpoint,
   };
 }
 

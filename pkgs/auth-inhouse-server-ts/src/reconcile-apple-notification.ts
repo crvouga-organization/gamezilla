@@ -4,7 +4,7 @@ import type { Reconcile } from '@pkgs/notification-adapter-shared-ts/notificatio
 import type { AppleNotification } from './apple-notifications';
 import type { CreateAuthAppDeps } from './create-auth-app-types';
 import { IdentityRepository } from './identity-repository';
-import { IdpRepository } from './idp-repository';
+import { IdpRepository, isoFromMs } from './idp-repository';
 import { syncUserProfile } from './user-profile-sync';
 
 type ApplyResult =
@@ -22,11 +22,14 @@ async function apply(
     const { clock, createId, secret } = deps;
     const identities = new IdentityRepository(tx, clock, createId);
     const users = new IdpRepository(tx, clock, createId, secret);
+    const nowMs = clock.now();
+    const happenedAt = isoFromMs(Math.min(event.happenedAtMs ?? nowMs, nowMs));
     const seen = await identities.seenEvent({
       provider: IDP_PROVIDER_APPLE,
       jti: event.jti,
       type: event.type,
       providerUserId: event.sub,
+      happenedAt,
     });
     if (seen) return { result: 'replayed' };
     const identity = await identities.find(IDP_PROVIDER_APPLE, event.sub);
@@ -42,11 +45,12 @@ async function apply(
       else
         await syncUserProfile({ users, identities, userId: identity.userId });
     } else {
-      await identities.setForwarding(
-        IDP_PROVIDER_APPLE,
-        event.sub,
-        event.type === 'email-enabled'
-      );
+      await identities.setForwarding({
+        provider: IDP_PROVIDER_APPLE,
+        providerUserId: event.sub,
+        forwarding: event.type === 'email-enabled',
+        happenedAt,
+      });
     }
     const afterCommit =
       (await deps.onUserChanged?.(identity.userId, tx)) ?? null;

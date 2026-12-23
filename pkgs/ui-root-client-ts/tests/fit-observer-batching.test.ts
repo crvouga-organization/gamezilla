@@ -183,3 +183,42 @@ test('scheduleFitSettle stays single-pass when a sibling fit remains stably unde
     harness.dispose();
   }
 });
+
+test('createFitObserver runs deferred readers after primary readers and ignores non-layout attribute updates', async () => {
+  const { view, runFrames } = manualFrames();
+  const stage = document.createElement('div');
+  const pill = document.createElement('div');
+  stage.append(pill);
+  document.body.append(stage);
+  const order: string[] = [];
+  const deferred = createFitObserver(
+    view,
+    () => {
+      order.push('composite');
+      return 1;
+    },
+    { after: true }
+  );
+  const primary = createFitObserver(view, () => {
+    order.push('room');
+    return 400;
+  });
+  deferred?.observe(stage, { mutations: false });
+  primary?.observe(stage);
+  try {
+    scheduleFitSettle(view);
+    runFrames();
+    expect(order).toEqual(['room', 'composite']);
+
+    order.length = 0;
+    pill.setAttribute('data-tight', '');
+    pill.setAttribute('tabindex', '0');
+    await Promise.resolve();
+    runFrames();
+    expect(order).toEqual([]);
+  } finally {
+    primary?.disconnect();
+    deferred?.disconnect();
+    stage.remove();
+  }
+});

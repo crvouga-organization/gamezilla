@@ -2,7 +2,7 @@ import { useTimers } from '@pkgs/clock-client-ts/solid';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { useLogger } from '@pkgs/logger-client-ts/solid';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
+import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -18,6 +18,7 @@ import {
   type SpaceRoomAdmission,
   useSpaceRoomAdmission,
 } from './space-room-admission';
+import { leaveForSpaces } from './space-routes';
 import { SpaceUnreachableScreenView } from './space-unreachable-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
@@ -170,13 +171,13 @@ function UnreachableSpace(props: {
   readonly spaceId: string;
   readonly onRetry: () => void;
 }): JSX.Element {
-  const leave = useReturn('/');
+  const router = useRouter();
   const title = useSpaceDisplayTitle(() => props.spaceId);
   return (
     <SpaceUnreachableScreenView
       title={title()}
       onRetry={props.onRetry}
-      onBackToSpaces={leave}
+      onBackToSpaces={() => leaveForSpaces(router)}
     />
   );
 }

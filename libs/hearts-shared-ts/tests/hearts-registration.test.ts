@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import { heartsGameShared as game } from '@libs/hearts-shared-ts/hearts-game';
 import { selectAndPassHeartsCards } from '@libs/hearts-shared-ts/hearts-pass-controls';
-import { decodeHearts } from '@libs/hearts-shared-ts/hearts-position';
+import {
+  decodeHearts,
+  encodeHearts,
+} from '@libs/hearts-shared-ts/hearts-position';
 import { heartsHands } from '@libs/hearts-shared-ts/hearts-rules';
 import { playedBy, seatsOfPlays } from '@libs/hearts-shared-ts/hearts-tricks';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -160,4 +163,20 @@ test('a complete single deal exports a public score sheet and assigns all 52 mov
   ]);
   expect(record).toContain('Cards passed left 2♣ Q♣ A♠ J♠');
   expect(record).not.toContain(SUITS_HANDS.white);
+});
+
+test('a matched game gives each card 30 seconds, and its winner is the lowest score among those who stayed', () => {
+  const limit = present(
+    game.registration.capabilities.matchmaking?.turnLimit,
+    'the time limit of a matched Hearts turn'
+  );
+  expect(limit.seconds).toBe(30);
+  const start = present(decodeHearts(rules.initial()), 'the first deal');
+  const position = encodeHearts({ ...start, deal: 2, scores: [12, 4, 4, 6] });
+  expect(limit.winners(position, ['white', 'black', 'red', 'blue'])).toEqual([
+    'black',
+    'red',
+  ]);
+  expect(limit.winners(position, ['white', 'red', 'blue'])).toEqual(['red']);
+  expect(limit.winners(position, ['white', 'blue'])).toEqual(['blue']);
 });

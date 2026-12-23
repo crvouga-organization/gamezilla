@@ -21,7 +21,7 @@ import { I18nProvider } from '@pkgs/lingui-solid-client-ts/runtime';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { DAY, inputFor, NOW, PAST_END, row } from './billing-matrix';
 
 const NO_ACTIONS: BillingActions = {
@@ -145,12 +145,60 @@ describe('billing screen: which plan is held', () => {
     expect(pricing).toContain('cancel anytime from Manage subscription');
   });
 
-  test('an ended membership holds no plan and is offered the trial terms', () => {
+  // regression: returning-member-promised-free-trial
+  test('an ended membership holds no plan and is quoted the price from today, not a second trial', () => {
     renderView(
-      buildBillingView(account({ row: row('ended', false, PAST_END) }))
+      buildBillingView(
+        account({ row: row('ended', false, PAST_END), trialEligible: false })
+      )
     );
     expect(textOf(Handles.billingPricing)).not.toContain('Your plan');
+    expect(textOf(Handles.billingPricing)).not.toContain('free trial');
+    expect(textOf(Handles.billingSubscribe)).not.toContain('free trial');
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      '$7.00 per month. Cancel anytime.'
+    );
+  });
+});
+
+describe('billing screen: each person has one free trial', () => {
+  const PRICE_FROM_DAY_ONE = '$7.00 per month. Cancel anytime.';
+
+  test('someone whose membership ended is told the price from the first day and no trial anywhere', () => {
+    renderView(buildBillingView(inputFor('account', 'ended', true, true)));
+    expect(textOf(Handles.billingSubscribe)).toBe('Subscribe');
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(PRICE_FROM_DAY_ONE);
+    expect(textOf(Handles.billingScreen)).not.toContain('free trial');
+  });
+
+  test('without a trial the yearly plan and a store price are told from the first day too', () => {
+    renderView(buildBillingView(inputFor('account', 'ended', true, true)), {
+      storePrices: {
+        subscription_monthly: '£5.99',
+        subscription_yearly: '£50.99',
+      },
+    });
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      '£5.99 per month. Cancel anytime.'
+    );
+    fireEvent.click(priceRow('subscription_yearly'));
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(
+      '£50.99 per year. Cancel anytime.'
+    );
+    expect(textOf(Handles.billingScreen)).not.toContain('free trial');
+  });
+
+  test('a signed-in person is promised no trial until the server said one is left', () => {
+    renderView(buildBillingView(account({ row: null, trialEligible: false })));
+    expect(textOf(Handles.billingSubscribe)).toBe('Subscribe');
+    expect(textOf(Handles.billingSubscribeTerms)).toBe(PRICE_FROM_DAY_ONE);
+    expect(textOf(Handles.billingScreen)).not.toContain('free trial');
+  });
+
+  test('a guest reads the offer for new members and must sign in before subscribing', () => {
+    renderView(buildBillingView(inputFor('guest', 'none', true, false)));
     expect(textOf(Handles.billingPricing)).toContain('7-day free trial');
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
   });
 });
 

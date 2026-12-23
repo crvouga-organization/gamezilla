@@ -16,11 +16,18 @@ import { type Accessor, createSignal } from 'solid-js';
 type ContentPlayFailure = {
   readonly revisionId: string;
   readonly packRevisionId: string | null;
+  readonly startedFrom: number | undefined;
   readonly message: string;
 };
 
+type PlayTarget = Omit<ContentPlayFailure, 'message'>;
+
 export type ContentPlay = {
-  readonly play: (revisionId: string, packRevisionId: string | null) => void;
+  readonly play: (
+    revisionId: string,
+    packRevisionId: string | null,
+    startedFrom?: number
+  ) => void;
   readonly starting: Accessor<string | null>;
   readonly failure: Accessor<ContentPlayFailure | null>;
   readonly retry: () => void;
@@ -38,9 +45,9 @@ type StartPorts = {
 
 async function startAttempt(
   ports: StartPorts,
-  revisionId: string,
-  packRevisionId: string | null
+  target: PlayTarget
 ): Promise<void> {
+  const { revisionId, packRevisionId } = target;
   const attemptId = ports.createId();
   ports.setStarting(revisionId);
   ports.setFailure(null);
@@ -54,14 +61,12 @@ async function startAttempt(
       return;
     }
     ports.setFailure({
-      revisionId,
-      packRevisionId,
+      ...target,
       message: ports.words(result.failures[0]),
     });
   } catch (error) {
     ports.setFailure({
-      revisionId,
-      packRevisionId,
+      ...target,
       message: error instanceof Error ? error.message : String(error),
     });
   } finally {
@@ -79,7 +84,7 @@ export function useContentPlay(): ContentPlay {
   const decision = useDecision(PERMISSION.puzzlesPlay);
   const [starting, setStarting] = createSignal<string | null>(null);
   const [failure, setFailure] = createSignal<ContentPlayFailure | null>(null);
-  const start = (revisionId: string, packRevisionId: string | null) =>
+  const start = (target: PlayTarget) =>
     startAttempt(
       {
         game,
@@ -91,10 +96,13 @@ export function useContentPlay(): ContentPlay {
         setStarting,
         setFailure,
       },
-      revisionId,
-      packRevisionId
+      target
     );
-  const play = (revisionId: string, packRevisionId: string | null): void => {
+  const play: ContentPlay['play'] = (
+    revisionId,
+    packRevisionId,
+    startedFrom
+  ) => {
     if (starting() !== null || !decision().allowed) return;
     const opening = chooseAttemptOpening({
       content: data.content(),
@@ -102,12 +110,13 @@ export function useContentPlay(): ContentPlay {
       game: game.content,
       revisionId,
       packRevisionId,
+      startedFrom,
     });
     if (opening.kind === 'resume') {
       game.open({ kind: 'attempt', attemptId: opening.attemptId });
       return;
     }
-    void start(revisionId, packRevisionId);
+    void start({ revisionId, packRevisionId, startedFrom });
   };
   return {
     play,
@@ -115,7 +124,8 @@ export function useContentPlay(): ContentPlay {
     failure,
     retry: () => {
       const failed = failure();
-      if (failed !== null) play(failed.revisionId, failed.packRevisionId);
+      if (failed !== null)
+        play(failed.revisionId, failed.packRevisionId, failed.startedFrom);
     },
     allowed: () => decision().allowed,
   };

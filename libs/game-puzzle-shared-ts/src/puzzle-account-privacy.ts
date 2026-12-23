@@ -27,7 +27,12 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
           ),
         ] as const
     );
-    return Object.fromEntries(entries);
+    const imports = await tx.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT cursor AS filename, status, finished_at FROM chess_puzzle_load WHERE requested_by = ${env.actorId}`
+    );
+    return { ...Object.fromEntries(entries), puzzle_imports: imports };
   },
   withdraw: async ({ tx, env }) => {
     const deletedAt = (env.serverNow ?? env.now)().toISOString();
@@ -39,7 +44,7 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
   },
   erase: async ({ tx, env }) => {
     await tx.run(sql`
-      UPDATE puzzle_content_attempts SET owner_id = ${null}, puzzle_id = ${null}, source_id = ${null}, game_id = ${null}, pack_revision_id = ${null}, current_position_id = ${null}, activity_order = ${null}
+      UPDATE puzzle_content_attempts SET owner_id = ${null}, puzzle_id = ${null}, source_id = ${null}, game_id = ${null}, pack_revision_id = ${null}, current_position_id = ${null}, activity_order = ${null}, active_ms = ${null}
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`
@@ -47,7 +52,11 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`
-      UPDATE puzzle_content_completions SET owner_id = ${null}, puzzle_id = ${null}, puzzle_revision_id = ${null}, attempt_id = ${null}, position_id = ${null}, statistics = ${null}
+      UPDATE puzzle_content_completions SET owner_id = ${null}, puzzle_id = ${null}, puzzle_revision_id = ${null}, attempt_id = ${null}, position_id = ${null}, statistics = ${null}, best_moves = ${null}, best_duration_ms = ${null}
+      WHERE owner_id = ${env.actorId}
+    `);
+    await tx.run(sql`
+      UPDATE puzzle_content_daily_results SET owner_id = ${null}, game_id = ${null}, day = ${null}, puzzle_id = ${null}, outcome = ${null}, moves = ${null}, duration_ms = ${null}, hints = ${null}, stars = ${null}, started_at = ${null}, finished_at = ${null}, solved_at = ${null}
       WHERE owner_id = ${env.actorId}
     `);
     await tx.run(sql`
@@ -83,6 +92,9 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
     );
     await tx.run(
       sql`UPDATE chess_puzzle_feed_settings SET owner_id = ${null}, config = ${null} WHERE owner_id = ${env.actorId}`
+    );
+    await tx.run(
+      sql`UPDATE chess_puzzle_load SET requested_by = ${null}, cursor = ${null}, status = CASE WHEN status = ${'adding'} THEN ${'stopped'} ELSE status END WHERE requested_by = ${env.actorId}`
     );
   },
 };

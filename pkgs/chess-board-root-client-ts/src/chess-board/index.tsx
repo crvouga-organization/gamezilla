@@ -44,7 +44,11 @@ import {
  * one style per pointer event with no framework work.
  */
 export function ChessBoard(input: ChessBoardProps): JSX.Element {
-  const [turned, setTurned] = createSignal(false);
+  const browsing = createMemo(() => input.onBrowse !== undefined);
+  const [turned, setTurned] = createSignal(() => {
+    browsing();
+    return false;
+  });
   const props = merge(input, {
     get orientation() {
       const original = input.orientation ?? 'white';

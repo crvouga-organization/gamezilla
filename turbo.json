@@ -1962,63 +1962,27 @@
     },
     "//#task:spec:catalog": {
       "dependsOn": [
-        "@libs/tools-harness-ts#src",
-        "@pkgs/gherkin-server-ts#src",
         "@pkgs/gherkin-shared-ts#src",
-        "@pkgs/quint-server-ts#src",
-        "@pkgs/quint-shared-ts#src",
+        "@pkgs/openslo-shared-ts#src",
+        "@pkgs/os-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
         "@libs/tools-harness-ts#generate:identity"
       ],
       "inputs": [
-        "$TURBO_DEFAULT$",
-        "!apps/**",
-        "!libs/**",
-        "!pkgs/**",
         "specs/**",
-        "apps/**/*.feature",
-        "apps/**/*.qnt",
-        "libs/**/*.feature",
-        "libs/**/*.qnt",
-        "pkgs/**/*.feature",
-        "pkgs/**/*.qnt",
-        "libs/*/package.json",
-        "libs/*/turbo.json",
-        "libs/*/tests/steps/**",
-        "libs/*/tests/quint/**",
-        "libs/*/tests/dmn/**",
-        "libs/*/tests/alloy/**",
-        "libs/*/tests/openslo/**",
-        "pkgs/*/package.json",
-        "pkgs/*/turbo.json",
-        "pkgs/*/tests/steps/**",
-        "pkgs/*/tests/quint/**",
-        "pkgs/*/tests/dmn/**",
-        "pkgs/*/tests/alloy/**",
-        "pkgs/*/tests/openslo/**",
-        "apps/*/package.json",
-        "apps/*/turbo.json",
-        "apps/*/tests/steps/**",
-        "apps/*/tests/quint/**",
-        "apps/*/tests/dmn/**",
-        "apps/*/tests/alloy/**",
-        "apps/*/tests/openslo/**",
-        "libs/harness-ts/src/spec/**",
-        "pkgs/gherkin/src/**",
-        "pkgs/quint-shared-ts/src/names.ts",
-        "libs/tools-harness-ts/scripts/verify-specs.ts",
-        "libs/tools-harness-ts/scripts/product-routes.ts",
-        "libs/harness-ts/src/product-journey.ts",
-        "libs/tools-harness-ts/scripts/spec-captures.ts",
-        "docs/BDD.md",
-        "libs/tools-harness-ts/scripts/spec-alloy-names.ts",
-        "libs/tools-harness-ts/scripts/spec-decoupling.ts",
-        "libs/tools-harness-ts/scripts/spec-glossary.ts",
-        "libs/tools-harness-ts/scripts/spec-kinds.ts",
-        "libs/tools-harness-ts/scripts/spec-location.ts",
-        "libs/tools-harness-ts/scripts/spec-packages.ts",
-        "libs/tools-harness-ts/goal/**",
-        "libs/tools-harness-ts/scripts/spec-catalog.ts",
-        "pkgs/gherkin-shared-ts/src/**"
+        "{apps,libs,pkgs}/*/package.json",
+        "{apps,libs,pkgs}/*/src/**/*.steps.ts",
+        "{apps,libs,pkgs}/*/tests/{steps,quint,dmn,alloy,openslo}/**/*.ts",
+        "libs/harness-ts/src/platform.ts",
+        "libs/tools-harness-ts/package.json",
+        "libs/tools-harness-ts/scripts/spec-*.ts",
+        "!libs/tools-harness-ts/scripts/*.test.ts",
+        "libs/tools-harness-ts/scripts/determinism-sql.ts",
+        "libs/tools-harness-ts/scripts/json-narrow.ts",
+        "libs/tools-harness-ts/scripts/model-phase.ts",
+        "libs/tools-harness-ts/scripts/step-registration-globs.ts",
+        "libs/tools-harness-ts/scripts/turbo-config.ts",
+        "libs/tools-harness-ts/scripts/write-generated.ts"
       ],
       "outputs": [
         "docs/STEPS_CATALOG.md",
@@ -2035,6 +1999,7 @@
       ],
       "outputs": [
         "apps/product-client-swift/src/assets.xcassets/table-*.colorset/Contents.json",
+        "pkgs/ui-root-client-ts/src/theme.css",
         "pkgs/ui-root-client-ts/src/tokens.css",
         "pkgs/ui-root-client-ts/src/tokens.json",
         "pkgs/ui-root-shared-ts/src/token-names.ts"
@@ -2089,6 +2054,7 @@
     "//#task:spec:inputs": {
       "dependsOn": [
         "@pkgs/quint-shared-ts#src",
+        "@pkgs/quint-server-ts#src",
         "@pkgs/gherkin-shared-ts#src",
         "@pkgs/openslo-shared-ts#src",
         "@pkgs/alloy-shared-ts#src",
@@ -2102,6 +2068,10 @@
         "libs/*/package.json",
         "pkgs/*/package.json",
         "libs/harness-ts/scripts/spec-inputs.ts",
+        "{apps,libs,pkgs}/*/tests/quint/replays.json",
+        "pkgs/vite-workspace-resolver-server-ts/src/offline-worker.js",
+        "libs/harness-ts/scripts/plan-json-guards.ts",
+        "libs/harness-ts/src/json-shapes.ts",
         "libs/harness-ts/src/product-journey.ts",
         "libs/harness-ts/scripts/spec-sources.ts",
         "libs/harness-ts/scripts/spec-parts.ts",
@@ -4216,6 +4186,106 @@
       ],
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-167/**"]
+    },
+    "test:spec:168": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-168.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-168/**"]
+    },
+    "test:spec:169": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-169.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-169/**"]
+    },
+    "test:spec:170": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-170.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-170/**"]
+    },
+    "test:spec:171": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-171.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-171/**"]
+    },
+    "test:spec:172": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/libs/harness-ts/scripts/**",
+        ".cache/spec-inputs/part-172.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-172/**"]
     },
     "//#task:alerts": {
       "cache": false,

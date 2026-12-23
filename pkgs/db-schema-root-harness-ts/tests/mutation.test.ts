@@ -14,6 +14,11 @@ const simulation = {
   pattern: 'never leaves a half-applied',
 };
 
+const indexRaces = {
+  file: '../../db-schema-postgres-shared-ts/tests/index-races.test.ts',
+  pattern: '.',
+};
+
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'trust-unique-index-name',
@@ -82,6 +87,22 @@ const MUTANTS: readonly Mutant[] = [
     replace:
       'const declared = schema._declared;\n      await (async (fn: (tx: typeof client) => Promise<void>) => fn(client))(async (tx) => {',
     killedBy: [simulation],
+  },
+  {
+    id: 'drop-an-index-without-looking-again',
+    package: 'db-schema-postgres-shared-ts',
+    file: 'driver.ts',
+    search: '!(await isAbandonedPostgresIndex(client, op.name))',
+    replace: 'Boolean(0)',
+    killedBy: [indexRaces],
+  },
+  {
+    id: 'succeed-without-every-declared-index',
+    package: 'db-schema-postgres-shared-ts',
+    file: 'driver.ts',
+    search: 'if (missing.length > 0) {',
+    replace: 'if (Boolean(0)) {',
+    killedBy: [indexRaces],
   },
 ];
 

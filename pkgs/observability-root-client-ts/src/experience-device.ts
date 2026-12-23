@@ -182,9 +182,10 @@ function observeInputsToPaint(args: {
   readonly paint: PaintSchedulers;
   readonly now: () => number;
   readonly foreground?: ForegroundPort | undefined;
+  readonly beforePostPaint?: ((run: () => void) => () => void) | undefined;
 }): InputsToPaint | null {
   if (supports(args.window, 'event')) return null;
-  return installInputsToPaint({
+  const painted = installInputsToPaint({
     source: args.window,
     paint: args.paint,
     now: args.now,
@@ -193,6 +194,15 @@ function observeInputsToPaint(args: {
       args.window.document.visibilityState === 'hidden' ||
       args.foreground?.isForeground() === false,
   });
+  const unbindBeforePostPaint = args.beforePostPaint?.(painted.flushPainted);
+  return {
+    hidden: painted.hidden,
+    flushPainted: painted.flushPainted,
+    release: () => {
+      unbindBeforePostPaint?.();
+      painted.release();
+    },
+  };
 }
 
 function createVisit(window: BrowserWindow) {
@@ -272,6 +282,7 @@ export function installDeviceExperience(args: {
   readonly send: () => void;
   readonly initialFailed?: boolean | undefined;
   readonly foreground?: ForegroundPort | undefined;
+  readonly beforePostPaint?: ((run: () => void) => () => void) | undefined;
 }): () => void {
   const { window } = args;
   const document = window.document;

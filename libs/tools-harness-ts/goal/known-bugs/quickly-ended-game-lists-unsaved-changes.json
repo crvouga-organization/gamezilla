@@ -1,0 +1,4 @@
+{
+  "summary": "The second person of a game for two in a space cancelled it within a second and a half of its start. Their device had put off telling the server who is playing and never called that off, so it told it after the game had ended, once more for every move made meanwhile. The server refused, and that person's Sync page said \"A change wasn't saved\" for something they never did. The device now tells it once, and only while it still holds.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-session-seats-note.test.tsx"
+}

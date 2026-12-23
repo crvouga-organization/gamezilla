@@ -3,6 +3,7 @@ import type {
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
   multiplayerOwner,
@@ -18,6 +19,7 @@ import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, For } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
+import type { MultiplayerGameView } from './multiplayer-game-view';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { MultiplayerSeat } from './multiplayer-seat';
 import { MultiplayerStatus } from './multiplayer-status';
@@ -256,6 +258,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
     props.game.outcome === 'ongoing' &&
     props.game.paused_at_ms === null &&
     !awaitingSetups(props.game) &&
+    !computerPlays(props.game, props.myId) &&
     (simulation.active()
       ? !simulation.controls().paused && !simulation.controls().stale
       : props.game.turn === props.myId);
@@ -294,6 +297,7 @@ export function MultiplayerGameStatus(props: {
   readonly myId: string;
   /** The board's own words about live play, said in place of the turn. */
   readonly boardLine?: string | null | undefined;
+  readonly opponent?: MultiplayerGameView['opponent'] | undefined;
 }): JSX.Element {
   const lowOnTime = useLowOnTime(() => props.game);
   const { viewer, winnerName } = useMultiplayerViewer(
@@ -307,6 +311,7 @@ export function MultiplayerGameStatus(props: {
       winnerName={winnerName()}
       lowOnTime={lowOnTime()}
       boardLine={props.boardLine}
+      opponent={props.opponent}
     />
   );
 }

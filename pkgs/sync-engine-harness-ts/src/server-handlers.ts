@@ -123,6 +123,7 @@ export function createHandleMutations(
       ...(checkpoints.size > 0
         ? { topicPushSeqs: Object.fromEntries(checkpoints) }
         : {}),
+      ...(result.repeated ? { repeated: true as const } : {}),
     };
   };
 }

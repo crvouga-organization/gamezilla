@@ -75,3 +75,16 @@ Feature: Block and unblock
       And Alice has blocked Bob
       When Alice unblocks Bob
       Then Alice's search offers to ask Bob
+
+    @regression:friend-block-both-ways-hides-unblock
+    Scenario: Two people who blocked each other can each still undo their own block
+      Given Alice and Bob are friends
+      And Alice and Bob have blocked each other
+      When Alice searches for "bob"
+      Then Alice can unblock Bob
+
+    Scenario: After unblocking someone who also blocked them, the blocker cannot find them
+      Given Alice and Bob are friends
+      And Alice and Bob have blocked each other
+      When Alice unblocks Bob
+      Then Alice's search for "bob" shows nobody within 15 seconds

@@ -1,7 +1,7 @@
 import {
   matchIdForSearch,
   rematchIdForGame,
-} from '@libs/game-matchmaking-shared-ts/match-handoff';
+} from '@libs/game-matchmaking-shared-ts/durable-names';
 import {
   MATCH_ROOM_MODULE,
   MultiplayerGameChanged,

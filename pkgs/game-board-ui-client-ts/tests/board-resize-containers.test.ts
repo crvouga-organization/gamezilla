@@ -17,12 +17,22 @@ test('quoridor and word-tile boards size cells from one board container rather t
     ),
     'utf8'
   );
+  const quoridorBoardCss = readFileSync(
+    join(import.meta.dirname, '../../quoridor-board-client-ts/src/board.css'),
+    'utf8'
+  );
 
   expect(quoridorCss).toMatch(
     /\.board\[data-board-theme="quoridor"\]\s*\{[^}]*container-type:\s*inline-size;/
   );
   expect(quoridorCss).not.toMatch(
     /\[data-cell\]\s*\{[^}]*container-type:\s*inline-size;/
+  );
+  expect(quoridorBoardCss).toMatch(
+    /\[data-board-theme="quoridor"\]\[data-fill\]\s*\{[^}]*container-type:\s*size;/
+  );
+  expect(quoridorBoardCss).not.toMatch(
+    /\[data-cell\]\s*\{[^}]*container-type:\s*size;/
   );
 
   expect(wordTilesCss).toMatch(

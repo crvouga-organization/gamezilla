@@ -1,0 +1,4 @@
+{
+  "summary": "Changes a person made offline stayed on the device after they signed out themselves, and were sent the next time that account signed in there, even weeks later, undoing what they had changed elsewhere since.",
+  "regressionTest": "libs/profile-harness-ts/tests/ended-sign-in-unsent-changes.test.ts"
+}

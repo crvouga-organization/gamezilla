@@ -8,6 +8,7 @@ import {
   wantsLinkedAccountPrivacyPrefetch,
 } from '@pkgs/auth-root-shared-ts/linked-account-privacy-prefetch';
 import {
+  deferredPopulationOwnershipLock,
   skipsLinkedPopulationOwnershipPrefetch,
   stashLinkedPopulationOwnershipLock,
   wantsLinkedPopulationOwnershipPrefetch,
@@ -45,7 +46,8 @@ export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
       return;
     }
     if (wantsLinkedPopulationOwnershipPrefetch(tx)) {
-      const ownership = tx.query(sql<Record<string, unknown>>`
+      const ownership = deferredPopulationOwnershipLock.stage(tx, () =>
+        tx.query(sql<Record<string, unknown>>`
         UPDATE population_users
         SET updated_at = updated_at
         WHERE account_id = (
@@ -64,7 +66,8 @@ export const APP_AUTH_PROVIDER: AuthProviderModule = inhouseAuthProviderWith({
         )
           AND deleted_at IS NULL
         RETURNING id, device_id, worker_id, lease_until
-      `);
+      `)
+      );
       void ownership.catch(() => undefined);
       stashLinkedPopulationOwnershipLock(tx, ownership);
     } else {
