@@ -98,10 +98,31 @@ type Parts = {
   readonly view: { isHidden: boolean; isFreezing: object | null };
 };
 
+function canBeKept({ kind, locks }: Browser, thread: BrowserThread): boolean {
+  return (
+    kind.keepsPages && (kind.keepsLocksOfKeptPages || !locks.isUsedBy(thread))
+  );
+}
+
+function stopAfter(
+  lastMessagesMs: number,
+  { thread, view }: Pick<Parts, 'thread' | 'view'>,
+  what: Parameters<BrowserThread['freeze']>[0]
+): void {
+  const freezing = {};
+  view.isFreezing = freezing;
+  const stop = (): void => {
+    if (view.isFreezing === freezing) thread.freeze(what);
+  };
+  if (lastMessagesMs === 0) stop();
+  else thread.later(stop, lastMessagesMs);
+}
+
 function lifeOf(
-  { kind, locks }: Browser,
+  browser: Browser,
   { thread, onWindow, onDocument, view }: Parts
 ): Omit<ModelPage, 'thread' | 'globals'> {
+  const { kind } = browser;
   const alignTimers = (): void =>
     thread.timers.alignTo(view.isHidden ? HIDDEN_TIMERS_MS : 1);
   const setHidden = (isHidden: boolean): void => {
@@ -110,8 +131,6 @@ function lifeOf(
     alignTimers();
     onDocument.tell('visibilitychange');
   };
-  const canBeKept = (): boolean =>
-    kind.keepsPages && (kind.keepsLocksOfKeptPages || !locks.isUsedBy(thread));
   const announce = (what: 'freeze' | 'resume'): void => {
     if (kind.announcesFreezing) onDocument.tell(what);
   };
@@ -120,7 +139,7 @@ function lifeOf(
     start: () => onWindow.tell('pageshow', { persisted: false }),
     setHidden,
     leave: ({ toReturn }) => {
-      const persisted = toReturn && canBeKept();
+      const persisted = toReturn && canBeKept(browser, thread);
       const isCutOff = kind.cutsOffLeavingPages && !toReturn;
       const around = isCutOff ? thread.untilItTouches : undefined;
       onWindow.tell('pagehide', { persisted }, around);
@@ -144,13 +163,7 @@ function lifeOf(
     },
     freeze: (what, lastMessagesMs = 0) => {
       announce('freeze');
-      const isFreezing = {};
-      view.isFreezing = isFreezing;
-      if (lastMessagesMs === 0) thread.freeze(what);
-      else
-        thread.later(() => {
-          if (view.isFreezing === isFreezing) thread.freeze(what);
-        }, lastMessagesMs);
+      stopAfter(lastMessagesMs, { thread, view }, what);
     },
     thaw: (isHidden) => {
       view.isFreezing = null;

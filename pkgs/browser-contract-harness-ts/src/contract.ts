@@ -100,14 +100,14 @@ export async function journalAfterReturn(
     (await read()).filter((what) => ARRIVALS.test(what)).length;
   const before = await arrivals();
   await left.comeBack();
-  let tries = 0;
-  while ((await arrivals()) === before) {
-    if (tries === RETURN_TRIES) throw new Error('the page never came back');
-    tries += 1;
+  for (let tries = 0; tries < RETURN_TRIES; tries += 1) {
+    if ((await arrivals()) > before) {
+      await browser.pause(AFTER_A_RETURN_MS);
+      return read();
+    }
     await browser.pause(PAUSE_MS);
   }
-  await browser.pause(AFTER_A_RETURN_MS);
-  return read();
+  throw new Error('the page never came back');
 }
 
 export async function quiet(

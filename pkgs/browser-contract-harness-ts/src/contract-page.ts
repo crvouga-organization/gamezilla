@@ -8,8 +8,13 @@ import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
 import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
 import { hasSharedWorkers } from '@pkgs/browser-client-ts/web-tab-workers';
 import type { TabChannel } from '@pkgs/browser-root-shared-ts/tab-channels';
-import { attempt, hear, nameOf, takeHeard } from './contract-notes';
-import { TIMING_STEPS } from './contract-timing';
+import {
+  attempt,
+  hear,
+  nameOf,
+  TIMING_STEPS,
+  takeHeard,
+} from './contract-notes';
 import { WORKER_STEPS } from './contract-workers';
 
 declare global {

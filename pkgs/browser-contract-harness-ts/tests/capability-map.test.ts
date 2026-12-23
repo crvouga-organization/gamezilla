@@ -36,10 +36,10 @@ test('every adapter belongs to a capability', () => {
 });
 
 test('a model is backed by contract cases, and every case by a capability', () => {
-  const unproven = BROWSER_CAPABILITIES.filter(
-    (capability) =>
-      (capability.model !== null) !== (casesOf(capability).length > 0)
-  );
+  const unproven = BROWSER_CAPABILITIES.filter((capability) => {
+    const hasCases = casesOf(capability).length > 0;
+    return hasCases !== (capability.model !== null);
+  });
   expect(unproven).toEqual([]);
   const covered = new Set(BROWSER_CAPABILITIES.flatMap(casesOf));
   expect(CONTRACT_CASES.filter(({ id }) => !covered.has(id))).toEqual([]);

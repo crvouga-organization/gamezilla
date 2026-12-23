@@ -28,6 +28,9 @@ function usersOf(adapter: string): readonly string[] {
 if (values.users)
   for (const { name, adapters } of BROWSER_CAPABILITIES)
     process.stdout.write(
-      `${name}\n${adapters.flatMap(usersOf).map((path) => `  ${path}\n`).join('')}`
+      `${name}\n${adapters
+        .flatMap(usersOf)
+        .map((path) => `  ${path}\n`)
+        .join('')}`
     );
 else writeFileSync(join(ROOT, 'docs/BROWSER.md'), capabilityDocument());
