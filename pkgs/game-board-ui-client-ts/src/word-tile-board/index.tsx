@@ -228,7 +228,7 @@ function observePrecisionElement(
 ): () => void {
   const cancelSettle =
     view !== null
-      ? settleBeforePaint(view, () => read(true), { passes: 1 })
+      ? settleBeforePaint(view, () => read(true), { passes: 1, after: true })
       : undefined;
   if (typeof ResizeObserver === 'undefined') {
     if (cancelSettle === undefined) queueMicrotask(() => read(false));

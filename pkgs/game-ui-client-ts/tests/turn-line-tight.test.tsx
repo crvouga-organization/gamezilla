@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { afterEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { renderWithI18n as render } from '@pkgs/bun-test-solid-client-ts/render';
@@ -22,6 +23,75 @@ function line(content: number, box: number) {
   Object.defineProperty(node, 'scrollHeight', { value: content });
   Object.defineProperty(node, 'clientHeight', { value: box });
   return node;
+}
+
+class ControlledResizeObserver implements ResizeObserver {
+  static latest: ControlledResizeObserver | undefined;
+  readonly callback: ResizeObserverCallback;
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback;
+    ControlledResizeObserver.latest = this;
+  }
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+  emit(target: Element, width: number, height: number): void {
+    const size: ResizeObserverSize = { inlineSize: width, blockSize: height };
+    const entry: ResizeObserverEntry = {
+      target,
+      borderBoxSize: [size],
+      contentBoxSize: [size],
+      devicePixelContentBoxSize: [size],
+      contentRect: new DOMRectReadOnly(0, 0, width, height),
+    };
+    this.callback([entry], this);
+  }
+}
+
+function installControlledObservers(): {
+  readonly flushFrames: () => void;
+  readonly restore: () => void;
+} {
+  const originalResizeObserver = globalThis.ResizeObserver;
+  const originalRaf = window.requestAnimationFrame;
+  const rafQueue: FrameRequestCallback[] = [];
+  ControlledResizeObserver.latest = undefined;
+  window.requestAnimationFrame = (cb) => {
+    rafQueue.push(cb);
+    return rafQueue.length;
+  };
+  globalThis.ResizeObserver = ControlledResizeObserver;
+  return {
+    flushFrames: () => {
+      for (const cb of rafQueue.splice(0)) cb(16);
+    },
+    restore: () => {
+      globalThis.ResizeObserver = originalResizeObserver;
+      window.requestAnimationFrame = originalRaf;
+    },
+  };
+}
+
+function setLineMetrics(
+  element: HTMLElement,
+  metrics: {
+    readonly width: number;
+    readonly height: number;
+    readonly scrollHeight: number;
+  }
+): void {
+  Object.defineProperty(element, 'clientWidth', {
+    configurable: true,
+    value: metrics.width,
+  });
+  Object.defineProperty(element, 'clientHeight', {
+    configurable: true,
+    value: metrics.height,
+  });
+  Object.defineProperty(element, 'scrollHeight', {
+    configurable: true,
+    value: metrics.scrollHeight,
+  });
 }
 
 test('a status line whose words need more lines than its clamp is marked tight', () => {
@@ -53,13 +123,7 @@ test('the short phone band sets a tight line smaller on a third line instead of 
 });
 
 test('a tight thinking line is marked before first paint and kept mounted across unrelated note updates', async () => {
-  const originalResizeObserver = globalThis.ResizeObserver;
-  class SilentResizeObserver implements ResizeObserver {
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-  }
-  globalThis.ResizeObserver = SilentResizeObserver;
+  const env = installControlledObservers();
   try {
     const [note, setNote] = createSignal('1');
     const view = render(() => (
@@ -77,18 +141,7 @@ test('a tight thinking line is marked before first paint and kept mounted across
       '[data-component="GameTurnThinking"]'
     );
     if (!titleLine || !thinking) throw new Error('Missing turn pill line');
-    Object.defineProperty(titleLine, 'clientWidth', {
-      configurable: true,
-      value: 175,
-    });
-    Object.defineProperty(titleLine, 'clientHeight', {
-      configurable: true,
-      value: 32,
-    });
-    Object.defineProperty(titleLine, 'scrollHeight', {
-      configurable: true,
-      value: 55,
-    });
+    setLineMetrics(titleLine, { width: 175, height: 32, scrollHeight: 55 });
 
     await Promise.resolve();
     expect(titleLine.hasAttribute('data-tight')).toBe(true);
@@ -103,6 +156,37 @@ test('a tight thinking line is marked before first paint and kept mounted across
       view.container.querySelector('[data-component="GameTurnThinking"]')
     ).toBe(thinking);
   } finally {
-    globalThis.ResizeObserver = originalResizeObserver;
+    env.restore();
+  }
+});
+
+test('a line mounted while hidden marks data-tight synchronously on its first non-zero ResizeObserver delivery before paint', async () => {
+  const env = installControlledObservers();
+  try {
+    const view = render(() => (
+      <GameTurnPill
+        wording="You're watching. Bot (medium) to move."
+        title={<span>{"You're watching. Bot (medium) to move."}</span>}
+      />
+    ));
+    const titleLine = view.container.querySelector<HTMLElement>(
+      '[data-turn-pill-line="title"]'
+    );
+    if (!titleLine) throw new Error('Missing turn pill line');
+    setLineMetrics(titleLine, { width: 0, height: 44, scrollHeight: 55 });
+
+    await Promise.resolve();
+    expect(titleLine.hasAttribute('data-tight')).toBe(false);
+
+    ControlledResizeObserver.latest?.emit(titleLine, 175, 44);
+    expect(titleLine.hasAttribute('data-tight')).toBe(true);
+
+    setLineMetrics(titleLine, { width: 360, height: 44, scrollHeight: 32 });
+    ControlledResizeObserver.latest?.emit(titleLine, 360, 44);
+    expect(titleLine.hasAttribute('data-tight')).toBe(true);
+    env.flushFrames();
+    expect(titleLine.hasAttribute('data-tight')).toBe(false);
+  } finally {
+    env.restore();
   }
 });
