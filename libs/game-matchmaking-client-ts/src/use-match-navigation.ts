@@ -1,14 +1,21 @@
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { usePlayNavigation } from '@libs/spaces-client-ts/game-stage-back';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
+import { handOverText } from './hand-over-text';
 import { matchNavigationState } from './match-navigation-state';
 import type { ScreenProps, useMultiplayerScreen } from './multiplayer-screen';
 import { multiplayerPlaying } from './use-multiplayer-stage';
 
+function heldGame(data: ScreenProps['data']) {
+  const game = data.game();
+  return game === null || computerPlays(game, data.myId()) ? null : game;
+}
+
 function searchingHere(data: ScreenProps['data']): boolean {
   return (
     data.search()?.standing === 'waiting' &&
-    data.game()?.outcome !== 'ongoing' &&
+    heldGame(data)?.outcome !== 'ongoing' &&
     data.seeksForSpace()
   );
 }
@@ -28,11 +35,14 @@ export function useMatchNavigation(
         canCommand: !session?.readOnly && !session?.checking,
         participant: data.participant(),
         searching: searchingHere(data),
+        seatLeft: screen.game()?.seat === 'left',
         searchId: data.search()?.search_id,
         playing: multiplayerPlaying(screen.stage()),
         online: sync.status().online,
         leaveAction: screen.game()?.leave ?? null,
         manyPlayers: screen.confirm.manyPlayers(),
+        resignMessage:
+          screen.game()?.seat === 'kept' ? handOverText() : undefined,
         stop: controls.stop,
         onBackFromBoard: props.onBackFromBoard,
         submitLeave: async (action, id) => {

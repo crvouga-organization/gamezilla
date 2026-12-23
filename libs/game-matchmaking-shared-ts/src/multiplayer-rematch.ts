@@ -8,17 +8,19 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { readCurrent } from '@pkgs/matchmaking-sql-shared-ts/search-read';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
+import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import {
   gameSides,
   requireTurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
+import { rematchIdForGame } from './durable-names';
+import { gameCommandArgs } from './game-command';
 import { createMultiplayerGame } from './game-creation';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isFinished, otherPerson } from './game-state';
-import { rematchIdForGame } from './match-handoff';
 import {
   type MultiplayerControlArgs,
   requireOwnedMultiplayerDeviceControl,
@@ -152,6 +154,7 @@ async function startRematch(
       id: rematchIdForGame(game.id),
       ...rotatedSeatOwners(game, seats),
       timeControl: game.time_control ?? '',
+      stakes: game.stakes ?? null,
       rematchOf: game.id,
       nowMs,
       ...(ctx.env.serverNow === undefined
@@ -245,3 +248,27 @@ export async function answerRematch(
     { server: true, publish: ctx.env }
   );
 }
+
+export const offerMultiplayerRematchMutation = defineMutation({
+  name: 'offerMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'offer' }),
+});
+
+export const acceptMultiplayerRematchMutation = defineMutation({
+  name: 'acceptMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'accept' }),
+});
+
+export const declineMultiplayerRematchMutation = defineMutation({
+  name: 'declineMultiplayerRematch',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  run: (ctx, args) => answerRematch(ctx, { ...args, answer: 'decline' }),
+});

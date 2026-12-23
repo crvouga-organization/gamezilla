@@ -12,6 +12,10 @@ import {
   multiplayerGameFromRoom,
 } from '@libs/game-matchmaking-shared-ts/match-intent';
 import {
+  type MatchPresence,
+  matchPresence,
+} from '@libs/game-matchmaking-shared-ts/match-presence';
+import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
   type MatchMoveAppliedPayload,
@@ -175,8 +179,9 @@ function decideDoTurnMatch(
   current: MatchRoomGame,
   message: ReturnType<typeof DecideMultiplayerGame>,
   rules: TurnGames,
-  nowMs: number
+  at: { readonly nowMs: number; readonly presence: MatchPresence }
 ): HandleResult {
+  const { nowMs, presence } = at;
   const base = multiplayerGameFromRoom(current);
   const settled = settleMultiplayerClock(base, nowMs, rules);
   const leaves =
@@ -192,6 +197,7 @@ function decideDoTurnMatch(
       started: bothHaveMoved(settled),
       nowMs,
       rules,
+      presence,
     });
     if (intent.kind === 'move')
       return {
@@ -267,7 +273,10 @@ function decideLiveMatch(
   const simulation = rules.simulation(rules.forPosition(current.fen).id);
   if (simulation === undefined) {
     if (isDoAuthoritativeTurnGame(current, rules))
-      return decideDoTurnMatch(current, message, rules, nowMs);
+      return decideDoTurnMatch(current, message, rules, {
+        nowMs,
+        presence: matchPresence(state),
+      });
     return refuseMatchSimulation('this game has no live controls');
   }
   const decoded = simulation.codec.decode(current.fen);

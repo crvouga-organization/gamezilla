@@ -61,6 +61,15 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
     evidence: 'the moment, the clocks and the ending',
     basis: `${SPECS}/matched-game-clock.feature, ${SPECS}/matched-game-cannot-win.feature and ${SPECS}/four-seat-matchmaking.feature`,
   },
+  seats: {
+    contract:
+      'In a game with a time for each turn, the computer plays for a person who left or let the time run out, soon and by the rules, and for nobody else. The person gets the side back by asking for it or by playing on their turn. The last person who stayed wins, or the game is aborted when it was not under way yet.',
+    guarantee: 'safety',
+    scope: 'who plays each side, and until when, after every change',
+    severity: 'critical',
+    evidence: 'the game before, as it should be and as it is',
+    basis: 'specs/hearts/hearts-matched-turn-limit.feature',
+  },
   draws: {
     contract:
       'A matched game is drawn by agreement only when everybody agreed to an offer that still stands. An offer ends when somebody it was made to declines it or moves.',
@@ -308,6 +317,7 @@ export const MATCH_INVARIANTS: readonly SystemInvariant<MatchWorld>[] = [
 
 const ONLY_FOR: Readonly<Record<string, (choice: Choice) => boolean>> = {
   [INVARIANT.setups]: ({ play }) => play === 'setup',
+  [INVARIANT.seats]: ({ turnMs }) => turnMs !== null,
   [INVARIANT.sides]: ({ seats }) => seats === 2,
 };
 

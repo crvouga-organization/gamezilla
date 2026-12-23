@@ -322,6 +322,7 @@ test('cold match query runners serve startup and matchmaking reads without impor
   ).toEqual({
     onlinePlayers: 2,
     searchingInGame: 0,
+    searchingAt: [],
     activeGames: 1,
     typicalWaitSeconds: null,
   });

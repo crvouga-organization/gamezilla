@@ -204,7 +204,7 @@ const fixtureTurnGames: TurnGames = {
   simulation: unused('simulation'),
   forControl: unused('forControl'),
   offers: unused('offers'),
-  capability: unused('capability'),
+  capability: () => undefined,
 };
 
 export function renderMatchFrame(

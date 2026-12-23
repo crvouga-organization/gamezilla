@@ -156,7 +156,7 @@ async function menu(p: Player) {
   }
   await p.see(H.gameMenu('chess'));
 }
-async function pool(p: Player, clock: string) {
+async function pool(p: Player, clock: string, stakes?: 'rated') {
   if (new URL(p.page.url()).pathname === '/') {
     const lobby = p.page.locator('[data-testid^=space-lobby-card-]:visible');
     await lobby.click();
@@ -165,14 +165,20 @@ async function pool(p: Player, clock: string) {
 
   await p.hit(H.gameMenu('chess'), H.gameChoice('multiplayer'));
   await chooseMultiplayerTimeControl(p.ui, clock);
+  if (stakes) await p.hit('multiplayer-stakes-' + stakes);
   await p.see('multiplayer-find');
 }
-export async function queue(d: Director, ids: string, clock = '5+0') {
+export async function queue(
+  d: Director,
+  ids: string,
+  clock = '5+0',
+  stakes?: 'rated'
+) {
   await d.step(
     ['pool', 'Matchmaking', ids],
     clock === '1d' ? 'Choose one day per move' : 'Choose ' + clock + ' chess',
     'Each host can search for an opponent',
-    () => d.together(ids, (p) => pool(p, clock))
+    () => d.together(ids, (p) => pool(p, clock, stakes))
   );
   await d.step(
     ['wait', 'Matchmaking', 'A'],

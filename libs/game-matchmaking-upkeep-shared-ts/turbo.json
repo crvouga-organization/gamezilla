@@ -1,0 +1,18 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/auth-shared-ts#src",
+        "@libs/game-matchmaking-shared-ts#src",
+        "@pkgs/message-shared-ts#src",
+        "@pkgs/outbox-shared-ts#src",
+        "@pkgs/room-root-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sync-engine-shared-ts#src",
+        "@pkgs/turn-game-shared-ts#src"
+      ]
+    }
+  }
+}

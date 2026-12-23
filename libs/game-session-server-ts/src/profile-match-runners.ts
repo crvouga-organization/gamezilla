@@ -85,19 +85,19 @@ const FINISHED = sql`outcome IN ('white', 'black', 'red', 'blue', 'draw') AND de
 function userFinishedGamesCte(viewer: string) {
   return sql`
     user_games AS (
-      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
       FROM chess_multiplayer_games
       WHERE white_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
       FROM chess_multiplayer_games
       WHERE black_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
       FROM chess_multiplayer_games
       WHERE red_id = ${viewer} AND ${FINISHED}
       UNION
-      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id
+      SELECT id, fen, time_control, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
       FROM chess_multiplayer_games
       WHERE blue_id = ${viewer} AND ${FINISHED}
     )
@@ -138,7 +138,7 @@ function queryFinishedGames(
   return db.query(sql`
     WITH ${userFinishedGamesCte(userId)}
     SELECT id, fen, time_control, outcome, winners, created_at,
-      white_id, black_id, red_id, blue_id
+      white_id, black_id, red_id, blue_id, stand_ins
     FROM user_games
     ORDER BY created_at DESC, id ASC
   `);

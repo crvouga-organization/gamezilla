@@ -7,6 +7,7 @@ import {
   awaitingSetups,
   setupReadySides,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   multiplayerSides,
   multiplayerVotes,
@@ -19,6 +20,7 @@ export type OptimisticSearchRow = {
   readonly match_id?: string | null;
   readonly standing: string;
   readonly time_control: string | null;
+  readonly stakes?: string | null;
   readonly joined_at_ms: number | null;
 };
 
@@ -29,6 +31,7 @@ export type OptimisticSearch =
       readonly requestId: string;
       readonly expectedSearchId?: string | undefined;
       readonly timeControl: string;
+      readonly stakes?: PlayStakes | undefined;
       readonly joinedAtMs: number;
       readonly previousGameId: string | null;
       readonly replacedSearchId?: string | null | undefined;
@@ -47,6 +50,7 @@ export type ActiveSearchSession = {
   readonly joinedAtMs: number;
   readonly expectedSearchId: string;
   readonly timeControl: string;
+  readonly stakes?: PlayStakes | undefined;
   readonly previousGameId: string | null;
 };
 
@@ -156,6 +160,7 @@ export function applyOptimisticSearch(
     search_id: `pending:${optimistic.requestId}`,
     standing: 'waiting',
     time_control: optimistic.timeControl,
+    stakes: optimistic.stakes ?? null,
     joined_at_ms: optimistic.joinedAtMs,
   };
 }
@@ -329,6 +334,7 @@ export type OptimisticMatchmaking = {
   readonly startSearch: (input: {
     readonly requestId: string;
     readonly timeControl: string;
+    readonly stakes?: PlayStakes | undefined;
     readonly joinedAtMs: number;
     readonly previousGameId: string | null;
     readonly replacedSearchId?: string | null;

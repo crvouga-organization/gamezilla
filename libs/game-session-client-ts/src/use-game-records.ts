@@ -1,13 +1,13 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
-  matchDrawn,
-  matchWinners,
-} from '@libs/game-matchmaking-shared-ts/game-record';
-import {
   bothHaveMoved,
   type MultiplayerGame,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/match-winners';
 import { decodeTurnTimes } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import {
   multiplayerOwner,

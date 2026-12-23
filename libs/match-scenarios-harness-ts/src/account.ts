@@ -16,6 +16,8 @@ export type Account = {
   readonly sinceMs: number;
   readonly leftMs: readonly number[];
   readonly drawBy: readonly string[];
+  readonly standIns: readonly string[];
+  readonly turnDueMs: number | null;
   readonly ending: Ending | null;
   readonly rematchBy: readonly string[];
   readonly rematchOf: string | null;
@@ -28,6 +30,8 @@ export type Aspect =
   | 'moves'
   | 'turn'
   | 'clock'
+  | 'stand-ins'
+  | 'time for the turn'
   | 'setups'
   | 'draw offer'
   | 'rematch offer';
@@ -42,6 +46,9 @@ const ASPECTS: Readonly<Record<Aspect, (account: Account) => unknown>> = {
     if (leftMs.length === 0 || ending?.outcome === 'aborted') return null;
     return ending === null ? [leftMs, sinceMs] : [leftMs];
   },
+  'stand-ins': ({ standIns }) => standIns,
+  'time for the turn': ({ turnDueMs, ending }) =>
+    ending === null ? turnDueMs : null,
   setups: ({ ready }) => ready,
   'draw offer': ({ drawBy }) => drawBy,
   'rematch offer': ({ rematchBy }) => rematchBy,
@@ -54,6 +61,8 @@ const ORDER: readonly Aspect[] = [
   'moves',
   'turn',
   'clock',
+  'stand-ins',
+  'time for the turn',
   'setups',
   'draw offer',
   'rematch offer',
@@ -70,13 +79,15 @@ function agreedBy(
     : [first];
 }
 
-function readyIn(
-  ready: string | null | undefined,
-  seats: readonly string[]
-): readonly string[] | null {
-  if (typeof ready !== 'string') return null;
-  const sides = ready.split(',');
-  return seats.filter((_, seat) => sides.includes(GAME_SIDES[seat] ?? ''));
+function peopleOn(sides: string, seats: readonly string[]): readonly string[] {
+  const named = sides.split(',');
+  return seats.filter((_, seat) => named.includes(GAME_SIDES[seat] ?? ''));
+}
+
+function turnDueIn(game: MatchRoomGame): number | null {
+  return game.turn_due_revision === game.revision
+    ? (game.turn_due_ms ?? null)
+    : null;
 }
 
 function endedFor({ outcome, winners }: MatchRoomGame): string {
@@ -93,7 +104,6 @@ export function accountOf(game: MatchRoomGame): Account {
   const leftMs = [game.white_ms, game.black_ms, game.red_ms, game.blue_ms]
     .slice(0, seats.length)
     .filter((ms): ms is number => typeof ms === 'number');
-  const ready = readyIn(game.setup_ready, seats);
   return {
     id: game.id,
     choice: game.time_control ?? '',
@@ -105,11 +115,16 @@ export function accountOf(game: MatchRoomGame): Account {
       game.execution === undefined
         ? game.revision >= seats.length
         : game.execution.started,
-    ready,
+    ready:
+      typeof game.setup_ready === 'string'
+        ? peopleOn(game.setup_ready, seats)
+        : null,
     mover: game.turn,
     sinceMs: game.clock_at_ms ?? 0,
     leftMs,
     drawBy: agreedBy(game.draw_offer_by, game.draw_votes),
+    standIns: peopleOn(game.stand_ins ?? '', seats),
+    turnDueMs: turnDueIn(game),
     ending:
       game.outcome === 'ongoing'
         ? null
@@ -139,6 +154,13 @@ export function setupPending({ ready, seats }: Account): boolean {
 }
 
 export function winnersOf({ seats, ending }: Account): readonly string[] {
-  const sides = ending?.outcome.split(',') ?? [];
-  return seats.filter((_, seat) => sides.includes(GAME_SIDES[seat] ?? ''));
+  return peopleOn(ending?.outcome ?? '', seats);
+}
+
+export function stayedIn({ seats, standIns }: Account): readonly string[] {
+  return seats.filter((seat) => !standIns.includes(seat));
+}
+
+export function isPlayedBy(account: Account, person: string): boolean {
+  return account.ending === null && stayedIn(account).includes(person);
 }

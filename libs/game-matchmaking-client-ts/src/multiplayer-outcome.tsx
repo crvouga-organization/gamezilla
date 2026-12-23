@@ -1,11 +1,12 @@
-import {
-  matchDrawn,
-  matchWinners,
-} from '@libs/game-matchmaking-shared-ts/game-record';
 import type {
   MultiplayerGame,
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { standInSides } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/match-winners';
 import {
   multiplayerOwner,
   multiplayerSideOf,
@@ -15,23 +16,23 @@ import { UserProfileAvatar } from '@libs/profile-client-ts/user-profile-avatar';
 import { UserUsername } from '@libs/profile-client-ts/user-username';
 import type { Competitor } from '@pkgs/game-ui-client-ts/game-result/completion';
 import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
-
 import type { JSX } from '@solidjs/web';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import {
-  MultiplayerRatingChange,
   MultiplayerStatusDetail,
   MultiplayerStatusTitle,
   multiplayerStatusHasDetail,
 } from './multiplayer-status';
+import { MultiplayerRatingChange } from './multiplayer-status-result';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 
 export function matchVerdict(
-  game: Pick<MultiplayerGame, 'outcome' | 'winners'>,
+  game: Pick<MultiplayerGame, 'outcome' | 'winners' | 'stand_ins'>,
   ownSide: MultiplayerSide | null
 ): MultiplayerResultShown['verdict'] {
   if (game.outcome === 'aborted') return 'aborted';
   if (game.outcome === 'ongoing') return 'pending';
+  if (ownSide !== null && standInSides(game).includes(ownSide)) return 'lost';
   if (matchDrawn(game)) return ownSide === null ? 'observedDraw' : 'drawn';
   if (ownSide === null) return 'observed';
   return matchWinners(game).includes(ownSide) ? 'won' : 'lost';
@@ -71,18 +72,11 @@ function ResultCaption(props: GameProps): JSX.Element {
 }
 
 function ResultRating(props: GameProps): JSX.Element {
-  const { viewer, winnerName } = useMultiplayerViewer(
+  const { viewer } = useMultiplayerViewer(
     () => props.game,
     () => props.myId
   );
-  return (
-    <MultiplayerRatingChange
-      game={props.game}
-      viewer={viewer()}
-      winnerName={winnerName()}
-      lowOnTime={null}
-    />
-  );
+  return <MultiplayerRatingChange game={props.game} viewer={viewer()} />;
 }
 
 function sideScore(game: MultiplayerGame, side: MultiplayerSide): string {
