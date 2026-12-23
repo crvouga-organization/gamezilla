@@ -7,6 +7,7 @@ import type {
 import type { ContentDocument, ContentRevision } from './content-types';
 
 export const BUNDLED_OWNER_ID = 'bundled';
+export const BUNDLED_PUBLISHED_EPOCH_MS = Date.UTC(2026, 0, 1);
 const PREFIX = 'bundled:';
 
 function fingerprint(text: string): string {
@@ -26,12 +27,14 @@ type Shipped = {
   readonly definition: string;
 };
 
-function editionOf(
-  gameId: string,
-  game: Pick<PuzzleContent, 'rulesVersion'>,
-  kind: 'puzzle' | 'pack',
-  shipped: Shipped
-): { document: ContentDocument; revision: ContentRevision } {
+function editionOf(input: {
+  readonly gameId: string;
+  readonly game: Pick<PuzzleContent, 'rulesVersion'>;
+  readonly kind: 'puzzle' | 'pack';
+  readonly shipped: Shipped;
+  readonly publishedAt: string | null;
+}): { document: ContentDocument; revision: ContentRevision } {
+  const { gameId, game, kind, shipped, publishedAt } = input;
   const documentId = bundledDocumentId(gameId, shipped.id);
   const revisionId = `${documentId}:${fingerprint(
     JSON.stringify([shipped, game.rulesVersion])
@@ -46,7 +49,7 @@ function editionOf(
       published_revision_id: revisionId,
       publication_count: 1,
       status: 'published',
-      published_at: null,
+      published_at: publishedAt,
       deleted_at: null,
     },
     revision: {
@@ -69,10 +72,20 @@ function editionOf(
 function packEditions(
   gameId: string,
   game: Pick<PuzzleContent, 'rulesVersion'>,
-  pack: BundledPuzzlePack
+  pack: BundledPuzzlePack,
+  ordinal: number
 ) {
+  const publishedAt = new Date(
+    BUNDLED_PUBLISHED_EPOCH_MS + ordinal
+  ).toISOString();
   const puzzles = pack.puzzles.map((puzzle: BundledPuzzle) =>
-    editionOf(gameId, game, 'puzzle', puzzle)
+    editionOf({
+      gameId,
+      game,
+      kind: 'puzzle',
+      shipped: puzzle,
+      publishedAt,
+    })
   );
   const definition = JSON.stringify({
     items: puzzles.map((entry) => ({
@@ -81,10 +94,16 @@ function packEditions(
     })),
   });
   return [
-    editionOf(gameId, game, 'pack', {
-      ...pack,
-      difficulty: '',
-      definition,
+    editionOf({
+      gameId,
+      game,
+      kind: 'pack',
+      shipped: {
+        ...pack,
+        difficulty: '',
+        definition,
+      },
+      publishedAt,
     }),
     ...puzzles,
   ];
@@ -100,7 +119,9 @@ export function platformEditions(
   game: Pick<PuzzleContent, 'rulesVersion'>,
   packs: readonly BundledPuzzlePack[]
 ): PlatformEditions {
-  const editions = packs.flatMap((pack) => packEditions(gameId, game, pack));
+  const editions = packs.flatMap((pack, ordinal) =>
+    packEditions(gameId, game, pack, ordinal)
+  );
   return {
     documents: editions.map((entry) => entry.document),
     revisions: editions.map((entry) => entry.revision),

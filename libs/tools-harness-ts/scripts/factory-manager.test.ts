@@ -378,3 +378,14 @@ test('every dispatch uses the pinned admission gate, including retries', () => {
     .digest('hex');
   expect(prompt).toContain(leaseDigest + '  $d/local-verify-lease.ts');
 });
+
+test('owner-only PlanetScale dashboard issues are not dispatched to workers (regression: factory-dispatches-owner-only-planetscale-issues)', () => {
+  const prompt =
+    managerConfig(JSON.parse(readFileSync(FILE, 'utf8')))?.managerPrompt ?? '';
+  const stepFour = prompt
+    .split('\n')
+    .find((line) => line.startsWith('4. Resolve open issues'));
+  expect(stepFour).toContain(
+    'skip `planetscale-insight` issues without `agent-ready`'
+  );
+});

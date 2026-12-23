@@ -322,3 +322,17 @@ export async function localSpaceHostUsername(
     LIMIT 1`);
   return rows[0]?.username ?? null;
 }
+
+export async function serverKnowsSpace(
+  s: ProductHarness,
+  link: string
+): Promise<boolean> {
+  const spaceId = /^\/space\/([^/?#]+)/.exec(link)?.[1];
+  if (spaceId === undefined) return false;
+  const rows = await s.harness.serverSql.sqlClient.query(
+    sql<{
+      readonly id: string;
+    }>`SELECT id FROM spaces WHERE id = ${spaceId} LIMIT 1`
+  );
+  return rows.length > 0;
+}

@@ -123,7 +123,7 @@ function usePendingRequests(
   return { requests, isLoading: loading };
 }
 
-export function useIncomingFriendRequests(): {
+function useIncomingFriendRequests(): {
   readonly requests: Accessor<readonly FriendRequest[]>;
   readonly isLoading: Accessor<boolean>;
 } {

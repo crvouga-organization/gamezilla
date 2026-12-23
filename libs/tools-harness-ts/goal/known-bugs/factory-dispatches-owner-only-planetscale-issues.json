@@ -1,0 +1,4 @@
+{
+  "summary": "PlanetScale Insights raises dashboard-only issues such as agent failures and denied token access with `planetscale-insight` and intentionally omits `agent-ready`, but the factory manager dispatched them every six hours anyway because step 4 only filtered explicit skip labels. The manager now skips `planetscale-insight` issues without `agent-ready`.",
+  "regressionTest": "libs/tools-harness-ts/scripts/factory-manager.test.ts"
+}
