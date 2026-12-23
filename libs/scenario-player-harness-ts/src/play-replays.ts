@@ -6,6 +6,7 @@ import type { ScenarioGroup } from '@libs/scenario-catalog-harness-ts/scenario-g
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { Fidelity } from '@pkgs/deterministic-scenario-shared-ts/taxonomy';
+import { EXAMPLES, exampleGroupOf } from './example-group';
 import { whyNoStack } from './plain-environment';
 import { startPlayer } from './player-process';
 import type { Replayed, RequestedReplay } from './replay-request';
@@ -42,6 +43,11 @@ function located(request: RequestedReplay, groupOf: GroupOf): Located {
         `this checkout has no target named ${target}`
       );
     const fidelity = wanted ?? recorded;
+    if (
+      group.targets === EXAMPLES &&
+      (recorded !== 'in-process' || fidelity !== 'in-process')
+    )
+      return lost('unsupported', 'application examples only replay in process');
     const obstacle = fidelity === 'localhost' ? whyNoStack() : null;
     return obstacle === null
       ? { place: { group, fidelity }, request }
@@ -78,7 +84,7 @@ async function playTogether(
 export async function playReplays(
   requests: readonly RequestedReplay[],
   folder: string,
-  groupOf: GroupOf = committedGroupOf
+  groupOf: GroupOf = (id) => exampleGroupOf(id) ?? committedGroupOf(id)
 ): Promise<readonly Replayed[]> {
   const all = requests.map((request) => located(request, groupOf));
   const results = all.flatMap((entry) =>

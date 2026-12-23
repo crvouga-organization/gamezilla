@@ -56,7 +56,6 @@ test(
       s,
       ctx: CHESS_RUN,
       memo: new Map(),
-      calls: [],
     };
     await s.apply(configureSounds, 'alice', true);
     await s.apply(configureSounds, 'bob', true);

@@ -1,6 +1,6 @@
-import { scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { Belief } from './belief';
@@ -48,7 +48,7 @@ export function defineCommand<Args extends JsonValue[]>({
   options,
   act,
 }: Command<Args>): JourneyCommand {
-  const action = scenarioAction<Args>({
+  const action = defineAction<ProductHarness, Args>({
     name,
     weight,
     enabled: (s) => options(worldOf(s)).length > 0,

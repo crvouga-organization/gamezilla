@@ -12,7 +12,7 @@ import './steps/sessions.steps';
 
 async function follow(s: OpenHarness, steps: readonly string[]) {
   const memo = new Map<string, unknown>();
-  const world = { s, memo, calls: [], ctx: {} };
+  const world = { s, memo, ctx: {} };
   for (const step of steps) {
     const [kind = '', ...words] = step.split(' ');
     const found = matchStep(words.join(' '));

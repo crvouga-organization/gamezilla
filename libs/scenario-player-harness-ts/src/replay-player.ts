@@ -3,6 +3,8 @@ import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
+import { EXAMPLES } from './example-group';
+import { exampleTargets } from './example-target';
 import { refuseOutsideNetwork } from './outside-network';
 import { limitsWith } from './player-limits';
 import { playerRequest } from './player-process';
@@ -17,10 +19,16 @@ test(
   async () => {
     refuseOutsideNetwork();
     const { group, out, replays } = readReplayRequest(await playerRequest());
-    const targets = await loadTargets(group);
+    const targets =
+      group.targets === EXAMPLES ? null : await loadTargets(group);
     const results: Replayed[] = [];
-    for (const requested of replays)
-      results.push(await replayed(requested, targets, limitsWith(wallTimers)));
+    for (const requested of replays) {
+      const available =
+        targets ?? (await exampleTargets(group.home, requested));
+      results.push(
+        await replayed(requested, available, limitsWith(wallTimers))
+      );
+    }
     writeFileSync(out, JSON.stringify(results));
   },
   NO_TIMEOUT
