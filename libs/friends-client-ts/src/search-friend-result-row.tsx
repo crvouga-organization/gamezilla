@@ -17,8 +17,7 @@ import {
   FriendRequestSentTag,
 } from './friend-action-status-renderers';
 import { FriendUserRow } from './friend-user-row';
-import { useFriendRequestIdsForUser } from './use-friend-request-ids';
-import { useFriendshipStatus } from './use-friendship-status';
+import { useFriendshipRelation } from './use-friendship-status';
 
 function requestTag(status: FriendshipStatus | null): JSX.Element | undefined {
   if (status === 'pending_outgoing') return <FriendRequestSentTag />;
@@ -49,8 +48,7 @@ export function SearchFriendResultRow(props: {
   const moderation = useModeration();
   const playStyleLabel = usePlayStyleLabel();
   const userId = () => props.user.userId;
-  const status = useFriendshipStatus(userId);
-  const requestIds = useFriendRequestIdsForUser(userId);
+  const relation = useFriendshipRelation(userId);
   const publicSummary = createMemo((): string | undefined => {
     const parts: string[] = [];
     const place = placeText(
@@ -65,7 +63,7 @@ export function SearchFriendResultRow(props: {
     return parts.length > 0 ? parts.join(' · ') : undefined;
   });
   const subtitle = (): JSX.Element | undefined =>
-    requestTag(status()) ?? publicSummary();
+    requestTag(relation.status()) ?? publicSummary();
 
   return (
     <FriendUserRow
@@ -86,14 +84,14 @@ export function SearchFriendResultRow(props: {
         })
       }
       trailing={
-        <Show when={status()} keyed>
+        <Show when={relation.status()} keyed>
           {(known) => (
             <FriendActionPills
               userId={props.user.userId}
               username={storedText(props.user.username)}
               status={known}
-              incomingRequestId={requestIds.incomingRequestId()}
-              outgoingRequestId={requestIds.outgoingRequestId()}
+              incomingRequestId={relation.incomingRequestId()}
+              outgoingRequestId={relation.outgoingRequestId()}
             />
           )}
         </Show>

@@ -5,10 +5,14 @@ import { closePendingFriendRequest } from './friends-actor';
 
 export const cancelFriendRequestMutation = defineMutation({
   name: 'cancelFriendRequest',
-  args: z.object({ requestId: z.string().min(1) }),
-  run: (ctx, { requestId }) =>
+  args: z.object({
+    requestId: z.string().min(1),
+    toUserId: z.string().min(1).optional(),
+  }),
+  run: (ctx, { requestId, toUserId }) =>
     closePendingFriendRequest(ctx, {
       requestId,
+      ...(toUserId !== undefined ? { toUserId } : {}),
       key: PERMISSION.friendsCancelRequest,
       refusal: 'Cannot cancel this request.',
       status: 'cancelled',

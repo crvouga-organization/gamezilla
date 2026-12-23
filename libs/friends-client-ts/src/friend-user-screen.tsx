@@ -30,12 +30,11 @@ import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
 import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
 import { useFriendRequestFeedback } from './use-friend-request-feedback';
-import { useFriendRequestIdsForUser } from './use-friend-request-ids';
 import {
   readRouteParam,
   useFriendUserProfile,
 } from './use-friend-user-profile';
-import { useFriendshipStatus } from './use-friendship-status';
+import { useFriendshipRelation } from './use-friendship-status';
 import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
@@ -97,8 +96,7 @@ function useReadyProfileView(userId: () => string) {
 function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const userId = () => props.userId;
   const slots = useProfileScreenSlots();
-  const status = useFriendshipStatus(userId);
-  const requestIds = useFriendRequestIdsForUser(userId);
+  const relation = useFriendshipRelation(userId);
   const userProfile = useFriendUserProfile(userId);
   const presence = useFriendUserPresence(userProfile);
   const danger = useFriendUserDanger(userId);
@@ -107,18 +105,18 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const profileView = useReadyProfileView(userId);
   const actions = useFriendActionMutations({
     userId,
-    incomingRequestId: requestIds.incomingRequestId,
-    outgoingRequestId: requestIds.outgoingRequestId,
+    incomingRequestId: relation.incomingRequestId,
+    outgoingRequestId: relation.outgoingRequestId,
   });
   const requestOutcome = useFriendRequestFeedback({
     userId,
-    outgoingRequestId: requestIds.outgoingRequestId,
+    outgoingRequestId: relation.outgoingRequestId,
   });
   return (
     <FriendUserScreenView
-      presence={status() === null ? 'loading' : presence()}
+      presence={relation.status() === null ? 'loading' : presence()}
       profile={userProfile.profile()}
-      status={status() ?? 'none'}
+      status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
       actions={actions.mutations}
       addFailureCode={actions.addFailureCode()}
