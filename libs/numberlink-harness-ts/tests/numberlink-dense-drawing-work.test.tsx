@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { DenseDragExample } from '@libs/numberlink-client-ts/numberlink-drag.example';
 import { DENSE_NUMBERLINK } from '@libs/numberlink-client-ts/numberlink-extremes.example';
 import {
   connectedPairs,
@@ -6,8 +7,13 @@ import {
 } from '@libs/numberlink-shared-ts/numberlink-state';
 import type { NumberlinkState } from '@libs/numberlink-shared-ts/numberlink-types';
 import { PathPuzzle } from '@pkgs/game-board-ui-client-ts/paths';
+import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { playerFixture, renderNumberlink } from './numberlink-client-fixture';
+import {
+  playerFixture,
+  renderNumberlink,
+  stubBoardGeometry,
+} from './numberlink-client-fixture';
 
 function rowPath(row: number, length: number) {
   return {
@@ -135,5 +141,84 @@ test('canvas drag draws live moves without SVG mutations and restores cleanly on
     }
   } finally {
     if (original) Object.defineProperty(proto, 'getContext', original);
+  }
+});
+
+function captureNativeStrokeBridge() {
+  const packets: string[] = [];
+  const onBoard = (event: Event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const detail: unknown = event.detail;
+    if (!detail || typeof detail !== 'object' || !('board' in detail)) return;
+    const { board } = detail;
+    if (!(board instanceof HTMLElement)) return;
+    event.preventDefault();
+    board.setAttribute('data-native-stroke', '');
+    board.setAttribute('data-defer-labels', '');
+  };
+  const onStroke = (event: Event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const detail: unknown = event.detail;
+    if (!detail || typeof detail !== 'object' || !('vertices' in detail))
+      return;
+    if (typeof detail.vertices !== 'string') return;
+    event.preventDefault();
+    packets.push(detail.vertices);
+  };
+  document.addEventListener('drawingboard', onBoard);
+  document.addEventListener('drawingstroke', onStroke);
+  return {
+    packets,
+    stop() {
+      document.removeEventListener('drawingboard', onBoard);
+      document.removeEventListener('drawingstroke', onStroke);
+    },
+  };
+}
+
+function sendRowTouch(board: HTMLElement, type: string, col: number) {
+  const pitch = 600 / 20;
+  fireEvent(
+    board,
+    new PointerEvent(type, {
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: 'touch',
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      clientX: (col + 0.5) * pitch,
+      clientY: 0.5 * pitch,
+    })
+  );
+}
+
+test('DenseDragExample keeps the native Android reserved stroke active across 162 column-18 reversals', () => {
+  const bridge = captureNativeStrokeBridge();
+  const view = renderNumberlink(() => <DenseDragExample />);
+  try {
+    const board = view.getByTestId('numberlink-board');
+    stubBoardGeometry(board, 600);
+    sendRowTouch(board, 'pointerdown', 0);
+    for (let i = 1; i <= 162; i++) {
+      sendRowTouch(board, 'pointermove', 18 - Math.abs((i % 36) - 18));
+    }
+    const line = board.querySelector<SVGPolylineElement>('[data-path="row-0"]');
+    const layer = line?.ownerSVGElement;
+    expect(bridge.packets[0]).toBe(
+      `pair,0,19|${Array.from({ length: 19 }, (_, col) => col).join(',')}`
+    );
+    expect(bridge.packets).not.toContain('');
+    expect(bridge.packets.length).toBe(163);
+    expect(line?.hasAttribute('data-direct')).toBe(true);
+    expect(board.hasAttribute('data-native-pair')).toBe(true);
+    expect(layer?.hasAttribute('data-buffered')).toBe(true);
+    expect(layer?.getAttribute('visibility')).toBe('hidden');
+    layer?.dispatchEvent(new Event('drawingrestore'));
+    expect(line?.getAttribute('points')).toBe('50,50 1850,50');
+    sendRowTouch(board, 'pointerup', 18);
+  } finally {
+    view.unmount();
+    bridge.stop();
   }
 });

@@ -7,7 +7,10 @@ const definition = JSON.stringify(DENSE_NUMBERLINK);
 const state = JSON.stringify({
   paths: Array.from({ length: 19 }, (_, index) => ({
     pairId: `row-${index + 1}`,
-    cells: Array.from({ length: 20 }, (_, x) => ({ x, y: index + 1 })),
+    cells: Array.from({ length: index === 18 ? 19 : 20 }, (_, x) => ({
+      x,
+      y: index + 1,
+    })),
   })),
 });
 
