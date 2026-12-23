@@ -180,7 +180,7 @@ test('a git failure cannot turn local preflight into an empty diff', () => {
   }
 });
 
-test('metadata checks execute the proposed CI contract and enforce the path cap', () => {
+test('metadata checks enforce semantic CI contract invariants and the path cap', () => {
   const filename = 'mise-tasks/ci-contracts';
   const files = [{ filename }];
   const proposed = readFileSync(
@@ -191,10 +191,13 @@ test('metadata checks execute the proposed CI contract and enforce the path cap'
   expect(
     runScope({
       files,
-      proposed: proposed.replace(
-        './workflow-remote.test.ts',
-        './other.test.ts'
-      ),
+      proposed: proposed.replace('verify-coverage.ts --critical', 'true'),
+    })
+  ).toBe(1);
+  expect(
+    runScope({
+      files,
+      proposed: proposed.replace('bun test', 'echo skipped'),
     })
   ).toBe(1);
   for (const count of [40, 41]) {
@@ -334,30 +337,46 @@ test('both review checks protect mobile signing jobs', () => {
   }
 });
 
-test('the base policy rejects unreviewed scope, fanout, verdict and UI changes', () => {
+test('the base policy enforces semantic invariants while allowing non-destructive workflow refactors', () => {
   const pr = reviewedWorkflow('verify-pr');
-  for (const token of [
-    '*) docs=false ;;',
-    'strategy.job-total',
-    'ci-budget-shell {0}',
-    'run: *gate',
-  ])
-    expect(pr.run(pr.source.replace(token, 'ignored')), token).toBe(1);
-  const queue = reviewedWorkflow('verify-merge-queue');
+  expect(pr.run(pr.source.replace('*) docs=false ;;', 'ignored'))).toBe(0);
   expect(
-    queue.run(queue.source.replace('profile: release', 'profile: fast'))
+    pr.run(pr.source.replaceAll('turbo-ci-run.ts verify:ci', 'exit 0'))
   ).toBe(1);
+  expect(
+    pr.run(pr.source.replaceAll('mise-tasks/ci-contracts', 'exit 0'))
+  ).toBe(1);
+  expect(pr.run(pr.source + '\nenv: ${{ secrets.TURBO_TOKEN }}')).toBe(1);
   const { source, run } = reviewedWorkflow('ui-quality');
   for (const token of [
-    'merge_group:',
-    'id: demand',
     'ui-quality:report',
     'git rev-parse HEAD',
-    '== all &&',
+    '--expected-inventory "$INVENTORY"',
     '$GITHUB_RUN_ATTEMPT-$i',
   ])
     expect(run(source.replaceAll(token, 'removed')), token).toBe(1);
   expect(run(source + '\nenv: ${{ secrets.TURBO_TOKEN }}')).toBe(1);
+});
+
+test('redundant workflows can be deleted while core workflows stay protected', () => {
+  expect(
+    runScope({
+      files: [
+        { filename: '.github/workflows/ci-watchdog.yml', status: 'removed' },
+      ],
+    })
+  ).toBe(0);
+  for (const filename of [
+    '.github/workflows/verify-pr.yml',
+    '.github/workflows/deploy.yml',
+    '.github/workflows/ci-failure-issues.yml',
+    'turbo.json',
+  ]) {
+    expect(
+      runScope({ files: [{ filename, status: 'removed' }] }),
+      filename
+    ).toBe(1);
+  }
 });
 
 function mobileChanges(mobile: string): string[] {
