@@ -23,7 +23,7 @@ import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/moments';
 import { NOT_ABOUT_A_PERSON } from '../src/personal-data';
 import { inVirtualTime } from '../src/product-server';
-import { hasRight, RIGHTS, ROLES } from '../src/rights';
+import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
 import { NEWEST_ONE_IS_THE_STATE } from '../src/undisturbed';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
@@ -349,6 +349,47 @@ test('the short way to the database refuses a row with the same names as the way
   expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
     overTheWire
   );
+});
+
+test('a batched role check drops only the role refusal when another command in the same moment ends the row', async () => {
+  await using script = await openCommands();
+  const { ada, pending, requestId } = await script.read((world) => {
+    const device = deviceNamed(world, 'ada');
+    const requests = world.memory.contents.get('friends_requests');
+    const row = [...(requests?.values() ?? [])].find(
+      (one) =>
+        one['to_user_id'] === device.member && one['status'] === 'pending'
+    );
+    assert.ok(row !== undefined, 'ada starts with a pending friend request');
+    return {
+      ada: device,
+      pending: world.memory.contents,
+      requestId: String(row['id']),
+    };
+  });
+  const declined = new Map(pending);
+  const requests = new Map(pending.get('friends_requests'));
+  const target = requests.get(requestId);
+  assert.ok(target !== undefined, 'the pending request row is present');
+  requests.set(requestId, { ...target, status: 'declined' });
+  declined.set('friends_requests', requests);
+  const base = {
+    before: pending,
+    device: ada,
+    command: 'acceptFriendRequest',
+    args: { requestId },
+    isGone: false,
+    proofAgesMs: [0],
+  };
+  expect(decisionOn(base).refusals).toContain('FRIENDS_FORBIDDEN');
+  expect(decisionOn({ ...base, after: pending }).refusals).toContain(
+    'FRIENDS_FORBIDDEN'
+  );
+  expect(decisionOn({ ...base, after: declined }).refusals).toEqual([
+    'requires_account',
+    'not_granted',
+    'requires_recent_proof',
+  ]);
 });
 
 const LONG_AGO_SET_MS = 25_000;

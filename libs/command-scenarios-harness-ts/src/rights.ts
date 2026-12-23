@@ -225,6 +225,7 @@ export function hasRight(device: Device, command: string): boolean {
 
 export type Asked = {
   readonly before: Contents;
+  readonly after?: Contents;
   readonly device: Device;
   readonly command: string;
   readonly args: Fields;
@@ -450,6 +451,11 @@ function hasProof({ command, proofAgesMs }: Asked): Belongs {
 function decisionByRole(asked: Asked): Decision {
   const role = ROLES[asked.command];
   const belongs = role?.belongs(asked) ?? 'theirs';
+  const staysTheirs =
+    belongs === 'theirs' &&
+    (asked.after === undefined ||
+      role === undefined ||
+      role.belongs({ ...asked, before: asked.after }) === 'theirs');
   const answer = { theirs: 'yes', 'not theirs': 'no', open: 'open' } as const;
   return {
     rule: 'role',
@@ -461,7 +467,7 @@ function decisionByRole(asked: Asked): Decision {
             ACCOUNT_NEEDED,
             NOT_GRANTED,
             PROOF_NEEDED,
-            ...(role === undefined ? [] : [role.refusal]),
+            ...(role !== undefined && staysTheirs ? [role.refusal] : []),
           ]
         : [],
   };
