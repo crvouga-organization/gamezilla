@@ -17,6 +17,7 @@ const OUT_OF_FLOW = new Set(['absolute', 'fixed', 'hidden', 'sr-only']);
 const HELD_SIZE = new Set(['flex-1', 'grow', 'absolute', 'fixed']);
 const IN_ORDER = '[data-waits-in-order]';
 const BOUNDARY = '[role="dialog"], [role="row"]';
+const KEEPS_ROOM = '[data-holds-size]';
 const REPLACED_WHOLE = '[data-settles="together"], body';
 
 function hasClass(element: Element, names: ReadonlySet<string>): boolean {
@@ -41,7 +42,11 @@ function firstFollower(element: Element): Element | null {
 }
 
 function holdsItsSize(element: Element): boolean {
-  return element.matches(BOUNDARY) || hasClass(element, HELD_SIZE);
+  return (
+    element.matches(BOUNDARY) ||
+    element.matches(KEEPS_ROOM) ||
+    hasClass(element, HELD_SIZE)
+  );
 }
 
 export function contentBelow(wait: Element): Element | null {

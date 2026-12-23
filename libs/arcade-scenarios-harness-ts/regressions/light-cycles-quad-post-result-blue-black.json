@@ -1,0 +1,119 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "light-cycles-quad-post-result-blue-black",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while blue was away (659 ticks in 22311 ms) the arena stalled while black…",
+  "invariant": "absent-riders",
+  "issue": 3600,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 21,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "5789f1449ae6ec04",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 1282887757,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1244]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1741]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2329]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["red", "burst"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["unauthenticated"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3268]
+        },
+        {
+          "action": "impairLink",
+          "args": ["erin", 102, 60]
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 128, 41]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2139]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3667]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "valid"]
+        },
+        {
+          "action": "restoreConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2171]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1080]
+        },
+        {
+          "action": "impairLink",
+          "args": ["dave", 138, 24]
+        },
+        {
+          "action": "restoreConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["other-seat"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-epoch"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3822]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

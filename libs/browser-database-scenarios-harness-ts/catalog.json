@@ -588,11 +588,11 @@
       "replays": "ff42e01c329787f4",
       "minimumSteps": 3
     },
-    "left-page-kept-the-file-open": {
+    "left-page-during-shared-worker-reset-reopened-database": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.a-left-page-lets-go",
-      "replays": "e1127add577ab897",
-      "minimumSteps": 8
+      "replays": "83053d94757f3707",
+      "minimumSteps": 3
     },
     "refrozen-busy-tab-stayed-hidden": {
       "target": "browser-database/leader-election",
