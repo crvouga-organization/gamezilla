@@ -21,6 +21,7 @@ const COLUMN_EDGES =
 const CHOSEN =
   '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]';
 const MAX_TEXTS = 400;
+const MAX_ANCESTORS = 200;
 const MAX_TEXT_NODES = 100_000;
 
 function squash(text: string | null): string {
@@ -28,9 +29,11 @@ function squash(text: string | null): string {
 }
 
 function clipped(el: Element): boolean {
-  for (let node = el.parentElement; node; node = node.parentElement) {
-    if (node.clientWidth > 2 || node.clientHeight > 2) continue;
-    if (getComputedStyle(node).overflow === 'hidden') return true;
+  let node = el.parentElement;
+  for (let depth = 0; depth < MAX_ANCESTORS && node; depth++) {
+    const tiny = node.clientWidth <= 2 && node.clientHeight <= 2;
+    if (tiny && getComputedStyle(node).overflow === 'hidden') return true;
+    node = node.parentElement;
   }
   return false;
 }
