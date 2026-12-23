@@ -51,6 +51,7 @@ const PR_SIZING_CASES = [
   [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
   [1, { filename: 'pkgs/matchmaking-root-harness-ts/src/system.ts' }, 1],
   [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 2],
+  [1, { filename: 'libs/storage-scenarios-harness-ts/src/outbox-world.ts' }, 2],
   [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
   [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 16],
   [
