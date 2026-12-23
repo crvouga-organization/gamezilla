@@ -72,7 +72,7 @@
       "exploredAs": "storage/index-safety"
     },
     "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
-      "exploredAs": "storage/schema"
+      "exploredAs": "db-schema-reconcile"
     },
     "pkgs/feedback-harness-ts/src/feedback-target.ts": {
       "exploredAs": "services/feedback"
@@ -91,7 +91,7 @@
       "exploredAs": "room.example-app"
     },
     "pkgs/sql-client-root-harness-ts/src/system.ts": {
-      "exploredAs": "browser-database"
+      "exploredAs": "sql-client.web"
     },
     "pkgs/sync-engine-harness-ts/src/example-app-system.ts": {
       "exploredAs": "services/sync"

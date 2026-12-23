@@ -20,7 +20,7 @@ export type Delivery = NetworkSurface & {
   };
 };
 
-export type RaceInput = {
+type RaceInput = {
   readonly epoch: string;
   readonly side: string;
   readonly sequence: number;

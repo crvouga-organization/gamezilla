@@ -31,7 +31,7 @@ import { simulationDeviceRoom } from './simulation-device-room';
 import { simulationRoomFixture } from './simulation-room-fixture';
 import { virtualFrames } from './simulation-room-presentation';
 
-export { type RaceInput, submitRaceInput } from './delivery-actions';
+export { submitRaceInput } from './delivery-actions';
 
 export const RACE_VIEWERS = ['alice', 'bob', 'eve'] as const;
 

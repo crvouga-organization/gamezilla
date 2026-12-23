@@ -37,7 +37,7 @@ function range(n: number): number[] {
 const KEYS = ['a', 'b', 'c'] as const;
 const VALUES = ['1', '2', ''] as const;
 
-export type SqlClientWebArgs = {
+type SqlClientWebArgs = {
   readonly tabCount: number;
   readonly poolCapacity: number;
   readonly schemaEpoch: number;

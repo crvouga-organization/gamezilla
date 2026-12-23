@@ -1,5 +1,5 @@
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
-import { isRecord } from '@pkgs/harness-root-shared-ts/args-merge';
+import { isMergeableArgs } from '@pkgs/harness-root-shared-ts/args-merge';
 import {
   assertJsonValue,
   canonicalJsonStringify,
@@ -93,10 +93,10 @@ const OPERATION: Readonly<Record<string, Operation>> = {
     isOneOf(input['note'], SHARED_NOTES) &&
     typeof input['refused'] === 'boolean',
   server: (input) =>
-    isRecord(input['args']) &&
+    isMergeableArgs(input['args']) &&
     isOneOf(input['name'], Object.keys(exampleApp.serverOps ?? {})),
   domain: (input) =>
-    isRecord(input['args']) &&
+    isMergeableArgs(input['args']) &&
     isNode(input['clientId']) &&
     isOneOf(input['mutation'], MUTATIONS) &&
     (input['pending'] === undefined || typeof input['pending'] === 'boolean'),
@@ -143,6 +143,6 @@ export function isSyncStep(step: ScenarioStep): boolean {
   if (values !== undefined) return args.length === 1 && isOneOf(first, values);
   const operation = OPERATION[action];
   if (operation !== undefined)
-    return args.length === 1 && isRecord(first) && operation(first);
+    return args.length === 1 && isMergeableArgs(first) && operation(first);
   return validDeviceArgs(step);
 }

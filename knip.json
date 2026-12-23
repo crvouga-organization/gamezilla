@@ -66,6 +66,12 @@
     "libs/synthetic-population-harness-ts": {
       "entry": ["tests/steps/*.steps.ts"]
     },
+    "libs/tools-harness-ts": {
+      "entry": ["scripts/generation-identity.ts"]
+    },
+    "pkgs/*-harness-ts": {
+      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
+    },
     "pkgs/db-schema-postgres-server-ts": {
       "entry": ["tests/native-postgres-drill.ts"]
     },
