@@ -1,0 +1,52 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "notification-action-echo",
+  "summary": "commands/everybody breaks commands.deleted-person-leaves-nothing: a deleted person is still named: sync_engine_write_rejections: ada: sync_…",
+  "invariant": "commands.deleted-person-leaves-nothing",
+  "issue": 3662,
+  "failedAt": "605ce48234bbc320a8255ece4ae5cdf72ed52f11",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b0eabf98f655f306",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 26,
+      "input": {
+        "leaver": "ada"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "modifiedClientSends",
+          "args": [
+            "ada",
+            "performNotificationAction",
+            {
+              "actionId": {
+                "#text": 10
+              },
+              "notificationId": {
+                "#known notification_id": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

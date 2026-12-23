@@ -650,6 +650,12 @@
       "replays": "c447cb7a659c00e1",
       "minimumSteps": 1
     },
+    "notification-action-echo": {
+      "target": "commands/everybody",
+      "invariant": "commands.deleted-person-leaves-nothing",
+      "replays": "0b5ec0e90b141fb0",
+      "minimumSteps": 1
+    },
     "refused-commit-retry-never-leaps-the-clock": {
       "target": "commands/everybody",
       "invariant": "commands.trouble-changes-no-outcome",

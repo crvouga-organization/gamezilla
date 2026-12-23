@@ -106,3 +106,27 @@ test('declining a friend request via notifications returns row images for friend
     await db.disconnect();
   }
 });
+
+test('refusing an unknown friends notification action never repeats the caller-supplied action id', async () => {
+  const db = await seedPendingRequest();
+  try {
+    const refusal = await new HandleFriendsNotificationsActionUseCase(db, {
+      clock: makeClock(),
+      createId: makeIds(),
+    })
+      .execute({
+        actorId: 'bob',
+        deviceId: 'device-bob',
+        actionId: 'zqbob-private-text',
+        requestId: 'req-1',
+      })
+      .catch((error: unknown) => error);
+
+    expect(refusal).toMatchObject({ code: 'NOTIFICATIONS_UNKNOWN_ACTION' });
+    expect(refusal instanceof Error ? refusal.message : '').not.toContain(
+      'zqbob'
+    );
+  } finally {
+    await db.disconnect();
+  }
+});
