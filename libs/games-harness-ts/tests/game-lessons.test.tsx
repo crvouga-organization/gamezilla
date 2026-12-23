@@ -36,7 +36,7 @@ test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(
       const first = await ui.get('practice-prompt').text();
       expect(first).toBeTruthy();
       for (const action of present(actions, 'actions')) {
-        expect(await ui.get('practice-next').isVisible()).toBe(false);
+        await ui.get('practice-next').wait('hidden');
         await ui.get('practice-details').tap();
         expect(await ui.get('practice-explanation').isVisible()).toBe(true);
         await ui.get('practice-details-close').tap();
