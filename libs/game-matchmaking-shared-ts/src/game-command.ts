@@ -233,6 +233,27 @@ async function decideInLiveRoom(
   };
 }
 
+function isSimulationGame(stored: MultiplayerGame, rules: TurnGames): boolean {
+  return rules.simulation(rules.forPosition(stored.fen).id) !== undefined;
+}
+
+async function decideSeatBackAfterRoomSync(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  stored: MultiplayerGame,
+  { nowMs, decide }: Deciding
+): Promise<CommandDecision> {
+  const { game: current } = await decideInLiveRoom(
+    ctx,
+    { ...args, kind: 'settle' },
+    stored
+  );
+  return {
+    game: await decide(current, ctx.env.actorId, nowMs, ctx.tx),
+    decidedInRoom: false,
+  };
+}
+
 async function decideCommand(
   ctx: MutationCtx,
   args: GameCommandInput,
@@ -242,6 +263,8 @@ async function decideCommand(
   const { rules } = deciding;
   requireOwnSeat(stored, args.kind, ctx.env.actorId);
   const kind = commandKind(args);
+  if (args.kind === 'take-seat-back' && isSimulationGame(stored, rules))
+    return decideSeatBackAfterRoomSync(ctx, args, stored, deciding);
   if (isSimulationCommand(stored, rules, kind))
     return decideInLiveRoom(ctx, args, stored);
   if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
