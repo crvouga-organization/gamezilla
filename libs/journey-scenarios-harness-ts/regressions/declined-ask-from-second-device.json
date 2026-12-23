@@ -1,0 +1,85 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "declined-ask-from-second-device",
+  "summary": "journeys/people breaks friends.both-sides-agree: The sides are \"asked\" and \"may ask\". Two people, on every device, are shown the two sides …",
+  "invariant": "friends.both-sides-agree",
+  "issue": 3640,
+  "failedAt": "0e0b0e48d3d27ac660930c103c9e57fe380f0c9c",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "153790fd3932a5dc",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 16,
+      "input": {
+        "game": 0,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["tablet"]
+        },
+        {
+          "action": "answersGetLost",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["tablet", "alice"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "alice"]
+              },
+              {
+                "action": "signIn",
+                "args": ["bob", "bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "declineRequest",
+          "args": ["alice", "carol"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["tablet", "bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
