@@ -264,6 +264,45 @@ test('iOS preserves phase diagnostics when simulator work times out', () => {
   expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
 });
 
+test('iOS keeps its build cache and simulator when the tests are red', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
+  const find = (predicate: (step: unknown) => boolean) =>
+    steps.findIndex(predicate);
+  const restore = find((step) => valueAt(step, 'id') === 'ios_cache');
+  const simulator = find((step) => valueAt(step, 'id') === 'simulator');
+  const save = find((step) =>
+    String(valueAt(step, 'uses')).startsWith('actions/cache/save@')
+  );
+  expect(String(valueAt(steps[restore], 'uses'))).toMatch(
+    /^actions\/cache\/restore@/
+  );
+  expect(save).toBeGreaterThan(simulator);
+  expect(String(valueAt(steps[save], 'if'))).toContain('always()');
+  expect(String(valueAt(steps[save], 'if'))).toContain(
+    'steps.simulator.outputs.built'
+  );
+  expect(valueAt(steps[save], 'with', 'key')).toBe(
+    valueAt(steps[restore], 'with', 'key')
+  );
+  for (const step of steps.filter(
+    (candidate: unknown) => valueAt(candidate, 'if') === 'always()'
+  )) {
+    expect(valueAt(step, 'timeout-minutes')).toBeLessThanOrEqual(3);
+  }
+  const budget = steps.find(
+    (step: unknown) => valueAt(step, 'id') === 'ios_budget'
+  );
+  expect(String(valueAt(budget, 'run'))).toMatch(/\(20 \* 60 /);
+
+  const script = String(valueAt(steps[simulator], 'run'));
+  expect(script).toContain('ensure_simulator()');
+  expect(script).toContain('com.apple.CoreSimulator.CoreSimulatorService');
+  expect(script.match(/^ensure_simulator$/gm)).toHaveLength(2);
+  expect(script).toContain('echo "built=true" >> "$GITHUB_OUTPUT"');
+});
+
 test('Numberlink Android runs nightly and on demand, never on a PR', () => {
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/numberlink-android.yml')
