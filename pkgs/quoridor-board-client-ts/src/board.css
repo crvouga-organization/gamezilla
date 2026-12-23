@@ -177,6 +177,18 @@
       grid-area: 2 / 1;
       min-width: 0;
       overflow: auto;
+      padding-inline-start: var(--ui-space-1);
+      & > * {
+        padding-inline: 0;
+      }
+    }
+    &
+      > :is(
+        [data-quoridor-turn],
+        [data-quoridor-tools],
+        [data-quoridor-confirmation]
+      ) {
+      padding-inline-end: var(--ui-space-1);
     }
     & > [data-quoridor-turn] {
       grid-area: 2 / 2;
