@@ -54,7 +54,7 @@ export function useSpaceActionCopy(): SpaceActionCopy {
       case 'puzzle-packs':
         return { title, caption: t`Puzzles` };
       case 'matchmaking':
-        return { title, caption: t`Rated match` };
+        return { title, caption: t`Find a match` };
       case 'vs-bot':
         return { title, caption: t`Vs bots` };
       case 'vs-human':

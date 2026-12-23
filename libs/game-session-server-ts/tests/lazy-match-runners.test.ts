@@ -200,6 +200,7 @@ test('lazyMatchmakingStatsRunner uses catalog without loading rules and falls ba
   ).toEqual({
     onlinePlayers: 3,
     searchingInGame: 1,
+    searchingAt: [{ timeControl: 'game-b/5+0', searching: 1 }],
     activeGames: 1,
     typicalWaitSeconds: null,
   });
@@ -213,6 +214,7 @@ test('lazyMatchmakingStatsRunner uses catalog without loading rules and falls ba
   ).toEqual({
     onlinePlayers: 0,
     searchingInGame: 0,
+    searchingAt: [],
     activeGames: 1,
     typicalWaitSeconds: null,
   });

@@ -144,6 +144,7 @@ test('manual setup submits the selected daily clock and switches players through
           ratings={[]}
           find={{ players: 2, timed: true, timeControl: view.timeControl() }}
           onChooseTimeControl={view.choose}
+          onChooseStakes={() => undefined}
           onFind={find}
         />
       </TaskContext>

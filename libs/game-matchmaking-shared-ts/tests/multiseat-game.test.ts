@@ -5,7 +5,6 @@ import {
   offerDraw,
   resignGame,
 } from '@libs/game-matchmaking-shared-ts/game-decisions';
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import { bothHaveMoved } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   clockLeftMs,
@@ -14,8 +13,6 @@ import {
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import * as z from 'zod';
 import {
   MULTISEAT_GAMES,
   multiseatGame,
@@ -42,20 +39,6 @@ test('all declared participants own their turns and the third seat can win', () 
       MULTISEAT_GAMES
     )
   ).toThrow('over');
-  const record = gameRecord(
-    game,
-    { white: 'Alice', black: 'Bob', red: 'Carol', blue: 'Dave' },
-    MULTISEAT_GAMES
-  );
-  const recorded = z
-    .object({ participants: z.array(z.object({ name: z.string() })) })
-    .parse(JSON.parse(present(record, 'record')));
-  expect(recorded.participants.map((person) => person.name)).toEqual([
-    'Alice',
-    'Bob',
-    'Carol',
-    'Dave',
-  ]);
 });
 
 test('rejected actions leave all four participants clocks and position untouched', () => {
@@ -136,33 +119,29 @@ test.each([
     named: ['red', 'white'],
     outcome: 'draw',
     winners: 'white,red',
-    recorded: ['white', 'red'],
     results: ['won', 'lost', 'won', 'lost'],
   },
   {
     named: ['blue', 'black', 'red'],
     outcome: 'draw',
     winners: 'black,red,blue',
-    recorded: ['black', 'red', 'blue'],
     results: ['lost', 'won', 'won', 'won'],
   },
   {
     named: ['blue'],
     outcome: 'blue',
     winners: null,
-    recorded: 'blue',
     results: ['lost', 'lost', 'lost', 'won'],
   },
   {
     named: ['white', 'black', 'red', 'blue'],
     outcome: 'draw',
     winners: null,
-    recorded: 'draw',
     results: ['drawn', 'drawn', 'drawn', 'drawn'],
   },
 ] as const)(
-  'a last move won by $named ends the game as won by $recorded in the game, its record and its notices',
-  ({ named, outcome, winners, recorded, results }) => {
+  'a last move won by $named ends the game as $outcome in the game and its notices',
+  ({ named, outcome, winners, results }) => {
     const games = multiseatGamesWonBy(named);
     const ended = playMultiplayerMove(
       multiseatGame({
@@ -181,11 +160,6 @@ test.each([
       revision: 7,
       reason: 'race finished',
     });
-    const record = gameRecord(ended, { white: 'Alice', black: 'Bob' }, games);
-    expect(JSON.parse(present(record, 'record'))).toHaveProperty(
-      'outcome',
-      recorded
-    );
     expect(multiplayerNotices(ended).map(({ result }) => result)).toEqual([
       ...results,
     ]);

@@ -32,7 +32,7 @@ async function verifyMenu(page: Page, info: TestInfo, width: number) {
   const menu = page.getByTestId('game-choices');
   const list = menu.getByRole('list');
   const choices = [
-    'Find rated match',
+    'Find a match',
     'Play with friends',
     'Play against bots',
     'History and stats',

@@ -1,6 +1,7 @@
+import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Account, Ending } from './account';
-import { setupPending } from './account';
-import type { Clock } from './choices';
+import { setupPending, stayedIn } from './account';
+import type { Choice, Clock } from './choices';
 
 const FIRST_MOVE_MS = 30_000;
 const CHOOSING_MS = 120_000;
@@ -17,7 +18,9 @@ function runsFor(account: Account, clock: Clock): boolean {
 }
 
 export function timeUpAtMs(account: Account, clock: Clock): number | null {
-  if (account.ending !== null || clock.kind === 'none') return null;
+  if (account.ending !== null) return null;
+  if (account.turnDueMs !== null) return account.turnDueMs;
+  if (clock.kind === 'none') return null;
   const allowed = (): number => {
     if (runsFor(account, clock)) return account.leftMs[moverSeat(account)] ?? 0;
     if (!setupPending(account)) return FIRST_MOVE_MS;
@@ -112,7 +115,62 @@ export function afterTime(
   { nowMs, canWin }: { readonly nowMs: number; readonly canWin: Chances }
 ): Account {
   const upAtMs = timeUpAtMs(account, clock);
-  return upAtMs === null || nowMs < upAtMs
+  return account.turnDueMs !== null || upAtMs === null || nowMs < upAtMs
     ? account
     : outOfTime(account, clock, canWin);
+}
+
+const COMPUTER_THINKS_MS = 1_200;
+
+type At = {
+  readonly choice: Pick<Choice, 'turnMs'>;
+  readonly nowMs: number;
+};
+
+export function withTimeForTurn(
+  account: Account,
+  { choice: { turnMs }, nowMs }: At
+): Account {
+  if (turnMs === null || account.ending !== null)
+    return { ...account, turnDueMs: null };
+  const isLeft = account.standIns.includes(account.mover);
+  return {
+    ...account,
+    turnDueMs: nowMs + (isLeft ? COMPUTER_THINKS_MS : turnMs),
+  };
+}
+
+export function afterLeaving(
+  account: Account,
+  person: string,
+  at: At
+): Account {
+  const left = {
+    ...account,
+    drawBy: [],
+    standIns: account.seats.filter(
+      (seat) => seat === person || account.standIns.includes(seat)
+    ),
+  };
+  const [last = '', ...others] = stayedIn(left);
+  if (others.length === 0)
+    return endedAs(left, {
+      outcome: account.underWay
+        ? (GAME_SIDES[account.seats.indexOf(last)] ?? '')
+        : 'aborted',
+      reason: 'everyone else left',
+    });
+  return account.mover === person ? withTimeForTurn(left, at) : left;
+}
+
+export function afterReturning(
+  account: Account,
+  person: string,
+  at: At
+): Account {
+  const back = {
+    ...account,
+    standIns: account.standIns.filter((seat) => seat !== person),
+  };
+  return account.mover === person ? withTimeForTurn(back, at) : back;
 }

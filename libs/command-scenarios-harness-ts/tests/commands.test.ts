@@ -35,6 +35,14 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
+const ACCEPTED_IN_MATCH_TESTS: ReadonlyMap<string, string> = new Map([
+  ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
+  ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
+]);
+const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
+  ...ALWAYS_REFUSED,
+  ...ACCEPTED_IN_MATCH_TESTS,
+]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
   profileVisibility: 'everyone',
@@ -126,7 +134,7 @@ test('every command is accepted sooner or later: if not, extend starting-content
     [...COMMANDS.keys()].map((name) => [name, new Set<string>()])
   );
   const surprising = () =>
-    [...refused].filter(([name]) => !ALWAYS_REFUSED.has(name));
+    [...refused].filter(([name]) => !REFUSED_HERE.has(name));
   for (let round = 0; round < MOST_ROUNDS; round += 1) {
     if (surprising().length === 0) break;
     await using script = await openCommands();
@@ -140,7 +148,7 @@ test('every command is accepted sooner or later: if not, extend starting-content
   }
   expect(surprising()).toEqual([]);
   expect(
-    [...ALWAYS_REFUSED].filter(
+    [...REFUSED_HERE].filter(
       ([name, reason]) => refused.get(name)?.has(reason) !== true
     )
   ).toEqual([]);

@@ -2129,6 +2129,7 @@
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
         "@libs/harness-ts": "workspace:*",
         "@libs/notifications-harness-ts": "workspace:*",
         "@libs/notifications-shared-ts": "workspace:*",
@@ -2176,7 +2177,6 @@
       "name": "@libs/game-matchmaking-shared-ts",
       "version": "0.0.0",
       "dependencies": {
-        "@libs/auth-shared-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/notifications-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
@@ -2202,6 +2202,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@libs/auth-shared-ts": "workspace:*",
         "@libs/friends-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
@@ -2209,6 +2210,30 @@
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "libs/game-matchmaking-upkeep-shared-ts": {
+      "name": "@libs/game-matchmaking-upkeep-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/auth-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-shared-ts": "workspace:*",
+        "@pkgs/message-shared-ts": "workspace:*",
+        "@pkgs/outbox-shared-ts": "workspace:*",
+        "@pkgs/room-root-shared-ts": "workspace:*",
+        "@pkgs/sql-client-root-shared-ts": "workspace:*",
+        "@pkgs/sync-engine-shared-ts": "workspace:*",
+        "@pkgs/turn-game-shared-ts": "workspace:*",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@libs/permissions-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/matchmaking-sql-shared-ts": "workspace:*",
+        "@pkgs/sql-root-shared-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -2685,6 +2710,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/game-matchmaking-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
         "@libs/game-session-shared-ts": "workspace:*",
         "@libs/game-session-sub-shared-ts": "workspace:*",
         "@libs/notifications-server-ts": "workspace:*",
@@ -2741,6 +2767,7 @@
       "devDependencies": {
         "@libs/app-config-shared-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
         "@opentelemetry/api": "catalog:",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
@@ -2871,6 +2898,7 @@
         "@libs/friends-harness-ts": "workspace:*",
         "@libs/friends-server-ts": "workspace:*",
         "@libs/friends-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-client-ts": "workspace:*",
         "@libs/game-matchmaking-harness-ts": "workspace:*",
         "@libs/game-matchmaking-search-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
@@ -3135,6 +3163,7 @@
       "name": "@libs/hearts-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@libs/game-matchmaking-harness-ts": "workspace:*",
         "@libs/game-session-harness-ts": "workspace:*",
         "@libs/harness-ts": "workspace:*",
         "@libs/hearts-client-ts": "workspace:*",
@@ -3145,6 +3174,7 @@
       },
       "devDependencies": {
         "@pkgs/bun-test-solid-client-ts": "workspace:*",
+        "@pkgs/sql-root-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -4728,6 +4758,7 @@
         "@libs/friends-shared-ts": "workspace:*",
         "@libs/game-catalog-shared-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
+        "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
         "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
         "@libs/game-puzzle-server-ts": "workspace:*",
         "@libs/game-puzzle-shared-ts": "workspace:*",
@@ -10857,6 +10888,8 @@
     "@libs/game-matchmaking-search-shared-ts": ["@libs/game-matchmaking-search-shared-ts@workspace:libs/game-matchmaking-search-shared-ts"],
 
     "@libs/game-matchmaking-shared-ts": ["@libs/game-matchmaking-shared-ts@workspace:libs/game-matchmaking-shared-ts"],
+
+    "@libs/game-matchmaking-upkeep-shared-ts": ["@libs/game-matchmaking-upkeep-shared-ts@workspace:libs/game-matchmaking-upkeep-shared-ts"],
 
     "@libs/game-menu-client-ts": ["@libs/game-menu-client-ts@workspace:libs/game-menu-client-ts"],
 

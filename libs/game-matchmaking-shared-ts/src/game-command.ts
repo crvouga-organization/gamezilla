@@ -29,6 +29,7 @@ import {
   isMatchIntentKind,
   type MatchDecision,
 } from './match-intent';
+import { computerPlays, matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
@@ -98,6 +99,8 @@ export type GameCommandInput = GameCommandArgs &
           | 'offer-draw'
           | 'accept-draw'
           | 'decline-draw'
+          | 'claim-win'
+          | 'take-seat-back'
           | 'settle';
       }
   );
@@ -167,6 +170,22 @@ function requireGameNotPaused(stored: MultiplayerGame): void {
     );
 }
 
+const SEATED_COMMANDS: ReadonlySet<GameCommandInput['kind']> = new Set<
+  GameCommandInput['kind']
+>(['abort', 'offer-draw', 'accept-draw', 'decline-draw']);
+
+function requireOwnSeat(
+  stored: MultiplayerGame,
+  kind: GameCommandInput['kind'],
+  actorId: string
+): void {
+  if (SEATED_COMMANDS.has(kind) && computerPlays(stored, actorId))
+    throw new MutationError(
+      'CHESS_SEAT_LEFT',
+      'A computer player is already playing your side.'
+    );
+}
+
 type CommandDecision = {
   readonly game: MultiplayerGame;
   readonly decidedInRoom: boolean;
@@ -221,6 +240,7 @@ async function decideCommand(
   deciding: Deciding
 ): Promise<CommandDecision> {
   const { rules } = deciding;
+  requireOwnSeat(stored, args.kind, ctx.env.actorId);
   const kind = commandKind(args);
   if (isSimulationCommand(stored, rules, kind))
     return decideInLiveRoom(ctx, args, stored);
@@ -269,6 +289,14 @@ async function assertDeviceControl(
   if (!result.ok) throw result.error;
 }
 
+function alreadySettled(
+  command: GameCommandInput,
+  stored: MultiplayerGame,
+  rules: TurnGames
+): boolean {
+  return command.kind === 'settle' && matchTurnLimit(stored, rules) !== null;
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
@@ -292,7 +320,10 @@ async function persistGameCommand(args: {
       command.gameId,
       command.kind
     );
-  if (stored.outcome !== 'ongoing' && decided === stored) {
+  if (
+    decided === stored &&
+    (stored.outcome !== 'ongoing' || alreadySettled(command, stored, rules))
+  ) {
     await remembered();
     return;
   }

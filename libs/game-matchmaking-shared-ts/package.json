@@ -15,7 +15,6 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@libs/auth-shared-ts": "workspace:*",
     "@libs/game-matchmaking-search-shared-ts": "workspace:*",
     "@libs/notifications-shared-ts": "workspace:*",
     "@libs/observability-shared-ts": "workspace:*",
@@ -41,6 +40,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@libs/auth-shared-ts": "workspace:*",
     "@libs/friends-shared-ts": "workspace:*",
     "@pkgs/property-shared-ts": "workspace:*",
     "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",

@@ -54,6 +54,17 @@ describe('the match verdict', () => {
       )
     );
   });
+
+  test('a side handed to a computer player lost, whoever the game names', () => {
+    for (const outcome of ['draw', ...SIDES] as const)
+      expect(matchVerdict({ outcome, stand_ins: 'red' }, 'red')).toBe('lost');
+    expect(matchVerdict({ outcome: 'draw', stand_ins: 'red' }, 'white')).toBe(
+      'drawn'
+    );
+    expect(matchVerdict({ outcome: 'white', stand_ins: 'red' }, null)).toBe(
+      'observed'
+    );
+  });
 });
 
 test.each(SHARED)('%s was won by exactly the sides it names', (ended, told) => {

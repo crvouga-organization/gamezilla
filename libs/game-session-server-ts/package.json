@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@libs/game-matchmaking-shared-ts": "workspace:*",
+    "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
     "@libs/game-session-shared-ts": "workspace:*",
     "@libs/game-session-sub-shared-ts": "workspace:*",
     "@libs/notifications-server-ts": "workspace:*",

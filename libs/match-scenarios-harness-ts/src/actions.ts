@@ -12,7 +12,7 @@ import type {
 import type { Gen } from '@pkgs/harness-root-shared-ts/gen';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Account } from './account';
-import { setupPending } from './account';
+import { isPlayedBy, setupPending } from './account';
 import type { Choice } from './choices';
 import { timeUpAtMs } from './clock-rules';
 import { noticeKey } from './facts';
@@ -52,8 +52,12 @@ function hasGame({ game }: Seat): boolean {
   return game !== null;
 }
 
-function isPlaying({ game }: Seat): boolean {
-  return game?.ending === null;
+function isPlaying({ game, person }: Seat): boolean {
+  return game !== null && isPlayedBy(game, person);
+}
+
+function hasLeft({ game, person }: Seat): boolean {
+  return game?.ending === null && game.standIns.includes(person);
 }
 
 function isSeeking({ world, person }: Seat): boolean {
@@ -125,6 +129,12 @@ function isUnrecorded({ life }: Seat): boolean {
 function isDecidedInRoom({ life }: Seat): boolean {
   return life?.choice.play === 'open' || life?.choice.play === 'live';
 }
+
+const takeMultiplayerSeatBack = gameCommand(
+  'takeMultiplayerSeatBack',
+  { kind: 'take-back' },
+  { weight: 3, suits: hasLeft }
+);
 
 const GAME_COMMANDS: readonly CatalogAction<MatchWorld>[] = [
   gameCommand(
@@ -451,6 +461,7 @@ const MATCH_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
   playMultiplayerMove,
   moveInMatchRoom,
   ...GAME_COMMANDS,
+  takeMultiplayerSeatBack,
   dismissMultiplayerResultNotice,
   timePasses,
 ];
@@ -459,8 +470,11 @@ export function matchActions(
   choices: readonly Choice[]
 ): readonly CatalogAction<MatchWorld>[] {
   const isChosen = choices.some(({ play }) => play === 'setup');
+  const isTimed = choices.some(({ turnMs }) => turnMs !== null);
   return MATCH_ACTIONS.filter(
-    ({ name }) => isChosen || name !== chooseMultiplayerSetup.name
+    ({ name }) =>
+      (isChosen || name !== chooseMultiplayerSetup.name) &&
+      (isTimed || name !== takeMultiplayerSeatBack.name)
   );
 }
 

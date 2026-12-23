@@ -4,7 +4,6 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/auth-shared-ts#src",
         "@libs/game-matchmaking-search-shared-ts#src",
         "@libs/notifications-shared-ts#src",
         "@libs/observability-shared-ts#src",

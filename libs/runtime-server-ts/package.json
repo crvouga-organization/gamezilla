@@ -36,6 +36,7 @@
     "@libs/friends-shared-ts": "workspace:*",
     "@libs/game-catalog-shared-ts": "workspace:*",
     "@libs/game-matchmaking-shared-ts": "workspace:*",
+    "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
     "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
     "@libs/game-puzzle-server-ts": "workspace:*",
     "@libs/game-puzzle-shared-ts": "workspace:*",
