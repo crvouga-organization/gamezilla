@@ -8,8 +8,8 @@ import {
 import { useOptionalTts } from '@pkgs/tts-root-client-ts/solid';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createSignal, onCleanup } from 'solid-js';
-import { adPrivacy } from './ad-privacy';
+import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { adPrivacy, adPrivacyRefresh } from './ad-privacy';
 import { useOfflinePreference } from './offline-preference';
 import { SettingsScreenView } from './settings-screen-view';
 import { createConnectivity } from './use-connectivity';
@@ -39,6 +39,9 @@ export function SettingsScreen(): JSX.Element {
   const { offline, setOffline } = useOfflinePreference();
   const bugReports = bugReportsOf();
   const bugReport = useBugReporting(bugReports?.controller, null);
+  createEffect(adPrivacyRefresh, (refresh) => {
+    refresh?.();
+  });
   return (
     <SettingsScreenView
       onOpenAdPrivacy={adPrivacy()?.open}

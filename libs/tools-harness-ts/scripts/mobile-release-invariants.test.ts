@@ -264,24 +264,28 @@ test('iOS preserves phase diagnostics when simulator work times out', () => {
   expect(valueAt(upload, 'with', 'path')).toContain('oauth.xcresult');
 });
 
-test('iOS keeps its build cache and simulator when the tests are red', () => {
+test('iOS saves its build cache before simulator tests and recovers a lost simulator', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
   const find = (predicate: (step: unknown) => boolean) =>
     steps.findIndex(predicate);
   const restore = find((step) => valueAt(step, 'id') === 'ios_cache');
-  const simulator = find((step) => valueAt(step, 'id') === 'simulator');
+  const build = find((step) => valueAt(step, 'id') === 'ios_build');
   const save = find((step) =>
     String(valueAt(step, 'uses')).startsWith('actions/cache/save@')
   );
+  const simulator = find((step) => valueAt(step, 'id') === 'simulator');
   expect(String(valueAt(steps[restore], 'uses'))).toMatch(
     /^actions\/cache\/restore@/
   );
-  expect(save).toBeGreaterThan(simulator);
-  expect(String(valueAt(steps[save], 'if'))).toContain('always()');
+  expect(build).toBeGreaterThan(restore);
+  expect(save).toBeGreaterThan(build);
+  expect(simulator).toBeGreaterThan(save);
+  expect(valueAt(steps[build], 'timeout-minutes')).toBeGreaterThan(0);
+  expect(valueAt(steps[save], 'timeout-minutes')).toBeLessThanOrEqual(3);
   expect(String(valueAt(steps[save], 'if'))).toContain(
-    'steps.simulator.outputs.built'
+    "steps.ios_cache.outputs.cache-hit != 'true'"
   );
   expect(valueAt(steps[save], 'with', 'key')).toBe(
     valueAt(steps[restore], 'with', 'key')
@@ -296,11 +300,45 @@ test('iOS keeps its build cache and simulator when the tests are red', () => {
   );
   expect(String(valueAt(budget, 'run'))).toMatch(/\(20 \* 60 /);
 
-  const script = String(valueAt(steps[simulator], 'run'));
-  expect(script).toContain('ensure_simulator()');
-  expect(script).toContain('com.apple.CoreSimulator.CoreSimulatorService');
-  expect(script.match(/^ensure_simulator$/gm)).toHaveLength(2);
-  expect(script).toContain('echo "built=true" >> "$GITHUB_OUTPUT"');
+  const buildScript = String(valueAt(steps[build], 'run'));
+  expect(buildScript).toContain('generic/platform=iOS Simulator');
+  expect(buildScript).toContain('ARCHS=arm64');
+  expect(buildScript).not.toContain('simctl boot');
+
+  const simScript = String(valueAt(steps[simulator], 'run'));
+  expect(simScript).toContain('ensure_simulator()');
+  expect(simScript).toContain('com.apple.CoreSimulator.CoreSimulatorService');
+  expect(simScript.match(/^ensure_simulator$/gm)).toHaveLength(2);
+  expect(simScript).toContain('trap cleanup EXIT');
+});
+
+test('mobile:play skips cleanly when unconfigured and fails on partial Play credentials', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const steps = valueAt(workflow, 'jobs', 'mobile-play', 'steps');
+  if (!Array.isArray(steps)) throw new Error('Missing mobile-play steps');
+  const checkIndex = steps.findIndex(
+    (step: unknown) => valueAt(step, 'id') === 'play_config'
+  );
+  expect(checkIndex).toBeGreaterThan(0);
+  const checkScript = String(valueAt(steps[checkIndex], 'run'));
+  for (const name of [
+    'ANDROID_UPLOAD_STORE_B64',
+    'ANDROID_STORE_PASSWORD',
+    'ANDROID_KEY_PASSWORD',
+    'ANDROID_KEY_ALIAS',
+    'PLAY_WORKLOAD_IDENTITY_PROVIDER',
+    'PLAY_PUBLISHER_SERVICE_ACCOUNT',
+  ]) {
+    expect(checkScript).toContain(name);
+  }
+  expect(checkScript).toContain('configured=false');
+  expect(checkScript).toContain('configured=true');
+  expect(checkScript).toContain('Incomplete Google Play internal release');
+  for (const step of steps.slice(checkIndex + 1)) {
+    expect(valueAt(step, 'if')).toBe(
+      "steps.play_config.outputs.configured == 'true'"
+    );
+  }
 });
 
 test('Numberlink Android runs nightly and on demand, never on a PR', () => {
