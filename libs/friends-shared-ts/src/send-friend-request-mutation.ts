@@ -176,6 +176,27 @@ function validateSendState(
   return true;
 }
 
+async function supersedeDuplicateRequest(
+  tx: MutationDb,
+  args: {
+    readonly requestId: string;
+    readonly fromUserId: string;
+    readonly toUserId: string;
+    readonly now: string;
+  }
+): Promise<void> {
+  await tx.run(sql`
+    INSERT INTO friends_requests (
+      id, from_user_id, to_user_id, status, created_at, updated_at,
+      responded_at
+    ) VALUES (
+      ${args.requestId}, ${args.fromUserId}, ${args.toUserId}, 'cancelled',
+      ${args.now}, ${args.now}, ${args.now}
+    )
+    ON CONFLICT (id) DO NOTHING
+  `);
+}
+
 async function checkRequestLimits(
   tx: MutationDb,
   fromUserId: string,
@@ -223,7 +244,15 @@ export const sendFriendRequestMutation = defineMutation({
       fromUserId,
       toUserId
     );
-    if (!validateSendState(state, env, toUserId, nowDate)) return;
+    if (!validateSendState(state, env, toUserId, nowDate)) {
+      await supersedeDuplicateRequest(tx, {
+        requestId,
+        fromUserId,
+        toUserId,
+        now: nowDate.toISOString(),
+      });
+      return;
+    }
     if (env.serverNow !== undefined) {
       await checkRequestLimits(tx, fromUserId, nowDate);
     }
