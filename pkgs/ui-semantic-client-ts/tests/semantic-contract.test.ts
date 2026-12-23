@@ -6,7 +6,7 @@ import {
   outcomePlan,
 } from '../src/action-policy';
 import { detailPlan } from '../src/content-policy';
-import { progressPlan } from '../src/interaction-policy';
+import { changeSuccessFeedback, progressPlan } from '../src/interaction-policy';
 import type { ActionProps } from '../src/semantic-action';
 import type { Entry } from '../src/semantic-collection';
 import type { FieldProps } from '../src/semantic-field';
@@ -178,6 +178,12 @@ test('the same progress outcome has one treatment across scopes', () => {
       );
     }
   }
+});
+
+test('change success feedback defaults to modal acknowledgement and notifies by toast when requested', () => {
+  expect(changeSuccessFeedback(undefined)).toBe('modal');
+  expect(changeSuccessFeedback('acknowledge')).toBe('modal');
+  expect(changeSuccessFeedback('notify')).toBe('toast');
 });
 
 test('only retryable failures retain an action after an operation', () => {

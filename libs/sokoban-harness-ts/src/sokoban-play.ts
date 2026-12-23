@@ -130,7 +130,13 @@ async function restartOnScreen(
   const earlier = playing(s, clientId);
   await clickWhenReady(s, view, 'content-restart');
   await clickWhenReady(s, view, 'content-restart-confirm');
-  await clickWhenReady(s, view, 'content-restart-dismiss');
+  await waitFor(
+    s,
+    () =>
+      view.queryByTestId('content-restart-confirm') === null &&
+      view.queryByTestId('content-attempt')?.getAttribute('data-attemptid') !==
+        earlier
+  );
   const play = await devicePlay(s, clientId);
   const source = play.attempts.find((entry) => entry.id === earlier)?.source_id;
   const restarted = play.attempts
