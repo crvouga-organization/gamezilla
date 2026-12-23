@@ -8,6 +8,7 @@ import { arrangePackFor, arrangePublishedPuzzle } from './pack-fixtures';
 import { openPackFor, startPackPuzzleFor } from './pack-play-actions';
 
 export const arrangeOfflineDraft = defineAction({
+  pool: false,
   name: 'arrangeOfflineDraft',
   act: async (s: ContentHarness, title: string) => {
     disconnectContentDevice(s, 'alice:phone');
@@ -17,6 +18,7 @@ export const arrangeOfflineDraft = defineAction({
 });
 
 export const arrangeOfflinePlay = defineAction({
+  pool: false,
   name: 'arrangeOfflinePlay',
   act: async (s: ContentHarness, title: string) => {
     await arrangePublishedPuzzle(s, title);
@@ -28,6 +30,7 @@ export const arrangeOfflinePlay = defineAction({
 });
 
 export const arrangeUnavailableOfflinePuzzle = defineAction({
+  pool: false,
   name: 'arrangeUnavailableOfflinePuzzle',
   act: async (s: ContentHarness) => {
     await arrangePublishedPuzzle(s, 'Valley');
@@ -39,6 +42,7 @@ export const arrangeUnavailableOfflinePuzzle = defineAction({
 });
 
 export const arrangeOfflinePackCompletion = defineAction({
+  pool: false,
   name: 'arrangeOfflinePackCompletion',
   act: async (
     s: ContentHarness,

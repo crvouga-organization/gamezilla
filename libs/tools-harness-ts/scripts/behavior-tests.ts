@@ -64,6 +64,6 @@ export function randomWalkViolations(
     )
     .map(
       (file) =>
-        `${file.path}: a random walk (explore / randomActions) in a spec package's test — a behavior walk is a Quint model in specs/<domain>/, replayed through tests/quint/`
+        `${file.path}: use the registered scenario target for exploration and keep model replays in tests/quint/`
     );
 }

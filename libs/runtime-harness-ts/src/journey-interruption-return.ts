@@ -11,19 +11,19 @@ import {
   chooseToReport,
   connection,
   describeBug,
-  feedbackReportingSystem,
   readDescription,
   readNotice,
   readOpenBugReports,
   readTeamBugReportsSaying,
   sendBugReport,
 } from '@pkgs/feedback-harness-ts/feedback';
+import { openFeedback } from '@pkgs/feedback-harness-ts/feedback-target';
 import { type Device, device } from './journey-app';
 import { firstVisit } from './journey-offline-install';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
 export async function reporting(w: AppWorld, online: boolean) {
-  const reports = await feedbackReportingSystem.run({ seed: 424242 });
+  const reports = await openFeedback(w.ctx.testId);
   const s = await w.s.read((x) => x);
   s.session.onDispose(() => reports[Symbol.asyncDispose]());
   const message = 'The board froze after I moved my knight to f3';

@@ -54,21 +54,22 @@ describe("what someone listening hears of a puzzle's results, in any game", () =
 });
 
 describe('announcement of later outcomes', () => {
-  test('a line finished after the attempt failed is heard as solved and as failed', () => {
+  // regression: puzzle-failed-attempt-praised-as-solved
+  test('a line finished after the attempt failed is heard as failed, never as solved', () => {
     expect(
       puzzleResultAnnouncement({
         status: 'solved',
         completion: {
           ...COMPLETION,
           outcome: 'failed',
-          ratingAfter: 1501,
-          delta: 1,
+          ratingAfter: 1500,
+          delta: 0,
         },
       })
     ).toEqual([
-      { kind: 'solved' },
+      { kind: 'finished' },
       { kind: 'failed' },
-      { kind: 'ratingChange', delta: 1, ratingAfter: 1501 },
+      { kind: 'ratingChange', delta: 0, ratingAfter: 1500 },
     ]);
   });
 

@@ -115,6 +115,7 @@ function retireColumn(
     columns: table.columns.filter((c) => c !== column),
     retired: [...table.retired, { ...column, backfilled: false }],
     indexes: table.indexes.filter((index) => index !== column.name),
+    uniques: table.uniques.filter((index) => index !== column.name),
   });
 }
 

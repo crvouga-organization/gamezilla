@@ -1,40 +1,42 @@
 import { expect, test } from 'bun:test';
-import { join, leave } from '@pkgs/matchmaking-root-harness-ts/actions';
+import { NameAttr, RatingAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import {
-  NameAttr,
-  RatingAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
+  requestArrivesAgain,
+  stop,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
+  lastBegin,
   participantIds,
   statusOf,
 } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
-
-function request(requestId: string, rating: number) {
-  return {
-    ownerId: 'alice',
-    requestId,
-    data: { ...NameAttr('alice'), ...RatingAttr(rating) },
-    formulas: [ratingWithin(50)],
-  };
-}
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 test('two devices begin through the public port and retain one owned wait', async () => {
-  await using s = await matchmaking.run({
-    seed: 'owned-devices',
-    args: { replicas: 3 },
-  });
-  await s.apply(join, {
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('owned-devices', { servers: 3 })
+  );
+  await s.apply(wait, {
+    person: 'alice',
     ref: 'phone',
-    replicaId: 'r0',
-    input: request('phone-1', 1000),
+    via: 'server',
+    server: 0,
+    requestId: 'phone-1',
+    rating: 1000,
+    range: 50,
   });
-  await s.apply(join, {
+  await s.apply(wait, {
+    person: 'alice',
     ref: 'computer',
-    replicaId: 'r2',
-    input: request('computer-1', 1500),
+    via: 'server',
+    server: 2,
+    requestId: 'computer-1',
+    rating: 1500,
+    range: 50,
   });
   const ids = await s.read(participantIds);
   expect(ids['computer']).toBe(ids['phone']);
@@ -45,28 +47,36 @@ test('two devices begin through the public port and retain one owned wait', asyn
 });
 
 test('an earlier begin replay keeps its stopped identity after a newer begin', async () => {
-  await using s = await matchmaking.run({
-    seed: 'owned-retry',
-    args: { replicas: 3 },
-  });
-  await s.apply(join, {
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('owned-retry', { servers: 3 })
+  );
+  await s.apply(wait, {
+    person: 'alice',
     ref: 'earlier',
-    replicaId: 'r0',
-    input: request('begin-1', 1000),
+    via: 'server',
+    server: 0,
+    requestId: 'begin-1',
+    rating: 1000,
+    range: 50,
   });
-  await s.apply(leave, { ref: 'earlier', replicaId: 'r1' });
-  await s.apply(join, {
+  await s.apply(stop, {
+    person: 'alice',
+    via: 'server',
+    server: 1,
+    whose: { of: 'alice', back: 0 },
+  });
+  await s.apply(wait, {
+    person: 'alice',
     ref: 'newer',
-    replicaId: 'r2',
-    input: request('begin-2', 1500),
+    via: 'server',
+    server: 2,
+    requestId: 'begin-2',
+    rating: 1500,
+    range: 50,
   });
-  await s.apply(join, {
-    ref: 'replayed',
-    replicaId: 'r1',
-    input: request('begin-1', 1000),
-  });
+  await s.apply(requestArrivesAgain, 2, 1);
   const ids = await s.read(participantIds);
-  expect(ids['replayed']).toBe(ids['earlier']);
-  expect(await s.read(statusOf, 'replayed')).toBeNull();
+  expect((await s.read(lastBegin))?.participantId).toBe(ids['earlier']);
+  expect(await s.read(statusOf, 'earlier')).toBeNull();
   expect(expectStatus(await s.read(statusOf, 'newer'))?.status).toBe('waiting');
 });

@@ -27,11 +27,61 @@
         "chess-puzzle.the-same-answers-solve-it-again"
       ]
     },
+    "games/numberlink/drawing": {
+      "title": "Numberlink path editing and full-board coverage",
+      "domain": "gameplay",
+      "system": "numberlink",
+      "sources": ["libs/numberlink-harness-ts", "libs/numberlink-shared-ts"],
+      "mechanisms": ["invariant", "model-based"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Draws on the example boards with the shipped rules. Pointer handling, storage and pack selection are outside this target.",
+      "networks": [],
+      "actions": [
+        "clearNumberlink",
+        "drawNumberlinkPath",
+        "openNumberlink",
+        "removeNumberlinkPath"
+      ],
+      "faults": [],
+      "invariants": ["numberlink.drawing-preserves-the-board"]
+    },
+    "games/numberlink/library": {
+      "title": "Numberlink pack library, daily challenges and saved paths",
+      "domain": "persistence",
+      "system": "numberlink-catalog",
+      "sources": [
+        "libs/numberlink-client-ts",
+        "libs/numberlink-shared-ts",
+        "libs/numberlink-harness-ts",
+        "libs/game-puzzle-harness-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The shipped First threads pack, mounted board and editor run against in-process storage and sync. Other packs and browser layout are left out.",
+      "networks": [],
+      "actions": [
+        "contentDeviceOffline",
+        "contentDeviceOnline",
+        "openNewPack",
+        "reopenContentDevice",
+        "retryDaily",
+        "solveDaily",
+        "syncShippedPack"
+      ],
+      "faults": ["contentDeviceOffline", "reopenContentDevice"],
+      "invariants": ["puzzle.kept-work-is-private-and-readable"]
+    },
     "games/numberlink/puzzle": {
       "title": "numberlink: one attempt at a puzzle, with undo, redo, hints and reopening",
       "domain": "gameplay",
       "system": "puzzle-numberlink",
-      "sources": ["libs/numberlink-shared-ts", "libs/game-puzzle-shared-ts"],
+      "sources": [
+        "libs/numberlink-shared-ts",
+        "libs/game-puzzle-shared-ts",
+        "libs/puzzle-models-harness-ts"
+      ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -65,7 +115,7 @@
       "title": "numberlink: solvers, hints and the path check against exhaustive search",
       "domain": "gameplay",
       "system": null,
-      "sources": ["libs/numberlink-shared-ts"],
+      "sources": ["libs/puzzle-models-harness-ts", "libs/numberlink-shared-ts"],
       "mechanisms": ["property-based", "model-based", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -86,7 +136,11 @@
       "title": "sokoban: one attempt at a puzzle, with undo, redo, hints and reopening",
       "domain": "gameplay",
       "system": "puzzle-sokoban",
-      "sources": ["libs/sokoban-shared-ts", "libs/game-puzzle-shared-ts"],
+      "sources": [
+        "libs/sokoban-shared-ts",
+        "libs/game-puzzle-shared-ts",
+        "libs/puzzle-models-harness-ts"
+      ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -120,7 +174,11 @@
       "title": "sokoban: solvers, hints and the board check against exhaustive search",
       "domain": "gameplay",
       "system": null,
-      "sources": ["libs/sokoban-shared-ts", "libs/sokoban-mechanics-shared-ts"],
+      "sources": [
+        "libs/puzzle-models-harness-ts",
+        "libs/sokoban-shared-ts",
+        "libs/sokoban-mechanics-shared-ts"
+      ],
       "mechanisms": ["property-based", "model-based", "metamorphic"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -138,11 +196,76 @@
         "sokoban.turned-boards-agree"
       ]
     },
+    "games/sokoban/workspace": {
+      "title": "Sokoban building, proof, saved play and pack progress",
+      "domain": "persistence",
+      "system": "sokoban",
+      "sources": [
+        "libs/sokoban-harness-ts",
+        "libs/sokoban-client-ts",
+        "libs/sokoban-shared-ts",
+        "libs/game-puzzle-harness-ts",
+        "libs/game-puzzle-shared-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Uses the mounted builder and player, local storage and an in-process sync server. Ships the full starter pack and three puzzles from the first warehouse pack.",
+      "networks": [],
+      "actions": [
+        "buildSokobanBoard",
+        "contentDeviceOffline",
+        "contentDeviceOnline",
+        "editSokobanSquare",
+        "moveSokobanWorker",
+        "playOwnSokobanBoard",
+        "redoSokobanMove",
+        "reopenContentDevice",
+        "restartSokobanPuzzle",
+        "startStarterPuzzle",
+        "undoSokobanMove"
+      ],
+      "faults": ["contentDeviceOffline", "reopenContentDevice"],
+      "invariants": [
+        "puzzle.kept-work-is-private-and-readable",
+        "sokoban.saved-counters-agree-with-the-board"
+      ]
+    },
+    "games/word-tiles/challenges": {
+      "title": "Word Tiles deals, turns and one-move challenges",
+      "domain": "gameplay",
+      "system": "word-tiles-table",
+      "sources": ["libs/word-tiles-harness-ts", "libs/word-tiles-shared-ts"],
+      "mechanisms": ["invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Uses the shipped authority, lexicon, moves and challenge rules with explicit deals. There is no room, transport or rendered board.",
+      "networks": [],
+      "actions": [
+        "disputeWordTilesPlay",
+        "exchangeWordTiles",
+        "openWordTilesChallenge",
+        "passWordTilesTurn",
+        "placeWordTiles",
+        "placeWordTilesWord",
+        "publishWordTilesChallenge",
+        "startWordTilesTable"
+      ],
+      "faults": [],
+      "invariants": [
+        "word-tiles.one-move-score-reaches-target",
+        "word-tiles.table-accounts-for-its-tiles"
+      ]
+    },
     "games/word-tiles/puzzle": {
       "title": "word-tiles: one attempt at a puzzle, with undo, redo, hints and reopening",
       "domain": "gameplay",
       "system": "puzzle-word-tiles",
-      "sources": ["libs/word-tiles-shared-ts", "libs/game-puzzle-shared-ts"],
+      "sources": [
+        "libs/word-tiles-shared-ts",
+        "libs/game-puzzle-shared-ts",
+        "libs/puzzle-models-harness-ts"
+      ],
       "mechanisms": ["model-based", "invariant", "differential"],
       "fidelities": ["in-process"],
       "gaps": {},
@@ -171,6 +294,38 @@
         "word-tiles.actions-follow-the-rules-of-the-puzzle",
         "word-tiles.is-complete-exactly-when-the-rules-say"
       ]
+    },
+    "puzzles/content": {
+      "title": "Puzzle drafts, publication, packs and saved attempts on two devices per person",
+      "domain": "persistence",
+      "system": "puzzle-content",
+      "sources": [
+        "libs/game-puzzle-harness-ts",
+        "libs/game-puzzle-client-ts",
+        "libs/game-puzzle-server-ts",
+        "libs/game-puzzle-shared-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Uses the counting example with the shipped puzzle screens, mutations and queries. Four clients sync with an in-process server on virtual time.",
+      "networks": [],
+      "actions": [
+        "arrangeContentDraft",
+        "arrangePersonalAttempt",
+        "changeContentAttempt",
+        "contentDeviceOffline",
+        "contentDeviceOnline",
+        "createContentThroughScreen",
+        "openOtherAttempt",
+        "publishContentDraft",
+        "renameContentDraft",
+        "renameOtherContentDraft",
+        "reopenContentDevice",
+        "restartContentAttempt"
+      ],
+      "faults": ["contentDeviceOffline", "reopenContentDevice"],
+      "invariants": ["puzzle.kept-work-is-private-and-readable"]
     }
   },
   "invariants": {
@@ -231,6 +386,18 @@
       "severity": "high",
       "evidence": "the board and both answers",
       "basis": "specs/numberlink/draw-paths.feature and complete-and-edit.feature, searched exhaustively",
+      "needs": [],
+      "trust": "proven"
+    },
+    "numberlink.drawing-preserves-the-board": {
+      "contract": "Drawing respects endpoints and coverage, cuts only crossed paths, and leaves refused strokes unapplied.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "the current drawing on a rectangular example board",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the stroke, its refusal and the paths before and after it",
+      "basis": "specs/numberlink/draw-paths.feature and specs/numberlink/complete-and-edit.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -353,6 +520,18 @@
       "basis": "specs/games/puzzle-controls.feature: a hint shows the solution move, and the puzzle can still be solved",
       "needs": [],
       "trust": "provisional"
+    },
+    "puzzle.kept-work-is-private-and-readable": {
+      "contract": "Each device keeps only its owner’s drafts and play records, saved positions can be reopened, and playtests earn no ordinary progress.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every local puzzle library, including offline devices",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device identity and its synced draft, attempt, position and completion rows",
+      "basis": "specs/puzzles/keep-attempts.feature, specs/puzzles/author-drafts.feature and specs/puzzles/playtest-drafts.feature",
+      "needs": [],
+      "trust": "proven"
     },
     "puzzle.refused-commands-change-nothing": {
       "contract": "A refused action, an undo at the start and a redo at the end say why and leave the attempt unchanged.",
@@ -486,6 +665,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "sokoban.saved-counters-agree-with-the-board": {
+      "contract": "Once progress is saved, the visible moves and pushes agree with the saved position and each push counts as one move.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "each open, saved Sokoban board",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the attempt id, its saved position and the move and push counters on the board",
+      "basis": "specs/sokoban/move-and-push.feature and specs/sokoban/undo-and-redo-moves.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "sokoban.solutions-can-be-played": {
       "contract": "A solution given by a solver can be played, stores every crate and counts its pushes truly.",
       "domain": "gameplay",
@@ -545,9 +736,48 @@
       "basis": "specs/word-tiles/word-tiles-challenges.feature, word-tiles-words.feature and word-tiles-scores.feature",
       "needs": [],
       "trust": "proven"
+    },
+    "word-tiles.one-move-score-reaches-target": {
+      "contract": "A one-move challenge is solved exactly when the accepted placement scores at least its target.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "a one-move challenge",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the position after the placement, its score and the challenge target",
+      "basis": "specs/word-tiles/word-tiles-challenges.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "word-tiles.table-accounts-for-its-tiles": {
+      "contract": "A deal accounts for every tile, with matching board, rack and bag counts after each turn.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "a Word Tiles table",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the public position, the tiles on the board and the hidden deal",
+      "basis": "specs/word-tiles/word-tiles-racks.feature",
+      "needs": [],
+      "trust": "proven"
     }
   },
-  "faults": [],
+  "faults": [
+    {
+      "action": "contentDeviceOffline",
+      "fault": "disconnect",
+      "boundary": "device to sync server",
+      "level": "ordinary",
+      "contract": "A device can lose connectivity while keeping local drafts and positions."
+    },
+    {
+      "action": "reopenContentDevice",
+      "fault": "process-restart",
+      "boundary": "app on one device",
+      "level": "ordinary",
+      "contract": "The app can restart with its saved database and no in-memory editor."
+    }
+  ],
   "regressions": {
     "word-relay-hints-led-to-a-dead-end": {
       "target": "games/word-tiles/puzzle",

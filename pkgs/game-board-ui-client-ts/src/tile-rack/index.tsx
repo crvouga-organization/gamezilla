@@ -69,6 +69,7 @@ export function TileRack(props: TileRackProps): JSX.Element {
                 props.tileTestId?.(tile().id) ?? `${props.testId}-${tile().id}`
               }
               data-rack-tile={tile().id}
+              data-companion-cell={`rack-${tile().id}`}
               data-selected={String(tile().selected)}
               data-placed={String(tile().placed)}
               aria-pressed={tile().selected ? 'true' : 'false'}

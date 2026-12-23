@@ -12,14 +12,11 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/annotation-actions';
 import { readAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-reads';
 import { prepareAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-setup';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import { configureBoard } from '@pkgs/chess-board-root-harness-ts/chess-board';
 import { selectSquareWithKeyboard } from '@pkgs/chess-board-root-harness-ts/keyboard-actions';
 import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
 
 Given('Alice has a chessboard with personal annotations enabled', (w) =>
   w.apply(prepareAnnotations, {})

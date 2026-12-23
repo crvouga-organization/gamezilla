@@ -2,9 +2,9 @@ import {
   backgroundOutboxRegistry,
   requestOutboxRegistry,
 } from '@libs/app-root-server-ts/outbox-registry';
-import type { BackgroundWork } from '@libs/space-scenarios-harness-ts/background-work';
-import type { Timers } from '@libs/space-scenarios-harness-ts/resting-timers';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import { resolveRetryPolicy } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { DrainOutboxDeps } from '@pkgs/outbox-shared-ts/drain';
 import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';

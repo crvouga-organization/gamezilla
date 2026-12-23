@@ -5,7 +5,6 @@ import './model-boards.steps';
 import { harnessJourneyHost } from '@libs/runtime-harness-ts/journey-harness-host';
 import './model-tools.steps';
 import '@pkgs/bun-test-solid-client-ts/preload';
-import { openHarness } from '@libs/harness-ts/open-harness';
 import { useHarnessWorld } from '@libs/harness-ts/spec-world';
 import { APP_COMPOSITION } from '@libs/runtime-harness-ts/app-composition';
 
@@ -38,15 +37,12 @@ const TOOLS_SYSTEM = defineProductSystem(
     },
   }
 );
-export const openDeveloperHarness = (
-  options?: Parameters<typeof openHarness>[1]
-) => openHarness(TOOLS_SYSTEM, options);
 
-useHarnessWorld(
-  openDeveloperHarness,
-  (w) => ({ journey: harnessJourneyHost(w) }),
-  (ctx) => ctx.featureUri.startsWith('specs/developer-tools/')
-);
+useHarnessWorld({
+  system: TOOLS_SYSTEM,
+  extend: (w) => ({ journey: harnessJourneyHost(w) }),
+  matches: (ctx) => ctx.featureUri.startsWith('specs/developer-tools/'),
+});
 
 import { defineProductSystem } from '@libs/harness-ts/define-product-system';
 import './notebook.steps';

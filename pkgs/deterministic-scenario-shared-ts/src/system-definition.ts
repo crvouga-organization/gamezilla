@@ -78,7 +78,10 @@ export type SystemCatalog<S> = {
 export function catalogOf<S>(
   definition: SystemDefinition<S>
 ): SystemCatalog<S> {
-  const actions = resolveActions(definition.system, definition.actions);
+  const actions =
+    definition.actions === undefined
+      ? getSystemRegistry(definition.system).actions
+      : resolveActions(definition.system, definition.actions);
   const names = new Set(actions.map(({ name }) => name));
   for (const name of [
     ...Object.keys(definition.faults ?? {}),

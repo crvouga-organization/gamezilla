@@ -50,6 +50,7 @@ async function startPuzzleAgainFor(
 }
 
 export const startPuzzleAgain = defineAction({
+  pool: false,
   name: 'startPuzzleAgain',
   act: startPuzzleAgainFor,
 });

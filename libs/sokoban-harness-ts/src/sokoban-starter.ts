@@ -99,6 +99,7 @@ async function syncShippedPacks(
 }
 
 export const takeShippedPacksOffline = defineAction({
+  pool: false,
   name: 'takeShippedPacksOffline',
   act: async (s: SokobanHarness, clientId: string) => {
     await syncShippedPacks(s, clientId);
@@ -134,12 +135,19 @@ async function startStarter(
   await enterAttempt(s, clientId, view);
 }
 
-export const startStarterPuzzle = defineAction({
+export const startStarterPuzzle = defineAction<
+  SokobanHarness,
+  [string, number]
+>({
   name: 'startStarterPuzzle',
+  weight: (s) =>
+    s.builders.size === 0 && screensOf(s, 'bob:phone').play === null ? 2 : 0,
+  sample: () => (rng) => ['bob:phone', rng.next() < 0.5 ? 0 : 1],
   act: startStarter,
 });
 
 export const continueStarterPack = defineAction({
+  pool: false,
   name: 'continueStarterPack',
   act: async (s: SokobanHarness, clientId: string) => {
     const view = await openPack(s, clientId);
@@ -156,6 +164,7 @@ export const continueStarterPack = defineAction({
 });
 
 export const completeStarterPuzzle = defineAction({
+  pool: false,
   name: 'completeStarterPuzzle',
   act: async (s: SokobanHarness, clientId: string, index: number) => {
     await startStarter(s, clientId, index);
@@ -204,6 +213,7 @@ export async function completedStarters(
 }
 
 export const startWarehousePuzzle = defineAction({
+  pool: false,
   name: 'startWarehousePuzzle',
   act: async (
     s: SokobanHarness,

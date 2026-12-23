@@ -27,23 +27,27 @@ export const addClient = defineAction({
   },
 });
 
+async function submit(
+  s: SyncHarness,
+  clientId: string,
+  named: Mutation<unknown> | string,
+  args: unknown
+): Promise<void> {
+  const mutation = resolveMutation(s, named);
+  const result = await requireClient(s, clientId).mutate(mutation, args);
+  if (result.ok)
+    s.runtime.savedMutations.push({ clientId, mutationId: result.mutationId });
+  s.runtime.lastMutation.set(
+    clientId,
+    result.ok
+      ? { ok: true, mutationId: result.mutationId, failures: [] }
+      : { ok: false, mutationId: null, failures: result.failures }
+  );
+}
+
 export const mutate = defineAction({
   name: 'mutate',
-  act: async (
-    s: SyncHarness,
-    clientId: string,
-    named: Mutation<unknown> | string,
-    args: unknown
-  ) => {
-    const mutation = resolveMutation(s, named);
-    const result = await requireClient(s, clientId).mutate(mutation, args);
-    s.runtime.lastMutation.set(
-      clientId,
-      result.ok
-        ? { ok: true, mutationId: result.mutationId, failures: [] }
-        : { ok: false, mutationId: null, failures: result.failures }
-    );
-  },
+  act: submit,
 });
 
 export const mutateWhileFull = defineAction({
@@ -57,19 +61,9 @@ export const mutateWhileFull = defineAction({
       readonly args: unknown;
     }
   ) => {
-    const mutation = resolveMutation(s, write.mutation);
     s.armStoragePressure(clientId, write.pressure);
     try {
-      const result = await requireClient(s, clientId).mutate(
-        mutation,
-        write.args
-      );
-      s.runtime.lastMutation.set(
-        clientId,
-        result.ok
-          ? { ok: true, mutationId: result.mutationId, failures: [] }
-          : { ok: false, mutationId: null, failures: result.failures }
-      );
+      await submit(s, clientId, write.mutation, write.args);
     } finally {
       s.clearStoragePressure(clientId);
     }
@@ -84,18 +78,8 @@ export const startMutate = defineAction({
     named: Mutation<unknown> | string,
     args: unknown
   ) => {
-    const mutation = resolveMutation(s, named);
     s.runtime.lastMutation.delete(clientId);
-    void requireClient(s, clientId)
-      .mutate(mutation, args)
-      .then((result) => {
-        s.runtime.lastMutation.set(
-          clientId,
-          result.ok
-            ? { ok: true, mutationId: result.mutationId, failures: [] }
-            : { ok: false, mutationId: null, failures: result.failures }
-        );
-      });
+    void submit(s, clientId, named, args);
   },
 });
 
@@ -135,6 +119,7 @@ export const clearLocalData = defineAction({
 
 export const nudge = defineAction({
   name: 'nudge',
+  pool: false,
   act: async (s: SyncHarness, clientId: string) => {
     const client = requireClient(s, clientId);
     await driveWhilePending(s, () => client.nudge());
@@ -185,6 +170,7 @@ export const subscribeAll = defineAction({
 
 export const unsubscribe = defineAction({
   name: 'unsubscribe',
+  pool: false,
   act: (s: SyncHarness, clientId: string, queryName: string) => {
     const key = subscriptionKey(clientId, queryName);
     const bag = subscriptions(s);

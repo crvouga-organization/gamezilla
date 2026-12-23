@@ -1,9 +1,5 @@
 import { expect } from 'bun:test';
-import {
-  connect,
-  disconnect,
-  mutate,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { rejections } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
 import { removeNote, SETTLE_MS, writeAndSettleNote } from './note-writes';
@@ -16,10 +12,10 @@ Given(
     if (other === undefined) throw new Error(`${actor} shares no space`);
     const id = await ensureDevice(w, app(actor));
     await writeAndSettleNote(w, app(actor), { title, body: 'mine' });
-    await w.s.apply(disconnect, id);
+    await w.s.apply(syncCommands.disconnect, id);
     await removeNote(w, app(actor), title);
     await writeAndSettleNote(w, app(other), { title, body: 'theirs' });
-    await w.s.apply(connect, id);
+    await w.s.apply(syncCommands.connect, id);
     await w.s.until((s) => rejections(s, actor), {
       maxMs: SETTLE_MS,
       pred: (list) => list.length > 0,
@@ -32,8 +28,12 @@ When(
   async (w, actor: string) => {
     const [notice] = await w.s.read(rejections, actor);
     if (notice === undefined) throw new Error(`${actor} has no notice`);
-    await w.s.apply(mutate, actor, acknowledgeWriteRejectionMutation, {
-      mutationId: notice.mutationId,
+    await w.s.apply(syncCommands.domain, {
+      clientId: actor,
+      mutation: acknowledgeWriteRejectionMutation.name,
+      args: {
+        mutationId: notice.mutationId,
+      },
     });
   }
 );

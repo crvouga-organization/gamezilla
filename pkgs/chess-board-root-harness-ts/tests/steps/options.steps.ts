@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import { GREEN_CREAM } from '@pkgs/chess-board-root-client-ts/testing/evidence';
 import { setupOfferedWhiteMove } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
+import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   beginDrag,
   configureBoard,
@@ -23,10 +23,10 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/options-actions';
 import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
 import { prepareFixedWidthPromotion } from '@pkgs/chess-board-root-harness-ts/width-promotion-setup';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-async function expectDisabledGesture(w: Run<BoardWorld>, gesture: string) {
+import { Given, Then, When } from './world';
+
+async function expectDisabledGesture(w: BoardScript, gesture: string) {
   const interaction = await w.read(readInteraction);
   const board = await w.read(readBoard);
   expect(interaction.interactive).toBe(false);
@@ -47,12 +47,11 @@ async function expectDisabledGesture(w: Run<BoardWorld>, gesture: string) {
   }
 }
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
 Given('Alice has a chessboard facing Black with coordinates hidden', (w) =>
   w.apply(setupBoard, { orientation: 'black', showCoordinates: false })
 );
 Given('Alice has a chessboard without a fixed width', (w) =>
-  w.apply(setupBoard, { size: undefined })
+  w.apply(setFixedWidth)
 );
 Given("Alice has a chessboard with the activity's fixed width", (w) =>
   w.apply(setupBoard, { size: 512 })
@@ -96,9 +95,7 @@ When("Alice's activity narrows the available space", (w) =>
 When("Alice's activity chooses a fixed width", (w) =>
   w.apply(setFixedWidth, 512)
 );
-When("Alice's activity removes the fixed width", (w) =>
-  w.apply(setFixedWidth, undefined)
-);
+When("Alice's activity removes the fixed width", (w) => w.apply(setFixedWidth));
 When(
   "Alice's activity narrows the chessboard to {int} pixels wide",
   (w, width: number) => w.apply(setFixedWidth, width)

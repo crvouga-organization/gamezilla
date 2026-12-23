@@ -186,8 +186,6 @@ function protectedFixture(name: string): SafetyFixture {
 }
 
 const BUILD_FAULTS: Readonly<Record<string, SafetyFault>> = {
-  'new build': 'none',
-  'two builds': 'none',
   'crash before build': 'before',
   'crash after build': 'after',
   'crash invalid build': 'invalid',
@@ -196,6 +194,7 @@ const BUILD_FAULTS: Readonly<Record<string, SafetyFault>> = {
 };
 
 const RETIREMENTS = new Set([
+  'retirement begins',
   'expired retirement',
   'new retirement',
   'used retirement',
@@ -211,12 +210,22 @@ const PROTECTED = new Set([
   'desired unique name',
 ]);
 
+export const FAULT_FIXTURES = Object.keys(BUILD_FAULTS);
+export const SAFETY_FIXTURES = [
+  ...RETIREMENTS,
+  ...PROTECTED,
+  ...Object.keys(LEFTOVERS),
+  'new build',
+  'two builds',
+];
+
 export function safetyFixture(name: string): SafetyFixture {
   if (RETIREMENTS.has(name)) return retirementFixture(name);
   if (PROTECTED.has(name)) return protectedFixture(name);
   const leftover = leftoverFixture(name);
   if (leftover !== undefined) return leftover;
-  const fault = BUILD_FAULTS[name];
+  const fault =
+    name === 'new build' || name === 'two builds' ? 'none' : BUILD_FAULTS[name];
   if (fault === undefined) throw new Error(`unknown indexing fixture: ${name}`);
   const protectedIndex = indexInfo({
     name: 'ix_notes_title',

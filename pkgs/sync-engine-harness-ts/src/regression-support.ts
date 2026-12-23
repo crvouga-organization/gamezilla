@@ -1,3 +1,4 @@
+import { FRAMEWORK_MUTATIONS } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
 import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import type { HarnessClient, HarnessSubscription } from './client';
 import type { SyncHarness } from './scenario-system';
@@ -17,7 +18,8 @@ export function resolveMutation(
   if (typeof m !== 'string') return m;
   const registry =
     s.runtime.mutationRegistry ?? s.runtime.app.pack.mutationRegistry;
-  const found = registry[m];
+  const found =
+    registry[m] ?? FRAMEWORK_MUTATIONS.find(({ name }) => name === m);
   if (found === undefined) {
     throw new Error(`sync pin: unknown mutation '${m}'`);
   }

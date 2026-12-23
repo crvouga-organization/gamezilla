@@ -32,10 +32,12 @@ async function runDraftControl(
 }
 
 export const publishThroughScreen = defineAction({
+  pool: false,
   name: 'publishThroughScreen',
   act: (s: ContentHarness) => runDraftControl(s, 'content-publish'),
 });
 export const validateThroughScreen = defineAction({
+  pool: false,
   name: 'validateThroughScreen',
   act: (s: ContentHarness) => runDraftControl(s, 'content-validate'),
 });

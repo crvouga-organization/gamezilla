@@ -111,8 +111,7 @@ function createJourney() {
 type Journey = ReturnType<typeof createJourney>;
 
 function journeyCompanion(journey: Journey): string {
-  if (journey.wrong())
-    return 'That knight move misses the tactic. Retry from the same position.';
+  if (journey.wrong()) return 'Nxe5 was better. Another try is unrated.';
   if (journey.solved()) return 'Checkmate. Puzzle solved.';
   return journey.hint()
     ? 'Look at the knight on f3. What can it take?'

@@ -1,11 +1,13 @@
 import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import {
   contentClient,
-  createDraftFor,
   currentContentEditor,
   sendContentMutation,
 } from './content-actions';
-import { publishCurrentContent } from './content-publication-actions';
+import {
+  publishCurrentContent,
+  publishFixturePuzzle,
+} from './content-publication-actions';
 import { waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
 
@@ -58,20 +60,7 @@ export async function arrangePublishedPuzzle(
   title: string
 ): Promise<void> {
   if (s.documents.has(title)) return;
-  await createDraftFor(s, 'alice:phone', { title, valid: true });
-  const editor = currentContentEditor(s, 'alice:phone');
-  s.publishedDrafts.set(title, {
-    documentId: editor.documentId,
-    draftId: editor.parentId,
-  });
-  await publishCurrentContent(s, 'alice:phone');
-  if (s.lastResult.get('alice:phone')?.ok !== true)
-    throw new Error('The fixture puzzle could not be published');
-  await waitForContent(s, async () =>
-    (await readContentLibrary(contentClient(s, 'bob:phone').db)).revisions.some(
-      (revision) => revision.id === editor.parentId
-    )
-  );
+  await publishFixturePuzzle(s, title);
 }
 
 export async function arrangePackFor(

@@ -1,38 +1,33 @@
 import { expect } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
-  leave,
-  tick,
-  updateFormulas,
-} from '@pkgs/matchmaking-root-harness-ts/actions';
-import { ratingWithin } from '@pkgs/matchmaking-root-harness-ts/attrs';
-import {
   deviceConnected,
   deviceView,
 } from '@pkgs/matchmaking-root-harness-ts/devices';
 import {
-  availability,
-  connectDevice,
+  changeRange,
+  connection,
+  pairUp,
+  setAvailable,
+  stop,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+import {
   lastBegin,
   lastOffline,
-  repeatBegin,
-  stopWaiting,
-} from '@pkgs/matchmaking-root-harness-ts/lobby';
-import {
   participantIds,
   privateStatus,
 } from '@pkgs/matchmaking-root-harness-ts/observations';
 import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
 import { waitsForMatch } from './matchmaking.steps';
-import type { MatchmakingWorld } from './world';
-import { Given, Then, When } from './world';
+import type { MatchmakingSteps } from './world';
+import { Given, repeatFirst, Then, When } from './world';
 
-async function offline(w: MatchmakingWorld, person: string): Promise<void> {
-  w.awayViews.set(person, await w.harness.read(deviceView, { person }));
-  await w.harness.apply(connectDevice, { person, connected: false });
+async function offline(w: MatchmakingSteps, person: string): Promise<void> {
+  w.awayViews.set(person, await w.s.read(deviceView, { person }));
+  await w.s.apply(connection, { person, connected: false });
 }
 
-function awayView(w: MatchmakingWorld, person: string): CurrentSearch | null {
+function awayView(w: MatchmakingSteps, person: string): CurrentSearch | null {
   const known = w.awayViews.get(person);
   if (known === undefined) {
     throw new Error(`${person} has no recorded away view`);
@@ -43,10 +38,10 @@ function awayView(w: MatchmakingWorld, person: string): CurrentSearch | null {
 Given("{actor}'s phone is offline", offline);
 When("{actor}'s phone goes offline", offline);
 When("{actor}'s phone comes back online", async (w, person: string) =>
-  w.harness.apply(connectDevice, { person, connected: true })
+  w.s.apply(connection, { person, connected: true })
 );
 When('{actor} opens matchmaking on another device', async (w, person: string) =>
-  w.harness.apply(connectDevice, { person, place: 'computer', connected: true })
+  w.s.apply(connection, { person, place: 'computer', connected: true })
 );
 When(
   '{actor} waits for a match with a rating of {int} on another device',
@@ -57,10 +52,10 @@ Given('{actor} is waiting again on another device', async (w, person: string) =>
   waitsForMatch(w, person, { place: 'computer' })
 );
 When('{actor} stops waiting on another device', async (w, person: string) =>
-  w.harness.apply(stopWaiting, { person, place: 'computer' })
+  w.s.apply(stop, { person, place: 'computer' })
 );
 When('{actor} stops her/his earlier wait', async (w, person: string) =>
-  w.harness.apply(stopWaiting, {
+  w.s.apply(stop, {
     person,
     participantId: present(
       w.firstWaits.get(person),
@@ -70,37 +65,38 @@ When('{actor} stops her/his earlier wait', async (w, person: string) =>
 );
 When(
   '{actor} repeats her/his earlier request for a match',
-  async (w, person: string) => w.harness.apply(repeatBegin, { person })
+  async (w, person: string) => repeatFirst(w, person, 'begin')
 );
 When(
   "{actor} tries to stop {actor}'s wait",
   async (w, person: string, owner: string) =>
-    w.harness.apply(leave, { ownerId: person, ref: owner })
+    w.s.apply(stop, { person, via: 'server', whose: { of: owner, back: 0 } })
 );
 When(
   "{actor} tries to widen {actor}'s range to {int} points",
   async (w, person: string, owner: string, points: number) =>
-    w.harness.apply(updateFormulas, {
-      ownerId: person,
-      ref: owner,
-      formulas: [ratingWithin(points)],
+    w.s.apply(changeRange, {
+      person,
+      via: 'server',
+      whose: { of: owner, back: 0 },
+      range: points,
     })
 );
 When(
   "{actor} asks to see {actor}'s wait",
   async (w, person: string, owner: string) => {
     const id = present(
-      (await w.harness.read(participantIds))[owner],
-      '(await w.harness.read(participantIds))[owner]'
+      (await w.s.read(participantIds))[owner],
+      '(await w.s.read(participantIds))[owner]'
     );
-    w.privateStatus = await w.harness.read(privateStatus, person, id);
+    w.privateStatus = await w.s.read(privateStatus, person, id);
   }
 );
 
 Then(
   "{actor}'s other device shows the same wait",
   async (w, person: string) => {
-    const view = await w.harness.read(deviceView, {
+    const view = await w.s.read(deviceView, {
       person,
       place: 'computer',
     });
@@ -108,14 +104,14 @@ Then(
   }
 );
 Then('{actor} has the same wait', async (w, person: string) => {
-  const view = await w.harness.read(deviceView, { person });
+  const view = await w.s.read(deviceView, { person });
   expect(view?.participantId).toBe(w.firstWaits.get(person));
   expect(view?.result?.status).toBe('waiting');
 });
 Then(
   "{actor}'s phone shows her/his last known wait",
   async (w, person: string) => {
-    const current = await w.harness.read(deviceView, { person });
+    const current = await w.s.read(deviceView, { person });
     const known = awayView(w, person);
     expect(current?.participantId).toBe(known?.participantId);
     expect(current?.result).toEqual(known?.result);
@@ -124,21 +120,19 @@ Then(
 Then(
   "{actor}'s phone shows her/his last known range",
   async (w, person: string) =>
-    expect(await w.harness.read(deviceView, { person })).toEqual(
-      awayView(w, person)
-    )
+    expect(await w.s.read(deviceView, { person })).toEqual(awayView(w, person))
 );
 Then('Alice is told matchmaking needs a connection', async (w) =>
-  expect(await w.harness.read(lastOffline)).toBe(true)
+  expect(await w.s.read(lastOffline)).toBe(true)
 );
 Then('{actor} can wait for a match', async (w, person: string) =>
-  expect(await w.harness.read(deviceConnected, { person })).toBe(true)
+  expect(await w.s.read(deviceConnected, { person })).toBe(true)
 );
 Then(
   '{actor} is told her/his earlier wait has ended',
   async (w, person: string) => {
     const id = present(w.firstWaits.get(person), 'w.firstWaits.get(person)');
-    expect((await w.harness.read(privateStatus, person, id))?.status).not.toBe(
+    expect((await w.s.read(privateStatus, person, id))?.status).not.toBe(
       'waiting'
     );
   }
@@ -153,7 +147,7 @@ Given(
     await waitsForMatch(w, person, { rating: 1000, range: 200 });
     await waitsForMatch(w, other, { rating: 1050, range: 200 });
     await offline(w, person);
-    await w.harness.apply(tick, {});
+    await w.s.apply(pairUp, 0);
   }
 );
 Given(
@@ -161,7 +155,7 @@ Given(
   async (w, person: string) => {
     await waitsForMatch(w, person);
     await offline(w, person);
-    await w.harness.apply(stopWaiting, { person, place: 'computer' });
+    await w.s.apply(stop, { person, place: 'computer' });
   }
 );
 Given(
@@ -176,36 +170,36 @@ Given(
   async (w, person: string) => {
     await waitsForMatch(w, person);
     await offline(w, person);
-    await w.harness.apply(stopWaiting, { person });
+    await w.s.apply(stop, { person });
   }
 );
 
 When('{actor} becomes unavailable for a match', async (w, person: string) =>
-  w.harness.apply(availability, { person, available: false })
+  w.s.apply(setAvailable, { person, available: false })
 );
 When('{actor} becomes available for a match again', async (w, person: string) =>
-  w.harness.apply(availability, { person, available: true })
+  w.s.apply(setAvailable, { person, available: true })
 );
 Given('{actor} is available for a match( again)', async (w, person: string) =>
-  w.harness.apply(availability, { person, available: true })
+  w.s.apply(setAvailable, { person, available: true })
 );
 Given('{actor} is unavailable for a match', async (w, person: string) =>
-  w.harness.apply(availability, { person, available: false })
+  w.s.apply(setAvailable, { person, available: false })
 );
 Given(
   '{actor} was waiting but is unavailable for a match',
   async (w, person: string) => {
     await waitsForMatch(w, person);
-    await w.harness.apply(availability, { person, available: false });
+    await w.s.apply(setAvailable, { person, available: false });
   }
 );
 Given(
   "{actor}'s earlier wait ended when she/he became unavailable",
   async (w, person: string) => {
     await waitsForMatch(w, person);
-    await w.harness.apply(availability, { person, available: false });
+    await w.s.apply(setAvailable, { person, available: false });
   }
 );
 Then('Alice is told she/he is unavailable for a match', async (w) =>
-  expect((await w.harness.read(lastBegin))?.outcome).toBe('unavailable')
+  expect((await w.s.read(lastBegin))?.outcome).toBe('unavailable')
 );

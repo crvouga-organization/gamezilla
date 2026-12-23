@@ -7,10 +7,15 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 
-function formatSignedDelta(delta: number): string {
-  if (delta > 0) return `+${delta}`;
-  return String(delta);
+/** How far an attempt moved the rating, or that it stood still. */
+export function RatingDelta(props: { readonly delta: number }): JSX.Element {
+  return (
+    <Show when={props.delta !== 0} fallback={<Trans>Same rating</Trans>}>
+      {props.delta > 0 ? `+${props.delta}` : String(props.delta)}
+    </Show>
+  );
 }
 
 export type PuzzleRatingDeltaProps = {
@@ -53,7 +58,7 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
           testId="chess-puzzle-summary-delta"
         >
           {props.rated ? (
-            formatSignedDelta(props.delta)
+            <RatingDelta delta={props.delta} />
           ) : (
             <Trans>Unrated · already played</Trans>
           )}

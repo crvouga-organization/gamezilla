@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-import type { FeedbackReportingWorld } from '@pkgs/feedback-harness-ts/feedback';
 import {
   chooseToReport,
   comeBackToDraft,
@@ -10,10 +9,7 @@ import {
   typeInApp,
   waitMinutes,
 } from '@pkgs/feedback-harness-ts/feedback';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-
-const { Given, Then } = stepsFor<Run<FeedbackReportingWorld>>();
+import { Given, Then } from './world';
 
 Given('Alice has opened Settings', (w) => w.apply(openSettings));
 Given('Alice opened Settings {int} minutes ago', async (w, minutes: number) => {

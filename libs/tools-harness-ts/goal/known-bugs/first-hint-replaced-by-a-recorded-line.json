@@ -1,0 +1,4 @@
+{
+  "summary": "The first hint of a bot game could be replaced by a general recorded line, or not appear at all, because the exact sentence the companion had worked out had no recording. The clue a player asked for was then never seen. A hint's own words now always stand on screen and are simply silent when nobody has recorded them.",
+  "regressionTest": "libs/game-session-client-ts/tests/live-companion-hints.test.tsx"
+}

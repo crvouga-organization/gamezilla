@@ -13,6 +13,7 @@ import type {
 import type { OpenRoomHarnessArgs } from './api';
 import type { RoomArgs } from './args';
 import { createRoomHarnessRuntime } from './create-room-harness';
+import { EFFECTIVE_ACTIONS } from './effective-actions';
 import type { RoomHarness } from './harness';
 import {
   connected,
@@ -22,11 +23,7 @@ import {
   serverCrashed,
   staysInSync,
 } from './observations';
-import {
-  domainAction,
-  LIBRARY_ACTIONS,
-  SCRIPTED_ACTIONS,
-} from './room-actions';
+import { dispatch, SCRIPTED_ACTIONS } from './room-actions';
 import type { RoomApp } from './scenario-app';
 
 const HARNESS_START_MS = 1_700_000_000_000;
@@ -74,14 +71,14 @@ export async function bootRoomHarness(
   } satisfies RoomHarness;
 }
 
-function roomLibraryActions(app: RoomApp): CatalogAction<RoomHarness>[] {
-  return [domainAction(app), ...LIBRARY_ACTIONS, ...SCRIPTED_ACTIONS];
+function roomLibraryActions(): CatalogAction<RoomHarness>[] {
+  return [dispatch, ...EFFECTIVE_ACTIONS, ...SCRIPTED_ACTIONS];
 }
 
 export const ROOM_LIBRARY_PROPERTIES: readonly CatalogProperty<RoomHarness>[] =
   [invariants, staysInSync];
 
-export function roomSystemCatalog(app: RoomApp): {
+export function roomSystemCatalog(): {
   readonly observe: (s: RoomHarness) => Record<string, unknown>;
   readonly runtimes: readonly [typeof ROOM_VIRTUAL_RUNTIME];
   readonly actions: CatalogAction<RoomHarness>[];
@@ -95,7 +92,7 @@ export function roomSystemCatalog(app: RoomApp): {
       serverDown: serverCrashed(s),
     }),
     runtimes: [ROOM_VIRTUAL_RUNTIME],
-    actions: roomLibraryActions(app),
+    actions: roomLibraryActions(),
     properties: ROOM_LIBRARY_PROPERTIES,
   };
 }

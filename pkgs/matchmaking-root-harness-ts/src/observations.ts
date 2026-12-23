@@ -1,82 +1,10 @@
-import { AssertCrashError } from '@pkgs/assert-root-shared-ts/assert-crash-error';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import {
-  assertJsonValue,
-  type JsonValue,
-} from '@pkgs/harness-root-shared-ts/json';
-import type { MatchmakingHarness } from './facade';
-import { assertReplicaAgreement } from './facade';
-import { mmOf, ownerOf } from './refs';
-
-function normalizeJsonItem(value: unknown): unknown {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean')
-    return value;
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-  if (value instanceof Date) return value.toISOString();
-  return value;
-}
-
-function normalizeForJson(root: unknown): unknown {
-  const box: { out: unknown } = { out: null };
-  const pending: {
-    readonly src: unknown;
-    readonly set: (v: unknown) => void;
-  }[] = [
-    {
-      src: root,
-      set: (v) => {
-        box.out = v;
-      },
-    },
-  ];
-  for (let i = 0; i < 1_000_000; i++) {
-    const task = pending.pop();
-    if (task === undefined) return box.out;
-    const raw = normalizeJsonItem(task.src);
-    if (raw === null || typeof raw !== 'object') {
-      task.set(raw === undefined ? null : raw);
-      continue;
-    }
-    if (Array.isArray(raw)) {
-      const arr: unknown[] = new Array(raw.length);
-      task.set(arr);
-      for (const [idx, item] of raw.entries()) {
-        pending.push({
-          src: item,
-          set: (v) => {
-            arr[idx] = v;
-          },
-        });
-      }
-      continue;
-    }
-    const rec: Record<string, unknown> = {};
-    task.set(rec);
-    for (const [key, val] of Object.entries(raw)) {
-      if (val === undefined) continue;
-      pending.push({
-        src: val,
-        set: (v) => {
-          rec[key] = v;
-        },
-      });
-    }
-  }
-  throw new Error('asJson: value exceeds traversal limit');
-}
-
-export function asJson(value: unknown): JsonValue {
-  if (value === undefined) return null;
-  return assertJsonValue(normalizeForJson(value));
-}
-
-export function caps(s: MatchmakingHarness): string[] {
-  return [...s.session.caps];
-}
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
+import type { MatchmakingWorld } from './matchmaking-world';
+import { serverAt } from './matchmaking-world';
 
 export function pairAllowed(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   ownerA: string,
   ownerB: string
 ): Promise<boolean> {
@@ -84,84 +12,96 @@ export function pairAllowed(
 }
 
 export function privateStatus(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   ownerId: string,
   participantId: string
 ) {
   return s.mm.status(ownerId, participantId);
 }
 
-export function replicaIds(s: MatchmakingHarness): string[] {
-  return [...s.replicas.keys()];
+export function replicaIds(s: MatchmakingWorld): number[] {
+  return s.replicas.map((_, index) => index);
 }
 
-export function participantIds(s: MatchmakingHarness): Record<string, string> {
+export function participantIds(s: MatchmakingWorld): Record<string, string> {
   return Object.fromEntries(s.refs);
 }
 
-async function agreementViolations(s: MatchmakingHarness): Promise<string[]> {
-  try {
-    await assertReplicaAgreement(s);
-    return [];
-  } catch (e) {
-    if (e instanceof AssertCrashError) throw e;
-    return [e instanceof Error ? e.message : String(e)];
-  }
-}
-
 export async function statusById(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   participantId: string,
-  replicaId?: string
-): Promise<JsonValue> {
-  return asJson(
-    await mmOf(s, replicaId).status(ownerOf(s, participantId), participantId)
-  );
+  server = 0
+) {
+  const owner =
+    s.ledger.waits.get(participantId)?.wait.person ?? 'unknown-owner';
+  return serverAt(s, server).status(owner, participantId);
 }
 
-export async function statusOf(
-  s: MatchmakingHarness,
-  ref: string,
-  replicaId?: string
-): Promise<JsonValue> {
+export async function statusOf(s: MatchmakingWorld, ref: string, server = 0) {
   const id = s.refs.get(ref);
-  if (id === undefined) return null;
-  return asJson(await mmOf(s, replicaId).status(ownerOf(s, id), id));
+  return id === undefined ? null : statusById(s, id, server);
 }
 
 export async function statusAcrossReplicas(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   participantId: string
-): Promise<Record<string, JsonValue>> {
-  const out: Record<string, JsonValue> = {};
-  for (const id of s.replicas.keys()) {
-    out[id] = asJson(
-      await s.replica(id).mm.status(ownerOf(s, participantId), participantId)
-    );
-  }
-  return out;
+) {
+  const results: Record<string, StatusResult | null> = {};
+  for (const [index, { id }] of s.replicas.entries())
+    results[id] = await statusById(s, participantId, index);
+  return results;
 }
 
-export function lastLeave(s: MatchmakingHarness, person: string): JsonValue {
+export function lastBegin(s: MatchmakingWorld) {
+  return s.last.begin;
+}
+export function lastOffline(s: MatchmakingWorld) {
+  return s.last.offline;
+}
+
+export function lastLeave(s: MatchmakingWorld, person: string) {
   if (person !== s.last.leavePerson)
     throw new Error(`No leave result for ${person}`);
-  return asJson(s.last.leave);
+  return s.last.leave;
 }
 
-export function lastUpdate(s: MatchmakingHarness, person: string): JsonValue {
+export function lastUpdate(s: MatchmakingWorld, person: string) {
   if (person !== s.last.updatePerson)
     throw new Error(`No update result for ${person}`);
-  return asJson(s.last.update);
+  return s.last.update;
 }
 
-export function lastHttp(s: MatchmakingHarness): JsonValue {
-  return asJson(s.last.http);
+export function lastHttp(s: MatchmakingWorld) {
+  return s.last.http;
 }
 
-export const replicasAgree = defineProperty({
-  name: 'replicasAgree',
-  check: async (s: MatchmakingHarness) => {
-    const v = await agreementViolations(s);
-    if (v.length > 0) throw new Error(present(v[0], 'v[0]'));
-  },
-});
+export async function assertReplicaAgreement(
+  world: MatchmakingWorld
+): Promise<void> {
+  assert.positive(
+    world.replicas.length,
+    'matchmaking runs on at least one server'
+  );
+  if (world.replicas.length === 1) return;
+  const people = new Set<string>();
+  for (const { wait } of world.ledger.waits.values()) {
+    people.add(wait.person);
+    const answers = await statusAcrossReplicas(world, wait.id);
+    const first = JSON.stringify(Object.values(answers)[0]);
+    for (const [id, answer] of Object.entries(answers)) {
+      if (JSON.stringify(answer) !== first)
+        throw new Error(
+          `matchmaking.replica-diverge: ${id} disagrees about ${wait.id}`
+        );
+    }
+  }
+  for (const person of people) {
+    const first = await world.mm.current(person);
+    for (const { id, mm } of world.replicas.slice(1)) {
+      if (JSON.stringify(await mm.current(person)) !== JSON.stringify(first))
+        throw new Error(
+          `matchmaking.replica-diverge: ${id} disagrees about ${person}'s current wait`
+        );
+    }
+  }
+}

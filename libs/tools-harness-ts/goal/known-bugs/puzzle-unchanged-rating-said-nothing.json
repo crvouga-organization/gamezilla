@@ -1,0 +1,4 @@
+{
+  "summary": "A rated puzzle attempt that left the rating where it was showed no rating change at all beside the board, so the player could not tell whether the miss had counted. It now says \"Same rating\".",
+  "regressionTest": "libs/game-puzzle-client-ts/tests/puzzle-failed-summary.test.tsx"
+}

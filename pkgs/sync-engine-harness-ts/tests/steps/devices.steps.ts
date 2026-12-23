@@ -1,18 +1,9 @@
 import { expect } from 'bun:test';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import {
-  clearLocalData,
-  connect,
-  disconnect,
-  online,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
-import {
-  crash,
-  net,
-  restart,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+import { connection } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { writeAndSettleNote } from './note-writes';
-import type { Device } from './world';
+import type { Device, SyncWorld } from './world';
 import { ensureDevice, Given, Then, When } from './world';
 
 const SETTLE_MS = 15_000;
@@ -27,50 +18,52 @@ Given(
 
 Given('{device} is offline', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(online, id, false);
-  await w.s.apply(disconnect, id);
+  await w.s.apply(syncCommands.offline, id);
+  await w.s.apply(syncCommands.disconnect, id);
   w.offline.set(device, true);
 });
 
 Given('{device} cannot send', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(net, id, 'sync', 'hold');
+  await w.s.apply(syncCommands.pauseNetwork, id, 'sync');
 });
 
-When('{device} comes back online', async (w, device: Device) => {
+async function backOnline(w: SyncWorld, device: Device) {
   const id = await ensureDevice(w, device);
-  await w.s.apply(connect, id);
-  await w.s.apply(online, id, true);
+  if ((await w.s.read(connection, id)) === 'disconnected')
+    await w.s.apply(syncCommands.connect, id);
+  if (
+    await w.s.read(
+      (s) => s.clients.get(id)?.lifecycle.lifecycle.isOnline() === false
+    )
+  )
+    await w.s.apply(syncCommands.online, id);
   w.offline.set(device, false);
-});
+}
 
-Given('{device} has come back online', async (w, device: Device) => {
-  const id = await ensureDevice(w, device);
-  await w.s.apply(connect, id);
-  await w.s.apply(online, id, true);
-  w.offline.set(device, false);
-});
+When('{device} comes back online', backOnline);
+Given('{device} has come back online', backOnline);
 
 When('{device} closes and reopens', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(restart, id, { preserveLocalDb: true });
+  await w.s.apply(syncCommands.reopen, id);
 });
 
 When('{device} has its data cleared', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(clearLocalData, id, 'cleared');
+  await w.s.apply(syncCommands.clearLocalData, id);
 });
 
 When('{device} crashes and reopens', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(crash, id);
-  await w.s.apply(restart, id, { preserveLocalDb: true });
+  await w.s.apply(syncCommands.crash, id);
+  await w.s.apply(syncCommands.reopen, id);
 });
 
 Given('{device} has crashed and reopened', async (w, device: Device) => {
   const id = await ensureDevice(w, device);
-  await w.s.apply(crash, id);
-  await w.s.apply(restart, id, { preserveLocalDb: true });
+  await w.s.apply(syncCommands.crash, id);
+  await w.s.apply(syncCommands.reopen, id);
 });
 
 Given(

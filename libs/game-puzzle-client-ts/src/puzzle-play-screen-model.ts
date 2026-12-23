@@ -117,6 +117,10 @@ export type PuzzleStageScreenViewProps = {
   readonly line: PuzzleLineModel;
   readonly status: SolveStatus;
   readonly hintStage: HintStage;
+  /** The idea is said, so the next hint marks the piece. */
+  readonly ideaShown?: boolean | undefined;
+  /** A hint was taken, so the solve was not all the solver's own. */
+  readonly helped?: boolean | undefined;
   /** The board shows an earlier move than the latest. */
   readonly canGoForward: boolean;
   readonly onHint: () => void;

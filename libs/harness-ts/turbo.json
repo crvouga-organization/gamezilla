@@ -46,6 +46,7 @@
         "@pkgs/db-schema-postgres-shared-ts#src",
         "@pkgs/db-schema-root-shared-ts#src",
         "@pkgs/design-system-client-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/device-shared-ts#src",
         "@pkgs/dmn-server-ts#src",
         "@pkgs/dmn-shared-ts#src",

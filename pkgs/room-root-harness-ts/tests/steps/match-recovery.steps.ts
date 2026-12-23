@@ -1,14 +1,14 @@
 import { Move, StartMatch } from '@pkgs/room-root-harness-ts/game-room';
-import { interruptedMatchChoice } from '../interrupted-match';
+import { interruptedRoomChange } from '../interrupted-room-change';
 import { openRoom } from './room.steps';
-import { Given, room } from './world';
+import { Given } from './world';
 
 Given(
   'White and Black started a match as the room became unavailable',
   async (w) => {
-    const s = await openRoom(w, ['white', 'black']);
-    await interruptedMatchChoice(
-      s,
+    await openRoom(w, ['white', 'black']);
+    await interruptedRoomChange(
+      w,
       'white',
       StartMatch({ whiteMs: 4000, blackMs: 4000 })
     );
@@ -16,5 +16,5 @@ Given(
 );
 
 Given('White has moved as the room became unavailable', async (w) => {
-  await interruptedMatchChoice(room(w), 'white', Move({}));
+  await interruptedRoomChange(w, 'white', Move({}));
 });

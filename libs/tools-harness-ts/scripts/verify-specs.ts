@@ -15,6 +15,7 @@ import { campaignProblems, specCampaigns } from './spec-campaigns';
 import { captureProblems } from './spec-captures';
 import { REPO_ROOT, SPECS_DIR } from './spec-constants';
 import { decouplingProblems } from './spec-decoupling';
+import { bindingExecutionProblems } from './spec-execution';
 import { languageProblems, productVocabulary } from './spec-glossary';
 import { specLocationProblems } from './spec-location';
 import {
@@ -108,6 +109,19 @@ const errors: string[] = [
   }),
   ...languageProblems(campaignDomains),
   ...modelShapeProblems(campaignDomains),
+  ...packages.flatMap(({ dir }) =>
+    ['tests/steps/**/*.{ts,tsx}', 'src/**/*.steps.{ts,tsx}'].flatMap(
+      (pattern) =>
+        [
+          ...new Bun.Glob(pattern).scanSync({ cwd: join(REPO_ROOT, dir) }),
+        ].flatMap((file) =>
+          bindingExecutionProblems(
+            slashPath(join(dir, file)),
+            readFileSync(join(REPO_ROOT, dir, file), 'utf8')
+          )
+        )
+    )
+  ),
   ...randomWalkViolations(
     packages.flatMap((pkg) =>
       ['src', 'tests'].flatMap((root) =>

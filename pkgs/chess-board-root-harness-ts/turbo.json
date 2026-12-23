@@ -29,11 +29,13 @@
     "src": {
       "dependsOn": [
         "@pkgs/a11y-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/chess-board-core-shared-ts#src",
         "@pkgs/chess-board-root-client-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/sounds-client-ts#src",

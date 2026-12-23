@@ -1,0 +1,4 @@
+{
+  "summary": "After a solve that used a hint the chess companion could say the player saw the whole line, and the result said every move had been found. Both now say that a hint helped.",
+  "regressionTest": "libs/chess-puzzle-shared-ts/tests/grounding.test.ts"
+}

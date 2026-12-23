@@ -4,12 +4,13 @@ import {
   changeContentMetadata,
 } from '@libs/game-puzzle-harness-ts/content-actions';
 import { currentSavedContentDraft } from '@libs/game-puzzle-harness-ts/content-observations';
-import { contentSystem } from '@libs/game-puzzle-harness-ts/content-system';
+import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
 import { saveMetadataThroughScreen } from '@libs/game-puzzle-harness-ts/metadata-screen-actions';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 
 test('independent head and draft watch deliveries keep the pending editor alive', async () => {
   // regression: puzzle-autosave-remount-loses-next-field
-  await using run = await contentSystem.run({ seed: 'f1dd5ec2c3fbf35d' });
+  await using run = await CONTENT_TARGET.open(exampleSetup('f1dd5ec2c3fbf35d'));
   await run.apply(arrangeContentDraft, 'alice:phone', {
     title: 'River',
     valid: false,

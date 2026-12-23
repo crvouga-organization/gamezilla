@@ -3,6 +3,7 @@ import type { BoardWorld } from './board-world';
 import { WHITE_PROMOTION } from './interaction-fixtures';
 export const prepareFixedWidthPromotion = defineAction({
   name: 'prepareFixedWidthPromotion',
+  pool: false,
   act(w: BoardWorld) {
     w.app.reset({ size: undefined });
     w.app.setAvailableWidth(195);

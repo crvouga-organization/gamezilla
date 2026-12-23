@@ -9,26 +9,23 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { acceptsStep } from '../src/actions';
+import { acceptsStep, COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
 import { HOUSEKEEPING } from '../src/cases';
 import type { Command } from '../src/commands';
 import { COMMANDS, commandNamed } from '../src/commands';
 import { connectionTo, plain } from '../src/database';
 import { COMMAND_INVARIANTS } from '../src/invariants';
-import { OTHERS_DECIDE, sendQuietly } from '../src/moments';
-import { MEMBERS } from '../src/people';
-import { NOT_ABOUT_A_PERSON, signInAt } from '../src/personal-data';
+import { OTHERS_DECIDE } from '../src/moments';
+import { NOT_ABOUT_A_PERSON } from '../src/personal-data';
 import { inVirtualTime } from '../src/product-server';
 import { hasRight, RIGHTS, ROLES } from '../src/rights';
-import { PRODUCTION_PARTS } from '../src/stage';
-import { START_MS, startingPoint } from '../src/starting-point';
 import { NEWEST_ONE_IS_THE_STATE } from '../src/undisturbed';
 import type { World } from '../src/world';
-import { deviceNamed, envelopeFor, openWorld, signInOf } from '../src/world';
+import { deviceNamed } from '../src/world';
+import { ask, type Commands, openCommands, signInAll } from './command-script';
 
 const REPOSITORY = join(import.meta.dir, '../../..');
 const RECIPES = 40;
@@ -63,32 +60,12 @@ const COMES_AFTER: ReadonlyMap<string, string> = new Map([
   ['stopFindingChessOpponent', 'findChessOpponent'],
 ]);
 
-async function inWorld<T>(work: (world: World) => Promise<T>): Promise<T> {
-  const point = await startingPoint();
-  const session = await virtualTimeRuntime({ startTime: START_MS }).open(
-    'commands'
-  );
-  try {
-    return await work(
-      await openWorld(session, { point, parts: PRODUCTION_PARTS }, null)
-    );
-  } finally {
-    await session.dispose();
-  }
-}
-
 async function answerTo(
-  world: World,
+  script: Commands,
   device: string,
   asked: { readonly name: string; readonly recipe: JsonValue }
 ): Promise<string> {
-  const sender = deviceNamed(world, device);
-  const { answer, verdicts } = await sendQuietly(world, {
-    device: sender,
-    signIn: signInOf(world, sender),
-    envelopes: [envelopeFor(world, sender, asked)],
-    isModified: false,
-  });
+  const { answer, verdicts } = await ask(script, device, asked);
   const [verdict] = verdicts.values();
   return verdict?.code ?? verdict?.status ?? answer.text;
 }
@@ -131,19 +108,25 @@ test('an argument of an unknown kind stops everything and says what to do', () =
   );
 });
 
-async function askOnce(world: World, rng: Rng, name: string): Promise<string> {
+async function askOnce(
+  script: Commands,
+  rng: Rng,
+  name: string
+): Promise<string> {
   const { name: device } = oneOf(
     rng,
-    world.point.devices.filter((one) => hasRight(one, name))
+    await script.read(({ point }) =>
+      point.devices.filter((one) => hasRight(one, name))
+    )
   );
   const earlier = COMES_AFTER.get(name);
   if (earlier !== undefined)
-    await answerTo(world, device, {
+    await answerTo(script, device, {
       name: earlier,
       recipe: recipeFor(commandNamed(earlier), rng),
     });
   const recipe = recipeFor(commandNamed(name), rng);
-  return await answerTo(world, device, { name, recipe });
+  return await answerTo(script, device, { name, recipe });
 }
 
 test('every command is accepted sooner or later: if not, extend starting-content.ts or the hints in commands.ts', async () => {
@@ -154,15 +137,14 @@ test('every command is accepted sooner or later: if not, extend starting-content
     [...refused].filter(([name]) => !REFUSED_HERE.has(name));
   for (let round = 0; round < MOST_ROUNDS; round += 1) {
     if (surprising().length === 0) break;
-    await inWorld(async (world) => {
-      const rng = createRng(`accepted ${String(round)}`);
-      for (const person of MEMBERS) await signInAt(world, person, START_MS);
-      for (const [name, answers] of refused) {
-        const answer = await askOnce(world, rng, name);
-        if (answer === 'applied') refused.delete(name);
-        else answers.add(answer);
-      }
-    });
+    await using script = await openCommands();
+    const rng = createRng(`accepted ${String(round)}`);
+    await signInAll(script);
+    for (const [name, answers] of refused) {
+      const answer = await askOnce(script, rng, name);
+      if (answer === 'applied') refused.delete(name);
+      else answers.add(answer);
+    }
   }
   expect(surprising()).toEqual([]);
   expect(
@@ -172,30 +154,24 @@ test('every command is accepted sooner or later: if not, extend starting-content
   ).toEqual([]);
 });
 
-test('somebody with the right can still be refused by the person concerned', () =>
-  inWorld(async (world) => {
-    const { member } = deviceNamed(world, 'moderator');
-    await answerTo(world, 'moderator', {
-      name: 'updatePrivacySettings',
-      recipe: { ...OPEN_TO_ALL, spaceInvitesPolicy: 'nobody' },
-    });
-    const ada = deviceNamed(world, 'ada');
-    const { answer } = await sendQuietly(world, {
-      device: ada,
-      signIn: signInOf(world, ada),
-      envelopes: [
-        envelopeFor(world, ada, {
-          name: 'addSpaceUser',
-          recipe: { spaceId: 'space-of-ada', userId: member },
-        }),
-      ],
-      isModified: false,
-    });
-    expect([...OTHERS_DECIDE.keys()]).toEqual(['addSpaceUser']);
-    expect(answer.text).toContain(
-      String(OTHERS_DECIDE.get('addSpaceUser')?.right)
-    );
-  }));
+test('somebody with the right can still be refused by the person concerned', async () => {
+  await using script = await openCommands();
+  const { member } = await script.read((world) =>
+    deviceNamed(world, 'moderator')
+  );
+  await ask(script, 'moderator', {
+    name: 'updatePrivacySettings',
+    recipe: { ...OPEN_TO_ALL, spaceInvitesPolicy: 'nobody' },
+  });
+  const { answer } = await ask(script, 'ada', {
+    name: 'addSpaceUser',
+    recipe: { spaceId: 'space-of-ada', userId: member },
+  });
+  expect([...OTHERS_DECIDE.keys()]).toEqual(['addSpaceUser']);
+  expect(answer.text).toContain(
+    String(OTHERS_DECIDE.get('addSpaceUser')?.right)
+  );
+});
 
 const RETURN_URL = 'https://app.example.test/';
 const TWO_HOURS_MS = 2 * 60 * 60_000;
@@ -235,13 +211,13 @@ function roomsWithAGame({ stage }: World): readonly RoomWithAGame[] {
   );
 }
 
-async function letTimeRunOut(world: World, at: number): Promise<void> {
-  await answerTo(world, 'ben', {
+async function letTimeRunOut(script: Commands, at: number): Promise<void> {
+  await answerTo(script, 'ben', {
     name: 'openBillingPortal',
     recipe: { returnUrl: RETURN_URL },
   });
-  world.memory.next = { kind: 'worker stops', at };
-  await answerTo(world, 'cleo', {
+  await script.apply(COMMAND_STEPS.nextWorkerStops, at);
+  await answerTo(script, 'cleo', {
     name: 'startCheckout',
     recipe: {
       currency: 'usd',
@@ -249,12 +225,12 @@ async function letTimeRunOut(world: World, at: number): Promise<void> {
       returnUrl: RETURN_URL,
     },
   });
-  await world.stage.session.advanceTime(TWO_HOURS_MS);
-  await answerTo(world, 'moderator', {
+  await script.advanceTime(TWO_HOURS_MS);
+  await answerTo(script, 'moderator', {
     name: 'commandAllSyntheticUsers',
     recipe: { command: 'pause-all' },
   });
-  await answerTo(world, 'visitor', {
+  await answerTo(script, 'visitor', {
     name: 'synchronizeLiveMatch',
     recipe: {
       gameId: gameNumber(FINISHED_GAME_OF_SOMEBODY_GONE),
@@ -267,58 +243,63 @@ test('the server still tidies up in every way that HOUSEKEEPING names: if not, t
   const missing = new Set(HOUSEKEEPING.map(({ reason }) => reason));
   for (const at of STOPS_DURING_THE_WORK) {
     if (missing.size === 0) break;
-    await inWorld(async (world) => {
-      await letTimeRunOut(world, at);
-      for (const reason of housekeepingIn(world)) missing.delete(reason);
-    });
+    await using script = await openCommands();
+    await letTimeRunOut(script, at);
+    for (const reason of await script.read(housekeepingIn))
+      missing.delete(reason);
   }
   expect([...missing]).toEqual([]);
 });
 
-test('the state of a room holds what its newest event about the game carries', () =>
-  inWorld(async (world) => {
-    const answer = await answerTo(world, 'ada', {
-      name: 'offerMultiplayerDraw',
-      recipe: {
-        gameId: gameNumber(0),
-        requestId: { '#fresh': 0 },
-        spaceId: { '#known space_id': 0 },
-      },
-    });
-    expect(answer).toBe('applied');
-    const rooms = roomsWithAGame(world);
-    expect(rooms.length).toBeGreaterThan(0);
-    for (const { state, newest } of rooms) expect(state).toContainEqual(newest);
-  }));
+test('the state of a room holds what its newest event about the game carries', async () => {
+  await using script = await openCommands();
+  const answer = await answerTo(script, 'ada', {
+    name: 'offerMultiplayerDraw',
+    recipe: {
+      gameId: gameNumber(0),
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+    },
+  });
+  expect(answer).toBe('applied');
+  const rooms = await script.read(roomsWithAGame);
+  expect(rooms.length).toBeGreaterThan(0);
+  for (const { state, newest } of rooms) expect(state).toContainEqual(newest);
+});
 
 const HER_TEXT = 'a version nobody released';
 
-test('what a moderator types for the synthetic population stays with the product: if not, take it out of NOT_ABOUT_A_PERSON', () =>
-  inWorld(async (world) => {
-    expect([...NOT_ABOUT_A_PERSON.keys()]).toEqual([
-      'configureSyntheticPopulation',
-    ]);
-    const recipe = recipeFor(
-      commandNamed('configureSyntheticPopulation'),
-      createRng('population')
-    );
-    assert.ok(
-      typeof recipe === 'object' && recipe !== null && !Array.isArray(recipe),
-      'the arguments of a command are an object'
-    );
-    const [settings] = world.memory.contents.get('population_config') ?? [];
-    const revision = Number(settings?.[1]['revision']);
-    const answer = await answerTo(world, 'moderator', {
-      name: 'configureSyntheticPopulation',
-      recipe: { ...recipe, preferredVersion: HER_TEXT, revision },
-    });
-    expect(answer).toBe('applied');
-    await world.stage.session.advanceTime(TWO_HOURS_MS);
-    const kept = [...world.memory.contents].filter(([, rows]) =>
+test('what a moderator types for the synthetic population stays with the product: if not, take it out of NOT_ABOUT_A_PERSON', async () => {
+  await using script = await openCommands();
+  expect([...NOT_ABOUT_A_PERSON.keys()]).toEqual([
+    'configureSyntheticPopulation',
+  ]);
+  const recipe = recipeFor(
+    commandNamed('configureSyntheticPopulation'),
+    createRng('population')
+  );
+  assert.ok(
+    typeof recipe === 'object' && recipe !== null && !Array.isArray(recipe),
+    'the arguments of a command are an object'
+  );
+  const [settings] =
+    (await script.read(({ memory }) =>
+      memory.contents.get('population_config')
+    )) ?? [];
+  const revision = Number(settings?.[1]['revision']);
+  const answer = await answerTo(script, 'moderator', {
+    name: 'configureSyntheticPopulation',
+    recipe: { ...recipe, preferredVersion: HER_TEXT, revision },
+  });
+  expect(answer).toBe('applied');
+  await script.advanceTime(TWO_HOURS_MS);
+  const kept = await script.read(({ memory }) =>
+    [...memory.contents].filter(([, rows]) =>
       [...rows.values()].some(mentionsHer)
-    );
-    expect(kept.map(([table]) => table)).toContain('population_config');
-  }));
+    )
+  );
+  expect(kept.map(([table]) => table)).toContain('population_config');
+});
 
 const mentionsHer = (row: Record<string, unknown>): boolean =>
   Object.values(row).some((value) => plain(value).includes(HER_TEXT));
@@ -339,28 +320,31 @@ async function refusalOf(client: SqlClient, id: string): Promise<unknown> {
   };
 }
 
-test('the short way to the database refuses a row with the same names as the way over the wire', () =>
-  inWorld(async (world) => {
-    const { place, session } = world.stage;
-    const [block] = world.memory.contents.get('friends_blocks')?.values() ?? [];
-    const id = String(block?.['id']);
-    const { client } = createPostgresCluster(
-      place.database,
-      scheduleOn(session)
-    ).connect({
-      name: 'server',
-      pooled: true,
-      connections: 1,
-      connectionOf: (connection) => connection,
-    });
-    const overTheWire = await inVirtualTime(session, async () =>
-      refusalOf(await client, id)
-    );
-    expect(overTheWire).toEqual({
-      code: '23505',
-      constraint: 'friends_blocks_pkey',
-    });
-    expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
-      overTheWire
-    );
+test('the short way to the database refuses a row with the same names as the way over the wire', async () => {
+  await using script = await openCommands();
+  const { place, session, block } = await script.read(({ stage, memory }) => ({
+    place: stage.place,
+    session: stage.session,
+    block: memory.contents.get('friends_blocks')?.values().next().value,
   }));
+  const id = String(block?.['id']);
+  const { client } = createPostgresCluster(
+    place.database,
+    scheduleOn(session)
+  ).connect({
+    name: 'server',
+    pooled: true,
+    connections: 1,
+    connectionOf: (connection) => connection,
+  });
+  const overTheWire = await inVirtualTime(session, async () =>
+    refusalOf(await client, id)
+  );
+  expect(overTheWire).toEqual({
+    code: '23505',
+    constraint: 'friends_blocks_pkey',
+  });
+  expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
+    overTheWire
+  );
+});

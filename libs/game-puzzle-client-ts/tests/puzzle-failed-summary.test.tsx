@@ -12,8 +12,8 @@ afterEach(cleanup);
 const COMPLETION: PuzzleCompletion = {
   outcome: 'failed',
   ratingBefore: 1500,
-  ratingAfter: 1501,
-  delta: 1,
+  ratingAfter: 1500,
+  delta: 0,
   streak: 0,
   puzzleRating: 1702,
   rated: true,
@@ -22,10 +22,10 @@ const COMPLETION: PuzzleCompletion = {
 const SOLVED_AFTER_A_WRONG_MOVE: Partial<PuzzleStageScreenViewProps> = {
   statusKind: 'solved',
   status: 'solved',
-  ratingChange: 1,
+  ratingChange: 0,
   result: {
     completion: COMPLETION,
-    displayRating: 1501,
+    displayRating: 1500,
     provisional: true,
     puzzleRating: 1702,
     themes: ['mate'],
@@ -41,22 +41,26 @@ test('result: a line finished after a wrong move says failed, and the companion 
   expect(screen.getByTestId('chess-puzzle-status-label').textContent).toBe(
     'Failed'
   );
-  const why = screen.getByText(/This one counts as failed/);
+  const why = screen.getByText(/this one counts as failed/);
   expect(hidden(why)).toBe(false);
   expect(region('PuzzleHeader').contains(why)).toBe(true);
   const summary = screen.getByText(/already counts as failed/);
   expect(hidden(summary)).toBe(true);
-  expect(summary.textContent).toContain('half credit');
+  expect(summary.textContent).toContain('unrated');
+  expect(why.textContent).toContain('Another try is unrated');
 });
 
 // regression: puzzle-failed-summary-contradicts-itself
-test('result: a failed attempt that raised the rating is not painted as a success', () => {
+test('result: a failed attempt says its rating stood still, and leads with an unrated second try', () => {
   mountPlay(SOLVED_AFTER_A_WRONG_MOVE);
   const change = screen.getByTestId('chess-puzzle-summary-delta');
-  expect(change.textContent).toBe('+1');
+  expect(change.textContent).toBe('Same rating');
   expect(change.className).not.toContain('text-success');
   expect(region('PuzzleHeader').textContent).not.toContain('Solved');
-  expect(filledCommands()).toEqual(['Retry']);
+  expect(filledCommands()).toEqual(['Try again']);
+  expect(
+    screen.getByRole('button', { name: 'Try again, unrated' })
+  ).toBeVisible();
 });
 
 test('result: a clean solve that raised the rating keeps the success paint', () => {
@@ -67,7 +71,12 @@ test('result: a clean solve that raised the rating keeps the success paint', () 
         SOLVED_AFTER_A_WRONG_MOVE.result,
         'SOLVED_AFTER_A_WRONG_MOVE.result'
       ),
-      completion: { ...COMPLETION, outcome: 'solved' },
+      completion: {
+        ...COMPLETION,
+        outcome: 'solved',
+        ratingAfter: 1501,
+        delta: 1,
+      },
     },
   });
   expect(screen.getByTestId('chess-puzzle-summary-delta').className).toContain(
@@ -84,6 +93,38 @@ test('a listener hears that a line finished after a wrong move counts as failed'
     />
   ));
   expect(screen.getByTestId('puzzle-result-announcement').textContent).toBe(
-    'Puzzle solved. The attempt already counts as failed. Your puzzle rating went up by 1, to 1501.'
+    'You finished the line. The attempt already counts as failed. Your puzzle rating stayed at 1500.'
   );
+});
+
+test('a hinted solve is never described as finding every move', () => {
+  const solved: Partial<PuzzleStageScreenViewProps> = {
+    ...SOLVED_AFTER_A_WRONG_MOVE,
+    result: {
+      ...present(SOLVED_AFTER_A_WRONG_MOVE.result, 'result'),
+      completion: { ...COMPLETION, outcome: 'solved' },
+    },
+  };
+  mountPlay(solved);
+  expect(
+    screen.queryByText('You found every move of the line.')
+  ).not.toBeNull();
+  cleanup();
+  mountPlay({ ...solved, helped: true });
+  expect(screen.queryByText('You found every move of the line.')).toBeNull();
+  expect(
+    screen.queryByText('You finished the line with a hint.')
+  ).not.toBeNull();
+});
+
+// regression: puzzle-unchanged-rating-said-nothing
+test('a miss that leaves the rating where it was says so at once', () => {
+  mountPlay({
+    statusKind: 'failed',
+    status: 'wrong',
+    ratingChange: 0,
+  });
+  expect(
+    screen.getByTestId('chess-puzzle-feed-rating-change').textContent
+  ).toContain('Same rating');
 });
