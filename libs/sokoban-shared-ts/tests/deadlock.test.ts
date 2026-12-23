@@ -236,4 +236,12 @@ test('editor solvability pairs moves and pushes from the same solution', () => {
     moves: 1,
     pushes: 1,
   });
+
+  const manyCrates = mustBoard(['###########', '#@$.******#', '###########']);
+  expect(checkSokobanBoardSolvability(manyCrates)).toEqual({
+    status: 'solvable',
+    optimalMoves: null,
+    moves: 1,
+    pushes: 1,
+  });
 });

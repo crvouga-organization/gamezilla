@@ -3,6 +3,7 @@ import {
   type SokobanDeadlockReport,
 } from '@libs/sokoban-mechanics-shared-ts/sokoban-deadlock';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type {
   PuzzleChange,
   PuzzleContent,
@@ -370,9 +371,9 @@ function countSolutionPushes(
   let position = start;
   for (const action of actions) {
     const direction = decodeSokobanAction(action);
-    if (!direction.valid) break;
+    assert.ok(direction.valid, 'BFS solution action must decode');
     const next = applySokobanMove(board, position, direction.value);
-    if (!next.valid) break;
+    assert.ok(next.valid, 'BFS solution action must apply');
     position = next.value;
   }
   return position.pushes;
