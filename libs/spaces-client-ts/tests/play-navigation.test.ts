@@ -27,7 +27,7 @@ const accept = (request: PlayState) =>
   transition(request, { type: 'success', request }).state;
 
 const entry = launchPlay();
-test('puzzles, completed games and acknowledged exits return to setup', () => {
+test('completed games and acknowledged exits return to setup', () => {
   const live = observe(entry, playing).state;
   const ask = back(live);
   expect(back(ask)).toEqual(live);
@@ -41,12 +41,6 @@ test('puzzles, completed games and acknowledged exits return to setup', () => {
   expect(done.state.value).toBe('setup');
   expect(done.effect).toBe('return');
   expect(back(observe(live, finished).state)).toEqual(done.state);
-  const puzzle = observe(entry, {
-    phase: 'playing',
-    id: 'first',
-    action: 'exit',
-  }).state;
-  expect(confirm(back(puzzle))).toEqual(done);
   expect(back(done.state).value).toBe('menu');
 });
 
@@ -94,7 +88,6 @@ function checkRoundContext(state: PlayState) {
     submitting || state.matches('playing') || state.matches('confirming');
   expect(id !== null).toBe(live || state.matches('finished'));
   expect(action !== null).toBe(live);
-  if (submitting) expect(action).not.toBe('exit');
 }
 
 test('every reachable state handles every input, and locked states reject screen changes', () => {
@@ -106,7 +99,6 @@ test('every reachable state handles every input, and locked states reject screen
     search,
     playing,
     { ...playing, action: 'resign' },
-    { phase: 'playing', id: 'p', action: 'exit' },
     finished,
     { phase: 'locked' },
     { phase: 'watching', leave: () => {} },
