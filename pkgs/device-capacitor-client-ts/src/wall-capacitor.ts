@@ -159,7 +159,17 @@ export async function createCapacitorPlatform(
   };
 }
 
-function nativeRewards(setPrivacy: Parameters<typeof createNativeRewards>[0]) {
-  if (!Capacitor.isPluginAvailable('AdMob')) return undefined;
-  return createNativeRewards(setPrivacy, Capacitor.getPlatform());
+function nativeRewards(
+  setPrivacy: Parameters<typeof createNativeRewards>[0],
+  registerRefresh?: Parameters<typeof createNativeRewards>[2]
+) {
+  if (!Capacitor.isPluginAvailable('AdMob')) {
+    registerRefresh?.(undefined);
+    return undefined;
+  }
+  return createNativeRewards(
+    setPrivacy,
+    Capacitor.getPlatform(),
+    registerRefresh
+  );
 }

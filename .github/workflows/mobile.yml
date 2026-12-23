@@ -125,60 +125,15 @@ jobs:
           key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
           restore-keys: |
             ios-derived-v2-${{ runner.os }}-
-      - name: Reserve time for iOS result upload
-        id: ios_budget
-        env:
-          STARTED: ${{ steps.ios_start.outputs.epoch }}
-        run: |
-          date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
-          # Leave five minutes of the 25-minute job for the runner to stop a
-          # stuck xcodebuild, upload diagnostics and clean up.
-          minutes=$(( (20 * 60 - ($(date +%s) - STARTED)) / 60 ))
-          if (( minutes < 1 )); then
-            echo "::error::Native preparation exhausted the iOS test budget"
-            exit 1
-          fi
-          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
-      - name: Test offline storage and Google sign-in on iOS Simulator
-        id: simulator
-        timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
+      - name: Build iOS app for testing
+        id: ios_build
+        timeout-minutes: 14
         working-directory: apps/product-client-ts/ios/App
         env:
           DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
         run: |
           set -euo pipefail
-          phase() {
-            date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
-          }
-          pick_device() {
-            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid'
-          }
-          diagnose() {
-            {
-              echo "--- $1: $(date -u '+%FT%TZ')"
-              df -h "$HOME" | tail -1
-              vm_stat | head -4
-              pgrep -lf 'CoreSimulator|Simulator' | head -5 || true
-              xcrun simctl list devices | grep -E 'iPhone|Booted' | head -8 || true
-            } >> "$RUNNER_TEMP/ios-phases.log" 2>&1
-          }
-          # A long build can leave CoreSimulator without the device xcodebuild
-          # was given, so pick it again after restarting the service.
-          ensure_simulator() {
-            available=$(xcrun simctl list devices available)
-            if [[ "$available" != *"$device"* ]]; then
-              phase "simulator $device is gone, restarting CoreSimulator"
-              diagnose "simulator lost"
-              xcrun simctl shutdown all || true
-              killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
-              sleep 5
-              device=$(pick_device)
-            fi
-            xcrun simctl boot "$device" 2>/dev/null || true
-            xcrun simctl bootstatus "$device" -b
-          }
-          phase "select simulator"
-          device=$(pick_device)
+          date -u '+%FT%TZ build for testing' | tee -a "$RUNNER_TEMP/ios-phases.log"
           cat > App/public/sign-in-trace.js <<'JS'
           const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
           let lastTarget
@@ -202,31 +157,87 @@ jobs:
           trace('ready')
           JS
           sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
-          phase "boot simulator"
-          xcrun simctl boot "$device" || true
-          xcrun simctl bootstatus "$device" -b &
-          boot_pid=$!
-          phase "build for testing"
-          xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing &
-          build_pid=$!
-          boot_status=0
-          wait "$boot_pid" || boot_status=$?
-          phase "simulator boot finished, waiting for build"
-          build_status=0
-          wait "$build_pid" || build_status=$?
-          if [ "$boot_status" -ne 0 ]; then
-            echo "iOS simulator boot failed with status ${boot_status}" >&2
-            exit "$boot_status"
+          xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing
+          date -u '+%FT%TZ build finished' | tee -a "$RUNNER_TEMP/ios-phases.log"
+      - if: steps.ios_cache.outputs.cache-hit != 'true'
+        id: ios_cache_save
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        timeout-minutes: 3
+        with:
+          path: ~/Library/Caches/mobile-ios-derived
+          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
+      - name: Reserve time for iOS result upload
+        id: ios_budget
+        env:
+          STARTED: ${{ steps.ios_start.outputs.epoch }}
+        run: |
+          date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
+          # Leave five minutes of the 25-minute job for the runner to stop a
+          # stuck xcodebuild, upload diagnostics and clean up.
+          minutes=$(( (20 * 60 - ($(date +%s) - STARTED)) / 60 ))
+          if (( minutes < 1 )); then
+            echo "::error::Native preparation and build exhausted the iOS test budget"
+            exit 1
           fi
-          if [ "$build_status" -ne 0 ]; then
-            echo "iOS build-for-testing failed with status ${build_status}" >&2
-            exit "$build_status"
-          fi
-          echo "built=true" >> "$GITHUB_OUTPUT"
-          diagnose "build finished"
+          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
+      - name: Test offline storage and Google sign-in on iOS Simulator
+        id: simulator
+        timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
+        working-directory: apps/product-client-ts/ios/App
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+        run: |
+          set -euo pipefail
+          oauth_pid=""
+          # shellcheck disable=SC2329
+          cleanup() {
+            if [[ -n "$oauth_pid" ]]; then
+              kill "$oauth_pid" 2>/dev/null || true
+            fi
+            if [[ -f "$RUNNER_TEMP/ios-oauth-server.log" ]]; then
+              {
+                echo "--- ios-oauth-server.log"
+                cat "$RUNNER_TEMP/ios-oauth-server.log"
+              } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
+            fi
+            xcrun simctl shutdown all 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          phase() {
+            date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
+          }
+          pick_device() {
+            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | contains("iOS-27")) | .value[] | select(.name | startswith("iPhone"))][0].udid'
+          }
+          diagnose() {
+            {
+              echo "--- $1: $(date -u '+%FT%TZ')"
+              df -h "$HOME" | tail -1
+              vm_stat | head -4
+              pgrep -lf 'CoreSimulator|Simulator' | head -5 || true
+              xcrun simctl list devices | grep -E 'iPhone|Booted' | head -8 || true
+            } >> "$RUNNER_TEMP/ios-phases.log" 2>&1
+          }
+          # CoreSimulator can drop devices under load, so pick it again after
+          # restarting the service before each test suite.
+          ensure_simulator() {
+            available=$(xcrun simctl list devices available || true)
+            if [[ -z "$device" || "$available" != *"$device"* ]]; then
+              phase "simulator ${device:-none} is gone, restarting CoreSimulator"
+              diagnose "simulator lost"
+              xcrun simctl shutdown all || true
+              killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+              sleep 5
+              device=$(pick_device)
+            fi
+            xcrun simctl boot "$device" 2>/dev/null || true
+            xcrun simctl bootstatus "$device" -b
+          }
           run_tests() {
             xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
           }
+          phase "select simulator"
+          device=$(pick_device || true)
           phase "offline storage tests"
           ensure_simulator
           offline_status=0
@@ -234,18 +245,13 @@ jobs:
           diagnose "offline storage tests finished"
           phase "prepare Google sign-in"
           source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
+          trap cleanup EXIT
           phase "Google sign-in tests"
           ensure_simulator
           run_tests -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
           phase "verify OAuth callback"
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
           exit "$offline_status"
-      - if: always() && steps.simulator.outputs.built == 'true' && steps.ios_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        timeout-minutes: 3
-        with:
-          path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v2-${{ runner.os }}-${{ hashFiles('apps/product-client-ts/ios/App/CapApp-SPM/Package.swift', 'apps/product-client-ts/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
       - if: always()
         timeout-minutes: 3
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -285,12 +291,44 @@ jobs:
       artifact-metadata: write # associate provenance with the release artifact
     steps:
       - *checkout
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Check Google Play release configuration
+        id: play_config
+        env:
+          ANDROID_UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          PLAY_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          PLAY_PUBLISHER_SERVICE_ACCOUNT: ${{ vars.PLAY_PUBLISHER_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          present=0
+          missing=()
+          for name in ANDROID_UPLOAD_STORE_B64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS PLAY_WORKLOAD_IDENTITY_PROVIDER PLAY_PUBLISHER_SERVICE_ACCOUNT; do
+            if [[ -n "${!name}" ]]; then
+              present=$((present + 1))
+            else
+              missing+=("$name")
+            fi
+          done
+          if (( present == 0 )); then
+            echo "::warning::Google Play internal release credentials are not configured in mobile-internal; skipping Play signing and upload."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Incomplete Google Play internal release configuration in mobile-internal; missing: ${missing[*]}"
+            exit 1
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+      - if: steps.play_config.outputs.configured == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.mobile-android.outputs.artifact }}
           path: ${{ runner.temp }}/bundle
           merge-multiple: true
       - name: Sign and verify the bundle
+        if: steps.play_config.outputs.configured == 'true'
         env:
           UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
@@ -305,10 +343,12 @@ jobs:
           cd "$RUNNER_TEMP/bundle"
           jarsigner -keystore "$store" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD app-release.aab "${KEY_ALIAS:?}"
           jarsigner -verify -strict -keystore "$store" -storepass:env STORE_PASSWORD app-release.aab "$KEY_ALIAS"
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+      - if: steps.play_config.outputs.configured == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/bundle/app-release.aab
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.play_config.outputs.configured == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/bundle/app-release.aab
@@ -317,6 +357,7 @@ jobs:
           overwrite: true
           retention-days: 3
       - id: google
+        if: steps.play_config.outputs.configured == 'true'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
@@ -325,6 +366,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
       - name: Release to internal testers
+        if: steps.play_config.outputs.configured == 'true'
         env:
           GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}

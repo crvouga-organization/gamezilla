@@ -1,5 +1,8 @@
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
-import { setAdPrivacy } from '@libs/app-root-client-ts/ad-privacy';
+import {
+  registerAdPrivacyRefresh,
+  setAdPrivacy,
+} from '@libs/app-root-client-ts/ad-privacy';
 import type { PlatformPorts } from '@libs/app-root-client-ts/wall-client-env';
 import { webOrigin } from '@libs/product-identity-shared-ts/brand-hosts';
 import { createCapacitorPlatform } from '@pkgs/device-capacitor-client-ts/wall-capacitor';
@@ -22,7 +25,7 @@ export async function createPlatformPorts(): Promise<
   });
   return {
     ...platform,
-    rewards: platform.nativeRewards(setAdPrivacy),
+    rewards: platform.nativeRewards(setAdPrivacy, registerAdPrivacyRefresh),
     hostedBillingAvailable: false,
     notifyAppReady: () => {
       void CapacitorUpdater.notifyAppReady();
