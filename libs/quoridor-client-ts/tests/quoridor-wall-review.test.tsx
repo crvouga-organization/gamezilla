@@ -324,3 +324,43 @@ test('active and aborted boards leave the move log unread', () => {
     view.unmount();
   }
 });
+
+test('compare-routes remounts fresh when review controls appear at game end so the centered button never shifts', () => {
+  const actions = reviewActions(true, {});
+  const position = quoridorHillRules.replay(actions, actions.length);
+  const moves = quoridorHillRules.moves(position, '', []);
+  const [ply, setPly] = createSignal(moves.length - 1);
+  const [interactive, setInteractive] = createSignal(true);
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext>
+        <QuoridorBoard
+          position={moves[ply() - 1]?.after ?? quoridorHillRules.initial()}
+          playedMoves={moves.slice(0, ply())}
+          orientation="white"
+          interactive={interactive()}
+          syncKey={0}
+          testId="hill"
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          onAction={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  const before = view.getByTestId('compare-routes');
+  expect(view.queryByTestId('hill-review-walls')).toBeNull();
+
+  setPly(moves.length);
+  setInteractive(false);
+  flush();
+
+  expect(view.getByTestId('hill-review-walls')).toBeTruthy();
+  const after = view.getByTestId('compare-routes');
+  expect(after).not.toBe(before);
+  view.unmount();
+});
