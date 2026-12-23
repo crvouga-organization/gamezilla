@@ -82,28 +82,121 @@ function contractTaskValid(text: string): boolean {
     .filter((line) => line && !line.startsWith('#'));
   return (
     commands.includes('set -euo pipefail') &&
-    commands.some((line) => /^bun test\b/.test(line)) &&
-    commands.some((line) => line.includes('verify-coverage.ts --critical'))
+    !commands.some((line) => /^(?:exit|return)\b/.test(line)) &&
+    commands.some(
+      (line) =>
+        /^bun test\b/.test(line) &&
+        line.includes('verify-coverage.test.ts') &&
+        !/\|\||;\s*true\b/.test(line)
+    ) &&
+    commands.some((line) =>
+      /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/tools-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(
+        line
+      )
+    )
   );
 }
 
-const prOverrides =
-  /\b(?:VERIFY_TIME_LIMITS|VERIFY_DEPLOYMENT|QUINT_VERIFY_TIME_SCALE)\b/;
-function prSettingsValid(text: string): boolean {
+const PR_REQUIRED = [
+  /^  VERIFY_CI_STAGE: pr$/m,
+  /^  VERIFY_PROFILE: release$/m,
+  /^    shell: ci-budget-shell \{0\}/m,
+];
+const PR_FORBIDDEN = [
+  /\b(?:VERIFY_TIME_LIMITS|VERIFY_DEPLOYMENT|QUINT_VERIFY_TIME_SCALE)\b/,
+  /^\s*continue-on-error:\s*true\b/m,
+  /^\s*if:\s*false\b/m,
+];
+const deadlinePattern = /^\s+VERIFY_DEADLINE_SECONDS:\s*['"]?(\d+)['"]?\s*$/gm;
+const hasValidPrDeadline = (text: string): boolean => {
+  const matches = [...text.matchAll(deadlinePattern)];
   return (
-    /^  VERIFY_CI_STAGE: pr$/m.test(text) &&
-    /^  VERIFY_PROFILE: release$/m.test(text) &&
-    !prOverrides.test(text) &&
-    text.match(/\bVERIFY_DEADLINE_SECONDS\b/g)?.length === 1
+    text.match(/\bVERIFY_DEADLINE_SECONDS\b/g)?.length === 1 &&
+    matches.length === 1 &&
+    withinNumber(Number(matches[0]?.[1]), PR_DEADLINE_SECONDS)
   );
+};
+const prSettingsValid = (text: string): boolean =>
+  PR_REQUIRED.every((rule) => rule.test(text)) &&
+  PR_FORBIDDEN.every((rule) => !rule.test(text)) &&
+  hasValidPrDeadline(text);
+const verifyCiLine =
+  /^\s*(?:exec\s+)?bun\b[^\n#|;&]*\bturbo-ci-run\.ts verify:ci\s*$/m;
+const contractsLine = /^\s*(?:exec\s+)?bash\s+mise-tasks\/ci-contracts\s*$/m;
+type YamlMap = Record<string, unknown>;
+const jobSteps = (job: unknown): YamlMap[] =>
+  isRecord(job) && Array.isArray(job['steps'])
+    ? job['steps'].filter(isRecord)
+    : [];
+const hasStep = (job: unknown, pat: RegExp, needLimit = false): boolean =>
+  jobSteps(job).some(
+    (s) =>
+      typeof s['run'] === 'string' &&
+      pat.test(s['run']) &&
+      (!needLimit ||
+        (isRecord(s['env']) &&
+          s['env']['VERIFY_DEADLINE_SECONDS'] !== undefined))
+  );
+const jobNeeds = (job: unknown): string[] => {
+  const n = isRecord(job) ? job['needs'] : undefined;
+  if (typeof n === 'string') return [n];
+  return Array.isArray(n)
+    ? n.filter((e): e is string => typeof e === 'string')
+    : [];
+};
+const jobMentions = (job: unknown, needle: string): boolean =>
+  jobSteps(job).some(
+    (s) =>
+      (typeof s['run'] === 'string' && s['run'].includes(needle)) ||
+      (isRecord(s['env']) &&
+        Object.values(s['env']).some(
+          (v) => typeof v === 'string' && v.includes(needle)
+        ))
+  );
+function parseWorkflowJobs(text: string): YamlMap | null {
+  try {
+    const wf: unknown = Bun.YAML.parse(text);
+    return isRecord(wf) && isRecord(wf['jobs']) ? wf['jobs'] : null;
+  } catch {
+    return null;
+  }
 }
-
+const isSingleRunnerEnd = (end: unknown): boolean =>
+  isRecord(end) &&
+  isRecord(end['env']) &&
+  end['env']['VERIFY_PR_SHARD'] !== undefined;
+const prVerdictValid = (jobs: YamlMap, needs: readonly string[]): boolean =>
+  Boolean(
+    jobs['verify-size'] &&
+      jobs['verify-shards'] &&
+      jobs['verify-end'] &&
+      needs.includes('verify-size') &&
+      needs.includes('verify-shards') &&
+      jobMentions(jobs['verify-end'], 'needs.verify-shards.result')
+  );
+const prContractsValid = (
+  jobs: YamlMap,
+  needs: readonly string[],
+  solo: boolean
+): boolean =>
+  jobs['verify-contracts'] !== undefined
+    ? hasStep(jobs['verify-contracts'], contractsLine) &&
+      needs.includes('verify-contracts') &&
+      jobMentions(jobs['verify-end'], 'needs.verify-contracts.result')
+    : hasStep(jobs['verify-shards'], contractsLine) &&
+      (!solo || hasStep(jobs['verify-end'], contractsLine));
 function prCoverageValid(text: string): boolean {
-  const bodies = runBodies(text);
+  const jobs = prSettingsValid(text) ? parseWorkflowJobs(text) : null;
+  if (!jobs) return false;
+  const endNeeds = jobNeeds(jobs['verify-end']);
+  const solo = isSingleRunnerEnd(jobs['verify-end']);
+  const gateValid =
+    hasStep(jobs['verify-shards'], verifyCiLine, true) &&
+    (!solo || hasStep(jobs['verify-end'], verifyCiLine, true));
   return (
-    prSettingsValid(text) &&
-    bodies.some((body) => body.includes(VERIFY_CI_COMMAND)) &&
-    bodies.some((body) => body.includes('mise-tasks/ci-contracts'))
+    prVerdictValid(jobs, endNeeds) &&
+    gateValid &&
+    prContractsValid(jobs, endNeeds, solo)
   );
 }
 

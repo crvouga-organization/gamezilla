@@ -415,17 +415,33 @@ jobs:
             function contractTaskValid(text) {
               const commands = text.replaceAll(/\\\r?\n/g, ' ').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
               return commands.includes('set -euo pipefail') &&
-                commands.some(line => /^bun test\b/.test(line)) &&
-                commands.some(line => line.includes('verify-coverage.ts --critical'));
+                !commands.some(line => /^(?:exit|return)\b/.test(line)) &&
+                commands.some(line => /^bun test\b/.test(line) && line.includes('verify-coverage.test.ts') && !/\|\||;\s*true\b/.test(line)) &&
+                commands.some(line => /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/tools-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(line));
             }
 
             function prCoverageValid(text) {
+              const deadlineRefs = text.match(/\bVERIFY_DEADLINE_SECONDS\b/g);
+              const deadlineMatches = [...text.matchAll(/^\s+VERIFY_DEADLINE_SECONDS:\s*['"]?(\d+)['"]?\s*$/gm)];
+              const deadline = Number(deadlineMatches[0]?.[1]);
+              const verifyEnd = text.split('\n  verify-end:')[1] || '';
+              const verifyEndNeeds = verifyEnd.match(/^    needs:\s*(.+)$/m)?.[1] || '';
               const bodies = runBodies(text);
               return /^  VERIFY_CI_STAGE: pr$/m.test(text) &&
                 /^  VERIFY_PROFILE: release$/m.test(text) &&
                 !/\b(?:VERIFY_TIME_LIMITS|VERIFY_DEPLOYMENT|QUINT_VERIFY_TIME_SCALE)\b/.test(text) &&
-                bodies.some(body => body.includes('turbo-ci-run.ts verify:ci')) &&
-                bodies.some(body => body.includes('mise-tasks/ci-contracts'));
+                /^    shell: ci-budget-shell \{0\}/m.test(text) &&
+                !new RegExp('^\\s*continue-on-' + 'error:\\s*true\\b', 'm').test(text) &&
+                !/^\s*if:\s*false\b/m.test(text) &&
+                deadlineRefs?.length === 1 &&
+                deadlineMatches.length === 1 &&
+                Number.isSafeInteger(deadline) &&
+                deadline >= 1 &&
+                deadline <= 300 &&
+                bodies.some(body => /^\s*(?:exec\s+)?bun\b[^\n#|;&]*\bturbo-ci-run\.ts verify:ci\s*$/m.test(body)) &&
+                bodies.some(body => /^\s*(?:exec\s+)?bash\s+mise-tasks\/ci-contracts\s*$/m.test(body)) &&
+                verifyEndNeeds.includes('verify-shards') &&
+                verifyEnd.includes('needs.verify-shards.result');
             }
 
             function criticalWorkflowErrors(path, text) {
