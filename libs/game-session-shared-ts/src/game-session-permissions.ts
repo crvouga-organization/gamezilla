@@ -23,7 +23,8 @@ const GAME_SESSION_OPERATION_PERMISSION: Record<
   AppGrantKey
 > = {
   create: PERMISSION.gameSessionCreate,
-  rematch: PERMISSION.gameSessionCreate,
+  rematch: PERMISSION.gameSessionPlay,
+  declineRematch: PERMISSION.gameSessionPlay,
   invite: PERMISSION.gameSessionInvite,
   revoke: PERMISSION.gameSessionInvite,
   difficulty: PERMISSION.gameSessionBot,

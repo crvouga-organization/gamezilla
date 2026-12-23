@@ -69,7 +69,7 @@ export const frame = {
   seats: standardSeats(),
   createBoard: boardOnly(() => null),
   turnStatus: () => null,
-  result: (_position: string, winner: GameWinner) => ({
+  result: (_position: string, winner: GameWinner | null) => ({
     scoreLabel: null,
     standings: standingsFromWinner(winner, ['white', 'black']),
   }),

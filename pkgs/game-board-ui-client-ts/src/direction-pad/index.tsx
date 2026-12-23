@@ -1,8 +1,8 @@
 import { useTimers } from '@pkgs/clock-client-ts/solid';
-import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { KeyHints } from '@pkgs/ui-root-client-ts/key-hints';
 import { useHoverCapable } from '@pkgs/ui-root-client-ts/media-query';
 import {
+  onInputInterrupted,
   useKeyMapShortcuts,
   useShortcutHintsVisible,
 } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
@@ -93,7 +93,7 @@ export type HoldRepeat = {
 };
 
 export function createHoldRepeat(args: {
-  readonly timers: Timers;
+  readonly timers: ReturnType<typeof useTimers>;
   readonly fire: () => void;
   readonly delayMs?: number;
   readonly intervalMs?: number;
@@ -269,9 +269,7 @@ function usePadHold(
       contact?.abort();
       contact = new AbortController();
       const doc = event.currentTarget.ownerDocument;
-      const options = { signal: contact.signal };
-      doc.defaultView?.addEventListener('blur', release, options);
-      doc.addEventListener('visibilitychange', release, options);
+      onInputInterrupted(doc, release, { signal: contact.signal });
     }
   }
   return { held, watch, release };

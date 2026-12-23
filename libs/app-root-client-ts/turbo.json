@@ -24,6 +24,7 @@
         "@pkgs/auth-inhouse-shared-ts#src",
         "@pkgs/auth-root-shared-ts#src",
         "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/design-system-client-ts#src",

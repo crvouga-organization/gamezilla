@@ -20,6 +20,7 @@ export const gameSessionChoiceSchema = z.discriminatedUnion('operation', [
       ...reference,
       operation: z.enum([
         'rematch',
+        'declineRematch',
         'ready',
         'unready',
         'swap',

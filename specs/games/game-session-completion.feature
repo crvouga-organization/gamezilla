@@ -83,12 +83,11 @@ Feature: Finish or cancel a game session
 
   Rule: A rematch keeps the clock choice and swaps the sides without changing the finished game session
 
-    Scenario: A rematch swaps people and requires readiness again
+    Scenario: A rematch swaps people and starts without another ready round
       Given Alice has a finished game session
-      When Alice asks for a rematch
-      Then a new game session is being set up with no moves
+      When Alice and Bob agree to a rematch
+      Then the game session is under way
       And the first side is Bob and the second side is Alice
-      And neither person is ready for the game session
 
     Scenario: An unfinished game session cannot have a rematch
       Given Alice and Bob have a game session under way

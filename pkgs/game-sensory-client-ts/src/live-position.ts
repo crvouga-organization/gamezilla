@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+
 export type FrameScheduler = {
   readonly request: (callback: (at: number) => void) => number;
   readonly cancel: (handle: number) => void;
@@ -25,15 +27,10 @@ function documentFrames(ownerDocument: Document): FrameScheduler {
 }
 
 function documentVisibility(): PresentationVisibility {
-  const ownerDocument = document;
+  const page = webPageLifecycle();
   return {
-    isVisible: () => ownerDocument.visibilityState !== 'hidden',
-    subscribe: (onChange) => {
-      ownerDocument.addEventListener('visibilitychange', onChange);
-      return () => {
-        ownerDocument.removeEventListener('visibilitychange', onChange);
-      };
-    },
+    isVisible: () => !page.isHidden(),
+    subscribe: (onChange) => page.onVisibility(() => onChange()),
   };
 }
 

@@ -1,6 +1,7 @@
 // @io-wall-ok clock
 /// <reference lib="webworker" />
 
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { BrokerPort } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
 import { createBrokerCore } from '@pkgs/sql-client-sqlite-web-shared-ts/broker-core';
@@ -24,9 +25,9 @@ const broker = createBrokerCore(
     now: () => Date.now(),
   },
   (lock, gone) => {
-    const locks = self.navigator.locks;
-    if (locks === undefined) return false;
-    void locks.request(lock, () => gone());
+    const locks = webTabLocks();
+    if (locks === null) return false;
+    void locks.hold(lock, {}, () => gone());
     return true;
   }
 );

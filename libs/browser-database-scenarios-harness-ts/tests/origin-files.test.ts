@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { FilesThread } from '../src/origin-files';
-import { createOriginFiles } from '../src/origin-files';
+import type { FilesThread } from '@pkgs/browser-model-harness-ts/origin-files';
+import { createOriginFiles } from '@pkgs/browser-model-harness-ts/origin-files';
 
 const PAGE: FilesThread = {
   later: (run: () => void) => queueMicrotask(run),
@@ -19,7 +19,7 @@ test('a file somebody still points at cannot be opened once its folder is gone',
   const { root, folder, file } = await pageWithOneFile();
   (await file.createSyncAccessHandle()).close();
 
-  await root.removeEntry('data');
+  await root.removeEntry('data', { recursive: true });
 
   const gone = { name: 'NotFoundError' };
   await expect(file.createSyncAccessHandle()).rejects.toMatchObject(gone);
@@ -31,7 +31,7 @@ test('a file somebody still points at cannot be opened once its folder is gone',
 
 test('an earlier pointer finds the file that was made again in its place', async () => {
   const { root, file } = await pageWithOneFile();
-  await root.removeEntry('data');
+  await root.removeEntry('data', { recursive: true });
   const again = await root.getDirectoryHandle('data', { create: true });
   await again.getFileHandle('rows', { create: true });
 

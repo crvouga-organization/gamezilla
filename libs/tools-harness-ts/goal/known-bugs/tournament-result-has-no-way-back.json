@@ -1,0 +1,4 @@
+{
+  "summary": "The result of a tournament game offered a rematch the tournament does not count and no way back to the standings. It now leads with Standings, which opens the tournament the game belongs to.",
+  "regressionTest": "libs/game-session-client-ts/tests/game-frame-rematch.test.tsx"
+}

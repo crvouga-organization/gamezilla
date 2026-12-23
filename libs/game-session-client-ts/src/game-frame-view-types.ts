@@ -218,16 +218,26 @@ export type FrameStanding = {
 export type FrameResult = {
   readonly headline: string;
   readonly team?: boolean;
+  readonly stopped?: boolean | undefined;
   readonly reason?: string | null | undefined;
   readonly note: string | null;
   readonly scoreLabel: string | null;
   readonly standings: readonly FrameStanding[];
 };
 
+export type FrameRematch = {
+  readonly state: 'offer' | 'offered' | 'answer' | 'declined' | 'left';
+  readonly by: string;
+  readonly agreed: number;
+  readonly total: number;
+};
+
 export type FrameNext = {
   readonly plays: boolean;
   readonly canCreate: boolean;
   readonly reviewable: boolean;
+  readonly rematch: FrameRematch | null;
+  readonly standings?: (() => void) | undefined;
 };
 
 export type FrameMover = Pick<FrameSeat, 'sideLabel' | 'participant'>;

@@ -64,7 +64,6 @@ function Dashboard(props: {
       onChangeAvatar={fn()}
       onEditProfile={fn()}
       onOpenSettings={fn()}
-      onChooseUsername={fn()}
       onRetry={fn()}
     />
   );

@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
 import { recordExperience } from '@pkgs/observability-root-shared-ts/experience-metrics';
 import type { BrowserWindow } from './experience-frames';
 import {
@@ -59,7 +61,7 @@ export function markAppUsable(): void {
 
 function readOpenedBefore(window: BrowserWindow): boolean {
   try {
-    return window.localStorage.getItem(OPENED_KEY) !== null;
+    return webStorageArea(() => window.localStorage).get(OPENED_KEY) !== null;
   } catch {
     return false;
   }
@@ -67,7 +69,7 @@ function readOpenedBefore(window: BrowserWindow): boolean {
 
 function rememberOpened(window: BrowserWindow): boolean {
   try {
-    window.localStorage.setItem(OPENED_KEY, '1');
+    webStorageArea(() => window.localStorage).set(OPENED_KEY, '1');
     return true;
   } catch {
     return false;
@@ -119,7 +121,7 @@ function recordLoad(window: BrowserWindow, usableAtMs: number): void {
 }
 
 function initialLaunch(window: BrowserWindow): Launch | null {
-  if (window.document.visibilityState === 'hidden') return null;
+  if (webPageLifecycle(window.document).isHidden()) return null;
   return {
     stage: launchStage({
       restored: false,

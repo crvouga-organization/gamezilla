@@ -1,9 +1,10 @@
-// @io-wall-ok random platform
+// @io-wall-ok random
 
 import {
   HARNESS_EMULATOR_DASHBOARD_PATH,
   type HarnessEmulator,
 } from '@libs/harness-ts/emulators';
+import { webServiceWorkers } from '@pkgs/browser-client-ts/web-service-workers';
 
 const WORKER_URL = '/emulator-gateway-sw.js';
 const PREFIX = '/__emulators';
@@ -88,7 +89,8 @@ const NO_GATEWAY: EmulatorGateway = {
 export function openEmulatorGateway(
   emulators: () => readonly HarnessEmulator[]
 ): EmulatorGateway {
-  if (!('serviceWorker' in navigator)) return NO_GATEWAY;
+  const workers = webServiceWorkers();
+  if (workers === null) return NO_GATEWAY;
   const page = crypto.randomUUID();
   const answer = async (request: EmulatorRequest, port: MessagePort) => {
     const emulator = emulators().find((each) => each.id === request.emulator);
@@ -128,13 +130,13 @@ export function openEmulatorGateway(
     if (event.data.page !== page) return;
     void answer(event.data, port);
   };
-  navigator.serviceWorker.addEventListener('message', onMessage);
-  void navigator.serviceWorker.register(WORKER_URL).catch(() => undefined);
+  workers.addEventListener('message', onMessage);
+  void workers.register(WORKER_URL).catch(() => undefined);
   return {
     dashboardUrl: (emulator) =>
       `${PREFIX}/${page}/${encodeURIComponent(emulator)}${HARNESS_EMULATOR_DASHBOARD_PATH}`,
     dispose: () => {
-      navigator.serviceWorker.removeEventListener('message', onMessage);
+      workers.removeEventListener('message', onMessage);
     },
   };
 }

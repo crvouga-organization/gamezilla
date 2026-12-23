@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
 import {
   CONTEXT_CAPABILITY as BROWSER_CONTEXT_CAPABILITY,
   createBrowserTelemetry,
@@ -34,35 +35,18 @@ afterEach(() => {
   propagation.disable();
 });
 
-const visibilityEvent = () => new Event('visibilitychange');
-
-function fireVisibilityChange(
-  listener: EventListenerOrEventListenerObject | undefined
-): void {
-  if (typeof listener === 'function') listener(visibilityEvent());
-  else listener?.handleEvent(visibilityEvent());
-}
-
 async function browserFlushesOnVisibilityAndShutdown(): Promise<void> {
   const exporter = new InMemorySpanExporter();
-  let visibilityListener: EventListenerOrEventListenerObject | undefined;
+  const tab = createInMemoryPage();
   const runtime = createBrowserTelemetry({
     ...BASE_OPTIONS,
     exporter,
-    document: {
-      addEventListener(
-        _name: string,
-        listener: EventListenerOrEventListenerObject
-      ) {
-        visibilityListener = listener;
-      },
-      removeEventListener() {},
-    },
+    page: tab.page,
   });
   const span = runtime.provider.getTracer('test').startSpan('browser.span');
   span.setAttribute('secret.token', 'redact-me');
   span.end();
-  fireVisibilityChange(visibilityListener);
+  tab.setHidden(true);
   await Promise.resolve();
   expect(exporter.getFinishedSpans()[0]?.name).toBe('browser.span');
   expect(exporter.getFinishedSpans()[0]?.attributes[ATTR.USER_ID]).toBe(

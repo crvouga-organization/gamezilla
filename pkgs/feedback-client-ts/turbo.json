@@ -8,6 +8,7 @@
     "src": {
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/feedback-shared-ts#src",
         "@pkgs/http-client-shared-ts#src",

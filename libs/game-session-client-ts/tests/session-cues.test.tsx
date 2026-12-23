@@ -67,9 +67,32 @@ const facts = {
   side: 'white',
   simulationPosition: null,
   drawToAnswer: false,
+  rematchToAnswer: false,
   opponentAway: false,
   watchers: 0,
 } as const;
+
+// regression: hearts-resignation-sounds-like-a-draw
+test('a table of four that ends early does not sound like an agreed draw', () => {
+  const table = {
+    ...finished('draw'),
+    sides: ['white', 'black', 'red', 'blue'],
+    turn: 'red',
+  } as const satisfies GameSession;
+  const resigned = { ...table, outcomeReason: 'participant withdrew' };
+  expect(sessionEnding(resigned, 'white')).toBe('game-end');
+  const late = { ...table, outcomeReason: 'timeout' };
+  expect(sessionEnding(late, 'white')).toBe('game-end');
+  expect(sessionEnding(late, 'red')).toBe('time-expired');
+});
+
+test('a rematch waiting for an answer is part of the moment', () => {
+  const over = { ...facts, game: finished('draw') };
+  expect(sessionMoment(over).rematchOffered).toBe(false);
+  expect(sessionMoment({ ...over, rematchToAnswer: true }).rematchOffered).toBe(
+    true
+  );
+});
 
 test('a session with no game is the idle moment', () => {
   expect(sessionMoment({ ...facts, game: null })).toEqual(IDLE_MOMENT);

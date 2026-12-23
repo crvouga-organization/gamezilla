@@ -1,4 +1,4 @@
-// @io-wall-ok storage
+import { tabStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
 
 export function handleBootImportFailure(error: unknown): void {
   const normalized = error instanceof Error ? error : new Error(String(error));
@@ -7,8 +7,8 @@ export function handleBootImportFailure(error: unknown): void {
   );
   const recoveryKey = 'dev-startup-recovery';
   try {
-    if (sessionStorage.getItem(recoveryKey) === null) {
-      sessionStorage.setItem(recoveryKey, '1');
+    if (tabStorageArea.get(recoveryKey) === null) {
+      tabStorageArea.set(recoveryKey, '1');
       location.reload();
       return;
     }

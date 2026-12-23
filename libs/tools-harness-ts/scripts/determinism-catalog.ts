@@ -9,6 +9,8 @@ export const CAPABILITIES = [
   'environment',
   'build',
   'storage',
+  'coordination',
+  'lifecycle',
   'platform',
   'locale',
   'dynamic',
@@ -58,6 +60,10 @@ export const CAPABILITY_ADVICE: Readonly<Record<Capability, string>> = {
     'build flags are compile-time constants: read one at the entry point or in one named flag module, never inside rules',
   storage:
     'go through the local SQLite database and mutations, or a storage port injected from the entry point',
+  coordination:
+    'take TabLocks or TabChannels (@pkgs/browser-root-shared-ts) as an argument; only an adapter in @pkgs/browser-client-ts reaches locks, channels, workers and service workers',
+  lifecycle:
+    'take a PageLifecycle (@pkgs/browser-root-shared-ts/page-lifecycle) as an argument, or call webPageLifecycle() (@pkgs/browser-client-ts) at the entry point',
   platform:
     'read the observation at the entry point (a device or viewport port) and pass it in as a value',
   locale:
@@ -101,7 +107,7 @@ export const GLOBAL_RULES: ReadonlyMap<string, Capability> = new Map([
   ['EventSource', 'network'],
   ['WebTransport', 'network'],
   ['RTCPeerConnection', 'network'],
-  ['BroadcastChannel', 'network'],
+  ['BroadcastChannel', 'coordination'],
   ['navigator.sendBeacon', 'network'],
   ['Bun.serve', 'network'],
   ['Bun.connect', 'network'],
@@ -120,8 +126,8 @@ export const GLOBAL_RULES: ReadonlyMap<string, Capability> = new Map([
   ['Bun.argv', 'process'],
   ['Bun.main', 'process'],
   ['Bun.which', 'process'],
-  ['Worker', 'process'],
-  ['SharedWorker', 'process'],
+  ['Worker', 'coordination'],
+  ['SharedWorker', 'coordination'],
   ['process', 'process'],
   ['process.platform', 'platform'],
   ['process.arch', 'platform'],
@@ -138,6 +144,9 @@ export const GLOBAL_RULES: ReadonlyMap<string, Capability> = new Map([
   ['cookieStore', 'storage'],
   ['document.cookie', 'storage'],
   ['navigator', 'platform'],
+  ['navigator.locks', 'coordination'],
+  ['navigator.serviceWorker', 'coordination'],
+  ['navigator.storage', 'storage'],
   ['matchMedia', 'platform'],
   ['devicePixelRatio', 'platform'],
   ['screen', 'platform'],
@@ -147,6 +156,22 @@ export const GLOBAL_RULES: ReadonlyMap<string, Capability> = new Map([
   ['AudioContext', 'platform'],
   ['webkitAudioContext', 'platform'],
   ['eval', 'dynamic'],
+]);
+
+export const LIFECYCLE_EVENTS: ReadonlySet<string> = new Set([
+  'visibilitychange',
+  'pagehide',
+  'pageshow',
+  'freeze',
+  'resume',
+  'beforeunload',
+  'unload',
+]);
+
+export const LIFECYCLE_PROPERTIES: ReadonlySet<string> = new Set([
+  'visibilityState',
+  'wasDiscarded',
+  ...[...LIFECYCLE_EVENTS].map((event) => `on${event}`),
 ]);
 
 export const MODULE_RULES: ReadonlyMap<string, Capability> = new Map([

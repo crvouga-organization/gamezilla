@@ -31,7 +31,7 @@ async function openSharedChess(
   return { ui, view, playOnBoard };
 }
 
-test('one-device Chess lets Black resign and open the timed rematch as White', async () => {
+test('one-device Chess lets Black resign and start the timed rematch as White in one press', async () => {
   await using s = await openConformanceHarness();
   const { ui, view, playOnBoard } = await openSharedChess(s);
   const first = await view();
@@ -66,8 +66,6 @@ test('one-device Chess lets Black resign and open the timed rematch as White', a
     .get('game-session-outcome')
     .expect.text('White wins by resignation.', { exact: false });
   await ui.get('game-session-rematch').tap();
-  await ui.get('game-session-ready').tap();
-  await ui.get('game-session-start').tap();
   await ui.get('game-session-board').expect.visible();
 
   const next = await view();

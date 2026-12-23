@@ -84,3 +84,12 @@ test("on a phone the result's facts follow the line, so the moves stay put", () 
     /\.record \{\s*flex-direction: row;[\s\S]*?& > \.info \{\s*order: 1;\s*\}/
   );
 });
+
+// regression: github-3559-frame-rate-very-low
+test('a deadlocked warehouse crate pulses a few times then rests, never forever', () => {
+  const warehouse = source('sokoban-board-client-ts/src/warehouse.module.css');
+  const rule = /animation:\s*warehouse-deadlock[^;]*;/.exec(warehouse)?.[0];
+  expect(rule).toBeDefined();
+  expect(rule).not.toContain('infinite');
+  expect(rule).toMatch(/\s\d+;$/);
+});

@@ -1,4 +1,5 @@
 // @io-wall-ok platform build
+import { webServiceWorkers } from '@pkgs/browser-client-ts/web-service-workers';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
 import { createSignal, onCleanup } from 'solid-js';
@@ -65,11 +66,11 @@ export function prepareOfflinePlay(
   timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>
 ): void {
   if (!import.meta.env.PROD || import.meta.env.MODE === 'mobile') return;
-  if (!('serviceWorker' in navigator)) {
+  const workers = webServiceWorkers();
+  if (workers === null) {
     setAvailability('unavailable');
     return;
   }
-  const workers = navigator.serviceWorker;
   const connected = !preference.isOffline() && navigator.onLine !== false;
   setAvailability(
     workers.controller?.scriptURL.endsWith('/offline-play.js')
@@ -114,9 +115,8 @@ export function prepareOfflinePlay(
 }
 
 export async function applyGameUpdate(reload: () => void): Promise<void> {
-  if (typeof navigator === 'undefined' || !navigator.serviceWorker?.controller)
-    return reload();
-  const workers = navigator.serviceWorker;
+  const workers = webServiceWorkers();
+  if (!workers?.controller) return reload();
   try {
     const registration = await workers.getRegistration();
     if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))

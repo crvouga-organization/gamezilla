@@ -75,13 +75,12 @@ test('bot strength and time are editable together before starting a game', async
   expect(game.minutes).toBe(5);
 }, 120_000);
 
-test('a rematch and a new game are each one press from being played', async () => {
+test('a rematch starts in one press and a new game is one press from being played', async () => {
   await using s = await openPlayBots('chess');
   await s.apply(tap, 'game-session-start');
   const first = await underWay(s);
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });
   await s.apply(tap, 'game-session-rematch');
-  await s.apply(tap, 'game-session-start');
   const rematch = await underWay(s);
   expect(rematch.id).not.toBe(first.id);
   await s.apply(operateGameSession, 'alice', { operation: 'resign' });

@@ -7,6 +7,7 @@
         "@pkgs/a11y-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-client-ts#src",
+        "@pkgs/browser-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/device-client-ts#src",
         "@pkgs/feedback-shared-ts#src",

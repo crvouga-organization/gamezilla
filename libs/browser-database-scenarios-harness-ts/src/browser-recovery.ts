@@ -1,9 +1,9 @@
 import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { openApps } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { openTab, showTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { startWork } from './app-page';
 import type { AppPage, World } from './browser-world';
-import { openApps } from './browser-world';
-import { openTab, showTab } from './tabs';
 import { endLosses } from './work-ledger';
 
 const LONGEST_BUSY_MS = 9_001;
@@ -22,7 +22,7 @@ type Probe = ScenarioProbe<World>;
 function endTroubles(world: World): void {
   const { browser, tabs } = world;
   const { troubles, files } = browser;
-  troubles.failingDatabaseWorkers = 0;
+  troubles.failingWorkers = 0;
   troubles.failingSharedWorkers = 0;
   troubles.handlesLingerMs = 0;
   troubles.areOver = true;
@@ -120,7 +120,7 @@ function judgeViews(world: World): void {
 function leftBy(world: World, { id, page }: AppPage): readonly string[] {
   const { browser } = world;
   const { thread } = page;
-  const workers = [...browser.databaseWorkers.values()].filter(
+  const workers = [...browser.workers.values()].filter(
     (owner) => owner === thread
   );
   const left = {

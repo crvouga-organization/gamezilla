@@ -25,6 +25,7 @@ import {
   finishGameSession,
   gameSessionWinOrDraw,
 } from './game-session-play';
+import { withoutAbsentAgreements } from './game-session-rematch';
 import { changedGameSessions } from './game-session-result';
 import { gameSessionStandInEffects } from './game-session-stand-in';
 import type { GameSession } from './game-session-state';
@@ -35,6 +36,7 @@ import {
   OPEN_GAME_SESSION_SIDE,
   otherGameSessionSide,
 } from './game-session-state';
+import { withDeparture } from './game-session-withdrawal';
 import {
   type Tournament,
   TournamentChanged,
@@ -193,7 +195,11 @@ function endedOrLeftGameSession(
       ? finishGameSession(expired, 'cancelled', ctx.ts)
       : departingGameSession(expired, departure, ctx.ts, rules);
   if (next === game) return awayChangeResult(state, ctx, rules, 'tournament');
-  return changedGameSessions({ ...games, current: next }, ctx, rules);
+  return withDeparture(
+    changedGameSessions({ ...games, current: next }, ctx, rules),
+    next,
+    departure
+  );
 }
 
 function activeArenaId(entry: ReturnType<typeof departingTournament>) {
@@ -202,7 +208,32 @@ function activeArenaId(entry: ReturnType<typeof departingTournament>) {
     : undefined;
 }
 
+function withPresentAgreements(
+  state: RoomState,
+  result: HandleResult | null
+): HandleResult | null {
+  const dropped = withoutAbsentAgreements(state);
+  if (dropped === null || (result !== null && !result.ok)) return result;
+  return {
+    ok: true,
+    events: [...(result?.events ?? []), dropped],
+    effects: result?.effects ?? [],
+  };
+}
+
 export function reactGameSessionToSpaceEvent(
+  state: RoomState,
+  ctx: GameCommandContext,
+  event: Message,
+  rules: TurnGames
+): HandleResult | null {
+  const result = gameSessionSpaceReaction(state, ctx, event, rules);
+  return SpaceAwayChanged.is(event) || SpaceSeatLeft.is(event)
+    ? withPresentAgreements(state, result)
+    : result;
+}
+
+function gameSessionSpaceReaction(
   state: RoomState,
   ctx: GameCommandContext,
   event: Message,

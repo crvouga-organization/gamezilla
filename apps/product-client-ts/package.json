@@ -39,6 +39,7 @@
     "@libs/runtime-shared-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/device-capacitor-client-ts": "workspace:*",
     "@pkgs/device-client-ts": "workspace:*",

@@ -8,7 +8,6 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
-import { creatorAloneInGameSession } from './game-session-solo';
 import type {
   GameSession,
   GameSessionSide,
@@ -220,6 +219,12 @@ export function ownGameSessionHand(
 ): string | null {
   const side = gameSessionPersonSide(game, person);
   return side === null ? null : gameSessionHand(state, game, side);
+}
+
+export function creatorAloneInGameSession(game: GameSession): boolean {
+  return game.sides.every(
+    (side) => game[side].person === '' || game[side].person === game.creator
+  );
 }
 
 export function gameSessionHandEvents(

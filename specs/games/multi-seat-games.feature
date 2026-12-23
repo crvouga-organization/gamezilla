@@ -47,15 +47,17 @@ Feature: Play a game with four sides
       When Carol accepts the draw
       Then the game session is still under way awaiting Dave's agreement
 
-  Rule: A withdrawal or expired clock in a game with more than two sides finishes it as a draw
+  Rule: A withdrawal or expired clock in a game with more than two sides finishes it with no winner and says who ended it
     No counter-example: a completed result is never replaced, as every game's finished-game rules require.
 
     Scenario: A resignation awards no arbitrary survivor a victory
       Given Alice, Bob, Carol and Dave have a four-player game session under way
       When Carol resigns the game session
       Then the game session is finished as a draw because a participant withdrew
+      And everyone is told Carol resigned and nobody won
 
     Scenario: An expired clock awards no arbitrary survivor a victory
       Given Alice, Bob, Carol and Dave have a four-player game session played at 1+0 with Carol to move
       When 60 seconds pass
       Then the game session is finished as a draw because a participant ran out of time
+      And everyone is told Carol ran out of time and nobody won

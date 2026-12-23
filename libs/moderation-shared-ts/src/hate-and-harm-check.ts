@@ -62,6 +62,7 @@ const HOMOGLYPH_PATTERN = new RegExp(
 const LEET_PATTERN = /[0134578@$!|]/g;
 
 type NormalizedText = {
+  readonly base: string;
   readonly compact: string;
   readonly collapsed: string;
   readonly compactAlnum: string;
@@ -101,6 +102,7 @@ export function normalizeModerationText(raw: string): NormalizedText {
     .filter((token) => token.length > 0);
   const collapsedTokens = tokens.map(collapseRuns);
   return {
+    base,
     compact,
     collapsed,
     compactAlnum,
@@ -128,6 +130,8 @@ const SLUR_COLLAPSED_PATTERN = new RegExp(
   SEVERE_TERM_LISTS.slursCollapsed.join('|')
 );
 const SLUR_COMPACT_PATTERN = /go{2,}ks?|tro{2,}ns?|tran{2,}(?:y|ies)/;
+const SLUR_EUPHEMISM_PATTERN =
+  /(?:^|[^a-z])n+(?:[\W_]*w+[o0]+r+d+|[\W_]*w+[\W_]*[o0]+[\W_]*r+[\W_]*d+(?:[s5])?(?:$|[^a-z]))/;
 const EXPLOITATION_COLLAPSED_PATTERN = new RegExp(
   SEVERE_TERM_LISTS.exploitationCollapsed.join('|')
 );
@@ -188,6 +192,18 @@ function hasBlockedToken(normalized: NormalizedText): boolean {
   return normalized.tokens.some((token) => /^k{3,}$/.test(token));
 }
 
+function hasSlur(
+  normalized: NormalizedText,
+  safeCompact: string,
+  safeCollapsed: string
+): boolean {
+  return (
+    SLUR_COLLAPSED_PATTERN.test(safeCollapsed) ||
+    SLUR_COMPACT_PATTERN.test(safeCompact) ||
+    SLUR_EUPHEMISM_PATTERN.test(normalized.base)
+  );
+}
+
 function hasHateSpeech(normalized: NormalizedText): boolean {
   const safeCompact = scrubSafeWords(normalized.compact);
   const safeCollapsed = scrubSafeWords(normalized.collapsed);
@@ -195,8 +211,7 @@ function hasHateSpeech(normalized: NormalizedText): boolean {
     EXTREMISM_COLLAPSED_PATTERN.test(safeCollapsed) ||
     EXTREMISM_COMPACT_PATTERN.test(safeCompact) ||
     HATE_ALNUM_PATTERN.test(normalized.compactAlnum) ||
-    SLUR_COLLAPSED_PATTERN.test(safeCollapsed) ||
-    SLUR_COMPACT_PATTERN.test(safeCompact) ||
+    hasSlur(normalized, safeCompact, safeCollapsed) ||
     EXPLOITATION_COLLAPSED_PATTERN.test(safeCollapsed) ||
     EXPLOITATION_COMPACT_PATTERN.test(safeCompact) ||
     hasBlockedToken(normalized)
@@ -231,7 +246,7 @@ export function containsTargetedAbuse(text: string): boolean {
 
 export const hateSpeechCheck = predicateCheck({
   id: 'safety.hate-speech',
-  version: 1,
+  version: 2,
   code: 'hate_speech',
   matches: containsHateOrHarm,
 });

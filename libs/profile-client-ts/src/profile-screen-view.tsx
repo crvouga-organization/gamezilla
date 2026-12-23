@@ -55,7 +55,7 @@ export type ProfileScreenViewProps = {
   readonly identity: ProfileIdentity | null;
   /** The alias others see while the username is no longer allowed. */
   readonly standInName: string | null;
-  /** The last username change, while it is shared or after it was refused. */
+  /** The last username change while it is still being shared. */
   readonly usernameChange: UsernameChange | null;
   /** Inline notice for a refused avatar change, under the identity. */
   readonly notice?: JSX.Element;
@@ -81,7 +81,6 @@ export type ProfileScreenViewProps = {
   readonly onEditProfile: () => void;
   /** Opens Settings (sound, account and the rest). */
   readonly onOpenSettings: () => void;
-  readonly onChooseUsername: () => void;
   readonly onRetry: () => void;
 };
 
@@ -113,12 +112,7 @@ function ProfileName(
 function ProfileNotices(
   props: Pick<
     ProfileScreenViewProps,
-    | 'status'
-    | 'standInName'
-    | 'usernameChange'
-    | 'notice'
-    | 'onRetry'
-    | 'onChooseUsername'
+    'status' | 'standInName' | 'usernameChange' | 'notice' | 'onRetry'
   >
 ): JSX.Element {
   return (
@@ -138,10 +132,7 @@ function ProfileNotices(
         </Show>
       </Alerts>
       {props.notice}
-      <UsernameChangeFeedbackView
-        change={props.usernameChange}
-        onChoose={() => props.onChooseUsername()}
-      />
+      <UsernameChangeFeedbackView change={props.usernameChange} />
     </>
   );
 }
@@ -428,7 +419,6 @@ function ProfileBody(props: {
         usernameChange={props.profile.usernameChange}
         notice={props.profile.notice}
         onRetry={props.profile.onRetry}
-        onChooseUsername={props.profile.onChooseUsername}
       />
       {props.tabs ?? (
         <>

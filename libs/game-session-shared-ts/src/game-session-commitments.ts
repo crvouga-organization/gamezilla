@@ -5,8 +5,10 @@ import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { GameCommitments } from '@pkgs/turn-game-shared-ts/game-rules';
 import * as z from 'zod';
 import { gameSessionEvtNs } from './game-session-commands';
-import { rememberPrivateChoice } from './game-session-hands';
-import { creatorAloneInGameSession } from './game-session-solo';
+import {
+  creatorAloneInGameSession,
+  rememberPrivateChoice,
+} from './game-session-hands';
 import type {
   GameSession,
   GameSessionSide,

@@ -1,8 +1,11 @@
-import { afterEach, expect, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { createAppLocalSyncEngine } from '@libs/app-env-client-ts/create-local-sync-engine';
-import { wallWebSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
+import { createSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { composeSubs } from '@libs/sub-shared-ts/compose';
+import { createInMemoryPage } from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { defineTable } from '@pkgs/db-schema-root-shared-ts/define-table';
 import { createInMemoryNetworkStatePort } from '@pkgs/device-shared-ts/network-state';
@@ -25,55 +28,6 @@ const app = composeSubs([
     mutations: () => Promise.resolve([]),
   },
 ]);
-
-type Granted = (lock: { readonly name: string } | null) => unknown;
-type LockOptions = {
-  readonly ifAvailable?: boolean;
-  readonly signal?: AbortSignal;
-};
-
-function browserLocks() {
-  const held = new Set<string>();
-  const waiting: { name: string; options: LockOptions; start: () => void }[] =
-    [];
-  const grant = async (name: string, granted: Granted): Promise<void> => {
-    held.add(name);
-    try {
-      await granted({ name });
-    } finally {
-      held.delete(name);
-      const next = waiting.findIndex((entry) => entry.name === name);
-      if (next >= 0) waiting.splice(next, 1)[0]?.start();
-    }
-  };
-  return {
-    waiting,
-    request(name: string, options: LockOptions, granted: Granted) {
-      if (!held.has(name)) return grant(name, granted);
-      if (options.ifAvailable) return Promise.resolve(granted(null));
-      return new Promise((resolve, reject) => {
-        const start = () => void grant(name, granted).then(resolve, reject);
-        const entry = { name, options, start };
-        waiting.push(entry);
-        options.signal?.addEventListener('abort', () => {
-          waiting.splice(waiting.indexOf(entry), 1);
-          reject(options.signal?.reason);
-        });
-      });
-    },
-  };
-}
-
-const originalNavigator = Object.getOwnPropertyDescriptor(
-  globalThis,
-  'navigator'
-);
-
-afterEach(() => {
-  if (originalNavigator === undefined)
-    Reflect.deleteProperty(globalThis, 'navigator');
-  else Object.defineProperty(globalThis, 'navigator', originalNavigator);
-});
 
 function sharedConnection(db: SqlClient): SqlClient {
   return {
@@ -119,11 +73,12 @@ async function openTab(
   tab: string,
   shared: HarnessClock & {
     readonly db: SqlClient;
+    readonly locks: TabLocks;
     readonly uploads: string[];
     readonly createId: () => string;
   }
 ) {
-  const { clock, timers, db, uploads, createId } = shared;
+  const { clock, timers, db, locks, uploads, createId } = shared;
   const liveConnections: string[] = [];
   const engine = await createAppLocalSyncEngine({
     loadApp: () => Promise.resolve({ ...app, sessionQueries: [] }),
@@ -145,7 +100,11 @@ async function openTab(
     moderation: shippedModerationRules(),
     mutationRegistry: {},
     openSqlClient: () => Promise.resolve(sharedConnection(db)),
-    syncLease: wallWebSyncLeasePort(),
+    syncLease: createSyncLeasePort({
+      locks,
+      page: createInMemoryPage().page,
+      timers,
+    }),
     createPubSub: () => {
       liveConnections.push(tab);
       return null;
@@ -156,11 +115,7 @@ async function openTab(
 }
 
 async function browser() {
-  const locks = browserLocks();
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: { locks, onLine: true },
-  });
+  const locks = createInMemoryTabLocks();
   const harness = createHarnessClock();
   const { clock } = harness;
   const db = SqlClientImplEmulatesSqlite.open();
@@ -186,7 +141,7 @@ async function browser() {
     }
   };
   const tab = (name: string) =>
-    openTab(name, { ...harness, db, uploads, createId });
+    openTab(name, { ...harness, db, locks, uploads, createId });
   return { db, locks, uploads, openTab: tab, save, settle };
 }
 
@@ -216,9 +171,9 @@ test('a second tab that closes first stops waiting to take over', async () => {
   const b = await browser();
   const first = await b.openTab('first');
   const second = await b.openTab('second');
-  expect(b.locks.waiting).toHaveLength(1);
+  expect(b.locks.waiting('sync-owner:user_alice')).toBe(1);
   await second.engine.disconnect();
-  expect(b.locks.waiting).toHaveLength(0);
+  expect(b.locks.waiting('sync-owner:user_alice')).toBe(0);
   await first.engine.disconnect();
   await b.db.disconnect();
 });

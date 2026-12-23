@@ -323,7 +323,12 @@ export const FRAME_OVER: Partial<GameSessionScreenViewProps> = {
   }),
   table: { shape: 'strip', near: playSeat(AVERY), others: [playSeat(JORDAN)] },
   play: FRAME_NO_PLAY,
-  next: { plays: true, canCreate: true, reviewable: true },
+  next: {
+    plays: true,
+    canCreate: true,
+    reviewable: true,
+    rematch: { state: 'offer', by: '', agreed: 0, total: 2 },
+  },
   record: record(WON_RECORD),
   result: {
     headline: 'You won',
