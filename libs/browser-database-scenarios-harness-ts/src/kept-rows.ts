@@ -37,13 +37,13 @@ function pathOf({ bytes }: StoredFile): string {
 
 type Pool = Pick<OriginFiles, 'filesIn' | 'changes'>;
 
-export function mainFile(
+export function mainFiles(
   files: Pick<OriginFiles, 'filesIn'>,
   database: string
-): StoredFile | undefined {
+): readonly StoredFile[] {
   return files
     .filesIn('sqlite-web', database, '.opaque')
-    .find((one) => pathOf(one) === `/${database}.sqlite3`);
+    .filter((one) => pathOf(one) === `/${database}.sqlite3`);
 }
 
 function contentAt(

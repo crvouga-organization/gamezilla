@@ -48,6 +48,7 @@ export type ProcessMutationsBatchResult = {
   readonly applied: readonly AppliedMutationRef[];
   readonly ackSeq: number;
   readonly accepted: number;
+  readonly repeated: boolean;
 };
 
 export type ProcessMutationsBatchDeps = {
@@ -85,6 +86,7 @@ export async function processMutationsBatch<T = undefined>(
   const applied: AppliedMutationRef[] = [];
   let ackSeq = 0;
   let accepted = 0;
+  let repeated = false;
   let trailing = heldWrites();
   let settledAuth: ReplayAuth | undefined =
     deps.auth instanceof Promise ? undefined : deps.auth;
@@ -118,13 +120,15 @@ export async function processMutationsBatch<T = undefined>(
     verdicts.push(entry.verdict);
     if (entry.applied !== null) applied.push(entry.applied);
     if (entry.accepted) accepted += 1;
+    if (outcome.status === 'duplicate') repeated = true;
     ackSeq = Math.max(ackSeq, row.seq);
     deps.onAfterMutation?.(index);
   }
 
   assert.equals(verdicts.length, sorted.length, 'mutation verdict count');
 
-  const result = { ok: true, verdicts, applied, ackSeq, accepted } as const;
+  const counts = { ackSeq, accepted, repeated };
+  const result = { ok: true, verdicts, applied, ...counts } as const;
   return settleAlongside(result, trailing.written(), alongside);
 }
 
