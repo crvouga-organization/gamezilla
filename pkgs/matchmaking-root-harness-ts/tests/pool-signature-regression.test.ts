@@ -1,44 +1,39 @@
 import { expect, test } from 'bun:test';
-import { join, tick } from '@pkgs/matchmaking-root-harness-ts/actions';
+import { ModeAttr, RegionAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import {
-  ModeAttr,
-  NameAttr,
-  RatingAttr,
-  RegionAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
+  pairUp,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import { statusOf } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 // regression: matchmaking-pool-signature-collision
 test('pools whose values contain the old separator stay distinct', async () => {
-  await using s = await matchmaking.run({
-    seed: 'pool-signature-collision',
-    args: {
-      replicas: 1,
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('pool-signature-collision', {
+      servers: 1,
       schema: { partitionKeys: [RegionAttr.key, ModeAttr.key] },
-    },
-  });
+    })
+  );
   const people = [
     { person: 'alice', region: 'a\u001fb', mode: '' },
     { person: 'bob', region: 'a', mode: 'b\u001f' },
   ];
   for (const { person, region, mode } of people) {
-    await s.apply(join, {
-      ref: person,
-      input: {
-        data: {
-          ...NameAttr(person),
-          ...RatingAttr(1000),
-          ...RegionAttr(region),
-          ...ModeAttr(mode),
-        },
-        formulas: [ratingWithin(200)],
-      },
+    await s.apply(wait, {
+      person,
+      via: 'server',
+      rating: 1000,
+      range: 200,
+      region,
+      mode,
     });
   }
-  await s.apply(tick, {});
+  await s.apply(pairUp, 0);
   expect(expectStatus(await s.read(statusOf, 'alice'))?.status).toBe('waiting');
   expect(expectStatus(await s.read(statusOf, 'bob'))?.status).toBe('waiting');
 });

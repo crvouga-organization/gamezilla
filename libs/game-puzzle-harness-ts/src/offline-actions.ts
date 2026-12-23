@@ -14,12 +14,16 @@ export function disconnectContentDevice(
   s.offline.add(clientId);
 }
 
-export const contentDeviceOffline = defineAction({
+export const contentDeviceOffline = defineAction<ContentHarness, [string]>({
   name: 'contentDeviceOffline',
+  weight: (s) => (s.offline.has('alice:phone') ? 0 : 1),
+  args: ['alice:phone'],
   act: disconnectContentDevice,
 });
-export const contentDeviceOnline = defineAction({
+export const contentDeviceOnline = defineAction<ContentHarness, [string]>({
   name: 'contentDeviceOnline',
+  weight: (s) => (s.offline.has('alice:phone') ? 2 : 0),
+  args: ['alice:phone'],
   act: connectContentDevice,
 });
 
@@ -33,8 +37,10 @@ export async function connectContentDevice(
   await contentClient(s, clientId).connect();
 }
 
-export const reopenContentDevice = defineAction({
+export const reopenContentDevice = defineAction<ContentHarness, [string]>({
   name: 'reopenContentDevice',
+  weight: (s) => (s.builders.has('alice:phone') ? 0 : 1),
+  args: ['alice:phone'],
   act: async (s: ContentHarness, clientId: string) => {
     const documentId = s.editors.get(clientId)?.documentId;
     const selected = s.playSelections.get(clientId);

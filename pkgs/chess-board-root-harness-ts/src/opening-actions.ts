@@ -54,6 +54,7 @@ export const readOpeningBoard = (w: BoardWorld) => {
 };
 export const focusOtherActivityControl = defineAction({
   name: 'focusOtherActivityControl',
+  pool: false,
   act(w: BoardWorld) {
     const control = focusOtherActivity();
     w.otherActivityControl = control;
@@ -66,6 +67,7 @@ export const readOtherActivityFocus = (w: BoardWorld) => ({
 });
 export const prepareClosedOptimisticBoard = defineAction({
   name: 'prepareClosedOptimisticBoard',
+  pool: false,
   act(w: BoardWorld) {
     w.app.reset({});
     w.app.tap('e2');
@@ -78,6 +80,7 @@ export const prepareClosedOptimisticBoard = defineAction({
 });
 export const prepareArrivingMate = defineAction({
   name: 'prepareArrivingMate',
+  pool: false,
   act(w: BoardWorld) {
     w.app.reset({ fen: MATE_IN_ONE });
     w.app.tap('g6');

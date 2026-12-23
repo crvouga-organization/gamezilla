@@ -1,7 +1,9 @@
 // @io-wall-ok process
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { type Fields, fieldsIn } from './commands';
 import type { Contents, Trace, Trouble } from './database';
 import type { Moment } from './moments';
 import type { Device, People } from './people';
@@ -133,16 +135,27 @@ export function signInOf(
 
 const FIRST_NUMBER = 1_000;
 
+export type FieldChange = 'nul' | readonly string[];
+
+export function isFieldChange(value: unknown): value is FieldChange {
+  return (
+    value === 'nul' ||
+    (Array.isArray(value) && value.every((key) => typeof key === 'string'))
+  );
+}
+
 export type Asked = {
+  readonly change?: FieldChange;
   readonly name: string;
   readonly recipe: JsonValue;
 };
 
 export function envelopeFor(
-  { memory, point, stage }: World,
+  world: World,
   device: Device,
-  { name, recipe }: Asked
+  { name, recipe, change }: Asked
 ): Envelope {
+  const { memory, point, stage } = world;
   memory.sent += 1;
   const args = argumentsFrom(
     {
@@ -156,7 +169,7 @@ export function envelopeFor(
     device,
     recipe
   );
-  return {
+  const envelope = {
     id: stage.session.ports.createId(),
     name,
     args: JSON.stringify(args),
@@ -164,5 +177,39 @@ export function envelopeFor(
     seq: FIRST_NUMBER + memory.sent,
     createdAt: new Date(nowOn(stage)).toISOString(),
     originTraceparent: null,
+  };
+  return change === undefined
+    ? envelope
+    : {
+        ...envelope,
+        args: JSON.stringify(changedFields(world, envelope, change)),
+      };
+}
+
+function changedFields(
+  world: World,
+  envelope: Envelope,
+  change: FieldChange
+): Fields {
+  const fields = fieldsIn(envelope.args);
+  if (change === 'nul')
+    return Object.fromEntries(
+      Object.entries(fields).map(([key, value]) => [
+        key,
+        typeof value === 'string' ? `${value}\0` : value,
+      ])
+    );
+  const previous = present(
+    world.moments.at(-1)?.reactions[0]?.delivery.envelopes[0],
+    'an earlier request'
+  );
+  assert.ok(
+    previous.name === envelope.name,
+    'only reuse fields of the same command'
+  );
+  const earlier = fieldsIn(previous.args);
+  return {
+    ...fields,
+    ...Object.fromEntries(change.map((key) => [key, earlier[key]])),
   };
 }

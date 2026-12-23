@@ -4,7 +4,6 @@ import fc from 'fast-check';
 import {
   lightCyclesRecording,
   lightCyclesStep,
-  observeLightCyclesRecording,
   verifyLightCyclesRecording,
 } from './light-cycles-network-checks';
 
@@ -14,9 +13,9 @@ const steps = fc.array(lightCyclesStep, { minLength: 4, maxLength: 32 });
 test('a Quad arena over real rooms keeps its rules through seeded faults, and every device converges', async () => {
   await assertProperty(
     'Light Cycles Quad adverse network',
-    fc.asyncProperty(seed, steps, (runSeed, scenario) =>
-      verifyLightCyclesRecording(lightCyclesRecording(runSeed, scenario))
-    )
+    fc.asyncProperty(seed, steps, async (runSeed, scenario) => {
+      await verifyLightCyclesRecording(lightCyclesRecording(runSeed, scenario));
+    })
   );
 }, 120_000);
 
@@ -25,10 +24,10 @@ test('a recorded scenario replays to the same publications, inputs and refusals'
     'Light Cycles Quad replay determinism',
     fc.asyncProperty(seed, steps, async (runSeed, scenario) => {
       const recording = lightCyclesRecording(runSeed, scenario);
-      const first = await observeLightCyclesRecording(recording);
-      const second = await observeLightCyclesRecording(recording);
+      const first = await verifyLightCyclesRecording(recording);
+      const second = await verifyLightCyclesRecording(first.scenario);
       expect(second.timeline).toEqual(first.timeline);
-      expect(second.outcome).toEqual(first.outcome);
+      expect(second.observed).toEqual(first.observed);
     }),
     { numRuns: 8 }
   );

@@ -1,33 +1,35 @@
 import { expect } from 'bun:test';
 import {
-  appleAccountDeleted,
-  appleConsentRevoked,
-  appleRelayForwarding,
-  clearProviderFaults,
-  confirmPendingLink,
-  declinePendingLink,
-  googleEmailChanged,
-  linkProvider,
-  prepareLink,
-  setOnline,
-  setProviderFault,
-  signIn,
-  signOut,
-  signOutEverywhere,
-  stealBearer,
-  unlinkProvider,
-} from '@pkgs/auth-root-harness-ts/actions';
-import {
   accountsOnRecord,
   awaitingProof,
   identitiesOf,
   lastOutcome,
   signedInUser,
-} from '@pkgs/auth-root-harness-ts/system';
-import { movedGoogleEmail } from '@pkgs/auth-root-harness-ts/world-flows';
+} from '@pkgs/auth-inhouse-harness-ts/reads';
+import { movedGoogleEmail } from '@pkgs/auth-inhouse-harness-ts/world-flows';
+import {
+  confirmPendingLink,
+  declinePendingLink,
+  linkProvider,
+  prepareLink,
+  signIn,
+  signOut,
+  signOutEverywhere,
+  stealBearer,
+  unlinkProvider,
+} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+import {
+  appleAccountDeleted,
+  appleConsentRevoked,
+  appleRelayForwarding,
+  clearProviderFaults,
+  googleEmailChanged,
+  setOnline,
+  setProviderFault,
+} from '@pkgs/auth-root-harness-ts/sign-in-events';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { SignInWorld } from './world';
+import type { SignInSteps } from './world';
 import {
   accountOf,
   answers,
@@ -47,7 +49,7 @@ const SHARED_DEVICE = 'shared device';
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
 async function signInAs(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   provider: OauthProviderId,
   nth = 1
@@ -62,14 +64,14 @@ async function signInAs(
   return account;
 }
 
-async function expectOk(w: SignInWorld, actor: string): Promise<void> {
+async function expectOk(w: SignInSteps, actor: string): Promise<void> {
   expect(await w.s.read(lastOutcome, device(w, actor))).toEqual({
     kind: 'ok',
   });
 }
 
 async function expectTold(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   code: string
 ): Promise<void> {
@@ -79,7 +81,7 @@ async function expectTold(
   });
 }
 
-async function askToConfirm(w: SignInWorld, actor: string): Promise<void> {
+async function askToConfirm(w: SignInSteps, actor: string): Promise<void> {
   await signInAs(w, actor, 'google');
   await w.s.apply(signOut, device(w, actor));
   await w.s.apply(signIn, onDevice(w, actor, 'apple'));
@@ -88,17 +90,17 @@ async function askToConfirm(w: SignInWorld, actor: string): Promise<void> {
   }
 }
 
-async function methodsOf(w: SignInWorld, actor: string): Promise<string[]> {
+async function methodsOf(w: SignInSteps, actor: string): Promise<string[]> {
   const accounts = await w.s.read(accountsOnRecord);
   const mine = accounts.find((row) => row.id === accountOf(w, actor));
   return (mine?.methods ?? []).map((row) => row.provider).sort();
 }
 
-async function signedIn(w: SignInWorld, actor: string, nth = 1) {
+async function signedIn(w: SignInSteps, actor: string, nth = 1) {
   return await w.s.read(signedInUser, device(w, actor, nth));
 }
 
-async function methodOf(w: SignInWorld, actor: string, provider: string) {
+async function methodOf(w: SignInSteps, actor: string, provider: string) {
   const methods = await w.s.read(identitiesOf, device(w, actor));
   return methods.find((row) => row.provider === provider);
 }
@@ -422,7 +424,7 @@ Given("{actor}'s device is back online", async (w, actor: string) => {
   await w.s.apply(setOnline, { clientId: device(w, actor), online: true });
 });
 
-async function stealSignIn(w: SignInWorld, thief: string, victim: string) {
+async function stealSignIn(w: SignInSteps, thief: string, victim: string) {
   await w.s.apply(stealBearer, {
     from: device(w, victim),
     to: device(w, thief),
@@ -484,7 +486,7 @@ Given(
   }
 );
 
-async function forwarding(w: SignInWorld, actor: string, on: boolean) {
+async function forwarding(w: SignInSteps, actor: string, on: boolean) {
   await w.s.apply(appleRelayForwarding, {
     email: emailOf(actor, 'apple'),
     forwarding: on,

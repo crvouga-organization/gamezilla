@@ -148,7 +148,6 @@ function matchWorld(s: OpenHarness, id: string, label: string): HarnessWorld {
   return {
     s,
     memo: new Map(),
-    calls: [],
     ctx: {
       packageName: '@libs/games-harness-ts',
       featureUri: 'word-tiles-match',

@@ -167,6 +167,33 @@
         "browser-database.undone-work-leaves-nothing",
         "browser-database.work-happens-once"
       ]
+    },
+    "browser-database/sql-client-web": {
+      "title": "Share a local SQL cache between tabs",
+      "domain": "persistence",
+      "system": "sql-client.web",
+      "sources": [
+        "pkgs/sql-client-root-harness-ts",
+        "pkgs/sql-client-sqlite-web-client-ts",
+        "pkgs/sql-client-sqlite-web-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Tabs use the real broker and owner runtime with simulated browser storage or an in-memory SQLite database.",
+      "networks": [],
+      "actions": [
+        "bumpEpoch",
+        "connect",
+        "corruptStore",
+        "disconnect",
+        "fillPool",
+        "freePool",
+        "killTab",
+        "put"
+      ],
+      "faults": ["corruptStore", "fillPool", "killTab"],
+      "invariants": ["sql-client.in-sync"]
     }
   },
   "invariants": {
@@ -385,9 +412,28 @@
       "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/broker-repeated-request-id.test.ts",
       "needs": ["virtualTime"],
       "trust": "provisional"
+    },
+    "sql-client.in-sync": {
+      "contract": "At most one tab owns the cache. It keeps every expected value and never wipes a readable store.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "all tabs sharing a database",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "open owners, readable store wipes and the current owner rows",
+      "basis": "pkgs/sql-client-root-harness-ts/tests/sql-client-web.test.ts",
+      "needs": [],
+      "trust": "proven"
     }
   },
   "faults": [
+    {
+      "action": "corruptStore",
+      "fault": "persistence-failure",
+      "boundary": "local database file",
+      "level": "harsh",
+      "contract": "The next owner can encounter an unreadable stored image."
+    },
     {
       "action": "databaseWorkerFailsToLoad",
       "fault": "failed-request",
@@ -417,6 +463,13 @@
       "contract": "A failing disk or a power loss can leave a file with a header that SQLite cannot read."
     },
     {
+      "action": "fillPool",
+      "fault": "resource-exhaustion",
+      "boundary": "browser file pool",
+      "level": "ordinary",
+      "contract": "No unallocated file handle may remain when a tab opens its cache."
+    },
+    {
       "action": "freezeTab",
       "fault": "lifecycle-race",
       "boundary": "a browser tab in the background",
@@ -429,6 +482,13 @@
       "boundary": "file handles of a worker that ended",
       "level": "ordinary",
       "contract": "The browser releases the file handles of an ended worker some time after it ended. Until then nobody else can open the files."
+    },
+    {
+      "action": "killTab",
+      "fault": "disconnect",
+      "boundary": "tab to broker",
+      "level": "ordinary",
+      "contract": "A tab can disappear without disconnecting first."
     },
     {
       "action": "killTab",

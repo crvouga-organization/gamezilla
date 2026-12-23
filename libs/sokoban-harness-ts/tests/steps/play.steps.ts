@@ -48,20 +48,20 @@ async function moveAll(
   text: string
 ): Promise<void> {
   for (const direction of directions(text))
-    await w.run.apply(moveSokobanWorker, BOB, direction);
+    await w.s.apply(moveSokobanWorker, BOB, direction);
 }
 
 Given(
   'Bob is playing a Sokoban puzzle laid out as:',
   async (w, table: LayoutTable) => {
-    await w.run.apply(playOwnSokobanBoard, BOB, table);
+    await w.s.apply(playOwnSokobanBoard, BOB, table);
   }
 );
 
 When(
   'Bob opens a Sokoban puzzle laid out as:',
   async (w, table: LayoutTable) => {
-    await w.run.apply(playOwnSokobanBoard, BOB, table);
+    await w.s.apply(playOwnSokobanBoard, BOB, table);
   }
 );
 
@@ -71,7 +71,7 @@ Given(
     w,
     ...[title, pack, titles, table]: [string, string, string, LayoutTable]
   ) => {
-    await w.run.apply(playSokobanPackPuzzle, { title, pack, titles, table });
+    await w.s.apply(playSokobanPackPuzzle, { title, pack, titles, table });
   }
 );
 
@@ -83,7 +83,7 @@ Given(
   'Bob has moved the worker {string} and undone his last move',
   async (w, moves: string) => {
     await moveAll(w, moves);
-    await w.run.apply(undoSokobanMove, BOB);
+    await w.s.apply(undoSokobanMove, BOB);
   }
 );
 
@@ -91,7 +91,7 @@ Given(
   'Bob has moved the worker {string}, undone his last move and then moved the worker {string}',
   async (w, first: string, then: string) => {
     await moveAll(w, first);
-    await w.run.apply(undoSokobanMove, BOB);
+    await w.s.apply(undoSokobanMove, BOB);
     await moveAll(w, then);
   }
 );
@@ -101,26 +101,26 @@ When('Bob moves the worker {word}', async (w, direction: string) => {
 });
 
 When('Bob undoes his last move', async (w) => {
-  await w.run.apply(undoSokobanMove, BOB);
+  await w.s.apply(undoSokobanMove, BOB);
 });
 
 When('Bob redoes his last move', async (w) => {
-  await w.run.apply(redoSokobanMove, BOB);
+  await w.s.apply(redoSokobanMove, BOB);
 });
 
 When('Bob restarts the Sokoban puzzle', async (w) => {
-  await w.run.apply(restartSokobanPuzzle, BOB);
+  await w.s.apply(restartSokobanPuzzle, BOB);
 });
 
 When('Bob completes that puzzle', async (w) => {
-  await w.run.apply(completeSokobanPuzzle, BOB);
+  await w.s.apply(completeSokobanPuzzle, BOB);
 });
 
 async function workerOn(
   w: Parameters<Parameters<typeof Then>[1]>[0],
   name: string
 ): Promise<boolean> {
-  const played = await w.run.read(playedPosition, BOB);
+  const played = await w.s.read(playedPosition, BOB);
   return played !== null && sameCell(played.position.worker, square(name));
 }
 
@@ -132,7 +132,7 @@ async function crateOn(
   w: Parameters<Parameters<typeof Then>[1]>[0],
   name: string
 ): Promise<boolean> {
-  const played = await w.run.read(playedPosition, BOB);
+  const played = await w.s.read(playedPosition, BOB);
   return (
     played?.position.crates.some((crate) => sameCell(crate, square(name))) ??
     false
@@ -146,52 +146,50 @@ Then('a crate (still )stands on {string}', async (w, name: string) => {
 Then(
   'Bob (still )sees {int} move(s) and {int} push(es)',
   async (w, moves: number, pushes: number) => {
-    expect(await w.run.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
+    expect(await w.s.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
   }
 );
 
 Then("Bob is told the worker's way is blocked", async (w) => {
-  expect(await w.run.read(toldOnScreen, BOB)).toBe('blocked');
+  expect(await w.s.read(toldOnScreen, BOB)).toBe('blocked');
 });
 
 Then('Bob is told that crate cannot move', async (w) => {
-  expect(await w.run.read(toldOnScreen, BOB)).toBe('crate_blocked');
+  expect(await w.s.read(toldOnScreen, BOB)).toBe('crate_blocked');
 });
 
 Then('Bob is told there is no earlier puzzle position', async (w) => {
-  expect(await w.run.read(toldOnScreen, BOB)).toBe(
-    'PUZZLE_NO_EARLIER_POSITION'
-  );
+  expect(await w.s.read(toldOnScreen, BOB)).toBe('PUZZLE_NO_EARLIER_POSITION');
 });
 
 Then('Bob is told there is no later puzzle position', async (w) => {
-  expect(await w.run.read(toldOnScreen, BOB)).toBe('PUZZLE_NO_REDO');
+  expect(await w.s.read(toldOnScreen, BOB)).toBe('PUZZLE_NO_REDO');
 });
 
 Then('the Sokoban puzzle is complete', async (w) => {
-  expect((await w.run.read(shownPlay, BOB)).complete).toBe(true);
+  expect((await w.s.read(shownPlay, BOB)).complete).toBe(true);
 });
 
 Then('the Sokoban puzzle is unfinished', async (w) => {
-  expect((await w.run.read(shownPlay, BOB)).complete).toBe(false);
+  expect((await w.s.read(shownPlay, BOB)).complete).toBe(false);
 });
 
 Then(
   "Bob sees the puzzle's starting position with {int} moves and {int} pushes",
   async (w, moves: number, pushes: number) => {
-    const played = await w.run.read(playedPosition, BOB);
+    const played = await w.s.read(playedPosition, BOB);
     const board = decodeSokobanBoard(played?.definition ?? '');
     if (!board.valid) throw new Error('The played board is unreadable');
     expect(played?.position.worker ?? null).toEqual(board.value.worker);
     expect(played?.position.crates).toEqual(board.value.crates);
-    expect(await w.run.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
+    expect(await w.s.read(shownPlay, BOB)).toMatchObject({ moves, pushes });
   }
 );
 
 Then(
   'Bob sees one completed puzzle out of two in {string}',
   async (w, pack: string) => {
-    const progress = await w.run.until(
+    const progress = await w.s.until(
       (s) => packProgressOnDevice(s, BOB, pack),
       { pred: (value) => value?.completedCount === 1, maxMs: 5000 }
     );
@@ -202,8 +200,8 @@ Then(
 Then(
   "{string} remains completed in Bob's progress",
   async (w, title: string) => {
-    const library = await w.run.read(deviceLibrary, BOB);
-    const play = await w.run.read(devicePlay, BOB);
+    const library = await w.s.read(deviceLibrary, BOB);
+    const play = await w.s.read(devicePlay, BOB);
     const edition = library.revisions.find(
       (entry) => entry.kind === 'puzzle' && titleText(entry.title) === title
     );

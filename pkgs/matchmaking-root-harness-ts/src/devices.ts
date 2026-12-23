@@ -1,46 +1,48 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
-import type { MatchmakingHarness } from './facade';
+import type { MatchmakingWorld } from './matchmaking-world';
 
 export type PersonDevice = {
   readonly person: string;
   readonly place?: string;
-  readonly replicaId?: string;
 };
 
+function deviceKey({ person, place = 'phone' }: PersonDevice): string {
+  return JSON.stringify([person, place]);
+}
+
 export function deviceAt(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   device: PersonDevice
 ): MatchmakingDevice {
-  if (device.replicaId !== undefined) s.deviceReplicaId = device.replicaId;
-  const key = JSON.stringify([device.person, device.place ?? 'phone']);
+  const key = deviceKey(device);
   const existing = s.devices.get(key);
   if (existing !== undefined) return existing;
   const client = new MatchmakingDevice(device.person, {
-    matchmaking: () =>
-      s.deviceReplicaId === undefined ? s.mm : s.replica(s.deviceReplicaId).mm,
+    matchmaking: () => s.deviceServer,
   });
   s.devices.set(key, client);
   return client;
 }
 
-export async function refreshDevices(s: MatchmakingHarness): Promise<void> {
+export async function refreshDevices(s: MatchmakingWorld): Promise<void> {
   await Promise.all([...s.devices.values()].map((device) => device.refresh()));
 }
 
-export function deviceView(s: MatchmakingHarness, device: PersonDevice) {
-  return deviceAt(s, device).view();
+export function deviceView(s: MatchmakingWorld, device: PersonDevice) {
+  return s.devices.get(deviceKey(device))?.view() ?? null;
 }
 
-export function deviceRange(
-  s: MatchmakingHarness,
-  device: PersonDevice
-): number {
-  return deviceAt(s, device).range();
+export function deviceRange(s: MatchmakingWorld, device: PersonDevice): number {
+  return present(
+    s.devices.get(deviceKey(device)),
+    'a device showing a range'
+  ).range();
 }
 
 export function deviceConnected(
-  s: MatchmakingHarness,
+  s: MatchmakingWorld,
   device: PersonDevice
 ): boolean {
-  return deviceAt(s, device).connected();
+  return s.devices.get(deviceKey(device))?.connected() ?? true;
 }

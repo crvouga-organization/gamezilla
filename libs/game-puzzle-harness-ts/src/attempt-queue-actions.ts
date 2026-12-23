@@ -12,6 +12,7 @@ import type { ContentHarness } from './content-system';
 import { mountContentExample } from './mount-content-example';
 
 export const playTwoMovesAtOnce = defineAction({
+  pool: false,
   name: 'playTwoMovesAtOnce',
   act: async (s: ContentHarness, clientId: string) => {
     const selection = selectedPlay(s, clientId);

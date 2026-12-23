@@ -1,30 +1,12 @@
 import { expect } from 'bun:test';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { notesAllWithColorQuery } from '@pkgs/sync-engine-harness-ts/hardening-fixtures';
-import {
-  colourNote,
-  noteTags,
-  tagNote,
-} from '@pkgs/sync-engine-harness-ts/note-details';
+import { noteTags } from '@pkgs/sync-engine-harness-ts/note-details';
 import { liveNote, noteColor } from '@pkgs/sync-engine-harness-ts/reads';
-import { subscribe } from '@pkgs/sync-engine-harness-ts/regression-actions';
-import {
-  netSet,
-  restartWithSchema,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
 import { clock } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { SETTLE_MS, writeNote } from './note-writes';
 import type { Device, SyncWorld } from './world';
 import { app, clientId, ensureDevice, Given, Then, When } from './world';
-
-const SLOW = {
-  latencyMeanMs: 60,
-  latencyJitterMs: 40,
-  dropProbability: 0,
-  packetReplayProbability: 0,
-  reorderWindow: 0,
-  partitionProbability: 0,
-  healProbability: 0,
-} as const;
 
 const QUARTER_SECOND_MS = 250;
 const FIFTH_OF_A_SECOND_MS = 200;
@@ -41,8 +23,8 @@ Given(
   async (w, a: string, b: string) => {
     for (const actor of [a, b]) {
       const id = await ensureDevice(w, app(actor));
-      await w.s.apply(netSet, id, 'live', SLOW);
-      await w.s.apply(netSet, id, 'sync', SLOW);
+      await w.s.apply(syncCommands.setFaults, id, 'live', 'slow');
+      await w.s.apply(syncCommands.setFaults, id, 'sync', 'slow');
     }
   }
 );
@@ -65,7 +47,7 @@ async function moveTo(
   variant: string
 ): Promise<void> {
   const id = await ensureDevice(w, device);
-  await w.s.apply(restartWithSchema, id, variant);
+  await w.s.apply(syncCommands.restartWithSchema, id, variant);
 }
 
 When(
@@ -141,7 +123,7 @@ Given(
   '{actor} has given the note {string} the colour {word}',
   async (w, actor: string, title: string, colour: string) => {
     const id = await ensureDevice(w, app(actor));
-    await w.s.apply(colourNote, id, title, colour);
+    await w.s.apply(syncCommands.colourNote, id, title, colour);
   }
 );
 
@@ -149,15 +131,15 @@ Given(
   '{actor} has given the note {string} the tag {string}',
   async (w, actor: string, title: string, tag: string) => {
     const id = await ensureDevice(w, app(actor));
-    await w.s.apply(tagNote, id, title, tag);
+    await w.s.apply(syncCommands.tagNote, id, title, tag);
   }
 );
 
 Given(
   'the team has given the note {string} the colour {word}',
   async (w, title: string, colour: string) => {
-    await w.s.apply(restartWithSchema, 'server', 'extraColumn');
-    await w.s.apply(colourNote, 'server', title, colour);
+    await w.s.apply(syncCommands.restartWithSchema, 'server', 'extraColumn');
+    await w.s.apply(syncCommands.colourNote, 'server', title, colour);
   }
 );
 
@@ -166,10 +148,9 @@ When(
   async (w, device: Device) => {
     await moveTo(w, device, 'extraColumn');
     await w.s.apply(
-      subscribe,
+      syncCommands.subscribe,
       clientId(device),
-      notesAllWithColorQuery.name,
-      {}
+      notesAllWithColorQuery.name
     );
   }
 );

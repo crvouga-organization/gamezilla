@@ -15,6 +15,7 @@ import {
   lightCyclesStart,
 } from '@libs/light-cycles-shared-ts/light-cycles-position';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
@@ -22,6 +23,7 @@ import type { RoomHarnessRuntime } from '@pkgs/room-root-harness-ts/api';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
 import type { RoomHarnessClient } from '@pkgs/room-root-harness-ts/handles';
+import { ROOM_RESOURCES } from './light-cycles-lifecycle-invariant';
 import { orderedNetwork } from './light-cycles-ordered-network';
 import {
   activeTickSubscriptions,
@@ -50,6 +52,7 @@ export type ResourceSample = {
 };
 
 type LifecycleRecord = {
+  readonly requested: number;
   readonly mode: LifecycleMode;
   readonly games: string[];
   readonly running: ResourceSample[];
@@ -100,7 +103,7 @@ function sample(room: Room): ResourceSample {
 async function openRoom(
   world: LifecycleWorld,
   mode: LifecycleMode,
-  index: number
+  requested: number
 ): Promise<Room> {
   const { session } = world;
   const network = orderedNetwork(session);
@@ -125,7 +128,7 @@ async function openRoom(
       session.ports.clock,
       session.ports.random
     ),
-    topic: `space:light-cycles-lifecycle-${index}`,
+    topic: `space:light-cycles-lifecycle-${world.records.length}`,
   });
   session.onDispose(kit.dispose);
   Object.assign(session, { waitForIdle: kit.drain });
@@ -135,6 +138,7 @@ async function openRoom(
   await kit.drain();
   const record: LifecycleRecord = {
     mode,
+    requested,
     games: [],
     running: [],
     between: [],
@@ -207,8 +211,12 @@ async function rematch(room: Room): Promise<void> {
 
 export const playRoomLifecycle = defineAction({
   name: 'playRoomLifecycle',
+  sample: () => (rng) => [
+    rng.next() < 0.5 ? 'duel-practice' : 'quad-shared',
+    1 + Math.floor(rng.next() * 3),
+  ],
   act: async (world: LifecycleWorld, mode: LifecycleMode, games: number) => {
-    const room = await openRoom(world, mode, world.records.length);
+    const room = await openRoom(world, mode, games);
     for (let game = 0; game < games; game++) {
       if (game > 0) await rematch(room);
       room.record.games.push(
@@ -218,9 +226,12 @@ export const playRoomLifecycle = defineAction({
         ).id
       );
       const screens = mountScreens(world, room);
-      await room.kit.runFor(100);
-      await playToCompletion(room);
-      for (const screen of screens) screen.dispose();
+      try {
+        await room.kit.runFor(100);
+        await playToCompletion(room);
+      } finally {
+        for (const screen of screens) screen.dispose();
+      }
       await room.kit.runFor(100);
       room.record.between.push(sample(room));
     }
@@ -232,7 +243,7 @@ export const playRoomLifecycle = defineAction({
   },
 });
 
-export const lightCyclesLifecycleSystem = defineSystem({
+const lightCyclesLifecycleSystem = defineSystem({
   name: 'light-cycles-room-lifecycle',
   runtimes: [ROOM_VIRTUAL_RUNTIME],
   create: (session: Session): LifecycleWorld => {
@@ -242,4 +253,24 @@ export const lightCyclesLifecycleSystem = defineSystem({
   actions: [playRoomLifecycle],
 });
 
-export const readLifecycleRecords = (world: LifecycleWorld) => world.records;
+export const LIGHT_CYCLES_LIFECYCLE_TARGET = systemTarget<LifecycleWorld>({
+  id: 'games/light-cycles/room-lifecycle',
+  title: 'Light Cycles room resources across rematches and disposal',
+  domain: 'resources',
+  sources: [
+    'libs/game-session-client-ts',
+    'libs/game-simulation-shared-ts',
+    'libs/light-cycles-shared-ts',
+  ],
+  mechanisms: ['invariant', 'property-based'],
+  simulation:
+    'Production rooms and device replicas play out duels and four-seat games with virtual time and ordered links. Timer and subscription probes track the resources they hold.',
+  system: lightCyclesLifecycleSystem,
+  invariants: [ROOM_RESOURCES],
+  observe: ({ records }) => ({
+    rooms: records.length,
+    mode: records.at(-1)?.mode ?? null,
+    games: records.at(-1)?.games.length ?? 0,
+  }),
+  maxSteps: 2,
+});

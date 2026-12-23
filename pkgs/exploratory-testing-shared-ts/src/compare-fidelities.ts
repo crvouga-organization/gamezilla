@@ -71,6 +71,12 @@ function judge(
   simulated: ScenarioResult,
   closer: ScenarioResult
 ): Judged {
+  const invariant = simulated.failure?.invariant;
+  if (invariant != null && closer.unsupported?.[invariant] !== undefined)
+    return {
+      verdict: 'unsupported',
+      reason: `${invariant}: ${closer.unsupported[invariant]}`,
+    };
   const same = isSame(simulated.failure, closer.failure);
   if (same && closer.failure !== null)
     return { verdict: 'reproduced', reason: `${ending(closer)} there too` };

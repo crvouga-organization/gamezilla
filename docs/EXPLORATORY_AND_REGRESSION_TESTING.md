@@ -1,6 +1,6 @@
 # Exploratory and regression testing
 
-**Exploratory testing discovers unknown defects. Regression testing prevents known defects from returning. Shared deterministic simulation testing (DST) enables both.**
+**A feature illustrates a rule, exploration searches for counterexamples and regression replays them. All three use the same deterministic simulation for a given system.**
 
 | | Exploratory testing | Regression testing |
 |---|---|---|
@@ -20,6 +20,8 @@ flowchart TB
     targets --> catalog[scenario-catalog: what must be played]
     catalog --> player[scenario-player: plays a scenario in its own process]
   end
+  examples["Gherkin examples"] --> bindings["Step bindings"]
+  bindings --> scenario
   subgraph exploratory[Exploratory testing]
     engine[exploratory-testing-shared: generate, search, minimize, classify] --> lanes[exploratory-testing-harness: lanes, shards, state]
     lanes --> operations[exploratory-operations: plan, continue, health, report]
@@ -36,7 +38,15 @@ flowchart TB
   corpus -->|evidence from main| findings
 ```
 
-A **target** is one part of the product that scenarios can act on: its commands, invariants, faults and starting points. A **scenario** is data: a seed, commands and the decisions of the scheduler and the network. Playing it twice gives the same events, and exploration audits that. Only `exploratory-findings-server-ts` can write to GitHub, and it never loads a target.
+A target owns commands, invariants, faults and starting points. A scenario records the seed, commands and scheduling decisions. Exploration audits replay. Only `exploratory-findings-server-ts` writes findings to GitHub. It never loads a target.
+
+### Examples
+
+Open the same target for examples, exploration and regression. Use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
+
+[Feedback](../pkgs/feedback-harness-ts/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
+
+Replay failure JSON with `scenario replay`. The [sign-in tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
 
 ## Commands
 

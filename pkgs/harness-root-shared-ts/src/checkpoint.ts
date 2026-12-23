@@ -1,7 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { CheckpointAction, Property } from './effect';
 import { fingerprint } from './fingerprint';
-import type { Step } from './recording';
 
 export class PropertyViolation extends Error {
   readonly property: string;
@@ -36,9 +35,14 @@ export type Transition = {
   readonly after: Record<string, unknown>;
 };
 
+export type CheckpointStep = {
+  readonly action: string;
+  readonly args: readonly unknown[];
+};
+
 export type CheckpointResult = {
   readonly transition: Transition;
-  readonly step: Step;
+  readonly step: CheckpointStep;
   readonly violations: readonly PropertyViolation[];
 };
 

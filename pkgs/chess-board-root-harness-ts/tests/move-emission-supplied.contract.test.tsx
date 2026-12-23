@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
 import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
+import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
-  boardSystem,
   configureBoard,
   movePiece,
+  openBoard,
   readBoard,
   readProbe,
   setupBoard,
@@ -19,13 +19,12 @@ import {
 import { readOptions } from '@pkgs/chess-board-root-harness-ts/options-reads';
 import { INITIAL } from '@pkgs/chess-board-root-harness-ts/positions';
 import { readPremoves } from '@pkgs/chess-board-root-harness-ts/premove-actions';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import { Chess } from 'chess.js';
 import { MIDDLEGAME } from './move-emission-contract-fixtures';
 import { paintedPieces, payloadOf } from './move-emission-oracle';
 
 async function assertCanonical(
-  board: Run<BoardWorld>,
+  board: BoardScript,
   oracle: Chess,
   moves: readonly Move[]
 ) {
@@ -35,7 +34,7 @@ async function assertCanonical(
 }
 
 test('a supplied c7c5 reply preserves callback isolation and canonical metadata', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { animations: false });
   const oracle = new Chess(INITIAL);
   const offered = payloadOf(oracle.move({ from: 'e2', to: 'e4' }));
@@ -57,7 +56,7 @@ test('a supplied c7c5 reply preserves callback isolation and canonical metadata'
 });
 
 test('literal unusable parent input retains a playable canonical board and recovers', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { animations: false });
   const oracle = new Chess(INITIAL);
   await board.apply(configureBoard, { fen: 'not a fen' });
@@ -73,7 +72,7 @@ test('literal unusable parent input retains a playable canonical board and recov
 });
 
 test('literal truncated initial FEN falls back to the complete playable opening', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { fen: '8/8/8 w - - 0 1', animations: false });
   const oracle = new Chess(INITIAL);
   await assertCanonical(board, oracle, []);
@@ -88,7 +87,7 @@ test.each([
 ])(
   'ordered canonical premove callbacks use the real reply via $name',
   async (gesture) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     await board.apply(setupBoard, { premoves: true, animations: false });
     const oracle = new Chess(INITIAL);
     const moves: Move[] = [payloadOf(oracle.move({ from: 'e2', to: 'e4' }))];
@@ -131,7 +130,7 @@ test.each([
 );
 
 test('a blocked f1a6 premove contributes no extra callback after b7b5', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { premoves: true, animations: false });
   const oracle = new Chess(INITIAL);
   const offered = payloadOf(oracle.move({ from: 'e2', to: 'e4' }));
@@ -157,7 +156,7 @@ test('a blocked f1a6 premove contributes no extra callback after b7b5', async ()
 });
 
 test('the literal rapid capture sequence emits each complete canonical payload once', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { animations: true });
   const oracle = new Chess(INITIAL);
   const moves: Move[] = [];

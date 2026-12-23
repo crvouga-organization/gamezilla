@@ -1,10 +1,10 @@
 import { pauseRaceForEverybody } from '@libs/game-session-harness-ts/live-network-system';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type {
-  FaultSpec,
-  ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import {
@@ -77,7 +77,7 @@ function raceSystemOf(name: string, parts: RaceParts = {}) {
   });
 }
 
-export function raceTarget(parts: RaceParts = {}): ScenarioTarget {
+export function raceTarget(parts: RaceParts = {}): SystemTarget<RaceWorld> {
   return systemTarget<RaceWorld>({
     id: 'services/live-games',
     title: 'Live games: two players and a watcher in one race',

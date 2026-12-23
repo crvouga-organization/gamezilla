@@ -8,15 +8,15 @@ import {
   contentClient,
 } from '@libs/game-puzzle-harness-ts/content-actions';
 import { publishContentDraft } from '@libs/game-puzzle-harness-ts/content-publication-actions';
-import { contentSystem } from '@libs/game-puzzle-harness-ts/content-system';
+import { CONTENT_TARGET } from '@libs/game-puzzle-harness-ts/content-system';
 import { readAttemptLibrary } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 
 test('equal-time attempts use the same cursor order in SQLite and the server', async () => {
   // regression: puzzle-attempt-page-equal-time-gap
-  await using run = await contentSystem.run({
-    seed: 'equal-time-attempt-page',
-    args: { initialContent: false },
-  });
+  await using run = await CONTENT_TARGET.open(
+    exampleSetup('equal-time-attempt-page', { initialContent: false })
+  );
   await run.apply(arrangeContentDraft, 'alice:phone', {
     title: 'River',
     valid: true,

@@ -6,6 +6,7 @@ import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { SQL_CLIENT_WEB_TARGET } from '@pkgs/sql-client-root-harness-ts/system';
 import fc from 'fast-check';
 import type { BrowserKind, Tampering } from './browser';
 import { openBrowser } from './browser';
@@ -140,4 +141,5 @@ const scripts = await bundleProductScripts();
 export const BROWSER_DATABASE_TARGETS: readonly ScenarioTarget[] = [
   browserTarget('shared-worker', { scripts }),
   browserTarget('leader-election', { scripts }),
+  SQL_CLIENT_WEB_TARGET,
 ];

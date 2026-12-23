@@ -28,6 +28,12 @@ export async function rememberAttempt(
 
 export const arrangePersonalAttempt = defineAction({
   name: 'arrangePersonalAttempt',
+  weight: (s) => (s.documents.has('River') || s.offline.size > 0 ? 0 : 3),
+  sample: () => (rng) => ({
+    title: 'River',
+    fresh: rng.next() < 0.5,
+    ...(rng.next() < 0.4 ? { pack: 'Rivers', puzzles: 'River, Valley' } : {}),
+  }),
   act: async (
     s: ContentHarness,
     args: {
@@ -59,11 +65,13 @@ export const arrangePersonalAttempt = defineAction({
 });
 
 export const finishContentAttempt = defineAction({
+  pool: false,
   name: 'finishContentAttempt',
   act: completeExampleAttempt,
 });
 
 export const copyAttemptToTablet = defineAction({
+  pool: false,
   name: 'copyAttemptToTablet',
   act: (s: ContentHarness) => {
     const selection = s.playSelections.get('bob:phone');

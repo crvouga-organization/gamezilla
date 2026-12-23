@@ -72,11 +72,13 @@ async function playtestFromBuilder(s: SokobanHarness): Promise<void> {
 }
 
 export const playtestSokobanDraft = defineAction({
+  pool: false,
   name: 'playtestSokobanDraft',
   act: playtestFromBuilder,
 });
 
 export const completeSokobanPlaytest = defineAction({
+  pool: false,
   name: 'completeSokobanPlaytest',
   act: async (s: SokobanHarness) => {
     if (screensOf(s, ALICE).play === null) await playtestFromBuilder(s);
@@ -86,6 +88,7 @@ export const completeSokobanPlaytest = defineAction({
 });
 
 export const stopSokobanPlaytest = defineAction({
+  pool: false,
   name: 'stopSokobanPlaytest',
   act: async (s: SokobanHarness) => {
     if (screensOf(s, ALICE).play === null) await playtestFromBuilder(s);
@@ -94,6 +97,7 @@ export const stopSokobanPlaytest = defineAction({
 });
 
 export const publishSokobanDraft = defineAction({
+  pool: false,
   name: 'publishSokobanDraft',
   act: async (s: SokobanHarness) => {
     const view = await openSokobanBuilder(s, 'publish');
@@ -109,6 +113,7 @@ export const publishSokobanDraft = defineAction({
 });
 
 export const changeSokobanRules = defineAction({
+  pool: false,
   name: 'changeSokobanRules',
   act: (s: SokobanHarness) => {
     for (const clientId of ['alice:phone', 'alice:tablet', 'bob:phone'])

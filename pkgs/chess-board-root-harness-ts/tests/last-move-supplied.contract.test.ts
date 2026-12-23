@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
-  boardSystem,
   configureBoard,
+  openBoard,
   setupBoard,
 } from '@pkgs/chess-board-root-harness-ts/chess-board';
 import { dragPiece } from '@pkgs/chess-board-root-harness-ts/interaction-actions';
@@ -14,7 +14,7 @@ const BC5 = { from: 'f8', to: 'c5' } as const;
 
 // regression: chessboard-mid-game-last-move-unmarked
 test('a board opened part-way through marks the move its parent names', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, {
     fen: ITALIAN,
     lastMove: BC5,
@@ -28,7 +28,7 @@ test('a board opened part-way through marks the move its parent names', async ()
 });
 
 test('a supplied last move stays unmarked when last moves are hidden', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, {
     fen: ITALIAN,
     lastMove: BC5,
@@ -39,7 +39,7 @@ test('a supplied last move stays unmarked when last moves are hidden', async () 
 });
 
 test("the board's own move replaces the supplied one", async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, {
     fen: ITALIAN,
     lastMove: BC5,
@@ -54,7 +54,7 @@ test("the board's own move replaces the supplied one", async () => {
 });
 
 test('a replaced position with no known move clears the supplied mark', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, {
     fen: ITALIAN,
     lastMove: BC5,

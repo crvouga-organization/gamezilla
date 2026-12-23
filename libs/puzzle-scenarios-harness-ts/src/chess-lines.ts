@@ -1,4 +1,5 @@
 import { chosen } from '@libs/game-scenarios-harness-ts/draws';
+import { drawing } from '@libs/puzzle-models-harness-ts/warehouse-boards';
 import type { Men, Step } from '@libs/turn-game-scenarios-harness-ts/chess-men';
 import {
   cannotMate,
@@ -13,7 +14,6 @@ import {
 import { CHESS_REFEREE } from '@libs/turn-game-scenarios-harness-ts/chess-referee';
 import { numbersBelow } from '@libs/turn-game-scenarios-harness-ts/counting';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { drawing } from './warehouse-boards';
 
 export type LinePuzzle = {
   readonly id: string;

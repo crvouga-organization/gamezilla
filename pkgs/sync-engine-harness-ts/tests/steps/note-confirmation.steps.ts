@@ -1,16 +1,4 @@
-import { isDbOpen } from '@pkgs/sync-engine-harness-ts/invariants';
-import {
-  connect,
-  online,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
-import {
-  auth,
-  httpFault,
-  partition,
-  restart,
-  resumeNetwork,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
-import { requireClient } from '@pkgs/sync-engine-harness-ts/regression-support';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import {
   lastMutationId,
   outcome,
@@ -26,9 +14,11 @@ Given(
   async (w, actor: string, title: string, body: string) => {
     const device = app(actor);
     const person = await ensureDevice(w, device);
-    await w.s.apply(httpFault, person, { kind: 'dropMutationsResponse' });
+    await w.s.apply(syncCommands.armHttpFault, person, {
+      kind: 'dropMutationsResponse',
+    });
     await writeAndSettleNote(w, device, { title, body });
-    await w.s.apply(partition, person, 'sync');
+    await w.s.apply(syncCommands.partition, person, 'sync');
   }
 );
 
@@ -36,7 +26,7 @@ When('{device} hears back about its last save', async (w, device: Device) => {
   const person = await ensureDevice(w, device);
   const id = await w.s.read(lastMutationId, person);
   if (id === null) throw new Error(`${person} made no save`);
-  await w.s.apply(resumeNetwork, person, 'sync');
+  await w.s.apply(syncCommands.resumeNetwork, person, 'sync');
   await w.s.until((s) => outcome(s, person, id), {
     maxMs: CONFIRM_MS,
     pred: (value) => value === 'confirmed',
@@ -44,18 +34,11 @@ When('{device} hears back about its last save', async (w, device: Device) => {
 });
 
 Given('{device} has been signed out elsewhere', async (w, device: Device) => {
-  await w.s.apply(auth, await ensureDevice(w, device), 'revoked');
+  await w.s.apply(syncCommands.auth, await ensureDevice(w, device), 'revoked');
 });
 
 When('{device} signs back in', async (w, device: Device) => {
   const person = await ensureDevice(w, device);
-  await w.s.apply(resumeNetwork, person, 'sync');
-  await w.s.apply(connect, person);
-  await w.s.apply(online, person, true);
-  await w.s.until((s) => isDbOpen(requireClient(s, person).db), {
-    maxMs: 5_000,
-    pred: (open) => !open,
-  });
-  await w.s.apply(restart, person, { preserveLocalDb: true });
+  await w.s.apply(syncCommands.signBackIn, person);
   w.offline.set(device, false);
 });

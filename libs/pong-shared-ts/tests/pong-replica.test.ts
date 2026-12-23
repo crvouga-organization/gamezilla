@@ -139,3 +139,31 @@ test.each(['phase', 'point'] as const)(
     expect(rig.measures.at(-1)).toMatchObject({ predictionErrors: [] });
   }
 );
+
+test('a predicted goal keeps the last confirmed score while the paddles keep moving', () => {
+  const rig = replica();
+  const initial = present(
+    pongPositionCodec.decode(rig.initial.payload.state),
+    'the opening court'
+  );
+  const rally = {
+    ...initial,
+    phase: 'playing' as const,
+    countdown: 0,
+    ball: { x: 1200, y: 40, vx: 480, vy: 0 },
+    feedback: { ...initial.feedback, serves: 1 },
+  };
+  const frame = SimulationStateChanged({
+    ...rig.initial.payload,
+    state: pongPositionCodec.encode(rally),
+  });
+  expect(rig.client.receive(frame, frame.payload.epoch)).toBe(true);
+  rig.client.control('white', { kind: 'direction', direction: 1 });
+  rig.client.pump();
+  rig.clock.advance(100);
+  const seen = rig.sample();
+  expect(seen.score).toEqual(rally.score);
+  expect(seen.feedback.points).toBe(0);
+  expect(seen.phase).toBe('playing');
+  expect(seen.paddles.left.y).toBeGreaterThan(rally.paddles.left.y);
+});

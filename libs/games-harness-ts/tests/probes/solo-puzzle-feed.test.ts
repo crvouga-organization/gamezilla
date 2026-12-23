@@ -40,7 +40,6 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   const world: HarnessWorld = {
     s,
     memo: new Map(),
-    calls: [],
     ctx: {
       packageName: '@libs/games-harness-ts',
       featureUri: 'specs/games/puzzle-exhaust.feature',
