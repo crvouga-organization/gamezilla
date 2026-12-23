@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
 import {
   createWholeBoardFit,
@@ -346,5 +346,47 @@ test('paired single-panel BattleshipWholeBoard keeps the shared pair fit across 
   } finally {
     owned.dispose();
     fixture.cell.remove();
+  }
+});
+
+test('hidden paired BattleshipWholeBoard settles in the initial microtask without forcing an animation-frame re-settle', async () => {
+  const fixture = singlePanelPairedStage();
+  fixture.ownWhole.parentElement?.setAttribute('data-shown', 'false');
+  fixture.targetWhole.parentElement?.setAttribute('data-shown', 'true');
+  const frames: FrameRequestCallback[] = [];
+  const rafSpy = spyOn(window, 'requestAnimationFrame').mockImplementation(
+    (cb) => frames.push(cb)
+  );
+  const cancelSpy = spyOn(window, 'cancelAnimationFrame').mockImplementation(
+    () => undefined
+  );
+  let targetReads = 0;
+  const originalRect = fixture.targetWhole.getBoundingClientRect.bind(
+    fixture.targetWhole
+  );
+  fixture.targetWhole.getBoundingClientRect = () => {
+    targetReads += 1;
+    return originalRect();
+  };
+  const owned = createRoot((dispose) => ({
+    dispose,
+    own: createWholeBoardFit(() => fixture.ownWhole),
+    target: createWholeBoardFit(() => fixture.targetWhole),
+  }));
+  try {
+    flush();
+    await Promise.resolve();
+    const afterMicrotask = targetReads;
+    expect(owned.target()).toBe(374);
+    expect(owned.own()).toBeUndefined();
+    expect(afterMicrotask).toBeGreaterThan(0);
+
+    for (const cb of frames.splice(0)) cb(0);
+    expect(targetReads).toBe(afterMicrotask);
+  } finally {
+    owned.dispose();
+    fixture.cell.remove();
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
   }
 });
