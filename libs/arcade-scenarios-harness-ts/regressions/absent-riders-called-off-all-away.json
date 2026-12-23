@@ -1,0 +1,239 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "absent-riders-called-off-all-away",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while white was away (1106 ticks in 38759 ms) the arena stalled while bla…",
+  "invariant": "absent-riders",
+  "issue": 3616,
+  "failedAt": "9247397fccfbd9c750c133bcaeeafd196e36853b",
+  "minimumSteps": 51,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "7248db058b028af7",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 19,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "advanceArena",
+          "args": [1808]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 10, 44]
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 121, 5]
+        },
+        {
+          "action": "advanceArena",
+          "args": [202]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1616]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [2700]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1904]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["unauthenticated"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3556]
+        },
+        {
+          "action": "advanceArena",
+          "args": [603]
+        },
+        {
+          "action": "replaceConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1870]
+        },
+        {
+          "action": "replaceConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 109, 15]
+        },
+        {
+          "action": "impairLink",
+          "args": ["dave", 15, 8]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3641]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1874]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2771]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3316]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1712]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["erin"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["carol", 129, 19]
+        },
+        {
+          "action": "advanceArena",
+          "args": [360]
+        },
+        {
+          "action": "impairLink",
+          "args": ["bob", 98, 4]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [2686]
+        },
+        {
+          "action": "impairLink",
+          "args": ["alice", 130, 49]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-epoch"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["bob", 74, 23]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "impairLink",
+          "args": ["bob", 52, 45]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1975]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3274]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3299]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

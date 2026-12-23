@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "seat-back-after-room-ended-turn-game",
+  "summary": "matches/groups breaks matched-command.answer-says-what-happened: takeMultiplayerSeatBack is refused with CHESS_SEAT_NOT_TAKEN, which was no…",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 3547,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "23a17193d7c1340b",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 59987273,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextSavesConflict",
+          "args": [6]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["dan-laptop"]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["bob-laptop"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
