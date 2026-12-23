@@ -31,6 +31,13 @@ function scriptsOf(path: string): Readonly<Record<string, string>> | undefined {
   ).scripts;
 }
 
+function trackedFiles(paths: readonly string[]): string {
+  return execFileSync('git', ['ls-files', '--', ...paths], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  }).trim();
+}
+
 const TOOL = { cache: false } as const;
 
 const ROOT_TASKS: TurboTasks = {
@@ -234,24 +241,22 @@ describe('this repository', () => {
       'pkgs/ui-root-client-ts/src/tokens.css',
       'pkgs/ui-root-shared-ts/src/token-names.ts',
     ];
-    expect(
-      execFileSync('git', ['ls-files', '--', ...outputs], {
-        cwd: REPO_ROOT,
-        encoding: 'utf8',
-      })
-    ).toBe('');
+    expect(trackedFiles(outputs)).toBe('');
     for (const output of outputs) expect(ignored).toContain(output);
+    const trackedTheme = 'pkgs/ui-root-client-ts/src/theme.css';
+    expect(tasks['//#task:tokens:generate']?.outputs).toContain(trackedTheme);
+    expect(trackedFiles([trackedTheme])).toBe(trackedTheme);
     for (const id of ['//#task:tokens:generate', '//#task:sounds:generate']) {
       expect(scripts['generate']?.split(' ')).toContain(id);
       for (const output of tasks[id]?.outputs ?? []) {
-        expect(ignored).toContain(output);
+        if (output !== trackedTheme) expect(ignored).toContain(output);
       }
     }
   });
 
   test('files generated at install are cached by what they are made from', () => {
     expect(scripts['generate']).toBe(
-      'turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
+      'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo'
     );
     for (const id of [
       '//#task:tokens:generate',
