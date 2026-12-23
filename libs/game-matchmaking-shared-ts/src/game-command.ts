@@ -22,6 +22,7 @@ import {
 import type { MultiplayerGame } from './game-state';
 import {
   runLiveMatchCommand,
+  tryReplayEndedLiveMatchCommand,
   tryRunLiveMatchCommand,
 } from './live-match-command';
 import {
@@ -157,11 +158,7 @@ function isDoTurnCommand(
   rules: TurnGames,
   kind: string
 ): boolean {
-  return (
-    isMatchIntentKind(kind) &&
-    stored.outcome === 'ongoing' &&
-    isDoAuthoritativeTurnGame(stored, rules)
-  );
+  return isMatchIntentKind(kind) && isDoAuthoritativeTurnGame(stored, rules);
 }
 
 function requireGameNotPaused(stored: MultiplayerGame): void {
@@ -288,13 +285,26 @@ async function decideCommand(
   if (isSimulationCommand(stored, rules, kind))
     return decideInLiveRoom(ctx, args, stored);
   if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
-    const decided = await tryRunLiveMatchCommand(
-      ctx.env.rooms,
-      stored,
-      await liveIntent(ctx, args, stored),
-      args.requestId
-    );
-    if (decided !== null) return { game: decided, decidedInRoom: true };
+    const intent = await liveIntent(ctx, args, stored);
+    const decided =
+      stored.outcome === 'ongoing'
+        ? await tryRunLiveMatchCommand(
+            ctx.env.rooms,
+            stored,
+            intent,
+            args.requestId
+          )
+        : await tryReplayEndedLiveMatchCommand(
+            ctx.env.rooms,
+            stored,
+            intent,
+            args.requestId
+          );
+    if (decided !== null)
+      return {
+        game: stored.outcome === 'ongoing' ? decided : stored,
+        decidedInRoom: true,
+      };
   }
   if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {
     const current = await roomAuthoritativeGame(ctx, stored, deciding);

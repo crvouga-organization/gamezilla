@@ -1,0 +1,185 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-stored-draw-agreement-was-answered-with-game-over",
+  "summary": "commands/everybody breaks commands.overlapping-saves-act-in-turn: saves at the same moment had an effect that no order has: answered reject…",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": 3670,
+  "failedAt": "ce0fa8a35b7329474188765ae07f1b97b0e2c748",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "eceef7f5b90538a3",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1552326915,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "synchronizeLiveMatch",
+                "args": [
+                  "ada-tablet",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "acceptMultiplayerDraw",
+                "args": [
+                  "ben",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "toggleActivityReaction",
+                "args": [
+                  "cleo",
+                  {
+                    "emoji": "gg",
+                    "id": {
+                      "#fresh": 0
+                    },
+                    "targetKey": {
+                      "#known target_key": 0
+                    },
+                    "targetOwnerId": {
+                      "#known target_owner_id": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "inspectSyntheticUser",
+                "args": [
+                  "moderator",
+                  {
+                    "userId": {
+                      "#known population_user_id": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 76,
+              "index": 1
+            },
+            {
+              "at": 77,
+              "index": 1
+            },
+            {
+              "at": 78,
+              "index": 2
+            },
+            {
+              "at": 80,
+              "index": 2
+            },
+            {
+              "at": 81,
+              "index": 2
+            },
+            {
+              "at": 82,
+              "index": 2
+            },
+            {
+              "at": 83,
+              "index": 2
+            },
+            {
+              "at": 84,
+              "index": 1
+            },
+            {
+              "at": 85,
+              "index": 1
+            },
+            {
+              "at": 86,
+              "index": 1
+            },
+            {
+              "at": 88,
+              "index": 1
+            },
+            {
+              "at": 89,
+              "index": 1
+            },
+            {
+              "at": 91,
+              "index": 1
+            },
+            {
+              "at": 92,
+              "index": 1
+            },
+            {
+              "at": 94,
+              "index": 1
+            },
+            {
+              "at": 96,
+              "index": 1
+            },
+            {
+              "at": 97,
+              "index": 1
+            },
+            {
+              "at": 99,
+              "index": 1
+            },
+            {
+              "at": 100,
+              "index": 1
+            },
+            {
+              "at": 101,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
