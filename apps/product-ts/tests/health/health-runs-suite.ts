@@ -242,7 +242,7 @@ function defineBrowserFreeLaneTests(): void {
       }
     });
 
-    test('the Tempo and OpenTofu waits leave the serial browser lane', () => {
+    test('the trace-archive and OpenTofu waits leave the serial browser lane', () => {
       const lanes = healthLanes(
         allSpecs().filter((path) => path.endsWith('.feature'))
       );

@@ -1,7 +1,12 @@
 import { EXPERIENCE_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import {
+  selects,
+  windowEnding,
+} from '@pkgs/observability-root-shared-ts/metric-selector';
+import { seriesKey } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
 import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
-import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
-import { emittedMetric, seriesNamesOf } from './emitted-metrics';
+import { environmentSelector } from './emitted-metrics';
 
 export type ReportSource = 'devices' | 'background';
 
@@ -10,24 +15,25 @@ const METRIC_OF: Readonly<Record<ReportSource, string>> = {
   background: OUTBOX_DRAIN_RUNS_METRIC.name,
 };
 
-const REPORT_WINDOW = '1d';
-
-export function reportQuery(source: ReportSource, environment: string): string {
-  const [series] = seriesNamesOf(emittedMetric(METRIC_OF[source]));
-  if (series === undefined)
-    throw new Error(`observability: ${METRIC_OF[source]} stores no series`);
-  return `count(count_over_time(${series}{deployment_environment_name="${environment}"}[${REPORT_WINDOW}]))`;
-}
+const REPORT_WINDOW_MS = 86_400_000;
 
 export async function reportsHeard(input: {
-  readonly client: PrometheusClient;
-  readonly source: ReportSource;
+  readonly source: MetricSource;
+  readonly reports: ReportSource;
   readonly environment: string;
   readonly atMs: number;
 }): Promise<number> {
-  const samples = await input.client.instant(
-    reportQuery(input.source, input.environment),
-    input.atMs
-  );
-  return samples.reduce((total, sample) => total + sample.value, 0);
+  const metric = METRIC_OF[input.reports];
+  const window = windowEnding(input.atMs, REPORT_WINDOW_MS);
+  const selector = environmentSelector({
+    metric,
+    environment: input.environment,
+    where: [],
+  });
+  const series = new Set<string>();
+  for (const point of await input.source.points(window, [metric])) {
+    if (point.atMs <= window.fromMs || point.atMs > window.toMs) continue;
+    if (selects(point, selector)) series.add(seriesKey(point));
+  }
+  return series.size;
 }

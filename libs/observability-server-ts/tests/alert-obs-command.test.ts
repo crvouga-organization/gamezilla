@@ -1,27 +1,28 @@
 import { expect, test } from 'bun:test';
-import { alertObsCommand } from '@libs/observability-server-ts/alert-obs-command';
+import {
+  ALERT_QUERY_LAUNCHER,
+  alertObsCommand,
+} from '@libs/observability-server-ts/alert-obs-command';
 
 const production = {
   SECRETS_ENV: 'prd',
-  OBS_TEMPO_URL: 'https://tempo.example.test',
-  OBS_TEMPO_USER: 'tenant',
-  OBS_TEMPO_TOKEN: 'test-token',
+  S3_BUCKET: 'telemetry',
+  S3_ENDPOINT: 'https://archive.example.test',
 };
 
-test('Health queries use injected credentials and keep the production trace filter', () => {
-  const args = ['slow', '--since', '3d', '--source', 'prod', '--json'];
-  expect(alertObsCommand([...args, '--env', 'prd'], production)).toEqual({
-    entry: 'pkgs/observability-cli-server-ts/src/cli-io.ts',
-    args,
-    env: { ...production, NO_COLOR: '1', OBS_DEPLOYMENT_ENVIRONMENT: 'prd' },
-  });
-});
-
-test('a query for a different environment still uses the environment-selecting wrapper', () => {
-  const args = ['trace', 'f00', '--source', 'prod', '--env', 'dev', '--json'];
+test('Health queries go through the launcher that reads the archive with the inherited settings', () => {
+  const args = ['slow', '--since', '3d', '--source', 'prod', '--env', 'prd'];
   expect(alertObsCommand(args, production)).toEqual({
-    entry: 'libs/secrets-server-ts/scripts/obs.ts',
+    entry: ALERT_QUERY_LAUNCHER,
     args,
     env: { ...production, NO_COLOR: '1' },
   });
+});
+
+test('a query for a different environment keeps its flag for the launcher to select', () => {
+  const args = ['trace', 'f00', '--source', 'prod', '--env', 'dev', '--json'];
+  const command = alertObsCommand(args, production);
+  expect(command.entry).toBe(ALERT_QUERY_LAUNCHER);
+  expect(command.args).toEqual(args);
+  expect(Object.keys(command.env)).not.toContain('OBS_DEPLOYMENT_ENVIRONMENT');
 });

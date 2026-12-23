@@ -5,22 +5,17 @@ import {
   standardAlerts,
 } from '@pkgs/openslo-shared-ts/alert-policy';
 import type { OpenSloDoc, Slo } from '@pkgs/openslo-shared-ts/model';
-import { ENVIRONMENT_PLACEHOLDER } from './alert-links';
 import type { AlertRule } from './alert-rule';
 import {
   EMITTED_METRICS,
   type EmittedMetric,
   emittedMetric,
-  emittedSeriesNames,
-  labelOf,
-  labelsOf,
-  seriesNamesOf,
+  matcherIssues,
 } from './emitted-metrics';
 import { freshnessIssues } from './evidence-freshness';
 import { tierOf, tiersFor } from './slo-alerts';
 import type { Indicator, Matcher, MetricIndicator } from './slo-indicators';
 import { INDICATORS, isSampled, metricIndicators } from './slo-indicators';
-import { bucketLabel } from './slo-promql';
 
 export type ObjectiveFile = {
   readonly path: string;
@@ -113,8 +108,9 @@ function matcherIssuesOf(indicator: MetricIndicator): readonly string[] {
     indicator.kind === 'counter-ratio'
       ? [...indicator.scope, ...indicator.good]
       : indicator.scope;
+  const metric = emittedMetric(indicator.metric);
   return matchers.flatMap((matcher) =>
-    matcherIssues(indicator.sli, matcher, emittedMetric(indicator.metric))
+    matcherIssues(metric, matcher).map((issue) => `${indicator.sli}: ${issue}`)
   );
 }
 
@@ -152,29 +148,6 @@ function failureCountIssues(indicator: MetricIndicator): readonly string[] {
   ];
 }
 
-function matcherIssues(
-  sli: string,
-  matcher: Matcher,
-  metric: EmittedMetric
-): readonly string[] {
-  const vocabulary = metric.contract.dimensions[matcher.dimension];
-  if (vocabulary === undefined) {
-    return [
-      `${sli}: ${metric.contract.name} has no dimension ${matcher.dimension} (it has ${Object.keys(metric.contract.dimensions).join(', ') || 'none'})`,
-    ];
-  }
-  if (matcher.values.length === 0) {
-    return [`${sli}: the ${matcher.dimension} matcher selects nothing`];
-  }
-  if (metric.openDimensions.includes(matcher.dimension)) return [];
-  return matcher.values
-    .filter((value) => !vocabulary.includes(value))
-    .map(
-      (value) =>
-        `${sli}: ${matcher.dimension} is never "${value}" (it is one of ${vocabulary.join(', ')})`
-    );
-}
-
 function boundIssues(
   sli: string,
   seconds: number,
@@ -189,11 +162,6 @@ function boundIssues(
   if (!HISTOGRAM_BOUNDARIES.includes(seconds)) {
     issues.push(
       `${sli}: ${String(seconds)}s is not a bucket boundary, so no series counts "at most ${String(seconds)}s" (boundaries: ${HISTOGRAM_BOUNDARIES.join(', ')})`
-    );
-  }
-  if (!/^"[0-9]+(\.[0-9]+)?"$/.test(bucketLabel(seconds))) {
-    issues.push(
-      `${sli}: ${String(seconds)}s does not print as a plain bucket label`
     );
   }
   return issues;
@@ -271,146 +239,41 @@ function bundleIssuesOf(slo: Slo, where: string): readonly string[] {
   );
 }
 
+const RULE_TEXT_FIELDS = [
+  'owner',
+  'runbook',
+  'investigate',
+  'summary',
+  'window',
+] as const;
+
+function ruleFieldIssues(rule: AlertRule, where: string): readonly string[] {
+  const issues: string[] = RULE_TEXT_FIELDS.filter(
+    (field) => rule[field].trim() === ''
+  ).map((field) => `${where} has no ${field}`);
+  if (!rule.investigate.startsWith('bun obs ')) {
+    issues.push(
+      `${where}: its investigate command must be a bun obs command, got "${rule.investigate}"`
+    );
+  }
+  if (rule.metrics.length === 0) issues.push(`${where} reads no metric`);
+  const emitted = new Set(EMITTED_METRICS.map((m) => m.contract.name));
+  for (const metric of rule.metrics) {
+    if (!emitted.has(metric))
+      issues.push(`${where} reads ${metric}, which no emitted metric produces`);
+  }
+  return issues;
+}
+
 export function ruleIssues(rules: readonly AlertRule[]): readonly string[] {
-  const issues: string[] = [];
   const keys = rules.map((r) => r.key);
-  for (const rule of rules) {
+  return rules.flatMap((rule) => {
     const where = `alert rule ${rule.key} (${rule.name})`;
-    if (keys.indexOf(rule.key) !== keys.lastIndexOf(rule.key))
-      issues.push(`${where} is declared twice`);
-    for (const field of [
-      'owner',
-      'runbook_url',
-      'investigate_command',
-      'summary',
-    ] as const) {
-      if (rule[field].trim() === '') issues.push(`${where} has no ${field}`);
-    }
-    if (!rule.investigate_command.startsWith('bun obs ')) {
-      issues.push(
-        `${where}: investigate_command must be a bun obs command, got "${rule.investigate_command}"`
-      );
-    }
-    if (!ENVIRONMENT_MATCHER.test(rule.expr)) {
-      issues.push(
-        `${where} does not select its environment (by label, or by a job's environment suffix), so environments sharing the stack would mix`
-      );
-    }
-    issues.push(...expressionIssues(rule.expr).map((i) => `${where}: ${i}`));
-  }
-  return issues;
-}
-
-const ENVIRONMENT_MATCHER = new RegExp(
-  `[a-z_]+=~?"[^"]*${ENVIRONMENT_PLACEHOLDER}[^"]*"`
-);
-
-const SELECTOR = /([a-zA-Z_:][a-zA-Z0-9_:]*)\{([^}]*)\}/g;
-const MATCH = /([a-zA-Z_][a-zA-Z0-9_]*)\s*(=~|!~|!=|=)\s*"([^"]*)"/g;
-const BACKEND_SERIES = new Set(['target_info', 'up']);
-
-export function expressionIssues(expr: string): readonly string[] {
-  const issues: string[] = [];
-  const known = emittedSeriesNames();
-  const selected: string[] = [];
-  for (const [, name = '', body = ''] of expr.matchAll(SELECTOR)) {
-    if (BACKEND_SERIES.has(name)) continue;
-    if (!known.has(name)) {
-      issues.push(`selects ${name}, which no emitted metric produces`);
-      continue;
-    }
-    selected.push(name);
-    issues.push(...labelProblems(name, body));
-  }
-  issues.push(...groupingProblems(expr, selected));
-  return issues;
-}
-
-const GROUPING = /\b(?:by|without)\s*\(([^)]*)\)/g;
-
-function groupingProblems(
-  expr: string,
-  selected: readonly string[]
-): readonly string[] {
-  if (selected.length === 0) return [];
-  const carried = new Set(
-    selected.flatMap((series) => {
-      const metric = metricOfSeries(series);
-      return metric === undefined ? [] : [...labelsOf(metric)];
-    })
-  );
-  return [...expr.matchAll(GROUPING)]
-    .flatMap(([, labels = '']) => labels.split(','))
-    .map((label) => label.trim())
-    .filter((label) => label !== '' && !carried.has(label))
-    .filter((label, i, all) => all.indexOf(label) === i)
-    .map((label) => `splits by ${label}, which no series it reads carries`);
-}
-
-function metricOfSeries(series: string): EmittedMetric | undefined {
-  return EMITTED_METRICS.find((m) => seriesNamesOf(m).includes(series));
-}
-
-type LabelClause = {
-  readonly label: string;
-  readonly op: string;
-  readonly value: string;
-};
-
-function labelProblems(series: string, body: string): readonly string[] {
-  const metric = metricOfSeries(series);
-  if (metric === undefined) return [];
-  const labels = labelsOf(metric);
-  return [...body.matchAll(MATCH)].flatMap(
-    ([, label = '', op = '', value = '']) =>
-      labelIssue(series, metric, labels, { label, op, value })
-  );
-}
-
-function labelIssue(
-  series: string,
-  metric: EmittedMetric,
-  labels: ReadonlySet<string>,
-  clause: LabelClause
-): readonly string[] {
-  if (!labels.has(clause.label)) {
-    return [`${series} has no label ${clause.label}`];
-  }
-  if (clause.label === 'le') return bucketIssues(series, clause.value);
-  return valueIssues(series, metric, clause);
-}
-
-function bucketIssues(series: string, value: string): readonly string[] {
-  const bounds = HISTOGRAM_BOUNDARIES.map(String);
-  return value
-    .split('|')
-    .filter((bound) => !bounds.includes(bound))
-    .map(
-      (bound) =>
-        `${series}{le} is never "${bound}" (it is one of ${bounds.join(', ')})`
-    );
-}
-
-function valueIssues(
-  series: string,
-  metric: EmittedMetric,
-  { label, op, value }: LabelClause
-): readonly string[] {
-  const dimension = Object.keys(metric.contract.dimensions).find(
-    (d) => labelOf(d) === label
-  );
-  const vocabulary =
-    dimension === undefined ? undefined : metric.contract.dimensions[dimension];
-  if (
-    vocabulary === undefined ||
-    metric.openDimensions.includes(dimension ?? '')
-  )
-    return [];
-  const values = op.includes('~') ? value.split('|') : [value];
-  return values
-    .filter((candidate) => !vocabulary.includes(candidate))
-    .map(
-      (v) =>
-        `${series}{${label}} is never "${v}" (it is one of ${vocabulary.join(', ')})`
-    );
+    return [
+      ...(keys.indexOf(rule.key) === keys.lastIndexOf(rule.key)
+        ? []
+        : [`${where} is declared twice`]),
+      ...ruleFieldIssues(rule, where),
+    ];
+  });
 }

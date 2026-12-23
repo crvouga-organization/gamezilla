@@ -1,16 +1,22 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  checkResultsRequest,
+  type SyntheticCheck,
+} from '@libs/observability-server-ts/synthetic-checks';
 import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
+import {
+  createArchiveMetricSource,
+  staticMetricSource,
+} from '@pkgs/observability-root-shared-ts/metric-archive';
+import { metricPointsOf } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
 import {
   confirmCheckResults,
   featureVerdicts,
   recordCheckResults,
 } from './health-check-results';
 
-const SECRETS = new Map([
-  ['OBSERVABILITY_COLLECTOR_URL', 'https://otlp.example/otlp/v1/traces'],
-  ['OBSERVABILITY_COLLECTOR_USER', '42'],
-  ['OBSERVABILITY_COLLECTOR_TOKEN', 'glc_write'],
-]);
+const RUN_AT = 1_790_000_000_000;
 
 const record = (
   specUri: string,
@@ -42,75 +48,49 @@ function readsEachFeatureVerdict(): void {
   ]);
 }
 
-async function recordsChecksWithWriteCredentials(): Promise<void> {
-  const calls: { url: string; init: RequestInit | undefined }[] = [];
+const SIGN_IN = [
+  { featureUri: 'specs/auth/sign-in.feature', statuses: ['pass' as const] },
+];
+
+async function recordsChecksInTheArchive(): Promise<void> {
+  const store = new ObjectStoreImplInMemory();
   const outcome = await recordCheckResults({
-    verdicts: [
-      { featureUri: 'specs/auth/sign-in.feature', statuses: ['pass'] },
-    ],
+    verdicts: SIGN_IN,
     environment: 'prd',
     version: 'abc',
-    secrets: SECRETS,
-    nowMs: 1_790_000_000_000,
-    fetch: async (url, init) => {
-      calls.push({ url: String(url), init });
-      return new Response('{}', { status: 200 });
-    },
+    store,
+    nowMs: RUN_AT,
   });
   expect(outcome).toEqual({
     recorded: true,
     checks: 1,
     names: ['auth.sign-in'],
   });
-  expect(calls[0]?.url).toBe('https://otlp.example/otlp/v1/metrics');
-  expect(new Headers(calls[0]?.init?.headers).get('authorization')).toBe(
-    `Basic ${btoa('42:glc_write')}`
-  );
-  expect(String(calls[0]?.init?.body)).toContain('"auth.sign-in"');
+  const keys = await store.listKeys('telemetry/prd/metrics/');
+  expect(keys).toHaveLength(1);
+  const stored = await store.get(keys[0] ?? '');
+  expect(await new Response(stored?.body).text()).toContain('"auth.sign-in"');
 }
 
 async function saysWhyItCouldNotRecord(): Promise<void> {
-  const verdicts = [
-    { featureUri: 'specs/auth/sign-in.feature', statuses: ['pass' as const] },
-  ];
-  const base = { verdicts, environment: 'prd', version: 'abc', nowMs: 0 };
+  const base = {
+    verdicts: SIGN_IN,
+    environment: 'prd',
+    version: 'abc',
+    nowMs: RUN_AT,
+  };
   expect(
     await recordCheckResults({
       ...base,
-      secrets: new Map(),
-      fetch: async () => new Response('{}'),
+      verdicts: [],
+      store: new ObjectStoreImplInMemory(),
     })
-  ).toEqual({
+  ).toEqual({ recorded: false, reason: 'the run selected no live feature' });
+  const refusing = new ObjectStoreImplInMemory();
+  refusing.armFault(new Error('ECONNRESET'));
+  expect(await recordCheckResults({ ...base, store: refusing })).toEqual({
     recorded: false,
-    reason:
-      "OBSERVABILITY_COLLECTOR_URL and OBSERVABILITY_COLLECTOR_TOKEN must be set in the environment's secrets",
-  });
-  const refused = await recordCheckResults({
-    ...base,
-    secrets: SECRETS,
-    fetch: async () => new Response('denied', { status: 401 }),
-  });
-  expect(refused).toEqual({
-    recorded: false,
-    reason: 'the metrics backend answered 401: denied',
-  });
-  const partial = await recordCheckResults({
-    ...base,
-    secrets: SECRETS,
-    fetch: async () =>
-      new Response('{"partialSuccess":{"rejectedDataPoints":"1"}}'),
-  });
-  expect(partial.recorded).toBe(false);
-  const unreachable = await recordCheckResults({
-    ...base,
-    secrets: SECRETS,
-    fetch: async () => {
-      throw new Error('ECONNRESET');
-    },
-  });
-  expect(unreachable).toEqual({
-    recorded: false,
-    reason: 'the metrics backend did not answer (ECONNRESET)',
+    reason: 'the telemetry archive did not store the results (ECONNRESET)',
   });
 }
 
@@ -121,8 +101,8 @@ describe('a health run', () => {
   );
 
   test(
-    'records its checks at the metrics endpoint with the write credentials',
-    recordsChecksWithWriteCredentials
+    'records its checks as one metrics document in the telemetry archive',
+    recordsChecksInTheArchive
   );
 
   test(
@@ -131,26 +111,15 @@ describe('a health run', () => {
   );
 });
 
-type PrometheusAnswers = readonly (readonly string[])[];
-
-function fakePrometheus(answers: PrometheusAnswers) {
-  const queries: string[] = [];
-  let call = 0;
-  return {
-    queries,
-    client: {
-      instant: async (query: string) => {
-        queries.push(query);
-        const found = answers[Math.min(call, answers.length - 1)] ?? [];
-        call += 1;
-        return found.map((check) => ({
-          labels: { app_synthetic_check: check },
-          value: 1,
-        }));
-      },
-      series: async () => [],
-    },
-  };
+function sentFor(checks: readonly SyntheticCheck[], version = 'abc') {
+  return metricPointsOf(
+    checkResultsRequest({
+      results: checks.map((check) => ({ check, passed: true })),
+      environment: 'prd',
+      atMs: RUN_AT,
+      version,
+    })
+  );
 }
 
 function confirmationBase() {
@@ -158,45 +127,53 @@ function confirmationBase() {
     checks: ['auth.sign-in', 'spaces.spaces'],
     environment: 'prd',
     version: 'abc',
-    sinceMs: 0,
-    now: () => 0,
-    wait: async (_ms: number) => undefined,
+    sinceMs: RUN_AT,
+    nowMs: RUN_AT + 60_000,
   };
 }
 
-async function waitsUntilEveryCheckIsQueryable(): Promise<void> {
-  const backend = fakePrometheus([
-    [],
-    ['auth.sign-in'],
-    ['auth.sign-in', 'spaces.spaces'],
-  ]);
+async function confirmsWhatTheArchiveHolds(): Promise<void> {
+  const store = new ObjectStoreImplInMemory();
+  for (const featureUri of [
+    'specs/auth/sign-in.feature',
+    'specs/spaces/spaces.feature',
+  ]) {
+    await recordCheckResults({
+      verdicts: [{ featureUri, statuses: ['pass'] }],
+      environment: 'prd',
+      version: 'abc',
+      store,
+      nowMs: RUN_AT,
+    });
+  }
   expect(
     await confirmCheckResults({
       ...confirmationBase(),
-      prometheus: backend.client,
+      source: createArchiveMetricSource({
+        store,
+        environment: 'prd',
+        now: () => RUN_AT + 60_000,
+        compact: false,
+      }),
     })
   ).toEqual({ confirmed: true });
-  expect(backend.queries).toHaveLength(3);
-  expect(backend.queries[0]).toContain(
-    'deployment_environment_name="prd",service_version="abc"'
-  );
 }
 
-async function looksBackToTheFirstResultSent(): Promise<void> {
-  const backend = fakePrometheus([['auth.sign-in', 'spaces.spaces']]);
-  await confirmCheckResults({
+async function countsOnlyThisRunsVersion(): Promise<void> {
+  const outcome = await confirmCheckResults({
     ...confirmationBase(),
-    now: () => 45 * 60_000,
-    prometheus: backend.client,
+    source: staticMetricSource([
+      ...sentFor(['auth.sign-in']),
+      ...sentFor(['spaces.spaces'], 'older'),
+    ]),
   });
-  expect(backend.queries[0]).toContain('[46m]');
+  expect(outcome.confirmed).toBe(false);
 }
 
 async function acknowledgedWriteThatNeverLandsIsAFailure(): Promise<void> {
-  const backend = fakePrometheus([['auth.sign-in']]);
   const outcome = await confirmCheckResults({
     ...confirmationBase(),
-    prometheus: backend.client,
+    source: staticMetricSource(sentFor(['auth.sign-in'])),
   });
   expect(outcome.confirmed).toBe(false);
   if (!outcome.confirmed) {
@@ -205,28 +182,30 @@ async function acknowledgedWriteThatNeverLandsIsAFailure(): Promise<void> {
   }
 }
 
-async function unreadableBackendIsAFailure(): Promise<void> {
+async function unreadableArchiveIsAFailure(): Promise<void> {
   const outcome = await confirmCheckResults({
     ...confirmationBase(),
-    prometheus: {
-      instant: async () => {
+    source: {
+      points: async () => {
         throw new Error('503');
       },
-      series: async () => [],
     },
   });
-  expect(outcome).toMatchObject({ confirmed: false });
+  expect(outcome).toEqual({
+    confirmed: false,
+    reason: 'the telemetry archive could not be read: 503',
+  });
 }
 
 describe('reading a run’s results back', () => {
   test(
-    'waits until every recorded check is queryable for this run',
-    waitsUntilEveryCheckIsQueryable
+    'confirms every recorded check from the archive',
+    confirmsWhatTheArchiveHolds
   );
 
   test(
-    'looks back as far as the first result this run sent',
-    looksBackToTheFirstResultSent
+    'counts only results this run’s version sent',
+    countsOnlyThisRunsVersion
   );
 
   // regression: health-results-acknowledged-then-dropped
@@ -236,7 +215,7 @@ describe('reading a run’s results back', () => {
   );
 
   test(
-    'a backend that cannot be read is a failure, never a pass',
-    unreadableBackendIsAFailure
+    'an archive that cannot be read is a failure, never a pass',
+    unreadableArchiveIsAFailure
   );
 });

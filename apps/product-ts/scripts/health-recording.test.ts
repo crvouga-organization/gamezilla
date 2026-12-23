@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createSettableClock } from '@pkgs/clock-shared-ts/settable-clock';
 import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { checkRecorder } from './health-recording';
 
 const LANES = [
@@ -22,7 +23,7 @@ describe('the results a health run records', () => {
     const clock = createSettableClock({ now: () => 0 });
     clock.freeze();
     clock.set(1_790_000_000_000);
-    const bodies: string[] = [];
+    const store = new ObjectStoreImplInMemory();
     const recorder = checkRecorder({
       cli: {
         specPaths: [],
@@ -34,18 +35,11 @@ describe('the results a health run records', () => {
         bunArgs: [],
       },
       environment: 'prd',
-      secrets: new Map([
-        ['OBSERVABILITY_COLLECTOR_URL', 'https://otlp.example/otlp/v1/traces'],
-        ['OBSERVABILITY_COLLECTOR_USER', '42'],
-        ['OBSERVABILITY_COLLECTOR_TOKEN', 'glc_write'],
-      ]),
+      secrets: new Map(),
       sources: {
         now: clock.now,
         evidence: () => LANES.map(passed),
-        fetch: async (_url, init) => {
-          bodies.push(String(init?.body));
-          return new Response('{}', { status: 200 });
-        },
+        archive: () => store,
       },
     });
 
@@ -54,6 +48,11 @@ describe('the results a health run records', () => {
       await recorder.record([lane]);
     }
 
+    const bodies = await Promise.all(
+      (await store.listKeys('telemetry/prd/metrics/')).map(async (key) =>
+        new Response((await store.get(key))?.body).text()
+      )
+    );
     const times = bodies.map(
       (body) => /"timeUnixNano":"?(\d+)/.exec(body)?.[1]
     );

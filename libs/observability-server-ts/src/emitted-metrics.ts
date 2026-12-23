@@ -1,8 +1,10 @@
 import { ROUTE_GROUPS } from '@libs/observability-shared-ts/route-groups';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
   BUG_REPORT_SEND_DURATION_METRIC,
   BUG_REPORT_SENDS_METRIC,
 } from '@pkgs/feedback-server-ts/send-metrics';
+import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import {
   BILLING_CALLBACKS_METRIC,
   PROVIDER_UNAVAILABLE_METRIC,
@@ -19,6 +21,11 @@ import {
 import { httpMetricContracts } from '@pkgs/observability-root-shared-ts/http-metrics';
 import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { SYNC_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/metric-contract';
+import type {
+  MetricMatcher,
+  MetricSelector,
+} from '@pkgs/observability-root-shared-ts/metric-selector';
+import { is } from '@pkgs/observability-root-shared-ts/metric-selector';
 import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,
@@ -30,34 +37,17 @@ import {
   pipelineHeartbeatContract,
   SCHEMA_VIOLATIONS_METRIC,
 } from '@pkgs/observability-root-shared-ts/pipeline-metrics';
-import type { PrometheusSeries } from '@pkgs/observability-root-shared-ts/prometheus-names';
-import {
-  escapePrometheusName,
-  prometheusSeries,
-} from '@pkgs/observability-root-shared-ts/prometheus-names';
 import { CI_WORKFLOW_METRIC } from './ci-workflow-results';
-import { SYNTHETIC_CHECK_METRIC } from './synthetic-checks';
 import {
   PROBE_CERT_EXPIRY_METRIC,
   PROBE_DURATION_METRIC,
   PROBE_SUCCESS_METRIC,
-} from './synthetic-monitoring';
-
-type EnvironmentPlacement =
-  | { readonly kind: 'label'; readonly label: string }
-  | { readonly kind: 'job-suffix' };
-
-const ON_THE_POINT: EnvironmentPlacement = {
-  kind: 'label',
-  label: 'deployment_environment_name',
-};
-const IN_THE_JOB: EnvironmentPlacement = { kind: 'job-suffix' };
+} from './probe-metrics';
+import { SYNTHETIC_CHECK_METRIC } from './synthetic-checks';
 
 export type EmittedMetric = {
   readonly contract: MetricContract;
-  readonly series: PrometheusSeries;
   readonly openDimensions: readonly string[];
-  readonly environment: EnvironmentPlacement;
 };
 
 const http = httpMetricContracts(ROUTE_GROUPS);
@@ -65,15 +55,9 @@ const heartbeat = pipelineHeartbeatContract('');
 
 function emitted(
   contract: MetricContract,
-  openDimensions: readonly string[] = [],
-  environment: EnvironmentPlacement = ON_THE_POINT
+  openDimensions: readonly string[] = []
 ): EmittedMetric {
-  return {
-    contract,
-    series: prometheusSeries(contract),
-    openDimensions,
-    environment,
-  };
+  return { contract, openDimensions };
 }
 
 export const EMITTED_METRICS: readonly EmittedMetric[] = [
@@ -100,9 +84,9 @@ export const EMITTED_METRICS: readonly EmittedMetric[] = [
   emitted(BUG_REPORT_SEND_DURATION_METRIC),
   emitted(SYNTHETIC_CHECK_METRIC),
   emitted(CI_WORKFLOW_METRIC),
-  emitted(PROBE_SUCCESS_METRIC, ['job'], IN_THE_JOB),
-  emitted(PROBE_DURATION_METRIC, ['job'], IN_THE_JOB),
-  emitted(PROBE_CERT_EXPIRY_METRIC, ['job'], IN_THE_JOB),
+  emitted(PROBE_SUCCESS_METRIC),
+  emitted(PROBE_DURATION_METRIC),
+  emitted(PROBE_CERT_EXPIRY_METRIC),
 ];
 
 export function emittedMetric(name: string): EmittedMetric {
@@ -115,27 +99,52 @@ export function emittedMetric(name: string): EmittedMetric {
   return found;
 }
 
-export function emittedSeriesNames(): ReadonlySet<string> {
-  return new Set(EMITTED_METRICS.flatMap((m) => seriesNamesOf(m)));
+export function matcherIssues(
+  metric: EmittedMetric,
+  matcher: MetricMatcher
+): readonly string[] {
+  const { contract } = metric;
+  const vocabulary = contract.dimensions[matcher.key];
+  if (vocabulary === undefined) {
+    return [
+      `${contract.name} has no dimension ${matcher.key} (it has ${Object.keys(contract.dimensions).join(', ') || 'none'})`,
+    ];
+  }
+  if (matcher.values.length === 0) {
+    return [`the ${matcher.key} matcher selects nothing`];
+  }
+  if (metric.openDimensions.includes(matcher.key)) return [];
+  return matcher.values
+    .filter((value) => !vocabulary.includes(value))
+    .map(
+      (value) =>
+        `${matcher.key} is never "${value}" (it is one of ${vocabulary.join(', ')})`
+    );
 }
 
-export function seriesNamesOf(metric: EmittedMetric): readonly string[] {
-  const { series } = metric;
-  if (series.kind === 'counter') return [series.total];
-  if (series.kind === 'gauge') return [series.value];
-  return [series.bucket, series.sum, series.count];
-}
-
-export function labelOf(dimension: string): string {
-  return escapePrometheusName(dimension);
-}
-
-const IDENTITY_LABELS: readonly string[] = ['le', 'job', 'instance'];
-
-export function labelsOf(metric: EmittedMetric): ReadonlySet<string> {
-  return new Set([
-    ...Object.keys(metric.contract.dimensions).map(labelOf),
-    ...(metric.environment.kind === 'label' ? [metric.environment.label] : []),
-    ...IDENTITY_LABELS,
-  ]);
+export function environmentSelector(input: {
+  readonly metric: string;
+  readonly environment: string;
+  readonly where: readonly MetricMatcher[];
+}): MetricSelector {
+  assert.ok(
+    input.environment.trim() !== '',
+    `observability: a question about ${input.metric} needs an environment`
+  );
+  const metric = emittedMetric(input.metric);
+  const issues = input.where.flatMap((matcher) =>
+    matcherIssues(metric, matcher)
+  );
+  if (issues.length > 0) {
+    throw new Error(
+      `observability: a question about ${input.metric} cannot match anything: ${issues.join('; ')}`
+    );
+  }
+  return {
+    name: input.metric,
+    where: [
+      is(ATTR.DEPLOYMENT_ENVIRONMENT_NAME, input.environment),
+      ...input.where,
+    ],
+  };
 }

@@ -4,33 +4,32 @@ import {
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
 } from '@pkgs/observability-root-shared-ts/billing-metrics';
+import { is, not } from '@pkgs/observability-root-shared-ts/metric-selector';
 import {
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,
 } from '@pkgs/observability-root-shared-ts/outbox-metrics';
 import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
-import { ENVIRONMENT_PLACEHOLDER, logsPath, tracesPath } from './alert-links';
-import type { AlertRule } from './alert-rule';
+import type { AlertRule, Firing, RuleQuestion } from './alert-rule';
 import { ruleKey } from './alert-rule';
-import { emittedMetric, labelOf } from './emitted-metrics';
+import {
+  PROBE_DIMENSION,
+  PROBE_DURATION_METRIC,
+  PROBE_SUCCESS_METRIC,
+} from './probe-metrics';
+import { slicesSeen } from './rule-questions';
 import {
   metricBackedSlos,
   metricIndicatorOf,
   REPOSITORY_URL,
-  routeOf,
 } from './slo-alerts';
 import type { Matcher, MetricIndicator } from './slo-indicators';
 import { metricIndicators } from './slo-indicators';
-import { scopeClauses } from './slo-promql';
 import {
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
 } from './synthetic-checks';
-import {
-  PROBE_DURATION_METRIC,
-  PROBE_SUCCESS_METRIC,
-} from './synthetic-monitoring';
 
 const SEEN_WITHIN = '3d';
 
@@ -51,8 +50,8 @@ export type EvidenceSource = {
   readonly investigate: string;
 };
 
-const job = (values: readonly string[]): readonly Matcher[] => [
-  { dimension: 'job', op: 'is', values },
+const probes = (...values: string[]): readonly Matcher[] => [
+  is(PROBE_DIMENSION, ...values),
 ];
 
 export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
@@ -61,13 +60,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     what: "The Health workflow's checks of every live feature",
     metric: SYNTHETIC_CHECK_METRIC.name,
     alsoWrites: [],
-    scope: [
-      {
-        dimension: SYNTHETIC_CHECK_DIMENSION,
-        op: 'is-not',
-        values: [RESTORE_DRILL_CHECK],
-      },
-    ],
+    scope: [not(SYNTHETIC_CHECK_DIMENSION, RESTORE_DRILL_CHECK)],
     sliceBy: SYNTHETIC_CHECK_DIMENSION,
     push: '26h',
     page: '50h',
@@ -81,13 +74,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     what: "The Infra workflow's twice-weekly drill that brings the latest copy of the data back",
     metric: SYNTHETIC_CHECK_METRIC.name,
     alsoWrites: [],
-    scope: [
-      {
-        dimension: SYNTHETIC_CHECK_DIMENSION,
-        op: 'is',
-        values: [RESTORE_DRILL_CHECK],
-      },
-    ],
+    scope: [is(SYNTHETIC_CHECK_DIMENSION, RESTORE_DRILL_CHECK)],
     sliceBy: null,
     seenWithin: '14d',
     push: '5d',
@@ -99,30 +86,30 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
   },
   {
     key: 'opening-probes',
-    what: "Synthetic Monitoring's minute checks of the app shell and API",
+    what: "The outside probes' quarter-hourly checks of the app shell and API",
     metric: PROBE_SUCCESS_METRIC.name,
     alsoWrites: [PROBE_DURATION_METRIC.name],
-    scope: job(['app-shell', 'api-ready']),
-    sliceBy: 'job',
-    push: '10m',
-    page: '20m',
+    scope: probes('app-shell', 'api-ready'),
+    sliceBy: PROBE_DIMENSION,
+    push: '1h',
+    page: '2h',
     owner: 'runtime',
     firstLook:
-      'the checks in Grafana Synthetic Monitoring (removed, disabled, or the probe location down) and the latest foundation apply',
-    investigate: 'bun obs last --window 1h --source prod',
+      "the Monitors workflow's outside-probes step on main (`gh run list --workflow monitors.yml --branch main`): a disabled schedule, missing S3_* settings, or a run that never reached the step",
+    investigate: 'bun obs last --window 2h --source prod',
   },
   {
     key: 'broker-probe',
-    what: "Synthetic Monitoring's ten-minute check of the live-updates broker",
+    what: "The outside probes' quarter-hourly check of the live-updates broker",
     metric: PROBE_SUCCESS_METRIC.name,
     alsoWrites: [],
-    scope: job(['broker']),
+    scope: probes('broker'),
     sliceBy: null,
-    push: '40m',
-    page: '90m',
+    push: '1h',
+    page: '2h',
     owner: 'runtime',
     firstLook:
-      'the broker check in Grafana Synthetic Monitoring and the latest foundation apply',
+      "the Monitors workflow's outside-probes step on main (`gh run list --workflow monitors.yml --branch main`) and whether the broker check is still among the probes",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {
@@ -136,7 +123,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '20m',
     owner: 'runtime',
     firstLook:
-      "the Worker's cron trigger and its recent invocations in Cloudflare, then whether telemetry export works at all (OBSERVABILITY_ENABLED, the collector token)",
+      "the Worker's cron trigger and its recent invocations in Cloudflare, then whether telemetry export works at all (OBSERVABILITY_ENABLED, the telemetry archive's S3_* settings)",
     investigate: `bun obs platform --service ${technicalName(['production'])} --window 1h`,
   },
   {
@@ -158,33 +145,32 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
   },
 ];
 
-function selectorOf(source: EvidenceSource): string {
-  const metric = emittedMetric(source.metric);
-  const name =
-    metric.series.kind === 'counter'
-      ? metric.series.total
-      : metric.series.kind === 'gauge'
-        ? metric.series.value
-        : metric.series.count;
-  const clauses = scopeClauses({
-    metric,
-    scope: source.scope,
-    environment: ENVIRONMENT_PLACEHOLDER,
-  });
-  return `${name}{${clauses.join(',')}}`;
-}
-
-export function quietExpression(
+export function quietSlices(
   source: EvidenceSource,
   window: string
-): string {
-  const picked = selectorOf(source);
-  const nothing = `absent_over_time(${picked}[${window}])`;
-  if (source.sliceBy === null) return nothing;
-  const by = labelOf(source.sliceBy);
-  const seen = (range: string) =>
-    `count by (${by})(count_over_time(${picked}[${range}]))`;
-  return `((${seen(source.seenWithin ?? SEEN_WITHIN)} unless ${seen(window)}) or ${nothing})`;
+): (question: RuleQuestion) => Promise<readonly Firing[]> {
+  const ask = (question: RuleQuestion, over: string) =>
+    slicesSeen(question, {
+      metric: source.metric,
+      where: source.scope,
+      window: over,
+      by: source.sliceBy,
+    });
+  return async (question) => {
+    const recent = await ask(question, window);
+    const nothing: readonly Firing[] =
+      recent.size === 0 ? [{ labels: {}, value: 0 }] : [];
+    const by = source.sliceBy;
+    if (by === null) return nothing;
+    const earlier = await ask(question, source.seenWithin ?? SEEN_WITHIN);
+    return [
+      ...[...earlier]
+        .filter((slice) => slice !== '' && !recent.has(slice))
+        .sort()
+        .map((slice) => ({ labels: { [by]: slice }, value: 0 })),
+      ...nothing,
+    ];
+  };
 }
 
 function sourceCovers(
@@ -195,7 +181,7 @@ function sourceCovers(
     return false;
   return source.scope.every((limit) => {
     const wanted = indicator.scope.find(
-      (m) => m.dimension === limit.dimension && m.op === 'is'
+      (m) => m.key === limit.key && m.op === 'is'
     );
     if (wanted === undefined) return false;
     return limit.op === 'is'
@@ -233,31 +219,24 @@ export function evidenceFreshnessRules(
       .map((slo) => slo.name);
     return (
       [
-        [source.push, 'warning'],
-        [source.page, 'critical'],
+        [source.push, false],
+        [source.page, true],
       ] as const
-    ).map(([window, severity]) => ({
-      key: ruleKey(`evidence-quiet:${source.key}:${severity}`),
+    ).map(([window, critical]) => ({
+      key: ruleKey(
+        `evidence-quiet:${source.key}:${critical ? 'critical' : 'warning'}`
+      ),
       name: `Evidence quiet for ${window}: ${source.what}`,
-      expr: quietExpression(source, window),
-      for: '2m',
-      severity,
+      window,
+      severity: critical ? 'page' : 'ticket',
       owner: source.owner,
-      slo: '',
-      tier: '0',
-      route: routeOf(severity, 0),
-      capability: 'evidence',
-      covers: covers.join(','),
-      slice_label: source.sliceBy === null ? '' : labelOf(source.sliceBy),
+      covers,
       summary: `${source.what}: nothing reported in production for ${window}, so ${covers.length === 0 ? 'the objectives they feed are' : `${covers.join(', ')} are`} no longer judged: the app may be failing with no alert. Check ${source.firstLook}.`,
-      runbook_url: RUNBOOK,
-      investigate_command: source.investigate,
-      logs_path: logsPath('1h'),
-      traces_path: tracesPath('1h'),
-      budget_spent: '',
-      burn_threshold: 0,
-      budget_expr: '',
-      production_only: true,
+      runbook: RUNBOOK,
+      investigate: source.investigate,
+      productionOnly: true,
+      metrics: [source.metric],
+      firing: quietSlices(source, window),
     }));
   });
 }

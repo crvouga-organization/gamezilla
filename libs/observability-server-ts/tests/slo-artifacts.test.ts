@@ -1,15 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { ENVIRONMENT_PLACEHOLDER } from '@libs/observability-server-ts/alert-links';
 import type { AlertRule } from '@libs/observability-server-ts/alert-rule';
-import { ruleKey } from '@libs/observability-server-ts/alert-rule';
+import { alertRules } from '@libs/observability-server-ts/alert-rules';
 import {
   budgetSpentRules,
   failureCountRules,
 } from '@libs/observability-server-ts/companion-alerts';
-import {
-  generateAlertRules,
-  renderAlertRules,
-} from '@libs/observability-server-ts/slo-alert-rules';
 import {
   ALERTS_SOURCE_PREFIX,
   metricBackedSlos,
@@ -26,57 +21,38 @@ import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';
 import { requiredValue } from './required-value';
 import { objectiveFiles, readRepoFile } from './specs';
 
-const MODULE = 'libs/infra-shared-ts/tofu/modules/observability-views';
-const RULES_FILE = `${MODULE}/alert-rules.generated.json`;
 const POLICIES_FILE =
   'libs/observability-server-ts/slo-alert-policies.openslo.yaml';
 const FIX = 'bun run libs/observability-server-ts/scripts/slo-generate.ts';
 
 const ALL_DOCS = objectiveFiles().map((file) => file.doc);
-const docs = () => ALL_DOCS;
 const ALL_SLOS = metricBackedSlos(ALL_DOCS);
-const slos = () => ALL_SLOS;
-const ALL_RULES = generateAlertRules(ALL_DOCS).groups.flatMap((g) => g.rules);
-const rules = () => ALL_RULES;
-const objectiveRules = () => rules().filter((r) => r.slo !== '');
-const ruleNamed = (predicate: (rule: AlertRule) => boolean) =>
-  requiredValue(objectiveRules().find(predicate), 'a matching objective rule');
-const good: AlertRule = requiredValue(objectiveRules()[0], 'an objective rule');
+const ALL_RULES = alertRules(ALL_DOCS);
+const isEvidenceWatch = (rule: AlertRule) =>
+  rule.name.startsWith('Evidence quiet for ');
+const good: AlertRule = requiredValue(ALL_RULES[0], 'an alert rule');
 
 // regression: grafana-alert-rules-hand-written
-describe('the generated artifacts', () => {
+describe('the generated alert policies', () => {
   test(`match the objective files and catalog; fix drift with: ${FIX}`, () => {
-    expect(readRepoFile(RULES_FILE)).toBe(
-      renderAlertRules(generateAlertRules(docs()))
-    );
     expect(readRepoFile(POLICIES_FILE)).toBe(
-      renderAlertDocuments(sloAlertBundle(docs()))
+      renderAlertDocuments(sloAlertBundle(ALL_DOCS))
     );
   });
 
-  test('are the same bytes however often they are generated', () => {
-    expect(renderAlertRules(generateAlertRules(docs()))).toBe(
-      renderAlertRules(generateAlertRules(docs()))
-    );
-  });
-
-  test('state their policies as OpenSLO that reads back strictly', () => {
+  test('state their policies as OpenSLO that reads back strictly, notifying only the GitHub job', () => {
     const parsed = parseOpenSlo(readRepoFile(POLICIES_FILE));
     if (!parsed.ok) throw new Error(parsed.issues.join('\n'));
     const names = parsed.doc.alertPolicies.map((p) => p.name);
     expect(names).toHaveLength(
-      slos().reduce((sum, slo) => sum + tiersFor(slo).length, 0)
+      ALL_SLOS.reduce((sum, slo) => sum + tiersFor(slo).length, 0)
     );
     expect(new Set(names).size).toBe(names.length);
+    expect(parsed.doc.alertNotificationTargets.map((t) => t.target)).toEqual([
+      'github-actions',
+    ]);
     for (const policy of parsed.doc.alertPolicies) {
-      const [jobTarget, routeTarget] = policy.notificationTargets;
-      expect(jobTarget).toBe('health-job-failure');
-      expect(policy.notificationTargets).toHaveLength(2);
-      expect([
-        'grafana-irm-page',
-        'grafana-irm-push',
-        'grafana-daily-digest',
-      ]).toContain(routeTarget ?? '');
+      expect(policy.notificationTargets).toEqual(['health-job-failure']);
       expect(policy.conditions).toHaveLength(2);
       expect(policy.labels['tier']).toHaveLength(1);
     }
@@ -85,137 +61,71 @@ describe('the generated artifacts', () => {
 
 describe('every objective', () => {
   // regression: zero-budget-opening-objectives
-  test('with no error budget alerts directly on a violation: a page, or a push for tier 2', () => {
-    for (const slo of slos().filter(
+  test('with no error budget alerts directly on a violation: a page, or a ticket for tier 2', () => {
+    for (const slo of ALL_SLOS.filter(
       (slo) => alertedObjective(slo).target === 1
     )) {
-      expect(rules()).toContainEqual(
-        expect.objectContaining({
-          covers: slo.name,
-          name: `${slo.displayName ?? slo.name}: integrity violation`,
-          route: tierOf(slo) <= 1 ? 'page' : 'push',
-          for: '0s',
-        })
+      const rule = ALL_RULES.find(
+        (r) =>
+          r.covers.includes(slo.name) &&
+          r.name === `${slo.displayName ?? slo.name}: integrity violation`
       );
+      expect(rule?.severity).toBe(tierOf(slo) <= 1 ? 'page' : 'ticket');
+      expect(rule?.window).toBe('5m');
     }
   });
 
-  test('is judged within the fourteen days the metrics backend keeps', () => {
-    for (const slo of slos())
+  test('is judged over a window of a week or two', () => {
+    for (const slo of ALL_SLOS)
       expect(['7d', '14d']).toContain(slo.timeWindow.duration);
   });
 });
 
 describe('every alert rule', () => {
-  test('carries an owner, severity, route, runbook, investigation command and environment', () => {
-    expect(ruleIssues(rules())).toEqual([]);
-    for (const rule of rules()) {
-      expect(['critical', 'warning']).toContain(rule.severity);
-      expect(['page', 'push', 'digest']).toContain(rule.route);
-      expect(rule.logs_path).toStartWith('/explore?');
-      expect(rule.traces_path).toStartWith('/explore?');
-      expect(rule.logs_path).toContain(ENVIRONMENT_PLACEHOLDER);
-      if (rule.slo !== '') expect(rule.runbook_url).toBe(runbookFor(rule.slo));
-      else if (rule.covers === '')
-        expect(rule.runbook_url).toStartWith(ALERTS_SOURCE_PREFIX);
+  test('carries an owner, severity, runbook, investigation command and the metrics it reads', () => {
+    expect(ruleIssues(ALL_RULES)).toEqual([]);
+    for (const rule of ALL_RULES) {
+      expect(['page', 'ticket']).toContain(rule.severity);
+      const [only, ...rest] = rule.covers;
+      if (only !== undefined && rest.length === 0 && !isEvidenceWatch(rule))
+        expect(rule.runbook).toBe(runbookFor(only));
+      else expect(rule.runbook).toStartWith(ALERTS_SOURCE_PREFIX);
     }
   });
 
-  test('pages only for a tier 0 or 1 objective, the pipeline that measures them, or the CI that releases them', () => {
-    for (const rule of rules()) {
-      if (rule.route !== 'page') continue;
-      expect(rule.severity).toBe('critical');
-      if (rule.capability !== 'pipeline' && rule.capability !== 'ci')
-        expect(['0', '1']).toContain(rule.tier);
-    }
-    for (const rule of rules().filter((rule) => rule.severity === 'warning')) {
-      expect(rule.route).toBe('push');
-    }
-  });
-});
-
-describe('every alert rule: its figures', () => {
-  test('names its objective, burn threshold, budget and the budget left', () => {
-    const expected = slos().reduce((sum, slo) => sum + tiersFor(slo).length, 0);
-    expect(objectiveRules()).toHaveLength(expected);
-    for (const rule of objectiveRules()) {
-      expect(rule.burn_threshold).toBeGreaterThan(0);
-      expect(rule.budget_spent).toMatch(/^\d+(\.\d)?%$/);
-      expect(rule.budget_expr).toStartWith('(1 - ');
+  test('pages only for a tier 0 or 1 objective, the evidence that judges them, the pipeline that measures them, or the CI that releases them', () => {
+    const tiers = new Map(ALL_SLOS.map((slo) => [slo.name, tierOf(slo)]));
+    for (const rule of ALL_RULES.filter(
+      (r) => r.severity === 'page' && !isEvidenceWatch(r)
+    )) {
+      for (const slo of rule.covers)
+        expect(tiers.get(slo) ?? 0).toBeLessThanOrEqual(1);
     }
   });
 
-  test('has an identity that fits a Grafana uid beside any environment name', () => {
-    const keys = rules().map((r) => r.key);
+  test('has a stable identity of its own', () => {
+    const keys = ALL_RULES.map((r) => r.key);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const key of keys) {
-      expect(`${key}-production`.length).toBeLessThanOrEqual(40);
-      expect(key).toMatch(/^[a-z0-9-]+$/);
-    }
-    expect(ruleKey('the-app-serves-people-fast-burn')).toBe(
-      ruleKey('the-app-serves-people-fast-burn')
-    );
-  });
-
-  test('is judged on its own schedule: pages every minute, the slow tiers every five', () => {
-    const { groups } = generateAlertRules(docs());
-    expect(groups.map((g) => [g.key, g.interval_seconds])).toEqual([
-      ['fast', 60],
-      ['slow', 300],
-    ]);
-    expect(
-      groups[0]?.rules
-        .filter((r) => r.slo !== '')
-        .every((r) => r.name.includes('fast-burn'))
-    ).toBe(true);
-    expect(groups[1]?.rules.every((r) => !r.name.includes('fast-burn'))).toBe(
-      true
-    );
-  });
-
-  test('matches its objective by label, so one objective name beginning another takes nothing of it', () => {
-    for (const rule of objectiveRules()) {
-      expect(
-        rule.name.startsWith(
-          slos().find((s) => s.name === rule.slo)?.displayName ?? '\u0000'
-        )
-      ).toBe(true);
-    }
-  });
-});
-
-describe('every objective rule', () => {
-  test('is judged slice by slice when its indicator has slices', () => {
-    for (const rule of objectiveRules()) {
-      const indicator = metricIndicatorOf(
-        requiredValue(
-          slos().find((s) => s.name === rule.slo),
-          `the objective ${rule.slo}`
-        )
-      );
-      const expected =
-        indicator.sliceBy === null
-          ? ''
-          : indicator.sliceBy.replaceAll('.', '_');
-      expect(rule.slice_label).toBe(expected);
-      if (expected !== '') expect(rule.expr).toContain(`sum by (${expected})`);
-    }
+    for (const key of keys) expect(key).toMatch(/^[a-z0-9-]+$/);
   });
 });
 
 describe('the failure-count rules', () => {
-  const rules = () => failureCountRules(docs());
-
-  test('push and page on bad events for every objective that counts them', () => {
-    const counted = slos().filter(
+  test('ticket and page on bad events for every objective that counts them', () => {
+    const counted = ALL_SLOS.filter(
       (slo) => metricIndicatorOf(slo).failureCounts !== undefined
     );
-    expect(rules()).toHaveLength(counted.length * 2);
+    const rules = failureCountRules(ALL_DOCS);
+    expect(rules).toHaveLength(counted.length * 2);
     expect(counted.map((s) => s.name)).toContain('the-app-serves-people');
-    for (const rule of rules()) {
-      expect(['push', 'page']).toContain(rule.route);
-      expect(rule.expr).not.toContain('and on()');
-      expect(rule.for).toBe('0s');
+    for (const rule of rules) {
+      const counts = metricIndicatorOf(
+        requiredValue(
+          ALL_SLOS.find((s) => rule.covers.includes(s.name)),
+          'its objective'
+        )
+      ).failureCounts;
+      expect(rule.window).toBe(counts?.window ?? '');
     }
   });
 });
@@ -223,21 +133,20 @@ describe('the failure-count rules', () => {
 describe('the budget-spent rules', () => {
   // regression: low-traffic-objectives-never-alert-on-drift
   test("judge every budgeted objective of people's events over its whole window, at any volume", () => {
-    const budgeted = slos().filter(
+    const budgeted = ALL_SLOS.filter(
       (slo) =>
         metricIndicatorOf(slo).evidence === 'people' &&
         alertedObjective(slo).target < 1
     );
-    const rules = budgetSpentRules(docs());
-    expect(rules.map((r) => r.covers).sort()).toEqual(
+    const rules = budgetSpentRules(ALL_DOCS);
+    expect(rules.flatMap((r) => r.covers).sort()).toEqual(
       budgeted.map((s) => s.name).sort()
     );
-    expect(rules.map((r) => r.covers)).toContain('the-app-starts-quickly');
-    expect(rules.map((r) => r.covers)).not.toContain('no-change-is-lost');
+    expect(rules.flatMap((r) => r.covers)).toContain('the-app-starts-quickly');
+    expect(rules.flatMap((r) => r.covers)).not.toContain('no-change-is-lost');
     for (const rule of rules) {
-      expect(rule.expr).toContain('[7d]');
-      expect(rule.expr).toEndWith('< 0)');
-      expect(rule.route).toBe('push');
+      expect(rule.window).toBe('7d');
+      expect(rule.severity).toBe('ticket');
     }
   });
 });
@@ -245,73 +154,28 @@ describe('the budget-spent rules', () => {
 describe('a rule that would mislead', () => {
   test('without an owner, runbook or command', () => {
     const issues = ruleIssues([
-      { ...good, owner: '', runbook_url: ' ', investigate_command: '' },
+      { ...good, owner: '', runbook: ' ', investigate: '' },
     ]);
     expect(issues.some((i) => i.includes('has no owner'))).toBe(true);
-    expect(issues.some((i) => i.includes('has no runbook_url'))).toBe(true);
-    expect(issues.some((i) => i.includes('has no investigate_command'))).toBe(
-      true
-    );
+    expect(issues.some((i) => i.includes('has no runbook'))).toBe(true);
+    expect(issues.some((i) => i.includes('has no investigate'))).toBe(true);
   });
 
   test('with a command that is not bun obs', () => {
-    expect(
-      ruleIssues([{ ...good, investigate_command: 'open grafana' }])[0]
-    ).toContain('must be a bun obs command');
-  });
-
-  test('that does not select its environment', () => {
-    const without = good.expr.replaceAll(ENVIRONMENT_PLACEHOLDER, 'prd');
-    expect(ruleIssues([{ ...good, expr: without }])[0]).toContain(
-      'does not select its environment'
+    expect(ruleIssues([{ ...good, investigate: 'open grafana' }])[0]).toContain(
+      'must be a bun obs command'
     );
   });
-});
 
-describe('a rule that would mislead: what it reads', () => {
-  test('that reads a metric nobody emits', () => {
-    const served = ruleNamed((r) =>
-      r.expr.includes('http_server_requests_total')
-    );
-    const renamed = served.expr.replaceAll(
-      'http_server_requests_total',
-      'http_server_hits_total'
-    );
+  test('that reads a metric nobody emits, or none', () => {
     expect(
-      ruleIssues([{ ...served, expr: renamed }]).some((i) =>
-        i.includes(
-          'selects http_server_hits_total, which no emitted metric produces'
-        )
+      ruleIssues([{ ...good, metrics: ['http.server.hits'] }]).some((i) =>
+        i.includes('reads http.server.hits, which no emitted metric produces')
       )
     ).toBe(true);
-  });
-
-  test('that selects a label or value the series never has', () => {
-    const quick = ruleNamed((r) => r.expr.includes('le="0.5"'));
-    const typo = quick.expr.replace(
-      'app_http_route_group="sync"',
-      'app_http_route="sync"'
+    expect(ruleIssues([{ ...good, metrics: [] }])[0]).toContain(
+      'reads no metric'
     );
-    expect(
-      ruleIssues([{ ...quick, expr: typo }]).some((i) =>
-        i.includes('has no label app_http_route')
-      )
-    ).toBe(true);
-    const split = quick.expr.replaceAll(
-      'by (app_http_route_group)',
-      'by (app_http_route)'
-    );
-    expect(
-      ruleIssues([{ ...quick, expr: split }]).some((i) =>
-        i.includes('splits by app_http_route, which no series it reads carries')
-      )
-    ).toBe(true);
-    const bound = quick.expr.replace('le="0.5"', 'le="0.6"');
-    expect(
-      ruleIssues([{ ...quick, expr: bound }]).some((i) =>
-        i.includes('{le} is never "0.6"')
-      )
-    ).toBe(true);
   });
 
   test('declared twice', () => {
@@ -321,54 +185,22 @@ describe('a rule that would mislead: what it reads', () => {
   });
 });
 
-describe('the OpenTofu module', () => {
-  const tf = readRepoFile(`${MODULE}/alerts.tf`);
-
-  test('reads the generated rules and no hand-written expression', () => {
-    expect(tf).toContain(
-      'jsondecode(file("${path.module}/alert-rules.generated.json"))'
-    );
-    expect(tf).toContain(
-      'replace(rule.value.expr, "__ENVIRONMENT__", var.environment)'
-    );
-    expect(tf).not.toMatch(/\bexpr\s*=\s*"/);
-    expect(tf).not.toContain('http_server_requests_total');
-  });
-
-  test('keeps the address the first group had, so applying updates it in place', () => {
-    expect(tf).toContain('from = grafana_rule_group.this');
-    expect(tf).toContain('to   = grafana_rule_group.groups["fast"]');
-    const fast = generateAlertRules(docs()).groups[0];
-    expect(fast?.name).toBe('Business observability');
-  });
-
-  test('routes by the label every rule carries, from the stack-wide policy', () => {
-    const routing = readRepoFile(
-      'libs/infra-shared-ts/tofu/modules/alert-routing/main.tf'
-    );
-    expect(routing).toContain('value = "page|push"');
-    expect(routing).not.toContain('grafana_contact_point.digest');
-    expect(routing).toContain('label = "route"');
-  });
-});
-
 describe('crash detection and software factory alerting', () => {
-  test('a single crash or screen download failure triggers an immediate error-investigated alert', () => {
-    const rules = generateAlertRules(docs()).groups.flatMap((g) => g.rules);
+  test('a single crash or screen download failure opens an error-investigated ticket at once', () => {
     for (const slo of [
       'the-app-does-not-crash',
       'screens-download-reliably',
       'saved-data-on-the-device-opens',
     ]) {
-      const push = rules.find(
+      const ticket = ALL_RULES.find(
         (rule) =>
-          rule.covers === slo &&
-          rule.route === 'push' &&
-          rule.name.includes('(push)')
+          rule.covers.includes(slo) &&
+          rule.severity === 'ticket' &&
+          rule.name.includes('1 or more bad') &&
+          rule.name.includes('(ticket)')
       );
-      expect(push).toBeDefined();
-      expect(push?.expr).toContain('>= 1)');
-      expect(push?.investigate_command).toContain('bun obs errors');
+      expect(ticket).toBeDefined();
+      expect(ticket?.investigate).toContain('bun obs errors');
     }
   });
 });
