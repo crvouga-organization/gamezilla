@@ -1,7 +1,6 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   beginDrag,
   cancelDrag,
@@ -26,10 +25,9 @@ import {
   INITIAL,
   REPLACEMENT,
 } from '@pkgs/chess-board-root-harness-ts/positions';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given('Alice has an interactive chessboard', (w) => w.apply(setupBoard, {}));
 Given('Alice has a silent chessboard', (w) =>
   w.apply(setupBoard, { sound: false })

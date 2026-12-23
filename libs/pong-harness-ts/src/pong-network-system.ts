@@ -1,3 +1,7 @@
+import {
+  DELIVERY_WINDOW,
+  type NetworkWindow,
+} from '@libs/game-session-harness-ts/delivery-window';
 import { simulationDeviceRoom } from '@libs/game-session-harness-ts/simulation-device-room';
 import {
   simulationRoomCourt,
@@ -6,7 +10,6 @@ import {
 import { connectSimulationRoomFixture } from '@libs/game-session-harness-ts/simulation-room-presentation';
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 import {
-  type SimulationSnapshotPayload,
   SimulationStateChanged,
   SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
@@ -16,12 +19,14 @@ import {
 } from '@libs/pong-shared-ts/pong-game';
 import type { PongState } from '@libs/pong-shared-ts/pong-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
-import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
+import { PONG_NETWORK_INVARIANTS } from './pong-network-invariants';
 
 function rallyPosition(seed: string): string {
   const game = present(
@@ -37,6 +42,10 @@ function rallyPosition(seed: string): string {
   return game.codec.encode(engine.snapshot().state);
 }
 
+const PEERS = ['alice', 'bob', 'carol'] as const;
+
+type Peer = (typeof PEERS)[number];
+
 type PongView = {
   readonly position: string | null;
   readonly paused: boolean;
@@ -44,7 +53,7 @@ type PongView = {
 };
 
 type PongInterruption = {
-  readonly id: string;
+  readonly id: Peer;
   readonly before: string | null;
   readonly offline: string | null;
   readonly paused: boolean[];
@@ -54,9 +63,9 @@ type NetworkRoom = Parameters<typeof connectSimulationRoomFixture>[1]['room'];
 
 type NetworkRecord = {
   readonly views: Map<string, PongView>;
+  readonly ticks: Map<string, number>;
   readonly history: Map<string, PongState[]>;
   readonly errors: unknown[];
-  readonly signals: Map<string, SimulationSnapshotPayload>;
   readonly connections: Map<
     string,
     ReturnType<typeof connectSimulationRoomFixture>
@@ -102,6 +111,10 @@ function connectNetworkOwner(
     clock: session.ports.clock,
     timers: session.ports.timers,
     createId: session.ports.createId,
+    accepted: (message) => {
+      if (SimulationStateChanged.is(message))
+        record.ticks.set(owner, message.payload.tick);
+    },
     changed: (view) => recordView(record, owner, view),
     failed: (error) => record.errors.push(error),
   });
@@ -128,21 +141,15 @@ async function createNetworkPong(session: Session) {
   Object.assign(session, { waitForIdle: kit.drain });
   const record: NetworkRecord = {
     views: new Map(),
+    ticks: new Map(),
     history: new Map(),
     errors: [],
-    signals: new Map(),
     connections: new Map(),
   };
-  for (const owner of ['alice', 'bob', 'carol']) {
+  for (const owner of PEERS) {
     const client = await kit.addClient({ id: owner });
     await kit.drain();
     const room = present(client.room(), 'client.room()');
-    session.onDispose(
-      room.live.watch((message) => {
-        if (SimulationStateChanged.is(message))
-          record.signals.set(owner, message.payload);
-      })
-    );
     record.connections.set(
       owner,
       connectNetworkOwner(session, record, owner, room)
@@ -152,11 +159,7 @@ async function createNetworkPong(session: Session) {
   return {
     session,
     kit,
-    views: record.views,
-    history: record.history,
-    errors: record.errors,
-    signals: record.signals,
-    connections: record.connections,
+    ...record,
     interruption: noInterruption(),
   };
 }
@@ -175,17 +178,10 @@ function guidePlayers(s: PongNetwork): void {
 
 export const impairPongDelivery = defineAction({
   name: 'impairPongDelivery',
-  act: async (
-    s: PongNetwork,
-    faults: RoomFaultProfile,
-    holdViewer: boolean
-  ) => {
-    const effects = ['alice', 'bob', 'carol'].map((id) =>
-      s.kit.net(id).set(faults)
-    );
-    const held = holdViewer
-      ? s.kit.net('carol').set({ toClient: 'hold' })
-      : null;
+  sample: () => gen(DELIVERY_WINDOW),
+  act: async (s: PongNetwork, { faults, hold }: NetworkWindow) => {
+    const effects = PEERS.map((id) => s.kit.net(id).set(faults));
+    const held = hold ? s.kit.net('carol').set({ toClient: 'hold' }) : null;
     try {
       guidePlayers(s);
       for (let frame = 0; frame < 12; frame++) await s.kit.scheduler.runFor(25);
@@ -199,7 +195,13 @@ export const impairPongDelivery = defineAction({
 
 export const interruptPongConnection = defineAction({
   name: 'interruptPongConnection',
-  act: async (s: PongNetwork, id: 'alice' | 'bob' | 'carol') => {
+  sample: () => (rng) => [
+    present(
+      PEERS[Math.floor(rng.next() * PEERS.length)],
+      'a player or spectator'
+    ),
+  ],
+  act: async (s: PongNetwork, id: Peer) => {
     const before = present(s.views.get(id), 's.views.get(id)').position;
     await s.kit.node(id).disconnect();
     await s.kit.runFor(80);
@@ -221,11 +223,22 @@ function pongDeviceRoom(s: PongNetwork, id: string) {
   return simulationDeviceRoom(present(client.room(), 'Pong room'), id);
 }
 
+const FIRST_EXPIRED_CONTROL_TICK = 16;
+
 export const challengePongInput = defineAction({
   name: 'challengePongInput',
   act: async (s: PongNetwork) => {
-    const court = simulationRoomCourt(await s.kit.server.readCommittedState());
-    if (court === null) throw new Error('No live Pong authority');
+    for (
+      let frame = 0;
+      frame < 20 && (s.ticks.get('alice') ?? 0) < FIRST_EXPIRED_CONTROL_TICK;
+      frame++
+    )
+      await s.kit.runFor(20);
+    const committed = await s.kit.server.readCommittedState();
+    const court = present(
+      simulationRoomCourt(committed),
+      'the live Pong authority'
+    );
     const epoch = `${court.execution.epoch}:${court.execution.inputGeneration}`;
     pongDeviceRoom(s, 'carol').live.send(
       SubmitSimulationInput({
@@ -251,74 +264,65 @@ export const challengePongInput = defineAction({
   },
 });
 
-export const settlePongDelivery = defineAction({
-  name: 'settlePongDelivery',
-  act: async (s: PongNetwork) => {
-    for (let frame = 0; frame < 20; frame++) {
-      guidePlayers(s);
-      await s.kit.runFor(20);
-    }
-    for (const connection of s.connections.values())
-      connection.replica.release();
-    await s.kit.drain();
-    await s.kit.server.setAvailability(false);
+async function settlePongDelivery(s: PongNetwork) {
+  for (let frame = 0; frame < 20; frame++) {
+    guidePlayers(s);
     await s.kit.runFor(20);
-  },
-});
-
-export const pongNetworkSystem = defineSystem({
-  name: 'pong-adverse-delivery',
-  runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: createNetworkPong,
-  actions: [
-    impairPongDelivery,
-    interruptPongConnection,
-    challengePongInput,
-    settlePongDelivery,
-  ],
-});
-
-export async function readPongNetwork(s: PongNetwork) {
-  const authority = simulationRoomCourt(
-    await s.kit.server.readCommittedState()
-  );
-  return {
-    progress:
-      authority === null
-        ? null
-        : { phase: authority.execution.phase, tick: authority.execution.tick },
-    peers: [...s.views].map(([id, view]) => {
-      const execution = simulationRoomCourt(
-        present(s.kit.clients.get(id), 's.kit.clients.get(id)').snapshot()
-      )?.execution;
-      const signal = s.signals.get(id);
-      return {
-        id,
-        paused: view.paused,
-        stale: view.stale,
-        generation: execution?.inputGeneration,
-        signal:
-          signal === undefined
-            ? null
-            : {
-                paused: signal.paused,
-                tick: signal.tick,
-                revision: signal.revision,
-                matches:
-                  execution !== undefined &&
-                  signal.epoch ===
-                    `${execution.epoch}:${execution.inputGeneration}`,
-              },
-      };
-    }),
-    authority,
-    views: [...s.views.values()],
-    history: [...s.history.values()],
-    errors: s.errors,
-    interruption: s.interruption,
-    spectatorRejection: present(
-      s.kit.clients.get('carol'),
-      "s.kit.clients.get('carol')"
-    ).lastRejection(),
-  };
+  }
+  for (const connection of s.connections.values()) connection.replica.release();
+  await s.kit.drain();
+  await s.kit.server.setAvailability(false);
+  await s.kit.runFor(20);
 }
+
+export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
+  id: 'games/pong/room',
+  title: 'Pong delivery, disconnects and recovery in a shared room',
+  domain: 'multiplayer',
+  sources: [
+    'libs/game-simulation-shared-ts',
+    'libs/game-session-client-ts',
+    'libs/pong-shared-ts',
+    'pkgs/room-root-server-ts',
+  ],
+  mechanisms: ['invariant', 'fault-injection'],
+  simulation:
+    'Two players and a spectator start during a rally in the production room with virtual time and in-memory datagrams.',
+  system: defineSystem({
+    name: 'pong-adverse-delivery',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    create: createNetworkPong,
+    actions: [impairPongDelivery, interruptPongConnection, challengePongInput],
+  }),
+  faults: {
+    interruptPongConnection: {
+      fault: 'disconnect',
+      level: 'ordinary',
+      boundary: 'room connection',
+      contract:
+        'A player or a watcher can lose their connection during a rally.',
+    },
+    impairPongDelivery: {
+      fault: 'message-loss',
+      level: 'harsh',
+      boundary: 'room datagrams',
+      contract: 'Snapshots can be lost, delayed, duplicated or reordered.',
+    },
+  },
+  observe: (s) => ({
+    views: [...s.views.values()].map(({ position }) => position),
+    interrupted: s.interruption?.id ?? null,
+    stale: [...s.views.values()].filter((view) => view.stale).length,
+  }),
+  settle: async ({ surface, run }) => {
+    await settlePongDelivery(surface);
+    await run.until(({ views }) => [...views.values()], {
+      pred: (views) =>
+        views.length === PEERS.length &&
+        views.every((peer) => peer.paused && !peer.stale),
+      maxMs: 250,
+    });
+  },
+  invariants: PONG_NETWORK_INVARIANTS,
+  maxSteps: 4,
+});

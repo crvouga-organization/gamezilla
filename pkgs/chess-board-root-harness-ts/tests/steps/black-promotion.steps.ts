@@ -1,6 +1,5 @@
 import { expect } from 'bun:test';
 import { prepareBlackPromotion } from '@pkgs/chess-board-root-harness-ts/black-promotion-setup';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import type {
   PromotionName,
   Side,
@@ -12,10 +11,9 @@ import {
   readInteraction,
   readPiece,
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then } from './world';
+
 Given(
   "Alice has a chessboard facing {word} with Black's pawn on a2 ready to promote and White's knight on b1",
   (w, side: Side) => w.apply(prepareBlackPromotion, { side })

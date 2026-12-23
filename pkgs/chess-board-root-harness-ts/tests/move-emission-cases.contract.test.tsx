@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
-  boardSystem,
   movePiece,
+  openBoard,
   readBoard,
   readProbe,
   setupBoard,
@@ -25,7 +25,7 @@ import { paintedPieces, payloadOf } from './move-emission-oracle';
 test.each(EMISSION_CASES)(
   '$name emits exactly the complete public move payload and canonical FEN',
   async (entry) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const input = entry.position;
     const oracle = new Chess(input.fen);
     const expected = payloadOf(

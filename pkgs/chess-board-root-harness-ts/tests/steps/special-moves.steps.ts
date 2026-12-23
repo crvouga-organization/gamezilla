@@ -1,6 +1,5 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import { setupBoard } from '@pkgs/chess-board-root-harness-ts/chess-board';
 import {
   cancelPromotion,
@@ -26,10 +25,9 @@ import {
   readPromotionChoices,
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import { pressBoardKey } from '@pkgs/chess-board-root-harness-ts/options-actions';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given(
   'Alice has a chessboard ready for {word} {word} castling',
   async (w, side: Side, direction: string) => {

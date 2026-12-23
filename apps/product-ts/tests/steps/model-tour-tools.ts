@@ -24,8 +24,8 @@ import {
   trailRead,
 } from '@libs/runtime-harness-ts/privacy-retention';
 import {
-  boardSystem,
   finishAnimation,
+  openBoard,
   readBoard,
   selectSquare,
   setupBoard,
@@ -187,7 +187,7 @@ async function pairing(w: AppWorld): Promise<Transition[]> {
   ];
 }
 async function move(w: AppWorld): Promise<Transition[]> {
-  const r = await independent(w, boardSystem.run({ seed: 424242 }));
+  const r = await independent(w, openBoard());
   return [
     openTools(w),
     via(

@@ -7,9 +7,9 @@ import {
 import {
   establishPongLocalStage,
   finishLocalPong,
+  prepareLocalPongViewer,
   startLocalPong,
 } from '@libs/pong-harness-ts/pong-local-actions';
-import { prepareLocalPongViewer } from '@libs/pong-harness-ts/pong-local-courts';
 import { joinSharedPong } from '@libs/pong-harness-ts/pong-shared-actions';
 import { pongView } from '@libs/pong-harness-ts/pong-view';
 import { openHarness } from './open-pong-harness';
