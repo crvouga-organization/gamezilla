@@ -1,0 +1,11 @@
+import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { COMMAND_TARGETS } from '../src/targets';
+
+exploratorySuite(COMMAND_TARGETS, {
+  seed: 'pull-request',
+  batches: 12,
+  schedulesPerBase: 2,
+  scenariosPerBatch: 7,
+  auditShare: 0.05,
+  minimizingReplays: 20,
+});

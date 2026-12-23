@@ -45,7 +45,7 @@ export function PuzzleLinkScreen(props: {
   );
 }
 
-function PuzzleLinkOpener(props: {
+export function PuzzleLinkOpener(props: {
   readonly puzzleId: () => string;
   readonly gameId: string;
 }): JSX.Element {
@@ -60,7 +60,7 @@ function linkStatus(opening: PuzzleLinkOpening): PuzzleLinkStatus {
   return opening.kind === 'spaceLimited' ? 'denied' : opening.kind;
 }
 
-function PuzzleLinkOutcome(props: {
+export function PuzzleLinkOutcome(props: {
   readonly opening: () => PuzzleLinkOpening;
   readonly retry: () => void;
 }): JSX.Element {

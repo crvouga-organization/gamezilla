@@ -43,6 +43,21 @@ export function peerClientIdsSharingRawDb(
   return peers;
 }
 
+export function otherTabsSignedIn(
+  clients: ReadonlyMap<string, HarnessClient>,
+  id: string
+): readonly string[] {
+  const deviceId = clients.get(id)?.deviceId;
+  const sameDatabase = peerClientIdsSharingRawDb(clients, id);
+  return [...clients]
+    .filter(
+      ([other, client]) =>
+        other !== id &&
+        (client.deviceId === deviceId || sameDatabase.includes(other))
+    )
+    .map(([other]) => other);
+}
+
 export async function crashClientImpl(
   k: BootedHarnessKernel,
   id: string,

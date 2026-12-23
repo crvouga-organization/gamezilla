@@ -449,7 +449,10 @@ function buildCandidatesSql(viewerId: string, patterns: SearchPatterns) {
         AND ff_high.deleted_at IS NULL
     WHERE p.deleted_at IS NULL
       AND p.username_norm > ''
-      AND their_block.id IS NULL
+      AND CASE
+        WHEN my_block.id IS NOT NULL THEN TRUE
+        ELSE their_block.id IS NULL
+      END = TRUE
   `;
 }
 

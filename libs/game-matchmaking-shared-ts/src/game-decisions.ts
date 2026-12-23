@@ -7,17 +7,26 @@ import {
   otherPerson,
   requireUnfinished,
 } from './game-state';
+import { stayedPeople } from './match-turn-limit';
 import {
   multiplayerPeople,
   multiplayerSides,
   multiplayerVotes,
 } from './multiplayer-roster';
 
+const RESIGNATION = 'resignation';
+
+function wonWithout(game: MultiplayerGame, actorId: string): 'white' | 'black' {
+  return game.white_id === actorId ? 'black' : 'white';
+}
+
 export function resignGame(
   game: MultiplayerGame,
   actorId: string,
   started = bothHaveMoved(game)
 ): MultiplayerGame {
+  const winner = wonWithout(game, actorId);
+  if (game.reason === RESIGNATION && game.outcome === winner) return game;
   requireUnfinished(game);
   if (matchActions(game, started).leave !== 'resign')
     throw new MutationError(
@@ -26,10 +35,22 @@ export function resignGame(
     );
   if (multiplayerSides(game).length > 2)
     return endMultiplayerGame(game, 'draw', 'participant withdrew');
+  return endMultiplayerGame(game, winner, RESIGNATION);
+}
+
+export function withdrawFromGame(
+  game: MultiplayerGame,
+  actorId: string,
+  started = bothHaveMoved(game)
+): MultiplayerGame {
+  if (game.outcome !== 'ongoing') return game;
+  if (multiplayerSides(game).length > 2)
+    return endMultiplayerGame(game, 'draw', 'participant withdrew');
+  if (!started) return endMultiplayerGame(game, 'aborted', 'account deletion');
   return endMultiplayerGame(
     game,
-    game.white_id === actorId ? 'black' : 'white',
-    'resignation'
+    wonWithout(game, actorId),
+    'account deletion'
   );
 }
 
@@ -75,7 +96,7 @@ function consentToDraw(
   prior: readonly string[]
 ): MultiplayerGame {
   const votes = [...new Set([...prior, actorId])];
-  return multiplayerPeople(game).every((person) => votes.includes(person))
+  return stayedPeople(game).every((person) => votes.includes(person))
     ? drawByAgreement(game)
     : { ...game, draw_votes: JSON.stringify(votes) };
 }

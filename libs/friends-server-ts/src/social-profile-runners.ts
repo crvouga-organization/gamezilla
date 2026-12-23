@@ -138,19 +138,19 @@ function friendAndMutualTotalsCtes(viewerId: string, userId: string) {
 function userGamesCte(userId: string) {
   return sql`
     user_games AS (
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE white_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE black_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE red_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
       UNION
-      SELECT id, outcome, white_id, black_id, red_id, blue_id
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
     )`;
@@ -160,10 +160,10 @@ function matchTotalSql(userId: string) {
   return sql`
     match_total AS (
       SELECT COUNT(*) AS total,
-        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
-          OR (outcome = 'black' AND black_id = ${userId})
-          OR (outcome = 'red' AND red_id = ${userId})
-          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+        SUM(CASE WHEN (outcome LIKE '%white%' AND white_id = ${userId})
+          OR (outcome LIKE '%black%' AND black_id = ${userId})
+          OR (outcome LIKE '%red%' AND red_id = ${userId})
+          OR (outcome LIKE '%blue%' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
       FROM user_games
     )`;
 }
@@ -244,10 +244,10 @@ async function loadMatchCounts(db: QueryDb, userId: string) {
     db,
     sql`WITH ${userGamesCte(userId)}
       SELECT COUNT(*) AS total,
-        SUM(CASE WHEN (outcome = 'white' AND white_id = ${userId})
-          OR (outcome = 'black' AND black_id = ${userId})
-          OR (outcome = 'red' AND red_id = ${userId})
-          OR (outcome = 'blue' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
+        SUM(CASE WHEN (outcome LIKE '%white%' AND white_id = ${userId})
+          OR (outcome LIKE '%black%' AND black_id = ${userId})
+          OR (outcome LIKE '%red%' AND red_id = ${userId})
+          OR (outcome LIKE '%blue%' AND blue_id = ${userId}) THEN 1 ELSE 0 END) AS wins
       FROM user_games`
   );
   return readMatchCounts(row);
@@ -266,12 +266,9 @@ function isActiveRow(row: Record<string, unknown>): boolean {
 }
 
 function wonByUser(row: Record<string, unknown>, userId: string): boolean {
-  const outcome = row['outcome'];
-  return (
-    (outcome === 'white' && row['white_id'] === userId) ||
-    (outcome === 'black' && row['black_id'] === userId) ||
-    (outcome === 'red' && row['red_id'] === userId) ||
-    (outcome === 'blue' && row['blue_id'] === userId)
+  const winners = String(row['winners'] ?? row['outcome']).split(',');
+  return (['white', 'black', 'red', 'blue'] as const).some(
+    (side) => winners.includes(side) && row[`${side}_id`] === userId
   );
 }
 

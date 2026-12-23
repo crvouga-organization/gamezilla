@@ -21,8 +21,6 @@ import {
 } from '../game-lobby/index';
 import { GameTile, gameMotif } from '../game-tile/index';
 
-export { GameLobbySetupBoard } from '../game-lobby/index';
-
 const destinations = {
   puzzles: 'puzzle',
   statistics: 'stats',

@@ -1,3 +1,4 @@
+import { soloGameSession } from '@libs/game-session-shared-ts/game-session-local';
 import {
   gameSessionOutcomeReason,
   gameSessionWinners,
@@ -20,9 +21,11 @@ import type { AppModeration } from '@libs/moderation-shared-ts/policy';
 import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
 import { useProfileUsername } from '@libs/profile-client-ts/use-profile-column';
 import { t } from '@lingui/core/macro';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import type { NextActor } from '@pkgs/game-ui-client-ts/game-command';
-import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
+import {
+  useGamePresentation,
+  useTurnGames,
+} from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
 import type { GamePlayerName } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -38,6 +41,7 @@ import { drawnDescription } from './game-record-label';
 import { botName } from './game-session-bot-name';
 import { useBotLevel } from './game-session-person';
 import { sideRecord } from './game-session-side-record';
+import { createServerTimedValue } from './server-time';
 import { sideNames } from './side-names';
 import type {
   GameSessionFrameModel,
@@ -254,14 +258,16 @@ export function useSideClock(
   model: Pick<GameSessionScreenModel, 'current'>,
   side: GameSessionSide
 ): Accessor<FrameClock | null> {
-  const seconds = createTimedValue(
+  const rules = useTurnGames();
+  const seconds = createServerTimedValue(
     (now) => secondsLeft(model.current(), side, now),
     (left, now) => {
       const game = model.current();
       return left > 0 && sessionClockActive(game, side)
         ? now + gameSessionTimeLeft(game, side, now) - (left - 1) * 1000
         : null;
-    }
+    },
+    () => !soloGameSession(model.current(), rules)
   );
   return () => {
     const game = model.current();

@@ -9,6 +9,7 @@ import { useOpenSpacePeople } from './use-open-space-presence';
 import { SpaceField, useSpaceColumn } from './use-space-column';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 
+/** Takes a person back to the space they are still in, from any other screen. */
 export function ReturnToSpace(props: {
   readonly spaceId: string;
 }): JSX.Element {

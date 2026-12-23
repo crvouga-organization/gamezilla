@@ -27,6 +27,7 @@ import {
   billingLiveReadKey,
 } from './billing-reads';
 import { nullableChangeSchema } from './membership-change-schema';
+import { isTrialEligible } from './trial-eligibility';
 
 type StoredRow = {
   readonly provider: string | null;
@@ -234,16 +235,24 @@ export function billingSummaryRunner(
       ]);
       const rows = found.map(storedRowOf);
       const governing = governingRow(rows);
+      const neverReachedCheckout = found.length === 0 && links.length === 0;
       const materialized: BillingSummaryValue = {
         membership: governing === null ? null : materializedRow(governing),
         confirmedBy: 'materialized',
+        trialEligible:
+          neverReachedCheckout ||
+          (await isTrialEligible(ctx.db, ctx.env.actorId, found)),
       };
       if (!UNCONFIRMED.has(governing?.status ?? null)) return materialized;
       try {
         const live = await liveAtProviders(ctx, links);
         return live === null
           ? materialized
-          : { membership: providerRow(live), confirmedBy: 'provider' };
+          : {
+              membership: providerRow(live),
+              confirmedBy: 'provider',
+              trialEligible: false,
+            };
       } catch (error) {
         if (error instanceof RetryableQueryError) return materialized;
         throw error;

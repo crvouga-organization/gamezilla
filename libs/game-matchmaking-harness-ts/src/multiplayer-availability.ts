@@ -1,6 +1,6 @@
-import { enqueueMultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
 import { clockLeftMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import type { ClockSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
+import { enqueueMultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
 import { actorUi, scenarioAction } from '@libs/harness-ts/actor-ui';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { bringToFront } from '@libs/harness-ts/observations';

@@ -135,6 +135,7 @@ function validateResetEvtPayload(payload: unknown): payload is {
   status: PuzzlePlayStatus;
   layoutKey: number;
   attemptId?: string;
+  startedAtMs?: number;
 } {
   if (!isPlainRecord(payload)) return false;
   return (
@@ -144,7 +145,9 @@ function validateResetEvtPayload(payload: unknown): payload is {
     isStatus(payload['status']) &&
     isNonNegativeInteger(payload['layoutKey']) &&
     (payload['attemptId'] === undefined ||
-      isNonEmptyString(payload['attemptId']))
+      isNonEmptyString(payload['attemptId'])) &&
+    (payload['startedAtMs'] === undefined ||
+      isNonNegativeInteger(payload['startedAtMs']))
   );
 }
 

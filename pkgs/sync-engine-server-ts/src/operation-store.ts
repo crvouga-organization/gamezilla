@@ -199,16 +199,26 @@ export async function finishOperation(
   return rows.length > 0;
 }
 
+export async function forgetStepResults(
+  db: Pick<SqlClient, 'run'>,
+  mutationId: string
+): Promise<void> {
+  await db.run(sql`
+    UPDATE sync_engine_operation_steps SET result = ${null}
+    WHERE mutation_id = ${mutationId}
+  `);
+}
+
 function finishPatch(finish: OperationFinish, nowIso: string) {
   switch (finish.kind) {
     case 'succeeded':
-      return sql`status = ${'succeeded'}, result = ${finish.result}, completed_at = ${nowIso}`;
+      return sql`status = ${'succeeded'}, args = ${'{}'}, result = ${finish.result}, completed_at = ${nowIso}`;
     case 'needs_action':
-      return sql`status = ${'needs_action'}, result = ${finish.result},
+      return sql`status = ${'needs_action'}, args = ${'{}'}, result = ${finish.result},
         action = ${finish.action.url}, action_expires_at = ${iso(finish.action.expiresAtMs)},
         action_device_id = ${finish.deviceId}, completed_at = ${nowIso}`;
     case 'rejected':
-      return sql`status = ${'rejected'}, error_code = ${finish.code},
+      return sql`status = ${'rejected'}, args = ${'{}'}, error_code = ${finish.code},
         error_message = ${finish.message}, completed_at = ${nowIso}`;
     case 'unresolved':
       return sql`status = ${'unresolved'}, reason = ${finish.reason}`;

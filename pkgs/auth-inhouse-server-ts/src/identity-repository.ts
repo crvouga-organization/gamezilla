@@ -185,16 +185,25 @@ export class IdentityRepository {
     `);
   }
 
-  async setForwarding(
-    provider: string,
-    providerUserId: string,
-    forwarding: boolean
-  ): Promise<void> {
+  async setForwarding(args: {
+    readonly provider: string;
+    readonly providerUserId: string;
+    readonly forwarding: boolean;
+    readonly happenedAt: string;
+  }): Promise<void> {
+    const { provider, providerUserId } = args;
     await this.db.run(sql`
       UPDATE idp_accounts
-      SET email_forwarding = ${forwarding},
+      SET email_forwarding = ${args.forwarding},
           updated_at = ${isoFromMs(this.clock.now())}
       WHERE provider = ${provider} AND provider_user_id = ${providerUserId}
+        AND NOT EXISTS (
+          SELECT 1 FROM idp_provider_events newer
+          WHERE newer.provider = ${provider}
+            AND newer.provider_user_id = ${providerUserId}
+            AND newer.type IN (${'email-enabled'}, ${'email-disabled'})
+            AND newer.created_at > ${args.happenedAt}
+        )
     `);
   }
 
@@ -203,6 +212,7 @@ export class IdentityRepository {
     readonly jti: string;
     readonly type: string;
     readonly providerUserId: string;
+    readonly happenedAt: string;
   }): Promise<boolean> {
     const rows = await this.db.query(sql<{ id: string }>`
       SELECT id FROM idp_provider_events
@@ -216,8 +226,8 @@ export class IdentityRepository {
         id, created_at, updated_at, provider, jti, type, provider_user_id
       )
       VALUES (
-        ${this.createId()}, ${now}, ${now}, ${args.provider}, ${args.jti},
-        ${args.type}, ${args.providerUserId}
+        ${this.createId()}, ${args.happenedAt}, ${now}, ${args.provider},
+        ${args.jti}, ${args.type}, ${args.providerUserId}
       )
     `);
     return false;

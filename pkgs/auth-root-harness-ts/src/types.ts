@@ -52,6 +52,7 @@ export type AuthStore = {
   readonly appleClientId: string;
   readonly fetch: (path: string, init?: RequestInit) => Promise<Response>;
   readonly wire: (url: string, init?: RequestInit) => Promise<Response>;
+  readonly restart: () => Promise<void>;
 };
 
 export type AuthSurface = {

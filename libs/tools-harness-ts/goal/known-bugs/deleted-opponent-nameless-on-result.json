@@ -1,0 +1,4 @@
+{
+  "summary": "An opponent whose account was deleted had no name on the result card or in the game history. They are now named as a deleted account.",
+  "regressionTest": "libs/game-matchmaking-client-ts/tests/matched-opponent-name.test.tsx"
+}

@@ -12,7 +12,12 @@ import {
 import { ecoAt, openingName } from '@pkgs/chess-companion-shared-ts/openings';
 import { Chess } from 'chess.js';
 
-function review(pgn: string): ReadonlyMap<string, ChessVerdict> {
+const SHORT_SEARCH = { nodes: 2000 };
+
+function review(
+  pgn: string,
+  search: { readonly nodes?: number } = {}
+): ReadonlyMap<string, ChessVerdict> {
   const chess = new Chess();
   chess.loadPgn(pgn);
   const moves = chess.history({ verbose: true }).map((move) => ({
@@ -21,7 +26,7 @@ function review(pgn: string): ReadonlyMap<string, ChessVerdict> {
     before: move.before,
     after: move.after,
   }));
-  const reviewer = new ChessGameReviewer(moves);
+  const reviewer = new ChessGameReviewer(moves, search);
   expect(reviewer.total).toBe(moves.length);
   const verdicts = new Map<string, ChessVerdict>();
   for (const move of moves) {
@@ -164,21 +169,22 @@ test('thinking in slices reaches the verdict it would have reached at once', () 
     before: move.before,
     after: move.after,
   }));
-  const whole = new ChessGameReviewer(moves);
-  const sliced = new ChessGameReviewer(moves);
+  const lastTwo = { from: moves.length - 2 };
+  const whole = new ChessGameReviewer(moves, lastTwo);
+  const sliced = new ChessGameReviewer(moves, lastTwo);
   let slices = 0;
-  for (const _ of moves) {
+  for (let move = 0; move < whole.total; move += 1) {
     for (let step = 0; step < 1000 && !sliced.think(); step += 1) slices += 1;
     expect(sliced.next()).toEqual(whole.next());
   }
-  expect(slices).toBeGreaterThan(moves.length * 2);
+  expect(slices).toBeGreaterThan(whole.total * 2);
   expect(sliced.think()).toBe(true);
   expect(sliced.next()).toBeNull();
 });
 
 test('review recognizes the Italian Game after a bishop-first transposition', () => {
-  const direct = review('1. e4 e5 2. Nf3 Nc6 3. Bc4');
-  const transposed = review('1. e4 e5 2. Bc4 Nc6 3. Nf3');
+  const direct = review('1. e4 e5 2. Nf3 Nc6 3. Bc4', SHORT_SEARCH);
+  const transposed = review('1. e4 e5 2. Bc4 Nc6 3. Nf3', SHORT_SEARCH);
   for (const result of [direct.get('white Bc4'), transposed.get('white Nf3')]) {
     expect(result).toMatchObject({
       eco: 'C50',

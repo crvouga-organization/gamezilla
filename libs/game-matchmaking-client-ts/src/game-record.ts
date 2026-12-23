@@ -1,0 +1,54 @@
+import {
+  isFinished,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
+import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
+import {
+  gameSides,
+  type TurnGames,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+export type GameRecordNames = {
+  readonly white: string;
+  readonly black: string;
+  readonly red?: string;
+  readonly blue?: string;
+};
+type RecordFields = Pick<
+  MultiplayerGame,
+  | 'fen'
+  | 'pgn'
+  | 'outcome'
+  | 'winners'
+  | 'reason'
+  | 'time_control'
+  | 'white_rating'
+  | 'black_rating'
+  | 'red_rating'
+  | 'blue_rating'
+  | 'red_id'
+  | 'blue_id'
+>;
+export function gameRecord(
+  game: RecordFields,
+  names: GameRecordNames,
+  rules: TurnGames
+): string | null {
+  if (!isFinished(game.outcome)) return null;
+  const id = rules.forPosition(game.fen).id;
+  const history = rules.capability(id, 'history');
+  if (history === undefined)
+    throw new Error(
+      `${id}: a finished matched game's record needs history, yet the game offers matchmaking without it — define it with defineGame, which refuses that`
+    );
+  const winners = matchWinners(game);
+  return history.record(game.fen, game.pgn, {
+    participants: gameSides(rules.forPosition(game.fen)).map((side) => ({
+      name: names[side] ?? side,
+      rating: game[`${side}_rating`] ?? null,
+    })),
+    outcome: winners.length > 1 ? winners : game.outcome,
+    reason: game.reason,
+    timeControl: timeControlOf(game.time_control),
+  });
+}

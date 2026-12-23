@@ -14,10 +14,20 @@ type WordTilesRecord = {
   readonly moves: readonly string[];
 };
 
-const OUTCOMES: readonly unknown[] = [...GAME_SIDES, 'draw', null];
-
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function isResult(value: unknown, seats: number): boolean {
+  const sides = GAME_SIDES.slice(0, seats);
+  if (!Array.isArray(value))
+    return [...sides, 'draw', null].some((result) => result === value);
+  const winners = sides.filter((side) => value.includes(side));
+  return (
+    winners.length > 1 &&
+    winners.length < sides.length &&
+    JSON.stringify(winners) === JSON.stringify(value)
+  );
 }
 
 function isParticipant(value: unknown): boolean {
@@ -44,7 +54,7 @@ function isWordTilesRecord(value: unknown): value is WordTilesRecord {
   return (
     Array.isArray(participants) &&
     participants.every(isParticipant) &&
-    OUTCOMES.includes(outcome) &&
+    isResult(outcome, participants.length) &&
     (timeControl === null || isTimeControl(timeControl)) &&
     Array.isArray(moves) &&
     moves.every((move) => typeof move === 'string')

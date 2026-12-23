@@ -1,6 +1,7 @@
 // @api-wall-ok
 
-import { openPgClient } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
+import { openReadinessPgClient } from '@pkgs/sql-client-postgres-server-ts/ping';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { PostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-db-scope';
 
@@ -10,15 +11,16 @@ export const WORKER_PG_CLIENT_OPTIONS = {
   pipeline: true,
 } as const;
 
-export async function openReadinessDb(
+export function openReadinessDb(
   connectionString: string,
   dbScope: PostgresDbScope
 ): Promise<SqlClient> {
-  const { sqlClient } = await openPgClient({
+  crash(
+    dbScope.schema === 'public',
+    'openReadinessDb requires the public schema scope'
+  );
+  return openReadinessPgClient({
     connectionString,
-    dbScope,
-    skipDefaultPublicPin: true,
     clientOptions: WORKER_PG_CLIENT_OPTIONS,
   });
-  return sqlClient;
 }

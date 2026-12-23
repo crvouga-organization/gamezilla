@@ -9,10 +9,12 @@ import {
   dayAfterPeriodEnd,
   freeTrialEndDay,
   freeTrialOffered,
+  freeTrialPromised,
   freeTrialShown,
   offeredNewCard,
   paidAccessLastDayShown,
   planShown,
+  subscribePriceShown,
 } from '@libs/billing-harness-ts/billing-plans-reads';
 import {
   billingNotice,
@@ -78,6 +80,21 @@ Then(
   '{actor} is offered a {int}-day free trial',
   async (w, actor: Actor, days: number) => {
     expect(await w.s.read(freeTrialOffered, actor)).toBe(days);
+  }
+);
+
+Then('{actor} is not offered a free trial', async (w, actor: Actor) => {
+  expect(await w.s.read(freeTrialPromised, actor)).toBe(false);
+});
+
+Then(
+  '{actor} is told subscribing costs {word} a month from the first day',
+  async (w, actor: Actor, amount: string) => {
+    expect(await w.s.read(subscribePriceShown, actor)).toEqual({
+      amount,
+      per: 'month',
+      from: 'first day',
+    });
   }
 );
 

@@ -246,7 +246,10 @@ test('completion reporting covers all important workflows without running failed
     'SLO Watch',
     'CI Watchdog',
     'Security Alerts',
+    'PlanetScale Insights',
     'UI Quality',
+    'Regression Testing',
+    'Exploratory Testing Health',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);
   expect(ciFailureJob.if).toContain(

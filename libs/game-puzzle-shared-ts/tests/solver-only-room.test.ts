@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { PuzzlePlayAttr } from '@libs/game-puzzle-shared-ts/play-attr';
 import {
+  ResetPuzzlePlay,
   StartPuzzlePlay,
   StepBackPuzzlePlay,
   SubmitPuzzleMove,
@@ -25,14 +26,15 @@ const commands = createPuzzlePlayCommandRouter((position) =>
 function apply(
   state: RoomState,
   command: RoomCommandPayload,
-  id: string
+  id: string,
+  ts = 1000
 ): RoomState {
   if (!isMessageEnvelope(command)) throw new Error('Expected an envelope');
   const result = commands.dispatch(
     state,
     {
       identity: 'solver',
-      ts: 1000,
+      ts,
       commandId: id,
       random: () => 0,
       authority: true,
@@ -88,4 +90,41 @@ test('the solo solver can review the supplied position after the first move', ()
   expect(PuzzlePlayAttr.solveIdx.from(back)).toBe(0);
   expect(PuzzlePlayAttr.displayPosition.from(back)).toBe('pile:4:white');
   expect(PuzzlePlayAttr.furthestSolveIdx.from(back)).toBe(1);
+});
+
+test('a retry after a solve is a new attempt on a fresh clock', () => {
+  const first = apply(started(), SubmitPuzzleMove({ uci: 'take2' }), 'first');
+  const solved = apply(first, SubmitPuzzleMove({ uci: 'take2' }), 'last', 5000);
+  expect(PuzzlePlayAttr.endedAtMs.from(solved)).toBe(5000);
+  const again = apply(solved, ResetPuzzlePlay({}), 'again', 9000);
+  expect(PuzzlePlayAttr.status.from(again)).toBe('solving');
+  expect(PuzzlePlayAttr.displayPosition.from(again)).toBe('pile:4:white');
+  expect(PuzzlePlayAttr.startedAtMs.from(again)).toBe(9000);
+  expect(PuzzlePlayAttr.endedAtMs.from(again)).toBeNull();
+  expect(PuzzleResultAttr.outcome.from(again)).toBeNull();
+  expect(PuzzleResultAttr.attempt.from(again)).not.toBe(
+    PuzzleResultAttr.attempt.from(solved)
+  );
+});
+
+test('starting over in the middle of an attempt keeps its clock', () => {
+  const first = apply(started(), SubmitPuzzleMove({ uci: 'take2' }), 'first');
+  const again = apply(first, ResetPuzzlePlay({}), 'again', 9000);
+  expect(PuzzlePlayAttr.solveIdx.from(again)).toBe(0);
+  expect(PuzzlePlayAttr.startedAtMs.from(again)).toBe(1000);
+  expect(PuzzleResultAttr.attempt.from(again)).toBe(
+    PuzzleResultAttr.attempt.from(first)
+  );
+});
+
+test('a puzzle no game recognizes stays unplayable when it is started over', () => {
+  const unknown = apply(
+    puzzlePlayInitialAttrs(),
+    StartPuzzlePlay({ puzzleId: 'lost/one', fen: 'lost:1', moves: 'take2' }),
+    'start'
+  );
+  expect(PuzzlePlayAttr.status.from(unknown)).toBe('invalid');
+  const again = apply(unknown, ResetPuzzlePlay({}), 'again');
+  expect(PuzzlePlayAttr.status.from(again)).toBe('invalid');
+  expect(PuzzlePlayAttr.displayPosition.from(again)).toBeNull();
 });

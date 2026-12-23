@@ -11,8 +11,6 @@ import {
   readSqlWeight,
 } from './read-weight';
 
-export { estimateReadWeight };
-
 const DEFAULT_READ_LANES = 5;
 const DEFAULT_MAX_PER_STATEMENT = 12;
 const MAX_SINGLE_COALESCED_VALUES = 64;

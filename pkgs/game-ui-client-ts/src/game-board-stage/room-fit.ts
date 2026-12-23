@@ -124,6 +124,7 @@ function wholeHeight(
 function boardContentHeight(surface: HTMLElement): number {
   const offset = surface.offsetHeight;
   if (surface.scrollHeight > offset) return surface.scrollHeight;
+  if (surface.style.zoom !== '') return offset;
   return surface.getBoundingClientRect().height || offset;
 }
 
@@ -167,12 +168,23 @@ function roomFitMutationAffectsStage(
   return true;
 }
 
+export type StageRoomFitCallbacks =
+  | ((narrowed: boolean) => void)
+  | {
+      readonly onNarrowed?: ((narrowed: boolean) => void) | undefined;
+      readonly onLimit?: ((limit: number | undefined) => void) | undefined;
+    };
+
 export function createStageRoomFit(
   root: Accessor<HTMLElement | undefined>,
   region: Accessor<HTMLElement | undefined>,
   board: Accessor<HTMLElement | undefined>,
-  onNarrowed?: (narrowed: boolean) => void
+  callbacks?: StageRoomFitCallbacks
 ): Accessor<number | undefined> {
+  const onNarrowed =
+    typeof callbacks === 'function' ? callbacks : callbacks?.onNarrowed;
+  const onLimit =
+    typeof callbacks === 'function' ? undefined : callbacks?.onLimit;
   const [limit, setLimit] = createSignal<number>();
   createEffect(
     () => [root(), region(), board()] as const,
@@ -180,6 +192,7 @@ export function createStageRoomFit(
       const view = stage?.ownerDocument.defaultView;
       if (!stage || !box || !surface || !view) {
         onNarrowed?.(false);
+        onLimit?.(undefined);
         setLimit(undefined);
         return undefined;
       }
@@ -189,6 +202,7 @@ export function createStageRoomFit(
           onNarrowed?.(
             fit !== undefined && width !== undefined && fit < width - 1
           );
+          onLimit?.(fit);
           setLimit(fit);
         }
       );
@@ -321,7 +335,7 @@ function learnProportionalRatio(
     limit <= 0 ||
     sample.boardWidth <= 0 ||
     probedHeight === undefined ||
-    probedHeight > sample.height ||
+    probedHeight > sample.height + 1 ||
     !ratioMatches(probedHeight / limit, sample.boardHeight / sample.boardWidth)
   )
     return;

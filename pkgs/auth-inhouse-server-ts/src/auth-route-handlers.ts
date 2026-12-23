@@ -1,6 +1,7 @@
 import { AUTH_SET_TOKEN_HEADER } from '@pkgs/auth-inhouse-shared-ts/auth-constants';
 import type { Context } from 'hono';
 import type { AuthAppCtx, CreateAuthAppDeps } from './create-auth-app-types';
+import { whileHoldingUser } from './held-user';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository } from './idp-repository';
 import { fieldOf } from './json-record';
@@ -72,12 +73,14 @@ export async function respondWithSession(
   deps: CreateAuthAppDeps,
   userId: string
 ): Promise<Response> {
-  const r = repo(deps);
-  const user = await r.findUserById(userId);
-  if (user === null) {
+  const opened = await whileHoldingUser(deps, userId, async (users, user) => ({
+    user,
+    session: await users.createSession(user.id, deps.sessionLifetimeMs),
+  }));
+  if (opened === null) {
     return c.json({ error: 'user_missing' }, 400);
   }
-  const session = await r.createSession(userId, deps.sessionLifetimeMs);
+  const { user, session } = opened;
   c.header(AUTH_SET_TOKEN_HEADER, session.token);
   return c.json(
     sessionJson(user, session.token, session.expiresAtMs, deps.clock.now()),

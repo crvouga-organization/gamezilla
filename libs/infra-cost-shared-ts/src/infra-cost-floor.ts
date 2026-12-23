@@ -3,7 +3,7 @@ import {
   type WorkloadResourceUsage,
 } from './infra-cost-model';
 
-export type OperationWorkClass =
+type OperationWorkClass =
   | 'necessary'
   | 'local'
   | 'cached'

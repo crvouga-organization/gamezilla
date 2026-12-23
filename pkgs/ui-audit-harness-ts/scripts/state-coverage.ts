@@ -19,6 +19,7 @@ import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
 import { STATE_EXCLUSIONS } from '../src/state-exclusions';
+import { auditSession, auditWorkers, runBrowsers } from './audit-session';
 import {
   buildChecksStorybook,
   CHECKS_STORYBOOK,
@@ -50,13 +51,15 @@ product code that none of them drew. Exits 1 while any is left.
   --path <prefix>       only these files and the stories beside them; repeatable
   --pattern <regex>     only stories whose key matches
   --storybook-dir <dir> read, or build into, this directory
-  --concurrency <n>     browsers
+  --concurrency <n>     browsers (maximum 2)
   --out <file>          JSON report
 `);
   process.exit(0);
 }
+using _session = auditSession(join(root, '.cache/storybook-audit'));
+const concurrency = auditWorkers(values.concurrency, availableParallelism());
 const directory = resolve(values['storybook-dir']);
-const STORIES_PER_PAGE = 60;
+const STORIES_PER_CONTEXT = 40;
 const paths = values.path ?? [];
 const inScope = (path: string) =>
   paths.length === 0 || paths.some((prefix) => path.startsWith(prefix));
@@ -80,9 +83,6 @@ const scenarios = collectScenarios({
   scope: 'all',
   ...(values.pattern ? { pattern: new RegExp(values.pattern) } : {}),
 }).sort((a, b) => a.width - b.width || (a.key < b.key ? -1 : 1));
-const concurrency = Number(
-  values.concurrency ?? Math.max(2, availableParallelism() - 2)
-);
 const started = performance.now();
 const server = startStaticStorybook(directory);
 const executed = new Map<string, Uint8Array>();
@@ -163,21 +163,19 @@ async function coverBatch(
 }
 
 const batches = Array.from(
-  { length: Math.ceil(scenarios.length / STORIES_PER_PAGE) },
-  (_, at) => scenarios.slice(at * STORIES_PER_PAGE, (at + 1) * STORIES_PER_PAGE)
+  { length: Math.ceil(scenarios.length / STORIES_PER_CONTEXT) },
+  (_, at) =>
+    scenarios.slice(at * STORIES_PER_CONTEXT, (at + 1) * STORIES_PER_CONTEXT)
 ).values();
 
-async function worker(): Promise<void> {
-  const browser = await launchChecksBrowser();
-  try {
-    for (const batch of batches) await coverBatch(browser, batch);
-  } finally {
-    await browser.close();
-  }
-}
-
 try {
-  await Promise.all(Array.from({ length: concurrency }, worker));
+  await runBrowsers(
+    Math.min(concurrency, Math.ceil(scenarios.length / STORIES_PER_CONTEXT)),
+    launchChecksBrowser,
+    async (browser) => {
+      for (const batch of batches) await coverBatch(browser, batch);
+    }
+  );
 } finally {
   server.stop();
 }

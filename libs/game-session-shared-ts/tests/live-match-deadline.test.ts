@@ -5,7 +5,7 @@ import { SubmitMatchMove } from '@libs/game-matchmaking-shared-ts/match-room';
 import { FIRST_MOVE_MS } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { offerMultiplayerDrawMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-draw-mutations';
-import { settleDueGame } from '@libs/game-matchmaking-shared-ts/settle-due-game';
+import { settleDueGame } from '@libs/game-matchmaking-upkeep-shared-ts/settle-due-game';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';

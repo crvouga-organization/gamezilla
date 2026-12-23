@@ -22,7 +22,7 @@ export type RoomClientInvariantSlot = {
   readonly key: string;
   readonly room: Pick<
     RoomClient<RoomState, RoomCommandPayload, RoomEvent, string>,
-    'diagnostics'
+    'diagnostics' | 'persistence'
   > | null;
   readonly clientStorage: InMemoryClientStorage;
   readonly crashed: boolean;
@@ -41,13 +41,14 @@ function checkLog(entries: readonly LogEntry[]): RoomInvariantViolation | null {
   return null;
 }
 
-function checkDedup(
-  storage: InMemoryRoomStorage,
-  topic: string,
-  entries: readonly LogEntry[]
-): RoomInvariantViolation | null {
-  const dedup = storage.exportTopic(topic)?.dedup;
-  if (!dedup) return null;
+type TopicSnapshot = NonNullable<
+  ReturnType<InMemoryRoomStorage['exportTopic']>
+>;
+
+function checkDedup({
+  dedup = {},
+  entries,
+}: TopicSnapshot): RoomInvariantViolation | null {
   for (const [commandId, outcome] of Object.entries(dedup)) {
     if (outcome.kind !== 'committed') continue;
     for (const entry of outcome.entries) {
@@ -65,65 +66,92 @@ function checkDedup(
   return null;
 }
 
-async function checkDurableQueueMatchesMemory(
-  slots: readonly RoomClientInvariantSlot[]
+async function checkDurableQueue(
+  { key, clientStorage }: RoomClientInvariantSlot,
+  room: NonNullable<RoomClientInvariantSlot['room']>
 ): Promise<RoomInvariantViolation | null> {
-  for (const slot of slots) {
-    if (slot.crashed || slot.room === null) continue;
-    const durable = await slot.clientStorage.loadQueued();
-    const memory = slot.room.diagnostics.pendingIds();
-    const durableIds = durable.map((q) => q.id);
-    if (
-      durableIds.length !== memory.length ||
-      durableIds.some((id, i) => id !== memory[i])
-    ) {
-      return {
+  const stored = clientStorage.loadQueued();
+  const memory = room.diagnostics.pendingIds();
+  const durable = (await stored).map(({ id }) => id);
+  return durable.length === memory.length &&
+    durable.every((id, i) => id === memory[i])
+    ? null
+    : {
         invariant: 'durable-queue-matches-memory',
-        detail: `key=${slot.key} durable=[${durableIds.join(',')}] memory=[${memory.join(',')}]`,
+        detail: `key=${key} durable=[${durable.join(',')}] memory=[${memory.join(',')}]`,
       };
-    }
+}
+
+async function checkClient(
+  slot: RoomClientInvariantSlot
+): Promise<RoomInvariantViolation | null> {
+  const { crashed, room } = slot;
+  if (crashed || room === null) return null;
+  if ((await checkDurableQueue(slot, room)) === null) return null;
+  await room.persistence.flush();
+  return checkDurableQueue(slot, room);
+}
+
+type RoomUnderCheck<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+> = {
+  readonly module: RoomModule<S, C, E, string>;
+  readonly storage: InMemoryRoomStorage;
+  readonly topic: string;
+  readonly server: RoomServer<S, C, E, string>;
+};
+
+function checkServer<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>({
+  module,
+  storage,
+  topic,
+  server,
+}: RoomUnderCheck<S, C, E>): RoomInvariantViolation | null {
+  const stored = storage.exportTopic(topic);
+  const entries = stored?.entries ?? [];
+  const broken =
+    checkLog(entries) ?? (stored === null ? null : checkDedup(stored));
+  if (broken !== null) return broken;
+  try {
+    const logHash = module.hash(foldLog(module, entries));
+    const liveHash = module.hash(server.getCommittedState());
+    return liveHash === logHash
+      ? null
+      : {
+          invariant: 'live-vs-log',
+          detail: `live=${liveHash} log=${logHash}`,
+        };
+  } catch (err) {
+    return {
+      invariant: 'live-vs-log',
+      detail: err instanceof Error ? err.message : String(err),
+    };
   }
-  return null;
 }
 
 export async function checkRoomInvariants<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
->(args: {
-  readonly module: RoomModule<S, C, E, string>;
-  readonly storage: InMemoryRoomStorage;
-  readonly topic: string;
-  readonly server: RoomServer<S, C, E, string>;
-  readonly seed: bigint;
-  readonly clients?: readonly RoomClientInvariantSlot[];
-}): Promise<RoomInvariantViolation | null> {
-  const entries = await args.storage.loadEventsAfter(args.topic, 0);
-  const contig = checkLog(entries);
-  if (contig !== null) return contig;
-
-  const dedup = checkDedup(args.storage, args.topic, entries);
-  if (dedup !== null) return dedup;
-
-  if (args.clients !== undefined) {
-    const queue = await checkDurableQueueMatchesMemory(args.clients);
-    if (queue !== null) return queue;
+>(
+  args: RoomUnderCheck<S, C, E> & {
+    readonly clients?: readonly RoomClientInvariantSlot[];
   }
-
-  try {
-    const logHash = args.module.hash(foldLog(args.module, entries));
-    const liveHash = args.module.hash(args.server.getCommittedState());
-    if (liveHash !== logHash) {
-      return {
-        invariant: 'live-vs-log',
-        detail: `live=${liveHash} log=${logHash}`,
-      };
-    }
-  } catch (err) {
-    return {
-      invariant: 'live-vs-log',
-      detail: err instanceof Error ? err.message : String(err),
-    };
+): Promise<RoomInvariantViolation | null> {
+  if (checkServer(args) !== null) {
+    await args.server.readCommittedState();
+    const broken = checkServer(args);
+    if (broken !== null) return broken;
+  }
+  for (const client of args.clients ?? []) {
+    const broken = await checkClient(client);
+    if (broken !== null) return broken;
   }
   return null;
 }

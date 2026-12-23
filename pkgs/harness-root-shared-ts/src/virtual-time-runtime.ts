@@ -3,8 +3,10 @@ import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { VirtualClock } from './clock';
 import { createVirtualClock } from './clock';
 import { createRuntime, disposeHooks } from './create-runtime';
+import type { DecisionPlan, Decisions } from './decisions';
+import { createDecisions } from './decisions';
 import { createNetwork } from './network';
-import type { Network, NetworkFaults } from './network-state';
+import type { Network } from './network-state';
 import { RELIABLE_NETWORK } from './network-state';
 import { createRngInternal } from './rng';
 import type {
@@ -26,6 +28,7 @@ const VIRTUAL_CAPS: readonly Capability[] = [
   'virtualTime',
   'partition',
   'trace',
+  'decisions',
 ];
 
 function makeEndpoint(network: Network, id: string): Endpoint {
@@ -75,6 +78,7 @@ type VirtualWorld = {
   readonly timers: Timers;
   readonly network: Network;
   readonly trace: TraceRecorder;
+  readonly decisions: Decisions;
   readonly caps: ReadonlySet<Capability>;
   readonly startTime: number;
   readonly waitForIdleOverride: VirtualTimeRuntimeOptions['waitForIdle'];
@@ -83,6 +87,17 @@ type VirtualWorld = {
   readonly disposeHooks: (() => void | Promise<void>)[];
   readonly lifecycle: { disposed: boolean };
 };
+
+async function disposeWorld(world: VirtualWorld): Promise<void> {
+  if (world.lifecycle.disposed) return;
+  world.lifecycle.disposed = true;
+  try {
+    await disposeHooks(world.disposeHooks);
+  } finally {
+    for (const s of world.forks.values()) s.ports.network.unlisten();
+    world.scheduler.underlying.reset(world.startTime);
+  }
+}
 
 function makeVirtualSession(
   world: VirtualWorld,
@@ -102,6 +117,7 @@ function makeVirtualSession(
     scheduler: world.scheduler,
     network: world.network,
     trace: world.trace,
+    decisions: world.decisions.log,
     caps: world.caps,
     fork(childName) {
       const existing = world.forks.get(childName);
@@ -131,33 +147,30 @@ function makeVirtualSession(
     onDispose(fn) {
       world.disposeHooks.push(fn);
     },
-    async dispose() {
-      if (world.lifecycle.disposed) return;
-      world.lifecycle.disposed = true;
-      try {
-        await disposeHooks(world.disposeHooks);
-      } finally {
-        for (const s of world.forks.values()) s.ports.network.unlisten();
-        world.scheduler.underlying.reset(world.startTime);
-      }
-    },
+    dispose: () => disposeWorld(world),
   };
   return session;
 }
 
+type OpenRequest = {
+  readonly seed: number | bigint | string;
+  readonly plan: DecisionPlan | undefined;
+};
+
 async function openVirtualSession(
   opts: VirtualTimeRuntimeOptions | undefined,
   caps: ReadonlySet<Capability>,
-  faults: NetworkFaults,
-  seed: number | bigint | string
+  { seed, plan }: OpenRequest
 ): Promise<Session<Ports>> {
   const startTime = opts?.startTime ?? 0;
   const rootRng = createRngInternal(seed);
   const clock = createVirtualClock(startTime);
   const trace: TraceRecorder = createTraceRecorder();
+  const decisions = createDecisions(plan);
   const scheduler = createVirtualScheduler({
     clock,
     choiceRng: rootRng._seeded.fork('sched'),
+    decisions,
     trace,
   });
   const timers = createTimers(scheduler.underlying);
@@ -165,7 +178,8 @@ async function openVirtualSession(
     createNetwork({
       scheduler: scheduler.underlying,
       rng: rootRng._seeded.fork('net'),
-      faults,
+      faults: opts?.network ?? RELIABLE_NETWORK,
+      decisions,
       trace,
     }),
     caps
@@ -177,6 +191,7 @@ async function openVirtualSession(
       timers,
       network,
       trace,
+      decisions,
       caps,
       startTime,
       waitForIdleOverride: opts?.waitForIdle,
@@ -193,10 +208,9 @@ async function openVirtualSession(
 export function virtualTimeRuntime(
   opts?: VirtualTimeRuntimeOptions
 ): Runtime<Ports> {
-  const faults: NetworkFaults = opts?.network ?? RELIABLE_NETWORK;
   const caps = new Set<Capability>(VIRTUAL_CAPS);
   return createRuntime({
     caps,
-    open: (seed) => openVirtualSession(opts, caps, faults, seed),
+    open: (seed, plan) => openVirtualSession(opts, caps, { seed, plan }),
   });
 }

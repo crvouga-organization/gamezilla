@@ -80,7 +80,7 @@ export const FindOpponent: Story = {
     );
     await waitFor(() => expect(offer).toHaveAttribute('data-offer', 'seek'));
     await expect(
-      canvas.getByRole('button', { name: /Find rated match/ })
+      canvas.getByRole('button', { name: /Find a match/ })
     ).toBeVisible();
   },
 };

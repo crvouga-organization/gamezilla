@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { createRoomApp } from '@libs/app-root-server-ts/room-route';
 import { apiRequestAsyncLocalStorage } from '@libs/app-root-shared-ts/request-scope';
 import { ANON_ID_HEADER } from '@libs/auth-shared-ts/session-middleware';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import {
   ACCOUNT_ID,
@@ -168,19 +169,21 @@ test('minting retains issued bindings for one lifetime after expiry', async () =
   });
 });
 
-test('minting and consuming a ticket run read committed so racing prunes never conflict', async () => {
+test('minting and consuming a ticket run read committed so racing prunes never conflict and verify avoids a separate issued-ticket SELECT round trip', async () => {
   await withTicketFixture(async ({ store }) => {
     const modes: (string | undefined)[] = [];
+    const outsideTxQueries: string[] = [];
     const inner = store.sqlClient;
-    const watched = {
-      ...inner,
-      query: inner.query.bind(inner),
-      run: inner.run.bind(inner),
-      prepare: inner.prepare.bind(inner),
-      transaction: <T>(
-        fn: Parameters<typeof inner.transaction<T>>[0],
-        mode?: Parameters<typeof inner.transaction<T>>[1]
-      ) => {
+    const watched: SqlClient = {
+      connect: () => inner.connect(),
+      disconnect: () => inner.disconnect(),
+      query: (q) => {
+        outsideTxQueries.push(q.sql);
+        return inner.query(q);
+      },
+      run: (q) => inner.run(q),
+      prepare: (q) => inner.prepare(q),
+      transaction: (fn, mode) => {
         modes.push(mode);
         return inner.transaction(fn, mode);
       },
@@ -189,6 +192,7 @@ test('minting and consuming a ticket run read committed so racing prunes never c
       { ...store, sqlClient: watched },
       async () => {
         const ticket = await issueTicket();
+        outsideTxQueries.length = 0;
         const params = new URLSearchParams({
           topic: TOPIC,
           ticket,
@@ -203,6 +207,13 @@ test('minting and consuming a ticket run read committed so racing prunes never c
         );
         expect(admitted.status).toBe(204);
         expect(modes).toEqual(['read-committed', 'read-committed']);
+        const issuedReads = [];
+        for (const query of outsideTxQueries) {
+          if (query.includes('auth_issued_room_tickets')) {
+            issuedReads.push(query);
+          }
+        }
+        expect(issuedReads).toEqual([]);
       }
     );
   });

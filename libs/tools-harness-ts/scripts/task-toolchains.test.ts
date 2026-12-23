@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { TASK_TOOLCHAINS, toolchainsFor } from './task-toolchains';
+import {
+  executionToolchainsFor,
+  TASK_TOOLCHAINS,
+  toolchainsFor,
+} from './task-toolchains';
 
 const ROOT = join(import.meta.dirname, '../../..');
 
@@ -39,4 +43,15 @@ test.each([
 
 test('the Alloy launcher unit test uses fake Java paths', () => {
   expect(toolchainsFor(['@pkgs/alloy-server-ts#test'])).toEqual([]);
+});
+
+test('infra tests install root tools on their executing shard and remain eligible for PRs', () => {
+  const taskId = '@libs/infra-server-ts#test';
+  expect(toolchainsFor([taskId])).toEqual([]);
+  expect(executionToolchainsFor(['@libs/infra-report-shared-ts#test'])).toEqual(
+    []
+  );
+  expect(executionToolchainsFor([taskId])).toEqual([
+    { taskId, directory: '.', tools: ['opentofu', 'conftest'] },
+  ]);
 });

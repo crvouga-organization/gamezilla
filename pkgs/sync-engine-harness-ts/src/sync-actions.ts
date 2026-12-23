@@ -23,6 +23,7 @@ import type { HarnessAuthStatus } from './client-factory-parts';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
 import type { HarnessSessionQuery } from './harness-domain-pack';
+import { otherTabsSignedIn } from './lifecycle';
 import {
   forgetOwedRestart,
   isExpectedRestartFault,
@@ -251,7 +252,8 @@ const auth = definePoolAction<[string, HarnessAuthStatus]>({
   act: async (s, clientId, status) => {
     s.node(clientId).auth(status);
     if (status !== 'revoked') return;
-    await s.clients.get(clientId)?.disconnect();
+    const tabs = [clientId, ...otherTabsSignedIn(s.clients, clientId)];
+    await Promise.all(tabs.map((tab) => s.clients.get(tab)?.disconnect()));
     oweRevokedRestart(s, clientId);
   },
 });

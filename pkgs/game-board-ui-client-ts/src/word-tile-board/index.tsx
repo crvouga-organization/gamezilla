@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
-import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFrameResizeObserver,
+  settleBeforePaint,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -190,9 +193,65 @@ function applyViewportGutters(element: HTMLDivElement, plan: GutterPlan): void {
 
 type ScrollTarget = { readonly left: number; readonly top: number };
 
+type PendingViewportUpdate = {
+  readonly element: HTMLDivElement;
+  readonly plan: GutterPlan;
+  readonly scroll: ScrollTarget | null;
+};
+
+function applyViewportUpdate(update: PendingViewportUpdate): void {
+  applyViewportGutters(update.element, update.plan);
+  if (update.scroll !== null) {
+    update.element.scrollLeft = update.scroll.left;
+    update.element.scrollTop = update.scroll.top;
+  }
+}
+
+function listenUserViewportMove(
+  element: HTMLDivElement,
+  onMove: () => void
+): () => void {
+  element.addEventListener('pointerdown', onMove, { passive: true });
+  element.addEventListener('wheel', onMove, { passive: true });
+  element.addEventListener('keydown', onMove);
+  return () => {
+    element.removeEventListener('pointerdown', onMove);
+    element.removeEventListener('wheel', onMove);
+    element.removeEventListener('keydown', onMove);
+  };
+}
+
+function observePrecisionElement(
+  element: HTMLDivElement,
+  view: Window | null,
+  read: (deferWrite: boolean) => number | undefined
+): () => void {
+  const cancelSettle =
+    view !== null
+      ? settleBeforePaint(view, () => read(true), { passes: 1 })
+      : undefined;
+  if (typeof ResizeObserver === 'undefined') {
+    if (cancelSettle === undefined) queueMicrotask(() => read(false));
+    return () => cancelSettle?.();
+  }
+  const onResize = () => {
+    read(false);
+  };
+  const observer =
+    view !== null
+      ? createFrameResizeObserver(view, onResize)
+      : new ResizeObserver(onResize);
+  observer?.observe(element);
+  return () => {
+    cancelSettle?.();
+    observer?.disconnect();
+  };
+}
+
 function watchPrecisionViewport(
   element: HTMLDivElement,
-  planCenter: () => ScrollTarget | null
+  planCenter: () => ScrollTarget | null,
+  scheduleWrite: (update: PendingViewportUpdate) => void
 ): () => void {
   let disposed = false;
   let first = true;
@@ -200,13 +259,10 @@ function watchPrecisionViewport(
   let lastWidth: number | undefined;
   let lastHeight: number | undefined;
   const gutters: GutterCache = { x: undefined, y: undefined };
-  const movedByUser = () => {
+  const stopMove = listenUserViewportMove(element, () => {
     userMoved = true;
-  };
-  element.addEventListener('pointerdown', movedByUser, { passive: true });
-  element.addEventListener('wheel', movedByUser, { passive: true });
-  element.addEventListener('keydown', movedByUser);
-  const fit = (): number | undefined => {
+  });
+  const read = (deferWrite: boolean): number | undefined => {
     if (disposed || !element.isConnected) return undefined;
     const plan = planViewportGutters(element, first, gutters);
     if (!plan.hasSize) return undefined;
@@ -214,40 +270,23 @@ function watchPrecisionViewport(
     const guttersChanged = plan.setX !== null || plan.setY !== null;
     if (!sizeChanged && !guttersChanged) return plan.height;
     const scroll = !userMoved ? untrack(planCenter) : null;
-    applyViewportGutters(element, plan);
-    if (scroll !== null) {
-      element.scrollLeft = scroll.left;
-      element.scrollTop = scroll.top;
-    }
+    const update: PendingViewportUpdate = { element, plan, scroll };
+    if (deferWrite) scheduleWrite(update);
+    else applyViewportUpdate(update);
     lastWidth = plan.width;
     lastHeight = plan.height;
     first = false;
     return plan.height;
   };
-  const stopListeners = () => {
-    disposed = true;
-    element.removeEventListener('pointerdown', movedByUser);
-    element.removeEventListener('wheel', movedByUser);
-    element.removeEventListener('keydown', movedByUser);
-  };
-  const view = element.ownerDocument.defaultView;
-  const cancelSettle =
-    view !== null ? settleBeforePaint(view, fit, { passes: 1 }) : undefined;
-  if (typeof ResizeObserver === 'undefined') {
-    if (cancelSettle === undefined) queueMicrotask(fit);
-    return () => {
-      cancelSettle?.();
-      stopListeners();
-    };
-  }
-  const observer = new ResizeObserver(() => {
-    fit();
-  });
-  observer.observe(element);
+  const stopObserve = observePrecisionElement(
+    element,
+    element.ownerDocument.defaultView,
+    read
+  );
   return () => {
-    cancelSettle?.();
-    stopListeners();
-    observer.disconnect();
+    disposed = true;
+    stopMove();
+    stopObserve();
   };
 }
 
@@ -257,6 +296,11 @@ function createPrecisionCenter(
   enlarged: () => boolean,
   aim: () => number
 ): (index: number) => void {
+  const [pendingWrite, setPendingWrite] =
+    createSignal<PendingViewportUpdate | null>(null, { equals: false });
+  createEffect(pendingWrite, (update) => {
+    if (update?.element.isConnected) applyViewportUpdate(update);
+  });
   const planCenterOn = (index: number): ScrollTarget | null => {
     const element = viewport();
     if (!element || !enlarged()) return null;
@@ -288,7 +332,11 @@ function createPrecisionCenter(
     () => (enlarged() ? viewport() : undefined),
     (element) =>
       element
-        ? watchPrecisionViewport(element, () => planCenterOn(aim()))
+        ? watchPrecisionViewport(
+            element,
+            () => planCenterOn(aim()),
+            setPendingWrite
+          )
         : undefined
   );
   return centerOn;

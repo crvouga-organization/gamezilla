@@ -181,6 +181,7 @@ const matchGamesTable = defineTable({
   name: 'chess_multiplayer_games',
   columns: {
     outcome: 'text',
+    winners: 'text',
     white_id: 'text',
     black_id: 'text',
     red_id: 'text',

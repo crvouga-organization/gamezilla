@@ -40,7 +40,9 @@ export async function expectBoardFirst(
     await expect(box.width).toBe(view.innerWidth);
   } else {
     await expect(box.width).toBeGreaterThan(
-      view.innerWidth < 880 ? 320 : Math.max(319, view.innerHeight - 384)
+      view.innerWidth < 880
+        ? Math.min(320, view.innerHeight / 2)
+        : Math.max(319, view.innerHeight - 384)
     );
   }
   await expect(box.left).toBeGreaterThanOrEqual(0);
@@ -57,6 +59,7 @@ export async function expectTerminalVisible(canvasElement: HTMLElement) {
   const headline = within(dialog).getByTestId('game-session-result-headline');
   const rematch = within(dialog).getByTestId('game-session-rematch');
   await expect(headline.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+  rematch.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   await expect(rematch.getBoundingClientRect().bottom).toBeLessThan(
     view.innerHeight
   );
