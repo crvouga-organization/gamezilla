@@ -134,15 +134,32 @@ export function sameCrons(
 export const READ_ATTEMPTS = 3;
 export const READ_RETRY_WAIT_MS = 500;
 
+type ReadRetryBudget = {
+  readonly remainingMs?: (() => number) | undefined;
+  readonly reserveMs: number;
+};
+
+function hasRetryBudget(
+  budget: ReadRetryBudget | undefined,
+  delayMs: number
+): boolean {
+  if (!budget?.remainingMs) return true;
+  const remaining = budget.remainingMs();
+  return Number.isFinite(remaining) && remaining >= delayMs + budget.reserveMs;
+}
+
 export async function retryRead<T>(
   read: () => Promise<T>,
-  sleep: (ms: number) => Promise<void>
+  sleep: (ms: number) => Promise<void>,
+  budget?: ReadRetryBudget
 ): Promise<T> {
   for (let attempt = 1; attempt < READ_ATTEMPTS; attempt += 1) {
     try {
       return await read();
-    } catch {
-      await sleep(READ_RETRY_WAIT_MS * attempt);
+    } catch (error) {
+      const delayMs = READ_RETRY_WAIT_MS * attempt;
+      if (!hasRetryBudget(budget, delayMs)) throw error;
+      await sleep(delayMs);
     }
   }
   return read();

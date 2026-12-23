@@ -29,13 +29,14 @@ import {
   liveRelease,
   parseCrons,
   promotionMessage,
-  retryRead,
   rollbackMessage,
   sameCrons,
 } from '../src/promotion.ts';
 import {
   githubRelation,
+  postSwitchReserveMs,
   requireReleaseWorkflow,
+  withReadRetries,
 } from '../src/release-context.ts';
 import {
   canaryDeployments,
@@ -256,6 +257,8 @@ async function judgeCandidate(
   return compareCanaryToBaseline(baseline, canary, policy);
 }
 
+const post = (p: PromotePorts) => withReadRetries(p, postSwitchReserveMs());
+
 async function runCanaryStage(
   ports: PromotePorts,
   request: PromoteRequest,
@@ -275,7 +278,8 @@ async function runCanaryStage(
     1,
     Math.min(99, Math.round(policy.canaryPercentage))
   );
-  await switchTraffic(ports, request, expected, {
+  const canary = withReadRetries(ports, trafficWindowMs(policy));
+  await switchTraffic(canary, request, expected, {
     versions: [
       { version_id: previousVersionId, percentage: 100 - candidatePct },
       { version_id: request.versionId, percentage: candidatePct },
@@ -288,7 +292,7 @@ async function runCanaryStage(
 
   const split = requireCanaryTraffic(
     latestDeployment(
-      await canaryDeployments(ports, deploymentsPath(request), expected)
+      await canaryDeployments(post(ports), deploymentsPath(request), expected)
     ),
     request,
     previousVersionId,
@@ -314,7 +318,8 @@ async function switchToFullTraffic(
 ): Promise<void> {
   const message = promotionMessage(request.commit);
   try {
-    await switchTraffic(ports, request, expected, {
+    const full = withReadRetries(ports, trafficWindowMs());
+    await switchTraffic(full, request, expected, {
       versions: [{ version_id: request.versionId, percentage: 100 }],
       message,
     });
@@ -323,7 +328,7 @@ async function switchToFullTraffic(
       throw error;
     }
     const deployments = deploymentsOf(
-      await ports.call('GET', deploymentsPath(request))
+      await post(ports).call('GET', deploymentsPath(request))
     );
     const latest = latestDeployment(deployments);
     if (
@@ -373,7 +378,7 @@ async function promoteToFull(
       });
     throw error;
   }
-  const active = await readLive(ports, request, expected);
+  const active = await readLive(post(ports), request, expected);
   await verifyFullTraffic(ports, request, active);
   return { kind: 'promoted', from: request.previous };
 }
@@ -402,19 +407,7 @@ async function verifyFullTraffic(
     return rollBack(ports, request, {
       expected: active.deployment,
     });
-  await syncSchedules(ports, request, active.deployment);
-}
-
-function withReadRetries(ports: PromotePorts): PromotePorts {
-  return {
-    ...ports,
-    call: (method, path, body) =>
-      method === 'GET'
-        ? retryRead(() => ports.call(method, path, body), ports.sleep)
-        : ports.call(method, path, body),
-    relation: (liveCommit, candidate) =>
-      retryRead(() => ports.relation(liveCommit, candidate), ports.sleep),
-  };
+  await syncSchedules(withReadRetries(ports, 0), request, active.deployment);
 }
 
 async function verifyWorkerVersion(
