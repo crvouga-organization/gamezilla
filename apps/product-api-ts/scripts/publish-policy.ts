@@ -8,32 +8,98 @@ import {
   PRODUCTION_ENV_NAMES,
   secretsEnv,
 } from '@libs/infra-shared-ts/envs';
-import { publishDeploymentPolicy } from '@libs/permissions-server-ts/publish-deployment-policy';
+import {
+  type PublishDeploymentPolicyConfig,
+  publishDeploymentPolicy,
+} from '@libs/permissions-server-ts/publish-deployment-policy';
 import { refreshSecretsIntoEnv } from '@libs/secrets-server-ts/secrets';
-import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
+import { connectPostgresProbe } from '@pkgs/sql-client-postgres-server-ts/ping';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 
-const env = secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV);
-await refreshSecretsIntoEnv();
-const secrets = createScriptSecretStore();
-const url = (await secrets.getRequired('DATABASE_URL')).readSecretValue();
-if (!isProductionEnv(env))
-  await assertNonProdDatabaseUrlForTooling(url, PRODUCTION_ENV_NAMES, {
-    surface: 'publish-permission-policy',
-    secretsEnv: env.env,
+export type PublishPolicySession = {
+  readonly sqlClient: SqlClient;
+  readonly close: () => Promise<void>;
+};
+
+export type PublishPolicyDeps = {
+  readonly openSession: () => PublishPolicySession;
+  readonly clock: Clock;
+  readonly timers: Pick<Timers, 'setTimeout'>;
+  readonly config: PublishDeploymentPolicyConfig;
+};
+
+async function closeAfterFailure(
+  session: PublishPolicySession,
+  error: unknown
+): Promise<never> {
+  try {
+    await session.close();
+  } catch (closeError: unknown) {
+    throw new AggregateError(
+      [error, closeError],
+      'publish-permission-policy failed and closing its pool also failed'
+    );
+  }
+  throw error;
+}
+
+export async function runPublishPolicy(deps: PublishPolicyDeps): Promise<void> {
+  await connectPostgresProbe(async () => {
+    const session = deps.openSession();
+    try {
+      await publishDeploymentPolicy(
+        session.sqlClient,
+        deps.clock,
+        null,
+        deps.config
+      );
+    } catch (error: unknown) {
+      await closeAfterFailure(session, error);
+    }
+    await session.close();
+  }, deps.timers);
+}
+
+function openPostgresPolicySession(url: string): PublishPolicySession {
+  const { pool, sqlClient } = createPgPool({
+    connectionString: url,
+    dbScope: appPostgresDbScope(),
+    max: 1,
   });
-const { pool, sqlClient } = createPgPool({
-  connectionString: url,
-  dbScope: appPostgresDbScope(),
-  max: 1,
-});
-try {
+  return {
+    sqlClient,
+    close: () => pool.end(),
+  };
+}
+
+async function main(): Promise<void> {
+  const env = secretsEnv(
+    process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV
+  );
+  await refreshSecretsIntoEnv();
+  const secrets = createScriptSecretStore();
+  const url = (await secrets.getRequired('DATABASE_URL')).readSecretValue();
+  if (!isProductionEnv(env))
+    await assertNonProdDatabaseUrlForTooling(url, PRODUCTION_ENV_NAMES, {
+      surface: 'publish-permission-policy',
+      secretsEnv: env.env,
+    });
   const usageLimitsJson = process.env['USAGE_LIMITS_JSON']?.trim();
-  await publishDeploymentPolicy(sqlClient, wallClock, null, {
-    adminAccountIds: ENV_FILES[env.env]?.worker.admin_account_ids ?? [],
-    ...(usageLimitsJson ? { usageLimitsJson } : {}),
+  await runPublishPolicy({
+    openSession: () => openPostgresPolicySession(url),
+    clock: wallClock,
+    timers: wallTimers,
+    config: {
+      adminAccountIds: ENV_FILES[env.env]?.worker.admin_account_ids ?? [],
+      ...(usageLimitsJson ? { usageLimitsJson } : {}),
+    },
   });
-} finally {
-  await pool.end();
+}
+
+if (import.meta.main) {
+  await main();
 }
