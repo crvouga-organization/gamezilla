@@ -54,7 +54,7 @@ test.each<readonly [string, Partial<HealthFacts>]>([
   ],
   [
     'Exploration runs',
-    { exploration: [workflowRun({ updated_at: hoursAgo(4) })] },
+    { exploration: [workflowRun({ updated_at: hoursAgo(6) })] },
   ],
   [
     'Exploration runs succeed',
@@ -242,11 +242,12 @@ test('an unfiled sighting that stopped appearing no longer fails health, while a
 test('exploration restarts only when none is active and none started lately', () => {
   const ended = (hours: number) => workflowRun({ created_at: hoursAgo(hours) });
   expect(shouldRestart([], NOW)).toBe(true);
-  expect(shouldRestart([ended(2)], NOW)).toBe(true);
+  expect(shouldRestart([ended(4)], NOW)).toBe(true);
+  expect(shouldRestart([ended(2)], NOW)).toBe(false);
   expect(shouldRestart([ended(0.5)], NOW)).toBe(false);
   expect(
     shouldRestart(
-      [ended(2), workflowRun({ status: 'queued', created_at: hoursAgo(3) })],
+      [ended(4), workflowRun({ status: 'queued', created_at: hoursAgo(5) })],
       NOW
     )
   ).toBe(false);

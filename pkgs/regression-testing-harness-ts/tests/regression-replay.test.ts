@@ -12,6 +12,7 @@ import {
   regressionCorpusProblems,
   replayRegressionCase,
 } from '@pkgs/regression-testing-harness-ts/regression-replay';
+import { selectRegressionShard } from '@pkgs/regression-testing-harness-ts/regression-suite';
 import type { TillBehaviour } from './till-fixture';
 import { OVERDRAWN, tillTarget } from './till-fixture';
 
@@ -119,4 +120,23 @@ test('a run without the capability to check a regression cannot certify the fix'
     status: 'incompatible',
     detail: 'till.never-negative: runtime lacks trace',
   });
+});
+
+test('selectRegressionShard partitions cases evenly and rejects invalid shards', () => {
+  const cases = Array.from({ length: 13 }, (_, index) => index);
+  expect(selectRegressionShard(cases)).toEqual(cases);
+  const parts = [0, 1, 2].map((index) =>
+    selectRegressionShard(cases, { index, total: 3 })
+  );
+  expect(parts.map((part) => part.length)).toEqual([5, 4, 4]);
+  expect(parts.flat().sort((a, b) => a - b)).toEqual(cases);
+  expect(() => selectRegressionShard(cases, { index: 0, total: 0 })).toThrow(
+    RangeError
+  );
+  expect(() => selectRegressionShard(cases, { index: -1, total: 3 })).toThrow(
+    RangeError
+  );
+  expect(() => selectRegressionShard(cases, { index: 3, total: 3 })).toThrow(
+    RangeError
+  );
 });

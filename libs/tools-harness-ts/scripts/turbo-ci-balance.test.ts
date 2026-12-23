@@ -289,3 +289,65 @@ test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group we
       .sort()
   ).toEqual([...allIds].sort());
 });
+
+function shardWith(
+  shards: readonly (readonly { readonly taskId: string }[])[],
+  taskId: string
+) {
+  return shards.find((shard) => shard.some((task) => task.taskId === taskId));
+}
+
+test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap lints to lighter shards', () => {
+  const heavy = [
+    '@libs/journey-scenarios-harness-ts#test',
+    '@libs/journey-scenarios-harness-ts#test:unit:1',
+    '@libs/journey-scenarios-harness-ts#test:unit:2',
+    '@libs/journey-scenarios-harness-ts#test:unit:3',
+    '@libs/journey-scenarios-harness-ts#test:unit:4',
+    '@libs/command-scenarios-harness-ts#test:unit:2',
+    '@libs/command-scenarios-harness-ts#test',
+    '@libs/match-scenarios-harness-ts#test',
+    '@libs/friends-harness-ts#test',
+    '@libs/tools-harness-ts#test',
+    '@libs/games-harness-ts#lint',
+    '@libs/tools-harness-ts#lint',
+  ];
+  const cheapLints = Array.from(
+    { length: 60 },
+    (_, i) => `@libs/cheap-${String(i)}-shared-ts#lint`
+  );
+  const allIds = [...heavy, ...cheapLints];
+  const tasks = allIds.map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'libs/x',
+    dependencies: [],
+  }));
+  const shards = Array.from({ length: 12 }, (_, i) =>
+    partitionPrTasks(tasks, { index: i + 1, total: 12 }, {})
+  );
+  for (const shard of shards)
+    expect(shard.filter((task) => heavy.includes(task.taskId))).toHaveLength(1);
+  const toolsLintShard = shardWith(shards, '@libs/tools-harness-ts#lint');
+  expect(
+    toolsLintShard?.some((task) =>
+      task.taskId.startsWith('@libs/journey-scenarios-harness-ts#test')
+    )
+  ).toBe(false);
+  const heaviest = shardWith(
+    shards,
+    '@libs/command-scenarios-harness-ts#test:unit:2'
+  );
+  const lightest = shardWith(
+    shards,
+    '@libs/journey-scenarios-harness-ts#test:unit:4'
+  );
+  expect(heaviest?.length).toBeLessThan(lightest?.length ?? 0);
+  expect(
+    shards
+      .flat()
+      .map((task) => task.taskId)
+      .sort()
+  ).toEqual([...allIds].sort());
+});
