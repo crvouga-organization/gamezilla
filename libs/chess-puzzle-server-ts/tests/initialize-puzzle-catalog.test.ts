@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { InitializePuzzleCatalog } from '@libs/chess-puzzle-server-ts/initialize-puzzle-catalog';
 import { chessPackageRootFromLoadFileModule } from '@libs/chess-puzzle-server-ts/load-file';
 import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from '@libs/chess-puzzle-server-ts/load-file-constants';
+import { chessDaily } from '@libs/chess-puzzle-shared-ts/chess-daily-puzzles';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
 import { GAME_PUZZLE_SUB } from '@libs/game-puzzle-shared-ts/sub';
 import { present } from '@pkgs/assert-root-shared-ts/present';
@@ -159,7 +160,7 @@ test('catalog initialization recovers when its first database query resets', asy
       Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
     );
     expect(await catalog.initialize.run()).toBeNull();
-    expect(query).toHaveBeenCalledTimes(2);
+    expect(query).toHaveBeenCalledTimes(4);
     expect(catalog.retryDelays).toEqual([500]);
     expect(catalog.pushes).toEqual([]);
   } finally {
@@ -198,6 +199,44 @@ test('a connection reset before commit rolls back seeding and retries the catalo
     expect((await catalog.initialize.run())?.rowsInserted).toBe(1);
     expect(await catalog.initialize.run()).toBeNull();
     expect(catalog.retryDelays).toEqual([500]);
+    expect(catalog.pushes).toHaveLength(1);
+  } finally {
+    await catalog.close();
+  }
+});
+
+test('a catalog filled before the daily puzzles were planned gains only those it lacks', async () => {
+  const [first, second, third] = present(chessDaily[0], 'season').puzzleIds;
+  const ids = [first, second, third].map((id) => present(id, 'daily id'));
+  const catalog = await openCatalog(
+    await Bun.file(
+      join(
+        chessPackageRootFromLoadFileModule(),
+        CHESS_PUZZLES_LOAD_FILE_RELATIVE
+      )
+    ).text()
+  );
+  try {
+    await catalog.db.run(sql`
+      INSERT INTO chess_puzzles (id, created_at, updated_at, deleted_at)
+      VALUES ('older', '2026-10-05T07:25:00Z', '2026-10-05T07:25:00Z', NULL),
+        (${ids[0]}, '2026-10-05T07:25:00Z', '2026-10-05T07:25:00Z', '2026-10-05T07:25:00Z')
+    `);
+    const daily = new Set(chessDaily.flatMap((season) => season.puzzleIds));
+    expect((await catalog.initialize.run())?.rowsInserted).toBe(daily.size - 1);
+    const rows = await catalog.db.query(
+      sql<{
+        id: string;
+        deleted_at: string | null;
+      }>`SELECT id, deleted_at FROM chess_puzzles`
+    );
+    expect(
+      rows.filter((row) => !daily.has(row.id)).map((row) => row.id)
+    ).toEqual(['older']);
+    expect(rows.find((row) => row.id === ids[0])?.deleted_at).not.toBeNull();
+    expect(rows.find((row) => row.id === ids[2])?.deleted_at).toBeNull();
+    expect(catalog.pushes).toHaveLength(1);
+    expect(await catalog.initialize.run()).toBeNull();
     expect(catalog.pushes).toHaveLength(1);
   } finally {
     await catalog.close();

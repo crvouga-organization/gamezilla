@@ -11,7 +11,12 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 
-export type PuzzleLinkStatus = 'opening' | 'offline' | 'unavailable' | 'denied';
+export type PuzzleLinkStatus =
+  | 'opening'
+  | 'offline'
+  | 'unavailable'
+  | 'upcoming'
+  | 'denied';
 
 export type PuzzleLinkScreenViewProps = {
   readonly status: PuzzleLinkStatus;
@@ -23,10 +28,29 @@ export type PuzzleLinkScreenViewProps = {
   readonly onGoHome: () => void;
 };
 
+function NowhereToGo(props: {
+  readonly title: JSX.Element;
+  readonly body: JSX.Element;
+  readonly onGoHome: () => void;
+  readonly testId: string;
+}): JSX.Element {
+  return (
+    <Empty
+      scope="page"
+      subject="puzzle"
+      title={props.title}
+      body={props.body}
+      action={{ label: <Trans>Go to home</Trans>, onClick: props.onGoHome }}
+      dataSet={{ testid: props.testId }}
+    />
+  );
+}
+
 /**
  * `/puzzle/[puzzleId]`, presentational: what a puzzle link opens to while
  * it opens, or why it cannot, each with the one thing to do: offline (try
- * again), no longer available (go home), or denied (what unlocks it).
+ * again), no longer available (go home), a day still to come (go home), or
+ * denied (what unlocks it).
  * `PuzzleLinkScreen` wires it to the route and the person's space.
  */
 export function PuzzleLinkScreenView(
@@ -61,21 +85,26 @@ export function PuzzleLinkScreenView(
             dataSet={{ testid: Handles.chessPuzzleOffline }}
           />
         </Match>
+        <Match when={props.status === 'upcoming'}>
+          <NowhereToGo
+            title={<Trans>This daily puzzle isn’t out yet</Trans>}
+            body={
+              <Trans>Every game gets a new daily puzzle at 00:00 UTC.</Trans>
+            }
+            onGoHome={props.onGoHome}
+            testId="daily-puzzle-upcoming"
+          />
+        </Match>
         <Match when={props.status === 'unavailable'}>
-          <Empty
-            scope="page"
-            subject="puzzle"
+          <NowhereToGo
             title={<Trans>This puzzle is no longer available</Trans>}
             body={
               <Trans>
                 It was taken out of the puzzles, so its link no longer opens it.
               </Trans>
             }
-            action={{
-              label: <Trans>Go to home</Trans>,
-              onClick: props.onGoHome,
-            }}
-            dataSet={{ testid: Handles.chessPuzzleLinkUnavailable }}
+            onGoHome={props.onGoHome}
+            testId={Handles.chessPuzzleLinkUnavailable}
           />
         </Match>
       </Switch>

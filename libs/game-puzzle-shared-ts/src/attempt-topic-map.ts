@@ -24,4 +24,7 @@ export const ATTEMPT_TOPIC_MAP = {
   puzzle_content_completions: {
     topics: ownerTopics,
   },
+  puzzle_content_daily_results: {
+    topics: ownerTopics,
+  },
 } satisfies TopicMap;

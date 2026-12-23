@@ -2,8 +2,13 @@ import {
   type AttemptLibrary,
   chooseAttemptOpening,
 } from '@libs/game-puzzle-shared-ts/attempt-library';
+import { bundledDocumentId } from '@libs/game-puzzle-shared-ts/bundled-content';
 import type { ContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types';
+import {
+  dailyPuzzleIdOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import {
   matchesPackItem,
@@ -11,56 +16,66 @@ import {
   shippedPacks,
 } from './content-packs';
 
-export const DAY_MS = 86_400_000;
-
 export type DailyPuzzle = {
+  readonly day: number;
   readonly pack: ContentRevision;
   readonly puzzle: ContentRevision;
 };
+
+type DailyChoice = ReturnType<typeof shippedPackItems>[number];
+
+export function dailyPackChoice(
+  content: ContentLibrary,
+  gameId: string,
+  game: Pick<PuzzleContent, 'daily'>,
+  day: number
+): DailyChoice | null {
+  if (game.daily === undefined) return null;
+  const puzzleId = dailyPuzzleIdOf(game.daily, day);
+  if (puzzleId === null) return null;
+  const documentId = bundledDocumentId(gameId, puzzleId);
+  return (
+    shippedPackItems(shippedPacks(content, gameId)).find(
+      (choice) => choice.item.puzzleId === documentId
+    ) ?? null
+  );
+}
 
 export function dailyPackPuzzle(
   content: ContentLibrary,
   gameId: string,
   game: PuzzleContent,
-  now: number
+  day: number
 ): DailyPuzzle | null {
-  const choices = shippedPackItems(shippedPacks(content, gameId));
-  if (choices.length === 0) return null;
-  const choice = choices[Math.floor(now / DAY_MS) % choices.length];
-  if (!choice) return null;
-  const { pack, item } = choice;
-  const puzzle = content.revisions.find((row) => row.id === item.revisionId);
+  const choice = dailyPackChoice(content, gameId, game, day);
+  if (choice === null) return null;
+  const puzzle = content.revisions.find(
+    (row) => row.id === choice.item.revisionId
+  );
   return matchesPackItem(choice, puzzle, game) &&
     game.rules.validateDefinition(puzzle.definition).valid
-    ? { pack, puzzle }
+    ? { day, pack: choice.pack, puzzle }
     : null;
 }
 
-export function dailyPackProgress(
+export function dailyTriesFrom(day: number): number {
+  return day * UTC_DAY_MS;
+}
+
+export function dailyPackResumes(
   daily: DailyPuzzle,
   content: ContentLibrary,
   play: AttemptLibrary,
   game: PuzzleContent
-) {
-  const revisionId = daily.puzzle.id;
-  const opening = chooseAttemptOpening({
-    content,
-    play,
-    game,
-    revisionId,
-    packRevisionId: daily.pack.id,
-  });
-  const resume = opening.kind === 'resume';
-  const credited = play.completions.some(
-    (row) => row.puzzle_revision_id === revisionId && row.deleted_at === null
+): boolean {
+  return (
+    chooseAttemptOpening({
+      content,
+      play,
+      game,
+      revisionId: daily.puzzle.id,
+      packRevisionId: daily.pack.id,
+      startedFrom: dailyTriesFrom(daily.day),
+    }).kind === 'resume'
   );
-  const solvedBoard =
-    !resume &&
-    play.attempts.some(
-      (row) =>
-        row.source_id === revisionId &&
-        row.mode === 'ordinary' &&
-        row.deleted_at === null
-    );
-  return { resume, solved: credited || solvedBoard };
 }

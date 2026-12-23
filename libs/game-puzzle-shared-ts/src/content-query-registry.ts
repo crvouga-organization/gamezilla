@@ -1,3 +1,4 @@
+import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
 import {
   puzzleContentAttemptsOwned,
   puzzleContentCompletionsOwned,
@@ -28,4 +29,5 @@ export const CONTENT_QUERIES = [
   puzzleContentCompletionsOwned,
   puzzleContentPackProgress,
   puzzleContentDocumentsById,
+  puzzleDailyResultsOwned,
 ] as const;

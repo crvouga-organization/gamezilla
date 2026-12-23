@@ -22,6 +22,9 @@ export const Offline: Story = { args: { status: 'offline' } };
 /** The puzzle was taken out, so its link no longer opens it; home is offered. */
 export const Unavailable: Story = { args: { status: 'unavailable' } };
 
+/** A daily puzzle link for a day that has not come. */
+export const Upcoming: Story = { args: { status: 'upcoming' } };
+
 /** The person cannot open another space for the puzzle; the denial says why. */
 export const Denied: Story = {
   args: {
