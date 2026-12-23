@@ -181,7 +181,7 @@ export function trick(view: HeartsView): Partial<Record<GameSide, string>> {
   return cards;
 }
 
-export function facts(view: HeartsView, side: GameSide): readonly string[] {
+function facts(view: HeartsView, side: GameSide): readonly string[] {
   const seat = view.seats[side];
   if (seat === undefined) throw new Error(`${side} has no seat on the table`);
   return seat.facts;

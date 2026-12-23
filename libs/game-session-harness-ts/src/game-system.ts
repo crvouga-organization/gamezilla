@@ -8,7 +8,10 @@ import {
   registerKnownDeals,
   registerKnownSetups,
 } from '@libs/game-matchmaking-harness-ts/multiplayer-setups';
-import { withOpponentSearchCleanup } from '@libs/game-matchmaking-harness-ts/opponent-search-cleanup';
+import {
+  stopScenarioSearches,
+  withOpponentSearchCleanup,
+} from '@libs/game-matchmaking-harness-ts/opponent-search-cleanup';
 import { OPPONENT_SEEKING_ACTIONS } from '@libs/game-matchmaking-harness-ts/opponent-seeking';
 import type { GameClientRegistration } from '@libs/game-menu-client-ts/game-client';
 import { PUZZLE_CATALOGUE_SUB } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load-sub';
@@ -114,7 +117,9 @@ export function gameSystem(
         .find((game) => game.shared.turnGame.rules.recognizes(position))
         ?.fixtures.knownDeal?.hidden
   );
-  return defineProductSystem(composition, options.product);
+  return Object.assign(defineProductSystem(composition, options.product), {
+    afterScenario: stopScenarioSearches,
+  });
 }
 
 function gameSlices(

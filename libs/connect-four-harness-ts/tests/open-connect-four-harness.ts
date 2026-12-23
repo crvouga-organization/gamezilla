@@ -6,7 +6,7 @@ import {
 import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 
-const CONNECT_FOUR_SYSTEM = gameSystem('connect-four', [
+export const CONNECT_FOUR_SYSTEM = gameSystem('connect-four', [
   CONNECT_FOUR_HARNESS_GAME,
 ]);
 

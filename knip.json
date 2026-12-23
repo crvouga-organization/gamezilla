@@ -27,17 +27,18 @@
       "vite": false,
       "entry": ["src/main.tsx", "vite.config.mts", "types/*.d.ts"]
     },
-    "libs/billing-harness-ts": {
-      "entry": ["tests/steps/*.steps.ts"]
+    "libs/*-harness-ts": {
+      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
     },
     "libs/friends-harness-ts": {
-      "entry": ["tests/dmn/*.binding.ts"]
+      "entry": [
+        "tests/dmn/*.binding.ts",
+        "tests/steps/index.ts",
+        "tests/steps/*.steps.ts"
+      ]
     },
     "libs/game-puzzle-shared-ts": {
       "entry": ["tests/native-rating-drill.ts"]
-    },
-    "libs/games-harness-ts": {
-      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
     },
     "libs/harness-ts": {
       "entry": [
@@ -45,26 +46,11 @@
         "scripts/factory-coverage-inventory.ts"
       ]
     },
-    "libs/observatory-harness-ts": {
-      "entry": ["tests/steps/*.steps.ts"]
-    },
-    "libs/pong-harness-ts": {
-      "entry": ["tests/steps/*.steps.ts"]
-    },
-    "libs/runtime-harness-ts": {
-      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
-    },
     "libs/runtime-server-ts": {
       "entry": ["tests/native-index-deadline.ts"]
     },
     "libs/scenario-player-harness-ts": {
       "entry": ["tests/loud-player.ts"]
-    },
-    "libs/sokoban-harness-ts": {
-      "entry": ["tests/steps/index.ts", "tests/steps/*.steps.ts"]
-    },
-    "libs/synthetic-population-harness-ts": {
-      "entry": ["tests/steps/*.steps.ts"]
     },
     "libs/tools-harness-ts": {
       "entry": ["scripts/generation-identity.ts"]

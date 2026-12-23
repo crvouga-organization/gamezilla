@@ -6,7 +6,9 @@ import {
 import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
 import type { OpenHarness } from '@libs/harness-ts/open-harness';
 
-const BATTLESHIP_SYSTEM = gameSystem('battleship', [BATTLESHIP_HARNESS_GAME]);
+export const BATTLESHIP_SYSTEM = gameSystem('battleship', [
+  BATTLESHIP_HARNESS_GAME,
+]);
 
 export function openHarness(
   options?: OpenHarnessOptions
