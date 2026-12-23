@@ -1,3 +1,4 @@
+import { puzzleDailyResultsOwned } from '@libs/game-puzzle-daily-shared-ts/daily-results-query';
 import {
   puzzleContentAttemptsOwned,
   puzzleContentPositionsOwned,
@@ -49,7 +50,10 @@ export async function exampleContentSnapshot(
       }),
     ])
   );
-  const base = mergeContentSnapshots(pages);
+  const base = mergeContentSnapshots([
+    ...pages,
+    await puzzleDailyResultsOwned.run(ctx, {}),
+  ]);
   const copies = await Promise.all(
     (base['puzzle_content_documents'] ?? [])
       .filter((row) => row['owner_id'] === ctx.env.actorId)

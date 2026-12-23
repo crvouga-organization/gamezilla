@@ -1,6 +1,7 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import { usernameText } from '@libs/moderation-shared-ts/display';
 import type { UserWritten } from '@libs/moderation-shared-ts/user-written';
+import { isErasedAccount } from '@libs/profile-shared-ts/deleted-account';
 import { t } from '@lingui/core/macro';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
@@ -16,6 +17,7 @@ export function useShownName(profileId: () => string): () => string {
       FROM profile WHERE id = ${profileId()}`
   );
   return () => {
+    if (isErasedAccount(profileId())) return t`Deleted account`;
     if (isLoading()) return '';
     const profile = rows()[0];
     if (profile?.deleted_at) return t`Deleted account`;

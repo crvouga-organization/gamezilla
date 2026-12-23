@@ -26,6 +26,7 @@ export type HarnessDomainPack = {
   readonly queryRegistry: QueryRegistry;
   readonly queryRunners?: ResultRunnerRegistry;
   readonly sessionQuery: HarnessSessionQuery;
+  readonly alsoOpen?: readonly HarnessSessionQuery[];
   readonly checkAllInSync: (args: {
     readonly clients: readonly {
       readonly label: string;

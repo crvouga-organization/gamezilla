@@ -1,5 +1,9 @@
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
-import type { BunWebView } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import type {
+  BunWebView,
+  BunWebViewClick,
+} from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
+import { passClick } from '@pkgs/ui-testing-bun-webview-shared-ts/bun-webview-host';
 
 type OperationName = string | (() => string);
 type View = BunWebView & Pick<Bun.WebView, 'url' | 'loading'>;
@@ -119,10 +123,8 @@ function diagnosedView(
     navigate: (url) => watch(`${window}.navigate`, () => native.navigate(url)),
     evaluate: (script) =>
       watch(`${window}.evaluate`, () => native.evaluate(script)),
-    click: (...args: [string] | Parameters<BunWebView['click']>) =>
-      watch(`${window}.click`, () =>
-        args.length === 1 ? native.click(args[0]) : native.click(...args)
-      ),
+    click: (...click: BunWebViewClick) =>
+      watch(`${window}.click`, () => passClick(native, click)),
     press: (key) => native.press(key),
     close: () => native.close(),
     screenshot: () => native.screenshot(),

@@ -197,6 +197,45 @@ test('handleOwnerRequest: rollback clears active tx', async () => {
   expect(deps.getActiveTx()).toBeNull();
 });
 
+test('a transaction that is being saved cannot be ended again, and the next one stays open', async () => {
+  const saving = Promise.withResolvers<void>();
+  const client = createStubClient();
+  const deps = createDeps({
+    ensureOpen: async () => ({
+      ...client,
+      run: async (q) => {
+        if (q.sql === 'COMMIT') await saving.promise;
+        return client.run(q);
+      },
+    }),
+  });
+  const ask = (
+    id: string,
+    op: 'beginTx' | 'commitTx' | 'rollbackTx',
+    txId = ''
+  ) =>
+    handleOwnerRequest(deps, {
+      id,
+      dbName: 'db',
+      op,
+      payload: op === 'beginTx' ? {} : { txId },
+    });
+  await ask('first', 'beginTx');
+  const saved = ask('save', 'commitTx', 'tx_1');
+  const undone = ask('undo', 'rollbackTx', 'tx_1');
+  const next = ask('next', 'beginTx');
+  saving.resolve();
+
+  expect(await undone).toMatchObject({
+    ok: false,
+    error: { code: RPC_ERROR_TX_ABORTED },
+  });
+  expect(await saved).toMatchObject({ ok: true });
+  expect(await next).toMatchObject({ ok: true, result: { txId: 'tx_2' } });
+  expect(client.log).not.toContain('run:ROLLBACK');
+  expect(await ask('end', 'commitTx', 'tx_2')).toMatchObject({ ok: true });
+});
+
 test('handleOwnerRequest: stale txId returns E_TX_ABORTED', async () => {
   const deps = createDeps();
   const res = await handleOwnerRequest(deps, {

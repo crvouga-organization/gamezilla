@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-stored-resignation-was-answered-with-game-over",
+  "summary": "Somebody resigned on one device at the moment another device reported the state of the same live game. The room had already ended the game by this resignation, so the save found a finished game and told the person that the game was already over.",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": null,
+  "failedAt": "a372502e2a6f0557ba7518e4fc8246c883838e00",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "eceef7f5b90538a3",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 24,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "synchronizeLiveMatch",
+                "args": [
+                  "ada",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": [
+                  "ada-tablet",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

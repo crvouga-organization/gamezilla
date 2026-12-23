@@ -11,7 +11,7 @@ function wrapStatementTracking<T extends object>(
   onFinalize: () => void
 ): T {
   return new Proxy(stmt, {
-    get(target, prop, receiver) {
+    get(target, prop) {
       if (prop === 'finalize') {
         return () => {
           onFinalize();
@@ -20,7 +20,7 @@ function wrapStatementTracking<T extends object>(
           return undefined;
         };
       }
-      const value: unknown = Reflect.get(target, prop, receiver);
+      const value: unknown = Reflect.get(target, prop, target);
       return typeof value === 'function' ? value.bind(target) : value;
     },
   });

@@ -1,6 +1,7 @@
 import { LINKED_MULTIPLAYER_PARAM } from '@libs/game-matchmaking-shared-ts/multiplayer-link';
 import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-client';
 import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
+import { LINKED_DAILY_PARAM } from '@libs/game-puzzle-daily-shared-ts/daily-puzzle-link';
 import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';
@@ -231,6 +232,41 @@ function useOpenLinkedMultiplayer(
   );
 }
 
+function useOpenLinkedDaily(
+  gameId: () => string,
+  navigation: GameScreen,
+  offered: () => boolean
+): void {
+  const params = useLocalSearchParams<{
+    game?: string | undefined;
+    daily?: string | undefined;
+  }>();
+  const session = useSpaceSessionUi();
+  const device = useSpaceSessionStatus();
+  const showsScreen = useSpaceCan(
+    () => session.spaceId,
+    PERMISSION.spacesShowScreen
+  );
+  let opened: string | undefined;
+  createEffect(
+    () => {
+      const linkedGame = params()[SPACE_GAME_PARAM];
+      const mine = linkedGame === undefined || linkedGame === gameId();
+      const ready = device?.checking !== true && offered() && showsScreen();
+      return {
+        day: mine && ready ? params()[LINKED_DAILY_PARAM] : undefined,
+        screen: navigation.screen(),
+      };
+    },
+    ({ day, screen }) => {
+      if (day === undefined || opened === day) return;
+      opened = day;
+      if (screen !== SHARED_GAME_SCREEN.puzzlePacksHome)
+        navigation.show(SHARED_GAME_SCREEN.puzzlePacksHome);
+    }
+  );
+}
+
 function GameFrame(props: {
   game: GameClient;
   children: JSX.Element;
@@ -297,6 +333,13 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
+  useOpenLinkedDaily(
+    () => props.menu.game.shared.id,
+    navigation,
+    () =>
+      props.menu.game.puzzles === undefined &&
+      props.menu.game.shared.puzzleContent?.daily !== undefined
+  );
   const { opening, openAfterShowing } = useShownChoice();
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));
@@ -334,6 +377,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   );
 }
 
+/** Shows one game and every way to start, learn or return to it. */
 export function GameMenu(props: GameMenuProps): JSX.Element {
   return (
     <GameScreenProvider game={props.game.shared.id}>

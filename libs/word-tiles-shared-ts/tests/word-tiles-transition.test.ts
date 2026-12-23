@@ -202,10 +202,9 @@ function initialRacks(seats: WordTilesSeatCount, lead: number, blank: boolean) {
 
 function winner(expected: number[]) {
   const best = Math.max(...expected);
-  const top = expected.filter((n) => n === best);
-  return top.length > 1
-    ? 'draw'
-    : present(sides[expected.indexOf(best)], 'leader');
+  const top = sides.filter((_, seat) => expected[seat] === best);
+  if (top.length === expected.length) return 'draw';
+  return top.length > 1 ? top : present(top[0], 'leader');
 }
 
 function boardAfter(index: number, blank: boolean) {
@@ -260,7 +259,7 @@ function run(
     expect(played.turn).toBe(present(sides[decoded.turn], 'side'));
     expect(played.history).toBe(actions.join(' '));
     expect(rules.replay(actions, actions.length)).toBe(position);
-    expect(played.winner).toBe(end ? winner(expected) : null);
+    expect(played.winner).toEqual(end ? winner(expected) : null);
   }
   expect(rules.legal(position)).toEqual([]);
   expect(

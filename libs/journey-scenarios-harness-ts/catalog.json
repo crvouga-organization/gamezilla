@@ -1,0 +1,598 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "journeys/app": {
+      "title": "Several people use the whole app at once, through its screens",
+      "domain": "multiplayer",
+      "system": "journeys",
+      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process", "localhost"],
+      "gaps": {
+        "in-process": {
+          "actions": {},
+          "observations": {},
+          "noise": {},
+          "network": null,
+          "time": "The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way."
+        },
+        "localhost": {
+          "actions": {
+            "loseRoomConnection": "a real browser cannot drop its room socket and keep its other requests",
+            "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "loseServer": "the servers of the real stack are processes of its launcher",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside",
+            "phoneGetsVerySlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
+          },
+          "observations": {
+            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
+          },
+          "noise": {
+            "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
+            "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
+          },
+          "network": null,
+          "time": "Waits, elapsed time and outages take as long as they say, because no clock is simulated. The Postgres of the stack is an emulation that finishes one statement before it starts the next, so a slow one holds up everybody."
+        }
+      },
+      "simulation": "One window shows one person at a time, so their gestures take turns. HTTP and rooms are in memory, and time is virtual.",
+      "networks": [],
+      "actions": [
+        "acceptRequest",
+        "answersGetLost",
+        "askToBeFriends",
+        "blockPerson",
+        "cancelGame",
+        "cancelRequest",
+        "closeApp",
+        "connectionRecovers",
+        "declineRequest",
+        "joinSpace",
+        "leaveSpace",
+        "lookAtInbox",
+        "lookAtSettings",
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "makeMove",
+        "makeWrongMove",
+        "moveOnToNextPuzzle",
+        "openApp",
+        "openPuzzles",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
+        "reloadApp",
+        "removeFriend",
+        "removeFromSpace",
+        "requestsFail",
+        "requestsWait",
+        "resign",
+        "returnToSpace",
+        "searchFor",
+        "signIn",
+        "signOut",
+        "signOutEverywhere",
+        "startAnotherSpace",
+        "startGame",
+        "startSpace",
+        "stepOutOfSpace",
+        "stopSpace",
+        "unblockPerson"
+      ],
+      "faults": [
+        "answersGetLost",
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
+        "requestsFail",
+        "requestsWait"
+      ],
+      "invariants": [
+        "accounts.device-shows-its-account",
+        "accounts.guests-see-nothing-private",
+        "app.account-menu-stays-in-reach",
+        "app.next-puzzle-differs",
+        "app.no-error-screen",
+        "app.offered-actions-finish",
+        "app.recovers-from-outages",
+        "app.search-answers",
+        "friends.both-sides-agree",
+        "friends.tie-follows-the-choices",
+        "games.board-follows-the-moves",
+        "games.players-see-one-game",
+        "spaces.one-device-acts-for-a-person",
+        "spaces.only-members-are-inside",
+        "spaces.only-the-host-may-stop",
+        "spaces.stopped-for-everyone",
+        "spaces.viewers-agree-on-who-is-there",
+        "spaces.way-back-leads-to-spaces"
+      ]
+    },
+    "journeys/people": {
+      "title": "Several people sign in and out, and become and stop being friends",
+      "domain": "multiplayer",
+      "system": "journeys",
+      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process", "localhost"],
+      "gaps": {
+        "in-process": {
+          "actions": {},
+          "observations": {},
+          "noise": {},
+          "network": null,
+          "time": "The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way."
+        },
+        "localhost": {
+          "actions": {
+            "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
+          },
+          "observations": {
+            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
+          },
+          "noise": {
+            "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
+            "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
+          },
+          "network": null,
+          "time": "Waits, elapsed time and outages take as long as they say, because no clock is simulated. The Postgres of the stack is an emulation that finishes one statement before it starts the next, so a slow one holds up everybody."
+        }
+      },
+      "simulation": "One window shows one person at a time, so their gestures take turns. HTTP and rooms are in memory, and time is virtual.",
+      "networks": [],
+      "actions": [
+        "acceptRequest",
+        "answersGetLost",
+        "askToBeFriends",
+        "blockPerson",
+        "cancelRequest",
+        "closeApp",
+        "connectionRecovers",
+        "declineRequest",
+        "lookAtInbox",
+        "openApp",
+        "phoneGetsSlow",
+        "removeFriend",
+        "requestsFail",
+        "requestsWait",
+        "searchFor",
+        "signIn",
+        "signOut",
+        "signOutEverywhere",
+        "unblockPerson"
+      ],
+      "faults": [
+        "answersGetLost",
+        "phoneGetsSlow",
+        "requestsFail",
+        "requestsWait"
+      ],
+      "invariants": [
+        "accounts.device-shows-its-account",
+        "accounts.guests-see-nothing-private",
+        "app.account-menu-stays-in-reach",
+        "app.next-puzzle-differs",
+        "app.no-error-screen",
+        "app.offered-actions-finish",
+        "app.recovers-from-outages",
+        "app.search-answers",
+        "friends.both-sides-agree",
+        "friends.tie-follows-the-choices"
+      ]
+    },
+    "journeys/spaces": {
+      "title": "Several people meet in spaces and play games and puzzles there",
+      "domain": "multiplayer",
+      "system": "journeys",
+      "sources": ["libs/runtime-harness-ts", "libs/app-root-client-ts"],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process", "localhost"],
+      "gaps": {
+        "in-process": {
+          "actions": {},
+          "observations": {},
+          "noise": {},
+          "network": null,
+          "time": "The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way."
+        },
+        "localhost": {
+          "actions": {
+            "loseRoomConnection": "a real browser cannot drop its room socket and keep its other requests",
+            "loseServer": "the servers of the real stack are processes of its launcher",
+            "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
+          },
+          "observations": {
+            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
+          },
+          "noise": {
+            "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
+            "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
+          },
+          "network": null,
+          "time": "Waits, elapsed time and outages take as long as they say, because no clock is simulated. The Postgres of the stack is an emulation that finishes one statement before it starts the next, so a slow one holds up everybody."
+        }
+      },
+      "simulation": "One window shows one person at a time, so their gestures take turns. HTTP and rooms are in memory, and time is virtual.",
+      "networks": [],
+      "actions": [
+        "cancelGame",
+        "connectionRecovers",
+        "joinSpace",
+        "leaveSpace",
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "makeMove",
+        "makeWrongMove",
+        "moveOnToNextPuzzle",
+        "openPuzzles",
+        "phoneGetsSlow",
+        "reloadApp",
+        "removeFromSpace",
+        "resign",
+        "returnToSpace",
+        "signIn",
+        "startAnotherSpace",
+        "startGame",
+        "startSpace",
+        "stepOutOfSpace",
+        "stopSpace"
+      ],
+      "faults": [
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "phoneGetsSlow"
+      ],
+      "invariants": [
+        "accounts.device-shows-its-account",
+        "accounts.guests-see-nothing-private",
+        "app.account-menu-stays-in-reach",
+        "app.next-puzzle-differs",
+        "app.no-error-screen",
+        "app.offered-actions-finish",
+        "app.recovers-from-outages",
+        "app.search-answers",
+        "games.board-follows-the-moves",
+        "games.players-see-one-game",
+        "spaces.one-device-acts-for-a-person",
+        "spaces.only-members-are-inside",
+        "spaces.only-the-host-may-stop",
+        "spaces.stopped-for-everyone",
+        "spaces.viewers-agree-on-who-is-there",
+        "spaces.way-back-leads-to-spaces"
+      ]
+    }
+  },
+  "invariants": {
+    "accounts.device-shows-its-account": {
+      "contract": "Each device shows the account that was signed in to on it, or a guest once that account signed out.",
+      "domain": "auth",
+      "guarantee": "quiescent",
+      "scope": "every device in use, once every outage is over",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, the account it shows and the accounts it may show",
+      "basis": "specs/auth/sign-in-ends.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "accounts.guests-see-nothing-private": {
+      "contract": "After somebody signs out of a device, a guest on it sees no friends, no requests and only the spaces that the guest joined.",
+      "domain": "auth",
+      "guarantee": "quiescent",
+      "scope": "every device whose account signed out",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, the names it shows and where it shows them",
+      "basis": "specs/friends/friends-gates.feature and the lobby in specs/spaces/ubiquitous-language.yml",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.account-menu-stays-in-reach": {
+      "contract": "The account menu, or the top bar of a space, is always on screen.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "the device in use, after every step",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device and where it is",
+      "basis": "libs/harness-ts/src/define-product-system.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.next-puzzle-differs": {
+      "contract": "Moving on to the next puzzle shows another puzzle.",
+      "domain": "gameplay",
+      "guarantee": "safety",
+      "scope": "a device that moves on from a puzzle",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the puzzle before and after",
+      "basis": "libs/chess-puzzle-harness-ts/src/chess-properties.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.no-error-screen": {
+      "contract": "No device ever falls back to the fatal error screen.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "every device, after every step",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device and the error it shows",
+      "basis": "libs/harness-ts/src/define-product-system.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.offered-actions-finish": {
+      "contract": "On a working connection, what the app offers a person to do can be done.",
+      "domain": "ui",
+      "guarantee": "liveness",
+      "scope": "every gesture on an undisturbed device that nobody interferes with",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device, what the person was doing and where it stopped",
+      "basis": "specs/journeys/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.recovers-from-outages": {
+      "contract": "Once the connection is back nobody is told that it is missing, and everyone is back in the open space they were in.",
+      "domain": "recovery",
+      "guarantee": "quiescent",
+      "scope": "every device in use, once every outage is over",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, where it was and what it shows",
+      "basis": "specs/spaces/space-host-leaves.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.search-answers": {
+      "contract": "A search always ends in results, nobody, or a reason.",
+      "domain": "ui",
+      "guarantee": "liveness",
+      "scope": "the device in use, after every step",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device whose search is still loading",
+      "basis": "libs/search-harness-ts/src/search-properties.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "friends.both-sides-agree": {
+      "contract": "Two people, on every device, are shown the two sides of one relation: friends, a request and its answer, a block, or nothing.",
+      "domain": "multiplayer",
+      "guarantee": "quiescent",
+      "scope": "every pair of people with an account",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "what each device shows about the other person",
+      "basis": "specs/friends/friend-request-accept.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "friends.tie-follows-the-choices": {
+      "contract": "Whether two people are friends, asked, declined or blocked follows from what each of them chose, and nothing else.",
+      "domain": "multiplayer",
+      "guarantee": "quiescent",
+      "scope": "every pair of people with an account",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "what each device shows and what the choices lead to",
+      "basis": "specs/friends/friend-request-decline-cancel.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "games.board-follows-the-moves": {
+      "contract": "A game holds exactly the allowed moves made in turn, and its result is what those moves, a resignation or a departure decide.",
+      "domain": "gameplay",
+      "guarantee": "quiescent",
+      "scope": "every game that was started",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the game a device shows and the games the moves lead to",
+      "basis": "specs/games/game-turns.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "games.players-see-one-game": {
+      "contract": "Everyone in a space sees the same game: the same moves, the same turn and the same result. Only a game that is over may be missing for somebody who came later.",
+      "domain": "gameplay",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a space with a game",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the game each device shows",
+      "basis": "specs/games/game-turns.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.one-device-acts-for-a-person": {
+      "contract": "When a person has a space open on several devices, exactly one of them acts and the others follow.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every person who has one space open on several devices",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the devices of that person and whether each of them acts",
+      "basis": "specs/spaces/space-device-control.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.only-members-are-inside": {
+      "contract": "Only the host and people who joined and did not leave or get removed are inside a space.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a space",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device, its person and the space",
+      "basis": "specs/spaces/space-links.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.only-the-host-may-stop": {
+      "contract": "Stopping a space is offered to its host and to nobody else.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a space",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the device and whether it offers to stop the space",
+      "basis": "specs/spaces/space-host-leaves.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.stopped-for-everyone": {
+      "contract": "A space its host stopped is over on every device, and a space nobody stopped is never shown as stopped.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a space",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the device and the screen it shows",
+      "basis": "specs/spaces/space-host-leaves.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.viewers-agree-on-who-is-there": {
+      "contract": "Everyone in a space is shown how many people have it open, and knows each of them.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a space",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the number a device shows and the people who are there",
+      "basis": "specs/spaces/space-live-presence.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "spaces.way-back-leads-to-spaces": {
+      "contract": "The way back to Spaces on the page of a stopped space leads to Spaces, wherever the person came from.",
+      "domain": "spaces",
+      "guarantee": "quiescent",
+      "scope": "every device that shows a stopped space at the end",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the device and where the way back led",
+      "basis": "specs/spaces/ubiquitous-language.yml",
+      "needs": [],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "answersGetLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "A change takes effect on the server and its answer never arrives, so the app sends it again."
+    },
+    {
+      "action": "loseConnection",
+      "fault": "disconnect",
+      "boundary": "device and network",
+      "level": "ordinary",
+      "contract": "A phone loses its signal at any moment and finds it again."
+    },
+    {
+      "action": "loseRoomConnection",
+      "fault": "disconnect",
+      "boundary": "device and room",
+      "level": "ordinary",
+      "contract": "A WebSocket dies while HTTP still works, and reconnecting takes a while."
+    },
+    {
+      "action": "loseServer",
+      "fault": "process-restart",
+      "boundary": "API server",
+      "level": "ordinary",
+      "contract": "One of two servers goes away for a release. It finishes what it was answering, and the next request reaches the other, which remembers none of it."
+    },
+    {
+      "action": "phoneGetsSlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "ordinary",
+      "contract": "Every statement is a message to the worker that owns the database of the browser, so the page is drawn before the answer arrives."
+    },
+    {
+      "action": "phoneGetsVerySlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "harsh",
+      "contract": "A phone that is busy or short of memory answers every statement late, and opening the app takes well over a hundred of them, one after the other."
+    },
+    {
+      "action": "requestsFail",
+      "fault": "failed-request",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "The API answers 503 for a while before a request takes effect."
+    },
+    {
+      "action": "requestsWait",
+      "fault": "latency",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "A change sent over a slow connection arrives late, perhaps after the app gave up on it and sent it again."
+    }
+  ],
+  "regressions": {
+    "back-to-spaces-leads-to-the-page-before": {
+      "target": "journeys/spaces",
+      "invariant": "spaces.way-back-leads-to-spaces",
+      "replays": "d47c076d2083f9ca",
+      "minimumSteps": 4
+    },
+    "closed-device-stays-signed-in-after-signing-out-everywhere": {
+      "target": "journeys/app",
+      "invariant": "accounts.device-shows-its-account",
+      "replays": "d911a0ba8d2dfb13",
+      "minimumSteps": 3
+    },
+    "device-stayed-cut-off-after-its-server-was-gone": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "242d7a0799279288",
+      "minimumSteps": 22
+    },
+    "open-space-is-called-missing-on-a-slow-phone": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "d5271045222ed7a1",
+      "minimumSteps": 2
+    },
+    "people-who-block-each-other-lose-each-other": {
+      "target": "journeys/people",
+      "invariant": "friends.both-sides-agree",
+      "replays": "a6d44c1e063e5465",
+      "minimumSteps": 3
+    }
+  }
+}

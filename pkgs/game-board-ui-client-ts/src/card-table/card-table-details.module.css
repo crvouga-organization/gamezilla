@@ -226,6 +226,9 @@
 }
 
 @container card-table not (min-width: 22rem) {
+  .table > .center {
+    max-width: min(16rem, 30cqw);
+  }
   .seat[data-position="left"] .facts,
   .seat[data-position="right"] .facts {
     width: 100%;

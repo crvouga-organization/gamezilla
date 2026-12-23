@@ -100,6 +100,7 @@ export function SessionTerms(props: {
           <Show when={props.opponent}>
             {(opponent) => (
               <GameFact
+                wrap
                 label={<Trans>Against {opponent()}</Trans>}
                 testId="game-session-opponent"
               />
@@ -113,5 +114,43 @@ export function SessionTerms(props: {
         </GameFacts>
       )}
     </Show>
+  );
+}
+
+/** A match's terms under its title (`Rated · 5+0`, `Casual · First to 11`). */
+export function MatchTerms(props: {
+  readonly clock: string | undefined;
+  readonly target: string | undefined;
+  /** Whether the match moves ratings; rated unless it says otherwise. */
+  readonly stakes?: 'casual' | 'rated' | undefined;
+}): JSX.Element {
+  return (
+    <GameFacts>
+      <GameFact
+        label={
+          <Show
+            when={props.stakes === 'casual'}
+            fallback={<Trans>Rated</Trans>}
+          >
+            <Trans>Casual</Trans>
+          </Show>
+        }
+        testId="multiplayer-stakes-shown"
+      />
+      <Show
+        when={props.clock}
+        fallback={
+          <Show when={props.target}>
+            {(target) => (
+              <GameFact wrap label={target()} testId="multiplayer-target" />
+            )}
+          </Show>
+        }
+      >
+        {(clock) => (
+          <GameFact label={clock()} testId="multiplayer-time-control" />
+        )}
+      </Show>
+    </GameFacts>
   );
 }

@@ -7,11 +7,7 @@ import {
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
-import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { boardOnly, fixedPlayers } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GamePresentation } from '@pkgs/turn-game-shared-ts/game-presentation';
@@ -23,6 +19,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, flush } from 'solid-js';
+import { SyncedClock } from './synced-clock-fixture';
 
 type PendingConnection = 'online' | 'waiting' | 'offline-local' | 'needed';
 
@@ -131,68 +128,13 @@ export function pendingFrameModel() {
   };
 }
 
-function unusedMember(): never {
-  throw new Error('sync engine member is not used by this test');
-}
-
-type PendingDb = SyncEngine['db'];
-
-function unusedDb(): PendingDb {
-  const client: PendingDb = {
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    query: async () => [],
-    run: async () => ({ changes: 1, lastInsertRowid: 0 }),
-    transaction: (body) => body(client),
-    prepare: unusedMember,
-  };
-  return client;
-}
-
-function pendingSyncEngine(): SyncEngine {
-  return {
-    db: unusedDb(),
-    watch: () => ({
-      getSnapshot: () => [],
-      getHydrated: () => true,
-      subscribe: () => () => undefined,
-    }),
-    openQuery: unusedMember,
-    connect: async () => undefined,
-    disconnect: async () => undefined,
-    clearLocalData: async () => undefined,
-    waitForFirstSync: async () => undefined,
-    refreshQueries: async () => undefined,
-    subscribeQuery: unusedMember,
-    subscribeQueries: unusedMember,
-    status: {
-      getSnapshot: () => INITIAL_SYNC_STATUS,
-      subscribe: () => () => undefined,
-    },
-    mutationOutcome: unusedMember,
-    mutationFeedback: unusedMember,
-    listRejections: unusedMember,
-    unheardRefusals: unusedMember,
-    pendingMutationCount: unusedMember,
-    wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
-    ensurePush: () => undefined,
-    openOperation: unusedMember,
-    blobs: { put: unusedMember },
-    cancelUnacceptedMutation: unusedMember,
-    registerMutationDrain: unusedMember,
-  };
-}
-
-const engine = pendingSyncEngine();
-
 const fixturePosition: GamePositionRules = {
   id: 'fixture',
   recognizes: () => true,
   initial: () => 'fixture:4',
 };
 
-const rules: TurnGames = {
+export const fixtureTurnGames: TurnGames = {
   games: [],
   forPosition: () => fixturePosition,
   byId: () => fixturePosition,
@@ -230,18 +172,20 @@ const presentation: GamePresentation<JSX.Element> = {
 
 export function renderPendingFrame(
   children: () => JSX.Element,
-  time = createHarnessClock()
+  time = createHarnessClock(),
+  serverAheadMs = 0
 ) {
   return renderWithI18n(() => (
     <TaskContext scope="content">
       <ModerationProvider rules={shippedModerationRules()}>
-        <SyncEngineProvider value={engine}>
-          <TurnGamesProvider rules={rules} presentations={[presentation]}>
-            <ClockProvider clock={time.clock} timers={time.timers}>
-              {children()}
-            </ClockProvider>
+        <SyncedClock time={time} serverAheadMs={serverAheadMs}>
+          <TurnGamesProvider
+            rules={fixtureTurnGames}
+            presentations={[presentation]}
+          >
+            {children()}
           </TurnGamesProvider>
-        </SyncEngineProvider>
+        </SyncedClock>
       </ModerationProvider>
     </TaskContext>
   ));

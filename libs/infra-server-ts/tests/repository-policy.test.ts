@@ -96,6 +96,7 @@ test('main requires independent approval after the last push and refuses deletio
     [...checks].sort((a, b) => a.context.localeCompare(b.context))
   ).toEqual([
     { context: 'factory-scope', integration_id: 15368 },
+    { context: 'pr-checks', integration_id: 15368 },
     { context: 'verify:end', integration_id: 15368 },
   ]);
   expectCodeScanning();
@@ -443,6 +444,41 @@ test('release and recovery tags cannot be moved or deleted, and fixed labels are
   for (const label of labels) expect(label.color).toMatch(/^[0-9a-f]{6}$/);
   expect(labels.some((label) => /^overnight:\d/.test(label.name))).toBe(false);
   expect(repository).not.toMatch(/resource "github_issue_labels"/);
+});
+
+test('the labels of exploratory testing are one taxonomy that OpenTofu creates and adopts', () => {
+  const taxonomy = parseShape(
+    list(shape({ name: text, color: text, description: text })),
+    JSON.parse(
+      readFileSync(
+        join(
+          TOFU,
+          'modules/repository/label-taxonomies/exploratory-testing.json'
+        ),
+        'utf8'
+      )
+    ),
+    'exploratory-testing.json'
+  );
+  const names = taxonomy.map((label) => label.name);
+  expect(names).toContain('source:exploratory-testing');
+  expect(new Set(names).size).toBe(names.length);
+  for (const label of taxonomy) {
+    expect(label.color).toMatch(/^[0-9a-f]{6}$/);
+    expect(label.description.length).toBeLessThanOrEqual(100);
+  }
+  const directory = join(TOFU, 'modules/repository/labels');
+  const single = readdirSync(directory).map(
+    (file) =>
+      parseShape(
+        shape({ name: text }),
+        JSON.parse(readFileSync(join(directory, file), 'utf8')),
+        file
+      ).name
+  );
+  expect(single.filter((name) => names.includes(name))).toEqual([]);
+  for (const source of [repository, imports])
+    expect(source).toContain('label-taxonomies/exploratory-testing.json');
 });
 
 test('bootstrap creates a declared label GitHub does not have yet', () => {

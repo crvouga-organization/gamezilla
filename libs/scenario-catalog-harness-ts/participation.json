@@ -1,0 +1,291 @@
+{
+  "rules": {
+    "pkgs/chess-board-core-shared-ts": {
+      "excluded": "Translates between a drawn board and the moves of chess. The moves themselves are explored as games/chess/rules; what a person can do on the board needs a page.",
+      "checkedBy": "pkgs/chess-board-core-shared-ts/tests/geometry.property.test.ts"
+    },
+    "pkgs/chess-board-root-shared-ts": {
+      "excluded": "Draws and moves the pieces of a board. It decides no move, and what it shows needs a layout engine, which no simulation has.",
+      "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
+    },
+    "pkgs/chess-companion-shared-ts": {
+      "excluded": "Gives advice about a position. Advice has no single right answer to compare with, and no rule of play depends on it.",
+      "checkedBy": "pkgs/chess-companion-shared-ts/tests/engine.test.ts"
+    }
+  },
+  "systems": {
+    "libs/chess-puzzle-harness-ts/src/chess-module.ts": {
+      "exploredAs": "puzzle-chess"
+    },
+    "libs/chess-puzzle-harness-ts/src/chess-system.ts": {
+      "exploredAs": "puzzle-chess"
+    },
+    "libs/game-matchmaking-shared-ts/src/match-room.ts": {
+      "exploredAs": "matches.pairs"
+    },
+    "libs/game-puzzle-harness-ts/src/content-system.ts": {
+      "excluded": "Drives the pages for drafts, packs and progress. Attempts are explored as games/*/puzzle and the sync below them as services/sync; the pages have their own tests.",
+      "checkedBy": "libs/game-puzzle-harness-ts/tests/attempt-queue.test.ts"
+    },
+    "libs/game-session-harness-ts/src/live-network-system.ts": {
+      "exploredAs": "live.games"
+    },
+    "libs/harness-ts/src/define-product-system.ts": {
+      "exploredAs": "journeys"
+    },
+    "libs/light-cycles-harness-ts/src/light-cycles-frame-probe.ts": {
+      "excluded": "Measures how smoothly frames are drawn. It is a measurement of one fixed ride and makes no decision that a scenario could vary.",
+      "checkedBy": "libs/light-cycles-harness-ts/tests/openslo/light-cycles-smooth-riding.binding.ts"
+    },
+    "libs/light-cycles-harness-ts/src/light-cycles-lifecycle-system.ts": {
+      "excluded": "Counts what a closed room leaves behind: timers, subscriptions and sends. It plays one fixed life of a room; what devices leave behind is explored as services/space-rooms.",
+      "checkedBy": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts"
+    },
+    "libs/light-cycles-harness-ts/src/light-cycles-model-actions.ts": {
+      "exploredAs": "online-light-cycles"
+    },
+    "libs/light-cycles-harness-ts/src/light-cycles-network-system.ts": {
+      "exploredAs": "online-light-cycles-4"
+    },
+    "libs/light-cycles-harness-ts/src/light-cycles-room-profile.ts": {
+      "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
+      "checkedBy": "libs/light-cycles-harness-ts/tests/light-cycles-room-profile.test.ts"
+    },
+    "libs/numberlink-harness-ts/src/numberlink-system.ts": {
+      "exploredAs": "puzzle-numberlink"
+    },
+    "libs/pong-harness-ts/src/pong-frame-probe.ts": {
+      "excluded": "Measures how smoothly frames are drawn. It is a measurement of one fixed rally and makes no decision that a scenario could vary.",
+      "checkedBy": "libs/pong-harness-ts/tests/openslo/pong-smooth-play.binding.ts"
+    },
+    "libs/pong-harness-ts/src/pong-network-system.ts": {
+      "exploredAs": "online-pong"
+    },
+    "libs/pong-harness-ts/src/pong-room-profile.ts": {
+      "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
+      "checkedBy": "libs/pong-harness-ts/tests/pong-room-profile.test.ts"
+    },
+    "libs/sokoban-harness-ts/src/sokoban-system.ts": {
+      "exploredAs": "puzzle-sokoban"
+    },
+    "libs/spaces-shared-ts/src/space-module.ts": {
+      "exploredAs": "space.rooms"
+    },
+    "libs/word-tiles-harness-ts/src/word-tiles-table.ts": {
+      "exploredAs": "rules-word-tiles"
+    },
+    "pkgs/auth-root-harness-ts/src/system.ts": {
+      "exploredAs": "services/sign-in"
+    },
+    "pkgs/chess-board-root-harness-ts/src/chess-board.ts": {
+      "excluded": "Drives one drawn board without a game. It decides no move, and what it shows needs a layout engine, which no simulation has.",
+      "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
+    },
+    "pkgs/db-indexes-root-harness-ts/src/index-safety-system.ts": {
+      "exploredAs": "storage/indexes"
+    },
+    "pkgs/db-indexes-root-harness-ts/src/index-tuning-system.ts": {
+      "exploredAs": "storage/indexes"
+    },
+    "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
+      "exploredAs": "storage/schema"
+    },
+    "pkgs/feedback-harness-ts/src/feedback.ts": {
+      "excluded": "Drives the form for a report. A report is one write and one event of the outbox, and both are explored with faults as storage/outbox.",
+      "checkedBy": "pkgs/feedback-harness-ts/tests/steps/delivery.steps.ts"
+    },
+    "pkgs/matchmaking-root-harness-ts/src/system.ts": {
+      "exploredAs": "services/matchmaking"
+    },
+    "pkgs/room-root-harness-ts/src/game-room.ts": {
+      "exploredAs": "room.example-app"
+    },
+    "pkgs/room-root-harness-ts/src/module-conformance.ts": {
+      "excluded": "Already generates commands for every room module and compares two runs of its reducer. It is itself a property test, not a part of the product.",
+      "checkedBy": "pkgs/room-root-harness-ts/tests/purity-and-seed.test.ts"
+    },
+    "pkgs/room-root-harness-ts/src/system.ts": {
+      "exploredAs": "room.example-app"
+    },
+    "pkgs/sql-client-root-harness-ts/src/system.ts": {
+      "exploredAs": "browser-database"
+    },
+    "pkgs/sync-engine-harness-ts/src/example-app-system.ts": {
+      "exploredAs": "services/sync"
+    }
+  },
+  "commands": {
+    "acknowledgeWriteRejection": {
+      "excluded": "A command of the sync engine itself: a device says that somebody read why a save was refused. It hides that message and changes nothing else.",
+      "checkedBy": "pkgs/sync-engine-harness-ts/tests/write-refusal-acknowledgement.test.ts"
+    }
+  },
+  "boundaries": {
+    "pkgs/assert-root-shared-ts": {
+      "excluded": "Checks contracts inside one process. It crosses no boundary, so no fault of the outside world can reach it.",
+      "checkedBy": "pkgs/assert-root-shared-ts/tests/assert.property.test.ts"
+    },
+    "pkgs/async-root-shared-ts": {
+      "excluded": "Orders deferred work inside one process. Every target runs on it under the simulated scheduler; there is nothing outside of it that could fail.",
+      "checkedBy": "pkgs/async-root-shared-ts/tests/async-runner.property.test.ts"
+    },
+    "pkgs/auth-root-shared-ts": {
+      "exploredBy": ["services/sign-in"],
+      "faults": [
+        "clock-skew",
+        "disconnect",
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "message-reordering",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
+    "pkgs/billing-root-shared-ts": {
+      "exploredBy": ["services/membership"],
+      "faults": [
+        "failed-request",
+        "latency",
+        "message-duplication",
+        "partial-completion",
+        "process-restart"
+      ]
+    },
+    "pkgs/chess-board-root-shared-ts": {
+      "excluded": "Draws a board inside one page. It crosses no boundary, so no fault of the outside world can reach it.",
+      "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
+    },
+    "pkgs/collab-root-shared-ts": {
+      "excluded": "Pure functions that turn an event log into a list for display. They cross no boundary and keep no state.",
+      "checkedBy": "pkgs/collab-root-shared-ts/tests/collab.test.ts"
+    },
+    "pkgs/db-indexes-root-shared-ts": {
+      "exploredBy": ["storage/indexes"],
+      "faults": ["process-restart", "partial-completion"]
+    },
+    "pkgs/db-schema-root-shared-ts": {
+      "exploredBy": ["storage/schema"],
+      "faults": [
+        "process-restart",
+        "delayed-acknowledgement",
+        "partial-completion"
+      ]
+    },
+    "pkgs/dialogue-root-shared-ts": {
+      "excluded": "Pure functions that choose the words of an answer. They cross no boundary and keep no state.",
+      "checkedBy": "pkgs/dialogue-root-shared-ts/tests/response-rules.test.ts"
+    },
+    "pkgs/harness-root-shared-ts": {
+      "excluded": "The simulation itself: it produces the faults for everything else. That it repeats every run exactly has its own tests and is audited during exploration.",
+      "checkedBy": "pkgs/harness-root-shared-ts/tests/determinism.property.test.ts"
+    },
+    "pkgs/kv-root-shared-ts": {
+      "exploredBy": ["infrastructure/key-value"],
+      "faults": [
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
+    },
+    "pkgs/matchmaking-root-shared-ts": {
+      "exploredBy": ["services/matchmaking"],
+      "faults": [
+        "partial-completion",
+        "disconnect",
+        "retry",
+        "transaction-failure"
+      ]
+    },
+    "pkgs/object-store-root-shared-ts": {
+      "exploredBy": ["infrastructure/objects"],
+      "faults": [
+        "failed-request",
+        "delayed-acknowledgement",
+        "resource-exhaustion",
+        "partial-completion",
+        "disconnect"
+      ]
+    },
+    "pkgs/observability-root-shared-ts": {
+      "excluded": "Describes what happened. No state of the product depends on a signal, so a lost or late one breaks no contract that a scenario could judge.",
+      "checkedBy": "pkgs/observability-root-harness-ts/tests/business-signals.test.ts"
+    },
+    "pkgs/pubsub-root-shared-ts": {
+      "exploredBy": ["infrastructure/broadcast"],
+      "faults": [
+        "disconnect",
+        "latency",
+        "partition",
+        "memory-loss",
+        "process-restart",
+        "failed-request",
+        "delayed-acknowledgement",
+        "session-expiry"
+      ]
+    },
+    "pkgs/room-root-shared-ts": {
+      "exploredBy": [
+        "services/room",
+        "services/space-rooms",
+        "services/live-games"
+      ],
+      "faults": [
+        "process-restart",
+        "memory-loss",
+        "disconnect",
+        "partition",
+        "delayed-acknowledgement",
+        "stale-response",
+        "failed-request",
+        "latency"
+      ]
+    },
+    "pkgs/secure-storage-root-shared-ts": {
+      "excluded": "Keeps one value in the key store of a phone. The store exists only on a device; its order of reads and writes is tested against the in-memory one.",
+      "checkedBy": "pkgs/secure-storage-root-shared-ts/tests/storage-ordering.test.ts"
+    },
+    "pkgs/sql-client-root-shared-ts": {
+      "exploredBy": [
+        "storage/transactions",
+        "storage/outbox",
+        "infrastructure/key-value"
+      ],
+      "faults": [
+        "retry",
+        "delayed-acknowledgement",
+        "transaction-failure",
+        "disconnect",
+        "persistence-failure",
+        "process-restart"
+      ]
+    },
+    "pkgs/sql-client-sqlite-root-shared-ts": {
+      "exploredBy": ["services/sync"],
+      "faults": [
+        "persistence-failure",
+        "resource-exhaustion",
+        "memory-loss",
+        "process-restart"
+      ]
+    },
+    "pkgs/sql-root-shared-ts": {
+      "excluded": "Builds and quotes statements and never runs one. It crosses no boundary and keeps no state.",
+      "checkedBy": "pkgs/sql-root-shared-ts/tests/sql.test.ts"
+    },
+    "pkgs/tts-root-shared-ts": {
+      "excluded": "Pure functions that turn a move into words to speak. They cross no boundary and keep no state.",
+      "checkedBy": "pkgs/tts-root-shared-ts/tests/speak-notation.test.ts"
+    },
+    "pkgs/ui-root-shared-ts": {
+      "excluded": "Describes components for the design system. It crosses no boundary, and how a component looks needs a real browser.",
+      "checkedBy": "pkgs/ui-audit-harness-ts/tests/state-coverage.test.ts"
+    },
+    "pkgs/ui-testing-root-shared-ts": {
+      "excluded": "The driver that scenarios use to act on a page. It is part of the tests, not of the product.",
+      "checkedBy": "pkgs/ui-testing-root-shared-ts/tests/recording-driver.test.ts"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "In rated games for three or four players, a tie for first between some of them was saved as a draw for everyone: nobody was shown as a winner, ratings treated the players behind as level with the leaders, and profiles counted no win. The tied leaders now share the win, as in private games.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/shared-match-win.test.ts"
+}

@@ -258,6 +258,10 @@ export async function readTablesAtRisk(
   const rows = await db.query(sql<{ table_name: string }>`
     SELECT DISTINCT table_name FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
     WHERE deleted_at IS NULL
+      OR mutation_id IN (${join([...mutationIds])})
+      OR mutation_id IN (
+        SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+      )
   `);
   return rows.length === 0 ? null : new Set(rows.map((row) => row.table_name));
 }

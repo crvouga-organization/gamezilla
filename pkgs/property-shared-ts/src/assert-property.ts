@@ -1,6 +1,7 @@
 // @io-wall-ok environment
 import type { IAsyncProperty, IProperty, Parameters } from 'fast-check';
 import fc from 'fast-check';
+import { PINNED_RUNS, PINNED_SEED, positiveSafeInt } from './check-property';
 
 export type AssertPropertyParams = Parameters<unknown> & {
   readonly maxRuns?: number;
@@ -9,7 +10,7 @@ export type AssertPropertyParams = Parameters<unknown> & {
 export function propertyNumRuns(): number {
   const fromEnv = process.env['PBT_NUM_RUNS'];
   const numRuns =
-    fromEnv !== undefined && fromEnv.length > 0 ? Number(fromEnv) : 40;
+    fromEnv !== undefined && fromEnv.length > 0 ? Number(fromEnv) : PINNED_RUNS;
   if (!Number.isSafeInteger(numRuns) || numRuns < 1)
     throw new RangeError('PBT_NUM_RUNS must be a positive safe integer');
   return numRuns;
@@ -29,17 +30,9 @@ function seedFor(params: AssertPropertyParams | undefined): number | undefined {
     return seed;
   }
   return (
-    params?.seed ?? (process.env['PBT_RANDOM'] === '1' ? undefined : 424_242)
+    params?.seed ??
+    (process.env['PBT_RANDOM'] === '1' ? undefined : PINNED_SEED)
   );
-}
-
-function positiveSafeInt(
-  value: number | undefined,
-  label: string
-): number | undefined {
-  if (value !== undefined && (!Number.isSafeInteger(value) || value < 1))
-    throw new RangeError(`${label} must be a positive safe integer`);
-  return value;
 }
 
 function runsFor(params: AssertPropertyParams | undefined): number {

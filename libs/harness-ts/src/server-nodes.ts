@@ -22,6 +22,13 @@ export const HARNESS_PRIMARY_SERVER_ID = 'server-a';
 
 export const HARNESS_ROOM_HOST_ID = 'room-host';
 
+export function runningServerIds(harness: {
+  readonly serverIds?: () => readonly string[];
+}): readonly string[] {
+  const ids = harness.serverIds?.() ?? [];
+  return ids.length > 0 ? ids : [HARNESS_PRIMARY_SERVER_ID];
+}
+
 export type Server = Awaited<ReturnType<typeof createServer>>;
 
 export type HarnessServerNode = {

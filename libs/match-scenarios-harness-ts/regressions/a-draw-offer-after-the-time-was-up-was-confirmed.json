@@ -1,0 +1,51 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-draw-offer-after-the-time-was-up-was-confirmed",
+  "summary": "A draw offer that arrived after the clock had ended the matched game was confirmed although nobody was offered anything.",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "844508ed9347f510",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [30000]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

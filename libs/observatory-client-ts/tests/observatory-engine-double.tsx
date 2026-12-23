@@ -99,6 +99,7 @@ function inertEngine(): SyncEngine {
         lastSyncedAtMs: null,
         lastError: null,
         upgradeRequired: false,
+        serverAheadMs: 0,
       }),
       subscribe: () => () => undefined,
     },

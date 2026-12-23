@@ -5,6 +5,7 @@ import { campaign } from './scripted-mutants';
 test('authorization boundaries detect every scripted mutation', () => {
   expect(verifyMutations(campaign)).toEqual(
     new Set([
+      'keep-a-removed-member-connected',
       'omit-owner-check',
       'accept-blank-identities',
       'swap-request-recipient',

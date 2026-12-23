@@ -1,17 +1,23 @@
 import {
+  type PlayStakes,
+  stakesOf,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
   GameSetupMode,
   useSetupGameName,
 } from '@libs/spaces-client-ts/game-setup-mode';
+import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-
+import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';
@@ -33,6 +39,7 @@ export type MultiplayerFindChoice = {
   readonly presets?: readonly { id: string; name: string }[] | undefined;
   readonly timeControl: string;
   readonly fresh?: boolean | undefined;
+  readonly stakes?: PlayStakes | undefined;
 };
 
 type FindProps = MultiplayerPlaceFrame & {
@@ -52,6 +59,7 @@ type FindProps = MultiplayerPlaceFrame & {
   readonly retry?: boolean;
   readonly ratings: readonly MultiplayerRatingView[];
   readonly onChooseTimeControl: (timeControl: string) => void;
+  readonly onChooseStakes: (stakes: PlayStakes) => void;
   /** Starts a search, at the chosen time control when the game is timed. */
   readonly onFind: (timeControl: string | undefined) => Promise<void>;
   /**
@@ -62,7 +70,49 @@ type FindProps = MultiplayerPlaceFrame & {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
+  /**
+   * How many matched games are left today, said only once few are, with the
+   * way to play unlimited (its unlock's label and action).
+   */
+  readonly gamesLeft?: MatchedGamesLeftView | undefined;
 };
+
+export type MatchedGamesLeftView = {
+  readonly left: number;
+  readonly action?:
+    | { readonly label: string; readonly onPress: () => void }
+    | undefined;
+};
+
+function GamesLeftNotice(props: {
+  readonly gamesLeft: MatchedGamesLeftView;
+}): JSX.Element {
+  const left = () => props.gamesLeft.left;
+  return (
+    <Allowance
+      title={
+        <Plural
+          value={left()}
+          one="# free game left today"
+          other="# free games left today"
+        />
+      }
+      body={<Trans>Plus members play unlimited matched games.</Trans>}
+      action={
+        props.gamesLeft.action === undefined
+          ? undefined
+          : {
+              label: <>{props.gamesLeft.action.label}</>,
+              onClick: () => props.gamesLeft.action?.onPress(),
+            }
+      }
+      dataSet={{
+        testid: 'multiplayer-games-left',
+        left: String(left()),
+      }}
+    />
+  );
+}
 
 function PlayersNeeded(props: {
   readonly find: MultiplayerFindChoice;
@@ -164,16 +214,68 @@ function DockFindButton(props: {
   );
 }
 
+function StakesLine(props: {
+  readonly find: MultiplayerFindChoice;
+}): JSX.Element {
+  return (
+    <Narrative purpose="metadata" testId="multiplayer-stakes-note">
+      <Show
+        when={stakesOf(props.find) === 'casual'}
+        fallback={
+          <Show
+            when={props.find.players > 2}
+            fallback={
+              <Trans>
+                Your rating changes if your opponent also chose Rated.
+              </Trans>
+            }
+          >
+            <Trans>
+              Your rating changes if everyone else also chose Rated.
+            </Trans>
+          </Show>
+        }
+      >
+        <Trans>Your rating stays the same, win or lose.</Trans>
+      </Show>
+    </Narrative>
+  );
+}
+
+function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
+  return (
+    <Choice<PlayStakes>
+      purpose="preference"
+      accessibleName={t`Casual or rated`}
+      options={[
+        {
+          key: 'casual',
+          label: t`Casual`,
+          testid: 'multiplayer-stakes-casual',
+        },
+        { key: 'rated', label: t`Rated`, testid: 'multiplayer-stakes-rated' },
+      ]}
+      value={stakesOf(props.match.find)}
+      change={props.match.onChooseStakes}
+      dataSet={{ testid: 'multiplayer-stakes' }}
+    />
+  );
+}
+
 function FindDock(props: { readonly match: FindProps }): JSX.Element {
   return (
     <PreparationStep
       task="search"
       progress={
-        <Show when={props.match.offline === true}>
+        <Show
+          when={props.match.offline === true}
+          fallback={<StakesLine find={props.match.find} />}
+        >
           <DockOfflineLine players={props.match.find.players} />
         </Show>
       }
     >
+      <StakesChoice match={props.match} />
       <DockFindButton match={props.match} />
     </PreparationStep>
   );
@@ -278,6 +380,7 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <PlayConditions
         play="ranked"
         phase="choice"
+        stakes={stakesOf(props.find)}
         timed={props.find.timed}
         name={gameName ?? props.title}
         goal={gameName ? undefined : props.goal}
@@ -289,11 +392,12 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
       <Show when={props.find.fresh === true}>
         <Narrative purpose="metadata" testId="multiplayer-unavailable">
           <Phrase purpose="citation" update="event">
-            <Trans>
-              No ranked game here yet. Your first search starts one.
-            </Trans>
+            <Trans>No match here yet. Your first search starts one.</Trans>
           </Phrase>
         </Narrative>
+      </Show>
+      <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
+        {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
       <MatchDetails match={props} />
     </MultiplayerLobbyPlace>

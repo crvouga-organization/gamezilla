@@ -1,0 +1,86 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "signing-in-while-the-account-is-deleted-leaves-a-sign-in",
+  "summary": "Somebody opened a sign-in link while their account was being deleted. The new sign-in was stored for the account that no longer exists and is never removed.",
+  "invariant": "sign-in.accounts-are-whole",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "fcd963b0bb5c897b",
+    "scenario": {
+      "target": "services/sign-in",
+      "fidelity": "in-process",
+      "seed": 4,
+      "input": {
+        "cast": [],
+        "devices": 2,
+        "fabric": "emulates-postgres"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "requestEmailLink",
+          "args": [
+            {
+              "clientId": "c1",
+              "email": "uma@unverified.test"
+            }
+          ]
+        },
+        {
+          "action": "requestEmailLink",
+          "args": [
+            {
+              "clientId": "c0",
+              "email": "uma@unverified.test"
+            }
+          ]
+        },
+        {
+          "action": "openEmailLinkNumber",
+          "args": [
+            {
+              "clientId": "c1",
+              "number": 1
+            }
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "eraseAccount",
+                "args": ["c1"]
+              },
+              {
+                "action": "openEmailLinkNumber",
+                "args": [
+                  {
+                    "clientId": "c0",
+                    "number": 2
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -218,7 +218,7 @@ async function puzzleRating(d: Director) {
     }
   );
   await newSpace(d, 'before-match');
-  await queue(d, 'AB');
+  await queue(d, 'AB', '5+0', 'rated');
   await pair(d, 'B');
   await newSpace(d, 'after-match');
   await d.step(

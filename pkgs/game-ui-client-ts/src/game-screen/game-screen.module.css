@@ -54,6 +54,13 @@
   pointer-events: none;
 }
 
+[data-game-column]:has(> [data-game-fixed])
+  > .heading[data-game-heading]:first-child:nth-child(n) {
+  @container game-column (width < 340px) {
+    flex-basis: auto;
+  }
+}
+
 [data-game-column]
   > .heading[data-game-heading]:first-child:has(
     [data-game-facts] [data-component="GameFacts"] [data-wrap="true"]

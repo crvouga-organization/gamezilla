@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "two-tabs-hidden-together-blocked-the-database",
+  "summary": "A page that was already leaving was made the owner, opened the file and never closed it, so nobody else could use the database.",
+  "invariant": "browser-database.every-tab-works-again",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6e774974694ce097",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [40]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 2]
+        },
+        {
+          "action": "hideTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "openTab",
+          "args": [2, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

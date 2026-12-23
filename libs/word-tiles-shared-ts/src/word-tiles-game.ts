@@ -1,6 +1,7 @@
 import { defineGame } from '@libs/game-session-shared-ts/game-definition';
 import type { GameNoticeText } from '@pkgs/turn-game-shared-ts/game-rules';
 import { wordTilesAutomation } from './word-tiles-automation';
+import { wordTilesDaily } from './word-tiles-daily';
 import { wordTilesPuzzleContent } from './word-tiles-puzzle';
 import { THREE_RACK_RELAY_PACK } from './word-tiles-relay-starter';
 import {
@@ -50,6 +51,7 @@ export const wordTilesGameShared = defineGame({
   puzzleContent: {
     ...wordTilesPuzzleContent,
     prepare: prepareWordTiles,
+    daily: wordTilesDaily,
     starter: WORD_TILES_STARTER,
     starterPacks: [THREE_RACK_RELAY_PACK],
   },

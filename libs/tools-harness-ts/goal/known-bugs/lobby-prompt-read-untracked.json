@@ -1,0 +1,4 @@
+{
+  "summary": "The Home screen read its account prompt where Solid does not track it. Nobody saw a stale prompt, but the warning failed every runtime scenario in the nightly run. Fixed by reading it inside the markup.",
+  "regressionTest": "libs/spaces-client-ts/tests/spaces-lobby-first-paint.test.tsx"
+}

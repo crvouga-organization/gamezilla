@@ -219,7 +219,8 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
 
 const READINESS_PATH = '/api/health/ready';
 const QUERY_PATH = '/api/query';
-export const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
+export const QUERY_DB_OPEN_HEDGE_AFTER_MS = 50;
+const QUERY_BATCH_DATABASE_CONNECTIONS = 3;
 const LARGE_QUERY_BATCH_DATABASE_CONNECTIONS = 4;
 const LARGE_QUERY_BATCH_MIN = 35;
 const SMALL_QUERY_BATCH_DATABASE_CONNECTIONS = 2;
@@ -241,6 +242,8 @@ export function queryBatchConnectionCount(
 const MUTATIONS_PATH = '/api/mutations';
 const BLOBS_PATH = '/api/blobs';
 const PUBSUB_PATH = '/api/pubsub';
+const ROOM_PATH = '/api/room';
+const ROOM_TICKET_PATH = '/api/room/ticket';
 const AUTH_SESSION_PATH = '/api/auth/session';
 const IDENTITY_ANON_ENSURE_PATH = '/api/identity/anon/ensure';
 const IDENTITY_REFRESH_PATH = '/api/identity/refresh';
@@ -257,6 +260,8 @@ function defersClientConfigMaterialization(
   return (
     pathname === MUTATIONS_PATH ||
     pathname === QUERY_PATH ||
+    pathname === ROOM_PATH ||
+    pathname === ROOM_TICKET_PATH ||
     isBlobsPath(pathname)
   );
 }
@@ -277,6 +282,8 @@ function skipsClientConfigMaterialization(
 const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
+  ROOM_PATH,
+  ROOM_TICKET_PATH,
   AUTH_SESSION_PATH,
   IDENTITY_ANON_ENSURE_PATH,
   BUG_REPORTER_TRUST_PATH,
@@ -301,20 +308,28 @@ async function requestConnections(
   if (pathname !== QUERY_PATH) return undefined;
   const expectedReads = await queryBatchSize(request);
   if (expectedReads === undefined) {
-    return { connections: QUERY_BATCH_DATABASE_CONNECTIONS };
+    return {
+      connections: QUERY_BATCH_DATABASE_CONNECTIONS,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    };
   }
   if (expectedReads <= 1) {
-    return { connections: 1 };
+    return {
+      connections: 1,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
+    };
   }
   if (expectedReads <= SMALL_QUERY_BATCH_MAX) {
     return {
       connections: SMALL_QUERY_BATCH_DATABASE_CONNECTIONS,
       expectedReads: 1,
+      hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
     };
   }
   return {
     connections: queryBatchConnectionCount(expectedReads),
     expectedReads,
+    hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
   };
 }
 

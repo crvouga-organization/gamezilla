@@ -5,7 +5,6 @@ import {
   offerDraw,
   resignGame,
 } from '@libs/game-matchmaking-shared-ts/game-decisions';
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import { bothHaveMoved } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
   clockLeftMs,
@@ -14,9 +13,11 @@ import {
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
 import { multiplayerNotices } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { present } from '@pkgs/assert-root-shared-ts/present';
-import * as z from 'zod';
-import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
+import {
+  MULTISEAT_GAMES,
+  multiseatGame,
+  multiseatGamesWonBy,
+} from './multiseat-fixture';
 
 test('all declared participants own their turns and the third seat can win', () => {
   let game = multiseatGame();
@@ -38,20 +39,6 @@ test('all declared participants own their turns and the third seat can win', () 
       MULTISEAT_GAMES
     )
   ).toThrow('over');
-  const record = gameRecord(
-    game,
-    { white: 'Alice', black: 'Bob', red: 'Carol', blue: 'Dave' },
-    MULTISEAT_GAMES
-  );
-  const recorded = z
-    .object({ participants: z.array(z.object({ name: z.string() })) })
-    .parse(JSON.parse(present(record, 'record')));
-  expect(recorded.participants.map((person) => person.name)).toEqual([
-    'Alice',
-    'Bob',
-    'Carol',
-    'Dave',
-  ]);
 });
 
 test('rejected actions leave all four participants clocks and position untouched', () => {
@@ -126,3 +113,55 @@ test('daily notices name every participant and identify third and fourth seat re
     { userId: 'dave', result: 'won', turn: false },
   ]);
 });
+
+test.each([
+  {
+    named: ['red', 'white'],
+    outcome: 'draw',
+    winners: 'white,red',
+    results: ['won', 'lost', 'won', 'lost'],
+  },
+  {
+    named: ['blue', 'black', 'red'],
+    outcome: 'draw',
+    winners: 'black,red,blue',
+    results: ['lost', 'won', 'won', 'won'],
+  },
+  {
+    named: ['blue'],
+    outcome: 'blue',
+    winners: null,
+    results: ['lost', 'lost', 'lost', 'won'],
+  },
+  {
+    named: ['white', 'black', 'red', 'blue'],
+    outcome: 'draw',
+    winners: null,
+    results: ['drawn', 'drawn', 'drawn', 'drawn'],
+  },
+] as const)(
+  'a last move won by $named ends the game as $outcome in the game and its notices',
+  ({ named, outcome, winners, results }) => {
+    const games = multiseatGamesWonBy(named);
+    const ended = playMultiplayerMove(
+      multiseatGame({
+        fen: 'four-seat-reference:6',
+        revision: 6,
+        turn: 'carol',
+        time_control: 'four-seat-reference/1d',
+      }),
+      { actorId: 'carol', revision: 6, uci: 'step', nowMs: 1000 },
+      games
+    ).game;
+    expect(ended).toMatchObject({
+      outcome,
+      winners,
+      turn: '',
+      revision: 7,
+      reason: 'race finished',
+    });
+    expect(multiplayerNotices(ended).map(({ result }) => result)).toEqual([
+      ...results,
+    ]);
+  }
+);

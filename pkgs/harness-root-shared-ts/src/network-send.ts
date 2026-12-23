@@ -1,3 +1,5 @@
+import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
+import type { NetworkDecision } from './decisions';
 import type {
   EndpointId,
   FlowKey,
@@ -61,66 +63,25 @@ function deliverCallback(
   };
 }
 
-function deliverNow(state: NetworkState, args: MessageArgs): void {
+function deliverAfter(
+  state: NetworkState,
+  args: MessageArgs,
+  delayMs: number
+): void {
   state.inFlight += 1;
   state.scheduler.scheduleAt(
-    state.scheduler.clock.now(),
+    state.scheduler.clock.now() + delayMs,
     deliverCallback(state, args),
-    'network.deliver'
+    'network.deliver',
+    args.to
   );
 }
 
-function scheduleDeliver(
-  state: NetworkState,
-  args: MessageArgs & { readonly faults: NetworkFaults }
-): void {
-  const delay = sampleLatencyMs(args.faults, state.rng);
+function sampleDelayMs(rng: SeededRng, faults: NetworkFaults): number {
+  const delay = sampleLatencyMs(faults, rng);
   const extra =
-    args.faults.reorderWindowMs > 0
-      ? state.rng.int(args.faults.reorderWindowMs + 1)
-      : 0;
-  const at = state.scheduler.clock.now() + delay + extra;
-  state.inFlight += 1;
-  state.scheduler.scheduleAt(
-    at,
-    deliverCallback(state, {
-      from: args.from,
-      to: args.to,
-      payload: args.payload,
-      messageId: args.messageId,
-    }),
-    'network.deliver'
-  );
-}
-
-function dropPartition(
-  state: NetworkState,
-  from: EndpointId,
-  to: EndpointId
-): void {
-  state.trace?.record({
-    type: 'network',
-    op: 'drop.partition',
-    from,
-    to,
-  });
-}
-
-function maybeHealOrKeepPartition(
-  state: NetworkState,
-  from: EndpointId,
-  to: EndpointId,
-  faults: NetworkFaults
-): boolean {
-  if (!isPartitioned(state, from, to)) return true;
-  if (faults.healProbability > 0) {
-    if (state.rng.bool(faults.healProbability)) {
-      setPartition(state, from, to, false);
-      return true;
-    }
-  }
-  dropPartition(state, from, to);
-  return false;
+    faults.reorderWindowMs > 0 ? rng.int(faults.reorderWindowMs + 1) : 0;
+  return delay + extra;
 }
 
 function sendLocal(
@@ -137,7 +98,7 @@ function sendLocal(
     to,
     detail: messageId,
   });
-  deliverNow(state, { from: to, to, payload, messageId });
+  deliverAfter(state, { from: to, to, payload, messageId }, 0);
 }
 
 function enqueueHeld(
@@ -174,39 +135,63 @@ function enqueueHeld(
   });
 }
 
-function trySpontaneousPartition(
-  state: NetworkState,
-  from: EndpointId,
-  to: EndpointId,
+function sampleDeliveries(
+  rng: SeededRng,
   faults: NetworkFaults
-): boolean {
-  if (
-    faults.partitionProbability > 0 &&
-    state.rng.bool(faults.partitionProbability)
-  ) {
-    setPartition(state, from, to, true);
-    dropPartition(state, from, to);
-    return true;
-  }
-  return false;
+): readonly number[] {
+  if (faults.dropProbability > 0 && rng.bool(faults.dropProbability)) return [];
+  const first = sampleDelayMs(rng, faults);
+  const duplicated =
+    faults.duplicateProbability > 0 && rng.bool(faults.duplicateProbability);
+  return duplicated ? [first, sampleDelayMs(rng, faults)] : [first];
 }
 
-function tryDrop(
+function sampleDecision(
+  rng: SeededRng,
+  faults: NetworkFaults,
+  link: 'up' | 'cut'
+): NetworkDecision {
+  const healed =
+    link === 'cut' &&
+    faults.healProbability > 0 &&
+    rng.bool(faults.healProbability);
+  if (link === 'cut' && !healed) return { deliveries: [] };
+  if (faults.partitionProbability > 0 && rng.bool(faults.partitionProbability))
+    return { deliveries: [], partition: 'cut' };
+  const deliveries = sampleDeliveries(rng, faults);
+  return healed ? { deliveries, partition: 'healed' } : { deliveries };
+}
+
+function recordDrop(
   state: NetworkState,
   from: EndpointId,
-  to: EndpointId,
-  faults: NetworkFaults
-): boolean {
-  const drop =
-    faults.dropProbability > 0 ? state.rng.bool(faults.dropProbability) : false;
-  if (!drop) return false;
+  to: EndpointId
+): void {
+  const cut = isPartitioned(state, from, to);
   state.trace?.record({
     type: 'network',
-    op: 'drop.loss',
+    op: cut ? 'drop.partition' : 'drop.loss',
     from,
     to,
   });
-  return true;
+  if (cut) return;
+  for (const id of [from, to])
+    state.lost.set(id, (state.lost.get(id) ?? 0) + 1);
+}
+
+function recordSend(
+  state: NetworkState,
+  args: MessageArgs,
+  key: FlowKey | undefined
+): void {
+  const { from, to, messageId } = args;
+  state.trace?.record({
+    type: 'network',
+    op: 'send',
+    from,
+    to,
+    detail: key !== undefined ? { key, messageId } : messageId,
+  });
 }
 
 export function networkSend(args: {
@@ -228,25 +213,22 @@ export function networkSend(args: {
     enqueueHeld(state, { from, to, payload, key });
     return;
   }
-  if (!maybeHealOrKeepPartition(state, from, to, faults)) return;
-  if (trySpontaneousPartition(state, from, to, faults)) return;
-  if (tryDrop(state, from, to, faults)) return;
-
-  const messageId = allocMessageId(state);
-  state.trace?.record({
-    type: 'network',
-    op: 'send',
-    from,
-    to,
-    detail: key !== undefined ? { key, messageId } : messageId,
-  });
-  scheduleDeliver(state, { from, to, payload, messageId, faults });
-  if (
-    faults.duplicateProbability > 0 &&
-    state.rng.bool(faults.duplicateProbability)
-  ) {
-    scheduleDeliver(state, { from, to, payload, messageId, faults });
+  const link = isPartitioned(state, from, to) ? 'cut' : 'up';
+  const decision = state.decisions.deliver(
+    `${from}>${to}`,
+    link === 'cut' ? [] : [faults.latencyMeanMs],
+    () => sampleDecision(state.rng, faults, link)
+  );
+  if (decision.partition !== undefined)
+    setPartition(state, from, to, decision.partition === 'cut');
+  if (decision.deliveries.length === 0) {
+    recordDrop(state, from, to);
+    return;
   }
+  const message = { from, to, payload, messageId: allocMessageId(state) };
+  recordSend(state, message, key);
+  for (const delayMs of decision.deliveries)
+    deliverAfter(state, message, delayMs);
 }
 
 export function releaseHeldKey(state: NetworkState, key: FlowKey): void {
@@ -262,11 +244,6 @@ export function releaseHeldKey(state: NetworkState, key: FlowKey): void {
       to: message.to,
       detail: { key, messageId: message.messageId },
     });
-    deliverNow(state, {
-      from: message.from,
-      to: message.to,
-      payload: message.payload,
-      messageId: message.messageId,
-    });
+    deliverAfter(state, message, 0);
   }
 }

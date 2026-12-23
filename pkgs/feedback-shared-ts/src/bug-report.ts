@@ -40,7 +40,7 @@ export function isFeedbackCategory(value: unknown): value is FeedbackCategory {
   return FEEDBACK_CATEGORIES.some((category) => category === value);
 }
 
-export const DAILY_BUG_REPORT_LIMITS = {
+const DAILY_BUG_REPORT_LIMITS = {
   guest: 20,
   member: 100,
   developer: null,

@@ -1,0 +1,547 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "infrastructure/broadcast": {
+      "title": "Broadcast: a hub, its publishers and three listeners",
+      "domain": "realtime",
+      "system": "infrastructure/broadcast",
+      "sources": [
+        "pkgs/pubsub-root-shared-ts",
+        "pkgs/pubsub-websocket-shared-ts",
+        "pkgs/pubsub-websocket-server-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The real client, hub and publisher over simulated WebSockets that keep their order. The Durable Object is a stand-in with attachments and sleep; the limit that the platform puts on the size of an attachment is not simulated.",
+      "networks": [],
+      "actions": [
+        "announce",
+        "announceTogether",
+        "answerIsLost",
+        "comeAndGo",
+        "connectionDies",
+        "connectionGoesSilent",
+        "connectionStalls",
+        "hubRestarts",
+        "hubSleeps",
+        "intrude",
+        "join",
+        "leave",
+        "requestIsLost",
+        "tell",
+        "ticketExpires",
+        "ticketIsNotSent"
+      ],
+      "faults": [
+        "answerIsLost",
+        "connectionDies",
+        "connectionGoesSilent",
+        "connectionStalls",
+        "hubRestarts",
+        "hubSleeps",
+        "requestIsLost",
+        "ticketExpires",
+        "ticketIsNotSent"
+      ],
+      "invariants": [
+        "broadcast.a-message-is-heard-once-where-it-was-said",
+        "broadcast.a-publish-always-ends",
+        "broadcast.connected-means-nothing-is-missed",
+        "broadcast.everybody-comes-back",
+        "broadcast.messages-keep-their-order",
+        "broadcast.only-guests-hear-a-topic"
+      ]
+    },
+    "infrastructure/key-value": {
+      "title": "Key-value store: several callers on one table",
+      "domain": "persistence",
+      "system": "infrastructure/key-value",
+      "sources": [
+        "pkgs/kv-root-shared-ts",
+        "pkgs/kv-postgres-shared-ts",
+        "pkgs/sql-client-root-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "PostgreSQL is an in-memory server that speaks the real protocol to the real driver, with one session per connection; SQLite runs in memory. Where two serializable transactions create the same key, the in-memory server reports a duplicate key instead of the conflict (40001) of the real one, so a transaction may fail with either. The store has no expiry and no separate compare-and-set, so both are left out; reading and writing in one transaction stands for the latter.",
+      "networks": [],
+      "actions": [
+        "append",
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "giveUp",
+        "put",
+        "putTogether",
+        "read",
+        "remove",
+        "statementFails"
+      ],
+      "faults": [
+        "commitAnswerIsLost",
+        "commitIsRefused",
+        "connectionBreaks",
+        "databaseRestarts",
+        "statementFails"
+      ],
+      "invariants": [
+        "key-value.a-failure-blocks-nobody",
+        "key-value.a-key-holds-its-newest-value",
+        "key-value.a-refused-write-leaves-nothing",
+        "key-value.a-transaction-shows-all-its-keys",
+        "key-value.callers-do-not-refuse-each-other",
+        "key-value.no-update-is-lost"
+      ]
+    },
+    "infrastructure/objects": {
+      "title": "Object store: several servers on one bucket",
+      "domain": "persistence",
+      "system": "infrastructure/objects",
+      "sources": [
+        "pkgs/object-store-root-shared-ts",
+        "pkgs/object-store-s3-server-ts",
+        "pkgs/object-store-s3-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "S3 is an in-memory service that answers as MinIO does, and the real client sends it real signed requests. Names have no folders below them, so the parallel listing of folders is left to the tests of the client.",
+      "networks": [],
+      "actions": [
+        "answerIsLost",
+        "bodyBreaksOff",
+        "changeWhileReading",
+        "erase",
+        "eraseAll",
+        "list",
+        "look",
+        "pageIsShort",
+        "put",
+        "putAgain",
+        "read",
+        "requestIsLost",
+        "storeIsBusy"
+      ],
+      "faults": [
+        "answerIsLost",
+        "bodyBreaksOff",
+        "pageIsShort",
+        "requestIsLost",
+        "storeIsBusy"
+      ],
+      "invariants": [
+        "objects.a-cache-shows-its-own-writes",
+        "objects.a-failure-blocks-nobody",
+        "objects.a-listing-names-what-is-there",
+        "objects.a-name-answers-its-newest-version",
+        "objects.a-request-fails-only-with-the-store",
+        "objects.an-answer-is-one-whole-version",
+        "objects.folders-stay-apart"
+      ]
+    }
+  },
+  "invariants": {
+    "broadcast.a-message-is-heard-once-where-it-was-said": {
+      "contract": "A person hears a message only in the topic it was sent to, at most once, and never after leaving that topic.",
+      "domain": "realtime",
+      "guarantee": "safety",
+      "scope": "every message that was heard",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person and the message",
+      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-core.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "broadcast.a-publish-always-ends": {
+      "contract": "Every publish succeeds or fails; none waits for ever once the connections are back.",
+      "domain": "realtime",
+      "guarantee": "liveness",
+      "scope": "every publish",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the number of publishes without an end",
+      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-core.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "broadcast.connected-means-nothing-is-missed": {
+      "contract": "A client says connected only when the hub has accepted every subscription. While it says so and keeps its connection, it hears every message.",
+      "domain": "realtime",
+      "guarantee": "safety",
+      "scope": "every message sent while a listener said it was connected",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person and the message that never came",
+      "basis": "pkgs/pubsub-websocket-harness-ts/tests/connection-lifecycle.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "broadcast.everybody-comes-back": {
+      "contract": "After the last fault every client connects again by itself and hears the next message in all of its topics.",
+      "domain": "realtime",
+      "guarantee": "recovery",
+      "scope": "every person",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "who is still away and what they missed",
+      "basis": "pkgs/pubsub-contract-harness-ts/src/contract-status.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "broadcast.messages-keep-their-order": {
+      "contract": "When one message was accepted before the next was sent, nobody hears them the other way round.",
+      "domain": "realtime",
+      "guarantee": "safety",
+      "scope": "the messages of one topic that a person heard",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two messages",
+      "basis": "pkgs/pubsub-websocket-server-ts/src/hub.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "broadcast.only-guests-hear-a-topic": {
+      "contract": "Nobody hears a topic that the server did not grant to them, and nobody can speak in one.",
+      "domain": "realtime",
+      "guarantee": "safety",
+      "scope": "every person and topic",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person and the topic",
+      "basis": "pkgs/pubsub-websocket-harness-ts/tests/hub.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.a-failure-blocks-nobody": {
+      "contract": "After the last fault every request is answered, and every caller can write and read again.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every caller",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the requests without an answer",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.a-key-holds-its-newest-value": {
+      "contract": "A key holds the newest acknowledged value, or one written at the same time: never an older one, also after a restart, and never one that nobody wrote.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every committed state and every answer to a reader",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the key and the value it answered",
+      "basis": "pkgs/kv-root-shared-ts/src/kv-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.a-refused-write-leaves-nothing": {
+      "contract": "A write that was refused and a transaction that gave up are never visible under any key.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every refused write",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the key and the refused value",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.a-transaction-shows-all-its-keys": {
+      "contract": "What one transaction writes under several keys appears together: nobody finds it under one key and something older under the other.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every committed state after a transaction over two keys",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the key that still has the older value",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/portable-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.callers-do-not-refuse-each-other": {
+      "contract": "While the store works, a write replaces whatever is there: it does not fail because another caller wrote the same key at the same time.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every request on a working connection",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error that the caller got",
+      "basis": "pkgs/kv-root-shared-ts/src/kv-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "key-value.no-update-is-lost": {
+      "contract": "A transaction that derives a value from the one it read builds on the newest value, so no acknowledged update of another caller disappears or happens twice.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "the journal that every caller appends to",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the entries that are gone",
+      "basis": "pkgs/sql-client-contract-harness-ts/tests/postgres-transaction-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.a-cache-shows-its-own-writes": {
+      "contract": "A store with a cache answers its own acknowledged writes at once, and the writes of others when the lifetime of its answers is over.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every answer of the store with a cache",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the name and the older answer",
+      "basis": "pkgs/object-store-root-shared-ts/tests/impl-layered.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.a-failure-blocks-nobody": {
+      "contract": "After the last fault every request is answered, and every user can write, read and list again.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every user",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the requests without an answer",
+      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.a-listing-names-what-is-there": {
+      "contract": "A listing names every object that was there all the time, once and in order, and none that was gone all the time, however many pages it takes.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every listing by a server without a cache",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the name that is missing or too much",
+      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.a-name-answers-its-newest-version": {
+      "contract": "A name answers the newest acknowledged version, or one written at the same time; a request that fails says so instead of answering that nothing is there.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every read by a server without a cache",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the name and the older answer",
+      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.a-request-fails-only-with-the-store": {
+      "contract": "A request fails only when the service or the way to it failed, not because of what other users do at the same time.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every request that met no fault",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error that the user got",
+      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.an-answer-is-one-whole-version": {
+      "contract": "Bytes, type and size of an answer belong to one stored version: never half of it, and never a mix of two.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every read that succeeded",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the bytes, the type and the size that came back",
+      "basis": "pkgs/object-store-root-shared-ts/src/object-store-contract.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "objects.folders-stay-apart": {
+      "contract": "What is stored in one folder never answers a request for another folder, although the names are the same.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every read",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the version from the other folder",
+      "basis": "pkgs/object-store-s3-server-ts/tests/object-store.s3.contract.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "answerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to S3, on the way back",
+      "level": "harsh",
+      "contract": "An HTTP connection can break after the service did the work and before the caller read the answer."
+    },
+    {
+      "action": "answerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to hub, on the way back",
+      "level": "harsh",
+      "contract": "A request to a Durable Object can fail after the object did the work."
+    },
+    {
+      "action": "bodyBreaksOff",
+      "fault": "disconnect",
+      "boundary": "server to S3, inside the answer",
+      "level": "harsh",
+      "contract": "An HTTP connection can break in the middle of a body, after status and headers arrived."
+    },
+    {
+      "action": "commitAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to PostgreSQL, after the commit",
+      "level": "harsh",
+      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT."
+    },
+    {
+      "action": "commitIsRefused",
+      "fault": "transaction-failure",
+      "boundary": "PostgreSQL, at the commit",
+      "level": "ordinary",
+      "contract": "PostgreSQL can refuse any SERIALIZABLE transaction at COMMIT with SQLSTATE 40001 and expects the client to repeat it."
+    },
+    {
+      "action": "connectionBreaks",
+      "fault": "disconnect",
+      "boundary": "server to PostgreSQL, at any statement",
+      "level": "harsh",
+      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back."
+    },
+    {
+      "action": "connectionDies",
+      "fault": "disconnect",
+      "boundary": "WebSocket between browser and hub",
+      "level": "ordinary",
+      "contract": "A WebSocket can end at any moment. What was on its way is gone, and each side learns of it at its own time."
+    },
+    {
+      "action": "connectionGoesSilent",
+      "fault": "partition",
+      "boundary": "WebSocket between browser and hub",
+      "level": "harsh",
+      "contract": "The path of a connection can disappear for good while both ends believe that it is open. Only a question without an answer shows it."
+    },
+    {
+      "action": "connectionStalls",
+      "fault": "latency",
+      "boundary": "WebSocket between browser and hub",
+      "level": "harsh",
+      "contract": "A connection can stop moving without anybody being told, for example when a phone changes networks. Later everything arrives in order."
+    },
+    {
+      "action": "databaseRestarts",
+      "fault": "process-restart",
+      "boundary": "the database process, or the app on the device",
+      "level": "harsh",
+      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again."
+    },
+    {
+      "action": "hubRestarts",
+      "fault": "process-restart",
+      "boundary": "Durable Object of the hub",
+      "level": "harsh",
+      "contract": "A new version or a crash restarts a Durable Object and ends all of its WebSockets."
+    },
+    {
+      "action": "hubSleeps",
+      "fault": "memory-loss",
+      "boundary": "Durable Object of the hub",
+      "level": "ordinary",
+      "contract": "A Durable Object with hibernating sockets leaves memory between two events. The sockets and their attachments stay, and the constructor runs again."
+    },
+    {
+      "action": "pageIsShort",
+      "fault": "partial-completion",
+      "boundary": "S3, while listing",
+      "level": "ordinary",
+      "contract": "A page of ListObjectsV2 can hold fewer keys than were asked for; the rest follows with the continuation token."
+    },
+    {
+      "action": "requestIsLost",
+      "fault": "failed-request",
+      "boundary": "server to S3, on the way there",
+      "level": "ordinary",
+      "contract": "An HTTP request can fail before it reaches the service; the caller only learns that it failed."
+    },
+    {
+      "action": "requestIsLost",
+      "fault": "failed-request",
+      "boundary": "server to hub, on the way there",
+      "level": "ordinary",
+      "contract": "A request to a Durable Object can fail before the object sees it."
+    },
+    {
+      "action": "statementFails",
+      "fault": "persistence-failure",
+      "boundary": "SQLite to the storage of the device",
+      "level": "harsh",
+      "contract": "SQLite reports SQLITE_IOERR when the storage of the device fails; the transaction can then be rolled back."
+    },
+    {
+      "action": "storeIsBusy",
+      "fault": "resource-exhaustion",
+      "boundary": "S3",
+      "level": "ordinary",
+      "contract": "S3 answers 503 SlowDown when requests come too fast and does nothing for that request."
+    },
+    {
+      "action": "ticketExpires",
+      "fault": "session-expiry",
+      "boundary": "ticket that opens the connection",
+      "level": "ordinary",
+      "contract": "A ticket is good for a short time. The server refuses an old one, and the client asks for a new one."
+    },
+    {
+      "action": "ticketIsNotSent",
+      "fault": "failed-request",
+      "boundary": "request for the ticket",
+      "level": "ordinary",
+      "contract": "An HTTP request can fail; the client only learns that it did."
+    }
+  ],
+  "regressions": {
+    "quick-return-was-called-connected-too-early": {
+      "target": "infrastructure/broadcast",
+      "invariant": "broadcast.connected-means-nothing-is-missed",
+      "replays": "e0c1fc30d4985d56",
+      "minimumSteps": 2
+    },
+    "slow-read-put-the-old-object-back": {
+      "target": "infrastructure/objects",
+      "invariant": "objects.a-cache-shows-its-own-writes",
+      "replays": "b933f8c182456503",
+      "minimumSteps": 1
+    },
+    "two-first-writers-refused-each-other": {
+      "target": "infrastructure/key-value",
+      "invariant": "key-value.callers-do-not-refuse-each-other",
+      "replays": "c4481485202e0ba5",
+      "minimumSteps": 1
+    }
+  }
+}

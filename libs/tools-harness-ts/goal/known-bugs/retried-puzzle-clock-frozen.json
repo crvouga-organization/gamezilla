@@ -1,0 +1,4 @@
+{
+  "summary": "Retrying a puzzle that was already finished kept the finish time of the last attempt, so the clock stood still while the puzzle was solved again.",
+  "regressionTest": "libs/games-harness-ts/tests/conformance/puzzles/puzzle-completion.test.ts"
+}

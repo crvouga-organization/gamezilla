@@ -52,7 +52,7 @@ function writeTable(shown: Table): string {
   return `connect-four:${shown.target}:${shown.scoring}:${shown.moves.join('')}`;
 }
 
-export const CONNECT_FOUR_START = 'connect-four:4:standard:';
+const CONNECT_FOUR_START = 'connect-four:4:standard:';
 
 export function connectFourAfter(moves: readonly number[]): string {
   return CONNECT_FOUR_START + moves.join('');

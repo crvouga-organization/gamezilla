@@ -95,6 +95,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'acceptMultiplayerRematch',
   'archiveNotification',
   'chooseMultiplayerSetup',
+  'claimMultiplayerWin',
   'claimUsername',
   'confirmAccountDeletion',
   'declineMultiplayerDraw',
@@ -117,6 +118,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'startPuzzleImport',
   'stopFindingChessOpponent',
   'stopPuzzleImport',
+  'takeMultiplayerSeatBack',
 ];
 
 export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(

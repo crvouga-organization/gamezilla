@@ -221,6 +221,19 @@ test('an untimed search says untimed once in the header facts and shows no clock
   expect(screen.getByTestId('multiplayer-target').textContent).toBe('Untimed');
 });
 
+test('a long target runs on after the stakes, so no line starts with a dot', () => {
+  mountScreen({
+    stage: 'playing',
+    props: {
+      game: { ...GAME, target: 'Classic · Play to 100', stakes: 'casual' },
+    },
+  });
+  expect(screen.getByTestId('multiplayer-target')).toHaveAttribute(
+    'data-wrap',
+    'true'
+  );
+});
+
 test('Find and Stop wait for device control even when the network is online', () => {
   for (const stage of ['idle', 'searching'] as const) {
     mountScreen({

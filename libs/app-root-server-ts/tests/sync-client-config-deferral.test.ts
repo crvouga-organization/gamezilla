@@ -5,6 +5,7 @@ import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import { RecordSecretStore } from '@pkgs/secret-store-shared-ts/record-secret-store';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import { createHarnessAdapters } from '@pkgs/uuid-shared-ts/harness-adapters';
 import { Hono } from 'hono';
@@ -20,6 +21,29 @@ const COMPLETE_CONFIG = {
   permissionPolicy: {},
   billingGracePeriodMs: 0,
 } as const;
+
+function recordingSqlClient(
+  db: SqlClientImplBunSqlite,
+  statements: string[]
+): SqlClient {
+  return {
+    connect: () => db.connect(),
+    disconnect: async () => {},
+    query: (q) => {
+      statements.push(q.sql);
+      return db.query(q);
+    },
+    run: (q) => {
+      statements.push(q.sql);
+      return db.run(q);
+    },
+    transaction: (fn, mode) => {
+      statements.push('transaction');
+      return db.transaction(fn, mode);
+    },
+    prepare: (q) => db.prepare(q),
+  };
+}
 
 function createSyncConfigApp(
   db: SqlClientImplBunSqlite,
@@ -45,23 +69,7 @@ function createSyncConfigApp(
         },
         protection: 'standard',
         skipDatabaseUrlPolicy: true,
-        openSqlClient: async () => ({
-          connect: () => db.connect(),
-          disconnect: async () => {},
-          query: (q) => {
-            statements.push(q.sql);
-            return db.query(q);
-          },
-          run: (q) => {
-            statements.push(q.sql);
-            return db.run(q);
-          },
-          transaction: (fn, mode) => {
-            statements.push('transaction');
-            return db.transaction(fn, mode);
-          },
-          prepare: (q) => db.prepare(q),
-        }),
+        openSqlClient: async () => recordingSqlClient(db, statements),
         desiredClientConfig: COMPLETE_CONFIG,
       })
     )
@@ -70,6 +78,14 @@ function createSyncConfigApp(
       return c.json({ ok: true });
     })
     .get('/api/blobs/:id', (c) => {
+      onRoute([...statements]);
+      return c.json({ ok: true });
+    })
+    .get('/api/room', (c) => {
+      onRoute([...statements]);
+      return c.body(null, 204);
+    })
+    .post('/api/room/ticket', (c) => {
       onRoute([...statements]);
       return c.json({ ok: true });
     });
@@ -168,6 +184,39 @@ test('cold /api/blobs defers client_config materialization while non-worker POST
     expect(beforeInline.some((stmt) => stmt.includes('client_config'))).toBe(
       true
     );
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('cold /api/room and /api/room/ticket defer client_config materialization to waitUntil', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    const roomRun = await runColdRequest({
+      db,
+      path: '/api/room?topic=space%3Athe-space',
+      init: { method: 'GET' },
+    });
+    expect(roomRun.response.status).toBe(204);
+    expect(roomRun.beforeHandler).toEqual([]);
+    await Promise.all(roomRun.background);
+    expect(
+      roomRun.statements.some((stmt) => stmt.includes('client_config'))
+    ).toBe(true);
+
+    const ticketRun = await runColdRequest({
+      db,
+      path: '/api/room/ticket',
+      init: { method: 'POST' },
+    });
+    expect(ticketRun.response.status).toBe(200);
+    expect(ticketRun.beforeHandler).toEqual([]);
+    await Promise.all(ticketRun.background);
+    expect(
+      ticketRun.statements.some((stmt) => stmt.includes('client_config'))
+    ).toBe(true);
   } finally {
     await db.disconnect();
   }

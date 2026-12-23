@@ -364,6 +364,9 @@ export const LetterKeyRecovery: Story = {
     await expect(canvas.getByTestId('sokoban-solved')).toBeVisible();
     advanceStoryTime(canvasElement, 600);
     await userEvent.click(await canvas.findByTestId('game-result-close'));
+    if (!canvas.queryByRole('button', { name: 'Restart' })) {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
     await userEvent.click(canvas.getByRole('button', { name: 'Restart' }));
     await expect(canvas.getByTestId('sokoban-counts')).toHaveAttribute(
       'data-moves',

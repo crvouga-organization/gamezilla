@@ -109,7 +109,7 @@ async function capture(d: Director) {
   );
 }
 async function pressure(d: Director) {
-  const { white } = await opening(d, '1+0');
+  const { white } = await opening(d, '1+0', undefined, 'rated');
   await d.step(
     ['running', 'Bullet', white.id],
     'Read the two clocks after e4 and e5',
@@ -118,6 +118,7 @@ async function pressure(d: Director) {
       d.together(d.all, async (p) => {
         await p.attribute('multiplayer-white-clock', 'data-low', 'false');
         await p.attribute('multiplayer-black-clock', 'data-low', 'false');
+        await p.see('multiplayer-stakes-shown', 'Rated');
       })
   );
   await d.step(

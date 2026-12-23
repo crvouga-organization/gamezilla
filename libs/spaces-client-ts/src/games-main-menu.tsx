@@ -276,6 +276,7 @@ function useGameMenu(browse: StoredBrowse) {
   };
 }
 
+/** Lets the people in a space choose the game they will play together. */
 export function GamesMainMenu(props: {
   readonly browse: StoredBrowse;
 }): JSX.Element {

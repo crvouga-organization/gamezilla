@@ -186,7 +186,10 @@ function createProviderRuntime(
     accounts: [
       { id: `acct_${netNode.replaceAll('-', '_')}`, keys: [secretKey] },
     ],
-    webhooks: { retryDelaysMs: [] },
+    webhooks: {
+      retryDelaysMs: [],
+      fetch: () => Promise.resolve(new Response(null, { status: 503 })),
+    },
     onWebhook: (event) => relay.publish(event),
   });
   return { runtime, relay };

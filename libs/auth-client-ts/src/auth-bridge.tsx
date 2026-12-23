@@ -72,11 +72,7 @@ export {
   type AuthRevocationSubscriber,
   notifyAuthHttpStatus,
   SESSION_REVALIDATE_MS,
-  type SessionRevalidationReason,
-  type SessionRevalidationTrigger,
-  subscribeAuthRevocationChannel,
   triggerImmediateSessionRevalidation,
-  useAuthRevocationChannel,
 } from './session-invalidation';
 
 function normalizeExpiresAt(raw: unknown): string | null {
@@ -153,6 +149,20 @@ async function handleBaSignedIn(args: {
   });
 }
 
+async function askServerAboutStoredSession(
+  deps: AuthBridgeRefreshDeps
+): Promise<void> {
+  const session = new SessionCapabilityStore(deps.store);
+  const token = session.readToken();
+  if (token === null) return;
+  await new AuthBridgeRefresh(deps).runRefresh({
+    token,
+    expiresAt: session.readExpiresAt(),
+    externalUserId: session.readExternalUserId(),
+    force: true,
+  });
+}
+
 function useStorageFirstBoot(args: {
   deps: Accessor<AuthBridgeRefreshDeps>;
   storageHydrated: Accessor<boolean>;
@@ -182,14 +192,8 @@ function useStorageFirstBoot(args: {
         }
         return;
       }
-      const externalUserId = session.readExternalUserId();
       deps.lastSyncedTokenRef.current = null;
-      void new AuthBridgeRefresh(deps).runRefresh({
-        token,
-        expiresAt,
-        externalUserId,
-        force: true,
-      });
+      void askServerAboutStoredSession(deps);
     }
   );
 }
@@ -222,7 +226,9 @@ async function reconcileAuthSession(args: {
         rotateAccount,
         endedElsewhere: storedToken !== null,
       });
+      return;
     }
+    if (args.sessionError === null) await askServerAboutStoredSession(deps);
     return;
   }
   if (!wasBaSignedInRef.current) {

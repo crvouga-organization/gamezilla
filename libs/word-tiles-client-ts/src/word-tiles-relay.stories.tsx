@@ -55,7 +55,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Today's daily puzzle, opened over the pack's own: its name and difficulty, Retry and the way back. */
+/** The way to today's daily puzzle, over a puzzle from a pack. */
 export const DailyPuzzleOpen: Story = {
   render: (args) => (
     <DailyPractice disabled={false} library={args.onReturnToLibrary}>
@@ -70,20 +70,12 @@ export const DailyPuzzleOpen: Story = {
       />
     </DailyPractice>
   ),
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Daily word puzzle' })
     );
-    await expect(
-      await canvas.findByText(/^Daily word puzzle · /)
-    ).toBeVisible();
-    await expect(
-      await canvas.findByRole('button', { name: 'Retry today’s puzzle' })
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'Back to puzzle' })
-    ).toBeVisible();
+    await expect(args.onReturnToLibrary).toHaveBeenCalled();
   },
 };
 

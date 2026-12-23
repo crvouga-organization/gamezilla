@@ -3,7 +3,9 @@ import { AcceptDeclinePills } from '@libs/friends-client-ts/friend-action-pill-b
 import { FriendRequestDecisionModal } from '@libs/friends-client-ts/friend-request-decision-modal';
 import { ModerationProvider } from '@libs/moderation-client-ts/moderation-context';
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
+import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
 import type { Notification } from '@libs/notifications-shared-ts/notification';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -183,4 +185,25 @@ test('a failed decline offers retry inside the dialog without covering the choic
   expect(screen.getByRole('button', { name: 'View profile' })).toBeDisabled();
   retry.resolve();
   await waitFor(() => expect(probe.closes()).toBe(1));
+});
+
+// regression: gone-friend-request-offers-retry
+test('a request from a deleted account says so and offers no answer that cannot succeed', async () => {
+  const calls: string[] = [];
+  const probe = renderAnswers('modal', async (answer) => {
+    calls.push(answer);
+    throw new InboxChoiceRefused('account_deleted', 'raw');
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  const told = await screen.findByTestId(Handles.friendRequestRefusal);
+  expect(told).toHaveTextContent(
+    'This request is no longer available because the account was deleted.'
+  );
+  expect(screen.getByRole('dialog').contains(told)).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();
+  expect(calls).toEqual(['accept']);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(probe.closes()).toBe(1);
 });

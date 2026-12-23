@@ -1,10 +1,6 @@
 // @io-wall-ok network platform
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import type {
-  OwnerRuntime,
-  TransportOwnerRuntimeFactory,
-} from '@pkgs/sql-client-sqlite-web-client-ts/owner-runtime';
 import {
   isDbChanged,
   isRpcRequest,
@@ -17,65 +13,46 @@ import type {
   PendingRpc,
   RpcOp,
   RpcRequest,
-  RpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import {
   awaitRpcResponse,
   createRpcIdFactory,
-  HEARTBEAT_INTERVAL_MS,
-  isLeaderLostError,
   leaderLostError,
   settleRpcResponse,
+  unwrapRpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
+import type {
+  OwnerRuntime,
+  TransportOwnerRuntimeFactory,
+} from './owner-runtime';
+import type { WebSqlTransport } from './shared-worker-transport';
 
-export type LeaderTransport = {
-  connect: () => Promise<ConnectResult>;
-  disconnect: () => Promise<void>;
-  leaveOnUnload: () => void;
-  request: <O extends RpcOp>(
-    op: O,
-    payload: RpcRequest<O>['payload'],
-    opts?: { timeoutMs?: number }
-  ) => Promise<
-    RpcResponse<O> extends { ok: true; result: infer R } ? R : never
-  >;
-  onChanged: (listener: (notify: DbChangedNotify) => void) => () => void;
-  isOwner: () => boolean;
-  getOwnerRuntime: () => OwnerRuntime | null;
+const VALID_GENERATION = 'leader generation must be a non-negative integer';
+
+type LeaderTransportArgs = {
+  readonly dbName: string;
+  readonly timers: Timers;
+  readonly tabId: string;
+  readonly createOwnerRuntime: TransportOwnerRuntimeFactory;
+  readonly onLost?: (error: unknown) => void;
 };
 
-type RequestResult<O extends RpcOp> =
-  RpcResponse<O> extends { ok: true; result: infer R } ? R : never;
-
-type UntypedResolver = { resolve(value: unknown): void };
-
-class LeaderTransportImpl implements LeaderTransport {
+class LeaderTransportImpl implements WebSqlTransport {
   private generation = 0;
   private pageReleased = false;
-  private readonly dbName: string;
-  private readonly timers: Timers;
-  private readonly tabId: string;
-  private readonly createFn: TransportOwnerRuntimeFactory;
   private readonly nextId: () => string;
   private readonly pending = new Map<string, PendingRpc>();
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
-  private role: 'owner' | 'proxy' | null = null;
+  private joining: Promise<ConnectResult> | null = null;
+  private inLine: AbortController | null = null;
   private ownerRuntime: OwnerRuntime | null = null;
   private rpcChannel: BroadcastChannel | null = null;
   private changedChannel: BroadcastChannel | null = null;
   private releaseLock: (() => void) | null = null;
-  private heartbeatTimer: unknown | null = null;
-  private unsubOwnerChanged: (() => void) | null = null;
-  private connected = false;
 
-  constructor(args: {
-    readonly dbName: string;
-    readonly timers: Timers;
-    readonly tabId: string;
-    readonly createOwnerRuntime: TransportOwnerRuntimeFactory;
-  }) {
+  constructor(private readonly args: LeaderTransportArgs) {
     assert.nonEmptyString(
       args.dbName,
       'leader transport dbName must be non-empty'
@@ -84,256 +61,148 @@ class LeaderTransportImpl implements LeaderTransport {
       args.tabId,
       'leader transport tabId must be non-empty'
     );
-    this.dbName = args.dbName;
-    this.timers = args.timers;
-    this.tabId = args.tabId;
-    this.createFn = args.createOwnerRuntime;
     this.nextId = createRpcIdFactory(`lead_${args.tabId}`);
   }
 
-  private async tryAcquireOwnership(
-    generation = this.generation
-  ): Promise<'owner' | 'proxy'> {
-    assert.nonNegativeInteger(
-      generation,
-      'leader ownership generation must be a non-negative integer'
-    );
-    const locks = navigator.locks;
-    if (locks === undefined) return 'owner';
-    return new Promise<'owner' | 'proxy'>((resolve) => {
-      void locks.request(
-        `db-owner:${this.dbName}`,
-        { mode: 'exclusive', ifAvailable: true },
-        (lock) => {
-          if (lock === null || generation !== this.generation) {
-            resolve('proxy');
-            return;
-          }
-          resolve('owner');
+  private mustBeCurrent(generation: number): void {
+    if (generation !== this.generation) throw new Error('SQLite page released');
+  }
+
+  private async holdLock(options: LockOptions): Promise<boolean> {
+    const { generation } = this;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    const { locks } = navigator;
+    if (locks === undefined) return true;
+    return new Promise<boolean>((resolve, reject) => {
+      locks
+        .request(`db-owner:${this.args.dbName}`, options, (lock) => {
+          const isMine = lock !== null && generation === this.generation;
+          resolve(isMine);
+          if (!isMine) return;
           return new Promise<void>((release) => {
             this.releaseLock = release;
           });
-        }
-      );
+        })
+        .catch(reject);
     });
+  }
+
+  private hear(notify: DbChangedNotify): void {
+    if (notify.origin === this.args.tabId) return;
+    for (const listener of this.changeListeners) listener(notify);
+  }
+
+  private announce(notify: DbChangedNotify): void {
+    this.changedChannel?.postMessage(notify);
+    this.hear(notify);
   }
 
   private async becomeOwner(): Promise<void> {
     const generation = this.generation;
-    assert.nonNegativeInteger(
-      generation,
-      'leader generation must be a non-negative integer'
-    );
-    this.ownerRuntime = this.createFn({
-      dbName: this.dbName,
-      timers: this.timers,
-    });
-    const runtime = this.ownerRuntime;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    const { dbName, timers, createOwnerRuntime } = this.args;
+    const runtime = createOwnerRuntime({ dbName, timers });
+    this.ownerRuntime = runtime;
+    runtime.onChanged((notify) => this.announce(notify));
     await runtime.open();
-    if (generation !== this.generation) {
-      runtime.release();
-      throw new Error('SQLite page released');
-    }
-    this.unsubOwnerChanged = runtime.onChanged((notify) => {
-      this.changedChannel?.postMessage(notify);
-      if (notify.origin === this.tabId) return;
-      for (const listener of this.changeListeners) listener(notify);
-    });
-    this.role = 'owner';
+    this.mustBeCurrent(generation);
   }
 
-  private async teardownOwner(): Promise<void> {
-    this.unsubOwnerChanged?.();
-    this.unsubOwnerChanged = null;
-    if (this.ownerRuntime !== null) {
-      await this.ownerRuntime.close();
-      this.ownerRuntime = null;
+  private async succeedOwner(): Promise<void> {
+    const { generation } = this;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    const inLine = new AbortController();
+    this.inLine = inLine;
+    try {
+      await this.holdLock({ signal: inLine.signal });
+      this.mustBeCurrent(generation);
+      this.rejectPending('Database owner disconnected');
+      await this.becomeOwner();
+      this.announce({ type: 'db-changed', dbName: this.args.dbName });
+    } catch (error: unknown) {
+      if (generation !== this.generation) return;
+      this.cancelConnection();
+      this.args.onLost?.(error);
     }
-    if (this.releaseLock !== null) {
-      this.releaseLock();
-      this.releaseLock = null;
-    }
-    this.role = null;
-    assert.ok(
-      this.ownerRuntime === null && this.role === null,
-      'teardownOwner must clear owner runtime and role'
-    );
   }
 
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
     if (isRpcResponse(message)) {
-      settleRpcResponse(this.pending, message, this.timers);
+      settleRpcResponse(this.pending, message, this.args.timers);
       return;
     }
-    if (!isRpcRequest(message)) return;
+    const { dbName, tabId } = this.args;
     const runtime = this.ownerRuntime;
-    if (this.role !== 'owner' || runtime === null) return;
-    if (message.from === this.tabId || message.dbName !== this.dbName) return;
+    if (runtime === null || !isRpcRequest(message)) return;
+    if (message.from === tabId || message.dbName !== dbName) return;
     const response = await runtime.handleRequest(message);
-    this.rpcChannel?.postMessage({ ...response, from: this.tabId });
+    this.rpcChannel?.postMessage({ ...response, from: tabId });
   }
 
   private ensureChannels(): void {
+    const { dbName } = this.args;
     assert.nonEmptyString(
-      this.dbName,
+      this.args.dbName,
       'leader transport dbName must be non-empty before opening channels'
     );
     if (typeof BroadcastChannel === 'undefined') return;
-    if (this.rpcChannel === null) {
-      this.rpcChannel = new BroadcastChannel(`db-rpc:${this.dbName}`);
-      this.rpcChannel.onmessage = (event) => {
-        void this.onRpcMessage(event.data);
-      };
-    }
-    if (this.changedChannel === null) {
-      this.changedChannel = new BroadcastChannel(`db-changed:${this.dbName}`);
-      this.changedChannel.onmessage = (event) => {
-        if (!isDbChanged(event.data) || event.data.origin === this.tabId)
-          return;
-        for (const listener of this.changeListeners) listener(event.data);
-      };
+    this.rpcChannel = new BroadcastChannel(`db-rpc:${dbName}`);
+    this.rpcChannel.onmessage = (event) => {
+      void this.onRpcMessage(event.data);
+    };
+    this.changedChannel = new BroadcastChannel(`db-changed:${dbName}`);
+    this.changedChannel.onmessage = (event) => {
+      if (isDbChanged(event.data)) this.hear(event.data);
+    };
+  }
+
+  private async join(): Promise<ConnectResult> {
+    const { generation } = this;
+    try {
+      this.ensureChannels();
+      const isOwner = await this.holdLock({ ifAvailable: true });
+      this.mustBeCurrent(generation);
+      if (isOwner) await this.becomeOwner();
+      else void this.succeedOwner();
+      return { role: isOwner ? 'owner' : 'proxy' };
+    } catch (error: unknown) {
+      if (generation === this.generation) this.cancelConnection();
+      throw error;
     }
   }
 
   async connect(): Promise<ConnectResult> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'leader generation must be a non-negative integer'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     if (this.pageReleased) throw new Error('SQLite page released');
-    if (this.connected && this.role !== null) return { role: this.role };
-    const generation = this.generation;
-    this.ensureChannels();
-    const acquired = await this.tryAcquireOwnership(generation);
-    if (generation !== this.generation) throw new Error('SQLite page released');
-    if (acquired === 'owner') await this.becomeOwner();
-    else this.role = 'proxy';
-    if (generation !== this.generation) throw new Error('SQLite page released');
-    this.connected = true;
-    this.startHeartbeat();
-    return { role: this.role ?? 'proxy' };
-  }
-
-  private startHeartbeat(): void {
-    assert.ok(this.connected, 'leader heartbeat requires an active connection');
-    this.heartbeatTimer = this.timers.setInterval(
-      () => undefined,
-      HEARTBEAT_INTERVAL_MS
-    );
-  }
-
-  private stopHeartbeat(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'leader generation must remain valid when stopping heartbeat'
-    );
-    if (this.heartbeatTimer === null) return;
-    this.timers.clearInterval(this.heartbeatTimer);
-    this.heartbeatTimer = null;
+    this.joining ??= this.join();
+    return this.joining;
   }
 
   async disconnect(): Promise<void> {
-    assert.nonNegativeInteger(
-      this.generation,
-      'leader generation must remain valid before disconnect'
-    );
-    if (!this.connected) {
-      this.cancelConnection();
-      return;
-    }
-    this.connected = false;
-    this.stopHeartbeat();
-    await this.teardownOwner();
-    this.rpcChannel?.close();
-    this.rpcChannel = null;
-    this.changedChannel?.close();
-    this.changedChannel = null;
-    for (const [, entry] of this.pending) {
-      this.timers.clearTimeout(entry.timerId);
-      entry.reject(leaderLostError('Disconnected'));
-    }
-    this.pending.clear();
-  }
-
-  private async requestFromOwner<O extends RpcOp>(
-    runtime: OwnerRuntime,
-    op: O,
-    payload: RpcRequest<O>['payload']
-  ): Promise<RequestResult<O>> {
-    const response = await runtime.handleRequest({
-      id: this.nextId(),
-      dbName: this.dbName,
-      op,
-      payload,
-      origin: this.tabId,
-    });
-    if (!response.ok) {
-      throw Object.assign(new Error(response.error.message), {
-        name: response.error.name,
-        code: response.error.code,
-        stack: response.error.stack,
-      });
-    }
-    return new Promise<RequestResult<O>>((resolve) => {
-      const sink: UntypedResolver = { resolve };
-      sink.resolve(response.result);
-    });
-  }
-
-  private async requestOnce<O extends RpcOp>(
-    op: O,
-    payload: RpcRequest<O>['payload'],
-    opts?: { timeoutMs?: number }
-  ): Promise<RequestResult<O>> {
-    const runtime = this.ownerRuntime;
-    if (this.role === 'owner' && runtime !== null) {
-      return this.requestFromOwner(runtime, op, payload);
-    }
-    const id = this.nextId();
-    return awaitRpcResponse<RequestResult<O>>({
-      id,
-      op,
-      pending: this.pending,
-      timers: this.timers,
-      ...(opts?.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
-      send: () => {
-        this.rpcChannel?.postMessage({
-          id,
-          dbName: this.dbName,
-          op,
-          payload,
-          from: this.tabId,
-          origin: this.tabId,
-        });
-      },
-    });
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
+    const { generation } = this;
+    await this.ownerRuntime?.close();
+    if (generation === this.generation) this.cancelConnection();
   }
 
   async request<O extends RpcOp>(
     op: O,
-    payload: RpcRequest<O>['payload'],
-    opts?: { timeoutMs?: number }
-  ): Promise<RequestResult<O>> {
+    payload: RpcRequest<O>['payload']
+  ): Promise<unknown> {
     assert.nonEmptyString(op, 'leader RPC operation must be non-empty');
     if (this.pageReleased) throw new Error('SQLite page released');
-    const generation = this.generation;
-    try {
-      return await this.requestOnce(op, payload, opts);
-    } catch (error: unknown) {
-      if (generation !== this.generation || op === 'txRunBatch') throw error;
-      if (
-        !isLeaderLostError(error) &&
-        !(error instanceof Error && error.name === 'RpcTimeoutError')
-      ) {
-        throw error;
-      }
-      await this.teardownOwner();
-      const next = await this.tryAcquireOwnership(generation);
-      if (generation !== this.generation) throw error;
-      if (next === 'owner') await this.becomeOwner();
-      else this.role = 'proxy';
-      return await this.requestOnce(op, payload, opts);
-    }
+    const { dbName, tabId, timers } = this.args;
+    const id = this.nextId();
+    const message = { id, dbName, op, payload, origin: tabId };
+    if (this.ownerRuntime !== null)
+      return unwrapRpcResponse(await this.ownerRuntime.handleRequest(message));
+    return awaitRpcResponse({
+      id,
+      op,
+      pending: this.pending,
+      timers,
+      send: () => this.rpcChannel?.postMessage({ ...message, from: tabId }),
+    });
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {
@@ -344,59 +213,42 @@ class LeaderTransportImpl implements LeaderTransport {
   }
 
   leaveOnUnload(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'leader generation must be valid before unload'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.pageReleased = true;
     this.cancelConnection();
   }
 
+  private rejectPending(reason: string): void {
+    for (const entry of this.pending.values()) {
+      this.args.timers.clearTimeout(entry.timerId);
+      entry.reject(leaderLostError(reason));
+    }
+    this.pending.clear();
+  }
+
   private cancelConnection(): void {
-    assert.nonNegativeInteger(
-      this.generation,
-      'leader generation must be a non-negative integer before cancel'
-    );
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.generation += 1;
-    this.connected = false;
-    this.stopHeartbeat();
+    this.joining = null;
+    this.inLine?.abort();
     this.rpcChannel?.close();
     this.rpcChannel = null;
     this.changedChannel?.close();
     this.changedChannel = null;
-    for (const entry of this.pending.values()) {
-      this.timers.clearTimeout(entry.timerId);
-      entry.reject(leaderLostError('Page released'));
-    }
-    this.pending.clear();
-    this.unsubOwnerChanged?.();
-    this.unsubOwnerChanged = null;
+    this.rejectPending('Page released');
     this.ownerRuntime?.release();
     this.ownerRuntime = null;
     this.releaseLock?.();
     this.releaseLock = null;
-    this.role = null;
   }
 
   isOwner(): boolean {
-    return this.role === 'owner';
-  }
-
-  getOwnerRuntime(): OwnerRuntime | null {
-    return this.ownerRuntime;
+    return this.ownerRuntime !== null;
   }
 }
 
-export function createLeaderTransport(args: {
-  readonly dbName: string;
-  readonly timers: Timers;
-  readonly tabId: string;
-  readonly createOwnerRuntime: TransportOwnerRuntimeFactory;
-}): LeaderTransport {
-  return new LeaderTransportImpl({
-    dbName: args.dbName,
-    timers: args.timers,
-    tabId: args.tabId,
-    createOwnerRuntime: args.createOwnerRuntime,
-  });
+export function createLeaderTransport(
+  args: LeaderTransportArgs
+): WebSqlTransport {
+  return new LeaderTransportImpl(args);
 }

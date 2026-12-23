@@ -6,6 +6,7 @@ import {
   matchRoomGame,
   SubmitMatchMove,
 } from '@libs/game-matchmaking-shared-ts/match-room';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
 import { reconcileLiveGames } from '@libs/game-matchmaking-shared-ts/reconcile-live-games';
 import { synchronizeLiveMatchMutation } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
@@ -17,6 +18,7 @@ import {
   createAuthoritativeFixture,
   MINI_C4,
   MINI_CHESS,
+  MINI_SHARED,
   PGN_HEADER,
   sendRawWireCommand,
 } from './authoritative-turn-match-fixture';
@@ -186,6 +188,48 @@ test('authoritative chess match runs with 0 SQL writes, O(1) deltas, dedup, cold
     });
     expect(saved?.white_rating_diff).not.toBeNull();
     await expectFinishedOnce(f);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('two of three players finishing level both win, for everyone watching and in the saved game', async () => {
+  const f = await createAuthoritativeFixture(MINI_SHARED, 'shared-live-1');
+  try {
+    const people = [
+      await f.connect('alice'),
+      await f.connect('bob'),
+      await f.connect('carol'),
+    ];
+    for (const [revision, player] of people.entries()) {
+      for (const person of people) await person.transport.flush();
+      const result = await player.client
+        .command(
+          SubmitMatchMove({ gameId: 'shared-live-1', revision, uci: 'step' })
+        )
+        .wait();
+      expect(result.kind).toBe('committed');
+    }
+    const live = matchRoomGame(f.server().getCommittedState());
+    expect(live && matchWinners(live)).toEqual(['white', 'black']);
+    const restarted = matchRoomGame(
+      (await f.coldRestart()).getCommittedState()
+    );
+    expect(restarted && matchWinners(restarted)).toEqual(['white', 'black']);
+
+    await f.db.transaction((tx) =>
+      synchronizeLiveMatchMutation.run(
+        { tx: wrapMutationDb(tx, f.env).tx, env: f.env },
+        { gameId: 'shared-live-1', requestId: 'finalize-shared' }
+      )
+    );
+    const saved = await new MultiplayerGameRepository(f.db).byId(
+      'shared-live-1'
+    );
+    expect(saved && matchWinners(saved)).toEqual(['white', 'black']);
+    expect(saved?.white_rating_diff).toBeGreaterThan(0);
+    expect(saved?.black_rating_diff).toBe(saved?.white_rating_diff ?? null);
+    expect(saved?.red_rating_diff).toBeLessThan(0);
   } finally {
     await f.dispose();
   }

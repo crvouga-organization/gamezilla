@@ -1,0 +1,368 @@
+import { openGameSetupInSpace } from '@libs/runtime-harness-ts/journey-gestures';
+import { tapFindOpponent } from '@libs/runtime-harness-ts/multiplayer-journey';
+import { chooseMultiplayerTimeControl } from '@libs/runtime-harness-ts/multiplayer-time-control-gesture';
+import { Handles as H } from '@libs/test-ids-shared-ts/handles';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@libs/walkthrough-harness-ts/director';
+import { journey, spaceRoutes } from '@pkgs/experience-harness-ts/catalog';
+import { expect } from '@playwright/test';
+import { deal, hand, mover } from './actions/arcade';
+import { command, opening } from './actions/matches';
+import { formMatch, queue } from './actions/play';
+import { hosting } from './actions/variants';
+
+const outlook = 'multiplayer-waiting-outlook';
+const helpButton = 'multiplayer-while-waiting';
+const practiceSquare = 'multiplayer-practice-board-square-';
+
+async function eventually(p: Player, id: string, text: string, ms: number) {
+  await expect(p.loc(id)).toContainText(text, { timeout: ms });
+  await p.see(id, text);
+}
+async function chooseClock(p: Player, clock: string) {
+  await openGameSetupInSpace(p.ui, 'chess', 'multiplayer');
+  await chooseMultiplayerTimeControl(p.ui, clock);
+}
+async function stillSearching(p: Player) {
+  await p.see('multiplayer-waiting');
+  await p.see('multiplayer-stop');
+  await p.absent('multiplayer-game');
+}
+async function emptyQueue(d: Director, a: Player) {
+  await d.step(
+    ['young', 'Waiting', 'A'],
+    'Read the line under a new search',
+    'It says what happens as soon as an opponent is found',
+    async () => {
+      await a.see(outlook, 'The game starts here as soon as an opponent');
+      await stillSearching(a);
+    }
+  );
+  await d.step(
+    ['slow', 'Waiting', 'A'],
+    'Wait half a minute with nobody else in the queue',
+    'The line says nobody else is looking and the search goes on',
+    async () => {
+      const reason = 'Nobody else is looking for this game right now';
+      await eventually(a, outlook, reason, 45000);
+      await stillSearching(a);
+    }
+  );
+}
+async function practice(d: Director, a: Player) {
+  await d.step(
+    ['practice', 'Practice', 'A'],
+    'Start a practice game from While you wait',
+    'The board is ready for a first move and the search goes on',
+    async () => {
+      await a.hit(helpButton);
+      await a.absent('multiplayer-other-clock');
+      await a.hit('multiplayer-practice');
+      await a.see(outlook, 'Practice game: your turn');
+      await stillSearching(a);
+    }
+  );
+  await d.step(
+    ['practice-move', 'Practice', 'A'],
+    'Play e4 against the computer',
+    'The pawn leaves e2, the computer answers and the search goes on',
+    async () => {
+      await a.loc(practiceSquare + 'e2').press('Enter');
+      await a.loc(practiceSquare + 'e4').press('Enter');
+      await a.attribute(practiceSquare + 'e2', 'aria-label', 'e2, empty');
+      await a.see(outlook, 'Practice game: your turn');
+      await stillSearching(a);
+    }
+  );
+  await d.step(
+    ['practice-stop', 'Practice', 'A'],
+    'Stop practicing',
+    'The practice game is gone and the same search still waits',
+    async () => {
+      await a.hit(helpButton, 'multiplayer-practice-stop');
+      await a.see(outlook, 'Nobody else is looking for this game right now');
+      await stillSearching(a);
+    }
+  );
+}
+async function slowSearch(d: Director) {
+  await hosting(d);
+  await queue(d, 'A');
+  const a = d.actor('A'),
+    b = d.actor('B');
+  await emptyQueue(d, a);
+  await practice(d, a);
+  await d.step(
+    ['elsewhere', 'Another clock', 'B'],
+    'Basil looks for an opponent at 10+0',
+    'Alice is offered the clock where somebody waits now',
+    async () => {
+      await chooseClock(b, '10+0');
+      await tapFindOpponent(b.ui);
+      await b.see('multiplayer-waiting');
+      await a.hit(helpButton);
+      await a.see('multiplayer-other-clock', '10+0');
+      await a.see('multiplayer-other-clock', '1 player is looking there now');
+    }
+  );
+  await d.step(
+    ['switch', 'Another clock', 'A'],
+    'Search at the offered clock instead',
+    'Both players share one 10+0 game',
+    async () => {
+      await a.hit('multiplayer-other-clock');
+      await b.see('multiplayer-game');
+      const game = await b.loc('multiplayer-game').getAttribute('data-game-id');
+      if (!game) throw Error('Missing game identity');
+      await d.together(d.all, async (p) => {
+        await p.attribute('multiplayer-game', 'data-game-id', game);
+        await p.see('multiplayer-time-control', '10+0');
+      });
+    }
+  );
+}
+async function claimedWin(d: Director) {
+  const { white, black } = await opening(d);
+  const connection = black.page.context();
+  try {
+    await d.step(
+      ['gone', 'Connection', black.id],
+      'Black loses the connection',
+      'White is told who is away and what a minute brings',
+      async () => {
+        await connection.setOffline(true);
+        await black.page.reload();
+        await black.see(H.statusConnectionMissing);
+        const words = 'After a minute you may claim the win';
+        await eventually(white, 'multiplayer-announcement', words, 30000);
+        await white.absent('multiplayer-claim-win');
+      }
+    );
+    await d.step(
+      ['minute', 'Connection', white.id],
+      'Keep Black away for a full minute',
+      'The game goes on and White may now claim the win',
+      async () => {
+        const words = 'You may claim the win';
+        await eventually(white, 'multiplayer-announcement', words, 80000);
+        await white.attribute('multiplayer-game', 'data-outcome', 'ongoing');
+      }
+    );
+    await d.step(
+      ['claim', 'Result', white.id],
+      'Claim the win',
+      'White wins because the other player stayed away',
+      async () => {
+        await command(white, 'multiplayer-claim-win');
+        await white.attribute('multiplayer-game', 'data-outcome', 'white');
+        await white.see('multiplayer-announcement', 'You won');
+        await white.see('multiplayer-announcement', 'stayed away');
+      }
+    );
+  } finally {
+    await connection.setOffline(false);
+  }
+  await d.step(
+    ['return', 'Result', black.id],
+    'Reconnect Black',
+    'Black sees the loss and that being away caused it',
+    async () => {
+      await black.absent(H.statusConnectionMissing);
+      await black.attribute('multiplayer-game', 'data-outcome', 'white');
+      await black.see('multiplayer-announcement', 'You lost');
+      await black.see('multiplayer-announcement', 'You were away');
+    }
+  );
+}
+async function chooseStakes(d: Director, a: Player, b: Player) {
+  const note = 'multiplayer-stakes-note';
+  await d.step(
+    ['stakes', 'Stakes', d.all],
+    'Alice asks for a rated game and Basil for a casual one',
+    'Each is told what the choice means for their rating',
+    async () => {
+      await d.together(d.all, (p) => chooseClock(p, '5+0'));
+      await a.hit('multiplayer-stakes-rated');
+      await b.hit('multiplayer-stakes-casual');
+      await a.see(note, 'changes if your opponent also chose Rated');
+      await b.see(note, 'Your rating stays the same, win or lose');
+    }
+  );
+  await d.step(
+    ['wait', 'Matchmaking', 'A'],
+    'Alice looks for an opponent',
+    'She waits in the one queue both choices share',
+    async () => {
+      await tapFindOpponent(a.ui);
+      await a.see('multiplayer-waiting');
+    }
+  );
+}
+async function casualMatch(d: Director) {
+  await hosting(d);
+  const a = d.actor('A'),
+    b = d.actor('B');
+  await chooseStakes(d, a, b);
+  const { white, black } = await formMatch(d, 'B');
+  await d.step(
+    ['casual', 'Stakes', d.all],
+    'Look at the terms of the shared game',
+    'Both players see that it is casual',
+    () => d.together(d.all, (p) => p.see('multiplayer-stakes-shown', 'Casual'))
+  );
+  await d.step(
+    ['moves', 'Blitz', white.id + black.id],
+    'Play e4 and e5',
+    'The same moves reach both boards',
+    async () => {
+      for (const [p, from, to] of [
+        [white, 'e2', 'e4'],
+        [black, 'e7', 'e5'],
+      ] as const) {
+        await p.loc('multiplayer-board-square-' + from).press('Enter');
+        await p.loc('multiplayer-board-square-' + to).press('Enter');
+        await d.together(d.all, (q) =>
+          q.see('multiplayer-move-' + (p === white ? 1 : 2), to)
+        );
+      }
+    }
+  );
+  await d.step(
+    ['resigned', 'Result', 'B'],
+    'Basil resigns',
+    'Both results say the rating did not change',
+    async () => {
+      await command(b, 'multiplayer-resign');
+      await b.hit('multiplayer-confirm', 'multiplayer-dismiss');
+      await d.together(d.all, async (p) => {
+        const result = p === a ? 'You won' : 'You lost';
+        await p.see('multiplayer-announcement', result);
+        await p.see('multiplayer-casual-result', 'rating unchanged');
+        await p.absent('multiplayer-rating-change');
+      });
+    }
+  );
+}
+const standIns = (p: Player) =>
+  p.page.locator('[data-testid$="-stand-in"]:visible');
+async function standInPlays(d: Director, quiet: Player) {
+  const others = d.all.replace(quiet.id, '');
+  await d.step(
+    ['quiet', 'Turn limit', quiet.id],
+    quiet.meta.name + ' lets thirty seconds pass without a card',
+    'A stand-in plays that hand and the other three keep playing',
+    async () => {
+      await expect(quiet.loc('multiplayer-take-seat-back')).toBeVisible({
+        timeout: 45000,
+      });
+      await quiet.see('multiplayer-take-seat-back');
+      await d.together(others, (p) =>
+        p.verify('One stand-in at the table', async () => {
+          await expect(standIns(p)).toHaveCount(1);
+          return await standIns(p).innerText();
+        })
+      );
+      await quiet.verify('The stand-in played one card', async () => {
+        await expect(hand(quiet)).toHaveCount(12, { timeout: 15000 });
+        return '12 cards left';
+      });
+    }
+  );
+}
+async function standIn(d: Director) {
+  await deal(d);
+  const quiet = await mover(d);
+  await standInPlays(d, quiet);
+  const next = await mover(d);
+  await d.step(
+    ['play-on', 'Turn limit', next.id],
+    next.meta.name + ' plays the next card',
+    'The trick goes on without waiting for the player who stopped',
+    async () => {
+      await hand(next)
+        .and(next.page.locator('[aria-disabled=false]'))
+        .first()
+        .click();
+      await next.verify('One card played', async () => {
+        await expect(hand(next)).toHaveCount(12);
+        return '12 cards left';
+      });
+    }
+  );
+  await d.step(
+    ['back', 'Return', quiet.id],
+    'Take back the side',
+    'No stand-in is left and all four people are playing',
+    async () => {
+      await command(quiet, 'multiplayer-take-seat-back');
+      await quiet.absent('multiplayer-take-seat-back');
+      await d.together(d.all, (p) =>
+        p.verify('No stand-in at the table', async () => {
+          await expect(standIns(p)).toHaveCount(0);
+          return 'Four people';
+        })
+      );
+    }
+  );
+}
+export const matchedPlay: Plan[] = [
+  {
+    spec: journey({
+      id: 'slow-search',
+      title: 'Something to do while a search is slow',
+      description:
+        'Alice waits alone, learns why, practices against the computer and then takes the clock where Basil is waiting.',
+      features: ['games', 'matchmaking', 'chess'],
+      roles: ['Waiting player', 'Player at another clock'],
+      routes: spaceRoutes,
+      states: ['waiting', 'nobody else', 'practice', 'other clock', 'matched'],
+      sources: ['games/finding-an-opponent-slow-search'],
+    }),
+    perform: slowSearch,
+  },
+  {
+    spec: journey({
+      id: 'claimed-win',
+      title: 'Claim the win from an absent opponent',
+      description:
+        'Black loses the connection for a minute. White claims the win and Black returns to an honest result.',
+      features: ['games', 'matchmaking', 'chess', 'recovery'],
+      roles: ['Player', 'Opponent'],
+      routes: spaceRoutes,
+      states: ['playing', 'away', 'claimable', 'won', 'returned'],
+      sources: ['games/matched-game-away-claim'],
+    }),
+    perform: claimedWin,
+  },
+  {
+    spec: journey({
+      id: 'casual-match',
+      title: 'One casual choice keeps both ratings',
+      description:
+        'Alice asks for a rated game and Basil for a casual one. They share a casual game and neither rating changes.',
+      features: ['games', 'matchmaking', 'chess'],
+      roles: ['Rated player', 'Casual player'],
+      routes: spaceRoutes,
+      states: ['choice', 'waiting', 'casual', 'resigned', 'unchanged rating'],
+      sources: ['games/matched-game-casual'],
+    }),
+    perform: casualMatch,
+  },
+  {
+    spec: journey({
+      id: 'hearts-stand-in',
+      title: 'Hearts goes on when a player stops',
+      description:
+        'One of four matched players lets a turn run out. A stand-in plays until that player takes the side back.',
+      features: ['games', 'matchmaking', 'hearts'],
+      roles: ['Player', 'Player', 'Player', 'Player'],
+      routes: spaceRoutes,
+      states: ['dealt', 'turn limit', 'stand-in', 'side taken back'],
+      sources: ['hearts/hearts-matched-turn-limit'],
+    }),
+    perform: standIn,
+  },
+];

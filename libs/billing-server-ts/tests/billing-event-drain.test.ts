@@ -37,9 +37,13 @@ async function world() {
   const db = await dbs.open();
   let now = NOW;
   let ids = 0;
+  let reachable = true;
   const notified: string[] = [];
   const provider = stubProvider({
-    readMembership: async () => ({ ...CHANGE, membership: CHANGE.membership }),
+    readMembership: async () => {
+      if (!reachable) throw new Error('the payment provider is unreachable');
+      return { ...CHANGE, membership: CHANGE.membership };
+    },
   });
   const deps = {
     getSqlClient: () => db,
@@ -57,6 +61,9 @@ async function world() {
     notified,
     advance: (ms: number) => {
       now += ms;
+    },
+    unreachable: () => {
+      reachable = false;
     },
     record: (eventId: string) =>
       recordExternalEvent(eventDeps, {
@@ -125,4 +132,24 @@ test('events delivered out of order converge on the provider current state', asy
   await w.record('evt_current');
   await w.drain();
   expect(await membershipStatuses(w.db, 'acc_1')).toEqual(['active']);
+});
+
+test('an event that is tried again while the provider cannot be reached confirms the membership only as of its reading', async () => {
+  const w = await world();
+  await linkCustomer(w.db, 'stub', 'cus_1');
+  const confirmations = () =>
+    w.db.query(
+      sql<{ status: string; confirmed_at: string }>`
+        SELECT status, confirmed_at FROM billing_subscriptions`
+    );
+  const read = [
+    { status: 'active', confirmed_at: new Date(NOW).toISOString() },
+  ];
+  await w.record('evt_1');
+  w.unreachable();
+  expect((await w.drain()).processed).toBe(0);
+  expect(await confirmations()).toEqual(read);
+  w.advance(61_000);
+  expect((await w.drain()).processed).toBe(0);
+  expect(await confirmations()).toEqual(read);
 });

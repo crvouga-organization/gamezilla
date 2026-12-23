@@ -84,7 +84,11 @@ export function GameSessionSetupStatus(props: {
     >
       <Show
         when={props.viewerSide !== null}
-        fallback={<Trans>The players are choosing their private setups.</Trans>}
+        fallback={
+          <Trans>
+            You're watching. The players are choosing their private setups.
+          </Trans>
+        }
       >
         <Show
           when={props.playSetup.ready}

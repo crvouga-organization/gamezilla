@@ -1,0 +1,79 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "two-transactions-had-the-same-number",
+  "summary": "A new owner numbered its transactions from one again, so statements of an interrupted transaction went into another one and half of it was saved.",
+  "invariant": "browser-database.a-transaction-is-whole-or-absent",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "76dbb1061bbdfe9e",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 77,
+      "input": {
+        "announcesClosing": true,
+        "announcesFreezing": true,
+        "tabs": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [1000]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            0,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 60
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [20]
+        },
+        {
+          "action": "killTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            1,
+            0,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 60
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [5000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

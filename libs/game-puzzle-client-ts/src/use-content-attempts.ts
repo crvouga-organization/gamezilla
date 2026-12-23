@@ -26,7 +26,7 @@ function positionQuery(
   attemptId: string | null
 ) {
   return attemptId === null
-    ? sql<AttemptPosition>`SELECT p.* FROM puzzle_content_positions p INNER JOIN puzzle_content_attempts a ON a.id = p.attempt_id WHERE a.game_id = ${gameId} AND p.owner_id = ${ownerId} AND p.deleted_at IS NULL`
+    ? sql<AttemptPosition>`SELECT p.* FROM puzzle_content_attempts a INNER JOIN puzzle_content_positions p ON p.id = a.current_position_id WHERE a.game_id = ${gameId} AND a.owner_id = ${ownerId} AND a.deleted_at IS NULL AND p.owner_id = ${ownerId} AND p.deleted_at IS NULL`
     : sql<AttemptPosition>`SELECT * FROM puzzle_content_positions WHERE attempt_id = ${attemptId} AND owner_id = ${ownerId} AND deleted_at IS NULL`;
 }
 

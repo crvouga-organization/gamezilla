@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  PUZZLE_MIN_PLAYS,
+  PUZZLE_MIN_POPULARITY,
+} from '@libs/game-puzzle-shared-ts/feed-config';
+import {
   buildExhaustedPuzzleCandidatesSql,
   buildPuzzleBandCountSql,
   buildPuzzleCandidatesSql,
@@ -7,8 +11,6 @@ import {
   computeNextPuzzleLoading,
   DEFAULT_PUZZLE_RATING,
   PUZZLE_CANDIDATE_MAX_OFFSET,
-  PUZZLE_MIN_PLAYS,
-  PUZZLE_MIN_POPULARITY,
   PUZZLE_WINDOW_HALF_MAX,
   PUZZLE_WINDOW_HALF_MIN,
   pickNextPuzzle,

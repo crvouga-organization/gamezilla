@@ -1,10 +1,7 @@
 // @io-wall-ok clock environment process
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import {
-  batchableUnitTasks,
-  planSharded,
-} from '@libs/harness-ts/pr-shard-balance';
+import { planSharded } from '@libs/harness-ts/pr-shard-balance';
 import { TURBO_API, TURBO_TEAM } from '@libs/secrets-shared-ts/turbo-token';
 import { killOrphanEsbuildServices } from '@pkgs/dev-owner-server-ts/kill-orphan-esbuild';
 import { memoryBudget } from '@pkgs/os-server-ts/memory-budget';
@@ -12,6 +9,7 @@ import { memoryWorkerCeiling } from '@pkgs/os-server-ts/test-concurrency';
 import { captureAudit } from './audit-snapshot';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
 import { PR_DEADLINE_SECONDS } from './factory-limits';
+import { runLocalCommand } from './local-verify-command';
 import {
   ciFilters,
   hostFilters,
@@ -19,6 +17,7 @@ import {
   isHost,
   workspaceManifests,
 } from './package-hosts';
+import { turboRunArgs } from './planned-run-args';
 import { type Change, localPrChanges, prChanges } from './pr-selection';
 import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
 import { solverSlots } from './solver-slots';
@@ -43,7 +42,7 @@ import {
   type RunPlan,
   restoreEveryHit,
 } from './turbo-preflight';
-import { configureBatches, unitAssignments } from './unit-batch';
+import { sharedTypeChecks } from './type-batch-plan';
 import { readTaskCosts } from './verify-task-costs';
 
 export {
@@ -247,9 +246,13 @@ export function remainingSeconds(
   return remaining;
 }
 
-function exitWithDurations(code: number, limit: number): never {
-  if (code === 0) remainingSeconds(limit);
-  process.stdout.write(`${formatDurations(msSince(STARTED), phases)}\n`);
+function exitWithDurations(
+  started: bigint,
+  code: number,
+  limit: number
+): never {
+  if (code === 0) remainingSeconds(limit, msSince(started));
+  process.stdout.write(`${formatDurations(msSince(started), phases)}\n`);
   process.exit(code);
 }
 
@@ -373,7 +376,7 @@ function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
     throw new Error('PR verification requires the assigned PR tasks');
 }
 
-async function main(): Promise<void> {
+async function main(started: bigint): Promise<void> {
   assertPrRun(process.env, process.argv.slice(2));
   const env = turboChildEnv();
   writePlatformCacheKey(
@@ -395,7 +398,8 @@ async function main(): Promise<void> {
   const ci = inCi();
   const slowRunner = slowCiRunner(ci, availableParallelism());
   const deadlineSeconds = deadlineFor(rawTaskArgs, mode, slowRunner, ci);
-  announceRun({ cache, logOrder, ui, deadlineSeconds, remote, env });
+  const config = { cache, logOrder, ui, deadlineSeconds, env };
+  announceRun({ ...config, remote });
   const fullRunArgs = [
     'run',
     ...taskArgs,
@@ -406,35 +410,36 @@ async function main(): Promise<void> {
     planSharded(
       planOrNull,
       { runArgs: fullRunArgs, cache, env, changes, root: REPO_ROOT },
-      readTaskCosts()
+      readTaskCosts(),
+      (tasks) => sharedTypeChecks(tasks, changes)
     )
   );
-  if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
+  const finish = (status: number, ran: boolean) =>
+    exitWithDurations(
+      started,
+      finalExitCode({ status, slowRunner, ran, root: REPO_ROOT }),
+      deadlineSeconds
+    );
+  if (process.argv.includes(PLAN_FLAG))
+    exitWithDurations(started, 0, deadlineSeconds);
   const plan = restore && planned ? restoreEveryHit(planned) : planned;
-  if (plan !== null && plan.toExecute.length === 0 && !restore) {
-    exitWithDurations(
-      finalExitCode({ status: 0, slowRunner, ran: false, root: REPO_ROOT }),
-      deadlineSeconds
-    );
-  }
+  if (plan !== null && plan.toExecute.length === 0 && !restore)
+    return finish(0, false);
   await warmInputs(plan, env);
-  const runArgs = turboRunArgs(fullRunArgs, plan, restore, env);
-  return timed('turbo', () =>
-    executeRun({ runArgs, cache, logOrder, ui, plan, deadlineSeconds, env })
-  ).then((status) => {
-    killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
-    exitWithDurations(
-      finalExitCode({ status, slowRunner, ran: true, root: REPO_ROOT }),
-      deadlineSeconds
-    );
-  });
+  const context = { restore, changes, root: REPO_ROOT, env };
+  const runArgs = turboRunArgs(fullRunArgs, plan, context);
+  const status = await timed('turbo', () =>
+    executeRun({ ...config, plan, runArgs }, started)
+  );
+  killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
+  finish(status, true);
 }
 
 type Execution = Omit<RunAnnouncement, 'remote'> & {
   readonly runArgs: readonly string[];
   readonly plan: RunPlan | null;
 };
-function executeRun(options: Execution): Promise<number> {
+function executeRun(options: Execution, started: bigint): Promise<number> {
   const execConcurrency = applyPrThreadBudget({
     stage: process.env['VERIFY_CI_STAGE'],
     plan: options.plan,
@@ -450,7 +455,10 @@ function executeRun(options: Execution): Promise<number> {
   );
   const stopHeartbeat = startHeartbeat();
   return runTurbo([...options.runArgs, ...flags], options.env, {
-    deadlineSeconds: remainingSeconds(options.deadlineSeconds),
+    deadlineSeconds: remainingSeconds(
+      options.deadlineSeconds,
+      msSince(started)
+    ),
     root: REPO_ROOT,
   }).finally(stopHeartbeat);
 }
@@ -481,29 +489,6 @@ function prepareTaskArgs(raw: readonly string[]): string[] {
   return args;
 }
 
-function turboRunArgs(
-  fullRunArgs: readonly string[],
-  plan: RunPlan | null,
-  restoreOutputs: boolean,
-  env: NodeJS.ProcessEnv
-): string[] {
-  if (restoreOutputs) return [...fullRunArgs, '--continue'];
-  if (plan === null) return [...fullRunArgs];
-  const { ids, slots } = unitAssignments(
-    batchableUnitTasks(plan.tasks, REPO_ROOT)
-  );
-  if (slots.length)
-    process.stdout.write(
-      `turbo-ci-run: shared Bun batches for ${ids.size} suites across ${slots.length} Turbo tasks\n`
-    );
-  const remaining = plan.toExecute.filter((task) => !ids.has(task.taskId));
-  return [
-    'run',
-    ...remaining.map((task) => task.taskId),
-    ...configureBatches(slots, env),
-  ];
-}
-
 const RESTORE_OUTPUTS_FLAG = '--restore-outputs';
 const PLAN_FLAG = '--plan';
 
@@ -531,4 +516,5 @@ export function rootExcludeFiltersFor(taskArgs: readonly string[]): string[] {
   return filters;
 }
 
-if (import.meta.main) await main();
+if (import.meta.main)
+  await runLocalCommand(() => main(inCi() ? STARTED : process.hrtime.bigint()));

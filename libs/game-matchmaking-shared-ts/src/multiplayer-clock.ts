@@ -11,6 +11,7 @@ import {
   endMultiplayerGame,
   matchActions,
 } from './game-state';
+import { turnDueMs } from './match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
   multiplayerSideOf,
@@ -48,6 +49,8 @@ type ClockFields = Pick<
   | 'clock_at_ms'
   | 'paused_at_ms'
   | 'setup_ready'
+  | 'turn_due_ms'
+  | 'turn_due_revision'
 >;
 
 export function sideToMove(
@@ -113,6 +116,21 @@ export function pauseMultiplayerClock(
   return { ...game, paused_at_ms: Math.max(nowMs, game.clock_at_ms ?? nowMs) };
 }
 
+function resumedTurn(
+  game: MultiplayerGame,
+  pausedMs: number,
+  nowMs: number
+): MultiplayerGame {
+  const due = game.turn_due_ms ?? null;
+  return {
+    ...game,
+    paused_at_ms: null,
+    ...(due === null
+      ? {}
+      : { turn_due_ms: due + Math.max(0, nowMs - pausedMs) }),
+  };
+}
+
 export function resumeMultiplayerClock(
   game: MultiplayerGame,
   nowMs: number
@@ -121,7 +139,7 @@ export function resumeMultiplayerClock(
   if (paused === null) return game;
   const anchor = game.clock_at_ms;
   const at = Math.max(nowMs, anchor ?? nowMs);
-  const resumed = { ...game, paused_at_ms: null };
+  const resumed = resumedTurn(game, paused, at);
   if (anchor === null) return resumed;
   if (!clockRunning(resumed)) {
     const pausedFor = Math.max(0, at - Math.max(anchor, paused));
@@ -136,8 +154,8 @@ export function resumeMultiplayerClock(
 }
 
 export function multiplayerDeadlineMs(game: ClockFields): number | null {
-  if (game.outcome !== 'ongoing' || game.paused_at_ms !== null || !timed(game))
-    return null;
+  if (game.outcome !== 'ongoing' || game.paused_at_ms !== null) return null;
+  if (!timed(game)) return turnDueMs(game);
   const startedAt = game.clock_at_ms ?? 0;
   if (awaitingSetups(game)) return startedAt + setupMs(game);
   if (!bothHaveMoved(game) && !daily(game)) return startedAt + FIRST_MOVE_MS;
@@ -226,7 +244,7 @@ export function settleMultiplayerClock(
   nowMs: number,
   rules: TurnGames
 ): MultiplayerGame {
-  if (game.turn === '') return game;
+  if (game.turn === '' || !timed(game)) return game;
   const deadline = multiplayerDeadlineMs(game);
   if (deadline === null || nowMs < deadline) return game;
   const group = multiplayerSides(game).length > 2;

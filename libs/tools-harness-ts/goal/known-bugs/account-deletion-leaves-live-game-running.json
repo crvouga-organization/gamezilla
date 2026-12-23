@@ -1,0 +1,4 @@
+{
+  "summary": "Deleting an account ended only the saved copy of a live matched game, which is behind the room it is played in. The room kept running, so the opponent sat waiting for a person who was gone, and early in the saved copy the win was recorded as an aborted game.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/live-game-account-deletion.test.ts"
+}

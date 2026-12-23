@@ -1,6 +1,6 @@
 @domain:games
 Feature: A rating for each speed
-  When people play matched games, they want a rating for each speed that every finished matched game moves honestly, so they meet opponents of their own strength at the speed they chose.
+  When people play matched games, they want a rating for each speed that every finished rated matched game moves honestly, so they meet opponents of their own strength at the speed they chose.
 
   Rule: Each speed has its own rating, starting at 1500 with a "?" until it settles
 
@@ -15,7 +15,7 @@ Feature: A rating for each speed
       When Bob resigns the matched game
       Then Alice's blitz rating is still shown with the "?"
 
-  Rule: Every finished matched game moves both people's rating for its speed exactly once
+  Rule: Every finished rated matched game moves both people's rating for its speed exactly once
 
     Background:
       Given Alice and Bob have new accounts and a 5+0 matched game after their first moves

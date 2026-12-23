@@ -150,3 +150,26 @@ test('one flick steps once, however far it travels, and a tap steps once', () =>
     board.unmount();
   }
 });
+
+// regression: board-flip-outlives-review
+test('a board turned while looking back faces its own way when live play returns', () => {
+  const browse = () => undefined;
+  const board = mountBoard({ onBrowse: browse });
+  const pressFlip = () => {
+    board.host.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'f', bubbles: true })
+    );
+    flush();
+  };
+  const facing = () => board.host.getAttribute('aria-label') ?? '';
+  try {
+    pressFlip();
+    expect(facing()).toContain('black facing');
+    board.setBrowse(undefined);
+    expect(facing()).toContain('white facing');
+    board.setBrowse(browse);
+    expect(facing()).toContain('white facing');
+  } finally {
+    board.unmount();
+  }
+});

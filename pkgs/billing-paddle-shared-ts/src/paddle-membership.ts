@@ -39,10 +39,12 @@ import {
 } from './paddle-guards';
 import { listPaddleMemberships } from './paddle-membership-listing';
 import {
+  chargesFor,
   checkoutItemFor,
   checkReady,
   checkRefundAmounts,
   PAID_TRANSACTION_STATUSES,
+  type PaddlePick,
   paddleChangedAt,
   paddlePriceFields,
   toMembership,
@@ -250,12 +252,13 @@ export class PaddleMembershipBilling implements MembershipBilling {
   }
 
   private async openCheckout(
-    customerId: string
+    customerId: string,
+    pick: PaddlePick
   ): Promise<PaddleTransaction | null> {
     const ready = await this.readyCheckouts(customerId);
-    const [kept, ...extra] = ready;
-    await this.cancelCheckouts(extra);
-    return kept ?? null;
+    const kept = ready.find((row) => chargesFor(row, pick)) ?? null;
+    await this.cancelCheckouts(ready.filter((row) => row !== kept));
+    return kept;
   }
 
   private async cancelCheckouts(
@@ -313,7 +316,17 @@ export class PaddleMembershipBilling implements MembershipBilling {
     if (change !== null) {
       return { kind: 'live_membership', customerId: customer, change };
     }
-    const open = await this.openCheckout(customer);
+    const { offer } = this.options;
+    const priceKey = input.priceKey ?? offer.defaultPriceKey;
+    const spec = offer.prices[priceKey];
+    if (spec === undefined) {
+      throw new Error(`paddle: no offer price for key ${priceKey}`);
+    }
+    const pick: PaddlePick = {
+      catalogPriceId: spec.catalogPriceId,
+      trialEligible: input.trialEligible,
+    };
+    const open = await this.openCheckout(customer, pick);
     if (open !== null) {
       return {
         kind: 'checkout',
@@ -321,11 +334,13 @@ export class PaddleMembershipBilling implements MembershipBilling {
         url: this.checkoutLink(open),
       };
     }
-    const { offer } = this.options;
-    const priceKey = input.priceKey ?? offer.defaultPriceKey;
-    const spec = offer.prices[priceKey];
-    if (spec === undefined) {
-      throw new Error(`paddle: no offer price for key ${priceKey}`);
+    const paidMeanwhile = await this.readLiveMembership(customer);
+    if (paidMeanwhile !== null) {
+      return {
+        kind: 'live_membership',
+        customerId: customer,
+        change: paidMeanwhile,
+      };
     }
     const price = await this.priceFor(spec.catalogPriceId);
     const transaction = await this.api.data(
@@ -340,7 +355,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       }
     );
     checkReady(transaction, customer);
-    const kept = (await this.openCheckout(customer)) ?? transaction;
+    const kept = (await this.openCheckout(customer, pick)) ?? transaction;
     return {
       kind: 'checkout',
       customerId: customer,

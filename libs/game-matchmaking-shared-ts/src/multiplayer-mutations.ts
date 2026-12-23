@@ -1,8 +1,14 @@
 import { abortMultiplayerMutation } from './abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from './choose-multiplayer-setup-mutation';
 import { dismissMultiplayerResultNoticeMutation } from './dismiss-result-notice-mutation';
-import { findNewOpponentMutation } from './find-new-opponent-mutation';
-import { findOpponentMutation } from './find-opponent-mutation';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from './find-opponent-mutation';
+import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from './multiplayer-absence-mutations';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
@@ -12,7 +18,7 @@ import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from './multiplayer-rematch-mutations';
+} from './multiplayer-rematch';
 import { playMultiplayerMoveMutation } from './play-multiplayer-move-mutation';
 import { resignMultiplayerMutation } from './resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from './settle-multiplayer-clock-mutation';
@@ -26,6 +32,8 @@ export const MULTIPLAYER_MUTATIONS = [
   chooseMultiplayerSetupMutation,
   playMultiplayerMoveMutation,
   resignMultiplayerMutation,
+  takeSeatBackMutation,
+  claimWinMutation,
   abortMultiplayerMutation,
   offerMultiplayerDrawMutation,
   acceptMultiplayerDrawMutation,

@@ -1,6 +1,20 @@
 import type { ReadGameRecord } from '@libs/game-session-harness-ts/harness-game';
 import { heartsSideLabel } from '@libs/hearts-shared-ts/hearts-game';
 import { HEARTS_SIDES } from '@libs/hearts-shared-ts/hearts-position';
+import {
+  type GameWinner,
+  plainWinner,
+} from '@pkgs/turn-game-shared-ts/game-rules';
+
+function winnersNamed(result: string): GameWinner {
+  const names = result.split(', ');
+  const winners = HEARTS_SIDES.filter((side) =>
+    names.includes(heartsSideLabel(side))
+  );
+  if (winners.map(heartsSideLabel).join(', ') !== result)
+    throw new Error(`the Hearts record gives the result "${result}"`);
+  return plainWinner(winners, HEARTS_SIDES);
+}
 
 export function readHeartsRecord(record: string): ReadGameRecord {
   const [headers = '', moves = ''] = record.split('\n\n');
@@ -13,14 +27,11 @@ export function readHeartsRecord(record: string): ReadGameRecord {
   const participants = HEARTS_SIDES.map(
     (side) => tags.get(heartsSideLabel(side)) ?? ''
   );
-  const result = HEARTS_SIDES.find(
-    (side) => heartsSideLabel(side) === tags.get('Result')
-  );
   return {
     participants,
     firstSide: participants[0] ?? null,
     secondSide: participants[1] ?? null,
-    result: result ?? 'draw',
+    result: winnersNamed(tags.get('Result') ?? ''),
     clockChoice: tags.get('Clock') === '-' ? null : (tags.get('Clock') ?? null),
     moves:
       moves.match(

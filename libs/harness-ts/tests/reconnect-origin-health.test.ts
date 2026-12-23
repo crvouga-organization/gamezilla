@@ -18,7 +18,7 @@ async function flush(): Promise<void> {
   for (let turn = 0; turn < 20; turn++) await Promise.resolve();
 }
 
-function offlineBoot() {
+function offlineBoot(servers: readonly string[] = [HARNESS_PRIMARY_SERVER_ID]) {
   const { clock, timers } = createHarnessClock({ startMs: 12_400 });
   let reachable = false;
   const server = harnessClientServerFetch({
@@ -41,6 +41,7 @@ function offlineBoot() {
     runtime: { launchActor: unwired },
     harness: {
       client: async () => env,
+      serverIds: () => servers,
       heal: (...ids: string[]) => fabricHeals.push(ids),
     },
     session: {
@@ -54,10 +55,8 @@ function offlineBoot() {
       waitForIdle: () => Promise.resolve(),
       network: {
         heal: (serverId: string, actor: string) => {
-          expect([serverId, actor]).toEqual([
-            HARNESS_PRIMARY_SERVER_ID,
-            'charlie',
-          ]);
+          expect(servers).toContain(serverId);
+          expect(actor).toBe('charlie');
           reachable = true;
         },
         healAll: () => {
@@ -103,3 +102,12 @@ test.each(['one', 'all'] as const)(
     expect(clock.nextDueAt()).toBeNull();
   }
 );
+
+test('reconnecting reaches every server that still runs', async () => {
+  const { s, fabricHeals } = offlineBoot(['server-b', 'server-c']);
+  await Promise.resolve(restoreActorConnection.act(s, 'charlie'));
+  expect(fabricHeals).toEqual([
+    ['server-b', 'charlie'],
+    ['server-c', 'charlie'],
+  ]);
+});

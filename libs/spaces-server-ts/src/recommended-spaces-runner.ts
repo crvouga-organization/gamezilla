@@ -90,6 +90,8 @@ function scoreSpace(row: Record<string, unknown>): RecommendedSpace | null {
   };
 }
 
+const CANDIDATE_SPACES = 200;
+
 function spaceCandidatesCtes(viewerId: string) {
   return sql`
     viewer_friends AS (
@@ -127,7 +129,7 @@ function spaceCandidatesCtes(viewerId: string) {
           SELECT 1 FROM blocked_users AS bu WHERE bu.user_id = s.host_account_id
         )
       ORDER BY s.updated_at DESC, s.id ASC, p.id ASC
-      LIMIT 40
+      LIMIT ${CANDIDATE_SPACES}
     )
   `;
 }
@@ -220,24 +222,42 @@ function viewerMayJoin(
   });
 }
 
-const AUTHORITY_WAVE_SIZE = 6;
+const MAX_AUTHORITY_WAVE = 24;
 
 type SpaceAuthorityReader = Pick<
   RoomServicePort,
   'hasAuthority' | 'onlineAuthorities'
 >;
 
-function chunkSpaces(
+function authorityWaves(
   spaces: readonly RecommendedSpace[],
-  size: number
+  limit: number
 ): readonly (readonly RecommendedSpace[])[] {
-  const wave = Math.max(1, size);
-  const count = Math.ceil(spaces.length / wave);
-  const chunks: (readonly RecommendedSpace[])[] = [];
-  for (let i = 0; i < count; i += 1) {
-    chunks.push(spaces.slice(i * wave, (i + 1) * wave));
+  const first = Math.min(limit, MAX_AUTHORITY_WAVE);
+  const later = Math.ceil((spaces.length - first) / MAX_AUTHORITY_WAVE);
+  return [
+    spaces.slice(0, first),
+    ...Array.from({ length: Math.max(0, later) }, (_, wave) => {
+      const at = first + wave * MAX_AUTHORITY_WAVE;
+      return spaces.slice(at, at + MAX_AUTHORITY_WAVE);
+    }),
+  ];
+}
+
+async function firstOpenSpaces(
+  spaces: readonly RecommendedSpace[],
+  limit: number,
+  rooms: SpaceAuthorityReader
+): Promise<readonly RecommendedSpace[]> {
+  const open: RecommendedSpace[] = [];
+  for (const batch of authorityWaves(spaces, limit)) {
+    if (open.length >= limit) break;
+    const online = await Promise.all(
+      batch.map((space) => rooms.hasAuthority(spaceRoomTopic(space.spaceId)))
+    );
+    open.push(...batch.filter((_, index) => online[index] === true));
   }
-  return chunks;
+  return open.slice(0, limit);
 }
 
 async function filterOnlineHosts(
@@ -256,22 +276,7 @@ async function filterOnlineHosts(
       .filter((space) => online.has(spaceRoomTopic(space.spaceId)))
       .slice(0, limit);
   }
-  const accepted: RecommendedSpace[] = [];
-  const waveSize = Math.min(limit, AUTHORITY_WAVE_SIZE);
-  for (const batch of chunkSpaces(spaces, waveSize)) {
-    if (accepted.length >= limit) break;
-    const needed = batch.slice(0, limit - accepted.length);
-    const checks = await Promise.all(
-      needed.map(async (space) => ({
-        space,
-        online: await rooms.hasAuthority(spaceRoomTopic(space.spaceId)),
-      }))
-    );
-    for (const entry of checks) {
-      if (entry.online) accepted.push(entry.space);
-    }
-  }
-  return accepted.slice(0, limit);
+  return firstOpenSpaces(spaces, limit, rooms);
 }
 
 export function createRecommendedSpacesRunner(rooms?: SpaceAuthorityReader) {

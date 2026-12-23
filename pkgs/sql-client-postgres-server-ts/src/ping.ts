@@ -1,6 +1,75 @@
+import { crash } from '@pkgs/assert-root-shared-ts/crash';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { pgQueryRows } from '@pkgs/sql-client-postgres-shared-ts/normalize-pg-int8';
 import { sanitizePostgresUrlForNodePg } from '@pkgs/sql-client-postgres-shared-ts/sanitize-url-for-node-pg';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { Client } from 'pg';
+import { openSession } from './open-session';
+import {
+  createPgClientSession,
+  type PgClientConnection,
+} from './pg-client-session';
+
+type ReadinessPgClientOptions = {
+  readonly connectionTimeoutMillis?: number;
+  readonly query_timeout?: number;
+  readonly pipeline?: boolean;
+};
+
+type ReadinessPgDriverConfig = ReadinessPgClientOptions & {
+  readonly connectionString: string;
+};
+
+type OpenReadinessPgClientArgs = {
+  readonly connectionString: string;
+  readonly clientOptions?: ReadinessPgClientOptions;
+  readonly createDriver?: (
+    config: ReadinessPgDriverConfig
+  ) => PgClientConnection;
+};
+
+function unsupportedReadinessOp(operation: string): never {
+  throw new Error(
+    `Readiness Postgres client does not support ${operation}; use openPgClient`
+  );
+}
+
+export async function openReadinessPgClient(
+  args: OpenReadinessPgClientArgs
+): Promise<SqlClient> {
+  crash(
+    args.connectionString.trim().length > 0,
+    'openReadinessPgClient requires a non-empty connectionString'
+  );
+  const config: ReadinessPgDriverConfig = {
+    connectionString: sanitizePostgresUrlForNodePg(args.connectionString),
+    ...args.clientOptions,
+  };
+  const driver =
+    args.createDriver === undefined
+      ? new Client(config)
+      : args.createDriver(config);
+  const client = createPgClientSession(driver);
+  await openSession({
+    connect: () => client.connect(),
+    close: () => client.end(),
+    initialize: async () => undefined,
+  });
+  return {
+    connect: async () => undefined,
+    disconnect: () => client.end(),
+    async query<T extends Record<string, unknown>>(
+      statement: Sql<T>
+    ): Promise<T[]> {
+      const res = await client.query(statement.sql, [...statement.values]);
+      return pgQueryRows(res, statement);
+    },
+    run: () => unsupportedReadinessOp('run'),
+    transaction: () => unsupportedReadinessOp('transaction'),
+    prepare: () => unsupportedReadinessOp('prepare'),
+  };
+}
 
 const PING_ATTEMPTS = 5;
 const PING_RETRY_DELAYS_MS = [0, 500, 1_000, 2_000, 4_000] as const;
