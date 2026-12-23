@@ -189,8 +189,10 @@ jobs:
         run: |
           set -euo pipefail
           oauth_pid=""
-          # shellcheck disable=SC2329
+          cleaned=0
           cleanup() {
+            [[ "$cleaned" -eq 1 ]] && return
+            cleaned=1
             if [[ -n "$oauth_pid" ]]; then
               kill "$oauth_pid" 2>/dev/null || true
             fi
@@ -251,6 +253,7 @@ jobs:
           run_tests -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
           phase "verify OAuth callback"
           curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
+          cleanup
           exit "$offline_status"
       - if: always()
         timeout-minutes: 3
