@@ -1,0 +1,21 @@
+declare const self: SharedWorkerGlobalScope;
+
+const ports = new Set<MessagePort>();
+const life = { visits: 0 };
+
+function tellAll(what: string): void {
+  for (const port of ports) port.postMessage(what);
+}
+
+self.onconnect = ({ ports: [port] }) => {
+  if (port === undefined) return;
+  life.visits += 1;
+  ports.add(port);
+  port.onmessage = ({ data }) => tellAll(`said ${String(data)}`);
+  port.addEventListener('close', () => {
+    ports.delete(port);
+    tellAll('somebody left');
+  });
+  port.start();
+  port.postMessage(`visit ${String(life.visits)}`);
+};

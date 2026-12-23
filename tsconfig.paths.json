@@ -181,6 +181,13 @@
         "./pkgs/billing-stripe-shared-ts/src/*"
       ],
       "@pkgs/browser-client-ts/*": ["./pkgs/browser-client-ts/src/*"],
+      "@pkgs/browser-contract-harness-ts/*": [
+        "./pkgs/browser-contract-harness-ts/src/*"
+      ],
+      "@pkgs/browser-model-harness-ts/*": [
+        "./pkgs/browser-model-harness-ts/src/*"
+      ],
+      "@pkgs/browser-root-shared-ts/*": ["./pkgs/browser-root-shared-ts/src/*"],
       "@pkgs/bun-test-solid-client-ts/*": [
         "./pkgs/bun-test-solid-client-ts/src/*"
       ],

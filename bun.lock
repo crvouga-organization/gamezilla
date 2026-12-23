@@ -6251,8 +6251,35 @@
     "pkgs/browser-client-ts": {
       "name": "@pkgs/browser-client-ts",
       "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/browser-root-shared-ts": "workspace:*",
+      },
       "devDependencies": {
         "@typescript/native": "catalog:",
+      },
+    },
+    "pkgs/browser-contract-harness-ts": {
+      "name": "@pkgs/browser-contract-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/browser-client-ts": "workspace:*",
+        "@pkgs/browser-root-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@playwright/test": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/browser-root-shared-ts": {
+      "name": "@pkgs/browser-root-shared-ts",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "pkgs/bun-test-solid-client-ts": {
@@ -11334,6 +11361,10 @@
     "@pkgs/billing-stripe-shared-ts": ["@pkgs/billing-stripe-shared-ts@workspace:pkgs/billing-stripe-shared-ts"],
 
     "@pkgs/browser-client-ts": ["@pkgs/browser-client-ts@workspace:pkgs/browser-client-ts"],
+
+    "@pkgs/browser-contract-harness-ts": ["@pkgs/browser-contract-harness-ts@workspace:pkgs/browser-contract-harness-ts"],
+
+    "@pkgs/browser-root-shared-ts": ["@pkgs/browser-root-shared-ts@workspace:pkgs/browser-root-shared-ts"],
 
     "@pkgs/bun-test-solid-client-ts": ["@pkgs/bun-test-solid-client-ts@workspace:pkgs/bun-test-solid-client-ts"],
 
