@@ -16,7 +16,6 @@ import { recordRunEvidence } from './evidence';
 import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
-import type { Rng } from './rng';
 import type { Run, RunInternal } from './run-types';
 import type { Capability, Session } from './runtime-types';
 
@@ -172,7 +171,7 @@ export async function runNever<S, T>(
   }
 }
 
-async function applyAction<S>(
+export async function applyRecordedAction<S>(
   internal: RunInternal<S>,
   action: CatalogAction<S>,
   applyArgs: readonly unknown[]
@@ -187,14 +186,6 @@ async function applyAction<S>(
   );
 }
 
-export function applyRecordedAction<S>(
-  internal: RunInternal<S>,
-  action: CatalogAction<S>,
-  args: readonly unknown[]
-): Promise<void> {
-  return applyAction(internal, action, args);
-}
-
 async function disposeRun<S>(
   monitors: MonitorState<S>[],
   surface: S,
@@ -206,43 +197,15 @@ async function disposeRun<S>(
     throw present(endViolations[0], 'endViolations[0]');
 }
 
-type RunParts<S> = {
-  readonly seed: OpenRunRequest['seed'];
-  readonly surface: S;
-  readonly session: Session;
-  readonly system: System<S, unknown>;
-  readonly systemArgs: unknown;
-  readonly runtimeName: string;
-  readonly monitors: MonitorState<S>[];
-  readonly actionRng: Rng;
-};
-
-function createRunInternal<S>(parts: RunParts<S>): RunInternal<S> {
-  return {
-    seed: parts.seed,
-    surface: parts.surface,
-    session: parts.session,
-    system: parts.system,
-    systemName: parts.system.name,
-    args: parts.systemArgs,
-    runtimeName: parts.runtimeName,
-    monitors: parts.monitors,
-    transitions: [],
-    steps: [],
-    rng: parts.actionRng,
-    step: 0,
-  };
-}
-
 export type RunHandle<S> = {
   readonly run: Run<S>;
   readonly internal: RunInternal<S>;
 };
 
-function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
-  const internal = createRunInternal(parts);
+function buildRun<S>(internal: RunInternal<S>): RunHandle<S> {
   const s: Run<S> = {
-    apply: (action, ...applyArgs) => applyAction(internal, action, applyArgs),
+    apply: (action, ...applyArgs) =>
+      applyRecordedAction(internal, action, applyArgs),
     async read(readFn, ...readArgs) {
       return readFn(internal.surface, ...readArgs);
     },
@@ -262,10 +225,6 @@ function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
         opts
       ),
     never: (readFn, opts) => runNever(s, readFn, opts),
-    async randomActions(opts) {
-      const { randomActions } = await import('./random-actions');
-      return randomActions(internal, opts ?? {});
-    },
     [Symbol.asyncDispose]: () =>
       disposeRun(internal.monitors, internal.surface, internal.session),
   };
@@ -294,14 +253,14 @@ export async function openRun<S>(
     const v0 = await resumeMonitors(monitors, surface, 0);
     if (v0.length > 0) throw present(v0[0], 'v0[0]');
     return buildRun({
-      seed: request.seed,
       surface,
       session,
       system,
-      systemArgs,
-      runtimeName: resolved.name,
+      args: systemArgs,
       monitors,
-      actionRng: session.ports.rng.fork('actions'),
+      transitions: [],
+      steps: [],
+      step: 0,
     });
   });
 }

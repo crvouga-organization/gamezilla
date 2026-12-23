@@ -1,35 +1,7 @@
-import type { MonitorState, Transition } from './checkpoint';
+import type { CheckpointStep, MonitorState, Transition } from './checkpoint';
 import type { Action, Property, Read } from './effect';
-import type { Step } from './recording';
-import type { ActionSlice, SystemCore as System } from './registry';
-import type { Rng } from './rng';
+import type { SystemCore as System } from './registry';
 import type { Session } from './runtime-types';
-
-export type RandomActionsOptions<S> = {
-  readonly actions?: ActionSlice<S>;
-  readonly steps?: number;
-  readonly budgetMs?: number;
-  readonly stopOnViolation?: boolean;
-  readonly time?: {
-    readonly weight: number;
-    readonly minMs: number;
-    readonly maxMs: number;
-  };
-};
-
-export type RandomActionsReport = {
-  readonly seed: number | string | bigint;
-  readonly runtime: string;
-  readonly count: number;
-  readonly steps: readonly Step[];
-  readonly transitions: readonly Transition[];
-  readonly args: unknown;
-  readonly coverage: {
-    readonly states: ReadonlySet<string>;
-    readonly actions: Readonly<Record<string, number>>;
-  };
-  readonly violations: readonly { readonly error: string }[];
-};
 
 type ApplyRest<A extends unknown[]> = A | [];
 
@@ -60,23 +32,16 @@ export type Run<S> = {
       readonly pred?: (t: T) => boolean;
     }
   ) => Promise<void>;
-  readonly randomActions: (
-    opts?: RandomActionsOptions<S>
-  ) => Promise<RandomActionsReport>;
   readonly [Symbol.asyncDispose]: () => Promise<void>;
 };
 
 export type RunInternal<S> = {
-  readonly seed: number | string | bigint;
   readonly surface: S;
   readonly session: Session;
   readonly system: System<S, unknown>;
-  readonly systemName: string;
   readonly args: unknown;
-  readonly runtimeName: string;
   readonly monitors: MonitorState<S>[];
   readonly transitions: Transition[];
-  readonly steps: Step[];
-  rng: Rng;
+  readonly steps: CheckpointStep[];
   step: number;
 };
