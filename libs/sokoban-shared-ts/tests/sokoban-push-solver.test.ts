@@ -86,17 +86,17 @@ test('every board pulled back from completion is won with moves that play out', 
 });
 
 const LONG_SEARCHES = [
-  { id: 'sokoban-dispatch-12', expansions: 1_696, pushes: 24, moves: 85 },
+  { id: 'sokoban-dispatch-12', expansions: 1_768, pushes: 24, moves: 85 },
   {
     id: 'sokoban-boxoban-unfiltered-2-13',
-    expansions: 817,
+    expansions: 881,
     pushes: 12,
-    moves: 54,
+    moves: 80,
   },
   {
     id: 'sokoban-boxoban-unfiltered-2-13',
     weight: 3,
-    expansions: 95,
+    expansions: 118,
     pushes: 14,
     moves: 55,
   },
@@ -142,4 +142,11 @@ test('a finished board needs no moves, and a crate without a goal of its own is 
       { maxExpansions: 1_000 }
     )
   ).toEqual({ status: 'unsolved' });
+});
+
+test('a state reached again by fewer pushes is searched again, so the best number of pushes is exact', () => {
+  const board = boardOf(' . ~~', ' $ $ ', '~+   ', '     ');
+  expect(
+    solveSokobanByPushes(board, { maxExpansions: ROOM_TO_FINISH, weight: 1 })
+  ).toMatchObject({ status: 'solved', pushes: 6 });
 });
