@@ -27,6 +27,7 @@ import {
   shippedSokobanParMoves,
   solveSokoban,
   solveSokobanOptimalMoves,
+  solveSokobanOptimalMoveSummary,
 } from './sokoban-solver';
 import { sokobanDaily, sokobanStarterPack } from './sokoban-starter-pack';
 import {
@@ -361,8 +362,25 @@ export type SokobanBoardSolvability =
     }
   | { readonly status: 'inconclusive' };
 
+function countSolutionPushes(
+  board: SokobanBoard,
+  start: SokobanPosition,
+  actions: readonly string[]
+): number {
+  let position = start;
+  for (const action of actions) {
+    const direction = decodeSokobanAction(action);
+    if (!direction.valid) break;
+    const next = applySokobanMove(board, position, direction.value);
+    if (!next.valid) break;
+    position = next.value;
+  }
+  return position.pushes;
+}
+
 function solveEditorFallback(
   board: SokobanBoard,
+  start: SokobanPosition,
   maxExpansions: number
 ): SokobanBoardSolvability {
   const bfsCheck = solveSokoban(board, {
@@ -373,7 +391,7 @@ function solveEditorFallback(
       status: 'solvable',
       optimalMoves: bfsCheck.actions.length,
       moves: bfsCheck.actions.length,
-      pushes: 0,
+      pushes: countSolutionPushes(board, start, bfsCheck.actions),
     };
   }
   return bfsCheck.status === 'unsolvable'
@@ -403,17 +421,17 @@ export function checkSokobanBoardSolvability(
     weight: 3,
   });
   if (pushSolved.status !== 'solved')
-    return solveEditorFallback(board, maxExpansions);
+    return solveEditorFallback(board, start.value, maxExpansions);
 
-  const optimalMoves =
+  const optimal =
     board.crates.length <= 6
-      ? solveSokobanOptimalMoves(board, { maxExpansions: 2_500 })
+      ? solveSokobanOptimalMoveSummary(board, { maxExpansions: 2_500 })
       : null;
   return {
     status: 'solvable',
-    optimalMoves,
-    moves: optimalMoves ?? pushSolved.moves.length,
-    pushes: pushSolved.pushes,
+    optimalMoves: optimal?.moves ?? null,
+    moves: optimal?.moves ?? pushSolved.moves.length,
+    pushes: optimal?.pushes ?? pushSolved.pushes,
   };
 }
 
