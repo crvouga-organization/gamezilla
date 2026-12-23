@@ -32,13 +32,6 @@ import {
 } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { MutationRegistrySource } from './framework-options';
 import {
-  consumePreloadedPending,
-  prepareRebaseDeps,
-  readPendingMutations,
-  replayPendingMutations,
-  setPreloadedPending,
-} from './merge-rebase';
-import {
   assertCompleteNewRowImages,
   bindTxToDb,
   filterRowImageTables,
@@ -50,6 +43,13 @@ import {
   hasActivePeerMarkers,
   healOptimisticPeerOrphans,
 } from './optimistic-peer-rows';
+import {
+  consumePreloadedPending,
+  prepareRebaseDeps,
+  readPendingMutations,
+  replayPendingMutations,
+  setPreloadedPending,
+} from './replay-savepoint';
 import {
   type Held,
   isOutdated,
