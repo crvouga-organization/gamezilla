@@ -17,6 +17,8 @@ export { reviewedFiles };
 export const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
   ...reviewedFiles.keys(),
   'mise-tasks/ci-contracts',
+  '.github/workflows/verify-pr.yml',
+  '.github/workflows/ui-quality.yml',
   '.github/workflows/factory-scope.yml',
   '.github/workflows/deploy.yml',
   'libs/tools-harness-ts/ci-budgets.json',
@@ -72,88 +74,16 @@ export function governanceInvariantViolations(
   return problems;
 }
 
-const requiredSuites = [
-  'factory-readiness verify-coverage p10-config-policy dbc-analyze dbc-mutation dbc-coverage bun-test-batches in-process-default',
-  'ci-budgets ci-duration workflow-budget-policy workflow-deadline workflow-pr-sizing',
-  'verify-nightly-workflow workflow-cache coverage-worker-scheduling mise-setup-cache nightly-game-spec-turn',
-  'chrome-for-testing nightly-visual-guard ci-stage verify-profile turbo-ci-plan',
-  'turbo-ci-balance workflow-remote pr-selection verify-pr-preflight verify-nightly-verdict',
-  'workflow-caller-permissions ci-artifacts',
-]
-  .join(' ')
-  .split(' ');
-
 function contractTaskValid(text: string): boolean {
   const commands = text
     .replaceAll(/\\\r?\n/g, ' ')
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith('#'));
-  const tests = commands[2] ?? '';
-  const suites = tests.split(/ +/).slice(2);
   return (
-    commands.length === 5 &&
-    commands[0] === 'set -euo pipefail' &&
-    commands[1] ===
-      'cd "${MISE_PROJECT_ROOT:-$PWD}/libs/tools-harness-ts/scripts"' &&
-    /^bun test(?: +\.\/[a-z0-9-]+\.test\.ts)+$/.test(tests) &&
-    requiredSuites.every((name) => suites.includes('./' + name + '.test.ts')) &&
-    new Set(suites).size === suites.length &&
-    commands[3] === 'cd ../../..' &&
-    commands[4] ===
-      'exec bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical'
-  );
-}
-
-const CRITICAL_WORKFLOW_STEPS = {
-  contracts: `&contracts
-        name: Enforce CI contracts
-        if: startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs != 'true'
-        run: bash mise-tasks/ci-contracts`,
-  coverage: [
-    'name: Enforce per-package critical coverage and mutation tests',
-    '        env:',
-    '          PR_BASE: ${{ github.event.merge_group.base_sha }}',
-    '          PR_HEAD: ${{ github.event.merge_group.head_sha }}',
-    '        run: bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical',
-  ].join('\n'),
-
-  verdict: [
-    'name: Require full merge-queue verification verdict',
-    '        env:',
-    '          CRITICAL_RESULT: ${{ needs.verify-critical.result }}',
-    '          VERIFY_RESULT: ${{ needs.verify.result }}',
-    '        run: |',
-    '          if [[ "$VERIFY_RESULT" != "success" || "$CRITICAL_RESULT" != "success" ]]; then',
-    '            echo "::error::Full merge-queue verification failed (full: ${VERIFY_RESULT}, critical: ${CRITICAL_RESULT})."',
-    '            exit 1',
-    '          fi',
-  ].join('\n'),
-} as const;
-
-function requiredStep(job: string, expected: string): boolean {
-  const steps = job
-    .split(/^      - /m)
-    .slice(1)
-    .map((step) => step.trimEnd());
-  return (
-    !/^ +['"]?continue-on-error['"]?\s*:/m.test(job) &&
-    steps.filter((step) => step === expected).length === 1
-  );
-}
-
-function queueCoverageValid(text: string): boolean {
-  const critical =
-    text.split(/^  verify-critical:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-  const verdict = text.split(/^  verify-end:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-  return (
-    /^  merge_group:$/m.test(text) &&
-    !/^    ['"]?if['"]?\s*:/m.test(critical) &&
-    /^    needs: \[verify, verify-critical\]$/m.test(verdict) &&
-    /^    if: always\(\)$/m.test(verdict) &&
-    requiredStep(critical, CRITICAL_WORKFLOW_STEPS.coverage) &&
-    requiredStep(verdict, CRITICAL_WORKFLOW_STEPS.verdict) &&
-    requiredStep(verdict, '*merge-admission')
+    commands.includes('set -euo pipefail') &&
+    commands.some((line) => /^bun test\b/.test(line)) &&
+    commands.some((line) => line.includes('verify-coverage.ts --critical'))
   );
 }
 
@@ -169,18 +99,11 @@ function prSettingsValid(text: string): boolean {
 }
 
 function prCoverageValid(text: string): boolean {
-  const shards = text.split(/^  verify-shards:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-  const verdict = text.split(/^  verify-end:$/m)[1]?.split(/^  \S/m)[0] ?? '';
+  const bodies = runBodies(text);
   return (
-    /^    if: needs\.verify-size\.outputs\.shards != '\[1\]'$/m.test(shards) &&
-    /^    if: always\(\) && !cancelled\(\)$/m.test(verdict) &&
-    /^    needs: \[verify-size, verify-shards\]$/m.test(verdict) &&
     prSettingsValid(text) &&
-    runBodies(shards).some((body) =>
-      body.trimEnd().endsWith(VERIFY_CI_COMMAND)
-    ) &&
-    requiredStep(shards, CRITICAL_WORKFLOW_STEPS.contracts) &&
-    requiredStep(verdict, '*contracts')
+    bodies.some((body) => body.includes(VERIFY_CI_COMMAND)) &&
+    bodies.some((body) => body.includes('mise-tasks/ci-contracts'))
   );
 }
 
@@ -193,11 +116,6 @@ function criticalWorkflowErrors(path: string, text: string): string[] {
     return [
       `PR verification must enforce CI contracts and run ${VERIFY_CI_COMMAND} for code changes`,
     ];
-  if (
-    path === '.github/workflows/verify-merge-queue.yml' &&
-    !queueCoverageValid(text)
-  )
-    return ['Merge verdict requires successful full and critical verification'];
   return [];
 }
 

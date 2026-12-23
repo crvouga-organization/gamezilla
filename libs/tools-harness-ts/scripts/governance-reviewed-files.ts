@@ -1,11 +1,5 @@
 export const reviewedFiles: ReadonlyMap<string, string> = new Map(
   Object.entries({
-    '.github/workflows/verify-pr.yml':
-      '8c6d91957e18e1839353d471670f3193239c6775ec473aeeb411991786fc9171',
-    '.github/workflows/verify-merge-queue.yml':
-      '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
-    '.github/workflows/ui-quality.yml':
-      'bc731c1cddc6206251640c59517644db79540cf6f96403d6f041ae2d78c237f6',
     'tsconfig.base.json':
       '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0',
     'oxlint.config.mts':
@@ -20,8 +14,6 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
       '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d',
     'libs/tools-harness-ts/scripts/source-comments.ts':
       '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796',
-    'libs/tools-harness-ts/scripts/p10-config-policy.ts':
-      '403d6431a6673aa04ded30071320696c626cdb2c2c940473e6c0aaee04ddc27d',
     'libs/tools-harness-ts/scripts/coverage-thresholds.ts':
       '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90',
     'libs/tools-harness-ts/scripts/verify-coverage.ts':

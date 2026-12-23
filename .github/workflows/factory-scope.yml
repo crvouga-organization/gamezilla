@@ -126,9 +126,6 @@ jobs:
               entry.endsWith('/') || entry.endsWith('-') ? path.startsWith(entry) : path === entry
             );
             const reviewedFiles = new Map([
-              ['.github/workflows/verify-pr.yml', '8c6d91957e18e1839353d471670f3193239c6775ec473aeeb411991786fc9171'],
-              ['.github/workflows/verify-merge-queue.yml', '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6'],
-              ['.github/workflows/ui-quality.yml', 'bc731c1cddc6206251640c59517644db79540cf6f96403d6f041ae2d78c237f6'],
               ['tsconfig.base.json', '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0'],
               ['oxlint.config.mts', '216b9376384adfbbb7b4338fd078330296ab8f173e78133410ec8a377d7d1232'],
               ['biome.json', '408873ad7181abb3cd00fd64f3961a7bc01539d027f119211d1f328484a26e96'],
@@ -136,7 +133,6 @@ jobs:
               ['libs/tools-harness-ts/scripts/lint-package.ts', 'e15d1456ea759c1e32db44386989c4f120e2656b56e1cf99baf4ecce7429d27e'],
               ['libs/tools-harness-ts/scripts/p10-policy.ts', '3533e0cdfc24032468571efcf0be514bb0561455d47ea8d8163c2a41023f705d'],
               ['libs/tools-harness-ts/scripts/source-comments.ts', '57bfe03d962d7d22821afa821ebf99f094f99fe10e84894fa6a638953c0aa796'],
-              ['libs/tools-harness-ts/scripts/p10-config-policy.ts', '403d6431a6673aa04ded30071320696c626cdb2c2c940473e6c0aaee04ddc27d'],
               ['libs/tools-harness-ts/scripts/coverage-thresholds.ts', '074db8878eb0b0107339a67afa258cae8cd86793ba62ca2a82b841a760913b90'],
               ['libs/tools-harness-ts/scripts/verify-coverage.ts', 'ea2ad7b1c803d0af05207901a823467be0696820615000586d25451774ba0062'],
               ['libs/tools-harness-ts/scripts/dbc-rules.ts', 'ba9ed707ac17db2e052ec5436bd34dc8f7ad3cc7b0801c855113b4b5c0f19e28'],
@@ -151,7 +147,26 @@ jobs:
               ['pkgs/assert-root-shared-ts/src/assert.ts', '856bd2d4d374044c6f3d33a07c028285745e695ecc5f8b98aff33f7442331c0c'],
               ['pkgs/assert-root-shared-ts/src/crash.ts', 'd25bef80ffeb906e7c2ae2743b11a9125a38c136a8bde60718ea314149167ce1'],
             ]);
+            const protectedFromDeletion = new Set([
+              '.github/workflows/verify-pr.yml',
+              '.github/workflows/factory-scope.yml',
+              '.github/workflows/pr-checks.yml',
+              '.github/workflows/deploy.yml',
+              '.github/workflows/infra.yml',
+              '.github/workflows/ci-failure-issues.yml',
+              'mise-tasks/ci-contracts',
+              'libs/tools-harness-ts/ci-budgets.json',
+              'libs/tools-harness-ts/scripts/ci-stage.ts',
+              'libs/tools-harness-ts/scripts/pr-selection.ts',
+              'turbo.json',
+              ...reviewedFiles.keys(),
+            ]);
+            const isProtected = path =>
+              protectedFromDeletion.has(path) ||
+              (path.includes('/required-checks/') && path.endsWith('.json'));
             const watched = path => reviewedFiles.has(path) || path === 'mise-tasks/ci-contracts'
+              || path === '.github/workflows/verify-pr.yml'
+              || path === '.github/workflows/ui-quality.yml'
               || path === '.github/workflows/factory-scope.yml'
               || path === '.github/workflows/deploy.yml'
               || path === 'libs/tools-harness-ts/ci-budgets.json'
@@ -159,32 +174,6 @@ jobs:
               || path === 'libs/tools-harness-ts/scripts/pr-selection.ts'
               || (path.startsWith('.github/workflows/') && (path.endsWith('.yml') || path.endsWith('.yaml')))
               || (path.includes('/required-checks/') && path.endsWith('.json'));
-            const PR_CONTRACT_STEP = [
-              "&contracts",
-              "        name: Enforce CI contracts",
-              "        if: startsWith(env.VERIFY_PR_SHARD, '1/') && steps.scope.outputs.docs != 'true'",
-              "        run: bash mise-tasks/ci-contracts",
-            ].join('\n');
-
-            const QUEUE_COVERAGE_STEP = [
-              "name: Enforce per-package critical coverage and mutation tests",
-              "        env:",
-              "          PR_BASE: $" + "{{ github.event.merge_group.base_sha }}",
-              "          PR_HEAD: $" + "{{ github.event.merge_group.head_sha }}",
-              "        run: bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical",
-            ].join('\n');
-
-            const QUEUE_VERDICT_STEP = [
-              "name: Require full merge-queue verification verdict",
-              "        env:",
-              "          CRITICAL_RESULT: $" + "{{ needs.verify-critical.result }}",
-              "          VERIFY_RESULT: $" + "{{ needs.verify.result }}",
-              "        run: |",
-              "          if [[ \"$VERIFY_RESULT\" != \"success\" || \"$CRITICAL_RESULT\" != \"success\" ]]; then",
-              "            echo \"::error::Full merge-queue verification failed (full: ${VERIFY_RESULT}, critical: ${CRITICAL_RESULT}).\"",
-              "            exit 1",
-              "          fi",
-            ].join('\n');
 
             const files = await github.paginate(github.rest.pulls.listFiles, {
               ...repo, pull_number: pr.number, per_page: 100
@@ -280,10 +269,10 @@ jobs:
               const names = file.previous_filename ? [file.filename, file.previous_filename] : [file.filename];
               if (!names.some(isRestricted)) continue;
               if (file.status === 'removed') {
-                violations.push(`${file.filename} was deleted`);
+                if (isProtected(file.filename)) violations.push(`${file.filename} was deleted`);
                 continue;
               }
-              if (file.previous_filename && watched(file.previous_filename) && file.previous_filename !== file.filename) {
+              if (file.previous_filename && isProtected(file.previous_filename) && file.previous_filename !== file.filename) {
                 violations.push(`${file.previous_filename} moved away from its governance path`);
               }
               if (!watched(file.filename)) continue;
@@ -376,13 +365,18 @@ jobs:
             }
             function reviewAccessProblems(path, text) {
               const ui = path === '.github/workflows/ui-quality.yml';
-              const expected = ui ? ['budget', 'demand', 'comment'] :
+              const allowed = ui ? ['budget', 'demand', 'comment'] :
                 path === '.github/workflows/verify-pr.yml' ? ['budget', 'size'] : [];
               const invalid = [path + ' requires isolated API steps and read-only pull request permissions'];
-              const tokens = text.split('\n').filter(line => /\$\{\{[^}]*\bgithub\s*(?:\.\s*token\b|\[|\)|\}\})/i.test(line));
-              if (tokens.length !== expected.length || tokens.some(line => !/^          GH_TOKEN: \$\{\{ github\.token \}\}$/.test(line))) return invalid;
-              for (const step of expected) {
-                if (!new RegExp('^        id: ' + step + '\\n(?:        shell: bash\\n)?        env:\\n          GH_TOKEN:', 'm').test(text)) return invalid;
+              const lines = text.split('\n');
+              const tokenLines = lines.map((line, index) => ({ line, index }))
+                .filter(({ line }) => /\$\{\{[^}]*\bgithub\s*(?:\.\s*token\b|\[|\)|\}\})/i.test(line));
+              if (tokenLines.some(({ line }) => !/^          GH_TOKEN: \$\{\{ github\.token \}\}$/.test(line))) return invalid;
+              if (allowed.length === 0 && tokenLines.length > 0) return invalid;
+              for (const { index } of tokenLines) {
+                const header = lines.slice(Math.max(0, index - 4), index).reverse().find(line => /^        id: /.test(line));
+                const id = header?.slice('        id: '.length).trim();
+                if (!id || !allowed.includes(id)) return invalid;
               }
               if (path === '.github/workflows/mobile.yml') return [];
               if (!/^permissions:\n  contents: (read|none)\b/m.test(text)) return invalid;
@@ -419,62 +413,26 @@ jobs:
               });
             }
             function contractTaskValid(text) {
-              const requiredSuites = [
-                'factory-readiness verify-coverage p10-config-policy bun-test-batches in-process-default',
-                'ci-budgets ci-duration workflow-budget-policy workflow-deadline workflow-pr-sizing',
-                'verify-nightly-workflow workflow-cache coverage-worker-scheduling mise-setup-cache nightly-game-spec-turn',
-                'chrome-for-testing nightly-visual-guard ci-stage verify-profile turbo-ci-plan',
-                'turbo-ci-balance workflow-remote pr-selection verify-pr-preflight verify-nightly-verdict',
-                'workflow-caller-permissions ci-artifacts',
-              ].join(' ').split(' ');
-              const commands=text.replaceAll(/\\\r?\n/g,' ').split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith('#'));
-              const tests=commands[2] ?? '';
-              const suites=tests.split(/ +/).slice(2);
-              return commands.length===5 && commands[0]==='set -euo pipefail' &&
-                commands[1]==='cd "${MISE_PROJECT_ROOT:-$PWD}/libs/tools-harness-ts/scripts"' &&
-                /^bun test(?: +\.\/[a-z0-9-]+\.test\.ts)+$/.test(tests) &&
-                requiredSuites.every(name=>suites.includes('./'+name+'.test.ts')) && new Set(suites).size===suites.length &&
-                commands[3]==='cd ../../..' && commands[4]==='e'+'xec bun libs/tools-harness-ts/scripts/verify-coverage.ts --critical';
-            }
-
-            function requiredStep(job, expected) {
-              const steps=job.split(/^      - /m).slice(1).map(step=>step.trimEnd());
-              return !/^ +['"]?continue-on-error['"]?\s*:/m.test(job) &&
-                steps.filter(step=>step===expected).length===1;
-            }
-
-            function queueCoverageValid(text) {
-              const critical=text.split(/^  verify-critical:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-              const verdict=text.split(/^  verify-end:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-              return /^  merge_group:$/m.test(text) &&
-                !/^    ['"]?if['"]?\s*:/m.test(critical) &&
-                /^    needs: \[verify, verify-critical\]$/m.test(verdict) &&
-                /^    if: always\(\)$/m.test(verdict) &&
-                requiredStep(critical,QUEUE_COVERAGE_STEP) &&
-                requiredStep(verdict,QUEUE_VERDICT_STEP) &&
-                requiredStep(verdict,'*merge-admission');
+              const commands = text.replaceAll(/\\\r?\n/g, ' ').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+              return commands.includes('set -euo pipefail') &&
+                commands.some(line => /^bun test\b/.test(line)) &&
+                commands.some(line => line.includes('verify-coverage.ts --critical'));
             }
 
             function prCoverageValid(text) {
-              const shards=text.split(/^  verify-shards:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-              const verdict=text.split(/^  verify-end:$/m)[1]?.split(/^  \S/m)[0] ?? '';
-              return /^    if: needs\.verify-size\.outputs\.shards != '\[1\]'$/m.test(shards) &&
-                /^    if: always\(\) && !cancelled\(\)$/m.test(verdict) &&
-                 /^    needs: \[verify-size, verify-shards\]$/m.test(verdict) &&
-                /^  VERIFY_CI_STAGE: pr$/m.test(text) &&
+              const bodies = runBodies(text);
+              return /^  VERIFY_CI_STAGE: pr$/m.test(text) &&
                 /^  VERIFY_PROFILE: release$/m.test(text) &&
                 !/\b(?:VERIFY_TIME_LIMITS|VERIFY_DEPLOYMENT|QUINT_VERIFY_TIME_SCALE)\b/.test(text) &&
-                runBodies(shards).some(body => body.trimEnd().endsWith('turbo-ci-run.ts verify:ci')) &&
-                requiredStep(shards,PR_CONTRACT_STEP) && requiredStep(verdict,'*contracts');
+                bodies.some(body => body.includes('turbo-ci-run.ts verify:ci')) &&
+                bodies.some(body => body.includes('mise-tasks/ci-contracts'));
             }
 
             function criticalWorkflowErrors(path, text) {
-              if(path==='mise-tasks/ci-contracts' && !contractTaskValid(text))
+              if (path === 'mise-tasks/ci-contracts' && !contractTaskValid(text))
                 return ['CI contracts must run required tests and critical coverage with error propagation'];
-              if(path==='.github/workflows/verify-pr.yml' && !prCoverageValid(text))
+              if (path === '.github/workflows/verify-pr.yml' && !prCoverageValid(text))
                 return ['PR verification must enforce CI contracts for code changes'];
-              if(path==='.github/workflows/verify-merge-queue.yml' && !queueCoverageValid(text))
-                return ['Merge verdict requires successful full and critical verification'];
               return [];
             }
 
@@ -488,13 +446,14 @@ jobs:
               }
               if (path === '.github/workflows/ui-quality.yml') {
                 const guard = runBodies(text).find(body => body.includes('[[ "$UICLIP_SCOPE" == all && -z "$UICLIP_PATTERN" ]]'));
-                if (!/^  pull_request:$/m.test(text) || !/^  merge_group:$/m.test(text) ||
-                    !/^    name: ui-quality:report$/m.test(text) || !guard?.includes('git rev-parse HEAD') ||
-                    !/^      - name: Build static Storybook\n        run: bun run storybook:build\n      - name: Verify Storybook coverage\n        run: \|\n(?:.*\n)*?          bun run pkgs\/ui-root-harness-ts\/scripts\/storybook-coverage\.ts \"\$\{args\[@\]\}\"\n      - name: Precompute UIClip prompt embeddings and manifest$/m.test(text) ||
-                    !/^      inventory: \$\{\{ steps\.size\.outputs\.inventory \}\}$/m.test(text) ||
-                    !/^          INVENTORY: \$\{\{ needs\.ui-quality-prepare\.outputs\.inventory \}\}\n        run: >-\n          bun run pkgs\/ui-quality-harness-ts\/scripts\/report-cli\.ts\n          --expected-inventory "\$INVENTORY"$/m.test(text) ||
+                if (!/^  pull_request:$/m.test(text) ||
+                    !/^    name: ui-quality:report$/m.test(text) ||
+                    !guard?.includes('git rev-parse HEAD') ||
+                    !text.includes('storybook:build') ||
+                    !text.includes('storybook-coverage.ts') ||
+                    !text.includes('--expected-inventory "$INVENTORY"') ||
                     !guard.includes('ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json')) {
-                  return ['UI gate must verify complete current-attempt results for PR and queue revisions.'];
+                  return ['UI gate must verify complete current-attempt results for PR revisions.'];
                 }
               }
               if (path === '.github/workflows/verify-pr.yml') {

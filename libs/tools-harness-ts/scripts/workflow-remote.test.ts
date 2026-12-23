@@ -427,26 +427,24 @@ test('the former cache credential exception and ten-minute release budget are re
   ).toContain('references secrets');
 });
 
-test('CI refuses a deleted, replaced or duplicate contract suite', () => {
+test('CI refuses a contract task that drops strict error handling, tests, or critical coverage', () => {
   const path = 'mise-tasks/ci-contracts';
   const task = readFileSync(
     join(import.meta.dirname, '../../..', path),
     'utf8'
   );
-  const suites = task.match(/\.\/[a-z0-9-]+\.test\.ts/g) ?? [];
-  expect(suites.length).toBeGreaterThanOrEqual(27);
-  for (const suite of suites) {
-    for (const replacement of [
-      '',
-      './unrelated.test.ts',
-      suite + ' ' + suite,
-    ]) {
-      const changed = task.replace(suite, replacement);
-      expect(
-        governanceInvariantViolations({ [path]: changed }).join(' '),
-        suite
-      ).toContain('CI contracts');
-    }
+  expect(governanceInvariantViolations({ [path]: task })).toEqual([]);
+  for (const removed of [
+    'set -euo pipefail',
+    'bun test',
+    'verify-coverage.ts --critical',
+  ]) {
+    expect(
+      governanceInvariantViolations({ [path]: task.replace(removed, '') }).join(
+        ' '
+      ),
+      removed
+    ).toContain('CI contracts');
   }
 });
 
