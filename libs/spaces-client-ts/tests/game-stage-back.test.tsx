@@ -232,3 +232,21 @@ test('a move that makes abort unavailable cannot silently turn confirmation into
   );
   expect(sent).toEqual([]);
 });
+
+test('going back from a board that does not require confirmation returns immediately without a dialog', () => {
+  let returns = 0;
+  mount({
+    gameId: 'puzzle-1',
+    action: 'resign',
+    finished: () => true,
+    submit: async () => undefined,
+    returnToSpaceScreen: () => {
+      returns++;
+    },
+  });
+  back();
+  flush();
+  expect(returns).toBe(1);
+  expect(screen.queryByTestId('game-back-confirm')).toBeNull();
+  expect(screen.queryByTestId('game-back-stay')).toBeNull();
+});
