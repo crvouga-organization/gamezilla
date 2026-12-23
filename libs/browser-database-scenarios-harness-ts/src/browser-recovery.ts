@@ -149,8 +149,11 @@ export async function settleBrowser(probe: Probe): Promise<void> {
   endTroubles(world);
   await run.advanceTime(LONGEST_BUSY_MS);
   if (!(await everyRequestEnds(probe))) return;
+  const switchedSharedWorker =
+    world.browser.troubles.endedSharedWorkers > 0 ||
+    world.sharedWorkers.threads().length > 1;
   await run.advanceTime(
-    world.browser.troubles.endedSharedWorkers > 0
+    switchedSharedWorker
       ? QUIET_MS + LOST_SHARED_WORKER_IS_NOTICED_MS
       : QUIET_MS
   );
