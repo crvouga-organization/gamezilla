@@ -70,6 +70,43 @@ describe('another run changes an index after this run has made its plan', () => 
   });
 });
 
+describe('dropping an abandoned index', () => {
+  test('a lock timeout while dropping an abandoned index is retried in the next round', async () => {
+    let attempts = 0;
+    const { client, indexes } = notesDatabase({
+      start: { [BODY_INDEX]: 'broken' },
+      drop: () => {
+        if (++attempts === 1)
+          throw Object.assign(new Error('busy'), { code: '55P03' });
+      },
+    });
+    await postgres(NOTES, client).reconcile();
+    expect(attempts).toBe(2);
+    expect(indexes.state(BODY_INDEX)).toBe('working');
+  });
+
+  test('a failure other than a lock timeout while dropping an abandoned index stops the run', async () => {
+    const { client } = notesDatabase({
+      start: { [BODY_INDEX]: 'broken' },
+      drop: () => {
+        throw Object.assign(new Error('not authorized'), { code: '42501' });
+      },
+    });
+    await expect(postgres(NOTES, client).reconcile()).rejects.toThrow(
+      'not authorized'
+    );
+  });
+
+  test('inside a caller transaction the abandoned index is dropped without opening another', async () => {
+    const { client, indexes, indexStatements } = notesDatabase({
+      start: { [BODY_INDEX]: 'broken' },
+    });
+    await postgres(NOTES, client, { alreadyInTransaction: true }).reconcile();
+    expect(indexes.state(BODY_INDEX)).toBe('working');
+    expect(indexStatements()).toEqual(['DROP', 'CREATE']);
+  });
+});
+
 test('a run whose index never works stops after three rounds and names it', async () => {
   const { client, indexStatements } = notesDatabase({
     build: ({ set }) => set(BODY_INDEX, 'broken'),

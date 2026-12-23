@@ -70,9 +70,15 @@ export type NotesScript = {
   readonly start?: Readonly<Record<string, IndexState>>;
   readonly anotherRun?: (indexes: Indexes) => void;
   readonly build?: (indexes: Indexes) => void;
+  readonly drop?: (indexes: Indexes) => void;
 };
 
-export function notesDatabase({ start = {}, anotherRun, build }: NotesScript) {
+export function notesDatabase({
+  start = {},
+  anotherRun,
+  build,
+  drop,
+}: NotesScript) {
   const db = new Database(':memory:');
   db.run('CREATE TABLE indexes (name TEXT PRIMARY KEY, state TEXT)');
   const indexes = indexesIn(db);
@@ -85,7 +91,10 @@ export function notesDatabase({ start = {}, anotherRun, build }: NotesScript) {
         /^(CREATE|DROP) INDEX (?:CONCURRENTLY )?IF (?:NOT )?EXISTS (\w+)/.exec(
           sql
         ) ?? [];
-      if (verb === 'DROP') indexes.drop(name);
+      if (verb === 'DROP') {
+        drop?.(indexes);
+        indexes.drop(name);
+      }
       if (verb === 'CREATE' && build !== undefined) build(indexes);
       if (verb === 'CREATE' && indexes.state(name) === null)
         indexes.set(name, 'working');
