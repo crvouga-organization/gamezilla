@@ -4,7 +4,7 @@ import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';

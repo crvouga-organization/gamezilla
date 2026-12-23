@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
+import { gameRecord } from '@libs/game-matchmaking-client-ts/game-record';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { matchRoomGameSchema } from '@libs/game-matchmaking-shared-ts/match-room';
 import { isTurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';

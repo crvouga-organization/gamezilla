@@ -37,6 +37,7 @@
   "devDependencies": {
     "@libs/app-config-shared-ts": "workspace:*",
     "@libs/billing-shared-ts": "workspace:*",
+    "@libs/game-matchmaking-upkeep-shared-ts": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@pkgs/db-schema-root-shared-ts": "workspace:*",
     "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",

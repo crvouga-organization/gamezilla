@@ -217,13 +217,21 @@ export type GameBots = GameBotChoices & {
 type HumanPlayCapability = {
   readonly localPlayers?: true;
 };
+export type MatchTurnLimit = {
+  readonly seconds: number;
+  readonly winners: (
+    position: string,
+    stayed: readonly GameSide[]
+  ) => readonly GameSide[];
+};
 export type MatchmakingCapability = {
   readonly namespace: string;
   readonly notice: GameNoticeText;
 } & (
-  | { readonly clockChoices?: never }
+  | { readonly clockChoices?: never; readonly turnLimit?: MatchTurnLimit }
   | {
       readonly clockChoices: true;
+      readonly turnLimit?: never;
       readonly customIncrement?: true;
       readonly presets?: readonly MatchPreset[];
       readonly notice: GameNoticeText & {
@@ -354,7 +362,25 @@ function assertCapabilityRequirements(game: RegisteredGame): void {
         );
 }
 
+function assertTurnLimit(game: RegisteredGame): void {
+  const limit = game.capabilities.matchmaking?.turnLimit;
+  if (limit === undefined) return;
+  if (!Number.isSafeInteger(limit.seconds) || limit.seconds <= 0)
+    throw new Error(
+      `${game.rules.id}: a matched turn limit is a positive whole number of seconds`
+    );
+  if (!isTurnRules(game.rules) || game.rules.setup !== undefined)
+    throw new Error(
+      `${game.rules.id}: a matched turn limit needs turn rules without private setups`
+    );
+  if (game.capabilities['vs-bot']?.bots.choose === undefined)
+    throw new Error(
+      `${game.rules.id}: a matched turn limit hands an absent seat to a computer player — add capabilities['vs-bot'] with bots.choose`
+    );
+}
+
 function assertRequirements(game: RegisteredGame): void {
+  assertTurnLimit(game);
   if (game.capabilities.matchmaking !== undefined && isTurnRules(game.rules))
     assertMatchedTurns(game.rules);
   assertPrivateState(game);

@@ -132,8 +132,12 @@
         "rematch_votes": "text",
         "revision": "integer",
         "setup_ready": "text",
+        "stakes": "text",
+        "stand_ins": "text",
         "time_control": "text",
         "turn": "text",
+        "turn_due_ms": "integer",
+        "turn_due_revision": "integer",
         "turn_times": "text",
         "white_id": "text",
         "white_ms": "integer",
@@ -156,6 +160,7 @@
         "owner_id": "text"
       },
       "chess_multiplayer_ratings": {
+        "casual_games": "integer",
         "games": "integer",
         "owner_id": "text",
         "rating": "integer",
@@ -176,6 +181,7 @@
         "observed_at_ms": "integer",
         "owner_id": "text",
         "search_id": "text",
+        "stakes": "text",
         "standing": "text",
         "time_control": "text"
       },

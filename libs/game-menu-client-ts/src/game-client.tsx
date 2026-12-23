@@ -24,6 +24,7 @@ import {
 } from './game-client-actions';
 import { assertContentFrame, assertFrame } from './game-frame-contract';
 import { assertGameSettings, type GameSettings } from './game-settings';
+import { MultiplayerScreen } from './shared-game-screens';
 
 const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
@@ -69,15 +70,15 @@ type GameClientParts = {
   readonly quickActions?: readonly GameQuickActionKind[];
 };
 
-function createBoardAssetWarmer(
-  loadBoardAssets: (() => Promise<unknown>) | undefined
+function createWarmer(
+  load: (() => Promise<unknown>) | undefined
 ): (() => Promise<void>) | undefined {
-  if (loadBoardAssets === undefined) return undefined;
+  if (load === undefined) return undefined;
   let ready = false;
   let warming: Promise<void> | undefined;
   return () => {
     if (ready) return Promise.resolve();
-    warming ??= loadBoardAssets().then(
+    warming ??= load().then(
       () => {
         ready = true;
         warming = undefined;
@@ -88,6 +89,13 @@ function createBoardAssetWarmer(
     );
     return warming;
   };
+}
+
+function offersMatches(game: GameClient): boolean {
+  return (
+    'capabilities' in game.shared &&
+    game.shared.capabilities.matchmaking !== undefined
+  );
 }
 
 class DefinedGameClient implements GameClientDefinition {
@@ -127,10 +135,18 @@ class DefinedGameClient implements GameClientDefinition {
       this.presentation = { ...game.presentation, id };
     if (game.puzzleContent !== undefined)
       this.puzzleContent = game.puzzleContent;
-    const warmBoardAssets = createBoardAssetWarmer(game.loadBoardAssets);
+    const warmBoardAssets = createWarmer(game.loadBoardAssets);
+    const warmMatchScreen = createWarmer(
+      offersMatches(game) ? () => MultiplayerScreen.preload() : undefined
+    );
     this.preloadMenu = () =>
-      Promise.all([GameMenu.preload(), warmBoardAssets?.()]);
+      Promise.all([
+        GameMenu.preload(),
+        warmMatchScreen?.(),
+        warmBoardAssets?.(),
+      ]);
     this.MainMenu = (props) => {
+      void warmMatchScreen?.();
       void warmBoardAssets?.();
       return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
     };

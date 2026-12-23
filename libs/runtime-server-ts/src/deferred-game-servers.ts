@@ -1,9 +1,9 @@
-import { MultiplayerAvailability } from '@libs/game-matchmaking-shared-ts/multiplayer-availability';
 import {
   MultiplayerNoticesDue,
   MultiplayerTurnReminderDue,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
 import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
+import { MultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
 import {
   catalogueSource,
   uploadCatalogueSource,

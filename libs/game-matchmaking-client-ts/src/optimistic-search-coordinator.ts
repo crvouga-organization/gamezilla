@@ -3,6 +3,10 @@ import {
   findNewOpponentMutation,
   findOpponentMutation,
 } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
+import {
+  type PlayStakes,
+  stakesOf,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import type {
   ActiveSearchSession,
@@ -195,6 +199,20 @@ async function runStoppingStep(
   goal.deferred.resolve();
 }
 
+function asksTheSame(
+  goal: SearchingGoal,
+  search: {
+    readonly time_control: string | null;
+    readonly stakes?: string | null | undefined;
+  }
+): boolean {
+  return (
+    goal.mode === 'find' &&
+    search.time_control === goal.ticket.timeControl &&
+    stakesOf(search) === stakesOf(goal.ticket)
+  );
+}
+
 async function stopMismatchedSearch(
   optimistic: OptimisticMatchmaking,
   queue: CoordinatorQueue,
@@ -205,11 +223,7 @@ async function stopMismatchedSearch(
   if (resolved === 'superseded') return 'superseded';
   if (resolved.searchId === null) return 'proceed';
   const refreshed = liveWaitingRaw(session, goal.reads);
-  if (
-    goal.mode === 'find' &&
-    refreshed?.time_control === goal.ticket.timeControl
-  )
-    return 'reuse';
+  if (refreshed !== null && asksTheSame(goal, refreshed)) return 'reuse';
   await stopServerSearch(session, goal, resolved.searchId);
   return isSuperseded(queue, goal) ? 'superseded' : 'proceed';
 }
@@ -234,14 +248,17 @@ async function clearPriorSearchForBegin(
   if (waiting === null && tracked === null) {
     return refreshStaleWaiting(queue, goal);
   }
-  const existingControl =
-    waiting?.time_control ??
-    (tracked?.unconfirmed ? null : tracked?.timeControl);
-  if (goal.mode === 'find' && existingControl === goal.ticket.timeControl) {
-    return 'reuse';
-  }
+  const existing =
+    waiting ??
+    (tracked === null || tracked.unconfirmed
+      ? null
+      : { time_control: tracked.timeControl, stakes: tracked.stakes });
+  if (existing !== null && asksTheSame(goal, existing)) return 'reuse';
   return stopMismatchedSearch(optimistic, queue, goal);
 }
+
+const stakesArg = (stakes: PlayStakes | undefined) =>
+  stakes === undefined ? {} : { stakes };
 
 async function sendStartMutation(goal: SearchingGoal): Promise<void> {
   if (goal.mode === 'new-opponent') {
@@ -251,6 +268,7 @@ async function sendStartMutation(goal: SearchingGoal): Promise<void> {
         spaceId: goal.commands.spaceId(),
         gameId: goal.ticket.previousGameId ?? 'no-game',
         requestId: goal.ticket.requestId,
+        ...stakesArg(goal.ticket.stakes),
       },
       goal.retries.signal
     );
@@ -262,6 +280,7 @@ async function sendStartMutation(goal: SearchingGoal): Promise<void> {
       spaceId: goal.commands.spaceId(),
       timeControl: goal.ticket.timeControl,
       requestId: goal.ticket.requestId,
+      ...stakesArg(goal.ticket.stakes),
     },
     goal.retries.signal
   );
@@ -391,6 +410,7 @@ function enqueueFind(
     readonly mode: SearchingGoal['mode'];
     readonly requestId: string;
     readonly timeControl: string;
+    readonly stakes?: PlayStakes | undefined;
     readonly previousGameId: string | null;
   }
 ) {
@@ -421,7 +441,11 @@ function enqueueFind(
 export async function runOptimisticBegin(
   reads: OptimisticReadPort,
   commands: OptimisticCommandPort,
-  input: { readonly timeControl: string; readonly requestId: string }
+  input: {
+    readonly timeControl: string;
+    readonly stakes?: PlayStakes | undefined;
+    readonly requestId: string;
+  }
 ): Promise<void> {
   const optimistic = commands.optimistic;
   if (optimistic === undefined || !commands.online()) {
@@ -429,6 +453,7 @@ export async function runOptimisticBegin(
       spaceId: commands.spaceId(),
       timeControl: input.timeControl,
       requestId: input.requestId,
+      ...stakesArg(input.stakes),
     });
     return;
   }
@@ -474,6 +499,7 @@ export async function runOptimisticNewOpponent(
 ): Promise<void> {
   const raw = reads.rawGame();
   const requestId = commands.requestId();
+  const stakes = stakesOf(reads.rawSearch()?.stakes ? reads.rawSearch() : raw);
   const optimistic = commands.optimistic;
   if (
     optimistic === undefined ||
@@ -485,6 +511,7 @@ export async function runOptimisticNewOpponent(
       spaceId: commands.spaceId(),
       gameId: raw?.id ?? 'no-game',
       requestId,
+      stakes,
     });
     return;
   }
@@ -492,6 +519,7 @@ export async function runOptimisticNewOpponent(
     mode: 'new-opponent',
     requestId,
     timeControl: raw.time_control,
+    stakes,
     previousGameId: raw.id,
   });
 }

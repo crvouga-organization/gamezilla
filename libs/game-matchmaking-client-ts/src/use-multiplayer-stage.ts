@@ -1,13 +1,16 @@
 import { awaitingSetups } from '@libs/game-matchmaking-shared-ts/game-state';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import { multiplayerSides } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { MultiplayerFindChoice } from './matchmaking-home-view';
 import type { MultiplayerConfirm } from './multiplayer-game-view';
+import type { MultiplayerRatingView } from './multiplayer-ratings';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { usePreferredClock } from './use-preferred-clock';
+import { usePreferredStakes } from './use-preferred-stakes';
 import { useProfileMatchGame } from './use-profile-match-game';
 
 export type MultiplayerStage =
@@ -26,6 +29,7 @@ export type MultiplayerStanding = {
   readonly game: {
     readonly ongoing: boolean;
     readonly awaitingSetups: boolean;
+    readonly seatLeft?: boolean;
   } | null;
   readonly searching: boolean;
   readonly mayFind: boolean;
@@ -35,6 +39,8 @@ export function multiplayerStageOf(
   standing: MultiplayerStanding
 ): MultiplayerStage {
   if (standing.denied) return 'denied';
+  if (standing.game?.seatLeft === true && standing.searching)
+    return 'searching';
   if (standing.game?.ongoing === true)
     return standing.game.awaitingSetups ? 'setup' : 'playing';
   if (standing.searching) return 'searching';
@@ -69,6 +75,8 @@ export function useMultiplayerStage(
           ? null
           : {
               ongoing: game.outcome === 'ongoing',
+              seatLeft:
+                game.outcome === 'ongoing' && computerPlays(game, data.myId()),
               awaitingSetups:
                 rules.forPosition(game.fen).setup !== undefined &&
                 awaitingSetups(game),
@@ -79,7 +87,10 @@ export function useMultiplayerStage(
   });
 }
 
-export function useMultiplayerFind(data: MultiplayerData) {
+export function useMultiplayerFind(
+  data: MultiplayerData,
+  ratings: Accessor<readonly MultiplayerRatingView[]>
+) {
   const rules = useTurnGames();
   const describeGame = useProfileMatchGame();
   const clocks = createMemo(() => {
@@ -92,6 +103,7 @@ export function useMultiplayerFind(data: MultiplayerData) {
     timed,
     clocks
   );
+  const preferred = usePreferredStakes(data, ratings);
   const find = createMemo(
     (): MultiplayerFindChoice => ({
       modeName: describeGame(data.gameId()).modeName,
@@ -100,10 +112,16 @@ export function useMultiplayerFind(data: MultiplayerData) {
       timed: timed(),
       customIncrement: clocks()?.customIncrement,
       timeControl: timeControl(),
+      stakes: preferred.stakes(),
       fresh: data.current() === null && data.search() === null,
     })
   );
-  return { find, choose, hydrated };
+  return {
+    find,
+    choose,
+    chooseStakes: preferred.choose,
+    hydrated: () => hydrated() && preferred.hydrated(),
+  };
 }
 
 export function useMultiplayerConfirm(

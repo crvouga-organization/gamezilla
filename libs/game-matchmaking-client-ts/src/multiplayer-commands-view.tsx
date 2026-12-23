@@ -66,7 +66,14 @@ function LeaveRows(
               behavior="perform"
               topic="resign"
               title={<Trans>Resign multiplayer game</Trans>}
-              description={<Trans>Ends the game now.</Trans>}
+              description={
+                <Show
+                  when={props.match.game.seat === 'kept'}
+                  fallback={<Trans>Ends the game now.</Trans>}
+                >
+                  <Trans>The others keep playing without you.</Trans>
+                </Show>
+              }
               consequence="destructive"
               disabled={props.busy || !props.match.canCommand}
               run={() => props.match.commands.ask('resign')}

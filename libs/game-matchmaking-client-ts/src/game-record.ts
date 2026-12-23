@@ -1,41 +1,13 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import {
-  GAME_SIDES,
-  type GameSide,
-  type GameWinner,
+  isFinished,
+  type MultiplayerGame,
+} from '@libs/game-matchmaking-shared-ts/game-state';
+import { matchWinners } from '@libs/game-matchmaking-shared-ts/match-winners';
+import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
+import {
   gameSides,
-  plainWinner,
   type TurnGames,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { isFinished, type MultiplayerGame } from './game-state';
-import { timeControlOf } from './time-control';
-export type MatchEnding = {
-  readonly outcome: string;
-  readonly winners?: string | null | undefined;
-};
-
-export function matchedResult(
-  winner: GameWinner | null,
-  sides: readonly GameSide[]
-): Pick<MultiplayerGame, 'outcome' | 'winners'> {
-  if (winner === null) return { outcome: 'ongoing', winners: null };
-  const plain = plainWinner(winner, sides);
-  if (typeof plain === 'string') return { outcome: plain, winners: null };
-  assert.ok(plain.length > 1, 'a shared win names at least two sides');
-  return { outcome: 'draw', winners: plain.join(',') };
-}
-
-export function matchWinners(ending: MatchEnding): readonly GameSide[] {
-  if (ending.outcome !== 'draw')
-    return GAME_SIDES.filter((side) => side === ending.outcome);
-  const named = (ending.winners ?? '').split(',');
-  return GAME_SIDES.filter((side) => named.includes(side));
-}
-
-export function matchDrawn(ending: MatchEnding): boolean {
-  return ending.outcome === 'draw' && matchWinners(ending).length === 0;
-}
-
 export type GameRecordNames = {
   readonly white: string;
   readonly black: string;

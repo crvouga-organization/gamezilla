@@ -9,7 +9,7 @@ import {
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { Account } from './account';
-import { accountOf, sameAccount } from './account';
+import { accountOf, isPlayedBy, sameAccount } from './account';
 import type { Choice } from './choices';
 import { choiceNamed } from './choices';
 import type { Doubts } from './doubts';
@@ -70,6 +70,7 @@ function newsIn({ payload, commandId, identity }: RoomDecision): RoomNews {
   }
   if (!DecideMultiplayerGame.is(payload)) return { kind: 'other' };
   const intent = payload.payload;
+  if (intent.kind === 'claim-win') return { kind: 'other' };
   return {
     kind: 'deed',
     person: intent.actorId,
@@ -174,6 +175,14 @@ export class GameLedger {
         play: this.play,
         nowMs,
         secrets,
+        occupations: (seat) => [
+          ...(isSeeking(seat) ? ['CHESS_ALREADY_LOOKING'] : []),
+          ...(this.livesOf(seat).some(
+            (other) => other !== life && isPlayedBy(truthOf(other), seat)
+          )
+            ? ['CHESS_ALREADY_PLAYING']
+            : []),
+        ],
         hindrances: (seat, asker) => [
           ...(isSeeking(seat)
             ? [

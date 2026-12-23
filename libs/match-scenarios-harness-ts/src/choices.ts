@@ -33,10 +33,12 @@ export type Choice = {
   readonly clock: Clock;
   readonly pool: MultiplayerRatingPool;
   readonly play: 'open' | 'setup' | 'hands' | 'live';
+  readonly turnMs: number | null;
 };
 
 const SECOND_MS = 1_000;
 const MINUTE_MS = 60 * SECOND_MS;
+const GRACE_MS = SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
 function clockIn(choice: string): Clock {
@@ -66,6 +68,7 @@ export const CHOICES: readonly Choice[] = offeredMatchChoices(
   APP.turnGames
 ).map(({ id }) => {
   const rules = APP.turnGames.forControl(id);
+  const limit = APP.turnGames.capability(rules.id, 'matchmaking')?.turnLimit;
   return {
     id,
     game: rules.id,
@@ -73,6 +76,7 @@ export const CHOICES: readonly Choice[] = offeredMatchChoices(
     clock: clockIn(id),
     pool: present(matchChoiceOf(id), `the choice ${id}`).ratingPool,
     play: playOf(APP.turnGames, rules),
+    turnMs: limit === undefined ? null : limit.seconds * SECOND_MS + GRACE_MS,
   };
 });
 

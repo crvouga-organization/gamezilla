@@ -62,6 +62,7 @@
         "settleMultiplayerClock",
         "stopFindingChessOpponent",
         "synchronizeLiveMatch",
+        "takeMultiplayerSeatBack",
         "timePasses"
       ],
       "faults": [
@@ -92,6 +93,7 @@
         "matched-game.begins-fresh-for-people-who-waited",
         "matched-game.clock-decides-when-the-time-is-used-up",
         "matched-game.clock-ends-it-without-anybody-looking",
+        "matched-game.computer-plays-only-for-people-who-left",
         "matched-game.draw-needs-everybody",
         "matched-game.everybody-is-shown-what-happened",
         "matched-game.old-news-changes-nothing",
@@ -318,6 +320,18 @@
       "severity": "high",
       "evidence": "the game that goes on",
       "basis": "specs/games/matched-game-clock.feature and specs/games/matched-game-daily-clock.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matched-game.computer-plays-only-for-people-who-left": {
+      "contract": "In a game with a time for each turn, the computer plays for a person who left or let the time run out, soon and by the rules, and for nobody else. The person gets the side back by asking for it or by playing on their turn. The last person who stayed wins, or the game is aborted when it was not under way yet.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "who plays each side, and until when, after every change",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the game before, as it should be and as it is",
+      "basis": "specs/hearts/hearts-matched-turn-limit.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

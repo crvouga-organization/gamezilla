@@ -18,6 +18,20 @@ export type MatchChoice = {
   readonly clock: TimeControl | null;
 };
 
+export const OPPONENT_STAKES_KEY = 'matchmaking/stakes';
+export const PLAY_STAKES = ['casual', 'rated'] as const;
+export type PlayStakes = (typeof PLAY_STAKES)[number];
+
+export function stakesOf(
+  of: { readonly stakes?: string | null | undefined } | null | undefined
+): PlayStakes {
+  return of?.stakes === 'casual' ? 'casual' : 'rated';
+}
+
+export function agreedStakes(asked: readonly PlayStakes[]): PlayStakes {
+  return asked.every((stakes) => stakes === 'rated') ? 'rated' : 'casual';
+}
+
 export function matchChoiceOf(
   id: string | null | undefined
 ): MatchChoice | null {
