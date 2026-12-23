@@ -120,15 +120,17 @@ export function ContentKeptPositions(props: {
 export function ContentPositionConfirm(props: {
   choice: Pick<ContentPositionChoice, 'visible' | 'close' | 'choose'>;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Change
       consequence="change"
+      successOutcome="notify"
       visible={props.choice.visible()}
       onClose={() => props.choice.close()}
       title={<Trans>Continue from this saved position?</Trans>}
       message={<Trans>Your other saved positions stay saved.</Trans>}
       submitLabel={<Trans>Continue from here</Trans>}
-      successTitle={<Trans>Position chosen</Trans>}
+      successTitle={t`Position chosen`}
       errorTitle={<Trans>Couldn't switch to this position</Trans>}
       errorBody={
         <Trans>
@@ -138,7 +140,6 @@ export function ContentPositionConfirm(props: {
       }
       operation={props.choice.choose}
       submitDataSet={{ testid: 'content-position-confirm' }}
-      dismissDataSet={{ testid: 'content-position-dismiss' }}
     />
   );
 }

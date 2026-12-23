@@ -51,7 +51,9 @@ export async function restartJourneyAttempt(
 ): Promise<string> {
   await contentTap(device, 'content-restart');
   await contentTap(device, 'content-restart-confirm');
-  await contentTap(device, 'content-restart-dismiss');
-  await device.ui.get('content-restart-dismiss').wait('hidden', device);
+  await device.ui.get('content-restart-confirm').wait('hidden', device);
+  await device.ui
+    .get('toast')
+    .expect.text('New attempt saved', { ...device, exact: false });
   return contentAttribute(device, 'content-attempt', 'data-attemptid');
 }
