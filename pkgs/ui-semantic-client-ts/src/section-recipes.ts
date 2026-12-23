@@ -128,6 +128,21 @@ export const recipes = {
   },
   tools: { direction: 'horizontal', wrap: true, gap: 'xs' },
   exercise: { direction: 'vertical', kind: 'well', padding: 'sm', gap: 'xs' },
+  boardControls: {
+    direction: 'horizontal',
+    wrap: true,
+    align: 'center',
+    gap: 'xs',
+    paddingX: 'md',
+  },
+  centeredBoardControls: {
+    direction: 'horizontal',
+    wrap: true,
+    align: 'center',
+    justify: 'center',
+    gap: 'xs',
+    paddingX: 'md',
+  },
   pair: {
     direction: 'horizontal',
     gap: 'xs',

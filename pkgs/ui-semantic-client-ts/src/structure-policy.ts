@@ -413,6 +413,12 @@ const regions = {
   commands: { grow: true, padding: 'md', gap: 'md' },
   inspection: { grow: true, padding: 'md', gap: 'lg' },
   boardEditor: { grow: true, kind: 'canvas', gap: 'sm' },
+  levelEditor: {
+    grow: true,
+    kind: 'canvas',
+    gap: 'sm',
+    paddingX: { base: 'md', md: 'none' },
+  },
   log: { grow: true, kind: 'canvas', paddingX: 'sm' },
   topics: { grow: true, padding: 'md' },
   results: { maxHeight: 'md' },
