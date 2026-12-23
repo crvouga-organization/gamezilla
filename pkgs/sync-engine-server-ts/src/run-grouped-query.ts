@@ -54,7 +54,8 @@ export type GroupedQueryHelpers = {
   readonly resolveSharedCache: (
     deps: RunQueryDeps,
     def: QueryDef<unknown>,
-    params: unknown
+    params: unknown,
+    awaitSeqBeforeRun: boolean
   ) => Promise<SharedCacheResolution | null>;
   readonly responseFromCached: (
     entry: NonNullable<SharedCacheResolution['hit']>,
@@ -171,13 +172,14 @@ function startGroupChecks(args: {
       started.push({ input, parsed });
       continue;
     }
+    const warm = helpers.hasWarmSharedCacheEntry(deps, def, parsed.params);
     started.push({
       input,
       parsed,
       auth: helpers.isAuthorized(deps, def, env, parsed.params),
-      shared: helpers.resolveSharedCache(deps, def, parsed.params),
+      shared: helpers.resolveSharedCache(deps, def, parsed.params, warm),
     });
-    if (!helpers.hasWarmSharedCacheEntry(deps, def, parsed.params)) {
+    if (!warm) {
       coldIndices.push(index);
       coldRequests.push({ params: parsed.params, env, limit });
     }

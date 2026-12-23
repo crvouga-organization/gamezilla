@@ -139,7 +139,10 @@ function classifyRoot(
   scripts: Scripts,
   tasks: TurboTasks
 ): RootScript {
-  const bare = stripEnvironment(command);
+  const bare = stripEnvironment(command).replace(
+    'bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run ',
+    'turbo run '
+  );
   const turbo = /^turbo run (.+)$/.exec(bare);
   if (turbo !== null) {
     const words = (turbo[1] ?? '').split(/\s+/);

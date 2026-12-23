@@ -67,9 +67,14 @@ async function copyGit(source: string, destination: string): Promise<void> {
   const head = git(source, ['rev-parse', 'HEAD']);
   const refs = git(source, ['show-ref']);
   const index = readFileSync(join(local, 'index'));
-  await copyDependencyTree(common, target);
-  for (const name of ['worktrees', 'hooks', 'logs', 'refs'])
-    removeTree(join(target, name));
+  await copyDependencyTree(join(common, 'objects'), join(target, 'objects'));
+  for (const name of [
+    'shallow',
+    ...readdirSync(local).filter((file) => file.startsWith('sharedindex.')),
+  ]) {
+    const path = join(name === 'shallow' ? common : local, name);
+    if (existsSync(path)) copyInput(path, join(target, name));
+  }
   await writeFile(join(target, 'HEAD'), `${head}\n`);
   await writeFile(join(target, 'packed-refs'), `${refs}\n`);
   await mkdir(join(target, 'refs'));

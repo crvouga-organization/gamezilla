@@ -37,9 +37,10 @@ test('evidence export cannot execute browser builds or browser checks', () => {
     ),
     'steps'
   );
+  expect(JSON.stringify(steps)).not.toContain('bun run storybook:build');
   for (const name of [
     'Prepare Storybook renderer',
-    'Build canonical Storybook',
+
     'Check PR Storybook states',
     'Check selected Storybook states',
   ])
