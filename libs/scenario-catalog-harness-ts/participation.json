@@ -130,9 +130,7 @@
       "checkedBy": "pkgs/async-root-shared-ts/tests/async-runner.property.test.ts"
     },
     "pkgs/auth-root-shared-ts": {
-      "exploredBy": [
-        "services/sign-in"
-      ],
+      "exploredBy": ["services/sign-in"],
       "faults": [
         "clock-skew",
         "disconnect",
@@ -145,9 +143,7 @@
       ]
     },
     "pkgs/billing-root-shared-ts": {
-      "exploredBy": [
-        "services/membership"
-      ],
+      "exploredBy": ["services/membership"],
       "faults": [
         "failed-request",
         "latency",
@@ -182,18 +178,11 @@
       "checkedBy": "pkgs/collab-root-shared-ts/tests/collab.test.ts"
     },
     "pkgs/db-indexes-root-shared-ts": {
-      "exploredBy": [
-        "storage/indexes"
-      ],
-      "faults": [
-        "process-restart",
-        "partial-completion"
-      ]
+      "exploredBy": ["storage/indexes"],
+      "faults": ["process-restart", "partial-completion"]
     },
     "pkgs/db-schema-root-shared-ts": {
-      "exploredBy": [
-        "storage/schema"
-      ],
+      "exploredBy": ["storage/schema"],
       "faults": [
         "process-restart",
         "delayed-acknowledgement",
@@ -209,9 +198,7 @@
       "checkedBy": "pkgs/harness-root-shared-ts/tests/determinism.property.test.ts"
     },
     "pkgs/kv-root-shared-ts": {
-      "exploredBy": [
-        "infrastructure/key-value"
-      ],
+      "exploredBy": ["infrastructure/key-value"],
       "faults": [
         "delayed-acknowledgement",
         "transaction-failure",
@@ -221,9 +208,7 @@
       ]
     },
     "pkgs/matchmaking-root-shared-ts": {
-      "exploredBy": [
-        "services/matchmaking"
-      ],
+      "exploredBy": ["services/matchmaking"],
       "faults": [
         "partial-completion",
         "disconnect",
@@ -232,9 +217,7 @@
       ]
     },
     "pkgs/object-store-root-shared-ts": {
-      "exploredBy": [
-        "infrastructure/objects"
-      ],
+      "exploredBy": ["infrastructure/objects"],
       "faults": [
         "failed-request",
         "delayed-acknowledgement",
@@ -248,9 +231,7 @@
       "checkedBy": "pkgs/observability-root-harness-ts/tests/business-signals.test.ts"
     },
     "pkgs/pubsub-root-shared-ts": {
-      "exploredBy": [
-        "infrastructure/broadcast"
-      ],
+      "exploredBy": ["infrastructure/broadcast"],
       "faults": [
         "disconnect",
         "latency",
@@ -299,9 +280,7 @@
       ]
     },
     "pkgs/sql-client-sqlite-root-shared-ts": {
-      "exploredBy": [
-        "services/sync"
-      ],
+      "exploredBy": ["services/sync"],
       "faults": [
         "persistence-failure",
         "resource-exhaustion",

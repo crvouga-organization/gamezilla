@@ -20,9 +20,7 @@
         "fault-injection",
         "concurrency"
       ],
-      "fidelities": [
-        "in-process"
-      ],
+      "fidelities": ["in-process"],
       "gaps": {},
       "simulation": "The real page code behind the real browser adapters, one scope for each tab. Only the browser is simulated, with the differences that were measured in Chromium, Firefox and the WebKit of Playwright.",
       "networks": [],
@@ -55,6 +53,7 @@
         "stopTimers"
       ],
       "invariants": [
+        "browser-device.a-left-page-hands-over-uploads",
         "browser-device.a-running-tab-uploads",
         "browser-device.a-saved-choice-stays",
         "browser-device.an-edit-happens-once",
@@ -67,6 +66,18 @@
     }
   },
   "invariants": {
+    "browser-device.a-left-page-hands-over-uploads": {
+      "contract": "A page that was left does not keep the duty to upload while another tab runs and nobody uploads.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every page the browser keeps for a return",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the left page that keeps the duty",
+      "basis": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "browser-device.a-running-tab-uploads": {
       "contract": "As long as any tab runs, one of them uploads saved work. A tab that was left, frozen or ended hands this over.",
       "domain": "persistence",
@@ -76,9 +87,7 @@
       "severity": "critical",
       "evidence": "the running pages of which none uploads",
       "basis": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "browser-device.a-saved-choice-stays": {
@@ -90,9 +99,7 @@
       "severity": "critical",
       "evidence": "the choices that are gone",
       "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "browser-device.an-edit-happens-once": {
@@ -104,9 +111,7 @@
       "severity": "high",
       "evidence": "the list with the repeated choice",
       "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "browser-device.every-edit-is-answered": {
@@ -118,9 +123,7 @@
       "severity": "high",
       "evidence": "what still waits",
       "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "provisional"
     },
     "browser-device.every-tab-knows-who-is-signed-in": {
@@ -132,9 +135,7 @@
       "severity": "critical",
       "evidence": "the page, whom it shows and who is signed in",
       "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "browser-device.every-tab-saves-again": {
@@ -146,9 +147,7 @@
       "severity": "critical",
       "evidence": "how much is unsaved",
       "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "provisional"
     },
     "browser-device.no-failure-is-left-alone": {
@@ -160,9 +159,7 @@
       "severity": "high",
       "evidence": "the error",
       "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "provisional"
     },
     "browser-device.the-last-sign-in-counts": {
@@ -174,9 +171,7 @@
       "severity": "critical",
       "evidence": "who should be signed in and who is kept",
       "basis": "pkgs/secure-storage-web-client-ts/tests/impl-web.test.ts",
-      "needs": [
-        "virtualTime"
-      ],
+      "needs": ["virtualTime"],
       "trust": "proven"
     }
   },
@@ -240,7 +235,7 @@
     },
     "left-page-kept-the-upload-duty": {
       "target": "browser-device/kept-values",
-      "invariant": "browser-device.a-running-tab-uploads",
+      "invariant": "browser-device.a-left-page-hands-over-uploads",
       "replays": "8ddfb65abaf066b3",
       "minimumSteps": 2
     },
