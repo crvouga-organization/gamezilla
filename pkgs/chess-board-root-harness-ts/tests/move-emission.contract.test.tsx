@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import type { Move } from '@pkgs/chess-board-core-shared-ts/types';
 import {
   beginDrag,
-  boardSystem,
   movePiece,
+  openBoard,
   readBoard,
   readProbe,
   selectSquare,
@@ -35,7 +35,7 @@ import {
 } from './move-emission-oracle';
 
 test('the declared six-ply opening emits one isolated canonical callback per ply', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { fen: START, animations: false });
   const oracle = new Chess(START);
   const expected: Move[] = [];
@@ -74,7 +74,7 @@ test('the declared six-ply opening emits one isolated canonical callback per ply
 test.each(SELECTION_CASES)(
   'complete destination sets equal the independent rules for %s',
   async (fen) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const oracle = new Chess(fen);
     await board.apply(setupBoard, { fen, animations: false });
     const own = SQUARES.filter(
@@ -107,7 +107,7 @@ test.each(SELECTION_CASES)(
 test.each([false, true])(
   'cancelling an earlier promotion (Escape=%s) permits one later capture-promotion callback',
   async (escape) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const oracle = new Chess(WHITE_PROMOTION);
     await board.apply(setupBoard, { fen: WHITE_PROMOTION, animations: false });
     await board.apply(dragPiece, 'a7', 'a8');
@@ -133,7 +133,7 @@ test.each([false, true])(
 );
 
 test('automatic queen promotion emits one canonical callback without a pending choice', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const oracle = new Chess(WHITE_PROMOTION);
   const expected = payloadOf(
     oracle.move({ from: 'a7', to: 'a8', promotion: 'q' })
@@ -155,7 +155,7 @@ test('automatic queen promotion emits one canonical callback without a pending c
 });
 
 test('switching between each own middlegame piece only changes selection and never emits feedback', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const oracle = new Chess(MIDDLEGAME);
   await board.apply(setupBoard, { fen: MIDDLEGAME, animations: false });
   for (const square of SQUARES.filter(
@@ -174,7 +174,7 @@ test('switching between each own middlegame piece only changes selection and nev
 });
 
 test('all terminal response frames preserve the previously emitted mating payload and sound sequence', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const oracle = new Chess(MATE_IN_ONE);
   const expected = payloadOf(oracle.move({ from: 'f3', to: 'f7' }));
   await board.apply(setupBoard, { fen: MATE_IN_ONE, animations: false });
@@ -211,7 +211,7 @@ test('all terminal response frames preserve the previously emitted mating payloa
 test.each(REFUSAL_INPUTS)(
   '$name has no callback payload and retains the entire canonical position',
   async (entry) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const input = entry.position;
     const oracle = new Chess(input.fen);
     expect(
@@ -247,7 +247,7 @@ const ABANDONED_FRAMES = [
 test.each(ABANDONED_FRAMES)(
   'abandoning the $name frame has no callback or canonical position effect',
   async (at) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const oracle = new Chess(START);
     await board.apply(setupBoard, { fen: START, animations: false });
     await board.apply(beginDrag, 'e2');

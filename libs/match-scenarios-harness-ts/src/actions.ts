@@ -212,7 +212,7 @@ function isIdle(seat: Seat): boolean {
   return !isPlaying(seat) && !isSeeking(seat);
 }
 
-const findChessOpponent = defineAction<MatchWorld, [string, string]>({
+export const findChessOpponent = defineAction<MatchWorld, [string, string]>({
   name: 'findChessOpponent',
   weight: (world) => (seatsIn(world).filter(isIdle).length > 1 ? 2.5 : 0.5),
   sample: (world) => {
@@ -421,7 +421,7 @@ function longestWaitMs({ ledger }: MatchWorld): number {
   return isLooking ? LONGEST_SEARCH_WAIT_MS : LONGEST_WAIT_MS;
 }
 
-const timePasses = defineAction<MatchWorld, [number]>({
+export const timePasses = defineAction<MatchWorld, [number]>({
   name: 'timePasses',
   weight: 2.5,
   sample: (world) => {

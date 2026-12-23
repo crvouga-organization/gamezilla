@@ -10,6 +10,7 @@ export const setupOfferedWhiteMove = defineAction<
   [selectedReply?: boolean]
 >({
   name: 'setupOfferedWhiteMove',
+  pool: false,
   async act(w, selectedReply = false) {
     w.app.reset({});
     w.app.tap('e2');
@@ -25,6 +26,7 @@ export const confirmOfferedPosition = defineAction({
 });
 export const setupMatedWhiteMove = defineAction({
   name: 'setupMatedWhiteMove',
+  pool: false,
   async act(w: BoardWorld) {
     w.app.reset({ fen: MATE_IN_ONE });
     w.app.tap('g6');
@@ -43,14 +45,17 @@ export const refuseOfferedMove = defineAction({
 });
 export const supplyBlackReply = defineAction({
   name: 'supplyBlackReply',
+  pool: false,
   act: (w: BoardWorld) => pushReply(w, 'e7', 'e5'),
 });
 export const supplyUnusablePosition = defineAction({
   name: 'supplyUnusablePosition',
+  pool: false,
   act: (w: BoardWorld) => w.app.configure({ fen: 'not a chess position' }),
 });
 export const startUnusableBoard = defineAction({
   name: 'startUnusableBoard',
+  pool: false,
   act(w: BoardWorld) {
     w.app.close();
     const earlierCompletion = w.app.motion.earlierCompletion;

@@ -12,6 +12,7 @@ export { appearanceColor };
 export type FeedbackAppearance = 'usual' | 'centered' | 'gold';
 export const chooseActivityArrow = defineAction({
   name: 'chooseActivityArrow',
+  pool: false,
   act(w: BoardWorld, appearance: ArrowAppearance) {
     w.app.configure({
       arrows: [activityArrow(appearance)],
@@ -20,6 +21,7 @@ export const chooseActivityArrow = defineAction({
 });
 export const supplyFeedbackMarks = defineAction({
   name: 'supplyFeedbackMarks',
+  pool: false,
   act(w: BoardWorld, appearance: FeedbackAppearance) {
     const marks =
       appearance === 'usual'

@@ -10,6 +10,7 @@ import type { BoardWorld } from './board-world';
 
 export const prepareAnnotations = defineAction({
   name: 'prepareAnnotations',
+  pool: false,
   act(
     w: BoardWorld,
     input: {
