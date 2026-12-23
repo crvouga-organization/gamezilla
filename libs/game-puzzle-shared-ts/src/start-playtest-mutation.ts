@@ -24,7 +24,11 @@ import {
 } from './content-store';
 import type { ContentDocument, ContentDraft } from './content-types';
 import { contentId } from './content-types';
-import { attemptStartSchema, createContentAttempt } from './create-attempt';
+import {
+  attemptStartSchema,
+  createContentAttempt,
+  REUSED_ATTEMPT_IDS,
+} from './create-attempt';
 
 function isContentDocument(value: unknown): value is ContentDocument | null {
   return (
@@ -141,6 +145,7 @@ export const startPuzzlePlaytestMutation = (
     sealsAtWrite: true,
     retainRowsOnRejection: true,
     args: playtestStartArgs,
+    constraintErrors: REUSED_ATTEMPT_IDS,
     readAhead: readPlaytestAhead,
     run: (baseCtx, args) => runPlaytestStart(puzzleContents, baseCtx, args),
   });

@@ -109,9 +109,12 @@ describe('development client startup', () => {
     keepsHarnessAndLucideBarrelOffBootGraph
   );
 
-  test('uses a build-time flag for the test mutation hook', () => {
-    const hook = source('libs/app-root-shared-ts/src/test-mutations.ts');
-    expect(hook).toContain("import.meta.env.VITE_TEST_HOOKS !== '1'");
+  test.each([
+    'libs/app-root-shared-ts/src/test-mutations.ts',
+    'libs/app-root-shared-ts/src/test-local-sql.ts',
+    'libs/app-root-client-ts/src/test-device-ports.ts',
+  ])('uses a build-time flag for the test hook in %s', (path) => {
+    expect(source(path)).toContain("import.meta.env.VITE_TEST_HOOKS !== '1'");
   });
 
   test(

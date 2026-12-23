@@ -1,8 +1,6 @@
 import type { Capability, Ports, Runtime, Session } from './runtime-types';
 
-type Opener<Q extends Ports> = (
-  seed: number | bigint | string
-) => Promise<Session<Q>>;
+type Opener<Q extends Ports> = Runtime<Q>['open'];
 
 export function createRuntime<P extends Ports>(def: {
   readonly caps: ReadonlySet<Capability> | readonly Capability[];
@@ -35,8 +33,8 @@ function makeRuntime<Q extends Ports>(
     with<R extends Record<string, unknown>>(
       extra: (s: Session<Q>) => R | Promise<R>
     ): Runtime<Q & R> {
-      return makeRuntime<Q & R>(async (seed) => {
-        const session = await open(seed);
+      return makeRuntime<Q & R>(async (seed, decisions) => {
+        const session = await open(seed, decisions);
         return initializeSession(session, async () =>
           withExtraPorts(session, await extra(session))
         );

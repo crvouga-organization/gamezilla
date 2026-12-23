@@ -179,6 +179,11 @@ export function rehydrateError(serialized: SerializedError): Error {
   return error;
 }
 
+export function unwrapRpcResponse(response: RpcResponse): unknown {
+  if (response.ok) return response.result;
+  throw rehydrateError(response.error);
+}
+
 export function isLeaderLostError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   return (

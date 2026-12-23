@@ -19,6 +19,7 @@ const membershipRow = z.object({
 export const BillingSummary = z.object({
   membership: membershipRow.nullable(),
   confirmedBy: z.enum(['materialized', 'provider']),
+  trialEligible: z.boolean().optional(),
 });
 
 export type BillingSummaryValue = z.infer<typeof BillingSummary>;

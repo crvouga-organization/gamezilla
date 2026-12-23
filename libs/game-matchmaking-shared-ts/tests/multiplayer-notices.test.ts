@@ -108,3 +108,67 @@ describe('who is named and when a notice is shown', () => {
     expect(notices('white', '', '30+20')).toEqual([]);
   });
 });
+
+const TOLD_AFTER = [
+  {
+    outcome: 'draw',
+    winners: 'white,red',
+    told: [
+      'alice won against bob',
+      'bob lost against alice',
+      'carol won against bob',
+      'dave lost against alice',
+    ],
+  },
+  {
+    outcome: 'draw',
+    winners: 'black,red,blue',
+    told: [
+      'alice lost against bob',
+      'bob won against alice',
+      'carol won against alice',
+      'dave won against alice',
+    ],
+  },
+  {
+    outcome: 'blue',
+    winners: null,
+    told: [
+      'alice lost against dave',
+      'bob lost against dave',
+      'carol lost against dave',
+      'dave won against alice',
+    ],
+  },
+  {
+    outcome: 'draw',
+    winners: null,
+    told: [
+      'alice drawn against bob',
+      'bob drawn against alice',
+      'carol drawn against alice',
+      'dave drawn against alice',
+    ],
+  },
+] as const;
+
+test.each(TOLD_AFTER)(
+  'after $outcome $winners nobody is told they beat a winner or lost to somebody who lost',
+  ({ outcome, winners, told }) => {
+    const people = multiplayerNotices({
+      ...PEOPLE,
+      red_id: 'carol',
+      blue_id: 'dave',
+      outcome,
+      winners,
+      turn: '',
+      time_control: '3d',
+    });
+    expect(
+      people.map(
+        ({ userId, result, opponentId }) =>
+          `${userId} ${result} against ${opponentId}`
+      )
+    ).toEqual([...told]);
+  }
+);

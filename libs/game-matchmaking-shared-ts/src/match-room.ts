@@ -74,6 +74,7 @@ export const matchRoomGameSchema = z.object({
   stakes: z.string().nullable().optional(),
   turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
+  record_revision: z.number().int().nonnegative().optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
 export const MultiplayerGameChanged = matchRoomMessages(
@@ -309,7 +310,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     const game = command.payload.payload;
     const current = matchRoomGame(state);
     if (current !== null && isStaleUpdate(current, game))
-      return { ok: true, events: [] };
+      return { ok: true, events: [MultiplayerGameChanged(current)] };
     const published = current === null ? game : keepRoomFacts(current, game);
     return { ok: true, events: [MultiplayerGameChanged(published)] };
   },

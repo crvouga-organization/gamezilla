@@ -164,7 +164,7 @@ export class MultiplayerGameRepository {
           continue;
         if (row.outcome === 'ongoing' && !computerPlays(row, ownerId))
           fact.unfinished += 1;
-        if (['white', 'black', 'draw'].includes(row.outcome))
+        if (!['ongoing', 'aborted'].includes(row.outcome))
           fact.colourBalance += pairColourBalance(row, ownerId);
       }
     }
@@ -216,6 +216,7 @@ export class MultiplayerGameRepository {
     nowMs: number,
     write: {
       readonly server: boolean;
+      readonly decidedInRoom?: boolean;
       readonly turnTime?: string | undefined;
       readonly publish?: {
         readonly createId: () => string;
@@ -227,16 +228,14 @@ export class MultiplayerGameRepository {
     const { server, publish } = write;
     const ended = endsGame(before, after);
     const decided = { ...after, stakes: before.stakes ?? null };
+    const stopped =
+      ended && write.decidedInRoom !== true
+        ? stopMultiplayerClock(before, decided, nowMs)
+        : decided;
     const game =
       server && ended
-        ? await rateFinishedGame(
-            this.tx,
-            stopMultiplayerClock(before, decided, nowMs),
-            nowMs
-          )
-        : ended
-          ? stopMultiplayerClock(before, decided, nowMs)
-          : decided;
+        ? await rateFinishedGame(this.tx, stopped, nowMs)
+        : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
     const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
     if (!server) {

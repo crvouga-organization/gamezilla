@@ -27,10 +27,17 @@ function line(content: number, box: number) {
 test('a status line whose words need more lines than its clamp is marked tight', () => {
   const long = line(55, 44);
   const short = line(36, 44);
+  let removals = 0;
+  const origRemove = short.removeAttribute.bind(short);
+  short.removeAttribute = (name: string) => {
+    if (name === 'data-tight') removals += 1;
+    origRemove(name);
+  };
   markTight(long);
   markTight(short);
   expect(long.hasAttribute('data-tight')).toBe(true);
   expect(short.hasAttribute('data-tight')).toBe(false);
+  expect(removals).toBe(0);
 });
 
 test('the short phone band sets a tight line smaller on a third line instead of cutting its end', () => {

@@ -14,9 +14,11 @@ function notImplemented(method: string): () => Promise<never> {
 }
 
 export function webViewStub(parts: Partial<WebViewMethods> = {}): BunWebView {
+  const click = parts.click ?? notImplemented('click');
   return {
     navigate: parts.navigate ?? notImplemented('navigate'),
-    click: parts.click ?? notImplemented('click'),
+    click: (target: string | number, detail?: unknown) =>
+      click(target, typeof detail === 'number' ? detail : undefined),
     press: parts.press ?? notImplemented('press'),
     evaluate: parts.evaluate ?? notImplemented('evaluate'),
     screenshot: parts.screenshot ?? notImplemented('screenshot'),

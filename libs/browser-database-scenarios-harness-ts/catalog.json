@@ -1,0 +1,545 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "browser-database/leader-election": {
+      "title": "The local database of a browser whose tabs elect a leader",
+      "domain": "persistence",
+      "system": "browser-database",
+      "sources": [
+        "pkgs/sql-client-sqlite-web-client-ts",
+        "pkgs/sql-client-sqlite-web-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The real scripts of the page, the shared worker and the SQLite worker, with the real SQLite and its file layer, each in a scope of its own. Only the browser is simulated: threads, ports, channels, locks and private files.",
+      "networks": [],
+      "actions": [
+        "breakOff",
+        "clearLocalData",
+        "closeTab",
+        "databaseWorkerFailsToLoad",
+        "databaseWorkerIsBusy",
+        "endBrowser",
+        "fileIsDamaged",
+        "freezeTab",
+        "giveUp",
+        "goToSignIn",
+        "handlesLinger",
+        "hideTab",
+        "killTab",
+        "leaveTab",
+        "look",
+        "openTab",
+        "pageIsBusy",
+        "readThenSave",
+        "reloadTab",
+        "resetDatabase",
+        "returnToTab",
+        "save",
+        "saveTogether",
+        "saveUrgently",
+        "storageHasRoom",
+        "storageIsEvicted",
+        "storageIsFull"
+      ],
+      "faults": [
+        "databaseWorkerFailsToLoad",
+        "databaseWorkerIsBusy",
+        "endBrowser",
+        "fileIsDamaged",
+        "freezeTab",
+        "handlesLinger",
+        "killTab",
+        "pageIsBusy",
+        "storageIsEvicted",
+        "storageIsFull"
+      ],
+      "invariants": [
+        "browser-database.a-left-page-lets-go",
+        "browser-database.a-look-shows-what-was-saved",
+        "browser-database.a-readable-file-is-never-erased",
+        "browser-database.a-reset-leaves-nothing",
+        "browser-database.a-tab-keeps-its-order",
+        "browser-database.a-transaction-is-whole-or-absent",
+        "browser-database.every-request-is-answered",
+        "browser-database.every-tab-shows-the-same",
+        "browser-database.every-tab-works-again",
+        "browser-database.nobody-slips-into-a-transaction",
+        "browser-database.nobody-tries-without-a-pause",
+        "browser-database.nothing-stays-behind",
+        "browser-database.one-worker-has-the-file-open",
+        "browser-database.own-changes-are-not-announced",
+        "browser-database.saved-work-stays",
+        "browser-database.the-code-keeps-its-own-rules",
+        "browser-database.undone-work-leaves-nothing",
+        "browser-database.work-happens-once"
+      ]
+    },
+    "browser-database/shared-worker": {
+      "title": "The local database of a browser whose tabs meet in a shared worker",
+      "domain": "persistence",
+      "system": "browser-database",
+      "sources": [
+        "pkgs/sql-client-sqlite-web-client-ts",
+        "pkgs/sql-client-sqlite-web-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The real scripts of the page, the shared worker and the SQLite worker, with the real SQLite and its file layer, each in a scope of its own. Only the browser is simulated: threads, ports, channels, locks and private files.",
+      "networks": [],
+      "actions": [
+        "breakOff",
+        "clearLocalData",
+        "closeTab",
+        "databaseWorkerFailsToLoad",
+        "databaseWorkerIsBusy",
+        "endBrowser",
+        "fileIsDamaged",
+        "freezeTab",
+        "giveUp",
+        "goToSignIn",
+        "handlesLinger",
+        "hideTab",
+        "killTab",
+        "leaveTab",
+        "look",
+        "openTab",
+        "pageIsBusy",
+        "readThenSave",
+        "reloadTab",
+        "resetDatabase",
+        "returnToTab",
+        "save",
+        "saveTogether",
+        "saveUrgently",
+        "sharedWorkerEnds",
+        "sharedWorkerFailsToLoad",
+        "sharedWorkerIsBusy",
+        "storageHasRoom",
+        "storageIsEvicted",
+        "storageIsFull"
+      ],
+      "faults": [
+        "databaseWorkerFailsToLoad",
+        "databaseWorkerIsBusy",
+        "endBrowser",
+        "fileIsDamaged",
+        "freezeTab",
+        "handlesLinger",
+        "killTab",
+        "pageIsBusy",
+        "sharedWorkerEnds",
+        "sharedWorkerFailsToLoad",
+        "sharedWorkerIsBusy",
+        "storageIsEvicted",
+        "storageIsFull"
+      ],
+      "invariants": [
+        "browser-database.a-left-page-lets-go",
+        "browser-database.a-look-shows-what-was-saved",
+        "browser-database.a-readable-file-is-never-erased",
+        "browser-database.a-reset-leaves-nothing",
+        "browser-database.a-tab-keeps-its-order",
+        "browser-database.a-transaction-is-whole-or-absent",
+        "browser-database.every-request-is-answered",
+        "browser-database.every-tab-shows-the-same",
+        "browser-database.every-tab-works-again",
+        "browser-database.nobody-slips-into-a-transaction",
+        "browser-database.nobody-tries-without-a-pause",
+        "browser-database.nothing-stays-behind",
+        "browser-database.one-worker-has-the-file-open",
+        "browser-database.own-changes-are-not-announced",
+        "browser-database.saved-work-stays",
+        "browser-database.the-code-keeps-its-own-rules",
+        "browser-database.undone-work-leaves-nothing",
+        "browser-database.work-happens-once"
+      ]
+    }
+  },
+  "invariants": {
+    "browser-database.a-left-page-lets-go": {
+      "contract": "A page that was left, or was told that it will be frozen, has no worker that still has the database open. The browser may keep such a page as it is for a long time.",
+      "domain": "persistence",
+      "guarantee": "resource",
+      "scope": "every page that waits in the history or in the background",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the page whose worker still has the file",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/shared-worker-transport.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.a-look-shows-what-was-saved": {
+      "contract": "A read shows all work, of every tab, that was reported as saved before the read was asked for.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every read",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the work that the read does not show",
+      "basis": "specs/synthetic-population/synthetic-user-continuity.feature",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.a-readable-file-is-never-erased": {
+      "contract": "What the database file holds stays in it until somebody asks for a reset, or the file is damaged or removed.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every row in the file, between two moments",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the number of rows that are gone",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/full-store-keeps-unsent-work.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.a-reset-leaves-nothing": {
+      "contract": "After a reset, or after the storage was cleared, nothing that was saved before comes back.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "all work before the reset, in the file and in every read",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the work that came back",
+      "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/owner-handlers.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.a-tab-keeps-its-order": {
+      "contract": "What one tab saves takes effect in the order it asked for. Only what a person does may overtake transactions of the background.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every two pieces of saved work of one page",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two pieces of work",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/write-ahead-of-queued-reads.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.a-transaction-is-whole-or-absent": {
+      "contract": "All parts of a transaction are in the file, or none, and nobody ever reads a half.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every transaction, in the file and in every read",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the transaction and how many parts it has",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/pipelined-transaction.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.every-request-is-answered": {
+      "contract": "Once the troubles are over every request of an open page succeeds or fails within two minutes, and ten seconds more for every transaction that its tab gave up on.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every request of an open page",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the requests that still wait",
+      "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/rpc.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.every-tab-shows-the-same": {
+      "contract": "A page that reads again after its own work and after every announcement shows what the file has.",
+      "domain": "persistence",
+      "guarantee": "eventual",
+      "scope": "every open tab",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the page, what it shows and what the file has",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/external-change-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.every-tab-works-again": {
+      "contract": "Once the troubles are over every open tab, and a new one, can save and read without a reload.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "every open tab and a new one",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the pages that cannot save",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/connect-handshake-retry.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.nobody-slips-into-a-transaction": {
+      "contract": "Between the first read of a transaction and its end nobody else writes.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every transaction in the file",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the transaction and what came between",
+      "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/worker-transaction-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.nobody-tries-without-a-pause": {
+      "contract": "However long the database cannot be opened, the open pages together start at most forty workers within one second.",
+      "domain": "persistence",
+      "guarantee": "resource",
+      "scope": "all workers of the browser",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "that more workers were started",
+      "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/open-retry.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.nothing-stays-behind": {
+      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.",
+      "domain": "persistence",
+      "guarantee": "resource",
+      "scope": "every page that let go",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "what is left and whose it is",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/opfs-close.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    },
+    "browser-database.one-worker-has-the-file-open": {
+      "contract": "At most one worker of the whole browser has the database file open.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the database file",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the number of workers",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/opfs-close.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.own-changes-are-not-announced": {
+      "contract": "A page hears only of changes that others made. What it did itself is not announced to it.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every announcement that names who made the change",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "how many changes the page heard of and how many there were",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/external-change-isolation.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.saved-work-stays": {
+      "contract": "Work that was reported as saved is in the file, whatever happens to tabs, workers and the browser afterwards.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every piece of work since the last loss",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the work that is missing",
+      "basis": "specs/spaces/space-needs-connection.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.the-code-keeps-its-own-rules": {
+      "contract": "No assertion of the client, the broker or the workers fails, whatever happens around them.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every page and worker",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the assertion",
+      "basis": "AGENTS.md",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.undone-work-leaves-nothing": {
+      "contract": "A transaction that was given up, or in which one statement failed, leaves nothing behind.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every transaction that never succeeded",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the transaction and its rows",
+      "basis": "pkgs/sql-client-sqlite-web-client-ts/tests/pipelined-transaction.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "browser-database.work-happens-once": {
+      "contract": "Work that was asked for once takes effect at most once, also when its answer was lost.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every piece of work, in the file and in every read",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the work that is there twice",
+      "basis": "pkgs/sql-client-sqlite-web-shared-ts/tests/broker-repeated-request-id.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "provisional"
+    }
+  },
+  "faults": [
+    {
+      "action": "databaseWorkerFailsToLoad",
+      "fault": "failed-request",
+      "boundary": "script of the SQLite worker",
+      "level": "harsh",
+      "contract": "A script can fail to load without a network or during a release. The page gets an error event."
+    },
+    {
+      "action": "databaseWorkerIsBusy",
+      "fault": "latency",
+      "boundary": "SQLite worker",
+      "level": "ordinary",
+      "contract": "Reading and writing files blocks the worker for as long as the disk needs. Requests wait in their order."
+    },
+    {
+      "action": "endBrowser",
+      "fault": "process-restart",
+      "boundary": "the browser",
+      "level": "ordinary",
+      "contract": "A browser can crash or be ended by the system. Everything that runs ends at once, and what was written to its storage stays."
+    },
+    {
+      "action": "fileIsDamaged",
+      "fault": "persistence-failure",
+      "boundary": "database file",
+      "level": "extreme",
+      "contract": "A failing disk or a power loss can leave a file with a header that SQLite cannot read."
+    },
+    {
+      "action": "freezeTab",
+      "fault": "lifecycle-race",
+      "boundary": "a browser tab in the background",
+      "level": "ordinary",
+      "contract": "A tab in the background can stop running with everything it holds. Chrome tells the page first, Safari does not. Messages and timers wait until the person returns."
+    },
+    {
+      "action": "handlesLinger",
+      "fault": "delayed-acknowledgement",
+      "boundary": "file handles of a worker that ended",
+      "level": "ordinary",
+      "contract": "The browser releases the file handles of an ended worker some time after it ended. Until then nobody else can open the files."
+    },
+    {
+      "action": "killTab",
+      "fault": "process-restart",
+      "boundary": "a browser tab",
+      "level": "ordinary",
+      "contract": "A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive."
+    },
+    {
+      "action": "pageIsBusy",
+      "fault": "latency",
+      "boundary": "main thread of a page",
+      "level": "ordinary",
+      "contract": "Long work on the main thread holds back every message and timer of that page. They run afterwards in their order."
+    },
+    {
+      "action": "sharedWorkerEnds",
+      "fault": "process-restart",
+      "boundary": "shared worker",
+      "level": "extreme",
+      "contract": "A shared worker ends with the process that hosts it, while pages in other processes stay (HTML Standard, workers and page lifecycle)."
+    },
+    {
+      "action": "sharedWorkerFailsToLoad",
+      "fault": "failed-request",
+      "boundary": "script of the shared worker",
+      "level": "harsh",
+      "contract": "A script can fail to load without a network or during a release. The page gets an error event."
+    },
+    {
+      "action": "sharedWorkerIsBusy",
+      "fault": "latency",
+      "boundary": "shared worker",
+      "level": "harsh",
+      "contract": "A browser runs a shared worker with low priority or suspends it. Messages to it wait in their order."
+    },
+    {
+      "action": "storageIsEvicted",
+      "fault": "memory-loss",
+      "boundary": "private files of the site",
+      "level": "extreme",
+      "contract": "Without a promise to keep it, a browser may remove the storage of a site that is not open. It removes all of it or nothing."
+    },
+    {
+      "action": "storageIsFull",
+      "fault": "resource-exhaustion",
+      "boundary": "private files of the site",
+      "level": "harsh",
+      "contract": "A site has a limited amount of storage. A write above it is refused, and everything written before stays."
+    }
+  ],
+  "regressions": {
+    "closing-met-a-waiting-transaction": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.the-code-keeps-its-own-rules",
+      "replays": "d85c7639faf73ebb",
+      "minimumSteps": 4
+    },
+    "leader-ignored-requests-while-opening": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "f4d59f4a8dc01781",
+      "minimumSteps": 3
+    },
+    "no-tab-heard-of-changes": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-tab-shows-the-same",
+      "replays": "6a407e0086a2ca81",
+      "minimumSteps": 1
+    },
+    "reset-while-opening-blocked-everything": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "3f7cd5838ae13a3e",
+      "minimumSteps": 1
+    },
+    "second-connect-left-a-timer": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.nothing-stays-behind",
+      "replays": "e80b7fe6b684fb40",
+      "minimumSteps": 5
+    },
+    "second-tab-was-ignored": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-tab-works-again",
+      "replays": "88e9f40e5c68306b",
+      "minimumSteps": 0
+    },
+    "slow-disk-repeated-a-save": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.work-happens-once",
+      "replays": "d9d76d222bdabd66",
+      "minimumSteps": 9
+    },
+    "takeover-reversed-two-saves": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "124bdea72cf9f34c",
+      "minimumSteps": 4
+    },
+    "two-tabs-hidden-together-blocked-the-database": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-tab-works-again",
+      "replays": "46cad3cf192db971",
+      "minimumSteps": 4
+    },
+    "two-transactions-had-the-same-number": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.a-transaction-is-whole-or-absent",
+      "replays": "b0f5c45037fa5c45",
+      "minimumSteps": 6
+    }
+  }
+}

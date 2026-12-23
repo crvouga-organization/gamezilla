@@ -13,6 +13,15 @@ const outcome = fc.constantFrom<MultiplayerOutcome>(
   'aborted',
   ...SIDES
 );
+const SHARED: readonly [
+  string,
+  Record<(typeof SIDES)[number], 'won' | 'lost'>,
+][] = [
+  ['white,red', { white: 'won', black: 'lost', red: 'won', blue: 'lost' }],
+  ['black,blue', { white: 'lost', black: 'won', red: 'lost', blue: 'won' }],
+  ['white,black,red', { white: 'won', black: 'won', red: 'won', blue: 'lost' }],
+  ['black,red,blue', { white: 'lost', black: 'won', red: 'won', blue: 'won' }],
+];
 
 describe('the match verdict', () => {
   test('a watcher and a game without a result are never told they won or lost', () => {
@@ -56,6 +65,13 @@ describe('the match verdict', () => {
       'observed'
     );
   });
+});
+
+test.each(SHARED)('%s was won by exactly the sides it names', (ended, told) => {
+  for (const side of SIDES)
+    expect(matchVerdict({ outcome: 'draw', winners: ended }, side)).toBe(
+      told[side]
+    );
 });
 
 describe('a time control in plain words', () => {

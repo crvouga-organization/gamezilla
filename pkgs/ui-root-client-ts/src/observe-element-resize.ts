@@ -236,6 +236,7 @@ export function settleBeforePaint(
 
 type Fitting = {
   readonly readers: Set<FitReader>;
+  readonly deferred: Set<FitReader>;
   readonly mutations: Set<Pick<MutationObserver, 'takeRecords'>>;
   readonly pauses: Set<(results: FitResults) => void>;
   frame: number | null;
@@ -256,6 +257,7 @@ const CHANGES: MutationObserverInit = {
 function fittingFor(view: FrameScheduler): Fitting {
   const current = fitting.get(view) ?? {
     readers: new Set(),
+    deferred: new Set(),
     mutations: new Set(),
     pauses: new Set(),
     frame: null,
@@ -265,12 +267,24 @@ function fittingFor(view: FrameScheduler): Fitting {
   return current;
 }
 
+function orderedReaders(shared: Fitting): ReadonlySet<FitReader> {
+  if (shared.deferred.size === 0) return shared.readers;
+  const ordered = new Set<FitReader>();
+  for (const read of shared.readers) {
+    if (!shared.deferred.has(read)) ordered.add(read);
+  }
+  for (const read of shared.readers) {
+    if (shared.deferred.has(read)) ordered.add(read);
+  }
+  return ordered;
+}
+
 function drainMutationObservers(shared: Fitting): void {
   for (const observer of shared.mutations) observer.takeRecords();
 }
 
 function settleFitting(shared: Fitting): FitResults {
-  const results = settle(shared.readers);
+  const results = settle(orderedReaders(shared));
   shared.last = results;
   drainMutationObservers(shared);
   return results;
@@ -291,9 +305,10 @@ function needsUndefinedRetry(
 }
 
 function settleOncePerFrame(shared: Fitting): FitResults {
-  const first = readAll(shared.readers);
+  const readers = orderedReaders(shared);
+  const first = readAll(readers);
   const results = needsUndefinedRetry(first, shared.last)
-    ? settle(shared.readers, first)
+    ? settle(readers, first)
     : first;
   shared.last = results;
   drainMutationObservers(shared);
@@ -302,7 +317,10 @@ function settleOncePerFrame(shared: Fitting): FitResults {
 
 function settleOnceInTurn(shared: Fitting): FitResults {
   if (shared.turn !== undefined) return shared.turn;
-  const results = settleFitting(shared);
+  const results =
+    shared.last === undefined
+      ? settleFitting(shared)
+      : settleOncePerFrame(shared);
   shared.turn = results;
   queueMicrotask(() => {
     if (shared.turn === results) shared.turn = undefined;
@@ -341,6 +359,7 @@ function leaveFitting(
   read: FitReader
 ): void {
   current.readers.delete(read);
+  current.deferred.delete(read);
   current.last?.delete(read);
   if (current.readers.size > 0 || current.frame === null) return;
   view.cancelAnimationFrame(current.frame);
@@ -368,12 +387,25 @@ function isVisuallyHiddenMutation(
   );
 }
 
+const NON_LAYOUT_ATTRIBUTES = new Set([
+  'data-tight',
+  'tabindex',
+  'aria-live',
+  'aria-atomic',
+  'aria-label',
+  'aria-describedby',
+  'aria-pressed',
+]);
+
 function recordAffectsLayout(record: MutationRecord): boolean {
-  if (
-    record.type === 'attributes' &&
-    record.attributeName === 'data-board-fits'
-  )
-    return true;
+  if (record.type === 'attributes') {
+    if (record.attributeName === 'data-board-fits') return true;
+    if (
+      record.attributeName !== null &&
+      NON_LAYOUT_ATTRIBUTES.has(record.attributeName)
+    )
+      return false;
+  }
   const el =
     record.target instanceof Element
       ? record.target
@@ -457,13 +489,17 @@ function createPausedResizeObserver(
 export function createFitObserver(
   view: FrameScheduler,
   read: FitReader,
-  options?: { readonly mutationsFilter?: (record: MutationRecord) => boolean }
+  options?: {
+    readonly mutationsFilter?: (record: MutationRecord) => boolean;
+    readonly after?: boolean;
+  }
 ): FitObserver | undefined {
   if (typeof ResizeObserver === 'undefined') return undefined;
   const targets = new Set<Element>();
   const watchedMutations = new Set<Element>();
   const shared = fittingFor(view);
   shared.readers.add(read);
+  if (options?.after === true) shared.deferred.add(read);
   const resized = createPausedResizeObserver(view, shared, read, targets);
   shared.pauses.add(resized.syncAfterPaint);
   const changes = watchChanges(view, shared, options?.mutationsFilter);

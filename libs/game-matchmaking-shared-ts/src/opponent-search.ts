@@ -87,7 +87,7 @@ async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
   const updatedGames =
-    await ctx.tx.query(sql<MultiplayerGame>`UPDATE chess_multiplayer_games SET rematch_offer_by = ${''}, rematch_votes = ${null}, updated_at = ${iso}
+    await ctx.tx.query(sql<MultiplayerGame>`UPDATE chess_multiplayer_games SET rematch_offer_by = ${''}, rematch_votes = ${null}, revision = revision + 1, updated_at = ${iso}
     WHERE id IN (SELECT game_id FROM chess_multiplayer_players WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL)
       AND (rematch_offer_by <> ${''} OR rematch_votes IS NOT NULL) AND deleted_at IS NULL
     RETURNING *`);

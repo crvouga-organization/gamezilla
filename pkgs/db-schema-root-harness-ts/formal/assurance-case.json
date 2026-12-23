@@ -390,9 +390,31 @@
           "file": "pkgs/db-schema-postgres-server-ts/tests/concurrent-reconcile.contract.test.ts",
           "name": "an older build racing a newer one never undoes or blocks it",
           "classification": "empirical"
+        },
+        {
+          "kind": "runtime",
+          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "symbol": "isAbandonedPostgresIndex",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "name": "a working index that the other run has built is kept, even if this run dies",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "name": "an index that the other run is still building is waited for, not dropped",
+          "classification": "empirical"
         }
       ],
       "limitations": [
+        "Postgres index builds run outside the advisory lock, so an index plan can be outdated when it runs. Right before each drop the driver checks that the index is still broken and that nobody is building it, and it reads the indexes again before it reports success. One round trip remains between that check and the drop: an index that another reconciler, of any version, rebuilds in exactly that time is dropped. The run that dropped it builds it again or fails; if that run dies first, the index is missing until the next reconcile.",
+        "The in-repo PostgreSQL emulator (A-PG-EMULATOR) never shows an index while it is being built, so the check for a running build is tested against a fake catalog only.",
         "Real-connection contention is exercised against the in-repo PostgreSQL wire server (A-PG-EMULATOR), which interleaves sessions for real: with the advisory lock removed the same race fails with duplicate-column errors; contention on a production PostgreSQL server is not tested here."
       ]
     },
@@ -450,6 +472,26 @@
           "file": "pkgs/db-schema-root-shared-ts/src/plan-server.ts",
           "symbol": "executing it would not reach the declared schema",
           "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "pkgs/db-schema-postgres-shared-ts/src/driver.ts",
+          "symbol": "declared indexes are still missing or broken",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "name": "a broken index that the other run left is rebuilt, not taken for the declared one",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "pkgs/db-schema-postgres-shared-ts/tests/index-races.test.ts",
+          "name": "a run whose index never works stops after three rounds and names it",
+          "classification": "empirical"
         },
         {
           "kind": "test",
@@ -715,7 +757,8 @@
         }
       ],
       "limitations": [
-        "The emitters that turn a closed operation into SQL text are part of the trusted computing base."
+        "The emitters that turn a closed operation into SQL text are part of the trusted computing base.",
+        "The proof is about a plan and the catalog it was made from. An index that becomes valid in the one round trip between the driver's check and the drop can still be dropped (see CONCURRENCY)."
       ]
     },
     {

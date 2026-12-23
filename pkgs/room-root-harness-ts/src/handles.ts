@@ -34,6 +34,7 @@ export type RoomHarnessNode = {
   readonly disconnect: () => Promise<void>;
   readonly reconnect: () => Promise<void>;
   readonly takeOver: () => Promise<void>;
+  readonly closeFromServer: () => void;
   readonly crash: () => Promise<void>;
   readonly restart: (opts?: {
     readonly wipeStorage?: boolean;

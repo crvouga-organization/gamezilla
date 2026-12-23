@@ -32,7 +32,8 @@ import { waitUntil } from '@pkgs/ui-testing-root-shared-ts/wait';
 import { pressBrowserKey } from './browser-key';
 import type { BunWebviewHost } from './bun-webview-host';
 import { embedInScript } from './embed-in-script';
-import { nativeClick } from './native-click';
+import type { PressTarget } from './native-click';
+import { nativeClick, sendNativeClick } from './native-click';
 import { diagnosePress } from './press-diagnosis';
 import { pressableTargetScript } from './pressable-target';
 import { firstVisibleExpr, visibilityScript } from './visibility-script';
@@ -115,6 +116,12 @@ function selectorLiteral(path: readonly string[]): string {
   return embedInScript(cssPath(path));
 }
 
+function pressTarget(selector: string, options?: UiWaitOptions): PressTarget {
+  return options?.timeoutMs === undefined
+    ? selector
+    : { selector, timeoutMs: options.timeoutMs };
+}
+
 export function createPressIdSequence(): () => number {
   let last = 0;
   return () => {
@@ -154,7 +161,12 @@ export class BunWebviewDriverNode implements DriverNode {
     );
     if (typeof target === 'string') {
       try {
-        await nativeClick(view, target, 'primary', 'click');
+        await nativeClick(
+          view,
+          pressTarget(target, options),
+          'primary',
+          'click'
+        );
       } catch (error) {
         throw new UiTestError(
           `${String(error)}; ${await diagnosePress(view, target, this.host.timers, pressId)}`,
@@ -165,7 +177,7 @@ export class BunWebviewDriverNode implements DriverNode {
     }
     const selector = cssPath(this.path);
     try {
-      await view.click(selector);
+      await sendNativeClick(view, pressTarget(selector, options));
     } catch (error) {
       throw new UiTestError(
         `${String(error)}; ${await diagnosePress(view, selector, this.host.timers)}`,

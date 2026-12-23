@@ -16,6 +16,10 @@ test('multiplayer clock and rating properties kill every scripted mutation', () 
       'rate-first-opponent-only',
       'count-opponents-as-games',
       'freeze-volatility',
+      'record-shared-victory-as-draw',
+      'read-only-first-winner',
+      'rate-winners-as-beating-each-other',
+      'credit-only-sole-winner',
     ])
   );
 }, 30_000);

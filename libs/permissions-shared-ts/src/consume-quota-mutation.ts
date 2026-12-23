@@ -31,6 +31,15 @@ export const consumeQuotaArgs = z.object({
 
 export type ConsumeQuotaArgs = z.output<typeof consumeQuotaArgs>;
 
+const REUSED_KEY = {
+  code: 'idempotency_conflict',
+  message: 'Quota key does not match an active charge.',
+} as const;
+
+export const REUSED_CHARGE_IDS = {
+  permissions_quota_ledger_pkey: REUSED_KEY,
+} as const;
+
 type KeyRow = {
   readonly quota: string;
   readonly amount: number;
@@ -117,10 +126,7 @@ function checkKeyRows(
     prior.quota !== args.quota ||
     prior.amount !== args.amount
   ) {
-    throw new MutationError(
-      'idempotency_conflict',
-      'Quota key does not match an active charge.'
-    );
+    throw new MutationError(REUSED_KEY.code, REUSED_KEY.message);
   }
   return true;
 }
@@ -173,10 +179,7 @@ export async function prepareConsume(
   const recorded = readRecordedCharge(tx, ownerId, args.idempotencyKey);
   if (recorded !== undefined) {
     if (recorded.quota !== args.quota || recorded.amount !== args.amount) {
-      throw new MutationError(
-        'idempotency_conflict',
-        'Quota key does not match an active charge.'
-      );
+      throw new MutationError(REUSED_KEY.code, REUSED_KEY.message);
     }
     return null;
   }
@@ -253,6 +256,7 @@ export const consumeQuotaMutation = defineMutation({
   name: 'consumeQuota',
   sealsAtWrite: true,
   args: consumeQuotaArgs,
+  constraintErrors: REUSED_CHARGE_IDS,
   readAhead: readConsumeQuotaAhead,
   async run({ tx, env }, args) {
     const nowMs = (env.serverNow ?? env.now)().getTime();

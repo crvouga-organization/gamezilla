@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "second-connect-left-a-timer",
+  "summary": "Two calls that connected at the same time each started a timer, and one of them was never stopped.",
+  "invariant": "browser-database.nothing-stays-behind",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "22aa5f21ad0ec9fb",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 728582907,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [26]
+        },
+        {
+          "action": "pageIsBusy",
+          "args": [0, 2]
+        },
+        {
+          "action": "clearLocalData",
+          "args": [0, 2]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 0]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            0,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

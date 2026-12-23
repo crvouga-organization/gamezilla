@@ -107,10 +107,14 @@ export const searchProfiles = defineQuery({
         p.id, p.created_at, p.username, p.avatar_config,
         p.username_changed_at, p.username_norm, p.account_kind, p.deleted_at
       FROM profile AS p
-      LEFT JOIN friends_blocks AS block
-        ON block.blocker_id = p.id
-          AND block.blocked_id = ${viewerId}
-          AND block.deleted_at IS NULL
+      LEFT JOIN friends_blocks AS their_block
+        ON their_block.blocker_id = p.id
+          AND their_block.blocked_id = ${viewerId}
+          AND their_block.deleted_at IS NULL
+      LEFT JOIN friends_blocks AS my_block
+        ON my_block.blocker_id = ${viewerId}
+          AND my_block.blocked_id = p.id
+          AND my_block.deleted_at IS NULL
       LEFT JOIN profile_privacy_settings AS ps
         ON ps.owner_id = p.id
           AND ps.deleted_at IS NULL
@@ -126,7 +130,10 @@ export const searchProfiles = defineQuery({
         AND p.username_norm <> ''
         AND ${rangePredicate}
         AND p.username_norm LIKE ${likeQuery} ESCAPE '!'
-        AND block.id IS NULL
+        AND CASE
+          WHEN my_block.id IS NOT NULL THEN TRUE
+          ELSE their_block.id IS NULL
+        END = TRUE
         AND CASE
           WHEN COALESCE(ff_low.id, ff_high.id) IS NOT NULL THEN TRUE
           ELSE COALESCE(ps.discoverable_in_search, TRUE)

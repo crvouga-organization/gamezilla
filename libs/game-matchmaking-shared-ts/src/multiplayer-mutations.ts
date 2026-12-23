@@ -1,8 +1,10 @@
 import { abortMultiplayerMutation } from './abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from './choose-multiplayer-setup-mutation';
 import { dismissMultiplayerResultNoticeMutation } from './dismiss-result-notice-mutation';
-import { findNewOpponentMutation } from './find-new-opponent-mutation';
-import { findOpponentMutation } from './find-opponent-mutation';
+import {
+  findNewOpponentMutation,
+  findOpponentMutation,
+} from './find-opponent-mutation';
 import {
   claimWinMutation,
   takeSeatBackMutation,

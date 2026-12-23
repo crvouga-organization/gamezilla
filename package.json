@@ -48,6 +48,8 @@
     "dev:client": "SECRETS_ENV=dev bun run own -- bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @apps/product-client-ts#dev --",
     "dev:harness": "bun run own -- turbo run @apps/harness-ts#dev --",
     "experience:coverage": "turbo run @pkgs/ui-quality-harness-ts#experience:coverage --ui=stream --log-prefix=none --",
+    "exploratory": "bun run --silent libs/exploratory-operations-harness-ts/scripts/exploratory.ts",
+    "on-stack": "bun run --silent libs/secrets-server-ts/scripts/secrets-run.ts --fixture --isolated -- bun run --silent --cwd apps/product-ts scripts/run-on-stack.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -88,6 +90,8 @@
     "prod:sql": "turbo run //#task:prod:sql --ui=stream --",
     "proof": "turbo run //#task:proof --",
     "puzzles:seed-packs": "bun run libs/secrets-server-ts/scripts/secrets-run.ts -- turbo run @libs/runtime-server-ts#migrate:packs --only --",
+    "regression": "bun run --silent libs/regression-corpus-harness-ts/scripts/regression.ts",
+    "scenario": "bun run --silent libs/scenario-player-harness-ts/scripts/scenario.ts",
     "sounds:check": "turbo run //#task:sounds:check --",
     "sounds:generate": "turbo run //#task:sounds:generate",
     "sounds:plan": "turbo run //#task:sounds:plan --",
@@ -339,6 +343,7 @@
     "@huggingface/jinja": "^0.5.11"
   },
   "patchedDependencies": {
+    "emulates@1.4.2": "patches/emulates@1.4.2.patch",
     "storybook@10.6.5": "patches/storybook@10.6.5.patch",
     "vitefu@1.1.3": "patches/vitefu@1.1.3.patch"
   },

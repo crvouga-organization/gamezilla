@@ -5,6 +5,7 @@ import { ModerationProvider } from '@libs/moderation-client-ts/moderation-contex
 import { shippedModerationRules } from '@libs/moderation-shared-ts/moderation-rules';
 import { InboxChoiceRefused } from '@libs/notifications-client-ts/inbox-choice-failure';
 import type { Notification } from '@libs/notifications-shared-ts/notification';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -194,9 +195,11 @@ test('a request from a deleted account says so and offers no answer that cannot 
     throw new InboxChoiceRefused('account_deleted', 'raw');
   });
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
-  await screen.findByText(
+  const told = await screen.findByTestId(Handles.friendRequestRefusal);
+  expect(told).toHaveTextContent(
     'This request is no longer available because the account was deleted.'
   );
+  expect(screen.getByRole('dialog').contains(told)).toBe(true);
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Accept' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();

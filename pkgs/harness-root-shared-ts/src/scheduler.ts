@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { VirtualClock } from './clock';
+import type { Decisions } from './decisions';
 import type { DrainContext } from './scheduler-core';
 import {
   pushTask,
@@ -14,7 +15,12 @@ import type { TraceRecorder } from './trace';
 
 export type Scheduler = {
   readonly clock: VirtualClock;
-  readonly scheduleAt: (at: number, run: TaskBody, label?: string) => void;
+  readonly scheduleAt: (
+    at: number,
+    run: TaskBody,
+    label?: string,
+    scope?: string
+  ) => void;
   readonly scheduleAfter: (ms: number, run: TaskBody, label?: string) => void;
   readonly pendingTaskCount: () => number;
   readonly nextDueAt: () => number | null;
@@ -35,6 +41,7 @@ export type Scheduler = {
 export type SchedulerOptions = {
   readonly trace?: TraceRecorder;
   readonly choiceRng?: SeededRng;
+  readonly decisions?: Decisions;
 };
 
 function createDrainGate(): <T>(fn: () => Promise<T>) => Promise<T> {
@@ -50,35 +57,53 @@ function createDrainGate(): <T>(fn: () => Promise<T>) => Promise<T> {
   };
 }
 
+function drainContexts(
+  clock: VirtualClock,
+  heap: Task[],
+  opts: SchedulerOptions
+): {
+  readonly open: () => DrainContext;
+  readonly stats: DrainContext['stats'];
+} {
+  const inFlight: DrainContext['inFlight'] = [];
+  const stats: DrainContext['stats'] = { starvedAdvances: 0 };
+  const { choiceRng, decisions, trace } = opts;
+  return {
+    stats,
+    open: () => ({
+      heap,
+      clock,
+      inFlight,
+      budget: { steps: 0 },
+      stats,
+      ...(choiceRng !== undefined ? { choiceRng } : {}),
+      ...(decisions !== undefined ? { decisions } : {}),
+      ...(trace !== undefined ? { trace } : {}),
+    }),
+  };
+}
+
 export function createScheduler(
   clock: VirtualClock,
-  opts?: SchedulerOptions
+  opts: SchedulerOptions = {}
 ): Scheduler {
   const heap: Task[] = [];
   let seq = 0;
   const gate = createDrainGate();
-  const trace = opts?.trace;
-  const choiceRng = opts?.choiceRng;
-  const inFlight: DrainContext['inFlight'] = [];
-  const stats: DrainContext['stats'] = { starvedAdvances: 0 };
+  const contexts = drainContexts(clock, heap, opts);
 
-  const makeCtx = (): DrainContext => ({
-    heap,
-    clock,
-    inFlight,
-    budget: { steps: 0 },
-    stats,
-    ...(choiceRng !== undefined ? { choiceRng } : {}),
-    ...(trace !== undefined ? { trace } : {}),
-  });
-
-  const scheduleAt = (at: number, run: TaskBody, label = 'task'): void => {
+  const scheduleAt = (
+    at: number,
+    run: TaskBody,
+    label = 'task',
+    scope = ''
+  ): void => {
     if (!(at >= 0) || !Number.isFinite(at)) {
       throw new Error(`Scheduler.scheduleAt: bad at ${at}`);
     }
     const taskId = seq++;
-    pushTask(heap, { at, id: taskId, run, label });
-    trace?.record({ type: 'task_create', taskId, at, label });
+    pushTask(heap, { at, id: taskId, run, label, scope });
+    opts.trace?.record({ type: 'task_create', taskId, at, label });
   };
 
   return {
@@ -93,17 +118,19 @@ export function createScheduler(
       heap.length = 0;
       clock.reset(atMs);
     },
-    starvedAdvances: () => stats.starvedAdvances,
-    runFor: (durationMs) => gate(() => runForDuration(makeCtx(), durationMs)),
-    sleep: (durationMs) => gate(() => sleepForDuration(makeCtx(), durationMs)),
-    runUntilQuiescent: (opts) =>
-      gate(() => runUntilQuiescentHeap(makeCtx(), opts)),
-    runUntil: (pred, opts) =>
+    starvedAdvances: () => contexts.stats.starvedAdvances,
+    runFor: (durationMs) =>
+      gate(() => runForDuration(contexts.open(), durationMs)),
+    sleep: (durationMs) =>
+      gate(() => sleepForDuration(contexts.open(), durationMs)),
+    runUntilQuiescent: (limits) =>
+      gate(() => runUntilQuiescentHeap(contexts.open(), limits)),
+    runUntil: (pred, limits) =>
       gate(() =>
         runUntilPred({
-          ctx: makeCtx(),
+          ctx: contexts.open(),
           pred,
-          ...(opts !== undefined ? { opts } : {}),
+          ...(limits !== undefined ? { opts: limits } : {}),
         })
       ),
   };

@@ -306,6 +306,7 @@ export const STORY_PARAMETERS = {
     exclude: [
       'denial',
       'commandDenial',
+      'gamesLeft',
       'find',
       'search',
       'searchBoard',
@@ -406,6 +407,7 @@ export function StoryPlaces(
       returnTo={props.returnTo}
       onReturn={props.onReturn}
       onReview={props.onReview}
+      gamesLeft={props.gamesLeft}
       boardPending={props.boardPending}
       search={props.search}
       searchBoard={props.searchBoard}

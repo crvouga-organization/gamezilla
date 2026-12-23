@@ -1,0 +1,59 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-game-that-everybody-left-ended-ten-minutes-late",
+  "summary": "Ann thought for ten minutes, moved, offered a draw and left. Bob answered with a move and left too. The saved game still waited for Bob, who had ten more minutes than Ann, so her lost game ended ten minutes after her time was up.",
+  "invariant": "matched-game.clock-ends-it-without-anybody-looking",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1539626738916124",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "under way",
+        "choices": ["connect-four/30+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [600000]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "3", 0]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "4", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

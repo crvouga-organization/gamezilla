@@ -23,9 +23,9 @@ review_policy(pr) if {
 	pr.required_approving_review_count >= 0
 }
 
-required_actions_checks := {"verify:end", "factory-scope", "ui-quality:report"} if {
+required_actions_checks := {"verify:end", "factory-scope", "pr-checks", "ui-quality:report"} if {
 	require_ui_quality_check
-} else := {"verify:end", "factory-scope"}
+} else := {"verify:end", "factory-scope", "pr-checks"}
 
 strict_main(after) if {
 	after.enforcement == "active"

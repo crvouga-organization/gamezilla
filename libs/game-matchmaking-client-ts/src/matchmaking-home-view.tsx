@@ -10,14 +10,14 @@ import { t } from '@lingui/core/macro';
 import { GameCommand } from '@pkgs/game-ui-client-ts/game-command';
 import { PreparationStep } from '@pkgs/game-ui-client-ts/game-menu-screen';
 import { PlayConditions } from '@pkgs/game-ui-client-ts/game-subject';
-import { Trans } from '@pkgs/lingui-solid-client-ts/macro';
+import { Plural, Trans } from '@pkgs/lingui-solid-client-ts/macro';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import {
   Narrative,
   Phrase,
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
-
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
+import { Allowance } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { MultiplayerGuideView } from './multiplayer-guide-view';
@@ -70,7 +70,49 @@ type FindProps = MultiplayerPlaceFrame & {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
+  /**
+   * How many matched games are left today, said only once few are, with the
+   * way to play unlimited (its unlock's label and action).
+   */
+  readonly gamesLeft?: MatchedGamesLeftView | undefined;
 };
+
+export type MatchedGamesLeftView = {
+  readonly left: number;
+  readonly action?:
+    | { readonly label: string; readonly onPress: () => void }
+    | undefined;
+};
+
+function GamesLeftNotice(props: {
+  readonly gamesLeft: MatchedGamesLeftView;
+}): JSX.Element {
+  const left = () => props.gamesLeft.left;
+  return (
+    <Allowance
+      title={
+        <Plural
+          value={left()}
+          one="# free game left today"
+          other="# free games left today"
+        />
+      }
+      body={<Trans>Plus members play unlimited matched games.</Trans>}
+      action={
+        props.gamesLeft.action === undefined
+          ? undefined
+          : {
+              label: <>{props.gamesLeft.action.label}</>,
+              onClick: () => props.gamesLeft.action?.onPress(),
+            }
+      }
+      dataSet={{
+        testid: 'multiplayer-games-left',
+        left: String(left()),
+      }}
+    />
+  );
+}
 
 function PlayersNeeded(props: {
   readonly find: MultiplayerFindChoice;
@@ -353,6 +395,9 @@ export function MatchmakingHomeView(props: FindProps): JSX.Element {
             <Trans>No match here yet. Your first search starts one.</Trans>
           </Phrase>
         </Narrative>
+      </Show>
+      <Show when={props.returnTo === undefined ? props.gamesLeft : undefined}>
+        {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
       <MatchDetails match={props} />
     </MultiplayerLobbyPlace>

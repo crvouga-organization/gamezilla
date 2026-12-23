@@ -315,6 +315,30 @@ test('searchPeopleRunner enforces discoverability, blocks, and friend access', a
   }
 });
 
+test('searchPeopleRunner still finds a person the viewer blocked when that person blocks back', async () => {
+  const db = await openSearchDb();
+  try {
+    await seedPrivacyCases(db);
+    await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+      VALUES ('b3', 'i-blocked', 'viewer', ${STAMP}, ${STAMP})
+    `);
+    const [found, ...others] = (await runSearch(db, 'viewer', 'iblocked'))
+      .results;
+    expect(others).toEqual([]);
+    expect(found?.userId).toBe('i-blocked');
+    expect(found?.locationLabel).toBeNull();
+    expect((await runSearch(db, 'viewer', 'Seattle')).results).toEqual([]);
+
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at = ${STAMP} WHERE id = 'b2'`
+    );
+    expect((await runSearch(db, 'viewer', 'iblocked')).results).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('searchPeopleRunner enforces people:search authorization and per-user rate limit', async () => {
   const db = await openSearchDb();
   try {

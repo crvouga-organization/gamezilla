@@ -2,8 +2,13 @@ import { serviceSyncActor } from '@libs/auth-shared-ts/auth-context';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { isDoAuthoritativeTurnGame } from '@libs/game-matchmaking-shared-ts/match-intent';
+import {
+  matchRoomGame,
+  matchRoomTopic,
+} from '@libs/game-matchmaking-shared-ts/match-room';
 import { settleMatchedGame } from '@libs/game-matchmaking-shared-ts/match-stand-in';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { scheduleEarlyLook } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { synchronizeLockedLiveMatch } from '@libs/game-matchmaking-shared-ts/synchronize-live-match-mutation';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
@@ -58,6 +63,29 @@ function playedSoFar(
   return projectLiveMatch(tx, projection, rules, rooms);
 }
 
+async function roomIsAhead(
+  stored: MultiplayerGame,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<boolean> {
+  if (rooms === undefined || !isDoAuthoritativeTurnGame(stored, rules))
+    return false;
+  const shown = matchRoomGame(await rooms.read(matchRoomTopic(stored.id)));
+  return shown?.id === stored.id && shown.revision > stored.revision;
+}
+
+async function mayBeOver(
+  found: MultiplayerGame,
+  nowMs: number,
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<boolean> {
+  if (rules.simulation(rules.forPosition(found.fen).id) !== undefined)
+    return true;
+  const due = multiplayerDeadlineMs(found);
+  return due !== null && (due <= nowMs || roomIsAhead(found, rules, rooms));
+}
+
 function deadlinePublish(
   createId: () => string,
   serverNow: (() => Date) | undefined
@@ -80,10 +108,10 @@ export async function settleDueGame(
   const repository = new MultiplayerGameRepository(tx);
   const found = await repository.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return [];
-  const simulated =
-    rules.simulation(rules.forPosition(found.fen).id) !== undefined;
-  const due = multiplayerDeadlineMs(found);
-  if (!simulated && (due === null || due > nowMs)) return [];
+  if (!(await mayBeOver(found, nowMs, rules, rooms))) {
+    await scheduleEarlyLook(tx, found, nowMs);
+    return [];
+  }
   const stored = await repository.owned(gameId, found.white_id, nowMs);
   if (stored.outcome !== 'ongoing') return [];
   const publish = deadlinePublish(createId, serverNow);
