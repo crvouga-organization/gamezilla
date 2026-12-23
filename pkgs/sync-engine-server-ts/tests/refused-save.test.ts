@@ -166,7 +166,7 @@ function upload(change: Change): RequestInit {
   };
 }
 
-async function save(change: Change, refusedAt: number | null) {
+async function save(change: Change, refusedAt: number | null, sends = 1) {
   const db = await openCounter();
   const watched: Watched = { sent: [], transactions: 0 };
   const client = refusingOnce(db, watched, refusedAt);
@@ -188,8 +188,15 @@ async function save(change: Change, refusedAt: number | null) {
     nextCheckpoint: () => '1',
   });
   try {
-    const response = await app.request('http://test/mutations', upload(change));
-    const answer: unknown = await response.json();
+    const answers: unknown[] = [];
+    for (let sent = 0; sent < sends; sent += 1) {
+      const response = await app.request(
+        'http://test/mutations',
+        upload(change)
+      );
+      answers.push(await response.json());
+    }
+    const answer = answers.at(-1);
     const counted = await db.query(sql<{ n: number }>`SELECT n FROM counters`);
     return { ...watched, answer, counted };
   } finally {
@@ -213,6 +220,17 @@ describe.each(CHANGES.map((change) => [change.name, change] as const))(
     test('is saved in one transaction when nothing is refused', () => {
       expect(undisturbed).toMatchObject({ ...APPLIED_ONCE, transactions: 1 });
       expect(sent.length).toBeGreaterThan(2);
+    });
+
+    test('is applied once and answered as a repeat when it is sent again', async () => {
+      expect(undisturbed.answer).not.toHaveProperty('repeated');
+      const { answer, counted } = await save(change, null, 2);
+      expect(answer).toMatchObject({
+        verdicts: APPLIED_ONCE.answer.verdicts,
+        repeated: true,
+      });
+      expect(answer).not.toHaveProperty('topicPushSeqs');
+      expect(counted).toEqual(APPLIED_ONCE.counted);
     });
 
     test.each(sent.map((statement, at) => [at + 1, statement, at] as const))(

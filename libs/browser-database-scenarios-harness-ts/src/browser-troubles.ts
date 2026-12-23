@@ -1,7 +1,7 @@
 import { DATABASE } from './browser-page';
 import type { BrowserThread } from './browser-thread';
 import type { World } from './browser-world';
-import { DATA_STARTS_AT, mainFile } from './kept-rows';
+import { DATA_STARTS_AT, mainFiles } from './kept-rows';
 import { killTab } from './tabs';
 import { beginLoss, endLoss } from './work-ledger';
 
@@ -18,7 +18,7 @@ export function databaseWorkersInUse({
 }
 
 export function canDamageFile({ browser }: World): boolean {
-  const file = mainFile(browser.files, DATABASE);
+  const [file] = mainFiles(browser.files, DATABASE);
   return (
     file !== undefined &&
     file.holders.size === 0 &&
@@ -27,7 +27,7 @@ export function canDamageFile({ browser }: World): boolean {
 }
 
 export function damageFile(world: World): void {
-  const file = mainFile(world.browser.files, DATABASE);
+  const [file] = mainFiles(world.browser.files, DATABASE);
   if (file === undefined || !canDamageFile(world)) return;
   file.bytes.fill(NONSENSE, DATA_STARTS_AT, DATA_STARTS_AT + HEADER_BYTES);
   world.browser.files.touch();

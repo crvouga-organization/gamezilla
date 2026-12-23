@@ -451,7 +451,7 @@ test('an answer that was asked for before a write was confirmed undoes nothing, 
     const otherTable = outdateEarlierAnswers(
       queryRegistry,
       new Set(['people']),
-      { id: 'write-1', at: '2026-01-01T00:00:00.000Z' }
+      { id: 'write-1', at: '2026-01-01T00:00:00.000Z', repeated: false }
     );
     for (const statement of otherTable) await h.db.run(statement);
     expect(await readHeldOf(h.db, h.activeScope, 'activeMoves')).toEqual(
@@ -460,6 +460,7 @@ test('an answer that was asked for before a write was confirmed undoes nothing, 
     const sameTable = outdateEarlierAnswers(queryRegistry, new Set(['moves']), {
       id: 'write-1',
       at: '2026-01-01T00:00:00.000Z',
+      repeated: false,
     });
     for (const statement of sameTable) await h.db.run(statement);
 

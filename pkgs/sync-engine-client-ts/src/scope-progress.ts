@@ -21,6 +21,7 @@ export type ScopeOfQuery = {
 export type Held = {
   readonly checkpoint: string | null;
   readonly changedUnloaded: string | null;
+  readonly awaitsReread?: true;
 };
 
 export type Answer = {
@@ -36,6 +37,8 @@ export type RowPush = {
   readonly scopes: readonly ScopeOfQuery[];
   readonly rowScopes: ReadonlySet<string>;
 };
+
+const SAVED_SINCE_READ = 'saved-since-read';
 
 const unloadedRowOf = (queryName: string): string => `unloaded:${queryName}`;
 
@@ -60,14 +63,23 @@ export async function readHeld(
   );
   const stored = new Map(rows.map((row) => [row.scope_hash, row]));
   return new Map(
-    asked.map(({ scope, queryName }) => [
-      scope,
-      {
-        checkpoint: stored.get(scope)?.last_checkpoint ?? null,
-        changedUnloaded:
-          stored.get(unloadedRowOf(queryName ?? ''))?.last_hash ?? null,
-      },
-    ])
+    asked.map(({ scope, queryName }) => {
+      const checkpoint = stored.get(scope)?.last_checkpoint ?? null;
+      const changedUnloaded =
+        stored.get(unloadedRowOf(queryName ?? ''))?.last_hash ?? null;
+      const mark =
+        checkpoint === null ? changedUnloaded : stored.get(scope)?.last_hash;
+      return [
+        scope,
+        {
+          checkpoint,
+          changedUnloaded,
+          ...(mark?.startsWith(SAVED_SINCE_READ) === true
+            ? { awaitsReread: true }
+            : {}),
+        },
+      ];
+    })
   );
 }
 
@@ -145,7 +157,12 @@ export async function readPushTarget(
     overtaken:
       (position !== undefined &&
         compareCheckpoint(push.pushSeq, position) <= 0) ||
-      push.scopes.some(isBehind),
+      push.scopes.some(
+        (query) =>
+          isBehind(query) ||
+          (push.rowScopes.has(query.scope) &&
+            held.get(query.scope)?.awaitsReread === true)
+      ),
     unloaded: [...new Set(unloaded)],
   };
 }
@@ -207,10 +224,16 @@ export function outdateFirstAnswers(
   `;
 }
 
+export type AcknowledgedChange = {
+  readonly id: string;
+  readonly at: string;
+  readonly repeated: boolean;
+};
+
 export function outdateEarlierAnswers(
   registry: QueryRegistry | undefined,
   written: ReadonlySet<string> | null,
-  change: { readonly id: string; readonly at: string }
+  change: AcknowledgedChange
 ): readonly Sql<unknown>[] {
   if (written !== null && written.size === 0) return [];
   const names = Object.entries(registry ?? {})
@@ -228,6 +251,7 @@ export function outdateEarlierAnswers(
     sql`
       UPDATE sync_engine_scope_meta
       SET last_checkpoint = CAST(CAST(last_checkpoint AS BIGINT) + 1 AS TEXT)
+        ${change.repeated ? sql`, last_hash = ${SAVED_SINCE_READ}` : sql``}
       WHERE last_checkpoint IS NOT NULL
         AND scope_hash IN (
           SELECT scope_hash FROM sync_engine_query_snapshots
@@ -239,7 +263,7 @@ export function outdateEarlierAnswers(
         ? [
             outdateFirstAnswers(
               names.slice(first, first + NAMES_PER_WRITE),
-              change.id,
+              change.repeated ? `${SAVED_SINCE_READ}:${change.id}` : change.id,
               change.at
             ),
           ]

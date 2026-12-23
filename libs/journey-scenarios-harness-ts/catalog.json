@@ -576,6 +576,12 @@
       "replays": "d911a0ba8d2dfb13",
       "minimumSteps": 3
     },
+    "device-stayed-cut-off-after-its-server-was-gone": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "242d7a0799279288",
+      "minimumSteps": 22
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",
