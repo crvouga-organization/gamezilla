@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { WebSqlTransport } from './shared-worker-transport';
@@ -255,18 +256,9 @@ export function createConnectionGate(args: ConnectionGateArgs): ConnectionGate {
   return new ConnectionGateImpl(args);
 }
 
-type VisibilityTarget = {
-  readonly visibilityState: DocumentVisibilityState;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-};
-
 export function yieldWhileHidden(
-  target: VisibilityTarget,
+  page: Pick<PageLifecycle, 'announcesFreezing' | 'onVisibility'>,
   setHidden: (hidden: boolean) => void
 ): void {
-  const reportsSuspension = 'onfreeze' in target;
-  if (reportsSuspension) return;
-  target.addEventListener('visibilitychange', () => {
-    setHidden(target.visibilityState === 'hidden');
-  });
+  if (!page.announcesFreezing()) page.onVisibility(setHidden);
 }

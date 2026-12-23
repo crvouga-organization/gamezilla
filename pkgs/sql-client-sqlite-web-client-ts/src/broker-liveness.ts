@@ -1,37 +1,32 @@
-// @io-wall-ok platform random
+// @io-wall-ok random
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import { liveSqlDbHostSuccessor } from '@pkgs/sql-client-sqlite-web-shared-ts/sql-db-host-protocol';
-
-export type LivenessLocks = Pick<LockManager, 'request'> &
-  Partial<Pick<LockManager, 'query'>>;
 
 export type HeldLock = { readonly name: string; readonly release: () => void };
 
 export async function holdLivenessLock(
-  locks: LivenessLocks | undefined,
+  locks: TabLocks | null,
   prefix: string
 ): Promise<HeldLock | null> {
-  if (locks === undefined) return null;
+  if (locks === null) return null;
   const name = `${prefix}:${crypto.randomUUID()}`;
   return new Promise((resolve) => {
-    void locks.request(
+    void locks.hold(
       name,
-      { mode: 'exclusive' },
+      {},
       () => new Promise<void>((release) => resolve({ name, release }))
     );
   });
 }
 
 export async function liveBrokerSuccessor(
-  locks: LivenessLocks | undefined,
+  locks: TabLocks | null,
   protocolVersion: number
 ): Promise<number> {
-  const { held } = (await locks?.query?.()) ?? {};
-  return liveSqlDbHostSuccessor(
-    protocolVersion,
-    (held ?? []).flatMap(({ name }) => name ?? [])
-  );
+  return liveSqlDbHostSuccessor(protocolVersion, (await locks?.held()) ?? []);
 }
 
-export function defaultLocks(): LivenessLocks | undefined {
-  return globalThis.navigator?.locks;
+export function defaultLocks(): TabLocks | null {
+  return webTabLocks();
 }

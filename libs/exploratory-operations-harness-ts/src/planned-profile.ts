@@ -39,11 +39,11 @@ export function comparesFidelities(
 ): boolean {
   if (profile === 'deep') return true;
   if (state === null || profile === 'quick') return false;
-  const { recent, since } = state.history;
-  const last = recent.findLast(
+  const last = state.history.recent.findLast(
     ({ comparisons }) => Object.keys(comparisons).length > 0
   );
-  const waited = now - Date.parse(last?.startedAt ?? since);
+  if (last === undefined) return true;
+  const waited = now - Date.parse(last.startedAt);
   return (
     waited >= COMPARE_AFTER_CHANGE_MS &&
     changed.some((path) => ADAPTER.test(path))

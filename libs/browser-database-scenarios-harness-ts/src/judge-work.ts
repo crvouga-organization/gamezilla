@@ -1,6 +1,6 @@
 import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import { SPINNING } from '@pkgs/browser-model-harness-ts/browser-workers';
 import { DATABASE } from './browser-page';
-import { SPINNING } from './browser-workers';
 import type { AppPage, World } from './browser-world';
 import type { KeptRow } from './kept-rows';
 import { mainFiles } from './kept-rows';
@@ -115,8 +115,8 @@ function judgeOwners({ browser, findings }: World): void {
 }
 
 function judgeLeftPages({ browser, tabs, findings }: World): void {
-  const { kind, files, databaseWorkers } = browser;
-  const pagesWithFiles = [...databaseWorkers].flatMap(([worker, page]) =>
+  const { kind, files, workers } = browser;
+  const pagesWithFiles = [...workers].flatMap(([worker, page]) =>
     files.heldBy(worker) > 0 ? [page] : []
   );
   for (const { app, state } of tabs) {

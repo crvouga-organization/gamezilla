@@ -46,6 +46,7 @@ function openEnd(
     onclose: null,
     postMessage: (data) => {
       if (!state.isOpen) return;
+      thread.touch();
       for (const sent of onTheWay(structuredClone(data))) other().receive(sent);
     },
     receive: (data) => {
@@ -107,8 +108,9 @@ function enter(room: Room, thread: BrowserThread, onTheWay: OnTheWay): Channel {
       onmessage: null,
       postMessage: (data) => {
         if (thread.isOver()) return;
+        thread.touch();
         if (!room.has(member))
-          throw new Error('InvalidStateError: the channel is closed');
+          throw new DOMException('the channel is closed', 'InvalidStateError');
         for (const sent of onTheWay(structuredClone(data)))
           for (const other of room)
             if (other !== member) sendTo(room, other, sent);

@@ -1,4 +1,4 @@
-// @io-wall-ok platform storage
+// @io-wall-ok storage coordination
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Page } from '@playwright/test';
 

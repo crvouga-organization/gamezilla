@@ -1,10 +1,13 @@
 import type { BrowserThread } from './browser-thread';
 
 const LOCK_MS = 1;
+const GIVE_UP_MS = 50;
 
 type Lock = { readonly name: string };
 type Granted = (lock: Lock | null) => unknown;
 type LockOptions = {
+  readonly mode?: string;
+  readonly steal?: boolean;
   readonly ifAvailable?: boolean;
   readonly signal?: AbortSignal;
 };
@@ -31,6 +34,7 @@ type LockRequests = {
 export type WebLocks = {
   readonly managerFor: (thread: BrowserThread) => LockRequests;
   readonly heldBy: (thread: BrowserThread) => readonly string[];
+  readonly isUsedBy: (thread: BrowserThread) => boolean;
 };
 
 function grantNext({ holders, queues }: LockTable, name: string): void {
@@ -77,7 +81,13 @@ function ask(
   wish: Wish
 ): Promise<unknown> {
   const { holders } = table;
-  const { name, granted } = wish;
+  const { name, granted, signal } = wish;
+  thread.touch();
+  if (signal?.aborted === true) return Promise.reject(signal.reason);
+  if (wish.mode === 'shared' || wish.steal === true)
+    return Promise.reject(
+      new Error('the browser model has no shared and no stolen locks')
+    );
   const answer = Promise.withResolvers<unknown>();
   const run = (lock: Lock | null): void =>
     thread.later(() => {
@@ -94,6 +104,11 @@ function ask(
   else {
     const waiting = { by: thread, grant: () => run({ name }) };
     waitInLine(table, wish, waiting, answer.reject);
+    const holder = holders.get(name);
+    if (holder?.isKept() === true)
+      thread.later(() => {
+        if (holder.isKept()) holder.end();
+      }, GIVE_UP_MS);
   }
   return answer.promise;
 }
@@ -107,7 +122,15 @@ export function createWebLocks(): WebLocks {
       queue.map(() => ({ name }))
     ),
   });
+  const heldBy = (thread: BrowserThread): readonly string[] =>
+    [...holders].flatMap(([name, holder]) => (holder === thread ? [name] : []));
   return {
+    heldBy,
+    isUsedBy: (thread) =>
+      heldBy(thread).length > 0 ||
+      [...queues.values()].some((queue) =>
+        queue.some(({ by }) => by === thread)
+      ),
     managerFor: (thread) => {
       thread.onEnd(() => forget(table, thread));
       return {
@@ -121,9 +144,5 @@ export function createWebLocks(): WebLocks {
           }),
       };
     },
-    heldBy: (thread) =>
-      [...holders].flatMap(([name, holder]) =>
-        holder === thread ? [name] : []
-      ),
   };
 }

@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
+    "@pkgs/browser-root-shared-ts": "workspace:*",
     "@pkgs/keyword-shared-ts": "workspace:*",
     "@pkgs/kv-root-shared-ts": "workspace:*"
   },

@@ -1,0 +1,59 @@
+name: Browser Contracts
+
+run-name: "Browser Contracts · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'push' && 'push' || github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths: &paths
+      - 'pkgs/browser-root-shared-ts/**'
+      - 'pkgs/browser-client-ts/**'
+      - 'pkgs/browser-model-harness-ts/**'
+      - 'pkgs/browser-contract-harness-ts/**'
+      - '.github/workflows/browser-contracts.yml'
+  push:
+    branches: [main]
+    paths: *paths
+  schedule:
+    - cron: '41 5,17 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: browser-contracts-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  browser-contracts:
+    name: browser-contracts (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [chromium, firefox, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+      - name: Install the browser of the pinned Playwright
+        env:
+          ENGINE: ${{ matrix.shard }}
+        run: bun run --cwd pkgs/browser-contract-harness-ts playwright install --with-deps "$ENGINE"
+      - name: Compare the real browser with the contract
+        env:
+          ENGINE: ${{ matrix.shard }}
+        run: bun run --cwd pkgs/browser-contract-harness-ts real --engine "$ENGINE" --lanes 3

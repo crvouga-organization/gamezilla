@@ -1,4 +1,3 @@
-// @io-wall-ok storage
 import '@pkgs/ui-root-client-ts/fonts';
 import '@pkgs/ui-root-client-ts/application.css';
 
@@ -8,6 +7,7 @@ export {
 } from '@pkgs/ui-root-client-ts/render-application';
 export { ApplicationRewards } from './opening';
 
+import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
 import { COLOR_PALETTES } from '@pkgs/ui-root-shared-ts/color-palette';
 import {
   DOCUMENT_THEME_ATTRIBUTE,
@@ -25,7 +25,7 @@ const active = new WeakMap<Element, MutationObserver>();
 function readThemePreference(): 'light' | 'dark' | 'system' {
   try {
     const raw: unknown = JSON.parse(
-      localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY) ?? 'null'
+      deviceStorageArea.get(THEME_PREFERENCE_STORAGE_KEY) ?? 'null'
     );
     if (typeof raw === 'object' && raw !== null) {
       const value: unknown = Reflect.get(raw, THEME_PREFERENCE_VALUE_ATTR);

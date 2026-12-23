@@ -28,6 +28,7 @@
     "@lingui/core": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-inhouse-client-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/conformance-shared-ts": "workspace:*",

@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { onSettled } from 'solid-js';
 import './board.css';
 import './compact.css';
@@ -156,7 +157,10 @@ function listen(h: Handlers) {
     options
   );
   h.win.addEventListener('blur', h.cancel, { signal: h.signal });
-  h.root.ownerDocument.addEventListener('visibilitychange', h.cancel, options);
+  webPageLifecycle(h.root.ownerDocument).onVisibility(
+    () => h.cancel(),
+    options
+  );
   h.win.addEventListener(
     'keydown',
     (e) => {

@@ -1,4 +1,6 @@
-// @io-wall-ok dynamic
+import { hasExclusiveFileHandles } from '@pkgs/browser-client-ts/web-private-files';
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import type {
   Sqlite3Static,
   WasmDatabase,
@@ -23,14 +25,6 @@ export type OpfsSahPool = {
 export type InstallOpfsSahPool = (
   opts: Parameters<Sqlite3Static['installOpfsSAHPoolVfs']>[0]
 ) => Promise<OpfsSahPool>;
-
-export type OpfsPoolLocks = {
-  readonly request: <T>(
-    name: string,
-    options: LockOptions,
-    callback: LockGrantedCallback<T>
-  ) => Promise<T>;
-};
 
 function poolFromSahUtil(util: SahPoolUtil): OpfsSahPool {
   return {
@@ -69,12 +63,6 @@ function poolDbFilename(dbName: string): string {
   return `/${dbName}.sqlite3`;
 }
 
-function defaultOpfsPoolLocks(
-  realm: OpfsGlobals = globalThis
-): OpfsPoolLocks | undefined {
-  return realm.navigator?.locks;
-}
-
 export class OpfsSahPoolBackend implements SqliteWorkerBackend {
   private pools = new Map<string, OpfsSahPool>();
 
@@ -85,7 +73,7 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
       await util.reserveMinimumCapacity(INITIAL_POOL_CAPACITY);
       return poolFromSahUtil(util);
     },
-    private readonly locks?: OpfsPoolLocks
+    private readonly locks?: TabLocks | null
   ) {}
 
   private async withPoolLock<T>(
@@ -93,10 +81,10 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
     run: () => Promise<T>
   ): Promise<T> {
     const lockName = opfsSahPoolLockName(dbName);
-    const locks = this.locks ?? defaultOpfsPoolLocks();
-    if (locks === undefined) return run();
-    return locks.request(lockName, { ifAvailable: true }, (lock) => {
-      if (lock === null) {
+    const locks = this.locks === undefined ? webTabLocks() : this.locks;
+    if (locks === null) return run();
+    return locks.hold(lockName, { ifAvailable: true }, (isMine) => {
+      if (!isMine) {
         throw new DOMException(
           `NoModificationAllowedError: OPFS pool for "${dbName}" is busy in another worker`,
           'NoModificationAllowedError'
@@ -167,20 +155,6 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
   }
 }
 
-type OpfsGlobals = {
-  readonly navigator?: {
-    readonly locks?: OpfsPoolLocks;
-    readonly storage?: { readonly getDirectory?: unknown };
-  };
-  readonly FileSystemFileHandle?: { readonly prototype: object };
-};
-
-export function isOpfsSahPoolSupported(
-  realm: OpfsGlobals = globalThis
-): boolean {
-  return (
-    typeof realm.navigator?.storage?.getDirectory === 'function' &&
-    realm.FileSystemFileHandle !== undefined &&
-    'createSyncAccessHandle' in realm.FileSystemFileHandle.prototype
-  );
+export function isOpfsSahPoolSupported(): boolean {
+  return hasExclusiveFileHandles();
 }

@@ -30,6 +30,7 @@ export const SWEPT_WORKFLOWS: readonly string[] = [
   'ci-watchdog.yml',
   'regression-testing.yml',
   'exploratory-testing-health.yml',
+  'browser-contracts.yml',
 ];
 
 export const RED_CONCLUSIONS: ReadonlySet<string> = new Set([

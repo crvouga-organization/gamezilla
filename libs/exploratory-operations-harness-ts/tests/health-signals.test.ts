@@ -71,6 +71,11 @@ test.each<readonly [string, Partial<HealthFacts>]>([
     'Regression testing runs',
     { regression: [workflowRun({ updated_at: hoursAgo(7) })] },
   ],
+  [
+    'Real browsers are compared with the simulated one',
+    { contracts: [workflowRun({ updated_at: hoursAgo(49) })] },
+  ],
+  ['Real browsers are compared with the simulated one', { contracts: [] }],
   ['Lanes and runners survive', { state: last({ lanes: { crashed: 30 } }) }],
   ['Lanes and runners survive', { state: last({ lostRunners: 2 }) }],
   [
@@ -178,6 +183,11 @@ test('coverage is not judged before exploration had a day', () => {
       state: { ...young, history: { ...young.history, since: hoursAgo(5) } },
     })
   ).toEqual([]);
+});
+
+test('a first run that is still going is no reason to worry', () => {
+  const contracts = [workflowRun({ status: 'in_progress', conclusion: null })];
+  expect(unhealthy({ ...HEALTHY, contracts })).toEqual([]);
 });
 
 test('no comparison is expected where nothing runs on a real stack', () => {
