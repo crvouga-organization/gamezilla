@@ -25,7 +25,7 @@ import {
 import { MutationRetries } from './cancel-unaccepted-mutation';
 import {
   buildUploadAckStatements,
-  runPipelinedAckStatements,
+  commitUploadAckWithPeerCheck,
 } from './optimistic-own-rows';
 import {
   type AcknowledgedChange,
@@ -183,12 +183,11 @@ async function applyUploadResult(
     nowIso,
   });
   const reached = result.topicPushSeqs ?? {};
-  const before = await options.db.transaction(async (tx) => {
-    const [positions] = await Promise.all([
-      readPushPositions(tx, Object.keys(reached)),
-      runPipelinedAckStatements(tx, [...(fence ?? []), ...statements]),
-    ]);
-    return positions;
+  const before = await commitUploadAckWithPeerCheck({
+    db: options.db,
+    clearIds,
+    statements: [...(fence ?? []), ...statements],
+    readInTx: (tx) => readPushPositions(tx, Object.keys(reached)),
   });
   const skipped = topicsWithSkippedPushes(before, reached);
   if (skipped.length > 0) options.onPushesSkipped?.(skipped);

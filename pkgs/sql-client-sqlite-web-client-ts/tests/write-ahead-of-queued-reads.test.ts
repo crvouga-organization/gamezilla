@@ -237,3 +237,59 @@ describe('a foreground local-write while background sync transactions are queued
     await db.close();
   });
 });
+
+describe('a foreground local-write while sync bookkeeping inserts and prepared statements are queued', () => {
+  test('overtakes queued sync bookkeeping inserts, push cursor updates, and prepared read/bookkeeping statements', async () => {
+    const db = await openRuntime();
+    await db.send('run', {
+      sql: 'CREATE TABLE sync_engine_scope_meta (id TEXT, deleted_at TEXT)',
+      values: [],
+    });
+    await db.send('run', {
+      sql: 'CREATE TABLE sync_engine_push_applied (topic TEXT, last_push_seq TEXT)',
+      values: [],
+    });
+    const prepBookkeeping = await db.send('prepare', {
+      sql: "UPDATE sync_engine_push_applied SET last_push_seq = 'prep-push'",
+      values: [],
+    });
+    if (
+      !prepBookkeeping.ok ||
+      typeof prepBookkeeping.result !== 'object' ||
+      prepBookkeeping.result === null ||
+      !('stmtId' in prepBookkeeping.result) ||
+      typeof prepBookkeeping.result.stmtId !== 'string'
+    ) {
+      throw new Error('prepare returned no statement id');
+    }
+    db.log.length = 0;
+
+    await Promise.all([
+      db.send('run', {
+        sql: "INSERT INTO sync_engine_scope_meta (id, deleted_at) VALUES ('meta', NULL)",
+        values: [],
+      }),
+      db.send('run', {
+        sql: "UPDATE sync_engine_push_applied SET last_push_seq = 'push'",
+        values: [],
+      }),
+      db.send('stmtRun', {
+        stmtId: prepBookkeeping.result.stmtId,
+        params: [],
+      }),
+      db.send('prepare', {
+        sql: "SELECT 'late-prep' AS name",
+        values: [],
+      }),
+      db.write('fg-move', 'foreground'),
+    ]);
+
+    expect(statementsOf(db.log)).toEqual([
+      'fg-move',
+      'meta',
+      'push',
+      'prep-push',
+    ]);
+    await db.close();
+  });
+});

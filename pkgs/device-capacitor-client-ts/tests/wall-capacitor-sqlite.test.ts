@@ -317,3 +317,55 @@ test('runs a transaction ahead of a queued sync bookkeeping write', async () => 
   ]);
   await client.disconnect();
 });
+
+test('runs foreground-local-write transactions ahead of queued background transactions and sync bookkeeping writes', async () => {
+  const base = createFakeNativePlugin();
+  const seen: string[] = [];
+  const plugin: NativeSqlitePlugin = {
+    ...base,
+    async execute(options) {
+      if (options.sql !== 'BEGIN' && options.sql !== 'COMMIT') {
+        seen.push(options.sql);
+      }
+      return base.execute(options);
+    },
+  };
+  const client = createNativeSqliteClient('fg-lane-test', plugin);
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  await client.run(
+    sql`CREATE TABLE sync_engine_push_applied (topic TEXT, last_push_seq TEXT)`
+  );
+  seen.length = 0;
+
+  await Promise.all([
+    client.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO moves VALUES (${'bg-merge'})`);
+    }),
+    client.run(
+      sql`UPDATE sync_engine_push_applied SET last_push_seq = ${'push-seq'}`
+    ),
+    client.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO moves VALUES (${'fg-1'})`);
+    }, 'foreground-local-write'),
+    client.transaction(async (tx) => {
+      await tx.run(sql`INSERT INTO moves VALUES (${'fg-2'})`);
+    }, 'foreground-local-write'),
+  ]);
+
+  expect(
+    seen.map((text) =>
+      text.includes('sync_engine_push_applied') ? 'push-bookkeeping' : text
+    )
+  ).toEqual([
+    'INSERT INTO moves VALUES (?)',
+    'INSERT INTO moves VALUES (?)',
+    'INSERT INTO moves VALUES (?)',
+    'push-bookkeeping',
+  ]);
+  const rows = await client.query<{ id: string }>(
+    sql`SELECT id FROM moves ORDER BY rowid ASC`
+  );
+  expect(rows.map((row) => row.id)).toEqual(['fg-1', 'fg-2', 'bg-merge']);
+  await client.disconnect();
+});

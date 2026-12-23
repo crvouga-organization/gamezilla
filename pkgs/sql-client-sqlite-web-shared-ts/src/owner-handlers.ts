@@ -227,14 +227,15 @@ async function handlePrepare(
   request: RpcRequest
 ): Promise<RpcResponse> {
   const wire = checkedPayload(request, isSqlWire);
+  const lane = laneOf(wire);
   const stmtId = await deps.runExclusive(async () => {
     const c = await deps.ensureOpen();
     const stmt = c.prepare(sqlFromWire(wire));
-    preparedStatementLanes.set(stmt, laneOf(wire));
+    preparedStatementLanes.set(stmt, lane);
     const id = deps.nextStmtId();
     deps.stmts.set(id, stmt);
     return id;
-  });
+  }, lane);
   return { id: request.id, ok: true, result: { stmtId } };
 }
 
@@ -258,12 +259,15 @@ async function handleStmtRun(
   request: RpcRequest
 ): Promise<RpcResponse> {
   const payload = checkedPayload(request, isStmtPayload);
+  const prepared = deps.stmts.get(payload.stmtId);
+  const lane =
+    prepared === undefined ? undefined : preparedStatementLanes.get(prepared);
   const result = await deps.runExclusive(async () => {
     const stmt = lookupStmt(deps, payload.stmtId);
     const out = await stmt.run([...payload.params]);
     deps.emitChanged(undefined, requestOrigin(request));
     return out;
-  });
+  }, lane);
   return { id: request.id, ok: true, result };
 }
 
