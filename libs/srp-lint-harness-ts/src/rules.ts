@@ -1,7 +1,5 @@
 export const SRP_RULE_IDS = [
   'SRP-PKG-NAME',
-  'SRP-PKG-FILES',
-  'SRP-PKG-DEPS',
   'SRP-PKG-COHESION',
   'SRP-PKG-PREFIX-CLUSTER',
   'SRP-MOD-EXPORTS',
@@ -12,8 +10,6 @@ export const SRP_RULE_IDS = [
 export type SrpRuleId = (typeof SRP_RULE_IDS)[number];
 
 export const SRP_THRESHOLDS = {
-  maxPackageFiles: 20,
-  maxPackageDependencies: 18,
   minFilesForCohesionCheck: 4,
   maxDisconnectedComponents: 2,
   minFilesPerPrefixCluster: 3,
