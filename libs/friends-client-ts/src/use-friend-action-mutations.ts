@@ -48,7 +48,7 @@ export function useFriendActionMutations(input: {
   const cancelRequest = async () => {
     const requestId = input.outgoingRequestId();
     if (requestId === null) return;
-    await cancelFriendRequest(requestId);
+    await cancelFriendRequest(requestId, input.userId());
   };
   const unblock = async () => {
     await unblockUser(input.userId());

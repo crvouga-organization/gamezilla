@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "seat-back-after-room-ended-live-game",
+  "summary": "matches/groups breaks matched-command.answer-says-what-happened: takeMultiplayerSeatBack is refused with CHESS_SEAT_NOT_TAKEN, which was no…",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 3547,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "23a17193d7c1340b",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 391674608,
+      "input": {
+        "begins": "under way",
+        "choices": ["light-cycles-4/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [11914]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "elapse",
+          "args": [3086]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["cat-laptop"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

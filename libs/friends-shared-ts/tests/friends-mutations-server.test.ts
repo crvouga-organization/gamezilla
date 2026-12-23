@@ -351,3 +351,49 @@ test('sendFriendRequest enforces privacy, cooldown, contact restriction, and dai
     await db.disconnect();
   }
 });
+
+test('cancelFriendRequest closes sibling pending requests and falls back by toUserId when deduplicated', async () => {
+  const db = await openFriendsTestDb();
+  try {
+    const aliceEnv = serverEnv(ALICE);
+    const bobEnv = serverEnv(BOB);
+    await db.run(sql`
+      INSERT INTO friends_requests (id, from_user_id, to_user_id, status, created_at, updated_at)
+      VALUES
+        ('req-canonical', ${ALICE}, ${BOB}, 'pending', '2026-01-01T00:00:00.000Z', ${NOW}),
+        ('req-optimistic', ${ALICE}, ${BOB}, 'pending', '2026-01-01T00:00:01.000Z', ${NOW})
+    `);
+    await cancelFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-optimistic', toUserId: BOB }
+    );
+    const remaining = await db.query(sql<{ readonly id: string }>`
+      SELECT id FROM friends_requests
+      WHERE from_user_id = ${ALICE} AND to_user_id = ${BOB} AND status = 'pending'
+    `);
+    expect(remaining).toEqual([]);
+
+    await sendFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-server-only', toUserId: CARA }
+    );
+    await expectMutationCode(
+      () =>
+        cancelFriendRequestMutation.run(
+          { tx: db, env: bobEnv },
+          { requestId: 'req-missing-local', toUserId: CARA }
+        ),
+      FRIENDS_NOT_FOUND
+    );
+    await cancelFriendRequestMutation.run(
+      { tx: db, env: aliceEnv },
+      { requestId: 'req-missing-local', toUserId: CARA }
+    );
+    const serverRow = await db.query(sql<{ readonly status: string }>`
+      SELECT status FROM friends_requests WHERE id = 'req-server-only'
+    `);
+    expect(serverRow).toEqual([{ status: 'cancelled' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
