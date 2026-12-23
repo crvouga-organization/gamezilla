@@ -21,6 +21,7 @@ import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { ConflictBackoff } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
 import { retryingConflicts } from '@pkgs/sql-client-root-shared-ts/conflict-retry';
+import { lazyObjectStore } from './lazy-object-store';
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
@@ -109,11 +110,13 @@ export async function drainOutboxOnCron(
         ...(hosts === undefined ? {} : { hosts }),
         pubsub:
           ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),
-        objectStore: await createApiObjectStore(secretStore, {
-          secretsEnv,
-          now: clock.now,
-          http,
-        }),
+        objectStore: lazyObjectStore(() =>
+          createApiObjectStore(secretStore, {
+            secretsEnv,
+            now: clock.now,
+            http,
+          })
+        ),
         db: retryingConflicts(connected, backoff),
         clock,
         createId,

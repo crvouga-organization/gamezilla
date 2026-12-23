@@ -1,18 +1,26 @@
+import { MultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import {
   MultiplayerNoticesDue,
   MultiplayerTurnReminderDue,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-notices';
-import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
+import {
+  OpponentRequested,
+  OpponentRetryDue,
+} from '@libs/game-matchmaking-shared-ts/opponent-requested';
+import { MULTIPLAYER_TELEMETRY } from '@libs/game-matchmaking-shared-ts/telemetry';
 import { MultiplayerAvailability } from '@libs/game-matchmaking-upkeep-shared-ts/multiplayer-availability';
+import { CatalogueLoadRequested } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-load';
 import {
   catalogueSource,
   uploadCatalogueSource,
 } from '@libs/game-puzzle-catalogue-shared-ts/catalogue-source-contracts';
+import { syntheticPublicationExpiryConsumer } from '@libs/game-puzzle-shared-ts/content-publication';
 import {
   puzzleContentTopic,
   puzzlePlatformContentTopic,
 } from '@libs/game-puzzle-shared-ts/content-topic-map';
 import { puzzleCatalogueTopic } from '@libs/game-puzzle-shared-ts/puzzle-catalogue';
+import { PUZZLE_TELEMETRY } from '@libs/game-puzzle-shared-ts/telemetry';
 import {
   createMatchControlCatalog,
   type LazyMatchRulesSource,
@@ -29,7 +37,11 @@ import {
   type SubServer,
 } from '@libs/sub-shared-ts/server';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
+import {
+  defineOutboxConsumer,
+  OutboxConsumerRegistry,
+} from '@pkgs/outbox-shared-ts/define-consumer';
+import type { OutboxConsumerDef } from '@pkgs/outbox-shared-ts/types';
 import type { MutationExecutor } from '@pkgs/sync-engine-results-shared-ts/mutation-executor';
 import type { ResultQueryRunner } from '@pkgs/sync-engine-results-shared-ts/result-runner';
 import type { MutationAuthorizeCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
@@ -49,6 +61,7 @@ type Ready = (servers: readonly SubServer[]) => void;
 type LoadedGameBundle = {
   readonly servers: readonly SubServer[];
   readonly turnGames: TurnGames;
+  readonly consumers: ReadonlyMap<string, OutboxConsumerDef>;
 };
 
 type GameServersLoader = () => Promise<{
@@ -113,6 +126,102 @@ function uploadExecutor(
   };
 }
 
+async function loadGameConsumer(
+  state: LoadState,
+  id: string
+): Promise<OutboxConsumerDef> {
+  const bundle = await loadGameBundle(state);
+  const consumer = bundle.consumers.get(id);
+  assert.defined(consumer, `game outbox consumer missing: ${id}`);
+  return consumer;
+}
+
+function deferredOutboxConsumer<P>(
+  state: LoadState,
+  spec: {
+    readonly id: string;
+    readonly on: OutboxConsumerDef<P>['on'];
+    readonly delivery?: OutboxConsumerDef['delivery'];
+    readonly prepared?: true;
+  }
+): OutboxConsumerDef<P> {
+  const base = defineOutboxConsumer({
+    id: spec.id,
+    on: spec.on,
+    ...(spec.delivery === undefined ? {} : { delivery: spec.delivery }),
+    handler: async (ctx, payload) => {
+      const consumer = await loadGameConsumer(state, spec.id);
+      return consumer.handler(ctx, payload);
+    },
+  });
+  if (spec.prepared !== true) return base;
+  return {
+    ...base,
+    prepareAndBind: async (ctx, payload) => {
+      const consumer = await loadGameConsumer(state, spec.id);
+      assert.defined(
+        consumer.prepareAndBind,
+        `game outbox consumer missing prepareAndBind: ${spec.id}`
+      );
+      return consumer.prepareAndBind(ctx, payload);
+    },
+  };
+}
+
+function registerLazyGameOutboxConsumers(
+  registry: OutboxConsumerRegistry,
+  state: LoadState
+): void {
+  registry.register(syntheticPublicationExpiryConsumer);
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.multiplayer-notices',
+      on: MultiplayerNoticesDue,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.multiplayer-turn-reminder',
+      delivery: 'unshared',
+      on: MultiplayerTurnReminderDue,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.multiplayer-availability',
+      on: MultiplayerAvailability,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.form-opponent-match',
+      on: OpponentRequested,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.retry-opponent-match',
+      delivery: 'background',
+      on: OpponentRetryDue,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.settle-multiplayer-deadline',
+      delivery: 'background',
+      on: MultiplayerDeadline,
+    })
+  );
+  registry.register(
+    deferredOutboxConsumer(state, {
+      id: 'chess.import-puzzles',
+      delivery: 'background',
+      on: CatalogueLoadRequested,
+      prepared: true,
+    })
+  );
+}
+
 function deferredResultServer(
   state: LoadState,
   matchRules: LazyMatchRulesSource,
@@ -121,6 +230,7 @@ function deferredResultServer(
 ): SubServer {
   return defineSubServer({
     name: 'deferred-game-results',
+    telemetryEvents: [...MULTIPLAYER_TELEMETRY, ...PUZZLE_TELEMETRY],
     pubsubTopics: async () => [
       puzzleCatalogueTopic(),
       puzzleContentTopic,
@@ -135,6 +245,7 @@ function deferredResultServer(
     registerOutbox(registry) {
       const before = new Set(registry.all().map((consumer) => consumer.id));
       registerMatchRoomConsumers(registry, state.deps.rooms);
+      registerLazyGameOutboxConsumers(registry, state);
       for (const consumer of registry.all()) {
         if (!before.has(consumer.id)) state.eagerConsumerIds.add(consumer.id);
       }
@@ -146,15 +257,18 @@ function registerDeferredOutboxConsumers(
   registry: OutboxConsumerRegistry,
   eagerConsumerIds: ReadonlySet<string>,
   servers: readonly SubServer[]
-): void {
+): ReadonlyMap<string, OutboxConsumerDef> {
   const staged = new OutboxConsumerRegistry();
   for (const server of servers) {
     server.register?.();
     server.registerOutbox?.(staged);
   }
+  const consumers = new Map<string, OutboxConsumerDef>();
   for (const consumer of staged.all()) {
+    consumers.set(consumer.id, consumer);
     if (!eagerConsumerIds.has(consumer.id)) registry.register(consumer);
   }
+  return consumers;
 }
 
 function loadGameBundle(state: LoadState): Promise<LoadedGameBundle> {
@@ -170,13 +284,13 @@ function loadGameBundle(state: LoadState): Promise<LoadedGameBundle> {
       'prepareGameServers'
     );
     state.sealed = true;
-    registerDeferredOutboxConsumers(
+    const consumers = registerDeferredOutboxConsumers(
       state.registry,
       state.eagerConsumerIds,
       servers
     );
     state.onReady?.(servers);
-    return { servers, turnGames: loaded.TURN_GAMES };
+    return { servers, turnGames: loaded.TURN_GAMES, consumers };
   })();
   state.pending = attempt.then(
     (bundle) => bundle,
@@ -264,7 +378,7 @@ function wrapWithGameServers(
 function needsGameOutboxConsumers(
   eventTypes: readonly string[] | undefined
 ): boolean {
-  if (eventTypes === undefined) return true;
+  if (eventTypes === undefined) return false;
   return eventTypes.some((type) => DEFERRED_FOREGROUND_OUTBOX_TYPES.has(type));
 }
 

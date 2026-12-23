@@ -61,6 +61,7 @@ test('deployed cron exports bounded metrics and releases each database session',
     composed: 1,
     queried: true,
     closed: 2,
+    objectStores: 0,
     fetchMetricExports: 0,
   });
   const metrics = arrayField(result, 'metrics');
