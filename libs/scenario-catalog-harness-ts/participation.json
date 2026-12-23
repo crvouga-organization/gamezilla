@@ -82,10 +82,7 @@
       "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
     },
     "pkgs/db-indexes-root-harness-ts/src/index-safety-system.ts": {
-      "exploredAs": "storage/indexes"
-    },
-    "pkgs/db-indexes-root-harness-ts/src/index-tuning-system.ts": {
-      "exploredAs": "storage/indexes"
+      "exploredAs": "storage/index-safety"
     },
     "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
       "exploredAs": "storage/schema"
@@ -160,8 +157,8 @@
       "checkedBy": "pkgs/collab-root-shared-ts/tests/collab.test.ts"
     },
     "pkgs/db-indexes-root-shared-ts": {
-      "exploredBy": ["storage/indexes"],
-      "faults": ["process-restart", "partial-completion"]
+      "exploredBy": ["storage/indexes", "storage/index-safety"],
+      "faults": ["process-restart", "partial-completion", "persistence-failure"]
     },
     "pkgs/db-schema-root-shared-ts": {
       "exploredBy": ["storage/schema"],

@@ -36,11 +36,12 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
 import {
-  indexSafetySystem,
+  INDEX_SAFETY_TARGET,
   runSafetyPlan,
   runSafetyReconcile,
   selectSafetyFixture,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import { tick } from '@pkgs/matchmaking-root-harness-ts/actions';
 import { waitForMatch } from '@pkgs/matchmaking-root-harness-ts/lobby';
 import {
@@ -228,7 +229,10 @@ async function move(w: AppWorld): Promise<Transition[]> {
   ];
 }
 async function indexes(w: AppWorld): Promise<Transition[]> {
-  const r = await independent(w, indexSafetySystem.run({ seed: 424242 }));
+  const r = await independent(
+    w,
+    INDEX_SAFETY_TARGET.open(exampleSetup(w.ctx.testId))
+  );
   return [
     via(
       'Opens database maintenance evidence',

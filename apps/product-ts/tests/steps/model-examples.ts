@@ -3,7 +3,7 @@ import type { AppWorld, Path } from '@libs/runtime-harness-ts/journey-route';
 import { type Transition, via } from '@libs/runtime-harness-ts/journey-route';
 import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
 import {
-  indexSafetySystem,
+  INDEX_SAFETY_TARGET,
   resumeSafetyReconcile,
   runSafetyPlan,
   runSafetyReconcile,
@@ -11,6 +11,7 @@ import {
   selectSafetyFixture,
   setWriteInterruption,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import {
   AddOne,
   ClaimRoom,
@@ -223,7 +224,10 @@ export async function room(w: AppWorld): Promise<Path> {
   };
 }
 async function maintenanceDatabase(w: AppWorld) {
-  const r = await independent(w, indexSafetySystem.run({ seed: 424242 }));
+  const r = await independent(
+    w,
+    INDEX_SAFETY_TARGET.open(exampleSetup(w.ctx.testId))
+  );
   const indexes = () => r.read((s) => s.db.introspectIndexes());
   return { r, indexes };
 }

@@ -567,9 +567,6 @@
   "pkgs/conformance-shared-ts": {
     "SRP-PKG-COHESION": 1
   },
-  "pkgs/db-indexes-root-harness-ts": {
-    "SRP-MOD-EXPORTS": 1
-  },
   "pkgs/db-schema-root-harness-ts": {
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
