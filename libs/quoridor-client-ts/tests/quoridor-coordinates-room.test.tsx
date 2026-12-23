@@ -18,3 +18,15 @@ test('the coordinates layout never reserves the hidden command bar, however tall
   );
   expect(css).not.toContain('440px <= height <= 640px');
 });
+
+test('the wall coordinate row grows with wrapped labels instead of overlapping Cancel', async () => {
+  const css = await Bun.file(board).text();
+  const block = css.split('[data-quoridor-mode]:has(> [data-board-input])')[1];
+  expect(block).toContain(
+    'grid-template-rows: auto minmax(var(--ui-control-size-md), auto)'
+  );
+  const coords = block
+    ?.split('& > [data-quoridor-coordinates]')[1]
+    ?.split('}')[0];
+  expect(coords).not.toContain('max-height: var(--ui-control-size-md)');
+});

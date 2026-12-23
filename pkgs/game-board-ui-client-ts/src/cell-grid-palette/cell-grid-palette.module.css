@@ -67,6 +67,11 @@
   font-size: var(--ui-font-size-xs);
   line-height: 1;
 }
+@container cell-grid-palette (max-width: 290px) {
+  .track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @container cell-grid-palette (min-width: 400px) {
   .tool {
     padding: var(--ui-space-2) var(--ui-space-1);

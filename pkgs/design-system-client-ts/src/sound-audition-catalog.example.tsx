@@ -13,7 +13,6 @@ import {
 } from '@pkgs/sounds-shared-ts/sounds.generated';
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { SegmentedControl } from '@pkgs/ui-root-client-ts/segmented-control';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
@@ -101,14 +100,17 @@ function CatalogFilterRows(props: {
         title="Filter by domain"
         caption="Inspect UI interface events, gameplay effects, or ambience loops"
       >
-        <div class="box w-full">
-          <SegmentedControl
-            aria-label="Filter catalog by domain"
-            segments={DOMAIN_SEGMENTS}
-            selected={props.domain()}
-            onSelect={props.onDomainChange}
-          />
-        </div>
+        <For each={DOMAIN_SEGMENTS}>
+          {(segment) => (
+            <Button
+              cue="none"
+              size="sm"
+              variant={props.domain() === segment.key ? 'solid' : 'outline'}
+              title={segment.label}
+              onClick={() => props.onDomainChange(segment.key)}
+            />
+          )}
+        </For>
       </AuditionBlock>
       <AuditionBlock
         title="Filter by loudness tier"

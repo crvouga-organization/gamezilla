@@ -77,3 +77,40 @@
   [data-action="exchange-confirm"] {
   padding-inline: var(--ui-space-2);
 }
+
+@container word-room (max-width: 45rem) {
+  [data-word-tile-workspace][data-fill="true"][data-layout="wide"]:not(
+    [data-has-notice="true"]
+  ) {
+    grid-template-columns: 21.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "board board"
+      "feedback feedback"
+      "rack actions";
+    column-gap: var(--ui-space-2);
+    & [data-panel-id="word-moves"] > * {
+      gap: var(--ui-space-1);
+      flex-wrap: nowrap;
+    }
+    & .workbench :global(.btn) {
+      padding-inline: var(--ui-space-2);
+    }
+  }
+}
+
+@container arena-room (min-width: 33rem) and (max-height: 27.5rem) {
+  [data-word-tile-workspace][data-fill="true"][data-layout="stacked"]:not(
+    [data-has-notice="true"]
+  ) {
+    & > div:has(.workbench) {
+      position: relative;
+    }
+    & .workbench {
+      position: static;
+    }
+    & .workbench [data-panel-id="more"] {
+      inset: var(--ui-space-1) 0 auto;
+      max-height: calc(100cqb - var(--ui-space-2));
+    }
+  }
+}

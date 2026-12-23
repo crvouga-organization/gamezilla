@@ -104,13 +104,19 @@ export const PracticeNotSaved: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Finish the line' })
     );
-    await canvas.findByRole('button', { name: 'Retry save' });
-    const more = canvas.queryByRole('button', { name: 'More' });
-    if (more !== null) await userEvent.click(more);
+    const page = within(canvasElement.ownerDocument.body);
+    let openedMore = false;
+    if (!canvas.queryByRole('button', { name: 'Retry save' })) {
+      const more = canvas.queryByRole('button', { name: 'More' });
+      if (more !== null) {
+        await userEvent.click(more);
+        openedMore = true;
+      }
+    }
+    await page.findByRole('button', { name: 'Retry save' });
     await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Practice not saved. Retry'
-      )
+      await page.findByText('Practice not saved. Retry')
     ).toBeVisible();
+    if (openedMore) await userEvent.keyboard('{Escape}');
   },
 };

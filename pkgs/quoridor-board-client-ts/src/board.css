@@ -252,9 +252,11 @@
   [data-game-fixed="true"]
     [data-game-board-stage]
     [data-quoridor-mode]:has(> [data-board-input]) {
-    --board-height: calc(100cqb - 2 * var(--row-room));
+    --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-5));
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto repeat(2, var(--ui-control-size-md));
+    grid-template-rows: auto minmax(var(--ui-control-size-md), auto) var(
+        --ui-control-size-md
+      );
     & [data-board-theme="quoridor"][data-fill]:has([data-preview-wall="v"]) {
       grid-auto-rows: minmax(auto, 1fr);
       & > span:has(> [data-preview-edge-right="true"]) {
@@ -275,7 +277,6 @@
     & > [data-quoridor-coordinates] {
       grid-area: 2 / 2;
       min-width: 0;
-      max-height: var(--ui-control-size-md);
       & > :first-child {
         min-width: 0;
       }

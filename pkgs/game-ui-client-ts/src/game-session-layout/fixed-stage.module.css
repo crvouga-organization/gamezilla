@@ -269,7 +269,7 @@
   z-index: 2;
   box-sizing: border-box;
   container: stage-companion / size;
-  justify-content: center;
+  justify-content: safe center;
   --speech-lines: 3;
   & [data-component="CompanionLine"] {
     --speech-lines: 2;

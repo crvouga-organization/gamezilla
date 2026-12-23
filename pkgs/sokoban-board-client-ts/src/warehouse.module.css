@@ -137,15 +137,15 @@
 .target {
   --cell-width: calc(100cqw / var(--tile-board-columns));
   --cell-height: calc(100cqh / var(--tile-board-rows));
-  --grow-x: calc(max(var(--cell-width), 24px) - var(--cell-width));
-  --grow-y: calc(max(var(--cell-height), 24px) - var(--cell-height));
+  --grow-x: calc(max(var(--cell-width), 25px) - var(--cell-width));
+  --grow-y: calc(max(var(--cell-height), 25px) - var(--cell-height));
   position: absolute;
   left: 0;
   top: 0;
   border: 0;
   padding: 0;
-  width: max(var(--cell-width), 24px);
-  height: max(var(--cell-height), 24px);
+  width: max(var(--cell-width), 25px);
+  height: max(var(--cell-height), 25px);
   transform: translate(
     calc(
       var(--column) *
