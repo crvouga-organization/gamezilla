@@ -16,7 +16,7 @@ declare global {
   var answerContract: typeof answer | undefined;
 }
 
-export const JOURNAL = 'journal';
+const JOURNAL = 'journal';
 
 type Area = 'device' | 'tab';
 type HeldLock = { readonly release: () => void; readonly stop: () => void };

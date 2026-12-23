@@ -12,12 +12,12 @@ type Listen = (
   options?: AddEventListenerOptions
 ) => void;
 
-export type LifecycleTarget = {
+type LifecycleTarget = {
   readonly addEventListener: Listen;
   readonly removeEventListener: Listen;
 };
 
-export type LifecycleDocument = LifecycleTarget & {
+type LifecycleDocument = LifecycleTarget & {
   readonly visibilityState: string;
   readonly defaultView: LifecycleTarget | null;
 };

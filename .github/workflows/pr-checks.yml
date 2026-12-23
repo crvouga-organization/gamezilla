@@ -2,7 +2,7 @@ name: PR Checks
 run-name: "PR Checks · completed"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Verify PR, Verify Merge Queue, UI Quality, Mobile, Experience Walkthroughs]
+    workflows: [Verify PR, Verify Merge Queue, UI Quality, Mobile, Experience Walkthroughs, Browser Contracts]
     types: [completed]
 permissions:
   contents: none # the verdict never reads repository source

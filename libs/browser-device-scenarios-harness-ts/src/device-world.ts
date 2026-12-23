@@ -35,7 +35,7 @@ export type Note = {
   mayBeLost: boolean;
 };
 
-export type LastPerson = {
+type LastPerson = {
   person: string | null;
   since: number;
   isKnown: boolean;

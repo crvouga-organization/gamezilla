@@ -1,13 +1,13 @@
 import type { Capability } from './determinism-catalog';
 import { fileKind, type PolicyFile, parseMarker } from './determinism-policy';
 
-export const BROWSER_CAPABILITIES: readonly Capability[] = [
+const BROWSER_CAPABILITIES: readonly Capability[] = [
   'storage',
   'coordination',
   'lifecycle',
 ];
 
-export const BROWSER_ADAPTERS = 'pkgs/browser-client-ts/src/';
+const BROWSER_ADAPTERS = 'pkgs/browser-client-ts/src/';
 
 export const MAX_BROWSER_EXCEPTIONS = 1;
 

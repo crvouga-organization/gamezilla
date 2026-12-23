@@ -28,7 +28,7 @@ export type ContractBrowser = {
   readonly restart: (how: 'closed' | 'killed') => Promise<void>;
 };
 
-export type Difference = {
+type Difference = {
   readonly expected: JsonValue;
   readonly or?: JsonValue;
   readonly because: string;

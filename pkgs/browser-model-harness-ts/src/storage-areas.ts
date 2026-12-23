@@ -1,16 +1,16 @@
 import type { BrowserThread } from './browser-thread';
 
 const ON_THE_WAY_MS = 1;
-export const AREA_LIMIT = 5 * 1024 * 1024;
+const AREA_LIMIT = 5 * 1024 * 1024;
 
-export type AreaEvent = {
+type AreaEvent = {
   readonly key: string | null;
   readonly oldValue: string | null;
   readonly newValue: string | null;
   readonly storageArea: object;
 };
 
-export type AreaReader = {
+type AreaReader = {
   readonly thread: BrowserThread;
   readonly hear: (event: AreaEvent) => void;
 };
