@@ -1,0 +1,52 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "left-page-kept-the-upload-duty",
+  "summary": "A page that Chromium keeps for a return keeps its locks, and a tab that already waits never gets them. Nobody uploaded saved work after the owner page was left.",
+  "invariant": "browser-device.a-running-tab-uploads",
+  "issue": null,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "dee1c0a99474fb87",
+    "scenario": {
+      "target": "browser-device/kept-values",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "engine": "chromium",
+        "refusesStorage": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [
+            40
+          ]
+        },
+        {
+          "action": "leaveTab",
+          "args": [
+            0,
+            40
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

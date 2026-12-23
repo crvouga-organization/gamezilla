@@ -143,7 +143,7 @@ The health workflow fails, and a red run becomes an issue for the factory, when 
 
 | Sign | Limit |
 |---|---|
-| Last successful exploration, regression run | 3 hours, 6 hours |
+| Last successful exploration, regression run, comparison with real browsers | 3 hours, 6 hours, 48 hours |
 | Failed runs, lost lanes, lost runners | 2 of 6 runs, 20 %, 1 in 5 generations |
 | Speed | 30 % of the median of the last generations |
 | Every target and invariant exercised | Within 24 hours |

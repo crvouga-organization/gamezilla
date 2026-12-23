@@ -1,8 +1,5 @@
-import {
-  AWAKE,
-  leaveTab,
-  tabAt,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { AWAKE, tabAt } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { leaveTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import {
   browserAction,
   busyAction,

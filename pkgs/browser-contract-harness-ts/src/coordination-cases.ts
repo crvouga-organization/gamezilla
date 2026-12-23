@@ -151,7 +151,7 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
   ),
   ...(['holds', 'lets go', 'waits', 'stops waiting'] as const).map(
     (how): ContractCase => ({
-      id: `locks/returning-when-a-page-${how.replace(' ', '-')}`,
+      id: `locks/returning-when-a-page-${how.replaceAll(' ', '-')}`,
       capability: 'coordination',
       says: `Whether a page can return, when it does this with a lock while it is left: ${how}.`,
       basis: LOCKS,
@@ -174,6 +174,18 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
         return journal.endsWith('restored') ? 'as it was' : 'a new page';
       },
       expected: 'as it was',
+      differs: {
+        firefox: {
+          expected: 'a new page',
+          because:
+            'Firefox gives up a page that holds a lock or waits for one, even if it stops while it is left.',
+        },
+        webkit: {
+          expected: 'a new page',
+          because:
+            'The WebKit that Playwright builds for Linux does not keep pages. Safari does.',
+        },
+      },
     })
   ),
   {

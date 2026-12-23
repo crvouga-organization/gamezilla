@@ -1,5 +1,5 @@
 import type { Tab } from '@pkgs/browser-model-harness-ts/browser-tabs';
-import { loadAgain } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { loadAgain } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { startApp } from './app-page';
 import { loadPage } from './browser-page';
 import type { AppPage, World } from './browser-world';

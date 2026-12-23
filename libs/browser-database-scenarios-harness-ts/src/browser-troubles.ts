@@ -1,4 +1,4 @@
-import { killTab } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
 import { DATABASE } from './browser-page';
 import type { World } from './browser-world';

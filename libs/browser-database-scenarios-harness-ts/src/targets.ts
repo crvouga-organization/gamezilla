@@ -6,11 +6,8 @@ import {
   CHROMIUM,
   FIREFOX,
 } from '@pkgs/browser-model-harness-ts/browser-kinds';
-import {
-  closedTabs,
-  openApps,
-  openTab,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { closedTabs, openApps } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';

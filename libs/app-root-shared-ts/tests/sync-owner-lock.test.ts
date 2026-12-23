@@ -74,36 +74,43 @@ describe('the sync owner lease', () => {
   });
 });
 
+const LOCK = 'sync-owner:db';
+
+function openTabs() {
+  const locks = createInMemoryTabLocks();
+  const { timers, clock } = createHarnessClock();
+  const open = async (page: InMemoryPage) =>
+    createSyncLeasePort({ locks, page: page.page, timers }).acquire('db');
+  return { locks, advance: clock.advance, open };
+}
+
+async function heldLater(locks: TabLocks): Promise<readonly string[]> {
+  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+  return locks.held();
+}
+
+async function isHeldAfter(
+  suspend: (tab: InMemoryPage) => void,
+  announcesFreezing: boolean
+): Promise<boolean> {
+  const { locks, open } = openTabs();
+  const tab = createInMemoryPage({ announcesFreezing });
+  await open(tab);
+  suspend(tab);
+  const held = await heldLater(locks);
+  return held.includes(LOCK);
+}
+
 describe('a page that stops running', () => {
-  const LOCK = 'sync-owner:db';
-
-  function openTabs() {
-    const locks = createInMemoryTabLocks();
-    const { timers, clock } = createHarnessClock();
-    const open = async (page: InMemoryPage) =>
-      createSyncLeasePort({ locks, page: page.page, timers }).acquire('db');
-    return { locks, advance: clock.advance, open };
-  }
-
-  async function isHeldAfter(
-    suspend: (tab: InMemoryPage) => void,
-    announcesFreezing: boolean
-  ): Promise<boolean> {
-    const { locks, open } = openTabs();
-    const tab = createInMemoryPage({ announcesFreezing });
-    await open(tab);
-    suspend(tab);
-    await Bun.sleep(0);
-    return (await locks.held()).includes(LOCK);
-  }
-
   test('gives up the sync lease when hidden', async () => {
-    expect(await isHeldAfter((tab) => tab.setHidden(true), false)).toBe(false);
+    const isHeld = await isHeldAfter((tab) => tab.setHidden(true), false);
+    expect(isHeld).toBe(false);
   });
 
   test('keeps the sync lease while hidden where the browser reports freezing', async () => {
-    expect(await isHeldAfter((tab) => tab.setHidden(true), true)).toBe(true);
-    expect(await isHeldAfter((tab) => tab.freeze(), true)).toBe(false);
+    const isHeldHidden = await isHeldAfter((tab) => tab.setHidden(true), true);
+    const isHeldFrozen = await isHeldAfter((tab) => tab.freeze(), true);
+    expect([isHeldHidden, isHeldFrozen]).toEqual([true, false]);
   });
 
   test('a tab already waiting takes over when the owner page is left but kept for a return', async () => {
@@ -116,15 +123,18 @@ describe('a page that stops running', () => {
     await second.handedOver;
     expect(locks.waiting(LOCK)).toBe(0);
   });
+});
 
+describe('a page that waits for the sync lease', () => {
   test('a page that is frozen while it asks does not keep the lease', async () => {
     const { locks, open } = openTabs();
     const tab = createInMemoryPage();
     const asking = open(tab);
     tab.freeze();
-    expect((await asking).isOwner).toBe(true);
-    await Bun.sleep(0);
-    expect(await locks.held()).toEqual([]);
+    const lease = await asking;
+    expect(lease.isOwner).toBe(true);
+    const held = await heldLater(locks);
+    expect(held).toEqual([]);
   });
 
   test('a frozen page does not stand in line, and asks again when it goes on', async () => {
@@ -138,7 +148,8 @@ describe('a page that stops running', () => {
     first.release();
     waiting.resume();
     await second.handedOver;
-    expect(await locks.held()).toEqual([LOCK]);
+    const held = await heldLater(locks);
+    expect(held).toEqual([LOCK]);
   });
 
   test('a hidden page takes over without standing in line where freezing is not reported', async () => {
@@ -148,18 +159,19 @@ describe('a page that stops running', () => {
     const second = await open(waiting);
     waiting.setHidden(true);
     first.release();
-    await Bun.sleep(0);
+    await heldLater(locks);
     advance(10_000);
     await second.handedOver;
-    await Bun.sleep(0);
-    expect(await locks.held()).toEqual([]);
+    const held = await heldLater(locks);
+    expect(held).toEqual([]);
   });
 
   test('a page that gave up waiting never asks again', async () => {
     const { locks, open, advance } = openTabs();
     const waiting = createInMemoryPage();
     await open(createInMemoryPage());
-    (await open(waiting)).release();
+    const second = await open(waiting);
+    second.release();
     waiting.freeze();
     waiting.resume();
     advance(10_000);

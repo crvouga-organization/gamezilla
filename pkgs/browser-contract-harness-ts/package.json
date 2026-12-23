@@ -10,7 +10,8 @@
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
     "test": "bun test --tsconfig-override ../../tsconfig.json --timeout 120000 tests",
-    "real": "bun run scripts/real-browsers.ts"
+    "real": "bun run scripts/real-browsers.ts",
+    "map": "bun run scripts/capability-map.ts"
   },
   "dependencies": {
     "@pkgs/assert-root-shared-ts": "workspace:*",

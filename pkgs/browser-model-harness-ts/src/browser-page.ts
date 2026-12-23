@@ -112,7 +112,7 @@ function lifeOf(
   };
   const canBeKept = (): boolean =>
     kind.keepsPages &&
-    (kind.keepsLocksOfKeptPages || locks.heldBy(thread).length === 0);
+    (kind.keepsLocksOfKeptPages || !locks.isUsedBy(thread));
   const announce = (what: 'freeze' | 'resume'): void => {
     if (kind.announcesFreezing) onDocument.tell(what);
   };

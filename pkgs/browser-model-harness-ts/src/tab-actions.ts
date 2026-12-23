@@ -3,20 +3,9 @@ import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import fc from 'fast-check';
-import type { Tab, TabHost } from './browser-tabs';
-import {
-  AWAKE,
-  AWAY,
-  closeTab,
-  freezeTab,
-  hideTab,
-  killTab,
-  leaveTab,
-  OPEN,
-  openTab,
-  reloadTab,
-  showTab,
-} from './browser-tabs';
+import type { LoadedPage, Tab, TabHost } from './browser-tabs';
+import { AWAKE, AWAY, OPEN } from './browser-tabs';
+import { closeTab, freezeTab, hideTab, killTab, leaveTab, openTab, reloadTab, showTab } from './tab-moves';
 
 const PAUSES_MS = [0, 0, 1, 2, 3, 5, 8, 13, 40, 300, 2_000];
 const BUSY_MS = [5, 60, 700, 4_000, 9_000];
@@ -24,10 +13,8 @@ const BUSY_MS = [5, 60, 700, 4_000, 9_000];
 export const LONGEST_PAUSE_MS = 2_000;
 export const pause = fc.constantFrom(...PAUSES_MS);
 
-type App = Parameters<typeof closeTab>[0]['tabs'][number]['app'];
-type OpenApp = NonNullable<App>;
-type TabState = Tab<OpenApp>['state'];
-type World<A extends OpenApp> = TabHost<A> & {
+type TabState = Tab<LoadedPage>['state'];
+type World<A extends LoadedPage> = TabHost<A> & {
   readonly session: Session;
   readonly browser: { readonly kind: { readonly announcesFreezing: boolean } };
 };
@@ -35,7 +22,7 @@ type Gently = { readonly hiddenMs?: number; readonly lastMessagesMs?: number };
 type Weight<W> = number | ((world: W) => number);
 
 export function tabsIn(
-  { tabs }: Pick<TabHost<OpenApp>, 'tabs'>,
+  { tabs }: Pick<TabHost<LoadedPage>, 'tabs'>,
   states: readonly TabState[]
 ): readonly number[] {
   return tabs.flatMap(({ at, state }) => (states.includes(state) ? [at] : []));
@@ -57,7 +44,7 @@ export function browserAction<W extends { readonly session: Session }>(how: {
   });
 }
 
-export function tabAction<A extends OpenApp, W extends World<A>>(how: {
+export function tabAction<A extends LoadedPage, W extends World<A>>(how: {
   readonly name: string;
   readonly weight?: Weight<W>;
   readonly on: readonly TabState[];
@@ -94,7 +81,7 @@ export function busyAction<W extends { readonly session: Session }>(
 }
 
 export function visitingActions<
-  A extends OpenApp,
+  A extends LoadedPage,
   W extends World<A>,
 >(): readonly CatalogAction<W>[] {
   return [
@@ -124,7 +111,7 @@ export function visitingActions<
 }
 
 export function tabTroubles<
-  A extends OpenApp,
+  A extends LoadedPage,
   W extends World<A>,
 >(gently: Gently = {}): readonly CatalogAction<W>[] {
   return [

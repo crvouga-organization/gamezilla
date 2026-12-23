@@ -130,17 +130,18 @@ function waitForSyncOwnerLease(
   const held = heldLease();
   const life = new AbortController();
   const state = { asking: new AbortController(), isMine: false };
-  const taken = (signal: AbortSignal): Promise<void> | undefined => {
-    if (signal.aborted || life.signal.aborted) return undefined;
+  const taken = async (signal: AbortSignal): Promise<void> => {
+    if (signal.aborted || life.signal.aborted) return;
     state.isMine = true;
     timers.clearInterval(askingAgain);
     handedOver.resolve();
     if (suspension.isSuspended()) held.lease.release();
-    return held.hold;
+    await held.hold;
   };
   const ask = (): void => {
     state.asking.abort();
-    const { signal } = (state.asking = new AbortController());
+    state.asking = new AbortController();
+    const { signal } = state.asking;
     const how = suspension.isSuspended() ? { ifAvailable: true } : { signal };
     void locks
       .hold(syncOwnerLockName(dbName), how, (isMine) =>

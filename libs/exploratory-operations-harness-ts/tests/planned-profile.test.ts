@@ -57,6 +57,12 @@ test.each([
   expect(comparesFidelities(profile, comparedAgo(9), facts)).toBe(expected);
 });
 
+test('a history without any comparison starts with one', () => {
+  const facts = { changed: [], now: NOW };
+  expect(comparesFidelities('standard', explored(null, 1), facts)).toBe(true);
+  expect(comparesFidelities('quick', explored(null, 1), facts)).toBe(false);
+});
+
 test('a changed adapter is not compared again within hours', () => {
   expect(
     comparesFidelities('standard', comparedAgo(2), {

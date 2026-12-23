@@ -8,10 +8,8 @@ import {
   FIREFOX,
   LINUX_WEBKIT,
 } from '@pkgs/browser-model-harness-ts/browser-kinds';
-import {
-  closedTabs,
-  openTab,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { closedTabs } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { BrowserGlobals } from '@pkgs/browser-model-harness-ts/scripts';
 import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';

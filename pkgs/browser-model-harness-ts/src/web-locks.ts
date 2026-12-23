@@ -34,6 +34,7 @@ type LockRequests = {
 export type WebLocks = {
   readonly managerFor: (thread: BrowserThread) => LockRequests;
   readonly heldBy: (thread: BrowserThread) => readonly string[];
+  readonly isUsedBy: (thread: BrowserThread) => boolean;
 };
 
 function grantNext({ holders, queues }: LockTable, name: string): void {
@@ -121,7 +122,15 @@ export function createWebLocks(): WebLocks {
       queue.map(() => ({ name }))
     ),
   });
+  const heldBy = (thread: BrowserThread): readonly string[] =>
+    [...holders].flatMap(([name, holder]) => (holder === thread ? [name] : []));
   return {
+    heldBy,
+    isUsedBy: (thread) =>
+      heldBy(thread).length > 0 ||
+      [...queues.values()].some((queue) =>
+        queue.some(({ by }) => by === thread)
+      ),
     managerFor: (thread) => {
       thread.onEnd(() => forget(table, thread));
       return {
@@ -135,9 +144,5 @@ export function createWebLocks(): WebLocks {
           }),
       };
     },
-    heldBy: (thread) =>
-      [...holders].flatMap(([name, holder]) =>
-        holder === thread ? [name] : []
-      ),
   };
 }

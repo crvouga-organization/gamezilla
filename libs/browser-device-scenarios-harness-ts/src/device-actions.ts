@@ -1,8 +1,5 @@
-import {
-  AWAKE,
-  killTab,
-  tabAt,
-} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { AWAKE, tabAt } from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { killTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import {
   browserAction,
   LONGEST_PAUSE_MS,

@@ -1,0 +1,254 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "browser-device/kept-values": {
+      "title": "Choices, sign-in and upload duty shared by the tabs of a browser",
+      "domain": "persistence",
+      "system": "browser-device",
+      "sources": [
+        "pkgs/browser-client-ts",
+        "pkgs/kv-web-client-ts",
+        "pkgs/kv-root-client-ts",
+        "pkgs/secure-storage-web-client-ts",
+        "pkgs/secure-storage-root-shared-ts",
+        "libs/app-root-shared-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": [
+        "in-process"
+      ],
+      "gaps": {},
+      "simulation": "The real page code behind the real browser adapters, one scope for each tab. Only the browser is simulated, with the differences that were measured in Chromium, Firefox and the WebKit of Playwright.",
+      "networks": [],
+      "actions": [
+        "addNote",
+        "areaHasRoom",
+        "areaIsEvicted",
+        "areaIsFull",
+        "closeTab",
+        "endBrowser",
+        "freezeTab",
+        "hideTab",
+        "killTab",
+        "leaveTab",
+        "openTab",
+        "pageIsBusy",
+        "reloadTab",
+        "returnToTab",
+        "signIn",
+        "signOut",
+        "stopTimers"
+      ],
+      "faults": [
+        "areaIsEvicted",
+        "areaIsFull",
+        "endBrowser",
+        "freezeTab",
+        "killTab",
+        "pageIsBusy",
+        "stopTimers"
+      ],
+      "invariants": [
+        "browser-device.a-running-tab-uploads",
+        "browser-device.a-saved-choice-stays",
+        "browser-device.an-edit-happens-once",
+        "browser-device.every-edit-is-answered",
+        "browser-device.every-tab-knows-who-is-signed-in",
+        "browser-device.every-tab-saves-again",
+        "browser-device.no-failure-is-left-alone",
+        "browser-device.the-last-sign-in-counts"
+      ]
+    }
+  },
+  "invariants": {
+    "browser-device.a-running-tab-uploads": {
+      "contract": "As long as any tab runs, one of them uploads saved work. A tab that was left, frozen or ended hands this over.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every tab that runs",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the running pages of which none uploads",
+      "basis": "libs/app-root-shared-ts/tests/sync-owner-lock.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "proven"
+    },
+    "browser-device.a-saved-choice-stays": {
+      "contract": "A choice that was reported as saved is kept, whatever other tabs save at the same time, until the browser itself loses its storage.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every choice in the device area",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the choices that are gone",
+      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "proven"
+    },
+    "browser-device.an-edit-happens-once": {
+      "contract": "An edit of a kept value takes effect at most once.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "every choice in the device area",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the list with the repeated choice",
+      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "proven"
+    },
+    "browser-device.every-edit-is-answered": {
+      "contract": "Once every tab is shown again, every edit and every sign-in succeeds or fails.",
+      "domain": "persistence",
+      "guarantee": "liveness",
+      "scope": "every open page",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "what still waits",
+      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "provisional"
+    },
+    "browser-device.every-tab-knows-who-is-signed-in": {
+      "contract": "Every shown page knows who is signed in, also when that changed in another tab while the page was away.",
+      "domain": "persistence",
+      "guarantee": "eventual",
+      "scope": "every open page",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the page, whom it shows and who is signed in",
+      "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "proven"
+    },
+    "browser-device.every-tab-saves-again": {
+      "contract": "Once the troubles are over every open tab, and a new one, can save.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "every open tab and a new one",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "how much is unsaved",
+      "basis": "pkgs/kv-root-client-ts/tests/device-transaction.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "provisional"
+    },
+    "browser-device.no-failure-is-left-alone": {
+      "contract": "No error of the browser escapes: every refused read, write or lock is answered to whoever asked.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every page",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the error",
+      "basis": "pkgs/secure-storage-web-client-ts/tests/return-to-a-page.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "provisional"
+    },
+    "browser-device.the-last-sign-in-counts": {
+      "contract": "Whoever signed in last stays signed in, and after a sign-out nobody is, whichever tab it happened in.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "the kept sign-in",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "who should be signed in and who is kept",
+      "basis": "pkgs/secure-storage-web-client-ts/tests/impl-web.test.ts",
+      "needs": [
+        "virtualTime"
+      ],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "areaIsEvicted",
+      "fault": "memory-loss",
+      "boundary": "device area",
+      "level": "extreme",
+      "contract": "Without a promise to keep it, a browser may remove the storage of a site that is not open (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit."
+    },
+    {
+      "action": "areaIsFull",
+      "fault": "resource-exhaustion",
+      "boundary": "device area",
+      "level": "harsh",
+      "contract": "A write that does not fit is refused with QuotaExceededError, and everything written before stays (https://html.spec.whatwg.org/multipage/webstorage.html)."
+    },
+    {
+      "action": "endBrowser",
+      "fault": "process-restart",
+      "boundary": "the browser",
+      "level": "harsh",
+      "contract": "Chromium and Firefox write the device area to disk some seconds later. A browser that is killed forgets the newest values. Proven by the contract case storage/a-killed-browser-may-forget-the-newest."
+    },
+    {
+      "action": "freezeTab",
+      "fault": "lifecycle-race",
+      "boundary": "a browser tab in the background",
+      "level": "ordinary",
+      "contract": "A tab in the background can stop running (https://wicg.github.io/page-lifecycle/). Only Chrome tells the page before, and every browser first leaves it hidden for some seconds and delivers what is already on its way."
+    },
+    {
+      "action": "killTab",
+      "fault": "process-restart",
+      "boundary": "a browser tab",
+      "level": "ordinary",
+      "contract": "A browser may discard a tab without telling the page (https://wicg.github.io/page-lifecycle/). Its locks are released and what it wrote stays."
+    },
+    {
+      "action": "pageIsBusy",
+      "fault": "latency",
+      "boundary": "main thread of a page",
+      "level": "ordinary",
+      "contract": "Long work on the main thread holds back every message and timer of that page. They run afterwards in their order."
+    },
+    {
+      "action": "stopTimers",
+      "fault": "lifecycle-race",
+      "boundary": "a browser tab in the background",
+      "level": "ordinary",
+      "contract": "Chrome freezes a tab in the background: its timers stop, and messages still arrive. Proven by the contract case lifecycle/a-frozen-tab-stops."
+    }
+  ],
+  "regressions": {
+    "frozen-tab-in-line-got-the-upload-duty": {
+      "target": "browser-device/kept-values",
+      "invariant": "browser-device.a-running-tab-uploads",
+      "replays": "098ae5926c6dd6df",
+      "minimumSteps": 2
+    },
+    "left-page-kept-the-upload-duty": {
+      "target": "browser-device/kept-values",
+      "invariant": "browser-device.a-running-tab-uploads",
+      "replays": "8ddfb65abaf066b3",
+      "minimumSteps": 2
+    },
+    "returning-page-missed-a-sign-out": {
+      "target": "browser-device/kept-values",
+      "invariant": "browser-device.every-tab-knows-who-is-signed-in",
+      "replays": "12c991cd8fcd1dad",
+      "minimumSteps": 6
+    }
+  }
+}

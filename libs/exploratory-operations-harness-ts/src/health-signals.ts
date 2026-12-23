@@ -18,6 +18,7 @@ export type HealthFacts = {
   readonly targets: readonly KnownTarget[];
   readonly exploration: readonly WorkflowRun[];
   readonly regression: readonly WorkflowRun[];
+  readonly contracts: readonly WorkflowRun[];
   readonly healthRuns: number;
   readonly switchedOff: readonly string[];
   readonly findings: readonly TrackedFinding[];
@@ -35,6 +36,7 @@ const LIMITS = {
   settlingHours: 24,
   hoursWithoutSuccess: 3,
   hoursWithoutRegressionTesting: 6,
+  hoursWithoutBrowserContracts: 48,
   failedOfLastRuns: 2,
   lastRuns: 6,
   lostLaneShare: 0.2,
@@ -81,7 +83,8 @@ function lastSuccess(
   if (last === undefined)
     return {
       name,
-      healthy: justStarted(facts),
+      healthy:
+        justStarted(facts) || (runs.length > 0 && runs.every(isActive)),
       detail:
         runs.length === 0
           ? 'no run yet'
@@ -334,7 +337,7 @@ function noise({ findings }: HealthFacts): Signal {
 }
 
 export function healthSignals(facts: HealthFacts): readonly Signal[] {
-  const { now, state, exploration, regression, switchedOff } = facts;
+  const { now, state, exploration, regression, contracts, switchedOff } = facts;
   const recent = state?.history.recent ?? [];
   const always = [
     {
@@ -354,6 +357,11 @@ export function healthSignals(facts: HealthFacts): readonly Signal[] {
     lastSuccess(regression, {
       name: 'Regression testing runs',
       limit: LIMITS.hoursWithoutRegressionTesting,
+      facts,
+    }),
+    lastSuccess(contracts, {
+      name: 'Real browsers are compared with the simulated one',
+      limit: LIMITS.hoursWithoutBrowserContracts,
       facts,
     }),
     ...remediation(facts),
@@ -378,7 +386,7 @@ export function healthSignals(facts: HealthFacts): readonly Signal[] {
     ...always,
     ...measured,
     ...(age < LIMITS.settlingHours ? [] : coverage(facts, state, recent)),
-    ...(age < LIMITS.comparisonHours ? [] : comparisons(facts, recent)),
+    ...(age < LIMITS.settlingHours ? [] : comparisons(facts, recent)),
   ];
 }
 
