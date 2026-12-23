@@ -50,7 +50,7 @@
       "entry": ["tests/native-index-deadline.ts"]
     },
     "libs/scenario-player-harness-ts": {
-      "entry": ["tests/loud-player.ts"]
+      "entry": ["scripts/replay-player.ts", "tests/loud-player.ts"]
     },
     "libs/tools-harness-ts": {
       "entry": ["scripts/generation-identity.ts"]
