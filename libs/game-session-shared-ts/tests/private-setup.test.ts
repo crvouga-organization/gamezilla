@@ -382,21 +382,19 @@ test('a game session with private setups is never played on the device alone', (
   expect(soloGameSession(current(open), rules)).toBe(true);
 });
 
-test("a rematch starts with no setup of the finished game's and enters placement again on start", () => {
+test("a rematch starts with no setup of the finished game's and enters placement again", () => {
   const finished = (() => {
     const state = underWay();
     return decide(state, 'alice', { operation: 'move', uci: 'g7', ply: 0 });
   })();
-  const rematch = decide(finished, 'alice', { operation: 'rematch' });
+  const asked = decide(finished, 'alice', { operation: 'rematch' });
+  expect(current(asked).id).toBe(current(finished).id);
+  const rematch = decide(asked, 'bob', { operation: 'rematch' });
   const next = current(rematch);
   expect(next.id).not.toBe(current(finished).id);
-  expect(next.setupReady).toBeUndefined();
   expect(ownGameSessionSetup(rematch, next, 'alice')).toBeNull();
   expect(ownGameSessionSetup(rematch, next, 'bob')).toBeNull();
-  let started = decide(rematch, 'alice', { operation: 'ready' });
-  started = decide(started, 'bob', { operation: 'ready' });
-  started = decide(started, 'alice', { operation: 'start' });
-  expect(current(started).status).toBe('active');
-  expect(current(started).setupReady).toEqual([]);
-  expect(gameSessionAwaitingSetup(current(started))).toBe(true);
+  expect(next.status).toBe('active');
+  expect(next.setupReady).toEqual([]);
+  expect(gameSessionAwaitingSetup(next)).toBe(true);
 });

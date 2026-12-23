@@ -124,6 +124,9 @@ function playScreens(
   const history = offers('history')
     ? () => navigation.showOwn(gameHistoryScreen(historyHub(game, offers)))
     : undefined;
+  const standings = offersTournaments(offers)
+    ? () => navigation.showOwn(SHARED_GAME_SCREEN.tournaments)
+    : undefined;
   return [
     ...(offers('matchmaking') ? [matchmakingScreen(game, navigation)] : []),
     ...(offers('vs-human')
@@ -137,6 +140,7 @@ function playScreens(
                 onBack={back}
                 onBackFromBoard={navigation.backFromBoard}
                 onHistory={history}
+                onStandings={standings}
               />
             ),
           },

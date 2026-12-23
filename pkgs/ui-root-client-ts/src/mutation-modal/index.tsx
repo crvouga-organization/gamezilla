@@ -25,6 +25,9 @@ const FACES: readonly MutationFace[] = ['idle', 'loading', 'success', 'error'];
  * The confirm (or the form) is one centered dialog. Pressing its action
  * closes it and fades in a new dialog for what happens next: the wait (only
  * if it is long enough to notice), then the outcome, success or failure.
+ * When `successFeedback="toast"`, a completed operation closes the dialog,
+ * runs `onSuccess`, and shows `successTitle` in a toast instead of opening a
+ * success dialog.
  * Each is a dialog of its own, so nothing inside a dialog ever swaps its
  * content, resizes or glides. Closing dismisses the observation without
  * cancelling the operation. This is the canonical surface for destructive
@@ -68,7 +71,11 @@ export function MutationModal(props: MutationModalProps): JSX.Element {
       <For each={FACES}>
         {(face) => (
           <ResponsiveSurface
-            visible={props.visible && step.face() === face}
+            visible={
+              props.visible &&
+              step.face() === face &&
+              !(props.successFeedback === 'toast' && face === 'success')
+            }
             onClose={step.close}
             closable
             title={step.title(face)}

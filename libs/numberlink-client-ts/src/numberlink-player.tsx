@@ -36,6 +36,8 @@ import {
   showCutPathsPreference,
 } from './numberlink-preferences';
 
+export { NumberlinkReview } from './numberlink-replay';
+
 function createRemoteDrawing(props: {
   definition: NumberlinkDefinition;
   state: NumberlinkState;

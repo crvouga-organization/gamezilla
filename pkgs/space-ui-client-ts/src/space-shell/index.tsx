@@ -616,7 +616,9 @@ function SpaceNameSettings(props: SpaceBarProps): JSX.Element {
             <span class={`${styles['placeName']} text textLabel truncate`}>
               {props.spaceName}
             </span>
-            <SettingsIcon size="sm" color="icon" />
+            <Show when={`name:${props.spaceName}`} keyed>
+              {(_name) => <SettingsIcon size="sm" color="icon" />}
+            </Show>
           </button>
         )}
       </Show>

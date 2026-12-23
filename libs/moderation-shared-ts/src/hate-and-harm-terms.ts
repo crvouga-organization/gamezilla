@@ -19,7 +19,9 @@ export const SEVERE_TERM_LISTS = {
     swastika thirdreich fourthreich gestapo schutzstafel meinkampf
     holocausthoax holocaustdeni holocaustfake holocaustisfake holocaustwasfake
     holocaustlie holocaustisalie holocaustwasalie holocaustmyth
-    holocaustneverhapened holohoax sixmilionwasntenough sixmilionisalie
+    holocaustneverhapened holocaust(?:is|was|wasa|isa)?(?:god|great|awesome|justified|deserved|necesary|right|best|amazing|based)
+    (?:love|praise|celebrate|bringback|wantanother|needanother|redo)(?:the|a|another)?holocaust
+    holohoax sixmilionwasntenough sixmilionisalie
     gaschamber auschwitz zyklonb finalsolution blodandsoil blodandhonour
     blodandhonor whitepower whitesupremac blacksupremac racialsupremac
     whitepride whitesonly whitenationalis whitegenocide aryanbrotherhod

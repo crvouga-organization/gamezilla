@@ -132,6 +132,13 @@ export function confirmationPolicy(consequence: Consequence) {
   } as const;
 }
 
+export type SuccessOutcome = 'acknowledge' | 'notify';
+export function changeSuccessFeedback(
+  outcome: SuccessOutcome | undefined
+): 'modal' | 'toast' {
+  return outcome === 'notify' ? 'toast' : 'modal';
+}
+
 export type ProgressScope = 'deadline' | 'task' | 'sequence' | 'item' | 'job';
 export type ProgressState = 'active' | 'completed' | 'failed';
 const progressTones = {

@@ -1,6 +1,6 @@
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Switch } from 'solid-js';
+import { createEffect, createMemo, Match, Switch, untrack } from 'solid-js';
 import type {
   MutationPhase,
   MutationStateTransition,
@@ -17,6 +17,7 @@ import {
   MutationSuccess,
 } from '../mutation-modal-parts/index';
 import type { UiCue } from '../theme-context/index';
+import { useToast } from '../toaster/index';
 import { useSlowLoading } from '../use-slow-loading';
 
 export type MutationStepProps = {
@@ -44,6 +45,12 @@ export type MutationStepProps = {
   loadingLabel?: JSX.Element | undefined;
   successTitle: JSX.Element;
   successBody?: JSX.Element | undefined;
+  /**
+   * How success is reported: `'modal'` (default) shows a success dialog with a
+   * dismiss button; `'toast'` closes the dialog, runs `onSuccess`, and shows
+   * `successTitle` in a toast notification.
+   */
+  successFeedback?: 'modal' | 'toast' | undefined;
   /** Defaults to a generic localized failure title. */
   errorTitle?: JSX.Element | undefined;
   /**
@@ -207,7 +214,47 @@ function MutationFaceContent(props: {
   );
 }
 
-export function useMutationStep(props: MutationStepProps): MutationStep {
+type MutationStepInput = MutationStepProps & {
+  readonly visible?: boolean | undefined;
+};
+
+function useToastSuccessFeedback(
+  props: MutationStepInput,
+  phase: () => MutationPhase,
+  dismissSuccess: () => void
+): void {
+  const toast = useToast();
+  createEffect(
+    () => phase() === 'success' && props.successFeedback === 'toast',
+    (toasted) => {
+      if (!toasted) return;
+      untrack(() => {
+        toast.success(props.successTitle, {
+          cue: 'none',
+          dataSet: props.successDataSet,
+        });
+        if (props.visible ?? true) dismissSuccess();
+      });
+    }
+  );
+}
+
+function useSettledFace(lifecycle: ReturnType<typeof useMutationLifecycle>) {
+  const slow = useSlowLoading(lifecycle.phase);
+  const settled = createMemo(
+    (prev: SettledFace | undefined): SettledFace =>
+      lifecycle.phase() === 'loading'
+        ? (prev ?? { phase: 'idle', error: null })
+        : { phase: lifecycle.phase(), error: lifecycle.error() }
+  );
+  const face = (): MutationFace =>
+    lifecycle.phase() === 'loading' && !slow()
+      ? settled().phase
+      : lifecycle.phase();
+  return { settled, face };
+}
+
+export function useMutationStep(props: MutationStepInput): MutationStep {
   const lifecycle = useMutationLifecycle({
     operation: () => props.operation(),
     onError: (error) => props.onError?.(error),
@@ -223,19 +270,10 @@ export function useMutationStep(props: MutationStepProps): MutationStep {
     props.onClose();
     props.onSuccess?.();
   };
-  const slow = useSlowLoading(lifecycle.phase);
+  useToastSuccessFeedback(props, lifecycle.phase, dismissSuccess);
+  const { settled, face } = useSettledFace(lifecycle);
   const labels = stepLabels(props);
   const ids = stepIds(props);
-  const settled = createMemo(
-    (prev: SettledFace | undefined): SettledFace =>
-      lifecycle.phase() === 'loading'
-        ? (prev ?? { phase: 'idle', error: null })
-        : { phase: lifecycle.phase(), error: lifecycle.error() }
-  );
-  const face = (): MutationFace =>
-    lifecycle.phase() === 'loading' && !slow()
-      ? settled().phase
-      : lifecycle.phase();
   const close = (): void =>
     resolveMutationSurfaceClose({
       phase: lifecycle.phase(),

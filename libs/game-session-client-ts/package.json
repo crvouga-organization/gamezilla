@@ -33,6 +33,7 @@
     "@libs/spaces-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/async-root-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/device-client-ts": "workspace:*",
@@ -61,6 +62,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@pkgs/async-root-shared-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",

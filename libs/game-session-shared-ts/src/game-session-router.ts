@@ -51,6 +51,11 @@ import {
   compactGameSessionResult,
   progressedGameSessions,
 } from './game-session-progress';
+import {
+  GameSessionRematchAttr,
+  GameSessionRematchChanged,
+  keptGameSessionRematch,
+} from './game-session-rematch';
 import { refuseGameSession } from './game-session-result';
 import {
   GameSessionSetupChosen,
@@ -68,6 +73,10 @@ import {
   GameSessionsAttr,
 } from './game-session-state';
 import { trackTurn } from './game-session-times';
+import {
+  GameSessionWithdrew,
+  reduceGameSessionWithdrawal,
+} from './game-session-withdrawal';
 import {
   ChangeTournament,
   handleTournament,
@@ -221,18 +230,21 @@ function withGameSessions(
   answer: { readonly commandId: string; readonly reason: string }
 ): RoomState {
   return keptCommitmentsAndHands(
-    keptGameSessionSetups(
-      {
-        ...state,
-        ...GameSessionsAttr(games),
-        ...resetClaimPausesAtKickoff(state, games.current),
-        ...trackTurn(state, games.current),
-        ...GameSessionNoticeAttr({
-          commandId: answer.commandId,
-          reason: answer.reason,
-        }),
-      },
-      games
+    keptGameSessionRematch(
+      keptGameSessionSetups(
+        {
+          ...state,
+          ...GameSessionsAttr(games),
+          ...resetClaimPausesAtKickoff(state, games.current),
+          ...trackTurn(state, games.current),
+          ...GameSessionNoticeAttr({
+            commandId: answer.commandId,
+            reason: answer.reason,
+          }),
+        },
+        games
+      ),
+      games.current
     ),
     games
   );
@@ -274,6 +286,13 @@ export const gameSessionEventReducer = createMessageRouter<
   )
   .on(GameSessionCommitmentChosen, (state, _ctx, event) =>
     reduceGameSessionCommitment(state, event.payload)
+  )
+  .on(GameSessionRematchChanged, (state, _ctx, event) => ({
+    ...state,
+    ...GameSessionRematchAttr(event.payload),
+  }))
+  .on(GameSessionWithdrew, (state, _ctx, event) =>
+    reduceGameSessionWithdrawal(state, event.payload)
   )
   .on(GameSessionAvailabilityChanged, (state, _ctx, event) => ({
     ...state,

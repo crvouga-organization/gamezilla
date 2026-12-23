@@ -57,7 +57,13 @@ export type SpaceFeedEvent =
       readonly winnerIds: readonly string[];
       readonly draw: boolean;
       readonly reason: string;
+      readonly endedBy?: {
+        readonly personId: string;
+        readonly how: 'resigned' | 'left' | 'removed' | 'timeout';
+      };
     }
+  | { readonly kind: 'game-rematch-offered'; readonly personId: string }
+  | { readonly kind: 'game-rematch-declined'; readonly personId: string }
   | { readonly kind: 'game-cancelled' };
 
 type SpaceFeedKind = SpaceFeedEvent['kind'];
@@ -80,6 +86,7 @@ const IMPORTANT: ReadonlySet<SpaceFeedKind> = new Set<SpaceFeedKind>([
   'game-started',
   'game-ended',
   'game-cancelled',
+  'game-rematch-offered',
 ]);
 
 export function spaceFeedImportant(event: SpaceFeedEvent): boolean {
@@ -265,6 +272,7 @@ export function spaceFeedPeople(item: SpaceFeedItem): readonly string[] {
     'personId' in event ? event.personId : null,
     'byId' in event ? event.byId : null,
     ...('winnerIds' in event ? event.winnerIds : []),
+    'endedBy' in event ? (event.endedBy?.personId ?? null) : null,
   ];
   return named.filter((id): id is string => id !== null);
 }

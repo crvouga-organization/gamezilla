@@ -68,7 +68,7 @@ test('after the creator leaves, the new host can cancel setup or start with a re
   expect(room.current().status).toBe('active');
 });
 
-test('a new host can start a rematch of a scored fixture without scoring the same players twice', () => {
+test('a rematch of a scored fixture does not score the same players twice', () => {
   const room = fourSeatRoom();
   function change(actor: string, request: TournamentRequest) {
     const result = room.deliver(actor, ChangeTournament(request));
@@ -95,13 +95,13 @@ test('a new host can start a rematch of a scored fixture without scoring the sam
   });
 
   transferHost(room, [...PEOPLE]);
-  expect(room.send('bob', { operation: 'rematch' }).ok).toBe(true);
-  expect(room.current().black.person).toBe('alice');
-  expect(room.current().tournamentId).toBeUndefined();
   for (const actor of PEOPLE)
-    expect(room.send(actor, { operation: 'ready' }).ok).toBe(true);
-  expect(room.send('alice', { operation: 'start' }).ok).toBe(false);
-  expect(room.send('bob', { operation: 'start' }).ok).toBe(true);
+    expect(room.send(actor, { operation: 'rematch' }).ok).toBe(true);
+  expect(room.current()).toMatchObject({
+    status: 'active',
+    creator: 'bob',
+    black: { person: 'alice' },
+  });
   expect(room.current().tournamentId).toBeUndefined();
 });
 

@@ -29,7 +29,12 @@ export const over = () =>
       description: 'Second side wins by resignation.',
       actor: 'none',
     }),
-    next: { plays: true, canCreate: true, reviewable: true },
+    next: {
+      plays: true,
+      canCreate: true,
+      reviewable: true,
+      rematch: { state: 'offer', by: '', agreed: 0, total: 1 },
+    },
     result: {
       headline: 'You lost',
       note: 'You resigned.',

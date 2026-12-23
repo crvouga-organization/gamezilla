@@ -41,9 +41,8 @@ test('four shared turns use independent clocks, reject observers and remain play
     black: { person: 'alice' },
     minutes: 3,
     increment: 2,
+    status: 'active',
   });
-  room.send('alice', { operation: 'ready' }, 6000);
-  room.send('alice', { operation: 'start' }, 6000);
   expect(
     room.send('alice', { operation: 'move', ply: 0, uci: 'advance' }, 7000).ok
   ).toBe(true);

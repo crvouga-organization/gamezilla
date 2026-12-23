@@ -165,8 +165,8 @@ test('a two-player Arena resignation still loses only this game', () => {
     expect(ask(action)).toContain('You lose this game.');
 });
 
-test('a regular tournament still draws a game with more than two players', () => {
+test('resigning a regular tournament game with more than two players leaves no winner', () => {
   mountRound(['white', 'black', 'red'], false);
   for (const action of ['Resign', 'Back'])
-    expect(ask(action)).toContain('The round will end in a draw');
+    expect(ask(action)).toContain('nobody wins');
 });

@@ -115,8 +115,64 @@ function useGameSetupWords(who: Who): Words {
   };
 }
 
+type GameEnded = Extract<SpaceFeedItem['event'], { kind: 'game-ended' }>;
+
+const EARLY_REASONS: readonly string[] = ['participant withdrew', 'timeout'];
+
+function useGameEndedWords(who: Who): (event: GameEnded) => SpaceFeedLine {
+  const { t } = useLingui();
+  const early = (event: GameEnded): string => {
+    if (event.endedBy === undefined)
+      return t`The game ended early. Nobody won.`;
+    const name = who(event.endedBy.personId);
+    switch (event.endedBy.how) {
+      case 'resigned':
+        return t`${name} resigned. Nobody won the game.`;
+      case 'timeout':
+        return t`${name} ran out of time. Nobody won the game.`;
+      case 'left':
+        return t`${name} left the game. Nobody won.`;
+      case 'removed':
+        return t`${name} was removed from the game. Nobody won.`;
+    }
+  };
+  return (event) => {
+    if (event.draw && EARLY_REASONS.includes(event.reason))
+      return line(early(event), 'finished');
+    const winner = event.winnerIds[0];
+    if (event.draw) return line(t`The game ended in a draw`, 'draw');
+    if (winner === undefined || event.winnerIds.length > 1)
+      return line(t`The game ended`, 'finished');
+    const name = who(winner);
+    return line(t`${name} won the game`, 'won');
+  };
+}
+
+function useGameOfferWords(who: Who): Words {
+  const { t } = useLingui();
+  return ({ event }) => {
+    switch (event.kind) {
+      case 'game-draw-offered': {
+        const name = who(event.personId);
+        return line(t`${name} offered a draw`, 'offered-draw');
+      }
+      case 'game-rematch-offered': {
+        const name = who(event.personId);
+        return line(t`${name} offered a rematch`, 'offered-rematch');
+      }
+      case 'game-rematch-declined': {
+        const name = who(event.personId);
+        return line(t`${name} declined the rematch`, 'declined-rematch');
+      }
+      default:
+        return null;
+    }
+  };
+}
+
 function useGamePlayWords(who: Who): Words {
   const { t } = useLingui();
+  const ended = useGameEndedWords(who);
   const mover = (person: string | null, local = false) => {
     if (person !== null) return who(person);
     return local ? t`A local player` : t`A bot`;
@@ -136,18 +192,8 @@ function useGamePlayWords(who: Who): Words {
           }),
           'takeback'
         );
-      case 'game-draw-offered': {
-        const name = who(event.personId);
-        return line(t`${name} offered a draw`, 'offered-draw');
-      }
-      case 'game-ended': {
-        const winner = event.winnerIds[0];
-        if (event.draw) return line(t`The game ended in a draw`, 'draw');
-        if (winner === undefined || event.winnerIds.length > 1)
-          return line(t`The game ended`, 'finished');
-        const name = who(winner);
-        return line(t`${name} won the game`, 'won');
-      }
+      case 'game-ended':
+        return ended(event);
       case 'game-cancelled':
         return line(t`The game was cancelled`, 'cancelled');
       default:
@@ -166,6 +212,7 @@ export function useSpaceFeedWordsFor(
     useSpaceChangeWords(who, gameName),
     useGameSetupWords(who),
     useGamePlayWords(who),
+    useGameOfferWords(who),
   ];
   return (item) => {
     for (const telling of tellings) {

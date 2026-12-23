@@ -193,6 +193,7 @@ function useFrameNavigation(
       },
       draw: () => model.sides().length > 2,
       canCancel: () => play().canCancel,
+      close: model.putAway,
     }
   );
 }
@@ -419,6 +420,7 @@ export type PlayScreenProps = {
   onBack: () => void;
   title?: string | undefined;
   onHistory?: (() => void) | undefined;
+  onStandings?: (() => void) | undefined;
   onBackFromBoard: (personal: boolean) => void;
 };
 
@@ -439,6 +441,7 @@ export function WiredPlayScreen(
           onBack={props.onBack}
           title={props.title}
           onHistory={props.onHistory}
+          onStandings={props.onStandings}
           onBackFromBoard={props.onBackFromBoard}
           mode={props.mode}
           fallbackTitle={props.fallbackTitle}
@@ -453,7 +456,7 @@ function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
     props.mode,
     props.onBack,
     () => props.gameId,
-    props.onHistory
+    { history: props.onHistory, standings: props.onStandings }
   );
   const title = (): JSX.Element => props.title ?? props.fallbackTitle;
   const choices = useGameChoicesName();

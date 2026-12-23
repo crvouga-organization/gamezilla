@@ -238,6 +238,10 @@ test('hate speech, extremism, slurs, and exploitation are refused across all kin
       'whitesonly',
       'kkk123',
       'holocaustisfake',
+      'holocaust_is_good',
+      'HolocaustWasGreat',
+      'h0l0caust_1s_g00d',
+      'bring_back_the_holocaust',
       'spic',
       'wetback',
       'gook',
@@ -293,6 +297,8 @@ test('ordinary names, chess phrases, and safe lookalike words stay allowed', () 
     'scraping_by',
     'white_knight',
     'black_queen',
+    'holocaust_museum',
+    'holocaust_was_a_tragedy',
   ]) {
     expect(moderation.checkWrite('username', name)).toEqual({
       allowed: true,

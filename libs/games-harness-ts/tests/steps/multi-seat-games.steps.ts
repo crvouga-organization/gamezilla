@@ -1,7 +1,9 @@
 import { expect } from 'bun:test';
 import { gameSessionView } from '@libs/game-session-harness-ts/game-session-probe';
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import { Given, Then } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
 import { gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 import { present } from '../present-value';
 import {
@@ -147,4 +149,23 @@ Then(
       outcomeReason: 'timeout',
     });
   }
+);
+
+async function toldWhoEnded(w: HarnessWorld, what: string): Promise<void> {
+  const carol = await w.s.read(nameEveryoneSeesOf, 'carol');
+  for (const person of PEOPLE) {
+    const ui = await w.s.read(actorUi, person);
+    await ui
+      .get('game-session-result-headline')
+      .expect.text(person === 'carol' ? `You ${what}` : `${carol} ${what}`);
+    await ui
+      .get('game-session-outcome')
+      .expect.text('Nobody wins', { exact: false });
+  }
+}
+Then('everyone is told Carol resigned and nobody won', async (w) =>
+  toldWhoEnded(w, 'resigned')
+);
+Then('everyone is told Carol ran out of time and nobody won', async (w) =>
+  toldWhoEnded(w, 'ran out of time')
 );

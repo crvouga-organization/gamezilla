@@ -71,13 +71,20 @@ function resultPlacePart2(): void {
     expect(shown('game-result-overlay-dismiss')).toBe(false);
   });
 
-  test('a player who may not start the next game can leave', () => {
+  test('a player who does not host asks for a rematch like the host, or leaves', () => {
+    const choices: unknown[] = [];
     mountFrame(() => ({
       ...over(),
-      next: { plays: true, canCreate: false, reviewable: true },
+      onChoose: async (choice) => {
+        choices.push(choice);
+      },
+      next: { ...over().next, canCreate: false },
     }));
-    expect(shown('game-session-rematch')).toBe(false);
-    expect(shown('game-session-back')).toBe(true);
+    const dialog = within(screen.getByRole('dialog', { name: 'Game over' }));
+    fireEvent.click(dialog.getByTestId('game-session-rematch'));
+    expect(choices).toEqual([{ operation: 'rematch' }]);
+    expect(dialog.queryByTestId('game-session-new')).toBeNull();
+    expect(dialog.getByTestId('game-session-back')).toBeVisible();
   });
 
   // regression: mirror-device-offers-rematch
@@ -96,7 +103,12 @@ function resultPlacePart2(): void {
     mountFrame(() => ({
       ...over(),
       viewerSide: null,
-      next: { plays: false, canCreate: false, reviewable: true },
+      next: {
+        plays: false,
+        canCreate: false,
+        reviewable: true,
+        rematch: null,
+      },
     }));
     expect(shown('game-session-rematch')).toBe(false);
     expect(shown('game-session-back')).toBe(true);
