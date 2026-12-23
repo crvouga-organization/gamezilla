@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "resign-from-left-seat-before-play",
+  "summary": "matches/groups breaks matched-command.answer-says-what-happened: resignMultiplayer is refused with CHESS_ABORT_INSTEAD, which was not so: {…",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 3641,
+  "failedAt": "0e0b0e48d3d27ac660930c103c9e57fe380f0c9c",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "11e93aa476ae79b0",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1099975815,
+      "input": {
+        "begins": "paired",
+        "choices": ["hearts/play"],
+        "opening": {
+          "from": "hearts:9:play:90,60,60,60:0::0,0,1,25:np.rot",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "timePasses",
+          "args": [31000]
+        },
+        {
+          "action": "settleMultiplayerClock",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["ann-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ import { carryOut, Refusal } from './errands';
 import type { JourneyModel, SpaceFacts } from './journey-model';
 import { devicesOf, isKnownOn, memberHere, visitorOf } from './journey-model';
 import type { JourneyWorld } from './journey-world';
-import { isAround, isDisturbed, isOnline } from './journey-world';
+import { isDisturbed, isHosting, isOnline } from './journey-world';
 
 const INSIDE_WITHIN_MS = 10_000;
 const REMOVED_WITHIN_MS = 15_000;
@@ -81,6 +81,7 @@ function openedSpace(
 ): SpaceFacts {
   const space: SpaceFacts = {
     ...opened,
+    hostDevices: new Set([opened.hostDevice]),
     server: { heardOfIt: false },
     status: createBelief<'open' | 'stopped', 'stop'>('open', () => ['stopped']),
     visitors: new Map(),
@@ -216,7 +217,7 @@ export async function joinSpaceOn(
   await carryOut(s, {
     device,
     doing: `joining the space of ${space.host}`,
-    offered: is(space.status, 'open') && reached && isAround(world, space.host),
+    offered: is(space.status, 'open') && reached && isHosting(world, space),
     effects: [begun(visitorOf(space, member), 'join')],
     gesture: async () => {
       const { opened, afterJoin } = await joinSpaceFromLink(
@@ -361,8 +362,7 @@ const stepOut = defineChoice<[Device]>({
     await carryOut(s, {
       device,
       doing: 'stepping out to the lobby',
-      offered:
-        is(here.space.status, 'open') && isAround(world, here.space.host),
+      offered: is(here.space.status, 'open') && isHosting(world, here.space),
       effects: [],
       gesture: async () => {
         await perform(returnToLobby, s, device);
@@ -389,13 +389,15 @@ const stepBack = defineChoice<[Device, number]>({
     ),
   act: async (s, world, device, index) => {
     const space = present(world.model.spaces[index], 'the space to return to');
+    const member = memberHere(world.model, device);
     const known =
       device === space.hostDevice ||
       (await spaceReachedServer(s, world, space));
+    const hostPresent = member === space.host || isHosting(world, space);
     await carryOut(s, {
       device,
       doing: `returning to the space of ${space.host}`,
-      offered: isAround(world, space.host) && known,
+      offered: is(space.status, 'open') && hostPresent && known,
       effects: [],
       gesture: async () => {
         await perform(reopenSpaceLink, s, device, space.link);
@@ -403,6 +405,7 @@ const stepBack = defineChoice<[Device, number]>({
       },
       done: () => {
         world.model.devices[device].at = space;
+        if (member === space.host) space.hostDevices.add(device);
       },
     });
   },

@@ -21,6 +21,7 @@ import {
   awaitRpcResponse,
   createRpcIdFactory,
   leaderLostError,
+  responseTxId,
   settleRpcResponse,
   unwrapRpcResponse,
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
@@ -129,9 +130,36 @@ class LeaderTransportImpl implements WebSqlTransport {
     }
   }
 
+  private isOwnRequestId(id: string): boolean {
+    const prefix = `lead_${this.args.tabId}_`;
+    return id.startsWith(prefix) && /^\d+$/.test(id.slice(prefix.length));
+  }
+
+  private abandonLateTx(txId: string): void {
+    const { dbName, tabId } = this.args;
+    const message: RpcRequest<'rollbackTx'> = {
+      id: this.nextId(),
+      dbName,
+      op: 'rollbackTx',
+      payload: { txId },
+      origin: tabId,
+    };
+    if (this.ownerRuntime !== null) {
+      void this.ownerRuntime.handleRequest(message);
+      return;
+    }
+    this.rpcChannel?.post({ ...message, from: tabId });
+  }
+
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
     if (isRpcResponse(message)) {
-      settleRpcResponse(this.pending, message, this.args.timers);
+      if (
+        !settleRpcResponse(this.pending, message, this.args.timers) &&
+        this.isOwnRequestId(message.id)
+      ) {
+        const txId = responseTxId(message);
+        if (txId !== undefined) this.abandonLateTx(txId);
+      }
       return;
     }
     const { dbName, tabId } = this.args;

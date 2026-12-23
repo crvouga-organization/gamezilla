@@ -1,0 +1,139 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "host-other-device-never-in-space-still-host-offline",
+  "summary": "A host device that never opened a space does not keep it online when the hosting device loses its room connection",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3626,
+  "failedAt": "3b6623f02c70d1d683780b4b2c51743b659d0b88",
+  "minimumSteps": 15,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "fcf49526eecb2841",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "in-process",
+      "seed": 251213084,
+      "input": {
+        "game": 1,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "leaveSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "elapse",
+          "args": [10287]
+        },
+        {
+          "action": "elapse",
+          "args": [11006]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "stopSpace",
+                "args": ["alice"]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "stopSpace",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "startAnotherSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "startAnotherSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "stepOutOfSpace",
+                "args": ["tablet"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [7308]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "joinSpace",
+                "args": ["alice", 1]
+              },
+              {
+                "action": "returnToSpace",
+                "args": ["tablet", 1]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

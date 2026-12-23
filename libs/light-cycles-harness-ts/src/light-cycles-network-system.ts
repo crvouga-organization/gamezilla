@@ -2,9 +2,11 @@ import {
   simulationRoomGame,
   simulationRoomResult,
 } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
+import type { ArenaViolation } from './light-cycles-arena-invariants';
 import {
   advanceArena,
   dropConnection,
@@ -38,38 +40,66 @@ import {
 const SNAPSHOT_TICKS =
   LIGHT_CYCLES_TIMING.tickRate / LIGHT_CYCLES_TIMING.snapshotRate;
 
-function lagOf(world: LightCyclesWorld, peer: LightCyclesPeer): string | null {
+function convergenceLag(claim: string, detail = claim): ArenaViolation {
+  return { claim, detail };
+}
+
+function lagOf(
+  world: LightCyclesWorld,
+  peer: LightCyclesPeer
+): ArenaViolation | null {
   const latest = world.tap.latest();
   const sent = world.tap.lastSentTo(peer.id);
   const processed = peer.processed;
   if (latest === null || sent === null || processed === null)
-    return 'has no snapshot';
+    return convergenceLag('a device has no snapshot', 'has no snapshot');
   if (sent.tick < latest.tick - 2 * SNAPSHOT_TICKS)
-    return `was last sent tick ${sent.tick} while the arena is at ${latest.tick}`;
+    return convergenceLag(
+      'a device lags behind the arena',
+      `was last sent tick ${sent.tick} while the arena is at ${latest.tick}`
+    );
   if (processed.epoch !== sent.epoch || processed.revision !== sent.revision)
-    return `processed revision ${processed.revision}, not the current ${sent.revision}`;
-  if (processed.state !== sent.state) return 'decoded another arena';
+    return convergenceLag(
+      'a device did not process the latest revision',
+      `processed revision ${processed.revision}, not the current ${sent.revision}`
+    );
+  if (processed.state !== sent.state)
+    return convergenceLag(
+      'a device decoded another arena',
+      'decoded another arena'
+    );
   const decoded = decodeArena(processed.state);
   if (
     decoded === null ||
     LIGHT_CYCLES_QUAD_CODEC.encode(decoded) !== sent.state
   )
-    return 'cannot decode the arena exactly';
+    return convergenceLag(
+      'a device cannot decode the arena exactly',
+      'cannot decode the arena exactly'
+    );
   return null;
 }
 
 function presentationLagOf(
   world: LightCyclesWorld,
   peer: LightCyclesPeer
-): string | null {
+): ArenaViolation | null {
   const view = peer.view;
-  if (view === null || view.position === null) return 'presents nothing';
-  if (view.stale || view.paused) return 'presents a stale or paused arena';
+  if (view === null || view.position === null)
+    return convergenceLag('a device presents nothing', 'presents nothing');
+  if (view.stale || view.paused)
+    return convergenceLag(
+      'a device presents a stale or paused arena',
+      'presents a stale or paused arena'
+    );
   const confirmed = peer.connection?.replica.confirmedPosition() ?? null;
   const recent = new Set(world.tap.emissions.slice(-16).map((e) => e.state));
   return confirmed !== null && recent.has(confirmed)
     ? null
-    : 'confirmed an arena the authority did not just publish';
+    : convergenceLag(
+        'a device confirmed an arena the authority did not just publish',
+        'confirmed an arena the authority did not just publish'
+      );
 }
 
 type SimulationResult = NonNullable<ReturnType<typeof simulationRoomResult>>;
@@ -88,13 +118,16 @@ function sameResult(
   );
 }
 
-function completedArenaLagOf(position: string): string | null {
+function completedArenaLagOf(position: string): ArenaViolation | null {
   const decoded = decodeArena(position);
   if (
     decoded?.phase !== 'completed' ||
     LIGHT_CYCLES_QUAD_CODEC.encode(decoded) !== position
   )
-    return 'cannot decode the completed arena exactly';
+    return convergenceLag(
+      'a device cannot decode the completed arena exactly',
+      'cannot decode the completed arena exactly'
+    );
   return null;
 }
 
@@ -102,13 +135,22 @@ function resultLagOf(
   peer: LightCyclesPeer,
   seen: ReturnType<typeof simulationRoomResult>,
   final: SimulationResult
-): string | null {
+): ArenaViolation | null {
   if (peer.connection !== null)
-    return 'still presents a live arena after the game ended';
+    return convergenceLag(
+      'a device still presents a live arena after the game ended',
+      'still presents a live arena after the game ended'
+    );
   if (!sameResult(seen, final))
-    return 'has not received the committed final arena and result';
+    return convergenceLag(
+      'a device has not received the committed final arena and result',
+      'has not received the committed final arena and result'
+    );
   if (peer.view?.position !== final.position)
-    return 'does not present the committed final arena';
+    return convergenceLag(
+      'a device does not present the committed final arena',
+      'does not present the committed final arena'
+    );
   return completedArenaLagOf(final.position);
 }
 
@@ -118,21 +160,30 @@ function cancelledLagOf(
   peer: LightCyclesPeer,
   seen: ReturnType<typeof simulationRoomGame>,
   cancelled: SimulationGame
-): string | null {
+): ArenaViolation | null {
   if (peer.connection !== null)
-    return 'still presents a live arena after the game was cancelled';
+    return convergenceLag(
+      'a device still presents a live arena after the game was cancelled',
+      'still presents a live arena after the game was cancelled'
+    );
   if (
     seen?.id !== cancelled.id ||
     seen.revision !== cancelled.revision ||
     seen.status !== 'cancelled'
   )
-    return 'has not received the cancelled game state';
+    return convergenceLag(
+      'a device has not received the cancelled game state',
+      'has not received the cancelled game state'
+    );
   return peer.view === null
     ? null
-    : 'still displays a live view after the game was cancelled';
+    : convergenceLag(
+        'a device still displays a live view after the game was cancelled',
+        'still displays a live view after the game was cancelled'
+      );
 }
 
-function convergenceViolations(world: LightCyclesWorld): string[] {
+function convergenceViolations(world: LightCyclesWorld): ArenaViolation[] {
   const committed = world.kit.server.getCommittedState();
   const final = simulationRoomResult(committed);
   const game = simulationRoomGame(committed);
@@ -141,7 +192,12 @@ function convergenceViolations(world: LightCyclesWorld): string[] {
     const client = world.kit.clients.get(peer.id);
     const room = client?.room();
     if (peer.dropped || !client?.isSynced() || !room)
-      return [`${peer.id} is not connected`];
+      return [
+        convergenceLag(
+          'a device is not connected',
+          `${peer.id} is not connected`
+        ),
+      ];
     const state = room.state.read();
     const lag =
       final !== null
@@ -149,8 +205,22 @@ function convergenceViolations(world: LightCyclesWorld): string[] {
         : cancelled !== null
           ? cancelledLagOf(peer, simulationRoomGame(state), cancelled)
           : (lagOf(world, peer) ?? presentationLagOf(world, peer));
-    return lag === null ? [] : [`${peer.id} ${lag}`];
+    return lag === null
+      ? []
+      : [convergenceLag(lag.claim, `${peer.id} ${lag.detail}`)];
   });
+}
+
+export function checkDevicesConverge(world: LightCyclesWorld): void {
+  const problems = convergenceViolations(world);
+  const first = problems.toSorted((a, b) =>
+    a.claim < b.claim ? -1 : a.claim > b.claim ? 1 : 0
+  )[0];
+  if (first !== undefined)
+    throw new BrokenContract(
+      first.claim,
+      problems.map(({ detail }) => detail).join('\n')
+    );
 }
 
 const LIGHT_CYCLES_NETWORK_ACTIONS = [
@@ -219,7 +289,7 @@ function readLightCyclesNetwork(world: LightCyclesWorld) {
     rejections: world.tap.rejections.length,
     forged: world.forged.length,
     absences: world.absences.length,
-    convergence: convergenceViolations(world),
+    convergence: convergenceViolations(world).map(({ detail }) => detail),
     errors: world.errors,
   };
 }
@@ -313,10 +383,7 @@ export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
       guarantee: 'recovery',
       contract:
         'After reconnection every device displays the recent arena or the same final score and result.',
-      check: ({ surface }) => {
-        const problems = convergenceViolations(surface);
-        if (problems.length > 0) throw new Error(problems.join('\n'));
-      },
+      check: ({ surface }) => checkDevicesConverge(surface),
     },
   ],
   observe: (world) => ({
