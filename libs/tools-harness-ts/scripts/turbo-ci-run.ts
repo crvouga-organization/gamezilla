@@ -9,6 +9,7 @@ import { memoryWorkerCeiling } from '@pkgs/os-server-ts/test-concurrency';
 import { captureAudit } from './audit-snapshot';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
 import { PR_DEADLINE_SECONDS } from './factory-limits';
+import { runLocalCommand } from './local-verify-command';
 import {
   ciFilters,
   hostFilters,
@@ -245,9 +246,13 @@ export function remainingSeconds(
   return remaining;
 }
 
-function exitWithDurations(code: number, limit: number): never {
-  if (code === 0) remainingSeconds(limit);
-  process.stdout.write(`${formatDurations(msSince(STARTED), phases)}\n`);
+function exitWithDurations(
+  started: bigint,
+  code: number,
+  limit: number
+): never {
+  if (code === 0) remainingSeconds(limit, msSince(started));
+  process.stdout.write(`${formatDurations(msSince(started), phases)}\n`);
   process.exit(code);
 }
 
@@ -371,7 +376,7 @@ function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
     throw new Error('PR verification requires the assigned PR tasks');
 }
 
-async function main(): Promise<void> {
+async function main(started: bigint): Promise<void> {
   assertPrRun(process.env, process.argv.slice(2));
   const env = turboChildEnv();
   writePlatformCacheKey(
@@ -393,7 +398,8 @@ async function main(): Promise<void> {
   const ci = inCi();
   const slowRunner = slowCiRunner(ci, availableParallelism());
   const deadlineSeconds = deadlineFor(rawTaskArgs, mode, slowRunner, ci);
-  announceRun({ cache, logOrder, ui, deadlineSeconds, remote, env });
+  const config = { cache, logOrder, ui, deadlineSeconds, env };
+  announceRun({ ...config, remote });
   const fullRunArgs = [
     'run',
     ...taskArgs,
@@ -408,33 +414,32 @@ async function main(): Promise<void> {
       (tasks) => sharedTypeChecks(tasks, changes)
     )
   );
-  if (process.argv.includes(PLAN_FLAG)) exitWithDurations(0, deadlineSeconds);
-  const plan = restore && planned ? restoreEveryHit(planned) : planned;
-  if (plan !== null && plan.toExecute.length === 0 && !restore) {
+  const finish = (status: number, ran: boolean) =>
     exitWithDurations(
-      finalExitCode({ status: 0, slowRunner, ran: false, root: REPO_ROOT }),
+      started,
+      finalExitCode({ status, slowRunner, ran, root: REPO_ROOT }),
       deadlineSeconds
     );
-  }
+  if (process.argv.includes(PLAN_FLAG))
+    exitWithDurations(started, 0, deadlineSeconds);
+  const plan = restore && planned ? restoreEveryHit(planned) : planned;
+  if (plan !== null && plan.toExecute.length === 0 && !restore)
+    return finish(0, false);
   await warmInputs(plan, env);
   const context = { restore, changes, root: REPO_ROOT, env };
   const runArgs = turboRunArgs(fullRunArgs, plan, context);
-  return timed('turbo', () =>
-    executeRun({ runArgs, cache, logOrder, ui, plan, deadlineSeconds, env })
-  ).then((status) => {
-    killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
-    exitWithDurations(
-      finalExitCode({ status, slowRunner, ran: true, root: REPO_ROOT }),
-      deadlineSeconds
-    );
-  });
+  const status = await timed('turbo', () =>
+    executeRun({ ...config, plan, runArgs }, started)
+  );
+  killOrphanEsbuildServices({ commandIncludes: REPO_ROOT });
+  finish(status, true);
 }
 
 type Execution = Omit<RunAnnouncement, 'remote'> & {
   readonly runArgs: readonly string[];
   readonly plan: RunPlan | null;
 };
-function executeRun(options: Execution): Promise<number> {
+function executeRun(options: Execution, started: bigint): Promise<number> {
   const execConcurrency = applyPrThreadBudget({
     stage: process.env['VERIFY_CI_STAGE'],
     plan: options.plan,
@@ -450,7 +455,10 @@ function executeRun(options: Execution): Promise<number> {
   );
   const stopHeartbeat = startHeartbeat();
   return runTurbo([...options.runArgs, ...flags], options.env, {
-    deadlineSeconds: remainingSeconds(options.deadlineSeconds),
+    deadlineSeconds: remainingSeconds(
+      options.deadlineSeconds,
+      msSince(started)
+    ),
     root: REPO_ROOT,
   }).finally(stopHeartbeat);
 }
@@ -508,4 +516,5 @@ export function rootExcludeFiltersFor(taskArgs: readonly string[]): string[] {
   return filters;
 }
 
-if (import.meta.main) await main();
+if (import.meta.main)
+  await runLocalCommand(() => main(inCi() ? STARTED : process.hrtime.bigint()));

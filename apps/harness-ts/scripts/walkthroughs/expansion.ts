@@ -15,6 +15,7 @@ import { continuity } from './continuity';
 import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
+import { matchedPlay } from './matched-play';
 import { activate, membership, membershipPlans } from './membership';
 import { monetizationPlans } from './monetization';
 import { chessRules } from './motifs';
@@ -219,6 +220,7 @@ export const expansion = [
   ...quickPlay,
   ...chessLessons,
   ...signals,
+  ...matchedPlay,
   ...recovery,
   ...membershipPlans,
   ...monetizationPlans,

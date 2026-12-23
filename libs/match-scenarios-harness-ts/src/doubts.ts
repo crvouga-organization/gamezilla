@@ -31,6 +31,7 @@ export const INVARIANT = {
   turns: 'matched-game.turn-passes-in-order',
   thinking: 'matched-game.thinking-time-is-charged-to-the-side-to-move',
   flag: 'matched-game.clock-decides-when-the-time-is-used-up',
+  seats: 'matched-game.computer-plays-only-for-people-who-left',
   draws: 'matched-game.draw-needs-everybody',
   setups: 'matched-game.setup-is-chosen-once',
   answers: 'matched-command.answer-says-what-happened',
@@ -81,6 +82,14 @@ const MEANINGS: Readonly<Record<Aspect, Meaning>> = {
   clock: [
     INVARIANT.thinking,
     'the clocks are not what the thinking time made of them',
+  ],
+  'stand-ins': [
+    INVARIANT.seats,
+    'the computer does not play for exactly the people who left',
+  ],
+  'time for the turn': [
+    INVARIANT.seats,
+    'the time for a turn is not what its side should have',
   ],
   setups: [
     INVARIANT.setups,

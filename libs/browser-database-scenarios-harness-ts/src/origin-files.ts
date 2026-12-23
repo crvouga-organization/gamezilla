@@ -3,12 +3,14 @@ import type { BrowserThread } from './browser-thread';
 const STORAGE_MS = 1;
 const NO_LIMIT = Number.POSITIVE_INFINITY;
 
+export type FilesThread = Pick<BrowserThread, 'later' | 'onEnd'>;
+
 export type StoredFile = {
   readonly kind: 'file';
   readonly name: string;
   bytes: Uint8Array;
   size: number;
-  readonly holders: Set<BrowserThread>;
+  readonly holders: Set<FilesThread>;
 };
 
 type Folder = {
@@ -19,20 +21,22 @@ type Folder = {
 
 type Place = { readonly at?: number };
 
+type Path = readonly string[];
+
 type Store = {
   readonly root: Folder;
   readonly state: { limit: number; changes: number };
   readonly letGo: (release: () => void) => void;
   readonly sharesFiles: boolean;
-  readonly openFolder: (folder: Folder, thread: BrowserThread) => FolderHandle;
+  readonly openFolder: (path: Path, thread: FilesThread) => FolderHandle;
 };
 
 export type OriginFiles = {
-  readonly storageFor: (thread: BrowserThread) => {
-    readonly getDirectory: () => Promise<unknown>;
+  readonly storageFor: (thread: FilesThread) => {
+    readonly getDirectory: () => Promise<FolderHandle>;
   };
   readonly filesIn: (...path: readonly string[]) => readonly StoredFile[];
-  readonly heldBy: (thread: BrowserThread) => number;
+  readonly heldBy: (thread: FilesThread) => number;
   readonly changes: () => number;
   readonly limitTo: (spareBytes: number | null) => void;
   readonly evict: () => void;
@@ -74,7 +78,7 @@ function bytesOf(view: ArrayBufferView): Uint8Array {
   return new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
 }
 
-function accessHandle(store: Store, file: StoredFile, thread: BrowserThread) {
+function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
   const state = { isOpen: true };
   file.holders.add(thread);
   const release = (): void => {
@@ -120,7 +124,7 @@ function accessHandle(store: Store, file: StoredFile, thread: BrowserThread) {
   };
 }
 
-function soon<T>(thread: BrowserThread, work: () => T): Promise<T> {
+function soon<T>(thread: FilesThread, work: () => T): Promise<T> {
   return new Promise((resolve, reject) => {
     thread.later(() => {
       try {
@@ -132,12 +136,18 @@ function soon<T>(thread: BrowserThread, work: () => T): Promise<T> {
   });
 }
 
-function fileHandle(store: Store, file: StoredFile, thread: BrowserThread) {
+function fileHandle(
+  store: Store,
+  { folder, name }: { readonly folder: Path; readonly name: string },
+  thread: FilesThread
+) {
   return {
-    kind: file.kind,
-    name: file.name,
+    kind: 'file',
+    name,
     createSyncAccessHandle: () =>
       soon(thread, () => {
+        const file = entryNamed(folderAt(store, folder), name, 'file');
+        if (file === undefined) throw refusal('NotFoundError');
         if (file.holders.size > 0 && !store.sharesFiles)
           throw refusal('NoModificationAllowedError');
         return accessHandle(store, file, thread);
@@ -160,7 +170,15 @@ function entryNamed<K extends 'file' | 'directory'>(
   return entry !== undefined && isKind(entry) ? entry : undefined;
 }
 
-function newFile(folder: Folder, name: string): StoredFile {
+function folderAt({ root }: Store, path: Path): Folder {
+  return path.reduce<Folder>((at, name) => {
+    const found = entryNamed(at, name, 'directory');
+    if (found === undefined) throw refusal('NotFoundError');
+    return found;
+  }, root);
+}
+
+function newFile(folder: Folder, name: string): void {
   const file: StoredFile = {
     kind: 'file',
     name,
@@ -169,13 +187,11 @@ function newFile(folder: Folder, name: string): StoredFile {
     holders: new Set(),
   };
   folder.entries.set(name, file);
-  return file;
 }
 
-function newFolder(folder: Folder, name: string): Folder {
+function newFolder(folder: Folder, name: string): void {
   const made: Folder = { kind: 'directory', name, entries: new Map() };
   folder.entries.set(name, made);
-  return made;
 }
 
 function removeFrom(store: Store, folder: Folder, name: string): void {
@@ -198,39 +214,49 @@ type FolderHandle = {
     name: string,
     wanted?: Wanted
   ) => Promise<FolderHandle>;
-  readonly getFileHandle: (name: string, wanted?: Wanted) => Promise<unknown>;
+  readonly getFileHandle: (
+    name: string,
+    wanted?: Wanted
+  ) => Promise<ReturnType<typeof fileHandle>>;
   readonly removeEntry: (name: string) => Promise<void>;
 };
 
 function folderHandle(
   store: Store,
-  folder: Folder,
-  thread: BrowserThread
+  path: Path,
+  thread: FilesThread
 ): FolderHandle {
-  const handleOf = (entry: Folder | StoredFile) =>
-    entry.kind === 'file'
-      ? fileHandle(store, entry, thread)
-      : { kind: entry.kind, name: entry.name };
+  const here = (): Folder => folderAt(store, path);
+  const fileNamed = (name: string) =>
+    fileHandle(store, { folder: path, name }, thread);
+  const handleOf = ({ kind, name }: Folder | StoredFile) =>
+    kind === 'file' ? fileNamed(name) : { kind, name };
   return {
-    kind: folder.kind,
-    name: folder.name,
+    kind: 'directory',
+    name: path.at(-1) ?? '',
     async *[Symbol.asyncIterator]() {
-      const listed = await soon(thread, () => [...folder.entries]);
+      const listed = await soon(thread, () => [...here().entries]);
       for (const [name, entry] of listed) yield [name, handleOf(entry)];
     },
     getDirectoryHandle: (name, { create = false } = {}) =>
       soon(thread, () => {
-        const found = entryNamed(folder, name, 'directory');
-        if (found === undefined && !create) throw refusal('NotFoundError');
-        return store.openFolder(found ?? newFolder(folder, name), thread);
+        const folder = here();
+        if (entryNamed(folder, name, 'directory') === undefined) {
+          if (!create) throw refusal('NotFoundError');
+          newFolder(folder, name);
+        }
+        return store.openFolder([...path, name], thread);
       }),
     getFileHandle: (name, { create = false } = {}) =>
       soon(thread, () => {
-        const found = entryNamed(folder, name, 'file');
-        if (found === undefined && !create) throw refusal('NotFoundError');
-        return fileHandle(store, found ?? newFile(folder, name), thread);
+        const folder = here();
+        if (entryNamed(folder, name, 'file') === undefined) {
+          if (!create) throw refusal('NotFoundError');
+          newFile(folder, name);
+        }
+        return fileNamed(name);
       }),
-    removeEntry: (name) => soon(thread, () => removeFrom(store, folder, name)),
+    removeEntry: (name) => soon(thread, () => removeFrom(store, here(), name)),
   };
 }
 
@@ -245,11 +271,11 @@ export function createOriginFiles(
     state,
     letGo,
     sharesFiles,
-    openFolder: (folder, thread) => folderHandle(store, folder, thread),
+    openFolder: (path, thread) => folderHandle(store, path, thread),
   };
   return {
     storageFor: (thread) => ({
-      getDirectory: () => soon(thread, () => store.openFolder(root, thread)),
+      getDirectory: () => soon(thread, () => store.openFolder([], thread)),
     }),
     filesIn: (...path) => {
       const folder = path.reduce<Folder | undefined>(

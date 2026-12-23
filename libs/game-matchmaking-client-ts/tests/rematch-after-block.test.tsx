@@ -56,8 +56,14 @@ function rematchOffered(
   const time = createHarnessClock();
   function Probe() {
     shown = useMultiplayerGameView(
-      { game: () => game, myId: () => 'alice', execution: () => undefined },
-      useOwnBoard(() => game)
+      {
+        game: () => game,
+        myId: () => 'alice',
+        execution: () => undefined,
+        presence: () => ({}),
+      },
+      useOwnBoard(() => game),
+      () => true
     );
     return null;
   }

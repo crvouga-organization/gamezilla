@@ -16,7 +16,7 @@ import type { JSX } from '@solidjs/web';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreen } from './game-history-home-screen';
-import { MatchmakingScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
+import { MultiplayerScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
 
 const ContentExperience = deferredComponent(
   () => import('@libs/game-puzzle-client-ts/content-experience'),
@@ -104,7 +104,7 @@ function matchmakingScreen(
   return {
     screen: SHARED_GAME_SCREEN.matchmakingHome,
     Screen: () => (
-      <MatchmakingScreen
+      <MultiplayerScreen
         gameId={game.shared.id}
         title={game.title}
         onBack={back}
@@ -356,7 +356,7 @@ function matchmakingChoice(offers: Offers): GameChoiceItem[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
-      title: () => <Trans>Find rated match</Trans>,
+      title: () => <Trans>Find a match</Trans>,
       status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
     },
   ];

@@ -83,6 +83,7 @@
       "dependsOn": ["@pkgs/ui-root-shared-ts#src"],
       "inputs": [
         "scripts/materialize-product-identity.ts",
+        "scripts/write-generated.ts",
         "scripts/materialize-product-identity-input.ts",
         "$TURBO_ROOT$/libs/ui-identity-harness-ts/artwork.ts",
         "$TURBO_ROOT$/libs/product-brand-shared-ts/src/identity-input.ts",
@@ -701,6 +702,8 @@
         "scripts/generate-brand-artifacts.ts",
         "$TURBO_ROOT$/libs/ui-identity-harness-ts/artwork.ts",
         "scripts/brand-image-catalog.ts",
+        "scripts/checked-shape.ts",
+        "scripts/write-generated.ts",
         "scripts/mobile-artwork.ts",
         "$TURBO_ROOT$/apps/product-client-ts/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json",
         "brand/web-image-artifacts/**",

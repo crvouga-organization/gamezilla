@@ -4,7 +4,7 @@ import { userActivityFeedRunner } from '@libs/friends-server-ts/social-activity-
 import { userProfileViewRunner } from '@libs/friends-server-ts/social-profile-runners';
 import { friendships } from '@libs/friends-shared-ts/friendships-query';
 import { FRIENDS_TABLES } from '@libs/friends-shared-ts/tables';
-import { matchedResult } from '@libs/game-matchmaking-shared-ts/game-record';
+import { matchedResult } from '@libs/game-matchmaking-shared-ts/match-winners';
 import { multiplayerSessionQuery } from '@libs/game-matchmaking-shared-ts/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';

@@ -24,7 +24,7 @@ import {
 } from './game-client-actions';
 import { assertContentFrame, assertFrame } from './game-frame-contract';
 import { assertGameSettings, type GameSettings } from './game-settings';
-import { MatchmakingScreen } from './shared-game-screens';
+import { MultiplayerScreen } from './shared-game-screens';
 
 const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
@@ -137,7 +137,7 @@ class DefinedGameClient implements GameClientDefinition {
       this.puzzleContent = game.puzzleContent;
     const warmBoardAssets = createWarmer(game.loadBoardAssets);
     const warmMatchScreen = createWarmer(
-      offersMatches(game) ? () => MatchmakingScreen.preload() : undefined
+      offersMatches(game) ? () => MultiplayerScreen.preload() : undefined
     );
     this.preloadMenu = () =>
       Promise.all([

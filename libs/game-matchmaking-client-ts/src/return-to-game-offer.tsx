@@ -238,6 +238,7 @@ export function matchedGameToRestore(input: {
   const { waiting } = input;
   return waiting?.kind === 'matched' &&
     waiting.daily === null &&
+    waiting.seatLeft !== true &&
     input.hosting &&
     !input.readOnly &&
     input.canShow &&

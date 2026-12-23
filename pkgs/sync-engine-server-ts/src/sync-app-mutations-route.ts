@@ -211,6 +211,7 @@ function unreplayedBatch(): MutationNotification {
       applied: [],
       ackSeq: 0,
       accepted: 0,
+      repeated: false,
     },
     push: undefined,
   };
@@ -315,6 +316,7 @@ function acceptedMutationResponse(
       ...(push === undefined
         ? {}
         : { topicPushSeqs: Object.fromEntries(push.pushSeqs) }),
+      ...(result.repeated ? { repeated: true } : {}),
       protocol: SYNC_PROTOCOL_VERSION,
     },
     200

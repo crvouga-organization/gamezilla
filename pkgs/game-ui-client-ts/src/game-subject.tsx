@@ -68,6 +68,7 @@ type OpponentSearchStageProps = {
           | 'board-and-reserves'
           | undefined;
         readonly content: JSX.Element;
+        readonly live?: boolean | undefined;
       }
     | undefined;
 };
@@ -103,7 +104,7 @@ function PlaySearchBoard(props: {
       field={props.search.board?.field}
       players={props.search.players}
       overlay={
-        props.search.board ? (
+        props.search.board && props.search.board.live !== true ? (
           <GameSearchBoardOverlay
             motif={motif()}
             active={!props.offline}
@@ -125,7 +126,9 @@ function PlaySearchBoard(props: {
         }
       >
         {(preview) => (
-          <GameSearchPreviewBoard>{preview().content}</GameSearchPreviewBoard>
+          <GameSearchPreviewBoard live={preview().live === true}>
+            {preview().content}
+          </GameSearchPreviewBoard>
         )}
       </Show>
     </Playfield>
@@ -347,7 +350,13 @@ function ClockTerms(props: {
 }
 
 type Conditions =
-  | { play: 'ranked'; timed: boolean; phase: 'choice' | 'searching' }
+  | {
+      play: 'ranked';
+      timed: boolean;
+      phase: 'choice' | 'searching';
+      /** A casual match leaves ratings alone; rated unless it says otherwise. */
+      stakes?: 'casual' | 'rated' | undefined;
+    }
   | { play: 'bots' | 'friends'; phase: 'entry' }
   | { play: 'bots' | 'friends'; phase: 'setup'; clock: Clock | 'configurable' };
 function modeKey(terms: Conditions) {
@@ -365,10 +374,10 @@ function timeTerms(terms: Conditions): JSX.Element {
     if (terms.timed) return null;
     return (
       <>
-        {'\u00a0· '}
         <Phrase purpose="citation" testId="multiplayer-find-clock">
           <Trans>Untimed</Trans>
         </Phrase>
+        {'\u00a0· '}
       </>
     );
   }
@@ -383,6 +392,9 @@ function timeTerms(terms: Conditions): JSX.Element {
     </>
   );
 }
+const isCasual = (terms: Conditions): boolean =>
+  terms.play === 'ranked' && terms.stakes === 'casual';
+
 function Stakes(props: { readonly terms: Conditions }): JSX.Element {
   const key = () => modeKey(props.terms);
   return (
@@ -390,7 +402,12 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
       when={props.terms.play !== 'ranked'}
       fallback={
         <Phrase purpose="citation" testId={`${key()}-rated`}>
-          <Trans>Rated match</Trans>
+          <Show
+            when={isCasual(props.terms)}
+            fallback={<Trans>Rated match</Trans>}
+          >
+            <Trans>Casual match</Trans>
+          </Show>
         </Phrase>
       }
     >
@@ -409,8 +426,8 @@ function Stakes(props: { readonly terms: Conditions }): JSX.Element {
 }
 /**
  * Describe what is being played, the goal and the stakes for the
- * participants. The stakes are said once: a ranked match is a `Rated match`,
- * never `Ranked match · Rated`.
+ * participants. The stakes are said once: a ranked match is a `Rated match`
+ * or a `Casual match`, never `Ranked match · Rated`.
  */
 export function PlayConditions(
   props: Conditions & { name: JSX.Element; goal?: JSX.Element }
@@ -422,10 +439,18 @@ export function PlayConditions(
       title={props.name}
       summary={props.goal}
       eyebrow={
-        <>
-          <Stakes terms={props} />
+        <Show
+          when={rated()}
+          fallback={
+            <>
+              <Stakes terms={props} />
+              {timeTerms(props)}
+            </>
+          }
+        >
           {timeTerms(props)}
-        </>
+          <Stakes terms={props} />
+        </Show>
       }
       dataSet={
         props.phase === 'searching'

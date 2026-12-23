@@ -1,14 +1,24 @@
 import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { createMessageNamespace } from '@pkgs/message-shared-ts/message';
+import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
 import { defineRoom } from '@pkgs/room-root-shared-ts/module';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
 import type { RoomState } from '@pkgs/room-root-shared-ts/types';
 import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import * as z from 'zod';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import {
+  MATCH_PRESENCE_KEY,
+  type MatchPresence,
+  matchPresence,
+  matchPresenceSchema,
+  notedPresence,
+} from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
+import { multiplayerPeople } from './multiplayer-roster';
 import { simulationExecutionSchema } from './simulation-execution';
+import { isDailyTimeControl } from './time-control';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
@@ -58,6 +68,10 @@ export const matchRoomGameSchema = z.object({
   red_rating_diff: z.number().nullable().optional(),
   blue_rating_diff: z.number().nullable().optional(),
   setup_ready: z.string().nullable().optional(),
+  turn_due_ms: z.number().nullable().optional(),
+  turn_due_revision: z.number().int().nullable().optional(),
+  stand_ins: z.string().nullable().optional(),
+  stakes: z.string().nullable().optional(),
   turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
   record_revision: z.number().int().nonnegative().optional(),
@@ -104,6 +118,20 @@ export const MatchMoveApplied = matchRoomMessages(
   'move-applied',
   (value): value is MatchMoveAppliedPayload =>
     matchMoveAppliedSchema.safeParse(value).success
+);
+
+const connectedPeopleSchema = z.object({
+  present: z.array(z.string().min(1)),
+});
+const MatchPeopleConnected = matchRoomMessages(
+  'people-connected',
+  (value): value is z.infer<typeof connectedPeopleSchema> =>
+    connectedPeopleSchema.safeParse(value).success
+);
+const MatchPresenceChanged = matchRoomMessages(
+  'presence-changed',
+  (value): value is MatchPresence =>
+    matchPresenceSchema.safeParse(value).success
 );
 
 export function matchRoomGame(state: RoomState): MatchRoomGame | null {
@@ -224,12 +252,50 @@ function decideClientMove(
   return { ok: true as const, events: [] };
 }
 
+function watchesPresence(game: MatchRoomGame | null): boolean {
+  return (
+    game === null ||
+    (game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control))
+  );
+}
+
+function decidePresence(
+  state: RoomState,
+  present: readonly string[],
+  nowMs: number
+) {
+  const game = matchRoomGame(state);
+  const next = notedPresence(matchPresence(state), {
+    present,
+    people: game === null ? null : multiplayerPeople(rosterOf(game)),
+    nowMs,
+  });
+  return {
+    ok: true as const,
+    events: next === null ? [] : [MatchPresenceChanged(next)],
+  };
+}
+
+function rosterOf(game: MatchRoomGame) {
+  return {
+    white_id: game.white_id,
+    black_id: game.black_id,
+    red_id: game.red_id ?? null,
+    blue_id: game.blue_id ?? null,
+  };
+}
+
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
   initial: () => ({}),
   decide(state, command, identity) {
     if (SubmitMatchMove.is(command.payload))
       return decideClientMove(state, command.payload.payload, identity);
+    if (
+      identity === ROOM_PRESENCE_IDENTITY &&
+      MatchPeopleConnected.is(command.payload)
+    )
+      return decidePresence(state, command.payload.payload.present, command.ts);
     if (
       identity !== ROOM_SERVICE_IDENTITY ||
       !MultiplayerGameChanged.is(command.payload)
@@ -253,6 +319,14 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       return { ...state, [MATCH_GAME_KEY]: event.payload };
     if (MatchMoveApplied.is(event))
       return applyMatchMoveDelta(state, event.payload);
+    if (MatchPresenceChanged.is(event))
+      return { ...state, [MATCH_PRESENCE_KEY]: event.payload };
     return state;
+  },
+  connections: {
+    presenceCommand: (state, present) =>
+      watchesPresence(matchRoomGame(state))
+        ? MatchPeopleConnected({ present })
+        : null,
   },
 });

@@ -139,6 +139,7 @@ const NEW_IDS: Readonly<Record<string, readonly string[]>> = {
     'acceptMultiplayerDraw',
     'acceptMultiplayerRematch',
     'chooseMultiplayerSetup',
+    'claimMultiplayerWin',
     'declineMultiplayerDraw',
     'declineMultiplayerRematch',
     'findChessOpponent',
@@ -151,6 +152,7 @@ const NEW_IDS: Readonly<Record<string, readonly string[]>> = {
     'settleMultiplayerClock',
     'stopFindingChessOpponent',
     'synchronizeLiveMatch',
+    'takeMultiplayerSeatBack',
   ],
 };
 
@@ -159,6 +161,7 @@ const GAMES_BETWEEN_PEOPLE = [
   'acceptMultiplayerDraw',
   'acceptMultiplayerRematch',
   'chooseMultiplayerSetup',
+  'claimMultiplayerWin',
   'declineMultiplayerDraw',
   'declineMultiplayerRematch',
   'dismissMultiplayerResultNotice',
@@ -169,6 +172,7 @@ const GAMES_BETWEEN_PEOPLE = [
   'resignMultiplayer',
   'settleMultiplayerClock',
   'synchronizeLiveMatch',
+  'takeMultiplayerSeatBack',
 ];
 const ONE_OF_THE_POPULATION = [
   'commandSyntheticUser',

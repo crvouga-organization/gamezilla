@@ -1,11 +1,15 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   gameCommandArgs,
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
 import { resignGame } from './game-decisions';
+import { bothHaveMoved } from './game-state';
+import { leaveSeat } from './match-stand-in';
+import { matchTurnLimit } from './match-turn-limit';
 
 export const resignMultiplayerMutation = defineMutation({
   name: 'resignMultiplayer',
@@ -17,7 +21,12 @@ export const resignMultiplayerMutation = defineMutation({
     runGameCommand(
       ctx,
       { ...args, kind: 'resign' },
-      (game, actorId) => resignGame(game, actorId),
+      (game, actorId, nowMs) => {
+        const rules = requireTurnGames(ctx.env);
+        return matchTurnLimit(game, rules) !== null && bothHaveMoved(game)
+          ? leaveSeat(game, actorId, { nowMs, rules })
+          : resignGame(game, actorId);
+      },
       PERMISSION.gameMultiplayerResign
     ),
 });
