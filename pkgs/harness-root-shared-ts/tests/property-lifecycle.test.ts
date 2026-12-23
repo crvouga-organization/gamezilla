@@ -1,7 +1,17 @@
 import { describe, expect, test } from 'bun:test';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
-import type { ExampleApp } from './example-app';
-import { exampleApp, inc } from './example-app';
+import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
+import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+
+type Counter = { n: number };
+const inc = defineAction({
+  name: 'inc',
+  act: (counter: Counter, by: number) => {
+    counter.n += by;
+  },
+});
 
 type Model = { seen: number };
 
@@ -13,15 +23,25 @@ type Lifecycle = {
 };
 
 function lifecycleSystem(counts: Lifecycle) {
-  return exampleApp({
+  return defineSystem({
+    name: 'lifecycle',
+    create: () => ({ n: 0 }),
+    runtimes: [
+      defineRuntime({
+        name: 'virtual',
+        default: true,
+        create: () => virtualTimeRuntime(),
+      }),
+    ],
+    actions: [inc],
     properties: [
       defineProperty({
         name: 'lifecycle',
-        setup: (s: ExampleApp): Model => {
+        setup: (s: Counter): Model => {
           counts.setups += 1;
           return { seen: s.n };
         },
-        check: (_s: ExampleApp, model: Model, action) => {
+        check: (_s: Counter, model: Model, action) => {
           counts.checks += 1;
           counts.lastActionName = action?.name ?? null;
           counts.lastSeen = model.seen + 1;

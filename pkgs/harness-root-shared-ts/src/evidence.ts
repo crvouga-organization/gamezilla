@@ -1,12 +1,11 @@
-import type { Transition } from './checkpoint';
+import type { CheckpointStep, Transition } from './checkpoint';
 import type { DecisionLog } from './decisions';
-import type { Step } from './recording';
 import type { Run, RunInternal } from './run-types';
 import type { TraceRecord } from './trace';
 
 export type RunEvidence = {
   readonly args: unknown;
-  readonly steps: readonly Step[];
+  readonly steps: readonly CheckpointStep[];
   readonly transitions: readonly Transition[];
   readonly checks: Readonly<Record<string, number>>;
   readonly decisions: DecisionLog;
