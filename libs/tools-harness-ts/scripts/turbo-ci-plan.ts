@@ -70,10 +70,12 @@ function lightestBucketIndex(
 }
 
 const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
-  '@libs/journey-scenarios-harness-ts#test': 85,
-  '@libs/journey-scenarios-harness-ts#test:unit:1': 105,
+  '@libs/journey-scenarios-harness-ts#test': 60,
+  '@libs/journey-scenarios-harness-ts#test:unit:1': 85,
   '@libs/command-scenarios-harness-ts#test:unit:2': 115,
-  '@libs/journey-scenarios-harness-ts#test:unit:2': 85,
+  '@libs/journey-scenarios-harness-ts#test:unit:2': 75,
+  '@libs/journey-scenarios-harness-ts#test:unit:3': 55,
+  '@libs/journey-scenarios-harness-ts#test:unit:4': 55,
   '@libs/command-scenarios-harness-ts#test': 80,
   '@libs/tools-harness-ts#test': 78,
   '@libs/match-scenarios-harness-ts#test': 77,
@@ -85,20 +87,24 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@libs/command-scenarios-harness-ts#test:unit:1': 41,
   '@libs/turn-game-scenarios-harness-ts#test': 30,
   '@libs/turn-game-scenarios-harness-ts#test:unit:1': 30,
-  '@libs/turn-game-scenarios-harness-ts#test:unit:2': 30,
+  '@libs/turn-game-scenarios-harness-ts#test:unit:2': 45,
   '@libs/tools-harness-ts#verify:type-batch': 31,
   '@libs/runtime-server-ts#lint': 28,
-  '@libs/tools-harness-ts#lint': 45,
+  '@libs/tools-harness-ts#lint': 85,
   '@pkgs/chess-board-root-harness-ts#test': 65,
   '@libs/spaces-harness-ts#tc': 50,
   '@libs/spaces-client-ts#tc': 45,
   '@libs/chess-root-client-ts#tc': 43,
   '@libs/profile-harness-ts#tc': 42,
   '@apps/product-ts#tc': 65,
-  '@libs/friends-harness-ts#test': 60,
+  '@libs/friends-harness-ts#test': 75,
   '@libs/profile-harness-ts#test': 55,
   '@libs/hearts-harness-ts#test': 52,
-  '@libs/game-session-client-ts#lint': 29,
+  '@libs/game-session-client-ts#lint': 42,
+  '@pkgs/ui-root-harness-ts#lint': 45,
+  '@libs/game-session-client-ts#test': 45,
+  '@libs/runtime-harness-ts#lint': 26,
+  '@pkgs/game-board-ui-client-ts#lint': 26,
   '@libs/game-session-shared-ts#lint': 25,
   '@libs/spaces-client-ts#lint': 27,
   '@libs/game-matchmaking-client-ts#lint': 31,
@@ -195,13 +201,24 @@ type RunnerSets = {
   readonly lints: Set<number>;
 };
 
+function lintRunnerSet(
+  cost: number,
+  runnerCount: number,
+  sets: RunnerSets
+): Set<number> | undefined {
+  if (cost >= 70) return sets.longTests;
+  if (runnerCount >= 4 && (runnerCount < 8 || cost >= 20)) return sets.lints;
+  return undefined;
+}
+
 function assignedRunnerSet(
   task: DryRunTask,
   cost: number,
   runnerCount: number,
   sets: RunnerSets
 ): Set<number> | undefined {
-  if (task.taskId.endsWith('#lint') && runnerCount >= 4) return sets.lints;
+  if (task.taskId.endsWith('#lint'))
+    return lintRunnerSet(cost, runnerCount, sets);
   if (largeTypeCheck(task.taskId)) return sets.typeChecks;
   if (task.taskId.endsWith('-client-ts#tc')) return sets.clientChecks;
   if (
