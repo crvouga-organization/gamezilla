@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { FixedStepSimulation } from '@libs/game-simulation-shared-ts/simulation-engine';
 
 export type SubscriptionLedger = { active: number };
@@ -55,7 +56,7 @@ export function countingRoom<R extends object>(
   });
 }
 
-const ticks: SubscriptionLedger = { active: 0 };
+const tickScope = new AsyncLocalStorage<SubscriptionLedger>();
 
 const installTickCounting = once(() => {
   const subscribe = FixedStepSimulation.prototype.subscribeTicks;
@@ -63,11 +64,16 @@ const installTickCounting = once(() => {
     this: FixedStepSimulation<unknown, unknown>,
     listener
   ) {
-    return counted(ticks, subscribe.call(this, listener));
+    const ledger = tickScope.getStore();
+    const unsubscribe = subscribe.call(this, listener);
+    return ledger === undefined ? unsubscribe : counted(ledger, unsubscribe);
   };
 });
 
-export function activeTickSubscriptions(): number {
+export function withTickSubscriptionScope<T>(
+  ledger: SubscriptionLedger,
+  run: () => T
+): T {
   installTickCounting();
-  return ticks.active;
+  return tickScope.run(ledger, run);
 }

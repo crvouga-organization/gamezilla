@@ -821,6 +821,12 @@
       "replays": "bd0f3e5ddf352238",
       "minimumSteps": 3
     },
+    "room-lifecycle-tick-probe-isolation": {
+      "target": "games/light-cycles/room-lifecycle",
+      "invariant": "light-cycles.room-resources",
+      "replays": "fbd927c676a77374",
+      "minimumSteps": 1
+    },
     "turn-after-coming-back-was-taken-for-an-earlier-one": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",

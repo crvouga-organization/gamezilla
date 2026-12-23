@@ -1,0 +1,39 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "room-lifecycle-tick-probe-isolation",
+  "summary": "games/light-cycles/room-lifecycle breaks light-cycles.room-resources: unexpected room resources: {\"actual\":{\"roomTimers\":0,\"deviceTimers\":0…",
+  "invariant": "light-cycles.room-resources",
+  "issue": 3571,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e90a05464d9b0fb2",
+    "scenario": {
+      "target": "games/light-cycles/room-lifecycle",
+      "fidelity": "in-process",
+      "seed": 27,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "playRoomLifecycle",
+          "args": ["quad-shared", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
