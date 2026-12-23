@@ -1,7 +1,95 @@
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import type { ElementHandle } from './element-handle';
 import { createElementHandle } from './element-handle';
-import { observeElementResize } from './observe-element-resize';
+
+type ResizeObserverHandle = Pick<
+  ResizeObserver,
+  'observe' | 'unobserve' | 'disconnect'
+>;
+
+export type FrameScheduler = Pick<
+  Window,
+  'requestAnimationFrame' | 'cancelAnimationFrame'
+>;
+
+type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
+const frameBatches = new WeakMap<object, FrameBatch>();
+
+function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
+  let batch = frameBatches.get(view);
+  if (batch === undefined) {
+    batch = { frame: null, tasks: new Set() };
+    frameBatches.set(view, batch);
+  }
+  batch.tasks.add(run);
+  if (batch.frame !== null) return;
+  const active = batch;
+  active.frame = view.requestAnimationFrame(() => {
+    active.frame = null;
+    const queued = [...active.tasks];
+    active.tasks.clear();
+    for (const task of queued) task();
+  });
+}
+
+function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
+  const batch = frameBatches.get(view);
+  if (batch === undefined) return;
+  batch.tasks.delete(run);
+  if (batch.tasks.size === 0 && batch.frame !== null) {
+    view.cancelAnimationFrame(batch.frame);
+    batch.frame = null;
+  }
+}
+
+export function createFrameResizeObserver(
+  view: FrameScheduler,
+  apply: (entries: readonly ResizeObserverEntry[]) => void
+): ResizeObserverHandle | undefined {
+  if (typeof ResizeObserver === 'undefined') return undefined;
+  let scheduled = false;
+  const pending = new Map<Element, ResizeObserverEntry>();
+  const flushEntries = (): void => {
+    scheduled = false;
+    const batch = [...pending.values()];
+    pending.clear();
+    apply(batch);
+  };
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) pending.set(entry.target, entry);
+    if (scheduled) return;
+    scheduled = true;
+    scheduleFrameBatch(view, flushEntries);
+  });
+  return {
+    observe: (element, options) => observer.observe(element, options),
+    unobserve: (element) => {
+      pending.delete(element);
+      observer.unobserve(element);
+    },
+    disconnect: () => {
+      observer.disconnect();
+      if (scheduled) {
+        scheduled = false;
+        cancelFrameBatch(view, flushEntries);
+      }
+      pending.clear();
+    },
+  };
+}
+
+export function observeElementResize(
+  element: Element,
+  apply: (entry?: ResizeObserverEntry) => void
+): () => void {
+  const view = element.ownerDocument.defaultView;
+  if (view === null) return () => undefined;
+  const observer = createFrameResizeObserver(view, (entries) =>
+    apply(entries[0])
+  );
+  observer?.observe(element);
+  return () => observer?.disconnect();
+}
 
 export type MeasureTarget = ElementHandle<'measure'>;
 

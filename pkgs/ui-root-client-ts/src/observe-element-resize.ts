@@ -1,93 +1,7 @@
 import { flush } from 'solid-js';
-import { recordAffectsLayout } from './fit-mutation-filter';
+import type { FrameScheduler } from './measure';
 
-type ResizeObserverHandle = Pick<
-  ResizeObserver,
-  'observe' | 'unobserve' | 'disconnect'
->;
-type FrameScheduler = Pick<
-  Window,
-  'requestAnimationFrame' | 'cancelAnimationFrame'
->;
-
-type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
-const frameBatches = new WeakMap<object, FrameBatch>();
-
-function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
-  let batch = frameBatches.get(view);
-  if (batch === undefined) {
-    batch = { frame: null, tasks: new Set() };
-    frameBatches.set(view, batch);
-  }
-  batch.tasks.add(run);
-  if (batch.frame !== null) return;
-  const active = batch;
-  active.frame = view.requestAnimationFrame(() => {
-    active.frame = null;
-    const queued = [...active.tasks];
-    active.tasks.clear();
-    for (const task of queued) task();
-  });
-}
-
-function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
-  const batch = frameBatches.get(view);
-  if (batch === undefined) return;
-  batch.tasks.delete(run);
-  if (batch.tasks.size === 0 && batch.frame !== null) {
-    view.cancelAnimationFrame(batch.frame);
-    batch.frame = null;
-  }
-}
-
-export function createFrameResizeObserver(
-  view: FrameScheduler,
-  apply: (entries: readonly ResizeObserverEntry[]) => void
-): ResizeObserverHandle | undefined {
-  if (typeof ResizeObserver === 'undefined') return undefined;
-  let scheduled = false;
-  const pending = new Map<Element, ResizeObserverEntry>();
-  const flushEntries = (): void => {
-    scheduled = false;
-    const batch = [...pending.values()];
-    pending.clear();
-    apply(batch);
-  };
-  const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) pending.set(entry.target, entry);
-    if (scheduled) return;
-    scheduled = true;
-    scheduleFrameBatch(view, flushEntries);
-  });
-  return {
-    observe: (element, options) => observer.observe(element, options),
-    unobserve: (element) => {
-      pending.delete(element);
-      observer.unobserve(element);
-    },
-    disconnect: () => {
-      observer.disconnect();
-      if (scheduled) {
-        scheduled = false;
-        cancelFrameBatch(view, flushEntries);
-      }
-      pending.clear();
-    },
-  };
-}
-
-export function observeElementResize(
-  element: Element,
-  apply: (entry?: ResizeObserverEntry) => void
-): () => void {
-  const view = element.ownerDocument.defaultView;
-  if (view === null) return () => undefined;
-  const observer = createFrameResizeObserver(view, (entries) =>
-    apply(entries[0])
-  );
-  observer?.observe(element);
-  return () => observer?.disconnect();
-}
+export { createFrameResizeObserver, observeElementResize } from './measure';
 
 type FitReader = () => number | undefined;
 type SettleOptions = {
@@ -172,11 +86,10 @@ type Settling = {
 const settling = new WeakMap<object, Settling>();
 
 function unsettledReaders(started: Settling): Map<FitReader, number> {
-  const previous = started.results;
-  if (previous === undefined) return new Map(started.readers);
+  if (started.results === undefined) return new Map(started.readers);
   const pending = new Map<FitReader, number>();
   for (const [read, passes] of started.readers) {
-    if (previous.get(read) === undefined) pending.set(read, passes);
+    if (started.results.get(read) === undefined) pending.set(read, passes);
   }
   return pending;
 }
@@ -186,9 +99,8 @@ function syncSettledFitting(view: FrameScheduler, results: FitResults): void {
   if (shared === undefined) return;
   const matched: FitResults = new Map();
   for (const [reader, value] of results) {
-    if (value !== undefined && shared.readers.has(reader)) {
+    if (value !== undefined && shared.readers.has(reader))
       matched.set(reader, value);
-    }
   }
   if (matched.size === 0) return;
   shared.last ??= new Map();
@@ -230,12 +142,10 @@ function startSettling(view: FrameScheduler): Settling {
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
     if (unsettledReaders(started).size > 0) {
-      const results = settlePrioritized(
-        started.readers,
-        started.deferred,
-        settle
+      syncSettledFitting(
+        view,
+        settlePrioritized(started.readers, started.deferred, settle)
       );
-      syncSettledFitting(view, results);
     }
   });
   return started;
@@ -341,17 +251,12 @@ function settleOncePerFrame(shared: Fitting): FitResults {
   );
 }
 
-function allReadersSettled(shared: Fitting): boolean {
-  if (shared.last === undefined) return false;
-  for (const reader of shared.readers) {
-    if (!shared.last.has(reader)) return false;
-  }
-  return true;
-}
-
 function settleOnceInTurn(shared: Fitting): FitResults {
   if (shared.turn !== undefined) return shared.turn;
-  const results = allReadersSettled(shared)
+  const settledAll =
+    shared.last !== undefined &&
+    [...shared.readers].every((reader) => shared.last?.has(reader) === true);
+  const results = settledAll
     ? settleOncePerFrame(shared)
     : settleFitting(shared);
   shared.turn = results;
@@ -397,6 +302,55 @@ function leaveFitting(
   if (current.readers.size > 0 || current.frame === null) return;
   view.cancelAnimationFrame(current.frame);
   current.frame = null;
+}
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const NON_LAYOUT_ATTRIBUTES = new Set([
+  'data-tight',
+  'tabindex',
+  'aria-live',
+  'aria-atomic',
+  'aria-label',
+  'aria-describedby',
+  'aria-pressed',
+]);
+
+function isInteriorSvgMutation(record: MutationRecord, el: Element): boolean {
+  if (el.namespaceURI !== SVG_NAMESPACE) return false;
+  if (el.localName !== 'svg') return true;
+  return record.type === 'childList' || record.type === 'characterData';
+}
+
+function isVisuallyHiddenMutation(
+  record: MutationRecord,
+  el: Element
+): boolean {
+  const hidden = el.closest('.sr-only');
+  if (hidden === null) return false;
+  return !(
+    record.type === 'attributes' &&
+    record.attributeName === 'class' &&
+    el === hidden
+  );
+}
+
+function recordAffectsLayout(record: MutationRecord): boolean {
+  if (record.type === 'attributes') {
+    if (record.attributeName === 'data-board-fits') return true;
+    if (
+      record.attributeName !== null &&
+      NON_LAYOUT_ATTRIBUTES.has(record.attributeName)
+    )
+      return false;
+  }
+  const el =
+    record.target instanceof Element
+      ? record.target
+      : record.target.parentElement;
+  if (el === null) return true;
+  return (
+    !isInteriorSvgMutation(record, el) && !isVisuallyHiddenMutation(record, el)
+  );
 }
 
 function watchChanges(
@@ -488,12 +442,10 @@ export function createFitObserver(
   shared.pauses.add(resized.syncAfterPaint);
   const changes = watchChanges(view, shared, options?.mutationsFilter);
   if (changes !== undefined) shared.mutations.add(changes);
-  const ancestorWatched = (element: Element): boolean => {
-    for (const existing of watchedMutations) {
-      if (existing === element || existing.contains(element)) return true;
-    }
-    return false;
-  };
+  const ancestorWatched = (element: Element): boolean =>
+    [...watchedMutations].some(
+      (existing) => existing === element || existing.contains(element)
+    );
   return {
     observe: (element, observeOptions) => {
       targets.add(element);
