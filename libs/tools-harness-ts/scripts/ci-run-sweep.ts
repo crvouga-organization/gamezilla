@@ -52,7 +52,6 @@ function printLine(text: string): void {
 
 export const EXCLUDED_FROM_SWEEP: ReadonlySet<string> = new Set([
   'verify-pr.yml',
-  'verify-merge-queue.yml',
   'factory-scope.yml',
   'pr-checks.yml',
   'ci-failure-issues.yml',
@@ -96,7 +95,12 @@ export function nightlyAbsent(
   );
 }
 
-export function activeSweptWorkflows(gh: Gh, repo: string): readonly string[] {
+type SweptWorkflow = { readonly file: string; readonly name: string };
+
+export function activeSweptWorkflows(
+  gh: Gh,
+  repo: string
+): readonly SweptWorkflow[] {
   return jsonLines(
     gh([
       'api',
@@ -107,25 +111,28 @@ export function activeSweptWorkflows(gh: Gh, repo: string): readonly string[] {
       '-f',
       'per_page=100',
       '--jq',
-      '.workflows[] | select(.state == "active" and (.path | startswith(".github/workflows/"))) | {path} | tojson',
+      '.workflows[] | select(.state == "active" and (.path | startswith(".github/workflows/"))) | {path, name} | tojson',
     ])
   )
-    .map((entry) =>
-      requiredString(entry, 'path').slice('.github/workflows/'.length)
-    )
-    .filter((file) => !EXCLUDED_FROM_SWEEP.has(file))
-    .sort();
+    .map((entry) => ({
+      file: requiredString(entry, 'path').slice('.github/workflows/'.length),
+      name: requiredString(entry, 'name'),
+    }))
+    .filter((entry) => !EXCLUDED_FROM_SWEEP.has(entry.file))
+    .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
 }
 
 const RUN_FIELDS =
-  '{id, attempt: .run_attempt, name, conclusion, headSha: .head_sha, url: .html_url, updatedAt: .updated_at, createdAt: .created_at, runNumber: .run_number}';
+  '{id, attempt: .run_attempt, name, displayTitle: (.display_title // .name), conclusion, headSha: .head_sha, url: .html_url, updatedAt: .updated_at, createdAt: .created_at, runNumber: .run_number}';
 
-function completedRunFrom(value: unknown): CompletedRun {
+function completedRunFrom(value: unknown, workflowName?: string): CompletedRun {
   const num = jsonField(value, 'runNumber');
+  const displayTitle = jsonString(jsonField(value, 'displayTitle'));
   return {
     id: requiredNumber(value, 'id'),
     attempt: requiredNumber(value, 'attempt'),
-    name: requiredString(value, 'name'),
+    name: workflowName ?? requiredString(value, 'name'),
+    ...(displayTitle !== undefined ? { displayTitle } : {}),
     conclusion: requiredString(value, 'conclusion'),
     headSha: requiredString(value, 'headSha'),
     url: requiredString(value, 'url'),
@@ -345,7 +352,7 @@ function syncNightlyAbsence(
 }
 
 function sweepWorkflow(
-  workflow: string,
+  workflow: SweptWorkflow,
   options: {
     readonly gh: Gh;
     readonly repo: string;
@@ -357,22 +364,22 @@ function sweepWorkflow(
   const { gh, repo, owner, nowMs } = options;
   const latest = newestRun(
     gh,
-    { repo, workflow, completedOnly: true },
-    completedRunFrom
+    { repo, workflow: workflow.file, completedOnly: true },
+    (value) => completedRunFrom(value, workflow.name)
   );
   if (latest !== undefined) {
     const closed = closeIfRecovered(gh, repo, latest, issues);
-    if (closed !== undefined) return `${workflow}: ${closed}.`;
+    if (closed !== undefined) return `${workflow.file}: ${closed}.`;
   }
   const report = missedFailureReport(latest, issues, nowMs);
   if (report === undefined)
-    return `${workflow}: newest completed run on main ${latest?.url ?? 'none'} (${latest?.conclusion ?? 'none'}) needs no new report.`;
-  if (supersededCancel(gh, repo, workflow, report.run))
-    return `${workflow}: cancelled run ${report.run.url} was superseded by a newer run.`;
+    return `${workflow.file}: newest completed run on main ${latest?.url ?? 'none'} (${latest?.conclusion ?? 'none'}) needs no new report.`;
+  if (supersededCancel(gh, repo, workflow.file, report.run))
+    return `${workflow.file}: cancelled run ${report.run.url} was superseded by a newer run.`;
   if (haltedByPause(gh, repo, report.run))
-    return `${workflow}: newest completed run on main ${report.run.url} (${report.run.conclusion}) was halted by the factory-paused kill switch and needs no report.`;
+    return `${workflow.file}: newest completed run on main ${report.run.url} (${report.run.conclusion}) was halted by the factory-paused kill switch and needs no report.`;
   fileMissedReport(gh, { repo, owner, report });
-  return `${workflow}: reported ${report.run.url} (${report.run.conclusion}) on ${report.openIssue === undefined ? 'a new issue' : `issue #${report.openIssue.number}`}.`;
+  return `${workflow.file}: reported ${report.run.url} (${report.run.conclusion}) on ${report.openIssue === undefined ? 'a new issue' : `issue #${report.openIssue.number}`}.`;
 }
 
 export function runSweep(options: {
