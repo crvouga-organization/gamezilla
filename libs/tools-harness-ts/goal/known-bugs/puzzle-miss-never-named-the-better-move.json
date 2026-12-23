@@ -1,0 +1,4 @@
+{
+  "summary": "After a wrong move in a chess puzzle the companion described the wrong move or only encouraged another look, and never said which move was better or why. It now names the better move, gives a reason proved from the position and says that another try is unrated.",
+  "regressionTest": "libs/chess-study-client-ts/tests/chess-puzzle-lines.test.tsx"
+}

@@ -63,6 +63,8 @@ On 2026-12-15 the requester confirmed two requirements.
 * [Puzzle ratings](../specs/games/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.
 * Server coverage remains required. Keep actions that lack a server operation visible in a separate [owner review](audits/bdd/SERVER_REVIEW.md). Application or device checks cannot discharge an outstanding server comparison.
 
+On 2026-12-22 this rule reached harder puzzles: a wrong move and a hinted solve still count equally, and neither raises the rating. Only a clean solve does. Stored ratings stay.
+
 ## Change record for authorized contributors and agents
 
 Use this outline before implementation and update it with the results. Respect the [contribution policy](../CONTRIBUTING.md).

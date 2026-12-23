@@ -1,0 +1,4 @@
+{
+  "summary": "Word Tiles showed an enabled Hint button in games against a bot, but its companion always answered with no suggestion and the shared companion dropped that answer without a word, so pressing Hint did nothing. Word Tiles now searches the player's own rack in small slices and answers with an area, then the tiles, then the word and its score, or advises an exchange or a pass. A game that finds no move says so.",
+  "regressionTest": "libs/word-tiles-client-ts/tests/word-tiles-hints.test.ts"
+}

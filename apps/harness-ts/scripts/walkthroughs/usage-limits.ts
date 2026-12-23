@@ -42,6 +42,8 @@ async function hitHintLimit(d: Director): Promise<void> {
       await expectPuzzlePlayable(a.ui);
       await a.see(H.chessPuzzleActionHint);
       await a.hit(H.chessPuzzleActionHint);
+      await a.attribute('puzzle-assistant', 'data-observation', 'idea');
+      await a.hit(H.chessPuzzleActionHint);
       await a.see('puzzle-hint-limit', "You've used today's hints");
       await a.see('puzzle-hint-limit-action', 'View usage & recharge');
     }

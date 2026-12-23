@@ -167,8 +167,9 @@ const PUZZLE_DEFECTS: readonly KnownDefect[] = [
     name: 'counting a puzzle as solved without its solution',
     breaks: 'commands.a-puzzle-result-is-earned',
     parts: withTampering({
-      on: 'SELECT kind, uci FROM chess_puzzle_interactions',
-      instead: <T>() => sql<T>`SELECT 'moved' AS kind, 'a7a6' AS uci`,
+      on: 'SELECT kind, uci, "at" FROM chess_puzzle_interactions',
+      instead: <T>() =>
+        sql<T>`SELECT 'moved' AS kind, 'a7a6' AS uci, NULL AS "at"`,
     }),
     among: PUZZLE_RESULTS,
   }),

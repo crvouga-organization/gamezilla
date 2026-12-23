@@ -1,61 +1,10 @@
+import {
+  forkedNames,
+  pieceName,
+} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
 import type { MoveFact } from '@pkgs/chess-companion-shared-ts/move-facts';
-import {
-  firstTold,
-  forkedNames,
-  type Lines,
-  pieceName,
-} from './chess-companion-names';
-
-function winLine(fact: MoveFact): string | null {
-  switch (fact.kind) {
-    case 'mates':
-      return t`It's checkmate.`;
-    case 'forks':
-      return t`It attacks ${forkedNames(fact)} at once.`;
-    case 'wins piece':
-      return t`It wins the ${pieceName(fact.piece)} on ${fact.square}.`;
-    case 'pins':
-      return t`It pins the ${pieceName(fact.piece)} to the ${pieceName(fact.behind)}.`;
-    case 'skewers':
-      return t`It hits the ${pieceName(fact.piece)}, with the ${pieceName(fact.behind)} next in line.`;
-    case 'double check':
-      return t`It's a double check, so the king must move.`;
-    case 'discovers check':
-      return t`It uncovers a check.`;
-    case 'promotes':
-      return t`The pawn becomes a new piece.`;
-    default:
-      return null;
-  }
-}
-
-function aimLine(fact: MoveFact): string | null {
-  switch (fact.kind) {
-    case 'castles':
-      return t`It gets the king to safety.`;
-    case 'checks':
-      return t`It comes with check.`;
-    case 'passed pawn':
-      return t`It makes a passed pawn.`;
-    case 'open file':
-      return t`It puts the rook on the open ${fact.file}-file.`;
-    case 'outpost':
-      return t`No pawn can chase the knight from there.`;
-    case 'trades':
-      return t`It takes the ${pieceName(fact.piece)} off the board.`;
-    case 'develops':
-      return t`It brings the ${pieceName(fact.piece)} into the game.`;
-    case 'centre':
-      return t`It takes space in the center.`;
-    default:
-      return null;
-  }
-}
-
-export function purposeOf(merits: readonly MoveFact[]): string {
-  return firstTold(merits, winLine) ?? firstTold(merits, aimLine) ?? '';
-}
+import type { Lines } from './chess-companion-names';
 
 type Told = { readonly topic: string; readonly lines: Lines };
 

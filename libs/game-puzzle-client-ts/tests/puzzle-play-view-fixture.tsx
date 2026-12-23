@@ -149,6 +149,8 @@ export function mountPlay(
         line={state.line}
         status={state.status}
         hintStage={state.hintStage}
+        ideaShown={state.ideaShown}
+        helped={state.helped}
         canGoForward={state.canGoForward}
         onHint={state.onHint}
         onSolution={state.onSolution}

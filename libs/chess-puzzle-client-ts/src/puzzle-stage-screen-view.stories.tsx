@@ -51,13 +51,14 @@ export const CorrectMove: Story = {
   },
 };
 
-/** A wrong move: it is crossed on the board and Retry is offered. */
+/** A wrong move: the better one is named, and an unrated retry is offered. */
 export const WrongMove: Story = {
   args: {
     statusKind: 'failed',
     status: 'wrong',
     companion: {
-      message: 'Not that one. The knight jump leaves the bishop on g4 alive.',
+      message:
+        'Nxe5 was better. It wins the pawn on e5. Another try is unrated.',
       contextKey: 'wrong',
     },
   },
@@ -68,6 +69,23 @@ export const WrongMove: Story = {
       lastAction: 'c3d5',
       marks: { wrong: 'd5', hint: null, solution: null },
     },
+  },
+};
+
+/** The idea, before any hint: no piece is marked, and the next hint's cost is said. */
+export const Idea: Story = {
+  args: {
+    ideaShown: true,
+    companion: {
+      message:
+        'Something bold works here. What would you give up for more? The next hint costs rating and a star.',
+      contextKey: 'idea',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole('button', { name: 'Show piece' })
+    ).toBeVisible();
   },
 };
 
@@ -141,6 +159,12 @@ export const AskForHint: Story = {
 /** The first wrong move of a rated puzzle: what it cost shows beside the clock. */
 export const WrongMoveRated: Story = {
   args: { ...WrongMove.args, ratingChange: -9 },
+  parameters: WrongMove.parameters ?? {},
+};
+
+/** A miss on a much harder puzzle: the rating is said to stand still. */
+export const WrongMoveSameRating: Story = {
+  args: { ...WrongMove.args, ratingChange: 0 },
   parameters: WrongMove.parameters ?? {},
 };
 
