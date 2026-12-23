@@ -1,5 +1,5 @@
 import type { ContractCase } from './contract';
-import { hears, quiet } from './contract';
+import { hears, journalAfterReturn, quiet } from './contract';
 
 const LOCKS = 'https://w3c.github.io/web-locks/';
 const MESSAGES = 'https://html.spec.whatwg.org/multipage/web-messaging.html';
@@ -168,10 +168,11 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
         if (how === 'stops waiting') await first.ask('stopWhenLeaving', 'main');
         await first.leave();
         await browser.pause(300);
-        await first.comeBack();
-        await browser.pause(1_000);
-        const journal = String(await second.ask('journal'));
-        return journal.endsWith('restored') ? 'as it was' : 'a new page';
+        const journal = await journalAfterReturn(browser, {
+          left: first,
+          other: second,
+        });
+        return journal.at(-1) === 'restored' ? 'as it was' : 'a new page';
       },
       expected: 'as it was',
       differs: {

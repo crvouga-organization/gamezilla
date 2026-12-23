@@ -87,6 +87,29 @@ export async function becomes(
   return read();
 }
 
+const ARRIVALS = /^(?:shown|restored)$/u;
+const RETURN_TRIES = 500;
+const AFTER_A_RETURN_MS = 1_000;
+
+export async function journalAfterReturn(
+  browser: ContractBrowser,
+  { left, other }: { readonly left: ContractTab; readonly other: ContractTab }
+): Promise<readonly string[]> {
+  const read = async () => String(await other.ask('journal')).split(',');
+  const arrivals = async () =>
+    (await read()).filter((what) => ARRIVALS.test(what)).length;
+  const before = await arrivals();
+  await left.comeBack();
+  let tries = 0;
+  while ((await arrivals()) === before) {
+    if (tries === RETURN_TRIES) throw new Error('the page never came back');
+    tries += 1;
+    await browser.pause(PAUSE_MS);
+  }
+  await browser.pause(AFTER_A_RETURN_MS);
+  return read();
+}
+
 export async function quiet(
   browser: ContractBrowser,
   tab: ContractTab

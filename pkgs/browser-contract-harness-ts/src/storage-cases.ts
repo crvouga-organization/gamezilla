@@ -1,5 +1,5 @@
 import type { ContractCase } from './contract';
-import { becomes, hears, quiet } from './contract';
+import { becomes, hears, journalAfterReturn, quiet } from './contract';
 
 const STANDARD = 'https://html.spec.whatwg.org/multipage/webstorage.html';
 
@@ -77,19 +77,20 @@ export const STORAGE_CASES: readonly ContractCase[] = [
       await browser.pause(300);
       await second.ask('set', 'device', 'a', '1');
       await browser.pause(300);
-      await first.comeBack();
-      await browser.pause(1_000);
-      const journal = String(await second.ask('journal')).split(',');
-      return journal.filter((what) => /^(?:reads|heard|restored)/u.test(what));
+      const journal = await journalAfterReturn(browser, {
+        left: first,
+        other: second,
+      });
+      return journal.slice(journal.indexOf('hidden') + 1);
     },
-    expected: ['restored', 'reads 1'],
+    expected: ['visible', 'restored', 'reads 1'],
     differs: {
       chromium: {
-        expected: ['restored', 'reads 1', 'heard a'],
+        expected: ['freeze','resume','visible','restored','reads 1','heard a'],
         because: 'Chromium keeps the news for the page until it returns.',
       },
       webkit: {
-        expected: [],
+        expected: ['shown'],
         because:
           'The WebKit that Playwright builds for Linux does not keep pages. Safari does.',
       },

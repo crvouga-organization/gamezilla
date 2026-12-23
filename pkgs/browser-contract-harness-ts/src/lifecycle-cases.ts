@@ -1,5 +1,5 @@
 import type { ContractCase } from './contract';
-import { becomes, hears } from './contract';
+import { becomes, hears, journalAfterReturn } from './contract';
 
 const HTML = 'https://html.spec.whatwg.org/multipage/browsing-the-web.html';
 const LIFECYCLE = 'https://wicg.github.io/page-lifecycle/';
@@ -95,9 +95,11 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     play: async (browser) => {
       const [first, second] = [await browser.open(), await browser.open()];
       await first.leave();
-      await first.comeBack();
-      await browser.pause(1_000);
-      return second.ask('journal');
+      const journal = await journalAfterReturn(browser, {
+        left: first,
+        other: second,
+      });
+      return journal.join(',');
     },
     expected: 'shown,shown,leave may return,hidden,visible,restored',
     differs: {
