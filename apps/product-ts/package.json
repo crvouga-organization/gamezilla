@@ -86,6 +86,7 @@
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/sub-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/chess-board-root-client-ts": "workspace:*",
     "@pkgs/chess-board-root-harness-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

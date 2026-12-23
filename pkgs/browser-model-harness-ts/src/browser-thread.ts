@@ -3,7 +3,20 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 
-type Turn = { readonly due: number; readonly run: () => void };
+const NESTED_TIMERS_MS = 4;
+const TIMERS_NEST_FREELY = 5;
+
+type Turn = {
+  readonly due: number;
+  readonly run: () => void;
+  readonly isTimer: boolean;
+};
+
+type Frozen = 'not' | 'timers' | 'everything';
+
+class ScriptStopped extends Error {
+  override readonly name = 'ScriptStopped';
+}
 
 export type ThreadHost = {
   readonly session: Session;
@@ -22,31 +35,51 @@ export type BrowserThread = {
   readonly adopt: (child: BrowserThread) => void;
   readonly onEnd: (run: () => void) => void;
   readonly end: () => void;
-  readonly freeze: () => void;
+  readonly freeze: (what?: 'timers' | 'everything') => void;
   readonly thaw: (first?: () => void) => void;
   readonly keepBusy: (ms: number) => void;
+  readonly touch: () => void;
+  readonly untilItTouches: (run: () => void) => void;
+  readonly keep: () => void;
+  readonly isKept: () => boolean;
   readonly isOver: () => boolean;
   readonly isFrozen: () => boolean;
 };
 
 type Turns = {
-  readonly add: (run: () => void, ms: number) => Turn;
+  readonly add: (run: () => void, ms: number, isTimer?: boolean) => Turn;
   readonly drop: (turn: Turn) => void;
   readonly wakeAll: () => void;
-  readonly state: { isOver: boolean; isFrozen: boolean; busyUntil: number };
+  readonly state: {
+    isOver: boolean;
+    frozen: Frozen;
+    busyUntil: number;
+    depth: number;
+  };
 };
 
 function createTurns({ session, report }: ThreadHost, name: string): Turns {
   const { clock } = session.ports;
   const { underlying } = session.scheduler;
   const waiting: Turn[] = [];
-  const state = { isOver: false, isFrozen: false, busyUntil: 0 };
+  const state: Turns['state'] = {
+    isOver: false,
+    frozen: 'not',
+    busyUntil: 0,
+    depth: 0,
+  };
   const canRun = (): boolean =>
-    !state.isOver && !state.isFrozen && clock.now() >= state.busyUntil;
+    !state.isOver &&
+    state.frozen !== 'everything' &&
+    clock.now() >= state.busyUntil;
   const takeTurn = async (): Promise<void> => {
-    const [next] = waiting;
+    const at = waiting.findIndex(
+      ({ isTimer }) => !isTimer || state.frozen === 'not'
+    );
+    const next = waiting[at];
     if (!canRun() || next === undefined || next.due > clock.now()) return;
-    waiting.shift();
+    waiting.splice(at, 1);
+    state.depth = 0;
     try {
       next.run();
     } catch (error: unknown) {
@@ -60,8 +93,8 @@ function createTurns({ session, report }: ThreadHost, name: string): Turns {
   };
   return {
     state,
-    add: (run, ms) => {
-      const turn = { due: clock.now() + ms, run };
+    add: (run, ms, isTimer = false) => {
+      const turn = { due: clock.now() + ms, run, isTimer };
       const after = waiting.findIndex(({ due }) => due > turn.due);
       waiting.splice(after === -1 ? waiting.length : after, 0, turn);
       wake(turn);
@@ -83,9 +116,15 @@ function createTimers(turns: Turns, now: () => number): ThreadTimers {
   const steps = {
     arm(id: number, run: () => void, ms: number): void {
       assert.positive(state.alignedTo, 'timers keep a positive distance');
-      const due = now() + Math.max(0, ms);
+      const depth = turns.state.depth + 1;
+      const least = depth > TIMERS_NEST_FREELY ? NESTED_TIMERS_MS : 0;
+      const due = now() + Math.max(least, ms);
       const aligned = Math.ceil(due / state.alignedTo) * state.alignedTo;
-      active.set(id, turns.add(run, aligned - now()));
+      const nested = (): void => {
+        turns.state.depth = depth;
+        run();
+      };
+      active.set(id, turns.add(nested, aligned - now(), true));
     },
     repeat(id: number, run: () => void, ms: number): void {
       const tick = (): void => {
@@ -129,6 +168,27 @@ function createTimers(turns: Turns, now: () => number): ThreadTimers {
   };
 }
 
+function createLeaving(): Pick<BrowserThread, 'touch' | 'untilItTouches'> {
+  const leaving = { isWatched: false, hasTouched: false };
+  return {
+    touch: () => {
+      if (!leaving.isWatched) return;
+      if (leaving.hasTouched) throw new ScriptStopped('the page is left');
+      leaving.hasTouched = true;
+    },
+    untilItTouches: (run) => {
+      Object.assign(leaving, { isWatched: true, hasTouched: false });
+      try {
+        run();
+      } catch (error: unknown) {
+        if (!(error instanceof ScriptStopped)) throw error;
+      } finally {
+        leaving.isWatched = false;
+      }
+    },
+  };
+}
+
 export function startThread(
   host: ThreadHost,
   name: string,
@@ -139,6 +199,7 @@ export function startThread(
   const { state } = turns;
   const endings: (() => void)[] = [];
   const children = new Set<BrowserThread>();
+  const memory = { isKept: false };
   const thread: BrowserThread = {
     name,
     timers: createTimers(turns, () => clock.now()),
@@ -158,13 +219,14 @@ export function startThread(
       for (const child of [...children]) child.end();
       for (const ending of endings.splice(0)) ending();
     },
-    freeze: () => {
-      state.isFrozen = true;
-      for (const child of children) child.freeze();
+    freeze: (what = 'everything') => {
+      state.frozen = what;
+      for (const child of children) child.freeze(what);
     },
     thaw: (first) => {
-      const beforeAllThatWaited = state.isFrozen ? -clock.now() : 0;
-      state.isFrozen = false;
+      const beforeAllThatWaited = state.frozen === 'not' ? 0 : -clock.now();
+      state.frozen = 'not';
+      memory.isKept = false;
       if (first !== undefined) turns.add(first, beforeAllThatWaited);
       turns.wakeAll();
       for (const child of children) child.thaw();
@@ -173,8 +235,14 @@ export function startThread(
       state.busyUntil = Math.max(state.busyUntil, clock.now() + ms);
       turns.wakeAll();
     },
+    ...createLeaving(),
+    keep: () => {
+      memory.isKept = true;
+      thread.freeze();
+    },
+    isKept: () => memory.isKept && !state.isOver,
     isOver: () => state.isOver,
-    isFrozen: () => state.isFrozen,
+    isFrozen: () => state.frozen !== 'not',
   };
   parent?.adopt(thread);
   return thread;

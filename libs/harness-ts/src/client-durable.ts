@@ -1,5 +1,13 @@
-// @io-wall-ok storage
 import { clearNamespacedAuthClientStorage } from '@pkgs/auth-inhouse-client-ts/bearer-token-storage-web';
+import {
+  deviceStorageArea,
+  tabStorageArea,
+} from '@pkgs/browser-client-ts/web-storage-area';
+import {
+  clearPrefix,
+  entriesWithPrefix,
+  type StorageArea,
+} from '@pkgs/browser-root-shared-ts/storage-area';
 import {
   clearNamespacedKvWeb,
   dumpNamespacedKvWeb,
@@ -12,43 +20,19 @@ export type ClientStorageSnapshot = {
 };
 
 function dumpStoragePrefix(
-  storage: Storage | undefined,
+  area: StorageArea,
   namespace: string
 ): Record<string, string> {
-  if (storage === undefined) return {};
-  const prefix = `${namespace}.`;
-  const out: Record<string, string> = {};
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (!key?.startsWith(prefix)) continue;
-    const value = storage.getItem(key);
-    if (value !== null) out[key.slice(prefix.length)] = value;
-  }
-  return out;
-}
-
-function clearStoragePrefix(
-  storage: Storage | undefined,
-  namespace: string
-): void {
-  if (storage === undefined) return;
-  const prefix = `${namespace}.`;
-  const doomed: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (key?.startsWith(prefix)) doomed.push(key);
-  }
-  for (const key of doomed) storage.removeItem(key);
+  return entriesWithPrefix(area, `${namespace}.`);
 }
 
 function writeStoragePrefix(
-  storage: Storage | undefined,
+  area: StorageArea,
   namespace: string,
   entries: Readonly<Record<string, string>>
 ): void {
-  if (storage === undefined) return;
   for (const [rel, value] of Object.entries(entries)) {
-    storage.setItem(`${namespace}.${rel}`, value);
+    area.set(`${namespace}.${rel}`, value);
   }
 }
 
@@ -57,7 +41,7 @@ export function dumpProductHarnessClientStorage(
 ): ClientStorageSnapshot {
   return {
     local: dumpNamespacedKvWeb(namespace),
-    session: dumpStoragePrefix(globalThis.sessionStorage, namespace),
+    session: dumpStoragePrefix(tabStorageArea, namespace),
   };
 }
 
@@ -66,7 +50,7 @@ export function dumpProductHarnessClientDurable(
 ): Record<string, string> {
   return {
     ...dumpNamespacedKvWeb(namespace),
-    ...dumpStoragePrefix(globalThis.sessionStorage, namespace),
+    ...dumpStoragePrefix(tabStorageArea, namespace),
   };
 }
 
@@ -74,7 +58,7 @@ export function clearProductHarnessClientDurable(namespace: string): void {
   clearNamespacedKvWeb(namespace);
   clearNamespacedAuthClientStorage(namespace);
   clearNamespacedWebSecureStorage(namespace);
-  clearStoragePrefix(globalThis.sessionStorage, namespace);
+  clearPrefix(tabStorageArea, `${namespace}.`);
 }
 
 export function restoreProductHarnessClientStorage(
@@ -82,8 +66,8 @@ export function restoreProductHarnessClientStorage(
   snapshot: ClientStorageSnapshot
 ): void {
   clearProductHarnessClientDurable(namespace);
-  writeStoragePrefix(globalThis.localStorage, namespace, snapshot.local);
-  writeStoragePrefix(globalThis.sessionStorage, namespace, snapshot.session);
+  writeStoragePrefix(deviceStorageArea, namespace, snapshot.local);
+  writeStoragePrefix(tabStorageArea, namespace, snapshot.session);
 }
 
 export function restoreProductHarnessClientDurable(
@@ -91,5 +75,5 @@ export function restoreProductHarnessClientDurable(
   entries: Record<string, string>
 ): void {
   clearProductHarnessClientDurable(namespace);
-  writeStoragePrefix(globalThis.localStorage, namespace, entries);
+  writeStoragePrefix(deviceStorageArea, namespace, entries);
 }

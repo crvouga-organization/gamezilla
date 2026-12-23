@@ -1,3 +1,4 @@
+// @io-wall-ok lifecycle
 import type {
   LayoutRect,
   LayoutShiftSource,

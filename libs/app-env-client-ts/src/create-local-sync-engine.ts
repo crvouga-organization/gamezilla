@@ -18,7 +18,9 @@ import type { ComposedSubs } from '@libs/sub-shared-ts/compose';
 import type { ChannelsCtx, OpenSqlClient } from '@libs/sub-shared-ts/sync';
 import { defaultEntryChannel } from '@libs/sub-shared-ts/sync';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { wallWebAppLifecycle } from '@pkgs/device-client-ts/wall-web-device';
 import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
@@ -288,7 +290,7 @@ async function acquireSyncLease(args: CreateAppLocalSyncEngineArgs) {
   if (args.syncLease !== undefined) {
     return args.syncLease.acquire(args.databaseName);
   }
-  return tryAcquireSyncOwnerLease(args.databaseName);
+  return tryAcquireSyncOwnerLease(webTabLocks(), args.databaseName);
 }
 
 async function readPubSubUrl(db: SqlClient): Promise<string | null> {
@@ -331,7 +333,11 @@ type EngineLifecycle = DisposableAppLifecycle & {
 };
 
 function engineLifecycle(args: CreateAppLocalSyncEngineArgs): EngineLifecycle {
-  const lifecycle = createAppSyncLifecycle(args.network, args.lifecycle);
+  const lifecycle = createAppSyncLifecycle(
+    args.network,
+    args.lifecycle ??
+      (typeof window === 'undefined' ? undefined : wallWebAppLifecycle())
+  );
   const stopReads = keepWritePermissionWarm({
     prime: () => primeAppReads(args),
     timers: args.timers,

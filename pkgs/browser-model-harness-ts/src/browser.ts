@@ -1,19 +1,16 @@
 // @io-wall-ok process
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { BrowserKind } from './browser-kinds';
 import type { BrowserThread, ThreadHost } from './browser-thread';
+import type { WorkerPrograms } from './browser-workers';
 import type { BroadcastChannels, OnTheWay } from './messages';
 import { createBroadcastChannels } from './messages';
 import type { OriginFiles } from './origin-files';
 import { createOriginFiles } from './origin-files';
-import type { ProductScripts } from './product-scripts';
+import type { AreaStore } from './storage-areas';
+import { createAreaStore } from './storage-areas';
 import type { WebLocks } from './web-locks';
 import { createWebLocks } from './web-locks';
-
-export type BrowserKind = {
-  readonly hasSharedWorkers: boolean;
-  readonly announcesFreezing: boolean;
-  readonly announcesClosing: boolean;
-};
 
 export type Tampering = {
   readonly toTab: OnTheWay;
@@ -25,11 +22,13 @@ export type Tampering = {
   readonly pauseOf: (ms: number) => number;
   readonly stopsTimers: boolean;
   readonly endsWorkers: boolean;
+  readonly savesAreasAfterMs: number | null;
 };
 
 type BrowserTroubles = {
-  failingDatabaseWorkers: number;
+  failingWorkers: number;
   failingSharedWorkers: number;
+  areasAreRefused: boolean;
   endedSharedWorkers: number;
   handlesLingerMs: number;
   areOver: boolean;
@@ -38,12 +37,14 @@ type BrowserTroubles = {
 export type Browser = {
   readonly host: ThreadHost;
   readonly kind: BrowserKind;
-  readonly scripts: ProductScripts;
+  readonly programs: WorkerPrograms;
   readonly tampering: Tampering;
   readonly files: OriginFiles;
   readonly locks: WebLocks;
   readonly channels: BroadcastChannels;
-  readonly databaseWorkers: Map<BrowserThread, BrowserThread>;
+  readonly deviceArea: AreaStore;
+  readonly newTabArea: () => AreaStore;
+  readonly workers: Map<BrowserThread, BrowserThread>;
   readonly troubles: BrowserTroubles;
   readonly workerStarts: number[];
   readonly problems: readonly string[];
@@ -61,6 +62,7 @@ const UNTOUCHED: Tampering = {
   pauseOf: (ms) => ms,
   stopsTimers: true,
   endsWorkers: true,
+  savesAreasAfterMs: null,
 };
 
 function rejectionsNobodyHears(
@@ -77,7 +79,7 @@ export function openBrowser(
   session: Session,
   how: {
     readonly kind: BrowserKind;
-    readonly scripts: ProductScripts;
+    readonly programs: WorkerPrograms;
     readonly tampering?: () => Partial<Tampering>;
   }
 ): Browser {
@@ -88,8 +90,9 @@ export function openBrowser(
   rejectionsNobodyHears(session, report);
   const tampering = { ...UNTOUCHED, ...how.tampering?.() };
   const troubles: BrowserTroubles = {
-    failingDatabaseWorkers: 0,
+    failingWorkers: 0,
     failingSharedWorkers: 0,
+    areasAreRefused: false,
     endedSharedWorkers: 0,
     handlesLingerMs: 0,
     areOver: false,
@@ -103,15 +106,28 @@ export function openBrowser(
         clock.now() + troubles.handlesLingerMs
       );
   };
+  const saveLater = (save: () => void): void => {
+    const ms = tampering.savesAreasAfterMs ?? how.kind.savesAreasAfterMs;
+    if (ms === 0) save();
+    else session.scheduler.schedule(save, clock.now() + ms);
+  };
   return {
     host: { session, report },
     kind: how.kind,
-    scripts: how.scripts,
+    programs: how.programs,
     tampering,
-    files: createOriginFiles(letGo, tampering.sharesFiles),
+    files: createOriginFiles(letGo, {
+      sharesFiles: tampering.sharesFiles,
+      lostFolder: how.kind.lostFolder,
+    }),
     locks: createWebLocks(),
     channels: createBroadcastChannels(tampering.betweenTabs),
-    databaseWorkers: new Map(),
+    deviceArea: createAreaStore({
+      saveLater,
+      tellsKeptPages: how.kind.tellsKeptPages,
+    }),
+    newTabArea: () => createAreaStore({ saveLater: (save) => save() }),
+    workers: new Map(),
     troubles,
     workerStarts: [],
     problems,

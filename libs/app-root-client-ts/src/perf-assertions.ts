@@ -1,6 +1,8 @@
 // @io-wall-ok clock
+
 import type { Assert } from '@pkgs/assert-root-shared-ts/assert';
 import { hotAssert } from '@pkgs/assert-root-shared-ts/hot-asserts';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 
 export const PERF_BUDGET_MS = {
@@ -26,9 +28,7 @@ function wallNow(): number {
 }
 
 export function isDocumentVisible(): boolean {
-  return (
-    typeof document === 'undefined' || document.visibilityState === 'visible'
-  );
+  return !webPageLifecycle().isHidden();
 }
 
 export function assertTabSwitchSyncBudget(

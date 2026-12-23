@@ -2,7 +2,6 @@ import type {
   NetworkState,
   NetworkStatePort,
 } from '@pkgs/device-shared-ts/network-state';
-import { createWebAppLifecycle } from '@pkgs/device-shared-ts/web-app-lifecycle';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
@@ -14,13 +13,6 @@ function alwaysForegroundLifecycle(): AppLifecycle {
     isOnline: () => true,
     subscribe: () => () => undefined,
   };
-}
-
-function browserLifecycle(): AppLifecycle {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return alwaysForegroundLifecycle();
-  }
-  return createWebAppLifecycle({ document, window });
 }
 
 function reachable(state: NetworkState): boolean {
@@ -80,5 +72,5 @@ export function createAppSyncLifecycle(
   network: NetworkStatePort,
   lifecycle?: AppLifecycle
 ): DisposableAppLifecycle {
-  return withNetworkState(lifecycle ?? browserLifecycle(), network);
+  return withNetworkState(lifecycle ?? alwaysForegroundLifecycle(), network);
 }

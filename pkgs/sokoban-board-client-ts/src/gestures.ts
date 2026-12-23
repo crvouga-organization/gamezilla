@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import {
   type TileBoardDirection,
   tileBoardSwipe,
@@ -209,7 +210,7 @@ export function useWarehouseGestures(play: Play) {
     doc.addEventListener('pointerdown', active.register, capture);
     doc.addEventListener('pointerup', active.unregister, capture);
     doc.addEventListener('pointercancel', active.unregister, capture);
-    doc.addEventListener('visibilitychange', active.reset, options);
+    webPageLifecycle(doc).onVisibility(() => active.reset(), options);
     doc.defaultView?.addEventListener('blur', active.reset, options);
     doc.defaultView?.addEventListener('resize', active.reset, options);
     host.surface.addEventListener('pointerdown', active.down, options);

@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { BrowserPort } from '@pkgs/feedback-shared-ts/browser';
 import { feedbackContextProviders } from '@pkgs/feedback-shared-ts/context';
@@ -93,17 +94,18 @@ function flushWhenOnlineOrVisible(
     if (connection.online()) void controller.flush();
   };
   const unsub = connection.subscribe(tryFlush);
-  const onVisible = (): void => {
-    if (document.visibilityState === 'visible') tryFlush();
-  };
-  document.addEventListener('visibilitychange', onVisible);
+  const page = webPageLifecycle(document);
+  const stopListening = [
+    page.onVisibility((isHidden) => {
+      if (!isHidden) tryFlush();
+    }),
+    page.onReturn(() => tryFlush()),
+  ];
   window.addEventListener('focus', tryFlush);
-  window.addEventListener('pageshow', tryFlush);
   return () => {
     unsub();
-    document.removeEventListener('visibilitychange', onVisible);
+    for (const stop of stopListening) stop();
     window.removeEventListener('focus', tryFlush);
-    window.removeEventListener('pageshow', tryFlush);
   };
 }
 

@@ -23,11 +23,19 @@ type Place = { readonly at?: number };
 
 type Path = readonly string[];
 
+export type LostFolder = 'NotFoundError' | 'UnknownError';
+
+type FileHabits = {
+  readonly sharesFiles?: boolean;
+  readonly lostFolder?: LostFolder;
+};
+
 type Store = {
   readonly root: Folder;
   readonly state: { limit: number; changes: number };
   readonly letGo: (release: () => void) => void;
   readonly sharesFiles: boolean;
+  readonly lostFolder: LostFolder;
   readonly openFolder: (path: Path, thread: FilesThread) => FolderHandle;
 };
 
@@ -79,7 +87,7 @@ function bytesOf(view: ArrayBufferView): Uint8Array {
 }
 
 function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
-  const state = { isOpen: true };
+  const state = { isOpen: true, at: 0 };
   file.holders.add(thread);
   const release = (): void => {
     file.holders.delete(thread);
@@ -107,18 +115,23 @@ function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
       state.isOpen = false;
       release();
     },
-    truncate: (size: number) => resize(store, changed(), size),
-    read: (view: ArrayBufferView, { at = 0 }: Place = {}) => {
+    truncate: (size: number) => {
+      resize(store, changed(), size);
+      state.at = Math.min(state.at, size);
+    },
+    read: (view: ArrayBufferView, { at = state.at }: Place = {}) => {
       const { bytes, size } = opened();
       const found = bytes.subarray(at, Math.min(size, at + view.byteLength));
       bytesOf(view).set(found);
+      state.at = at + found.byteLength;
       return found.byteLength;
     },
-    write: (view: ArrayBufferView, { at = 0 }: Place = {}) => {
+    write: (view: ArrayBufferView, { at = state.at }: Place = {}) => {
       const target = changed();
       const end = at + view.byteLength;
       if (end > target.size) resize(store, target, end);
       target.bytes.set(bytesOf(view), at);
+      state.at = end;
       return view.byteLength;
     },
   };
@@ -167,13 +180,19 @@ function entryNamed<K extends 'file' | 'directory'>(
     found: Folder | StoredFile
   ): found is Extract<Folder | StoredFile, { readonly kind: K }> =>
     found.kind === kind;
-  return entry !== undefined && isKind(entry) ? entry : undefined;
+  if (entry === undefined) return undefined;
+  if (!isKind(entry)) throw refusal('TypeMismatchError');
+  return entry;
 }
 
-function folderAt({ root }: Store, path: Path): Folder {
+function folderAt(
+  { root }: Store,
+  path: Path,
+  ifLost: LostFolder = 'NotFoundError'
+): Folder {
   return path.reduce<Folder>((at, name) => {
     const found = entryNamed(at, name, 'directory');
-    if (found === undefined) throw refusal('NotFoundError');
+    if (found === undefined) throw refusal(ifLost);
     return found;
   }, root);
 }
@@ -194,9 +213,15 @@ function newFolder(folder: Folder, name: string): void {
   folder.entries.set(name, made);
 }
 
-function removeFrom(store: Store, folder: Folder, name: string): void {
+function removeFrom(
+  store: Store,
+  folder: Folder,
+  { name, recursive }: { readonly name: string; readonly recursive: boolean }
+): void {
   const entry = folder.entries.get(name);
   if (entry === undefined) throw refusal('NotFoundError');
+  if (entry.kind === 'directory' && entry.entries.size > 0 && !recursive)
+    throw refusal('InvalidModificationError');
   const files = entry.kind === 'file' ? [entry] : filesBelow(entry);
   if (files.some(({ holders }) => holders.size > 0))
     throw refusal('NoModificationAllowedError');
@@ -218,7 +243,10 @@ type FolderHandle = {
     name: string,
     wanted?: Wanted
   ) => Promise<ReturnType<typeof fileHandle>>;
-  readonly removeEntry: (name: string) => Promise<void>;
+  readonly removeEntry: (
+    name: string,
+    how?: { readonly recursive?: boolean }
+  ) => Promise<void>;
 };
 
 function folderHandle(
@@ -249,20 +277,25 @@ function folderHandle(
       }),
     getFileHandle: (name, { create = false } = {}) =>
       soon(thread, () => {
-        const folder = here();
+        const folder = folderAt(
+          store,
+          path,
+          create ? store.lostFolder : 'NotFoundError'
+        );
         if (entryNamed(folder, name, 'file') === undefined) {
           if (!create) throw refusal('NotFoundError');
           newFile(folder, name);
         }
         return fileNamed(name);
       }),
-    removeEntry: (name) => soon(thread, () => removeFrom(store, here(), name)),
+    removeEntry: (name, { recursive = false } = {}) =>
+      soon(thread, () => removeFrom(store, here(), { name, recursive })),
   };
 }
 
 export function createOriginFiles(
   letGo: (release: () => void) => void,
-  sharesFiles = false
+  { sharesFiles = false, lostFolder = 'NotFoundError' }: FileHabits = {}
 ): OriginFiles {
   const root: Folder = { kind: 'directory', name: '', entries: new Map() };
   const state = { limit: NO_LIMIT, changes: 0 };
@@ -271,6 +304,7 @@ export function createOriginFiles(
     state,
     letGo,
     sharesFiles,
+    lostFolder,
     openFolder: (path, thread) => folderHandle(store, path, thread),
   };
   return {

@@ -1,4 +1,5 @@
-// @io-wall-ok storage dynamic
+// @io-wall-ok dynamic
+
 import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
 import { assembleClientEnv } from '@libs/app-root-client-ts/assemble-client-env';
 import { createInMemoryClientPorts } from '@libs/app-root-client-ts/in-memory-client-ports';
@@ -19,6 +20,7 @@ import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
 import type { ServerHttp } from '@libs/sub-shared-ts/sync';
 import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
 import type { AuthClientPort } from '@pkgs/auth-root-shared-ts/auth-client-port';
+import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import {
   createInMemoryNetworkStatePort,
@@ -84,7 +86,7 @@ export type HarnessClientEnvDeps = {
 };
 
 function hasWebLocalStorage(): boolean {
-  return typeof globalThis.localStorage !== 'undefined';
+  return deviceStorageArea.isAvailable();
 }
 
 function clientKv(ns: string): ClientEnv['kv'] {
