@@ -5,8 +5,11 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0;
   border: 0;
+}
+/* Weightless, so a board stage can add its side margin. */
+:where(.dock) {
+  padding: 0;
 }
 .berth {
   position: relative;

@@ -50,7 +50,11 @@
   (width < 880px) and (height >= 540px)
 ) {
   :where(.content, .tools)
-    :is([data-component="GameActionBar"], [data-component="GameActions"]) {
+    :is(
+      [data-component="GameActionBar"],
+      [data-component="GameActions"],
+      [data-component="BattleshipShipDock"]
+    ) {
     padding-inline: var(--ui-space-3);
   }
 }
