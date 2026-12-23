@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "refrozen-busy-tab-stayed-hidden",
+  "summary": "A busy tab frozen, shown, frozen, and shown again ran the first superseded freeze mid-queue so thaw ran ahead of the second hide and left the tab hidden.",
+  "invariant": "browser-database.every-tab-shows-the-same",
+  "issue": 3536,
+  "failedAt": "2015f7c53337d65d5e3986747dd8555c15238540",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c044f24935bf3c45",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1643901516,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "save",
+          "args": [0, 43]
+        },
+        {
+          "action": "pageIsBusy",
+          "args": [0, 2]
+        },
+        {
+          "action": "freezeTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "returnToTab",
+          "args": [1, 1]
+        },
+        {
+          "action": "freezeTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "busy-shared-worker-started-successor",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
