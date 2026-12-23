@@ -785,6 +785,12 @@
     }
   ],
   "regressions": {
+    "pong-showed-an-unconfirmed-point": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "117601a882213725",
+      "minimumSteps": 2
+    },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",
