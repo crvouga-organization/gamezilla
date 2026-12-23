@@ -49,6 +49,7 @@ function WatchingLine(props: { session: FramePlayProps }): JSX.Element {
       name() ?? '',
       props.session.status?.description ?? '',
       String(props.session.status?.plainTurn === true),
+      String(props.session.record?.turns !== false),
     ].join('|');
   return (
     <TurnUpdate

@@ -1,0 +1,95 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "left-page-releases-database",
+  "summary": "browser-database/leader-election breaks browser-database.a-left-page-lets-go: A page that was left, or was told that it will be frozen, has…",
+  "invariant": "browser-database.a-left-page-lets-go",
+  "issue": 3529,
+  "failedAt": "3699a9ec864b33604d3af083f95b2ac410a96341",
+  "minimumSteps": 10,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "55b821d4f95d8e49",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 24434924,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "save",
+          "args": [0, 23]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 13]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            2,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            3,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "save",
+          "args": [0, 3]
+        },
+        {
+          "action": "leaveTab",
+          "args": [0, 3]
+        },
+        {
+          "action": "openTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "clearLocalData",
+          "args": [0, 3]
+        },
+        {
+          "action": "pageIsBusy",
+          "args": [8, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
