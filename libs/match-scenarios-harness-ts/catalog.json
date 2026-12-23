@@ -782,6 +782,12 @@
       "replays": "2dc4a68f61b59822",
       "minimumSteps": 2
     },
+    "stand-in-search-used-stale-rating": {
+      "target": "matches/groups",
+      "invariant": "opponent-search.pairs-people-who-accept-each-other",
+      "replays": "08e36ce5d6a408ff",
+      "minimumSteps": 53
+    },
     "the-last-thought-before-a-resignation-cost-no-time": {
       "target": "matches/pairs",
       "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
