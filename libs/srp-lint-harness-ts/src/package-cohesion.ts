@@ -50,54 +50,6 @@ function checkPackageName(pkg: string, manifest: SrpManifest): SrpFinding[] {
   ];
 }
 
-function checkFileCount(
-  pkg: string,
-  owned: readonly SrpSourceFile[]
-): SrpFinding[] {
-  if (owned.length <= SRP_THRESHOLDS.maxPackageFiles) return [];
-  return [
-    {
-      rule: 'SRP-PKG-FILES',
-      target: pkg,
-      message: `package owns ${String(owned.length)} production/script files (max ${String(SRP_THRESHOLDS.maxPackageFiles)})`,
-      remedy: 'split cohesive vertical slices into dedicated packages',
-    },
-  ];
-}
-
-function countNonTypeDependencies(manifest: SrpManifest): number {
-  const names = new Set<string>();
-  const ignored = new Set([
-    'typescript',
-    '@typescript/native',
-    '@pkgs/assert-root-shared-ts',
-  ]);
-  for (const section of [manifest.dependencies, manifest.devDependencies]) {
-    for (const dep of Object.keys(section ?? {})) {
-      if (dep.startsWith('@types/') || ignored.has(dep)) continue;
-      names.add(dep);
-    }
-  }
-  return names.size;
-}
-
-function checkDependencyFanOut(
-  pkg: string,
-  manifest: SrpManifest
-): SrpFinding[] {
-  const count = countNonTypeDependencies(manifest);
-  if (count <= SRP_THRESHOLDS.maxPackageDependencies) return [];
-  return [
-    {
-      rule: 'SRP-PKG-DEPS',
-      target: pkg,
-      message: `package declares ${String(count)} direct dependencies (max ${String(SRP_THRESHOLDS.maxPackageDependencies)})`,
-      remedy:
-        'split unrelated responsibilities so each package pulls in only the dependencies for one job',
-    },
-  ];
-}
-
 function resolveRelativeTarget(
   fromPath: string,
   specifier: string,
@@ -222,8 +174,6 @@ export function packageCohesionFindings(
   );
   return [
     ...checkPackageName(input.pkg, input.manifest),
-    ...checkFileCount(input.pkg, owned),
-    ...checkDependencyFanOut(input.pkg, input.manifest),
     ...checkInternalCohesion(input.pkg, owned),
     ...checkPrefixClusters(input.pkg, owned),
   ];

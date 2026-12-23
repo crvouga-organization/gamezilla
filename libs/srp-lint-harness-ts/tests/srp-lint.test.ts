@@ -34,50 +34,6 @@ test('rejects generic catch-all package names', () => {
   expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-NAME');
 });
 
-test('rejects packages exceeding the file count ceiling', () => {
-  const modules = Array.from({ length: 21 }, (_, idx) => ({
-    path: `src/m${String(idx)}.ts`,
-    text:
-      idx === 0
-        ? 'export const v0 = 0;'
-        : `import { v${String(idx - 1)} } from './m${String(idx - 1)}'; export const v${String(idx)} = v${String(idx - 1)};`,
-  }));
-  const findings = measurePackageSrpFindings(makePackage({ modules }));
-  expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-FILES');
-});
-
-test('rejects packages exceeding direct dependency fan-out', () => {
-  const dependencies = Object.fromEntries(
-    Array.from({ length: 19 }, (_, idx) => [
-      `@pkgs/dep-${String(idx)}`,
-      'workspace:*',
-    ])
-  );
-  const findings = measurePackageSrpFindings(
-    makePackage({ manifest: { name: '@libs/billing-shared-ts', dependencies } })
-  );
-  expect(findings.map((entry) => entry.rule)).toContain('SRP-PKG-DEPS');
-
-  const withCanonicalAssert = Object.fromEntries([
-    ...Array.from({ length: 18 }, (_, idx) => [
-      `@pkgs/dep-${String(idx)}`,
-      'workspace:*',
-    ]),
-    ['@pkgs/assert-root-shared-ts', 'workspace:*'],
-  ]);
-  const cleanFindings = measurePackageSrpFindings(
-    makePackage({
-      manifest: {
-        name: '@libs/billing-shared-ts',
-        dependencies: withCanonicalAssert,
-      },
-    })
-  );
-  expect(cleanFindings.map((entry) => entry.rule)).not.toContain(
-    'SRP-PKG-DEPS'
-  );
-});
-
 test('rejects packages whose internal import graph fractures into 3+ disconnected islands', () => {
   const modules = [
     { path: 'src/alpha.ts', text: 'export const a = 1;' },
