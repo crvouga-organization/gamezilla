@@ -910,6 +910,12 @@
     }
   ],
   "regressions": {
+    "dropped-index-rebuilt-by-another-server": {
+      "target": "storage/schema",
+      "invariant": "schema.nothing-that-works-is-removed",
+      "replays": "96c46c16632e5245",
+      "minimumSteps": 3
+    },
     "dropped-working-index": {
       "target": "storage/schema",
       "invariant": "schema.nothing-that-works-is-removed",

@@ -77,11 +77,12 @@ export function notesDatabase({ start = {}, anotherRun, build }: NotesScript) {
   db.run('CREATE TABLE indexes (name TEXT PRIMARY KEY, state TEXT)');
   const indexes = indexesIn(db);
   for (const [name, state] of Object.entries(start)) indexes.set(name, state);
+  let anotherRunHappened = false;
   const inner: Partial<SqlClient> = {
     query: async (query) => readCatalog(db, query),
     run: async ({ sql }) => {
       const [, verb, name = ''] =
-        /^(CREATE|DROP) INDEX CONCURRENTLY IF (?:NOT )?EXISTS (\w+)/.exec(
+        /^(CREATE|DROP) INDEX (?:CONCURRENTLY )?IF (?:NOT )?EXISTS (\w+)/.exec(
           sql
         ) ?? [];
       if (verb === 'DROP') indexes.drop(name);
@@ -92,7 +93,8 @@ export function notesDatabase({ start = {}, anotherRun, build }: NotesScript) {
     },
     transaction: async (body) => {
       const result = await body(client);
-      anotherRun?.(indexes);
+      if (!anotherRunHappened) anotherRun?.(indexes);
+      anotherRunHappened = true;
       return result;
     },
   };
@@ -102,7 +104,7 @@ export function notesDatabase({ start = {}, anotherRun, build }: NotesScript) {
   );
   const indexStatements = () =>
     client.runCalls.flatMap(({ sql }) =>
-      sql.includes('INDEX CONCURRENTLY') ? [sql.split(' ', 1)[0]] : []
+      /^(CREATE|DROP) INDEX\b/.test(sql) ? [sql.split(' ', 1)[0]] : []
     );
   return { client, indexes, indexStatements };
 }

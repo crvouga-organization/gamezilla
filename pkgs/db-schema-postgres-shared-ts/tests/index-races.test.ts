@@ -17,6 +17,24 @@ describe('another run changes an index after this run has made its plan', () => 
     expect(indexStatements()).toEqual(['CREATE', 'DROP', 'CREATE']);
   });
 
+  test('an abandoned index is checked and dropped under the reconcile lock, in one transaction', async () => {
+    const { client, indexStatements } = notesDatabase({
+      start: { [BODY_INDEX]: 'broken' },
+    });
+    await postgres(NOTES, client).reconcile();
+    const statements = client.calls.map(({ sql }) => sql);
+    const dropAt = statements.findIndex((statement) =>
+      statement.startsWith('DROP INDEX')
+    );
+    const [lock, check] = statements
+      .slice(0, dropAt)
+      .filter((statement) => !statement.startsWith('SET'))
+      .slice(-2);
+    expect(indexStatements()).toEqual(['DROP', 'CREATE']);
+    expect(lock).toContain('pg_advisory_xact_lock');
+    expect(check).toContain('pg_stat_progress_create_index');
+  });
+
   test('a working index that the other run has built is kept, even if this run dies', async () => {
     const { client, indexes, indexStatements } = notesDatabase({
       start: { [BODY_INDEX]: 'broken' },

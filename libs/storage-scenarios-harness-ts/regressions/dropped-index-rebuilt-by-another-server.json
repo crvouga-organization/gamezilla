@@ -1,0 +1,156 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "dropped-index-rebuilt-by-another-server",
+  "summary": "storage/schema breaks schema.nothing-that-works-is-removed: No start removes or changes a column, or drops a working index, that was there …",
+  "invariant": "schema.nothing-that-works-is-removed",
+  "issue": 3518,
+  "failedAt": "8f576db2d4a5c6e19b00e9ad9dae6e2515530f69",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "14e706e21948dd78",
+    "scenario": {
+      "target": "storage/schema",
+      "fidelity": "in-process",
+      "seed": 1859548291,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "column": 0,
+            "kind": "addIndex",
+            "table": 0
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "indexBuildIsInterrupted",
+          "args": []
+        },
+        {
+          "action": "serverStarts",
+          "args": [0, 1]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "serverStarts",
+                "args": [0, 1]
+              },
+              {
+                "action": "serverStarts",
+                "args": [0, 0]
+              },
+              {
+                "action": "serverStarts",
+                "args": [0, 0]
+              },
+              {
+                "action": "serverStarts",
+                "args": [0, 0]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 1,
+              "index": 2
+            },
+            {
+              "at": 16,
+              "index": 3
+            },
+            {
+              "at": 17,
+              "index": 2
+            },
+            {
+              "at": 18,
+              "index": 2
+            },
+            {
+              "at": 20,
+              "index": 2
+            },
+            {
+              "at": 21,
+              "index": 2
+            },
+            {
+              "at": 24,
+              "index": 2
+            },
+            {
+              "at": 26,
+              "index": 3
+            },
+            {
+              "at": 27,
+              "index": 3
+            },
+            {
+              "at": 28,
+              "index": 3
+            },
+            {
+              "at": 29,
+              "index": 1
+            },
+            {
+              "at": 30,
+              "index": 2
+            },
+            {
+              "at": 35,
+              "index": 2
+            },
+            {
+              "at": 37,
+              "index": 1
+            },
+            {
+              "at": 38,
+              "index": 1
+            },
+            {
+              "at": 39,
+              "index": 1
+            },
+            {
+              "at": 40,
+              "index": 1
+            },
+            {
+              "at": 41,
+              "index": 2
+            },
+            {
+              "at": 42,
+              "index": 2
+            },
+            {
+              "at": 43,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
