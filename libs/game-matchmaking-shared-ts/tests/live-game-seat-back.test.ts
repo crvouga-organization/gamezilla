@@ -6,6 +6,7 @@ import {
 } from '@libs/game-matchmaking-shared-ts/match-room';
 import { takeSeatBackMutation } from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import { MULTIPLAYER_TABLES } from '@libs/game-matchmaking-shared-ts/multiplayer-tables';
+import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@libs/permissions-shared-ts/people';
 import {
   mutationEnvFor,
@@ -348,4 +349,37 @@ test('choosing a setup in a DO-authoritative turn game the room has ended is ref
   } finally {
     await db.disconnect();
   }
+});
+
+async function settleClock(room: Partial<MatchRoomGame>) {
+  const { db, env } = await openGame();
+  try {
+    await settleMultiplayerClockMutation.run(
+      { tx: db, env: { ...env, rooms: roomThatKnows(room) } },
+      { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-settle' }
+    );
+    const games = await db.query(
+      sql<{
+        outcome: string;
+      }>`SELECT outcome FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+    );
+    const receipts = await db.query(
+      sql<{
+        kind: string;
+      }>`SELECT kind FROM chess_multiplayer_commands WHERE request_id = ${'req-settle'}`
+    );
+    return { outcome: games[0]?.outcome, receipts: receipts.length };
+  } finally {
+    await db.disconnect();
+  }
+}
+
+test('a clock settle that only finds the room ended by another command stores the end but leaves no receipt of its own', async () => {
+  expect(
+    await settleClock({ outcome: 'black', reason: 'resignation' })
+  ).toEqual({ outcome: 'black', receipts: 0 });
+});
+
+test('a clock settle in a game still under way leaves its receipt', async () => {
+  expect(await settleClock({})).toEqual({ outcome: 'ongoing', receipts: 1 });
 });

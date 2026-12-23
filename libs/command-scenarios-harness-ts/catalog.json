@@ -602,6 +602,12 @@
       "replays": "f1d4204528f9fa16",
       "minimumSteps": 2
     },
+    "a-settle-that-met-an-ended-room-left-a-receipt": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "aaef7576e99f0663",
+      "minimumSteps": 1
+    },
     "a-space-an-erased-guest-had-joined-could-not-be-stopped": {
       "target": "commands/everybody",
       "invariant": "commands.every-save-gets-a-declared-answer",
