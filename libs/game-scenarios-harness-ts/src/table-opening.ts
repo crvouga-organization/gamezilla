@@ -3,6 +3,7 @@ import {
   splitCommittedProposal,
 } from '@libs/game-session-harness-ts/played-rules';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import fc from 'fast-check';
@@ -88,22 +89,38 @@ function setupFor(table: Table, side: GameSide, deal: number): string | null {
   return setup.random(drawsFrom(nextPick(deal) + side.length), fen);
 }
 
-export function beginPlay(table: Table, deal: number): void {
-  const sides = seatedSides(table);
-  for (const side of sides)
-    mustSend(table, personAt(table, side), { operation: 'ready' });
+function dealTo(table: Table, deal: number, start: () => void): void {
   const known = table.game.fixtures.knownDeal;
   table.random =
     deal === 0 && known !== undefined
       ? scriptedRandom(known.draws)
       : drawsFrom(deal);
-  mustSend(table, PEOPLE[0], { operation: 'start' });
+  start();
   table.random = table.session.ports.random;
-  for (const side of sides) {
+  for (const side of seatedSides(table)) {
     const setup = setupFor(table, side, deal);
     if (setup !== null)
       mustSend(table, personAt(table, side), { operation: 'setup', setup });
   }
+}
+
+function beginPlay(table: Table, deal: number): void {
+  for (const side of seatedSides(table))
+    mustSend(table, personAt(table, side), { operation: 'ready' });
+  dealTo(table, deal, () => mustSend(table, PEOPLE[0], { operation: 'start' }));
+}
+
+export function agreeToRematch(table: Table, deal: number): void {
+  const people = seatedSides(table).map((side) => personAt(table, side));
+  const last = present(people.at(-1), 'the last person to agree');
+  for (const person of people.slice(0, -1)) {
+    mustSend(table, person, { operation: 'rematch' });
+    assert.ok(
+      currentGame(table.state).status !== 'active',
+      'a rematch waits until everyone agrees'
+    );
+  }
+  dealTo(table, deal, () => mustSend(table, last, { operation: 'rematch' }));
 }
 
 function followLine(table: Table, line: readonly string[]): void {
