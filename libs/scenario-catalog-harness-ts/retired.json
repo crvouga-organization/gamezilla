@@ -18,5 +18,10 @@
     "retired": "regression frozen-tab-in-line-got-the-upload-duty",
     "reason": "The corpus keeps one active case per fingerprint, and the case hidden-takeover-never-holds-lock (issue 3592) has the same fingerprint (dee1c0a99474fb87) and the same broken contract (browser-device.a-running-tab-uploads) on browser-device/kept-values, with a harder history: a hidden tab takes the free lock and freezes before it runs, with another tab opened and left in between.",
     "evidence": "libs/browser-device-scenarios-harness-ts/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in libs/app-root-shared-ts/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
+  },
+  {
+    "retired": "regression seat-back-after-room-ended-live-game",
+    "reason": "The corpus keeps one active case per fingerprint, and the case seat-back-after-room-ended-turn-game (issue 3547) has the same fingerprint (23a17193d7c1340b) and the same broken contract (matched-command.answer-says-what-happened) on matches/groups, covering DO-authoritative turn games where the room ended the game before a conflicting DB save persisted it.",
+    "evidence": "libs/match-scenarios-harness-ts/regressions/seat-back-after-room-ended-live-game.json is marked superseded by seat-back-after-room-ended-turn-game. Live simulation games where the room ended before the record heard of it are still checked by libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts, and both seat-back-after-room-ended-turn-game and the DO-authoritative turn-game unit tests in libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts fail without the fix."
   }
 ]

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -16,7 +17,10 @@ import { matchmakingOwners } from '@pkgs/matchmaking-sql-shared-ts/tables';
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@pkgs/turn-game-shared-ts/game-rules';
 import { defineSimulation } from '@pkgs/turn-game-shared-ts/game-simulation';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
@@ -55,7 +59,18 @@ const SIMULATION = defineSimulation<number, number>(
   }
 );
 
-const LIVE_GAMES = createTurnGames([
+const TURN_RULES: GameRules = {
+  id: 'turn-stub',
+  recognizes: (position) => position.startsWith('turn:'),
+  initial: () => 'turn:0',
+  play: () => null,
+  replay: () => 'turn:0',
+  legal: () => [],
+  canWin: () => true,
+  moves: () => [],
+};
+
+const GAMES = createTurnGames([
   {
     rules: {
       id: 'live-stub',
@@ -65,9 +80,23 @@ const LIVE_GAMES = createTurnGames([
     simulation: SIMULATION,
     capabilities: {},
   },
+  {
+    rules: TURN_RULES,
+    capabilities: {},
+  },
 ]);
 
-async function openLiveGame() {
+async function openGame(
+  options: {
+    readonly fen?: string;
+    readonly nowMs?: number;
+    readonly timeControl?: string | null;
+    readonly whiteMs?: number | null;
+    readonly blackMs?: number | null;
+    readonly clockAtMs?: number | null;
+    readonly turn?: string;
+  } = {}
+) {
   const db = await openConformanceDb([
     ...SPACES_TABLES,
     ...MULTIPLAYER_TABLES,
@@ -76,8 +105,8 @@ async function openLiveGame() {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
-    turnGames: LIVE_GAMES,
+    ...mutationEnvFor('free account', options.nowMs ?? CASE_NOW_MS),
+    turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();
   await db.run(sql`
@@ -93,10 +122,14 @@ async function openLiveGame() {
     id: 'game-1',
     white_id: env.actorId,
     black_id: 'bob',
-    fen: 'live:0',
+    fen: options.fen ?? 'live:0',
     revision: 0,
-    turn: '',
+    turn: options.turn ?? '',
     outcome: 'ongoing',
+    time_control: options.timeControl ?? null,
+    white_ms: options.whiteMs ?? null,
+    black_ms: options.blackMs ?? null,
+    clock_at_ms: options.clockAtMs ?? null,
   });
   await db.run(sql`
     INSERT INTO chess_multiplayer_players (
@@ -112,7 +145,10 @@ async function openLiveGame() {
   return { db, env };
 }
 
-function roomThatKnows(game: Partial<MatchRoomGame>): RoomServicePort {
+function roomThatKnows(
+  game: Partial<MatchRoomGame>,
+  fen = 'live:0'
+): RoomServicePort {
   const state = {
     [MATCH_GAME_KEY]: {
       id: 'game-1',
@@ -120,7 +156,7 @@ function roomThatKnows(game: Partial<MatchRoomGame>): RoomServicePort {
       black_id: 'bob',
       red_id: null,
       blue_id: null,
-      fen: 'live:0',
+      fen,
       pgn: '',
       revision: 0,
       turn: '',
@@ -153,12 +189,21 @@ function roomThatKnows(game: Partial<MatchRoomGame>): RoomServicePort {
   };
 }
 
-async function takeSeatBack(room: Partial<MatchRoomGame>) {
-  const { db, env } = await openLiveGame();
+async function takeSeatBack(
+  room: Partial<MatchRoomGame>,
+  options: Parameters<typeof openGame>[0] = {}
+) {
+  const { db, env } = await openGame(options);
   try {
     return await takeSeatBackMutation
       .run(
-        { tx: db, env: { ...env, rooms: roomThatKnows(room) } },
+        {
+          tx: db,
+          env: {
+            ...env,
+            rooms: roomThatKnows(room, options.fen ?? 'live:0'),
+          },
+        },
         { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-back' }
       )
       .then(
@@ -178,4 +223,80 @@ test('a seat asked back in a live game the room has ended is refused as over, ev
 
 test('a seat asked back in a live game that is still under way was never left', async () => {
   expect(await takeSeatBack({})).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('a seat asked back in a DO-authoritative turn game the room has ended is refused as over, even when the DB save conflicted', async () => {
+  expect(
+    await takeSeatBack(
+      { outcome: 'draw', reason: 'participant withdrew' },
+      { fen: 'turn:0', timeControl: '5+0', turn: 'white' }
+    )
+  ).toBe('CHESS_GAME_OVER');
+});
+
+test('a seat asked back in a DO-authoritative turn game whose room clock has expired is refused as over', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  expect(
+    await takeSeatBack(
+      {
+        revision: 2,
+        turn: actorId,
+        time_control: '5+0',
+        white_ms: 1_000,
+        black_ms: 300_000,
+        clock_at_ms: CASE_NOW_MS,
+      },
+      {
+        fen: 'turn:0',
+        nowMs: CASE_NOW_MS + 5_000,
+        timeControl: '5+0',
+        whiteMs: 300_000,
+        blackMs: 300_000,
+        clockAtMs: null,
+        turn: actorId,
+      }
+    )
+  ).toBe('CHESS_GAME_OVER');
+});
+
+test('a seat asked back in a DO-authoritative turn game that is still under way was never left', async () => {
+  expect(
+    await takeSeatBack({}, { fen: 'turn:0', timeControl: '5+0', turn: 'white' })
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('choosing a setup in a DO-authoritative turn game the room has ended is refused as over', async () => {
+  const { db, env } = await openGame({
+    fen: 'turn:0',
+    timeControl: '5+0',
+    turn: 'white',
+  });
+  try {
+    const code = await chooseMultiplayerSetupMutation
+      .run(
+        {
+          tx: db,
+          env: {
+            ...env,
+            rooms: roomThatKnows(
+              { outcome: 'black', reason: 'resignation' },
+              'turn:0'
+            ),
+          },
+        },
+        {
+          spaceId: 'space-1',
+          gameId: 'game-1',
+          requestId: 'req-setup',
+          setup: 'any',
+        }
+      )
+      .then(
+        () => 'accepted',
+        (error: { readonly code?: string }) => error.code
+      );
+    expect(code).toBe('CHESS_GAME_OVER');
+  } finally {
+    await db.disconnect();
+  }
 });

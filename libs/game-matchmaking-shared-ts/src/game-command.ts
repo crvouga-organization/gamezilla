@@ -235,27 +235,46 @@ async function decideInLiveRoom(
   };
 }
 
-function isSimulationGame(stored: MultiplayerGame, rules: TurnGames): boolean {
-  return rules.simulation(rules.forPosition(stored.fen).id) !== undefined;
+function isRoomAuthoritativeGame(
+  stored: MultiplayerGame,
+  rules: TurnGames
+): boolean {
+  return (
+    rules.simulation(rules.forPosition(stored.fen).id) !== undefined ||
+    isDoAuthoritativeTurnGame(stored, rules)
+  );
 }
 
-async function decideSeatBackAfterRoomEnded(
+function endedRoomGame(
+  roomGame: MultiplayerGame,
+  stored: MultiplayerGame,
+  { nowMs, rules }: Pick<Deciding, 'nowMs' | 'rules'>
+): MultiplayerGame | null {
+  if (roomGame.outcome !== 'ongoing') return roomGame;
+  const simulation = rules.simulation(rules.forPosition(roomGame.fen).id);
+  if (simulation !== undefined) {
+    const decoded = simulation.codec.decode(roomGame.fen);
+    const result = decoded == null ? null : simulation.result(decoded);
+    return result === null
+      ? null
+      : { ...roomGame, outcome: result.winner, reason: result.reason };
+  }
+  if (roomGame.revision < stored.revision) return null;
+  const settled = settleMultiplayerClock(roomGame, nowMs, rules);
+  return settled.outcome !== 'ongoing' ? settled : null;
+}
+
+async function roomEndedGame(
   ctx: MutationCtx,
   stored: MultiplayerGame,
-  { nowMs, decide }: Deciding
-): Promise<CommandDecision> {
-  const shown =
-    ctx.env.rooms === undefined
-      ? null
-      : matchRoomGame(await ctx.env.rooms.read(matchRoomTopic(stored.id)));
-  const current =
-    shown?.id === stored.id && shown.outcome !== 'ongoing'
-      ? multiplayerGameFromRoom(shown)
-      : stored;
-  return {
-    game: await decide(current, ctx.env.actorId, nowMs, ctx.tx),
-    decidedInRoom: false,
-  };
+  deciding: Pick<Deciding, 'nowMs' | 'rules'>
+): Promise<MultiplayerGame | null> {
+  if (stored.outcome !== 'ongoing' || ctx.env.rooms === undefined) return null;
+  const shown = matchRoomGame(
+    await ctx.env.rooms.read(matchRoomTopic(stored.id))
+  );
+  if (shown === null || shown.id !== stored.id) return null;
+  return endedRoomGame(multiplayerGameFromRoom(shown), stored, deciding);
 }
 
 async function decideCommand(
@@ -267,8 +286,6 @@ async function decideCommand(
   const { rules } = deciding;
   requireOwnSeat(stored, args.kind, ctx.env.actorId);
   const kind = commandKind(args);
-  if (args.kind === 'take-seat-back' && isSimulationGame(stored, rules))
-    return decideSeatBackAfterRoomEnded(ctx, stored, deciding);
   if (isSimulationCommand(stored, rules, kind))
     return decideInLiveRoom(ctx, args, stored);
   if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
@@ -279,6 +296,20 @@ async function decideCommand(
       args.requestId
     );
     if (decided !== null) return { game: decided, decidedInRoom: true };
+  }
+  if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {
+    const ended = await roomEndedGame(ctx, stored, deciding);
+    if (ended !== null) {
+      return {
+        game: await deciding.decide(
+          ended,
+          ctx.env.actorId,
+          deciding.nowMs,
+          ctx.tx
+        ),
+        decidedInRoom: false,
+      };
+    }
   }
   return {
     game: await decideInRecord(ctx, args, stored, deciding),
