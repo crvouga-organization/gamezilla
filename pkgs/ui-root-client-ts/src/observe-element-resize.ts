@@ -1,26 +1,15 @@
-import {
-  type FitReader,
-  type FitResults,
-  type FrameScheduler,
-  flushPendingSettle,
-  mergeFitResults,
-  readAll,
-  settle,
-  settleBeforePaint,
-} from './fit-settle';
-
-export { flushPendingSettle, settleBeforePaint };
+import { flush } from 'solid-js';
 
 type ResizeObserverHandle = Pick<
   ResizeObserver,
   'observe' | 'unobserve' | 'disconnect'
 >;
+type FrameScheduler = Pick<
+  Window,
+  'requestAnimationFrame' | 'cancelAnimationFrame'
+>;
 
-type FrameBatch = {
-  frame: number | null;
-  readonly tasks: Set<() => void>;
-};
-
+type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
 const frameBatches = new WeakMap<object, FrameBatch>();
 
 function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
@@ -99,6 +88,165 @@ export function observeElementResize(
   return () => observer?.disconnect();
 }
 
+type FitReader = () => number | undefined;
+type SettleOptions = {
+  readonly passes?: number | undefined;
+  readonly after?: boolean | undefined;
+};
+const SETTLE_PASSES = 6;
+type FitResults = Map<FitReader, number | undefined>;
+type ReaderCollection = ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>;
+
+function readAll(readers: ReadonlySet<FitReader>): FitResults {
+  const values: FitResults = new Map();
+  for (const read of readers) values.set(read, read());
+  flush();
+  return values;
+}
+
+function sameResults(
+  previous: FitResults | undefined,
+  values: FitResults
+): boolean {
+  if (previous === undefined) return false;
+  for (const [reader, value] of values) {
+    if (previous.get(reader) !== value) return false;
+  }
+  return true;
+}
+
+function maxPasses(readers: ReaderCollection, reader: FitReader): number {
+  return 'get' in readers
+    ? (readers.get(reader) ?? SETTLE_PASSES)
+    : SETTLE_PASSES;
+}
+
+function settle(readers: ReaderCollection, initial?: FitResults): FitResults {
+  const active = new Set(readers.keys());
+  const latest: FitResults = new Map(initial);
+  let previous = initial;
+  for (
+    let pass = initial === undefined ? 0 : 1;
+    pass < SETTLE_PASSES && active.size > 0;
+    pass++
+  ) {
+    const values = readAll(active);
+    for (const [reader, value] of values) {
+      latest.set(reader, value);
+      if (value !== undefined && pass + 1 >= maxPasses(readers, reader))
+        active.delete(reader);
+    }
+    if (sameResults(previous, values)) return latest;
+    previous = values;
+  }
+  return latest;
+}
+
+function settlePrioritized(
+  readers: ReaderCollection,
+  deferred: ReadonlySet<FitReader>,
+  run: (group: ReaderCollection) => FitResults
+): FitResults {
+  if (deferred.size === 0) return run(readers);
+  const primary = new Map<FitReader, number>();
+  const after = new Map<FitReader, number>();
+  for (const read of readers.keys()) {
+    (deferred.has(read) ? after : primary).set(read, maxPasses(readers, read));
+  }
+  const combined: FitResults = new Map();
+  for (const group of [primary, after]) {
+    if (group.size === 0) continue;
+    for (const [read, value] of run(group)) combined.set(read, value);
+  }
+  return combined;
+}
+
+type Settling = {
+  readonly readers: Map<FitReader, number>;
+  readonly deferred: Set<FitReader>;
+  frame: number | null;
+  queued: boolean;
+  results?: FitResults | undefined;
+};
+const settling = new WeakMap<object, Settling>();
+
+function unsettledReaders(started: Settling): Map<FitReader, number> {
+  const previous = started.results;
+  if (previous === undefined) return new Map(started.readers);
+  const pending = new Map<FitReader, number>();
+  for (const [read, passes] of started.readers) {
+    if (previous.get(read) === undefined) pending.set(read, passes);
+  }
+  return pending;
+}
+
+function runPendingSettle(started: Settling): void {
+  const pending = unsettledReaders(started);
+  if (pending.size === 0) return;
+  const results = settlePrioritized(pending, started.deferred, settle);
+  if (started.results === undefined) {
+    started.results = results;
+    return;
+  }
+  for (const [read, value] of results) started.results.set(read, value);
+}
+
+function queueSettleMicrotask(started: Settling): void {
+  if (started.queued) return;
+  started.queued = true;
+  queueMicrotask(() => {
+    if (!started.queued) return;
+    started.queued = false;
+    runPendingSettle(started);
+  });
+}
+
+function startSettling(view: FrameScheduler): Settling {
+  const started: Settling = {
+    readers: new Map(),
+    deferred: new Set(),
+    frame: null,
+    queued: false,
+  };
+  settling.set(view, started);
+  started.frame = view.requestAnimationFrame(() => {
+    settling.delete(view);
+    if (unsettledReaders(started).size > 0)
+      settlePrioritized(started.readers, started.deferred, settle);
+  });
+  return started;
+}
+
+export function flushPendingSettle(
+  view: FrameScheduler | null | undefined
+): void {
+  const started = view == null ? undefined : settling.get(view);
+  if (started === undefined || !started.queued) return;
+  started.queued = false;
+  runPendingSettle(started);
+}
+
+export function settleBeforePaint(
+  view: FrameScheduler,
+  read: FitReader,
+  options?: SettleOptions
+): () => void {
+  const current = settling.get(view) ?? startSettling(view);
+  current.readers.set(read, options?.passes ?? SETTLE_PASSES);
+  if (options?.after === true) current.deferred.add(read);
+  else current.deferred.delete(read);
+  current.results?.delete(read);
+  queueSettleMicrotask(current);
+  return () => {
+    current.readers.delete(read);
+    current.deferred.delete(read);
+    current.results?.delete(read);
+    if (current.readers.size > 0 || current.frame === null) return;
+    view.cancelAnimationFrame(current.frame);
+    if (settling.get(view) === current) settling.delete(view);
+  };
+}
+
 type Fitting = {
   readonly readers: Set<FitReader>;
   readonly deferred: Set<FitReader>;
@@ -109,9 +257,7 @@ type Fitting = {
   turn?: FitResults | undefined;
   last?: FitResults | undefined;
 };
-
 const fitting = new WeakMap<object, Fitting>();
-
 const CHANGES: MutationObserverInit = {
   attributes: true,
   characterData: true,
@@ -132,38 +278,17 @@ function fittingFor(view: FrameScheduler): Fitting {
   return current;
 }
 
-function splitFittingReaders(shared: Fitting): {
-  readonly primary: Set<FitReader>;
-  readonly deferred: Set<FitReader>;
-} {
-  const primary = new Set<FitReader>();
-  const deferred = new Set<FitReader>();
-  for (const read of shared.readers) {
-    if (shared.deferred.has(read)) deferred.add(read);
-    else primary.add(read);
-  }
-  return { primary, deferred };
-}
-
-function drainMutationObservers(shared: Fitting): void {
+function finishFitting(shared: Fitting, results: FitResults): FitResults {
+  shared.last = results;
   for (const observer of shared.mutations) observer.takeRecords();
+  return results;
 }
 
 function settleFitting(shared: Fitting): FitResults {
-  let results: FitResults;
-  if (shared.deferred.size === 0) {
-    results = settle(shared.readers);
-  } else {
-    const { primary, deferred } = splitFittingReaders(shared);
-    const primaryResults: FitResults =
-      primary.size > 0 ? settle(primary) : new Map();
-    const deferredResults: FitResults =
-      deferred.size > 0 ? settle(deferred) : new Map();
-    results = mergeFitResults(primaryResults, deferredResults);
-  }
-  shared.last = results;
-  drainMutationObservers(shared);
-  return results;
+  return finishFitting(
+    shared,
+    settlePrioritized(shared.readers, shared.deferred, settle)
+  );
 }
 
 function needsUndefinedRetry(
@@ -180,28 +305,16 @@ function needsUndefinedRetry(
   return false;
 }
 
-function settleGroupOnce(
-  readers: ReadonlySet<FitReader>,
-  previous: FitResults | undefined
-): FitResults {
-  if (readers.size === 0) return new Map();
-  const first = readAll(readers);
-  return needsUndefinedRetry(first, previous) ? settle(readers, first) : first;
-}
-
 function settleOncePerFrame(shared: Fitting): FitResults {
-  let results: FitResults;
-  if (shared.deferred.size === 0) {
-    results = settleGroupOnce(shared.readers, shared.last);
-  } else {
-    const { primary, deferred } = splitFittingReaders(shared);
-    const primaryResults = settleGroupOnce(primary, shared.last);
-    const deferredResults = settleGroupOnce(deferred, shared.last);
-    results = mergeFitResults(primaryResults, deferredResults);
-  }
-  shared.last = results;
-  drainMutationObservers(shared);
-  return results;
+  return finishFitting(
+    shared,
+    settlePrioritized(shared.readers, shared.deferred, (group) => {
+      const first = readAll(new Set(group.keys()));
+      return needsUndefinedRetry(first, shared.last)
+        ? settle(group, first)
+        : first;
+    })
+  );
 }
 
 function settleOnceInTurn(shared: Fitting): FitResults {
@@ -256,6 +369,15 @@ function leaveFitting(
 }
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const NON_LAYOUT_ATTRIBUTES = new Set([
+  'data-tight',
+  'tabindex',
+  'aria-live',
+  'aria-atomic',
+  'aria-label',
+  'aria-describedby',
+  'aria-pressed',
+]);
 
 function isInteriorSvgMutation(record: MutationRecord, el: Element): boolean {
   if (el.namespaceURI !== SVG_NAMESPACE) return false;
@@ -276,16 +398,6 @@ function isVisuallyHiddenMutation(
   );
 }
 
-const NON_LAYOUT_ATTRIBUTES = new Set([
-  'data-tight',
-  'tabindex',
-  'aria-live',
-  'aria-atomic',
-  'aria-label',
-  'aria-describedby',
-  'aria-pressed',
-]);
-
 function recordAffectsLayout(record: MutationRecord): boolean {
   if (record.type === 'attributes') {
     if (record.attributeName === 'data-board-fits') return true;
@@ -300,9 +412,9 @@ function recordAffectsLayout(record: MutationRecord): boolean {
       ? record.target
       : record.target.parentElement;
   if (el === null) return true;
-  if (isInteriorSvgMutation(record, el)) return false;
-  if (isVisuallyHiddenMutation(record, el)) return false;
-  return true;
+  return (
+    !isInteriorSvgMutation(record, el) && !isVisuallyHiddenMutation(record, el)
+  );
 }
 
 function watchChanges(
