@@ -16,10 +16,7 @@ const MOST_STARTS = 40;
 
 export const SPINNING = `more than ${String(MOST_STARTS)} workers were started within one second`;
 
-type WorkerProgram = (
-  globals: BrowserGlobals,
-  thread: BrowserThread
-) => object;
+type WorkerProgram = (globals: BrowserGlobals, thread: BrowserThread) => object;
 
 export type WorkerPrograms = {
   readonly worker: (url: string) => WorkerProgram | undefined;

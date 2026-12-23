@@ -111,8 +111,7 @@ function lifeOf(
     onDocument.tell('visibilitychange');
   };
   const canBeKept = (): boolean =>
-    kind.keepsPages &&
-    (kind.keepsLocksOfKeptPages || !locks.isUsedBy(thread));
+    kind.keepsPages && (kind.keepsLocksOfKeptPages || !locks.isUsedBy(thread));
   const announce = (what: 'freeze' | 'resume'): void => {
     if (kind.announcesFreezing) onDocument.tell(what);
   };

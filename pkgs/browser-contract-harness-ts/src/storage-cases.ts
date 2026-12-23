@@ -86,7 +86,14 @@ export const STORAGE_CASES: readonly ContractCase[] = [
     expected: ['visible', 'restored', 'reads 1'],
     differs: {
       chromium: {
-        expected: ['freeze','resume','visible','restored','reads 1','heard a'],
+        expected: [
+          'freeze',
+          'resume',
+          'visible',
+          'restored',
+          'reads 1',
+          'heard a',
+        ],
         because: 'Chromium keeps the news for the page until it returns.',
       },
       webkit: {

@@ -5,7 +5,16 @@ import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import fc from 'fast-check';
 import type { LoadedPage, Tab, TabHost } from './browser-tabs';
 import { AWAKE, AWAY, OPEN } from './browser-tabs';
-import { closeTab, freezeTab, hideTab, killTab, leaveTab, openTab, reloadTab, showTab } from './tab-moves';
+import {
+  closeTab,
+  freezeTab,
+  hideTab,
+  killTab,
+  leaveTab,
+  openTab,
+  reloadTab,
+  showTab,
+} from './tab-moves';
 
 const PAUSES_MS = [0, 0, 1, 2, 3, 5, 8, 13, 40, 300, 2_000];
 const BUSY_MS = [5, 60, 700, 4_000, 9_000];
@@ -110,10 +119,9 @@ export function visitingActions<
   ];
 }
 
-export function tabTroubles<
-  A extends LoadedPage,
-  W extends World<A>,
->(gently: Gently = {}): readonly CatalogAction<W>[] {
+export function tabTroubles<A extends LoadedPage, W extends World<A>>(
+  gently: Gently = {}
+): readonly CatalogAction<W>[] {
   return [
     tabAction<A, W>({ name: 'killTab', on: OPEN, weight: 2, act: killTab }),
     tabAction<A, W>({
