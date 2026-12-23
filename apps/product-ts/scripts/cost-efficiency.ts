@@ -14,7 +14,7 @@ import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch'
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { lastCompleteDays, readCloudflareUsage } from './cloudflare-usage';
 import { runtimeCheckRequest } from './database-hygiene-result';
-import { sendMetrics } from './health-check-results';
+import { recordMetrics } from './telemetry-archive-record';
 
 const REQUEST_TIMEOUT_MS = 30_000;
 const PRODUCTION = 'prd';
@@ -83,7 +83,8 @@ if (import.meta.main) {
   });
   const passed = await measure(fetch);
   if (!process.argv.includes('--dry-run')) {
-    const outcome = await sendMetrics({
+    const outcome = await recordMetrics({
+      environment: PRODUCTION,
       body: JSON.stringify(
         runtimeCheckRequest(COST_EFFICIENCY_CHECK, {
           passed,
@@ -92,12 +93,6 @@ if (import.meta.main) {
           version: process.env['GITHUB_SHA']?.trim() || 'manual',
         })
       ),
-      secrets: new Map(
-        Object.entries(process.env).flatMap(([name, value]) =>
-          value === undefined ? [] : [[name, value] as const]
-        )
-      ),
-      fetch,
     });
     if (!outcome.recorded)
       throw new Error(`cost-efficiency: not recorded: ${outcome.reason}`);

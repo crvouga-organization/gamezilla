@@ -11,21 +11,22 @@ const TRACE_ID = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 test('the native collector stores traces, logs, and metrics as OTLP JSON', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'gz-obs-'));
   const stack = await startObservabilityStack({
-    backend: 'native',
     instanceId: 'obs-test',
     dataDir,
   });
+  const tracesUrl = `${stack.endpoint}/v1/traces`;
   try {
-    expect(stack.collectorUrl.endsWith('/v1/traces')).toBe(true);
-    expect(stack.logsUrl.endsWith('/v1/logs')).toBe(true);
-    expect(stack.metricsUrl.endsWith('/v1/metrics')).toBe(true);
-    expect((await post(stack.collectorUrl, traceDocument())).status).toBe(200);
-    expect((await post(stack.logsUrl, { resourceLogs: [] })).status).toBe(200);
-    expect((await post(stack.metricsUrl, { resourceMetrics: [] })).status).toBe(
-      200
-    );
-    expect((await post(stack.collectorUrl, {})).status).toBe(400);
-    const protobuf = await fetch(stack.collectorUrl, {
+    expect(stack.endpoint).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+    expect((await post(tracesUrl, traceDocument())).status).toBe(200);
+    expect(
+      (await post(`${stack.endpoint}/v1/logs`, { resourceLogs: [] })).status
+    ).toBe(200);
+    expect(
+      (await post(`${stack.endpoint}/v1/metrics`, { resourceMetrics: [] }))
+        .status
+    ).toBe(200);
+    expect((await post(tracesUrl, {})).status).toBe(400);
+    const protobuf = await fetch(tracesUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/x-protobuf' },
       body: 'nope',

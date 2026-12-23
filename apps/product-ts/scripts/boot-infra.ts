@@ -20,10 +20,8 @@ export type InfraHandles = {
   readonly databaseUrl: string;
   readonly databaseLink: DatabaseLink | null;
   readonly s3Endpoint: string | null;
-  readonly observabilityCollectorUrl: string | null;
+  readonly observabilityEndpoint: string | null;
   readonly observabilityTraceDir: string | null;
-  readonly observabilityTempoUrl: string | null;
-  readonly observabilityGrafanaUrl: string | null;
   readonly env: Readonly<Record<string, string>>;
   stop(): Promise<void>;
 };
@@ -108,11 +106,7 @@ export type InfraAddresses = {
   readonly databaseUrl: string;
   readonly gitHubUrl: string | null;
   readonly s3Endpoint: string | null;
-  readonly observability: {
-    readonly collectorUrl: string;
-    readonly logsUrl: string;
-    readonly metricsUrl: string;
-  } | null;
+  readonly observability: { readonly endpoint: string } | null;
 };
 
 export function infraEnv(infra: InfraAddresses): Record<string, string> {
@@ -130,9 +124,7 @@ export function infraEnv(infra: InfraAddresses): Record<string, string> {
     ...(infra.observability === null
       ? {}
       : {
-          OBSERVABILITY_COLLECTOR_URL: infra.observability.collectorUrl,
-          OBSERVABILITY_LOGS_URL: infra.observability.logsUrl,
-          OBSERVABILITY_METRICS_URL: infra.observability.metricsUrl,
+          OTEL_EXPORTER_OTLP_ENDPOINT: infra.observability.endpoint,
         }),
   };
 }
@@ -178,7 +170,6 @@ async function startDependentInfra(
   started.observability =
     args.options.observabilityBackend !== 'off'
       ? await startObservabilityStack({
-          backend: args.options.observabilityBackend,
           dataDir: join(args.dataDir, 'observability'),
           instanceId: args.options.instanceId,
         })
@@ -225,10 +216,8 @@ export async function bootInfra(args: {
     databaseUrl: postgres.url,
     databaseLink,
     s3Endpoint: s3?.endpoint ?? null,
-    observabilityCollectorUrl: observability?.collectorUrl ?? null,
+    observabilityEndpoint: observability?.endpoint ?? null,
     observabilityTraceDir: observability?.traceDir ?? null,
-    observabilityTempoUrl: observability?.tempoUrl ?? null,
-    observabilityGrafanaUrl: observability?.grafanaUrl ?? null,
     env: infraEnv({
       databaseUrl: postgres.url,
       gitHubUrl: outside.gitHubUrl,

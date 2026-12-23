@@ -30,10 +30,8 @@ export type StackManifest = {
   readonly billingOrigin: string;
   readonly databaseUrl: string;
   readonly s3Endpoint: string | null;
-  readonly observabilityCollectorUrl: string | null;
+  readonly observabilityEndpoint: string | null;
   readonly observabilityTraceDir: string | null;
-  readonly observabilityTempoUrl: string | null;
-  readonly observabilityGrafanaUrl: string | null;
   readonly dataDir: string;
 };
 

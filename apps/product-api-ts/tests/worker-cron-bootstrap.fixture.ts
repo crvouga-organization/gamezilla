@@ -2,6 +2,8 @@ import { mock, spyOn } from 'bun:test';
 import type { createServer } from '@libs/app-root-server-ts/create-server';
 import { setOutboxConsumerRegistry } from '@libs/app-root-server-ts/outbox-drain';
 import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
+import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
@@ -57,16 +59,24 @@ await mock.module('@libs/app-root-server-ts/create-server', () => ({
     return { fetch: async () => new Response('ok') };
   },
 }));
-const metricsUrl = 'https://metrics.example/v1/metrics';
-const metrics: unknown[] = [];
-async function captureMetrics(...[input, init]: Parameters<typeof fetch>) {
-  const request = new Request(input, init);
-  if (request.url !== metricsUrl) throw new Error('Unexpected export endpoint');
-  metrics.push(await request.json());
-  return new Response('{}');
+const archive = new ObjectStoreImplInMemory();
+await mock.module('@libs/app-root-server-ts/telemetry-archive-store', () => ({
+  missingTelemetryArchiveSettings: () => [],
+  telemetryArchiveStore: () => archive,
+}));
+async function archivedMetrics(): Promise<unknown[]> {
+  const keys = await archive.listKeys('telemetry/prd/metrics/');
+  return Promise.all(
+    keys.map(async (key) => JSON.parse((await readUtf8(archive, key)) ?? ''))
+  );
+}
+async function unexpectedFetch(
+  ...[input, init]: Parameters<typeof fetch>
+): Promise<Response> {
+  throw new Error(`Unexpected fetch to ${new Request(input, init).url}`);
 }
 spyOn(globalThis, 'fetch').mockImplementation(
-  Object.assign(captureMetrics, { preconnect: () => {} })
+  Object.assign(unexpectedFetch, { preconnect: () => {} })
 );
 const hubRequests: string[] = [];
 const hubNamespace = {
@@ -96,7 +106,11 @@ const env = {
   DATABASE_URL: 'postgres://fixture:fixture@localhost/fixture',
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
-  OBSERVABILITY_METRICS_URL: metricsUrl,
+  S3_ACCESS_KEY_ID: 'key',
+  S3_SECRET_ACCESS_KEY: 'secret',
+  S3_BUCKET: 'objects',
+  S3_ENDPOINT: 'https://objects.example',
+  S3_REGION: 'auto',
   ...(process.argv.includes('--hub') ? { PUBSUB_HUB: hubNamespace } : {}),
   ...(process.argv.includes('--self-binding')
     ? {
@@ -142,7 +156,7 @@ if (process.argv.includes('--preflight')) {
 }
 await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
 await Promise.all(background.splice(0));
-const fetchMetricExports = metrics.length;
+const fetchMetricExports = (await archivedMetrics()).length;
 await worker.scheduled(
   { cron: '*/1 * * * *', scheduledTime: 0, noRetry: false },
   env,
@@ -155,7 +169,7 @@ await worker.scheduled(
   ctx
 );
 await Promise.all(background.splice(0));
-const cronMetricExports = metrics.length;
+const cronMetricExports = (await archivedMetrics()).length;
 await worker.fetch(new Request('https://api.example/api/health'), env, ctx);
 await Promise.all(background.splice(0));
 const openedByCron = handoff.opened;
@@ -165,6 +179,7 @@ await worker.fetch(
   ctx
 );
 await Promise.all(background.splice(0));
+const metrics = await archivedMetrics();
 process.stdout.write(
   JSON.stringify({
     composed: counts.composed,

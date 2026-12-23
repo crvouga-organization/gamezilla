@@ -2,6 +2,8 @@
 
 import { expect, test } from 'bun:test';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
+import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import {
   buildAggregateOtlpExport,
   createEmptyAggregateState,
@@ -21,6 +23,10 @@ import {
   type MetricsAggregateStorage,
   sendMetricsAggregateRequest,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 
 function createMemoryStorage() {
   const store = new Map<string, unknown>();
@@ -313,8 +319,6 @@ test('persists across handler restarts and exports aggregate delta histograms', 
     defaultServiceName: 'test-server',
     environment: 'prd',
     metricsUrl: 'https://otlp.example/v1/metrics',
-    collectorUser: 'u',
-    collectorToken: 't',
     clock: { now: () => now },
     timers: fakeTimers(),
     http: {
@@ -353,4 +357,37 @@ test('persists across handler restarts and exports aggregate delta histograms', 
     now
   );
   expect(Object.keys(stored.series)).toHaveLength(1);
+});
+
+test('a flush writes one cumulative OTLP export into the telemetry archive', async () => {
+  const { storage } = createMemoryStorage();
+  const archive = new ObjectStoreImplInMemory();
+  const now = 1_790_000_000_000;
+  const handler = createMetricsAggregator({
+    storage,
+    defaultServiceName: 'test-server',
+    environment: 'prd',
+    metricsUrl: OTLP_ARCHIVE_URLS.metrics,
+    clock: { now: () => now },
+    timers: fakeTimers(),
+    http: createOtlpArchiveHttp({
+      store: archive,
+      environment: 'prd',
+      now: () => now,
+      id: () => 'flush-1',
+    }),
+  });
+  await sendMetricsAggregateRequest(
+    (req) => handler.fetch(req),
+    METRICS_INGEST_PATH,
+    new TextEncoder().encode(JSON.stringify(deltaHistogramPayload())).buffer
+  );
+  await flushMetricsAggregateTarget({ fetchStub: (req) => handler.fetch(req) });
+  const keys = await archive.listKeys('telemetry/prd/metrics/');
+  expect(keys).toEqual([
+    'telemetry/prd/metrics/2026/09/21/14/1790000000000-flush-1.json',
+  ]);
+  const text = await readUtf8(archive, keys[0] ?? '');
+  expect(text).toContain('"resourceMetrics"');
+  expect(text).toContain('"service.instance.id"');
 });

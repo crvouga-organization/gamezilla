@@ -10,21 +10,20 @@ import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { createMetricsAggregator } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import type {
   createHubDurableObjectClass,
   HubDurableObjectState,
 } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
+import { deployedTelemetryArchive } from './telemetry-config';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
 
 const hubLog = createLogger({ name: 'pubsub-hub', now: wallClock.now });
-
-function aggregateMetricsUrl(env: ApiWorkerEnv): string | undefined {
-  if (env.OBSERVABILITY_ENABLED?.trim() === '0') return undefined;
-  const trimmed = env.OBSERVABILITY_METRICS_URL?.trim();
-  return trimmed === undefined || trimmed.length === 0 ? undefined : trimmed;
-}
 
 type MetricsAggregator = ReturnType<typeof createMetricsAggregator>;
 type RoomAuthorityStore = ReturnType<typeof createRoomAuthorityStore>;
@@ -90,22 +89,31 @@ export class PubSubHub {
     this.metricsAggregatorPromise ??= import(
       '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
     )
-      .then(({ createMetricsAggregator: build }) =>
-        build({
+      .then(({ createMetricsAggregator: build }) => {
+        const http = createGlobalHttpClient();
+        const archive = deployedTelemetryArchive(this.env, http);
+        const environment = deploymentTelemetryEnvironment(
+          this.env.DEPLOYMENT_ENVIRONMENT
+        );
+        return build({
           storage,
           defaultServiceName: SERVER_SERVICE_NAME,
-          environment: deploymentTelemetryEnvironment(
-            this.env.DEPLOYMENT_ENVIRONMENT
-          ),
-          metricsUrl: aggregateMetricsUrl(this.env),
-          collectorUser: this.env.OBSERVABILITY_COLLECTOR_USER,
-          collectorToken: this.env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
+          environment,
+          metricsUrl: archive === null ? undefined : OTLP_ARCHIVE_URLS.metrics,
           clock: wallClock,
           timers: wallTimers,
-          http: createGlobalHttpClient(),
+          http:
+            archive === null
+              ? http
+              : createOtlpArchiveHttp({
+                  store: archive,
+                  environment,
+                  now: wallClock.now,
+                  id: () => crypto.randomUUID(),
+                }),
           onWarn: (message, details) => hubLog.warn(message, details),
-        })
-      )
+        });
+      })
       .catch((error: unknown) => {
         this.metricsAggregatorPromise = undefined;
         throw error;

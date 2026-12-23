@@ -1,5 +1,4 @@
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
   type IMetricReader,
@@ -7,12 +6,17 @@ import {
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
+import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
+import { workerMetricExporter } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
 import { instrumentRealm, type RealmMeasurements } from './realm-measurements';
 import type {
   SyntheticPopulationWorker,
   WorkerPorts,
 } from './synthetic-population-worker';
+import {
+  syntheticPopulationArchive,
+  type TelemetryTransport,
+} from './wall-telemetry';
 
 type WorkerMeasurements = {
   worker: ReturnType<SyntheticPopulationWorker['status']>;
@@ -22,42 +26,44 @@ type MetricsComposition = {
   clock: Clock;
   instanceId: string;
   current: () => WorkerMeasurements;
+  transport?: TelemetryTransport;
 };
+
+function archiveReader(
+  env: Readonly<Record<string, string | undefined>>,
+  transport: TelemetryTransport | undefined
+): IMetricReader | undefined {
+  if (transport === undefined) return undefined;
+  const archive = syntheticPopulationArchive(env, transport);
+  if (archive === undefined) return undefined;
+  return new PeriodicExportingMetricReader({
+    exporter: workerMetricExporter(
+      archive.urls.metrics,
+      {},
+      { http: archive.http, timers: transport.timers }
+    ),
+    exportIntervalMillis: 30_000,
+    exportTimeoutMillis: 5_000,
+  });
+}
 
 function metricProvider(
   env: Readonly<Record<string, string | undefined>>,
-  instanceId: string,
+  composition: MetricsComposition,
   reader?: IMetricReader
 ) {
-  const url = env['OBSERVABILITY_METRICS_COLLECTOR_URL']?.trim();
-  if (env['OBSERVABILITY_ENABLED'] === '0' || (!url && reader === undefined))
-    return null;
-  const authorization = otlpAuthorization({
-    user: env['OBSERVABILITY_COLLECTOR_USER'],
-    token: env['OBSERVABILITY_COLLECTOR_TOKEN'],
-  });
+  const metricReader = reader ?? archiveReader(env, composition.transport);
+  if (metricReader === undefined) return null;
   return new MeterProvider({
     resource: resourceFromAttributes({
       'service.name': serviceName('synthetic-population-worker'),
       'service.version': env['DEPLOYMENT_VERSION'] ?? 'local',
-      'service.instance.id': instanceId,
-      'deployment.environment.name': env['DEPLOYMENT_ENVIRONMENT'] ?? 'local',
+      'service.instance.id': composition.instanceId,
+      'deployment.environment.name': deploymentTelemetryEnvironment(
+        env['DEPLOYMENT_ENVIRONMENT']
+      ),
     }),
-    readers: [
-      reader ??
-        new PeriodicExportingMetricReader({
-          exporter: new OTLPMetricExporter({
-            ...(url === undefined ? {} : { url }),
-            timeoutMillis: 5_000,
-            headers:
-              authorization === undefined
-                ? {}
-                : { Authorization: authorization },
-          }),
-          exportIntervalMillis: 30_000,
-          exportTimeoutMillis: 5_000,
-        }),
-    ],
+    readers: [metricReader],
   });
 }
 
@@ -91,7 +97,7 @@ export function syntheticPopulationMetrics(
   composition: MetricsComposition,
   reader?: IMetricReader
 ) {
-  const provider = metricProvider(env, composition.instanceId, reader);
+  const provider = metricProvider(env, composition, reader);
   const realms = new Set<RealmMeasurements>();
   const meter = provider?.getMeter('synthetic-population');
   const counts = {
