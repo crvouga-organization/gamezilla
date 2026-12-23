@@ -21,7 +21,7 @@ export type DailyResultRow = {
   readonly solved_at: string | null;
 };
 
-export const DAILY_GRACE_MS = 3_600_000;
+const DAILY_GRACE_MS = 3_600_000;
 
 type DayFacts = Pick<DailyResultRow, 'day' | 'started_at' | 'solved_at'>;
 
@@ -70,7 +70,7 @@ export function dailyStreak(
   return { current, best, today: days.includes(today) };
 }
 
-export type DailyStars = 1 | 2 | 3;
+type DailyStars = 1 | 2 | 3;
 
 export type DailyScore = {
   readonly solved: boolean;

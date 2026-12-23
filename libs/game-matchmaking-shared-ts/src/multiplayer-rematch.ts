@@ -33,7 +33,7 @@ import {
 } from './multiplayer-roster';
 import { synchronizeLockedLiveMatch } from './synchronize-live-match-mutation';
 
-export type RematchAnswer = 'offer' | 'accept' | 'decline';
+type RematchAnswer = 'offer' | 'accept' | 'decline';
 
 async function currentGameOf(tx: SqlTx, ownerId: string) {
   const rows = await tx.query(sql<{ game_id: string | null }>`SELECT game_id
@@ -211,7 +211,7 @@ async function decideRematch(
   return { ...game, rematch_offer_by: actorId };
 }
 
-export async function answerRematch(
+async function answerRematch(
   ctx: MutationCtx,
   args: MultiplayerControlArgs & {
     readonly gameId: string;

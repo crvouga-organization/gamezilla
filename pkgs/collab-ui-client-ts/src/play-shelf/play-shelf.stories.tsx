@@ -1,7 +1,7 @@
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { PlayShelf, type PlayShelfGame, type PlayShelfWay } from './index';
+import { PlayShelf, type PlayShelfProps } from './index';
 
 const VERSUS = {
   computer: 'computer',
@@ -24,7 +24,7 @@ const GAMES = [
   { key: games.numberlink, name: 'Numberlink', starts: ALONE },
 ] as const;
 
-function shelf(way: PlayShelfWay): readonly PlayShelfGame[] {
+function shelf(way: PlayShelfProps['way']): PlayShelfProps['games'] {
   return GAMES.map(({ key, name, starts }) => ({
     key,
     name,

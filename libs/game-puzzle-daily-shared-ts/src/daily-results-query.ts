@@ -5,7 +5,7 @@ import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import { DEFAULT_QUERY_LIMIT } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { DailyResultRow } from './daily-results';
 
-export const DAILY_RESULTS_LIMIT = DEFAULT_QUERY_LIMIT;
+const DAILY_RESULTS_LIMIT = DEFAULT_QUERY_LIMIT;
 
 export const puzzleDailyResultsOwned = defineQuery({
   name: 'puzzleDailyResultsOwned',

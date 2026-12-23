@@ -20,7 +20,7 @@ import styles from './game-facts.module.css';
  * </GameFacts>
  * ```
  */
-export function GameFacts(props: {
+function GameFacts(props: {
   children: JSX.Element;
   testId?: string | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -37,7 +37,7 @@ export function GameFacts(props: {
 }
 
 /** One fact in a `GameFacts` line. */
-export function GameFact(props: {
+function GameFact(props: {
   label: JSX.Element;
   wrap?: boolean;
   testId?: string | undefined;
