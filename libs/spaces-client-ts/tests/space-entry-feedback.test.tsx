@@ -127,6 +127,39 @@ test('a space whose host is away says on its card when a person can join it, or 
   );
 });
 
+test('renaming a live space keeps the invitation header full-width and replaces its centered heading instead of shifting it', () => {
+  const [title, setTitle] = createSignal("PlayfulDolphin123's space");
+  mount(() => (
+    <SpaceJoinScreenView
+      title={title()}
+      status="live"
+      connection="ready"
+      needsConnection={false}
+      space={{ ...JOINED_SPACE, title: title() }}
+      canLeave={false}
+      joinPending={false}
+      joinDisabled={false}
+      onJoin={() => Promise.resolve()}
+      onLeave={() => undefined}
+      onBackToSpaces={() => undefined}
+      onRetry={() => Promise.resolve()}
+    />
+  ));
+  const initialHeading = screen.getByRole('heading', {
+    name: "PlayfulDolphin123's space",
+  });
+  const headerSection = initialHeading.parentElement;
+  expect(headerSection?.classList.contains('w-full')).toBe(true);
+
+  setTitle('Quoridor club');
+  flush();
+
+  const renamedHeading = screen.getByRole('heading', { name: 'Quoridor club' });
+  expect(renamedHeading).not.toBe(initialHeading);
+  expect(renamedHeading.parentElement).toBe(headerSection);
+  expect(headerSection?.classList.contains('w-full')).toBe(true);
+});
+
 test('an offline invitation explains the connection requirement once (regression: space-offline-notice-duplicated)', () => {
   const view = mount(() => (
     <Join status="offline" connection="offline" needsConnection />

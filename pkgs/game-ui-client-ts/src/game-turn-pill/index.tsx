@@ -2,7 +2,14 @@ import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resiz
 import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, onCleanup, Show } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  flush,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
 import glance from '../game-session-layout/game-session-layout.module.css';
 import styles from '../game-ui.module.css';
@@ -33,17 +40,21 @@ function createLineObserver(
   return () => observer.disconnect();
 }
 
-function createLineFit(): (line: HTMLElement) => void {
+function createLineFit(onTightFlip: () => void): (line: HTMLElement) => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   const widths = new WeakMap<Element, number>();
   let cancelSettle: (() => void) | undefined;
   let stopObserve: (() => void) | undefined;
+  let initialPass = true;
   const measure = (
     target: HTMLElement,
     entry?: ResizeObserverEntry
   ): number | undefined => {
     const width = lineWidthOf(target, entry);
-    if (width <= 0) return undefined;
+    if (width <= 0) {
+      initialPass = false;
+      return undefined;
+    }
     const previous = widths.get(target);
     if (previous === width) return width;
     widths.set(target, width);
@@ -53,7 +64,13 @@ function createLineFit(): (line: HTMLElement) => void {
       target.hasAttribute('data-tight')
     )
       return width;
+    const prePaint = entry === undefined && initialPass;
+    initialPass = false;
+    const wasTight = target.hasAttribute('data-tight');
     markTight(target);
+    if (!prePaint && target.hasAttribute('data-tight') !== wasTight) {
+      onTightFlip();
+    }
     return width;
   };
   const disconnect = (): void => {
@@ -65,10 +82,12 @@ function createLineFit(): (line: HTMLElement) => void {
   onCleanup(disconnect);
   return (line) => {
     disconnect();
+    initialPass = true;
     const view = line.ownerDocument.defaultView;
     if (view !== null) {
       cancelSettle = settleBeforePaint(view, () => measure(line), {
         passes: 1,
+        after: true,
       });
     }
     stopObserve = createLineObserver(line, measure);
@@ -193,13 +212,57 @@ function createDetailWords(props: GameTurnPillProps): () => DetailWords {
   });
 }
 
+function TitleLine(props: {
+  readonly shown: TitleWords;
+  readonly source: GameTurnPillProps & { yours: boolean; thinking?: boolean };
+  readonly plain: boolean;
+  readonly spanEpoch: () => number;
+  readonly fit: (line: HTMLElement) => void;
+}): JSX.Element {
+  const mountEpoch = untrack(() => props.spanEpoch());
+  return (
+    <div
+      ref={props.fit}
+      data-turn-pill-line="title"
+      class={[
+        'text',
+        {
+          textLabel: !props.plain,
+          textCaption: props.plain,
+          'text-text-secondary': props.plain && !props.source.yours,
+          'text-on-primary-soft': props.source.yours,
+        },
+      ]}
+    >
+      <Show when={props.spanEpoch() + 1} keyed>
+        {(epoch) => (
+          <span>
+            {epoch - 1 === mountEpoch
+              ? props.shown.said
+              : untrack(() =>
+                  said({
+                    title: props.source.title,
+                    thinking: props.shown.thinking,
+                  })
+                )}
+          </span>
+        )}
+      </Show>
+    </div>
+  );
+}
+
 function PillWords(
   props: GameTurnPillProps & { yours: boolean; thinking?: boolean }
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
   const words = createTitleWords(props);
   const detailWords = createDetailWords(props);
-  const fit = createLineFit();
+  const [spanEpoch, setSpanEpoch] = createSignal(0);
+  const fit = createLineFit(() => {
+    setSpanEpoch((epoch) => epoch + 1);
+    flush();
+  });
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -211,21 +274,13 @@ function PillWords(
     >
       <Show when={words()} keyed>
         {(shown) => (
-          <div
-            ref={fit}
-            data-turn-pill-line="title"
-            class={[
-              'text',
-              {
-                textLabel: !plain(),
-                textCaption: plain(),
-                'text-text-secondary': plain() && !props.yours,
-                'text-on-primary-soft': props.yours,
-              },
-            ]}
-          >
-            <span>{shown.said}</span>
-          </div>
+          <TitleLine
+            shown={shown}
+            source={props}
+            plain={plain()}
+            spanEpoch={spanEpoch}
+            fit={fit}
+          />
         )}
       </Show>
       <Show when={props.detail}>
