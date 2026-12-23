@@ -103,7 +103,7 @@ function useShownPosition(
     const positionId = currentPosition();
     const expected = writer.expected();
     const saved = expected ? undefined : savedHistory();
-    if (!expected && saved === undefined)
+    if (!expected && (saved === undefined || saved === ''))
       return previous?.attemptId === attemptId
         ? { ...previous, saved: null }
         : { attemptId, positionId, read: false, standing: null };
@@ -372,7 +372,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const decisions = attemptControlSlots(slots);
   return (
     <PuzzlePackStageScreenView
-      status="ready"
+      status={standing.read() ? 'ready' : 'loading'}
       prompt={prompt()}
       place={contentPlaceOf('attempt', nav.place())}
       onOpen={nav.open}
