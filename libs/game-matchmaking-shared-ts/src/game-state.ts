@@ -47,6 +47,7 @@ export type MultiplayerGame = {
   readonly turn_due_ms?: number | null;
   readonly turn_due_revision?: number | null;
   readonly stand_ins?: string | null;
+  readonly seat_changes?: number | null;
   readonly stakes?: string | null;
   readonly turn_times?: string | null | undefined;
 };
@@ -88,6 +89,7 @@ export const MULTIPLAYER_GAME_COLUMNS = [
   'turn_due_ms',
   'turn_due_revision',
   'stand_ins',
+  'seat_changes',
   'stakes',
 ] as const;
 

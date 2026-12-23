@@ -42,6 +42,7 @@ export const multiplayerGames = defineTable({
     turn_due_ms: 'integer',
     turn_due_revision: 'integer',
     stand_ins: 'text',
+    seat_changes: 'integer',
     stakes: 'text',
   },
   uniqueIndexes: ['match_id'],

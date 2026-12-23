@@ -64,7 +64,11 @@ export function withStandIns(
   sides: readonly MultiplayerSide[]
 ): MultiplayerGame {
   const stored = multiplayerSides(game).filter((side) => sides.includes(side));
-  return { ...game, stand_ins: stored.length === 0 ? null : stored.join(',') };
+  return {
+    ...game,
+    stand_ins: stored.length === 0 ? null : stored.join(','),
+    seat_changes: (game.seat_changes ?? 0) + 1,
+  };
 }
 
 export function withTurnDue(

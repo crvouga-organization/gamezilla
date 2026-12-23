@@ -1,5 +1,5 @@
 {
-  "release": 45,
+  "release": 46,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -131,6 +131,7 @@
         "rematch_offer_by": "text",
         "rematch_votes": "text",
         "revision": "integer",
+        "seat_changes": "integer",
         "setup_ready": "text",
         "stakes": "text",
         "stand_ins": "text",

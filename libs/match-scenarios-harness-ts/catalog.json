@@ -770,6 +770,12 @@
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
     },
+    "seat-change-republished": {
+      "target": "matches/groups",
+      "invariant": "matched-game.old-news-changes-nothing",
+      "replays": "2dc4a68f61b59822",
+      "minimumSteps": 2
+    },
     "the-last-thought-before-a-resignation-cost-no-time": {
       "target": "matches/pairs",
       "invariant": "matched-game.thinking-time-is-charged-to-the-side-to-move",
