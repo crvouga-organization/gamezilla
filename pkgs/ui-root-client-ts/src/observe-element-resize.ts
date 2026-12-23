@@ -9,11 +9,7 @@ type FrameScheduler = Pick<
   'requestAnimationFrame' | 'cancelAnimationFrame'
 >;
 
-type FrameBatch = {
-  frame: number | null;
-  readonly tasks: Set<() => void>;
-};
-
+type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
 const frameBatches = new WeakMap<object, FrameBatch>();
 
 function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
@@ -93,14 +89,13 @@ export function observeElementResize(
 }
 
 type FitReader = () => number | undefined;
-
 type SettleOptions = {
   readonly passes?: number | undefined;
+  readonly after?: boolean | undefined;
 };
-
 const SETTLE_PASSES = 6;
-
 type FitResults = Map<FitReader, number | undefined>;
+type ReaderCollection = ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>;
 
 function readAll(readers: ReadonlySet<FitReader>): FitResults {
   const values: FitResults = new Map();
@@ -120,19 +115,13 @@ function sameResults(
   return true;
 }
 
-function maxPasses(
-  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>,
-  reader: FitReader
-): number {
+function maxPasses(readers: ReaderCollection, reader: FitReader): number {
   return 'get' in readers
     ? (readers.get(reader) ?? SETTLE_PASSES)
     : SETTLE_PASSES;
 }
 
-function settle(
-  readers: ReadonlySet<FitReader> | ReadonlyMap<FitReader, number>,
-  initial?: FitResults
-): FitResults {
+function settle(readers: ReaderCollection, initial?: FitResults): FitResults {
   const active = new Set(readers.keys());
   const latest: FitResults = new Map(initial);
   let previous = initial;
@@ -153,13 +142,32 @@ function settle(
   return latest;
 }
 
+function settlePrioritized(
+  readers: ReaderCollection,
+  deferred: ReadonlySet<FitReader>,
+  run: (group: ReaderCollection) => FitResults
+): FitResults {
+  if (deferred.size === 0) return run(readers);
+  const primary = new Map<FitReader, number>();
+  const after = new Map<FitReader, number>();
+  for (const read of readers.keys()) {
+    (deferred.has(read) ? after : primary).set(read, maxPasses(readers, read));
+  }
+  const combined: FitResults = new Map();
+  for (const group of [primary, after]) {
+    if (group.size === 0) continue;
+    for (const [read, value] of run(group)) combined.set(read, value);
+  }
+  return combined;
+}
+
 type Settling = {
   readonly readers: Map<FitReader, number>;
+  readonly deferred: Set<FitReader>;
   frame: number | null;
   queued: boolean;
   results?: FitResults | undefined;
 };
-
 const settling = new WeakMap<object, Settling>();
 
 function unsettledReaders(started: Settling): Map<FitReader, number> {
@@ -175,7 +183,7 @@ function unsettledReaders(started: Settling): Map<FitReader, number> {
 function runPendingSettle(started: Settling): void {
   const pending = unsettledReaders(started);
   if (pending.size === 0) return;
-  const results = settle(pending);
+  const results = settlePrioritized(pending, started.deferred, settle);
   if (started.results === undefined) {
     started.results = results;
     return;
@@ -196,13 +204,15 @@ function queueSettleMicrotask(started: Settling): void {
 function startSettling(view: FrameScheduler): Settling {
   const started: Settling = {
     readers: new Map(),
+    deferred: new Set(),
     frame: null,
     queued: false,
   };
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (unsettledReaders(started).size > 0) settle(started.readers);
+    if (unsettledReaders(started).size > 0)
+      settlePrioritized(started.readers, started.deferred, settle);
   });
   return started;
 }
@@ -223,10 +233,13 @@ export function settleBeforePaint(
 ): () => void {
   const current = settling.get(view) ?? startSettling(view);
   current.readers.set(read, options?.passes ?? SETTLE_PASSES);
+  if (options?.after === true) current.deferred.add(read);
+  else current.deferred.delete(read);
   current.results?.delete(read);
   queueSettleMicrotask(current);
   return () => {
     current.readers.delete(read);
+    current.deferred.delete(read);
     current.results?.delete(read);
     if (current.readers.size > 0 || current.frame === null) return;
     view.cancelAnimationFrame(current.frame);
@@ -244,9 +257,7 @@ type Fitting = {
   turn?: FitResults | undefined;
   last?: FitResults | undefined;
 };
-
 const fitting = new WeakMap<object, Fitting>();
-
 const CHANGES: MutationObserverInit = {
   attributes: true,
   characterData: true,
@@ -267,27 +278,17 @@ function fittingFor(view: FrameScheduler): Fitting {
   return current;
 }
 
-function orderedReaders(shared: Fitting): ReadonlySet<FitReader> {
-  if (shared.deferred.size === 0) return shared.readers;
-  const ordered = new Set<FitReader>();
-  for (const read of shared.readers) {
-    if (!shared.deferred.has(read)) ordered.add(read);
-  }
-  for (const read of shared.readers) {
-    if (shared.deferred.has(read)) ordered.add(read);
-  }
-  return ordered;
-}
-
-function drainMutationObservers(shared: Fitting): void {
+function finishFitting(shared: Fitting, results: FitResults): FitResults {
+  shared.last = results;
   for (const observer of shared.mutations) observer.takeRecords();
+  return results;
 }
 
 function settleFitting(shared: Fitting): FitResults {
-  const results = settle(orderedReaders(shared));
-  shared.last = results;
-  drainMutationObservers(shared);
-  return results;
+  return finishFitting(
+    shared,
+    settlePrioritized(shared.readers, shared.deferred, settle)
+  );
 }
 
 function needsUndefinedRetry(
@@ -305,14 +306,15 @@ function needsUndefinedRetry(
 }
 
 function settleOncePerFrame(shared: Fitting): FitResults {
-  const readers = orderedReaders(shared);
-  const first = readAll(readers);
-  const results = needsUndefinedRetry(first, shared.last)
-    ? settle(readers, first)
-    : first;
-  shared.last = results;
-  drainMutationObservers(shared);
-  return results;
+  return finishFitting(
+    shared,
+    settlePrioritized(shared.readers, shared.deferred, (group) => {
+      const first = readAll(new Set(group.keys()));
+      return needsUndefinedRetry(first, shared.last)
+        ? settle(group, first)
+        : first;
+    })
+  );
 }
 
 function settleOnceInTurn(shared: Fitting): FitResults {
@@ -367,6 +369,15 @@ function leaveFitting(
 }
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const NON_LAYOUT_ATTRIBUTES = new Set([
+  'data-tight',
+  'tabindex',
+  'aria-live',
+  'aria-atomic',
+  'aria-label',
+  'aria-describedby',
+  'aria-pressed',
+]);
 
 function isInteriorSvgMutation(record: MutationRecord, el: Element): boolean {
   if (el.namespaceURI !== SVG_NAMESPACE) return false;
@@ -387,16 +398,6 @@ function isVisuallyHiddenMutation(
   );
 }
 
-const NON_LAYOUT_ATTRIBUTES = new Set([
-  'data-tight',
-  'tabindex',
-  'aria-live',
-  'aria-atomic',
-  'aria-label',
-  'aria-describedby',
-  'aria-pressed',
-]);
-
 function recordAffectsLayout(record: MutationRecord): boolean {
   if (record.type === 'attributes') {
     if (record.attributeName === 'data-board-fits') return true;
@@ -411,9 +412,9 @@ function recordAffectsLayout(record: MutationRecord): boolean {
       ? record.target
       : record.target.parentElement;
   if (el === null) return true;
-  if (isInteriorSvgMutation(record, el)) return false;
-  if (isVisuallyHiddenMutation(record, el)) return false;
-  return true;
+  return (
+    !isInteriorSvgMutation(record, el) && !isVisuallyHiddenMutation(record, el)
+  );
 }
 
 function watchChanges(

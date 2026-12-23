@@ -200,3 +200,67 @@ test('settleBeforePaint stops once remaining readers match their prior pass inst
     stopMulti();
   }
 });
+
+test('settleBeforePaint settles primary readers before deferred after readers even when deferred registers first', async () => {
+  const { view, runFrames } = manualFrames();
+  const order: string[] = [];
+  let fitted = false;
+  const stopDeferred = settleBeforePaint(
+    view,
+    () => {
+      order.push(fitted ? 'after:fitted' : 'after:unfitted');
+      return fitted ? 1 : 0.75;
+    },
+    { after: true }
+  );
+  const stopPrimary = settleBeforePaint(view, () => {
+    order.push('primary');
+    fitted = true;
+    return 374;
+  });
+  try {
+    await Promise.resolve();
+    expect(order[0]).toBe('primary');
+    expect(order).not.toContain('after:unfitted');
+    expect(order).toContain('after:fitted');
+    runFrames();
+  } finally {
+    stopDeferred();
+    stopPrimary();
+  }
+});
+
+test('createFitObserver flushes primary readers before deferred after readers on resize settle', async () => {
+  const { view, runFrames } = manualFrames();
+  const panel = document.createElement('div');
+  document.body.append(panel);
+  const order: string[] = [];
+  let fitted = false;
+  const deferredObserver = createFitObserver(
+    view,
+    () => {
+      order.push(fitted ? 'after:fitted' : 'after:unfitted');
+      return fitted ? 1 : 0.75;
+    },
+    { after: true }
+  );
+  const primaryObserver = createFitObserver(view, () => {
+    order.push('primary');
+    fitted = true;
+    return 374;
+  });
+  deferredObserver?.observe(panel);
+  primaryObserver?.observe(panel);
+  try {
+    panel.dataset['changed'] = '1';
+    await Promise.resolve();
+    runFrames();
+    expect(order[0]).toBe('primary');
+    expect(order).not.toContain('after:unfitted');
+    expect(order).toContain('after:fitted');
+  } finally {
+    deferredObserver?.disconnect();
+    primaryObserver?.disconnect();
+    panel.remove();
+  }
+});

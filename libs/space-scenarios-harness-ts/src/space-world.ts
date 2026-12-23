@@ -1,6 +1,7 @@
 import { spaceGame } from '@libs/realtime-scenarios-harness-ts/space-game';
 import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node';
 import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
+import { tellRoomOfAdmittedSeat } from '@libs/spaces-server-ts/space-room-admitted';
 import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
@@ -32,6 +33,8 @@ import { roomRights } from './space-rights';
 import type { SpaceServer } from './space-server';
 import { createSpaceServer } from './space-server';
 
+type RoomAdmitted = ReturnType<typeof tellRoomOfAdmittedSeat>;
+
 export type SpaceArgs = {
   readonly guests: readonly string[];
   readonly foundingWaits: boolean;
@@ -45,6 +48,7 @@ export type SpaceParts = {
     rooms: RoomServicePort
   ) => void;
   readonly rights: RoomRights;
+  readonly admitted: (rooms: RoomServicePort) => RoomAdmitted;
   readonly lookAgain: LookAgain;
 };
 
@@ -52,6 +56,7 @@ export const PRODUCTION_PARTS: SpaceParts = {
   changes: SPACE_CHANGES,
   register: registerSpaceWithdrawal,
   rights: roomRights,
+  admitted: tellRoomOfAdmittedSeat,
   lookAgain: (_first, read) => read(),
 };
 
@@ -100,11 +105,12 @@ function openRooms(args: {
   readonly timers: Timers;
   readonly db: SpaceDatabase;
   readonly rights: RoomRights;
+  readonly admitted: SpaceParts['admitted'];
   readonly door: SpaceDoor;
 }) {
-  const { session, timers, db, rights, door } = args;
+  const { session, timers, db, rights, admitted, door } = args;
   const { clock, createId } = session.ports;
-  const node = createInProcessRoomNode(
+  const node: RoomServerApp = createInProcessRoomNode(
     { clock, timers, createId, seed: 1n, random: () => 0.5 },
     {
       games: [spaceGame],
@@ -113,6 +119,14 @@ function openRooms(args: {
           door.rightsOf(actor.memberId, () =>
             rights({ db, topic, actor, nowMs: clock.now() })
           ),
+        roomAdmitted: ({ topic, actor, grants }) =>
+          admitted(node.services)({
+            db,
+            topic,
+            actor,
+            grants,
+            nowMs: clock.now(),
+          }),
       },
     }
   );
@@ -130,7 +144,14 @@ export async function openSpaceWorld(
   const db = await openSpaceDatabase(session);
   const record = createSpaceRecord();
   const door = createSpaceDoor({ timers, record, lookAgain: parts.lookAgain });
-  const node = openRooms({ session, timers, db, rights: parts.rights, door });
+  const node = openRooms({
+    session,
+    timers,
+    db,
+    rights: parts.rights,
+    admitted: parts.admitted,
+    door,
+  });
   const calls = createRoomCalls({ rooms: node.services, clock, timers });
   const registry = new OutboxConsumerRegistry();
   parts.register(registry, calls.rooms);

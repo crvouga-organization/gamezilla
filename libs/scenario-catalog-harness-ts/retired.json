@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "retired": "regression late-departure-resigned-a-newer-game",
+    "reason": "The corpus keeps one active case per fingerprint, and the case late-departure-after-failed-rejoin-resigned-a-newer-game (issue 3519) has the same fingerprint and the same broken contract, with a harder history: the call that told the room the member was back fails.",
+    "evidence": "libs/space-scenarios-harness-ts/regressions/late-departure-resigned-a-newer-game.json is marked superseded by the new case. Its history (a late departure that is overtaken by a join that arrives first) is still checked by libs/spaces-shared-ts/tests/space-membership-revision.test.ts and by the old-news defects in libs/space-scenarios-harness-ts/tests."
+  }
+]

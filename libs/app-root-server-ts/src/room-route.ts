@@ -48,7 +48,12 @@ type RoomActor = {
   readonly accountId: string | null;
 };
 
-export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
+type RoomAdmitted = ComposedSubServers['roomAdmitted'];
+
+export function createRoomApp(
+  roomGrants: ComposedSubServers['roomGrants'],
+  roomAdmitted?: RoomAdmitted
+) {
   return new Hono<ApiHonoEnv>()
     .post('/room/ticket', issueRoomTicket)
     .get('/room', async (c) => {
@@ -73,13 +78,19 @@ export function createRoomApp(roomGrants: ComposedSubServers['roomGrants']) {
         return c.json({ error: 'upgrade_required' }, 403);
       if (!isWebSocketUpgrade(request))
         return await answerAdmission(c, roomGrants, topic, ticket);
-      return await openRoom(c, roomGrants, topic, ticket);
+      return await openRoom(c, { roomGrants, roomAdmitted }, topic, ticket);
     });
 }
 
 async function openRoom(
   c: Context<ApiHonoEnv>,
-  roomGrants: ComposedSubServers['roomGrants'],
+  {
+    roomGrants,
+    roomAdmitted,
+  }: {
+    readonly roomGrants: ComposedSubServers['roomGrants'];
+    readonly roomAdmitted: RoomAdmitted | undefined;
+  },
   topic: string,
   ticket: string | null
 ): Promise<Response> {
@@ -112,10 +123,31 @@ async function openRoom(
   url.searchParams.delete('token');
   const response = await stub.fetch(new Request(url, { headers }));
   if (topic.startsWith(SPACE_ROOM_PREFIX) && takesPartInSpace(grants))
-    await settleAfterResponse(() =>
-      disconnectDeparted(ns, roomGrants, { topic, actor, grants })
-    );
+    await settleAfterResponse(async () => {
+      const args = { topic, actor, grants };
+      const left = await disconnectDeparted(ns, roomGrants, args);
+      if (!left) await tellRoomOfAdmission(roomAdmitted, args);
+    });
   return response;
+}
+
+async function tellRoomOfAdmission(
+  roomAdmitted: RoomAdmitted | undefined,
+  args: {
+    readonly topic: string;
+    readonly actor: RoomActor;
+    readonly grants: readonly string[];
+  }
+): Promise<void> {
+  if (roomAdmitted === undefined) return;
+  const { clock, sqlClient } = requireRequestStore();
+  await roomAdmitted({
+    db: withScopedRequestCache(sqlClient),
+    topic: args.topic,
+    actor: args.actor,
+    grants: args.grants,
+    nowMs: clock.now(),
+  });
 }
 
 async function disconnectDeparted(
@@ -126,13 +158,14 @@ async function disconnectDeparted(
     readonly actor: RoomActor;
     readonly grants: readonly string[];
   }
-): Promise<void> {
+): Promise<boolean> {
   const unremembered = withScopedRequestCache(requireRequestStore().sqlClient);
   const left = await leftWhileConnecting(args.grants, () =>
     decideRoomGrants(roomGrants, args, unremembered)
   );
   if (left)
     await createRoomService(ns).disconnect(args.topic, args.actor.memberId);
+  return left;
 }
 
 async function readTicketTopic(request: Request): Promise<string | null> {

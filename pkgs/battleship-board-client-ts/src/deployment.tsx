@@ -110,14 +110,16 @@ function SetupProgress(props: {
 }): JSX.Element {
   return (
     <Show when={!props.locked}>
-      <Narrative
-        purpose="annotation"
-        update="event"
-        testId={`${props.testId}-progress`}
-        id={props.statusId}
-      >
-        <span class="tabular-nums">{props.setup.status()}</span>
-      </Narrative>
+      <Section purpose="hint">
+        <Narrative
+          purpose="annotation"
+          update="event"
+          testId={`${props.testId}-progress`}
+          id={props.statusId}
+        >
+          <span class="tabular-nums">{props.setup.status()}</span>
+        </Narrative>
+      </Section>
     </Show>
   );
 }

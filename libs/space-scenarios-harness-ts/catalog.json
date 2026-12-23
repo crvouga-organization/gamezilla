@@ -249,11 +249,11 @@
     }
   ],
   "regressions": {
-    "late-departure-resigned-a-newer-game": {
+    "late-departure-after-failed-rejoin-resigned-a-newer-game": {
       "target": "services/space-membership",
       "invariant": "space-membership.only-a-departure-ends-a-game",
-      "replays": "6f87bb49f9f1c48b",
-      "minimumSteps": 5
+      "replays": "232b5f89c66590f6",
+      "minimumSteps": 6
     },
     "late-membership-change-undid-a-newer-one": {
       "target": "services/space-membership",
