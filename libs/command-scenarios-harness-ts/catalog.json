@@ -301,7 +301,7 @@
   },
   "invariants": {
     "commands.a-puzzle-moves-the-rating-once-and-fairly": {
-      "contract": "The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and no credit never raises it. Nothing else moves it.",
+      "contract": "The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and anything less never raises it. Nothing else moves it.",
       "domain": "persistence",
       "guarantee": "safety",
       "scope": "every puzzle rating that a command changes",
