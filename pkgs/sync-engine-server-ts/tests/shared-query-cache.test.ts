@@ -10,6 +10,7 @@ import {
 import {
   createSharedQueryCache,
   prefetchSharedTopicSeqs,
+  runGroupedQuery,
   runQuery,
 } from '@pkgs/sync-engine-server-ts/run-query';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
@@ -98,15 +99,22 @@ test('shared query cache reuses response and hash until topic seq advances', asy
     expect(f.getExecutions()).toBe(1);
     if (first.status !== 'ok') throw new Error('expected ok');
 
-    const second = await f.invoke('bob');
-    expect(f.getExecutions()).toBe(1);
-    if (second.status !== 'ok') throw new Error('expected ok');
-    expect(second.hash).toBe(first.hash);
+    // First cold query learns the topic seq without caching speculative rows;
+    // the second query reads rows after that seq is known and fills the cache.
+    const filled = await f.invoke('bob');
+    expect(f.getExecutions()).toBe(2);
+    if (filled.status !== 'ok') throw new Error('expected ok');
+    expect(filled.hash).toBe(first.hash);
+
+    const cached = await f.invoke('bob');
+    expect(f.getExecutions()).toBe(2);
+    if (cached.status !== 'ok') throw new Error('expected ok');
+    expect(cached.hash).toBe(first.hash);
 
     expect(await f.invoke('carol', first.hash)).toEqual({
       status: 'not_modified',
     });
-    expect(f.getExecutions()).toBe(1);
+    expect(f.getExecutions()).toBe(2);
 
     f.clearRecordedSql();
     const warm = await f.invoke('dave');
@@ -116,12 +124,21 @@ test('shared query cache reuses response and hash until topic seq advances', asy
 
     await f.withdraw();
     const afterWithdraw = await f.invoke('carol', first.hash);
-    expect(f.getExecutions()).toBe(2);
+    expect(f.getExecutions()).toBe(3);
     if (afterWithdraw.status !== 'ok' || !('tables' in afterWithdraw)) {
       throw new Error('expected entity snapshot');
     }
     expect(afterWithdraw.tables['items']?.[0]?.['status']).toBe('withdrawn');
     expect(afterWithdraw.hash).not.toBe(first.hash);
+
+    // Warm invalidation already awaits the new seq before reading rows, so the
+    // updated entry is cached immediately on the first post-change read.
+    const warmAfterWithdraw = await f.invoke('dave');
+    expect(f.getExecutions()).toBe(3);
+    expect(warmAfterWithdraw).toMatchObject({
+      status: 'ok',
+      hash: afterWithdraw.hash,
+    });
   } finally {
     await f.db.disconnect();
   }
@@ -283,23 +300,144 @@ test('sharedCacheTopicFor isolates bundled cache entries from unrelated topic in
   try {
     await fixture.runOnce('bundled:pack-1');
     await fixture.runOnce('user:pack-1');
-    expect(fixture.executions()).toBe(2);
+    await fixture.runOnce('bundled:pack-1');
+    await fixture.runOnce('user:pack-1');
+    expect(fixture.executions()).toBe(4);
 
     await fixture.bump(fixture.userTopic);
     fixture.recordedSql.length = 0;
     await fixture.runOnce('bundled:pack-1');
-    expect(fixture.executions()).toBe(2);
+    expect(fixture.executions()).toBe(4);
     expect(
       fixture.recordedSql.filter((s) => s.includes('sync_engine_topic_seq'))
     ).toHaveLength(1);
 
     await fixture.runOnce('user:pack-1');
-    expect(fixture.executions()).toBe(3);
+    expect(fixture.executions()).toBe(5);
 
     await fixture.bump(fixture.platformTopic);
     await fixture.runOnce('bundled:pack-1');
-    expect(fixture.executions()).toBe(4);
+    expect(fixture.executions()).toBe(6);
   } finally {
     await fixture.db.disconnect();
   }
 });
+
+type RaceMode = 'direct' | 'gated' | 'grouped';
+
+function makeRaceQuery(mode: RaceMode, getStatus: () => string) {
+  const baseDef = {
+    name: 'publicContent',
+    sharedCacheTopic: TOPIC,
+    async run() {
+      return { items: [{ id: 'doc', status: getStatus(), deleted_at: null }] };
+    },
+  };
+  if (mode === 'direct') return defineQuery({ ...baseDef, allowAnon: true });
+  if (mode === 'gated') {
+    return defineQuery({ ...baseDef, authorize: async () => true });
+  }
+  return defineQuery({
+    ...baseDef,
+    authorize: async () => true,
+    async runMany(_ctx, list) {
+      return list.map(() => ({
+        items: [{ id: 'doc', status: getStatus(), deleted_at: null }],
+      }));
+    },
+  });
+}
+
+async function openRaceFixture(mode: RaceMode) {
+  const inner = SqlClientImplEmulatesSqlite.open();
+  await sqlite(syncEngineServerSchema, inner).reconcile();
+  let status = 'published';
+  let cp = 0;
+  let now = 1_000;
+  let change: (() => Promise<void>) | null = null;
+  await allocateTopicPushSeq(inner, TOPIC, () => now);
+  const db: SqlClient = {
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    run: (stmt) => inner.run(stmt),
+    prepare: (stmt) => inner.prepare(stmt),
+    transaction: (fn) => inner.transaction(fn),
+    query: async (stmt) => {
+      if (stmt.sql.includes('sync_engine_topic_seq') && change !== null) {
+        const commitChange = change;
+        change = null;
+        await Promise.resolve();
+        await commitChange();
+      }
+      return inner.query(stmt);
+    },
+  };
+  const query = makeRaceQuery(mode, () => status);
+  const createCaller = () => {
+    const cache = createSharedQueryCache();
+    return async () => {
+      const deps = {
+        db,
+        registry: { publicContent: query },
+        auth: {
+          actorId: 'alice',
+          deviceId: 'd',
+          accountId: 'alice',
+          isAnon: false,
+          now: () => new Date(0),
+        },
+        nextCheckpoint: () => `cp-${String(++cp)}`,
+        sharedQueryCache: cache,
+      };
+      const input = { name: 'publicContent', params: {} };
+      if (mode !== 'grouped') return runQuery(deps, input);
+      const [first] = await runGroupedQuery(deps, query, [input]);
+      if (first === undefined) throw new Error('expected grouped response');
+      return first;
+    };
+  };
+  return {
+    createCaller,
+    scheduleChange: (nextStatus: string) => {
+      change = async () => {
+        status = nextStatus;
+        now += 1_000;
+        await allocateTopicPushSeq(inner, TOPIC, () => now);
+      };
+    },
+    resetStatus: async (nextStatus: string) => {
+      status = nextStatus;
+      now += 1_000;
+      await allocateTopicPushSeq(inner, TOPIC, () => now);
+    },
+    disconnect: () => inner.disconnect(),
+  };
+}
+
+test.each(['direct', 'gated', 'grouped'] as const)(
+  'a change committing between reading rows and reading topic seq never caches stale rows (%s)',
+  async (mode) => {
+    const fixture = await openRaceFixture(mode);
+    try {
+      const askCold = fixture.createCaller();
+      fixture.scheduleChange('withdrawn');
+      await askCold();
+      expect(await askCold()).toMatchObject({
+        status: 'ok',
+        tables: { items: [{ status: 'withdrawn' }] },
+      });
+
+      await fixture.resetStatus('published');
+      const askAfterSeqLearned = fixture.createCaller();
+      await askAfterSeqLearned();
+      fixture.scheduleChange('withdrawn-again');
+      await askAfterSeqLearned();
+      expect(await askAfterSeqLearned()).toMatchObject({
+        status: 'ok',
+        tables: { items: [{ status: 'withdrawn-again' }] },
+      });
+    } finally {
+      await fixture.disconnect();
+    }
+  }
+);
