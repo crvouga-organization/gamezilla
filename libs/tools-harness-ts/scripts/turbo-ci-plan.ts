@@ -76,7 +76,14 @@ function lightestBucketIndex(
 }
 
 const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
+  '@libs/journey-scenarios-harness-ts#test': 176,
+  '@libs/journey-scenarios-harness-ts#test:unit:1': 145,
+  '@libs/command-scenarios-harness-ts#test:unit:2': 115,
+  '@libs/journey-scenarios-harness-ts#test:unit:2': 85,
+  '@libs/command-scenarios-harness-ts#test': 80,
   '@libs/tools-harness-ts#test': 78,
+  '@libs/runtime-server-ts#test': 74,
+  '@libs/match-scenarios-harness-ts#test': 60,
   '@libs/tools-harness-ts#lint': 45,
   '@pkgs/chess-board-root-harness-ts#test': 65,
   '@libs/spaces-harness-ts#tc': 50,
