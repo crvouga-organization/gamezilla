@@ -54,15 +54,43 @@ function turbo(
   );
 }
 
+export function preparedConfiguredReleaseEnv(
+  source: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv | null {
+  if (
+    source['PRODUCT_IDENTITY_PREPARED'] !== 'configured' ||
+    source['PRODUCT_IDENTITY_MODE'] === 'fixture'
+  ) {
+    return null;
+  }
+  const identity = identityInput(source['PRODUCT_IDENTITY_JSON']);
+  requireConfiguredIdentity(source['PRODUCT_IDENTITY_JSON'], PRODUCT);
+  return {
+    ...source,
+    PRODUCT_IDENTITY_MODE: 'configured',
+    PRODUCT_IDENTITY_JSON: JSON.stringify(identity),
+    PRODUCT_IDENTITY_PREPARED: 'configured',
+  };
+}
+
 async function buildVersion(): Promise<void> {
   if (process.env['PRODUCT_IDENTITY_PREPARED'] !== 'configured') {
     await turbo('build');
     return;
   }
-  await withSecrets(
-    ['bun', 'run', 'apps/product-ts/scripts/deploy.ts', 'build-and-upload'],
-    'Release pipeline (build)'
-  );
+  const preparedEnv = preparedConfiguredReleaseEnv();
+  if (preparedEnv !== null) {
+    await runAsync(
+      'bun',
+      ['run', 'apps/product-ts/scripts/deploy.ts', 'build-and-upload'],
+      { cwd: REPO_ROOT, env: preparedEnv, label: 'Release pipeline (build)' }
+    );
+  } else {
+    await withSecrets(
+      ['bun', 'run', 'apps/product-ts/scripts/deploy.ts', 'build-and-upload'],
+      'Release pipeline (build)'
+    );
+  }
   await runAsync(
     'bun',
     ['run', 'apps/product-ts/scripts/release-prepared.ts'],
@@ -154,15 +182,7 @@ async function runPreparedDataTasks(env: NodeJS.ProcessEnv): Promise<void> {
   writeDataOutcome('applied');
 }
 
-async function publishPreparedData(): Promise<void> {
-  const identity = identityInput(process.env['PRODUCT_IDENTITY_JSON']);
-  requireConfiguredIdentity(process.env['PRODUCT_IDENTITY_JSON'], PRODUCT);
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    PRODUCT_IDENTITY_MODE: 'configured',
-    PRODUCT_IDENTITY_JSON: JSON.stringify(identity),
-    PRODUCT_IDENTITY_PREPARED: 'configured',
-  };
+async function publishPreparedData(env: NodeJS.ProcessEnv): Promise<void> {
   await runPackageScript(
     'libs/runtime-server-ts',
     'release:claim',
@@ -174,11 +194,9 @@ async function publishPreparedData(): Promise<void> {
 }
 
 async function publishData(): Promise<void> {
-  if (
-    process.env['PRODUCT_IDENTITY_PREPARED'] === 'configured' &&
-    process.env['PRODUCT_IDENTITY_MODE'] !== 'fixture'
-  ) {
-    await publishPreparedData();
+  const preparedEnv = preparedConfiguredReleaseEnv();
+  if (preparedEnv !== null) {
+    await publishPreparedData(preparedEnv);
     return;
   }
   await withSecrets(
@@ -193,21 +211,36 @@ async function publishData(): Promise<void> {
   await turbo('data', dataEnv);
 }
 
-const phase = process.argv[2];
-if (
-  phase !== 'build' &&
-  phase !== 'data' &&
-  phase !== 'indexes' &&
-  phase !== 'full'
-) {
-  throw new Error('release.ts takes `build`, `data`, `indexes` or `full`');
-}
-requireReleaseWorkflow(process.env);
-if (phase === 'build') await buildVersion();
-else if (phase === 'data') await publishData();
-else if (phase === 'indexes')
+async function reconcileIndexes(): Promise<void> {
+  const preparedEnv = preparedConfiguredReleaseEnv();
+  if (preparedEnv !== null) {
+    await runPackageScript(
+      'libs/runtime-server-ts',
+      'migrate:indexes',
+      'Release pipeline (indexes)',
+      preparedEnv
+    );
+    return;
+  }
   await withSecrets(
     ['bun', 'run', '--cwd', 'libs/runtime-server-ts', 'migrate:indexes'],
     'Release pipeline (indexes)'
   );
-else await turbo(phase);
+}
+
+if (import.meta.main) {
+  const phase = process.argv[2];
+  if (
+    phase !== 'build' &&
+    phase !== 'data' &&
+    phase !== 'indexes' &&
+    phase !== 'full'
+  ) {
+    throw new Error('release.ts takes `build`, `data`, `indexes` or `full`');
+  }
+  requireReleaseWorkflow(process.env);
+  if (phase === 'build') await buildVersion();
+  else if (phase === 'data') await publishData();
+  else if (phase === 'indexes') await reconcileIndexes();
+  else await turbo(phase);
+}

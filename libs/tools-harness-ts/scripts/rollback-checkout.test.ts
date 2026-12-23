@@ -85,3 +85,27 @@ test('release data skips bulky documentation while integrity scans the full tree
     ]);
   }
 });
+
+test('release indexes checks commit order before checkout so superseded commits release the lock immediately', () => {
+  const deploy = requireRecord(
+    Bun.YAML.parse(
+      readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    ),
+    'deploy workflow'
+  );
+  const jobs = requireRecord(deploy['jobs'], 'deploy workflow jobs');
+  const steps = stepsIn(jobs['release-indexes'], 'release-indexes');
+  const orderIndex = steps.findIndex((step) =>
+    step.name?.includes('still the head of main')
+  );
+  const checkoutIndex = steps.findIndex((step) =>
+    step.uses?.startsWith('actions/checkout@')
+  );
+  expect(orderIndex).toBeGreaterThanOrEqual(0);
+  expect(checkoutIndex).toBeGreaterThan(orderIndex);
+  for (const step of steps.slice(checkoutIndex)) {
+    expect(step.if, step.name ?? step.uses ?? 'step').toContain(
+      "steps.order.outputs.superseded != 'true'"
+    );
+  }
+});

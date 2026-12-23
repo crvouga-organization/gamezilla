@@ -22,6 +22,15 @@ test('compact SpaceBar reserves inline room for the session sync indicator so Sp
   );
 });
 
+test('SpaceBar reserves the destructive end-action footprint while membership permissions load', () => {
+  const css = readPkgCss(
+    'space-ui-client-ts/src/space-shell/space-shell.module.css'
+  );
+  expect(css).toMatch(
+    /\.endActionReserve\s*\{[^}]*inline-size:\s*calc\(var\(--ui-space-hairline\)\s*\+\s*var\(--ui-control-size-md\)\)/s
+  );
+});
+
 test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses it under 22rem', () => {
   const css = readPkgCss(
     'space-ui-client-ts/src/space-shell/space-shell.module.css'

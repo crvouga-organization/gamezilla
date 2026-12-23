@@ -23,6 +23,7 @@ import {
   createContext,
   createMemo,
   getOwner,
+  merge,
   runWithOwner,
   Show,
   useContext,
@@ -81,6 +82,7 @@ export type SpaceScreenChromeValue = {
   readonly onSettings: (() => void) | undefined;
   readonly onLeave: (() => void) | undefined;
   readonly onStop: (() => void) | undefined;
+  readonly endActionPending?: boolean | undefined;
   readonly onMinimize: () => void;
   readonly onPersonAction: (personId: string, action: string) => void;
   readonly personCapabilities: readonly SpacePersonCapability[];
@@ -220,7 +222,7 @@ function useSpaceChromeSources() {
   const sessionUi = useSpaceSessionUi();
   const spaceId = (): string => sessionUi.spaceId;
   const { title, host } = useSpaceIdentity(spaceId);
-  const { can } = useSpaceAccess(spaceId);
+  const { can, roleKnown } = useSpaceAccess(spaceId);
   const canStop = can(PERMISSION.spacesStop);
   const canManage = can(PERMISSION.spacesManageMembers);
   const canRename = can(PERMISSION.spacesRename);
@@ -254,6 +256,7 @@ function useSpaceChromeSources() {
     place,
     overlays,
     canLeave,
+    roleKnown,
     runsRoom,
   };
 }
@@ -294,13 +297,28 @@ function hostIsAlone(
   return status === 'ready' && sources.participants().length === 1;
 }
 
+function spaceChromeEndActions(sources: SpaceChromeSources) {
+  return {
+    get onLeave() {
+      return sources.canLeave() ? sources.sessionUi.onRequestLeave : undefined;
+    },
+    get onStop() {
+      return sources.canStop() ? sources.sessionUi.onRequestStop : undefined;
+    },
+    get endActionPending() {
+      return !sources.roleKnown();
+    },
+  };
+}
+
+const NO_PERSON_CAPABILITIES: readonly SpacePersonCapability[] = [];
+
 function spaceChromeValue(
   sources: SpaceChromeSources,
   props: SpaceScreenChromeProviderProps
 ): SpaceScreenChromeValue {
-  return {
-    ...spaceChromeHandlers(sources),
-    personCapabilities: [],
+  return merge(spaceChromeHandlers(sources), spaceChromeEndActions(sources), {
+    personCapabilities: NO_PERSON_CAPABILITIES,
     get spaceId() {
       return sources.spaceId();
     },
@@ -343,16 +361,10 @@ function spaceChromeValue(
     get activity() {
       return sources.activity();
     },
-    get onLeave() {
-      return sources.canLeave() ? sources.sessionUi.onRequestLeave : undefined;
-    },
-    get onStop() {
-      return sources.canStop() ? sources.sessionUi.onRequestStop : undefined;
-    },
     get testIds() {
       return chromeTestIds(sources.back.testId());
     },
-  };
+  });
 }
 
 /**

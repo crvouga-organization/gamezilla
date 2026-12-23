@@ -156,3 +156,35 @@ test.each([390, 1440])(
     expect(bar.queryByRole('button', { name: 'Invite people' })).toBeNull();
   }
 );
+
+test('endActionPending holds the destructive action slot without adding a button until permissions resolve', () => {
+  const stop = mock();
+  const [ready, setReady] = createSignal(false);
+  const { container } = renderUi(
+    () => (
+      <SpaceShell
+        spaceName="Game night"
+        onBack={mock()}
+        onMembers={mock()}
+        onMinimize={mock()}
+        onStop={ready() ? stop : undefined}
+        endActionPending={!ready()}
+      >
+        <p>Numberlink</p>
+      </SpaceShell>
+    ),
+    { width: 390 }
+  );
+  const bar = within(container).getByRole('banner');
+  const reserve = bar.querySelector('[data-space-row="end-reserve"]');
+  expect(reserve).not.toBeNull();
+  expect(reserve?.getAttribute('aria-hidden')).toBe('true');
+  expect(within(bar).queryByRole('button', { name: 'Stop space' })).toBeNull();
+  expect(within(bar).queryByRole('button', { name: 'Leave space' })).toBeNull();
+
+  setReady(true);
+  flush();
+
+  expect(bar.querySelector('[data-space-row="end-reserve"]')).toBeNull();
+  expect(within(bar).getByRole('button', { name: 'Stop space' })).toBeDefined();
+});
