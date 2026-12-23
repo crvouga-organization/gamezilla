@@ -2,33 +2,27 @@ import type { TimelineEntry } from '@pkgs/deterministic-scenario-shared-ts/outco
 import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import fc from 'fast-check';
 import type {
   AbstractMemory,
   AbstractState,
-} from '@pkgs/sync-engine-harness-ts/abstract-state';
+  SavedMutation,
+} from './abstract-state';
 import {
   abstractStepViolations,
   emptyAbstractMemory,
   observeAbstractState,
   remember,
-} from '@pkgs/sync-engine-harness-ts/abstract-state';
-import { peerClientIdsSharingRawDb } from '@pkgs/sync-engine-harness-ts/lifecycle';
-import {
-  appendNote,
-  serverRejectNote,
-  setNote,
-} from '@pkgs/sync-engine-harness-ts/mutations';
-import {
-  isToleratedPoolError,
-  oweRestart,
-} from '@pkgs/sync-engine-harness-ts/pool-support';
-import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
-import { clientIds } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import type { LedgerWrite } from '@pkgs/sync-engine-harness-ts/write-ledger';
-import fc from 'fast-check';
+} from './abstract-state';
+import { peerClientIdsSharingRawDb } from './lifecycle';
+import { appendNote, serverRejectNote, setNote } from './mutations';
+import { isToleratedPoolError, oweRestart } from './pool-support';
+import { liveNotes } from './reads';
+import type { SyncHarness } from './scenario-system';
 import type { NotesShown, ShownBefore } from './shown-notes';
 import { rememberShown, textTakenBack } from './shown-notes';
+import { clientIds } from './sync-observations';
+import type { LedgerWrite } from './write-ledger';
 
 export type WriteRule =
   | 'kept'
@@ -207,8 +201,12 @@ function forgetShown(world: SyncWorld, latest: readonly TimelineEntry[]): void {
     world.record.shownBefore.delete(device);
 }
 
+function savedWrites({ record, runtime }: SyncWorld): readonly SavedMutation[] {
+  return [...record.writes, ...runtime.savedMutations];
+}
+
 function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
-  const { writes, forgotten, altered } = world.record;
+  const { forgotten, altered } = world.record;
   const emptied = new Set([
     ...world.runtime.owed.fresh,
     ...latest.flatMap(devicesEmptied),
@@ -221,7 +219,7 @@ function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
   );
   for (const device of latest.flatMap((entry) => devicesTampered(world, entry)))
     world.record.unlikeTheApp.add(device);
-  for (const { clientId, mutationId } of writes) {
+  for (const { clientId, mutationId } of savedWrites(world)) {
     if (emptied.has(clientId)) forgotten.add(mutationId);
     if (damaged.has(clientId)) altered.add(mutationId);
   }
@@ -294,8 +292,13 @@ export async function judgeWrites(
   if (takenBack !== null && !record.broken.has('never-goes-back'))
     record.broken.set('never-goes-back', takenBack);
   rememberShown(record.shownBefore, look);
-  const kept = writesToKeep(surface);
-  const gone = record.writes.filter((known) => !kept.includes(known));
+  const saved = savedWrites(surface);
+  const kept = saved.filter(
+    ({ mutationId }) => !record.forgotten.has(mutationId)
+  );
+  const gone = saved.filter(({ mutationId }) =>
+    record.forgotten.has(mutationId)
+  );
   const judged = [
     ...abstractStepViolations(record.memory, state, kept),
     ...abstractStepViolations(record.memory, state, gone).filter(

@@ -1,5 +1,5 @@
-import type { AbstractState } from '@pkgs/sync-engine-harness-ts/abstract-state';
-import type { LedgerWrite } from '@pkgs/sync-engine-harness-ts/write-ledger';
+import type { AbstractState } from './abstract-state';
+import type { LedgerWrite } from './write-ledger';
 
 export type NotesShown = ReadonlyMap<string, ReadonlyMap<string, string>>;
 

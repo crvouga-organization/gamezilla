@@ -1,18 +1,22 @@
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import { SYNC_TARGET_ACTIONS } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
+import type { SyncParts } from '@pkgs/sync-engine-harness-ts/example-app-system';
 import { appendNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { notesAllQuery } from '@pkgs/sync-engine-harness-ts/queries';
 import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
+import type { SyncWorld } from '@pkgs/sync-engine-harness-ts/sync-writes';
+import {
+  SYNC_TARGET,
+  syncDefinition,
+} from '@pkgs/sync-engine-harness-ts/system';
 import { mutationRegistry } from '@pkgs/sync-engine-shared-ts/mutations-registry';
 import type { Mutation } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { queryRegistry } from '@pkgs/sync-engine-shared-ts/queries-registry';
-import { SYNC_TARGET_ACTIONS } from '../src/device-actions';
-import type { SyncParts } from '../src/sync-target';
-import { SYNC_TARGET, syncTarget } from '../src/sync-target';
-import type { SyncWorld } from '../src/sync-writes';
 
 type Append =
   typeof appendNote extends Mutation<infer Args> ? Mutation<Args> : never;
@@ -272,7 +276,7 @@ const known = (planted: Planted): readonly KnownDefect[] =>
   planted.map(([name, breaks, parts]) => ({
     name,
     breaks,
-    faulty: syncTarget('services/faulty-sync', parts),
+    faulty: systemTarget(syncDefinition('services/faulty-sync', parts)),
     correct: SYNC_TARGET,
   }));
 

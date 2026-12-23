@@ -1,8 +1,8 @@
 import { expect } from 'bun:test';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { retouchNotes } from '@pkgs/sync-engine-harness-ts/hardening-fixtures';
 import { setFolder, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { liveFolders, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import { mutate } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import { SETTLE_MS } from './note-writes';
 import { app, ensureDevice, Given, Then, When } from './world';
 
@@ -17,12 +17,20 @@ Given(
     const id = await ensureDevice(w, app(actor));
     for (const note of noteIds(count)) {
       const folder = folderOf(note);
-      await w.s.apply(mutate, id, setFolder, { id: folder, title: folder });
-      await w.s.apply(mutate, id, setNote, {
-        id: note,
-        title: note,
-        body: note,
-        folderId: folder,
+      await w.s.apply(syncCommands.domain, {
+        clientId: id,
+        mutation: setFolder.name,
+        args: { id: folder, title: folder },
+      });
+      await w.s.apply(syncCommands.domain, {
+        clientId: id,
+        mutation: setNote.name,
+        args: {
+          id: note,
+          title: note,
+          body: note,
+          folderId: folder,
+        },
       });
     }
   }
@@ -52,10 +60,14 @@ Given(
     const writerId = await ensureDevice(w, app(writer));
     const readerId = await ensureDevice(w, app(reader));
     for (const note of noteIds(count)) {
-      await w.s.apply(mutate, writerId, setNote, {
-        id: note,
-        title: note,
-        body: note,
+      await w.s.apply(syncCommands.domain, {
+        clientId: writerId,
+        mutation: setNote.name,
+        args: {
+          id: note,
+          title: note,
+          body: note,
+        },
       });
     }
     await w.s.until((s) => liveNotes(s, readerId), {
@@ -69,7 +81,11 @@ When(
   '{actor} changes all {int} notes at once to say {string}',
   async (w, actor: string, count: number, body: string) => {
     const id = await ensureDevice(w, app(actor));
-    await w.s.apply(mutate, id, retouchNotes, { ids: noteIds(count), body });
+    await w.s.apply(syncCommands.domain, {
+      clientId: id,
+      mutation: retouchNotes.name,
+      args: { ids: noteIds(count), body },
+    });
   }
 );
 

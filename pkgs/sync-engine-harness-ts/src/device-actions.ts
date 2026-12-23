@@ -1,37 +1,33 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import type {
+  Action,
+  CatalogAction,
+} from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import fc from 'fast-check';
 import {
   AUTH_STATUSES,
-  CORRUPTION_VARIANTS,
-  HARNESS_PBT_CRASH_EVENTS,
   HOLD_TRAFFIC,
   HTTP_FAULTS,
-  pubsubFaults,
   SCHEMA_VARIANTS,
   SKEW_MS_VALUES,
-  STORAGE_PRESSURES,
   STORAGE_TAMPERS,
-} from '@pkgs/sync-engine-harness-ts/catalog';
-import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
-import {
-  oweRestart,
-  prepareRestart,
-} from '@pkgs/sync-engine-harness-ts/pool-support';
-import { SYNC_POOL_ACTIONS } from '@pkgs/sync-engine-harness-ts/sync-actions';
-import { clientIds } from '@pkgs/sync-engine-harness-ts/sync-observations';
-import type { HarnessTraffic } from '@pkgs/sync-engine-harness-ts/traffic';
-import type { BootedHarnessKernel } from '@pkgs/sync-engine-harness-ts/types';
-import fc from 'fast-check';
+} from './catalog';
+import { deviceCommands } from './device-commands';
+import { oweRestart, prepareRestart } from './pool-support';
+import { pool } from './sync-actions';
+import { clientIds } from './sync-observations';
 import type { SyncWorld } from './sync-writes';
-import { SHARED_NOTES } from './sync-writes';
+import { write } from './sync-writes';
+import type { HarnessTraffic } from './traffic';
+import type { BootedHarnessKernel } from './types';
 
 export type SyncAction = CatalogAction<SyncWorld>;
 
-type Refinement = (action: SyncAction) => SyncAction;
+type Refinement<A extends unknown[]> = (
+  action: Action<SyncWorld, A>
+) => Action<SyncWorld, A>;
 
 const SERVER = 'server';
 
@@ -79,7 +75,7 @@ const signInOf = (
       'valid');
 
 const onDevicesThat =
-  (fits: (world: SyncWorld, device: string) => boolean): Refinement =>
+  (fits: (world: SyncWorld, device: string) => boolean): Refinement<[string]> =>
   (action) => {
     const fitting = (world: SyncWorld) =>
       clientIds(world).filter((device) => fits(world, device));
@@ -99,7 +95,7 @@ const withValuesThat =
     places: (world: SyncWorld) => readonly string[],
     values: readonly Value[],
     fits: (world: SyncWorld, place: string, value: Value) => boolean
-  ): Refinement =>
+  ): Refinement<[string, Value]> =>
   (action) => {
     const fitting = (world: SyncWorld) =>
       places(world).flatMap((place) =>
@@ -131,7 +127,7 @@ function enginesOnTheSameDatabase(
 }
 
 const deletesTheDatabase =
-  (deletes: (args: readonly unknown[]) => boolean): Refinement =>
+  <A extends unknown[]>(deletes: (args: A) => boolean): Refinement<A> =>
   (action) => ({
     ...action,
     act: async (world, ...args) => {
@@ -156,7 +152,7 @@ export const isDown = (
 ): boolean => stopped.has(process(runtime.kernel));
 
 const stops =
-  (process: Process): Refinement =>
+  (process: Process): Refinement<[]> =>
   (action) => ({
     ...action,
     enabled: (world) => !isDown(world, process),
@@ -169,7 +165,7 @@ const stops =
 const REPAIR_WEIGHT = 5;
 
 const repairs =
-  (refinement: Refinement): Refinement =>
+  <A extends unknown[]>(refinement: Refinement<A>): Refinement<A> =>
   (action) =>
     refinement({
       ...action,
@@ -177,7 +173,7 @@ const repairs =
     });
 
 const starts =
-  (process: Process): Refinement =>
+  <A extends unknown[] = []>(process: Process): Refinement<A> =>
   (action) => ({
     ...action,
     weight: (world) => (isDown(world, process) ? REPAIR_WEIGHT : 1),
@@ -186,11 +182,13 @@ const starts =
 const MOST_ENGINES = 4;
 
 function nextEngine({ runtime: { kernel } }: SyncWorld): string {
-  const numbers = [...kernel.metas.keys()].map((id) => Number(id.slice(1)));
+  const numbers = [...kernel.metas.keys()]
+    .filter((id) => /^c\d+$/u.test(id))
+    .map((id) => Number(id.slice(1)));
   return `c${String(Math.max(-1, ...numbers) + 1)}`;
 }
 
-const opensAnotherTab: Refinement = (action) =>
+const opensAnotherTab: Refinement<[string, string]> = (action) =>
   defineAction<SyncWorld, [string, string]>({
     name: action.name,
     enabled: ({ clients }) => clients.size > 0 && clients.size < MOST_ENGINES,
@@ -214,83 +212,96 @@ const changesTheSignIn = withValuesThat(
   (world, device, status) => signInOf(world, device) !== status
 );
 
-const REFINEMENTS: Readonly<Record<string, Refinement>> = {
-  offline: onDevicesThat(isOnline),
-  online: repairs(onDevicesThat((world, device) => !isOnline(world, device))),
-  background: onDevicesThat(isVisible),
+const reliable = (world: SyncWorld) =>
+  clientIds(world).filter((id) => !isLossy(world, id));
+
+export const syncCommands = {
+  ...pool,
+  offline: onDevicesThat(isOnline)(pool.offline),
+  online: repairs(onDevicesThat((world, device) => !isOnline(world, device)))(
+    pool.online
+  ),
+  background: onDevicesThat(isVisible)(pool.background),
   foreground: repairs(
     onDevicesThat((world, device) => !isVisible(world, device))
-  ),
-  disconnect: onDevicesThat(isConnected),
+  )(pool.foreground),
+  disconnect: onDevicesThat(isConnected)(pool.disconnect),
   connect: repairs(
     onDevicesThat(
       (world, device) =>
         !isConnected(world, device) || world.runtime.owed.restart.has(device)
     )
+  )(pool.connect),
+  freeze: onDevicesThat((world, device) => !isPaused(world, device, 'sync'))(
+    pool.freeze
   ),
-  freeze: onDevicesThat((world, device) => !isPaused(world, device, 'sync')),
   thaw: repairs(
     onDevicesThat((world, device) => isPaused(world, device, 'sync'))
-  ),
+  )(pool.thaw),
   failNextOpen: onDevicesThat(
     ({ runtime }, device) => !runtime.kernel.failNextOpenClients.has(device)
-  ),
+  )(pool.failNextOpen),
   partition: withValuesThat(
     clientIds,
     REQUESTS,
     (world, device) => !isCut(world, device)
-  ),
-  setFaults: withValuesThat(
-    clientIds,
-    REQUESTS,
-    (world, device) => !isLossy(world, device)
-  ),
+  )(pool.partition),
+  setFaults: {
+    ...pool.setFaults,
+    enabled: (world: SyncWorld) => reliable(world).length > 0,
+    sample: (world: SyncWorld) =>
+      gen(
+        fc.tuple(
+          fc.constantFrom(...reliable(world)),
+          fc.constantFrom(...REQUESTS)
+        )
+      ),
+  },
   pauseNetwork: withValuesThat(
     clientIds,
     HOLD_TRAFFIC,
     (world, device, traffic) => !isPaused(world, device, traffic)
-  ),
-  resumeNetwork: repairs(withValuesThat(clientIds, HOLD_TRAFFIC, isPaused)),
-  restoreNetwork: repairs((action) => action),
-  skew: withValuesThat(
+  )(pool.pauseNetwork),
+  resumeNetwork: repairs(
+    withValuesThat(
+      clientIds,
+      HOLD_TRAFFIC,
+      (world, device, traffic) =>
+        isPaused(world, device, traffic) ||
+        (traffic === 'sync' && isCut(world, device))
+    )
+  )(pool.resumeNetwork),
+  restoreNetwork: repairs<[]>((action) => action)(pool.restoreNetwork),
+  skew: withValuesThat<number>(
     nodes,
     SKEW_MS_VALUES,
     ({ runtime }, node, ms) => runtime.kernel.clockSkew.get(node) !== ms
-  ),
-  auth: (action) =>
-    deletesTheDatabase(([, status]) => status === 'revoked')(
-      changesTheSignIn(action)
-    ),
-  restart: deletesTheDatabase(() => true),
-  restartWithSchema: withValuesThat(
+  )(pool.skew),
+  auth: deletesTheDatabase<[string, (typeof AUTH_STATUSES)[number]]>(
+    ([, status]) => status === 'revoked'
+  )(changesTheSignIn(pool.auth)),
+  restart: deletesTheDatabase<[string]>(() => true)(pool.restart),
+  restartWithSchema: withValuesThat<string>(
     clientIds,
     SCHEMA_VARIANTS,
     keepsItsDatabase
-  ),
+  )(pool.restartWithSchema),
   tamperLocalStorage: withValuesThat(
     clientIds,
     STORAGE_TAMPERS,
     keepsItsDatabase
-  ),
-  addPeerEngine: opensAnotherTab,
-  serverCrash: stops(theServer),
-  serverRestart: starts(theServer),
-  brokerCrash: stops(thePushService),
-  brokerRestart: starts(thePushService),
+  )(pool.tamperLocalStorage),
+  addPeerEngine: opensAnotherTab(pool.addPeerEngine),
+  serverCrash: stops(theServer)(pool.serverCrash),
+  serverRestart: starts(theServer)(pool.serverRestart),
+  brokerCrash: stops(thePushService)(pool.brokerCrash),
+  brokerRestart: starts<['keepNetwork'?]>(thePushService)(pool.brokerRestart),
+  ...deviceCommands,
+  write,
 };
 
-function refined(pool: readonly SyncAction[]): readonly SyncAction[] {
-  const names = new Set(pool.map(({ name }) => name));
-  const unknown = Object.keys(REFINEMENTS).filter((name) => !names.has(name));
-  assert.ok(
-    unknown.length === 0,
-    `the sync pool no longer has these actions: ${unknown.join(', ')}`
-  );
-  return pool.map((action) => REFINEMENTS[action.name]?.(action) ?? action);
-}
-
 export const SYNC_TARGET_ACTIONS: readonly SyncAction[] =
-  refined(SYNC_POOL_ACTIONS);
+  Object.values(syncCommands);
 
 const REQUEST_FAULTS = [...new Set(HTTP_FAULTS.map(({ kind }) => kind))];
 
@@ -316,68 +327,4 @@ export function observeTroubles(world: SyncWorld): Observation {
     serverIsDown: isDown(world, theServer),
     pushServiceIsDown: isDown(world, thePushService),
   };
-}
-
-const FIRST_VALUES: Readonly<Record<string, readonly unknown[]>> = {
-  publishFault: [1, 2, 'next'],
-  pruneServerArtifacts: [-1_000_000],
-  armPubsubFault: [
-    ...pubsubFaults(exampleApp.pack.fuzzDropTopic),
-    ...CORRUPTION_VARIANTS.map((variant) => ({
-      kind: 'corruptPubsubPayload',
-      variant,
-    })),
-  ],
-};
-
-const SECOND_VALUES: Readonly<Record<string, readonly unknown[]>> = {
-  partition: REQUESTS,
-  setFaults: REQUESTS,
-  pauseNetwork: HOLD_TRAFFIC,
-  resumeNetwork: HOLD_TRAFFIC,
-  armHttpFault: HTTP_FAULTS,
-  armCrashAt: HARNESS_PBT_CRASH_EVENTS,
-  auth: AUTH_STATUSES,
-  restartWithSchema: SCHEMA_VARIANTS,
-  skew: SKEW_MS_VALUES,
-  tamperLocalStorage: STORAGE_TAMPERS,
-  armStoragePressure: STORAGE_PRESSURES,
-};
-
-const FIELD_VALUES: Readonly<Record<string, readonly unknown[]>> = {
-  note: SHARED_NOTES,
-  mutation: Object.keys(exampleApp.pack.mutationRegistry),
-  name: Object.keys(exampleApp.serverOps ?? {}),
-};
-
-const DEVICE_FIELDS: readonly string[] = ['by', 'clientId'];
-
-const isNode = (value: unknown): boolean =>
-  typeof value === 'string' && /^(?:c\d+|server)$/u.test(value);
-
-const isOneOf = (value: unknown, values: readonly unknown[] | undefined) =>
-  values === undefined ||
-  values.some((known) => JSON.stringify(known) === JSON.stringify(value));
-
-const hasKnownFields = (value: unknown): boolean =>
-  typeof value !== 'object' ||
-  value === null ||
-  Object.entries(value).every(([field, given]) =>
-    DEVICE_FIELDS.includes(field)
-      ? isNode(given)
-      : isOneOf(given, FIELD_VALUES[field])
-  );
-
-export function isSyncStep({ action, args }: ScenarioStep): boolean {
-  const [first, second] = args;
-  const namesNode =
-    typeof first !== 'string' ||
-    FIRST_VALUES[action] !== undefined ||
-    isNode(first);
-  return (
-    namesNode &&
-    isOneOf(first, FIRST_VALUES[action]) &&
-    isOneOf(second, SECOND_VALUES[action]) &&
-    hasKnownFields(first)
-  );
 }

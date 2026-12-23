@@ -1,40 +1,22 @@
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
-import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type {
-  FaultSpec,
-  ScenarioTarget,
-} from '@pkgs/deterministic-scenario-shared-ts/target';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { SyncArgs } from '@pkgs/sync-engine-harness-ts/args';
-import { arbSyncArgs } from '@pkgs/sync-engine-harness-ts/args';
-import { exampleApp } from '@pkgs/sync-engine-harness-ts/example-app-app';
-import { foldersOnlyQuery } from '@pkgs/sync-engine-harness-ts/queries';
-import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import type { SyncApp } from '@pkgs/sync-engine-harness-ts/scenario-app';
-import {
-  createSyncHarness,
-  syncVirtual,
-} from '@pkgs/sync-engine-harness-ts/scenario-boot';
-import {
-  clientIds,
-  queuedEdits,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { SYNC_PROPERTY_DEFS } from '@pkgs/sync-engine-harness-ts/sync-properties';
-import { serverAppliedMarkers } from '@pkgs/sync-engine-harness-ts/write-ledger';
-import fc from 'fast-check';
-import type { SyncAction } from './device-actions';
-import {
-  isSyncStep,
-  observeTroubles,
-  SYNC_TARGET_ACTIONS,
-} from './device-actions';
+  SystemDefinition,
+  SystemInvariant,
+} from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { observeTroubles } from './device-actions';
 import { devicesBehind, RECOVERY, settleSync } from './device-recovery';
+import type { SyncParts } from './example-app-system';
+import { syncSystem } from './example-app-system';
+import { liveNotes } from './reads';
+import { clientIds, queuedEdits } from './sync-observations';
+import { isSyncStep } from './sync-step';
 import type { SyncWorld, WriteRule } from './sync-writes';
-import { judgeWrites, openRecord, write } from './sync-writes';
+import { judgeWrites } from './sync-writes';
+import { serverAppliedMarkers } from './write-ledger';
 
 const SPECS = 'specs/sync-engine';
 const TIGER = 'pkgs/sync-engine-shared-ts/src/tiger-invariants.ts';
@@ -328,62 +310,11 @@ async function observeSync(world: SyncWorld): Promise<Observation> {
   };
 }
 
-const NEVER_EFFECTIVE = 'staysInSync';
-
-const VIRTUAL_RUNTIME = defineRuntime({
-  default: true,
-  name: 'virtual',
-  create: () => syncVirtual(),
-});
-
-const anyPace = (): fc.Arbitrary<SyncArgs> =>
-  fc
-    .tuple(arbSyncArgs(), fc.boolean())
-    .map(([args, atAppPace]) => ({ ...args, atAppPace }));
-
-export type SyncParts = {
-  readonly app?: SyncApp;
-  readonly actions?: readonly SyncAction[];
-};
-
-const WITH_A_SECOND_QUERY: SyncApp = {
-  ...exampleApp,
-  pack: {
-    ...exampleApp.pack,
-    alsoOpen: [{ name: foldersOnlyQuery.name, params: {} }],
-  },
-};
-
-export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
-  const system = defineSystem<SyncWorld, SyncArgs>({
-    name: id,
-    args: {
-      rowImageFanout: true,
-      liveResendOnReconnect: false,
-      bufferOutboundLive: false,
-      clientCount: 2,
-      atAppPace: true,
-    },
-    sample: () => gen(anyPace()),
-    runtimes: [VIRTUAL_RUNTIME],
-    create: async (session, args) =>
-      Object.assign(
-        await createSyncHarness(
-          session,
-          parts.app ?? WITH_A_SECOND_QUERY,
-          args,
-          {
-            localWorkKeepsUp: true,
-          }
-        ),
-        { record: openRecord(), stopped: new WeakSet<object>() }
-      ),
-    actions: [...(parts.actions ?? SYNC_TARGET_ACTIONS), write],
-    properties: SYNC_PROPERTY_DEFS.filter(
-      ({ name }) => name !== NEVER_EFFECTIVE
-    ),
-  });
-  return systemTarget<SyncWorld>({
+export function syncDefinition(
+  id: string,
+  parts: SyncParts
+): SystemDefinition<SyncWorld> {
+  return {
     id,
     title:
       'Offline-first sync: saved writes, unreliable networks, damaged devices',
@@ -397,7 +328,7 @@ export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
     mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
     simulation:
       'Devices and server use in-memory SQLite, HTTP and the push service are in-memory endpoints, and requests carry no real bodies or headers. Two servers answer in turn, and each of them numbers what it sends by a counter of its own. The tabs of a browser share one connection to their database, and each of them sends changes and listens for updates; in the app each tab has its own connection, and as a rule only one of them sends and listens.',
-    system,
+    system: syncSystem(id, parts),
     overlapping: ['write', 'domain', 'server'],
     faults: FAULTS,
     invariants: [...FRAMEWORK, ...WRITES, ...RECOVERY],
@@ -406,7 +337,18 @@ export function syncTarget(id: string, parts: SyncParts): ScenarioTarget {
     accepts: isSyncStep,
     elapse: { minMs: 10, maxMs: 30_000 },
     maxSteps: 30,
-  });
+  };
 }
 
-export const SYNC_TARGET = syncTarget('services/sync', {});
+export const SYNC = syncDefinition('services/sync', {});
+export const SYNC_TARGET = systemTarget(SYNC);
+
+export function syncSetup(seed = 1): ScenarioSetup {
+  return {
+    fidelity: 'in-process',
+    seed,
+    input: { clientCount: 0, atAppPace: false, alsoOpenFolders: false },
+    network: null,
+    decisions: null,
+  };
+}

@@ -35,6 +35,7 @@ export function syncVirtual(network?: NetworkFaults): Runtime<Ports> {
     network: network ?? RELIABLE_KERNEL_FAULTS,
     waitForIdle: async (session) => {
       await session.scheduler.underlying.runFor(0);
+      await waitQuiescence();
     },
   });
 }
@@ -164,6 +165,7 @@ export async function createSyncHarness(
     owed: createOwedRestart(),
     poolSubscriptions: new Set(),
     lastMutation: new Map(),
+    savedMutations: [],
     subscriptions: new Map(),
     lastPost: new Map(),
     clientOpts,
