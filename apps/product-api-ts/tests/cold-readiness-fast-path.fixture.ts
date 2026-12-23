@@ -2,6 +2,7 @@ import { mock, spyOn } from 'bun:test';
 
 const counts = {
   productServerLoaded: 0,
+  rootHealthBootLoaded: 0,
   openRequestDbLoaded: 0,
   roomBootLoaded: 0,
   metricsAggregatorLoaded: 0,
@@ -53,6 +54,15 @@ await mock.module('@apps/product-api-ts/room-boot', () => {
     createRoomServerWithTelemetry: () => FakeRoom,
   };
 });
+
+if (mode === 'health-only') {
+  await mock.module('@apps/product-api-ts/root-health-boot', () => {
+    counts.rootHealthBootLoaded += 1;
+    return {
+      handleRootHealth: async () => new Response('unexpected root health boot'),
+    };
+  });
+}
 
 if (mode === 'cold-untraced') {
   await mock.module(
@@ -163,6 +173,15 @@ const env = {
   ...(mode === 'traced' ? { OBSERVABILITY_COLLECTOR_URL: tracesUrl } : {}),
 };
 
+if (mode === 'health-only') {
+  await mock.module('@apps/product-api-ts/root-health-boot', () => {
+    counts.rootHealthBootLoaded += 1;
+    return {
+      handleRootHealth: async () => new Response('unexpected root health boot'),
+    };
+  });
+}
+
 if (mode === 'cold-untraced') {
   const health = await worker.fetch(
     new Request('https://api.example/api/health'),
@@ -187,6 +206,11 @@ if (mode === 'cold-untraced') {
     { DEPLOYMENT_PROTECTION: 'production' },
     ctx
   );
+  const missingDbUrl = await worker.fetch(
+    new Request('https://api.example/api/health/ready'),
+    { DEPLOYMENT_PROTECTION: 'production', SECRETS_ENV: 'prd' },
+    ctx
+  );
   const missingHub = await worker.fetch(
     new Request('https://api.example/api/pubsub/health'),
     { DEPLOYMENT_PROTECTION: 'production' },
@@ -206,7 +230,28 @@ if (mode === 'cold-untraced') {
       disconnectsAfterWaitUntil: counts.dbDisconnects,
       missingSecretsStatus: missingSecrets.status,
       missingSecretsBody: await missingSecrets.json(),
+      missingDbUrlStatus: missingDbUrl.status,
+      missingDbUrlBody: await missingDbUrl.json(),
       missingHubStatus: missingHub.status,
+    })
+  );
+} else if (mode === 'health-only') {
+  const health = await worker.fetch(
+    new Request('https://api.example/api/health'),
+    env,
+    ctx
+  );
+  const headHealth = await worker.fetch(
+    new Request('https://api.example/api/health', { method: 'HEAD' }),
+    env,
+    ctx
+  );
+  process.stdout.write(
+    JSON.stringify({
+      counts,
+      healthStatus: health.status,
+      healthBody: await health.json(),
+      headStatus: headHealth.status,
     })
   );
 } else if (mode === 'parallel-check') {

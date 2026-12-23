@@ -57,6 +57,15 @@ function captureColumn(frame: HTMLElement, start: PointerEvent): void {
   (target ?? frame).setPointerCapture(start.pointerId);
 }
 
+function releaseColumn(
+  frame: HTMLElement,
+  event: PointerEvent,
+  column: number,
+  moved: boolean
+): number | null {
+  return moved ? rackColumnAt(frame, event) : column;
+}
+
 function releaseAim(args: {
   readonly frame: HTMLElement;
   readonly props: RackViewportProps;
@@ -76,7 +85,7 @@ function releaseAim(args: {
     if (cells === props.board.cells && props.enabled) args.onDeferClick(column);
     return;
   }
-  const final = rackColumnAt(frame, event);
+  const final = releaseColumn(frame, event, column, moved);
   args.cancel();
   if (
     cells !== props.board.cells ||
@@ -149,9 +158,8 @@ function startAim(
   onDeferClick: (column: number) => void
 ) {
   const isMouse = start.pointerType === 'mouse';
-  const column = isMouse
-    ? (columnFromNode(frame, start.target) ?? rackColumnAt(frame, start))
-    : rackColumnAt(frame, start);
+  const column =
+    columnFromNode(frame, start.target) ?? rackColumnAt(frame, start);
   if (column === null) return;
   const cells = props.board.cells;
   const abort = new AbortController();

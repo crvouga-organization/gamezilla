@@ -3,11 +3,11 @@ import {
   createTimedValue,
   useOptionalVisibilityPort,
 } from '@pkgs/clock-client-ts/solid';
+import { UTC_DAY_MS } from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
-import { DAY_MS } from './content-daily-puzzle';
 
 const MINUTE_MS = 60_000;
-const MINUTES_PER_DAY = DAY_MS / MINUTE_MS;
+const MINUTES_PER_DAY = UTC_DAY_MS / MINUTE_MS;
 assert.positiveInteger(
   MINUTES_PER_DAY,
   'minutes per day must be a positive integer'
@@ -31,7 +31,7 @@ function useVisibleUtcStep(stepMs: number) {
 }
 
 export function useVisibleUtcDay() {
-  return useVisibleUtcStep(DAY_MS);
+  return useVisibleUtcStep(UTC_DAY_MS);
 }
 
 export function useDailyCountdown() {

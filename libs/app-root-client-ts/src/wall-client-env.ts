@@ -137,6 +137,7 @@ function readBrowserOrigin(): string | undefined {
 
 export function wallWebAnimationFramePort(): AnimationFramePort {
   const fallback = createTimerAnimationFramePort(wallClock, wallTimers);
+  const beforePostPaintListeners = new Set<() => void>();
   return {
     synchronizedWithPaint:
       typeof globalThis.requestAnimationFrame === 'function',
@@ -151,6 +152,15 @@ export function wallWebAnimationFramePort(): AnimationFramePort {
         globalThis.cancelAnimationFrame(handle);
       }
       fallback.cancel(handle);
+    },
+    beforePostPaint: () => {
+      for (const run of beforePostPaintListeners) run();
+    },
+    onBeforePostPaint: (run) => {
+      beforePostPaintListeners.add(run);
+      return () => {
+        beforePostPaintListeners.delete(run);
+      };
     },
   };
 }

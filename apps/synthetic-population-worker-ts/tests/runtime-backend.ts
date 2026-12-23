@@ -2,6 +2,7 @@
 import { workerWallPorts } from '@apps/synthetic-population-worker-ts/wall-io';
 import { createWorkerRpc } from '@apps/synthetic-population-worker-ts/worker-rpc';
 import {
+  MatchMoveApplied,
   matchRoomGame,
   matchRoomTopic,
 } from '@libs/game-matchmaking-shared-ts/match-room';
@@ -28,13 +29,18 @@ type BackendSocket = HarnessRoomSocket | PubSubSocket;
 type Harness = Awaited<ReturnType<typeof createHarness>>;
 type Bridge = ReturnType<typeof localhostRoomBridge>;
 type Messaging = ReturnType<typeof runtimePubSub>;
+type Acknowledgement = ReturnType<typeof lostMoveAcknowledgement>;
 type Wall = ReturnType<typeof workerWallPorts>;
 type Serve = (
   request: Request,
   upgrade: (data: BackendSocket) => boolean
 ) => Promise<Response | undefined>;
 type RequestLog = { path: string; status: number | null }[];
-type Gateway = { serve: Serve; bridge: Bridge | null };
+type Gateway = {
+  serve: Serve;
+  bridge: Bridge | null;
+  readonly acknowledgement: Acknowledgement;
+};
 type RouterPorts = {
   wall: Wall;
   messaging: Messaging;
@@ -70,11 +76,17 @@ export async function runtimeBackend(desired: number) {
 
 function backendWebSocket(
   messaging: Messaging,
-  rooms: Bun.WebSocketHandler<HarnessRoomSocket>
+  rooms: Bun.WebSocketHandler<HarnessRoomSocket>,
+  acknowledgement: Acknowledgement
 ): Bun.WebSocketHandler<BackendSocket> {
   return {
     open(ws) {
-      if (isRoomSocket(ws)) return rooms.open?.(ws);
+      if (isRoomSocket(ws)) {
+        ws.data.transport = acknowledgement.over(ws.data.transport, () =>
+          ws.close()
+        );
+        return rooms.open?.(ws);
+      }
       if (isPubSubSocket(ws)) return messaging.host.open(ws.data.pubsub, ws);
     },
     message(ws, message) {
@@ -119,8 +131,7 @@ function createRouter(ports: RouterPorts): Serve {
 
 function harnessForward(
   harness: Harness,
-  requests: RequestLog,
-  acknowledgement: ReturnType<typeof lostMoveAcknowledgement>
+  requests: RequestLog
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const entry: RequestLog[number] = {
@@ -128,12 +139,11 @@ function harnessForward(
       status: null,
     };
     requests.push(entry);
-    const move = await acknowledgement.observe(request);
     const response = await harness.loadBalancer.fetchFrom(
       'synthetic-population-worker'
     )(request);
     entry.status = response.status;
-    return acknowledgement.disrupt(move, response);
+    return response;
   };
 }
 
@@ -155,18 +165,38 @@ async function configureAdministration(
   );
 }
 
+async function matchedGameIds(harness: Harness): Promise<string[]> {
+  const games = await harness.serverSql.sqlClient.query(
+    sql<{
+      id: string;
+    }>`SELECT id FROM chess_multiplayer_games WHERE deleted_at IS NULL`
+  );
+  return games.map((game) => game.id);
+}
+
+function roomMoves(harness: Harness, gameId: string) {
+  const journal = harness.roomNode.exportTopic(matchRoomTopic(gameId));
+  return (journal?.entries ?? []).flatMap(({ event, actor }) =>
+    MatchMoveApplied.is(event)
+      ? [
+          {
+            owner_id: actor?.id ?? null,
+            game_id: gameId,
+            revision: event.payload.revision,
+          },
+        ]
+      : []
+  );
+}
+
 function backendQueries(harness: Harness) {
   return {
     async liveGames() {
-      const games = await harness.serverSql.sqlClient.query(
-        sql<{
-          id: string;
-        }>`SELECT id FROM chess_multiplayer_games WHERE deleted_at IS NULL`
-      );
+      const games = await matchedGameIds(harness);
       return Promise.all(
-        games.map(async (game) =>
+        games.map(async (id) =>
           matchRoomGame(
-            await harness.roomNode.services.read(matchRoomTopic(game.id))
+            await harness.roomNode.services.read(matchRoomTopic(id))
           )
         )
       );
@@ -192,18 +222,18 @@ function backendQueries(harness: Harness) {
       };
     },
     async acceptedGameMoves() {
-      return harness.serverSql.sqlClient.query(sql<{
+      const uploaded = await harness.serverSql.sqlClient.query(sql<{
         owner_id: string;
         game_id: string;
       }>`
         SELECT owner_id, game_id FROM chess_multiplayer_commands
         WHERE kind = ${'move'} AND deleted_at IS NULL`);
+      const games = await matchedGameIds(harness);
+      return [...uploaded, ...games.flatMap((id) => roomMoves(harness, id))];
     },
-    async moveEffects(requestId: string) {
-      return harness.serverSql.sqlClient.query(
-        sql<{
-          count: number;
-        }>`SELECT COUNT(*) AS count FROM chess_multiplayer_commands WHERE request_id = ${requestId} AND deleted_at IS NULL`
+    moveEffects(move: { readonly gameId: string; readonly revision: number }) {
+      return roomMoves(harness, move.gameId).filter(
+        (applied) => applied.revision === move.revision + 1
       );
     },
     async replaceStoredCheckpoint(userId: string, value: unknown) {
@@ -227,7 +257,7 @@ function startBackendServer(
     hostname: '127.0.0.1',
     fetch: (request, listener) =>
       gateway.serve(request, (data) => listener.upgrade(request, { data })),
-    websocket: backendWebSocket(messaging, rooms),
+    websocket: backendWebSocket(messaging, rooms, gateway.acknowledgement),
   });
   cleanup.defer(() => {
     gateway.bridge?.dispose();
@@ -276,6 +306,7 @@ async function openRuntimeBackend(
   const gateway: Gateway = {
     serve: async () => new Response('The backend is starting', { status: 503 }),
     bridge: null,
+    acknowledgement: lostMoveAcknowledgement(),
   };
   const services = new AsyncDisposableStack();
   cleanup.defer(() => services.disposeAsync());
@@ -302,12 +333,11 @@ async function openRuntimeBackend(
   });
   await configureAdministration(repository, administration, desired, wall);
   const requests: RequestLog = [];
-  const acknowledgement = lostMoveAcknowledgement();
   gateway.serve = createRouter({
     wall,
     messaging,
     bridge: roomBridge,
-    forward: harnessForward(harness, requests, acknowledgement),
+    forward: harnessForward(harness, requests),
   });
   return {
     origin: server.url.origin,
@@ -317,7 +347,7 @@ async function openRuntimeBackend(
     repository,
     administration,
     requests,
-    acknowledgement,
+    acknowledgement: gateway.acknowledgement,
     ...backendQueries(harness),
     advanceServerTime(ms: number) {
       offset.ms += ms;

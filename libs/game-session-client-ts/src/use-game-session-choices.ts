@@ -63,13 +63,19 @@ function useConfiguring(latest: ChoiceOptions['latest']) {
 async function applySetup(
   game: GameSession,
   inputs: readonly GameSessionInput[],
-  send: Send,
-  configuring: ReturnType<typeof useConfiguring>
+  steps: {
+    readonly send: Send;
+    readonly configuring: ReturnType<typeof useConfiguring>;
+    readonly pause?: () => Promise<void>;
+  }
 ) {
+  let first = true;
   for (const input of inputs) {
-    const current = configuring(game.id);
+    if (!first) await steps.pause?.();
+    first = false;
+    const current = steps.configuring(game.id);
     if (!current) return;
-    await send(input, current);
+    await steps.send(input, current);
   }
 }
 
@@ -155,17 +161,21 @@ function useBotStart(
   afterNextPaint: RunAfterPaint
 ) {
   const { configuring, setUp } = useBotTable(options, create);
+  const pause = () => afterNextPaint(() => Promise.resolve());
   const run = async (
     level?: BotDifficulty,
     changes: readonly GameSessionInput[] = []
   ): Promise<void> => {
     const opened = await setUp();
-    if (opened && changes.length)
-      await applySetup(opened, changes, send, configuring);
+    if (opened && changes.length) {
+      await pause();
+      await applySetup(opened, changes, { send, configuring, pause });
+    }
     const game = configuring(opened?.id);
     if (!game) return;
     const inputs = botStartInputs(options, game, level);
-    await applySetup(game, inputs, send, configuring);
+    await pause();
+    await applySetup(game, inputs, { send, configuring, pause });
   };
   let left = false;
   onCleanup(() => {
@@ -258,7 +268,10 @@ async function applyFriendSettings(args: {
     ...args.changes,
   ];
   if (inputs.length > 0)
-    await applySetup(opened, inputs, args.send, args.configuring);
+    await applySetup(opened, inputs, {
+      send: args.send,
+      configuring: args.configuring,
+    });
   return withFriendClock(args.configuring(args.id), args.settings);
 }
 
@@ -328,7 +341,7 @@ function useOpenTable(
     const inputs: GameSessionInput[] = [];
     if (side !== null && !game.ready.includes(side)) inputs.push(readiness());
     inputs.push({ operation: 'start' });
-    await applySetup(game, inputs, sendFor, configuring);
+    await applySetup(game, inputs, { send: sendFor, configuring });
   };
   return {
     challenge,

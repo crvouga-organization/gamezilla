@@ -1,0 +1,411 @@
+import {
+  breakRule,
+  keptContracts,
+} from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type {
+  FaultSpec,
+  ScenarioTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/target';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
+import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import fc from 'fast-check';
+import {
+  announce,
+  comeAndGo,
+  intrude,
+  join,
+  leave,
+  stall,
+  startBroadcast,
+  tell,
+} from './broadcast-world';
+import { everybodyHears, judgeClaims } from './heard-messages';
+import type { BroadcastParts, BroadcastWorld } from './invited-people';
+import { PEOPLE, TOPICS } from './invited-people';
+import type { RequestTrouble } from './simulated-hub';
+
+const RECOVERY_MS = 150_000;
+const DELIVERY_MS = 2_000;
+const STALLS_MS = [200, 4_000, 40_000, 90_000];
+const MOST_RUNNING = 6;
+const AMOUNTS = ['none', 'one', 'two', 'all'];
+
+const person = fc.nat({ max: PEOPLE - 1 });
+const topic = fc.nat({ max: TOPICS.length - 1 });
+const inTopic = () => gen(fc.tuple(person, topic));
+const byPerson = () => gen(fc.tuple(person));
+
+const hasRoom = ({ tally }: BroadcastWorld): boolean =>
+  tally.running < MOST_RUNNING;
+
+const requestTrouble = (name: string, trouble: RequestTrouble) =>
+  defineAction({
+    name,
+    act: ({ hub }: BroadcastWorld) => hub.arm(trouble),
+  });
+
+const TALK = [
+  defineAction({
+    name: 'join',
+    enabled: ({ people }: BroadcastWorld) =>
+      people.some(({ visits }) => visits.size < TOPICS.length),
+    weight: 4,
+    sample: inTopic,
+    act: join,
+  }),
+  defineAction({
+    name: 'leave',
+    enabled: ({ people }: BroadcastWorld) =>
+      people.some(({ visits }) => visits.size > 0),
+    weight: 3,
+    sample: inTopic,
+    act: leave,
+  }),
+  defineAction({
+    name: 'comeAndGo',
+    weight: 3,
+    sample: inTopic,
+    act: comeAndGo,
+  }),
+  defineAction({
+    name: 'announce',
+    enabled: hasRoom,
+    weight: 7,
+    sample: () => gen(fc.tuple(topic)),
+    act: (world: BroadcastWorld, where: number) => announce(world, [where]),
+  }),
+  defineAction({
+    name: 'announceTogether',
+    enabled: hasRoom,
+    weight: 2,
+    sample: () =>
+      gen(fc.tuple(fc.array(topic, { minLength: 2, maxLength: 4 }))),
+    act: announce,
+  }),
+  defineAction({
+    name: 'tell',
+    enabled: hasRoom,
+    weight: 4,
+    sample: inTopic,
+    act: tell,
+  }),
+  defineAction({ name: 'intrude', sample: inTopic, act: intrude }),
+];
+
+const TROUBLE = [
+  defineAction({
+    name: 'connectionDies',
+    sample: byPerson,
+    act: ({ hub }: BroadcastWorld, at: number) => hub.cut(at),
+  }),
+  defineAction({
+    name: 'connectionStalls',
+    sample: () => gen(fc.tuple(person, fc.constantFrom(...STALLS_MS))),
+    act: stall,
+  }),
+  defineAction({
+    name: 'connectionGoesSilent',
+    sample: byPerson,
+    act: ({ hub }: BroadcastWorld, at: number) => hub.silence(at),
+  }),
+  defineAction({
+    name: 'hubSleeps',
+    act: ({ hub }: BroadcastWorld) => hub.sleep(),
+  }),
+  defineAction({
+    name: 'hubRestarts',
+    act: ({ hub }: BroadcastWorld) => hub.restart(),
+  }),
+  requestTrouble('requestIsLost', 'request-lost'),
+  requestTrouble('answerIsLost', 'answer-lost'),
+  defineAction({
+    name: 'ticketExpires',
+    sample: byPerson,
+    act: ({ people }: BroadcastWorld, at: number) => {
+      const holder = people[at];
+      if (holder !== undefined) holder.ticket.isValid = false;
+    },
+  }),
+  defineAction({
+    name: 'ticketIsNotSent',
+    sample: byPerson,
+    act: ({ people }: BroadcastWorld, at: number) => {
+      const holder = people[at];
+      if (holder !== undefined) holder.ticket.isReachable = false;
+    },
+  }),
+];
+
+const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  connectionDies: {
+    fault: 'disconnect',
+    boundary: 'WebSocket between browser and hub',
+    level: 'ordinary',
+    contract:
+      'A WebSocket can end at any moment. What was on its way is gone, and each side learns of it at its own time.',
+  },
+  connectionStalls: {
+    fault: 'latency',
+    boundary: 'WebSocket between browser and hub',
+    level: 'harsh',
+    contract:
+      'A connection can stop moving without anybody being told, for example when a phone changes networks. Later everything arrives in order.',
+  },
+  connectionGoesSilent: {
+    fault: 'partition',
+    boundary: 'WebSocket between browser and hub',
+    level: 'harsh',
+    contract:
+      'The path of a connection can disappear for good while both ends believe that it is open. Only a question without an answer shows it.',
+  },
+  hubSleeps: {
+    fault: 'memory-loss',
+    boundary: 'Durable Object of the hub',
+    level: 'ordinary',
+    contract:
+      'A Durable Object with hibernating sockets leaves memory between two events. The sockets and their attachments stay, and the constructor runs again.',
+  },
+  hubRestarts: {
+    fault: 'process-restart',
+    boundary: 'Durable Object of the hub',
+    level: 'harsh',
+    contract:
+      'A new version or a crash restarts a Durable Object and ends all of its WebSockets.',
+  },
+  requestIsLost: {
+    fault: 'failed-request',
+    boundary: 'server to hub, on the way there',
+    level: 'ordinary',
+    contract:
+      'A request to a Durable Object can fail before the object sees it.',
+  },
+  answerIsLost: {
+    fault: 'delayed-acknowledgement',
+    boundary: 'server to hub, on the way back',
+    level: 'harsh',
+    contract:
+      'A request to a Durable Object can fail after the object did the work.',
+  },
+  ticketExpires: {
+    fault: 'session-expiry',
+    boundary: 'ticket that opens the connection',
+    level: 'ordinary',
+    contract:
+      'A ticket is good for a short time. The server refuses an old one, and the client asks for a new one.',
+  },
+  ticketIsNotSent: {
+    fault: 'failed-request',
+    boundary: 'request for the ticket',
+    level: 'ordinary',
+    contract: 'An HTTP request can fail; the client only learns that it did.',
+  },
+};
+
+const HUB_TESTS = 'pkgs/pubsub-websocket-harness-ts/tests/hub.test.ts';
+const LIFECYCLE =
+  'pkgs/pubsub-websocket-harness-ts/tests/connection-lifecycle.test.ts';
+const CONTRACT_TESTS = 'pkgs/pubsub-contract-harness-ts/src/contract-core.ts';
+
+const BROADCAST_INVARIANTS = keptContracts(
+  {
+    domain: 'realtime',
+    findingsOf: ({ findings }: BroadcastWorld) => findings,
+    judge: judgeClaims,
+  },
+  [
+    {
+      rule: 'invited',
+      timing: 'step',
+      guarantee: 'safety',
+      id: 'broadcast.only-guests-hear-a-topic',
+      contract:
+        'Nobody hears a topic that the server did not grant to them, and nobody can speak in one.',
+      scope: 'every person and topic',
+      severity: 'critical',
+      evidence: 'the person and the topic',
+      basis: HUB_TESTS,
+      trust: 'proven',
+    },
+    {
+      rule: 'said',
+      timing: 'step',
+      guarantee: 'safety',
+      id: 'broadcast.a-message-is-heard-once-where-it-was-said',
+      contract:
+        'A person hears a message only in the topic it was sent to, at most once, and never after leaving that topic.',
+      scope: 'every message that was heard',
+      severity: 'high',
+      evidence: 'the person and the message',
+      basis: CONTRACT_TESTS,
+      trust: 'proven',
+    },
+    {
+      rule: 'order',
+      timing: 'step',
+      guarantee: 'safety',
+      id: 'broadcast.messages-keep-their-order',
+      contract:
+        'When one message was accepted before the next was sent, nobody hears them the other way round.',
+      scope: 'the messages of one topic that a person heard',
+      severity: 'high',
+      evidence: 'the two messages',
+      basis: 'pkgs/pubsub-websocket-server-ts/src/hub.ts',
+      trust: 'provisional',
+    },
+    {
+      rule: 'missed',
+      timing: 'step',
+      guarantee: 'safety',
+      id: 'broadcast.connected-means-nothing-is-missed',
+      contract:
+        'A client says connected only when the hub has accepted every subscription. While it says so and keeps its connection, it hears every message.',
+      scope: 'every message sent while a listener said it was connected',
+      severity: 'high',
+      evidence: 'the person and the message that never came',
+      basis: LIFECYCLE,
+      trust: 'proven',
+    },
+    {
+      rule: 'back',
+      timing: 'settled',
+      guarantee: 'recovery',
+      id: 'broadcast.everybody-comes-back',
+      contract:
+        'After the last fault every client connects again by itself and hears the next message in all of its topics.',
+      scope: 'every person',
+      severity: 'critical',
+      evidence: 'who is still away and what they missed',
+      basis: 'pkgs/pubsub-contract-harness-ts/src/contract-status.ts',
+      trust: 'proven',
+    },
+    {
+      rule: 'ended',
+      timing: 'settled',
+      guarantee: 'liveness',
+      id: 'broadcast.a-publish-always-ends',
+      contract:
+        'Every publish succeeds or fails; none waits for ever once the connections are back.',
+      scope: 'every publish',
+      severity: 'high',
+      evidence: 'the number of publishes without an end',
+      basis: CONTRACT_TESTS,
+      trust: 'proven',
+    },
+  ]
+);
+
+function observeBroadcast(world: BroadcastWorld): Observation {
+  const { people, tally, hub, claims } = world;
+  const [first, second, third] = people.map(
+    ({ pubsub, visits }) =>
+      `${pubsub.status()} in ${AMOUNTS[visits.size] ?? 'all'}`
+  );
+  return {
+    first,
+    second,
+    third,
+    latest: tally.latest,
+    running: tally.running,
+    ...hub.state(),
+    onTheirWay: claims.length,
+  };
+}
+
+async function settleBroadcast({
+  run,
+  surface,
+}: ScenarioProbe<BroadcastWorld>): Promise<void> {
+  const { hub, people, said, tally, findings } = surface;
+  hub.calm();
+  for (const { ticket } of people) ticket.isReachable = true;
+  await run.advanceTime(RECOVERY_MS);
+  judgeClaims(surface);
+  const since = said.length;
+  for (const [where] of TOPICS.entries()) announce(surface, [where]);
+  for (const { at } of people) tell(surface, at, 0);
+  await run.advanceTime(DELIVERY_MS);
+  judgeClaims(surface);
+  const problem = everybodyHears(surface, since);
+  if (problem !== null) breakRule(findings, 'back', problem);
+  if (tally.running > 0)
+    breakRule(findings, 'ended', `${String(tally.running)} have no end`);
+}
+
+const isIndex = (value: unknown, below: number): boolean =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) < below;
+
+function isBroadcastStep({ action, args }: ScenarioStep): boolean {
+  const [first, second] = args;
+  if (action === 'announce') return isIndex(first, TOPICS.length);
+  if (action === 'announceTogether')
+    return (
+      Array.isArray(first) &&
+      first.length > 1 &&
+      first.every((where) => isIndex(where, TOPICS.length))
+    );
+  if (action === 'connectionStalls')
+    return isIndex(first, PEOPLE) && isIndex(second, 100_000);
+  return (
+    (first === undefined || isIndex(first, PEOPLE)) &&
+    (second === undefined || isIndex(second, TOPICS.length))
+  );
+}
+
+export function broadcastTarget(
+  id: string,
+  parts: BroadcastParts
+): ScenarioTarget {
+  const system = defineSystem<BroadcastWorld>({
+    name: id,
+    runtimes: [
+      defineRuntime({
+        default: true,
+        name: 'virtual',
+        create: () => virtualTimeRuntime(),
+      }),
+    ],
+    create: (session) => startBroadcast(session, parts),
+    actions: [...TALK, ...TROUBLE],
+  });
+  return systemTarget<BroadcastWorld>({
+    id,
+    title: 'Broadcast: a hub, its publishers and three listeners',
+    domain: 'realtime',
+    sources: [
+      'pkgs/pubsub-root-shared-ts',
+      'pkgs/pubsub-websocket-shared-ts',
+      'pkgs/pubsub-websocket-server-ts',
+    ],
+    mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
+    simulation:
+      'The real client, hub and publisher over simulated WebSockets that keep their order. The Durable Object is a stand-in with attachments and sleep; the limit that the platform puts on the size of an attachment is not simulated.',
+    system,
+    accepts: isBroadcastStep,
+    overlapping: [
+      'join',
+      'leave',
+      'comeAndGo',
+      'announce',
+      'announceTogether',
+      'tell',
+      'connectionDies',
+      'hubSleeps',
+      'hubRestarts',
+    ],
+    faults: FAULTS,
+    invariants: BROADCAST_INVARIANTS,
+    observe: observeBroadcast,
+    settle: settleBroadcast,
+    elapse: { minMs: 100, maxMs: 40_000 },
+    maxSteps: 40,
+  });
+}
+
+export const BROADCAST_TARGET = broadcastTarget('infrastructure/broadcast', {});

@@ -89,6 +89,7 @@ const TABLE_NAMES = [
   'profile_privacy_settings',
   'puzzle_content_attempts',
   'puzzle_content_completions',
+  'puzzle_content_daily_results',
   'puzzle_content_documents',
   'puzzle_content_drafts',
   'puzzle_content_pack_items',
@@ -155,6 +156,7 @@ const QUERY_NAMES = [
   'puzzleContentPlatformPacks',
   'puzzleContentPositionsOwned',
   'puzzleContentPublished',
+  'puzzleDailyResultsOwned',
   'recommendedFriends',
   'recommendedSpaces',
   'reportQueue',
@@ -186,6 +188,7 @@ const MUTATION_NAMES = [
   'chooseMultiplayerSetup',
   'choosePuzzleContentDraft',
   'choosePuzzleContinuation',
+  'claimMultiplayerWin',
   'claimUsername',
   'closeEndedOpenSessions',
   'closeStoppedOpenSessions',
@@ -250,6 +253,7 @@ const MUTATION_NAMES = [
   'stopPuzzleImport',
   'stopSpace',
   'synchronizeLiveMatch',
+  'takeMultiplayerSeatBack',
   'toggleActivityReaction',
   'unblockUser',
   'updatePrivacySettings',
@@ -292,6 +296,14 @@ describe('shipped subs', () => {
     expect(routes.map((route) => route.path)).not.toContain('/puzzles');
     for (const route of admin)
       expect(route.component).toHaveProperty('preload');
+  });
+
+  test('every screen behind the tabs loads only when opened', () => {
+    const { routes } = composeSubClients(APP_SUB_CLIENTS);
+    const loadedAtStart = routes.filter(
+      (route) => route.tab !== true && !('preload' in route.component)
+    );
+    expect(loadedAtStart.map((route) => route.path)).toEqual([]);
   });
 
   test('the client list is flat, and search sits between notifications and billing', () => {

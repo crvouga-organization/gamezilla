@@ -32,7 +32,7 @@ function editionOf(
   kind: 'puzzle' | 'pack',
   shipped: Shipped
 ): { document: ContentDocument; revision: ContentRevision } {
-  const documentId = `${PREFIX}${gameId}:${shipped.id}`;
+  const documentId = bundledDocumentId(gameId, shipped.id);
   const revisionId = `${documentId}:${fingerprint(
     JSON.stringify([shipped, game.rulesVersion])
   )}`;
@@ -112,6 +112,18 @@ export function starterEditions(
   game: PuzzleContent
 ): PlatformEditions {
   return platformEditions(gameId, game, game.starterPacks ?? []);
+}
+
+export function bundledDocumentId(gameId: string, puzzleId: string): string {
+  return `${PREFIX}${gameId}:${puzzleId}`;
+}
+
+export function bundledPuzzleId(
+  gameId: string,
+  documentId: string
+): string | null {
+  const start = bundledDocumentId(gameId, '');
+  return documentId.startsWith(start) ? documentId.slice(start.length) : null;
 }
 
 export function isBundledContent(id: string): boolean {

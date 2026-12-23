@@ -1,0 +1,4 @@
+{
+  "summary": "Changes announced while the app was hidden were forgotten, so whoever came back kept seeing old data until the next change or refresh, sometimes for minutes.",
+  "regressionTest": "pkgs/sync-engine-client-ts/tests/return-to-hidden-app.test.ts"
+}

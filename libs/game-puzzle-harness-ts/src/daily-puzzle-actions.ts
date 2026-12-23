@@ -1,0 +1,151 @@
+import { SeedPlatformPacks } from '@libs/game-puzzle-server-ts/seed-platform-packs';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { createNoopLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
+import type { BundledPuzzlePack } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import {
+  changeAttemptFor,
+  restartAttemptFor,
+  startAttemptFor,
+} from './attempt-actions';
+import type { ContentHarness } from './content-system';
+import {
+  DAILY_GAMES,
+  type DailyGame,
+  dailyRevisionOn,
+  harnessDay,
+} from './daily-puzzle-day';
+import { EXAMPLE_DAILY_PUZZLES } from './example-app-rules';
+
+const FIRST_DAY = dailyDayOf(8);
+const NOON_MS = UTC_DAY_MS / 2;
+const MINUTE_MS = 60_000;
+
+const DAILY_PACK: BundledPuzzlePack = {
+  id: 'daily-examples',
+  title: 'Daily examples',
+  description: '',
+  puzzles: EXAMPLE_DAILY_PUZZLES.map((id) => ({
+    id,
+    title: `Day ${id}`,
+    description: '',
+    difficulty: 'Easy',
+    definition: 'target:2',
+    witness: ['step2'],
+  })),
+};
+
+function moveTo(s: ContentHarness, ms: number): void {
+  s.session.scheduler.clock.set(ms);
+}
+
+async function startDaily(
+  s: ContentHarness,
+  clientId: string,
+  day: number,
+  game?: DailyGame
+): Promise<void> {
+  const revision = await dailyRevisionOn(s, clientId, day, game);
+  await startAttemptFor(s, clientId, {
+    title: '',
+    revisionId: revision.id,
+  });
+}
+
+async function finishDaily(
+  s: ContentHarness,
+  clientId: string,
+  hint: boolean
+): Promise<void> {
+  await changeAttemptFor(s, clientId, {
+    kind: 'play',
+    action: 'step2',
+    ...(hint ? { hint: true } : {}),
+  });
+}
+
+type DailySolve = {
+  readonly daysAgo?: number;
+  readonly game?: DailyGame;
+  readonly hint?: boolean;
+};
+
+async function solveDailyFor(
+  s: ContentHarness,
+  clientId: string,
+  args: DailySolve = {}
+): Promise<void> {
+  await startDaily(s, clientId, harnessDay(s) - (args.daysAgo ?? 0), args.game);
+  await finishDaily(s, clientId, args.hint === true);
+}
+
+export const offerDailyPuzzles = defineAction({
+  name: 'offerDailyPuzzles',
+  act: async (s: ContentHarness) => {
+    moveTo(s, FIRST_DAY * UTC_DAY_MS + NOON_MS);
+    await new SeedPlatformPacks(s.server.db, {
+      clock: s.session.ports.clock,
+      logger: createNoopLogger(),
+      pubsub: null,
+    }).run(
+      DAILY_GAMES.map((gameId) => ({
+        gameId,
+        rulesVersion: s.content.rulesVersion,
+        packs: [DAILY_PACK],
+      }))
+    );
+    for (const id of s.clients.keys())
+      await s.node(id).restart({ preserveLocalDb: true });
+  },
+});
+
+export const nextUtcDay = defineAction({
+  name: 'nextUtcDay',
+  act: (s: ContentHarness, days: number) => {
+    moveTo(s, (harnessDay(s) + days) * UTC_DAY_MS + NOON_MS);
+  },
+});
+
+export const afterMidnight = defineAction({
+  name: 'afterMidnight',
+  act: (s: ContentHarness, minutes: number) => {
+    moveTo(s, (harnessDay(s) + 1) * UTC_DAY_MS + minutes * MINUTE_MS);
+  },
+});
+
+export const startDailyPuzzle = defineAction({
+  name: 'startDailyPuzzle',
+  act: (s: ContentHarness, clientId: string) =>
+    startDaily(s, clientId, harnessDay(s)),
+});
+
+export const finishDailyPuzzle = defineAction({
+  name: 'finishDailyPuzzle',
+  act: (s: ContentHarness, clientId: string) => finishDaily(s, clientId, false),
+});
+
+export const solveDailyPuzzle = defineAction({
+  name: 'solveDailyPuzzle',
+  act: solveDailyFor,
+});
+
+export const solveDailyPuzzleAgain = defineAction({
+  name: 'solveDailyPuzzleAgain',
+  act: async (s: ContentHarness, clientId: string) => {
+    await restartAttemptFor(s, clientId);
+    await finishDaily(s, clientId, false);
+  },
+});
+
+export const DAILY_PUZZLE_ACTIONS = [
+  offerDailyPuzzles,
+  nextUtcDay,
+  afterMidnight,
+  startDailyPuzzle,
+  finishDailyPuzzle,
+  solveDailyPuzzle,
+  solveDailyPuzzleAgain,
+] as const;

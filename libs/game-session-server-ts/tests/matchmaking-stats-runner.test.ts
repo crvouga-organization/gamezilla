@@ -155,6 +155,10 @@ test('matchmakingStats aggregates online players, queue depth, active games, and
       searchingInGame: 2,
       activeGames: 2,
       typicalWaitSeconds: 20,
+      searchingAt: [
+        { timeControl: '3+2', searching: 1 },
+        { timeControl: '5+0', searching: 1 },
+      ],
     });
 
     const gameARapid = await runner.run(ctx, {
@@ -166,6 +170,10 @@ test('matchmakingStats aggregates online players, queue depth, active games, and
       searchingInGame: 2,
       activeGames: 2,
       typicalWaitSeconds: 15,
+      searchingAt: [
+        { timeControl: '3+2', searching: 1 },
+        { timeControl: '5+0', searching: 1 },
+      ],
     });
 
     const gameB = await runner.run(ctx, {
@@ -177,6 +185,7 @@ test('matchmakingStats aggregates online players, queue depth, active games, and
       searchingInGame: 1,
       activeGames: 1,
       typicalWaitSeconds: 12,
+      searchingAt: [{ timeControl: 'game-b/match', searching: 1 }],
     });
   } finally {
     await db.disconnect();
@@ -195,6 +204,7 @@ test('matchmakingStats returns null typicalWaitSeconds when no recent matches ex
       searchingInGame: 0,
       activeGames: 0,
       typicalWaitSeconds: null,
+      searchingAt: [],
     });
   } finally {
     await db.disconnect();
@@ -239,6 +249,7 @@ test('matchmakingStats resolves games by FEN fallback and ignores unknown contro
       searchingInGame: 0,
       activeGames: 1,
       typicalWaitSeconds: 10,
+      searchingAt: [],
     });
   } finally {
     await db.disconnect();

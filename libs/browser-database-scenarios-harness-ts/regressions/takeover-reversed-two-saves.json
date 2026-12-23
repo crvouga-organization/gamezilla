@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "takeover-reversed-two-saves",
+  "summary": "A page that became the owner ran its next save before the one it had already sent.",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bb9a6b0bde9da9e8",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [33]
+        },
+        {
+          "action": "killTab",
+          "args": [0, 1]
+        },
+        {
+          "action": "save",
+          "args": [1, 1]
+        },
+        {
+          "action": "save",
+          "args": [1, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

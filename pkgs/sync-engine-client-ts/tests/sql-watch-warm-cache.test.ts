@@ -66,3 +66,75 @@ describe('createSqlWatchRegistry warm snapshot cache', () => {
     stopFourth();
   });
 });
+
+test('a watch that closes while it reads a change again is not reopened with the rows from before', async () => {
+  const { timers } = createHarnessClock();
+  const bus = createTableChangeBus();
+  const held = Promise.withResolvers<void>();
+  const answers = [
+    async () => [{ id: 'old' }],
+    async () => {
+      await held.promise;
+      return [{ id: 'new' }];
+    },
+  ];
+  const db = fakeSqlClient({
+    query: () => (answers.shift() ?? (async () => [{ id: 'new' }]))(),
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  });
+  const registry = createSqlWatchRegistry({
+    db,
+    bus,
+    timers,
+    scheduleNotify: undefined,
+  });
+  const query = sql<{ id: string }>`SELECT id FROM profiles`;
+
+  const first = registry.watch(query);
+  const stopFirst = first.subscribe(() => undefined);
+  await flushMicrotasks();
+  expect(first.getSnapshot()).toEqual([{ id: 'old' }]);
+  bus.emit(['profiles']);
+  stopFirst();
+  held.resolve();
+  await flushMicrotasks();
+
+  const second = registry.watch(query);
+  const stopSecond = second.subscribe(() => undefined);
+  expect(second.getHydrated()).toBe(false);
+  await flushMicrotasks();
+  expect(second.getSnapshot()).toEqual([{ id: 'new' }]);
+  stopSecond();
+});
+
+test('a watch that closes while it waits to repeat a failed read is not reopened with the rows from before', async () => {
+  const { timers } = createHarnessClock();
+  const bus = createTableChangeBus();
+  const answers = [
+    async () => [{ id: 'old' }],
+    () => Promise.reject(new Error('SQLite page released')),
+  ];
+  const db = fakeSqlClient({
+    query: () => (answers.shift() ?? (async () => [{ id: 'new' }]))(),
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  });
+  const registry = createSqlWatchRegistry({
+    db,
+    bus,
+    timers,
+    scheduleNotify: undefined,
+  });
+  const query = sql<{ id: string }>`SELECT id FROM profiles`;
+
+  const stopFirst = registry.watch(query).subscribe(() => undefined);
+  await flushMicrotasks();
+  bus.emit(['profiles']);
+  await flushMicrotasks();
+  stopFirst();
+
+  const second = registry.watch(query);
+  const stopSecond = second.subscribe(() => undefined);
+  await flushMicrotasks();
+  expect(second.getSnapshot()).toEqual([{ id: 'new' }]);
+  stopSecond();
+});

@@ -16,6 +16,7 @@ const notifySynchronously: ScheduleNotify = (notify) => notify();
 export type SqlWatchHandle<T extends Record<string, unknown>> = {
   readonly getSnapshot: () => readonly T[];
   readonly getHydrated: () => boolean;
+  readonly isCurrent: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
   readonly close: () => void;
 };
@@ -216,6 +217,11 @@ export function createSqlWatch<T extends Record<string, unknown>>(
   return {
     getSnapshot: () => watch.snapshot,
     getHydrated: () => watch.hydrated,
+    isCurrent: () =>
+      watch.hydrated &&
+      !watch.reading &&
+      !watch.pending &&
+      watch.retryTimer === null,
     subscribe: (listener) => {
       watch.listeners.add(listener);
       return () => watch.listeners.delete(listener);

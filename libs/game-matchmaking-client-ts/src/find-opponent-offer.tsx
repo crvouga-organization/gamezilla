@@ -8,7 +8,7 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { useMultiplayerScopeQueries } from './use-multiplayer-data';
-import { useUnfinishedGame } from './use-unfinished-game';
+import { holdsBack, useUnfinishedGame } from './use-unfinished-game';
 
 const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
 
@@ -32,7 +32,7 @@ export function FindOpponentOffer(props: {
   const scope = useMultiplayerScopeQueries(myId, spaceId);
   const searching = () => scope.searches.rows()[0]?.standing === 'waiting';
   const offer = (): string => {
-    if (game() !== null) return 'return';
+    if (holdsBack(game())) return 'return';
     return seeks() ? 'seek' : 'watch';
   };
   return (
@@ -49,7 +49,7 @@ export function FindOpponentOffer(props: {
           <Match when={game()?.kind === 'custom'}>
             <Trans>Finish your game first</Trans>
           </Match>
-          <Match when={game()?.kind === 'matched'}>
+          <Match when={game()?.kind === 'matched' && holdsBack(game())}>
             <Trans>Finish your matched game first</Trans>
           </Match>
           <Match when={searching()}>

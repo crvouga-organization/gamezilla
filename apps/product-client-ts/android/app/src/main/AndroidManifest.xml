@@ -34,6 +34,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${webHost}" android:path="/sso-callback" />
                 <data android:pathPrefix="/chess/puzzle/" />
+                <data android:pathPrefix="/daily/" />
                 <data android:pathPrefix="/profile/user/" />
             </intent-filter>
         </activity>

@@ -14,6 +14,7 @@ type SaveAttemptPositionArgs = {
   readonly onConflict: 'keep' | 'refuse';
   readonly existingPosition?: AttemptPosition | null;
   readonly activityOrder?: number;
+  readonly activeMs?: number | null;
   readonly afterWrite?: () => Promise<void>;
 };
 
@@ -70,9 +71,11 @@ function buildPositionWrites(
       `)
     );
   }
+  const activeMsSql =
+    args.activeMs === undefined ? sql`active_ms` : sql`${args.activeMs}`;
   const updateAttempt = ctx.tx.run(sql`
     UPDATE puzzle_content_attempts SET current_position_id = ${args.positionId},
-      activity_order = ${activityOrderSql}
+      activity_order = ${activityOrderSql}, active_ms = ${activeMsSql}
     WHERE id = ${args.attempt.id} AND current_position_id = ${args.parentId} AND deleted_at IS NULL
   `);
   writes.push(updateAttempt);

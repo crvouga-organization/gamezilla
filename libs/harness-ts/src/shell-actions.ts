@@ -3,6 +3,7 @@ import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { actorUi, scenarioAction } from './actor-ui';
 import {
   expectShellShown,
+  leaveStoppedSpace,
   minimizeSpace,
   openGlobalMenu,
   pressBackOnce,
@@ -55,11 +56,10 @@ export const backToTabs = scenarioAction({
       if (await ui.get(Handles.tabProfile).isVisible()) break;
       if (await spaceBarShown(ui)) {
         await minimizeSpace(ui);
-      } else if (await ui.get(Handles.spaceStoppedBack).isVisible()) {
-        await ui.get(Handles.spaceStoppedBack).tap({ timeoutMs: WAIT_MS });
-      } else if (await ui.get(Handles.navBack).isVisible()) {
+      } else if (!(await leaveStoppedSpace(ui, WAIT_MS))) {
+        if (!(await ui.get(Handles.navBack).isVisible())) break;
         await pressBackOnce(ui, WAIT_MS);
-      } else break;
+      }
       await s.session.waitForIdle();
     }
     await ui.get(Handles.tabProfile).expect.visible({ timeoutMs: WAIT_MS });

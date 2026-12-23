@@ -1,0 +1,91 @@
+import { expect, test } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
+import { admittedEnv, needsAdmission } from './local-verify-command';
+import { openLocalVerifyLease } from './local-verify-lease';
+import { localVerifyLeasePath } from './local-verify-path';
+
+test('CI and nested jobs keep their admission, dead owners do not', () => {
+  expect(needsAdmission({})).toBe(true);
+  expect(needsAdmission({ CI: 'true' })).toBe(false);
+  expect(needsAdmission({ GITHUB_ACTIONS: 'true' })).toBe(false);
+  expect(needsAdmission(admittedEnv({}))).toBe(false);
+  expect(needsAdmission({ TURBO_LOCAL_VERIFY_PID: '2147483647' })).toBe(true);
+  expect(admittedEnv({})).toMatchObject({
+    GOMAXPROCS: '1',
+    RAYON_NUM_THREADS: '1',
+    VERIFY_LINT_THREADS: '1',
+  });
+  expect(admittedEnv({ GOMAXPROCS: '2' })['GOMAXPROCS']).toBe('2');
+});
+
+const root = join(import.meta.dirname, '../../..');
+
+function localEnv(home: string) {
+  return {
+    ...process.env,
+    HOME: home,
+    CI: 'false',
+    GITHUB_ACTIONS: 'false',
+    TURBO_LOCAL_VERIFY_PID: undefined,
+  };
+}
+
+test('nested commands share the outer slot and preserve the child verdict', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'nested-lease-'));
+  const gate = join(import.meta.dirname, 'local-verify-command.ts');
+  const command = [process.execPath, gate];
+  try {
+    const child = Bun.spawn(
+      [...command, ...command, process.execPath, '-e', 'process.exit(17)'],
+      { env: localEnv(home), stderr: 'pipe' }
+    );
+    expect(await child.exited).toBe(17);
+    expect(await new Response(child.stderr).text()).toBe('');
+    const next = openLocalVerifyLease(localVerifyLeasePath(home));
+    try {
+      expect(next.tryAcquire()).toBe(true);
+    } finally {
+      next.close();
+    }
+  } finally {
+    removeTree(home, { whenLocked: 'leave' });
+  }
+});
+
+test.each(['tsc', 'biome'])(
+  'direct %s waits for the same lease, then propagates failure',
+  async (tool) => {
+    const args = tool === 'biome' ? ['check'] : [];
+    args.push('--invalid-verification-flag');
+    const home = mkdtempSync(join(tmpdir(), 'command-lease-'));
+    const lease = openLocalVerifyLease(localVerifyLeasePath(home));
+    try {
+      expect(lease.tryAcquire()).toBe(true);
+      const child = Bun.spawn(
+        [join(root, 'node_modules/.bin', tool), ...args],
+        {
+          cwd: root,
+          env: localEnv(home),
+          stderr: 'pipe',
+          stdout: 'ignore',
+        }
+      );
+      try {
+        const line = await child.stderr.getReader().read();
+        expect(new TextDecoder().decode(line.value)).toContain(
+          'Queued behind another local verification'
+        );
+        expect(child.exitCode).toBeNull();
+      } finally {
+        lease.close();
+      }
+      expect(await child.exited).toBe(1);
+    } finally {
+      lease.close();
+      removeTree(home, { whenLocked: 'leave' });
+    }
+  }
+);

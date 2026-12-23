@@ -45,7 +45,7 @@ const GAME_ID = 'live-game';
 
 type Live = Partial<MatchRoomGame> & {
   readonly moves: number;
-  readonly answers?: 'nothing' | 'no resignation';
+  readonly answers?: 'nothing' | 'only a refusal';
 };
 
 function refusal(code: string, reason: string) {
@@ -64,7 +64,7 @@ function matchRoom(started: MatchRoomGame, answers: Live['answers']) {
       if (answers === 'nothing') throw new Error('the room is out of reach');
       if (!DecideMultiplayerGame.is(message))
         return { ok: true, state: state() };
-      if (answers === 'no resignation' && message.payload.kind === 'resign')
+      if (answers === 'only a refusal')
         return refusal('GAME_BUSY', 'try again');
       try {
         const live = multiplayerGameFromRoom(game);
@@ -85,7 +85,7 @@ function matchRoom(started: MatchRoomGame, answers: Live['answers']) {
     setAvailability: async () => undefined,
     eraseIdentity: async () => undefined,
   };
-  return { rooms, outcome: () => game.outcome };
+  return { rooms, ended: () => [game.outcome, game.reason] };
 }
 
 async function deleteAccountDuring({ moves, answers, ...live }: Live) {
@@ -140,7 +140,7 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
         Pick<MultiplayerGame, 'outcome' | 'reason' | 'revision'>
       >`SELECT outcome, reason, revision FROM chess_multiplayer_games WHERE id = ${GAME_ID}`
     );
-    return { saved: present(rows[0], 'saved game'), room: room.outcome() };
+    return { saved: present(rows[0], 'saved game'), room: room.ended() };
   } finally {
     await db.disconnect();
   }
@@ -150,14 +150,15 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
 test('deleting an account gives the opponent the win in a live game further on than its saved copy', async () => {
   expect(await deleteAccountDuring({ moves: 5 })).toEqual({
     saved: { outcome: 'black', reason: 'account deletion', revision: 5 },
-    room: 'black',
+    room: ['black', 'account deletion'],
   });
 });
 
+// regression: account-deletion-shown-as-resignation
 test('deleting an account before both people moved ends the live game without a winner', async () => {
   const ended = await deleteAccountDuring({ moves: 1 });
   expect(ended.saved.outcome).toBe('aborted');
-  expect(ended.room).toBe('aborted');
+  expect(ended.room).toEqual(['aborted', 'account deletion']);
 });
 
 test('a live game that is already decided keeps its result when an account goes', async () => {
@@ -181,10 +182,10 @@ test('leaving a live game of four ends it for everyone without a winner', async 
     blue_id: 'dave',
   });
   expect(ended.saved.outcome).toBe('draw');
-  expect(ended.room).toBe('draw');
+  expect(ended.room).toEqual(['draw', 'participant withdrew']);
 });
 
-test.each(['nothing', 'no resignation'] as const)(
+test.each(['nothing', 'only a refusal'] as const)(
   'an account goes and its saved game ends although the room answers %s',
   async (answers) => {
     const ended = await deleteAccountDuring({ moves: 5, answers });

@@ -1,7 +1,7 @@
 import { isStorageFullError } from '@pkgs/sync-engine-shared-ts/storage-full-error';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type { SyncHarnessBase } from './harness-types';
-import { peerClientIdsSharingRawDb } from './lifecycle';
+import { otherTabsSignedIn } from './lifecycle';
 import type { SyncHarness } from './scenario-system';
 
 export function oweRestart(
@@ -20,7 +20,7 @@ export function forgetOwedRestart(s: SyncHarness, clientId: string): void {
 
 export function oweRevokedRestart(s: SyncHarness, clientId: string): void {
   oweRestart(s, clientId, { fresh: true });
-  for (const peerId of peerClientIdsSharingRawDb(s.clients, clientId)) {
+  for (const peerId of otherTabsSignedIn(s.clients, clientId)) {
     oweRestart(s, peerId, { fresh: true });
   }
 }

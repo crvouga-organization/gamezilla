@@ -4,6 +4,7 @@ import { accountIdOf } from '@libs/harness-ts/identity';
 import {
   nodeAttribute,
   nodeText,
+  shownText,
   visible,
 } from '@libs/harness-ts/observations';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
@@ -61,6 +62,34 @@ export async function freeTrialOffered(
   const label = await nodeText(s, actorId, [Handles.billingSubscribe]);
   const days = /(\d+)-day free trial/.exec(label ?? '')?.[1];
   return days === undefined ? null : Number(days);
+}
+
+export async function freeTrialPromised(
+  s: ProductHarness,
+  actorId: string
+): Promise<boolean | null> {
+  const plans = await shownText(s, actorId, [Handles.billingScreen]);
+  return plans === null ? null : /free trial/i.test(plans);
+}
+
+type SubscribePrice = {
+  readonly amount: string;
+  readonly per: PlanShown['per'];
+  readonly from: 'first day' | 'end of the free trial';
+};
+
+export async function subscribePriceShown(
+  s: ProductHarness,
+  actorId: string
+): Promise<SubscribePrice | null> {
+  const terms = await shownText(s, actorId, [Handles.billingSubscribeTerms]);
+  const match = /^(Then )?(\S+) (per (?:month|year))\./.exec(terms ?? '');
+  if (match === null) return null;
+  return {
+    amount: match[2] ?? '',
+    per: perOf(match[3] ?? null),
+    from: match[1] === undefined ? 'first day' : 'end of the free trial',
+  };
 }
 
 function dayOf(ms: number): string {

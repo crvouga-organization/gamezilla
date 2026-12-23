@@ -8,6 +8,7 @@
         "$TURBO_ROOT$/specs/journeys.yaml",
         "$TURBO_ROOT$/specs/product.machine.json",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
         "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/required-checks/*.json",
@@ -47,6 +48,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
         "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/required-checks/*.json",
@@ -58,6 +60,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
         "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/repository/required-checks/*.json"

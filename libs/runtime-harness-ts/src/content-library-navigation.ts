@@ -33,14 +33,23 @@ export async function openContentLibrary(
     description: `${gameId} menu or its choices after space navigation`,
     visibleOr: [...GAME_OPEN, WAITING_FOR_HOST],
   });
+  const attemptWithoutProgress =
+    (await ui.get('content-attempt').isVisible()) &&
+    !(await ui.get('content-open-progress').isVisible()) &&
+    !(await ui.get('content-attempt-progress').isVisible());
   const wasFollowing =
     (await ui.get(WAITING_FOR_HOST).isVisible()) ||
-    (await ui.get(WATCHING_ATTEMPT).isVisible());
+    (await ui.get(WATCHING_ATTEMPT).isVisible()) ||
+    attemptWithoutProgress;
   if (wasFollowing && !(await ui.get(TAKE_CONTROL).isVisible())) {
     await ui.get(TAKE_CONTROL).wait('visible', {
       timeoutMs: JOURNEY_WAIT_MS,
       description: 'space control takeover on following device',
-      visibleOr: [Handles.gameMenu(gameId), 'content-open-progress'],
+      visibleOr: [
+        Handles.gameMenu(gameId),
+        'content-open-progress',
+        'content-attempt-progress',
+      ],
     });
   }
   await takeSpaceControlIfNeeded(ui);

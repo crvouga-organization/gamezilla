@@ -1,5 +1,4 @@
 import { FindOpponentOffer } from '@libs/game-matchmaking-client-ts/find-opponent-offer';
-import MultiplayerScreen from '@libs/game-matchmaking-client-ts/multiplayer-screen';
 import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places';
 import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
 import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
@@ -16,7 +15,7 @@ import type { JSX } from '@solidjs/web';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreen } from './game-history-home-screen';
-import { SHARED_GAME_SCREEN } from './shared-game-screens';
+import { MultiplayerScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
 
 const ContentExperience = deferredComponent(
   () => import('@libs/game-puzzle-client-ts/content-experience'),
@@ -360,7 +359,7 @@ function matchmakingChoice(offers: Offers): GameChoiceItem[] {
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
-      title: () => <Trans>Find rated match</Trans>,
+      title: () => <Trans>Find a match</Trans>,
       status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
     },
   ];

@@ -35,6 +35,7 @@ export function MatchmakingPrivateSetupView(
       stage={props.stage}
       clock={props.clock}
       target={props.target}
+      stakes={props.stakes}
       title={props.title}
     >
       <PlaySession

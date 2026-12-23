@@ -323,6 +323,11 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'defaults',
     'Distinct guest names and loaded avatars on separate devices.'
   ),
+  'puzzles/daily-puzzle': point(
+    'daily-puzzle',
+    'play',
+    'Today’s puzzle opens from the list of daily puzzles. The result, days in a row and practice after midnight belong to the specification run.'
+  ),
   'puzzles/edit-draft-history': point(
     'draft-history',
     'copies',

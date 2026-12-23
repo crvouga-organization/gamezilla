@@ -27,18 +27,20 @@ const gameBoard = 'multiplayer-game';
 async function opponents(
   d: Director,
   clock = '5+0',
-  prepare?: typeof accounts
+  prepare?: typeof accounts,
+  stakes?: 'rated'
 ) {
   await hosting(d, d.all, prepare);
-  await queue(d, d.all, clock);
+  await queue(d, d.all, clock, stakes);
   return formMatch(d, 'B');
 }
 export async function opening(
   d: Director,
   clock?: string,
-  prepare?: typeof accounts
+  prepare?: typeof accounts,
+  stakes?: 'rated'
 ) {
-  const { white, black } = await opponents(d, clock, prepare);
+  const { white, black } = await opponents(d, clock, prepare, stakes);
   await d.step(
     ['opening', 'Opening', white.id + black.id],
     'Play e4 and e5',
@@ -54,7 +56,7 @@ export async function opening(
   );
   return { white, black };
 }
-async function command(p: Player, id: string) {
+export async function command(p: Player, id: string) {
   if (!(await p.loc(id).isVisible())) await p.hit('multiplayer-open-commands');
   await p.hit(id);
 }

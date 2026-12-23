@@ -50,6 +50,7 @@ import {
 } from './puzzle-packs-home-screen-view';
 import { useContentCreate } from './use-content-create';
 import { useContentPlay } from './use-content-play';
+import { useLibraryDaily } from './use-library-daily';
 
 function previewOf(
   content: ContentLibrary,
@@ -316,7 +317,11 @@ export function ContentLibraryScreen(
   const model = useLibraryHome(props);
   return (
     <LibraryPlayerProvider
-      value={{ ...model.player, packIndex: model.lists.packIndex }}
+      value={{
+        ...model.player,
+        packIndex: model.lists.packIndex,
+        daily: model.daily,
+      }}
     >
       <PuzzlePacksHomeScreenView
         gameId={model.game.id}
@@ -398,6 +403,7 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     nav,
     data,
     personalDenial,
+    daily: useLibraryDaily(),
     bookmarks: useAttemptBookmarks(),
     createDenial,
     creation,

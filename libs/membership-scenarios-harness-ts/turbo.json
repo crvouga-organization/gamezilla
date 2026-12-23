@@ -1,0 +1,26 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/app-config-shared-ts#src",
+        "@libs/auth-shared-ts#src",
+        "@libs/billing-server-ts#src",
+        "@libs/billing-shared-ts#src",
+        "@libs/harness-ts#src",
+        "@libs/permissions-shared-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/db-schema-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/logger-shared-ts#src",
+        "@pkgs/outbox-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sql-root-shared-ts#src",
+        "@pkgs/sync-engine-harness-ts#src",
+        "@pkgs/sync-engine-server-ts#src"
+      ]
+    }
+  }
+}

@@ -155,12 +155,14 @@ describe('room gateway: the decisions forwarded to the space', () => {
       'spaces:participate,spaces:select-game'
     );
     expect(request.headers.get(ROOM_ACTOR_ID_HEADER)).toBe(INSTALL_ID);
+    const askedBeforeAndAfterConnecting = [
+      TOPIC,
+      { memberId: INSTALL_ID, deviceId: INSTALL_ID, accountId: null },
+      START_MS,
+    ];
     expect(seen.map((ctx) => [ctx.topic, ctx.actor, ctx.nowMs])).toEqual([
-      [
-        TOPIC,
-        { memberId: INSTALL_ID, deviceId: INSTALL_ID, accountId: null },
-        START_MS,
-      ],
+      askedBeforeAndAfterConnecting,
+      askedBeforeAndAfterConnecting,
     ]);
   });
 

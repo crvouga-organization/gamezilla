@@ -40,7 +40,11 @@ import {
 } from './parse-batch-body';
 import { prepareMutationPush } from './prepare-mutation-push';
 import { processMutationsBatch } from './process-mutations-batch';
-import type { MutationRow } from './replay-mutation';
+import {
+  type MutationRow,
+  type PreparedMutationInput,
+  preparseMutationInput,
+} from './replay-mutation';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
 import { retryMutationTransaction } from './retry-mutation-transaction';
@@ -64,9 +68,10 @@ async function prepareMutationNotifyIn(args: {
   readonly auth: SyncAppAuth | Promise<SyncAppAuth>;
   readonly authHint: SyncAppAuth | undefined;
   readonly mutationRows: readonly MutationRow[];
+  readonly preparsedInputs: ReadonlyMap<MutationRow, PreparedMutationInput>;
   readonly tx: SqlClient;
 }) {
-  const { deps, auth, authHint, mutationRows, tx } = args;
+  const { deps, auth, authHint, mutationRows, preparsedInputs, tx } = args;
   openSaveWave(tx, {
     topicMap: deps.topicMap,
     now: deps.now,
@@ -79,6 +84,7 @@ async function prepareMutationNotifyIn(args: {
       auth,
       ...(authHint === undefined ? {} : { authHint }),
       mutations: mutationRows,
+      preparsedInputs,
       now: deps.now,
       createId: deps.createId,
       ...(deps.authorize !== undefined ? { authorize: deps.authorize } : {}),
@@ -205,6 +211,7 @@ function unreplayedBatch(): MutationNotification {
       applied: [],
       ackSeq: 0,
       accepted: 0,
+      repeated: false,
     },
     push: undefined,
   };
@@ -218,6 +225,15 @@ async function replayMutationsOnce(input: {
   readonly rememberAuth: (auth: SyncAppAuth) => void;
 }): Promise<MutationNotification> {
   const { c, deps, db, parsed, rememberAuth } = input;
+  const preparsedEntries = await Promise.all(
+    parsed.mutations.map(
+      async (row) =>
+        [row, await preparseMutationInput(deps.mutations, row)] as const
+    )
+  );
+  const preparsedInputs = new Map<MutationRow, PreparedMutationInput>(
+    preparsedEntries
+  );
   let attempt = 0;
   return retryMutationTransaction(db, async (tx) => {
     attempt += 1;
@@ -241,6 +257,7 @@ async function replayMutationsOnce(input: {
       auth: authP,
       authHint,
       mutationRows: parsed.mutations,
+      preparsedInputs,
       tx: batched,
     });
     rememberAuth(await authP);
@@ -299,6 +316,7 @@ function acceptedMutationResponse(
       ...(push === undefined
         ? {}
         : { topicPushSeqs: Object.fromEntries(push.pushSeqs) }),
+      ...(result.repeated ? { repeated: true } : {}),
       protocol: SYNC_PROTOCOL_VERSION,
     },
     200

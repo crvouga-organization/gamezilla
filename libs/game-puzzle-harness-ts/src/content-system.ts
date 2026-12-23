@@ -31,6 +31,7 @@ import { countingContentClient } from './content-example-client';
 import { contentActorId } from './content-identity';
 import { PUBLICATION_ACTIONS } from './content-publication-actions';
 import { createContentThroughScreen } from './content-screen-actions';
+import { DAILY_PUZZLE_ACTIONS } from './daily-puzzle-actions';
 import { DRAFT_CHOICE_ACTIONS } from './draft-choice-actions';
 import { DRAFT_HISTORY_ACTIONS } from './draft-history-actions';
 import { EDITION_RULES_ACTIONS } from './edition-rules-actions';
@@ -157,6 +158,7 @@ export const contentSystem = defineSystem<
     ...BUILDER_ACTIONS,
     ...EDITION_RULES_ACTIONS,
     ...EDITION_RULES_LIFECYCLE_ACTIONS,
+    ...DAILY_PUZZLE_ACTIONS,
   ],
   runtimes: [
     defineRuntime({

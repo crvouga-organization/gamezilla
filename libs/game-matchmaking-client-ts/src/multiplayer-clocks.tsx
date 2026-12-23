@@ -3,17 +3,26 @@ import type {
   MultiplayerSide,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
+  matchTurnLimit,
+  standInSides,
+  turnDueMs,
+} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
   clockLeftMs,
   clockLowOnTime,
   clockRunning,
   sideToMove,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { multiplayerOwner } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { isDailyTimeControl } from '@libs/game-matchmaking-shared-ts/time-control';
 import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import { t } from '@lingui/core/macro';
 import { TimeLeft } from '@pkgs/game-ui-client-ts/participants';
+import { useTurnGames } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { useGameSideLabel } from '@pkgs/turn-game-client-ts/use-game-side-label';
+import type { MatchTurnLimit } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import {
   clockLabel,
   dailyClockParts,
@@ -22,6 +31,7 @@ import {
   liveClockStepMs,
 } from './multiplayer-format';
 import { daysText, hoursText, minutesText } from './multiplayer-time-left';
+import { TURN_LOW_MS, turnLeftMs } from './turn-time-left';
 import { useOfflineSince } from './use-offline-since';
 
 function dailyClockLabel(ms: number): string {
@@ -43,13 +53,80 @@ function dailyClockSpoken(ms: number): string {
     : `${daysText(parts.days)} ${hoursText(parts.hours)}`;
 }
 
-/** One side's multiplayer clock, shown to both people and to watchers. */
-export function MultiplayerClock(props: {
+type SeatClockProps = {
   readonly game: MultiplayerGame;
   readonly side: MultiplayerSide;
   /** No connection: the clock reads quiet, never the running highlight. */
   readonly disconnected?: boolean | undefined;
-}): JSX.Element {
+};
+
+function TurnClock(
+  props: SeatClockProps & { readonly limit: MatchTurnLimit }
+): JSX.Element {
+  const gameSideLabel = useGameSideLabel();
+  const offlineSince = useOfflineSince();
+  const deciding = () =>
+    turnDueMs(props.game) !== null &&
+    multiplayerOwner(props.game, props.side) === props.game.turn &&
+    !standInSides(props.game).includes(props.side);
+  const left = createServerTimedValue(
+    (now) =>
+      turnLeftMs(props.game, props.side, {
+        limit: props.limit,
+        nowMs: offlineSince() ?? now,
+      }),
+    (ms, now) =>
+      offlineSince() !== null || !deciding() || ms <= 0
+        ? null
+        : now + liveClockStepMs(ms)
+  );
+  return (
+    <TimeLeft
+      scope="match"
+      side={props.side}
+      running={
+        props.disconnected !== true && offlineSince() === null && deciding()
+      }
+      name={gameSideLabel(props.game.fen, props.side)}
+      low={deciding() && left() <= TURN_LOW_MS}
+      remaining={liveClockLabel(left())}
+      duration={clockLabel(left())}
+    />
+  );
+}
+
+/** The seat's time: its turn's, its game clock's, or none at all. */
+export function SeatClock(props: SeatClockProps): JSX.Element {
+  const rules = useTurnGames();
+  const timed = () =>
+    props.game.white_ms !== null && props.game.black_ms !== null;
+  return (
+    <Show
+      when={matchTurnLimit(props.game, rules)}
+      fallback={
+        <Show when={timed()}>
+          <MultiplayerClock
+            game={props.game}
+            side={props.side}
+            disconnected={props.disconnected}
+          />
+        </Show>
+      }
+    >
+      {(limit) => (
+        <TurnClock
+          game={props.game}
+          side={props.side}
+          disconnected={props.disconnected}
+          limit={limit()}
+        />
+      )}
+    </Show>
+  );
+}
+
+/** One side's multiplayer clock, shown to both people and to watchers. */
+export function MultiplayerClock(props: SeatClockProps): JSX.Element {
   const gameSideLabel = useGameSideLabel();
   const offlineSince = useOfflineSince();
   const daily = () => isDailyTimeControl(props.game.time_control);

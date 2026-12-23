@@ -1,37 +1,16 @@
 import { changeAvailability } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
 import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { runSqlChunks } from '@pkgs/sql-root-shared-ts/sql-batches';
-import {
-  type MutationCtx,
-  MutationError,
-} from '@pkgs/sync-engine-shared-ts/mutations-types';
+import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { withdrawFromGame } from './game-decisions';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import { bothHaveMoved, endMultiplayerGame } from './game-state';
 import { tryRunLiveMatchCommand } from './live-match-command';
 import { isDoAuthoritativeTurnGame } from './match-intent';
 import { settleMultiplayerClock } from './multiplayer-clock';
-import { multiplayerSides } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
 import { projectOpponentSearch } from './search-projection';
-
-const ABORT_INSTEAD = 'CHESS_ABORT_INSTEAD';
-
-function withdrawnGame(
-  game: MultiplayerGame,
-  actorId: string
-): MultiplayerGame {
-  if (multiplayerSides(game).length > 2)
-    return endMultiplayerGame(game, 'draw', 'participant withdrew');
-  if (!bothHaveMoved(game))
-    return endMultiplayerGame(game, 'aborted', 'account deletion');
-  return endMultiplayerGame(
-    game,
-    game.white_id === actorId ? 'black' : 'white',
-    'account deletion'
-  );
-}
 
 function playedInRoom(ctx: MutationCtx, game: MultiplayerGame): boolean {
   const rules = requireTurnGames(ctx.env);
@@ -47,26 +26,12 @@ async function withdrawnInRoom(
 ): Promise<MultiplayerGame | null> {
   const rooms = ctx.env.rooms;
   if (rooms === undefined || !playedInRoom(ctx, stored)) return null;
-  const decide = (kind: 'sync' | 'resign' | 'abort') =>
-    tryRunLiveMatchCommand(
-      rooms,
-      stored,
-      { kind, actorId: ctx.env.actorId },
-      `account-deletion:${stored.id}:${kind}`
-    );
-  try {
-    const live = await decide('sync');
-    if (live === null || live.outcome !== 'ongoing') return live;
-    const left = await decide('resign').catch((error: unknown) => {
-      if (error instanceof MutationError && error.code === ABORT_INSTEAD)
-        return decide('abort');
-      throw error;
-    });
-    if (left === null || multiplayerSides(left).length > 2) return left;
-    return { ...left, reason: 'account deletion' };
-  } catch {
-    return null;
-  }
+  return tryRunLiveMatchCommand(
+    rooms,
+    stored,
+    { kind: 'withdraw', actorId: ctx.env.actorId },
+    `account-deletion:${stored.id}`
+  ).catch(() => null);
 }
 
 export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
@@ -82,14 +47,19 @@ export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
       ctx.env.actorId,
       ctx.env.serverNow === undefined ? undefined : nowMs
     );
+    const decided = await withdrawnInRoom(ctx, stored);
     const game =
-      (await withdrawnInRoom(ctx, stored)) ??
+      decided ??
       settleMultiplayerClock(stored, nowMs, requireTurnGames(ctx.env));
     await repository.save(
       stored,
-      game.outcome === 'ongoing' ? withdrawnGame(game, ctx.env.actorId) : game,
+      withdrawFromGame(game, ctx.env.actorId),
       nowMs,
-      { server: ctx.env.serverNow !== undefined, publish: ctx.env }
+      {
+        server: ctx.env.serverNow !== undefined,
+        decidedInRoom: decided !== null,
+        publish: ctx.env,
+      }
     );
   }
   if (ctx.env.serverNow !== undefined) {
@@ -116,7 +86,8 @@ async function clearAgreements(ctx: MutationCtx, iso: string): Promise<void> {
     WHERE (white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId})
       AND (draw_offer_by <> ${''} OR rematch_offer_by <> ${''} OR draw_votes IS NOT NULL OR rematch_votes IS NOT NULL)`);
   await ctx.tx.run(sql`UPDATE chess_multiplayer_games
-    SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}, updated_at = ${iso}
+    SET revision = CASE WHEN outcome <> 'ongoing' AND (rematch_offer_by <> ${''} OR rematch_votes IS NOT NULL) THEN revision + 1 ELSE revision END,
+      draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}, updated_at = ${iso}
     WHERE white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}`);
   if (ctx.env.serverNow === undefined) return;
   const games = new MultiplayerGameRepository(ctx.tx);
@@ -145,6 +116,7 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
           black_id = CASE WHEN black_id = ${actorId} THEN 'deleted:' || id || ':black' ELSE black_id END,
           red_id = CASE WHEN red_id = ${actorId} THEN 'deleted:' || id || ':red' ELSE red_id END,
           blue_id = CASE WHEN blue_id = ${actorId} THEN 'deleted:' || id || ':blue' ELSE blue_id END,
+          revision = CASE WHEN outcome <> 'ongoing' THEN revision + 1 ELSE revision END,
           draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
         WHERE id IN (${join(chunk)})`);
     }

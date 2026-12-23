@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { runLocalCommand } from './local-verify-command';
 import { localPrChanges, packageDirectories } from './pr-selection';
 import { secretsScanRange } from './secrets-scan-range';
 import {
@@ -38,7 +39,9 @@ export async function checkTypeProgram(
     cwd: root,
     env: {
       ...process.env,
-      GOMAXPROCS: String(Math.min(MAX_THREADS, availableParallelism())),
+      GOMAXPROCS: process.env['TURBO_LOCAL_VERIFY_PID']
+        ? process.env['GOMAXPROCS']
+        : String(Math.min(MAX_THREADS, availableParallelism())),
     },
     stdout: 'inherit',
     stderr: 'inherit',
@@ -78,4 +81,4 @@ async function main(): Promise<void> {
   process.exitCode = 1;
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) await runLocalCommand(main);

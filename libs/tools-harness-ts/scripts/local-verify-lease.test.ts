@@ -4,10 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NAMESPACE } from '@libs/product-identity-shared-ts/product-identity';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
-import {
-  localVerifyLeasePath,
-  openLocalVerifyLease,
-} from './local-verify-lease';
+import { openLocalVerifyLease } from './local-verify-lease';
+import { localVerifyLeasePath } from './local-verify-path';
 
 test('independent connections share admission and closing an owner recovers its lock', () => {
   const home = mkdtempSync(join(tmpdir(), 'local-verify-lease-'));

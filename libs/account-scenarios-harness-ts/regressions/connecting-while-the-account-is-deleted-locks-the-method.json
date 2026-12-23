@@ -1,0 +1,92 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "connecting-while-the-account-is-deleted-locks-the-method",
+  "summary": "Somebody deleted their account on one device while another device was connecting Apple to it. The connection was stored for the account that no longer exists, so that Apple account could never sign in again. Found by reading the code after the exploration had found the leftover sign-in, and confirmed by a targeted search over 300 orderings.",
+  "invariant": "sign-in.accounts-are-whole",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "d65f4b48a6b4325c",
+    "scenario": {
+      "target": "services/sign-in",
+      "fidelity": "in-process",
+      "seed": 35,
+      "input": {
+        "cast": [],
+        "devices": 2,
+        "fabric": "emulates-sqlite"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": [
+            {
+              "answers": {
+                "consent": "allow",
+                "email": "chris@gmail.com",
+                "emailChoice": "share"
+              },
+              "clientId": "c0",
+              "provider": "google"
+            }
+          ]
+        },
+        {
+          "action": "signIn",
+          "args": [
+            {
+              "answers": {
+                "consent": "allow",
+                "email": "chris@gmail.com",
+                "emailChoice": "share"
+              },
+              "clientId": "c1",
+              "provider": "google"
+            }
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "eraseAccount",
+                "args": ["c0"]
+              },
+              {
+                "action": "linkProvider",
+                "args": [
+                  {
+                    "answers": {
+                      "consent": "allow",
+                      "email": "dan@icloud.com",
+                      "emailChoice": "share"
+                    },
+                    "clientId": "c1",
+                    "provider": "apple"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
