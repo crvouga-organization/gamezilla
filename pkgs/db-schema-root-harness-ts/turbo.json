@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test": {
       "inputs": [
@@ -15,6 +17,23 @@
     },
     "formal-nightly": {
       "cache": false
+    },
+    "src": {
+      "dependsOn": [
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/db-schema-postgres-server-ts#src",
+        "@pkgs/db-schema-postgres-shared-ts#src",
+        "@pkgs/db-schema-root-shared-ts#src",
+        "@pkgs/db-schema-sqlite-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/fs-server-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/os-server-ts#src",
+        "@pkgs/property-shared-ts#src",
+        "@pkgs/sql-client-root-shared-ts#src",
+        "@pkgs/sql-client-sqlite-root-server-ts#src",
+        "@pkgs/sql-root-shared-ts#src"
+      ]
     }
   }
 }
