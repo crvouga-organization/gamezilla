@@ -660,6 +660,12 @@
       "replays": "242d7a0799279288",
       "minimumSteps": 22
     },
+    "host-signed-out-leaves-guests-told-host-offline": {
+      "target": "journeys/app",
+      "invariant": "app.recovers-from-outages",
+      "replays": "f2d41f67b43edacc",
+      "minimumSteps": 5
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",

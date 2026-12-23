@@ -3,6 +3,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Begun } from './belief';
 import { MOST_UNDER_WAY } from './belief';
 import type { Device, Member } from './cast';
+import { DEVICES, memberOn } from './cast';
 import type { JourneyModel } from './journey-model';
 import { createJourneyModel, devicesOf } from './journey-model';
 import type { Survey } from './survey';
@@ -113,6 +114,14 @@ export function isAround(world: JourneyWorld, member: Member): boolean {
   return devicesOf(world.model, member).some(
     (device) =>
       world.model.devices[device].app === 'open' && !isDisturbed(world, device)
+  );
+}
+
+export function mayBeBack(world: JourneyWorld, member: Member): boolean {
+  return DEVICES.some((device) =>
+    world.model.devices[device].holder
+      .possible()
+      .some((holder) => memberOn(device, holder) === member)
   );
 }
 

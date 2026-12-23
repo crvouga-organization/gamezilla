@@ -15,7 +15,7 @@ import type {
 import { mayBeInside, memberHere } from './journey-model';
 import { STEP_INVARIANTS } from './journey-system';
 import type { JourneyWorld } from './journey-world';
-import { worldOf } from './journey-world';
+import { mayBeBack, worldOf } from './journey-world';
 import { movesIn } from './playable-games';
 import type { DeviceView, SpaceView, Survey, TieSeen, Visit } from './survey';
 import {
@@ -32,11 +32,16 @@ import {
 import type { Tie } from './tie-rules';
 import { TIES } from './tie-rules';
 
-function isSurelyInside(
-  { host, visitors }: SpaceFacts,
+function isOwedTheSpace(
+  world: JourneyWorld,
+  space: SpaceFacts,
   member: Member
 ): boolean {
-  return member === host || visitors.get(member)?.known() === 'in';
+  return (
+    is(space.status, 'open') &&
+    (member === space.host || space.visitors.get(member)?.known() === 'in') &&
+    mayBeBack(world, space.host)
+  );
 }
 
 function maySeeInTheLobby(
@@ -477,8 +482,8 @@ const CLAIMS: readonly Claim[] = [
           };
         const space = world.model.devices[device].at;
         const member = memberHere(world.model, device);
-        if (space === null || !is(space.status, 'open')) return null;
-        if (member === null || !isSurelyInside(space, member)) return null;
+        if (space === null || member === null) return null;
+        if (!isOwedTheSpace(world, space, member)) return null;
         return seen !== null && seen.link === space.link && isInside(seen)
           ? null
           : {
