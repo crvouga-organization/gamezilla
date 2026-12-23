@@ -493,6 +493,12 @@
       "invariant": "sign-in.accounts-are-whole",
       "replays": "ba1c6096bca34f55",
       "minimumSteps": 4
+    },
+    "stopped-background-sign-out-poisons-later-request": {
+      "target": "services/sign-in",
+      "invariant": "sign-in.answers-follow-the-rules",
+      "replays": "4bb370cd54ccdf1c",
+      "minimumSteps": 6
     }
   }
 }
