@@ -251,6 +251,7 @@ async function judgeCandidate(
     samples: policy.canarySamples,
     warmupSamples: policy.canaryWarmupSamples,
     headers,
+    latencyUrls: request.healthUrls,
   });
   return compareCanaryToBaseline(baseline, canary, policy);
 }
