@@ -1,0 +1,179 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "remove-button-stays-mounted-when-roster-updates",
+  "summary": "SpaceMemberRosterView keeps row remove buttons mounted when other members arrive so clicking Remove is never dropped",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3627,
+  "failedAt": "3b6623f02c70d1d683780b4b2c51743b659d0b88",
+  "minimumSteps": 25,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "49cfbadb61a51f78",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "in-process",
+      "seed": 251213084,
+      "input": {
+        "game": 1,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["bob", "bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "openPuzzles",
+          "args": ["alice", 0]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "moveOnToNextPuzzle",
+          "args": ["alice"]
+        },
+        {
+          "action": "moveOnToNextPuzzle",
+          "args": ["alice"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "startAnotherSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 1]
+        },
+        {
+          "action": "elapse",
+          "args": [10287]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [11006]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "removeFromSpace",
+                "args": ["alice", "bob"]
+              },
+              {
+                "action": "removeFromSpace",
+                "args": ["alice", "tablet"]
+              },
+              {
+                "action": "removeFromSpace",
+                "args": ["alice", "bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "joinSpace",
+                "args": ["bob", 0]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["bob", 0]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["bob", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [7308]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "reloadApp",
+                "args": ["alice"]
+              },
+              {
+                "action": "moveOnToNextPuzzle",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "removeFromSpace",
+          "args": ["alice", "bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
