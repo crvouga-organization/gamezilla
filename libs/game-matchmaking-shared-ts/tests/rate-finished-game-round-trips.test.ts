@@ -110,3 +110,63 @@ test('rating repository single write and empty writeMany behave consistently', a
     await db.disconnect();
   }
 });
+
+test('rating a finished casual game writes all players in a single canonically ordered statement', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const writeSql: { readonly values: readonly unknown[] }[] = [];
+    const tx: SqlTx = {
+      query: (q) => db.query(q),
+      run: (q) => {
+        if (q.sql.includes('INSERT INTO chess_multiplayer_ratings')) {
+          writeSql.push({ values: q.values });
+        }
+        return db.run(q);
+      },
+    };
+    const casual: MultiplayerGame = {
+      ...FINISHED,
+      white_id: 'zoe',
+      black_id: 'amy',
+      stakes: 'casual',
+    };
+    await rateFinishedGame(tx, casual, 2_000);
+
+    expect(writeSql).toHaveLength(1);
+    const writtenValues = writeSql[0]?.values ?? [];
+    expect(writtenValues.indexOf('amy')).toBeLessThan(
+      writtenValues.indexOf('zoe')
+    );
+    const stored = await db.query(
+      sql<{
+        owner_id: string;
+        casual_games: number | null;
+      }>`SELECT owner_id, casual_games FROM chess_multiplayer_ratings ORDER BY owner_id`
+    );
+    expect(stored).toEqual([
+      { owner_id: 'amy', casual_games: 1 },
+      { owner_id: 'zoe', casual_games: 1 },
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('rating repository single countCasual and empty countCasualMany behave consistently', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const repo = new MultiplayerRatingRepository(db);
+    await repo.countCasualMany([], 'blitz', 1_000);
+    await repo.countCasual('solo', 'blitz', 2_000);
+    await repo.countCasualMany(['solo', 'solo'], 'blitz', 3_000);
+    const stored = await db.query(
+      sql<{
+        owner_id: string;
+        casual_games: number | null;
+      }>`SELECT owner_id, casual_games FROM chess_multiplayer_ratings ORDER BY owner_id`
+    );
+    expect(stored).toEqual([{ owner_id: 'solo', casual_games: 2 }]);
+  } finally {
+    await db.disconnect();
+  }
+});

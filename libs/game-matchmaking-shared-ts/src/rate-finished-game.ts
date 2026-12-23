@@ -147,11 +147,7 @@ export async function rateFinishedGame(
   const sides = multiplayerSides(game);
   const owners = sides.map((side) => multiplayerOwner(game, side));
   if (stakesOf(game) === 'casual') {
-    await Promise.all(
-      owners.map((ownerId) =>
-        ratings.countCasual(ownerId, control.ratingPool, nowMs)
-      )
-    );
+    await ratings.countCasualMany(owners, control.ratingPool, nowMs);
     return game;
   }
   const priorByOwner = await ratings.readMany(owners, control.ratingPool);

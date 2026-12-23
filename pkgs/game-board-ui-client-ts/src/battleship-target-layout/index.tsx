@@ -213,19 +213,28 @@ export function wholeBoardFit(measured: {
   return Math.max(measured.smallest ?? SMALLEST_WHOLE_BOARD, fitted);
 }
 
-function stageRoom(
-  board: HTMLElement,
-  view: Window
-): { region: HTMLElement; content: HTMLElement } | undefined {
+type StageRoomState =
+  | {
+      readonly kind: 'fixed';
+      readonly region: HTMLElement;
+      readonly content: HTMLElement;
+    }
+  | { readonly kind: 'unfixed' }
+  | { readonly kind: 'unattached' };
+
+function stageRoom(board: HTMLElement, view: Window): StageRoomState {
   const stage = board.closest<HTMLElement>('[data-game-board-stage]');
   const region = board.closest<HTMLElement>('[data-game-board]');
   const content = board.closest<HTMLElement>('[data-game-board-content]');
   const cell = stage?.parentElement;
-  if (!cell || !region || !content) return undefined;
+  if (!board.isConnected || !cell || !region || !content)
+    return { kind: 'unattached' };
   const fixed = view
     .getComputedStyle(cell)
     .getPropertyValue('--game-stage-room');
-  return fixed.trim() === '1' ? { region, content } : undefined;
+  return fixed.trim() === '1'
+    ? { kind: 'fixed', region, content }
+    : { kind: 'unfixed' };
 }
 
 type PairFit = {
@@ -258,7 +267,7 @@ export function createWholeBoardFit(
   return fit;
 }
 
-type StageRoom = NonNullable<ReturnType<typeof stageRoom>>;
+type StageRoom = Extract<StageRoomState, { readonly kind: 'fixed' }>;
 
 type WholeBoardObserver = ReturnType<typeof createFitObserver>;
 
@@ -436,16 +445,20 @@ function watchWholeBoard(
   let lastFinished: string | undefined;
   const read = () => {
     const room = stageRoom(whole, view);
-    if (room === undefined) {
+    if (room.kind !== 'fixed') {
       lastRoomHeight = undefined;
       lastFinished = undefined;
       if (pair) setPairFit({ pair, value: '' });
       setFit(undefined);
-      return undefined;
+      return room.kind === 'unfixed' ? 0 : undefined;
     }
     observeStageRoom(observer, watched, room);
     const width = whole.getBoundingClientRect().width;
-    if (width <= 0) return undefined;
+    if (width <= 0) {
+      return whole.closest('[data-panel][data-shown="false"]') !== null
+        ? 0
+        : undefined;
+    }
     const layout = panelLayout(whole);
     const input = fitInput(whole, room, width, layout);
     const next = wholeBoardFit(input);
