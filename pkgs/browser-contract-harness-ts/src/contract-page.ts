@@ -84,6 +84,13 @@ function openChannel(name: string, id: string): void {
   channel.listen((data) => hear(`${id} hears ${JSON.stringify(data)}`));
 }
 
+function followInJournal(key: string): void {
+  deviceStorageArea.onChangeElsewhere((changed) => {
+    if (changed === key) journal(`heard ${key}`);
+  });
+  page.onReturn(() => journal(`reads ${String(deviceStorageArea.get(key))}`));
+}
+
 const STEPS = {
   heard: takeHeard,
   journal: () => deviceStorageArea.get(JOURNAL) ?? '',
@@ -103,8 +110,13 @@ const STEPS = {
   fill: fillArea,
   watch: () =>
     void deviceStorageArea.onChangeElsewhere((key) => hear(`changed ${key}`)),
+  follow: followInJournal,
   take,
   release: (name: string) => locks.get(name)?.release(),
+  releaseWhenLeaving: (name: string) =>
+    void page.onLeave(() => locks.get(name)?.release()),
+  stopWhenLeaving: (name: string) =>
+    void page.onLeave(() => locks.get(name)?.stop()),
   stop: (name: string) => locks.get(name)?.stop(),
   held: async () => [...((await webTabLocks()?.held()) ?? [])].sort(),
   open: openChannel,

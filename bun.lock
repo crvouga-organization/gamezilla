@@ -1327,6 +1327,33 @@
         "typescript": "catalog:",
       },
     },
+    "libs/browser-device-scenarios-harness-ts": {
+      "name": "@libs/browser-device-scenarios-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/app-root-shared-ts": "workspace:*",
+        "@libs/storage-scenarios-harness-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/browser-client-ts": "workspace:*",
+        "@pkgs/browser-model-harness-ts": "workspace:*",
+        "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
+        "@pkgs/keyword-shared-ts": "workspace:*",
+        "@pkgs/kv-root-client-ts": "workspace:*",
+        "@pkgs/kv-web-client-ts": "workspace:*",
+        "@pkgs/secure-storage-root-shared-ts": "workspace:*",
+        "@pkgs/secure-storage-web-client-ts": "workspace:*",
+        "fast-check": "catalog:",
+      },
+      "devDependencies": {
+        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+        "@pkgs/regression-testing-harness-ts": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/chess-game-shared-ts": {
       "name": "@libs/chess-game-shared-ts",
       "version": "0.0.0",
@@ -6330,6 +6357,7 @@
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
+        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -10850,6 +10878,8 @@
     "@libs/billing-shared-ts": ["@libs/billing-shared-ts@workspace:libs/billing-shared-ts"],
 
     "@libs/browser-database-scenarios-harness-ts": ["@libs/browser-database-scenarios-harness-ts@workspace:libs/browser-database-scenarios-harness-ts"],
+
+    "@libs/browser-device-scenarios-harness-ts": ["@libs/browser-device-scenarios-harness-ts@workspace:libs/browser-device-scenarios-harness-ts"],
 
     "@libs/chess-game-shared-ts": ["@libs/chess-game-shared-ts@workspace:libs/chess-game-shared-ts"],
 

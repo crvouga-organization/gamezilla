@@ -359,6 +359,7 @@ function wallSyncLeasePort() {
   return createSyncLeasePort({
     locks: webTabLocks(),
     page: webPageLifecycle(),
+    timers: wallTimers,
   });
 }
 

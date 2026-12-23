@@ -149,6 +149,33 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
       }),
     })
   ),
+  ...(['holds', 'lets go', 'waits', 'stops waiting'] as const).map(
+    (how): ContractCase => ({
+      id: `locks/returning-when-a-page-${how.replace(' ', '-')}`,
+      capability: 'coordination',
+      says: `Whether a page can return, when it does this with a lock while it is left: ${how}.`,
+      basis: LOCKS,
+      play: async (browser) => {
+        const [first, second] = [await browser.open(), await browser.open()];
+        const isInLine = how === 'waits' || how === 'stops waiting';
+        if (isInLine) {
+          await second.ask('take', 'main', {});
+          await hears(browser, second, 1);
+        }
+        await first.ask('take', 'main', {});
+        await browser.pause(200);
+        if (how === 'lets go') await first.ask('releaseWhenLeaving', 'main');
+        if (how === 'stops waiting') await first.ask('stopWhenLeaving', 'main');
+        await first.leave();
+        await browser.pause(300);
+        await first.comeBack();
+        await browser.pause(1_000);
+        const journal = String(await second.ask('journal'));
+        return journal.endsWith('restored') ? 'as it was' : 'a new page';
+      },
+      expected: 'as it was',
+    })
+  ),
   {
     id: 'locks/given-back-on-crash',
     capability: 'coordination',

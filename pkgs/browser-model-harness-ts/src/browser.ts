@@ -122,7 +122,10 @@ export function openBrowser(
     }),
     locks: createWebLocks(),
     channels: createBroadcastChannels(tampering.betweenTabs),
-    deviceArea: createAreaStore({ saveLater }),
+    deviceArea: createAreaStore({
+      saveLater,
+      tellsKeptPages: how.kind.tellsKeptPages,
+    }),
     newTabArea: () => createAreaStore({ saveLater: (save) => save() }),
     workers: new Map(),
     troubles,

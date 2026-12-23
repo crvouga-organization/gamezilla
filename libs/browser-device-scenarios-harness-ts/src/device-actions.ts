@@ -1,0 +1,164 @@
+import {
+  AWAKE,
+  killTab,
+  tabAt,
+} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import {
+  browserAction,
+  LONGEST_PAUSE_MS,
+  pause,
+  tabAction,
+  tabsIn,
+  tabTroubles,
+  visitingActions,
+} from '@pkgs/browser-model-harness-ts/tab-actions';
+import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
+import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
+import fc from 'fast-check';
+import { addNote, signIn } from './device-work';
+import type { DeviceApp, DeviceWorld } from './device-world';
+import { forgetEverything, forgetUnsaved, TABS } from './device-world';
+
+const INNER_PAUSES_MS = [0, 0, 1, 5, 60, 12_000];
+const SPARE_CHARACTERS = [0, 3, 40];
+const onTab = tabAction<DeviceApp, DeviceWorld>;
+
+const isEverythingClosed = ({ tabs }: DeviceWorld): boolean =>
+  tabs.every(({ state }) => state === 'closed');
+
+const signing = (how: 'in' | 'out') => (world: DeviceWorld, at: number) => {
+  const { app } = tabAt(world, at);
+  if (app !== null) signIn(world, app, how);
+};
+
+export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
+  ...visitingActions<DeviceApp, DeviceWorld>(),
+  defineAction<DeviceWorld, [number, number, number]>({
+    name: 'addNote',
+    weight: 5,
+    enabled: (world) => tabsIn(world, AWAKE).length > 0,
+    sample: (world) =>
+      gen(
+        fc.tuple(
+          fc.constantFrom(...tabsIn(world, AWAKE)),
+          pause,
+          fc.constantFrom(...INNER_PAUSES_MS)
+        )
+      ),
+    act: async (world, at, thenMs, innerMs) => {
+      const { app } = tabAt(world, at);
+      if (app !== null) addNote(world, app, innerMs);
+      await world.session.advanceTime(thenMs);
+    },
+  }),
+  onTab({ name: 'signIn', on: AWAKE, weight: 3, act: signing('in') }),
+  onTab({ name: 'signOut', on: AWAKE, weight: 2, act: signing('out') }),
+  ...tabTroubles<DeviceApp, DeviceWorld>({
+    hiddenMs: 1_000,
+    lastMessagesMs: 2,
+  }),
+  browserAction<DeviceWorld>({
+    name: 'endBrowser',
+    enabled: (world) => !isEverythingClosed(world),
+    act: (world) => {
+      for (const { at } of world.tabs) killTab(world, at);
+      forgetUnsaved(world);
+    },
+  }),
+  defineAction<DeviceWorld, [number, number]>({
+    name: 'areaIsFull',
+    sample: () => gen(fc.tuple(pause, fc.constantFrom(...SPARE_CHARACTERS))),
+    act: async ({ browser, session }, thenMs, spare) => {
+      browser.deviceArea.limitTo(spare);
+      await session.advanceTime(thenMs);
+    },
+  }),
+  browserAction<DeviceWorld>({
+    name: 'areaHasRoom',
+    act: ({ browser }) => browser.deviceArea.limitTo(null),
+  }),
+  browserAction<DeviceWorld>({
+    name: 'areaIsEvicted',
+    weight: 8,
+    enabled: isEverythingClosed,
+    act: forgetEverything,
+  }),
+];
+
+const PAGE_LIFECYCLE = 'https://wicg.github.io/page-lifecycle/';
+const STORAGE = 'https://html.spec.whatwg.org/multipage/webstorage.html';
+
+export const DEVICE_FAULTS: Readonly<Record<string, FaultSpec>> = {
+  killTab: {
+    fault: 'process-restart',
+    boundary: 'a browser tab',
+    level: 'ordinary',
+    contract: `A browser may discard a tab without telling the page (${PAGE_LIFECYCLE}). Its locks are released and what it wrote stays.`,
+  },
+  freezeTab: {
+    fault: 'lifecycle-race',
+    boundary: 'a browser tab in the background',
+    level: 'ordinary',
+    contract: `A tab in the background can stop running (${PAGE_LIFECYCLE}). Only Chrome tells the page before, and every browser first leaves it hidden for some seconds and delivers what is already on its way.`,
+  },
+  stopTimers: {
+    fault: 'lifecycle-race',
+    boundary: 'a browser tab in the background',
+    level: 'ordinary',
+    contract:
+      'Chrome freezes a tab in the background: its timers stop, and messages still arrive. Proven by the contract case lifecycle/a-frozen-tab-stops.',
+  },
+  pageIsBusy: {
+    fault: 'latency',
+    boundary: 'main thread of a page',
+    level: 'ordinary',
+    contract:
+      'Long work on the main thread holds back every message and timer of that page. They run afterwards in their order.',
+  },
+  endBrowser: {
+    fault: 'process-restart',
+    boundary: 'the browser',
+    level: 'harsh',
+    contract:
+      'Chromium and Firefox write the device area to disk some seconds later. A browser that is killed forgets the newest values. Proven by the contract case storage/a-killed-browser-may-forget-the-newest.',
+  },
+  areaIsFull: {
+    fault: 'resource-exhaustion',
+    boundary: 'device area',
+    level: 'harsh',
+    contract: `A write that does not fit is refused with QuotaExceededError, and everything written before stays (${STORAGE}).`,
+  },
+  areaIsEvicted: {
+    fault: 'memory-loss',
+    boundary: 'device area',
+    level: 'extreme',
+    contract:
+      'Without a promise to keep it, a browser may remove the storage of a site that is not open (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit.',
+  },
+};
+
+const BROWSER_WIDE: ReadonlySet<string> = new Set([
+  'endBrowser',
+  'areaHasRoom',
+  'areaIsEvicted',
+]);
+
+const isWholeNumber = (value: unknown, most: number): boolean =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= most;
+
+export function isDeviceStep({ action, args }: ScenarioStep): boolean {
+  const [first, second, third] = args;
+  if (BROWSER_WIDE.has(action)) return isWholeNumber(first, LONGEST_PAUSE_MS);
+  if (action === 'pageIsBusy' || action === 'areaIsFull')
+    return (
+      isWholeNumber(first, LONGEST_PAUSE_MS) && isWholeNumber(second, 20_000)
+    );
+  return (
+    isWholeNumber(first, TABS - 1) &&
+    isWholeNumber(second, LONGEST_PAUSE_MS) &&
+    (action !== 'addNote' || isWholeNumber(third, 12_000))
+  );
+}

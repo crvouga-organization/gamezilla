@@ -1,51 +1,78 @@
+import { webBrowserPorts } from '@pkgs/browser-client-ts/web-browser-ports';
 import {
   deviceStorageArea,
   tabStorageArea,
 } from '@pkgs/browser-client-ts/web-storage-area';
+import type { BrowserPorts } from '@pkgs/browser-root-shared-ts/browser-ports';
 import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
 import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
 import { wrapSecureStorage } from '@pkgs/secure-storage-root-shared-ts/contract';
 import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
 
-export function createWebSecureStorage(): SecureStorage {
-  return persistentStorage('');
+type SecureStoragePorts = Pick<BrowserPorts, 'deviceArea' | 'tabArea' | 'page'>;
+
+export function createWebSecureStorage(
+  ports: SecureStoragePorts = webBrowserPorts()
+): SecureStorage {
+  return persistentStorage('', ports);
 }
 
 export function createNamespacedWebSecureStorage(
-  namespace: string
+  namespace: string,
+  ports: SecureStoragePorts = webBrowserPorts()
 ): SecureStorage {
-  return persistentStorage(`${namespace}.`);
+  return persistentStorage(`${namespace}.`, ports);
 }
 
-function mustPersist(): StorageAreaPort {
-  if (!deviceStorageArea.isAvailable()) {
+function mustPersist(area: StorageAreaPort): StorageAreaPort {
+  if (!area.isAvailable()) {
     throw new Error(
       'localStorage is not available — SecureStorage cannot be used on this platform'
     );
   }
-  return deviceStorageArea;
+  return area;
 }
 
-function fromEarlierVersions(key: string): string | null {
-  return tabStorageArea.isAvailable() ? tabStorageArea.get(key) : null;
+function onChangeByOthers(
+  { deviceArea, page }: SecureStoragePorts,
+  known: ReadonlySet<string>,
+  hear: (physicalKey: string) => void
+): () => void {
+  const stops = [
+    deviceArea.onChangeElsewhere(hear),
+    page.onReturn((isRestored) => {
+      if (isRestored) for (const key of known) hear(key);
+    }),
+  ];
+  return () => {
+    for (const stop of stops) stop();
+  };
 }
 
-function forgetInTab(key: string): void {
-  if (tabStorageArea.isAvailable()) tabStorageArea.remove(key);
-}
-
-function persistentStorage(prefix: string): SecureStorage {
+function persistentStorage(
+  prefix: string,
+  ports: SecureStoragePorts
+): SecureStorage {
+  const { deviceArea, tabArea } = ports;
+  const known = new Set<string>();
+  const physical = (key: string): string => {
+    known.add(prefix + key);
+    return prefix + key;
+  };
+  const fromEarlierVersions = (key: string): string | null =>
+    tabArea.isAvailable() ? tabArea.get(key) : null;
+  const forgetInTab = (key: string): void => {
+    if (tabArea.isAvailable()) tabArea.remove(key);
+  };
   return wrapSecureStorage({
     peekItem(key: string): string | null {
-      if (!deviceStorageArea.isAvailable()) return null;
-      const physicalKey = prefix + key;
-      return (
-        deviceStorageArea.get(physicalKey) ?? fromEarlierVersions(physicalKey)
-      );
+      const physicalKey = physical(key);
+      if (!deviceArea.isAvailable()) return null;
+      return deviceArea.get(physicalKey) ?? fromEarlierVersions(physicalKey);
     },
     async getItem(key: string): Promise<string | null> {
-      const area = mustPersist();
-      const physicalKey = prefix + key;
+      const physicalKey = physical(key);
+      const area = mustPersist(deviceArea);
       const persisted = area.get(physicalKey);
       if (persisted !== null) return persisted;
       const previous = fromEarlierVersions(physicalKey);
@@ -56,15 +83,17 @@ function persistentStorage(prefix: string): SecureStorage {
       return previous;
     },
     async setItem(key: string, value: string): Promise<void> {
-      mustPersist().set(prefix + key, value);
-      forgetInTab(prefix + key);
+      const physicalKey = physical(key);
+      mustPersist(deviceArea).set(physicalKey, value);
+      forgetInTab(physicalKey);
     },
     async deleteItem(key: string): Promise<void> {
-      mustPersist().remove(prefix + key);
-      forgetInTab(prefix + key);
+      const physicalKey = physical(key);
+      mustPersist(deviceArea).remove(physicalKey);
+      forgetInTab(physicalKey);
     },
     subscribe: (listener) =>
-      deviceStorageArea.onChangeElsewhere((key) => {
+      onChangeByOthers(ports, known, (key) => {
         if (key.startsWith(prefix)) listener(key.slice(prefix.length));
       }),
   });

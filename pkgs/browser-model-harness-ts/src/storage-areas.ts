@@ -114,8 +114,10 @@ function savedCopy(
 
 export function createAreaStore({
   saveLater,
+  tellsKeptPages = true,
 }: {
   readonly saveLater: (save: () => void) => void;
+  readonly tellsKeptPages?: boolean;
 }): AreaStore {
   const values: Values = new Map();
   const readers = new Map<AreaReader, SimulatedArea>();
@@ -124,7 +126,7 @@ export function createAreaStore({
   const changed = ({ by, key, newValue }: Change, oldValue: string | null) => {
     saved.saveSoon();
     for (const [reader, storageArea] of readers)
-      if (reader !== by)
+      if (reader !== by && (tellsKeptPages || !reader.thread.isKept()))
         reader.thread.later(
           () => reader.hear({ key, oldValue, newValue, storageArea }),
           ON_THE_WAY_MS

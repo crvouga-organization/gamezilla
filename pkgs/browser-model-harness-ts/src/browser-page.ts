@@ -17,7 +17,10 @@ export type ModelPage = {
   readonly setHidden: (isHidden: boolean) => void;
   readonly leave: (how: { readonly toReturn: boolean }) => 'kept' | 'ended';
   readonly comeBack: () => 'restored' | 'gone';
-  readonly freeze: (what?: 'timers' | 'everything') => void;
+  readonly freeze: (
+    what?: 'timers' | 'everything',
+    lastMessagesMs?: number
+  ) => void;
   readonly thaw: (isHidden: boolean) => void;
 };
 
@@ -92,7 +95,7 @@ type Parts = {
   readonly thread: BrowserThread;
   readonly onWindow: ReturnType<typeof createPageEvents>;
   readonly onDocument: ReturnType<typeof createPageEvents>;
-  readonly view: { isHidden: boolean };
+  readonly view: { isHidden: boolean; isFreezing: object | null };
 };
 
 function lifeOf(
@@ -140,15 +143,23 @@ function lifeOf(
       });
       return 'restored';
     },
-    freeze: (what) => {
+    freeze: (what, lastMessagesMs = 0) => {
       announce('freeze');
-      thread.freeze(what);
+      const isFreezing = {};
+      view.isFreezing = isFreezing;
+      if (lastMessagesMs === 0) thread.freeze(what);
+      else
+        thread.later(() => {
+          if (view.isFreezing === isFreezing) thread.freeze(what);
+        }, lastMessagesMs);
     },
-    thaw: (isHidden) =>
+    thaw: (isHidden) => {
+      view.isFreezing = null;
       thread.thaw(() => {
         announce('resume');
         setHidden(isHidden);
-      }),
+      });
+    },
   };
 }
 
@@ -166,7 +177,7 @@ export function openPage(
   const thread = startThread(host, how.name);
   const onWindow = createPageEvents(host.report);
   const onDocument = createPageEvents(host.report);
-  const view = { isHidden: how.isHidden };
+  const view: Parts['view'] = { isHidden: how.isHidden, isFreezing: null };
   const location = {
     href: 'https://app.example/',
     protocol: 'https:',

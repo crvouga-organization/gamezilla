@@ -7,6 +7,7 @@ export type BrowserKind = {
   readonly announcesClosing: boolean;
   readonly keepsPages: boolean;
   readonly keepsLocksOfKeptPages: boolean;
+  readonly tellsKeptPages: boolean;
   readonly cutsOffLeavingPages: boolean;
   readonly lostFolder: LostFolder;
   readonly savesAreasAfterMs: number;
@@ -18,6 +19,7 @@ export const CHROMIUM: BrowserKind = {
   announcesFreezing: true,
   announcesClosing: false,
   keepsPages: true,
+  tellsKeptPages: true,
   keepsLocksOfKeptPages: true,
   cutsOffLeavingPages: false,
   lostFolder: 'NotFoundError',
@@ -30,6 +32,7 @@ export const FIREFOX: BrowserKind = {
   announcesFreezing: false,
   announcesClosing: false,
   keepsPages: true,
+  tellsKeptPages: false,
   keepsLocksOfKeptPages: false,
   cutsOffLeavingPages: true,
   lostFolder: 'UnknownError',
@@ -42,6 +45,7 @@ export const LINUX_WEBKIT: BrowserKind = {
   announcesFreezing: false,
   announcesClosing: false,
   keepsPages: false,
+  tellsKeptPages: false,
   keepsLocksOfKeptPages: false,
   cutsOffLeavingPages: false,
   lostFolder: 'NotFoundError',

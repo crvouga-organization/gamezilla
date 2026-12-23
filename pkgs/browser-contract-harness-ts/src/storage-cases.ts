@@ -66,6 +66,36 @@ export const STORAGE_CASES: readonly ContractCase[] = [
     expected: [['changed a', 'changed b', 'changed a'], [], []],
   },
   {
+    id: 'storage/a-kept-page-returns-to-changes',
+    capability: 'storage',
+    says: 'A page that returns reads what others wrote meanwhile. It cannot count on hearing of it.',
+    basis: STANDARD,
+    play: async (browser) => {
+      const [first, second] = [await browser.open(), await browser.open()];
+      await first.ask('follow', 'a');
+      await first.leave();
+      await browser.pause(300);
+      await second.ask('set', 'device', 'a', '1');
+      await browser.pause(300);
+      await first.comeBack();
+      await browser.pause(1_000);
+      const journal = String(await second.ask('journal')).split(',');
+      return journal.filter((what) => /^(?:reads|heard|restored)/u.test(what));
+    },
+    expected: ['restored', 'reads 1'],
+    differs: {
+      chromium: {
+        expected: ['restored', 'reads 1', 'heard a'],
+        because: 'Chromium keeps the news for the page until it returns.',
+      },
+      webkit: {
+        expected: [],
+        because:
+          'The WebKit that Playwright builds for Linux does not keep pages. Safari does.',
+      },
+    },
+  },
+  {
     id: 'storage/refuses-what-does-not-fit',
     capability: 'storage',
     says: 'A full area refuses the write, says so by name, and keeps what was there.',

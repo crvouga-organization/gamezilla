@@ -1,0 +1,191 @@
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { BrowserGlobals } from '@pkgs/browser-model-harness-ts/scripts';
+import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import { NOTES_KEY, PERSON_KEY } from '../src/page-script';
+import { BROWSER_DEVICE_TARGETS, deviceTarget } from '../src/targets';
+
+type Work = (...args: readonly unknown[]) => unknown;
+type Change = (work: Work) => Work;
+
+const isWork = (value: unknown): value is Work => typeof value === 'function';
+
+function changed(target: unknown, name: string, change: Change): object {
+  const source = Object(target);
+  const work: unknown = Reflect.get(source, name);
+  if (!isWork(work)) throw new Error(`the page has no ${name}`);
+  return Object.create(source, {
+    [name]: { value: change(work.bind(source)) },
+  });
+}
+
+const onArea =
+  (name: 'getItem' | 'setItem' | 'removeItem', change: Change) =>
+  (globals: BrowserGlobals): BrowserGlobals => {
+    const { own = {} } = globals;
+    return {
+      ...globals,
+      own: Object.defineProperties(
+        {},
+        {
+          ...Object.getOwnPropertyDescriptors(own),
+          localStorage: {
+            get: () => changed(Reflect.get(own, 'localStorage'), name, change),
+          },
+        }
+      ),
+    };
+  };
+
+const onLocks =
+  (change: Change) =>
+  (globals: BrowserGlobals): BrowserGlobals => {
+    const { navigator } = globals;
+    const locks: unknown = Reflect.get(Object(navigator), 'locks');
+    return {
+      ...globals,
+      navigator: {
+        ...Object(navigator),
+        locks: changed(locks, 'request', change),
+      },
+    };
+  };
+
+const deafTo = (types: readonly string[]): Change => {
+  const isMissed = (type: unknown): boolean => types.includes(String(type));
+  return (listen) =>
+    (type, ...rest) =>
+      isMissed(type) ? undefined : listen(type, ...rest);
+};
+
+const onPage =
+  (change: Change) =>
+  (globals: BrowserGlobals): BrowserGlobals => {
+    const document = changed(globals.document, 'addEventListener', change);
+    const view = changed(
+      Reflect.get(document, 'defaultView'),
+      'addEventListener',
+      change
+    );
+    return {
+      ...globals,
+      document: Object.create(document, { defaultView: { value: view } }),
+    };
+  };
+
+const forDeviceLocks =
+  (instead: Change): Change =>
+  (request) => {
+    const other = instead(request);
+    return (name, ...rest) =>
+      String(name).startsWith('device:')
+        ? other(name, ...rest)
+        : request(name, ...rest);
+  };
+
+const forKey =
+  (key: string, instead: Change): Change =>
+  (work) => {
+    const other = instead(work);
+    return (at, ...rest) =>
+      at === key ? other(at, ...rest) : work(at, ...rest);
+  };
+
+const LAST_NOTE = /(\d+)\]\}$/u;
+const THREE_NOTES = /\d,\d+,\d/u;
+
+const nothing: Change = () => () => undefined;
+
+const refusesALongList: Change =
+  (setItem) =>
+  (key, value) => {
+    if (THREE_NOTES.test(String(value)))
+      throw new DOMException('the area is full', 'QuotaExceededError');
+    return setItem(key, value);
+  };
+
+function defect(
+  name: string,
+  breaks: string,
+  tamper: (globals: BrowserGlobals) => BrowserGlobals
+): KnownDefect {
+  const [correct] = BROWSER_DEVICE_TARGETS;
+  return {
+    name,
+    breaks: `browser-device.${breaks}`,
+    faulty: deviceTarget({ id: `browser-device/kept-values@${name}`, tamper }),
+    correct: present(correct, 'the target'),
+  };
+}
+
+export const KEPT_DEFECTS: readonly KnownDefect[] = [
+  defect(
+    'says-saved-and-keeps-nothing',
+    'a-saved-choice-stays',
+    onArea('setItem', forKey(NOTES_KEY, nothing))
+  ),
+  defect(
+    'edits-without-a-lock',
+    'a-saved-choice-stays',
+    onLocks(
+      forDeviceLocks(
+        () => (name, _how, work) =>
+          isWork(work) ? Promise.resolve(work({ name })) : undefined
+      )
+    )
+  ),
+  defect(
+    'keeps-an-edit-twice',
+    'an-edit-happens-once',
+    onArea(
+      'setItem',
+      forKey(
+        NOTES_KEY,
+        (setItem) => (key, value) =>
+          setItem(key, String(value).replace(LAST_NOTE, '$1,$1]}'))
+      )
+    )
+  ),
+  defect(
+    'forgets-to-sign-out',
+    'the-last-sign-in-counts',
+    onArea('removeItem', forKey(PERSON_KEY, nothing))
+  ),
+  defect(
+    'refuses-a-long-list',
+    'every-tab-saves-again',
+    onArea('setItem', forKey(NOTES_KEY, refusesALongList))
+  ),
+];
+
+export const TAB_DEFECTS: readonly KnownDefect[] = [
+  defect(
+    'does-not-look-again-on-a-return',
+    'every-tab-knows-who-is-signed-in',
+    onPage(deafTo(['pageshow']))
+  ),
+  defect(
+    'keeps-the-upload-duty-while-away',
+    'a-running-tab-uploads',
+    onPage(deafTo(['pagehide', 'freeze', 'visibilitychange']))
+  ),
+  defect(
+    'never-gets-its-turn',
+    'every-edit-is-answered',
+    onLocks(forDeviceLocks(() => () => new Promise(() => undefined)))
+  ),
+  defect(
+    'breaks-when-a-page-returns',
+    'no-failure-is-left-alone',
+    onPage((listen) => (type, hear, ...rest) =>
+      listen(
+        type,
+        type === 'pageshow'
+          ? () => {
+              throw new Error('nobody handles this');
+            }
+          : hear,
+        ...rest
+      )
+    )
+  ),
+];

@@ -1,8 +1,8 @@
+import { killTab } from '@pkgs/browser-model-harness-ts/browser-tabs';
 import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
 import { DATABASE } from './browser-page';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFiles } from './kept-rows';
-import { killTab } from './tabs';
 import { beginLoss, endLoss } from './work-ledger';
 
 const HEADER_BYTES = 100;

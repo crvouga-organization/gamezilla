@@ -1,9 +1,12 @@
 import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import {
+  openApps,
+  openTab,
+  showTab,
+} from '@pkgs/browser-model-harness-ts/browser-tabs';
 import type { ScenarioProbe } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { startWork } from './app-page';
 import type { AppPage, World } from './browser-world';
-import { openApps } from './browser-world';
-import { openTab, showTab } from './tabs';
 import { endLosses } from './work-ledger';
 
 const LONGEST_BUSY_MS = 9_001;

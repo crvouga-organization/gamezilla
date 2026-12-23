@@ -6,6 +6,11 @@ import {
   CHROMIUM,
   FIREFOX,
 } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import {
+  closedTabs,
+  openApps,
+  openTab,
+} from '@pkgs/browser-model-harness-ts/browser-tabs';
 import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
@@ -25,12 +30,12 @@ import { BROWSER_INVARIANTS } from './browser-invariants';
 import { DATABASE } from './browser-page';
 import { settleBrowser } from './browser-recovery';
 import type { World } from './browser-world';
-import { openApps, TABS } from './browser-world';
+import { TABS } from './browser-world';
 import { databasePrograms } from './database-programs';
 import { keptRowsReader } from './kept-rows';
+import { loadApp } from './load-app';
 import type { ProductScripts } from './product-scripts';
 import { bundleProductScripts } from './product-scripts';
-import { loadApp, openTab } from './tabs';
 import { createLedger } from './work-ledger';
 
 const FEW = ['no', 'one', 'two', 'many'];
@@ -68,11 +73,7 @@ function startWorld(
     browser,
     scripts,
     sharedWorkers: createSharedWorkers(browser),
-    tabs: Array.from({ length: TABS }, (_, at) => ({
-      at,
-      state: 'closed',
-      app: null,
-    })),
+    tabs: closedTabs(TABS),
     ledger: createLedger(),
     changes: [],
     kept: keptRowsReader(browser.files, DATABASE),

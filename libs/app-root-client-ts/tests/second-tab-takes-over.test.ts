@@ -100,7 +100,11 @@ async function openTab(
     moderation: shippedModerationRules(),
     mutationRegistry: {},
     openSqlClient: () => Promise.resolve(sharedConnection(db)),
-    syncLease: createSyncLeasePort({ locks, page: createInMemoryPage().page }),
+    syncLease: createSyncLeasePort({
+      locks,
+      page: createInMemoryPage().page,
+      timers,
+    }),
     createPubSub: () => {
       liveConnections.push(tab);
       return null;

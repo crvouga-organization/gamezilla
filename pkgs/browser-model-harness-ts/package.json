@@ -13,7 +13,8 @@
   "dependencies": {
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*"
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "fast-check": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

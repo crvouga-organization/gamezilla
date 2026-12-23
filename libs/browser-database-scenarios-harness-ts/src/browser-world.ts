@@ -1,5 +1,6 @@
 import type { Findings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
 import type { Browser } from '@pkgs/browser-model-harness-ts/browser';
+import type { Tab } from '@pkgs/browser-model-harness-ts/browser-tabs';
 import type { SharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Page } from './browser-page';
@@ -45,29 +46,17 @@ export type AppPage = {
 
 export type Change = { readonly page: number; doneAt: number | null };
 
-export type TabState = 'closed' | 'shown' | 'hidden' | 'frozen' | 'left';
-
-export type Tab = {
-  readonly at: number;
-  state: TabState;
-  app: AppPage | null;
-};
-
 export type World = {
   readonly session: Session;
   readonly browser: Browser;
   readonly sharedWorkers: SharedWorkers;
   readonly scripts: ProductScripts;
-  readonly tabs: readonly Tab[];
+  readonly tabs: readonly Tab<AppPage>[];
   readonly ledger: Ledger;
   readonly changes: Change[];
   readonly kept: () => Kept;
-  readonly load: (tab: Tab) => void;
+  readonly load: (tab: Tab<AppPage>) => void;
   readonly before: { kept: Kept; turn: number };
   readonly findings: Findings<Rule>;
   readonly tally: { pages: number };
 };
-
-export function openApps({ tabs }: Pick<World, 'tabs'>): readonly AppPage[] {
-  return tabs.flatMap(({ app }) => (app === null ? [] : [app]));
-}

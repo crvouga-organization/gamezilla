@@ -1,3 +1,18 @@
+import {
+  AWAKE,
+  leaveTab,
+  tabAt,
+} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import {
+  browserAction,
+  busyAction,
+  LONGEST_PAUSE_MS,
+  pause,
+  tabAction,
+  tabsIn,
+  tabTroubles,
+  visitingActions,
+} from '@pkgs/browser-model-harness-ts/tab-actions';
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
@@ -20,77 +35,20 @@ import {
   endBrowser,
   evictStorage,
 } from './browser-troubles';
-import type { AppPage, TabState, World } from './browser-world';
+import type { AppPage, World } from './browser-world';
 import { TABS } from './browser-world';
-import {
-  closeTab,
-  freezeTab,
-  hideTab,
-  killTab,
-  leaveTab,
-  openTab,
-  reloadTab,
-  showTab,
-  tabAt,
-} from './tabs';
 
-const PAUSES_MS = [0, 0, 1, 2, 3, 5, 8, 13, 40, 300, 2_000];
 const INNER_PAUSES_MS = [0, 1, 5, 60, 12_000];
 const CLOSING_MS = [0, 0, 1, 2, 5, 20, 1_100];
-const BUSY_MS = [5, 60, 700, 4_000, 9_000];
 const LINGERING_MS = [3, 400, 6_000];
 const SPARE_BYTES = [0, 4_096, 20_000];
-const AWAKE: readonly TabState[] = ['shown', 'hidden'];
-const OPEN: readonly TabState[] = ['shown', 'hidden', 'frozen', 'left'];
-const AWAY: readonly TabState[] = ['hidden', 'frozen', 'left'];
 
-const pause = fc.constantFrom(...PAUSES_MS);
 const innerPause = fc.constantFrom(...INNER_PAUSES_MS);
 const several = fc.integer({ min: 2, max: 3 });
 
-type Weight = number | ((world: World) => number);
 type Acting = CatalogAction<World>;
 
-function browserAction(how: {
-  readonly name: string;
-  readonly weight?: Weight;
-  readonly enabled?: (world: World) => boolean;
-  readonly act: (world: World) => void;
-}): Acting {
-  return defineAction<World, [number]>({
-    ...how,
-    sample: () => gen(fc.tuple(pause)),
-    act: async (world, thenMs) => {
-      how.act(world);
-      await world.session.advanceTime(thenMs);
-    },
-  });
-}
-
-const tabsIn = (
-  { tabs }: World,
-  states: readonly TabState[]
-): readonly number[] =>
-  tabs.flatMap(({ at, state }) => (states.includes(state) ? [at] : []));
-
-function tabAction(how: {
-  readonly name: string;
-  readonly weight?: Weight;
-  readonly on: readonly TabState[];
-  readonly act: (world: World, at: number) => void;
-}): Acting {
-  return defineAction<World, [number, number]>({
-    name: how.name,
-    weight: how.weight ?? 1,
-    enabled: (world) => tabsIn(world, how.on).length > 0,
-    sample: (world) =>
-      gen(fc.tuple(fc.constantFrom(...tabsIn(world, how.on)), pause)),
-    act: async (world, at, thenMs) => {
-      how.act(world, at);
-      await world.session.advanceTime(thenMs);
-    },
-  });
-}
+const onTab = tabAction<AppPage, World>;
 
 type Style = Pick<Plan, 'parts' | 'how' | 'pauseMs'>;
 
@@ -137,35 +95,8 @@ const onApp =
     if (app !== null) start(world, app);
   };
 
-function busyAction(
-  name: string,
-  busy: (world: World) => readonly { keepBusy: (ms: number) => void }[],
-  weight = 1
-): Acting {
-  return defineAction<World, [number, number]>({
-    name,
-    weight,
-    enabled: (world) => busy(world).length > 0,
-    sample: () => gen(fc.tuple(pause, fc.constantFrom(...BUSY_MS))),
-    act: async (world, thenMs, ms) => {
-      for (const thread of busy(world)) thread.keepBusy(ms);
-      await world.session.advanceTime(thenMs);
-    },
-  });
-}
-
 const PEOPLE: readonly Acting[] = [
-  tabAction({
-    name: 'openTab',
-    on: ['closed'],
-    weight: ({ tabs }) =>
-      tabs.every(({ state }) => state === 'closed') ? 12 : 3,
-    act: openTab,
-  }),
-  tabAction({ name: 'closeTab', on: OPEN, act: closeTab }),
-  tabAction({ name: 'reloadTab', on: ['shown'], act: reloadTab }),
-  tabAction({ name: 'hideTab', on: ['shown'], weight: 2, act: hideTab }),
-  tabAction({ name: 'leaveTab', on: ['shown'], act: leaveTab }),
+  ...visitingActions<AppPage, World>(),
   defineAction<World, [number, number, number]>({
     name: 'goToSignIn',
     enabled: (world) => tabsIn(world, ['shown']).length > 0,
@@ -184,11 +115,10 @@ const PEOPLE: readonly Acting[] = [
       await world.session.advanceTime(thenMs);
     },
   }),
-  tabAction({ name: 'returnToTab', on: AWAY, weight: 3, act: showTab }),
-  tabAction({ name: 'look', on: AWAKE, act: onApp(startLook) }),
-  tabAction({ name: 'resetDatabase', on: AWAKE, act: onApp(startReset) }),
-  tabAction({ name: 'clearLocalData', on: AWAKE, act: onApp(startClearing) }),
-  tabAction({
+  onTab({ name: 'look', on: AWAKE, act: onApp(startLook) }),
+  onTab({ name: 'resetDatabase', on: AWAKE, act: onApp(startReset) }),
+  onTab({ name: 'clearLocalData', on: AWAKE, act: onApp(startClearing) }),
+  onTab({
     name: 'save',
     on: AWAKE,
     weight: 5,
@@ -248,31 +178,14 @@ const PEOPLE: readonly Acting[] = [
 ];
 
 const TROUBLES: readonly Acting[] = [
-  tabAction({ name: 'killTab', on: OPEN, weight: 2, act: killTab }),
-  tabAction({ name: 'freezeTab', on: AWAKE, weight: 2, act: freezeTab }),
-  defineAction<World, [number, number]>({
-    name: 'stopTimers',
-    enabled: (world) =>
-      world.browser.kind.announcesFreezing && tabsIn(world, AWAKE).length > 0,
-    sample: (world) =>
-      gen(fc.tuple(fc.constantFrom(...tabsIn(world, AWAKE)), pause)),
-    act: async (world, at, thenMs) => {
-      freezeTab(world, at, 'timers');
-      await world.session.advanceTime(thenMs);
-    },
-  }),
-  browserAction({
+  ...tabTroubles<AppPage, World>(),
+  browserAction<World>({
     name: 'endBrowser',
     enabled: ({ tabs }) => tabs.some(({ state }) => state !== 'closed'),
     act: endBrowser,
   }),
-  busyAction('pageIsBusy', ({ tabs }) =>
-    tabs.flatMap(({ app, state }) =>
-      app !== null && state === 'shown' ? [app.page.thread] : []
-    )
-  ),
   busyAction('databaseWorkerIsBusy', databaseWorkersInUse, 3),
-  browserAction({
+  browserAction<World>({
     name: 'databaseWorkerFailsToLoad',
     enabled: ({ browser }) => browser.troubles.failingWorkers === 0,
     act: ({ browser }) => {
@@ -296,17 +209,17 @@ const TROUBLES: readonly Acting[] = [
       await session.advanceTime(thenMs);
     },
   }),
-  browserAction({
+  browserAction<World>({
     name: 'storageHasRoom',
     act: ({ browser }) => browser.files.limitTo(null),
   }),
-  browserAction({
+  browserAction<World>({
     name: 'fileIsDamaged',
     weight: 60,
     enabled: canDamageFile,
     act: damageFile,
   }),
-  browserAction({
+  browserAction<World>({
     name: 'storageIsEvicted',
     weight: 8,
     enabled: canEvict,
@@ -321,7 +234,7 @@ export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
   busyAction('sharedWorkerIsBusy', ({ sharedWorkers }) =>
     sharedWorkers.threads()
   ),
-  browserAction({
+  browserAction<World>({
     name: 'sharedWorkerEnds',
     weight: 8,
     enabled: ({ sharedWorkers }) => sharedWorkers.threads().length > 0,
@@ -330,7 +243,7 @@ export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
       for (const thread of sharedWorkers.threads()) thread.end();
     },
   }),
-  browserAction({
+  browserAction<World>({
     name: 'sharedWorkerFailsToLoad',
     enabled: ({ browser }) => browser.troubles.failingSharedWorkers === 0,
     act: ({ browser }) => {
@@ -489,14 +402,18 @@ function isLastPart(action: string, value: unknown): boolean {
 
 export function isBrowserStep({ action, args }: ScenarioStep): boolean {
   const [first, second, third] = args;
-  if (BROWSER_WIDE.has(action)) return isWholeNumber(first, 2_000);
+  if (BROWSER_WIDE.has(action)) return isWholeNumber(first, LONGEST_PAUSE_MS);
   if (action === 'storageIsFull' || action.endsWith('Busy'))
-    return isWholeNumber(first, 2_000) && isWholeNumber(second, 20_000);
+    return (
+      isWholeNumber(first, LONGEST_PAUSE_MS) && isWholeNumber(second, 20_000)
+    );
   if (action === 'handlesLinger')
-    return isWholeNumber(first, 2_000) && isWholeNumber(second, 6_000);
+    return (
+      isWholeNumber(first, LONGEST_PAUSE_MS) && isWholeNumber(second, 6_000)
+    );
   return (
     isWholeNumber(first, TABS - 1) &&
-    isWholeNumber(second, 2_000) &&
+    isWholeNumber(second, LONGEST_PAUSE_MS) &&
     isLastPart(action, third)
   );
 }
