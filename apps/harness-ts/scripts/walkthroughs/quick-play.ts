@@ -63,7 +63,35 @@ async function findByName(d: Director) {
   );
 }
 
+async function seeLobby(d: Director) {
+  await open(d);
+  const a = d.actor('A');
+  await d.step(
+    ['lobby', 'Home', 'A'],
+    'Open the lobby as a guest',
+    'A new space is offered and no game is',
+    async () => {
+      await a.see(H.spaceStart);
+      await a.absent('quick-play-chess');
+    }
+  );
+}
+
 export const quickPlay: Plan[] = [
+  {
+    spec: journey({
+      id: 'lobby-offers-spaces',
+      title: 'The lobby is about spaces',
+      description:
+        'A guest opens the lobby and is offered a new space, with no game to start from there.',
+      features: ['spaces', 'navigation'],
+      roles: ['Guest'],
+      routes: ['/'],
+      states: ['empty lobby'],
+      sources: ['runtime/play-from-lobby'],
+    }),
+    perform: seeLobby,
+  },
   {
     spec: journey({
       id: 'find-a-game',
