@@ -31,7 +31,8 @@ export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
   | { readonly kind: 'account-menu' }
   | { readonly kind: 'tab'; readonly href: string }
-  | { readonly kind: 'discover' };
+  | { readonly kind: 'discover' }
+  | { readonly kind: 'play'; readonly choiceTestIds: readonly string[] };
 
 export type ColdSpacesShellProps = {
   readonly clock: Clock;
@@ -40,6 +41,8 @@ export type ColdSpacesShellProps = {
   readonly reducedMotion?: boolean | undefined;
   readonly onUsable: () => void;
   readonly onIntent: (intent: ColdSpacesIntent) => void;
+  /** The games to play now, as home shows them above its list. */
+  readonly play?: (() => JSX.Element) | undefined;
 };
 
 type ColdTab = AppTabSpec & { readonly path: string };
@@ -103,6 +106,7 @@ function ColdAccountButton(props: {
 function ColdSpacesBody(props: {
   readonly onUsable: () => void;
   readonly onIntent: (intent: ColdSpacesIntent) => void;
+  readonly play?: (() => JSX.Element) | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const opening = useOpening();
@@ -132,11 +136,12 @@ function ColdSpacesBody(props: {
         if (next === 'active' || next === 'discover') setTopic(next);
         if (next === 'discover') props.onIntent({ kind: 'discover' });
       }}
+      lead={props.play}
       emptyTitle={<Trans>No spaces yet</Trans>}
       emptyBody={
         <Trans>
-          Start a space for puzzles, bots or a game with friends. Spaces that
-          friends share with you show up here too.
+          Pick a game to play now. Spaces you start and spaces friends share
+          with you show up here.
         </Trans>
       }
       listReadyTestId={Handles.spacesListReady}
@@ -174,6 +179,7 @@ export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
             <ColdSpacesBody
               onUsable={props.onUsable}
               onIntent={props.onIntent}
+              play={props.play}
             />
           </OpeningStep>
         </I18nProvider>

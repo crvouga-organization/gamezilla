@@ -18,16 +18,18 @@ import {
 } from '@libs/observatory-shared-ts/observatory-routes';
 import { PERMISSIONS_CLIENT } from '@libs/permissions-client-ts/sub-client';
 import { PROFILE_CLIENT } from '@libs/profile-client-ts/sub-client';
-import { SEARCH_CLIENT } from '@libs/search-client-ts/sub-client';
+import { createSearchClient } from '@libs/search-client-ts/create-sub-client';
 import { createDeferredSpacesClient } from '@libs/spaces-client-ts/deferred-sub-client';
 import { createDeferredGameRegistry } from '@libs/spaces-client-ts/game-registry-source';
 import { defineSubClient, type SubClient } from '@libs/sub-client-ts/client';
 import { createSyntheticPopulationClient } from '@libs/synthetic-population-client-ts/sub-client';
+import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
 import { GAME_PLUGIN_STAGE, NAVIGATION_STAGE } from './game-chunks';
+import { QuickPlayGames } from './quick-play-games';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);
@@ -99,9 +101,16 @@ const SYNTHETIC_POPULATION_CLIENT = createSyntheticPopulationClient({
   },
 });
 
+const SearchWithGames = deferredComponent(() => import('./search-with-games'));
+
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
   PROFILE_CLIENT,
   ACCOUNT_PRIVACY_CLIENT,
+  defineSubClient({
+    name: 'quick-play',
+    routes: [],
+    chrome: QuickPlayGames,
+  }),
   SPACES_CLIENT,
   createPuzzleLinkClient({
     turnGames: loadTurnGames,
@@ -110,7 +119,7 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,
-  SEARCH_CLIENT,
+  createSearchClient(SearchWithGames),
   BILLING_CLIENT,
   PERMISSIONS_CLIENT,
   defineSubClient({

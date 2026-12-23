@@ -25,6 +25,7 @@
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/profile-client-ts": "workspace:*",
     "@libs/profile-shared-ts": "workspace:*",
+    "@libs/quick-play-client-ts": "workspace:*",
     "@libs/spaces-device-shared-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@libs/sub-client-ts": "workspace:*",

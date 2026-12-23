@@ -1,31 +1,10 @@
-import { deferredModule } from '@pkgs/async-root-client-ts/deferred-component';
-import type { GameTileMotif } from '@pkgs/game-ui-client-ts/game-tile';
 import { MonogramTile } from '@pkgs/ui-root-client-ts/monogram-tile';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, dynamicComponent, Show } from 'solid-js';
+import { Show } from 'solid-js';
+import { useGamePicture } from '../game-picture';
 import type { SpaceCardData } from './space-card-types';
 
-const gamePictures = deferredModule(
-  () => import('@pkgs/game-ui-client-ts/game-tile')
-);
-
 const SPACE_MARK_SIZE = { md: 'md', lg: 'xl', xl: '2xl' } as const;
-
-function useGamePicture(game: () => string | null | undefined) {
-  const [pictures, setPictures] = createSignal(gamePictures.peek());
-  createEffect(game, (wanted) => {
-    if (wanted == null || gamePictures.peek() !== undefined) return;
-    void gamePictures.load().then(
-      (module) => setPictures(module),
-      () => undefined
-    );
-  });
-  return {
-    loading: (): boolean => pictures() === undefined,
-    motif: (): GameTileMotif | undefined => pictures()?.gameMotif(game() ?? ''),
-    Tile: dynamicComponent(() => pictures()?.GameTile),
-  };
-}
 
 /**
  * What stands for the space in a list: the picture of the game being

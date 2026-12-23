@@ -41,7 +41,7 @@ import {
   waitForOneOf,
   waitSpaceOutcome,
 } from './space-ui';
-import { localSpaceHostUsername } from './spaces-ui-reads';
+import { localSpaceHostUsername, RECOMMENDED_SPACES } from './spaces-ui-reads';
 
 export const openSpacesTab = scenarioAction({
   name: 'openSpacesTab',
@@ -310,6 +310,30 @@ export const closeSpaceMembers = scenarioAction({
   },
 });
 
+export const lookForSpaces = scenarioAction({
+  name: 'lookForSpaces',
+  act: async (s, actorId: string) => {
+    await showSpacesTab(s, actorId);
+    const ui = await actorUi(s, actorId);
+    await ui.get(Handles.spacesDiscoverTab).tap({ timeoutMs: SPACE_WAIT_MS });
+    await ui.get(RECOMMENDED_SPACES).expect.visible({
+      timeoutMs: SPACE_WAIT_MS,
+    });
+    await s.session.waitForIdle();
+  },
+});
+
+export const turnSpaceDiscovery = scenarioAction({
+  name: 'turnSpaceDiscovery',
+  act: async (s, actorId: string) => {
+    await Promise.resolve(openSpaceMembers.act(s, actorId));
+    const ui = await actorUi(s, actorId);
+    await ui.get(Handles.spaceLetAnyoneFind).tap({ timeoutMs: SPACE_WAIT_MS });
+    await s.session.waitForIdle();
+    await Promise.resolve(closeSpaceMembers.act(s, actorId));
+  },
+});
+
 export const closeSpaceScreen = scenarioAction({
   name: 'closeSpaceScreen',
   act: async (s, actorId: string) => {
@@ -362,6 +386,8 @@ export const SPACES_HARNESS_ACTIONS = [
   stopSpace,
   openSpaceMembers,
   closeSpaceMembers,
+  lookForSpaces,
+  turnSpaceDiscovery,
   leaveSpace,
   openSpaceLink,
 ];

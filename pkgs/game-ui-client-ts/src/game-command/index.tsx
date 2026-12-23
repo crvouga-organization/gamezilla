@@ -163,7 +163,7 @@ export function GameCommand(props: Command): JSX.Element {
   );
 }
 
-import { LightbulbIcon } from '@pkgs/ui-root-client-ts/icons';
+import { LightbulbIcon, ScrollTextIcon } from '@pkgs/ui-root-client-ts/icons';
 import { createMemo } from 'solid-js';
 import { GameActionBar, type GameActionItem } from '../game-action-bar/index';
 
@@ -176,7 +176,8 @@ type TurnIntent =
   | 'suggest-move'
   | 'undo'
   | 'restart'
-  | 'companion-hint';
+  | 'companion-hint'
+  | 'learn';
 export type TurnOperation = {
   readonly intent: TurnIntent;
   readonly id: string;
@@ -207,6 +208,7 @@ const symbols = {
   undo: 'undo',
   restart: 'redo',
   'companion-hint': LightbulbIcon,
+  learn: ScrollTextIcon,
 } as const satisfies Record<TurnIntent, GameActionItem['icon']>;
 
 function turnItem(operation: TurnOperation): GameActionItem {

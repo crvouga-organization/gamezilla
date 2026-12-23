@@ -1,3 +1,4 @@
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { onBoard } from './game-frame-board.example';
 import {
@@ -66,4 +67,31 @@ export const BotThinking: Story = {
     }),
   },
   render: (args) => onBoard(OPPONENT_TURN_MOVES)(args),
+};
+
+/**
+ * Someone's first game of this kind: the bar also opens the lesson. It holds
+ * its place for the whole game, so nothing moves when they have read it.
+ */
+export const FirstGame: Story = {
+  args: { record: record(YOUR_TURN_RECORD), onLearn: fn() },
+  render: (args) => onBoard(YOUR_TURN_MOVES, 'vs-bot')(args),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'How to play' })
+    );
+    await expect(args.onLearn).toHaveBeenCalledOnce();
+  },
+};
+
+/** Between a press on home and the board it asked for. */
+export const Opening: Story = {
+  args: { phase: 'opening' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId('game-session-opening')
+    ).toBeVisible();
+  },
 };

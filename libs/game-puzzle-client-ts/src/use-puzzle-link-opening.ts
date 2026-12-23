@@ -3,10 +3,10 @@ import { hasPendingPlay } from '@libs/game-puzzle-shared-ts/derive';
 import { LINKED_PUZZLE_PARAM } from '@libs/game-puzzle-shared-ts/puzzle-link';
 import { spaceGameHref } from '@libs/spaces-client-ts/space-routes';
 import { useCheckConnection } from '@libs/spaces-client-ts/use-check-connection';
+import { useHostedSpaceId } from '@libs/spaces-client-ts/use-hosted-space-id';
 import { useStartSpace } from '@libs/spaces-client-ts/use-start-space';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngineInstance } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import {
@@ -28,23 +28,6 @@ export type PuzzleLinkOpening =
   | { readonly kind: 'spaceLimited'; readonly decision: Decision };
 
 type PuzzleRow = { readonly id: string; readonly deleted_at: unknown };
-type SpaceRow = { readonly id: string };
-
-export function useHostedSpaceId(myId: Accessor<string>): {
-  readonly id: Accessor<string | null>;
-  readonly ready: Accessor<boolean>;
-} {
-  const { rows, isLoading } = createQuery(
-    () => sql<SpaceRow>`
-      SELECT id FROM spaces
-      WHERE stopped_at IS NULL AND ended_at IS NULL AND deleted_at IS NULL
-        AND (host_account_id = ${myId()} OR host_member_id = ${myId()})
-      ORDER BY created_at DESC, id ASC
-      LIMIT 1
-    `
-  );
-  return { id: () => rows()[0]?.id ?? null, ready: () => !isLoading() };
-}
 
 function linkedSpaceHref(
   spaceId: string,

@@ -81,7 +81,10 @@ function rememberSpaceGuest(w: HarnessWorld, guest: Actor): void {
 }
 const hostSpaceLinkKey = (host: Actor) => `hostSpaceLink:${host}`;
 
-async function spaceLinkForHost(w: HarnessWorld, host: Actor): Promise<string> {
+export async function spaceLinkForHost(
+  w: HarnessWorld,
+  host: Actor
+): Promise<string> {
   const remembered = w.memo.get(hostSpaceLinkKey(host));
   if (typeof remembered === 'string') return remembered;
   const link = await w.s.read(readSpaceLink, host);

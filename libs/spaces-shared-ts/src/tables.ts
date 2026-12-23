@@ -9,6 +9,7 @@ export const spaces = defineTable({
     ended_at: 'timestamp',
     stopped_at: { type: 'timestamp', renamedFrom: 'ended_at' },
     visibility: 'text',
+    discoverable: 'boolean',
     host_account_id: 'text',
     host_member_id: 'text',
     hosting_limit_reached: {

@@ -238,6 +238,8 @@ type EmptyProps = ScopedState &
     read?:
       | { pending: boolean; failure?: Omit<FailedRead, 'scope'> | undefined }
       | undefined;
+    /** The page's own main action is on screen too, so this one is quieter. */
+    besideMainAction?: boolean | undefined;
   } & (
     | {
         action: EmptyStateAction;
@@ -250,6 +252,7 @@ type NothingHereProps = ScopedState &
   Pick<EmptyStateProps, 'title' | 'body' | 'action' | 'secondaryAction'> & {
     subject?: keyof typeof topics | undefined;
     announce?: boolean | undefined;
+    besideMainAction?: boolean | undefined;
   };
 
 function NothingHere(props: NothingHereProps): JSX.Element {
@@ -263,7 +266,9 @@ function NothingHere(props: NothingHereProps): JSX.Element {
       title={props.title}
       body={props.body}
       action={props.action}
-      actionWeight={props.scope === 'page' ? 'main' : 'quiet'}
+      actionWeight={
+        props.scope === 'page' && !props.besideMainAction ? 'main' : 'quiet'
+      }
       secondaryAction={props.secondaryAction}
       dataSet={props.dataSet}
     />
