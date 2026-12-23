@@ -103,3 +103,41 @@ test('the shared build is scheduled as one job before long suites take the remai
   expect(shards[1]).toEqual(tasks.slice(0, 3));
   expect(shards.map((shard) => shard.length)).toEqual([1, 3, 1, 1]);
 });
+
+test('a heavy two-shard PR leaves headroom on shard 1 for coverage and CI contracts', () => {
+  const costs: Record<string, number> = {
+    '@libs/journey-scenarios-harness-ts#test': 81,
+    '@libs/journey-scenarios-harness-ts#test:unit:1': 74,
+    '@libs/journey-scenarios-harness-ts#test:unit:2': 77,
+    '@libs/arcade-scenarios-harness-ts#test': 64,
+    '@libs/game-scenarios-harness-ts#test': 62,
+    '@libs/match-scenarios-harness-ts#test': 42,
+    '@libs/turn-game-scenarios-harness-ts#test': 44,
+    '@libs/puzzle-scenarios-harness-ts#test:unit:1': 32,
+    '@libs/puzzle-scenarios-harness-ts#test:unit:2': 44,
+    '@libs/synthetic-population-harness-ts#test': 40,
+    '@libs/tools-harness-ts#test': 45,
+    '@apps/product-ts#tc': 65,
+    '@libs/light-cycles-harness-ts#tc': 45,
+    '@libs/arcade-scenarios-harness-ts#tc': 40,
+  };
+  const tasks = Object.keys(costs).map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'libs/x',
+    dependencies: [],
+  }));
+  const [shard1, shard2] = [1, 2].map((index) =>
+    partitionPrTasks(tasks, { index, total: 2 }, costs)
+  );
+  const sum = (bucket: readonly { readonly taskId: string }[] | undefined) =>
+    (bucket ?? []).reduce(
+      (total, task) => total + (costs[task.taskId] ?? 0),
+      0
+    );
+  expect(sum(shard1)).toBeLessThan(sum(shard2) - 200);
+  expect(
+    [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
+  ).toEqual(tasks.map((t) => t.taskId).sort());
+});

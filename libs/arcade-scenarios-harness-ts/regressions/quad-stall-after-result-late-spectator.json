@@ -1,0 +1,87 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "quad-stall-after-result-late-spectator",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while blue was away (359 ticks in 12300 ms) the arena stalled while black…",
+  "invariant": "absent-riders",
+  "issue": 3574,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 13,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "cb4b42ae81b6b70e",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 2147483618,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "valid"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3151]
+        },
+        {
+          "action": "advanceArena",
+          "args": [427]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2674]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "burst"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2854]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [2644]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
