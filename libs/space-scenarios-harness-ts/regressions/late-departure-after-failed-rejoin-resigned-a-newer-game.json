@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-departure-after-failed-rejoin-resigned-a-newer-game",
+  "summary": "Somebody left a space, came back and started a game, but the call that told the room they were back failed. The news that they had left then reached the room and resigned the game for them, although both players were there.",
+  "invariant": "space-membership.only-a-departure-ends-a-game",
+  "issue": 3519,
+  "failedAt": "8f576db2d4a5c6e19b00e9ad9dae6e2515530f69",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "49b786eaef557be5",
+    "scenario": {
+      "target": "services/space-membership",
+      "fidelity": "in-process",
+      "seed": 1748476827,
+      "input": {
+        "firstRoundInMs": 0,
+        "foundingWaits": false,
+        "guests": []
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "nextCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "removePerson",
+          "args": ["bob"]
+        },
+        {
+          "action": "nextCallFails",
+          "args": []
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "startGame",
+          "args": ["bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

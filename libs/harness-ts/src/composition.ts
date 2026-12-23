@@ -50,6 +50,11 @@ export type HarnessRoomGateway = {
     readonly token: string | null;
     readonly deviceId: string;
   }) => Promise<ResolvedHarnessRoomActor>;
+  readonly roomAdmitted?: (args: {
+    readonly topic: string;
+    readonly actor: RoomGrantsCtx['actor'];
+    readonly grants: readonly string[];
+  }) => Promise<void>;
 };
 
 export type HarnessRoomNode = {
