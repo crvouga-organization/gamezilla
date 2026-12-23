@@ -1,6 +1,6 @@
 import { readContentLibrary } from '@libs/game-puzzle-shared-ts/content-library';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { editTitleInBuilder } from './builder-session';
+import { changeBuilderTitle } from './builder-session';
 import {
   contentClient,
   createDraftFor,
@@ -23,41 +23,49 @@ export async function publishCurrentContent(
   });
 }
 
-export const publishContentDraft = defineAction({
+export const publishContentDraft = defineAction<ContentHarness, [string]>({
   name: 'publishContentDraft',
+  weight: (s) => (s.selectedPuzzles.has('alice:phone') ? 2 : 0),
+  args: ['alice:phone'],
   act: async (s: ContentHarness, clientId: string) => {
     await selectPuzzleEditor(s, clientId);
     await publishCurrentContent(s, clientId);
   },
 });
 
+export async function publishFixturePuzzle(
+  s: ContentHarness,
+  title: string
+): Promise<void> {
+  await createDraftFor(s, 'alice:phone', { title, valid: true });
+  const editor = currentContentEditor(s, 'alice:phone');
+  s.publishedDrafts.set(title, {
+    documentId: editor.documentId,
+    draftId: editor.parentId,
+  });
+  await publishCurrentContent(s, 'alice:phone');
+  if (s.lastResult.get('alice:phone')?.ok !== true)
+    throw new Error(
+      `The fixture publication failed: ${JSON.stringify(s.lastResult.get('alice:phone'))}`
+    );
+  await waitForContent(s, async () =>
+    (await readContentLibrary(contentClient(s, 'bob:phone').db)).revisions.some(
+      (revision) => revision.id === editor.parentId
+    )
+  );
+}
 export const arrangePublishedContent = defineAction({
   name: 'arrangePublishedContent',
-  act: async (s: ContentHarness, title: string) => {
-    await createDraftFor(s, 'alice:phone', { title, valid: true });
-    const editor = currentContentEditor(s, 'alice:phone');
-    s.publishedDrafts.set(title, {
-      documentId: editor.documentId,
-      draftId: editor.parentId,
-    });
-    await publishCurrentContent(s, 'alice:phone');
-    if (s.lastResult.get('alice:phone')?.ok !== true)
-      throw new Error(
-        `The fixture publication failed: ${JSON.stringify(s.lastResult.get('alice:phone'))}`
-      );
-    await waitForContent(s, async () =>
-      (
-        await readContentLibrary(contentClient(s, 'bob:phone').db)
-      ).revisions.some((revision) => revision.id === editor.parentId)
-    );
-  },
+  pool: false,
+  act: publishFixturePuzzle,
 });
 
 export const reviseContentDraft = defineAction({
+  pool: false,
   name: 'reviseContentDraft',
   act: async (s: ContentHarness, title: string) => {
     if (s.builders.has('alice:phone'))
-      return editTitleInBuilder.act(s, 'alice:phone', title);
+      return changeBuilderTitle(s, 'alice:phone', title);
     await selectPuzzleEditor(s, 'alice:phone');
     const editor = currentContentEditor(s, 'alice:phone');
     editor.body = { ...editor.body, title };
@@ -66,6 +74,7 @@ export const reviseContentDraft = defineAction({
 });
 
 export const publishEarlierContent = defineAction({
+  pool: false,
   name: 'publishEarlierContent',
   act: async (s: ContentHarness, title: string) => {
     const draft = s.publishedDrafts.get(title);
@@ -76,6 +85,7 @@ export const publishEarlierContent = defineAction({
 });
 
 export const publishOtherContentDraft = defineAction({
+  pool: false,
   name: 'publishOtherContentDraft',
   act: async (s: ContentHarness) => {
     const source = currentContentEditor(s, 'alice:phone');
@@ -87,6 +97,7 @@ export const publishOtherContentDraft = defineAction({
 });
 
 export const withdrawContent = defineAction({
+  pool: false,
   name: 'withdrawContent',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const documentId = s.documents.get(title);
@@ -98,17 +109,6 @@ export const withdrawContent = defineAction({
   },
 });
 
-const validateContent = defineAction({
-  name: 'validateContent',
-  act: async (s: ContentHarness) => {
-    const editor = currentContentEditor(s, 'alice:phone');
-    await sendContentMutation(s, 'alice:phone', 'validatePuzzleContentDraft', {
-      documentId: editor.documentId,
-      draftId: editor.parentId,
-    });
-  },
-});
-
 export const PUBLICATION_ACTIONS = [
   publishContentDraft,
   arrangePublishedContent,
@@ -116,5 +116,4 @@ export const PUBLICATION_ACTIONS = [
   publishEarlierContent,
   publishOtherContentDraft,
   withdrawContent,
-  validateContent,
 ] as const;

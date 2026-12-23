@@ -1,5 +1,14 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
+import type { BundledPuzzle } from '@pkgs/turn-game-shared-ts/puzzle-content';
+export type Puzzle = Pick<BundledPuzzle, 'id' | 'definition' | 'witness'>;
+
+export type PuzzleGuide = {
+  readonly stray: (puzzle: Puzzle, state: string, pick: number) => string;
+  readonly made?: (shape: readonly number[]) => Puzzle;
+  readonly referee?: Referee;
+};
+
 export type Refused = { readonly refused: readonly string[] };
 
 export type Ruled = {

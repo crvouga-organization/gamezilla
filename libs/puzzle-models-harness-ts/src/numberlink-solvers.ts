@@ -1,4 +1,13 @@
 import { nextPick } from '@libs/game-scenarios-harness-ts/draws';
+import type { Thread, ThreadBoard } from '@libs/numberlink-harness-ts/threads';
+import {
+  brokenRules,
+  cellAt,
+  drawnThrough,
+  isFinished,
+  isJoined,
+  placeOf,
+} from '@libs/numberlink-harness-ts/threads';
 import type { PathCheck } from '@libs/numberlink-shared-ts/numberlink-path-check';
 import { checkNumberlinkPaths } from '@libs/numberlink-shared-ts/numberlink-path-check';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
@@ -19,15 +28,6 @@ import {
 } from './numberlink-guide';
 import { madeThreads, threadDefinition } from './thread-boards';
 import { canReach, solutionsOf } from './thread-search';
-import type { Thread, ThreadBoard } from './threads';
-import {
-  brokenRules,
-  cellAt,
-  drawnThrough,
-  isFinished,
-  isJoined,
-  placeOf,
-} from './threads';
 
 export type NumberlinkSolvers = {
   readonly solve: (definition: string) => PuzzleSolution;
@@ -352,7 +352,7 @@ export function numberlinkSolverTarget(
     title:
       'numberlink: solvers, hints and the path check against exhaustive search',
     domain: 'gameplay',
-    sources: ['libs/numberlink-shared-ts'],
+    sources: ['libs/puzzle-models-harness-ts', 'libs/numberlink-shared-ts'],
     mechanisms: ['property-based', 'model-based', 'metamorphic'],
     input: fc.array(fc.nat({ max: 999 }), { minLength: 6, maxLength: 70 }),
     isInput: (value): value is number[] =>

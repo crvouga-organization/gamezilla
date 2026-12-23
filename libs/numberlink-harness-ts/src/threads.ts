@@ -1,4 +1,4 @@
-import { columnOf, rowOf } from '@libs/turn-game-scenarios-harness-ts/counting';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 export type Place = { readonly x: number; readonly y: number };
 
@@ -16,7 +16,8 @@ export type ThreadBoard = {
 const OUTSIDE = -1;
 
 export function placeOf(cell: number, { width }: ThreadBoard): Place {
-  return { x: columnOf(cell, width), y: rowOf(cell, width) };
+  assert.positive(width, 'a board has columns');
+  return { x: cell % width, y: Math.floor(cell / width) };
 }
 
 export function cellAt(

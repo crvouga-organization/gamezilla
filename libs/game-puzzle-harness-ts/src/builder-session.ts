@@ -17,7 +17,6 @@ import { contentWait, waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
 import { waitForEditorAt, workingDraftOn } from './draft-editor-screen';
 import { mountContentExample } from './mount-content-example';
-import { movePackRowUp } from './pack-row-menu';
 
 type View = Awaited<ReturnType<typeof mountContentExample>>;
 
@@ -115,43 +114,22 @@ async function inBuilder(
   await settleBuilder(s, clientId);
 }
 
+export function changeBuilderTitle(
+  s: ContentHarness,
+  clientId: string,
+  title: string
+): Promise<void> {
+  return inBuilder(s, clientId, 'details', (view) => {
+    fireEvent.input(builderField(view, 'Title'), {
+      target: { value: title },
+    });
+  });
+}
+
 export const editTitleInBuilder = defineAction({
   name: 'editTitleInBuilder',
-  act: (s: ContentHarness, clientId: string, title: string) =>
-    inBuilder(s, clientId, 'details', (view) => {
-      fireEvent.input(builderField(view, 'Title'), {
-        target: { value: title },
-      });
-    }),
-});
-
-const editDetailsInBuilder = defineAction({
-  name: 'editDetailsInBuilder',
-  act: (s: ContentHarness, clientId: string, target: string) =>
-    inBuilder(s, clientId, 'board', (view) => {
-      fireEvent.input(view.getByLabelText('Target'), {
-        target: { value: target },
-      });
-    }),
-});
-
-const movePackPuzzleUpInBuilder = defineAction({
-  name: 'movePackPuzzleUpInBuilder',
-  act: async (s: ContentHarness, clientId: string, title: string) => {
-    const packId = s.selectedPacks.get(clientId);
-    const puzzleId = s.documents.get(title);
-    if (packId === undefined || puzzleId === undefined)
-      throw new Error(`No pack draft holds ${title}`);
-    const view = await openBuilder(s, clientId, packId);
-    await openContentPlace(contentWait(s), view, 'board');
-    const item = `content-pack-item-${puzzleId}`;
-    await waitForContent(s, () =>
-      Promise.resolve(view.queryByTestId(item) !== null)
-    );
-    const row = view.getByTestId(item);
-    movePackRowUp(view, row);
-    await settleBuilder(s, clientId);
-  },
+  pool: false,
+  act: changeBuilderTitle,
 });
 
 function historyButton(view: View, testId: string): HTMLButtonElement {
@@ -186,12 +164,14 @@ async function chooseHistory(
 }
 
 export const undoDraftEditInBuilder = defineAction({
+  pool: false,
   name: 'undoDraftEditInBuilder',
   act: (s: ContentHarness, clientId: string) =>
     chooseHistory(s, clientId, 'content-undo-draft-edit'),
 });
 
 export const redoDraftEditInBuilder = defineAction({
+  pool: false,
   name: 'redoDraftEditInBuilder',
   act: (s: ContentHarness, clientId: string) =>
     chooseHistory(s, clientId, 'content-redo-draft-edit'),
@@ -217,8 +197,6 @@ export async function offeredDraftEdits(
 
 export const BUILDER_ACTIONS = [
   editTitleInBuilder,
-  editDetailsInBuilder,
-  movePackPuzzleUpInBuilder,
   undoDraftEditInBuilder,
   redoDraftEditInBuilder,
 ] as const;

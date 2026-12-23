@@ -15,8 +15,7 @@ import {
 } from '@libs/word-tiles-shared-ts/word-tiles-puzzle';
 import { replayRelay } from '@libs/word-tiles-shared-ts/word-tiles-relay';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Puzzle, PuzzleGuide } from './attempt';
-import type { Refused } from './umpire';
+import type { Puzzle, PuzzleGuide, Refused } from './umpire';
 import { refereeFor } from './umpire';
 
 type Challenge = Pick<WordTilesPuzzle, 'board' | 'target'> & {

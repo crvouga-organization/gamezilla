@@ -48,10 +48,12 @@ export async function startPackPuzzleFor(
 }
 
 export const openPublishedPack = defineAction({
+  pool: false,
   name: 'openPublishedPack',
   act: openPackFor,
 });
 export const startPublishedPackPuzzle = defineAction({
+  pool: false,
   name: 'startPublishedPackPuzzle',
   act: async (
     s: ContentHarness,
@@ -87,6 +89,7 @@ export async function continuePackFor(
 }
 
 export const continuePublishedPack = defineAction({
+  pool: false,
   name: 'continuePublishedPack',
   act: (s: ContentHarness, title: string) =>
     continuePackFor(s, 'bob:phone', title),

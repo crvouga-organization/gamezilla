@@ -4,7 +4,7 @@ import {
   validateSokobanDefinition,
 } from '@libs/sokoban-shared-ts/sokoban-definition';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Puzzle, PuzzleGuide } from './attempt';
+import type { Puzzle, PuzzleGuide } from './umpire';
 import { refereeFor } from './umpire';
 import type { Warehouse } from './warehouse';
 import { isStored, isWay, placeName, step, warehouseOf } from './warehouse';

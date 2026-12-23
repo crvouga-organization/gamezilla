@@ -1,9 +1,9 @@
 import { chosen } from '@libs/game-scenarios-harness-ts/draws';
+import type { Thread, ThreadBoard } from '@libs/numberlink-harness-ts/threads';
+import { nextTo, placeOf } from '@libs/numberlink-harness-ts/threads';
 import { PAIR_COLORS } from '@libs/numberlink-shared-ts/numberlink-types';
 import { numbersBelow } from '@libs/turn-game-scenarios-harness-ts/counting';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Thread, ThreadBoard } from './threads';
-import { nextTo, placeOf } from './threads';
 import { drawing } from './warehouse-boards';
 
 export type MadeThreads = {

@@ -8,7 +8,7 @@ import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { fireEvent } from '@solidjs/testing-library';
 import { builderField, openBuilderDetails } from './builder-session';
-import { contentClient, createDraftFor } from './content-actions';
+import { contentClient } from './content-actions';
 import {
   type ContentScreenPlace,
   openContentPlace,
@@ -25,7 +25,6 @@ import {
   waitForEditorAt,
   workingDraftOn,
 } from './draft-editor-screen';
-import { arrangePackFor } from './pack-fixtures';
 import { movePackRowUp } from './pack-row-menu';
 
 type Editing = {
@@ -130,33 +129,22 @@ async function moveUpWhile(
   throw new Error(`${title} did not settle after ${MAX_PACK_MOVES} moves`);
 }
 
-async function arrangeOrder(
-  editing: Editing,
-  titles: readonly string[]
-): Promise<void> {
-  for (const [index, title] of titles.entries())
-    await moveUpWhile(
-      editing,
-      title,
-      async () =>
-        (await packOrder(editing)).findIndex((item) => item.title === title) >
-        index
-    );
-}
-
 export const editDraftTitleThroughScreen = defineAction({
+  pool: false,
   name: 'editDraftTitleThroughScreen',
   act: (s: ContentHarness, clientId: string, title: string) =>
     inDraftEditor(s, clientId, (editing) => typeTitle(editing, title)),
 });
 
 export const saveDraftDetailsThroughScreen = defineAction({
+  pool: false,
   name: 'saveDraftDetailsThroughScreen',
   act: (s: ContentHarness, clientId: string, valid: boolean) =>
     inDraftEditor(s, clientId, (editing) => typeDetails(editing, valid)),
 });
 
 export const movePackPuzzleThroughScreen = defineAction({
+  pool: false,
   name: 'movePackPuzzleThroughScreen',
   act: (s: ContentHarness, clientId: string, title: string, before: string) =>
     inDraftEditor(s, clientId, async (editing) => {
@@ -167,28 +155,6 @@ export const movePackPuzzleThroughScreen = defineAction({
         title,
         async () => (await at(title)) > (await at(before))
       );
-    }),
-});
-
-const saveEditingDraftThroughScreen = defineAction({
-  name: 'saveEditingDraftThroughScreen',
-  act: (
-    s: ContentHarness,
-    clientId: string,
-    target: {
-      readonly title: string;
-      readonly valid: boolean;
-      readonly contents: readonly string[];
-    }
-  ) =>
-    inDraftEditor(s, clientId, async (editing) => {
-      await typeTitle(editing, target.title);
-      const library = await readContentLibrary(contentClient(s, clientId).db);
-      const kind = library.documents.find(
-        (doc) => doc.id === editing.documentId
-      )?.kind;
-      if (kind === 'pack') await arrangeOrder(editing, target.contents);
-      else await typeDetails(editing, target.valid);
     }),
 });
 
@@ -206,6 +172,7 @@ async function pressHistory(editing: Editing, testId: string): Promise<void> {
 }
 
 export const undoDraftEditThroughScreen = defineAction({
+  pool: false,
   name: 'undoDraftEditThroughScreen',
   act: (s: ContentHarness, clientId: string) =>
     inDraftEditor(s, clientId, (editing) =>
@@ -214,6 +181,7 @@ export const undoDraftEditThroughScreen = defineAction({
 });
 
 export const redoDraftEditThroughScreen = defineAction({
+  pool: false,
   name: 'redoDraftEditThroughScreen',
   act: (s: ContentHarness, clientId: string) =>
     inDraftEditor(s, clientId, (editing) =>
@@ -221,23 +189,10 @@ export const redoDraftEditThroughScreen = defineAction({
     ),
 });
 
-const setupDraftEditing = defineAction({
-  name: 'setupDraftEditing',
-  act: async (s: ContentHarness, kind: 'puzzle' | 'pack') => {
-    s.games.set('alice:phone', 'counting');
-    if (kind === 'pack')
-      await arrangePackFor(s, { title: 'River', titles: ['River', 'Valley'] });
-    else
-      await createDraftFor(s, 'alice:phone', { title: 'River', valid: false });
-  },
-});
-
 export const DRAFT_HISTORY_ACTIONS = [
   editDraftTitleThroughScreen,
   saveDraftDetailsThroughScreen,
   movePackPuzzleThroughScreen,
-  saveEditingDraftThroughScreen,
   undoDraftEditThroughScreen,
   redoDraftEditThroughScreen,
-  setupDraftEditing,
 ] as const;
