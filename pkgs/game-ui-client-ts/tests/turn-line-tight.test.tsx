@@ -160,11 +160,12 @@ test('a tight thinking line is marked before first paint and kept mounted across
   }
 });
 
-test('a line mounted while hidden marks data-tight synchronously on its first non-zero ResizeObserver delivery before paint', async () => {
+test('a line marks data-tight synchronously on ResizeObserver deliveries before paint, including mid-game width changes', async () => {
   const env = installControlledObservers();
   try {
     const view = render(() => (
       <GameTurnPill
+        emphasis="thinking"
         wording="You're watching. Bot (medium) to move."
         title={<span>{"You're watching. Bot (medium) to move."}</span>}
       />
@@ -183,9 +184,11 @@ test('a line mounted while hidden marks data-tight synchronously on its first no
 
     setLineMetrics(titleLine, { width: 360, height: 44, scrollHeight: 32 });
     ControlledResizeObserver.latest?.emit(titleLine, 360, 44);
-    expect(titleLine.hasAttribute('data-tight')).toBe(true);
-    env.flushFrames();
     expect(titleLine.hasAttribute('data-tight')).toBe(false);
+
+    setLineMetrics(titleLine, { width: 175, height: 30, scrollHeight: 55 });
+    ControlledResizeObserver.latest?.emit(titleLine, 175, 30);
+    expect(titleLine.hasAttribute('data-tight')).toBe(true);
   } finally {
     env.restore();
   }
