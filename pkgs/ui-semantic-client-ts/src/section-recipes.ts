@@ -113,7 +113,7 @@ export const recipes = {
     width: 'full',
   },
   sequence: sequencePlan,
-  setup: { direction: 'vertical', gap: 'sm', align: 'center' },
+  setup: { direction: 'vertical', gap: 'sm', align: 'center', width: 'full' },
   item: { direction: 'horizontal', align: 'center', gap: 'md' },
   actions: descriptionPlan,
   summary: { direction: 'vertical', grow: true, gap: 'xs' },

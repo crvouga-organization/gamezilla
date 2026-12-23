@@ -1,0 +1,74 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-stopped-round-left-the-last-follow-up-undelivered",
+  "summary": "commands/everybody breaks commands.overlapping-saves-act-in-turn: saves at the same moment had an effect that no order has: notifications: …",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": 3575,
+  "failedAt": "515c44108d8732336037d75129da784bd4c30e3c",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bbb02987f61ddfd5",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 16,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "backgroundRoundStops",
+          "args": [2]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "sendFriendRequest",
+                "args": [
+                  "cleo",
+                  {
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "toUserId": {
+                      "#known to_user_id": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "patchAvatar",
+                "args": [
+                  "cleo",
+                  {
+                    "avatarConfig": {
+                      "seed": null,
+                      "style": false
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
