@@ -73,6 +73,7 @@ function turnLimitColumns(game: MultiplayerGame) {
     dueMs: game.turn_due_ms ?? null,
     dueRevision: game.turn_due_revision ?? null,
     standIns: game.stand_ins ?? null,
+    seatChanges: game.seat_changes ?? null,
   };
 }
 
@@ -91,7 +92,7 @@ function updateGameRow(
   nowMs: number,
   turnTime?: string
 ) {
-  const { dueMs, dueRevision, standIns } = turnLimitColumns(game);
+  const { dueMs, dueRevision, standIns, seatChanges } = turnLimitColumns(game);
   return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${game.pgn},
       turn_times = CASE WHEN ${turnTime !== undefined}
         THEN COALESCE(turn_times, '') || ${turnTime ?? null} ELSE turn_times END,
@@ -102,7 +103,7 @@ function updateGameRow(
       red_ms = ${game.red_ms ?? null}, blue_ms = ${game.blue_ms ?? null},
       red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
-      turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns},
+      turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns}, seat_changes = ${seatChanges},
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
 }
 

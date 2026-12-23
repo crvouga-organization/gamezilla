@@ -97,6 +97,21 @@ test('delayed snapshots cannot undo accepted moves or a same-position resignatio
   ).toEqual(finished);
 });
 
+test('a late snapshot of the same position cannot undo a seat change, and a later one still applies', async () => {
+  const before = (await deliver({}, accepted)).state;
+  const handed = { ...accepted, stand_ins: 'white', seat_changes: 1 };
+  const afterHandOver = (await deliver(before, handed)).state;
+  expect(matchRoomGame((await deliver(afterHandOver, accepted)).state)).toEqual(
+    handed
+  );
+  const takenBack = { ...accepted, stand_ins: null, seat_changes: 2 };
+  const afterTakeBack = (await deliver(afterHandOver, takenBack)).state;
+  expect(matchRoomGame(afterTakeBack)).toEqual(takenBack);
+  expect(matchRoomGame((await deliver(afterTakeBack, handed)).state)).toEqual(
+    takenBack
+  );
+});
+
 // regression: chess-match-room-erased-identity
 test('identity erasure refreshes a finished room without reopening the game', async () => {
   const finished = {

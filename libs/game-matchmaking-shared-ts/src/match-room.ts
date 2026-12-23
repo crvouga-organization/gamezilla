@@ -71,6 +71,7 @@ export const matchRoomGameSchema = z.object({
   turn_due_ms: z.number().nullable().optional(),
   turn_due_revision: z.number().int().nullable().optional(),
   stand_ins: z.string().nullable().optional(),
+  seat_changes: z.number().int().nonnegative().nullable().optional(),
   stakes: z.string().nullable().optional(),
   turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
@@ -150,12 +151,20 @@ export function readinessWithdrawn(
   return current.revision === game.revision && sides(current) > sides(game);
 }
 
+function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
+  return (
+    current.revision === game.revision &&
+    (game.seat_changes ?? 0) < (current.seat_changes ?? 0)
+  );
+}
+
 function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   return (
     current.id !== game.id ||
     current.revision > game.revision ||
     (current.outcome !== 'ongoing' && game.outcome === 'ongoing') ||
-    readinessWithdrawn(current, game)
+    readinessWithdrawn(current, game) ||
+    seatChangesLost(current, game)
   );
 }
 
