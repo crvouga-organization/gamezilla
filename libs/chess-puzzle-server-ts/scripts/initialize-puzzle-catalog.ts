@@ -39,7 +39,7 @@ try {
     pubsub: null,
   }).run();
   logger.info(
-    summary === null ? 'existing catalog preserved' : 'initial catalog loaded',
+    summary === null ? 'existing catalog preserved' : 'puzzles loaded',
     summary ?? {}
   );
 } finally {

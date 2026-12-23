@@ -180,7 +180,10 @@ function gamePuzzleSlices(
     (sub): HarnessSlice => ({
       name: 'game-puzzle',
       sub,
-      client: createPuzzleLinkClient(turnGames),
+      client: createPuzzleLinkClient({
+        turnGames: async () => turnGames,
+        games: async () => definitions,
+      }),
       server: () => GAME_PUZZLE_SERVER,
       seedServer: gamePuzzleSeeder(turnGames, games, options, definitions),
     })

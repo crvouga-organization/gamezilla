@@ -106,6 +106,22 @@ test('both constructors refuse incomplete advertised puzzle capabilities', () =>
   ).toThrow('lowercase slug');
 });
 
+test('both constructors refuse a daily puzzle list that could change or repeat a day', () => {
+  const daily = [{ firstNumber: 1, puzzleIds: ['a', 'a'] }];
+  const repeating: PuzzleContent = { ...content, daily };
+  const fair: PuzzleContent = {
+    ...content,
+    daily: [{ firstNumber: 1, puzzleIds: ['a', 'b'] }],
+  };
+  expect(() => defineGame({ id: 'solo', puzzleContent: fair })).not.toThrow();
+  expect(() => defineGame({ id: 'solo', puzzleContent: repeating })).toThrow(
+    'names each puzzle once'
+  );
+  expect(() =>
+    defineGame({ ...game({ history }), puzzleContent: repeating })
+  ).toThrow('names each puzzle once');
+});
+
 // regression: game-registration-implicit-legacy-id
 test('legacy namespace authority is explicit and independent of a concrete game id', () => {
   const capabilities = {
