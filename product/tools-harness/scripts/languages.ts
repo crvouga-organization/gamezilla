@@ -7,7 +7,7 @@ export type LanguageSpec = {
 
 export const LANGUAGES = {
   typescript: {
-    suffix: 'ts',
+    suffix: '',
     sources: ['.ts', '.tsx', '.mts', '.cts'],
     supported: true,
     declaresPlatforms: false,
@@ -56,7 +56,11 @@ export function languageOfName(name: string): Language | undefined {
   const last = name.split('/').pop() ?? '';
   return Object.keys(LANGUAGES)
     .filter(isLanguage)
-    .find((language) => last.endsWith(`-${LANGUAGES[language].suffix}`));
+    .find(
+      (language) =>
+        LANGUAGES[language].suffix !== '' &&
+        last.endsWith(`-${LANGUAGES[language].suffix}`)
+    );
 }
 
 export function withoutLanguageSuffix(name: string): string {

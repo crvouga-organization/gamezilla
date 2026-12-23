@@ -55,14 +55,28 @@ function suffixOf(language: Language): string {
 function languageViolation(name: string, language: unknown): string | null {
   if (!isDeclaredLanguage(language)) return null;
   const spelled = languageOfName(name);
-  if (language === NEUTRAL)
+  if (language === NEUTRAL || LANGUAGES[language].suffix === '')
     return spelled === undefined
       ? null
-      : `${name} is language-neutral, so its name ends in no language suffix (not ${suffixOf(spelled)})`;
+      : `${name} is ${language}, so its name ends in no language suffix (not ${suffixOf(spelled)})`;
   if (spelled === language) return null;
   if (spelled !== undefined)
     return `${name} is ${language} but its name spells ${spelled} (${suffixOf(spelled)})`;
   return `${name} is ${language}, so its name ends in ${suffixOf(language)}`;
+}
+
+function retiredWordViolations(name: string): readonly string[] {
+  const last = name.split('/').pop() ?? '';
+  const out: string[] = [];
+  if (last.endsWith('-ts'))
+    out.push(
+      `${name} ends in -ts: TypeScript is the default, only other languages are spelled`
+    );
+  if (/(?:^|-)root-/.test(last))
+    out.push(
+      `${name} spells root: the main package of a context is <context>-<runtime>`
+    );
+  return out;
 }
 
 function categoryViolation(
@@ -93,6 +107,7 @@ function packageViolations(pkg: NamedPackage): readonly string[] {
   if (category !== undefined) out.push(category);
   const language = languageViolation(name, pkg.language);
   if (language !== null) out.push(language);
+  out.push(...retiredWordViolations(name));
   return out;
 }
 

@@ -23,51 +23,44 @@ const check = (one: NamedPackage) => packageNameViolations([one]);
 describe('a name spells runtime, then language', () => {
   test('suffix parsing', () => {
     expect(languageOfName('@platform/clock-shared-swift')).toBe('swift');
-    expect(languageOfName('@platform/codegen-root-server')).toBe('typescript');
+    expect(languageOfName('@platform/codegen-server')).toBeUndefined();
     expect(languageOfName('@platform/game-protocol')).toBeUndefined();
     expect(withoutLanguageSuffix('@platform/clock-shared-swift')).toBe(
       '@platform/clock-shared'
     );
     expect(categoryOfName('@product/chess-puzzle-client')).toBe('client');
-    expect(categoryOfName('@platform/sql-client-shared')).toBe(
-      'isomorphic'
-    );
+    expect(categoryOfName('@platform/sql-client-shared')).toBe('isomorphic');
     expect(categoryOfName('@platform/clock-shared-swift')).toBe('isomorphic');
-    expect(categoryOfName('@platform/friends-root-server-rust')).toBe('server');
+    expect(categoryOfName('@platform/friends-server-rust')).toBe('server');
     expect(categoryOfName('@apps/product-api')).toBe('server');
-    expect(categoryOfName('@apps/admin-api-ts')).toBe('server');
-    expect(categoryOfName('@product/other-api-ts')).toBeUndefined();
+    expect(categoryOfName('@apps/admin-api')).toBe('server');
+    expect(categoryOfName('@product/other-api')).toBeUndefined();
     expect(categoryOfName('@product/app-harness')).toBe('harness');
-    expect(categoryOfName('@platform/glicko2-ts')).toBeUndefined();
+    expect(categoryOfName('@platform/glicko2')).toBeUndefined();
   });
 
   test('conforming names pass', () => {
-    expect(
-      check(pkg('codegen-root-server', 'server', 'typescript'))
-    ).toEqual([]);
+    expect(check(pkg('codegen-server', 'server', 'typescript'))).toEqual([]);
     expect(check(pkg('clock-shared-swift', 'isomorphic', 'swift'))).toEqual([]);
     expect(check(pkg('sync-contracts', 'isomorphic', 'neutral'))).toEqual([]);
     expect(check(pkg('client-swift', 'client', 'swift', 'apps'))).toEqual([]);
-    expect(check(pkg('product-ts', 'harness', 'typescript', 'apps'))).toEqual(
-      []
-    );
+    expect(check(pkg('product', 'harness', 'typescript', 'apps'))).toEqual([]);
   });
 
   test('the runtime suffix spells the category, before the language suffix', () => {
     expect(check(pkg('x-client', 'server', 'typescript'))).toEqual([
       '@platform/x-client is server, so its name ends in -server before any language suffix',
     ]);
-    expect(check(pkg('tools-ts', 'harness', 'typescript', 'product'))).toEqual([
-      '@product/tools-ts is harness, so its name ends in -harness before any language suffix',
+    expect(check(pkg('tools', 'harness', 'typescript', 'product'))).toEqual([
+      '@product/tools is harness, so its name ends in -harness before any language suffix',
     ]);
   });
 
-  test('every package ends in its language suffix: none means no language', () => {
-    expect(check(pkg('new-shared', 'isomorphic', 'typescript'))).toEqual([
-      '@platform/new-shared is typescript, so its name ends in -ts',
-    ]);
-    expect(check(pkg('product', 'harness', 'typescript', 'apps'))).toEqual([
-      '@apps/product is typescript, so its name ends in -ts',
+  test('only languages other than TypeScript are spelled', () => {
+    expect(check(pkg('new-shared', 'isomorphic', 'typescript'))).toEqual([]);
+    expect(check(pkg('new-shared-ts', 'isomorphic', 'typescript'))).toEqual([
+      '@platform/new-shared-ts is isomorphic, so its name ends in -shared before any language suffix',
+      '@platform/new-shared-ts ends in -ts: TypeScript is the default, only other languages are spelled',
     ]);
     expect(check(pkg('clock-shared', 'isomorphic', 'swift'))).toEqual([
       '@platform/clock-shared is swift, so its name ends in -swift',
@@ -76,10 +69,18 @@ describe('a name spells runtime, then language', () => {
 
   test('a name never spells a language it does not declare', () => {
     expect(check(pkg('a-shared-swift', 'isomorphic', 'typescript'))).toEqual([
-      '@platform/a-shared-swift is typescript but its name spells swift (-swift)',
+      '@platform/a-shared-swift is typescript, so its name ends in no language suffix (not -swift)',
     ]);
-    expect(check(pkg('sync-contracts-ts', 'isomorphic', 'neutral'))).toEqual([
-      '@platform/sync-contracts-ts is language-neutral, so its name ends in no language suffix (not -ts)',
+    expect(check(pkg('sync-contracts-swift', 'isomorphic', 'neutral'))).toEqual(
+      [
+        '@platform/sync-contracts-swift is neutral, so its name ends in no language suffix (not -swift)',
+      ]
+    );
+  });
+
+  test('root is not spelled', () => {
+    expect(check(pkg('room-root-server', 'server', 'typescript'))).toEqual([
+      '@platform/room-root-server spells root: the main package of a context is <context>-<runtime>',
     ]);
   });
 });
@@ -110,13 +111,18 @@ describe('scope, directory and uniqueness', () => {
           category: 'isomorphic',
           language: 'typescript',
         })
-      ).toEqual([expect.stringContaining('is not @platform/<lower-kebab-case>')]);
+      ).toEqual([
+        expect.stringContaining('is not @platform/<lower-kebab-case>'),
+      ]);
   });
 
   test('two packages never share a name', () => {
     const one = pkg('value-shared', 'isomorphic', 'typescript');
     expect(
-      packageNameViolations([one, { ...one, dir: 'platform/value-shared-copy' }])
+      packageNameViolations([
+        one,
+        { ...one, dir: 'platform/value-shared-copy' },
+      ])
     ).toContain(
       '@platform/value-shared is the name of both platform/value-shared and platform/value-shared-copy'
     );

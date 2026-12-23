@@ -63,6 +63,7 @@ export function capture(
     const r = spawnSync(cmd, [...args], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 64 * 1024 * 1024,
       env: opts.env ?? process.env,
       ...(opts.timeoutMs === undefined
         ? {}
