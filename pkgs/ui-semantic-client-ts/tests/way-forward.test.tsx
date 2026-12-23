@@ -3,7 +3,13 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { AppRouter } from '@pkgs/ui-root-client-ts/app-router';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
-import { Empty, Failure, Loading, Restriction } from '../src/semantic-state';
+import {
+  Alert,
+  Empty,
+  Failure,
+  Loading,
+  Restriction,
+} from '../src/semantic-state';
 import { TaskContext } from './task-context';
 
 function mount(content: () => JSX.Element, destination?: AppRouter) {
@@ -200,6 +206,35 @@ test('a denial keeps its own explanation behind the same lock', () => {
   ));
   try {
     expect(view.container.textContent).toContain('Members onlyAsk them');
+  } finally {
+    view.unmount();
+  }
+});
+
+test('an alert with an action offers its way forward directly inside the alert', () => {
+  let runs = 0;
+  const view = mount(() => (
+    <Alert
+      severity="neutral"
+      action={{
+        label: 'Choose a username',
+        run: () => {
+          runs += 1;
+        },
+        dataSet: { testid: 'alert-action' },
+      }}
+      dataSet={{ testid: 'alert-with-action' }}
+    >
+      Other people see a stand-in name until you choose a new username
+    </Alert>
+  ));
+  try {
+    const alert = view.getByTestId('alert-with-action');
+    const button = view.getByTestId('alert-action');
+    expect(alert.contains(button)).toBe(true);
+    expect(button.textContent).toBe('Choose a username');
+    button.click();
+    expect(runs).toBe(1);
   } finally {
     view.unmount();
   }

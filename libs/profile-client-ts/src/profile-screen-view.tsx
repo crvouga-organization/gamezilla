@@ -79,6 +79,8 @@ export type ProfileScreenViewProps = {
   readonly onShareProfile?: (() => void) | undefined;
   readonly onChangeAvatar: () => void;
   readonly onEditProfile: () => void;
+  /** Opens the username form (`/profile/handle`). */
+  readonly onChooseUsername?: (() => void) | undefined;
   /** Opens Settings (sound, account and the rest). */
   readonly onOpenSettings: () => void;
   readonly onRetry: () => void;
@@ -112,7 +114,12 @@ function ProfileName(
 function ProfileNotices(
   props: Pick<
     ProfileScreenViewProps,
-    'status' | 'standInName' | 'usernameChange' | 'notice' | 'onRetry'
+    | 'status'
+    | 'standInName'
+    | 'usernameChange'
+    | 'notice'
+    | 'onChooseUsername'
+    | 'onRetry'
   >
 ): JSX.Element {
   return (
@@ -128,7 +135,12 @@ function ProfileNotices(
       </Show>
       <Alerts scope="page" lifetime="event">
         <Show when={props.standInName}>
-          {(alias) => <StandInNoticeView alias={alias()} />}
+          {(alias) => (
+            <StandInNoticeView
+              alias={alias()}
+              onChooseUsername={props.onChooseUsername}
+            />
+          )}
         </Show>
       </Alerts>
       {props.notice}
@@ -137,13 +149,25 @@ function ProfileNotices(
   );
 }
 
-function StandInNoticeView(props: { readonly alias: string }): JSX.Element {
+function StandInNoticeView(props: {
+  readonly alias: string;
+  readonly onChooseUsername?: (() => void) | undefined;
+}): JSX.Element {
   const { t } = useLingui();
   const notice = (alias: string) =>
     t`Other people see you as ${alias} until you choose a new username`;
   return (
     <Alert
       severity="neutral"
+      action={
+        props.onChooseUsername === undefined
+          ? undefined
+          : {
+              label: t`Choose a username`,
+              run: () => props.onChooseUsername?.(),
+              dataSet: { testid: Handles.profileStandInAction },
+            }
+      }
       dataSet={{ testid: Handles.profileStandInNotice }}
     >
       {notice(props.alias)}
@@ -418,6 +442,7 @@ function ProfileBody(props: {
         standInName={props.profile.standInName}
         usernameChange={props.profile.usernameChange}
         notice={props.profile.notice}
+        onChooseUsername={props.profile.onChooseUsername}
         onRetry={props.profile.onRetry}
       />
       {props.tabs ?? (
