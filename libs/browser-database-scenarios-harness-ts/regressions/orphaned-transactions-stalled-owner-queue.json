@@ -1,0 +1,339 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "orphaned-transactions-stalled-owner-queue",
+  "summary": "Queued beginTx requests whose callers disconnected or timed out while the owner tab was frozen stayed unrolled-back for TX_IDLE_TIMEOUT_MS each, starving subsequent saves from proxy tabs.",
+  "invariant": "browser-database.every-tab-works-again",
+  "issue": 3647,
+  "failedAt": "c471922da2551130fcebe32c71b737819504488d",
+  "minimumSteps": 37,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6e774974694ce097",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1995179676,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 2]
+        },
+        {
+          "action": "save",
+          "args": [2, 40]
+        },
+        {
+          "action": "freezeTab",
+          "args": [2, 8]
+        },
+        {
+          "action": "openTab",
+          "args": [0, 1]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [300, 4000]
+        },
+        {
+          "action": "leaveTab",
+          "args": [0, 2]
+        },
+        {
+          "action": "returnToTab",
+          "args": [2, 13]
+        },
+        {
+          "action": "openTab",
+          "args": [1, 5]
+        },
+        {
+          "action": "giveUp",
+          "args": [
+            2,
+            0,
+            {
+              "how": "at once",
+              "parts": 3,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "freezeTab",
+          "args": [1, 2]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            13,
+            {
+              "how": "at once",
+              "parts": 3,
+              "pauseMs": 60
+            }
+          ]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            2,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            300,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 1
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            2,
+            300,
+            {
+              "how": "batch",
+              "parts": 3,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            3,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 1
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            2,
+            {
+              "how": "batch",
+              "parts": 3,
+              "pauseMs": 12000
+            }
+          ]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            3,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 12000
+            }
+          ]
+        },
+        {
+          "action": "giveUp",
+          "args": [
+            2,
+            13,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            0,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 5
+            }
+          ]
+        },
+        {
+          "action": "returnToTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "elapse",
+          "args": [4010]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [2, 1]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            1,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 5
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            2,
+            5,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "freezeTab",
+          "args": [2, 5]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            8,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            13,
+            {
+              "how": "at once",
+              "parts": 3,
+              "pauseMs": 1
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            0,
+            13,
+            {
+              "how": "at once",
+              "parts": 3,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [62]
+        },
+        {
+          "action": "storageHasRoom",
+          "args": [300]
+        },
+        {
+          "action": "elapse",
+          "args": [8622]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            0,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            13,
+            {
+              "how": "one by one",
+              "parts": 3,
+              "pauseMs": 5
+            }
+          ]
+        },
+        {
+          "action": "giveUp",
+          "args": [
+            0,
+            1,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 60
+            }
+          ]
+        },
+        {
+          "action": "returnToTab",
+          "args": [1, 40]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            1,
+            300,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 12000
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [15]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

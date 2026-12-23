@@ -247,13 +247,27 @@ export async function awaitRpcResponse<T>(args: {
   });
 }
 
+export function responseTxId(response: RpcResponse): string | undefined {
+  if (!response.ok) return undefined;
+  const { result } = response;
+  if (
+    typeof result !== 'object' ||
+    result === null ||
+    Array.isArray(result) ||
+    !('txId' in result)
+  ) {
+    return undefined;
+  }
+  return typeof result.txId === 'string' ? result.txId : undefined;
+}
+
 export function settleRpcResponse(
   pending: Map<string, PendingRpc>,
   response: RpcResponse,
   timers: { clearTimeout: (id: unknown) => void }
-): void {
+): boolean {
   const entry = pending.get(response.id);
-  if (entry === undefined) return;
+  if (entry === undefined) return false;
   pending.delete(response.id);
   timers.clearTimeout(entry.timerId);
   if (response.ok) {
@@ -261,4 +275,5 @@ export function settleRpcResponse(
   } else {
     entry.reject(rehydrateError(response.error));
   }
+  return true;
 }
