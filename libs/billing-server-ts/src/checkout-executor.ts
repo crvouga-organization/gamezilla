@@ -231,6 +231,7 @@ export function checkoutExecutor(services: BillingServices) {
             accountId: run.accountId,
             customerId: checkout.customerId,
             startedAtMs,
+            operationId: ctx.operation.id,
           },
           { stage: 'grace', nowMs: startedAtMs }
         )
