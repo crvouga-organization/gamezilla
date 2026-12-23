@@ -14,6 +14,8 @@ export type FramePort = {
   readonly synchronizedWithPaint?: boolean;
   readonly request: (callback: (timestampMs: number) => void) => number;
   readonly cancel: (handle: number) => void;
+  readonly beforePostPaint?: (() => void) | undefined;
+  readonly onBeforePostPaint?: ((run: () => void) => () => void) | undefined;
 };
 
 export type VisibilityPort = {
@@ -79,7 +81,10 @@ export function afterPaint(
   }
   let stop = (): void => frame.cancel(request);
   const request = frame.request(() => {
-    const handle = timers.setTimeout(run, 0);
+    const handle = timers.setTimeout(() => {
+      frame.beforePostPaint?.();
+      run();
+    }, 0);
     stop = () => timers.clearTimeout(handle);
   });
   return () => stop();
