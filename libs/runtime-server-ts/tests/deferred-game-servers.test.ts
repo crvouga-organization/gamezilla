@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
 import { offeredMatchChoices } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { MultiplayerGameChanged } from '@libs/game-matchmaking-shared-ts/match-room';
+import { OpponentRequested } from '@libs/game-matchmaking-shared-ts/opponent-requested';
 import { matchSpeedOf } from '@libs/game-matchmaking-shared-ts/profile-match-standings';
 import { createMatchControlCatalog } from '@libs/game-session-server-ts/match-control-catalog';
 import { appSubServers } from '@libs/runtime-server-ts/app-sub-servers';
@@ -126,11 +127,17 @@ test('server account privacy matches the full app contributions', () => {
   }
 });
 
-test('deferred foreground outbox types cover every omitted non-background game consumer and match rooms are registered eagerly', async () => {
+test('cold outbox registry and telemetry cover every game consumer lazily without loading app-sub-servers on scheduled rounds', async () => {
   const deps: AppSubServerDeps = { rooms, billing: null };
   const full = composeSubServers(appSubServers(deps));
   const parts = appSubServerCore(deps);
-  const deferred = createDeferredGameServers(deps);
+  let moduleLoads = 0;
+  const deferred = createDeferredGameServers(deps, {
+    loadModule: async () => {
+      moduleLoads += 1;
+      return import('@libs/runtime-server-ts/app-sub-servers');
+    },
+  });
   const cold = composeSubServers([
     ...parts.beforeGames,
     deferred.server,
@@ -138,51 +145,80 @@ test('deferred foreground outbox types cover every omitted non-background game c
   ]);
   deferred.attach(cold.outboxConsumers, () => undefined);
 
-  const coldIds = new Set(cold.outboxConsumers.all().map((c) => c.id));
-  expect(coldIds.has('chess.match-room-state')).toBe(true);
-  expect(coldIds.has('chess.match-room-membership')).toBe(true);
+  const shape = (registry: OutboxConsumerRegistry) =>
+    registry
+      .all()
+      .map((consumer) => ({
+        id: consumer.id,
+        type: consumer.on.type,
+        delivery: consumer.delivery ?? null,
+        writesNothing: consumer.writesNothing === true,
+        recurEveryMs: consumer.recurEveryMs ?? null,
+        hasPrepare: consumer.prepareAndBind !== undefined,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id));
 
-  const omittedForegroundTypes = [
-    ...new Set(
-      full.outboxConsumers
-        .all()
-        .filter(
-          (consumer) =>
-            !coldIds.has(consumer.id) &&
-            consumer.delivery !== 'background' &&
-            !consumer.id.startsWith('telemetry:')
-        )
-        .map((consumer) => consumer.on.type)
-    ),
-  ].sort();
-  expect([...DEFERRED_FOREGROUND_OUTBOX_TYPES].sort()).toEqual(
-    omittedForegroundTypes
+  expect(shape(cold.outboxConsumers)).toEqual(shape(full.outboxConsumers));
+  expect(
+    (cold.telemetryEvents ?? []).map((event) => event.contract.name).sort()
+  ).toEqual(
+    (full.telemetryEvents ?? []).map((event) => event.contract.name).sort()
   );
+  expect(moduleLoads).toBe(0);
 
   await deferred.prepare([
     spaceRoomJoined.type,
     spaceRoomMembershipChanged.type,
     MultiplayerGameChanged.type,
   ]);
-  expect(
-    cold.outboxConsumers
-      .all()
-      .map((c) => c.id)
-      .sort()
-  ).toEqual([...coldIds].sort());
-
   await deferred.prepare();
-  expect(
-    cold.outboxConsumers
-      .all()
-      .map((c) => c.id)
-      .sort()
-  ).toEqual(
-    full.outboxConsumers
-      .all()
-      .map((c) => c.id)
-      .sort()
+  expect(moduleLoads).toBe(0);
+
+  expect([...DEFERRED_FOREGROUND_OUTBOX_TYPES].sort()).toEqual([
+    'chess.outbox/multiplayer-availability',
+    'chess.outbox/multiplayer-notices',
+    'chess.outbox/multiplayer-turn-reminder',
+    'chess.outbox/opponent-requested',
+  ]);
+
+  await deferred.prepare([OpponentRequested.type]);
+  expect(moduleLoads).toBe(1);
+});
+
+test('lazy deferred game outbox consumers load app-sub-servers only when actually invoked', async () => {
+  const deps: AppSubServerDeps = { rooms, billing: null };
+  let moduleLoads = 0;
+  const deferred = createDeferredGameServers(deps, {
+    loadModule: async () => {
+      moduleLoads += 1;
+      return import('@libs/runtime-server-ts/app-sub-servers');
+    },
+  });
+  const registry = new OutboxConsumerRegistry();
+  deferred.server.registerOutbox?.(registry);
+  deferred.attach(registry, () => undefined);
+
+  const importer = registry.get('chess.import-puzzles');
+  expect(importer?.prepareAndBind).toBeDefined();
+  expect(moduleLoads).toBe(0);
+
+  const prepared = await importer?.prepareAndBind?.(
+    {
+      db: {
+        connect: unavailable,
+        disconnect: unavailable,
+        query: async () => [],
+        run: unavailable,
+        prepare: unavailable,
+        transaction: unavailable,
+      },
+      clock: { now: () => 0 },
+      createId: () => 'id-1',
+    },
+    { uploadId: 'u-1', part: 0 }
   );
+  expect(prepared).toBeDefined();
+  expect(moduleLoads).toBe(1);
 });
 
 test('SHIPPED_MATCH_CONTROLS matches TURN_GAMES offered choices, control routing, and speed pools', () => {

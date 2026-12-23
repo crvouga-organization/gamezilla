@@ -6,7 +6,10 @@ import { browserObservabilityIdentity } from '@libs/app-env-client-ts/browser-id
 import { hasEarlyCrash } from '@libs/app-env-client-ts/early-crash-capture';
 import { APP_VERSION } from '@libs/app-root-shared-ts/app-metadata';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import { setDeferredDownloadObserver } from '@pkgs/async-root-client-ts/deferred-component';
+import {
+  setDeferredDownloadObserver,
+  setDeferredMountYield,
+} from '@pkgs/async-root-client-ts/deferred-component';
 import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { LAYOUT_STABILITY_GLOBAL } from '@pkgs/layout-stability-shared-ts/layout-stability';
 import { installLayoutStabilityMonitor } from '@pkgs/layout-stability-shared-ts/layout-stability-monitor';
@@ -44,6 +47,12 @@ function attachRuntimeListeners(args: {
   setDeferredDownloadObserver((succeeded) =>
     recordExperience('screen-download', succeeded)
   );
+  setDeferredMountYield(
+    () =>
+      new Promise((resolve) => {
+        args.obs.env.timers.setTimeout(resolve, 0);
+      })
+  );
   const removePerformance = installBrowserPerformanceTelemetry(
     args.obs.env.clock.now,
     noteLayoutShift
@@ -67,6 +76,7 @@ function attachRuntimeListeners(args: {
   });
   page.onLeave(() => {
     setDeferredDownloadObserver(undefined);
+    setDeferredMountYield(undefined);
     removePerformance();
     removeBoundaries();
     removeStallWatch();

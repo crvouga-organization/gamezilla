@@ -5,7 +5,7 @@ import type { ServerEnv } from '@libs/app-root-shared-ts/server-env';
 
 type SqlClient = Awaited<ReturnType<ServerEnv['openSqlClient']>>;
 
-const counts = { composed: 0, queried: 0, closed: 0 };
+const counts = { composed: 0, queried: 0, closed: 0, objectStores: 0 };
 const handoff = {
   active: false,
   requests: 0,
@@ -42,7 +42,10 @@ await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
   },
 }));
 await mock.module('@libs/app-root-server-ts/object-store', () => ({
-  createApiObjectStore: async () => ({}),
+  createApiObjectStore: async () => {
+    counts.objectStores++;
+    return {};
+  },
 }));
 await mock.module('@libs/app-root-server-ts/create-server', () => ({
   createServer: async (
@@ -167,6 +170,7 @@ process.stdout.write(
     composed: counts.composed,
     queried: counts.queried > 0,
     closed: counts.closed,
+    objectStores: counts.objectStores,
     handoffs: handoff.requests,
     handoffStatus: handoff.status,
     openedOutsideHandoff: handoff.openedOutside,

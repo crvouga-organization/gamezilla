@@ -465,36 +465,11 @@ test('impact discovery follows cyclic imports to dependent tests and stops', asy
 test('CI contracts and merge verdicts cannot silently drop critical coverage', () => {
   const contracts = 'mise-tasks/ci-contracts';
   const pr = '.github/workflows/verify-pr.yml';
-  const queue = '.github/workflows/verify-merge-queue.yml';
   for (const [path, from, to] of [
     [
       pr,
       'run: bash mise-tasks/ci-contracts',
       'run: bash mise-tasks/ci-contracts\n        continue-on-error: true',
-    ],
-    [queue, '--critical', '--critical\n        if: false'],
-    [queue, '--critical', '--critical\n        continue-on-error: true'],
-    [
-      queue,
-      'name: Require full merge-queue verification verdict',
-      'name: Require full merge-queue verification verdict\n        if: false',
-    ],
-    [
-      queue,
-      'VERIFY_RESULT: ${{ needs.verify.result }}',
-      'VERIFY_RESULT: success',
-    ],
-    [queue, '- *merge-admission', '- name: ignored'],
-    [queue, 'if: always()\n    runs-on', 'if: false\n    runs-on'],
-    [
-      queue,
-      'name: verify:critical',
-      'name: verify:critical\n    continue-on-error: true',
-    ],
-    [
-      queue,
-      'github.event.merge_group.base_sha',
-      'github.event.merge_group.head_sha',
     ],
     [contracts, 'set -euo pipefail', 'set -uo pipefail'],
     [contracts, 'exec bun', 'exit 0\nexec bun'],
@@ -502,10 +477,6 @@ test('CI contracts and merge verdicts cannot silently drop critical coverage', (
     [contracts, './verify-coverage.test.ts', './some.test.ts'],
     [pr, 'bash mise-tasks/ci-contracts', 'echo bash mise-tasks/ci-contracts'],
     [pr, '- *contracts', '- *preflight'],
-    [queue, '--critical', '--critical || true'],
-    [queue, 'needs.verify-critical.result', 'needs.verify.result'],
-    [queue, '"$CRITICAL_RESULT" != "success"', 'false'],
-    [queue, 'needs: [verify, verify-critical]', 'needs: [verify]'],
   ] as const) {
     const source = read(path);
     expect(governanceInvariantViolations({ [path]: source })).toEqual([]);

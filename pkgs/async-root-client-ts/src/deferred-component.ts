@@ -30,6 +30,17 @@ export function setDeferredDownloadObserver(
   downloadObserver.current = observer;
 }
 
+type DeferredMountYield = () => Promise<void>;
+const mountYield: { current: DeferredMountYield | undefined } = {
+  current: undefined,
+};
+
+export function setDeferredMountYield(
+  yieldTurn: DeferredMountYield | undefined
+): void {
+  mountYield.current = yieldTurn;
+}
+
 type AnyComponent = Component<Record<string, unknown>>;
 type Preload = {
   readonly preload: () => Promise<unknown>;
@@ -65,14 +76,16 @@ function createModuleCache(
       return Promise.resolve({ [key]: resolved });
     }
     pending ??= load().then(
-      (mod) => {
+      async (mod) => {
         const loaded = mod[key];
         if (!isComponent(loaded)) {
           downloadObserver.current?.(false);
           throw new Error(`Deferred module missing export "${key}"`);
         }
-        resolved = loaded;
         downloadObserver.current?.(true);
+        const yieldTurn = mountYield.current;
+        if (yieldTurn !== undefined) await yieldTurn();
+        resolved = loaded;
         return { [key]: loaded };
       },
       (error: unknown) => {
