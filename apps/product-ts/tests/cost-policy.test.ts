@@ -43,7 +43,7 @@ const PRICED_RESOURCES = new Set([
   'random_password',
   'terraform_data',
 ]);
-const FREE_PROVIDERS = ['github_', 'grafana_'];
+const FREE_PROVIDERS = ['github_'];
 
 const PRICED_BINDINGS = new Set([
   'assets',

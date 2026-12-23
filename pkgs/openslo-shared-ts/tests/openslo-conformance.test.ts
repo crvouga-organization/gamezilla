@@ -72,7 +72,7 @@ describe('a multi-window policy', () => {
   const bundle = standardAlerts({
     slo: one,
     targets: [
-      { name: 'team', displayName: null, description: null, target: 'grafana' },
+      { name: 'team', displayName: null, description: null, target: 'github' },
     ],
   });
   const text = renderAlertDocuments(bundle);
