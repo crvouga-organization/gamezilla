@@ -1,0 +1,57 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "configure-synthetic-population-with-nul-refused-before-rights",
+  "summary": "A modified client sent configureSyntheticPopulation with a NUL character in preferredVersion; the server refused it as INVALID_ARGS before checking synthetic-population:configure, and command-scenarios isValid had only checked the Zod schema.",
+  "invariant": "commands.the-refused-hear-why",
+  "issue": 3537,
+  "failedAt": "2015f7c53337d65d5e3986747dd8555c15238540",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b7fe7b36824068b5",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 2015719969,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "modifiedClientSends",
+          "args": [
+            "guest",
+            "configureSyntheticPopulation",
+            {
+              "actionIntervalMs": 500,
+              "capacityPerWorker": 1,
+              "desired": 0,
+              "leaseMs": 15000,
+              "preferredVersion": {
+                "#text": 9
+              },
+              "revision": {
+                "#count revision": 0
+              },
+              "sessionMs": 60000
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
