@@ -207,9 +207,10 @@ function keepPush(
 ): void {
   const { grid, states, distance } = search;
   const mark = walkFrom(search.after, grid, states.occupied, move.from);
-  if (findCrateState(states, move, mark) !== -1) return;
-  const row = addCrateState(states, move, mark);
   const pushes = factOf(states, move.parent, PUSHES) + 1;
+  const known = findCrateState(states, move, mark);
+  if (known !== -1 && factOf(states, known, PUSHES) <= pushes) return;
+  const row = known === -1 ? addCrateState(states, move, mark) : known;
   const remaining =
     factOf(states, move.parent, REMAINING) -
     cellAt(distance, move.from) +
@@ -301,18 +302,18 @@ function pushesTo(search: PushSearch, solved: number): readonly number[] {
   const { states } = search;
   const pushes: number[] = [];
   let row = solved;
-  for (let left = factOf(states, solved, PUSHES); left > 0; left -= 1) {
+  for (let left = states.count; left > 0 && row > 0; left -= 1) {
     pushes.push(factOf(states, row, PUSH));
     row = factOf(states, row, PARENT);
   }
   return pushes.reverse();
 }
 
-function movesTo(search: PushSearch, solved: number): string {
+function movesTo(search: PushSearch, pushed: readonly number[]): string {
   const { grid, states } = search;
   placeCrates(states, 0);
   let worker = factOf(states, 0, WORKER);
-  const moves = pushesTo(search, solved).map((push) => {
+  const moves = pushed.map((push) => {
     const crate = push >> 2;
     const direction = present(DIRECTION_INDEXES[push & 3], 'push direction');
     const standing = cellAt(
@@ -334,19 +335,21 @@ export function solveSokobanByPushes(
 ): SokobanPushSolution {
   const search = startSearch(board, options.weight ?? 1);
   if (search === null) return { status: 'unsolved' };
-  const { frontier, states } = search;
+  const { frontier } = search;
   for (
     let expanded = 0;
     frontier.size > 0 && expanded < options.maxExpansions;
     expanded += 1
   ) {
     const row = present(popFrontier(frontier), 'popFrontier(frontier)');
-    if (everyCrateHome(search, row))
+    if (everyCrateHome(search, row)) {
+      const pushed = pushesTo(search, row);
       return {
         status: 'solved',
-        moves: movesTo(search, row),
-        pushes: factOf(states, row, PUSHES),
+        moves: movesTo(search, pushed),
+        pushes: pushed.length,
       };
+    }
     expandPushes(search, row);
   }
   return { status: 'unsolved' };
