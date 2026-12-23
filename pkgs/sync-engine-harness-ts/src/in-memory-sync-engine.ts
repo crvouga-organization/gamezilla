@@ -266,7 +266,7 @@ async function clearCacheTables(
 ): Promise<void> {
   const statements = schema.cacheTableNames.map((name) => {
     assertSqlIdentifier(name, 'Invalid sync table name', { name });
-    return sql<void>`DELETE FROM ${raw(name)}`;
+    return sql`DELETE FROM ${raw(name)}`;
   });
   await runSqlStatements(db, statements);
 }

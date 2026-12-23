@@ -8,7 +8,7 @@ import { Badge, Choice, clock, media, Switcher } from './controls';
 import { CostReport } from './cost-report';
 import { Changes, Coverage } from './coverage';
 import { Guide } from './guide';
-import { linkedRecording, linkView } from './links';
+import { facets, isLibrary, linkedRecording, linkView } from './links';
 import { Player } from './player';
 import { Screens } from './screen-coverage';
 import './styles.css';
@@ -22,21 +22,6 @@ const views: Record<string, string> = {
   notes: 'Feedback',
   cost: 'Cost & SLOs',
 };
-function facets(m: Manifest) {
-  const s = m.scenario;
-  return {
-    feature: s.features,
-    walkthrough: [s.title],
-    actors: [String(s.actors.length)],
-    role: s.actors.map((a) => a.role),
-    device: [s.device],
-    theme: [s.theme],
-    version: [m.version.revision],
-    status: [m.status],
-    route: s.routes,
-    state: s.states,
-  };
-}
 type Props = { lib: Library; refresh: () => void };
 function initialView() {
   if (location.hash === '#screens') return 'screens';
@@ -590,12 +575,16 @@ function App() {
   const [error, fail] = useState('');
   function refresh() {
     fetch('/library')
-      .then((r) => r.json())
+      .then((r): Promise<unknown> => r.json())
       .then((data) => {
+        if (!isLibrary(data)) {
+          fail('Invalid library payload');
+          return;
+        }
         set(data);
         fail('');
       })
-      .catch((e) => fail(String(e)));
+      .catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)));
   }
   useEffect(refresh, []);
   return (

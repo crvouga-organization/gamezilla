@@ -71,10 +71,10 @@ export function visualScenarios(story: StoryEntry) {
   const tablet = Number.parseInt(viewports.tablet.styles.width, 10);
   const responsive =
     /^(templates|layouts|screens|space)-/.test(story.id) ||
-    story.title?.startsWith('Screens/') ||
-    story.title?.startsWith('Templates/') ||
-    story.tags?.includes('viewport-responsive') ||
-    story.tags?.includes('viewport-desktop');
+    story.title?.startsWith('Screens/') === true ||
+    story.title?.startsWith('Templates/') === true ||
+    story.tags?.includes('viewport-responsive') === true ||
+    story.tags?.includes('viewport-desktop') === true;
   const widths = responsive ? [phone, desktop] : [phone];
   const heights: Record<number, number> = {
     [phone]: Number.parseInt(viewports.phone.styles.height, 10),

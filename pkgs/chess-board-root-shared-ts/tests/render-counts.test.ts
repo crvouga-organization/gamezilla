@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  createDisabledRenderCounter,
   createRenderCounter,
   isChessBoardDevInstrumentation,
 } from '@pkgs/chess-board-root-shared-ts/render-counts';
@@ -8,13 +9,13 @@ const DEV_FLAG = '__CHESS_BOARD_DEV__';
 
 describe('createRenderCounter', () => {
   it('no-ops when disabled', () => {
-    const c = createRenderCounter(false);
+    const c = createDisabledRenderCounter();
     c.bump('pieces');
     expect(c.snapshot().pieces).toBe(0);
   });
 
   it('counts and resets when enabled', () => {
-    const c = createRenderCounter(true);
+    const c = createRenderCounter();
     c.bump('squares');
     c.bump('pieces');
     c.bump('pieces');

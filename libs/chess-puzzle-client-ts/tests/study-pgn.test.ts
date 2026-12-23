@@ -230,7 +230,7 @@ test('repeated positions keep distinct comments and multiple glyphs on the right
     ...branch('g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3'),
     notes: { 1: note('Develop\nWatch e5', 1, 14), 5: note('Again?', 2) },
   };
-  expect(importPgn(pgn ?? '')).toEqual([expected]);
+  expect(importPgn(pgn)).toEqual([expected]);
   const moves = trace(START, expected.actions);
   const line = exportLine(START, moves, expected.notes);
   expect(importPgn(line ?? '')).toEqual([expected]);

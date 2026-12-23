@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { fireEvent } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { EvaluationGraph } from '../src/evaluation-graph/index';
 import { EXAMPLE_VERDICTS } from '../storybook/fixtures/review-example-data';
 
@@ -30,7 +30,7 @@ test('the range seeks through starting, reviewed and pending positions', () => {
     [0, 'Starting position'],
   ] as const) {
     fireEvent.input(slider, { target: { value: String(move) } });
-    expect(ply()).toBe(move);
+    expect(untrack(ply)).toBe(move);
     expect(slider).toHaveAttribute('aria-valuetext', text);
   }
 });

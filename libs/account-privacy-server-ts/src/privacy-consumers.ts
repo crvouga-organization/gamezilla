@@ -172,13 +172,12 @@ async function expireReadyExport(ctx: OutboxConsumerCtx, accountId: string) {
   const rows = await ctx.tx.query(
     sql<{
       export_status: string;
-      ready_at: string | null;
+      ready_at: string | Date | null;
     }>`SELECT export_status, ready_at FROM profile_account_privacy WHERE owner_id = ${accountId}`
   );
   const current = rows[0];
   if (
-    current === undefined ||
-    current.export_status !== 'Ready' ||
+    current?.export_status !== 'Ready' ||
     current.ready_at == null ||
     Date.parse(String(current.ready_at)) > Date.parse(cutoff)
   )

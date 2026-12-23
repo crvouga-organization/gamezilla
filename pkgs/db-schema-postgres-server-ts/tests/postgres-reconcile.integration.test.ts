@@ -192,7 +192,7 @@ async function concurrentReconcileSerializes(sqlClient: PostgresSqlClient) {
 
 describe('postgres reconcile integration', () => {
   let sqlClient: PostgresSqlClient;
-  let close: () => Promise<void>;
+  let close: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
     const harness = await createEmulatesPostgresTestClient('app_schema');

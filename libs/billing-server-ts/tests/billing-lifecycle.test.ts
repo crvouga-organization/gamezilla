@@ -387,9 +387,9 @@ test('account deletion logs structured warning for apple and google while comple
       )
     );
   }
-  expect(warnings.map((w) => w.fields)).toEqual([
-    expect.objectContaining({ provider: 'apple', store: 'App Store' }),
-    expect.objectContaining({ provider: 'google', store: 'Google Play' }),
+  expect(warnings.map((w) => w.fields)).toMatchObject([
+    { provider: 'apple', store: 'App Store' },
+    { provider: 'google', store: 'Google Play' },
   ]);
   expect(
     await db.query(

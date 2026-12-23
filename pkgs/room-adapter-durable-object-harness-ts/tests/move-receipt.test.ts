@@ -108,10 +108,9 @@ test('rejects tampered payloads and wrong secrets', async () => {
 test('rejects malformed or modified signatures without throwing', async () => {
   const secret = 'secret-a';
   const receipt = await signMoveReceipt(SAMPLE_PAYLOAD, secret);
-  const flippedFirst =
-    receipt.signature[0] === 'A'
-      ? `B${receipt.signature.slice(1)}`
-      : `A${receipt.signature.slice(1)}`;
+  const flippedFirst = receipt.signature.startsWith('A')
+    ? `B${receipt.signature.slice(1)}`
+    : `A${receipt.signature.slice(1)}`;
 
   expect(await verifyMoveReceipt({ ...receipt, signature: '' }, secret)).toBe(
     false

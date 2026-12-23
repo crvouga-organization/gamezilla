@@ -109,7 +109,9 @@ test('failed checkpoint publication can be retried without a second server close
   const client = new SQL({ url: restored.url, max: 1 });
   try {
     expect([
-      ...(await client.unsafe('SELECT id,score FROM winners ORDER BY id')),
+      ...(await client.unsafe<{ id: string; score: number }[]>(
+        'SELECT id,score FROM winners ORDER BY id'
+      )),
     ]).toEqual([
       { id: 'first', score: 42 },
       { id: 'second', score: 91 },
@@ -146,9 +148,9 @@ test('a truncated disk checkpoint fails closed and an intact backup recovers the
     const recovered = await startEmulatesPostgres({ dataDir, port: 0 });
     const reader = new SQL({ url: recovered.url, max: 1 });
     try {
-      expect([...(await reader.unsafe('SELECT id FROM receipts'))]).toEqual([
-        { id: 'backup-42' },
-      ]);
+      expect([
+        ...(await reader.unsafe<{ id: string }[]>('SELECT id FROM receipts')),
+      ]).toEqual([{ id: 'backup-42' }]);
     } finally {
       await reader.close();
       await recovered.stop();

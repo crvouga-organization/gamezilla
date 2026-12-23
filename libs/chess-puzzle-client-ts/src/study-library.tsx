@@ -161,45 +161,48 @@ export function Library(props: {
   puzzle: StudyProps & { readonly state: StudyState };
   library: LibraryState;
 }): JSX.Element {
-  const library = props.library;
   const variations = createMemo(() =>
-    library.results().filter((entry) => entry.result === 'branch')
+    props.library.results().filter((entry) => entry.result === 'branch')
   );
   return (
     <Section purpose="actions">
       <Challenges options={props.puzzle} />
       <PracticeSet puzzle={props.puzzle} />
       <UndoRemoval book={props.puzzle.book} />
-      <Show when={library.saved().length}>
+      <Show when={props.library.saved().length}>
         <Action
           purpose="support"
-          expanded={library.expanded()}
+          expanded={props.library.expanded()}
           label={
-            library.expanded()
+            props.library.expanded()
               ? t`Hide saved lines`
-              : t`Saved lines (${library.saved().length})`
+              : t`Saved lines (${props.library.saved().length})`
           }
-          run={library.toggle}
+          run={props.library.toggle}
         />
-        <Show when={library.expanded()}>
-          <SavedFilters library={library} />
-          <Show when={library.filtering()}>
+        <Show when={props.library.expanded()}>
+          <SavedFilters library={props.library} />
+          <Show when={props.library.filtering()}>
             <RehearsalStart
               filtered
               entries={variations()}
-              side={library.progress() === 'all' ? undefined : library.side()}
+              side={
+                props.library.progress() === 'all'
+                  ? undefined
+                  : props.library.side()
+              }
               open={props.puzzle.open}
             />
           </Show>
-          <For each={library.results().slice(0, library.count())}>
+          <For each={props.library.results().slice(0, props.library.count())}>
             {(entry) => <SavedRow puzzle={props.puzzle} entry={entry} />}
           </For>
-          <Show when={library.count() < library.results().length}>
+          <Show when={props.library.count() < props.library.results().length}>
             <Action
               scope="item"
               purpose="support"
               label={t`Show more`}
-              run={library.more}
+              run={props.library.more}
             />
           </Show>
         </Show>

@@ -292,7 +292,7 @@ async function printBrowserState(devices: LiveDevices): Promise<void> {
         (script) => current.view.evaluate(script),
         wallTimers
       );
-      summaries.push(`browser failure storage (${name}): ${String(storage)}`);
+      summaries.push(`browser failure storage (${name}): ${storage}`);
     }
     const layout = await current?.view
       .evaluate(BROWSER_FAILURE_LAYOUT)
@@ -303,7 +303,9 @@ async function printBrowserState(devices: LiveDevices): Promise<void> {
         return null;
       });
     if (layout !== null && layout !== undefined)
-      summaries.push(`browser failure geometry (${name}): ${String(layout)}`);
+      summaries.push(
+        `browser failure geometry (${name}): ${typeof layout === 'string' ? layout : JSON.stringify(layout)}`
+      );
     const html = await current?.driver
       .snapshotHtml()
       .catch((error: unknown) => {
@@ -355,9 +357,15 @@ async function closeBrowsing(
       if (result.status === 'rejected') failure ??= result.reason;
   }
   if (failure === null) return;
-  if (!failureFlag.failed) throw failure;
+  const failureError =
+    failure instanceof Error
+      ? failure
+      : new Error(
+          typeof failure === 'string' ? failure : JSON.stringify(failure)
+        );
+  if (!failureFlag.failed) throw failureError;
   console.error(
-    `cleanup after the failed step also failed: ${String(failure)}`
+    `cleanup after the failed step also failed: ${failureError.message}`
   );
 }
 
@@ -419,19 +427,17 @@ async function disposeScenario(w: LiveScenario): Promise<void> {
       }
     }
   }
-  if (failure !== null) throw failure;
+  if (failure !== null)
+    throw failure instanceof Error
+      ? failure
+      : new Error(
+          typeof failure === 'string' ? failure : JSON.stringify(failure)
+        );
 }
 
-export function browserFreeJourney(): JourneyHost {
-  const refused: JourneyHost = Object.create(null);
-  return new Proxy(refused, {
-    get: (_target, key) => {
-      throw new Error(
-        `this feature opens a browser (journey.${String(key)}): take it off BROWSER_FREE_FEATURES in apps/product-ts/scripts/health.ts`
-      );
-    },
-  });
-}
+import { browserFreeJourney } from './browser-free-journey';
+
+export { browserFreeJourney };
 
 function liveOrigins(env: SecretsEnv, target?: LiveTarget): EnvOrigins {
   if (target === undefined) return envOrigins(envFile(env.env));
@@ -444,8 +450,9 @@ function liveOrigins(env: SecretsEnv, target?: LiveTarget): EnvOrigins {
 }
 
 export function useLiveWorld(target?: LiveTarget): void {
+  const rawEnv = process.env['SECRETS_ENV']?.trim();
   const env = secretsEnv(
-    process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV
+    rawEnv !== undefined && rawEnv.length > 0 ? rawEnv : LOCAL_SECRETS_ENV
   );
   const http = withFreshConnections(createGlobalHttpClient());
   const store =

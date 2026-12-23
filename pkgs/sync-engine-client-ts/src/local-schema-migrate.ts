@@ -153,7 +153,7 @@ async function readUserVersion(db: SqlClient): Promise<number> {
   const rows = await db.query(
     unsafe<{ user_version: number }>('PRAGMA user_version')
   );
-  return Number(rows[0]?.user_version ?? 0);
+  return rows[0]?.user_version ?? 0;
 }
 
 async function ensureDomainTables(

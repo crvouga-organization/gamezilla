@@ -11,6 +11,7 @@ import {
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
+import { Show } from 'solid-js';
 import { fn } from 'storybook/test';
 import {
   FRAME_NO_NEXT,
@@ -46,8 +47,10 @@ const SPACE_PEOPLE: ReadonlyMap<string, SpacePerson> = new Map([
 export const STORY_PEOPLE: FramePeople = {
   avatar: (person, purpose) => {
     const known = SPACE_PEOPLE.get(person);
-    return known === undefined ? undefined : (
-      <SpacePersonAvatar person={known} purpose={purpose} />
+    return (
+      <Show when={known}>
+        {(found) => <SpacePersonAvatar person={found()} purpose={purpose} />}
+      </Show>
     );
   },
 };

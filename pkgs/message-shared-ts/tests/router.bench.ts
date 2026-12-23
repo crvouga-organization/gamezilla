@@ -124,7 +124,7 @@ function legacyCreateComposedMessageRouter<TState, TCtx, TOutput>(
       const prefix = legacyWirePrefix(msg.type);
       if (prefix === undefined) return false;
       const inner = byPrefix.get(prefix);
-      return inner !== undefined && inner.has(msg);
+      return inner?.has(msg) ?? false;
     },
   };
 }

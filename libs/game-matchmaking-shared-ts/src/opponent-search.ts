@@ -216,7 +216,9 @@ export function readSearchGates(
         ? searchedRatingFor(ctx, prefetch.control, prefetch.rules)
         : undefined,
   };
-  return Promise.allSettled(Object.values(gates)).then(() => gates);
+  return Promise.allSettled(
+    Object.values(gates).filter((gate) => gate !== undefined)
+  ).then(() => gates);
 }
 
 type SearchGates = Awaited<ReturnType<typeof readSearchGates>>;

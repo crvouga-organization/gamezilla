@@ -145,7 +145,7 @@ function enterObject(value: object, depth: number, walk: Walk): Work[] {
 }
 
 function requirePlainContainer(value: object): void {
-  const prototype = Object.getPrototypeOf(value);
+  const prototype: unknown = Object.getPrototypeOf(value);
   if (
     !Array.isArray(value) &&
     prototype !== Object.prototype &&

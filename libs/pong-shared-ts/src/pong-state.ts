@@ -1,4 +1,5 @@
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
+import type * as z from 'zod';
 import type { statsSchema } from './pong-arcade';
 import type { PongConfig } from './pong-config';
 import { pongInputOf } from './pong-state-guard';
@@ -33,7 +34,7 @@ export type PongBall = {
   readonly vy: number;
 };
 export type PongState = {
-  readonly stats?: typeof statsSchema._output | undefined;
+  readonly stats?: z.output<typeof statsSchema> | undefined;
   readonly variant?: PongVariant | undefined;
   readonly targetScore: number;
   readonly phase: 'countdown' | 'playing' | 'completed';

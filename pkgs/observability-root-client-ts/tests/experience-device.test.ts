@@ -492,15 +492,17 @@ describe('a browser with Event Timing, which reports only the slower inputs', ()
 });
 
 function deviceDriven(webdriver: boolean | undefined): BrowserWindow {
-  return asBrowserWindow({
-    ...fakeWindow(WEBKIT).window,
-    navigator: {
+  const base = fakeWindow(WEBKIT).window;
+  Object.defineProperty(base, 'navigator', {
+    value: {
       userAgent:
         'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15',
       maxTouchPoints: 5,
       ...(webdriver === undefined ? {} : { webdriver }),
     },
+    configurable: true,
   });
+  return asBrowserWindow(base);
 }
 
 // regression: automated-browsers-counted-as-people

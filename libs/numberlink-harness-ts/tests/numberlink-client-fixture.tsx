@@ -16,7 +16,7 @@ import {
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { type ComponentProps, createSignal, flush } from 'solid-js';
+import { type ComponentProps, createSignal, flush, Show } from 'solid-js';
 
 export type Kv = ComponentProps<typeof KvProvider>['value'];
 
@@ -37,11 +37,11 @@ export function renderNumberlink(ui: () => JSX.Element, kv?: Kv) {
       <IdProvider createId={() => `new-pair-${++nextId}`} random={() => 0.5}>
         <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
           <SurfaceStackProvider>
-            {kv === undefined ? (
-              ui()
-            ) : (
-              <KvProvider value={kv}>{ui()}</KvProvider>
-            )}
+            <Show when={kv} keyed fallback={ui()}>
+              {(resolvedKv) => (
+                <KvProvider value={resolvedKv}>{ui()}</KvProvider>
+              )}
+            </Show>
           </SurfaceStackProvider>
         </ThemeProvider>
       </IdProvider>
@@ -142,7 +142,10 @@ export function playerFixture(
     cues,
     setDisabled: settled(setDisabled),
     definition,
-    refreshState: settled(() => setState(state())),
+    refreshState: () => {
+      setState(state());
+      flush();
+    },
   };
 }
 

@@ -74,16 +74,18 @@ test('an unterminated quote at the end of the file and an oversized record are r
 });
 
 test('the header is read from the first line and waits for a newline while more may come', () => {
-  expect(readCsvHeader(bytes('Id,Position'), false)).toEqual({ state: 'more' });
-  expect(readCsvHeader(bytes('Id,Position'), true)).toEqual({
+  expect(readCsvHeader(bytes('Id,Position'), 'chunk')).toEqual({
+    state: 'more',
+  });
+  expect(readCsvHeader(bytes('Id,Position'), 'final')).toEqual({
     state: 'ready',
     record: 'Id,Position',
   });
-  expect(readCsvHeader(bytes('Id,Position\r\nrow\n'), false)).toEqual({
+  expect(readCsvHeader(bytes('Id,Position\r\nrow\n'), 'chunk')).toEqual({
     state: 'ready',
     record: 'Id,Position',
   });
-  expect(readCsvHeader(bytes('\n'), true)).toEqual({
+  expect(readCsvHeader(bytes('\n'), 'final')).toEqual({
     state: 'ready',
     record: undefined,
   });

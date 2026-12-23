@@ -25,8 +25,11 @@ const neighbors = cells.map((a) =>
       1
   )
 );
-const candidates = [...'abcdefgh'].flatMap((file) =>
-  [...'12345678'].flatMap((rank) => [file + rank + 'h', file + rank + 'v'])
+const candidates = Array.from('abcdefgh').flatMap((file) =>
+  Array.from('12345678').flatMap((rank) => [
+    file + rank + 'h',
+    file + rank + 'v',
+  ])
 );
 function edge(a: number, b: number): number {
   return Math.min(a, b) * 100 + Math.max(a, b);

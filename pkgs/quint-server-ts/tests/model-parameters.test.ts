@@ -43,10 +43,10 @@ test('missing, unknown and non-boolean inputs fail before a draw can be cached',
     expect(() => instantiateModel(SOURCE, 'example', parameters)).toThrow(
       'assign exactly'
     );
-  const invalid = JSON.parse('{"A":true,"B":"false"}');
-  expect(() =>
-    Reflect.apply(instantiateModel, undefined, [SOURCE, 'example', invalid])
-  ).toThrow('assign exactly');
+  const invalid: unknown = JSON.parse('{"A":true,"B":"false"}');
+  expect(() => {
+    Reflect.apply(instantiateModel, undefined, [SOURCE, 'example', invalid]);
+  }).toThrow('assign exactly');
   expect(() =>
     modelParameterCases('module example { const N: int }', 'example')
   ).toThrow('N must be bool');

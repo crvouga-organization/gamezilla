@@ -13,9 +13,9 @@ export function createInMemorySqlClient(): SqlClient {
       return fn(client);
     },
     prepare: <T extends Record<string, unknown>>(query: Sql<T>) => ({
-      query: async (_params?: Value[]) => {
+      query: (_params?: Value[]) => {
         void query;
-        return [];
+        return Promise.resolve([]);
       },
       run: (_params?: Value[]) =>
         new Promise((resolve) => {

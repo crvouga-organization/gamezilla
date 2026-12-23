@@ -21,17 +21,17 @@ test('a scheduled round that starts while another is running skips without drain
     const rounds: string[] = [];
     const first = await runOutboxDrainRound(h.deps, async () => {
       rounds.push('first');
-      const overlapping = await runOutboxDrainRound(h.deps, async () => {
+      const overlapping = await runOutboxDrainRound(h.deps, () => {
         rounds.push('overlapping');
-        return 1;
+        return Promise.resolve(1);
       });
       expect(overlapping).toEqual({ ran: false });
       return 2;
     });
     expect(first).toEqual({ ran: true, value: 2 });
-    const next = await runOutboxDrainRound(h.deps, async () => {
+    const next = await runOutboxDrainRound(h.deps, () => {
       rounds.push('next');
-      return 3;
+      return Promise.resolve(3);
     });
     expect(next).toEqual({ ran: true, value: 3 });
     expect(rounds).toEqual(['first', 'next']);
@@ -117,15 +117,16 @@ test('a failed reconciliation check releases the round without advancing its wat
     });
     let since = 0;
     await expect(
-      runOutboxDrainRound({ ...h.deps, db }, async (round) => {
+      runOutboxDrainRound({ ...h.deps, db }, (round) => {
         since = round.reconcileSinceMs;
         checking = true;
+        return Promise.resolve();
       })
     ).rejects.toThrow('reconciliation check failed');
     expect(
-      await runOutboxDrainRound(h.deps, async (round) => {
-        return round.reconcileSinceMs;
-      })
+      await runOutboxDrainRound(h.deps, (round) =>
+        Promise.resolve(round.reconcileSinceMs)
+      )
     ).toEqual({ ran: true, value: since });
   } finally {
     await h.db.disconnect();

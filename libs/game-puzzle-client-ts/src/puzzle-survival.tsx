@@ -23,13 +23,12 @@ export function SurvivalResults(props: {
   retryResult: SprintResult | undefined;
 }): JSX.Element {
   const { t } = useLingui();
-  const result = props.result;
   const outcome = () => {
     if (props.retryResult?.solved) return t`Missed puzzle solved`;
     if (props.retryResult?.wrong) return t`Wrong move on retry`;
-    if (result.wrong)
-      return t`Wrong move on puzzle ${result.solved + result.invalid + 1}`;
-    return result.completed ? t`All puzzles played` : t`Streak ended`;
+    if (props.result.wrong)
+      return t`Wrong move on puzzle ${props.result.solved + props.result.invalid + 1}`;
+    return props.result.completed ? t`All puzzles played` : t`Streak ended`;
   };
   return (
     <Section purpose="report">
@@ -37,14 +36,14 @@ export function SurvivalResults(props: {
         {outcome()}
       </Narrative>
       <Narrative purpose="guidance">
-        <Trans>Final streak: {result.solved}</Trans>
+        <Trans>Final streak: {props.result.solved}</Trans>
       </Narrative>
-      <Show when={result.invalid > 0}>
+      <Show when={props.result.invalid > 0}>
         <Narrative purpose="guidance">
-          <Trans>Unavailable puzzles excluded: {result.invalid}</Trans>
+          <Trans>Unavailable puzzles excluded: {props.result.invalid}</Trans>
         </Narrative>
       </Show>
-      <Show when={result.retry.length > 0 && !props.retryResult?.solved}>
+      <Show when={props.result.retry.length > 0 && !props.retryResult?.solved}>
         <Action
           scope="item"
           purpose="alternative"

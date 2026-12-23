@@ -234,7 +234,7 @@ export class BearerAuthResolver {
       ...(synthetic === undefined ? {} : { synthetic }),
       upgradeUserId,
     });
-    if (accountId === null || !(await this.isLiveUser(accountId))) return null;
+    if (!(await this.isLiveUser(accountId))) return null;
     return this.remember({
       session,
       accountId,

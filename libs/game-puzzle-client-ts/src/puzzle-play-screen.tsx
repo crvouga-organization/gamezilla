@@ -17,6 +17,7 @@ import {
   createSignal,
   dynamicComponent,
   Show,
+  untrack,
 } from 'solid-js';
 import { DailyPuzzle } from './puzzle-daily-view';
 import { PuzzleFeedRefusedChangeNotice } from './puzzle-feed-refused-change-notice';
@@ -57,20 +58,25 @@ function PuzzlePlayerBoardSlot(props: {
 }): JSX.Element {
   const { client } = usePuzzleGame();
   const Board = dynamicComponent(() => client.Board);
-  const p = props.p;
+  const p = untrack(() => props.p);
   const browse = () =>
     client.supportsMoveBrowsing &&
     !p.isSpectator() &&
     (p.status() !== 'solving' || !p.atFrontier())
       ? props.line().nav.onNavigate
       : undefined;
-  observePuzzleBoard(props.timing, () => ({
+  const timing = untrack(() => props.timing);
+  const boardRead = createMemo(() => ({
     id:
       props.available && p.status() !== 'loading' && p.boardPosition()
         ? p.puzzleId()
         : null,
     interactive: p.attempt.interactive(),
   }));
+  observePuzzleBoard(
+    timing,
+    untrack(() => boardRead)
+  );
   return (
     <AttemptPosition known={(p.boardPosition()?.length ?? 0) > 0}>
       <Board
@@ -197,7 +203,7 @@ function PuzzlePlayerChrome(props: {
   timing: PuzzleReadinessTiming | undefined;
   probe: JSX.Element;
 }): JSX.Element {
-  const p = props.model;
+  const p = untrack(() => props.model);
   const puzzleGame = usePuzzleGame();
   const myId = useMyId();
   const allowance = usePuzzleAllowance();
@@ -255,7 +261,7 @@ function PuzzlePlayer(props: PuzzlePlayerProps): JSX.Element {
     playGeneration: () => props.playGeneration,
     readyGeneration: () => props.readyGeneration,
     startNonce: () => props.startNonce,
-    onRequestNext: props.onRequestNext,
+    onRequestNext: () => props.onRequestNext(),
   });
   return (
     <PuzzlePlayerChrome model={p} timing={props.timing} probe={props.probe} />

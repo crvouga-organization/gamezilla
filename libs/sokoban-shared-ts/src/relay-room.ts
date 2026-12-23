@@ -290,17 +290,16 @@ const commandRouter = createMessageRouter<
     events: [Changed({ identity: ctx.identity, ...msg.payload })],
   };
 });
-const eventRouter = createMessageRouter<RoomState, void, RoomState>(events).on(
-  Changed,
-  (state, _ctx, msg) => {
-    const next = advanceRelay(
-      roomRelay(state),
-      msg.payload.identity,
-      msg.payload
-    );
-    return next ? { ...state, ...attr(next) } : state;
-  }
-);
+const eventRouter = createMessageRouter<RoomState, undefined, RoomState>(
+  events
+).on(Changed, (state, _ctx, msg) => {
+  const next = advanceRelay(
+    roomRelay(state),
+    msg.payload.identity,
+    msg.payload
+  );
+  return next ? { ...state, ...attr(next) } : state;
+});
 export const relayRoom: GameOwnRoom = {
   commandRouters: [{ namespace: commands, router: commandRouter }],
   eventRouters: [{ namespace: events, router: eventRouter }],

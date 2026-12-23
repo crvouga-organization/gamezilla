@@ -91,6 +91,7 @@ Then(
         pred: (seen) => seen.includes(first) && seen.includes(second),
       }
     );
-    expect(ids).toEqual(expect.arrayContaining([first, second]));
+    expect(ids).toContain(first);
+    expect(ids).toContain(second);
   }
 );

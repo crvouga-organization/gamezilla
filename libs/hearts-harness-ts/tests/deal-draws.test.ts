@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { heartsHandAfter } from '@libs/hearts-harness-ts/hearts-lines';
 
 const suit = (letter: string) =>
-  [...'23456789TJQKA'].map((rank) => `${rank}${letter}`).join('');
+  '23456789TJQKA'
+    .split('')
+    .map((rank) => `${rank}${letter}`)
+    .join('');
 
 test('the documented draws deal exactly the hands a scenario names', () => {
   const hands = {

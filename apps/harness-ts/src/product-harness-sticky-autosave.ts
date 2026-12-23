@@ -56,12 +56,12 @@ function listenForPageHide(
 ): () => void {
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('pagehide', flush);
-    globalThis.document?.addEventListener('visibilitychange', onVisibility);
+    globalThis.document.addEventListener('visibilitychange', onVisibility);
   }
   return () => {
     if (typeof globalThis.removeEventListener !== 'function') return;
     globalThis.removeEventListener('pagehide', flush);
-    globalThis.document?.removeEventListener('visibilitychange', onVisibility);
+    globalThis.document.removeEventListener('visibilitychange', onVisibility);
   };
 }
 
@@ -94,7 +94,7 @@ export function installProductHarnessStickyAutosave(
   };
 
   const onVisibility = (): void => {
-    if (globalThis.document?.visibilityState === 'hidden') flush();
+    if (globalThis.document.visibilityState === 'hidden') flush();
   };
 
   const unsubWake = session.subscribeDomainWake(() => {

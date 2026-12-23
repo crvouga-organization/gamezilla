@@ -17,7 +17,9 @@ export class TeeSpanExporter implements SpanExporter {
 
   async forceFlush(): Promise<void> {
     await Promise.all(
-      this.exporters.map((exporter) => exporter.forceFlush?.())
+      this.exporters.map(
+        (exporter) => exporter.forceFlush?.() ?? Promise.resolve()
+      )
     );
   }
 

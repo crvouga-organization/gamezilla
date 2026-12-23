@@ -199,7 +199,7 @@ function queueEnds(solver: Solver, cell: number): boolean {
   pending.length = 0;
   pending.push(cell);
   solver.seen[cell] = mark;
-  for (let visit = 0; visit < solver.grid.target.length; visit++) {
+  for (const _target of solver.grid.target) {
     const at = pending.pop();
     if (at === undefined) return true;
     if ((solver.on[at] ?? 0) < (solver.grid.target[at] ?? 0))

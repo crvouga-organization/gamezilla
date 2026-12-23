@@ -10,7 +10,7 @@ export function emulatesSqliteFile(path: string): EmulatesSqlite {
   const db = new Database(path, { create: true });
   return {
     exec: (source) => {
-      db.exec(source);
+      db.run(source);
     },
     prepare: (source) => {
       const statement = db.prepare(source);

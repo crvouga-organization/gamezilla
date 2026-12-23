@@ -55,12 +55,14 @@ test('a relayed form post keeps its fields before the document refresh begins a 
   const browser = createHarnessBrowser({
     appOrigin: () => 'https://app.example.invalid',
     network: (url, init) => {
+      const target =
+        typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
       requests.push({
-        url: String(url),
+        url: target,
         method: init?.method ?? 'GET',
         body: init?.body,
       });
-      return Promise.resolve(formRelayResponse(String(url), callback));
+      return Promise.resolve(formRelayResponse(target, callback));
     },
   });
   const result = browser.openAuthSession(

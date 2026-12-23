@@ -44,9 +44,9 @@ function positionKey(board: SokobanBoard, position: SokobanPosition): string {
 function witness(visits: ReadonlyMap<string, Visit>, key: string): string[] {
   const actions: string[] = [];
   let at: string | null = key;
-  for (let link = 0; at !== null && link < visits.size; link += 1) {
+  for (let link = 0; link < visits.size; link += 1) {
     const visit = visits.get(at);
-    if (visit === undefined || visit.parent === null) break;
+    if (visit?.parent == null) break;
     actions.push(visit.action);
     at = visit.parent;
   }
@@ -98,9 +98,7 @@ export function solveSokoban(
     [startKey, { parent: null, action: '' }],
   ]);
   const queue: Entry[] = [{ key: startKey, position: start.value }];
-  for (let head = 0; head < queue.length; head += 1) {
-    const current = queue[head];
-    if (current === undefined) break;
+  for (const current of queue) {
     const outcome = expandEntry(
       { board, visits, queue, maxStates: options.maxStates },
       current

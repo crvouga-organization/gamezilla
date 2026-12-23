@@ -156,9 +156,10 @@ test('copy retries after clipboard rejection and copies the whole game at ply ze
           onSeek={() => undefined}
           onBack={() => undefined}
           notation="whole game"
-          copyNotation={async (text) => {
+          copyNotation={(text) => {
             writes.push(text);
-            if (writes.length === 1) throw new Error('denied');
+            if (writes.length === 1) return Promise.reject(new Error('denied'));
+            return Promise.resolve();
           }}
         />
       </TaskContext>
@@ -185,10 +186,21 @@ test('copy retries after clipboard rejection and copies the whole game at ply ze
 test('public timing is aligned to moves, preserving gaps and stripping unrelated data', () => {
   const time = { side: 'black' as const, spentMs: 0, remainingMs: 301250 };
   const saved = { ...time, privateHand: 'unrelated' };
-  const read = (changes: Partial<GameHistoryRecord>) => {
+  const read = (changes: Partial<GameHistoryRecord>): unknown => {
     const text = replayNotation({ ...record, ...changes }, players, games);
     expect(text).toBeTruthy();
-    return JSON.parse(text ?? '').metadata.turnTimes;
+    const parsed: unknown = JSON.parse(text ?? '');
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'metadata' in parsed &&
+      typeof parsed.metadata === 'object' &&
+      parsed.metadata !== null &&
+      'turnTimes' in parsed.metadata
+    ) {
+      return parsed.metadata.turnTimes;
+    }
+    return undefined;
   };
   expect(read({ turnTimes: [null, saved] })).toEqual([null, time]);
   expect(read({ turnTimes: [saved] })).toBeUndefined();

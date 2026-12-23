@@ -30,20 +30,24 @@ function scheduleTopicSync(bag: PushSubscriptions): void {
   void flushTopicSync(bag);
 }
 
+function isPushDisposed(bag: PushSubscriptions): boolean {
+  return bag.disposed;
+}
+
 async function flushTopicSync(bag: PushSubscriptions): Promise<void> {
   if (bag.disposed || !bag.membershipRemakePending || bag.remakeFlushInFlight) {
     return;
   }
   bag.remakeFlushInFlight = true;
   try {
-    if (bag.disposed) return;
+    if (isPushDisposed(bag)) return;
     const pending = await countPendingMutations(bag.options.db);
-    if (bag.disposed) return;
+    if (isPushDisposed(bag)) return;
     if (pending > 0) {
       return;
     }
     await refreshHeldRowTopics(bag);
-    if (bag.disposed) return;
+    if (isPushDisposed(bag)) return;
     bag.membershipRemakePending = false;
     syncTopics(bag);
   } catch (error) {

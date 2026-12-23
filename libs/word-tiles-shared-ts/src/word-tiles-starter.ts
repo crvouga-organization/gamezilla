@@ -8,9 +8,9 @@ import { RULESET } from './word-tiles-ruleset';
 function boardOf(start: string, letters: string): string {
   const cells = EMPTY_BOARD.split('');
   const first = parseCell(start) ?? 0;
-  [...letters].forEach((letter, n) => {
+  for (const [n, letter] of Array.from(letters).entries()) {
     cells[first + n] = letter;
-  });
+  }
   return cells.join('');
 }
 

@@ -166,7 +166,7 @@ describe('Hearts follow suit', () => {
 
 const ranks = '23456789TJQKA';
 const scoringDeck: Card[] = ['C', 'D', 'S', 'H']
-  .flatMap((suit) => [...ranks].map((rank) => rank + suit))
+  .flatMap((suit) => ranks.split('').map((rank) => rank + suit))
   .filter(isCard);
 
 function expectedTrick(

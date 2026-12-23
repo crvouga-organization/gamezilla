@@ -86,12 +86,10 @@ function applyStoragePressure(
     arms.delete(clientId);
     throw new SqliteStorageFullError('harness: storage quota');
   }
-  if (state.kind === 'tornTxnAfterStatement') {
-    state.remaining -= 1;
-    if (state.remaining <= 0) {
-      arms.delete(clientId);
-      throw new SqliteStorageFullError('harness: torn transaction');
-    }
+  state.remaining -= 1;
+  if (state.remaining <= 0) {
+    arms.delete(clientId);
+    throw new SqliteStorageFullError('harness: torn transaction');
   }
 }
 

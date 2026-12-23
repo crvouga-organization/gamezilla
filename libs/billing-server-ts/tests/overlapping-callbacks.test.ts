@@ -88,16 +88,19 @@ test('a callback read before a newer one committed never overwrites it', async (
       sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id) VALUES (${'customer-link'}, ${account}, ${'billing:stub'}, ${'cus_alice'})`
     );
     let current = ACTIVE;
-    let app: ReturnType<BillingApp['build']>;
+    const appRef: { current?: ReturnType<BillingApp['build']> } = {};
     const interleaved = interleaveFirstTransaction(db, async () => {
       current = ENDED;
-      const second = await app.request('/billing/callback/stub', {
+      if (appRef.current === undefined) {
+        throw new Error('app not built before first transaction');
+      }
+      const second = await appRef.current.request('/billing/callback/stub', {
         method: 'POST',
         body: '{"delivery":2}',
       });
       expect(second.status).toBe(200);
     });
-    app = new BillingApp({
+    const app = new BillingApp({
       getSqlClient: () => interleaved.db,
       clock: ports.clock,
       createId: ports.createId,
@@ -108,6 +111,7 @@ test('a callback read before a newer one committed never overwrites it', async (
       }),
       notifyUser: () => Promise.resolve(),
     }).build();
+    appRef.current = app;
     const first = await app.request('/billing/callback/stub', {
       method: 'POST',
       body: '{"delivery":1}',

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { frameProps, mountFrame, record } from './frame-fixture';
 
 afterEach(cleanup);
@@ -11,20 +11,22 @@ const moveId = (ply: number) => `game-session-review-move-${ply}`;
 function longGame(width: 390 | 1440) {
   const [shown, show] = createSignal(moves.length);
   const calls: (number | 'live')[] = [];
-  mountFrame(
-    () =>
-      frameProps({
-        record: record(moves, { displayedPly: shown() }),
-        onSeek: (ply) => {
-          calls.push(ply);
-          if (ply >= 0) show(ply);
-        },
-        onReturnLive: () => {
-          calls.push('live');
-          show(moves.length);
-        },
-      }),
-    width
+  untrack(() =>
+    mountFrame(
+      () =>
+        frameProps({
+          record: record(moves, { displayedPly: shown() }),
+          onSeek: (ply) => {
+            calls.push(ply);
+            if (ply >= 0) show(ply);
+          },
+          onReturnLive: () => {
+            calls.push('live');
+            show(moves.length);
+          },
+        }),
+      width
+    )
   );
   return calls;
 }

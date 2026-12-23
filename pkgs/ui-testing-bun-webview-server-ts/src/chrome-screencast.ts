@@ -126,7 +126,7 @@ export function chromeScreencast(
           everyNthFrame: 1,
         });
       } catch (cause) {
-        subscription?.abort();
+        subscription.abort();
         throw cause;
       }
     },

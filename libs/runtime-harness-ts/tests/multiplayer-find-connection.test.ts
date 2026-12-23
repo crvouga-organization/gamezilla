@@ -57,9 +57,10 @@ test('Find observes connection readiness after the multiplayer screen mounts', a
             resolve();
           }),
         text: unused,
-        hidden: async () => {
+        hidden: () => {
           expect(id).toBe('multiplayer-offline');
           if (mounted) online = true;
+          return Promise.resolve();
         },
       },
     }),

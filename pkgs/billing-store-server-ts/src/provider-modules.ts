@@ -59,12 +59,13 @@ const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
     hint: 'App Store Connect In-App Purchase ES256 PKCS8 PEM private key',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) => {
+    validate: ({ secretValue }) => {
       if (!secretValue.includes('BEGIN PRIVATE KEY')) {
-        throw new Error(
-          `${AppleSecretKeys.privateKey} must be a PKCS8 PEM key`
+        return Promise.reject(
+          new Error(`${AppleSecretKeys.privateKey} must be a PKCS8 PEM key`)
         );
       }
+      return Promise.resolve();
     },
   },
   {
@@ -84,12 +85,15 @@ const appleSecretDefs: readonly MembershipProviderSecretDef[] = [
     hint: 'Optional StoreKit environment override ("production" or "sandbox")',
     optional: true,
     pushToApiWorker: true,
-    validate: async ({ secretValue }) => {
+    validate: ({ secretValue }) => {
       if (secretValue !== 'production' && secretValue !== 'sandbox') {
-        throw new Error(
-          `${AppleSecretKeys.environment} must be "production" or "sandbox"`
+        return Promise.reject(
+          new Error(
+            `${AppleSecretKeys.environment} must be "production" or "sandbox"`
+          )
         );
       }
+      return Promise.resolve();
     },
   },
 ];

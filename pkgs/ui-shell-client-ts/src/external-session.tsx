@@ -187,8 +187,16 @@ export function SimulatedUser(props: {
   active: boolean;
   children: JSX.Element;
 }): JSX.Element {
+  const device = {
+    get width() {
+      return props.device.width;
+    },
+    get height() {
+      return props.device.height;
+    },
+  };
   return (
-    <TestViewportProvider value={props.device}>
+    <TestViewportProvider value={device}>
       <KeyboardShortcutScope active={props.active}>
         {props.children}
       </KeyboardShortcutScope>

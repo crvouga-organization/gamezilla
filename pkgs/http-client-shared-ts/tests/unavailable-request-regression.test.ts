@@ -10,7 +10,13 @@ test('an unavailable origin answers the caller instead of parking its mutation',
   const calls: string[] = [];
   const fetch = (input: RequestInfo | URL): Promise<Response> =>
     new Promise<never>(() => {
-      calls.push(String(input));
+      calls.push(
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+      );
       throw new HttpNetworkError('service stopped');
     });
   const availability = createHealthOriginAvailability({

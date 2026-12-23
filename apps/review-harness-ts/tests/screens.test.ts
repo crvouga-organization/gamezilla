@@ -81,8 +81,7 @@ const sample: ScreenReport = {
 test('screen report rejects invalid dates, verdicts and non-digest image references', () => {
   expectDeepEqual(screenReport.parse(sample), sample, 'valid screen report');
   expectCondition(
-    screenReport.safeParse({ ...sample, generatedAt: 'yesterday' }).success ===
-      false,
+    !screenReport.safeParse({ ...sample, generatedAt: 'yesterday' }).success,
     'invalid date must be rejected'
   );
   for (const delta of [
@@ -92,8 +91,8 @@ test('screen report rejects invalid dates, verdicts and non-digest image referen
     { metrics: { renderMs: '20' } },
   ]) {
     expectCondition(
-      screenReport.safeParse({ ...sample, rows: [{ ...base, ...delta }] })
-        .success === false,
+      !screenReport.safeParse({ ...sample, rows: [{ ...base, ...delta }] })
+        .success,
       'invalid row delta must be rejected'
     );
   }
@@ -149,7 +148,7 @@ test('missing evidence never counts as passing or masks a failure', () => {
   expectCondition(counts?.fail === 1, 'failure count must remain 1');
   expectCondition(counts?.unverified === 1, 'unverified count must be 1');
   expectCondition(
-    /without an available screenshot/.test(rows[0]?.screen.reason ?? ''),
+    (rows[0]?.screen.reason ?? '').includes('without an available screenshot'),
     'missing screenshot reason must be explained'
   );
   expectCondition(

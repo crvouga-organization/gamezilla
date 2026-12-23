@@ -11,8 +11,9 @@ export function useHostedSpaceCount(): {
   const query = createQuery(() =>
     liveHostedSpacesCountSql({ memberId: myId(), exceptSpaceId: null })
   );
+  const count = createMemo(() => Number(query.rows()[0]?.hosted ?? 0));
   return {
-    count: createMemo(() => Number(query.rows()[0]?.hosted ?? 0)),
+    count,
     isLoading: query.isLoading,
   };
 }

@@ -203,7 +203,7 @@ function createLocalFallbackResults(
     for (const row of local.rows()) {
       if (row.id.length === 0) continue;
       const shown = displayUsername(policy, row.username, row.id);
-      if (shown.masked || shown.text === null || shown.text.length === 0) {
+      if (shown.masked || shown.text.length === 0) {
         continue;
       }
       const score = scoreUserSearchMatch(query, {

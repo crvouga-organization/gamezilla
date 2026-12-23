@@ -37,7 +37,11 @@ function namedImports(file: ts.SourceFile) {
     if (!ts.isStringLiteral(node.moduleSpecifier)) continue;
     const clause = node.importClause;
     const bindings = clause?.namedBindings;
-    if (clause?.isTypeOnly || !bindings || !ts.isNamedImports(bindings))
+    if (
+      clause?.phaseModifier === ts.SyntaxKind.TypeKeyword ||
+      !bindings ||
+      !ts.isNamedImports(bindings)
+    )
       continue;
     const specifier = node.moduleSpecifier.text;
     const path = specifier.startsWith('.')
@@ -241,7 +245,11 @@ function wiredScreen(
     PlayFriendScreen: 'PlayFriendScreenView',
     SpaceDetailScreen: 'SpaceHomeScreenView',
   };
-  return [...reached].some((item) => item.endsWith('#' + child[name]));
+  const childName = child[name];
+  return (
+    childName !== undefined &&
+    [...reached].some((item) => item.endsWith('#' + childName))
+  );
 }
 
 const boards: Readonly<Record<string, readonly [string, string]>> = {

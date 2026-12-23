@@ -79,7 +79,7 @@ export class EnginePosition {
       fen.split(' ');
     this.place(board);
     this.side = side === 'w' ? 1 : -1;
-    for (const [index, right] of [...'KQkq'].entries())
+    for (const [index, right] of ['K', 'Q', 'k', 'q'].entries())
       if (castling.includes(right)) this.castling |= 1 << index;
     if (enPassant !== '-') this.enPassant = squareAt(enPassant);
     if (this.side === -1) this.toggle(SIDE_KEY);

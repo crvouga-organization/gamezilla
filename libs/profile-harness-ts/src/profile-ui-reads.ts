@@ -47,9 +47,9 @@ export async function readUsernameSaveFace(
     await bringToFront(s, actorId);
     const ui = await actorUi(s, actorId);
     const saved = ui.get(Handles.profileUsernameSaved);
-    if (await saved.isVisible()) return saved.text();
+    if (await saved.isVisible()) return await saved.text();
     const pending = ui.get(Handles.profileUsernamePending);
-    if (await pending.isVisible()) return pending.text();
+    if (await pending.isVisible()) return await pending.text();
     const save = ui.get(Handles.profileUsernameSave);
     const face = (await save.isVisible())
       ? (await save.text())?.trim()
@@ -153,7 +153,8 @@ export async function profileIdOf(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  return (await deviceMemberIdOf(s, actorId)) || null;
+  const id = await deviceMemberIdOf(s, actorId);
+  return id !== null && id.length > 0 ? id : null;
 }
 
 export async function standInNameOf(

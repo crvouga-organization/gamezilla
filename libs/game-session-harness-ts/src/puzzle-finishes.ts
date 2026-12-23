@@ -108,7 +108,7 @@ function finishCommands(
     line.length,
     layout.solverStep
   )) {
-    const action = line[index];
+    const action = line.at(index);
     if (action === undefined)
       throw new Error(`${puzzleId} has no move ${index}`);
     commands.push(puzzleSessionCommand({ kind: 'move', action }));

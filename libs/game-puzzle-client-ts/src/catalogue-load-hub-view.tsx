@@ -335,12 +335,12 @@ function HubRows(props: {
   );
 }
 
-function hubCommand(props: CatalogueLoadHubViewProps): CatalogueLoadCommand {
+function hubCommand(view: CatalogueLoadHubViewProps): CatalogueLoadCommand {
   return catalogueLoadCommand({
-    stage: props.stage,
-    link: props.link,
-    source: props.source.status,
-    saved: props.source.filename !== null,
+    stage: view.stage,
+    link: view.link,
+    source: view.source.status,
+    saved: view.source.filename !== null,
   });
 }
 

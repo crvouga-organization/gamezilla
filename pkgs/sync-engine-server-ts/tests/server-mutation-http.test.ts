@@ -232,13 +232,12 @@ for (const [name, fields] of Object.entries({
         const executors = mutationExecutorRegistry([
           {
             contract: notify,
-            execute: async () => {
-              return {
+            execute: () =>
+              Promise.resolve({
                 delivered: true,
                 requiresAction: true,
                 ...fields,
-              };
-            },
+              }),
           },
         ]);
         await drainWorker({ ...host, executors });

@@ -65,7 +65,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isBehaviorValue(value: unknown): value is BehaviorValue {
-  let wellFormed = true;
+  const check = { wellFormed: true };
   const complete = walkBounded(
     [{ value }],
     (entry) => {
@@ -75,10 +75,10 @@ function isBehaviorValue(value: unknown): value is BehaviorValue {
     },
     (entry) => {
       if (typeof entry.value !== 'string' && !isRecord(entry.value))
-        wellFormed = false;
+        check.wellFormed = false;
     }
   );
-  return wellFormed && complete;
+  return check.wellFormed && complete;
 }
 
 type StatePathEntry = {
@@ -135,20 +135,23 @@ function Indented(props: {
   depth: number;
   children: JSX.Element;
 }): JSX.Element {
-  assert.inRange(
-    props.depth,
-    0,
-    WALK_LIMIT,
-    'statechart indentation depth must be within walk limit'
-  );
-  return Array.from({ length: props.depth }).reduce<JSX.Element>(
-    (content) => (
-      <Supplementary subject="statechart">
-        <Section purpose="workspace">{content}</Section>
-      </Supplementary>
-    ),
-    props.children
-  );
+  const wrapped = createMemo(() => {
+    assert.inRange(
+      props.depth,
+      0,
+      WALK_LIMIT,
+      'statechart indentation depth must be within walk limit'
+    );
+    return Array.from({ length: props.depth }).reduce<JSX.Element>(
+      (content) => (
+        <Supplementary subject="statechart">
+          <Section purpose="workspace">{content}</Section>
+        </Supplementary>
+      ),
+      props.children
+    );
+  });
+  return <>{wrapped()}</>;
 }
 
 function BehaviorStateRow(props: {

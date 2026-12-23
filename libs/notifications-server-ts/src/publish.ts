@@ -42,7 +42,7 @@ export async function deactivateNotification(
 ): Promise<boolean> {
   const nowIso = managedUpdatedAtIso(now);
   const result = await db.run(
-    sql<void>`
+    sql`
       UPDATE notifications
          SET active = FALSE,
              updated_at = ${nowIso}

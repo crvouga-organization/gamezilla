@@ -188,25 +188,28 @@ async function invokeConsumerHandler(
   payload: unknown
 ): Promise<DeliveryResult> {
   const { tx, transaction, clock, claim, log } = args;
-  let savepointFailed = false;
-  let savepointError: unknown;
+  const savepointState: { failed: boolean; error: unknown } = {
+    failed: false,
+    error: undefined,
+  };
+  const savepointFailed = (): boolean => savepointState.failed;
   const savepoint = transaction
     .run(raw(`SAVEPOINT ${DELIVERY_SAVEPOINT}`))
     .catch((error: unknown) => {
-      savepointFailed = true;
-      savepointError = error;
+      savepointState.failed = true;
+      savepointState.error = error;
     });
   try {
     const result = await runHandler(args, payload);
-    if (savepointFailed) throw savepointError;
+    if (savepointFailed()) throw savepointState.error;
     const marked = markDeliveryProcessed(tx, claim, clock);
     if (args.pipelineCommit === true) schedulePipelinedCommit(transaction);
     await Promise.all([savepoint, marked]);
-    if (savepointFailed) throw savepointError;
+    if (savepointFailed()) throw savepointState.error;
     return successfulDelivery(result);
   } catch (error: unknown) {
     await savepoint;
-    if (savepointFailed) throw savepointError;
+    if (savepointFailed()) throw savepointState.error;
     if (isTransientConflict(error)) throw error;
     await transaction.run(raw(`ROLLBACK TO SAVEPOINT ${DELIVERY_SAVEPOINT}`));
     const message = error instanceof Error ? error.message : String(error);

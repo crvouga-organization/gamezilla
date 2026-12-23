@@ -28,7 +28,7 @@ function findOpponent(game: PlayableGame): (ui: Driver) => Promise<void> {
       ui,
       game.shared.id,
       'multiplayer',
-      game.shared.registration?.rules.family
+      game.shared.registration.rules.family
     );
     await retirePreviousMultiplayer(ui);
     await chooseMultiplayerTimeControl(ui, '5+0');
@@ -185,11 +185,12 @@ export async function playGameJourney(
 export async function observeGameJourney(
   host: JourneyHost,
   game: PlayableGame,
-  first: boolean
+  starter: 'host' | 'guest'
 ): Promise<void> {
-  const [winner, loser] = first
-    ? [host.act, host.actAsGuest]
-    : [host.actAsGuest, host.act];
+  const [winner, loser] =
+    starter === 'host'
+      ? [host.act, host.actAsGuest]
+      : [host.actAsGuest, host.act];
   const victory = game.fixtures.firstSideVictory;
   const finished = playedRulesOf(game, 'matched').replay(
     victory,

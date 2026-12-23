@@ -68,7 +68,9 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
           class="box absolute inset-0 flex-1"
           {...dataAttrs({ component: 'ModalRoot', ...props.dataSet })}
           ref={presence.ref}
-          data-ending-style={endingStyleAttr(presence.ending())}
+          data-ending-style={endingStyleAttr(
+            presence.ending() ? 'ending' : 'active'
+          )}
           inert={presence.ending()}
         >
           <OnColorReset>

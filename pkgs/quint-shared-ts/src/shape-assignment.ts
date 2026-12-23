@@ -27,7 +27,7 @@ export function assignmentShapeIssues(
   const issues: ModelShapeIssue[] = [];
   for (const action of byKind(model, 'action')) {
     for (const assignment of action.body.matchAll(/\b(\w+)'\s*=\s*(?!=)/g)) {
-      const after = (assignment.index ?? 0) + assignment[0].length;
+      const after = assignment.index + assignment[0].length;
       if (
         !/\b(and|or|implies|iff)\b/.test(
           outerExpression(action.body.slice(after))

@@ -30,10 +30,10 @@ function mustGetReady(start: FrameStart): boolean {
   return start.readiness !== null && !start.readiness.ready;
 }
 
-function startsAtOnce(props: StartProps): boolean {
-  const { reason, readiness, canStart } = props.start;
+function startsAtOnce(state: StartProps): boolean {
+  const { reason, readiness, canStart } = state.start;
   return (
-    props.onStart !== undefined &&
+    state.onStart !== undefined &&
     canStart &&
     readiness !== null &&
     !readiness.ready &&

@@ -23,7 +23,7 @@ const HOST = 'bd77dc60-49af-491b-91d4-21e8856ca939';
 const GUEST = '0b6f1f52-52f4-4c43-9d55-0d4d4a6d8a57';
 
 function waitsSinceAnnounced(inner: SqlClient) {
-  let announced: number | null = null;
+  const state: { announced: number | null } = { announced: null };
   let answered = 0;
   const statement = async <T>(
     query: Sql<unknown>,
@@ -31,7 +31,7 @@ function waitsSinceAnnounced(inner: SqlClient) {
   ): Promise<T> => {
     const roundTrip = answered + 1;
     if (query.sql.includes('INSERT INTO outbox_events'))
-      announced ??= roundTrip;
+      state.announced ??= roundTrip;
     await new Promise((resolve) => setImmediate(resolve));
     try {
       return await exec();
@@ -60,8 +60,10 @@ function waitsSinceAnnounced(inner: SqlClient) {
   return {
     db,
     waits: async (save: () => Promise<void>) => {
-      announced = null;
+      state.announced = null;
       await save();
+      const readAnnounced = (): number | null => state.announced;
+      const announced = readAnnounced();
       if (announced === null) throw new Error('the save announced nothing');
       return answered - announced + 1;
     },

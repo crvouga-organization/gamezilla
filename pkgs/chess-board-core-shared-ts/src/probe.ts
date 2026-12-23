@@ -202,8 +202,8 @@ export function buildChessBoardProbe(
 }
 
 function isProbeScalars(v: object): boolean {
-  const orientation = Reflect.get(v, 'orientation');
-  const turn = Reflect.get(v, 'turn');
+  const orientation: unknown = Reflect.get(v, 'orientation');
+  const turn: unknown = Reflect.get(v, 'turn');
   return (
     typeof Reflect.get(v, 'size') === 'number' &&
     (orientation === 'white' || orientation === 'black') &&

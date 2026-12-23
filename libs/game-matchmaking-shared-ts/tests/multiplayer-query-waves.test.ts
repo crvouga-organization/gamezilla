@@ -59,9 +59,9 @@ test('chessMultiplayerSpace runs all statements in a single wave', async () => {
 test('chessMultiplayerSpace authorize preserves request read scope for permission caching', async () => {
   let clientConfigCalls = 0;
   const scopedDb: QueryCtx['db'] = attachRequestReadScope({
-    query: async (q: Sql<unknown>) => {
+    query: (q: Sql<unknown>) => {
       if (q.sql.includes('client_config')) clientConfigCalls += 1;
-      return [];
+      return Promise.resolve([]);
     },
   });
   const ctx: QueryCtx = {

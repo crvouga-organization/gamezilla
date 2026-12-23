@@ -69,7 +69,7 @@ export async function openChangedAuthUser() {
       deviceId: PHONE,
     });
     await anonUsers.clearUserAnonFlag(account, time.now);
-    await db.run(sql<void>`
+    await db.run(sql<undefined>`
       INSERT INTO auth_external_accounts (id, user_id, provider, external_id, metadata, created_at)
       VALUES (${`idp:${EXTERNAL_USER}`}, ${account}, 'idp', ${EXTERNAL_USER}, '{}', ${new Date(time.now()).toISOString()})
     `);

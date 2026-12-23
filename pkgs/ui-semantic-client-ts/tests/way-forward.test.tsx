@@ -45,7 +45,18 @@ test('a denied page with no permitted action still offers the way back', () => {
   const visits: string[] = [];
   const router: AppRouter = {
     push: () => undefined,
-    replace: (href) => visits.push(String(href)),
+    replace: (href) => {
+      if (typeof href === 'string') {
+        visits.push(href);
+        return;
+      }
+      const query = new URLSearchParams(
+        Object.entries(href.params ?? {}).filter(
+          (entry): entry is [string, string] => entry[1] !== undefined
+        )
+      ).toString();
+      visits.push(query ? `${href.pathname}?${query}` : href.pathname);
+    },
     back: () => visits.push('back'),
     canGoBack: () => false,
   };

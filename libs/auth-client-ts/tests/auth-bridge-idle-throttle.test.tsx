@@ -336,29 +336,29 @@ test('warm reload refreshes when token is near expiry or external user changed',
   switchedApp.view.unmount();
 });
 
-test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforces warm-boot guards', async () => {
-  const store = createSecureStorageStore(createInMemorySecureStorage());
-  const time = createHarnessClock({ startMs: 2_000_000 });
-  const deps: AuthBridgeRefreshDeps = {
+function createRefreshTestDeps(
+  store: ReturnType<typeof createSecureStorageStore>,
+  time: ReturnType<typeof createHarnessClock>
+): AuthBridgeRefreshDeps {
+  return {
     apiUrl: 'http://localhost',
     deviceId: 'device-1',
-    fetchFn: (input) =>
-      new Promise((resolve) => {
-        const url = String(input);
-        if (url.includes('/identity/refresh')) {
-          resolve(
-            new Response(JSON.stringify({ accountId: 'acc-1' }), {
-              headers: { 'content-type': 'application/json' },
-            })
-          );
-          return;
-        }
-        resolve(
-          new Response(JSON.stringify({ userId: 'anon-1', isAnon: true }), {
-            headers: { 'content-type': 'application/json' },
-          })
-        );
-      }),
+    fetchFn: (input) => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
+      const payload = url.includes('/identity/refresh')
+        ? { accountId: 'acc-1' }
+        : { userId: 'anon-1', isAnon: true };
+      return Promise.resolve(
+        new Response(JSON.stringify(payload), {
+          headers: { 'content-type': 'application/json' },
+        })
+      );
+    },
     store,
     log: createNoopLogger(),
     timers: time.timers,
@@ -370,6 +370,12 @@ test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforce
     signingInTokenRef: { current: null },
     signOutIntentRef: { current: false },
   };
+}
+
+test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforces warm-boot guards', async () => {
+  const store = createSecureStorageStore(createInMemorySecureStorage());
+  const time = createHarnessClock({ startMs: 2_000_000 });
+  const deps = createRefreshTestDeps(store, time);
   expect(resolveWarmBootRefreshedAt({ deps, expiresAt: null })).toBeNull();
   expect(shouldSkipForegroundRefresh({ deps, expiresAt: null })).toBe(false);
 

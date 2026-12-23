@@ -213,14 +213,30 @@ test('the space’s rows are the same rows when the stage goes from loading to r
 });
 
 test('the same spinner and space bar stay visible until a game with its own shell finishes loading', async () => {
+  const time = createHarnessClock();
   const [status, setStatus] = createSignal<SpaceDetailStatus>('loading');
   const module = Promise.withResolvers<{ default: () => JSX.Element }>();
   const Board = deferredComponent(() => module.promise);
-  const view = renderFrame(status, () => (
-    <>
-      <ClaimSpaceShell />
-      <Board />
-    </>
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
+        <SpaceScreenChromeValueProvider
+          value={{
+            ...chrome('ready'),
+            get status() {
+              return status();
+            },
+          }}
+        >
+          <DeferredFallback value={() => <Observation testId="app-loading" />}>
+            <SpaceScreenFrame>
+              <ClaimSpaceShell />
+              <Board />
+            </SpaceScreenFrame>
+          </DeferredFallback>
+        </SpaceScreenChromeValueProvider>
+      </TaskContext>
+    </ClockProvider>
   ));
   const spinner = view.getByTestId(Handles.spaceLoading);
   const close = view.getByTestId(Handles.spaceClose);

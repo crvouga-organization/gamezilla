@@ -10,6 +10,7 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
+import { Show } from 'solid-js';
 
 afterEach(cleanup);
 const REQUEST: Notification = {
@@ -61,25 +62,28 @@ function renderAnswers(
       >
         <ModerationProvider rules={shippedModerationRules()}>
           <TaskSession scope="conversation">
-            {kind === 'pills' ? (
+            <Show
+              when={kind === 'pills'}
+              fallback={
+                <FriendRequestDecisionModal
+                  visible
+                  interaction={interaction}
+                  actions={{
+                    performAction: (_id, action) => perform(action),
+                    markRead: () => Promise.resolve(),
+                    archive: () => Promise.resolve(),
+                  }}
+                  onClose={() => {
+                    closes += 1;
+                  }}
+                />
+              }
+            >
               <AcceptDeclinePills
                 onAccept={() => perform('accept')}
                 onDecline={() => perform('decline')}
               />
-            ) : (
-              <FriendRequestDecisionModal
-                visible
-                interaction={interaction}
-                actions={{
-                  performAction: (_id, action) => perform(action),
-                  markRead: () => Promise.resolve(),
-                  archive: () => Promise.resolve(),
-                }}
-                onClose={() => {
-                  closes += 1;
-                }}
-              />
-            )}
+            </Show>
           </TaskSession>
         </ModerationProvider>
       </TaskContext>

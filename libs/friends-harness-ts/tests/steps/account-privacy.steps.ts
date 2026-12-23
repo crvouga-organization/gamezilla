@@ -126,7 +126,7 @@ Then(
   async (w) => {
     const reply = await w.s.read(deletedDeviceReply);
     expect(reply?.status).toBe(401);
-    expect<unknown>(reply?.body).toEqual({
+    expect(reply?.body).toEqual({
       error: 'auth',
       reason: 'revoked',
       message: 'Sign in again because this account was deleted.',

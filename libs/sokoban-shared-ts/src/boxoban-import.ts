@@ -203,7 +203,7 @@ function pruneDeadAlcoves(
   squares: SokobanSquare[],
   visited: ReadonlySet<number>
 ): void {
-  for (let pass = 0; pass < squares.length; pass += 1) {
+  for (const _square of squares) {
     if (!pruneAlcovePass(board, squares, visited)) break;
   }
 }
@@ -249,7 +249,7 @@ function tightenSolvedSokobanBoard(
   const squares = [...board.squares];
   pruneDeadAlcoves(board, squares, analysis.visited);
 
-  for (let step = 0; step < squares.length; step += 1) {
+  for (const _square of squares) {
     const candidate = findNextWallCandidate(board, squares, analysis.visited);
     if (
       candidate.total === 0 ||

@@ -103,9 +103,13 @@ function makeRow(
   };
 }
 
+function isKnownTier(tier: string): boolean {
+  return tier === 'free' || tier === 'paid';
+}
+
 function assertDomainTypes(view: BillingView): void {
   expect(VALID_STATES.has(view.state)).toBe(true);
-  expect(view.tier === 'free' || view.tier === 'paid').toBe(true);
+  expect(isKnownTier(view.tier)).toBe(true);
   expect(VALID_PRIMARIES.has(view.primary)).toBe(true);
   if (view.notice !== null) {
     expect(VALID_NOTICES.has(view.notice)).toBe(true);

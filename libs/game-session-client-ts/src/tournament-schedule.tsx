@@ -24,14 +24,13 @@ export function createStartDelay() {
 export function StartDelay(props: {
   choice: ReturnType<typeof createStartDelay>;
 }) {
-  const choice = props.choice;
   return (
     <>
       <Choice
         purpose="mode"
         label={<Trans>Earliest start</Trans>}
-        value={choice.value()}
-        change={choice.change}
+        value={props.choice.value()}
+        change={props.choice.change}
         options={[
           { key: '0', label: t`Any time`, testid: 'tournament-delay-0' },
           { key: '5', label: t`5 min`, testid: 'tournament-delay-5' },
@@ -44,24 +43,24 @@ export function StartDelay(props: {
           },
         ]}
       />
-      <Show when={choice.value() === 'custom'}>
+      <Show when={props.choice.value() === 'custom'}>
         <Section purpose="form">
           <Field
             meaning="number"
             label={<Trans>Minutes after registration opens</Trans>}
-            value={choice.minutes()}
-            invalid={choice.delay() === null}
+            value={props.choice.minutes()}
+            invalid={props.choice.delay() === null}
             error={
-              choice.delay() === null
+              props.choice.delay() === null
                 ? t`Enter a whole number from 1 to 10080 (7 days).`
                 : undefined
             }
-            onEdit={choice.edit}
+            onEdit={props.choice.edit}
             dataSet={{ testid: 'tournament-delay-minutes' }}
           />
         </Section>
       </Show>
-      <Show when={choice.value() !== '0'}>
+      <Show when={props.choice.value() !== '0'}>
         <Narrative purpose="metadata">
           <Trans>
             Players can join immediately. The host starts play after the wait.

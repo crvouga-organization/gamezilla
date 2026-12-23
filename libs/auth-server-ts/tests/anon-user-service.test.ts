@@ -179,7 +179,7 @@ describe('AnonUserService device rebinding', () => {
   // regression: deleted-account-anon-id-reuse
   test('a device cannot reuse a deleted account as its anonymous identity', async () => {
     const deleted = '33333333-3333-4333-8333-333333333333';
-    await db.run(sql<void>`
+    await db.run(sql<undefined>`
       INSERT INTO auth_users (id, is_anon, created_at, deleted_at)
       VALUES (${deleted}, false, '2026-10-01T00:00:00.000Z', '2026-10-01T00:01:00.000Z')
     `);
@@ -251,7 +251,7 @@ describe('AccountProvisioningService upgrade', () => {
     });
     await anonUsers.clearUserAnonFlag(other.userId, adapters.clock.now);
     const now = new Date(adapters.clock.now()).toISOString();
-    await db.run(sql<void>`
+    await db.run(sql<undefined>`
       INSERT INTO auth_external_accounts (id, user_id, provider, external_id, metadata, created_at)
       VALUES (${'idp:ext_existing'}, ${other.userId}, 'idp', 'ext_existing', '{}', ${now})
     `);

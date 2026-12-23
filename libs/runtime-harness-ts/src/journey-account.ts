@@ -45,7 +45,7 @@ export async function existing(w: AppWorld) {
   };
   const profile = async () => {
     await w.s.until((s) => readProfileUsernameShown(s, d.id), {
-      pred: (shown) => '@' + shown === name,
+      pred: (shown) => shown !== null && '@' + shown === name,
       maxMs: 15000,
     });
   };

@@ -106,31 +106,37 @@ export type PartialIndexDef = {
 };
 
 export type Snapshot = {
-  readonly tables: {
-    readonly [table: string]: Readonly<Record<string, ColumnType>>;
-  };
-  readonly retiredColumns: {
-    readonly [table: string]: Readonly<
-      Record<
-        string,
-        {
-          readonly type: ColumnType;
-          readonly note: string;
-        }
+  readonly tables: Readonly<
+    Record<string, Readonly<Record<string, ColumnType>>>
+  >;
+  readonly retiredColumns: Readonly<
+    Record<
+      string,
+      Readonly<
+        Record<
+          string,
+          {
+            readonly type: ColumnType;
+            readonly note: string;
+          }
+        >
       >
-    >;
-  };
-  readonly physicalOverrides: {
-    readonly [table: string]: Readonly<
-      Record<
-        string,
-        {
-          readonly postgres?: string;
-          readonly sqlite?: string;
-        }
+    >
+  >;
+  readonly physicalOverrides: Readonly<
+    Record<
+      string,
+      Readonly<
+        Record<
+          string,
+          {
+            readonly postgres?: string;
+            readonly sqlite?: string;
+          }
+        >
       >
-    >;
-  };
+    >
+  >;
   readonly retiredTables: readonly {
     readonly name: string;
     readonly note: string;
@@ -158,7 +164,7 @@ export type SqlitePhysicalType = 'TEXT' | 'INTEGER' | 'REAL' | 'BLOB';
 
 export type IntrospectedColumn = {
   readonly name: string;
-  readonly type: ColumnType | SqlitePhysicalType | string;
+  readonly type: string;
   readonly physical: string;
   readonly nullable: boolean;
   readonly isPrimaryKey: boolean;

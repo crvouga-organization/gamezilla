@@ -26,7 +26,7 @@ import { clearRecommendation, recommendMove } from './recommendations';
 
 export const puzzlePlayEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(puzzlePlayEvtNs)
   .on(PuzzlePlayStarted, (state, _ctx, ev) => {

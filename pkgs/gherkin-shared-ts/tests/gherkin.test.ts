@@ -174,12 +174,10 @@ Feature: Maintenance
     'specs/friends/maintenance.feature',
     allowed
   );
-  expect(badShape).toEqual(
-    expect.arrayContaining([
-      expect.stringContaining('describes UI mechanics'),
-      expect.stringContaining('has no Then'),
-    ])
+  expect(badShape.some((line) => line.includes('describes UI mechanics'))).toBe(
+    true
   );
+  expect(badShape.some((line) => line.includes('has no Then'))).toBe(true);
 });
 
 describe('scenario shape', () => {

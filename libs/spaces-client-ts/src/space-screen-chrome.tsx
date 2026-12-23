@@ -25,6 +25,7 @@ import {
   getOwner,
   runWithOwner,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import { spaceBackName } from './space-back-name';
@@ -154,7 +155,6 @@ function useLazy<T>(create: () => Accessor<T>): Accessor<T> {
   let made: Accessor<T> | undefined;
   return () => {
     made ??= runWithOwner(owner, create);
-    if (made === undefined) throw new Error('useLazy: owner disposed');
     return made();
   };
 }
@@ -385,7 +385,7 @@ export function SpaceScreenChromeValueProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <SpaceScreenChromeContext value={props.value}>
+    <SpaceScreenChromeContext value={untrack(() => props.value)}>
       {props.children}
     </SpaceScreenChromeContext>
   );

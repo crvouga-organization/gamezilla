@@ -59,7 +59,10 @@ export function offerDraw(
     const offer = game.draw_offer_by;
     const votes = offer ? multiplayerVotes(game, game.draw_votes) : [];
     return consentToDraw(
-      { ...game, draw_offer_by: offer || actorId },
+      {
+        ...game,
+        draw_offer_by: offer !== null && offer.length > 0 ? offer : actorId,
+      },
       actorId,
       votes
     );

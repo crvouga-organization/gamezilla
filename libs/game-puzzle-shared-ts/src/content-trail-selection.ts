@@ -172,7 +172,7 @@ const contentTrailCommandRouter = createMessageRouter<
 
 const contentTrailEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(contentTrailEvtNs).on(ContentTrailShown, (state, _ctx, ev) => {
   const trails = ContentTrailAttr.byPerson.from(state);
@@ -398,7 +398,7 @@ const contentWatchCommandRouter = createMessageRouter<
 
 const contentWatchEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(contentWatchEvtNs)
   .on(ContentAttemptPublished, (state, _ctx, ev) => ({

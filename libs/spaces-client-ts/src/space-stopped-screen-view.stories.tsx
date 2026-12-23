@@ -115,7 +115,10 @@ export const WithHistory: Story = {
     await waitFor(() =>
       expect(
         [...list.querySelectorAll('[data-component="TimelineEntry"]')].map(
-          (row) => row.textContent ?? ''
+          (row) => {
+            const textOrEmpty = (value: string | null): string => value ?? '';
+            return textOrEmpty(row.textContent);
+          }
         )
       ).toEqual([
         expect.stringContaining('The space stopped'),

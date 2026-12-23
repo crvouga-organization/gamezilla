@@ -244,53 +244,49 @@ export function WaitingRange(props: {
   );
 }
 
+function TypicalWaitMinutes(props: { readonly seconds: number }): JSX.Element {
+  const minutes = () => Math.floor(props.seconds / 60);
+  const rem = () => props.seconds % 60;
+  return (
+    <Show
+      when={rem() === 0}
+      fallback={
+        <Trans>
+          ~{minutes()}m {String(rem()).padStart(2, '0')}s
+        </Trans>
+      }
+    >
+      <Trans>~{minutes()}m</Trans>
+    </Show>
+  );
+}
+
+function TypicalWaitNonNull(props: { readonly seconds: number }): JSX.Element {
+  return (
+    <Switch fallback={<Trans>~{Math.floor(props.seconds / 3_600)}h</Trans>}>
+      <Match when={props.seconds < 5}>
+        <Trans>&lt; 5s</Trans>
+      </Match>
+      <Match when={props.seconds < 60}>
+        <Trans>~{props.seconds}s</Trans>
+      </Match>
+      <Match when={props.seconds < 3_600}>
+        <TypicalWaitMinutes seconds={props.seconds} />
+      </Match>
+    </Switch>
+  );
+}
+
 function TypicalWaitValue(props: {
   readonly seconds: number | null | undefined;
 }): JSX.Element {
   return (
-    <Switch fallback={<Trans>—</Trans>}>
-      <Match
-        when={
-          props.seconds !== null &&
-          props.seconds !== undefined &&
-          props.seconds < 5
-        }
-      >
-        <Trans>&lt; 5s</Trans>
-      </Match>
-      <Match
-        when={
-          props.seconds !== null &&
-          props.seconds !== undefined &&
-          props.seconds < 60
-        }
-      >
-        <Trans>~{props.seconds ?? 0}s</Trans>
-      </Match>
-      <Match
-        when={
-          props.seconds !== null &&
-          props.seconds !== undefined &&
-          props.seconds < 3_600
-        }
-      >
-        {(() => {
-          const total = props.seconds ?? 0;
-          const minutes = Math.floor(total / 60);
-          const rem = total % 60;
-          return rem === 0 ? (
-            <Trans>~{minutes}m</Trans>
-          ) : (
-            <Trans>
-              ~{minutes}m {String(rem).padStart(2, '0')}s
-            </Trans>
-          );
-        })()}
-      </Match>
-      <Match when={props.seconds !== null && props.seconds !== undefined}>
-        <Trans>~{Math.floor((props.seconds ?? 0) / 3_600)}h</Trans>
-      </Match>
-    </Switch>
+    <Show
+      when={props.seconds !== null && props.seconds !== undefined}
+      fallback={<Trans>—</Trans>}
+    >
+      <TypicalWaitNonNull seconds={props.seconds ?? 0} />
+    </Show>
   );
 }
 

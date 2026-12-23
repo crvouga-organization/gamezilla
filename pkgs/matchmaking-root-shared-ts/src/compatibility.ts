@@ -25,10 +25,10 @@ function formulaRadius(
 ): number {
   const r = formula.radius;
   if (r === undefined) return globalRadius;
-  const base = r.baseRadius ?? 0;
-  const growth = r.radiusGrowthPerSecond ?? 0;
-  const max = r.maxRadius ?? base;
-  return Math.min(base + Math.max(waitSec, 0) * growth, max);
+  return Math.min(
+    r.baseRadius + Math.max(waitSec, 0) * r.radiusGrowthPerSecond,
+    r.maxRadius
+  );
 }
 
 function pairCompatible(

@@ -88,7 +88,7 @@ function register(t: Request<'register-app'>) {
     <p>The bundle ID is registered. Apple still needs an app record before a build can be uploaded.</p>
     <ol><li>Open <a target="_blank" href="https://appstoreconnect.apple.com/apps">Apps in App Store Connect</a> under your personal account. Choose <strong>+ → New App</strong>.</li>
     <li>Click each code value once to select it. Press ⌘C or Ctrl+C, then paste it into Apple.
-    <dl><dt>Platforms</dt><dd>iOS</dd><dt>Name</dt><dd><code>${escape(t.brand ?? t.bundle)}</code></dd><dt>Primary language</dt><dd>Choose the language of your listing.</dd><dt>Bundle ID</dt><dd><code>${bundle}</code></dd><dt>SKU</dt><dd><code>${bundle}.ios</code></dd></dl></li>
+    <dl><dt>Platforms</dt><dd>iOS</dd><dt>Name</dt><dd><code>${escape(t.brand)}</code></dd><dt>Primary language</dt><dd>Choose the language of your listing.</dd><dt>Bundle ID</dt><dd><code>${bundle}</code></dd><dt>SKU</dt><dd><code>${bundle}.ios</code></dd></dl></li>
     <li>Click <strong>Create</strong> and return here. If creation is blocked, check <a target="_blank" href="https://appstoreconnect.apple.com/business">Business → Agreements</a> or <a target="_blank" href="https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/">Apple’s app record instructions</a>.</li></ol>
     <button>Check for the new app</button>`;
 }
@@ -98,7 +98,7 @@ function sign(t: Request<'sign'>) {
   const draft = t;
   return `<h3>5. Sign and distribute</h3>
     <p>For an iPhone test, choose a certificate, check <strong>Invite me</strong> and <strong>Start an internal TestFlight build</strong>, then review the GitHub changes.</p>
-    <p>Found <a href="https://appstoreconnect.apple.com/apps/${encodeURIComponent(appId)}/testflight/ios" target="_blank">${escape(t.brand ?? t.bundle)} in TestFlight</a> · <code>${escape(t.bundle)}</code></p>
+    <p>Found <a href="https://appstoreconnect.apple.com/apps/${encodeURIComponent(appId)}/testflight/ios" target="_blank">${escape(t.brand)} in TestFlight</a> · <code>${escape(t.bundle)}</code></p>
     <h4>Signing certificate</h4>
     <p>${saved ? 'This host has a signing backup for your team.' : 'For your first build, choose a new distribution certificate. The signing files stay in a private folder on this host.'} <a target="_blank" href="https://developer.apple.com/account/resources/certificates/list">Review Apple certificates</a>.</p>
     <label>Signing method<select name="sign" required>

@@ -71,11 +71,16 @@ export async function expectTerminalVisible(canvasElement: HTMLElement) {
       within(controls).getAllByTestId('game-session-rematch')
     ).toHaveLength(1);
   }
-  const before = board.getBoundingClientRect().toJSON();
+  const snapshotRect = (el: HTMLElement) => {
+    const { x, y, width, height, top, right, bottom, left } =
+      el.getBoundingClientRect();
+    return { x, y, width, height, top, right, bottom, left };
+  };
+  const before = snapshotRect(board);
   await userEvent.click(canvas.getByTestId('game-result-close'));
-  await expect(board.getBoundingClientRect().toJSON()).toEqual(before);
+  await expect(snapshotRect(board)).toEqual(before);
   await userEvent.click(canvas.getByTestId('game-show-result'));
-  await expect(board.getBoundingClientRect().toJSON()).toEqual(before);
+  await expect(snapshotRect(board)).toEqual(before);
   const reopened = canvas.getByRole('dialog', { name: 'Game over' });
   await expect(
     within(reopened).getAllByTestId('game-session-rematch')

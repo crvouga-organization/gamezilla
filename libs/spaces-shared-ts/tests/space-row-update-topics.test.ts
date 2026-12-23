@@ -50,7 +50,7 @@ test('space-row scopes only subscribe to live spaces with the observer’s live 
         }),
         { minLength: 1, maxLength: 12 }
       ),
-      async (states) => {
+      (states) => {
         const spaces = states.map((state, i) => ({
           id: `space-${i}`,
           ended_at: state.stopped ? 'stopped' : null,
@@ -81,6 +81,7 @@ test('space-row scopes only subscribe to live spaces with the observer’s live 
         expect(project(spaces, memberships)).toEqual(
           [...expected, 'user:bob'].sort()
         );
+        return Promise.resolve();
       }
     )
   );

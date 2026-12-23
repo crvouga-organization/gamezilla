@@ -149,7 +149,7 @@ async function profileRoom(spectators: number) {
   const elapsedMs = (Bun.nanoseconds() - start) / 1_000_000;
   const cpuMs = processPorts.resources().cpuMilliseconds - cpu;
   const sample = await run.read(readLightCyclesRoomProfile);
-  if (sample === null || sample.phase === null)
+  if (sample?.phase == null)
     throw new Error('Profile produced no valid room sample');
   if (sample.phase === 'completed')
     throw new Error('Profile ended before its measurement window completed');

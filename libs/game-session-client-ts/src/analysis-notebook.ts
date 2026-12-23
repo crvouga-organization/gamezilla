@@ -197,9 +197,12 @@ async function execute(kv: Kv, book: Notebook, change?: Edit) {
     const { all, entries } = await read(tx, book);
     const result = applyEdit(entries, change);
     if (result !== 'changed') return { entries, result };
-    if (entries.length) all[scope] = entries;
-    else delete all[scope];
-    if (Object.keys(all).length) await tx.put(key, codec.encode(all));
+    const next = entries.length
+      ? { ...all, [scope]: entries }
+      : Object.fromEntries(
+          Object.entries(all).filter(([entryKey]) => entryKey !== scope)
+        );
+    if (Object.keys(next).length) await tx.put(key, codec.encode(next));
     else await tx.zap(key);
     return { entries, result };
   });

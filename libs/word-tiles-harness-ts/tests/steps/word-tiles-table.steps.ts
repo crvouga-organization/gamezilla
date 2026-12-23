@@ -26,7 +26,7 @@ type Span = {
   readonly to: string;
 };
 
-const sorted = (letters: string) => [...letters].sort().join('');
+const sorted = (letters: string) => Array.from(letters).sort().join('');
 const BOB_RACK = 'EEEEEEE';
 const COUNTS: Readonly<Record<string, number>> = { two: 2, six: 6, seven: 7 };
 const SEATS = ['alice', 'bob', 'carol', 'dave'];
@@ -44,11 +44,9 @@ const REFUSALS: Readonly<Record<string, string>> = {
 };
 
 function across(span: Span): readonly [string, 'across' | 'down', string] {
-  return [
-    span.from,
-    span.from[0] === span.to[0] ? 'down' : 'across',
-    span.word,
-  ];
+  const sameColumn =
+    span.from === '' ? span.to === '' : span.to.startsWith(span.from.charAt(0));
+  return [span.from, sameColumn ? 'down' : 'across', span.word];
 }
 
 Given(

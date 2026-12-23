@@ -57,7 +57,7 @@ export class SimulationReplica {
   private readonly stamped = new Map<string, number>();
   private readonly sequences = new Map<GameSide, number>();
   private readonly lastTicks = new Map<GameSide, number>();
-  private readonly held = new Map<GameSide, unknown>();
+  private readonly held = new Map<GameSide, NonNullable<unknown> | undefined>();
   private readonly changed = new Set<GameSide>();
   private heldOn: { readonly epoch: string; readonly paused: boolean } | null =
     null;
@@ -362,7 +362,7 @@ export class SimulationReplica {
     return this.rendered?.tick ?? null;
   }
 
-  sample(): unknown | null {
+  sample(): unknown {
     const snapshot = this.latest;
     if (snapshot === null) return null;
     const now = this.options.clock.now();
@@ -386,7 +386,7 @@ export class SimulationReplica {
     snapshot: SimulationSnapshotPayload,
     timeline: RollbackTimeline<unknown, unknown>,
     now: number
-  ): unknown | null {
+  ): unknown {
     assert.number(now, 'predicted sample timestamp must be finite');
     const { simulation } = this.options;
     const target = this.presentTarget(snapshot, now);

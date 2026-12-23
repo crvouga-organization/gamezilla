@@ -34,21 +34,19 @@ function SettingsContent(): JSX.Element {
       ready={population.shown() !== undefined}
       loading={population.loading()}
       failed={population.failed()}
-      onRetry={() =>
-        new Promise<void>((resolve) => {
-          void population.reread();
-
-          resolve();
-        })
-      }
+      onRetry={() => {
+        void population.reread();
+      }}
       fields={draft.fields()}
       canSave={candidate() !== null}
       onChangeField={draft.change}
-      onSave={async () => {
+      onSave={() => {
         const value = candidate();
         if (value === null)
-          throw explained(t`Enter a valid desired synthetic population.`);
-        await operations.configure(value);
+          return Promise.reject(
+            explained(t`Enter a valid desired synthetic population.`)
+          );
+        return operations.configure(value).then(() => undefined);
       }}
       onCancel={() => router.push(SYNTHETIC_USERS_PATH)}
     />

@@ -78,8 +78,7 @@ afterEach(() => {
 });
 
 function recordingPublisher() {
-  const published: Array<{ readonly topic: string; readonly data: unknown }> =
-    [];
+  const published: { readonly topic: string; readonly data: unknown }[] = [];
   const publisher: AuthRevocationPublisher = {
     publish: (topic, data) => {
       published.push({ topic, data });

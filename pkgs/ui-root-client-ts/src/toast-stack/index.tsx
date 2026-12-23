@@ -508,7 +508,9 @@ function StackPortal(props: {
           props.presence.ref(element);
           props.place.ref(element);
         }}
-        data-ending-style={endingStyleAttr(props.presence.ending())}
+        data-ending-style={endingStyleAttr(
+          props.presence.ending() ? 'ending' : 'active'
+        )}
         inert={props.presence.ending()}
       >
         <SwipeItem

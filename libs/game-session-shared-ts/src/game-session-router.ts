@@ -247,7 +247,7 @@ function keptCommitmentsAndHands(
 
 export const gameSessionEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(gameSessionEvtNs)
   .on(TournamentChanged, (state, _ctx, event) =>

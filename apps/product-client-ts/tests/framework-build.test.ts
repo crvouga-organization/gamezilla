@@ -69,7 +69,7 @@ async function isolatedBuild(entry: string) {
     logLevel: 'silent',
     build: {
       write: false,
-      rollupOptions: {
+      rolldownOptions: {
         input: entry,
         preserveEntrySignatures: 'strict',
       },

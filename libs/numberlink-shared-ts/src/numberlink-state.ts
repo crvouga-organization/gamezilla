@@ -4,7 +4,7 @@ import { validateNumberlinkDefinition } from './numberlink-definition';
 import { endpointOwners, pathIssues } from './numberlink-path-validation';
 import { slots, track } from './numberlink-terrain';
 import {
-  accept,
+  createAcceptanceGate,
   type NumberlinkAction,
   type NumberlinkDefinition,
   type NumberlinkIssue,
@@ -12,8 +12,9 @@ import {
   type NumberlinkState,
   sameCell,
   type Validation,
-  wasAccepted,
 } from './numberlink-types';
+
+const acceptedStates = createAcceptanceGate<NumberlinkState>();
 
 const cellSchema = z
   .object({ x: z.number().int(), y: z.number().int() })
@@ -40,7 +41,7 @@ export function validateNumberlinkState(
 ): Validation<NumberlinkState> {
   const board = validateNumberlinkDefinition(definition);
   if (!board.valid) return board;
-  if (wasAccepted<NumberlinkState>(input, board.value))
+  if (acceptedStates.wasAccepted(input, board.value))
     return { valid: true, value: input };
   const parsed = numberlinkStateSchema.safeParse(input);
   if (!parsed.success)
@@ -84,7 +85,7 @@ export function validateNumberlinkState(
     seen.add(path.pairId);
   }
   return issues.length === 0
-    ? { valid: true, value: accept(parsed.data, board.value) }
+    ? { valid: true, value: acceptedStates.accept(parsed.data, board.value) }
     : { valid: false, issues };
 }
 

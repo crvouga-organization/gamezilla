@@ -38,28 +38,30 @@ export function WeeklyRoute(props: StandingsProps) {
 }
 
 function WeeklyPage(page: { route: StandingsProps }) {
-  const props = page.route;
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   return (
     <>
       <DefineSpaceTitle title={t`Weekly standings`} />
       <DefineBackButton
-        label={props.view.person ? t`Weekly standings` : t`Game history`}
+        label={page.route.view.person ? t`Weekly standings` : t`Game history`}
         onPress={() =>
-          props.choose(
-            props.view.person
-              ? { week: props.view.week, gameOnly: !!props.view.gameOnly }
+          page.route.choose(
+            page.route.view.person
+              ? {
+                  week: page.route.view.week,
+                  gameOnly: !!page.route.view.gameOnly,
+                }
               : null
           )
         }
       />
       <WeeklyStandings
-        gameId={props.gameId}
-        gameName={presentation(rules.byId(props.gameId).initial()).name()}
-        sessions={props.model.spaceGames()}
-        view={props.view}
-        myId={props.myId}
+        gameId={page.route.gameId}
+        gameName={presentation(rules.byId(page.route.gameId).initial()).name()}
+        sessions={page.route.model.spaceGames()}
+        view={page.route.view}
+        myId={page.route.myId}
         name={(person) => <UserUsername profileId={person} withAt={false} />}
         identify={(fen) => competitiveGame(rules, fen)}
         title={(fen) => {
@@ -67,10 +69,10 @@ function WeeklyPage(page: { route: StandingsProps }) {
           const variant = game.historyVariant?.(fen);
           return variant ? game.name() + ' · ' + variant : game.name();
         }}
-        choose={props.choose}
+        choose={page.route.choose}
         open={(game) => {
-          const record = props.model.spaceRecord(game);
-          if (record) props.select(record);
+          const record = page.route.model.spaceRecord(game);
+          if (record) page.route.select(record);
         }}
       />
     </>

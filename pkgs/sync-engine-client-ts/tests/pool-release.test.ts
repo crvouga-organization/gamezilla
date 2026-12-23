@@ -26,7 +26,9 @@ test.each([false, true])(
         calls.push('guest');
         return abandoned.promise;
       })
-      .catch((error: Error) => error.message);
+      .catch((error: unknown) =>
+        error instanceof Error ? error.message : String(error)
+      );
     await releaser.releaseAll();
     const replacement = pool.getOrCreate(
       'account',
@@ -65,7 +67,9 @@ test('a late abandoned engine drains and closes before its replacement can open'
       started.resolve(undefined);
       return created.promise;
     })
-    .catch((error: Error) => error.message);
+    .catch((error: unknown) =>
+      error instanceof Error ? error.message : String(error)
+    );
   await started.promise;
   await pool.releaseAll();
   const next = pool.getOrCreate(
@@ -352,7 +356,9 @@ test('a failed release still fences an earlier identity switch until its databas
   );
   const oldSwitch = pool
     .getOrCreate('B', () => Promise.resolve(engine()))
-    .catch((error: Error) => error.message);
+    .catch((error: unknown) =>
+      error instanceof Error ? error.message : String(error)
+    );
   await drainStarted.promise;
   const released = pool.releaseAll().catch((error: unknown) => error);
   let opened = false;

@@ -11,12 +11,6 @@ import { GAME_SIDES, gameSides } from '@pkgs/turn-game-shared-ts/game-rules';
 
 export function playedRules(
   rules: GameRules,
-  setups: GameSetups,
-  review?: 'reveal-on-victory'
-): GameRules;
-export function playedRules(rules: GameRules): GameRules;
-export function playedRules(
-  rules: GameRules,
   setups?: GameSetups,
   review?: 'reveal-on-victory'
 ): GameRules {

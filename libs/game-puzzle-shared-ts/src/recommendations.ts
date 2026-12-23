@@ -58,8 +58,20 @@ function nextSeq(current: PuzzleRecommendationMap): number {
   return max + 1;
 }
 
-function evictOldest(current: Record<string, PuzzleRecommendation>): void {
-  if (Object.keys(current).length <= PUZZLE_MAX_RECOMMENDATIONS) return;
+function omitKey(
+  current: Readonly<Record<string, PuzzleRecommendation>>,
+  removed: string
+): Record<string, PuzzleRecommendation> {
+  return Object.fromEntries(
+    Object.entries(current).filter(([key]) => key !== removed)
+  );
+}
+
+function evictOldest(
+  current: Readonly<Record<string, PuzzleRecommendation>>
+): Record<string, PuzzleRecommendation> {
+  if (Object.keys(current).length <= PUZZLE_MAX_RECOMMENDATIONS)
+    return { ...current };
   let oldestKey: string | null = null;
   let oldestSeq = Number.POSITIVE_INFINITY;
   for (const [by, entry] of Object.entries(current)) {
@@ -68,7 +80,7 @@ function evictOldest(current: Record<string, PuzzleRecommendation>): void {
       oldestKey = by;
     }
   }
-  if (oldestKey !== null) delete current[oldestKey];
+  return oldestKey === null ? { ...current } : omitKey(current, oldestKey);
 }
 
 export function recommendMove(args: {
@@ -77,10 +89,10 @@ export function recommendMove(args: {
   readonly from: string;
   readonly to: string;
 }): PuzzleRecommendationMap {
-  const next: Record<string, PuzzleRecommendation> = { ...args.current };
-  next[args.by] = { from: args.from, to: args.to, seq: nextSeq(args.current) };
-  evictOldest(next);
-  return next;
+  return evictOldest({
+    ...args.current,
+    [args.by]: { from: args.from, to: args.to, seq: nextSeq(args.current) },
+  });
 }
 
 export function clearRecommendation(
@@ -88,9 +100,7 @@ export function clearRecommendation(
   by: string
 ): PuzzleRecommendationMap {
   if (current[by] === undefined) return current;
-  const next: Record<string, PuzzleRecommendation> = { ...current };
-  delete next[by];
-  return next;
+  return omitKey(current, by);
 }
 
 export function sortedRecommendations(

@@ -244,7 +244,8 @@ function faces(container: HTMLElement): number {
 }
 
 function saysAboutPeople(container: HTMLElement): string[] {
-  const text = container.textContent ?? '';
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  const text = textOrEmpty(container.textContent);
   return [
     'No guests yet',
     'No one else here',

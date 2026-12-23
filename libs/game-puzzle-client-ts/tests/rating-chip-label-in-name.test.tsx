@@ -23,7 +23,7 @@ test("a hidden puzzle rating inside a button says nothing the button's name leav
       <Status meaning="neutral" label="Auto · 1500" />
     </Activate>
   ));
-  expect(container.textContent ?? '').not.toMatch(/\b0\b/);
+  expect(container.textContent).not.toMatch(/\b0\b/);
   expect(auditTree(container).map(formatFailure)).toEqual([]);
 });
 
@@ -39,6 +39,6 @@ test('a hidden puzzle rating keeps its prefix out of the visible label', () => {
       <Narrative purpose="annotation">Auto target 1500</Narrative>
     </Activate>
   ));
-  expect(container.textContent ?? '').not.toContain('Puzzle rating');
+  expect(container.textContent).not.toContain('Puzzle rating');
   expect(auditTree(container).map(formatFailure)).toEqual([]);
 });

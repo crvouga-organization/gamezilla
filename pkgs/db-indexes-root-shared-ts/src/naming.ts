@@ -76,6 +76,8 @@ export function definitionsEqual(
   a: IndexDefinition,
   b: IndexDefinition
 ): boolean {
-  assert.ok(a !== undefined && b !== undefined, 'definitions required');
+  const aArg: unknown = a;
+  const bArg: unknown = b;
+  assert.ok(aArg !== undefined && bArg !== undefined, 'definitions required');
   return canonicalDefinition(a) === canonicalDefinition(b);
 }

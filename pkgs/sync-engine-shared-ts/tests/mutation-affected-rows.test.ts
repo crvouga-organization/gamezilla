@@ -18,10 +18,10 @@ function isRowRecords<T extends Record<string, unknown>>(
 test('mutation writes preserve affected row counts for conditional updates', async () => {
   const returned: unknown[] = [{ id: 'river', edition: 1 }];
   const tx: MutationDb = {
-    query: async <T extends Record<string, unknown>>(_query: Sql<T>) => {
+    query: <T extends Record<string, unknown>>(_query: Sql<T>) => {
       if (!isRowRecords<T>(returned))
-        throw new TypeError('fake rows are not records');
-      return returned;
+        return Promise.reject(new TypeError('fake rows are not records'));
+      return Promise.resolve(returned);
     },
     run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
@@ -62,10 +62,11 @@ test('zero-row writes do not mark the table in write capture and partial RETURNI
 
   const partialWrapped = wrapMutationDb(
     {
-      query: async <T extends Record<string, unknown>>(_query: Sql<T>) => {
+      query: <T extends Record<string, unknown>>(_query: Sql<T>) => {
         const rows: unknown[] = [{ id: 'search-1' }];
-        if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
-        return rows;
+        if (!isRowRecords<T>(rows))
+          return Promise.reject(new TypeError('fake rows'));
+        return Promise.resolve(rows);
       },
       run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     },

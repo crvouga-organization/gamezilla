@@ -84,5 +84,5 @@ test('only the replay menu shows the guest’s public profile to the signed-in h
   await username.expect.visible();
   const name = await username.text();
   expect(name).toMatch(/^@.+/);
-  expect(label).toBe('View profile · ' + name?.slice(1) + ' (Black)');
+  expect(label).toBe(`View profile · ${name?.slice(1) ?? ''} (Black)`);
 }, 120_000);

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';
 import { over, shown, stage } from './frame-place-fixture';
 
@@ -10,10 +10,8 @@ test.each(['vs-human', 'vs-bot'] as const)(
   '%s shows the last position before opening the result',
   (mode) => {
     const [finished, setFinished] = createSignal(false);
-    const view = mountFrame(
-      () => (finished() ? over() : frameProps()),
-      390,
-      mode
+    const view = untrack(() =>
+      mountFrame(() => (finished() ? over() : frameProps()), 390, mode)
     );
     const board = stage();
     setFinished(true);

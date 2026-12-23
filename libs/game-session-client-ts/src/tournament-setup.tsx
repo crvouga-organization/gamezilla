@@ -27,12 +27,12 @@ export type SetupModel = {
   readonly available: () => boolean;
 };
 
-function useTournamentDraft(model: SetupModel, actions: Actions) {
+function useTournamentDraft(model: () => SetupModel, actions: () => Actions) {
   const choice = createClockChoice(true);
   const start = createStartDelay();
   const [minutes, setMinutes] = createSignal(15);
-  const rules = createTournamentOptions(model.game);
-  const clock = () => (model.timed() ? choice.selection() : undefined);
+  const rules = createTournamentOptions(() => model().game());
+  const clock = () => (model().timed() ? choice.selection() : undefined);
   const invalid = () =>
     clock() === null || start.delay() === null || rules.selection() === null;
   const create = () => {
@@ -40,13 +40,13 @@ function useTournamentDraft(model: SetupModel, actions: Actions) {
     const delayMinutes = start.delay();
     const options = rules.selection();
     if (time !== null && delayMinutes !== null && options !== null)
-      void actions.send({
+      void actions().send({
         operation: 'create',
         ...(options ? { options } : {}),
         ...(delayMinutes ? { delayMinutes } : {}),
-        ...(model.selected() ? { format: model.selected() } : {}),
-        ...(model.arena() ? { durationMinutes: minutes() } : {}),
-        game: model.game(),
+        ...(model().selected() ? { format: model().selected() } : {}),
+        ...(model().arena() ? { durationMinutes: minutes() } : {}),
+        game: model().game(),
         ...(time ? { clock: time } : {}),
       });
   };
@@ -58,27 +58,32 @@ function TournamentSetupForm(props: {
   actions: Actions;
   modeControl?: (() => JSX.Element) | undefined;
 }) {
-  const model = props.model;
-  const draft = useTournamentDraft(model, props.actions);
+  const draft = useTournamentDraft(
+    () => props.model,
+    () => props.actions
+  );
   return (
     <Section purpose="report">
       {props.modeControl?.()}
       <Section purpose="description">
-        <FormatChoice format={model.format()} change={model.setFormat} />
+        <FormatChoice
+          format={props.model.format()}
+          change={props.model.setFormat}
+        />
         <FormatRules
-          seats={model.seats()}
-          arena={model.arena()}
-          swiss={model.selected() === 'swiss'}
+          seats={props.model.seats()}
+          arena={props.model.arena()}
+          swiss={props.model.selected() === 'swiss'}
         />
       </Section>
-      <Show when={model.arena()}>
+      <Show when={props.model.arena()}>
         <ArenaDuration minutes={draft.minutes()} change={draft.setMinutes} />
       </Show>
       <TournamentOptions choice={draft.rules} />
       <Section purpose="description">
         <StartDelay choice={draft.start} />
       </Section>
-      <Show when={model.timed()}>
+      <Show when={props.model.timed()}>
         <Section purpose="description">
           <ClockChoice choices={draft.choice} />
         </Section>
@@ -101,16 +106,15 @@ export function CreateTournament(props: {
   actions: Actions;
   modeControl?: (() => JSX.Element) | undefined;
 }) {
-  const model = props.model;
   return (
     <Show
-      when={props.actions.host() && model.available()}
+      when={props.actions.host() && props.model.available()}
       fallback={
         <Section purpose="introduction">
           <FormatRules
-            seats={model.seats()}
-            arena={model.arena()}
-            swiss={model.selected() === 'swiss'}
+            seats={props.model.seats()}
+            arena={props.model.arena()}
+            swiss={props.model.selected() === 'swiss'}
           />
           <Narrative purpose="metadata">
             <Trans>
@@ -121,7 +125,7 @@ export function CreateTournament(props: {
       }
     >
       <TournamentSetupForm
-        model={model}
+        model={props.model}
         actions={props.actions}
         modeControl={props.modeControl}
       />

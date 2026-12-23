@@ -106,7 +106,7 @@ test('Stop while Find is pending cancels a late refusal without leaving a retry 
 
 test('a second Find during a pending search shares the same request and Stop cancels it once', async () => {
   const started = Promise.withResolvers<undefined>();
-  const gate = Promise.withResolvers<void>();
+  const gate = Promise.withResolvers<undefined>();
   const h = createRaceHarness({
     gates: [gate],
     onSend: () => started.resolve(undefined),
@@ -115,7 +115,7 @@ test('a second Find during a pending search shares the same request and Stop can
     const first = h.begin('req-1', 'fixture/5+0');
     await started.promise;
     const second = h.begin('req-2', 'fixture/5+0');
-    gate.resolve();
+    gate.resolve(undefined);
     await Promise.all([first, second]);
     expect(h.calls).toEqual(['findChessOpponent']);
     expect(h.search()?.standing).toBe('waiting');

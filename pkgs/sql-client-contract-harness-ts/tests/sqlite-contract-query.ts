@@ -15,11 +15,11 @@ function registerLimitOffsetTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`,
-      sql<void>`INSERT INTO items (id, n) VALUES (${'2'}, ${2})`,
-      sql<void>`INSERT INTO items (id, n) VALUES (${'3'}, ${3})`,
-      sql<void>`INSERT INTO items (id, n) VALUES (${'4'}, ${4})`,
-      sql<void>`INSERT INTO items (id, n) VALUES (${'5'}, ${5})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'2'}, ${2})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'3'}, ${3})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'4'}, ${4})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'5'}, ${5})`,
     ]);
     await expectQuery(
       client,
@@ -47,8 +47,8 @@ function registerNestedSubqueryTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO spaces (id, host_member_id) VALUES (${'s1'}, ${'u'})`,
-      sql<void>`INSERT INTO spaces_users (id, space_id, user_id) VALUES (${'su1'}, ${'s1'}, ${'u2'})`,
+      sql<unknown>`INSERT INTO spaces (id, host_member_id) VALUES (${'s1'}, ${'u'})`,
+      sql<unknown>`INSERT INTO spaces_users (id, space_id, user_id) VALUES (${'su1'}, ${'s1'}, ${'u2'})`,
     ]);
     await expectQuery(
       client,
@@ -79,10 +79,10 @@ function registerJoinOrderTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO a (id, n) VALUES (${'a1'}, ${1})`,
-      sql<void>`INSERT INTO a (id, n) VALUES (${'a2'}, ${2})`,
-      sql<void>`INSERT INTO b (id, a_id, label) VALUES (${'b1'}, ${'a1'}, ${'x'})`,
-      sql<void>`INSERT INTO b (id, a_id, label) VALUES (${'b2'}, ${'a2'}, ${'y'})`,
+      sql<unknown>`INSERT INTO a (id, n) VALUES (${'a1'}, ${1})`,
+      sql<unknown>`INSERT INTO a (id, n) VALUES (${'a2'}, ${2})`,
+      sql<unknown>`INSERT INTO b (id, a_id, label) VALUES (${'b1'}, ${'a1'}, ${'x'})`,
+      sql<unknown>`INSERT INTO b (id, a_id, label) VALUES (${'b2'}, ${'a2'}, ${'y'})`,
     ]);
     await expectQuery(
       client,
@@ -117,7 +117,7 @@ function registerCountAliasTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO inbox_interactions (id, user_id, active) VALUES (${'1'}, ${'u'}, ${1})`,
+      sql<unknown>`INSERT INTO inbox_interactions (id, user_id, active) VALUES (${'1'}, ${'u'}, ${1})`,
     ]);
     await expectQuery(
       client,
@@ -144,7 +144,7 @@ function registerSchemaPrefixUpsertTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO inbox_schema_state (id, schema_fingerprint)
         VALUES (${'1'}, ${'fp-v1'})
         ON CONFLICT (id) DO UPDATE SET schema_fingerprint = EXCLUDED.schema_fingerprint

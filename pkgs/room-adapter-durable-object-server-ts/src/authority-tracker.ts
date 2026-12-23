@@ -58,9 +58,10 @@ export function createAuthorityTracker<S extends RoomState, Env>(
       connId: string,
       topic: string
     ): void => {
-      const hadAuthority = server?.hasAuthority() === true;
-      server?.detach(connId);
-      if (hadAuthority && server !== undefined && !server.hasAuthority()) {
+      if (server === undefined) return;
+      const hadAuthority = server.hasAuthority();
+      server.detach(connId);
+      if (hadAuthority && !server.hasAuthority()) {
         ctx.waitUntil(notify(topic, false));
       }
     },

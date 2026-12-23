@@ -52,6 +52,53 @@ function runsFor(params: AssertPropertyParams | undefined): number {
   return maxRuns === undefined ? base : Math.min(base, maxRuns);
 }
 
+function failureReporterPlugin(
+  name: string,
+  numRuns: number
+): fc.Plugin<unknown> {
+  return () => ({
+    onAllRunsComplete(result) {
+      if (!result.failed) return;
+      const cause =
+        'errorInstance' in result ? result.errorInstance : undefined;
+      throw new Error(
+        name +
+          '\nReplay with FC_SEED=' +
+          String(result.seed) +
+          ' PBT_NUM_RUNS=' +
+          String(numRuns) +
+          ' bun run test\n' +
+          fc.defaultReportMessage(result),
+        cause === undefined ? undefined : { cause }
+      );
+    },
+  });
+}
+
+function propertyPlugins(
+  name: string,
+  numRuns: number,
+  params: AssertPropertyParams | undefined
+): fc.Plugin<unknown>[] {
+  const rawTimeLimit: unknown =
+    params === undefined
+      ? undefined
+      : Reflect.get(params, 'interruptAfterTimeLimit');
+  const interruptAfterTimeLimit =
+    typeof rawTimeLimit === 'number' ? rawTimeLimit : undefined;
+  return [
+    ...(params?.plugins ?? []),
+    failureReporterPlugin(name, numRuns),
+    ...(interruptAfterTimeLimit !== undefined
+      ? [
+          fc.interruptAfterTimeLimit(interruptAfterTimeLimit, {
+            failOnInterrupt: true,
+          }),
+        ]
+      : []),
+  ];
+}
+
 export function assertProperty<Ts>(
   name: string,
   property: IProperty<Ts>,
@@ -69,27 +116,21 @@ export function assertProperty<Ts>(
 ): void | Promise<void> {
   const seed = seedFor(params);
   const numRuns = runsFor(params);
-  if (params?.reporter || params?.asyncReporter)
+  if (
+    params !== undefined &&
+    (Reflect.get(params, 'reporter') !== undefined ||
+      Reflect.get(params, 'asyncReporter') !== undefined)
+  )
     throw new Error('Property reporters cannot override failure handling');
-  const { maxRuns: _maxRuns, ...fcParams } = params ?? {};
-  return fc.assert(property, {
+  const { maxRuns: _maxRuns, plugins: _plugins, ...rawFcParams } = params ?? {};
+  const fcParams = { ...rawFcParams };
+  Reflect.deleteProperty(fcParams, 'interruptAfterTimeLimit');
+  const runProperty: fc.IRawProperty<unknown> = property;
+  return fc.assert(runProperty, {
     verbose: 1,
     ...fcParams,
     numRuns,
-    markInterruptAsFailure: true,
     ...(seed === undefined ? {} : { seed }),
-    reporter(result) {
-      if (!result.failed) return;
-      throw new Error(
-        name +
-          '\nReplay with FC_SEED=' +
-          String(result.seed) +
-          ' PBT_NUM_RUNS=' +
-          String(numRuns) +
-          ' bun run test\n' +
-          fc.defaultReportMessage(result),
-        { cause: result.errorInstance }
-      );
-    },
+    plugins: propertyPlugins(name, numRuns, params),
   });
 }

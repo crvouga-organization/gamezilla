@@ -53,7 +53,11 @@ function decodeAudio(
       const result = context.decodeAudioData(bytes, resolve, reject);
       if (result instanceof Promise) result.then(resolve, reject);
     } catch (error: unknown) {
-      reject(error);
+      reject(
+        error instanceof Error
+          ? error
+          : new Error('audio decode failed', { cause: error })
+      );
     }
   });
 }

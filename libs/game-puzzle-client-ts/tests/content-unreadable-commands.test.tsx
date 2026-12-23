@@ -328,11 +328,13 @@ test('a playtest that could not start says so in a toast, whose retry starts it 
       createId: () => 'id',
       mutations: {
         ...MUTATIONS,
-        mutate: async () => {
+        mutate: () => {
           calls += 1;
-          return calls === 1
-            ? { ok: false, mutationId: 'playtest', failures: [] }
-            : { ok: true, mutationId: 'playtest' };
+          return Promise.resolve(
+            calls === 1
+              ? { ok: false, mutationId: 'playtest', failures: [] }
+              : { ok: true, mutationId: 'playtest' }
+          );
         },
       },
     }

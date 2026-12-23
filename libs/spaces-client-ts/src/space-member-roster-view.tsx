@@ -79,37 +79,39 @@ function SpaceMemberBadges(props: {
 }
 
 function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
-  const devices = props.devices;
-  const watching = devices.count - 1 - Number(devices.controller === 'other');
+  const watching = () =>
+    props.devices.count - 1 - Number(props.devices.controller === 'other');
   return (
     <Switch>
-      <Match when={devices.controller === 'absent'}>
+      <Match when={props.devices.controller === 'absent'}>
         <Phrase purpose="annotation" meaning="warning">
           <Trans>Controlling device offline</Trans>
         </Phrase>
       </Match>
       <Match
         when={
-          devices.here && devices.count > 1 && devices.controller !== 'unknown'
+          props.devices.here &&
+          props.devices.count > 1 &&
+          props.devices.controller !== 'unknown'
         }
       >
         <Phrase purpose="metadata">
           <Show
-            when={devices.controller === 'here'}
+            when={props.devices.controller === 'here'}
             fallback={<Trans>Other device · In control</Trans>}
           >
             <Trans>This device · In control</Trans>
           </Show>
         </Phrase>
-        <Show when={devices.controller === 'other'}>
+        <Show when={props.devices.controller === 'other'}>
           <Phrase purpose="annotation" meaning="information">
             <Trans>This device · Spectating</Trans>
           </Phrase>
         </Show>
-        <Show when={watching > 0}>
+        <Show when={watching() > 0}>
           <Phrase purpose="metadata">
             <Plural
-              value={watching}
+              value={watching()}
               one="Other device · Spectating"
               other="# other devices · Spectating"
             />
@@ -127,44 +129,53 @@ function tellsDevices(devices: MemberDevices): boolean {
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
-  const devices = props.member.devices;
-  if (!devices)
-    return (
-      <Phrase purpose="metadata">
-        <Trans>Offline</Trans>
-      </Phrase>
-    );
-  if (!devices.count)
-    return (
-      <Phrase purpose="metadata">
-        <Trans>In lobby</Trans>
-      </Phrase>
-    );
   return (
-    <>
-      <Phrase purpose="metadata">
-        <Show when={props.member.idle} fallback={<Trans>Online</Trans>}>
-          <Phrase
-            purpose="citation"
-            testId={Handles.spaceMemberIdle(props.member.actor.id)}
-          >
-            <Trans>Idle</Trans>
+    <Show
+      when={props.member.devices}
+      fallback={
+        <Phrase purpose="metadata">
+          <Trans>Offline</Trans>
+        </Phrase>
+      }
+    >
+      {(devices) => (
+        <Show
+          when={devices().count > 0}
+          fallback={
+            <Phrase purpose="metadata">
+              <Trans>In lobby</Trans>
+            </Phrase>
+          }
+        >
+          <Phrase purpose="metadata">
+            <Show when={props.member.idle} fallback={<Trans>Online</Trans>}>
+              <Phrase
+                purpose="citation"
+                testId={Handles.spaceMemberIdle(props.member.actor.id)}
+              >
+                <Trans>Idle</Trans>
+              </Phrase>
+            </Show>
+            <Show when={!props.member.person?.bot && tellsDevices(devices())}>
+              {' · '}
+              <Show
+                when={devices().here && devices().count === 1}
+                fallback={
+                  <Plural
+                    value={devices().count}
+                    one="# device"
+                    other="# devices"
+                  />
+                }
+              >
+                <Trans>This device</Trans>
+              </Show>
+            </Show>
           </Phrase>
+          <DeviceRoles devices={devices()} />
         </Show>
-        <Show when={!props.member.person?.bot && tellsDevices(devices)}>
-          {' · '}
-          <Show
-            when={devices.here && devices.count === 1}
-            fallback={
-              <Plural value={devices.count} one="# device" other="# devices" />
-            }
-          >
-            <Trans>This device</Trans>
-          </Show>
-        </Show>
-      </Phrase>
-      <DeviceRoles devices={devices} />
-    </>
+      )}
+    </Show>
   );
 }
 
@@ -179,17 +190,22 @@ function rosterRow(
     client: member.actor,
     title: (
       <Section purpose="summary">
-        {member.isYou ? (
-          you
-        ) : member.person === null ? (
-          unnamed
-        ) : (
-          <SpacePersonName
-            person={member.person}
-            testId={Handles.spaceMemberName(id)}
-            purpose="participant"
-          />
-        )}
+        <Show
+          when={member.isYou}
+          fallback={
+            <Show when={member.person} fallback={unnamed}>
+              {(person) => (
+                <SpacePersonName
+                  person={person()}
+                  testId={Handles.spaceMemberName(id)}
+                  purpose="participant"
+                />
+              )}
+            </Show>
+          }
+        >
+          {you}
+        </Show>
         <MemberPresence member={member} />
       </Section>
     ),

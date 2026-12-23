@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 
-const LOWER = [...'abcdefghijklmnopqrstuvwxyz'];
-const LOWER_DIGIT = [...'abcdefghijklmnopqrstuvwxyz0123456789'];
+const LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
+const LOWER_DIGIT = 'abcdefghijklmnopqrstuvwxyz0123456789'.split('');
 
 export const arbKebabSegment = (): fc.Arbitrary<string> =>
   fc

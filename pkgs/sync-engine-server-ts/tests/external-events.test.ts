@@ -129,9 +129,9 @@ test('two workers claiming at once handle an event once', () =>
   withWorld(async (deps) => {
     await recordExternalEvent(deps, event('race'));
     let handled = 0;
-    const handle = async () => {
+    const handle = () => {
       handled += 1;
-      return { kind: 'done' } as const;
+      return Promise.resolve({ kind: 'done' } as const);
     };
     await Promise.all([
       processExternalEvents(deps, 'stripe', handle),

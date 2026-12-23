@@ -8,9 +8,9 @@ function countingLoader(store: ObjectStore) {
   const calls = { count: 0 };
   return {
     calls,
-    load: async () => {
+    load: () => {
       calls.count += 1;
-      return store;
+      return Promise.resolve(store);
     },
   };
 }

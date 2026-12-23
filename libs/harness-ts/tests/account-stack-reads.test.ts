@@ -67,7 +67,10 @@ function harnessWith(actorId: string, ui: Driver): ActorHarness {
     runtime: { launchActor: unwired },
     session: {
       scheduler: { virtual: true, clock, starvedAdvances: () => 0 },
-      advanceTime: (ms: number) => Promise.resolve(clock.advance(ms)),
+      advanceTime: (ms: number) => {
+        clock.advance(ms);
+        return Promise.resolve();
+      },
       waitForIdle: () => Promise.resolve(),
       ports: {
         timers: createHarnessClock().timers,

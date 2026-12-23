@@ -211,6 +211,18 @@ function isRowRecords<T extends Record<string, unknown>>(
   return rows.every(isRowObject);
 }
 
+function valueText(value: unknown, fallback: string): string {
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+  return fallback;
+}
+
 function noticeFixtureRows(
   text: string,
   values: readonly unknown[],
@@ -218,11 +230,11 @@ function noticeFixtureRows(
 ): unknown[] {
   if (text.includes('multiplayer_games')) return [DAILY_GAME_ROW];
   if (includeProfiles && text.includes('FROM profile')) {
-    const id = String(values[0] ?? '');
+    const id = valueText(values[0], '');
     return [{ id, username: id, avatar_config: null }];
   }
   if (includeProfiles && text.includes('FROM notifications')) {
-    return [storedTurnNotice(String(values[0] ?? 'n-1'))];
+    return [storedTurnNotice(valueText(values[0], 'n-1'))];
   }
   return [];
 }
@@ -438,7 +450,7 @@ test('separate publications at one move number reach the room and retries reuse 
 function createSoloSearchWaveTx() {
   let inFlight = 0;
   let waves = 0;
-  const statements: Array<{ readonly sql: string; readonly wave: number }> = [];
+  const statements: { readonly sql: string; readonly wave: number }[] = [];
   const track = async <T>(text: string, result: T): Promise<T> => {
     if (inFlight === 0) waves += 1;
     const wave = waves;

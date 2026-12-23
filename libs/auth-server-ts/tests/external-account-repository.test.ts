@@ -107,7 +107,7 @@ describe('ExternalAccountRepository provider rows', () => {
   });
 
   test('findUserIdByPrimaryAuthExternalId resolves primary provider rows', async () => {
-    await sqlClient.run(sql<void>`
+    await sqlClient.run(sql<undefined>`
       INSERT INTO auth_external_accounts (
         id,
         user_id,

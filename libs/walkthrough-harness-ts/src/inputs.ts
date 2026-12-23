@@ -24,9 +24,18 @@ export async function watchInputs(
   await page.addInitScript(listen);
 }
 
+function isInputSender(
+  value: unknown
+): value is (payload: Record<string, unknown>) => unknown {
+  return typeof value === 'function';
+}
+
 function listen() {
   if (window !== window.top) return;
-  const send = Reflect.get(window, '__walkthroughInput');
+  const send: unknown = Object.getOwnPropertyDescriptor(
+    window,
+    '__walkthroughInput'
+  )?.value;
   const point = (
     kind: string,
     x: number,
@@ -39,7 +48,8 @@ function listen() {
     const left = x - (v?.offsetLeft ?? 0),
       top = y - (v?.offsetTop ?? 0);
     if (left < 0 || left > width || top < 0 || top > height) return;
-    void send({ kind, x: left, y: top, w, h, width, height });
+    if (isInputSender(send))
+      void send({ kind, x: left, y: top, w, h, width, height });
   };
   const pointer = (event: PointerEvent | WheelEvent) => {
     if (!event.isTrusted) return;

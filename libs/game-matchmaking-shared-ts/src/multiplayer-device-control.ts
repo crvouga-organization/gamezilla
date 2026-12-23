@@ -40,8 +40,9 @@ export async function requireMultiplayerDeviceControl(
   if (control === undefined && args.spaceControl === undefined) return;
   if (
     control === undefined ||
-    control.clientId !== args.spaceControl?.clientId ||
-    control.token !== args.spaceControl?.token
+    args.spaceControl === undefined ||
+    control.clientId !== args.spaceControl.clientId ||
+    control.token !== args.spaceControl.token
   )
     refuseControl();
 }

@@ -23,16 +23,13 @@ afterEach(() => {
 });
 
 function pointer(hover: boolean): void {
-  window.matchMedia = (query: string): MediaQueryList => ({
-    matches: hover && query.includes('hover: hover'),
-    media: query,
-    onchange: null,
-    addListener: () => undefined,
-    removeListener: () => undefined,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-    dispatchEvent: () => false,
-  });
+  window.matchMedia = (query: string): MediaQueryList => {
+    const media = realMatchMedia.call(window, query);
+    Object.defineProperty(media, 'matches', {
+      value: hover && query.includes('hover: hover'),
+    });
+    return media;
+  };
 }
 
 const start = initialPongState(pongConfig(), () => 0);

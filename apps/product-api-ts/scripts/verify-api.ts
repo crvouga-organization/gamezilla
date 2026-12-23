@@ -68,9 +68,7 @@ function formatApiLog(): string {
 }
 
 async function waitForApiHealth(
-  timeoutMs: number = Number(
-    process.env['API_HEALTH_WAIT_MS'] ?? DEFAULT_WAIT_MS
-  )
+  timeoutMs = Number(process.env['API_HEALTH_WAIT_MS'] ?? DEFAULT_WAIT_MS)
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   const maxProbes = Math.ceil(timeoutMs / POLL_MS);
@@ -157,6 +155,10 @@ async function waitForApiOrExit(api: {
   ]);
 }
 
+function isAborted(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
 export async function verifyApi(
   start: (() => OwnedGroup) | undefined,
   ready: (api: OwnedGroup) => Promise<void>,
@@ -166,12 +168,12 @@ export async function verifyApi(
   const cancelled = new Promise<number>((resolve) => {
     signal.addEventListener('abort', () => resolve(1), { once: true });
   });
-  if (signal.aborted) return 1;
+  if (isAborted(signal)) return 1;
   const api = start?.();
   let tests: OwnedGroup | undefined;
   try {
     if (api) await Promise.race([ready(api), cancelled]);
-    if (signal.aborted) return 1;
+    if (isAborted(signal)) return 1;
     tests = test();
     const outcomes = [tests.exited, cancelled];
     if (api) outcomes.push(api.exited.then(() => 1));

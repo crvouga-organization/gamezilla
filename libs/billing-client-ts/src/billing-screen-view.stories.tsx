@@ -313,12 +313,14 @@ export const Ended: Story = {
 export const CheckoutProviderUnavailable: Story = {
   args: {
     actions: {
-      subscribe: fn(async () => {
-        throw new BillingRequestError(
-          'provider_unavailable',
-          'billing checkout failed (503)'
-        );
-      }),
+      subscribe: fn(() =>
+        Promise.reject(
+          new BillingRequestError(
+            'provider_unavailable',
+            'billing checkout failed (503)'
+          )
+        )
+      ),
       manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
@@ -361,7 +363,7 @@ export const CheckoutUnexpectedFailure: Story = {
 export const OpeningCheckout: Story = {
   args: {
     actions: {
-      subscribe: fn(() => Promise.withResolvers<void>().promise),
+      subscribe: fn(() => Promise.withResolvers<undefined>().promise),
       manage: fn(() => Promise.resolve(undefined)),
       unlock: fn(),
       checkAgain: fn(),
@@ -409,7 +411,7 @@ export const OpeningBillingPortal: Story = {
     view: member('active'),
     actions: {
       subscribe: fn(() => Promise.resolve(undefined)),
-      manage: fn(() => Promise.withResolvers<void>().promise),
+      manage: fn(() => Promise.withResolvers<undefined>().promise),
       unlock: fn(),
       checkAgain: fn(),
     },
@@ -427,12 +429,14 @@ export const BillingPortalUnavailable: Story = {
     view: member('active'),
     actions: {
       subscribe: fn(() => Promise.resolve(undefined)),
-      manage: fn(async () => {
-        throw new BillingRequestError(
-          'provider_unavailable',
-          'billing portal failed (503)'
-        );
-      }),
+      manage: fn(() =>
+        Promise.reject(
+          new BillingRequestError(
+            'provider_unavailable',
+            'billing portal failed (503)'
+          )
+        )
+      ),
       unlock: fn(),
       checkAgain: fn(),
     },

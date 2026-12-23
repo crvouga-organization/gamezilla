@@ -161,7 +161,7 @@ function commitTime(root: string, sha: string): number {
   return Date.parse(textField(fieldOf(commit, 'committer'), 'date'));
 }
 
-async function removeBranch(
+function removeBranch(
   repo: string,
   branch: string,
   expectedSha: string
@@ -178,7 +178,10 @@ async function removeBranch(
     `:${ref}`,
   ]);
   if (result.status !== 0)
-    throw new Error(`Deleting branch ${branch} failed: ${result.stderr}`);
+    return Promise.reject(
+      new Error(`Deleting branch ${branch} failed: ${result.stderr}`)
+    );
+  return Promise.resolve();
 }
 
 function githubPort(repo: string): BranchCleanupPort {

@@ -1,7 +1,7 @@
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import type { Accessor } from 'solid-js';
+import { type Accessor, Show } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
 export type PuzzleReviewTestProps = {
@@ -19,9 +19,8 @@ export type PuzzleReviewTestProps = {
  * FEN, so a scenario can assert the scrub without reading pixels.
  */
 export function PuzzleReviewTest(props: PuzzleReviewTestProps): JSX.Element {
-  if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
-    <>
+    <Show when={PUZZLE_TEST_ENABLED}>
       <Supplement
         purpose="diagnostic"
         testId="chess-puzzle-review-test"
@@ -29,6 +28,6 @@ export function PuzzleReviewTest(props: PuzzleReviewTestProps): JSX.Element {
       <Supplement purpose="diagnostic" testId="chess-puzzle-review-test-fen">
         {props.displayPosition()}
       </Supplement>
-    </>
+    </Show>
   );
 }

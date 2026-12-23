@@ -9,7 +9,7 @@ import {
   asRecord,
   readId,
   readString,
-  toMembership,
+  toCurrentMembership,
 } from './stripe-subscription-fields';
 
 export const STRIPE_ACCOUNT_METADATA_KEY = 'accountId';
@@ -20,7 +20,7 @@ function listingOf(
 ): MembershipListing | null {
   const record = asRecord(subscription);
   if (record === null) return null;
-  const membership = toMembership(record, false);
+  const membership = toCurrentMembership(record);
   const customerId = readId(record, 'customer');
   if (customerId === null || !isMembershipListed(membership, endedSinceMs))
     return null;

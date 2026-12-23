@@ -9,10 +9,8 @@ import { runObjectStoreContractTests } from '@pkgs/object-store-root-shared-ts/o
 
 describe('ObjectStore — ObjectStoreImplNodeFs sidecar (port suite)', () => {
   const dirs: string[] = [];
-  afterEach(async () => {
-    await Promise.all(
-      dirs.splice(0).map((d) => removeTree(d, { whenLocked: 'leave' }))
-    );
+  afterEach(() => {
+    for (const d of dirs.splice(0)) removeTree(d, { whenLocked: 'leave' });
   });
   runObjectStoreContractTests(async () => {
     const dir = await mkdtemp(join(tmpdir(), 'object-store-fs-'));

@@ -29,7 +29,7 @@ function spellsName(
   for (let start = 0; start < words.length; start += 1) {
     let joined = '';
     for (let end = start; end < words.length; end += 1) {
-      joined += words[end];
+      joined += words[end] ?? '';
       if (names.has(joined)) return true;
     }
   }

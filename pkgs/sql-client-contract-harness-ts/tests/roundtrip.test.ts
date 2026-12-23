@@ -52,13 +52,9 @@ async function checkRoundtrip({
     expect(stableJson(got), backend.name).toBe(expected);
     checked.push(backend.kind);
   });
-  expect(checked).toEqual(
-    expect.arrayContaining([
-      'bun-sqlite',
-      'emulates-sqlite',
-      'emulates-postgres',
-    ])
-  );
+  for (const kind of ['bun-sqlite', 'emulates-sqlite', 'emulates-postgres']) {
+    expect(checked).toContain(kind);
+  }
 }
 
 describe('roundtrip', () => {

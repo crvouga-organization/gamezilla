@@ -159,11 +159,13 @@ export const LongEmail: Story = {
 /** A failed connection shows an error toast and leaves the method available to retry. */
 export const ConnectFailed: Story = {
   args: {
-    onConnectMethod: fn(async () => {
-      throw explained(
-        'This account already has a sign-in method from that provider.'
-      );
-    }),
+    onConnectMethod: fn(() =>
+      Promise.reject(
+        explained(
+          'This account already has a sign-in method from that provider.'
+        )
+      )
+    ),
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

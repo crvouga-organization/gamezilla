@@ -40,9 +40,11 @@ export function usePuzzleRatingEvents(): PuzzleRatingEventsRead {
       LIMIT ${RATING_EVENT_LIMIT}
     `
   );
+  const events = createMemo(() => rows().map(ratingEventFromSql));
+  const loading = createMemo(() => myId().length > 0 && isLoading());
   return {
-    events: createMemo(() => rows().map(ratingEventFromSql)),
-    isLoading: createMemo(() => myId().length > 0 && isLoading()),
+    events,
+    isLoading: loading,
   };
 }
 
@@ -51,10 +53,11 @@ export function useIsPuzzleAlreadyRated(puzzleId: Accessor<string>): {
   readonly isLoading: Accessor<boolean>;
 } {
   const { events, isLoading } = usePuzzleRatingEvents();
+  const rated = createMemo(() =>
+    events().some((event) => event.puzzleId === puzzleId())
+  );
   return {
-    rated: createMemo(() =>
-      events().some((event) => event.puzzleId === puzzleId())
-    ),
+    rated,
     isLoading,
   };
 }

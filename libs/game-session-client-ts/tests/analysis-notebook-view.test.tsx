@@ -7,7 +7,7 @@ import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { flush, Show } from 'solid-js';
 import { notebookKey, type SavedVariation } from '../src/analysis-notebook';
 import { AnalysisNotebook } from '../src/analysis-notebook-view';
 import { createAnalysisLine } from '../src/companion-analysis';
@@ -55,13 +55,13 @@ function mount(kv?: KvImplInMemory) {
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="content">
-        {kv ? (
-          <KvProvider value={kv}>
-            <Notebook />
-          </KvProvider>
-        ) : (
-          <Notebook />
-        )}
+        <Show when={kv} fallback={<Notebook />}>
+          {(store) => (
+            <KvProvider value={store()}>
+              <Notebook />
+            </KvProvider>
+          )}
+        </Show>
       </TaskContext>
     </ClockProvider>
   ));

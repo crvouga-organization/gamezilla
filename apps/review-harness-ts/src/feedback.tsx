@@ -176,9 +176,20 @@ function useComparison({ m, step, lib, actor }: Comparison) {
     let active = true;
     const params = new URLSearchParams({ before: other.run, after: m.run });
     fetch('/compare?' + params.toString())
-      .then((r) => r.json())
+      .then((r): Promise<unknown> => r.json())
       .then((data) => {
-        if (active) showFiles(data.files);
+        if (!active) return;
+        if (
+          typeof data === 'object' &&
+          data !== null &&
+          'files' in data &&
+          Array.isArray(data.files) &&
+          data.files.every((file): file is string => typeof file === 'string')
+        ) {
+          showFiles(data.files);
+        } else {
+          showFiles(['Comparison unavailable']);
+        }
       })
       .catch(() => {
         if (active) showFiles(['Comparison unavailable']);
@@ -288,7 +299,9 @@ function Wipe({
                 controls
                 preload="none"
                 src={`${media(run, 'composite.mp4') + '#t='}${shot.at}`}
-              />
+              >
+                <track kind="captions" />
+              </video>
             )}
           </div>
         ))}

@@ -89,10 +89,10 @@ function restoringNode(state: RestoringState, id: string): DriverNode {
         resolve();
       }),
     expect: {
-      visible: async () => {
-        if (!isSectionShown(state, id))
-          throw new Error(`${id} is not on ${state.screen}`);
-      },
+      visible: () =>
+        !isSectionShown(state, id)
+          ? Promise.reject(new Error(`${id} is not on ${state.screen}`))
+          : Promise.resolve(),
       hidden: unused,
       text: unused,
     },

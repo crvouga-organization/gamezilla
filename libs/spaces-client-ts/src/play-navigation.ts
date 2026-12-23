@@ -25,7 +25,7 @@ export type PlayBoard =
       action: 'abort' | 'resign';
       draw?: boolean;
       resignMessage?: string | undefined;
-      submit: () => Promise<boolean | void>;
+      submit: () => Promise<boolean | undefined> | Promise<void>;
     };
 
 export type PlayEvent =
@@ -52,7 +52,8 @@ export const playMachine = createMachine({ ...chart, context }).provide({
   guards: {
     localExit: ({ context }) => context.action === 'exit',
     sameTicket: ({ context, event }) =>
-      context.ticket === (event['ticket'] ?? null),
+      context.ticket ===
+      (typeof event['ticket'] === 'string' ? event['ticket'] : null),
     sameRound: ({ context, event }) => context.id === event['id'],
     sameChoice: ({ context, event }) =>
       context.id === event['id'] && context.action === event['action'],
@@ -63,12 +64,19 @@ export const playMachine = createMachine({ ...chart, context }).provide({
     rememberSearch: assign(({ event }) => ({
       id: null,
       action: null,
-      ticket: event['ticket'] ?? null,
+      ticket: typeof event['ticket'] === 'string' ? event['ticket'] : null,
     })),
     rememberRound: assign(({ event }) => ({
       ticket: null,
-      id: event['id'],
-      action: event['action'] ?? null,
+      id: typeof event['id'] === 'string' ? event['id'] : null,
+      action:
+        event['action'] === 'abort'
+          ? 'abort'
+          : event['action'] === 'resign'
+            ? 'resign'
+            : event['action'] === 'exit'
+              ? 'exit'
+              : null,
     })),
   },
 });

@@ -177,9 +177,11 @@ function checkPredicateTree(expr: unknown, out: SqlAntiPattern[]): void {
           });
         }
       }
+      const operator = node['operator'];
       if (
         node['type'] === 'binary_expr' &&
-        String(node['operator'] ?? '').toUpperCase() === 'OR'
+        typeof operator === 'string' &&
+        operator.toUpperCase() === 'OR'
       ) {
         checkOrNode(node, out);
       }
@@ -377,7 +379,8 @@ function visitWhereFrame(frame: WhereFrame, scope: ColumnScope): WhereFrame[] {
     return [whereChild(o['expr'], acc, depth)];
   }
   if (o['type'] !== 'binary_expr') return [];
-  const op = String(o['operator'] ?? '').toUpperCase();
+  const rawOp = o['operator'];
+  const op = typeof rawOp === 'string' ? rawOp.toUpperCase() : '';
   if (op === 'AND') {
     return [
       whereChild(o['left'], acc, depth),

@@ -244,18 +244,20 @@ function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
     run: (q) => tx.run(q),
     prepare: (q) => tx.prepare(q),
     transaction: async (body) => {
-      let savepointFailed = false;
-      let savepointError: unknown;
+      const savepointState: { failed: boolean; error: unknown } = {
+        failed: false,
+        error: undefined,
+      };
       const savepoint = tx
         .run(raw('SAVEPOINT sync_engine_mutation'))
         .catch((error: unknown) => {
-          savepointFailed = true;
-          savepointError = error;
+          savepointState.failed = true;
+          savepointState.error = error;
         });
       try {
         const result = await body(tx);
         await savepoint;
-        if (savepointFailed) throw savepointError;
+        if (savepointState.failed) throw savepointState.error;
         const applied =
           typeof result === 'object' &&
           result !== null &&
@@ -268,7 +270,7 @@ function replaySavepoint(tx: SqlClient, held: HeldMutation): SqlClient {
         return result;
       } catch (error) {
         await savepoint;
-        if (savepointFailed) throw savepointError;
+        if (savepointState.failed) throw savepointState.error;
         if (isTransientConflict(error)) throw error;
         await tx.run(raw('ROLLBACK TO SAVEPOINT sync_engine_mutation'));
         await tx.run(raw('RELEASE SAVEPOINT sync_engine_mutation'));

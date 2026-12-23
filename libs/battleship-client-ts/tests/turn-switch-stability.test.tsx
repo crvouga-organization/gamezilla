@@ -258,15 +258,15 @@ test('the confirmation slot stays transparent while idle so the fleet roster rem
   const slots = () =>
     document.querySelectorAll('[data-component="BattleshipConfirmationSlot"]');
   const targetSlot = () => slots().item(1);
-  expect(targetSlot()?.getAttribute('data-quiet')).toBe('true');
+  expect(targetSlot().getAttribute('data-quiet')).toBe('true');
 
   fireEvent.click(byTestId('roster-clear-target-e5'));
   flush();
-  expect(targetSlot()?.getAttribute('data-quiet')).toBeNull();
+  expect(targetSlot().getAttribute('data-quiet')).toBeNull();
 
   view.clock.advance(LOCK_ON_MS);
   flush();
-  expect(targetSlot()?.getAttribute('data-quiet')).toBeNull();
+  expect(targetSlot().getAttribute('data-quiet')).toBeNull();
 });
 
 test('toggling density adds no visible guidance paragraph and stays steady across turn switches', () => {

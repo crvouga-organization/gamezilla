@@ -39,7 +39,7 @@ export class HttpResponseScope implements HttpClient {
     this.#requests++;
     try {
       const response = await this.inner.fetch(input, init);
-      if (this.#closed) {
+      if (this.isClosed()) {
         await response.body?.cancel();
         throw new Error('HTTP response arrived after scope ended');
       }
@@ -50,6 +50,10 @@ export class HttpResponseScope implements HttpClient {
     } finally {
       this.#requests--;
     }
+  }
+
+  private isClosed(): boolean {
+    return this.#closed;
   }
 
   private track(response: Response, label: string): Response {
@@ -118,8 +122,10 @@ export class HttpResponseScope implements HttpClient {
           key in consuming && CONSUMING_MEMBERS.has(String(key))
             ? consuming
             : target;
-        const value = Reflect.get(owner, key, owner);
-        return typeof value === 'function' ? value.bind(owner) : value;
+        const value: unknown = Reflect.get(owner, key, owner);
+        if (typeof value !== 'function') return value;
+        return (...args: unknown[]): unknown =>
+          Reflect.apply(value, owner, args);
       },
     });
   }

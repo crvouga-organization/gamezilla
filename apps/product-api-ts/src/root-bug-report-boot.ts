@@ -139,10 +139,11 @@ function createGitHubRecords(
   const repository = env.FEEDBACK_GITHUB_REPOSITORY?.trim();
   const apiOrigin = env.FEEDBACK_GITHUB_API_ORIGIN?.trim();
   if (!token || !repository) throw new NotConfigured();
+  const environment = env.DEPLOYMENT_ENVIRONMENT?.trim() ?? '';
   return new GitHubBugReportRecords({
     token,
     repository,
-    environment: env.DEPLOYMENT_ENVIRONMENT?.trim() || 'local',
+    environment: environment === '' ? 'local' : environment,
     http,
     ...(apiOrigin ? { apiOrigin } : {}),
     reportBaseUrl: `${origin}${BUG_REPORT_PATH}/reports`,

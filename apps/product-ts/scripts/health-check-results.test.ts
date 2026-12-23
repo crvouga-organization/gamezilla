@@ -54,7 +54,13 @@ async function recordsChecksWithWriteCredentials(): Promise<void> {
     nowMs: 1_790_000_000_000,
     fetch: (url, init) =>
       new Promise((resolve) => {
-        calls.push({ url: String(url), init });
+        const href =
+          typeof url === 'string'
+            ? url
+            : url instanceof URL
+              ? url.href
+              : url.url;
+        calls.push({ url: href, init });
         resolve(new Response('{}', { status: 200 }));
       }),
   });
@@ -67,7 +73,8 @@ async function recordsChecksWithWriteCredentials(): Promise<void> {
   expect(new Headers(calls[0]?.init?.headers).get('authorization')).toBe(
     `Basic ${btoa('42:glc_write')}`
   );
-  expect(String(calls[0]?.init?.body)).toContain('"auth.sign-in"');
+  const body = calls[0]?.init?.body;
+  expect(typeof body === 'string' ? body : '').toContain('"auth.sign-in"');
 }
 
 async function saysWhyItCouldNotRecord(): Promise<void> {
@@ -146,14 +153,16 @@ function fakePrometheus(answers: PrometheusAnswers) {
   return {
     queries,
     client: {
-      instant: async (query: string) => {
+      instant: (query: string) => {
         queries.push(query);
         const found = answers[Math.min(call, answers.length - 1)] ?? [];
         call += 1;
-        return found.map((check) => ({
-          labels: { app_synthetic_check: check },
-          value: 1,
-        }));
+        return Promise.resolve(
+          found.map((check) => ({
+            labels: { app_synthetic_check: check },
+            value: 1,
+          }))
+        );
       },
       series: () => Promise.resolve([]),
     },

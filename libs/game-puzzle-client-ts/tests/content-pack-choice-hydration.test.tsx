@@ -15,7 +15,15 @@ function unused(): never {
 function bindingOf(value: unknown): string | number | null {
   if (typeof value === 'string' || typeof value === 'number' || value === null)
     return value;
-  throw new Error(`unsupported query binding ${String(value)}`);
+  const label =
+    typeof value === 'boolean' ||
+    typeof value === 'bigint' ||
+    typeof value === 'symbol'
+      ? String(value)
+      : value === undefined
+        ? 'undefined'
+        : JSON.stringify(value);
+  throw new Error(`unsupported query binding ${label}`);
 }
 
 function cacheOnlyEngine(db: Database, listeners: Set<() => void>): SyncEngine {

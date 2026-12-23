@@ -247,7 +247,9 @@ export async function readFeedModalPool(
 ): Promise<{ matched: number; total: number } | null> {
   const ui = await actorUi(s, actorId);
   const raw = stripProbe(await ui.get(Handles.chessPuzzleFeedPool).text());
-  const [matched, total] = raw.match(/\d+/g) ?? [];
+  const matches = raw.match(/\d+/g) ?? [];
+  const matched = matches.at(0);
+  const total = matches.at(1);
   if (matched === undefined || total === undefined) return null;
   return {
     matched: Number.parseInt(matched, 10),

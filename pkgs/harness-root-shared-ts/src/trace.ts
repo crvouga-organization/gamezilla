@@ -35,7 +35,9 @@ export type TraceRecorder = {
 
 export const NOOP_TRACE_RECORDER: TraceRecorder = {
   enabled: false,
-  record() {},
+  record() {
+    return undefined;
+  },
   records: () => [],
 };
 

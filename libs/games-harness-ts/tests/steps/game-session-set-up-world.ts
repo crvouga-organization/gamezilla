@@ -56,7 +56,7 @@ export async function identityOf(
   person: string
 ): Promise<string> {
   const seen = await w.s.read(readGameSessionProbe, person);
-  return seen?.myId || (await w.s.read(readGameSessionIdentity, person));
+  return seen?.myId ?? (await w.s.read(readGameSessionIdentity, person));
 }
 
 export async function current(w: HarnessWorld): Promise<GameSession> {
@@ -132,10 +132,7 @@ export async function toldOf(
   expect(reasons).toContain((await view(w, actor)).error);
 }
 
-export function settingUp(
-  host: string,
-  second: string | 'open' = 'open'
-): GameSessionLineup {
+export function settingUp(host: string, second = 'open'): GameSessionLineup {
   return {
     host,
     first: host,

@@ -120,5 +120,6 @@ export async function shownBoardPosition(
 ): Promise<string | null> {
   await bringToFront(s, actor);
   const board = (await actorUi(s, actor)).get('multiplayer-game');
-  return (await board.attribute('data-shown-position')) || null;
+  const value = await board.attribute('data-shown-position');
+  return value === null || value.length === 0 ? null : value;
 }

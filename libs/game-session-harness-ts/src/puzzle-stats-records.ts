@@ -388,6 +388,6 @@ export async function readGameLogRow(
           ? 'unrated'
           : null
         : (signed[1] === '+' || signed[1] === '' ? 1 : -1) *
-          Number.parseInt(signed[2] ?? '0', 10),
+          Number.parseInt(signed.at(2) ?? '0', 10),
   };
 }

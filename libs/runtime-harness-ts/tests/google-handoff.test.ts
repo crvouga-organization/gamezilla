@@ -14,13 +14,14 @@ function observed(url: string, expectedOrigin = GOOGLE) {
   return {
     oauthCallbackOrigin: CALLBACK,
     googleAuthorizationOrigin: expectedOrigin,
-    waitForNavigation: async (match: (href: string) => boolean) => {
-      if (!match(url))
-        throw new Error(
-          'Observed navigation does not reach the configured Google provider'
-        );
-      return url;
-    },
+    waitForNavigation: (match: (href: string) => boolean) =>
+      match(url)
+        ? Promise.resolve(url)
+        : Promise.reject(
+            new Error(
+              'Observed navigation does not reach the configured Google provider'
+            )
+          ),
   };
 }
 

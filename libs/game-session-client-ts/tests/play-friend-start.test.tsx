@@ -2,40 +2,42 @@ import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';
 
 afterEach(cleanup);
 
 function mountUnseated(canStart: boolean, sent: GameSessionInput[] = []) {
   const [ready, setReady] = createSignal(false);
-  mountFrame(() =>
-    setupProps({
-      viewerSide: null,
-      onChoose: (input) =>
-        new Promise<void>((resolve) => {
-          sent.push(input);
+  untrack(() =>
+    mountFrame(() =>
+      setupProps({
+        viewerSide: null,
+        onChoose: (input) =>
+          new Promise<void>((resolve) => {
+            sent.push(input);
 
-          resolve();
+            resolve();
+          }),
+        play: { ...FRAME_NO_PLAY, canCancel: canStart },
+        setup: hostSetup({
+          seats: [
+            setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
+              ready: true,
+            }),
+            setupSeat('black', { kind: 'person', person: 'j' }, 'jordan', {
+              ready: ready(),
+            }),
+          ],
+          start: {
+            reason: ready() ? null : { kind: 'unready', count: 1 },
+            hostStarts: false,
+            readiness: null,
+            canStart,
+          },
         }),
-      play: { ...FRAME_NO_PLAY, canCancel: canStart },
-      setup: hostSetup({
-        seats: [
-          setupSeat('white', { kind: 'person', person: 'a' }, 'avery', {
-            ready: true,
-          }),
-          setupSeat('black', { kind: 'person', person: 'j' }, 'jordan', {
-            ready: ready(),
-          }),
-        ],
-        start: {
-          reason: ready() ? null : { kind: 'unready', count: 1 },
-          hostStarts: false,
-          readiness: null,
-          canStart,
-        },
-      }),
-    })
+      })
+    )
   );
   return () => {
     setReady(true);

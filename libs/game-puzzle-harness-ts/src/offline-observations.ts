@@ -26,7 +26,7 @@ export function unavailableAttemptNotice(
   const result = s.lastResult.get(clientId);
   return result?.ok === false &&
     result.failures[0]?.code === 'PUZZLE_UNAVAILABLE'
-    ? puzzleAvailabilityMessage(!s.offline.has(clientId))
+    ? puzzleAvailabilityMessage(s.offline.has(clientId) ? 'offline' : 'online')
     : null;
 }
 

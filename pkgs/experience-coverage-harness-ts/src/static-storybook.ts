@@ -34,7 +34,7 @@ export function startStaticStorybook(storybookDir: string): {
   return {
     baseUrl: `http://127.0.0.1:${String(server.port)}`,
     stop: () => {
-      server.stop(true);
+      void server.stop(true);
     },
   };
 }

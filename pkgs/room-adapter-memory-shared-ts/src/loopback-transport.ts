@@ -138,6 +138,10 @@ export class LoopbackRoomTransport implements ClientTransport {
     for (const h of [...this.handlerSets]) h.onClose?.();
   }
 
+  private isDisconnected(): boolean {
+    return this.peer === null && !this.opened;
+  }
+
   destroy(): void {
     this.peer?.close();
     this.peer = null;
@@ -145,7 +149,7 @@ export class LoopbackRoomTransport implements ClientTransport {
     this.handlerSets.length = 0;
     this.opened = false;
     assert.ok(
-      this.peer === null && !this.opened,
+      this.isDisconnected(),
       'destroyed loopback transport must be disconnected'
     );
   }

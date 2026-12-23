@@ -41,7 +41,8 @@ const notesShape = defineTable({
 });
 
 function notes(columns: Parameters<typeof defineTable>[0]['columns']): Schema {
-  if (notesShape.name !== 'notes') throw new Error('notes shape drifted');
+  const tableName: string = notesShape.name;
+  if (tableName !== 'notes') throw new Error('notes shape drifted');
   return registerTables([
     defineTable({ domain: 'notes', name: 'notes', columns }),
   ]);

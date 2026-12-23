@@ -77,9 +77,9 @@ function Details(props: {
   return (
     <Section purpose="sequence">
       <Narrative purpose="detail">{props.title}</Narrative>
-      {props.body !== undefined ? (
+      <Show when={props.body !== undefined}>
         <Narrative purpose="diagnostic">{props.body}</Narrative>
-      ) : null}
+      </Show>
       {props.children}
     </Section>
   );

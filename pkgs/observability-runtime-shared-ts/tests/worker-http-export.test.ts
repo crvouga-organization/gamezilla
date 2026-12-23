@@ -55,9 +55,10 @@ test('all Worker signal exports release seven concurrent HTTP 200 acknowledgemen
       })
   );
   await Promise.all(operations);
+  const flushTraces = traces.forceFlush;
   await Promise.all([
-    traces.forceFlush?.(),
-    logs.forceFlush?.(),
+    flushTraces === undefined ? Promise.resolve() : flushTraces.call(traces),
+    logs.forceFlush(),
     metrics.forceFlush(),
   ]);
   await scope.finish();
@@ -82,7 +83,7 @@ function traceExporter(response: () => Promise<Response>) {
       url: base.otlpUrl,
       headers: {},
       serializer: JsonTraceSerializer,
-      rejected: (outcome) => Number(outcome.partialSuccess?.rejectedSpans ?? 0),
+      rejected: (outcome) => outcome.partialSuccess?.rejectedSpans ?? 0,
     },
     scope,
     timers

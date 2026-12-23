@@ -67,7 +67,7 @@ test('review steps through completed tricks without submitting cards and returns
   press('Back to table');
   expect(view.getByRole('toolbar')).toBeDefined();
   press('2 · Review tricks');
-  setPlayed(played() + '4H');
+  setPlayed((prev) => prev + '4H');
   flush();
   expect(faces()).toHaveLength(1);
   expect(view.getByRole('toolbar')).toBeDefined();
@@ -229,7 +229,7 @@ test('review the last trick during the next pass and return to the live choices'
   expect(view.queryByText(/Trick 13 of 13/)).toBeNull();
   press('Review deal 1');
   const before = reads;
-  setMoves([...moves(), '4C', '6C', '7C']);
+  setMoves((prev) => [...prev, '4C', '6C', '7C']);
   flush();
   press('Review tricks');
   expect(reads).toBe(before);

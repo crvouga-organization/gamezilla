@@ -236,9 +236,10 @@ test('two rooms are told of one change side by side', async () => {
 // regression: outbox-room-told-only-after-the-other-room
 test('a room that refuses keeps its delivery while the other is marked', async () => {
   let calls = 0;
-  const run = await drainPassOns(['first-room', 'second-room'], async () => {
+  const run = await drainPassOns(['first-room', 'second-room'], () => {
     calls += 1;
-    if (calls === 1) throw new Error('room refused');
+    if (calls === 1) return Promise.reject(new Error('room refused'));
+    return Promise.resolve();
   });
   try {
     expect((await run.drained).processed).toBe(1);

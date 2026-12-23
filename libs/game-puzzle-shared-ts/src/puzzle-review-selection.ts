@@ -102,7 +102,7 @@ export const puzzleReviewCommandRouter = createMessageRouter<
 
 export const puzzleReviewEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(puzzleReviewEvtNs)
   .on(ReviewPuzzleSelected, (state, _identity, ev) => ({

@@ -179,8 +179,9 @@ function loadingNode(state: LoadingState, id: string): DriverNode {
     expect: {
       hidden: () => Promise.resolve(),
       text: loadingUnused,
-      visible: async () => {
+      visible: () => {
         if (id === 'multiplayer-waiting') state.taps.push('waiting-row-shown');
+        return Promise.resolve();
       },
     },
   };
@@ -208,7 +209,7 @@ export function loadingScreen(leftover = false): {
   return { ui, taps: state.taps };
 }
 
-export async function matchedDuringStop(ongoing: boolean, matched: boolean) {
+export function matchedDuringStop(ongoing: boolean, matched: boolean) {
   const { ui, taps } = loadingScreen(ongoing);
   const get = ui.get.bind(ui);
   let searching = true;
@@ -235,5 +236,5 @@ export async function matchedDuringStop(ongoing: boolean, matched: boolean) {
       },
     };
   };
-  return { ui, taps };
+  return Promise.resolve({ ui, taps });
 }

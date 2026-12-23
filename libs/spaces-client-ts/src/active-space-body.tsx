@@ -106,7 +106,7 @@ function useSpaceStageStatus(
   >(null);
   const roomHydrated = (): boolean => {
     const current = entry();
-    return current !== null && current.admitted;
+    return current?.admitted === true;
   };
   const roomCurrent = (): boolean => {
     const current = entry();

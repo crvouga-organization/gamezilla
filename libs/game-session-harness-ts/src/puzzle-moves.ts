@@ -81,7 +81,7 @@ async function reachMove(
       return;
     const probe = await waitSolverMayMove(s, actorId);
     if (probe.solveIdx >= index) return;
-    const action = fixture.record.line[probe.solveIdx];
+    const action = fixture.record.line.at(probe.solveIdx);
     if (action === undefined)
       throw new Error(`${fixture.record.id} has no move ${probe.solveIdx}`);
     await perform(s, actorId, game, action);

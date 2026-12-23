@@ -20,7 +20,7 @@ import {
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { notebookKey, readVariations } from '../src/analysis-notebook';
 import { HistoryPractice } from '../src/history-practice';
 import type { GameHistoryRecord } from '../src/use-game-records';
@@ -89,7 +89,7 @@ async function mount() {
   const { clock, timers } = createHarnessClock({ startMs: 10 });
   const kv = new KvImplInMemory();
   const [owner, change] = createSignal('alice');
-  const scope = JSON.stringify([owner(), key]);
+  const scope = JSON.stringify([untrack(owner), key]);
   const entry = {
     index: 0,
     before: 'start',
@@ -101,7 +101,7 @@ async function mount() {
     [asKeyword('game.analysis/variations')]: { [scope]: [entry] },
   });
   const load = mock(() => Promise.reject(new Error('Offline')));
-  const account = spyOn(user, 'useMyId').mockReturnValue(owner);
+  const account = spyOn(user, 'useMyId').mockImplementation(() => owner);
   try {
     renderWithI18n(() => (
       <ClockProvider clock={clock} timers={timers}>

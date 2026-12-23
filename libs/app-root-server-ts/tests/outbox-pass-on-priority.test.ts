@@ -67,18 +67,20 @@ function registerScheduledBatchConsumers(
     id: 'background-telemetry',
     delivery: 'background',
     on: Backlog,
-    handler: async (_ctx, payload) => {
+    handler: (_ctx, payload) => {
       advance(600);
       order.push(`telemetry:${payload.n}`);
+      return Promise.resolve();
     },
   });
   registry.register(
     defineOutboxPassOn({
       id: 'match-room-state',
       on: Moved,
-      passOn: async (_ctx, payload) => {
+      passOn: (_ctx, payload) => {
         advance(20);
         order.push(`pass-on:${payload.n}`);
+        return Promise.resolve();
       },
     })
   );
@@ -175,7 +177,10 @@ function registerScopedChainedConsumers(
     defineOutboxPassOn({
       id: 'child-pass-on',
       on: Moved,
-      passOn: async () => onPassOn(),
+      passOn: () => {
+        onPassOn();
+        return Promise.resolve();
+      },
     })
   );
 }

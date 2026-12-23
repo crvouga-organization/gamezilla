@@ -403,7 +403,10 @@ function isArcade(value: unknown): value is Arcade {
 function variantArcade(value: Fields): Arcade | undefined | null {
   const variant = value['variant'];
   if (!variant) return undefined;
-  const raw = Object.getOwnPropertyDescriptor(variant, 'arcade')?.value;
+  const raw: unknown = Object.getOwnPropertyDescriptor(
+    variant,
+    'arcade'
+  )?.value;
   if (raw === undefined) return undefined;
   return isArcade(raw) ? raw : null;
 }

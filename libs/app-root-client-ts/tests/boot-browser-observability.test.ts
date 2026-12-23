@@ -10,7 +10,8 @@ function readObsHelper(): string {
   const helper: unknown = Reflect.get(window, '__obs');
   if (typeof helper !== 'function')
     throw new Error('the observability helper was not installed');
-  return String(helper());
+  const value: unknown = Reflect.apply(helper, undefined, []);
+  return String(value);
 }
 
 // regression: observability-sdk-in-startup-chunk

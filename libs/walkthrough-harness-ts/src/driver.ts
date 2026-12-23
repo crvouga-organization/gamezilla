@@ -98,7 +98,7 @@ function observations(
             async () => {
               const value = await read();
               return choices.some((s) =>
-                state.exact === false ? value?.includes(s) : value === s
+                state.exact === false ? value.includes(s) : value === s
               );
             },
             { timeout }
@@ -228,7 +228,7 @@ export function createPlayer(meta: Actor, page: Page, director: Session) {
         const value = await el.evaluate((node) =>
           node instanceof HTMLElement ? node.innerText : node.textContent
         );
-        return value?.trim().slice(0, 100) || 'Visible';
+        return value.trim().slice(0, 100) || 'Visible';
       });
     },
     async attribute(id: string, key: string, value: string) {

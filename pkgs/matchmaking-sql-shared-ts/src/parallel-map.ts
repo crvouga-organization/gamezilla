@@ -3,9 +3,9 @@ export async function parallelMap<T, R>(
   limit: number,
   worker: (item: T, index: number) => Promise<R>,
   signal?: AbortSignal
-): Promise<R[]> {
+): Promise<(R | undefined)[]> {
   const cap = Math.max(1, Math.floor(limit));
-  const out = new Array<R>(items.length);
+  const out = new Array<R | undefined>(items.length);
   const claims = items.entries();
   async function lane(): Promise<void> {
     for (let step = 0; step <= items.length; step += 1) {

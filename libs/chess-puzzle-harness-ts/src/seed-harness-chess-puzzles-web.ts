@@ -41,7 +41,7 @@ function scanCsvChar(scan: CsvScan, ch: string): CsvScan {
 }
 
 function splitCsvLine(line: string): string[] {
-  const end = [...line].reduce(scanCsvChar, EMPTY_SCAN);
+  const end = Array.from(line).reduce(scanCsvChar, EMPTY_SCAN);
   return [...end.cells, end.cur];
 }
 

@@ -89,7 +89,7 @@ test('recompute every score and only spend bonuses once, even after undo', () =>
     content.validatePublication?.(high, { actions: witness, state: state(3) })
       .valid
   ).toBe(false);
-  expect(content.validatePublication?.(definition)?.valid).toBe(false);
+  expect(content.validatePublication?.(definition).valid).toBe(false);
 });
 
 test('no skipping a rack, duplicate tiles, unknown words, overwrites or forged scores', () => {

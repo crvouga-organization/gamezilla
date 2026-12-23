@@ -140,7 +140,7 @@ function notifyingDrain(postgres: ConcurrentPostgres, wiring: OutboxWiring) {
         subscribe: () => () => undefined,
         status: () => 'connected',
         onStatus: () => () => undefined,
-        close() {},
+        close: () => undefined,
       },
     });
 }

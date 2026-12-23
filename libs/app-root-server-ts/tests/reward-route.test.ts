@@ -245,6 +245,23 @@ test('a web report belongs to its free account and the first daily offer only', 
   });
 });
 
+async function readTicketOffer(res: Response): Promise<{
+  readonly ticket: string;
+  readonly placement: unknown;
+}> {
+  const offer: unknown = await res.json();
+  if (
+    typeof offer !== 'object' ||
+    offer === null ||
+    !('placement' in offer) ||
+    !('ticket' in offer) ||
+    typeof offer.ticket !== 'string'
+  ) {
+    throw new Error('Expected reward offer payload');
+  }
+  return { ticket: offer.ticket, placement: offer.placement };
+}
+
 async function checkMobileOffer({
   app,
   start,
@@ -274,9 +291,9 @@ async function checkMobileOffer({
   );
   const res = await start();
   expect(res.status).toBe(200);
-  const offer = await res.json();
+  const offer = await readTicketOffer(res);
   expect(offer.placement).toBe(settings.ADSENSE_CLIENT_ID);
-  const mobile = await (await start('android')).json();
+  const mobile: unknown = await (await start('android')).json();
   expect(mobile).toEqual({ ticket: offer.ticket, placement: unit });
   const web = (body: string) =>
     app.request('/rewards/web', {
@@ -285,7 +302,7 @@ async function checkMobileOffer({
       body,
     });
   expect((await web('wrong')).status).toBe(403);
-  const callback = '/rewards/callback?' + signedCallback(mobile.ticket);
+  const callback = '/rewards/callback?' + signedCallback(offer.ticket);
   expect((await app.request(callback)).status).toBe(200);
   expect((await app.request(callback)).status).toBe(200);
   expect(await db.query(rewardRows(ACCOUNT_ID))).toEqual([
@@ -338,7 +355,10 @@ test('web ad configuration falls back to ADS_ENABLED when ADSENSE_H5_ENABLED is 
       async () => {
         const res = await startWeb();
         expect(res.status).toBe(200);
-        expect((await res.json()).placement).toBe(settings.ADSENSE_CLIENT_ID);
+        const webOffer: unknown = await res.json();
+        expect(webOffer).toMatchObject({
+          placement: settings.ADSENSE_CLIENT_ID,
+        });
       }
     );
 
@@ -394,7 +414,16 @@ test('reward ticket issuance and completion run inside sqlClient.transaction', a
           headers: { Authorization: 'Bearer ' + SESSION_BEARER },
         });
         expect(startRes.status).toBe(200);
-        const { ticket: issued } = await startRes.json();
+        const issuedPayload: unknown = await startRes.json();
+        if (
+          typeof issuedPayload !== 'object' ||
+          issuedPayload === null ||
+          !('ticket' in issuedPayload) ||
+          typeof issuedPayload.ticket !== 'string'
+        ) {
+          throw new Error('Expected reward ticket payload');
+        }
+        const issued = issuedPayload.ticket;
         expect(txCount).toBe(1);
 
         const webRes = await app.request('/rewards/web', {

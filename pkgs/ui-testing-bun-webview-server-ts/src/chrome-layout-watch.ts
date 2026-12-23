@@ -97,7 +97,9 @@ export async function watchChromeLayout(
     if (payload === undefined) return;
     const violation = parsedJson(payload);
     if (!isLayoutShiftViolation(violation))
-      problems.add(`  not measured: unreadable report ${String(payload)}`);
+      problems.add(
+        `  not measured: unreadable report ${typeof payload === 'string' ? payload : JSON.stringify(payload)}`
+      );
     else if (originOf(violation.url) === appOrigin)
       problems.add(describeLayoutShift(violation));
   });

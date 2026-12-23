@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -49,7 +49,7 @@ for (const [body, outcome] of [
     const meter: Meter = {
       ...createNoopMeter(),
       createCounter: (name: string) => ({
-        add: (_value: number, attributes?: MetricAttributes) => {
+        add: (_value: number, attributes?: Attributes) => {
           if (name === 'sync.work.target')
             outcomes.push(String(attributes?.['app.outcome']));
         },

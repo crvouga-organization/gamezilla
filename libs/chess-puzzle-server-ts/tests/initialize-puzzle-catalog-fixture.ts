@@ -30,7 +30,7 @@ const emptyCatalog: Promise<Uint8Array> = exportEmptyCatalog();
 export async function openCatalog(csv: string) {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
-  await db.importDatabaseBytes(await emptyCatalog);
+  db.importDatabaseBytes(await emptyCatalog);
   const store = new ObjectStoreImplInMemory();
   await writeUtf8(store, CHESS_PUZZLES_LOAD_FILE_RELATIVE, csv);
   const clock = { now: () => 1_700_000_000_000 };

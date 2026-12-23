@@ -40,10 +40,9 @@ test('a failed session reports callback queries without an unhandled rejection',
   const failure = new Error('Connection terminated unexpectedly');
   connection.fail(failure);
   const reported: unknown[] = [];
-  const result = connection.session.query('SELECT 1', (error: unknown) => {
+  connection.session.query('SELECT 1', (error: unknown) => {
     reported.push(error);
   });
-  expect(result).toBeUndefined();
   expect(reported).toEqual([]);
   await Promise.resolve();
   expect(reported).toEqual([failure]);

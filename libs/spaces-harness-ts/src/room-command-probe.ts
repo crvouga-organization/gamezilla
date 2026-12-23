@@ -133,9 +133,7 @@ function answerIn(
   for (const frame of frames) {
     if (!('commandId' in frame) || frame.commandId !== id) continue;
     if (frame.kind === ROOM_WIRE_KIND.committed) return { kind: 'committed' };
-    if (frame.kind === ROOM_WIRE_KIND.rejected) {
-      return { kind: 'rejected', error: frame.error };
-    }
+    return { kind: 'rejected', error: frame.error };
   }
   return null;
 }

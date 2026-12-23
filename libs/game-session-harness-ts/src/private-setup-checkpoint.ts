@@ -183,16 +183,18 @@ async function choose(
       );
     return frame?.kind === ROOM_WIRE_KIND.committed && frame.commandId === id;
   });
-  const receipt = peer.frames.flatMap((raw) => {
-    const frame = parseServerToClientWire(raw);
-    return frame?.kind === ROOM_WIRE_KIND.committed && frame.commandId === id
-      ? frame.entries.flatMap((entry) => {
-          const answer = gameSessionChangeAnswer(entry.event);
-          return answer === null ? [] : [answer];
-        })
-      : [];
-  })[0];
-  if (receipt === undefined || receipt.reason !== '')
+  const receipt = peer.frames
+    .flatMap((raw) => {
+      const frame = parseServerToClientWire(raw);
+      return frame?.kind === ROOM_WIRE_KIND.committed && frame.commandId === id
+        ? frame.entries.flatMap((entry) => {
+            const answer = gameSessionChangeAnswer(entry.event);
+            return answer === null ? [] : [answer];
+          })
+        : [];
+    })
+    .at(0);
+  if (receipt?.reason !== '')
     throw new Error(`The paired ${id} did not make its requested game choice`);
 }
 

@@ -21,9 +21,7 @@ test('failure evidence retains pending boot stages without copying arbitrary dia
         'session.token=secret\nstartup.pending=db.migrate,secret,client.boot.pool,db.migrate',
       stages: BROWSER_STARTUP_STAGES,
     },
-    directories: async () => {
-      return (async function* () {})();
-    },
+    directories: () => Promise.resolve((async function* () {})()),
     timers,
   });
   expect(JSON.parse(result)).toHaveProperty('pendingStartup', [
@@ -50,16 +48,18 @@ test('offline failure evidence retains bounded identity and database names witho
       readKeys.push(key);
       return stored[key] ?? null;
     },
-    directories: async () => {
-      return (async function* () {
-        yield ['secret-bearer', { kind: 'directory' }] as const;
-        for (let index = 0; index < 20; index++)
-          yield [
-            `user_${index.toString(16).padStart(12, '0')}`,
-            { kind: 'directory' },
-          ] as const;
-      })();
-    },
+    directories: () =>
+      Promise.resolve(
+        (async function* () {
+          await Promise.resolve();
+          yield ['secret-bearer', { kind: 'directory' }] as const;
+          for (let index = 0; index < 20; index++)
+            yield [
+              `user_${index.toString(16).padStart(12, '0')}`,
+              { kind: 'directory' },
+            ] as const;
+        })()
+      ),
     timers,
   });
   const state = JSON.parse(result);

@@ -98,19 +98,23 @@ test('four-seat blitz ranks only completed games from its own registered clock p
       },
     });
     const daily = { ...hillBlitz, speed: 'daily' } as const;
-    expect(await ranking(db, 'me', daily)).toMatchObject({
-      status: 'ok',
-      result: {
-        value: {
-          filter: daily,
-          overall: {
-            total: 4,
-            entries: expect.arrayContaining([
-              { person: 'me', rank: 1, wins: 1, games: 1 },
-            ]),
-          },
-        },
-      },
+    const ranked = await ranking(db, 'me', daily);
+    expect(ranked.status).toBe('ok');
+    if (ranked.status !== 'ok' || !('result' in ranked))
+      throw new Error('Expected result snapshot response');
+    const value: unknown = ranked.result.value;
+    if (typeof value !== 'object' || value === null)
+      throw new Error('Expected ranking result object');
+    expect(Reflect.get(value, 'filter')).toEqual(daily);
+    const overall: unknown = Reflect.get(value, 'overall');
+    if (typeof overall !== 'object' || overall === null)
+      throw new Error('Expected ranking overall object');
+    expect(Reflect.get(overall, 'total')).toBe(4);
+    expect(Reflect.get(overall, 'entries')).toContainEqual({
+      person: 'me',
+      rank: 1,
+      wins: 1,
+      games: 1,
     });
   } finally {
     await db.disconnect();

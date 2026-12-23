@@ -24,15 +24,7 @@ function refusal(operation: TournamentRequest['operation']) {
     : t`Could not update this tournament. Check the roster and space permissions, then try again.`;
 }
 
-export function useTournamentActions(props: StandingsProps) {
-  const space = useSpaceRoomSessionId();
-  const rooms = useSpaceOpenRooms();
-  const synced = useSpaceRoomStatusField('isSynced');
-  const host = useGameSessionCan(
-    () => space() ?? '',
-    () => null,
-    PERMISSION.gameSessionCreate
-  );
+function useTournamentFlags() {
   const sessions = useSpaceRoomSelector(GameSessionsAttr.from);
   const playing = createMemo(() => {
     const game = sessions().current;
@@ -42,6 +34,19 @@ export function useTournamentActions(props: StandingsProps) {
     const game = sessions().current;
     return game?.status === 'active' ? game.tournamentId : undefined;
   });
+  return { sessions, playing, fixture };
+}
+
+export function useTournamentActions(route: () => StandingsProps) {
+  const space = useSpaceRoomSessionId();
+  const rooms = useSpaceOpenRooms();
+  const synced = useSpaceRoomStatusField('isSynced');
+  const host = useGameSessionCan(
+    () => space() ?? '',
+    () => null,
+    PERMISSION.gameSessionCreate
+  );
+  const { sessions, playing, fixture } = useTournamentFlags();
   let left = false;
   onCleanup(() => {
     left = true;
@@ -59,7 +64,7 @@ export function useTournamentActions(props: StandingsProps) {
         .command(ChangeTournament(payload))
         .wait({ timeoutMs: 15000 });
       if (!left && result.kind === 'committed' && payload.operation === 'pair')
-        props.onPlayFriends?.();
+        route().onPlayFriends?.();
       if (result.kind === 'refused') setError(refusal(payload.operation));
       if (result.kind === 'unknown')
         setError(
@@ -75,7 +80,8 @@ export function useTournamentActions(props: StandingsProps) {
     host,
     previous: () => sessions().current?.id ?? null,
     fixture,
-    canPair: () => !!props.onPlayFriends && host() && !playing() && !disabled(),
+    canPair: () =>
+      !!route().onPlayFriends && host() && !playing() && !disabled(),
     playing,
     send,
     pending,

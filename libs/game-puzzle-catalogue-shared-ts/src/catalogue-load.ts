@@ -103,9 +103,9 @@ export const CatalogueLoadRequested = messages(
 export function catalogueCountSql(namespace: string) {
   return namespace === ''
     ? sql<{
-        count: number;
+        count: number | string;
       }>`SELECT count(*) AS count FROM chess_puzzles WHERE deleted_at IS NULL AND id NOT LIKE '%/%'`
     : sql<{
-        count: number;
+        count: number | string;
       }>`SELECT count(*) AS count FROM chess_puzzles WHERE deleted_at IS NULL AND id LIKE ${`${namespace}%`}`;
 }

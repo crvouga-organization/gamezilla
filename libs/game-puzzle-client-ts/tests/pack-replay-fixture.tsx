@@ -23,7 +23,7 @@ import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { createRoot, createSignal, flush } from 'solid-js';
+import { createRoot, createSignal, flush, untrack } from 'solid-js';
 import { renderPlace } from './content-library-fixtures';
 
 function unused(): never {
@@ -212,9 +212,9 @@ function mountReplay(
   const mutations: MutationClient = {
     query: unused,
     drain: unused,
-    mutate: async (mutation, args) => {
+    mutate: (mutation, args) => {
       sent.push([mutation.name, args]);
-      return { ok: true, mutationId: 'restart' };
+      return Promise.resolve({ ok: true, mutationId: 'restart' });
     },
   };
   let id = 0;
@@ -251,7 +251,12 @@ export async function verifyReplay(
     positions: [position(original, solved)],
     completions: [],
   });
-  const { opened, sent } = mountReplay(gameId, game, original, play);
+  const { opened, sent } = mountReplay(
+    gameId,
+    game,
+    original,
+    untrack(() => play)
+  );
   const button = screen.getByTestId('content-play-again');
   fireEvent.click(button);
   flush();
@@ -265,12 +270,14 @@ export async function verifyReplay(
       { earlierAttemptId: 'original', attemptId: 'new-1', positionId: 'new-2' },
     ],
   ]);
-  setPlay({ ...play(), attempts: [replay, original] });
+  const current = untrack(play);
+  setPlay({ ...current, attempts: [replay, original] });
   flush();
   expect(opened).toEqual([]);
+  const afterAttempt = untrack(play);
   setPlay({
-    ...play(),
-    positions: [...play().positions, position(replay, initial)],
+    ...afterAttempt,
+    positions: [...afterAttempt.positions, position(replay, initial)],
   });
   await waitFor(() =>
     expect(opened).toEqual([{ kind: 'attempt', attemptId: 'new-1' }])

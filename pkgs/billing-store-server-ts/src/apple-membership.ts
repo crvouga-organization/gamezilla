@@ -248,7 +248,7 @@ export class AppleMembershipBilling implements MembershipBilling {
     });
   }
 
-  private async fetchAppleJson(path: string): Promise<unknown | null> {
+  private async fetchAppleJson(path: string): Promise<unknown> {
     const origins =
       this.config.environment === 'sandbox'
         ? [APPLE_SANDBOX_API]
@@ -298,7 +298,7 @@ export class AppleMembershipBilling implements MembershipBilling {
       `/inApps/v1/subscriptions/${encodeURIComponent(originalTransactionId)}`
     );
     const entry = findSubscriptionEntry(body, originalTransactionId);
-    if (entry === null || entry.signedTransactionInfo === null) return null;
+    if (entry?.signedTransactionInfo == null) return null;
     const tx = await this.verifyTransaction(entry.signedTransactionInfo);
     if (tx === null) return null;
     const renewal =

@@ -205,10 +205,12 @@ function previewEdge(
   return offset === 1 || offset === upRight ? 'left' : 'right';
 }
 
+export type WallPreviewProposal = 'allowed' | 'refused';
+
 export function withWallPreview(
   cells: readonly Square[],
   action: string | null,
-  refused: boolean,
+  proposal: WallPreviewProposal,
   size: QuoridorBoardSize = 9
 ): readonly Square[] {
   const wall = action === null ? null : quoridorWall(action, size);
@@ -228,7 +230,7 @@ export function withWallPreview(
         ...cell,
         previewEdges: walled ? [] : [edge],
         previewWall: offset === 0 ? wall.direction : undefined,
-        proposal: refused ? 'refused' : 'allowed',
+        proposal,
       };
   }
   return next;

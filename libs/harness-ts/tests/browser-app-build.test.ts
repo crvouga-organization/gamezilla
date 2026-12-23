@@ -20,7 +20,13 @@ function browserDevice() {
   const openDocument = (): Page => ({
     fetch: (input, init) => {
       const headers = new Headers(init?.headers);
-      sent.push(`${String(input)} ${headers.get(SYNC_PROTOCOL_HEADER)}`);
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
+      sent.push(`${url} ${headers.get(SYNC_PROTOCOL_HEADER)}`);
       return Promise.resolve(new Response(null, { status: 204 }));
     },
   });

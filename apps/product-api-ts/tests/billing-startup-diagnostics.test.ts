@@ -5,15 +5,15 @@ import { createMembershipBilling } from '../src/product-server';
 
 function captureLogger(): {
   readonly log: Logger;
-  readonly errors: Array<{
+  readonly errors: {
     readonly message: string;
     readonly context: Record<string, unknown> | undefined;
-  }>;
+  }[];
 } {
-  const errors: Array<{
+  const errors: {
     readonly message: string;
     readonly context: Record<string, unknown> | undefined;
-  }> = [];
+  }[] = [];
   const log: Logger = {
     debug: () => undefined,
     info: () => undefined,

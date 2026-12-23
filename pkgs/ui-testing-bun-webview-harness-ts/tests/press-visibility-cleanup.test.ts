@@ -41,20 +41,21 @@ function stubTapEnvironment(target: Element, frames: Set<number>): () => void {
 
 function tapView(target: Element, run: TapRun): BunWebView {
   return webViewStub({
-    evaluate: async (script: string) => {
-      const value = await runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
       if (run.navigated && Array.isArray(value)) value[3] = 1;
-      return value;
+      return Promise.resolve(value);
     },
-    click: async (selector) => {
+    click: (selector) => {
       expect(run.frames.size).toBe(1);
       expect(document.querySelector(String(selector))).toBe(target);
       if (run.navigate) {
         window.dispatchEvent(new Event('pagehide'));
         run.navigated = true;
       }
-      if (run.reject) throw run.failure;
+      if (run.reject) return Promise.reject(run.failure);
       if (!run.navigate) trustedClick(target);
+      return Promise.resolve();
     },
   });
 }
@@ -85,10 +86,13 @@ async function tap(reject: boolean, navigate: boolean) {
       .tap()
       .then(
         () => null,
-        (caught: Error) => caught
+        (caught: unknown) => caught
       );
-    if (reject) expect(error?.cause).toBe(run.failure);
-    else expect(error).toBeNull();
+    if (reject) {
+      expect(error instanceof Error ? error.cause : undefined).toBe(
+        run.failure
+      );
+    } else expect(error).toBeNull();
     expect(frames.size).toBe(0);
     expect(target.hasAttribute('data-ui-testing-press-target')).toBe(false);
     expect(Reflect.has(window, '__uiTestingPressVisibility')).toBe(false);

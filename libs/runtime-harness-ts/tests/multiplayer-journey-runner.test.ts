@@ -23,12 +23,15 @@ function scenariosInSlice<T>(
 // regression: multiplayer-journey-unbound
 test('the ordinary spec suite schedules and binds the three multiplayer journeys', async () => {
   const { scenarios } = parseFeature(await Bun.file(path).text(), uri);
-  expect(scenarios.map((scenario) => scenario.name)).toEqual(
-    expect.arrayContaining([
-      'Two accounts are matched and can finish their multiplayer game',
-      'Returning after time away opens the accepted multiplayer game',
-      'A guest starts finding an opponent without an account',
-    ])
+  const names = scenarios.map((scenario) => scenario.name);
+  expect(names).toContain(
+    'Two accounts are matched and can finish their multiplayer game'
+  );
+  expect(names).toContain(
+    'Returning after time away opens the accepted multiplayer game'
+  );
+  expect(names).toContain(
+    'A guest starts finding an opponent without an account'
   );
 
   const units = packageSpecUnits(

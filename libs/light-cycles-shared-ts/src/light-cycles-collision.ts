@@ -76,7 +76,9 @@ function isBlockedWall(
 ): boolean {
   if (inStorm(arena, proposal)) return true;
   const layout = courseLayout(arena);
-  return Boolean(layout?.solid.has(index) || layout?.portalExits.has(index));
+  return (
+    layout?.solid.has(index) === true || layout?.portalExits.has(index) === true
+  );
 }
 
 function crashOf(

@@ -49,12 +49,14 @@ export class KvImplWebNamespaced implements Kv {
     return new Promise<KvRecord | null>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           const raw = requireLocalStorage().getItem(this.physicalKey(key));
           if (raw === null || raw.length === 0) {
-            return null;
+            return Promise.resolve(null);
           }
-          return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web ns get');
+          return Promise.resolve(
+            parseKvRecordFromUnknown(hotAssert(), raw, 'kv web ns get')
+          );
         })
       );
     });
@@ -65,11 +67,12 @@ export class KvImplWebNamespaced implements Kv {
       assertKvKey(key);
       assertKvRecord(hotAssert(), value, 'kv web ns put');
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           requireLocalStorage().setItem(
             this.physicalKey(key),
             JSON.stringify(value)
           );
+          return Promise.resolve();
         })
       );
     });
@@ -79,8 +82,9 @@ export class KvImplWebNamespaced implements Kv {
     return new Promise<void>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           requireLocalStorage().removeItem(this.physicalKey(key));
+          return Promise.resolve();
         })
       );
     });
@@ -97,14 +101,18 @@ export class KvImplWebNamespaced implements Kv {
   }
 }
 
+function storageOf(storage: Storage | undefined): Storage | undefined {
+  return storage;
+}
+
 export function clearNamespacedKvWeb(namespace: string): void {
-  const storage = globalThis.localStorage;
+  const storage = storageOf(globalThis.localStorage);
   if (storage === undefined) return;
   const prefix = `${namespace}.`;
   const toRemove: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (key !== null && key.startsWith(prefix)) {
+    if (key?.startsWith(prefix)) {
       toRemove.push(key);
     }
   }
@@ -114,7 +122,7 @@ export function clearNamespacedKvWeb(namespace: string): void {
 }
 
 export function dumpNamespacedKvWeb(namespace: string): Record<string, string> {
-  const storage = globalThis.localStorage;
+  const storage = storageOf(globalThis.localStorage);
   if (storage === undefined) return {};
   const prefix = `${namespace}.`;
   const out: Record<string, string> = {};

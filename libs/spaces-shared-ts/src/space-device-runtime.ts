@@ -23,13 +23,13 @@ export function deviceControlledRuntime(create?: Factory): Factory {
         ? {}
         : {
             recoverCommand: (current: RoomState, payload: Message) =>
-              runtime?.recoverCommand?.(current, payload) ?? null,
+              runtime.recoverCommand?.(current, payload) ?? null,
           }),
       ...(runtime?.projectState === undefined
         ? {}
         : {
             projectState: (current: RoomState) =>
-              runtime?.projectState?.(current) ?? current,
+              runtime.projectState?.(current) ?? current,
           }),
       stateChanged(current) {
         state = current;

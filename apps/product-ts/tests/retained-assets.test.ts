@@ -35,7 +35,7 @@ function oldTabRequest(path: string, method = 'GET'): Request {
 }
 
 const missingBinding = {
-  fetch: async () => new Response(null, { status: 404 }),
+  fetch: () => Promise.resolve(new Response(null, { status: 404 })),
 };
 
 // regression: deployed-game-assets-disappear
@@ -220,10 +220,10 @@ test('unversioned files cannot enter the immutable archive', async () => {
 });
 
 test('a slow archive lookup does not block the next available upload slot', async () => {
-  const files = Array.from({ length: 65 }, (_, i) => [
-    'board-' + String(i) + '-12345678.js',
-    'board',
-  ]);
+  const files = Array.from(
+    { length: 65 },
+    (_, i) => ['board-' + String(i) + '-12345678.js', 'board'] as const
+  );
   const directory = await release(Object.fromEntries(files));
   const first = Promise.withResolvers<undefined>();
   const seen = new Set<string>();

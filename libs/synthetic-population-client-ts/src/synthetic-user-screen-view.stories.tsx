@@ -236,11 +236,13 @@ export const PausePending: Story = {
 /** Pause was refused: its dialog says why and offers Try again. */
 export const PauseFailed: Story = {
   args: {
-    onCommand: fn(async () => {
-      throw explained(
-        'That Synthetic User no longer exists. Refresh and try again.'
-      );
-    }),
+    onCommand: fn(() =>
+      Promise.reject(
+        explained(
+          'That Synthetic User no longer exists. Refresh and try again.'
+        )
+      )
+    ),
   },
   play: async ({ canvasElement }) => {
     await confirmPause(canvasElement);

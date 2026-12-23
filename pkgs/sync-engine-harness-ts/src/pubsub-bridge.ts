@@ -66,7 +66,7 @@ function wireDataForDelivery(args: {
   readonly rng?: SeededRng;
   readonly topic: Topic;
   readonly data: unknown;
-}): unknown | null {
+}): unknown {
   if (args.faults?.shouldDropTopic(args.topic)) return null;
   const corruption = args.faults?.takePubsubCorruption(args.topic);
   if (corruption !== undefined && args.rng !== undefined) {

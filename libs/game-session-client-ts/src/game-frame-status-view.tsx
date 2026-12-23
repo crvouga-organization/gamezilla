@@ -324,16 +324,16 @@ function FrameAwayLine(props: {
   );
 }
 
-export function frameStageHeldUp(props: {
+export function frameStageHeldUp(state: {
   readonly stopped: boolean;
   readonly connection: FrameConnection;
   readonly play: FramePlay;
 }): boolean {
   return (
-    props.stopped ||
-    props.connection === 'needed' ||
-    props.connection === 'waiting' ||
-    props.play.away !== null
+    state.stopped ||
+    state.connection === 'needed' ||
+    state.connection === 'waiting' ||
+    state.play.away !== null
   );
 }
 

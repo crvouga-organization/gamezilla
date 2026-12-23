@@ -60,7 +60,7 @@ function presentationLagOf(
   peer: LightCyclesPeer
 ): string | null {
   const view = peer.view;
-  if (view === null || view.position === null) return 'presents nothing';
+  if (view?.position == null) return 'presents nothing';
   if (view.stale || view.paused) return 'presents a stale or paused arena';
   const confirmed = peer.connection?.replica.confirmedPosition() ?? null;
   const recent = new Set(world.tap.emissions.slice(-16).map((e) => e.state));
@@ -124,9 +124,9 @@ function convergenceViolations(world: LightCyclesWorld): string[] {
   });
 }
 
-const devicesConverge = defineProperty({
+const devicesConverge = defineProperty<LightCyclesWorld>({
   name: 'devices-converge',
-  check: (world: LightCyclesWorld, _model: void, action) => {
+  check: (world, _model, action) => {
     if (!settleArena.is(action)) return;
     const problems = convergenceViolations(world);
     if (problems.length > 0) throw new Error(problems.join('\n'));

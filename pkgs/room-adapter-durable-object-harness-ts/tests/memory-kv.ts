@@ -4,7 +4,7 @@ import type {
 } from '@pkgs/room-adapter-durable-object-shared-ts/types';
 
 export class MemoryKv implements DurableObjectKvStorage {
-  values = new Map<string, unknown>();
+  values = new Map<string, unknown>([]);
   interruptAfterEventWrite = false;
   interruptAfterTransaction = false;
   failPutNumber: number | null = null;
@@ -17,14 +17,13 @@ export class MemoryKv implements DurableObjectKvStorage {
     });
   }
 
-  async put(key: string, value: unknown): Promise<void>;
-  async put(entries: Record<string, unknown>): Promise<void>;
-  async put(
-    key: string | Record<string, unknown>,
-    value?: unknown
-  ): Promise<void> {
+  put(key: string, value: unknown): Promise<void>;
+  put(entries: Record<string, unknown>): Promise<void>;
+  put(key: string | Record<string, unknown>, value?: unknown): Promise<void> {
     this.puts++;
-    if (this.puts === this.failPutNumber) throw new Error('interrupted write');
+    if (this.puts === this.failPutNumber) {
+      return Promise.reject(new Error('interrupted write'));
+    }
     const entries = typeof key === 'string' ? { [key]: value } : key;
     for (const [name, item] of Object.entries(entries))
       this.values.set(name, item);
@@ -33,8 +32,9 @@ export class MemoryKv implements DurableObjectKvStorage {
       Object.keys(entries).some((name) => name.includes('.e.'))
     ) {
       this.interruptAfterEventWrite = false;
-      throw new Error('stopped after event write');
+      return Promise.reject(new Error('stopped after event write'));
     }
+    return Promise.resolve();
   }
 
   delete(key: string): Promise<boolean> {

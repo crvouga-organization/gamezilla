@@ -145,7 +145,7 @@ export class RoomClient<
   readonly status = readable(() => this.currentStatus, this.listen);
   readonly history = readable(() => {
     const core = this.core;
-    if (core.logView === null) core.logView = core.entries.slice();
+    core.logView ??= core.entries.slice();
     return core.logView;
   }, this.listen);
   readonly diagnostics = {

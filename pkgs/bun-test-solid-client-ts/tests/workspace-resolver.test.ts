@@ -40,8 +40,8 @@ test('native and third-party imports are left to Bun without workspace intercept
   }
 });
 
-test('generated workspace imports resolve once through their importing directory despite native reentry', async () => {
-  await assertProperty(
+test('generated workspace imports resolve once through their importing directory despite native reentry', () => {
+  assertProperty(
     'workspace resolver delegates without recursive alias resolution',
     fc.property(
       fc.constantFrom('libs', 'pkgs'),

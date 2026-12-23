@@ -19,9 +19,9 @@ async function refusedRequest(reason: string, token = 'stored-token') {
       getDeviceId: () => 'phone',
       getSessionToken: () => token,
     },
-    getFreshAuthToken: async () => {
+    getFreshAuthToken: () => {
       refreshes += 1;
-      return `${token}-fresh`;
+      return Promise.resolve(`${token}-fresh`);
     },
     fetchFn: () =>
       new Promise((resolve) => {

@@ -32,7 +32,7 @@ function recoveryActions(error: string, timers: Timers): HTMLElement {
   const status = document.createElement('span');
   status.setAttribute('role', 'status');
   let reset: unknown;
-  copy.addEventListener('click', async () => {
+  const copyError = async (): Promise<void> => {
     if (copy.getAttribute('aria-disabled') === 'true') return;
     if (reset !== undefined) timers.clearTimeout(reset);
     copy.setAttribute('aria-disabled', 'true');
@@ -47,6 +47,9 @@ function recoveryActions(error: string, timers: Timers): HTMLElement {
     reset = timers.setTimeout(() => {
       status.textContent = '';
     }, 1500);
+  };
+  copy.addEventListener('click', () => {
+    void copyError();
   });
   const count = document.createElement('span');
   count.setAttribute('role', 'status');

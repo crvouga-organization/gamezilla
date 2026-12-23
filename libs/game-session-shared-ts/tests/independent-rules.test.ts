@@ -217,7 +217,7 @@ test('an unrelated game uses the same configuration, bot turns, completion and r
   expect(game.status).toBe('completed');
   expect(game.outcome).toBe('black wins by finish line');
   expect(game.moves.map((move) => move.uci)).toEqual(
-    Array(4).fill('advance-token')
+    Array.from({ length: 4 }, () => 'advance-token')
   );
   driver.change({ operation: 'rematch' });
   expect(GameSessionsAttr.from(driver.snapshot()).current?.fen).toBe('race:0');

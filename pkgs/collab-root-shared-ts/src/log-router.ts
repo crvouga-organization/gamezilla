@@ -6,5 +6,5 @@ import type {
 import type { LogLineContext, LogLineDraft } from './log-line';
 
 export type EventLogRouter =
-  | MessageRouter<void, LogLineContext, LogLineDraft | null>
-  | ComposedMessageRouter<void, LogLineContext, LogLineDraft | null>;
+  | MessageRouter<undefined, LogLineContext, LogLineDraft | null>
+  | ComposedMessageRouter<undefined, LogLineContext, LogLineDraft | null>;

@@ -81,10 +81,14 @@ export function readFraction(
   ) {
     return report(
       at,
-      `${input.field} must be a number in (0, ${String(input.max)}], got ${JSON.stringify(value) ?? 'nothing'}`
+      `${input.field} must be a number in (0, ${String(input.max)}], got ${formatValue(value)}`
     );
   }
   return value;
+}
+
+function formatValue(value: unknown): string {
+  return value === undefined ? 'nothing' : JSON.stringify(value);
 }
 
 export function readOneOf<T extends string>(
@@ -100,7 +104,7 @@ export function readOneOf<T extends string>(
   if (allowed !== undefined) return allowed;
   return report(
     at,
-    `${input.field} must be one of ${input.allowed.join(', ')}, got ${JSON.stringify(value) ?? 'nothing'}`
+    `${input.field} must be one of ${input.allowed.join(', ')}, got ${formatValue(value)}`
   );
 }
 

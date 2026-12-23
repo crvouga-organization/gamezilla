@@ -25,7 +25,7 @@ beforeAll(async () => {
 
 function idsOf(letters: string): number[] {
   const taken = new Set<number>();
-  return [...letters].map((symbol) => {
+  return Array.from(letters, (symbol) => {
     const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
     if (!tile) throw new Error(`missing ${symbol}`);
     taken.add(tile.id);

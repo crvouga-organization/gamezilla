@@ -37,10 +37,11 @@ test('wide-court arrows stay held while the paddle follows the ball, then releas
     get: (id) => ({
       ...base.get(id),
       attribute: (name) => Promise.resolve(readAttr(id, name)),
-      key: async (key, phase) => {
+      key: (key, phase) => {
         expect(id).toBe(board);
         if (phase === 'keydown') held.add(key);
         if (phase === 'keyup') held.delete(key);
+        return Promise.resolve();
       },
     }),
   };

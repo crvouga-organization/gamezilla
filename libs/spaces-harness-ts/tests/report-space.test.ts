@@ -124,7 +124,7 @@ test('reporting a recommended space blocks the host and sends the exact space fo
   await report.tap();
   await ui.get('report-content-submit').tap();
   await s.until(() =>
-    page.textContent?.includes('Report and block request queued')
+    page.textContent.includes('Report and block request queued')
   );
   const done = [...page.querySelectorAll<HTMLElement>('button')].find(
     (button) => button.textContent === 'Done'

@@ -26,8 +26,7 @@ export function roomCommandOperation(
     let ids = 0;
     const gateway: HarnessRoomGateway = {
       roomGrants: ({ topic, actor }) =>
-        spaceRoomGrants({ db: c.db, topic, actor, nowMs: c.nowMs }) ??
-        Promise.resolve([]),
+        spaceRoomGrants({ db: c.db, topic, actor, nowMs: c.nowMs }),
     };
     const node = createInProcessRoomNode(
       {

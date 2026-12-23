@@ -55,7 +55,7 @@ import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, flush } from 'solid-js';
+import { createEffect, flush, Show, untrack } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
 import { stubAuthPort } from './stub-auth-port';
 import {
@@ -174,7 +174,12 @@ function makeStubHttp(admissionStatus: () => number): HttpClient {
   return {
     fetch: (input) =>
       new Promise((resolve) => {
-        const url = typeof input === 'string' ? input : input.toString();
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url;
         if (url.includes('/api/room/ticket')) {
           resolve(Response.json({ roomTicket: 'ticket-1' }, { status: 200 }));
           return;
@@ -203,7 +208,10 @@ function TestShell(props: {
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
       <IdProvider createId={() => 'client-id-1'} random={() => 0.5}>
         <LoggerProvider
-          value={createLogger({ name: 'test', now: props.time.clock.now })}
+          value={createLogger({
+            name: 'test',
+            now: untrack(() => props.time.clock.now),
+          })}
         >
           <KvProvider value={new KvImplInMemory()}>
             <AppLifecycleProvider value={ALWAYS_ON_LIFECYCLE}>
@@ -211,21 +219,26 @@ function TestShell(props: {
                 <ConfigServiceProvider
                   value={{ getApiUrl: () => 'https://api.example' }}
                 >
-                  <HttpClientProvider value={props.http}>
+                  <HttpClientProvider value={untrack(() => props.http)}>
                     <AuthClientProvider port={stubAuthPort()}>
-                      <SyncEngineProvider value={props.engine}>
+                      <SyncEngineProvider value={untrack(() => props.engine)}>
                         <RoomTransportFactoryProvider
                           createTransport={stubTransport}
                         >
-                          {props.deferred === undefined ? (
-                            <AppGamesProvider registry={props.registry}>
-                              {props.children}
-                            </AppGamesProvider>
-                          ) : (
-                            <DeferredGamesProvider registry={props.deferred}>
-                              {props.children}
-                            </DeferredGamesProvider>
-                          )}
+                          <Show
+                            when={props.deferred}
+                            fallback={
+                              <AppGamesProvider registry={props.registry}>
+                                {props.children}
+                              </AppGamesProvider>
+                            }
+                          >
+                            {(deferred) => (
+                              <DeferredGamesProvider registry={deferred()}>
+                                {props.children}
+                              </DeferredGamesProvider>
+                            )}
+                          </Show>
                         </RoomTransportFactoryProvider>
                       </SyncEngineProvider>
                     </AuthClientProvider>

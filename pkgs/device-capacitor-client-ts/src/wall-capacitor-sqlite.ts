@@ -190,8 +190,8 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       mode: 'run',
     });
     return {
-      changes: Number(result.changes ?? 0),
-      lastInsertRowid: Number(result.lastInsertRowid ?? 0),
+      changes: result.changes ?? 0,
+      lastInsertRowid: result.lastInsertRowid ?? 0,
     };
   }
 

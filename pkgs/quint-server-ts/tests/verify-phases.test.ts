@@ -32,15 +32,17 @@ test('a phase task runs only its indexes and refuses a drifted count', () => {
   expect(selectVerifyPhase(phases, { indexes: [1], count: 2 })).toEqual({
     phases: [second],
   });
-  expect(selectVerifyPhase(phases, { indexes: [0], count: 3 })).toEqual({
-    error: expect.stringContaining('3'),
-  });
-  expect(selectVerifyPhase(phases, { indexes: [2], count: 2 })).toEqual({
-    error: expect.stringContaining('not among'),
-  });
-  expect(selectVerifyPhase(phases, { indexes: [], count: 2 })).toEqual({
-    error: expect.stringContaining('no proof phase'),
-  });
+  const countDrift = selectVerifyPhase(phases, { indexes: [0], count: 3 });
+  expect(Object.keys(countDrift)).toEqual(['error']);
+  expect('error' in countDrift ? countDrift.error : '').toContain('3');
+  const outOfRange = selectVerifyPhase(phases, { indexes: [2], count: 2 });
+  expect(Object.keys(outOfRange)).toEqual(['error']);
+  expect('error' in outOfRange ? outOfRange.error : '').toContain('not among');
+  const emptyPhase = selectVerifyPhase(phases, { indexes: [], count: 2 });
+  expect(Object.keys(emptyPhase)).toEqual(['error']);
+  expect('error' in emptyPhase ? emptyPhase.error : '').toContain(
+    'no proof phase'
+  );
 });
 
 test('bounded groups retain every target and the original search bound', () => {

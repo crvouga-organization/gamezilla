@@ -1,4 +1,4 @@
-import type { Attributes, AttributeValue } from '@opentelemetry/api';
+import type { AnyValue, Attributes } from '@opentelemetry/api';
 
 import { ALLOWED_ATTRIBUTE_KEYS, ATTR } from './attributes';
 
@@ -20,10 +20,7 @@ const VALUE_LIMITS: Readonly<Record<string, number>> = {
   [ATTR.APP_CLIENT_TIMEZONE]: 64,
 };
 
-export type AttributeRedactor = (
-  key: string,
-  value: AttributeValue
-) => AttributeValue | undefined;
+export type AttributeRedactor = (key: string, value: AnyValue) => AnyValue;
 
 type SafeScalar = string | number | boolean;
 
@@ -82,9 +79,7 @@ export function createAllowlistRedactor(
   };
 }
 
-function isTextArray(
-  value: AttributeValue
-): value is (string | null | undefined)[] {
+function isTextArray(value: AnyValue): value is (string | null | undefined)[] {
   return (
     Array.isArray(value) &&
     value.every(

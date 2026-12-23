@@ -38,17 +38,22 @@ export function syntheticUserCrumbs(
   ]);
 }
 
-export function useRefreshAction(props: {
-  readonly loading: boolean;
-  readonly onRefresh: () => void;
-}): () => PageAction[] {
+export function useRefreshAction(
+  getProps: () => {
+    readonly loading: boolean;
+    readonly onRefresh: () => void;
+  }
+): () => PageAction[] {
   const { t } = useLingui();
-  return () => [
-    {
-      task: 'refresh',
-      label: t`Refresh`,
-      pending: props.loading,
-      run: () => props.onRefresh(),
-    },
-  ];
+  return () => {
+    const props = getProps();
+    return [
+      {
+        task: 'refresh',
+        label: t`Refresh`,
+        pending: props.loading,
+        run: () => props.onRefresh(),
+      },
+    ];
+  };
 }

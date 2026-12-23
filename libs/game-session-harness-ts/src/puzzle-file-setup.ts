@@ -12,19 +12,22 @@ import { noSavedPuzzleFile } from './puzzle-source-ui';
 
 export const prepareChosenPuzzleFile = scenarioAction({
   name: 'prepareChosenPuzzleFile',
-  act: async (s, invalid: boolean = false, actor: string = 'alice') => {
+  act: async (s, invalid?: boolean, actor?: string) => {
     await Promise.resolve(noSavedPuzzleFile.act(s));
-    await Promise.resolve(choosePuzzleFile.act(s, invalid, actor));
+    await Promise.resolve(
+      choosePuzzleFile.act(s, invalid ?? false, actor ?? 'alice')
+    );
   },
 });
 
 export const prepareSavingPuzzleFile = scenarioAction({
   name: 'prepareSavingPuzzleFile',
-  act: async (s, actor: string = 'alice') => {
-    await Promise.resolve(prepareChosenPuzzleFile.act(s, false, actor));
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    await Promise.resolve(prepareChosenPuzzleFile.act(s, false, who));
     await Promise.resolve(followOtherPuzzleEnvironment.act(s));
-    await Promise.resolve(controlPuzzleFileSave.act(s, 'hold', actor));
-    await Promise.resolve(saveChosenPuzzleFile.act(s, actor));
+    await Promise.resolve(controlPuzzleFileSave.act(s, 'hold', who));
+    await Promise.resolve(saveChosenPuzzleFile.act(s, who));
   },
 });
 

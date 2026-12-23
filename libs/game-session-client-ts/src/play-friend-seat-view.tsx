@@ -191,7 +191,7 @@ export function FrameSeatSection(
     readonly onClose: () => void;
   }
 ): JSX.Element {
-  const choices = createFrameChoices(props.onClose);
+  const choices = createFrameChoices(() => props.onClose());
   return (
     <>
       <OwnSeatRows

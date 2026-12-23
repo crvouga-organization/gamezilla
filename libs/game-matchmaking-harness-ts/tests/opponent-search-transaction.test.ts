@@ -8,11 +8,15 @@ test('search setup resolves the actor and space before opening its write transac
   let writing = false;
   let reads = 0;
   const clock = { now: () => 1000 };
-  const query = async () => {
+  const query = () => {
     if (writing)
-      throw new Error('root connection read during write transaction');
+      return Promise.reject(
+        new Error('root connection read during write transaction')
+      );
     reads += 1;
-    return [{ user_id: 'alice', expires_at: new Date(10000), id: 'space' }];
+    return Promise.resolve([
+      { user_id: 'alice', expires_at: new Date(10000), id: 'space' },
+    ]);
   };
   const stop = () => Promise.reject(new Error('mutation uses transaction'));
   const sqlClient = {

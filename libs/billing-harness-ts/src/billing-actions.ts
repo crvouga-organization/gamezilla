@@ -179,11 +179,9 @@ export const cancelPlus = scenarioAction({
     await inPortal(s, actorId, async (ui) => {
       await ui.get(STRIPE_PAGE.portalCancelPlan).tap({ timeoutMs: WAIT_MS });
       const [reason] = PLUS_MEMBERSHIP_OFFER.portal.cancellationReasons;
-      if (reason !== undefined) {
-        await ui
-          .get(STRIPE_PAGE.portalCancelReason(reason))
-          .tap({ timeoutMs: WAIT_MS });
-      }
+      await ui
+        .get(STRIPE_PAGE.portalCancelReason(reason))
+        .tap({ timeoutMs: WAIT_MS });
       await ui.get(STRIPE_PAGE.portalCancelConfirm).tap({ timeoutMs: WAIT_MS });
       await portalConfirmed(ui);
     });

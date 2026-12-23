@@ -7,9 +7,9 @@ import {
 describe('deferredModule', () => {
   test('loads once, then answers from what it loaded', async () => {
     let loads = 0;
-    const words = deferredModule(async () => {
+    const words = deferredModule(() => {
       loads++;
-      return { list: 'AA' };
+      return Promise.resolve({ list: 'AA' });
     });
     expect(words.peek()).toBeUndefined();
     const [first, second] = await Promise.all([words.load(), words.load()]);
@@ -21,10 +21,10 @@ describe('deferredModule', () => {
 
   test('a failed load is retried by the next caller', async () => {
     let attempts = 0;
-    const flaky = deferredModule(async () => {
+    const flaky = deferredModule(() => {
       attempts++;
-      if (attempts === 1) throw new Error('offline');
-      return 'loaded';
+      if (attempts === 1) return Promise.reject(new Error('offline'));
+      return Promise.resolve('loaded');
     });
     await expect(flaky.load()).rejects.toThrow('offline');
     expect(flaky.peek()).toBeUndefined();
@@ -40,13 +40,13 @@ function loadNested(): Promise<string> {
 describe('prefetchDeferred', () => {
   test('starts every declared load and settles past a failure', async () => {
     const started: string[] = [];
-    const ok = deferredModule(async () => {
+    const ok = deferredModule(() => {
       started.push('ok');
-      return 'ok';
+      return Promise.resolve('ok');
     });
-    const broken = deferredModule(async () => {
+    const broken = deferredModule((): Promise<string> => {
       started.push('broken');
-      throw new Error('offline');
+      return Promise.reject(new Error('offline'));
     });
     await prefetchDeferred();
     expect(started).toEqual(['ok', 'broken']);
@@ -55,9 +55,9 @@ describe('prefetchDeferred', () => {
   });
 
   test('also loads what a loading module declares', async () => {
-    const outer = deferredModule(async () => {
-      return deferredModule(loadNested);
-    });
+    const outer = deferredModule(() =>
+      Promise.resolve(deferredModule(loadNested))
+    );
     await prefetchDeferred();
     expect(outer.peek()?.peek()).toBe('nested');
   });

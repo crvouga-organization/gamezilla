@@ -181,7 +181,7 @@ Then(
     await w.s.never((s) => liveNote(s, actor, title), {
       forMs: QUIET_MS,
       stepMs: BLANK_POLL_MS,
-      pred: (row) => row !== null && (row.body === null || row.body === ''),
+      pred: (row) => row?.body === '',
     });
   }
 );

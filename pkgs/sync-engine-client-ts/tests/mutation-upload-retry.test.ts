@@ -86,9 +86,7 @@ test('stopping retries while sending preserves the eventual acknowledgement', as
     expect(upload.batches).toEqual([['m-1', 'm-2'], ['m-3']]);
     expect(await upload.stopped()).toEqual([]);
     expect(
-      await drain(upload.db, async (rows) => {
-        return applied(rows);
-      })
+      await drain(upload.db, (rows) => Promise.resolve(applied(rows)))
     ).toEqual({
       errors: [],
       refused: [],
@@ -148,11 +146,7 @@ test('an existing database gains retry persistence without losing queued work', 
     await db.run(sql`DROP TABLE sync_engine_stopped_retries`);
     await migrateLocalSchema(db, schema);
     expect(await mutationStatus(db, 'm-1')).toBe('pending');
-    expect(
-      await drain(db, async (rows) => {
-        return applied(rows);
-      })
-    ).toEqual({
+    expect(await drain(db, (rows) => Promise.resolve(applied(rows)))).toEqual({
       errors: [],
       refused: [],
     });
@@ -174,9 +168,9 @@ test('restart skips a cancelled Find while retrying its batch mate, Stop and a n
     expect(await mutationStatus(upload.db, 'm-2')).toBe('pending');
 
     const sent: string[] = [];
-    const result = await drain(upload.db, async (rows) => {
+    const result = await drain(upload.db, (rows) => {
       sent.push(...rows.map((row) => row.id));
-      return applied(rows);
+      return Promise.resolve(applied(rows));
     });
     expect(result.errors).toEqual([]);
     expect(sent).toEqual(['m-1', 'm-3', 'stop', 'replacement']);

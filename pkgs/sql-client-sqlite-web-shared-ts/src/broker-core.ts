@@ -28,7 +28,7 @@ type DbSlot = {
   ownerPortId: string | null;
   refCount: number;
   readonly portIds: Set<string>;
-  closeTimerId: unknown | null;
+  closeTimerId: unknown;
 };
 
 export type BrokerTimers = {
@@ -56,7 +56,7 @@ type ForceReleaseWait = {
   readonly responseId: string | null;
   readonly pendingOwnerIds: Set<string>;
   readonly releaseIds: Set<string>;
-  timerId: unknown | null;
+  timerId: unknown;
 };
 
 type BrokerState = {

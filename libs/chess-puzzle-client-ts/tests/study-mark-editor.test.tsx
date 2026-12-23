@@ -88,7 +88,7 @@ test('arrows require two distinct squares and preserve other markings until clea
 });
 
 test('a full move accepts a new marking only after one is removed', () => {
-  const full = [...'abcdefgh'].flatMap((file) => [
+  const full = Array.from('abcdefgh').flatMap((file) => [
     'G' + file + '1',
     'G' + file + '2',
   ]);
@@ -107,7 +107,7 @@ test('a full move accepts a new marking only after one is removed', () => {
 });
 
 test('recoloring a full diagram changes only the matching shape', () => {
-  const full = [...'abcdefgh'].flatMap((file) => [
+  const full = Array.from('abcdefgh').flatMap((file) => [
     'G' + file + '1',
     'G' + file + '1' + file + '2',
   ]);

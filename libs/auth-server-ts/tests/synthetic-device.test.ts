@@ -53,8 +53,13 @@ async function withApi(
       })
       .route('/api', new AuthApiRoutes(ports.clock, ports.createId).build());
     const http = {
-      fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
-        app.request(String(input), init),
+      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+        const target =
+          typeof input === 'string' || input instanceof URL
+            ? input.toString()
+            : input.url;
+        return Promise.resolve(app.request(target, init));
+      },
     };
     await run({
       db,

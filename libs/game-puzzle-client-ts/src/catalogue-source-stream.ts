@@ -65,7 +65,7 @@ function headerChecked(
     const bytes = joined(held);
     const header = readCsvHeader(
       bytes.subarray(0, MAX_RECORD_BYTES + 1),
-      next.done
+      next.done ? 'final' : 'chunk'
     );
     if (header.state !== 'ready') return undefined;
     verifiedCatalogueHeader(source, header.record);

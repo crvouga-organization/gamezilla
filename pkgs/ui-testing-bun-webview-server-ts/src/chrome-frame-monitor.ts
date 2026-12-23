@@ -111,7 +111,9 @@ function installFrameMonitor(
       state.worstMs = Math.max(state.worstMs, entry.duration);
       const report: unknown = Reflect.get(page, binding);
       if (typeof report === 'function')
-        report(JSON.stringify(describeFrameEntry(entry, page)));
+        Reflect.apply(report, page, [
+          JSON.stringify(describeFrameEntry(entry, page)),
+        ]);
     }
   }).observe({ type, buffered: true });
 }

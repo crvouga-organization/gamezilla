@@ -72,14 +72,17 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
       setOpened({ ...value, clientId, transport });
     }
   );
+  const connectedClientId = createMemo(() => current()?.clientId ?? '');
+  const room = createMemo(() => current()?.room ?? null);
+  const transport = createMemo(() => current()?.transport ?? null);
   return {
-    connectedClientId: createMemo(() => current()?.clientId ?? ''),
-    room: createMemo(() => current()?.room ?? null),
-    transport: createMemo(() => current()?.transport ?? null),
-    roomIsCurrent: (room: SpaceRoom) =>
+    connectedClientId,
+    room,
+    transport,
+    roomIsCurrent: (candidate: SpaceRoom) =>
       untrack(() => {
         const value = current();
-        return value?.room === room && value.clientId === args.clientId();
+        return value?.room === candidate && value.clientId === args.clientId();
       }),
   };
 }

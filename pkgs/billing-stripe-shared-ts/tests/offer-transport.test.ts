@@ -81,6 +81,47 @@ type State = {
   readonly fresh?: boolean;
   readonly extraPrices?: readonly unknown[];
 };
+function handleMockStripeGet(
+  path: string,
+  lists: Map<string, readonly unknown[]>,
+  state: State
+): Response {
+  if (path === '/v1/prices/price_paid')
+    return Response.json(state.detail ?? price);
+  const data = lists.get(path);
+  if (!data) throw new Error('Unexpected Stripe read ' + path);
+  return Response.json({
+    object: 'list',
+    has_more: false,
+    data: state.fresh ? [] : data,
+  });
+}
+
+function handleMockStripeRequest(args: {
+  readonly input: string;
+  readonly init: RequestInit;
+  readonly lists: Map<string, readonly unknown[]>;
+  readonly state: State;
+  readonly writes: { path: string; data: URLSearchParams }[];
+}): Response {
+  const { pathname: path } = new URL(args.input);
+  if (args.init.method === 'GET') {
+    return handleMockStripeGet(path, args.lists, args.state);
+  }
+  if (args.init.method !== 'POST' || typeof args.init.body !== 'string')
+    throw new Error('Unexpected Stripe write');
+  args.writes.push({ path, data: new URLSearchParams(args.init.body) });
+  return Response.json({
+    id:
+      path === '/v1/products'
+        ? product.id
+        : 'created_' + (path.split('/').at(-1) ?? ''),
+    ...(path === '/v1/webhook_endpoints'
+      ? { secret: 'whsec_newly_created' }
+      : {}),
+  });
+}
+
 function provider(state: State = {}) {
   const writes: { path: string; data: URLSearchParams }[] = [];
   const live = {
@@ -99,32 +140,10 @@ function provider(state: State = {}) {
     ['/v1/billing_portal/configurations', [live]],
     ['/v1/webhook_endpoints', [state.webhook ?? webhook]],
   ]);
-  const transport = async (input: string, init: RequestInit) => {
-    const { pathname: path } = new URL(input);
-    if (init.method === 'GET') {
-      if (path === '/v1/prices/price_paid')
-        return Response.json(state.detail ?? price);
-      const data = lists.get(path);
-      if (!data) throw new Error('Unexpected Stripe read ' + path);
-      return Response.json({
-        object: 'list',
-        has_more: false,
-        data: state.fresh ? [] : data,
-      });
-    }
-    if (init.method !== 'POST' || typeof init.body !== 'string')
-      throw new Error('Unexpected Stripe write');
-    writes.push({ path, data: new URLSearchParams(init.body) });
-    return Response.json({
-      id:
-        path === '/v1/products'
-          ? product.id
-          : 'created_' + path.split('/').at(-1),
-      ...(path === '/v1/webhook_endpoints'
-        ? { secret: 'whsec_newly_created' }
-        : {}),
-    });
-  };
+  const transport = (input: string, init: RequestInit): Promise<Response> =>
+    Promise.resolve(
+      handleMockStripeRequest({ input, init, lists, state, writes })
+    );
   const stripe = new Stripe('fixture', {
     host: 'stripe.test',
     maxNetworkRetries: 0,
@@ -294,19 +313,31 @@ test('Stripe stamps price_version and tax_behavior when configured and returns n
     host: 'stripe.test',
     maxNetworkRetries: 0,
     httpClient: Stripe.createFetchHttpClient(
-      async (input: RequestInfo | URL, init?: RequestInit) => {
-        const { pathname: path } = new URL(String(input));
+      (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url;
+        const { pathname: path } = new URL(url);
         if (init?.method === 'GET') {
-          return Response.json({ object: 'list', has_more: false, data: [] });
+          return Promise.resolve(
+            Response.json({ object: 'list', has_more: false, data: [] })
+          );
         }
         client.writes.push({
           path,
-          data: new URLSearchParams(String(init?.body ?? '')),
+          data: new URLSearchParams(
+            typeof init?.body === 'string' ? init.body : ''
+          ),
         });
-        return Response.json({
-          id: path === '/v1/products' ? product.id : 'created_item',
-          ...(path === '/v1/webhook_endpoints' ? { secret: 'whsec_v2' } : {}),
-        });
+        return Promise.resolve(
+          Response.json({
+            id: path === '/v1/products' ? product.id : 'created_item',
+            ...(path === '/v1/webhook_endpoints' ? { secret: 'whsec_v2' } : {}),
+          })
+        );
       }
     ),
   });

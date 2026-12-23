@@ -22,12 +22,13 @@ describe('designSystemViteSetup', () => {
       subject: 'application',
     });
     expect(setup.plugins).toHaveLength(3);
-    expect(setup.plugins).toContainEqual(
-      expect.objectContaining({ name: 'preload-font' })
+    const names = setup.plugins.map((plugin) =>
+      typeof plugin === 'object' && plugin !== null && 'name' in plugin
+        ? plugin.name
+        : undefined
     );
-    expect(setup.plugins).toContainEqual(
-      expect.objectContaining({ name: 'standalone-recovery' })
-    );
+    expect(names).toContain('preload-font');
+    expect(names).toContain('standalone-recovery');
   });
 });
 

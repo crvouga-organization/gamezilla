@@ -25,23 +25,28 @@ import {
 
 type CustomWorld = Pick<HarnessWorld, 's' | 'memo'>;
 
+const membersByMemo = new WeakMap<CustomWorld['memo'], Set<string>>();
+const peopleByMemo = new WeakMap<CustomWorld['memo'], Map<string, string>>();
+
 export function customHost(w: CustomWorld): string {
-  return String(
-    w.memo.get('custom-host') ?? w.memo.get('spaceHost') ?? 'alice'
-  );
+  const host = w.memo.get('custom-host') ?? w.memo.get('spaceHost');
+  if (typeof host === 'string' || typeof host === 'number') {
+    return String(host);
+  }
+  return 'alice';
 }
 function customMembers(w: CustomWorld): Set<string> {
-  const members = w.memo.get('custom-members');
-  if (members instanceof Set) return members;
+  const existing = membersByMemo.get(w.memo);
+  if (existing !== undefined) return existing;
   const created = new Set<string>();
-  w.memo.set('custom-members', created);
+  membersByMemo.set(w.memo, created);
   return created;
 }
 export function customPeople(w: CustomWorld): Map<string, string> {
-  const people = w.memo.get('custom-people');
-  if (people instanceof Map) return people;
+  const existing = peopleByMemo.get(w.memo);
+  if (existing !== undefined) return existing;
   const created = new Map<string, string>();
-  w.memo.set('custom-people', created);
+  peopleByMemo.set(w.memo, created);
   return created;
 }
 

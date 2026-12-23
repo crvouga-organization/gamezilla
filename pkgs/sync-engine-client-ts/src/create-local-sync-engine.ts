@@ -324,30 +324,25 @@ async function connectState(state: LocalEngineState): Promise<void> {
     state.runtime.wakeAll();
     return;
   }
-  if (
-    state.status.status.getSnapshot().hasEverSynced &&
-    (state.options.lifecycle?.isOnline() ?? true)
-  )
+  const online = state.options.lifecycle?.isOnline() ?? true;
+  if (state.status.status.getSnapshot().hasEverSynced && online)
     startRecovery(state);
   state.connected = true;
-  state.status.patch({
-    connection: 'connecting',
-    online: state.options.lifecycle?.isOnline() ?? true,
-    lastError: null,
-  });
+  state.status.patch({ connection: 'connecting', online, lastError: null });
   await seedLastSyncedAt({
     db: state.options.db,
     known: () => state.status.status.getSnapshot().lastSyncedAtMs,
     apply: (lastSyncedAtMs) => state.status.patch({ lastSyncedAtMs }),
   });
-  if (!state.connected) return;
+  const isConnected = (): boolean => state.connected;
+  if (!isConnected()) return;
   if (state.options.enableMutationUpload !== false) {
     state.uploadQueue.start();
     state.blobs.start();
   }
   state.runtime.start();
   await attachPushIfConfigured(state, () => mergeDeps(state));
-  if (state.connected) state.status.patch({ connection: 'syncing' });
+  if (isConnected()) state.status.patch({ connection: 'syncing' });
 }
 
 async function stopSyncWork(state: LocalEngineState): Promise<void> {

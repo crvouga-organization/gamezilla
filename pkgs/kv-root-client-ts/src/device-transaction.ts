@@ -19,6 +19,12 @@ function createWriteQueue() {
 }
 const inProcess = createWriteQueue();
 
+function locksOf(
+  nav: { readonly locks?: LockManager | undefined } | undefined
+): LockManager | undefined {
+  return nav?.locks;
+}
+
 export function deviceTransaction<T>(
   kv: Kv,
   key: Keyword,
@@ -26,8 +32,8 @@ export function deviceTransaction<T>(
 ): Promise<T> {
   return new Promise<T>((resolve) => {
     const run = () => kv.tx(edit);
-    const locks = globalThis.navigator?.locks;
-    if (locks) {
+    const locks = locksOf(globalThis.navigator);
+    if (locks !== undefined) {
       resolve(locks.request(`device:${key}`, run));
       return;
     }

@@ -84,21 +84,25 @@ function replyingFetch(
   requests: HttpRequestRecord[],
   accepted: unknown[]
 ) {
-  return async (url: RequestInfo | URL, init?: RequestInit) => {
+  return (url: RequestInfo | URL, init?: RequestInit) => {
     const reply = replies[requests.length];
     const headers = new Headers(init?.headers);
+    const target =
+      typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
+    const bodyText = typeof init?.body === 'string' ? init.body : '';
     requests.push({
       body: init?.body,
       method: init?.method,
-      path: new URL(String(url)).pathname,
+      path: new URL(target).pathname,
       protocol: headers.get(SYNC_PROTOCOL_HEADER),
       device: headers.get('x-anon-id'),
     });
     if (reply === undefined)
-      throw new Error('Unexpected additional HTTP attempt');
-    if (reply !== 'accept') return new Response(reply.refusal, { status: 401 });
-    accepted.push(JSON.parse(String(init?.body)));
-    return Response.json(data.response);
+      return Promise.reject(new Error('Unexpected additional HTTP attempt'));
+    if (reply !== 'accept')
+      return Promise.resolve(new Response(reply.refusal, { status: 401 }));
+    accepted.push(JSON.parse(bodyText));
+    return Promise.resolve(Response.json(data.response));
   };
 }
 
@@ -120,12 +124,18 @@ export function httpContract(
       getDeviceId: () => 'device-1',
       getSessionToken: () => cachedToken(input.cached),
     },
-    getFreshAuthToken: async (options) => {
+    getFreshAuthToken: (options) => {
       refreshes.push({
         afterRequests: requests.length,
         skipCache: options?.skipCache === true,
       });
-      return freshToken(input);
+      try {
+        return Promise.resolve(freshToken(input));
+      } catch (error) {
+        return Promise.reject(
+          error instanceof Error ? error : new Error(String(error))
+        );
+      }
     },
     timers,
     now: clock.now,

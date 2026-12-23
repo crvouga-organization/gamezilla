@@ -8,6 +8,7 @@ import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createHarnessIds } from '@pkgs/uuid-shared-ts/seeded-create-id';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 
 type Row = Record<string, unknown>;
 
@@ -24,7 +25,7 @@ export const STORY_PROFILE_ROWS: readonly Row[] = [
 ];
 
 function isRowList<T extends Row>(value: readonly Row[]): value is T[] {
-  return value.every((row) => typeof row === 'object' && row !== null);
+  return value.every((row) => typeof row === 'object');
 }
 
 function storyRows(tables: readonly StorySqlTable[], text: string): Row[] {
@@ -68,22 +69,25 @@ export function StorySqlNotebook(props: {
 }): JSX.Element {
   const ids = createHarnessIds('client-sql-story');
   const store = new ObjectStoreImplInMemory();
-  const cells = props.cells;
-  if (cells !== undefined)
-    void writeUtf8(
-      store,
-      'client.json',
-      JSON.stringify({
-        version: 1,
-        nodeId: 'client',
-        cells: cells.map((sql, index) => ({
-          id: `story-cell-${String(index)}`,
-          sql,
-          live: true,
-        })),
-      }),
-      'application/json'
-    );
+  const seedCells = () => {
+    const cells = props.cells;
+    if (cells !== undefined)
+      void writeUtf8(
+        store,
+        'client.json',
+        JSON.stringify({
+          version: 1,
+          nodeId: 'client',
+          cells: cells.map((sql, index) => ({
+            id: `story-cell-${String(index)}`,
+            sql,
+            live: true,
+          })),
+        }),
+        'application/json'
+      );
+  };
+  untrack(seedCells);
   return (
     <IdProvider createId={ids.createId} random={ids.random}>
       <NotebookStoreProvider store={store}>

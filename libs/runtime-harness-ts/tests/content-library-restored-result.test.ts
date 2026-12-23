@@ -93,12 +93,14 @@ function attemptNode(state: AttemptState, id: string): DriverNode {
         resolve();
       }),
     expect: {
-      visible: async () => {
-        if (!shown(id)) throw new Error(`${id} is not on ${state.screen}`);
-      },
-      hidden: async () => {
-        if (shown(id)) throw new Error(`${id} is still on ${state.screen}`);
-      },
+      visible: () =>
+        !shown(id)
+          ? Promise.reject(new Error(`${id} is not on ${state.screen}`))
+          : Promise.resolve(),
+      hidden: () =>
+        shown(id)
+          ? Promise.reject(new Error(`${id} is still on ${state.screen}`))
+          : Promise.resolve(),
       text: (text) =>
         new Promise<void>((resolve) => {
           if (!shown(id) || id !== SAVED[0] || text !== SAVED[1])

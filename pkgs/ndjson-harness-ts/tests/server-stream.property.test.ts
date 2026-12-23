@@ -18,12 +18,30 @@ import { arbJsonValue } from '@pkgs/property-shared-ts/json';
 import fc from 'fast-check';
 import { arbNdjsonFrame } from './ndjson-frame-arbitraries';
 
-async function* iterate<T>(
+function iterate<T>(
   frames: readonly NdjsonFrame<T>[],
   failure: { readonly error: unknown } | null
 ): AsyncIterable<NdjsonFrame<T>> {
-  for (const f of frames) yield f;
-  if (failure !== null) throw failure.error;
+  return {
+    [Symbol.asyncIterator]() {
+      let index = 0;
+      return {
+        next() {
+          const value = frames[index];
+          if (value !== undefined) {
+            index += 1;
+            return Promise.resolve({ done: false, value });
+          }
+          if (failure !== null) {
+            return Promise.resolve().then(() => {
+              throw failure.error;
+            });
+          }
+          return Promise.resolve({ done: true, value: undefined });
+        },
+      };
+    },
+  };
 }
 
 async function drain(
@@ -133,8 +151,12 @@ async function checkEndToEnd(units: readonly Unit[]): Promise<void> {
     units.length,
     (raw) => raw
   );
-  if (units.every((u) => u.ok)) {
-    expect(await run).toEqual(units.map((u) => (u.ok ? u.value : null)));
+  const expected: unknown[] = [];
+  for (const u of units) {
+    if (u.ok) expected.push(u.value);
+  }
+  if (expected.length === units.length) {
+    expect(await run).toEqual(expected);
   } else {
     await expect(run).rejects.toBeInstanceOf(IndexedNdjsonStreamError);
   }

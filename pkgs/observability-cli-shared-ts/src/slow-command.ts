@@ -133,7 +133,8 @@ async function refsForLayer(
 
 function spanLayer(span: NarrateSpan): 'client' | 'worker' | 'db' | undefined {
   if (span.attributes[ATTR.DB_SYSTEM_NAME] !== undefined) return 'db';
-  const service = String(span.attributes[ATTR.SERVICE_NAME] ?? '');
+  const rawService = span.attributes[ATTR.SERVICE_NAME];
+  const service = typeof rawService === 'string' ? rawService : '';
   if (/client|browser/.test(service)) return 'client';
   if (/worker|server|api/.test(service)) return 'worker';
   return undefined;

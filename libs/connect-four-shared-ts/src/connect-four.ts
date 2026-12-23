@@ -432,6 +432,6 @@ export function decodeConnectFour(position: string): ConnectFour {
   if (!/^c4:1:[0-6]{0,42}$/.test(position))
     throw new Error('Invalid Connect Four ruleset or history');
   return replayConnectFour(
-    [...position.slice(CONNECT_FOUR_PREFIX.length)].map(Number)
+    Array.from(position.slice(CONNECT_FOUR_PREFIX.length), Number)
   );
 }

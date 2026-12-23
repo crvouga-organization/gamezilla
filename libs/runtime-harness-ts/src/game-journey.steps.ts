@@ -16,7 +16,11 @@ When('Alice and Bob play Connect Four from fresh devices', async (w) => {
 Then('Alice and Bob see the same completed Connect Four game', async (w) => {
   const first = w.memo.get('connect-four-first');
   if (typeof first !== 'boolean') throw new Error('Connect Four did not start');
-  await observeGameJourney(w.journey, CONNECT_FOUR_PLAYABLE, first);
+  await observeGameJourney(
+    w.journey,
+    CONNECT_FOUR_PLAYABLE,
+    first ? 'host' : 'guest'
+  );
 });
 When('Alice and Bob play Battleship from fresh devices', async (w) => {
   w.memo.set(
@@ -27,5 +31,9 @@ When('Alice and Bob play Battleship from fresh devices', async (w) => {
 Then('Alice and Bob see the same completed Battleship game', async (w) => {
   const first = w.memo.get('battleship-first');
   if (typeof first !== 'boolean') throw new Error('Battleship did not start');
-  await observeGameJourney(w.journey, BATTLESHIP_PLAYABLE, first);
+  await observeGameJourney(
+    w.journey,
+    BATTLESHIP_PLAYABLE,
+    first ? 'host' : 'guest'
+  );
 });

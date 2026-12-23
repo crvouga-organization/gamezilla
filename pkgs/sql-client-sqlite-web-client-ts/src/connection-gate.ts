@@ -87,10 +87,14 @@ class ConnectionGateImpl {
       });
     }
     assert.ok(
-      !this.disconnected && this.connecting !== null,
+      this.isConnectActive(),
       'ensureConnected requires an active connection attempt'
     );
     await this.connecting;
+  }
+
+  private isConnectActive(): boolean {
+    return !this.disconnected && this.connecting !== null;
   }
 
   private async handOver(): Promise<void> {

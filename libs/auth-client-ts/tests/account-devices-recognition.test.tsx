@@ -50,7 +50,10 @@ function mountDevices(
 }
 
 function rowText(deviceId: string): string {
-  return screen.getByTestId(Handles.accountDevice(deviceId)).textContent ?? '';
+  const text: unknown = screen.getByTestId(
+    Handles.accountDevice(deviceId)
+  ).textContent;
+  return typeof text === 'string' ? text : '';
 }
 
 test('a device with no name is titled by what it is, never by its id', () => {

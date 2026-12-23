@@ -20,6 +20,6 @@ export async function reportOpeningPerformance(
     }))
   })`);
   processLifecycle().writeOutput(
-    `App opening performance (${profile}): ${evidence}\n`
+    `App opening performance (${profile}): ${typeof evidence === 'string' ? evidence : JSON.stringify(evidence)}\n`
   );
 }

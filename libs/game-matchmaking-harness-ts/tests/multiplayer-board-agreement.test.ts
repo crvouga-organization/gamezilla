@@ -26,10 +26,12 @@ function device(name: string, copy: typeof game | typeof ongoing) {
     memberId: () => name,
     currentPath: () => `/space/${name}-space`,
     localSql: () => ({
-      query: async (q: { strings: readonly string[] }) =>
-        q.strings.join('').includes('sync_engine_push_applied')
-          ? [{ topic: `user:${name}`, last_push_seq: '7' }]
-          : [copy],
+      query: (q: { strings: readonly string[] }) =>
+        Promise.resolve(
+          q.strings.join('').includes('sync_engine_push_applied')
+            ? [{ topic: `user:${name}`, last_push_seq: '7' }]
+            : [copy]
+        ),
     }),
     ui: {
       get: () => ({ layout: () => Promise.resolve(null) }),
@@ -85,14 +87,18 @@ test('after Alice resigns, a failed winner read identifies each device, the disp
       client: () => Promise.resolve({}),
       serverSql: {
         sqlClient: {
-          query: async (q: { strings: readonly string[] }) =>
-            q.strings.join('').includes('sync_engine_topic_seq')
-              ? [{ topic: 'user:alice', n: 8 }]
-              : [game],
+          query: (q: { strings: readonly string[] }) =>
+            Promise.resolve(
+              q.strings.join('').includes('sync_engine_topic_seq')
+                ? [{ topic: 'user:alice', n: 8 }]
+                : [game]
+            ),
         },
       },
       roomNode: {
-        services: { read: async () => ({ [MATCH_GAME_KEY]: game }) },
+        services: {
+          read: () => Promise.resolve({ [MATCH_GAME_KEY]: game }),
+        },
       },
     },
   });
@@ -104,7 +110,7 @@ test('after Alice resigns, a failed winner read identifies each device, the disp
     (g) => g.outcome === 'black'
   ).then(
     () => 'unexpected agreement',
-    (error: Error) => error.message
+    (error: unknown) => (error instanceof Error ? error.message : String(error))
   );
   for (const detail of [
     '5000ms',
@@ -146,7 +152,9 @@ test('sameBoards agrees on ongoing room moves once both screens display the room
     harness: {
       client: () => Promise.resolve({}),
       roomNode: {
-        services: { read: async () => ({ [MATCH_GAME_KEY]: roomOngoing }) },
+        services: {
+          read: () => Promise.resolve({ [MATCH_GAME_KEY]: roomOngoing }),
+        },
       },
     },
   });

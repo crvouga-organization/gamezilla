@@ -181,7 +181,7 @@ async function sendHistoryMove(
   const state = s.harness.roomNode.inspect(`space:${spaceId}`)?.committedState;
   if (state === undefined) throw new Error('history has no room');
   const game = GameSessionsAttr.from(state).current;
-  if (game === null || game.status !== 'active')
+  if (game?.status !== 'active')
     throw new Error('history needs an active game');
   for (const choice of historyChoices(game, uci)) {
     if (game[choice.side].kind !== 'person')

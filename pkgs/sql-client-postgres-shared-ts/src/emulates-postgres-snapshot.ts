@@ -20,8 +20,8 @@ function hasPgmmMagic(bytes: Uint8Array): boolean {
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(present(bytes[i], 'bytes[i]'));
+  for (const byte of bytes) {
+    binary += String.fromCharCode(present(byte, 'bytes[i]'));
   }
   return btoa(binary);
 }

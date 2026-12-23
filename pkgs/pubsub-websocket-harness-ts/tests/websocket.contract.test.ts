@@ -10,10 +10,10 @@ const logger = createNoopLogger();
 
 runPubSubContractTests(
   'websocket hub',
-  async () => {
+  () => {
     const loop = loopbackHub(logger);
     const io = selfAdvancingClock();
-    return {
+    return Promise.resolve({
       make: async () => {
         const pubsub = createWebSocketPubSub({
           url: 'ws://hub.test/api/pubsub',
@@ -61,7 +61,7 @@ runPubSubContractTests(
         }),
       ...io,
       teardown: () => Promise.resolve(undefined),
-    };
+    });
   },
   { supportsDisruptTransport: true }
 );

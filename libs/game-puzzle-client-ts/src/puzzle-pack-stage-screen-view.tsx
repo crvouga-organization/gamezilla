@@ -328,13 +328,13 @@ function Unopenable(props: {
   );
 }
 
-function attemptDataSet(props: PuzzlePackStageScreenViewProps) {
+function attemptDataSet(view: PuzzlePackStageScreenViewProps) {
   return {
     testid: 'content-attempt',
-    attemptid: props.attempt.id,
-    sourceid: props.attempt.sourceId,
-    packrevisionid: props.attempt.packRevisionId ?? '',
-    place: props.place.screen,
+    attemptid: view.attempt.id,
+    sourceid: view.attempt.sourceId,
+    packrevisionid: view.attempt.packRevisionId ?? '',
+    place: view.place.screen,
   };
 }
 
@@ -376,7 +376,10 @@ function PuzzleProgressActions(props: {
     <Show when={!device?.readOnly && !props.attempt.spectating}>
       {props.attempt.replay}
       <Show
-        when={props.attempt.packComplete || props.attempt.next !== undefined}
+        when={
+          props.attempt.packComplete === true ||
+          props.attempt.next !== undefined
+        }
       >
         <OpenProgress attempt={props.attempt} />
       </Show>

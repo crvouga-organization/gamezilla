@@ -142,13 +142,13 @@ export async function readCataloguePuzzle(
   puzzleId: string
 ): Promise<{ rating: number; themes: readonly string[] } | null> {
   const rows = await s.harness.serverSql.sqlClient.query(sql<{
-    readonly rating: number;
+    readonly rating: number | string;
     readonly themes: string;
   }>`
     SELECT rating, themes FROM chess_puzzles
     WHERE id = ${puzzleId} AND deleted_at IS NULL
   `);
-  const row = rows[0];
+  const row = rows.at(0);
   if (row === undefined) return null;
   const themes: unknown =
     typeof row.themes === 'string' ? JSON.parse(row.themes) : row.themes;

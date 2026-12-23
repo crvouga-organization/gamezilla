@@ -186,11 +186,13 @@ function useOnlineNowColumns(): Accessor<Schema<OnlineNowEntry>> {
   ]);
 }
 
-function useSearchField(props: OnlineNowScreenViewProps): Accessor<Query> {
+function useSearchField(
+  view: Accessor<OnlineNowScreenViewProps>
+): Accessor<Query> {
   const { t } = useLingui();
   return createMemo<Query>(() => ({
-    value: props.search,
-    onChange: (value) => props.onSearchChange(value),
+    value: view().search,
+    onChange: (value) => view().onSearchChange(value),
     label: t`Find someone online now`,
     placeholder: t`Search by name`,
     testId: 'online-now-search',
@@ -198,7 +200,7 @@ function useSearchField(props: OnlineNowScreenViewProps): Accessor<Query> {
 }
 
 function useFilterField(
-  props: OnlineNowScreenViewProps
+  view: Accessor<OnlineNowScreenViewProps>
 ): Accessor<Scope<OnlineNowFilter>> {
   const { t } = useLingui();
   return createMemo<Scope<OnlineNowFilter>>(() => ({
@@ -220,40 +222,44 @@ function useFilterField(
         testId: 'online-now-filter-synthetic',
       },
     ],
-    selected: props.filter,
-    onSelect: (key) => props.onFilterChange(key),
+    selected: view().filter,
+    onSelect: (key) => view().onFilterChange(key),
     testId: 'online-now-filter',
   }));
 }
 
 function useCount(
-  props: OnlineNowScreenViewProps,
+  view: Accessor<OnlineNowScreenViewProps>,
   shown: Accessor<readonly OnlineNowEntry[] | undefined>
 ): Accessor<string | undefined> {
   const { t } = useLingui();
   const summary = useOnlineNowSummary();
-  const updated = useEventTime(() => new Date(props.asOfMs ?? 0).toISOString());
+  const updated = useEventTime(() =>
+    new Date(view().asOfMs ?? 0).toISOString()
+  );
   const freshness = () => {
-    if (props.failed || props.asOfMs === undefined) return '';
+    if (view().failed || view().asOfMs === undefined) return '';
     const when = updated();
     return ` · ${t`Updated ${when}`}`;
   };
   return () => {
-    const all = props.entries;
+    const all = view().entries;
     const matching = shown()?.length;
     if (all === undefined || matching === undefined) return undefined;
-    const search = props.search.trim();
+    const search = view().search.trim();
     if (search === '')
-      return summary.sentence(tallyOnlineNow(all), props.filter) + freshness();
+      return summary.sentence(tallyOnlineNow(all), view().filter) + freshness();
     const total = all.length;
     return t`${matching} of ${total} online now match “${search}”`;
   };
 }
 
-function useEmpty(props: OnlineNowScreenViewProps): Accessor<NoResults> {
+function useEmpty(
+  view: Accessor<OnlineNowScreenViewProps>
+): Accessor<NoResults> {
   const { t } = useLingui();
   return () => {
-    const search = props.search.trim();
+    const search = view().search.trim();
     if (search !== '')
       return {
         title: t`Nobody online now matches “${search}”`,
@@ -261,15 +267,15 @@ function useEmpty(props: OnlineNowScreenViewProps): Accessor<NoResults> {
       };
     const showEveryone = {
       label: t`Show everyone`,
-      onPress: () => props.onFilterChange('everyone'),
+      onPress: () => view().onFilterChange('everyone'),
     };
-    if (props.filter === 'people')
+    if (view().filter === 'people')
       return {
         title: t`No people are online now`,
         body: t`Synthetic Users may still be online.`,
         action: showEveryone,
       };
-    if (props.filter === 'synthetic')
+    if (view().filter === 'synthetic')
       return {
         title: t`No Synthetic Users are online now`,
         body: t`People may still be online.`,
@@ -282,21 +288,21 @@ function useEmpty(props: OnlineNowScreenViewProps): Accessor<NoResults> {
   };
 }
 
-function useFailure(props: OnlineNowScreenViewProps) {
+function useFailure(view: Accessor<OnlineNowScreenViewProps>) {
   const { t, i18n } = useLingui();
   const lastRead = () => {
-    if (props.entries === undefined || props.asOfMs === undefined)
-      return undefined;
+    const asOfMs = view().asOfMs;
+    if (view().entries === undefined || asOfMs === undefined) return undefined;
     return dateTimeFormat(i18n().locale, { timeStyle: 'medium' }).format(
-      new Date(props.asOfMs)
+      new Date(asOfMs)
     );
   };
   return () =>
-    props.failed
+    view().failed
       ? {
           title: t`Online now could not be loaded`,
           asOf: lastRead(),
-          onRetry: () => props.onRetry(),
+          onRetry: () => view().onRetry(),
         }
       : undefined;
 }
@@ -306,15 +312,14 @@ function OnlineNowTable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const columns = useOnlineNowColumns();
-  const search = useSearchField(props.administration);
-  const filter = useFilterField(props.administration);
+  const view = () => props.administration;
+  const search = useSearchField(view);
+  const filter = useFilterField(view);
   const rows = () =>
-    props.administration.entries?.filter((entry) =>
-      matches(entry, props.administration.search)
-    );
-  const count = useCount(props.administration, rows);
-  const empty = useEmpty(props.administration);
-  const failure = useFailure(props.administration);
+    view().entries?.filter((entry) => matches(entry, view().search));
+  const count = useCount(view, rows);
+  const empty = useEmpty(view);
+  const failure = useFailure(view);
   return (
     <Register<OnlineNowEntry, OnlineNowFilter>
       label={t`Online now`}

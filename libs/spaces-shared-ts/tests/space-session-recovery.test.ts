@@ -5,10 +5,11 @@ import { createSessionIdentityPort } from '@pkgs/uuid-shared-ts/session-identity
 function storage(values = new Map<string, string>()) {
   return {
     values,
-    read: async (key: string) => values.get(key) ?? null,
-    write: async (key: string, value: string | null) => {
+    read: (key: string) => Promise.resolve(values.get(key) ?? null),
+    write: (key: string, value: string | null) => {
       if (value === null) values.delete(key);
       else values.set(key, value);
+      return Promise.resolve();
     },
   };
 }
@@ -18,15 +19,16 @@ function browser() {
   const held = new Set<string>();
   let serial = 0;
   const createId = () => `device-${String(++serial)}`;
-  const claim = async (key: string) => {
-    if (held.has(key)) return { isOwner: false, release: () => {} };
+  const claim = (key: string) => {
+    if (held.has(key))
+      return Promise.resolve({ isOwner: false, release: () => {} });
     held.add(key);
-    return {
+    return Promise.resolve({
       isOwner: true,
       release: () => {
         held.delete(key);
       },
-    };
+    });
   };
   const open = (tabStorage = storage()) =>
     new SpaceOpenSessionStore(

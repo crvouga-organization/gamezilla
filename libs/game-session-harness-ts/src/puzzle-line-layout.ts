@@ -20,7 +20,9 @@ export function knownPuzzleLinePoint(
     first: 1,
     continuation: layout.start + layout.solverStep,
   }[point];
-  const position = rulesTrail(game.shared.turnGame.rules, fixture.record)[move];
+  const position = rulesTrail(game.shared.turnGame.rules, fixture.record).at(
+    move
+  );
   if (position === undefined)
     throw new Error(`${fixture.record.id} has no ${point} position`);
   return { move, of: end, position };
@@ -32,7 +34,9 @@ export function knownPuzzlePreviousPoint(
   reached: number
 ): { readonly move: number; readonly position: string } {
   const move = reached - 1;
-  const position = rulesTrail(game.shared.turnGame.rules, fixture.record)[move];
+  const position = rulesTrail(game.shared.turnGame.rules, fixture.record).at(
+    move
+  );
   if (position === undefined)
     throw new Error(`${fixture.record.id} has no position before ${reached}`);
   return { move, position };

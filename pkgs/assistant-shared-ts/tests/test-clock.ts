@@ -5,7 +5,7 @@ export function createTestClock(now: () => number): AssistantClock {
     now,
     setTimeout(fn, _ms) {
       fn();
-      return { cancel() {} };
+      return { cancel: () => undefined };
     },
   };
 }

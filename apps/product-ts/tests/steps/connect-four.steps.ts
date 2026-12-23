@@ -17,6 +17,10 @@ Then(
     const first = w.memo.get('connect-four-first');
     if (typeof first !== 'boolean')
       throw new Error('Connect Four did not start');
-    await observeGameJourney(w.journey, CONNECT_FOUR_PLAYABLE, first);
+    await observeGameJourney(
+      w.journey,
+      CONNECT_FOUR_PLAYABLE,
+      first ? 'host' : 'guest'
+    );
   }
 );

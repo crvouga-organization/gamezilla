@@ -37,32 +37,17 @@ const NOOP_COMMANDS: MatchmakingScreenViewProps['commands'] = {
   copy: noopAsync,
 };
 
-function makeStopTransitionProps(
-  searching: () => boolean,
+function makeStopTransitionBase(
   onStop: () => Promise<void>
-): MatchmakingScreenViewProps {
+): Omit<MatchmakingScreenViewProps, 'stage' | 'search'> {
   return {
     title: 'Chess',
-    get stage() {
-      return searching() ? ('searching' as const) : ('idle' as const);
-    },
     onLeave: () => undefined,
     error: null,
     online: true,
     find: { players: 2, timed: false, timeControl: '5+0' },
     onChooseTimeControl: () => undefined,
     onFind: noopAsync,
-    get search() {
-      return searching()
-        ? {
-            players: 2,
-            gameName: 'Chess',
-            gameId: games.chess,
-            timeControl: '5+0',
-            seconds: 2,
-          }
-        : null;
-    },
     onStop,
     ratings: [],
     game: null,
@@ -90,7 +75,23 @@ function StopTransitionHarness(props: { readonly stopPromise: Promise<void> }) {
         : { phase: 'setup' },
     { menu: () => undefined }
   );
-  const match = makeStopTransitionProps(searching, navigation.stop);
+  const match: MatchmakingScreenViewProps = {
+    ...makeStopTransitionBase(() => navigation.stop()),
+    get stage() {
+      return searching() ? ('searching' as const) : ('idle' as const);
+    },
+    get search() {
+      return searching()
+        ? {
+            players: 2,
+            gameName: 'Chess',
+            gameId: games.chess,
+            timeControl: '5+0',
+            seconds: 2,
+          }
+        : null;
+    },
+  };
   return (
     <ModeScreens
       navigation={navigation}
@@ -132,7 +133,11 @@ describe('stopping matchmaking never flashes a blank screen', () => {
 
   test('MatchmakingPlayView falls back to MatchmakingSetupView instead of blank when idle without a game', () => {
     const time = createHarnessClock();
-    const match = makeStopTransitionProps(() => false, noopAsync);
+    const match: MatchmakingScreenViewProps = {
+      ...makeStopTransitionBase(noopAsync),
+      stage: 'idle',
+      search: null,
+    };
     renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
         <TaskContext viewport={{ width: 390, height: 900 }}>

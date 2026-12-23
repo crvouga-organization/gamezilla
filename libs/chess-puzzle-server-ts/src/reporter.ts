@@ -47,6 +47,11 @@ function writeErr(s: string): void {
   process.stderr.write(s);
 }
 
+function formatDetailValue(value: unknown): string {
+  const encoded: unknown = JSON.stringify(value);
+  return typeof encoded === 'string' ? encoded : 'undefined';
+}
+
 export class PuzzleSeedReporter {
   readonly #now: Clock['now'];
   readonly #logger: Logger;
@@ -161,7 +166,7 @@ export class PuzzleSeedReporter {
       writeErr(`\n${ansi.yellow}▸ ${msg}${ansi.reset}`);
       for (const k of Object.keys(detail)) {
         writeErr(
-          `\n${ansi.dim}  ${k}:${ansi.reset} ${String(JSON.stringify(detail[k]))}`
+          `\n${ansi.dim}  ${k}:${ansi.reset} ${formatDetailValue(detail[k])}`
         );
       }
       writeErr('\n');

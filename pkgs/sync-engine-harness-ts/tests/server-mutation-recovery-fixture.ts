@@ -29,7 +29,9 @@ export function phaseOf<D extends AnyServerMutation>(
 
 export async function operationCount(world: OperationWorld): Promise<number> {
   const rows = await world.world.server.db.query(
-    sql<{ n: number }>`SELECT COUNT(*) AS n FROM sync_engine_operations`
+    sql<{
+      n: number | string;
+    }>`SELECT COUNT(*) AS n FROM sync_engine_operations`
   );
   return Number(rows[0]?.n ?? 0);
 }

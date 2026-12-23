@@ -9,10 +9,8 @@ import type { NodeFs } from '@pkgs/object-store-node-fs-shared-ts/node-fs';
 
 const dirs: string[] = [];
 
-afterEach(async () => {
-  await Promise.all(
-    dirs.splice(0).map((dir) => removeTree(dir, { whenLocked: 'leave' }))
-  );
+afterEach(() => {
+  for (const dir of dirs.splice(0)) removeTree(dir, { whenLocked: 'leave' });
 });
 
 // regression: node-fs-put-windows-busy-rename

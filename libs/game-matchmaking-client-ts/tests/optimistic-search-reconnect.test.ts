@@ -15,11 +15,11 @@ const replacement = searchRow(
 );
 
 test('a pending withdrawal records the original ticket when the account changes before acknowledgement', async () => {
-  const committed = Promise.withResolvers<void>();
+  const committed = Promise.withResolvers<undefined>();
   let account = 'alice';
   const h = createRaceHarness({
     lostResponse: {
-      committed: committed.resolve,
+      committed: () => committed.resolve(undefined),
       beforeWithdrawal: () => {
         account = 'bob';
       },
@@ -139,7 +139,7 @@ test('an expired ticket clears pending Find on reconnect even if waiting never s
 });
 
 test('Stop queued behind a delayed Find response leaves a replacement search untouched', async () => {
-  const ack = Promise.withResolvers<void>();
+  const ack = Promise.withResolvers<undefined>();
   const sent = Promise.withResolvers<undefined>();
   const h = createRaceHarness({
     gates: [ack],
@@ -150,7 +150,7 @@ test('Stop queued behind a delayed Find response leaves a replacement search unt
     await sent.promise;
     const stop = runOptimisticStop(h.reads, h.commands);
     h.receive(replacement);
-    ack.resolve();
+    ack.resolve(undefined);
     await Promise.all([find, stop]);
     flush();
     expect(h.calls).toEqual(['findChessOpponent']);

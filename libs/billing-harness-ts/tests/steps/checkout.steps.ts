@@ -57,5 +57,5 @@ Then(
 Then('{actor} is charged for only one membership', async (w, actor: Actor) => {
   const accountId = await w.s.read(signedInAccountOf, actor);
   if (accountId === null) throw new Error(`${actor} is not signed in`);
-  expect(await w.s.read(membershipsCharged, String(accountId))).toBe(1);
+  expect(await w.s.read(membershipsCharged, accountId)).toBe(1);
 });

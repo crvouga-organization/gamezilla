@@ -153,7 +153,7 @@ function assertLine(
     }
     if (played.label !== fixture.labels[index])
       fail(
-        `the known puzzle ${id}'s line move ${action} is written ${played.label}, not ${String(fixture.labels[index])}`
+        `the known puzzle ${id}'s line move ${action} is written ${played.label}, not ${fixture.labels[index]}`
       );
     if (index === 0 && played.turn !== fixture.solverSide)
       fail(

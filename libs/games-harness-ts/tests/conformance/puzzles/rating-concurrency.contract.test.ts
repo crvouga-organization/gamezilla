@@ -24,8 +24,8 @@ forEveryTurnGame(import.meta.path, (game) => {
         } else expect(present(replies[i], 'replies[i]').status).toBe(200);
       }
       const history = await host.db.query(sql<{
-        rating_before: number;
-        rating_after: number;
+        rating_before: number | string;
+        rating_after: number | string;
       }>`
     SELECT rating_before, rating_after FROM chess_puzzle_rating_events WHERE owner_id = ${'alice'}
   `);
@@ -43,7 +43,7 @@ forEveryTurnGame(import.meta.path, (game) => {
       );
       const profile = await host.db.query(
         sql<{
-          rating: number;
+          rating: number | string;
         }>`SELECT rating FROM chess_puzzle_profiles WHERE id = ${profileId}`
       );
       expect(Number(profile[0]?.rating)).toBe(Number(second.rating_after));

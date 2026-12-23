@@ -98,7 +98,8 @@ function mountApp(space: ReturnType<typeof deferredSpace>) {
 
 function visible(): string {
   const heading = screen.queryByRole('heading');
-  if (heading !== null) return heading.textContent ?? '';
+  if (heading !== null)
+    return typeof heading.textContent === 'string' ? heading.textContent : '';
   return document.querySelector(`[data-testid="${Handles.bootLoading}"]`) ===
     null
     ? ''

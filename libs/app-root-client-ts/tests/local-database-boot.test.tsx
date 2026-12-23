@@ -216,8 +216,18 @@ async function openMatchResults(
   return db;
 }
 
+function isTestLocalSql(value: unknown): value is TestLocalSql {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'query' in value &&
+    typeof value.query === 'function'
+  );
+}
+
 function readMatchResults(): Promise<string> {
-  const hook: TestLocalSql = Reflect.get(globalThis, TEST_LOCAL_SQL_GLOBAL);
+  const hook: unknown = Reflect.get(globalThis, TEST_LOCAL_SQL_GLOBAL);
+  if (!isTestLocalSql(hook)) throw new Error('test local sql hook missing');
   const query = sql`SELECT revision, outcome FROM match_results WHERE id = ${MATCH_ID}`;
   return hook.query(query.strings, query.values);
 }

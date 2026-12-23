@@ -31,7 +31,7 @@ test('a puzzle-only client needs its player and no turn-game presentation', () =
   });
   expect(defined.presentation).toBeUndefined();
   expect(defined.puzzles).toBeUndefined();
-  expect(defined.puzzleContent?.Player).toBe(Player);
+  expect(defined.puzzleContent.Player).toBe(Player);
   expect(typeof defined.MainMenu).toBe('function');
 });
 
@@ -164,7 +164,7 @@ test('puzzle rendering agrees with standalone and combined registrations', () =>
       ...parts,
       shared: combined,
       puzzleContent: { cues: () => [], Player, frame: contentFrame },
-    }).puzzleContent?.Player
+    }).puzzleContent.Player
   ).toBe(Player);
   const unexpectedPlayer = {
     ...parts,

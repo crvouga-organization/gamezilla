@@ -142,10 +142,11 @@ function fixture(failure?: Failure) {
       throw new Error('live only');
     },
   };
-  async function load() {
+  function load() {
     loads += 1;
-    if (loads === 1 && failure === 'load') throw new Error('offline');
-    return companion;
+    if (loads === 1 && failure === 'load')
+      return Promise.reject(new Error('offline'));
+    return Promise.resolve(companion);
   }
   return { requests, companion, load };
 }

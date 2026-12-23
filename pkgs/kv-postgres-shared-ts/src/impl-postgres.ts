@@ -69,7 +69,7 @@ export class KvImplPostgres implements Kv {
         WHERE key = ${key} AND deleted_at IS NULL`
     );
     const first = rows[0];
-    if (first === null || first === undefined) return null;
+    if (first === undefined) return null;
     return parseKvRecordFromUnknown(
       hotAssert(),
       first.value,
@@ -83,14 +83,14 @@ export class KvImplPostgres implements Kv {
     const iso = new Date(this.now()).toISOString();
     const payload = JSON.stringify(value);
     const updated = await this.sqlClient.run(
-      sql<void>`
+      sql<unknown>`
         UPDATE kv
         SET value = ${payload}, updated_at = ${iso}, deleted_at = NULL
         WHERE key = ${key}`
     );
     if (updated.changes > 0) return;
     await this.sqlClient.run(
-      sql<void>`
+      sql<unknown>`
         INSERT INTO kv (id, key, value, created_at, updated_at, deleted_at)
         VALUES (${key}, ${key}, ${payload}, ${iso}, ${iso}, ${null})`
     );
@@ -100,7 +100,7 @@ export class KvImplPostgres implements Kv {
     assertKvKey(key);
     const iso = new Date(this.now()).toISOString();
     await this.sqlClient.run(
-      sql<void>`
+      sql<unknown>`
         UPDATE kv
         SET deleted_at = ${iso}, updated_at = ${iso}
         WHERE key = ${key} AND deleted_at IS NULL`

@@ -76,7 +76,7 @@ async function bunRunStatement(
   pgSql: string,
   pgParams: unknown[]
 ): Promise<RunResult> {
-  const result = await conn.unsafe(pgSql, pgParams);
+  const result: unknown = await conn.unsafe(pgSql, pgParams);
   const rows = Array.isArray(result) ? result : [];
   return {
     changes: getChanges(result, rows),

@@ -39,7 +39,7 @@ import type {
   RecordedMove,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { isTurnRules } from '@pkgs/turn-game-shared-ts/game-rules';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 
 export type GameHistoryRecord = {
@@ -120,7 +120,7 @@ export function createFinishedMatches(
     const current = page();
     return current?.scope === scope() ? current.size : MATCH_PAGE_SIZE;
   };
-  const matches = read(() => {
+  const query = createMemo(() => {
     const id = owner();
     return sql<FinishedMatch>`SELECT * FROM chess_multiplayer_games
       WHERE (white_id = ${id} OR black_id = ${id} OR red_id = ${id} OR blue_id = ${id})
@@ -128,6 +128,7 @@ export function createFinishedMatches(
         ${matchPool(filters.namespace())} ${savedFilter(filters.saved())}
       ORDER BY updated_at DESC, id ASC LIMIT ${limit() + 1}`;
   });
+  const matches = untrack(() => read(query));
   const snapshot = createMemo<{
     scope: ReturnType<typeof scope>;
     rows: readonly FinishedMatch[];

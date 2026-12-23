@@ -66,9 +66,8 @@ When(
 Then(
   '{actor} has the same place in the app and saved preferences',
   async (w, actor: Actor) => {
-    expect<unknown>(await w.s.read(layoutPlaceAndPreferences, actor)).toEqual(
-      recall(w, 'place-preferences')
-    );
+    const actual: unknown = await w.s.read(layoutPlaceAndPreferences, actor);
+    expect(actual).toEqual(recall(w, 'place-preferences'));
   }
 );
 Then(
@@ -81,9 +80,8 @@ Then(
 Then(
   '{actor} can still reach all the controls available before the size change',
   async (w, actor: Actor) => {
-    expect<unknown>(await w.s.read(layoutControls, actor)).toEqual(
-      recall(w, 'controls-before-resize')
-    );
+    const actual: unknown = await w.s.read(layoutControls, actor);
+    expect(actual).toEqual(recall(w, 'controls-before-resize'));
     expect(await w.s.read(layoutControlsReachable, actor)).toBe(true);
   }
 );

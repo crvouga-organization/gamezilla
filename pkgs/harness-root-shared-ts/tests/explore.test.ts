@@ -118,11 +118,11 @@ test('failed initialization releases every session resource exactly once', async
     .run({ seed: 1 })
     .catch((reason: unknown) => reason);
   expect(error).toBeInstanceOf(AggregateError);
-  if (error instanceof AggregateError)
-    expect(error.errors.map(String)).toEqual([
-      expect.stringContaining('invalid initial state'),
-      'Error: cleanup',
-    ]);
+  if (error instanceof AggregateError) {
+    expect(error.errors).toHaveLength(2);
+    expect(String(error.errors[0])).toContain('invalid initial state');
+    expect(String(error.errors[1])).toBe('Error: cleanup');
+  }
   expect(released).toEqual([1, 2]);
 });
 

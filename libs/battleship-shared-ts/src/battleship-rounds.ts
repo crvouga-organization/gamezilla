@@ -53,7 +53,8 @@ export function changeMode(
     choice === 'board=' + PRESETS.russian
       ? changeRule(mode, 'no-touch')
       : changed;
-  const result = profile === CLASSIC ? String(rule) : profile.key + '!' + rule;
+  if (rule === null) return null;
+  const result = profile === CLASSIC ? rule : `${profile.key}!${rule}`;
   return isValidBattleMode(result) ? result : null;
 }
 function changeRule(mode: BattleMode, choice: string) {

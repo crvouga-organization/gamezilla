@@ -46,10 +46,12 @@ export function normalizePgInt8Rows<T extends Record<string, unknown>>(
 
 function normalizePgInt8Row<T extends Record<string, unknown>>(row: T): T {
   if (!isPlainObject(row)) return row;
-  const overrides: Record<string, unknown> = Object.create(null);
-  for (const [key, nested] of Object.entries(row)) {
-    overrides[key] = normalizePgInt8Value(nested);
-  }
+  const overrides = Object.fromEntries(
+    Object.entries(row).map(([key, nested]) => [
+      key,
+      normalizePgInt8Value(nested),
+    ])
+  );
   return { ...row, ...overrides };
 }
 
@@ -110,7 +112,7 @@ function expandObject(
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object') return false;
   if (Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
+  const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
 
@@ -134,12 +136,12 @@ function withInt8FieldsNormalized<T extends QueryResultRow>(
   row: T,
   integerColumns: readonly { readonly name: string }[]
 ): T {
-  const overrides: QueryResultRow = Object.create(null);
+  const entries: [string, unknown][] = [];
   for (const field of integerColumns) {
     const value = row[field.name];
     if (typeof value === 'string' && /^-?\d+$/.test(value)) {
-      overrides[field.name] = bigintToJsonSafe(BigInt(value));
+      entries.push([field.name, bigintToJsonSafe(BigInt(value))]);
     }
   }
-  return { ...row, ...overrides };
+  return { ...row, ...Object.fromEntries(entries) };
 }

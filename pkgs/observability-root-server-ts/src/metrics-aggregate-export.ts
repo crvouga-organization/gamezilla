@@ -147,12 +147,13 @@ export async function readStoredAggregateState(
   const rest = await Promise.all(
     Array.from({ length: extraChunks }, (_, i) => get(chunkKey(key, i + 1)))
   );
-  const series = Object.assign(
-    {},
-    ...[first, ...rest].map((chunk) =>
-      isRecord(chunk) ? chunk['series'] : undefined
-    )
-  );
+  const series: Record<string, unknown> = {};
+  for (const chunk of [first, ...rest]) {
+    if (!isRecord(chunk) || !isRecord(chunk['series'])) continue;
+    for (const [entryKey, entryValue] of Object.entries(chunk['series'])) {
+      series[entryKey] = entryValue;
+    }
+  }
   return parseStoredAggregateState({ ...first, series }, nowMs);
 }
 
@@ -254,7 +255,7 @@ export function buildAggregateOtlpExport(input: {
   const byService = new Map<string, JsonRecord[]>();
   for (const [key, entry] of Object.entries(state.series)) {
     if (entry.kind === 'gauge' && nowMs - entry.updatedAtMs > GAUGE_STALE_MS) {
-      delete state.series[key];
+      Reflect.deleteProperty(state.series, key);
       continue;
     }
     const list = byService.get(entry.serviceName) ?? [];

@@ -143,21 +143,34 @@ function usePuzzleRecommendDispatch(position: Accessor<string | null>): {
 function usePuzzleEntity(puzzleId: Accessor<string>) {
   const canDrive = useIsPuzzleDriver();
   const entity = usePuzzleEntityAndInteractions(puzzleId);
+  const fen = createMemo(() => entity.fen);
+  const movesStr = createMemo(() => entity.movesStr);
+  const rating = createMemo(() => entity.rating);
+  const ratingDeviation = createMemo(() => entity.ratingDeviation);
+  const themes = createMemo(() => entity.themes);
+  const interactions = createMemo(() => entity.interactions);
+  const interactionsReady = createMemo(
+    () => entity.interactionsReady && !entity.isLoading
+  );
+  const allInteractionsRead = usePuzzleAllInteractions();
+  const startedAtMs = useSpaceRoomSelector(PuzzlePlayAttr.startedAtMs.from);
+  const endedAtMs = useSpaceRoomSelector(PuzzlePlayAttr.endedAtMs.from);
+  const driverIdentity = useSpaceRoomSelector(
+    PuzzlePlayAttr.driverIdentity.from
+  );
   return {
     canDrive,
-    fen: createMemo(() => entity.fen),
-    movesStr: createMemo(() => entity.movesStr),
-    rating: createMemo(() => entity.rating),
-    ratingDeviation: createMemo(() => entity.ratingDeviation),
-    themes: createMemo(() => entity.themes),
-    interactions: createMemo(() => entity.interactions),
-    interactionsReady: createMemo(
-      () => entity.interactionsReady && !entity.isLoading
-    ),
-    allInteractionsRead: usePuzzleAllInteractions(),
-    startedAtMs: useSpaceRoomSelector(PuzzlePlayAttr.startedAtMs.from),
-    endedAtMs: useSpaceRoomSelector(PuzzlePlayAttr.endedAtMs.from),
-    driverIdentity: useSpaceRoomSelector(PuzzlePlayAttr.driverIdentity.from),
+    fen,
+    movesStr,
+    rating,
+    ratingDeviation,
+    themes,
+    interactions,
+    interactionsReady,
+    allInteractionsRead,
+    startedAtMs,
+    endedAtMs,
+    driverIdentity,
   };
 }
 
@@ -341,6 +354,9 @@ function frozenPlayerModel(args: {
 }) {
   const { m, controls, visual, completion, recommendations, clock, recommend } =
     args;
+  const isSpectator = createMemo(
+    () => m.status() !== 'loading' && !m.canDrive()
+  );
   return {
     completion,
     puzzleId: m.puzzleId,
@@ -372,7 +388,7 @@ function frozenPlayerModel(args: {
     solveIdx: m.solveIdx,
     movesStr: m.movesStr,
     driverIdentity: m.driverIdentity,
-    isSpectator: createMemo(() => m.status() !== 'loading' && !m.canDrive()),
+    isSpectator,
     clockElapsedMs: clock.elapsedMs,
     clockRunning: clock.running,
     recommendationEntries: recommendations.entries,
@@ -393,6 +409,13 @@ export type PuzzlePlayerChromeModel = PuzzlePlayerUiModel & {
 };
 
 function usePuzzleAttempt(p: PuzzlePlayerUiModel): PuzzleAttempt {
+  const interactive = createMemo(
+    () =>
+      !p.isSpectator() &&
+      p.status() === 'solving' &&
+      p.atFrontier() &&
+      !p.opponentAnimating()
+  );
   return {
     puzzleId: p.puzzleId,
     status: p.status,
@@ -406,13 +429,7 @@ function usePuzzleAttempt(p: PuzzlePlayerUiModel): PuzzleAttempt {
     hintTo: p.hintTo,
     nextAction: p.nextAction,
     wrongAction: p.wrongAction,
-    interactive: createMemo(
-      () =>
-        !p.isSpectator() &&
-        p.status() === 'solving' &&
-        p.atFrontier() &&
-        !p.opponentAnimating()
-    ),
+    interactive,
     opponentReplying: p.opponentAnimating,
     viewingHistory: () => !p.atFrontier(),
     spectating: p.isSpectator,

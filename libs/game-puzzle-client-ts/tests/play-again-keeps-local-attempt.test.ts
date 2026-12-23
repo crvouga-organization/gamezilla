@@ -105,8 +105,8 @@ function rejectedBatch(db: AttemptDb, restart: KeptMutation | undefined) {
     onError: () => undefined,
     retainsLocalRows: (name) =>
       retainsLocalRowsOnRejection(name === restart?.name ? restart : undefined),
-    postBatch: async (rows) => {
-      return {
+    postBatch: (rows) => {
+      return Promise.resolve({
         ok: true,
         serverTimeMs: clock.now(),
         ackSeq: rows.at(-1)?.seq ?? 0,
@@ -116,7 +116,7 @@ function rejectedBatch(db: AttemptDb, restart: KeptMutation | undefined) {
           code: 'PUZZLE_ATTEMPT_UNAVAILABLE',
           message: 'Open one of your saved puzzle attempts.',
         })),
-      };
+      });
     },
   });
   return { clock, queue };
@@ -128,7 +128,7 @@ async function waitUntilUploaded(
 ): Promise<void> {
   for (let step = 0; step < 40; step += 1) {
     const pending = await db.query(
-      sql<{ n: number }>`
+      sql<{ n: number | string }>`
         SELECT COUNT(*) AS n FROM sync_engine_mutations WHERE deleted_at IS NULL
       `
     );

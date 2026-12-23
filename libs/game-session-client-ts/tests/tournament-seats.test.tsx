@@ -4,6 +4,7 @@ import {
   useFrameViewer,
 } from '@libs/game-session-client-ts/game-frame-viewer';
 import { frameReservedChoices } from '@libs/game-session-client-ts/use-frame-seats';
+import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { configureGameSession } from '@libs/game-session-shared-ts/game-session-configuration';
 import {
   type GameSession,
@@ -11,7 +12,7 @@ import {
   OPEN_GAME_SESSION_SIDE,
 } from '@libs/game-session-shared-ts/game-session-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createRoot, createSignal, flush } from 'solid-js';
+import { createRoot, createSignal, flush, untrack } from 'solid-js';
 import { hostSetup, mountFrame, setupProps, setupSeat } from './frame-fixture';
 
 afterEach(cleanup);
@@ -173,39 +174,37 @@ test('declining a pairing leaves the same seat available to reclaim and release'
     white: { kind: 'invitation', person: 'jordan' },
   });
   const chosen: unknown[] = [];
-  mountFrame(() =>
-    setupProps({
-      onChoose: (input) =>
-        new Promise<void>((resolve) => {
-          chosen.push(input);
-          setGame((last) =>
-            configureGameSession(
-              last,
-              {
-                ...input,
-                gameId: last.id,
-                revision: last.revision,
-              },
-              'jordan'
-            )
-          );
-
-          resolve();
+  const onChoose = (input: GameSessionInput) =>
+    new Promise<void>((resolve) => {
+      chosen.push(input);
+      setGame((last) =>
+        configureGameSession(
+          last,
+          { ...input, gameId: last.id, revision: last.revision },
+          'jordan'
+        )
+      );
+      resolve();
+    });
+  untrack(() =>
+    mountFrame(() =>
+      setupProps({
+        onChoose,
+        setup: hostSetup({
+          seats: [
+            jordanSeat(game()),
+            setupSeat('black', { kind: 'open' }, '', { reserved: true }),
+          ],
+          takeSeat: frameOpenSides(game(), 'jordan')[0] ?? null,
+          start: {
+            reason: { kind: 'reserved-seats' },
+            readiness: null,
+            canStart: false,
+            hostStarts: false,
+          },
         }),
-      setup: hostSetup({
-        seats: [
-          jordanSeat(game()),
-          setupSeat('black', { kind: 'open' }, '', { reserved: true }),
-        ],
-        takeSeat: frameOpenSides(game(), 'jordan')[0] ?? null,
-        start: {
-          reason: { kind: 'reserved-seats' },
-          readiness: null,
-          canStart: false,
-          hostStarts: false,
-        },
-      }),
-    })
+      })
+    )
   );
   expect(screen.queryByTestId('game-session-white-choices')).toBeNull();
   expect(screen.queryByTestId('game-session-take-seat')).toBeNull();
@@ -222,6 +221,6 @@ test('declining a pairing leaves the same seat available to reclaim and release'
     { operation: 'claim', side: 'white' },
     { operation: 'release', side: 'white' },
   ]);
-  expect(frameOpenSides(game(), 'jordan')).toEqual(['white']);
-  expect(frameOpenSides(game(), 'alex')).toEqual([]);
+  expect(frameOpenSides(untrack(game), 'jordan')).toEqual(['white']);
+  expect(frameOpenSides(untrack(game), 'alex')).toEqual([]);
 });

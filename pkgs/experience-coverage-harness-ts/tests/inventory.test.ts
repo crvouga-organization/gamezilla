@@ -52,9 +52,9 @@ test('an indexed parent story covers its imported child, but not an unrelated ne
     'unregistered',
     'export const NewScreenView = () => <div/>;'
   );
-  expect(screenEvidence(stories, [...files, added]).gaps).toEqual([
-    expect.stringContaining('unregistered#NewScreenView'),
-  ]);
+  const addedGaps = screenEvidence(stories, [...files, added]).gaps;
+  expect(addedGaps).toHaveLength(1);
+  expect(addedGaps[0]).toContain('unregistered#NewScreenView');
 });
 
 test('losing one export remains visible with a sibling story and a docs entry', () => {
@@ -62,9 +62,8 @@ test('losing one export remains visible with a sibling story and a docs entry', 
     [story('empty'), { ...story('long-labels'), type: 'docs' }],
     [csf, screen, nested]
   );
-  expect(result.gaps).toEqual([
-    expect.stringContaining('missing indexed stories LongLabels'),
-  ]);
+  expect(result.gaps).toHaveLength(1);
+  expect(result.gaps[0]).toContain('missing indexed stories LongLabels');
 });
 
 test('a stale index or a type-only import cannot supply screen coverage', () => {
@@ -81,9 +80,9 @@ test('a stale index or a type-only import cannot supply screen coverage', () => 
     'panel',
     nested.text.replace('import {', 'import type {')
   );
-  expect(screenEvidence(stories, [csf, screen, detached]).gaps).toEqual([
-    expect.stringContaining('options#OptionsScreenView'),
-  ]);
+  const detachedGaps = screenEvidence(stories, [csf, screen, detached]).gaps;
+  expect(detachedGaps).toHaveLength(1);
+  expect(detachedGaps[0]).toContain('options#OptionsScreenView');
 });
 
 test('production inventory requires variant-specific games and route views even with an empty catalog', () => {
@@ -102,10 +101,14 @@ test('production inventory requires variant-specific games and route views even 
   expect(result.routes).toContain('/admin/puzzles/:gameId');
   expect(result.routes).toContain('/:gameId/multiplayer');
   expect(result.routes).not.toContain('/client/sql');
-  expect(result.exclusions).toContainEqual(
-    expect.stringContaining('/client/sql is available only')
-  );
-  expect(result.exclusions).toContainEqual(
-    expect.stringContaining('/more/sound redirects to')
-  );
+  expect(
+    result.exclusions.some((entry) =>
+      entry.includes('/client/sql is available only')
+    )
+  ).toBe(true);
+  expect(
+    result.exclusions.some((entry) =>
+      entry.includes('/more/sound redirects to')
+    )
+  ).toBe(true);
 }, 30000);

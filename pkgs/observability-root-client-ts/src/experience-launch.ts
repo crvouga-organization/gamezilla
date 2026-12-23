@@ -75,9 +75,14 @@ function rememberOpened(window: BrowserWindow): boolean {
 }
 
 function firstPaintMs(window: BrowserWindow): number | null {
+  const getByName: unknown = Reflect.get(
+    window.performance,
+    'getEntriesByName'
+  );
+  if (typeof getByName !== 'function') return null;
   const paint = window.performance
-    .getEntriesByName?.('first-contentful-paint', 'paint')
-    ?.at(0);
+    .getEntriesByName('first-contentful-paint', 'paint')
+    .at(0);
   return paint === undefined ? null : paint.startTime;
 }
 

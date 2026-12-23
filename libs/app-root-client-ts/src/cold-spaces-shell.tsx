@@ -22,7 +22,13 @@ import {
   useOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onSettled } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  untrack,
+} from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
 export { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
@@ -113,7 +119,7 @@ function ColdSpacesBody(props: {
     { value: 'discover', label: t`Discover` },
   ]);
   onSettled(() => {
-    opening.afterReveal(() => props.onUsable());
+    opening.afterReveal(() => untrack(() => props.onUsable()));
   });
   return (
     <OpeningWorkspace
@@ -161,7 +167,13 @@ function ColdSpacesBody(props: {
 /** Cold-start application shell shown on `/` before the full client runtime finishes loading. */
 export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
   const kv = new KvImplWeb();
-  const motion = createMotionPreference(props.reducedMotion === true);
+  const motion = createMotionPreference();
+  createEffect(
+    () => props.reducedMotion === true,
+    (reduced) => {
+      motion.setReduced(reduced);
+    }
+  );
   return (
     <ClockProvider
       clock={props.clock}

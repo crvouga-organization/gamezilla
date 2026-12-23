@@ -23,7 +23,9 @@ async function dropUniqueIndexes(db: SqlClient, table: string): Promise<void> {
 
 async function uniqueIndexCount(db: SqlClient, table: string): Promise<number> {
   const rows = await db.query(
-    unsafe<{ unique: number; origin: string }>(`PRAGMA index_list("${table}")`)
+    unsafe<{ unique: number | string; origin: string }>(
+      `PRAGMA index_list("${table}")`
+    )
   );
   return rows.filter((row) => Number(row.unique) === 1 && row.origin === 'c')
     .length;

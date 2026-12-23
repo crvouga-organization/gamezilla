@@ -237,7 +237,13 @@ test('paging follows a complete customer history, never a truncated result', asy
     apiKey: 'fixture',
     fetch: (input) =>
       new Promise((resolve) => {
-        const url = new URL(String(input));
+        const url = new URL(
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        );
         const index = calls.length;
         calls.push(url);
         const has_more = index === 0 || url.pathname === '/endless';

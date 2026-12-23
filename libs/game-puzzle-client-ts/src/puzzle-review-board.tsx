@@ -5,7 +5,13 @@ import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, dynamicComponent, onCleanup, Show } from 'solid-js';
+import {
+  createMemo,
+  dynamicComponent,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import type { PuzzleBoardMarks } from './puzzle-client';
 import { usePuzzleGame } from './puzzle-game-context';
 import { PuzzleMoveHistory } from './puzzle-move-history';
@@ -26,7 +32,7 @@ function ReviewBoardSurface(props: {
 }): JSX.Element {
   const { client } = usePuzzleGame();
   const Board = dynamicComponent(() => client.Board);
-  const model = props.model;
+  const model = untrack(() => props.model);
   return (
     <Show when={model.ready()} fallback={<Loading scope="page" />}>
       <Board
@@ -73,7 +79,7 @@ export function PuzzleReviewBoard(props: {
           companionId={props.companionId}
           actions={props.actions}
           puzzle={reviewed}
-          reviewCursor={props.reviewCursor}
+          reviewCursor={untrack(() => props.reviewCursor)}
         />
       )}
     </Show>
@@ -84,28 +90,27 @@ function ReviewFooter(props: {
   model: ReturnType<typeof usePuzzleReviewBoard>;
   writing: ReturnType<typeof usePuzzleMoveWriting>;
 }): JSX.Element {
-  const { model, writing } = props;
   return (
     <>
       <PuzzleMoveHistory
-        plies={model.plies()}
-        lineLength={model.lastSolveIdx()}
-        selectedSolveIdx={model.solveIdx()}
-        interactive={model.ready()}
-        writing={writing}
-        onSeek={model.onSeek}
+        plies={props.model.plies()}
+        lineLength={props.model.lastSolveIdx()}
+        selectedSolveIdx={props.model.solveIdx()}
+        interactive={props.model.ready()}
+        writing={props.writing}
+        onSeek={props.model.onSeek}
         nav={{
-          canGoBack: model.canGoBack(),
-          canGoForward: model.canGoForward(),
-          onNavigate: model.onNavigate,
+          canGoBack: props.model.canGoBack(),
+          canGoForward: props.model.canGoForward(),
+          onNavigate: props.model.onNavigate,
         }}
       />
       <PuzzleReviewTest
-        solveIdx={model.solveIdx}
-        lastSolveIdx={model.lastSolveIdx}
-        animated={() => model.progression() === 'step'}
-        notation={writing.notation}
-        displayPosition={model.displayPosition}
+        solveIdx={props.model.solveIdx}
+        lastSolveIdx={props.model.lastSolveIdx}
+        animated={() => props.model.progression() === 'step'}
+        notation={props.writing.notation}
+        displayPosition={props.model.displayPosition}
       />
     </>
   );
@@ -117,7 +122,7 @@ function ReviewQuestion(props: {
   format: (label: string) => string;
 }): JSX.Element {
   const { t } = useLingui();
-  const model = props.model;
+  const model = untrack(() => props.model);
   const phase = () =>
     !model.canGoBack() ? 'start' : model.canGoForward() ? 'step' : 'end';
   const question = () => {
@@ -154,8 +159,10 @@ function PuzzleReview(props: {
   companionId: string | undefined;
   actions?: JSX.Element;
 }): JSX.Element {
-  const { fen, moves } = props.puzzle;
-  const model = usePuzzleReviewBoard(fen, moves, props.reviewCursor);
+  const { fen, moves } = untrack(() => props.puzzle);
+  const model = untrack(() =>
+    usePuzzleReviewBoard(fen, moves, props.reviewCursor)
+  );
   const writing = usePuzzleMoveWriting();
   onCleanup(
     registerFeedbackContext({

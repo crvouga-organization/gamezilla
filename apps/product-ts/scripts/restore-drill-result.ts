@@ -53,7 +53,10 @@ if (import.meta.main) {
         passed,
         environment,
         atMs: wallClock.now(),
-        version: process.env['GITHUB_SHA']?.trim() || 'local',
+        version: (() => {
+          const sha = process.env['GITHUB_SHA']?.trim();
+          return sha !== undefined && sha.length > 0 ? sha : 'local';
+        })(),
       })
     ),
     secrets: await exportSecretsMapLive(environment),

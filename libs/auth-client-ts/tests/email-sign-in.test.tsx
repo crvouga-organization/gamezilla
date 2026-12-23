@@ -88,9 +88,11 @@ test('an earlier email request cannot advance a reopened form', async () => {
 
 test('a refused resend stays beside the action and keeps the pasted link for retry', async () => {
   let refused = true;
-  const form = mountEmail(async () => {
-    if (refused) throw new EmailLinkRefusedError('throttled', 'try_later');
-  });
+  const form = mountEmail(() =>
+    refused
+      ? Promise.reject(new EmailLinkRefusedError('throttled', 'try_later'))
+      : Promise.resolve(undefined)
+  );
   form.enter('alex@example.com');
   form.pending.resolve();
   const link = await screen.findByRole('textbox', { name: 'Sign-in link' });

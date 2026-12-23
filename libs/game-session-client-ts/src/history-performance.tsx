@@ -8,7 +8,7 @@ import {
   Topics,
 } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
@@ -51,7 +51,7 @@ function opponent(row: GameHistoryRow) {
     return t`Provisional rating`;
   const rating = Math.max(...players.map((p) => Number(p.rating)));
   const start = Math.floor(rating / 200) * 200;
-  return `${`${start}–`}${start + 199}`;
+  return `${start}–${start + 199}`;
 }
 
 const groupLabel: Record<
@@ -60,11 +60,15 @@ const groupLabel: Record<
 > = {
   balance: (row) => clockBand(row.clockShare),
   rating: (row) => ratingLabel(row.ratingSample?.pool),
-  side: (row) => row.side || t`Unspecified side`,
-  format: (row) => row.variant || t`Unknown format`,
-  clock: (row) => row.clock || t`No clock recorded`,
+  side: (row) =>
+    row.side && row.side.length > 0 ? row.side : t`Unspecified side`,
+  format: (row) =>
+    row.variant && row.variant.length > 0 ? row.variant : t`Unknown format`,
+  clock: (row) =>
+    row.clock && row.clock.length > 0 ? row.clock : t`No clock recorded`,
   opponent,
-  ending: (row) => row.label || t`Other ending`,
+  ending: (row) =>
+    row.label && row.label.length > 0 ? row.label : t`Other ending`,
 };
 
 export function performanceGroups(
@@ -92,34 +96,44 @@ export function performanceGroups(
 function BreakdownDescription(props: { dimension: Dimension }): JSX.Element {
   return (
     <Narrative purpose="metadata" update="event">
-      {props.dimension === 'form' ? (
-        <Trans>
-          Compare the latest 10 games with the 10 before them. Runs count only
-          dated results in this selection. Ties show the most recent run.
-        </Trans>
-      ) : props.dimension === 'balance' ? (
-        <Trans>
-          Your time left at the end of each game, compared with your starting
-          time. Increments count toward the final balance. Choose a group to
-          review those games.
-        </Trans>
-      ) : props.dimension === 'player' ? (
-        <Trans>
-          Your results in games with each player. Games with several opponents
-          appear under each of them.
-        </Trans>
-      ) : props.dimension === 'rating' ? (
-        <Trans>Choose a rating to review the matching games loaded here.</Trans>
-      ) : props.dimension === 'opponent' ? (
-        <Trans>
-          Grouped by the highest opposing rating. Unrated and provisional games
-          are outside the rating bands.
-        </Trans>
-      ) : (
-        <Trans>
-          Your results in matching games. Select a group to review its games.
-        </Trans>
-      )}
+      <Switch
+        fallback={
+          <Trans>
+            Your results in matching games. Select a group to review its games.
+          </Trans>
+        }
+      >
+        <Match when={props.dimension === 'form'}>
+          <Trans>
+            Compare the latest 10 games with the 10 before them. Runs count only
+            dated results in this selection. Ties show the most recent run.
+          </Trans>
+        </Match>
+        <Match when={props.dimension === 'balance'}>
+          <Trans>
+            Your time left at the end of each game, compared with your starting
+            time. Increments count toward the final balance. Choose a group to
+            review those games.
+          </Trans>
+        </Match>
+        <Match when={props.dimension === 'player'}>
+          <Trans>
+            Your results in games with each player. Games with several opponents
+            appear under each of them.
+          </Trans>
+        </Match>
+        <Match when={props.dimension === 'rating'}>
+          <Trans>
+            Choose a rating to review the matching games loaded here.
+          </Trans>
+        </Match>
+        <Match when={props.dimension === 'opponent'}>
+          <Trans>
+            Grouped by the highest opposing rating. Unrated and provisional
+            games are outside the rating bands.
+          </Trans>
+        </Match>
+      </Switch>
     </Narrative>
   );
 }
@@ -277,7 +291,7 @@ export function Performance(props: {
         {props.help}
         <Show
           when={
-            view() ||
+            Boolean(view()) ||
             props.rows.some(
               (r) =>
                 r.outcome && r.outcome !== 'cancelled' && r.outcome !== 'team'

@@ -19,7 +19,7 @@ import {
 import { UnauthorizedError } from '@libs/auth-shared-ts/unauthorized-error';
 
 function fakeFetch(status: number, body: string) {
-  return async () => new Response(body, { status });
+  return () => Promise.resolve(new Response(body, { status }));
 }
 
 test('HostedAuthNotConfiguredError exposes defaults, custom messages, and type guard', () => {

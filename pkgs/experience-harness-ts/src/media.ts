@@ -48,8 +48,12 @@ export function decodeVideos(dir: string, m: Manifest) {
     failed,
   };
 }
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function probe(dir: string, file: string) {
-  const data = JSON.parse(
+  const data: unknown = JSON.parse(
     execFileSync(
       'ffprobe',
       [
@@ -66,12 +70,22 @@ function probe(dir: string, file: string) {
       { cwd: dir, encoding: 'utf8' }
     )
   );
-  const duration = Number(data.format.duration);
-  if (!(duration > 0) || !data.streams[0])
+  const format =
+    isPlainObject(data) && isPlainObject(data['format'])
+      ? data['format']
+      : undefined;
+  const stream =
+    isPlainObject(data) &&
+    Array.isArray(data['streams']) &&
+    isPlainObject(data['streams'][0])
+      ? data['streams'][0]
+      : undefined;
+  const duration = Number(format?.['duration']);
+  if (!(duration > 0) || stream === undefined)
     throw Error('No decodable video: ' + file);
   return {
-    width: Number(data.streams[0].width),
-    height: Number(data.streams[0].height),
+    width: Number(stream['width']),
+    height: Number(stream['height']),
     duration,
   };
 }
@@ -274,14 +288,14 @@ function gridInputs(m: Manifest) {
         .map((s) => `${`between(t,${s.start}` + ','}${s.end}` + ')')
         .join('+') || '0';
     const label = safe(
-      rec.actor + '    ' + meta?.name + '    /    ' + meta?.role
+      `${rec.actor}    ${String(meta?.name)}    /    ${String(meta?.role)}`
     );
     inputs.push('-threads', '2', '-i', rec.file);
     filters.push(
       `[${i}:v]trim=start=${Math.max(0, rec.offset)},setpts=PTS-STARTPTS,fps=25,tpad=start_mode=clone:start_duration=${Math.max(0, -rec.offset)}:stop_mode=clone:stop_duration=${m.duration},trim=duration=${m.duration},pad=iw:ih+44:0:44:color=0x151a25,drawbox=x=0:y=0:w=iw:h=44:c=0x076a60:t=fill:enable='${active}',drawtext=text='${label}':x=14:y=10:fontsize=${w < 640 ? 16 : 22}:fontcolor=white[c${i}]`
     );
     cells.push(
-      `${`${(i % columns) * w}_`}${Math.floor(i / columns) * (h + header)}`
+      `${(i % columns) * w}_${Math.floor(i / columns) * (h + header)}`
     );
   }
   return { inputs, cells, filters };

@@ -65,7 +65,7 @@ const arbDisguisedTerm = fc
     })
   )
   .map(({ term, letters, prefix, suffix }) => {
-    const body = [...term]
+    const body = Array.from(term)
       .map((letter, i) => {
         const disguise = letters[i];
         if (disguise === undefined) {
@@ -79,10 +79,10 @@ const arbDisguisedTerm = fc
 
 const HELD_BACK = new Set(['a', 'i', 'o', 'u']);
 
-const SAFE_CHARS = [
-  ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.!|@$',
-].filter((char) =>
-  [...normalizeForMatch(char)].every((letter) => !HELD_BACK.has(letter))
+const SAFE_CHARS = Array.from(
+  'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.!|@$'
+).filter((char) =>
+  Array.from(normalizeForMatch(char)).every((letter) => !HELD_BACK.has(letter))
 );
 
 const arbCleanWord = fc
@@ -120,7 +120,9 @@ describe('containsBlockedTerm refuses disguised blocked terms', () => {
 describe('containsBlockedTerm accepts clean words', () => {
   test('the clean generator is sound: every term needs a held-back letter', () => {
     for (const term of BLOCKED_TERMS) {
-      expect([...term].some((letter) => HELD_BACK.has(letter))).toBe(true);
+      expect(Array.from(term).some((letter) => HELD_BACK.has(letter))).toBe(
+        true
+      );
     }
   });
 

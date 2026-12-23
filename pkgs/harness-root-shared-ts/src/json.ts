@@ -7,7 +7,7 @@ export type JsonValue =
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null) return false;
-  const proto = Object.getPrototypeOf(value);
+  const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
 
@@ -35,7 +35,7 @@ function expandObject(
   frame: JsonFrame,
   source: Record<string, unknown>
 ): JsonFrame[] {
-  const out: Record<string, JsonValue> = Object.create(null);
+  const out: Record<string, JsonValue> = {};
   frame.place(out);
   return Object.keys(source)
     .sort()
@@ -43,7 +43,12 @@ function expandObject(
       source: source[key],
       path: `${frame.path}.${key}`,
       place: (json) => {
-        out[key] = json;
+        Object.defineProperty(out, key, {
+          value: json,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
       },
     }));
 }
@@ -101,9 +106,14 @@ export function assertJsonValue(value: unknown, path = 'value'): JsonValue {
 
 function sortedObjectReplacer(_key: string, value: unknown): unknown {
   if (!isPlainObject(value)) return value;
-  const sorted: Record<string, unknown> = Object.create(null);
+  const sorted: Record<string, unknown> = {};
   for (const key of Object.keys(value).sort()) {
-    sorted[key] = value[key];
+    Object.defineProperty(sorted, key, {
+      value: value[key],
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
   }
   return sorted;
 }

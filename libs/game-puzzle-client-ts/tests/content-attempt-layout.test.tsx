@@ -7,8 +7,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, merge } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
 import { StageProviders } from './puzzle-stage-providers';
 
@@ -55,7 +54,7 @@ function mount(
     onRetryChange: () => undefined,
     onReturnToLibrary: () => undefined,
   };
-  const state = mergeProps(initialState, overrides);
+  const state = merge(initialState, overrides);
   renderWithI18n(() => (
     <StageProviders viewport={{ width: width, height: 844 }}>
       {attemptView(state)}

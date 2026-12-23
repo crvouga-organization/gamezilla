@@ -198,7 +198,12 @@ test('switching accounts or clearing the last bookmark cannot expose earlier sav
     flush();
     expect(f.history.rows()).toEqual([]);
     expect(f.history.hasMore()).toBe(false);
-    expect(f.query().values.slice(0, 4)).toEqual(Array(4).fill('other'));
+    expect(f.query().values.slice(0, 4)).toEqual([
+      'other',
+      'other',
+      'other',
+      'other',
+    ]);
     await f.deliver();
     expect(f.history.rows().map((row) => row.id)).toEqual(['500']);
     f.setLoading(true);

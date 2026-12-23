@@ -47,7 +47,7 @@ async function tapReplacedButton(control: string, frames: boolean) {
         script.includes('getComputedStyle')
       )
         return true;
-      const result = await window.eval(script);
+      const result: unknown = await window.eval(script);
       if (script.includes('document.elementFromPoint')) {
         window.document.body.innerHTML = markup;
         prepareButton(window);
@@ -150,7 +150,7 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
         script.includes('getComputedStyle')
       )
         return true;
-      const result = await window.eval(script);
+      const result: unknown = await window.eval(script);
       if (script.includes('document.elementFromPoint')) top += 160;
       return result;
     },

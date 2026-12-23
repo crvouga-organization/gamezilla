@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { createComponent, createSignal, flush, Loading } from 'solid-js';
+import { createComponent, createSignal, flush, Loading, Show } from 'solid-js';
 import {
   ConnectFourAnalysisBoard,
   connectFourFrame,
@@ -38,9 +38,7 @@ async function mountBoard(mode: 'live' | 'analysis') {
     onAction: (action: string) => sent.push(action),
   };
   let choose = (kind: string) => view.getByTestId('companion-' + kind).click();
-  function Board() {
-    if (mode === 'analysis')
-      return createComponent(ConnectFourAnalysisBoard, props);
+  function PlayBoard() {
     const session = connectFourFrame.createBoard(props);
     choose = (kind) =>
       session
@@ -48,6 +46,13 @@ async function mountBoard(mode: 'live' | 'analysis') {
         .find((a) => a.id === kind)
         ?.run();
     return <session.Board />;
+  }
+  function Board() {
+    return (
+      <Show when={mode === 'analysis'} fallback={<PlayBoard />}>
+        {createComponent(ConnectFourAnalysisBoard, props)}
+      </Show>
+    );
   }
   const view = renderOnDevice({ confirmDrop: true }, () => (
     <Loading fallback={null}>

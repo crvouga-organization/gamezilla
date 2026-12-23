@@ -110,7 +110,7 @@ test('free user with remaining usage sees all 6 rows, reset note, and Plus plans
 
 test('exhausted free user sees ad-reward recharge button and inline error retry', () => {
   const [failed, setFailed] = createSignal(false);
-  const [attempts, setAttempts] = createSignal(0);
+  let attempts = 0;
 
   const screen = renderUsage({
     matchedGames: { remaining: 0, limit: 15 },
@@ -126,9 +126,8 @@ test('exhausted free user sees ad-reward recharge button and inline error retry'
         return failed();
       },
       onWatchAd: () => {
-        const next = attempts() + 1;
-        setAttempts(next);
-        setFailed(next === 1);
+        attempts += 1;
+        setFailed(attempts === 1);
       },
     },
     canSubscribe: true,
@@ -157,11 +156,11 @@ test('exhausted free user sees ad-reward recharge button and inline error retry'
   expect(screen.queryByTestId('usage-ad-error')).toBeNull();
 
   fireEvent.click(watchButton);
-  expect(attempts()).toBe(1);
+  expect(attempts).toBe(1);
   expect(screen.getByTestId('usage-ad-error')).toBeDefined();
 
   fireEvent.click(watchButton);
-  expect(attempts()).toBe(2);
+  expect(attempts).toBe(2);
   expect(screen.queryByTestId('usage-ad-error')).toBeNull();
 });
 

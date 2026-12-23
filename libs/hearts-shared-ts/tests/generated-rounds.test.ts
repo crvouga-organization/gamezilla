@@ -23,7 +23,7 @@ import { referenceDeals } from './reference-deals';
 
 const sides = ['white', 'black', 'red', 'blue'] as const;
 const ranks = '23456789TJQKA';
-const suit = (letter: string) => [...ranks].map((rank) => rank + letter);
+const suit = (letter: string) => ranks.split('').map((rank) => rank + letter);
 const deck = ['C', 'D', 'H', 'S'].flatMap(suit).sort();
 const isHeart = (card: string) => card.endsWith('H');
 const rank = (card: string) => ranks.indexOf(card.charAt(0)) + 2;
@@ -55,7 +55,7 @@ function choices(
 
 function winner(trick: readonly string[], leader: number) {
   const led = present(trick[0], 'opening card').charAt(1);
-  for (const face of [...ranks].reverse()) {
+  for (const face of ranks.split('').reverse()) {
     const index = trick.indexOf(face + led);
     if (index >= 0) return (leader + index) % 4;
   }

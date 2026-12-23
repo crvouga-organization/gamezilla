@@ -9,10 +9,23 @@ function isErrorObject(value: unknown): boolean {
   return Boolean(Reflect.apply(nativeIsError, undefined, [value]));
 }
 
+function formatFrame(frame: NodeJS.CallSite): string {
+  const fn = frame.getFunctionName();
+  const file = frame.getFileName() ?? '<anonymous>';
+  const line = frame.getLineNumber();
+  const col = frame.getColumnNumber();
+  const loc =
+    line === null
+      ? file
+      : `${file}:${String(line)}${col === null ? '' : `:${String(col)}`}`;
+  return fn === null ? loc : `${fn} (${loc})`;
+}
+
 function formatStack(target: unknown, trace: readonly NodeJS.CallSite[]) {
-  return [String(target), ...trace.map((frame) => `    at ${frame}`)].join(
-    '\n'
-  );
+  return [
+    String(target),
+    ...trace.map((frame) => `    at ${formatFrame(frame)}`),
+  ].join('\n');
 }
 
 function isInstalledHook(hook: PrepareStackTrace): boolean {
@@ -32,8 +45,12 @@ function anyObjectHook(builtIn: PrepareStackTrace): PrepareStackTrace {
   }) satisfies PrepareStackTrace;
 }
 
+function isPrepareStackTrace(value: unknown): value is PrepareStackTrace {
+  return typeof value === 'function';
+}
+
 export function allowStackTracesOnAnyObject(): void {
-  const builtIn = Error.prepareStackTrace;
-  if (builtIn === undefined || isInstalledHook(builtIn)) return;
+  const builtIn: unknown = Error.prepareStackTrace;
+  if (!isPrepareStackTrace(builtIn) || isInstalledHook(builtIn)) return;
   Error.prepareStackTrace = anyObjectHook(builtIn);
 }

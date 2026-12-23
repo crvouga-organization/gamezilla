@@ -112,9 +112,9 @@ function makeDb() {
   const mutationClient: MutationClient = {
     query: () => Promise.reject(new Error('not used')),
     drain: () => Promise.resolve(),
-    mutate: async (_mutation, args) => {
+    mutate: (_mutation, args) => {
       stopped.push(args);
-      return { ok: true, mutationId: `m-${stopped.length}` };
+      return Promise.resolve({ ok: true, mutationId: `m-${stopped.length}` });
     },
   };
   return { engine, mutationClient, stopped };

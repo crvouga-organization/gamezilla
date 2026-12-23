@@ -32,11 +32,9 @@ function callbackRead(): Command {
         error: unknown;
         result: unknown;
       }>();
-      const returned = connection.session.query(
-        'SELECT 1',
-        (error: unknown, result: unknown) => reply.resolve({ error, result })
+      connection.session.query('SELECT 1', (error: unknown, result: unknown) =>
+        reply.resolve({ error, result })
       );
-      expect(returned).toBeUndefined();
       const value = await reply.promise;
       expect(value.error).toBe(model.failure);
       if (model.failure === undefined) {

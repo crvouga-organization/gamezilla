@@ -50,7 +50,7 @@ function PuzzleLinkOpener(props: {
   readonly gameId: string;
 }): JSX.Element {
   const opening = usePuzzleLinkOpening(
-    props.puzzleId,
+    () => props.puzzleId(),
     untrack(() => props.gameId)
   );
   return <PuzzleLinkOutcome opening={opening.opening} retry={opening.retry} />;

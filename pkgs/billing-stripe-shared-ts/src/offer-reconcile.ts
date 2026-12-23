@@ -68,9 +68,7 @@ async function findProductByCatalogId(
 ): Promise<Stripe.Product | null> {
   const matches: Stripe.Product[] = [];
   for await (const p of stripe.products.list({ active: true, limit: 100 })) {
-    if (
-      p.metadata?.[STRIPE_CATALOG_PRODUCT_METADATA_KEY] === catalogProductId
-    ) {
+    if (p.metadata[STRIPE_CATALOG_PRODUCT_METADATA_KEY] === catalogProductId) {
       matches.push(p);
     }
   }
@@ -338,13 +336,14 @@ function subscriptionCancelMatches(
 ): boolean {
   const liveCancel = live.subscription_cancel;
   const wantedCancel = wanted.subscription_cancel;
+  if (wantedCancel === undefined) return false;
   return (
-    liveCancel.enabled === wantedCancel?.enabled &&
-    liveCancel.mode === wantedCancel?.mode &&
-    liveCancel.proration_behavior === wantedCancel?.proration_behavior &&
+    liveCancel.enabled === wantedCancel.enabled &&
+    liveCancel.mode === wantedCancel.mode &&
+    liveCancel.proration_behavior === wantedCancel.proration_behavior &&
     sameStringSet(
-      stringList(liveCancel.cancellation_reason?.options),
-      stringList(wantedCancel?.cancellation_reason?.options)
+      stringList(liveCancel.cancellation_reason.options),
+      stringList(wantedCancel.cancellation_reason?.options)
     )
   );
 }
@@ -357,13 +356,13 @@ function subscriptionUpdateMatches(
   const wantedUpdate = wanted.subscription_update;
   return (
     liveUpdate.enabled === wantedUpdate?.enabled &&
-    liveUpdate.proration_behavior === wantedUpdate?.proration_behavior &&
+    liveUpdate.proration_behavior === wantedUpdate.proration_behavior &&
     trialUpdateBehaviorOf(liveUpdate) === TRIAL_UPDATE_BEHAVIOR &&
     sameStringSet(
       stringList(liveUpdate.default_allowed_updates),
-      stringList(wantedUpdate?.default_allowed_updates)
+      stringList(wantedUpdate.default_allowed_updates)
     ) &&
-    portalProductsMatch(liveUpdate.products, wantedUpdate?.products)
+    portalProductsMatch(liveUpdate.products, wantedUpdate.products)
   );
 }
 

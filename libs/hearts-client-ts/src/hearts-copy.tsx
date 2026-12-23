@@ -114,17 +114,24 @@ export function passActionTo(
   return t`Pass to ${recipient}`;
 }
 
-export function passHeadingTo(
+export function passingHeadingTo(
   direction: PassDirection,
-  passed: boolean,
   recipient: string | null
 ): string {
   if (recipient === null || direction === 'hold')
-    return passHeading(direction, passed);
+    return passingHeading(direction);
   const side = passSide(direction);
-  return passed
-    ? t`Passed to ${recipient}, ${side}`
-    : t`Passing to ${recipient}, ${side}`;
+  return t`Passing to ${recipient}, ${side}`;
+}
+
+export function passedHeadingTo(
+  direction: PassDirection,
+  recipient: string | null
+): string {
+  if (recipient === null || direction === 'hold')
+    return passedHeading(direction);
+  const side = passSide(direction);
+  return t`Passed to ${recipient}, ${side}`;
 }
 
 export function passInstructionTo(
@@ -160,18 +167,22 @@ function passAction(direction: PassDirection): string {
   return actions[direction];
 }
 
-export function passHeading(direction: PassDirection, passed: boolean): string {
+export function passingHeading(direction: PassDirection): string {
   const choosing: Readonly<Record<PassDirection, string>> = {
     left: t`Passing to the left`,
     right: t`Passing to the right`,
     across: t`Passing across`,
     hold: t`No passing this deal`,
   };
+  return choosing[direction];
+}
+
+function passedHeading(direction: PassDirection): string {
   const sent: Readonly<Record<PassDirection, string>> = {
     left: t`Passed to the left`,
     right: t`Passed to the right`,
     across: t`Passed across`,
     hold: t`No passing this deal`,
   };
-  return (passed ? sent : choosing)[direction];
+  return sent[direction];
 }

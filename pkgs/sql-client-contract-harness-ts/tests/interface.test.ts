@@ -106,7 +106,7 @@ function registerRunTests(session: Session): void {
       defineTable({ domain: 'test', name: 'test', columns: { name: 'text' } }),
     ]);
     const result = await client.run(
-      sql<void>`INSERT INTO test (id, name) VALUES (${'1'}, ${'x'})`
+      sql<unknown>`INSERT INTO test (id, name) VALUES (${'1'}, ${'x'})`
     );
     expect(result.changes).toBeGreaterThanOrEqual(1);
     expect(typeof result.lastInsertRowid).toBe('number');
@@ -125,7 +125,7 @@ function registerRunTests(session: Session): void {
       }),
     ]);
     const result = await client.run(
-      sql<void>`INSERT INTO users (id, name) VALUES (${'1'}, ${'Alice'}) RETURNING *`
+      sql<unknown>`INSERT INTO users (id, name) VALUES (${'1'}, ${'Alice'}) RETURNING *`
     );
     expect(result.changes).toBeGreaterThanOrEqual(1);
     expect(result.lastInsertRowid).toBeGreaterThanOrEqual(1);
@@ -144,10 +144,10 @@ function registerRunTests(session: Session): void {
       }),
     ]);
     await client.run(
-      sql<void>`INSERT INTO counters (id, n) VALUES (${'1'}, ${0})`
+      sql<unknown>`INSERT INTO counters (id, n) VALUES (${'1'}, ${0})`
     );
     const result = await client.run(
-      sql<void>`UPDATE counters SET n = 1 WHERE id = ${'1'} RETURNING *`
+      sql<unknown>`UPDATE counters SET n = 1 WHERE id = ${'1'} RETURNING *`
     );
     expect(result.changes).toBeGreaterThanOrEqual(1);
     await client.disconnect();
@@ -167,10 +167,10 @@ function registerQueryTests(session: Session): void {
       }),
     ]);
     await client.run(
-      sql<void>`INSERT INTO items (id, n, item_value) VALUES (${'1'}, ${1}, ${'a'})`
+      sql<unknown>`INSERT INTO items (id, n, item_value) VALUES (${'1'}, ${1}, ${'a'})`
     );
     await client.run(
-      sql<void>`INSERT INTO items (id, n, item_value) VALUES (${'2'}, ${2}, ${'b'})`
+      sql<unknown>`INSERT INTO items (id, n, item_value) VALUES (${'2'}, ${2}, ${'b'})`
     );
     const rows = await client.query(
       sql<{
@@ -213,10 +213,10 @@ function registerTransactionTests(session: Session): void {
     ]);
     const result = await client.transaction(async (tx) => {
       await tx.run(
-        sql<void>`INSERT INTO tx_test (id, x) VALUES (${'1'}, ${1})`
+        sql<unknown>`INSERT INTO tx_test (id, x) VALUES (${'1'}, ${1})`
       );
       await tx.run(
-        sql<void>`INSERT INTO tx_test (id, x) VALUES (${'2'}, ${2})`
+        sql<unknown>`INSERT INTO tx_test (id, x) VALUES (${'2'}, ${2})`
       );
       return 2;
     });
@@ -241,7 +241,9 @@ function registerTransactionTests(session: Session): void {
     ]);
     try {
       await client.transaction(async (tx) => {
-        await tx.run(sql<void>`INSERT INTO rollback_test (id) VALUES (${'1'})`);
+        await tx.run(
+          sql<unknown>`INSERT INTO rollback_test (id) VALUES (${'1'})`
+        );
         throw new Error('abort');
       });
     } catch (error) {

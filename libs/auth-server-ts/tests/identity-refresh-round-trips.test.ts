@@ -67,16 +67,16 @@ function signedIn(waits: Waits, verified: string[]): AuthServerPort {
   return {
     provider: 'idp',
     verifySessionToken: (token) =>
-      waits.answer(async () => {
+      waits.answer(() => {
         verified.push(token);
-        return {
+        return Promise.resolve({
           externalUserId: 'external-person',
           accountId: null,
           email: 'person@example.test',
           expiresAt: null,
           authenticatedAt: null,
           synthetic: false,
-        };
+        });
       }),
     getUser: () =>
       waits.answer(() =>

@@ -131,7 +131,15 @@ test('indexed bug report records eliminate GitHub reads for fresh developer send
   const requests: { method: string; url: string }[] = [];
   const observedHttp: HttpClient = {
     fetch(input, init) {
-      requests.push({ method: init?.method ?? 'GET', url: String(input) });
+      requests.push({
+        method: init?.method ?? 'GET',
+        url:
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url,
+      });
       return http.fetch(input, init);
     },
   };
@@ -167,7 +175,14 @@ test('indexed records fall back to GitHub for pre-deploy retries and backfill re
   const reads: string[] = [];
   const observedHttp: HttpClient = {
     fetch(input, init) {
-      if ((init?.method ?? 'GET') !== 'POST') reads.push(String(input));
+      if ((init?.method ?? 'GET') !== 'POST')
+        reads.push(
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        );
       return http.fetch(input, init);
     },
   };

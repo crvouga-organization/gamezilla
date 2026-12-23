@@ -162,7 +162,10 @@ test('a join that cannot go on heads its centred message with the screen title, 
         heading?.closest('[data-component="SpaceRecoveryState"]')
       ).not.toBeNull();
       const title = heading?.textContent ?? '';
-      expect(view.container.textContent?.split(title)).toHaveLength(2);
+      const textOrEmpty = (value: string | null): string => value ?? '';
+      expect(textOrEmpty(view.container.textContent).split(title)).toHaveLength(
+        2
+      );
       cleanup();
     }
   }

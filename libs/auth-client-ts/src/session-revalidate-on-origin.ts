@@ -5,15 +5,15 @@ export type OriginRevalidate = {
   readonly revalidate: boolean;
 };
 
-export function originRevalidate(
-  sawUnavailable: boolean,
-  phase: OriginAvailabilityPhase
-): OriginRevalidate {
-  if (phase === 'unavailable') {
+export function originRevalidate(input: {
+  readonly sawUnavailable: boolean;
+  readonly phase: OriginAvailabilityPhase;
+}): OriginRevalidate {
+  if (input.phase === 'unavailable') {
     return { sawUnavailable: true, revalidate: false };
   }
-  if (phase === 'available' && sawUnavailable) {
+  if (input.phase === 'available' && input.sawUnavailable) {
     return { sawUnavailable: false, revalidate: true };
   }
-  return { sawUnavailable, revalidate: false };
+  return { sawUnavailable: input.sawUnavailable, revalidate: false };
 }

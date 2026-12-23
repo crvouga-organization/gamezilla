@@ -52,9 +52,10 @@ function pendingOpponent(): { ui: Driver; gestures: string[] } {
             resolve();
           }),
         text: unused,
-        visible: async () => {
+        visible: () => {
           gestures.push(id);
           if (id === 'multiplayer-move-2') received = true;
+          return Promise.resolve();
         },
       },
     }),
@@ -125,8 +126,9 @@ test('a move waits for reconnection even after its opponent move is visible', as
       },
       expect: {
         ...node.expect,
-        hidden: async () => {
+        hidden: () => {
           if (id === 'multiplayer-offline') online = true;
+          return Promise.resolve();
         },
       },
     };

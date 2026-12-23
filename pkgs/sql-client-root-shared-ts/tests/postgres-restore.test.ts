@@ -8,7 +8,7 @@ import { accounts } from './sqlite-fixture';
 function catalog() {
   const source = accounts('original');
   const { db, client } = source;
-  db.exec(`
+  db.run(`
     CREATE TABLE account_moves (id TEXT PRIMARY KEY,owner TEXT REFERENCES accounts(id),payload TEXT);
     INSERT INTO account_moves VALUES ('previous','original','[]');
     ATTACH DATABASE ':memory:' AS information_schema;

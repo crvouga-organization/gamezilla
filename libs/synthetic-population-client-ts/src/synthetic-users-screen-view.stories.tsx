@@ -238,9 +238,11 @@ export const PauseAllDone: Story = {
 /** Pause every was refused: its dialog says why and offers Try again. */
 export const PauseAllFailed: Story = {
   args: {
-    onCommandAll: fn(async () => {
-      throw explained('The change was not accepted. Refresh and try again.');
-    }),
+    onCommandAll: fn(() =>
+      Promise.reject(
+        explained('The change was not accepted. Refresh and try again.')
+      )
+    ),
   },
   play: async ({ canvasElement }) => {
     await confirmPauseAll(canvasElement);

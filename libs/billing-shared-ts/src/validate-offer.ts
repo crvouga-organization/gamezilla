@@ -15,7 +15,7 @@ function checkVersionFields(
   at: string,
   out: string[]
 ): void {
-  if (price.version !== undefined && price.version.trim().length === 0) {
+  if (price.version?.trim().length === 0) {
     out.push(`${at}.version: must not be empty when provided`);
   }
   if (

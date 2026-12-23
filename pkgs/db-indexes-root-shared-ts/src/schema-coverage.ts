@@ -55,7 +55,8 @@ export type SchemaIndex = {
 };
 
 export function pathKeyColumns(path: AccessPath): readonly string[] {
-  assert.ok(path !== undefined, 'path required');
+  const pathArg: unknown = path;
+  assert.ok(pathArg !== undefined, 'path required');
   const cols: string[] = [];
   const seen = new Set<string>();
   for (const item of path.equality) {
@@ -84,8 +85,10 @@ export function isPkOnlyPath(path: AccessPath): boolean {
 }
 
 function schemaCoversPath(index: SchemaIndex, path: AccessPath): boolean {
-  assert.ok(index !== undefined, 'index required');
-  assert.ok(path !== undefined, 'path required');
+  const indexArg: unknown = index;
+  const pathArg: unknown = path;
+  assert.ok(indexArg !== undefined, 'index required');
+  assert.ok(pathArg !== undefined, 'path required');
   if (index.table !== path.table) return false;
   if (!predicateServes(index.predicate ?? null, path.partialPredicate)) {
     return false;
@@ -102,8 +105,8 @@ export function anySchemaCoversPath(
   path: AccessPath
 ): boolean {
   assert.ok(Array.isArray(indexes), 'indexes array');
-  for (let i = 0; i < indexes.length; i++) {
-    if (schemaCoversPath(present(indexes[i], 'indexes[i]'), path)) return true;
+  for (const item of indexes) {
+    if (schemaCoversPath(present(item, 'indexes[i]'), path)) return true;
   }
   return false;
 }
@@ -119,8 +122,8 @@ export function pkSchemaIndexes(
 ): readonly SchemaIndex[] {
   assert.ok(Array.isArray(tables), 'tables array');
   const out: SchemaIndex[] = [];
-  for (let i = 0; i < tables.length; i++) {
-    const table = present(tables[i], 'tables[i]');
+  for (const item of tables) {
+    const table = present(item, 'tables[i]');
     assertSnakeCaseTable(table, 'pkSchemaIndexes table');
     out.push({ table, columns: [PK_COL] });
   }

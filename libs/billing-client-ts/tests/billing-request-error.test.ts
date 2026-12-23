@@ -110,9 +110,9 @@ function operationsOf(
     },
   };
   const deps: BillingOperationDeps = {
-    mutate: async () => {
+    mutate: () => {
       submitted.push(`op-${String(submitted.length + 1)}`);
-      return { ok: true, mutationId: submitted.at(-1) ?? '' };
+      return Promise.resolve({ ok: true, mutationId: submitted.at(-1) ?? '' });
     },
     openOperation: () => watch,
     timers: time.timers,

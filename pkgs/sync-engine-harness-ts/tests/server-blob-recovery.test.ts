@@ -44,7 +44,9 @@ async function submit(client: WorldClient, label = 'file') {
 
 async function stagedCount(client: WorldClient): Promise<number> {
   const rows = await client.db.query(
-    sql<{ n: number }>`SELECT COUNT(*) AS n FROM sync_engine_staged_blobs`
+    sql<{
+      n: number | string;
+    }>`SELECT COUNT(*) AS n FROM sync_engine_staged_blobs`
   );
   return Number(rows[0]?.n ?? 0);
 }

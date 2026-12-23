@@ -104,8 +104,8 @@ export function storyViewpointOf(global: unknown): StoryViewpoint {
   return spaceStoryViewpoint(spaceStoryViewpointId(global));
 }
 
-function frameViewpoint(props: StoryFrameProps): SpaceStoryViewpoint {
-  return props.viewpoint ?? HOST_VIEWPOINT;
+function frameViewpoint(frame: StoryFrameProps): SpaceStoryViewpoint {
+  return frame.viewpoint ?? HOST_VIEWPOINT;
 }
 
 function storyDisconnected(viewpoint: SpaceStoryViewpoint): boolean {
@@ -193,13 +193,14 @@ function StoryEndConfirm(props: {
   );
 }
 
-export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
-  const session = useSpaceSessionStatus();
-  const [peopleOpen, setPeopleOpen] = createSignal(false);
-  const [ending, setEnding] = createSignal<'leave' | 'stop' | null>(null);
-  const viewpoint = () => frameViewpoint(props);
+function storyChromeValue(
+  props: StoryFrameProps,
+  viewpoint: () => SpaceStoryViewpoint,
+  setPeopleOpen: (open: boolean) => void,
+  setEnding: (ending: 'leave' | 'stop' | null) => void
+): SpaceScreenChromeValue {
   const guest = () => viewpoint().seat === 'guest';
-  const value: SpaceScreenChromeValue = {
+  return {
     ...STORY_SPACE_CHROME,
     onMembers: () => {
       STORY_SPACE_CHROME.onMembers();
@@ -214,9 +215,15 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
       setEnding('stop');
     },
     ...(guest() ? { runsRoom: false, onStop: undefined } : {}),
-    spaceName: props.spaceName ?? STORY_SPACE_CHROME.spaceName,
-    title: props.title ?? STORY_SPACE_CHROME.title,
-    onMinimize: props.onMinimize ?? STORY_SPACE_CHROME.onMinimize,
+    get spaceName() {
+      return props.spaceName ?? STORY_SPACE_CHROME.spaceName;
+    },
+    get title() {
+      return props.title ?? STORY_SPACE_CHROME.title;
+    },
+    get onMinimize() {
+      return props.onMinimize ?? STORY_SPACE_CHROME.onMinimize;
+    },
     get presentPeople() {
       return toPresentPeople(props.people ?? storyViewerPeople(viewpoint()));
     },
@@ -226,10 +233,25 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
     get presentCount() {
       return (props.people ?? storyViewerPeople(viewpoint())).length;
     },
-    hostOffline: props.hostOffline ?? STORY_SPACE_CHROME.hostOffline,
-    status: props.status ?? STORY_SPACE_CHROME.status,
-    activity: props.activity ?? STORY_SPACE_CHROME.activity,
+    get hostOffline() {
+      return props.hostOffline ?? STORY_SPACE_CHROME.hostOffline;
+    },
+    get status() {
+      return props.status ?? STORY_SPACE_CHROME.status;
+    },
+    get activity() {
+      return props.activity ?? STORY_SPACE_CHROME.activity;
+    },
   };
+}
+
+export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
+  const session = useSpaceSessionStatus();
+  const [peopleOpen, setPeopleOpen] = createSignal(false);
+  const [ending, setEnding] = createSignal<'leave' | 'stop' | null>(null);
+  const viewpoint = () => frameViewpoint(props);
+  const guest = () => viewpoint().seat === 'guest';
+  const value = storyChromeValue(props, viewpoint, setPeopleOpen, setEnding);
   return (
     <SpaceScreenChromeValueProvider value={value}>
       <SpaceScreenFrame>{props.children}</SpaceScreenFrame>

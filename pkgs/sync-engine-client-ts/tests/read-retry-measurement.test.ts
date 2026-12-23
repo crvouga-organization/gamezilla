@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -24,7 +24,7 @@ function recordSyncTargets() {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
-      add: (_value: number, attributes?: MetricAttributes) => {
+      add: (_value: number, attributes?: Attributes) => {
         if (name !== 'sync.work.target') return;
         recorded.push({
           target: String(attributes?.['app.sync.target']),
@@ -63,9 +63,9 @@ test('401 retry measures the retried load without charging token renewal time', 
       getDeviceId: () => 'device-1',
       getSessionToken: () => 'stale-token',
     },
-    getFreshAuthToken: async () => {
+    getFreshAuthToken: () => {
       clock.advance(1_200);
-      return 'fresh-token';
+      return Promise.resolve('fresh-token');
     },
     now: clock.now,
     timers,

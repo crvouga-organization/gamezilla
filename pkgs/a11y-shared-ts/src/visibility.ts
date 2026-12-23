@@ -10,7 +10,9 @@ function unpaintedStyle(style: CSSStyleDeclaration): boolean {
   if (style.display === 'contents') return false;
   if (style.opacity === '0' || style.clipPath === 'inset(50%)') return true;
   if (style.position !== 'absolute' && style.position !== 'fixed') return false;
-  return /^rect\(0(?:px)?(?:,?\s+0(?:px)?){3}\)$/.test(style.clip);
+  return /^rect\(0(?:px)?(?:,?\s+0(?:px)?){3}\)$/.test(
+    style.getPropertyValue('clip')
+  );
 }
 
 function read(element: Element): Displayed {

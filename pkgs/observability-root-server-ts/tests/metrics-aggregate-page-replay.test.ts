@@ -74,7 +74,7 @@ function memoryAggregateStorage(
 }
 
 function harness() {
-  const stored = new Map<string, unknown>();
+  const stored = new Map<string>();
   const storage = memoryAggregateStorage(stored);
   let now = 1_000_000;
   const start = () => {

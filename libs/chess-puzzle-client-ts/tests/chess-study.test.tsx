@@ -207,9 +207,11 @@ test('analysis offers both exports and protects text already in the PGN field', 
   flush();
   close();
   const writes: string[] = [];
-  const view = studyView(kv, async (text) => {
+  const view = studyView(kv, (text) => {
     writes.push(text);
-    if (writes.length === 1) throw new Error('clipboard blocked');
+    if (writes.length === 1)
+      return Promise.reject(new Error('clipboard blocked'));
+    return Promise.resolve();
   });
   try {
     (await view.findByTestId('study-lines')).click();

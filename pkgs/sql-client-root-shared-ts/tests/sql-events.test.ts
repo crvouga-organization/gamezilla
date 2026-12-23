@@ -9,7 +9,7 @@ import { accounts } from './sqlite-fixture';
 function observed(client: SqlClient, drop?: string) {
   const events: unknown[] = [];
   const bus: PubSub = {
-    async publish(topic, data) {
+    publish(topic, data) {
       expect(topic).toBe('audit');
       events.push(data);
       if (
@@ -19,7 +19,8 @@ function observed(client: SqlClient, drop?: string) {
         'type' in data &&
         data.type === drop
       )
-        throw new Error('observer unavailable');
+        return Promise.reject(new Error('observer unavailable'));
+      return Promise.resolve();
     },
     subscribe: () => () => {},
     status: () => 'connected',

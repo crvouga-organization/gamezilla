@@ -56,7 +56,7 @@ export function createDecisionRoom(
         roomGrants: async ({ topic, actor }) => {
           const ctx = { db: c.db, topic, actor, nowMs: c.nowMs };
           return [
-            ...((await spaceRoomGrants(ctx)) ?? []),
+            ...(await spaceRoomGrants(ctx)),
             ...((await createGameSessionServer(
               node.services,
               rules

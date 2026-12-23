@@ -38,7 +38,7 @@ function dependenciesFirst(
       chunk.imports.every((dependency) => !waiting.has(dependency))
     );
   };
-  for (let placed = 0; placed < chunks.length; placed++) {
+  for (const _placed of chunks) {
     const next = [...waiting].find(isReady);
     if (next === undefined) throw new Error('Opening chunks import in a cycle');
     waiting.delete(next);

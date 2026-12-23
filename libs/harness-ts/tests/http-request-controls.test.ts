@@ -5,9 +5,15 @@ function backend() {
   const seen: string[] = [];
   return {
     seen,
-    http: async (input: RequestInfo | URL, init?: RequestInit) => {
-      seen.push(`${init?.method ?? 'GET'} ${String(input)}`);
-      return new Response('ok');
+    http: (input: RequestInfo | URL, init?: RequestInit) => {
+      const target =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
+      seen.push(`${init?.method ?? 'GET'} ${target}`);
+      return Promise.resolve(new Response('ok'));
     },
   };
 }

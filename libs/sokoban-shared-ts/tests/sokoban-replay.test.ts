@@ -22,7 +22,11 @@ function savedState(definition: string, actions: string) {
 
 function replayOf(definition: string, actions: string) {
   return present(
-    sokobanReplay(definition, savedState(definition, actions), [...actions]),
+    sokobanReplay(
+      definition,
+      savedState(definition, actions),
+      actions.split('')
+    ),
     'solved replay'
   );
 }
@@ -116,7 +120,7 @@ test('walking after a solve retains the final push and the saved move count', ()
 });
 
 test('a long detour validates every action even after a successful replay', () => {
-  const actions = [...('rl'.repeat(20) + 'rrrr')];
+  const actions = ('rl'.repeat(20) + 'rrrr').split('');
   const saved = savedState(lane, actions.join(''));
   const replay = present(sokobanReplay(lane, saved, actions), 'long replay');
   expect(replay.directions).toHaveLength(actions.length);
@@ -127,15 +131,17 @@ test('a long detour validates every action even after a successful replay', () =
 
 test('rejects missing, malformed, blocked, unsolved and mismatched records', () => {
   const saved = savedState(lane, moves);
-  const actions = [...moves];
+  const actions = moves.split('');
   expect(sokobanReplay(lane, saved, undefined)).toBeNull();
   expect(sokobanReplay(lane, saved, [])).toBeNull();
   expect(sokobanReplay('bad', saved, actions)).toBeNull();
   expect(sokobanReplay(lane, 'bad', actions)).toBeNull();
-  expect(sokobanReplay(lane, saved, [...'xlrrlrrr'])).toBeNull();
-  expect(sokobanReplay(lane, saved, [...'ulrrlrrr'])).toBeNull();
-  expect(sokobanReplay(lane, saved, [...'rrrr'])).toBeNull();
-  expect(sokobanReplay(lane, savedState(lane, 'rr'), [...'rr'])).toBeNull();
+  expect(sokobanReplay(lane, saved, 'xlrrlrrr'.split(''))).toBeNull();
+  expect(sokobanReplay(lane, saved, 'ulrrlrrr'.split(''))).toBeNull();
+  expect(sokobanReplay(lane, saved, 'rrrr'.split(''))).toBeNull();
+  expect(
+    sokobanReplay(lane, savedState(lane, 'rr'), 'rr'.split(''))
+  ).toBeNull();
   expect(sokobanReplay(lane, savedState(lane, 'rrrrllll'), actions)).toBeNull();
   expect(
     sokobanReplay(lane, saved.replace('"pushes":3', '"pushes":2'), actions)

@@ -54,7 +54,7 @@ test('every lesson round trips through draft JSON and solves from hints with sav
       solveNumberlink(board, { maxNodes: 200_000, checkUniqueness: true })
     ).toMatchObject({ status: 'solved', uniqueness: 'unique' });
     state = '{"paths":[]}';
-    for (let i = 0; i < board.pairs.length; i++) {
+    for (const _pair of board.pairs) {
       const result = content.rules.apply(
         definition,
         state,

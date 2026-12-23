@@ -301,7 +301,7 @@ export async function runTlcPool(
   const lanes = Math.min(queue.length, Math.max(1, availableParallelism() - 1));
   await Promise.all(
     Array.from({ length: lanes }, async () => {
-      for (let pulled = 0; pulled < configs.length; pulled++) {
+      for (const _slot of configs) {
         const job = queue.shift();
         if (job === undefined) return;
         results[job.index] = await runTlc(job.config, limits);

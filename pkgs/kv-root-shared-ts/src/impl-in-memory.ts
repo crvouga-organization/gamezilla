@@ -74,9 +74,9 @@ export class KvImplInMemory implements Kv {
     return new Promise<KvRecord | null>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           const v = this.map.get(key);
-          return v !== undefined ? structuredClone(v) : null;
+          return Promise.resolve(v !== undefined ? structuredClone(v) : null);
         })
       );
     });
@@ -87,8 +87,9 @@ export class KvImplInMemory implements Kv {
       assertKvKey(key);
       assertKvRecord(hotAssert(), value, 'kv in-memory put');
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           this.map.set(key, structuredClone(value));
+          return Promise.resolve();
         })
       );
     });
@@ -98,8 +99,9 @@ export class KvImplInMemory implements Kv {
     return new Promise<void>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           this.map.delete(key);
+          return Promise.resolve();
         })
       );
     });

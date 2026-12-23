@@ -1,2 +1,6 @@
 @import "./tailwind.css";
 @import "../../ui-root-client-ts/src/hosts.css";
+
+@utility harness-browser-page {
+  display: block;
+}

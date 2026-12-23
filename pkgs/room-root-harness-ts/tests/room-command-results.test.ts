@@ -27,9 +27,7 @@ test('a refused choice and an overlapping accepted choice receive separate serve
     commandId: refused,
     error,
   });
-  rig.transport.deliver(
-    committed([tallyEntry(1, 'alice', 1)], accepted ?? undefined)
-  );
+  rig.transport.deliver(committed([tallyEntry(1, 'alice', 1)], accepted));
   expect(await first.wait()).toEqual({
     kind: 'refused',
     source: 'server',

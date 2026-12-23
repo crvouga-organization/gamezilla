@@ -58,18 +58,18 @@ function coerceJsonValue(value: unknown): unknown {
 function liveValue(
   byId: Map<string, ClientConfigDbRowInput>,
   id: string
-): unknown | undefined {
+): unknown {
   const row = byId.get(id);
   if (row === undefined || !isLiveRow(row)) return undefined;
   return coerceJsonValue(row.value);
 }
 
-function parseBool(raw: unknown | undefined, fallback: boolean): boolean {
+function parseBool(raw: unknown, fallback: boolean): boolean {
   if (raw === undefined) return fallback;
   return readBoolean(raw);
 }
 
-function parseNullableString(raw: unknown | undefined): string | null {
+function parseNullableString(raw: unknown): string | null {
   if (raw === undefined || raw === null) return null;
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();

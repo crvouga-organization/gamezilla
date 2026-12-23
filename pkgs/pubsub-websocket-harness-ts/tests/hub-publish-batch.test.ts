@@ -12,12 +12,11 @@ import {
 import { encodeFrame } from '@pkgs/pubsub-websocket-shared-ts/wire';
 
 function createMemoryHubState(): HubDurableObjectState {
-  const map = new Map<string, unknown>();
+  const emptyEntries: [string, unknown][] = [];
+  const map = new Map(emptyEntries);
   return {
     storage: {
-      get: async (key) => {
-        return map.get(key);
-      },
+      get: (key) => Promise.resolve(map.get(key)),
       put: (entries) =>
         new Promise<void>((resolve) => {
           for (const [k, v] of Object.entries(entries)) map.set(k, v);
@@ -32,12 +31,12 @@ function createMemoryHubState(): HubDurableObjectState {
           }
           resolve(count);
         }),
-      list: async ({ prefix }) => {
-        const out = new Map<string, unknown>();
+      list: ({ prefix }) => {
+        const out = new Map(emptyEntries);
         for (const [k, v] of map) {
           if (k.startsWith(prefix)) out.set(k, v);
         }
-        return out;
+        return Promise.resolve(out);
       },
     },
     acceptWebSocket: () => undefined,

@@ -84,8 +84,8 @@ function nearestRank(
     Math.abs(Number(a['rating'] ?? 0) - target) -
     Math.abs(Number(b['rating'] ?? 0) - target);
   if (diff !== 0) return diff;
-  const aid = String(a['id'] ?? '');
-  const bid = String(b['id'] ?? '');
+  const aid = typeof a['id'] === 'string' ? a['id'] : '';
+  const bid = typeof b['id'] === 'string' ? b['id'] : '';
   return aid < bid ? -1 : aid > bid ? 1 : 0;
 }
 

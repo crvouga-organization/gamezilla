@@ -182,7 +182,7 @@ function buildBundledWitnesses(): ReadonlyMap<
   for (const puzzle of [crossroads, ...routePacks].flatMap(
     (pack) => pack.puzzles
   )) {
-    if (!puzzle.witness?.length) continue;
+    if (!puzzle.witness.length) continue;
     const paths = puzzle.witness
       .map(parseBundledPath)
       .filter((entry): entry is NumberlinkPath => entry !== null);

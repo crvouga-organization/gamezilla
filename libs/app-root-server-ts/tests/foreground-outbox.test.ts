@@ -32,8 +32,9 @@ test('a mutation with no causal work leaves the pending backlog to its owned dra
     consumerRegistry.register({
       id: 'work',
       on: Ping,
-      handler: async (_ctx, event) => {
+      handler: (_ctx, event) => {
         seen.push(event.n);
+        return Promise.resolve();
       },
     });
     const outbox = new Outbox({

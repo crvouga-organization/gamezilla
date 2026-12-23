@@ -9,9 +9,11 @@ import sql, { join } from '@pkgs/sql-root-shared-ts/sql';
 import { givenDesiredSyntheticPopulation } from './observatory-actions';
 import {
   deployedWorkerHeartbeat,
+  markDeviceConnected,
+  markDeviceDisconnected,
+  markHeldBrowsing,
+  markHeldPlaying,
   runDeployedWorker,
-  setDeviceConnected,
-  setHeldPlaying,
 } from './population-worker';
 
 const RHYTHM_USERS = ['Cedar', 'Maple', 'Birch'] as const;
@@ -98,7 +100,9 @@ export const dayBegins = scenarioAction({
 export const deviceConnection = scenarioAction({
   name: 'deviceConnection',
   act: async (s, name: string, connected: boolean) => {
-    setDeviceConnected(s, (await rowNamed(s, name)).id, connected);
+    const id = (await rowNamed(s, name)).id;
+    if (connected) markDeviceConnected(s, id);
+    else markDeviceDisconnected(s, id);
   },
 });
 
@@ -110,6 +114,8 @@ export const dayEnds = scenarioAction({
 export const playsGame = scenarioAction({
   name: 'playsGame',
   act: async (s, name: string, playing: boolean) => {
-    await setHeldPlaying(s, (await rowNamed(s, name)).id, playing);
+    const id = (await rowNamed(s, name)).id;
+    if (playing) await markHeldPlaying(s, id);
+    else await markHeldBrowsing(s, id);
   },
 });

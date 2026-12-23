@@ -89,9 +89,10 @@ async function context() {
     ),
     identityResolver: {
       resolve: () => Promise.resolve(null),
-      resolvePeople: async () => [
-        { userId: GYM_PERSON.userId, matchedAs: 'name' as const },
-      ],
+      resolvePeople: () =>
+        Promise.resolve([
+          { userId: GYM_PERSON.userId, matchedAs: 'name' as const },
+        ]),
     },
   };
 }

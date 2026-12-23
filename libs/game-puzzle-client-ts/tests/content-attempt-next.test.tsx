@@ -45,7 +45,7 @@ import {
 } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
-import { createSignal, flush } from 'solid-js';
+import { createMemo, createSignal, flush } from 'solid-js';
 import { StageProviders } from './puzzle-stage-providers';
 import { syncEngineDouble } from './sync-engine-double';
 
@@ -237,7 +237,7 @@ function SolvingControls(props: {
   complete: boolean;
   pack: AttemptPack;
 }): JSX.Element {
-  const [error] = createSignal<string | null>(null);
+  const error = createMemo<string | null>(() => null);
   return (
     <ContentAttemptControls
       writer={{

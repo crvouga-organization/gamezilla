@@ -244,12 +244,13 @@ export class InMemoryRoomStorage implements RoomStorage {
     });
   }
 
-  async putDedupOutcome(
+  putDedupOutcome(
     topic: string,
     commandId: string,
     outcome: Extract<CommandDedupOutcome, { kind: 'rejected' }>
   ): Promise<void> {
     const s = this.getOrCreate(topic);
     if (!s.dedup.has(commandId)) s.dedup.set(commandId, outcome);
+    return Promise.resolve();
   }
 }

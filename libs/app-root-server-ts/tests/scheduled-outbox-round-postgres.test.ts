@@ -35,8 +35,9 @@ function pingRegistry(seen: string[]): OutboxConsumerRegistry {
   registry.register({
     id: 'work',
     on: Ping,
-    handler: async (_ctx, event) => {
+    handler: (_ctx, event) => {
       seen.push(`ping-${event.n}`);
+      return Promise.resolve();
     },
   });
   return registry;
@@ -134,6 +135,7 @@ function withConcurrentAppends(
       db.transaction(async (tx) => {
         const reads: Sql<Record<string, unknown>>[] = [];
         let wrote = false;
+        const hasWrote = () => wrote;
         const result = await fn({
           ...tx,
           query: (query) => {
@@ -147,7 +149,7 @@ function withConcurrentAppends(
             return tx.run(query);
           },
         });
-        if (!wrote || reads.length === 0) return result;
+        if (!hasWrote() || reads.length === 0) return result;
         const before = await Promise.all(reads.map((read) => tx.query(read)));
         await tx.run(raw('SAVEPOINT concurrent_append'));
         await append(tx, ++appends);
@@ -339,8 +341,9 @@ test('a recurring consumer runs once in each of its periods, however often round
         id: 'tick',
         on: Tick,
         everyMs: 10 * 60_000,
-        handler: async (_ctx, slot) => {
+        handler: (_ctx, slot) => {
           slots.push(slot.slotMs);
+          return Promise.resolve();
         },
       })
     );

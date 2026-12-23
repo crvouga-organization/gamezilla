@@ -32,7 +32,7 @@ export function runTool(
   const failure = result.error === undefined ? '' : String(result.error);
   return {
     status: result.status,
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}${failure}`,
+    output: `${result.stdout}${result.stderr}${failure}`,
   };
 }
 

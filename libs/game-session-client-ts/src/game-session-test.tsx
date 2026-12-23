@@ -14,7 +14,7 @@ type TestProps = {
 
 type TestReceipt = { request: string; reason: string; pending: boolean };
 
-function createTestAttempt(model: GameSessionScreenModel) {
+function createTestAttempt(model: () => GameSessionScreenModel) {
   const [request, setRequest] = createSignal('');
   const [receipt, setReceipt] = createSignal<TestReceipt>({
     request: '',
@@ -25,7 +25,7 @@ function createTestAttempt(model: GameSessionScreenModel) {
     const raw = request();
     setReceipt({ request: raw, reason: '', pending: true });
     try {
-      await model.attempt(gameSessionChoiceSchema.parse(JSON.parse(raw)));
+      await model().attempt(gameSessionChoiceSchema.parse(JSON.parse(raw)));
       setReceipt({ request: raw, reason: '', pending: false });
     } catch (cause) {
       setReceipt({
@@ -38,8 +38,8 @@ function createTestAttempt(model: GameSessionScreenModel) {
   return { request, setRequest, receipt, attempt };
 }
 
-function testGates(props: TestProps) {
-  const { model, review } = props;
+function testGates(state: TestProps) {
+  const { model, review } = state;
   return {
     create: model.canCreate(),
     configure: model.canConfigure(),
@@ -91,7 +91,7 @@ function testReadout(props: TestProps, receipt: TestReceipt): string {
 /** Observations of the rendered room state; omitted from end-user bundles. */
 export function GameSessionTest(props: TestProps): JSX.Element {
   const { request, setRequest, receipt, attempt } = createTestAttempt(
-    props.model
+    () => props.model
   );
   return (
     <Show when={TEST_HOOKS_ENABLED}>

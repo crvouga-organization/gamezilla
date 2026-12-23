@@ -43,7 +43,19 @@ const GAME_COLUMNS = idents(
 
 const NOTHING = { game: null, search: null, ratings: [] } as const;
 
-function isActorCutOff(s: ProductHarness, actor: string): boolean {
+type ActorCutOffHarness = {
+  readonly actors: ReadonlyMap<
+    string,
+    { readonly network?: { isOffline(): boolean } }
+  >;
+  readonly session?: {
+    readonly caps?: ReadonlySet<string>;
+    readonly network: { isPartitioned(id: string, actor: string): boolean };
+  };
+  readonly harness: { readonly loadBalancer: { readonly id: string } };
+};
+
+function isActorCutOff(s: ActorCutOffHarness, actor: string): boolean {
   return (
     s.actors.get(actor)?.network?.isOffline() === true ||
     (s.session?.caps?.has('partition') === true &&
@@ -59,19 +71,36 @@ async function shownBoardRevision(
   const ui = s.actors.get(actor)?.ui;
   if (ui === undefined) return null;
   const html = await ui.snapshotHtml();
-  const tag = html?.match(/<[^>]*data-testid="multiplayer-game"[^>]*>/)?.[0];
+  const tag =
+    html === null
+      ? undefined
+      : /<[^>]*data-testid="multiplayer-game"[^>]*>/.exec(html)?.[0];
   if (tag === undefined) return null;
-  const shownId = tag.match(/data-game-id="([^"]+)"/)?.[1];
+  const shownId = /data-game-id="([^"]+)"/.exec(tag)?.[1];
   if (shownId !== gameId) return null;
-  const raw = tag.match(/data-revision="([^"]+)"/)?.[1];
+  const raw = /data-revision="([^"]+)"/.exec(tag)?.[1];
   const parsed = raw === undefined ? Number.NaN : Number(raw);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-async function readAheadOngoingRoom(s: ProductHarness, row: MultiplayerGame) {
+type RoomReadHarness = {
+  readonly harness?: {
+    readonly roomNode?: {
+      readonly services?: {
+        readonly read?: (
+          topic: string
+        ) => Promise<Record<string, unknown> | null>;
+      };
+    };
+  };
+};
+
+async function readAheadOngoingRoom(s: RoomReadHarness, row: MultiplayerGame) {
   const readRoom = s.harness?.roomNode?.services?.read;
   if (readRoom === undefined) return null;
-  const room = matchRoomGame(await readRoom(matchRoomTopic(row.id)));
+  const raw = await readRoom(matchRoomTopic(row.id));
+  if (raw === null) return null;
+  const room = matchRoomGame(raw);
   const ahead =
     room !== null &&
     room.id === row.id &&
@@ -85,8 +114,7 @@ async function overlayLiveOngoingTurnRoom(
   actor: string,
   row: MultiplayerGame | null
 ): Promise<MultiplayerGame | null> {
-  if (row === null || row.outcome !== 'ongoing' || isActorCutOff(s, actor))
-    return row;
+  if (row?.outcome !== 'ongoing' || isActorCutOff(s, actor)) return row;
   const room = await readAheadOngoingRoom(s, row);
   if (room === null) return row;
   const screenRevision = await shownBoardRevision(s, actor, row.id);
@@ -154,7 +182,7 @@ export async function multiplayerGameCaughtUp(
   const shown = await localMultiplayerGame(s, actor);
   if (shown === null) return false;
   const held = await s.harness.serverSql.sqlClient.query(sql<{
-    revision: number;
+    revision: number | string;
     setup_ready: string | null;
   }>`SELECT revision, setup_ready FROM chess_multiplayer_games
     WHERE id = ${shown.id} AND deleted_at IS NULL`);

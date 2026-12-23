@@ -43,8 +43,7 @@ async function openDeliveryWorld() {
       games: [],
       gateway: {
         roomGrants: ({ topic, actor }) =>
-          spaceRoomGrants({ db, topic, actor, nowMs: clock.now() }) ??
-          Promise.resolve([]),
+          spaceRoomGrants({ db, topic, actor, nowMs: clock.now() }),
       },
     }
   );
@@ -219,8 +218,9 @@ test('a guest join reaches its room without queueing behind those awaiting depar
     registry.register({
       id: 'chess.match-room-membership',
       on: spaceRoomMembershipChanged,
-      handler: async (_ctx, membership) => {
+      handler: (_ctx, membership) => {
         departures.push(membership.change);
+        return Promise.resolve();
       },
     });
     registerSpaceWithdrawal(registry, world.node.services);

@@ -60,7 +60,7 @@ test.each(['google', 'apple'] as const)(
         if (allowed) {
           const user = await auth.getUser(session.user.id);
           expect(
-            user?.identities?.map((identity) => identity.provider).sort()
+            user?.identities.map((identity) => identity.provider).sort()
           ).toEqual(['apple', 'google']);
         }
       }

@@ -54,7 +54,7 @@ async function seedSpace(
     readonly createdAt: string;
   }
 ): Promise<void> {
-  await db.run(sql<void>`
+  await db.run(sql<undefined>`
     INSERT INTO spaces (
       id, host_id, host_member_id, host_account_id, visibility, ended_at, created_at
     )
@@ -75,7 +75,7 @@ async function seedSpaceUser(
   spaceId: string,
   userId: string
 ): Promise<void> {
-  await db.run(sql<void>`
+  await db.run(sql<undefined>`
     INSERT INTO spaces_users (id, space_id, user_id, created_at, created_by_account_id, joined, participation_revision)
     VALUES (
       ${spaceUserEntityId(spaceId, userId)},
@@ -106,7 +106,7 @@ async function seedFriendship(
   db: SqlClient,
   args: { readonly id: string; readonly otherAccountId: string }
 ): Promise<void> {
-  await db.run(sql<void>`
+  await db.run(sql<undefined>`
     INSERT INTO friends_friendships (id, user_low, user_high, deleted_at, created_at)
     VALUES (${args.id}, ${ACCOUNT_ID}, ${args.otherAccountId}, ${null}, ${'2026-01-01T00:00:00.000Z'})
   `);

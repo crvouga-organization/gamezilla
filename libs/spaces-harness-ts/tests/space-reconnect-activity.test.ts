@@ -35,10 +35,11 @@ function reconnectRig(previousAt: number, deliveryMs: number) {
           if (deliveryMs === 0) activityAt = returnedAt;
         },
       },
-      advanceTime: async (ms: number) => {
+      advanceTime: (ms: number) => {
         clock.advance(ms);
         if (returnedAt !== undefined && clock.now() >= returnedAt + deliveryMs)
           activityAt = returnedAt;
+        return Promise.resolve();
       },
       waitForIdle: () => Promise.resolve(),
       scheduler: { virtual: true, starvedAdvances: () => 0 },

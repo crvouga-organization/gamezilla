@@ -80,7 +80,7 @@ type RaceOptions = {
   readonly onSend?: (step: number) => void;
   readonly initialSearch?: OptimisticSearchRow | null;
   readonly clearError?: () => void;
-  readonly gates?: PromiseWithResolvers<void>[];
+  readonly gates?: PromiseWithResolvers<undefined>[];
   readonly failFind?: boolean;
   readonly matchOnFind?: boolean;
   readonly syncOnFind?: boolean;
@@ -136,24 +136,6 @@ async function handleStopCall(ctx: RaceContext): Promise<void> {
     : null;
 }
 
-function attachReconcile(
-  rawSearch: () => OptimisticSearchRow | null,
-  rawGame: () => MultiplayerGame | null,
-  optimistic: ReturnType<typeof createOptimisticMatchmaking>
-): void {
-  createEffect(
-    () => {
-      const current = optimistic.search();
-      return isOptimisticSearchSettled(rawSearch(), rawGame(), current)
-        ? (current?.token ?? null)
-        : null;
-    },
-    (token) => {
-      if (token !== null) optimistic.settleSearch(token);
-    }
-  );
-}
-
 function receive(ctx: RaceContext, row: OptimisticSearchRow) {
   ctx.state.search = row;
   if (row.match_id) ctx.setRawGame(makeGame({ id: row.match_id }));
@@ -184,18 +166,46 @@ function raceTransport(
       }
     },
     ...(lostResponse && {
-      withdrawPending: async (pendingFind: string, searchId: string) => {
+      withdrawPending: (pendingFind: string, searchId: string) => {
         state.calls.push('stopFindingChessOpponent');
         if (opponentSearchId('alice', pendingFind) !== searchId)
-          throw new Error('Invalid withdrawal target');
-        lostResponse.beforeWithdrawal?.();
+          return Promise.reject(new Error('Invalid withdrawal target'));
+        try {
+          lostResponse.beforeWithdrawal?.();
+        } catch (error) {
+          return Promise.reject(
+            error instanceof Error ? error : new Error(String(error))
+          );
+        }
         if (
           state.search?.search_id === searchId &&
           state.search.standing === 'waiting'
         )
           state.search = { ...state.search, standing: 'ended' };
+        return Promise.resolve();
       },
     }),
+  };
+}
+
+function buildRaceCommands(
+  ctx: RaceContext,
+  options: RaceOptions,
+  optimistic: ReturnType<typeof createOptimisticMatchmaking>
+): OptimisticCommandPort {
+  let reqSeq = 0;
+  return {
+    ...raceTransport(ctx),
+    spaceId: () => 'space-1',
+    requestId: () => `req-${++reqSeq}`,
+    online: () => true,
+    now: () => 5_000,
+    refresh: () => {
+      ctx.syncLocal();
+      return Promise.resolve();
+    },
+    clearError: options.clearError,
+    optimistic,
   };
 }
 
@@ -208,11 +218,21 @@ export function createRaceHarness(options: RaceOptions) {
     const [rawGame, setRawGame] = createSignal<MultiplayerGame | null>(null);
     const [rawSearch, setRawSearch] = createSignal(state.search);
     const optimistic = createOptimisticMatchmaking();
-    attachReconcile(rawSearch, rawGame, optimistic);
     const syncLocal = (): void => {
       setRawSearch(state.search);
       flush();
     };
+    createEffect(
+      () => {
+        const current = optimistic.search();
+        return isOptimisticSearchSettled(rawSearch(), rawGame(), current)
+          ? (current?.token ?? null)
+          : null;
+      },
+      (token) => {
+        if (token !== null) optimistic.settleSearch(token);
+      }
+    );
     const ctx: RaceContext = {
       state,
       options,
@@ -220,27 +240,12 @@ export function createRaceHarness(options: RaceOptions) {
       setRawGame,
       syncLocal,
     };
-    let reqSeq = 0;
     const reads: OptimisticReadPort = {
       myId: () => 'alice',
       rawGame,
       rawSearch,
     };
-    const commands: OptimisticCommandPort = {
-      ...raceTransport(ctx),
-      spaceId: () => 'space-1',
-      requestId: () => `req-${++reqSeq}`,
-      online: () => true,
-      now: () => 5_000,
-      refresh: () =>
-        new Promise<void>((resolve) => {
-          syncLocal();
-
-          resolve();
-        }),
-      clearError: options.clearError,
-      optimistic,
-    };
+    const commands = buildRaceCommands(ctx, options, optimistic);
     return {
       reads,
       commands,

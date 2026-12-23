@@ -224,6 +224,10 @@ type World = Awaited<ReturnType<typeof openWorld>>;
 
 type Reading = { readonly content: Content; readonly readAtMs: number };
 
+function wasConsumed(provider: ProviderWorld): boolean {
+  return provider.pending === null;
+}
+
 async function applyReading(
   world: World,
   provider: ProviderWorld,
@@ -238,7 +242,7 @@ async function applyReading(
       deps: world.deps,
       accountId: ACCOUNT,
     });
-    if (provider.pending === null) return outcome.kind !== 'unavailable';
+    if (wasConsumed(provider)) return outcome.kind !== 'unavailable';
     provider.pending = null;
     await applyCurrentMembership({
       transact: transactWith(world.db),

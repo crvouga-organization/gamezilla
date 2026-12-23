@@ -39,6 +39,7 @@ import {
 import { createControllableLifecycle } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { cleanup, render } from '@solidjs/testing-library';
+import { Show } from 'solid-js';
 import { authClientPortDouble } from './auth-client-port-double';
 import { syncEngineDouble } from './sync-engine-double';
 
@@ -166,11 +167,11 @@ function renderRevocationTree(args: {
                 >
                   <AuthClientProvider port={args.port}>
                     <AuthBridge revocationChannel={args.revocationChannel}>
-                      {args.withSyncBridge === true ? (
+                      <Show when={args.withSyncBridge === true}>
                         <SyncEngineProvider value={args.engine}>
                           <AuthSyncBridge>{null}</AuthSyncBridge>
                         </SyncEngineProvider>
-                      ) : null}
+                      </Show>
                     </AuthBridge>
                   </AuthClientProvider>
                 </ConfigServiceProvider>

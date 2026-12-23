@@ -72,14 +72,26 @@ function computeSpaceScore(row: Record<string, unknown>): {
   return { score: Math.max(score, 1), reason };
 }
 
+function strOf(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+  return '';
+}
+
 function scoreSpace(row: Record<string, unknown>): RecommendedSpace | null {
   const hostIsFriend = numOrZero(row['host_is_friend']) > 0;
   if (!hostPresenceAllowed(row, hostIsFriend)) return null;
   const { score, reason } = computeSpaceScore(row);
   return {
-    spaceId: String(row['id'] ?? ''),
+    spaceId: strOf(row['id']),
     title: writtenText('spaceTitle', row['title']),
-    hostId: String(row['host_id'] ?? ''),
+    hostId: strOf(row['host_id']),
     hostUsername: writtenText('username', row['host_username']),
     hostAvatarConfig: row['host_avatar_config'] ?? null,
     participantCount: numOrZero(row['participant_count']),

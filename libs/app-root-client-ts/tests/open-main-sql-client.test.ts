@@ -87,7 +87,8 @@ test('database connection is traced while the worker connection is pending', asy
       new Proxy(client, {
         get(target, property) {
           if (property === 'connect') return () => connection.promise;
-          return Reflect.get(target, property, target);
+          const value: unknown = Reflect.get(target, property, target);
+          return value;
         },
       })
   );

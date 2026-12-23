@@ -39,7 +39,7 @@ async function portAnswering(
       new Promise((resolve) => {
         const headers = new Headers(init?.headers);
         sent.push({
-          url: String(input),
+          url: requestUrl(input),
           body: typeof init?.body === 'string' ? JSON.parse(init.body) : null,
           authorization: headers.get('authorization'),
         });
@@ -49,6 +49,11 @@ async function portAnswering(
       }),
   });
   return { port, sent, bearerStore };
+}
+
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
 }
 
 const session = (): Response =>

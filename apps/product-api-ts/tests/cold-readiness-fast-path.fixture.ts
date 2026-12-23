@@ -34,11 +34,16 @@ const db = {
   },
 };
 
+async function readJson(response: Response): Promise<unknown> {
+  const body: unknown = await response.json();
+  return body;
+}
+
 await mock.module('@apps/product-api-ts/product-server', () => {
   counts.productServerLoaded += 1;
   return {
     default: {
-      fetch: async () => new Response('unexpected product server'),
+      fetch: () => Promise.resolve(new Response('unexpected product server')),
       scheduled: () => Promise.resolve(),
     },
   };
@@ -47,7 +52,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
 await mock.module('@apps/product-api-ts/room-boot', () => {
   counts.roomBootLoaded += 1;
   const FakeRoom = class FakeRoom {
-    fetch = async () => new Response('room');
+    fetch = () => Promise.resolve(new Response('room'));
   };
   return {
     createRoomServerWithTelemetry: () => FakeRoom,
@@ -61,7 +66,7 @@ if (mode === 'cold-untraced') {
       counts.metricsAggregatorLoaded += 1;
       return {
         createMetricsAggregator: () => ({
-          fetch: async () => new Response(null, { status: 204 }),
+          fetch: () => Promise.resolve(new Response(null, { status: 204 })),
         }),
       };
     }
@@ -195,16 +200,16 @@ if (mode === 'cold-untraced') {
     JSON.stringify({
       counts,
       healthStatus: health.status,
-      healthBody: await health.json(),
+      healthBody: await readJson(health),
       pubsubStatus: pubsubHealth.status,
       readyStatus: ready.status,
       readyContentType: ready.headers.get('content-type'),
       readyCacheControl: ready.headers.get('cache-control'),
-      readyBody: await ready.json(),
+      readyBody: await readJson(ready),
       disconnectsBeforeWaitUntil,
       disconnectsAfterWaitUntil: counts.dbDisconnects,
       missingSecretsStatus: missingSecrets.status,
-      missingSecretsBody: await missingSecrets.json(),
+      missingSecretsBody: await readJson(missingSecrets),
       missingHubStatus: missingHub.status,
     })
   );
@@ -219,7 +224,7 @@ if (mode === 'cold-untraced') {
     JSON.stringify({
       counts,
       readyStatus: ready.status,
-      readyBody: await ready.json(),
+      readyBody: await readJson(ready),
     })
   );
 } else if (mode === 'db-open-fails') {
@@ -233,7 +238,7 @@ if (mode === 'cold-untraced') {
     JSON.stringify({
       counts,
       readyStatus: ready.status,
-      readyBody: await ready.json(),
+      readyBody: await readJson(ready),
     })
   );
 } else if (mode === 'traced') {

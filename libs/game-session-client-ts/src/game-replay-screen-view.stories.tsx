@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
@@ -163,18 +163,9 @@ function historyJourney(args: GameReplayScreenViewProps) {
   const [open, setOpen] = createSignal(false);
   const [ply, setPly] = createSignal(WON_MOVES.length);
   return (
-    <>
-      {open() ? (
-        atPly({
-          ...args,
-          ply: ply(),
-          onSeek: setPly,
-          onBack: () => {
-            args.onBack();
-            setOpen(false);
-          },
-        })
-      ) : (
+    <Show
+      when={open()}
+      fallback={
         <GameHistoryScreenView
           controls={controls}
           loading={false}
@@ -193,8 +184,18 @@ function historyJourney(args: GameReplayScreenViewProps) {
             setOpen(true);
           }}
         />
-      )}
-    </>
+      }
+    >
+      {atPly({
+        ...args,
+        ply: ply(),
+        onSeek: setPly,
+        onBack: () => {
+          args.onBack();
+          setOpen(false);
+        },
+      })}
+    </Show>
   );
 }
 

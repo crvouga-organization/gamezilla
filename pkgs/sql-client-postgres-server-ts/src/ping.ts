@@ -51,6 +51,13 @@ export function pingPostgres(
   });
 }
 
+function formatPingFailure(lastError: unknown): string {
+  if (typeof lastError === 'string' && lastError.length > 0) return lastError;
+  if (typeof lastError === 'number' || typeof lastError === 'boolean')
+    return String(lastError);
+  return 'Postgres ping failed';
+}
+
 export async function connectPostgresProbe<T>(
   open: () => Promise<T>,
   timers: Pick<Timers, 'setTimeout'>
@@ -68,9 +75,11 @@ export async function connectPostgresProbe<T>(
       }
     }
   }
-  throw lastError instanceof Error
-    ? lastError
-    : new Error(String(lastError ?? 'Postgres ping failed'));
+  if (lastError instanceof Error) throw lastError;
+  throw new Error(
+    formatPingFailure(lastError),
+    lastError === undefined ? undefined : { cause: lastError }
+  );
 }
 
 async function pingPostgresOnce(connectionString: string): Promise<void> {

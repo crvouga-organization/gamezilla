@@ -50,7 +50,7 @@ export function shipCells(
   ship: ShipId
 ): readonly string[] {
   return CELLS.filter(
-    (cell) => board[cell]?.ship === ship && board[cell]?.mark !== 'open'
+    (cell) => board[cell]?.ship === ship && board[cell].mark !== 'open'
   );
 }
 
@@ -98,11 +98,10 @@ export async function battleshipHeard(
     `[data-actor="${actor}"] [data-testid="${GAME_SESSION_STATUS}"]`
   );
   if (
-    status === null ||
-    status.getAttribute('role') !== 'status' ||
+    status?.getAttribute('role') !== 'status' ||
     status.getAttribute('aria-live') !== 'polite' ||
     status.closest('[aria-hidden="true"], [hidden]') !== null
   )
     throw new Error('the Battleship turn line is not announced');
-  return status.textContent ?? '';
+  return status.textContent;
 }

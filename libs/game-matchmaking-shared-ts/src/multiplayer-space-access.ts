@@ -46,7 +46,7 @@ export async function multiplayerSpaceScope(ctx: MutationCtx, spaceId: string) {
     spacePresence: await storedSpacePresence(ctx.tx, spaceId, {
       memberId: ctx.env.actorId,
       accountId: ctx.env.accountId ?? null,
-      deviceId: ctx.env.deviceId ?? ctx.env.actorId,
+      deviceId: ctx.env.deviceId,
     }),
   };
 }

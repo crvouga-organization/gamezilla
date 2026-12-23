@@ -1,6 +1,7 @@
 import type { SpaceFeedItem } from '@libs/spaces-shared-ts/space-feed';
 import { useReturn } from '@pkgs/ui-semantic-client-ts/semantic-page';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { SpaceStoppedScreenView } from './space-stopped-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
@@ -36,7 +37,7 @@ export function SpaceStoppedScreen(
     const id = host()?.profileId;
     return id !== undefined && id.length > 0 ? id : null;
   });
-  const items = useSpaceFeed(useStoredSpaceLog(props.spaceId));
+  const items = useSpaceFeed(useStoredSpaceLog(untrack(() => props.spaceId)));
   const describe = useSpaceFeedWords(items);
   const games = useGamesRegistry();
   const lastGame = (): string | null => {

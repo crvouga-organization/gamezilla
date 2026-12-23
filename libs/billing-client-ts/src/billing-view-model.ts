@@ -116,8 +116,9 @@ function membershipStateOf(row: MembershipRow | null): MembershipState {
 }
 
 function periodEndOf(row: MembershipRow | null): number | null {
-  if (row === null || row.current_period_end === null) return null;
-  const parsed = Date.parse(row.current_period_end);
+  const end = row?.current_period_end;
+  if (end === null || end === undefined) return null;
+  const parsed = Date.parse(end);
   return Number.isFinite(parsed) ? parsed : null;
 }
 

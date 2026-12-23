@@ -124,14 +124,14 @@ Then('the team can see its minimum payment evidence', async (w) => {
     String(recall(w, signedInAccountKey('alice')))
   );
   expect(payments.length).toBeGreaterThan(0);
-  expect(payments[0]).toMatchObject({
-    provider: expect.any(String),
-    payment_id: expect.any(String),
-    paid_at: expect.any(String),
-    amount_minor: expect.any(Number),
-    currency: expect.any(String),
-    refunded_minor: expect.any(Number),
-  });
+  const payment = payments[0];
+  expect(payment).toBeDefined();
+  expect(typeof payment?.provider).toBe('string');
+  expect(typeof payment?.payment_id).toBe('string');
+  expect(typeof payment?.paid_at).toBe('string');
+  expect(typeof payment?.amount_minor).toBe('number');
+  expect(typeof payment?.currency).toBe('string');
+  expect(typeof payment?.refunded_minor).toBe('number');
 });
 Then(
   "{actor}'s payment record cannot restore the deleted account's membership",

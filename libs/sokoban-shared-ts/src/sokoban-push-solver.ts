@@ -214,13 +214,9 @@ function reach(
 ): number[] {
   const seen = new Set([worker]);
   const queue = [worker];
-  for (let head = 0; head < queue.length; head += 1)
+  for (const current of queue)
     for (const direction of SOKOBAN_DIRECTIONS) {
-      const next = neighbour(
-        grid,
-        present(queue[head], 'queue[head]'),
-        direction
-      );
+      const next = neighbour(grid, current, direction);
       if (
         next >= 0 &&
         grid.walkable[next] &&

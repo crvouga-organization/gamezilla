@@ -68,7 +68,7 @@ async function practiceSeat(ui: Ui, game: Game, player: string, index: 0 | 1) {
   if (index === 0) {
     await ui.get('companion-rehearse-reveal').tap();
     await play.expect.text(
-      'Play ' + game.fixtures.firstSideVictoryLabels[index]
+      `Play ${present(game.fixtures.firstSideVictoryLabels[index], 'victory label')}`
     );
     await ui.get('companion-rehearse-again').tap();
     await prompt.expect.text(question);

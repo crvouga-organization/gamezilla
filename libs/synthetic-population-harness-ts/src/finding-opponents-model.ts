@@ -59,7 +59,7 @@ async function peopleMakeTheirFirstMove(s: ProductHarness): Promise<void> {
     if (offline(s, person)) continue;
     const own = await signedInAccountOf(s, person);
     const game = (await multiplayerView(s, person)).game;
-    if (own === null || game === null || game.outcome !== 'ongoing') continue;
+    if (own === null || game?.outcome !== 'ongoing') continue;
     const uci = FIRST_MOVES[game.revision];
     if (game.turn !== own || uci === undefined) continue;
     await sendMoveFromBoard(s, person, {
@@ -185,9 +185,9 @@ export const personGameEnds = scenarioAction({
     );
     for (const person of worldOf(s).people) {
       const view = await multiplayerView(s, person);
-      if (view.game === null || view.game.outcome !== 'ongoing') continue;
+      if (view.game?.outcome !== 'ongoing') continue;
       const against = [view.game.white_id, view.game.black_id];
-      if (!against.some((id) => id !== null && synthetic.has(id))) continue;
+      if (!against.some((id) => synthetic.has(id))) continue;
       for (const name of ['abortMultiplayer', 'resignMultiplayer'])
         await Promise.resolve(
           sendMultiplayerCommand.act(s, person, {

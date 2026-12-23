@@ -114,8 +114,8 @@ export class PaddleApi {
   async list<T>(path: string, guard: Guard<T>): Promise<readonly T[]> {
     const isItems = arrayOf(guard);
     const out: T[] = [];
-    let next: string | null = path;
-    for (let page = 0; next !== null && page < 100; page += 1) {
+    let next = path;
+    for (let page = 0; page < 100; page += 1) {
       const envelope: PaddleEnvelope<readonly T[]> = await this.request(
         'GET',
         next,

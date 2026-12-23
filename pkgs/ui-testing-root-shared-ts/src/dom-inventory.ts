@@ -92,8 +92,12 @@ function entryFor(element: Element, visible: Visibility): Entry | null {
   return { item, isField: control.matches(FIELD_SELECTOR) };
 }
 
+function textOrEmpty(value: string | null): string {
+  return value ?? '';
+}
+
 function textOf(element: Element): string {
-  return (element.textContent ?? '').trim().slice(0, 256);
+  return textOrEmpty(element.textContent).trim().slice(0, 256);
 }
 
 function screenOf(document: Document, visible: Visibility): string | null {
@@ -108,7 +112,7 @@ function screenOf(document: Document, visible: Visibility): string | null {
 function errorsOf(document: Document, visible: Visibility): string[] {
   return [...document.querySelectorAll('[role="alert"]')]
     .filter(visible)
-    .map((element) => (element.textContent ?? '').slice(0, 512));
+    .map((element) => textOrEmpty(element.textContent).slice(0, 512));
 }
 
 export function readDomInventory(document: Document): Inventory {
@@ -142,6 +146,7 @@ const INVENTORY_HELPERS = [
   controlOf,
   isDisabled,
   entryFor,
+  textOrEmpty,
   textOf,
   screenOf,
   errorsOf,

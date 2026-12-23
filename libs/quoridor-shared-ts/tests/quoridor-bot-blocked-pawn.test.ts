@@ -74,10 +74,10 @@ test('only an immobile hill player without a legal wall may pass', () => {
     playQuoridor(game, 'pass'),
     "playQuoridor(game, 'pass')"
   );
-  expect(next?.turn).toBe(1);
-  expect(next?.pawns).toEqual(game.pawns);
-  expect(next?.remaining).toEqual(game.remaining);
-  expect(next?.walls).toEqual(game.walls);
+  expect(next.turn).toBe(1);
+  expect(next.pawns).toEqual(game.pawns);
+  expect(next.remaining).toEqual(game.remaining);
+  expect(next.walls).toEqual(game.walls);
   expect(next.actions).toEqual([...game.actions, 'pass']);
   expect(decodeQuoridor(encodeQuoridor(next))).toEqual(next);
   for (const difficulty of ['easy', 'medium', 'hard'] as const)

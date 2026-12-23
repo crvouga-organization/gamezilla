@@ -22,7 +22,7 @@ export type UserProfileAvatarProps = {
  * of the same size holds the face's place.
  */
 export function UserProfileAvatar(props: UserProfileAvatarProps): JSX.Element {
-  const profileId = () => (props.profileId === null ? null : props.profileId);
+  const profileId = () => props.profileId ?? null;
   return (
     <Show when={profileId()} keyed>
       {(id) => (

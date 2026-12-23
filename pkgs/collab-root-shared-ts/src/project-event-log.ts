@@ -1,10 +1,10 @@
-import type { LogEntry, RoomEvent } from '@pkgs/room-root-shared-ts/types';
+import type { LogEntry } from '@pkgs/room-root-shared-ts/types';
 
 import type { LogLine, LogLineContext } from './log-line';
 import type { EventLogRouter } from './log-router';
 
 export function projectEventLog(
-  entries: readonly LogEntry<RoomEvent>[],
+  entries: readonly LogEntry[],
   router: EventLogRouter,
   ctx: LogLineContext = {}
 ): readonly LogLine[] {

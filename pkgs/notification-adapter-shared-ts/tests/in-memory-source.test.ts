@@ -31,10 +31,10 @@ function inMemoryOrders(pageSize: number) {
   };
   return {
     source,
-    present: async () => {
+    present: () => {
       for (let n = 0; n < 5; n += 1)
         orders.set(`o${n}`, { id: `o${n}`, paid: true });
-      return 'o3';
+      return Promise.resolve('o3');
     },
     absent: () => Promise.resolve('o-missing'),
     setUnavailable: (value: boolean) => {
@@ -45,9 +45,7 @@ function inMemoryOrders(pageSize: number) {
 
 describe('an in-memory order book satisfies the authoritative source contract', () => {
   describeAuthoritativeSourceContract(
-    async () => {
-      return inMemoryOrders(2);
-    },
+    () => Promise.resolve(inMemoryOrders(2)),
     {
       discovers: true,
     }

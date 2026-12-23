@@ -9,7 +9,7 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 import { authorView, publicationView } from './puzzle-fixture-views';
 
 export function buttonNamed(testid: string): HTMLButtonElement {
@@ -55,7 +55,7 @@ export function publication(
     onViewPublication: () => undefined,
     onWithdraw: () => undefined,
   };
-  const state = mergeProps(initialState, overrides);
+  const state = merge(initialState, overrides);
   return publicationView(state);
 }
 
@@ -152,7 +152,7 @@ export function builder(
     onReturnToLibrary: () => undefined,
     onLeave: () => undefined,
   };
-  const state = mergeProps(initialState, overrides);
+  const state = merge(initialState, overrides);
   return authorView(state);
 }
 

@@ -261,7 +261,8 @@ function classifySelect(ast: AstNode): ClassifiedStatement {
 }
 
 function classifyAst(ast: AstNode): ClassifiedStatement {
-  const type = String(ast['type'] ?? '').toLowerCase();
+  const rawType = ast['type'];
+  const type = typeof rawType === 'string' ? rawType.toLowerCase() : '';
   if (type === 'delete') return classifyDelete(ast);
   if (type === 'insert') return classifyInsert(ast);
   if (type === 'update') return classifyUpdate(ast);

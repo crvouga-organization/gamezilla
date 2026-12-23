@@ -174,7 +174,10 @@ describe('debug info, when requests fail', () => {
       new TypeError('Failed to fetch'),
       new DOMException('Gave up', 'AbortError'),
     ];
-    window.fetch = fakeFetch(() => Promise.reject(outcomes.shift()));
+    window.fetch = fakeFetch(() => {
+      const outcome = outcomes.shift();
+      return Promise.reject(outcome ?? new Error('missing outcome'));
+    });
     try {
       const app = record('');
       await window.fetch('/api/sync').catch(() => undefined);

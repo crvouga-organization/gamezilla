@@ -86,7 +86,7 @@ export type FakeProvider = {
     idempotencyKey: string
   ) => Promise<{ readonly subscriptionId: string }>;
   readonly readSummary: (accountId: string) => Promise<ProviderSummary>;
-  readonly findEffect: (idempotencyKey: string) => Promise<unknown | null>;
+  readonly findEffect: (idempotencyKey: string) => Promise<unknown>;
   readonly effects: () => readonly ProviderEffect[];
   readonly effectCount: (call: ProviderCall) => number;
   readonly readCount: () => number;
@@ -178,8 +178,8 @@ function createReads(
         reads += 1;
         resolve(book.summaryOf(accountId));
       }),
-    findEffect: (key: string): Promise<unknown | null> =>
-      new Promise<unknown | null>((resolve) => {
+    findEffect: (key: string): Promise<unknown> =>
+      new Promise<unknown>((resolve) => {
         behaviors.failWith(behaviors.next('findEffect'));
         const remembered = memos
           .map((memo) => memo.get(key))

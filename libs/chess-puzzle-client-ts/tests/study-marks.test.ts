@@ -21,7 +21,7 @@ import { chessSavedKv } from '../src/chess-saved-preferences.example';
 import { branch, note } from './study-fixture';
 import { session } from './study-view';
 
-const mixed = [...'abcdefgh'].flatMap((file) => [
+const mixed = Array.from('abcdefgh').flatMap((file) => [
   'G' + file + '2' + file + '4',
   'R' + file + '4',
 ]);

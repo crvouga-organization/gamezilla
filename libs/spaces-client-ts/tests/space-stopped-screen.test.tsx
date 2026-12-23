@@ -127,7 +127,10 @@ test('the stopped screen shows the game it was on and its activity, newest first
     ...screen
       .getByTestId(Handles.spaceActivityList)
       .querySelectorAll('[data-component="TimelineEntry"]'),
-  ].map((row) => row.textContent ?? '');
+  ].map((row) => {
+    const textOrEmpty = (value: string | null): string => value ?? '';
+    return textOrEmpty(row.textContent);
+  });
   expect(rows).toHaveLength(3);
   expect(rows[0]).toContain('ended #3');
   expect(rows[2]).toContain('joined #1');

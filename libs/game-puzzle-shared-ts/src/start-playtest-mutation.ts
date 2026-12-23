@@ -29,30 +29,21 @@ import { attemptStartSchema, createContentAttempt } from './create-attempt';
 function isContentDocument(value: unknown): value is ContentDocument | null {
   return (
     value === null ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      'owner_id' in value)
+    (typeof value === 'object' && 'id' in value && 'owner_id' in value)
   );
 }
 
 function isContentDraft(value: unknown): value is ContentDraft | null {
   return (
     value === null ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      'document_id' in value)
+    (typeof value === 'object' && 'id' in value && 'document_id' in value)
   );
 }
 
 function isContentAttempt(value: unknown): value is ContentAttempt | null {
   return (
     value === null ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      'puzzle_id' in value)
+    (typeof value === 'object' && 'id' in value && 'puzzle_id' in value)
   );
 }
 

@@ -140,7 +140,7 @@ function nextNonCommentIndex(sqlText: string, index: number): number | null {
 
 function skipLeadingWhitespaceAndComments(sqlText: string): string | null {
   let index = 0;
-  for (let steps = 0; steps < sqlText.length; steps += 1) {
+  for (const _step of sqlText) {
     if (index >= sqlText.length) break;
     const next = nextNonCommentIndex(sqlText, index);
     if (next === null) return null;
@@ -437,8 +437,9 @@ function withAnalyzed<T>(
       validateMutationAccess(fast, deps.hardDeletable);
       return run({ source: 'fast', stmt: fast });
     }
-  } catch (error) {
-    return Promise.reject(error);
+  } catch (e) {
+    const err = e instanceof Error ? e : new Error(String(e), { cause: e });
+    return Promise.reject(err);
   }
   return deps.loadAstFallback().then((ast) => {
     const classified = ast.classify(query);
@@ -534,12 +535,11 @@ export function wrapMutationDbWithFallback(
   const capture: WriteCaptureBag = createWriteCaptureBag();
   const hardDeletable = options.hardDeletable ?? new Set<string>();
   const deps: WrapDeps = { tx, env, capture, hardDeletable, loadAstFallback };
-  const wrapped: MutationDb = propagateRequestMeta(tx, {
-    query: (query) => queryMutation(deps, query),
-    run: (query) => runMutation(deps, query),
-  });
   return {
-    tx: wrapped,
+    tx: propagateRequestMeta(tx, {
+      query: (query) => queryMutation(deps, query),
+      run: (query) => runMutation(deps, query),
+    }),
     getCapture: () => capture.snapshot(),
   };
 }

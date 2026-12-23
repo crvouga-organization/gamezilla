@@ -36,7 +36,8 @@ export function reportingActions(
       await run();
       if (choice === latest) report(null);
     } catch (error) {
-      if (choice === latest) report(inboxChoiceFailure(error, online()));
+      if (choice === latest)
+        report(inboxChoiceFailure(error, online() ? 'online' : 'offline'));
     }
   };
   const performAction = (id: string, actionId: string): Promise<void> => {
@@ -72,7 +73,7 @@ function useInboxChoices() {
       await rawActions.markAllRead();
       setFailure(null);
     } catch (error: unknown) {
-      setFailure(inboxChoiceFailure(error, online()));
+      setFailure(inboxChoiceFailure(error, online() ? 'online' : 'offline'));
     } finally {
       setMarking(false);
     }

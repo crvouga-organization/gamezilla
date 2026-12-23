@@ -33,8 +33,8 @@ function createProfileDriver(alreadySet: boolean) {
 
           resolve();
         }),
-      wait: async (state, options) => {
-        if (id !== Handles.profileEditAvatar) return;
+      wait: (state, options) => {
+        if (id !== Handles.profileEditAvatar) return Promise.resolve();
         expect(state).toBe('visible');
         if (tapped.at(-1) === Handles.profileAvatarCancel) {
           expect(options?.visibleOr).toBeUndefined();
@@ -45,6 +45,7 @@ function createProfileDriver(alreadySet: boolean) {
           expect(tapped.at(-1)).toBe(Handles.profileUsernameCancel);
           avatarReady = true;
         }
+        return Promise.resolve();
       },
       clear: () => Promise.resolve(),
       input: () => Promise.resolve(),

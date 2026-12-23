@@ -13,7 +13,7 @@ import {
 } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { MATCH } from './multiplayer-presentation-fixture';
 
 afterEach(cleanup);
@@ -39,7 +39,7 @@ test.each([
     const requests: string[] = [];
     function Device(props: { person: string }) {
       const [stored, setStored] = createSignal<MultiplayerGame>(initial);
-      copies.push(stored);
+      copies.push(() => untrack(stored));
       useDeadlineSettle({
         stored,
         game: () => winner,
@@ -156,7 +156,7 @@ test('returning from idle at zero refreshes the settled turn board even without 
         }),
       refresh: () =>
         new Promise<void>((resolve) => {
-          write({ ...game(), outcome: 'aborted', turn: '' });
+          write({ ...untrack(game), outcome: 'aborted', turn: '' });
 
           resolve();
         }),
@@ -176,7 +176,7 @@ test('returning from idle at zero refreshes the settled turn board even without 
   flush();
   await Promise.resolve();
   flush();
-  expect(game().outcome).toBe('aborted');
+  expect(untrack(game).outcome).toBe('aborted');
   time.clock.advance(5000);
   flush();
   expect(requests).toEqual([MATCH.id]);
@@ -198,7 +198,7 @@ test('retries use bounded exponential backoff up to MAX_SETTLE_ROUNDS and stop',
     outcome: 'black',
     reason: 'resignation',
   } as const;
-  const [stored] = createSignal<MultiplayerGame>(initial);
+  const stored = (): MultiplayerGame => initial;
   const requests: number[] = [];
   function Device() {
     useDeadlineSettle({
@@ -258,7 +258,7 @@ test('pauses settle retries while visibility port is hidden and resumes when vis
     outcome: 'black',
     reason: 'resignation',
   } as const;
-  const [stored] = createSignal<MultiplayerGame>(initial);
+  const stored = (): MultiplayerGame => initial;
   const requests: string[] = [];
   function Device() {
     useDeadlineSettle({

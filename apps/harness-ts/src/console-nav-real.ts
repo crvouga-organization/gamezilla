@@ -12,7 +12,11 @@ export function writeConsoleNavUrl(
   mode: ConsoleNavHistoryMode
 ): void {
   const url = `${window.location.pathname}${search}${window.location.hash}`;
-  const historyState = { ...window.history.state, consoleNav: state };
+  const existing: unknown = window.history.state;
+  const historyState =
+    typeof existing === 'object' && existing !== null
+      ? { ...existing, consoleNav: state }
+      : { consoleNav: state };
   if (mode === 'replace') window.history.replaceState(historyState, '', url);
   else window.history.pushState(historyState, '', url);
 }

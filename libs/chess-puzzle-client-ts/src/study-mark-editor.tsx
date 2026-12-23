@@ -15,8 +15,11 @@ type Marks = {
   onChange: (marks: readonly string[]) => void;
 };
 
-const squares = [...'abcdefgh'].flatMap((file) =>
-  [...'12345678'].map((rank) => ({ value: file + rank, label: file + rank }))
+const squares = Array.from('abcdefgh').flatMap((file) =>
+  Array.from('12345678').map((rank) => ({
+    value: file + rank,
+    label: file + rank,
+  }))
 );
 
 function colors() {
@@ -87,7 +90,6 @@ function useMarkDraft(props: Marks) {
 }
 
 function MarkFields(props: { draft: ReturnType<typeof useMarkDraft> }) {
-  const draft = props.draft;
   return (
     <>
       <Choice<'highlight' | 'arrow'>
@@ -97,34 +99,34 @@ function MarkFields(props: { draft: ReturnType<typeof useMarkDraft> }) {
           { key: 'highlight', label: t`Highlight` },
           { key: 'arrow', label: t`Arrow` },
         ]}
-        value={draft.kind()}
-        change={draft.setKind}
+        value={props.draft.kind()}
+        change={props.draft.setKind}
       />
       <Choice
         purpose="classification"
         accessibleName={t`Marking color`}
         options={colors()}
-        value={draft.color()}
-        change={draft.setColor}
+        value={props.draft.color()}
+        change={props.draft.setColor}
       />
       <Section purpose="tools">
         <Section purpose="field">
           <Selection
             purpose="coordinate"
-            label={draft.arrow() ? t`From` : t`Square`}
+            label={props.draft.arrow() ? t`From` : t`Square`}
             options={squares}
-            value={draft.from()}
-            change={draft.setFrom}
+            value={props.draft.from()}
+            change={props.draft.setFrom}
           />
         </Section>
-        <Show when={draft.arrow()}>
+        <Show when={props.draft.arrow()}>
           <Section purpose="field">
             <Selection
               purpose="coordinate"
               label={t`To`}
               options={squares}
-              value={draft.to()}
-              change={draft.setTo}
+              value={props.draft.to()}
+              change={props.draft.setTo}
             />
           </Section>
         </Show>

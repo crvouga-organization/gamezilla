@@ -246,15 +246,11 @@ function preparePopulationOwnershipPrefetch(
   ) {
     return undefined;
   }
-  if (authHint !== undefined && authHint.synthetic === false) {
+  if (authHint?.synthetic === false) {
     skipLinkedPopulationOwnershipPrefetch(db);
     return undefined;
   }
-  if (
-    authHint !== undefined &&
-    authHint.synthetic === true &&
-    authHint.accountId !== null
-  ) {
+  if (authHint?.synthetic === true && authHint.accountId !== null) {
     skipLinkedPopulationOwnershipPrefetch(db);
     const read = db.query(sql<Record<string, unknown>>`
       UPDATE population_users
@@ -275,9 +271,7 @@ function matchingPrefetch(
   prefetch: DirectPrefetch | undefined,
   actualId: string | null
 ): Promise<readonly Record<string, unknown>[]> | undefined {
-  return prefetch !== undefined && prefetch.id === actualId
-    ? prefetch.read
-    : undefined;
+  return prefetch?.id === actualId ? prefetch.read : undefined;
 }
 
 type SaveAuthPrefetches = {

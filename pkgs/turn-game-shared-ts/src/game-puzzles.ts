@@ -52,8 +52,9 @@ export type PuzzlesCapability = {
 export function puzzleLineLayout(
   puzzles: Pick<PuzzlesCapability, 'lineMode'>
 ): { readonly start: 0 | 1; readonly solverStep: 1 | 2 } {
-  if (puzzles.lineMode === 'solver-only') return { start: 0, solverStep: 1 };
-  if (puzzles.lineMode === undefined || puzzles.lineMode === 'opponent-replies')
+  const mode: string | undefined = puzzles.lineMode;
+  if (mode === 'solver-only') return { start: 0, solverStep: 1 };
+  if (mode === undefined || mode === 'opponent-replies')
     return { start: 1, solverStep: 2 };
   throw new Error('Puzzle lineMode must be opponent-replies or solver-only');
 }

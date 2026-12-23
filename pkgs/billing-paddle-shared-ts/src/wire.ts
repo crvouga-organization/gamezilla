@@ -97,7 +97,9 @@ export type PaddleSubscription = {
   readonly updated_at?: string;
   readonly items: readonly {
     readonly status: string;
-    readonly price: PaddlePrice;
+    readonly price: Omit<PaddlePrice, 'unit_price'> & {
+      readonly unit_price?: PaddlePrice['unit_price'];
+    };
   }[];
 };
 

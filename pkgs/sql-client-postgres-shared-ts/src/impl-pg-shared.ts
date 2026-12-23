@@ -226,7 +226,9 @@ export function createPgSessionTxControl(): PgSessionTxControl {
       try {
         p = run();
       } catch (error) {
-        p = Promise.reject(error);
+        p = Promise.reject(
+          error instanceof Error ? error : new Error(String(error))
+        );
       }
       const tracked = p.then(
         () => {

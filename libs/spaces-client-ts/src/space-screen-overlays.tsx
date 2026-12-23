@@ -6,7 +6,13 @@ import { useClock } from '@pkgs/clock-client-ts/solid';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { DecisionSubject } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import {
   RenameSpaceModal,
   SpaceActivitySheet,
@@ -102,7 +108,8 @@ export function SpaceScreenOverlays(
 ): JSX.Element {
   const session = useSpaceSessionStatus();
   const [renaming, setRenaming] = createSignal(false);
-  useCloseOnHandoff(props.overlays, () => setRenaming(false));
+  const overlays = untrack(() => props.overlays);
+  useCloseOnHandoff(overlays, () => setRenaming(false));
   const canManage = () => props.canManage && !session?.following;
   const canRename = () => props.canRename && !session?.following;
   const page = () => shownPage(props.overlays.page(), canManage());

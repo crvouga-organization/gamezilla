@@ -20,7 +20,7 @@ export async function readStoredGameSessionWorld(
       stopped_at: string | null;
     }>`SELECT host_member_id, host_account_id, COALESCE(stopped_at, ended_at) AS stopped_at FROM spaces WHERE id = ${spaceId} AND deleted_at IS NULL`
   );
-  const space = spaces[0];
+  const space = spaces.at(0);
   if (space === undefined) throw new Error(`no stored space ${spaceId}`);
   const members = await s.harness.serverSql.sqlClient.query(
     sql<{

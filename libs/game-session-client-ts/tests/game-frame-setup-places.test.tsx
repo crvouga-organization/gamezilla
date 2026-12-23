@@ -4,7 +4,7 @@ import type { FramePhase } from '@libs/game-session-client-ts/game-frame-view-ty
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import {
   frameProps,
   HOST_CHOICES,
@@ -330,7 +330,7 @@ function aSeatPart1(): void {
   test('names every choice the host has, the holder it has marked', () => {
     mountFrame(() => setupProps());
     fireEvent.click(screen.getByTestId('game-session-black-choices'));
-    const text = (id: string) => screen.getByTestId(id).textContent ?? '';
+    const text = (id: string) => screen.getByTestId(id).textContent;
     expect(screen.queryByTestId('game-session-black-bot')).toBeNull();
     expect(screen.queryByTestId('custom-black-difficulty-medium')).toBeNull();
     expect(screen.getByTestId('game-session-black-local')).toBeTruthy();
@@ -432,11 +432,11 @@ describe('the confirmation', () => {
         setPhase(operation === 'resign' ? 'completed' : 'cancelled');
         await acknowledgment;
       };
-      const view = mountFrame(() =>
+      const buildProps = () =>
         operation === 'resign'
           ? frameProps({ phase: phase(), onChoose: choose })
-          : setupProps({ phase: phase(), onChoose: choose })
-      );
+          : setupProps({ phase: phase(), onChoose: choose });
+      const view = untrack(() => mountFrame(buildProps));
       const menu = view.queryByTestId('game-session-commands');
       if (operation === 'resign' && menu !== null) fireEvent.click(menu);
       fireEvent.click(view.getByTestId(`game-session-${operation}`));

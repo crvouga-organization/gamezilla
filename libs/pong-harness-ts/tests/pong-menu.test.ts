@@ -47,7 +47,7 @@ test('reopening immediately after the serve preserves a one-point match', async 
   const reopened = await s.until(pongScoreboard, {
     maxMs: 1000,
     stepMs: 20,
-    pred: (board) => board?.stage === 'playing',
+    pred: (board) => board.stage === 'playing',
   });
   expect(reopened).toMatchObject({
     stage: 'playing',

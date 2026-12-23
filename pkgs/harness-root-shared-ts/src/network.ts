@@ -2,10 +2,11 @@ import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import { networkSend, releaseHeldKey } from './network-send';
 import type { Network, NetworkFaults, NetworkState } from './network-state';
 import {
+  addPartition,
   effectiveFaults,
   isPartitioned,
   RELIABLE_NETWORK,
-  setPartition,
+  removePartition,
   validateFaults,
   validatePartialFaults,
 } from './network-state';
@@ -72,10 +73,10 @@ function partitionApi(
 > {
   return {
     partition(a, b) {
-      setPartition(state, a, b, true);
+      addPartition(state, a, b);
     },
     heal(a, b) {
-      setPartition(state, a, b, false);
+      removePartition(state, a, b);
     },
     healAll() {
       state.partitioned.clear();

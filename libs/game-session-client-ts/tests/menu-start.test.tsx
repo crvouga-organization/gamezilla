@@ -23,8 +23,9 @@ test('Start uses the selected difficulty without another setup step', () => {
           levels: ['easy', 'medium', 'hard'],
           local: false,
         },
-        onStartBots: async (level) => {
+        onStartBots: (level) => {
           if (level) chosen.push(level);
+          return Promise.resolve();
         },
       }),
     390,
@@ -37,6 +38,7 @@ test('Start uses the selected difficulty without another setup step', () => {
 
 test('useGameSessionChoices forwards selected hard difficulty on create', async () => {
   const sent: GameSessionChoice[] = [];
+  const draft = createMemo(() => '');
   const { choices, dispose } = createRoot((close) => ({
     dispose: close,
     choices: useGameSessionChoices({
@@ -46,7 +48,7 @@ test('useGameSessionChoices forwards selected hard difficulty on create', async 
       latest: () => null,
       privateSetup: {
         has: () => false,
-        draft: createMemo(() => ''),
+        draft,
         complete: () => true,
       },
       send: (choice) =>

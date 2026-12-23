@@ -43,7 +43,6 @@ function shippedPacks(): readonly BundledPuzzlePack[] {
 }
 
 const client = sokobanGameClient.puzzleContent;
-if (client === undefined) throw new Error('Sokoban registers no puzzle client');
 
 const SOKOBAN_GAME: ContentHarnessGame = {
   id: 'sokoban',

@@ -128,9 +128,11 @@ async function forwardSignal(
         headers: corsHeaders(),
       });
     }
+    const headers = new Headers(corsHeaders());
+    headers.set('content-type', 'application/json');
     return new Response(forwarded.body, {
       status: forwarded.status,
-      headers: { ...corsHeaders(), 'content-type': 'application/json' },
+      headers,
     });
   } catch {
     return new Response('upstream collector unavailable; local copy retained', {

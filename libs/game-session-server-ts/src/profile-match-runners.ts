@@ -153,12 +153,24 @@ function createdAtIso(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+function rowIdText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+  return '';
+}
+
 function compareFinishedGame(a: FinishedGameRow, b: FinishedGameRow): number {
   const ca = createdAtIso(a['created_at']);
   const cb = createdAtIso(b['created_at']);
   if (ca !== cb) return ca > cb ? -1 : 1;
-  const ia = String(a['id'] ?? '');
-  const ib = String(b['id'] ?? '');
+  const ia = rowIdText(a['id']);
+  const ib = rowIdText(b['id']);
   return ia < ib ? -1 : ia > ib ? 1 : 0;
 }
 

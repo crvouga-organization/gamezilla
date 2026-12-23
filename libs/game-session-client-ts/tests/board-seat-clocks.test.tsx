@@ -16,14 +16,14 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen, within } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createMemo, createSignal, For, flush } from 'solid-js';
 import { FrameScenario, frameProps, playSeat, status } from './frame-fixture';
 
 afterEach(cleanup);
 
 function CardTable() {
   const lend = useParticipant();
-  return <>{GAME_SIDES.map((side) => lend?.(side).content)}</>;
+  return <For each={GAME_SIDES}>{(side) => lend?.(side).content}</For>;
 }
 
 function initialTable() {
@@ -56,19 +56,18 @@ function LiveTable(props: {
   state: ReturnType<typeof initialTable>;
   viewerSide: GameSide | null;
 }) {
-  const { current, away } = props.state;
-  const viewerSide = props.viewerSide;
+  const current = createMemo(() => props.state.current());
   const clocks = sideRecord((side) => useSideClock({ current }, side));
-  const near = viewerSide ?? 'white';
+  const near = () => props.viewerSide ?? 'white';
   const seat = (side: GameSide) => {
-    const game = current();
+    const game = props.state.current();
     const person = game[side].person;
     return playSeat(side, person, {
       holder: { kind: 'person', person },
       participant: { gameId: 'example', side },
       clock: clocks[side](),
       state:
-        side === 'black' && away()
+        side === 'black' && props.state.away()
           ? { kind: 'reconnecting', label: 'Away' }
           : null,
       choosing: game.awaiting.includes(side),
@@ -77,7 +76,9 @@ function LiveTable(props: {
   };
   const session = frameProps({
     title: 'Card table',
-    viewerSide,
+    get viewerSide() {
+      return props.viewerSide;
+    },
     sides: GAME_SIDES,
     playfield: 'card-table',
     status: status({ minutes: 5 }),
@@ -90,8 +91,8 @@ function LiveTable(props: {
         get table(): FrameTable {
           return {
             shape: 'board',
-            near: seat(near),
-            others: GAME_SIDES.filter((side) => side !== near).map(seat),
+            near: seat(near()),
+            others: GAME_SIDES.filter((side) => side !== near()).map(seat),
           };
         },
         get board() {

@@ -137,8 +137,9 @@ export class InMemoryPubSub implements PubSub {
     this.handlers.clear();
     this.statusListeners.clear();
     this.buffer.length = 0;
+    const isClosed = (): boolean => this.closed;
     assert.ok(
-      this.closed && this.handlers.size === 0 && this.buffer.length === 0,
+      isClosed() && this.handlers.size === 0 && this.buffer.length === 0,
       'close must clear pubsub handlers and buffered messages'
     );
     this.bus.unregister(this);

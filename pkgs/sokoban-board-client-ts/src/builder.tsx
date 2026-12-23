@@ -78,7 +78,7 @@ const SWATCHES: Readonly<
   erase: { tone: 'open', glyph: '✕' },
 };
 
-function ToolPalette({ model: props }: { model: Build }) {
+function ToolPalette(input: { model: Build }) {
   const { t } = useLingui();
   const names = (): Readonly<Record<SokobanTool, string>> => ({
     wall: t`Wall`,
@@ -94,44 +94,49 @@ function ToolPalette({ model: props }: { model: Build }) {
     <CellGridPalette
       label={t`Tool`}
       boardTheme="sokoban"
-      items={props.tools.map((tool) => ({
+      items={input.model.tools.map((tool) => ({
         key: tool,
         label: names()[tool],
         testid: `sokoban-tool-${tool}`,
         ...SWATCHES[tool],
       }))}
-      selected={props.chosen}
-      onSelect={(tool) => props.choose(tool)}
-      disabled={props.disabled}
+      selected={input.model.chosen}
+      onSelect={(tool) => input.model.choose(tool)}
+      disabled={input.model.disabled}
       dataSet={{ testid: 'sokoban-tools' }}
     />
   );
 }
 
-function Board({ model: props }: { model: Build }) {
+function Board(input: { model: Build }) {
   const { t } = useLingui();
   const columns = () => {
-    const width = props.board.width;
+    const width = input.model.board.width;
     assert.inRange(width, 0, 128, 'sokoban board width must be bounded');
     return Array.from({ length: width }, (_, x) => String.fromCharCode(65 + x));
   };
   const rows = () => {
-    const height = props.board.height;
+    const height = input.model.board.height;
     assert.inRange(height, 0, 128, 'sokoban board height must be bounded');
     return Array.from({ length: height }, (_, y) => String(y + 1));
   };
   const cells = createMemo((): readonly CellGridCell[] =>
-    props.board.squares.map((square, index) => ({
-      id: props.words.name(cellOf(props.board, index)),
-      ...pieceOf(props.board, index),
-      label: squareLabel(props.board, props.board, index, props.words),
+    input.model.board.squares.map((square, index) => ({
+      id: input.model.words.name(cellOf(input.model.board, index)),
+      ...pieceOf(input.model.board, index),
+      label: squareLabel(
+        input.model.board,
+        input.model.board,
+        index,
+        input.model.words
+      ),
       tone:
         square === 'wall'
           ? 'occupied'
           : square === 'outside'
             ? 'quiet'
             : 'open',
-      enabled: !props.disabled,
+      enabled: !input.model.disabled,
     }))
   );
   return (
@@ -145,7 +150,7 @@ function Board({ model: props }: { model: Build }) {
         columnLabels={columns()}
         rowLabels={rows()}
         cells={cells()}
-        onActivate={props.edit}
+        onActivate={input.model.edit}
       />
     </WarehouseCanvas>
   );

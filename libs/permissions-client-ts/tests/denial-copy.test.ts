@@ -41,8 +41,8 @@ describe('what a refused action says', () => {
     renderWithI18n(() => null);
     const missing = Object.values(refs)
       .flatMap((reasons) => Object.values(reasons))
-      .flatMap((entry) => [entry?.titleKey, entry?.bodyKey])
-      .filter((key) => key !== undefined && unlockCopy(key) === undefined);
+      .flatMap((entry) => [entry.titleKey, entry.bodyKey])
+      .filter((key) => unlockCopy(key) === undefined);
     expect(missing).toEqual([]);
   });
 

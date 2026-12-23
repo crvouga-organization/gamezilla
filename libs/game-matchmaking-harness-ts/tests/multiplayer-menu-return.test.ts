@@ -9,21 +9,24 @@ test('Alice reads the ending choices and closes their foreground menu while the 
   const taps: string[] = [];
   const ui = {
     get: (id: string) => ({
-      isVisible: async () =>
-        id === 'multiplayer-screen' ||
-        id === Handles.navBack ||
-        (place === 'stage' && id === 'multiplayer-open-commands') ||
-        (place === 'commands' &&
-          ['multiplayer-resign', 'multiplayer-commands-close'].includes(id)),
+      isVisible: () =>
+        Promise.resolve(
+          id === 'multiplayer-screen' ||
+            id === Handles.navBack ||
+            (place === 'stage' && id === 'multiplayer-open-commands') ||
+            (place === 'commands' &&
+              ['multiplayer-resign', 'multiplayer-commands-close'].includes(id))
+        ),
       attribute: (name: string) =>
         Promise.resolve(name === 'data-stage' ? 'playing' : place),
-      tap: async () => {
+      tap: () => {
         taps.push(id);
         if (place === 'stage' && id === 'multiplayer-open-commands')
           place = 'commands';
         else if (place === 'commands' && id === 'multiplayer-commands-close')
           place = 'stage';
-        else throw new Error(`Cannot tap ${id} on ${place}`);
+        else return Promise.reject(new Error(`Cannot tap ${id} on ${place}`));
+        return Promise.resolve();
       },
     }),
   };

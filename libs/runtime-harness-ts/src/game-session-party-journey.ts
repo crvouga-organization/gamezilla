@@ -35,7 +35,7 @@ async function openPartyBots(ui: Driver, game: PlayableGame): Promise<void> {
     ui,
     game.shared.id,
     'vs-bot',
-    game.shared.registration?.rules.family
+    game.shared.registration.rules.family
   );
   await ui
     .get('game-session-connection-needed')

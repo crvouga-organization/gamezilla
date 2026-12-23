@@ -25,6 +25,7 @@ import { gameSpeed } from '@libs/game-matchmaking-shared-ts/time-control';
 import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { actorHtml } from '@libs/harness-ts/observations';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { openConformanceHarness } from '../../conformance-world';
 import { forEveryTurnGame } from '../game-suite';
 
@@ -40,10 +41,10 @@ function at(game: TurnHarnessGame, clock: string): string {
 }
 
 function sideName(game: TurnHarnessGame, side: 'white' | 'black'): string {
-  const presentation = game.client.presentation;
-  if (presentation === undefined)
-    throw new Error(`${game.label} has no board to name its sides`);
-  return presentation.sideLabel(side);
+  return present(
+    game.client.presentation,
+    `${game.label} has no board to name its sides`
+  ).sideLabel(side);
 }
 async function retriesWaitingOpponentOnSharedSchedule(
   id: string
@@ -128,12 +129,9 @@ forEveryTurnGame(
         async (world) =>
           (await multiplayerView(world, 'alice')).search?.standing === 'waiting'
       );
-      expect((await s.read(multiplayerView, 'alice')).search).toEqual(
-        expect.objectContaining({
-          standing: 'waiting',
-          time_control: at(game, '5+0'),
-        })
-      );
+      const search = (await s.read(multiplayerView, 'alice')).search;
+      expect(search?.standing).toBe('waiting');
+      expect(search?.time_control).toBe(at(game, '5+0'));
     }, 120_000);
 
     // regression: shared-formation-retry-chess-pool-only

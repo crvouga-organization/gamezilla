@@ -218,8 +218,8 @@ async function crash(
 
 export const crashRiders = scenarioAction({
   name: 'crashRiders',
-  act: (s, names: readonly LightCyclesRiderName[], together: boolean = false) =>
-    crash(s, names, together),
+  act: (s, names: readonly LightCyclesRiderName[], together?: boolean) =>
+    crash(s, names, together === true),
 });
 
 async function phaseShown(s: ProductHarness, phase: string): Promise<void> {

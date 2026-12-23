@@ -10,23 +10,21 @@ const handoff = { active: false, requests: 0, opened: 0, openedOutside: 0 };
 const db: SqlClient = {
   connect: () => Promise.resolve(),
   disconnect: () => Promise.resolve(),
-  query: async () => {
+  query: () => {
     counts.queried++;
-    return [];
+    return Promise.resolve([]);
   },
   run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
-  transaction: async (work) => {
-    return work(db);
-  },
+  transaction: (work) => work(db),
   prepare: () => {
     throw new Error('unexpected prepared statement');
   },
 };
 await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
-  openRequestDb: async () => {
+  openRequestDb: () => {
     handoff.opened++;
     if (!handoff.active) handoff.openedOutside++;
-    return {
+    return Promise.resolve({
       kind: 'postgres',
       sqlClient: db,
       pool: {
@@ -35,22 +33,19 @@ await mock.module('@libs/app-root-server-ts/open-request-db-postgres', () => ({
           return Promise.resolve();
         },
       },
-    };
+    });
   },
 }));
 await mock.module('@libs/app-root-server-ts/object-store', () => ({
   createApiObjectStore: () => Promise.resolve({}),
 }));
 await mock.module('@libs/app-root-server-ts/create-server', () => ({
-  createServer: async (
-    _env: unknown,
-    args: Parameters<typeof createServer>[1]
-  ) => {
+  createServer: (_env: unknown, args: Parameters<typeof createServer>[1]) => {
     counts.composed++;
     setOutboxConsumerRegistry(args.servers.outboxConsumers, args.app.topicMap);
-    return {
+    return Promise.resolve({
       fetch: () => Promise.resolve(new Response('ok')),
-    };
+    });
   },
 }));
 const metricsUrl = 'https://metrics.example/v1/metrics';
@@ -68,11 +63,11 @@ const hubRequests: string[] = [];
 const hubNamespace = {
   idFromName: (name: string) => ({ name }),
   get: (id: object) => ({
-    fetch: async (request: Request) => {
+    fetch: (request: Request) => {
       hubRequests.push(
         `${String(Reflect.get(id, 'name'))} ${new URL(request.url).pathname}`
       );
-      return new Response(null, { status: 204 });
+      return Promise.resolve(new Response(null, { status: 204 }));
     },
   }),
 };

@@ -18,6 +18,10 @@ export function which(bin: string): boolean {
   return whichPath(bin) !== null;
 }
 
+function textOutput(value: string | null | undefined): string {
+  return value ?? '';
+}
+
 export function whichPath(bin: string): string | null {
   const cmd = currentPlatform() === 'win32' ? 'where' : 'which';
   const r = spawnSync(cmd, [bin], {
@@ -26,8 +30,7 @@ export function whichPath(bin: string): string | null {
     env: process.env,
   });
   if (r.status !== 0 || r.error) return null;
-  const first = (r.stdout ?? '')
-    .toString()
+  const first = textOutput(r.stdout)
     .split(/\r?\n/)
     .map((line) => line.trim())
     .find((line) => line.length > 0);
@@ -70,8 +73,8 @@ export function capture(
       ...(opts.cwd === undefined ? {} : { cwd: opts.cwd }),
     });
     return {
-      stdout: (r.stdout ?? '').toString(),
-      stderr: (r.stderr ?? '').toString(),
+      stdout: textOutput(r.stdout),
+      stderr: textOutput(r.stderr),
       status: r.status,
     };
   } catch (e) {

@@ -4,7 +4,11 @@ import {
   GEOMETRY_COLLECT_SCRIPT,
   geometryProbeScript,
 } from '@pkgs/a11y-shared-ts/geometry-script';
-import type { GeometrySnapshot } from '@pkgs/a11y-shared-ts/geometry-snapshot';
+import type {
+  GeometryNode,
+  GeometryRect,
+  GeometrySnapshot,
+} from '@pkgs/a11y-shared-ts/geometry-snapshot';
 import { Window } from 'happy-dom';
 
 type Laid = {
@@ -47,16 +51,158 @@ function setup(html: string, laid: Record<string, Laid> = {}) {
   return { window, document };
 }
 
-function execute<T>(window: Window, script: string): T {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readNum(rec: Record<string, unknown>, key: string): number {
+  const v = rec[key];
+  if (typeof v !== 'number') throw new TypeError(`expected number ${key}`);
+  return v;
+}
+
+function readNullableNum(
+  rec: Record<string, unknown>,
+  key: string
+): number | null {
+  const v = rec[key];
+  if (v === null) return null;
+  if (typeof v !== 'number') throw new TypeError(`expected number|null ${key}`);
+  return v;
+}
+
+function readBool(rec: Record<string, unknown>, key: string): boolean {
+  const v = rec[key];
+  if (typeof v !== 'boolean') throw new TypeError(`expected boolean ${key}`);
+  return v;
+}
+
+function readStr(rec: Record<string, unknown>, key: string): string {
+  const v = rec[key];
+  if (typeof v !== 'string') throw new TypeError(`expected string ${key}`);
+  return v;
+}
+
+function readOverflow(
+  rec: Record<string, unknown>,
+  key: string
+): GeometryNode['overflowX'] {
+  const v = readStr(rec, key);
+  if (
+    v === 'visible' ||
+    v === 'hidden' ||
+    v === 'clip' ||
+    v === 'auto' ||
+    v === 'scroll'
+  ) {
+    return v;
+  }
+  throw new TypeError(`expected overflow ${key}`);
+}
+
+function readKind(rec: Record<string, unknown>): GeometryNode['kind'] {
+  const v = readStr(rec, 'kind');
+  if (v === 'control' || v === 'text' || v === 'other') return v;
+  throw new TypeError('expected kind');
+}
+
+function readTextClip(rec: Record<string, unknown>): GeometryNode['textClip'] {
+  const v = readStr(rec, 'textClip');
+  if (v === 'none' || v === 'ellipsis' || v === 'clamp' || v === 'field') {
+    return v;
+  }
+  throw new TypeError('expected textClip');
+}
+
+function readRect(value: unknown): GeometryRect {
+  if (!isRecord(value)) throw new TypeError('expected rect');
+  return {
+    x: readNum(value, 'x'),
+    y: readNum(value, 'y'),
+    width: readNum(value, 'width'),
+    height: readNum(value, 'height'),
+  };
+}
+
+function readLayers(rec: Record<string, unknown>): readonly number[] {
+  const raw = rec['layers'];
+  if (!Array.isArray(raw) || !raw.every((n) => typeof n === 'number')) {
+    throw new TypeError('expected number[] layers');
+  }
+  return raw;
+}
+
+function readNode(value: unknown): GeometryNode {
+  if (!isRecord(value)) throw new TypeError('expected node');
+  const pointUpHexagon = value['pointUpHexagon'];
+  return {
+    id: readNum(value, 'id'),
+    parent: readNullableNum(value, 'parent'),
+    block: readNullableNum(value, 'block'),
+    label: readStr(value, 'label'),
+    kind: readKind(value),
+    rect: readRect(value['rect']),
+    padding: readRect(value['padding']),
+    scrollWidth: readNum(value, 'scrollWidth'),
+    scrollHeight: readNum(value, 'scrollHeight'),
+    overflowX: readOverflow(value, 'overflowX'),
+    overflowY: readOverflow(value, 'overflowY'),
+    textClip: readTextClip(value),
+    fixed: readBool(value, 'fixed'),
+    inline: readBool(value, 'inline'),
+    disabled: readBool(value, 'disabled'),
+    pressable: readBool(value, 'pressable'),
+    pannable: readBool(value, 'pannable'),
+    viewControl: readBool(value, 'viewControl'),
+    ...(typeof pointUpHexagon === 'boolean' ? { pointUpHexagon } : {}),
+    layers: readLayers(value),
+    modal: readBool(value, 'modal'),
+    waiting: readBool(value, 'waiting'),
+    shown: readBool(value, 'shown'),
+  };
+}
+
+function executeRaw(window: Window, script: string): unknown {
   const host = window.document.createElement('script');
   host.textContent = `window.__geometryResult = ${script}`;
   window.document.body.appendChild(host);
-  return Reflect.get(window, '__geometryResult');
+  const result: unknown = Reflect.get(window, '__geometryResult');
+  return result;
+}
+
+function executeSnapshot(window: Window, script: string): GeometrySnapshot {
+  const raw = executeRaw(window, script);
+  if (!isRecord(raw) || !isRecord(raw['viewport']) || !isRecord(raw['page'])) {
+    throw new TypeError('expected GeometrySnapshot');
+  }
+  const nodes = raw['nodes'];
+  if (!Array.isArray(nodes)) throw new TypeError('expected nodes array');
+  return {
+    viewport: {
+      width: readNum(raw['viewport'], 'width'),
+      height: readNum(raw['viewport'], 'height'),
+    },
+    page: {
+      overflowX: readOverflow(raw['page'], 'overflowX'),
+      overflowY: readOverflow(raw['page'], 'overflowY'),
+      scrollWidth: readNum(raw['page'], 'scrollWidth'),
+      scrollHeight: readNum(raw['page'], 'scrollHeight'),
+    },
+    nodes: nodes.map(readNode),
+  };
+}
+
+function executeStrings(window: Window, script: string): string[] {
+  const raw = executeRaw(window, script);
+  if (!Array.isArray(raw) || !raw.every((s) => typeof s === 'string')) {
+    throw new TypeError('expected string[]');
+  }
+  return raw;
 }
 
 function collect(html: string, laid: Record<string, Laid> = {}) {
   const { window, document } = setup(html, laid);
-  const result = execute<GeometrySnapshot>(window, GEOMETRY_COLLECT_SCRIPT);
+  const result = executeSnapshot(window, GEOMETRY_COLLECT_SCRIPT);
   const named = (label: string) =>
     result.nodes.find((candidate) => candidate.label.startsWith(label));
   return { result, named, window, document };
@@ -282,10 +428,10 @@ describe('a layer laid over the page', () => {
 
   function top(pick: string) {
     const { window, document } = setup(page, laid);
-    const snapshot = execute<GeometrySnapshot>(window, GEOMETRY_COLLECT_SCRIPT);
+    const snapshot = executeSnapshot(window, GEOMETRY_COLLECT_SCRIPT);
     document.elementFromPoint = () => document.getElementById(pick);
     const points: ProbePoint[] = [{ id: 0, x: 10, y: 10 }];
-    const results = execute<string[]>(window, geometryProbeScript(points));
+    const results = executeStrings(window, geometryProbeScript(points));
     return { snapshot, results };
   }
 
@@ -318,10 +464,10 @@ describe('probing what is on top', () => {
     ) => ReturnType<Window['document']['elementFromPoint']>
   ) {
     const { window, document } = setup(html);
-    execute<GeometrySnapshot>(window, GEOMETRY_COLLECT_SCRIPT);
+    executeSnapshot(window, GEOMETRY_COLLECT_SCRIPT);
     document.elementFromPoint = () => top(document);
     const points: ProbePoint[] = [{ id: 0, x: 10, y: 10 }];
-    return execute<string[]>(window, geometryProbeScript(points));
+    return executeStrings(window, geometryProbeScript(points));
   }
 
   test('names the control itself, an ancestor, something else, or nothing', () => {
@@ -342,12 +488,12 @@ describe('probing what is on top', () => {
     const { window, document } = setup(page, {
       pan: { rect: [0, 0, 200, 200] },
     });
-    const snapshot = execute<GeometrySnapshot>(window, GEOMETRY_COLLECT_SCRIPT);
+    const snapshot = executeSnapshot(window, GEOMETRY_COLLECT_SCRIPT);
     const cell = snapshot.nodes.find((node) =>
       node.label.startsWith('button "c"')
     );
     document.elementFromPoint = () => document.getElementById('fit');
-    const result = execute<string[]>(
+    const result = executeStrings(
       window,
       geometryProbeScript([{ id: cell?.id ?? -1, x: 10, y: 10 }])
     );

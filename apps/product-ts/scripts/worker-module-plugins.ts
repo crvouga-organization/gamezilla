@@ -146,16 +146,19 @@ function envOf(value: unknown): UnenvEnv {
   return { alias, inject, external, polyfill };
 }
 
+function isPresetFactory(
+  value: unknown
+): value is (arg: Record<string, unknown>) => unknown {
+  return typeof value === 'function';
+}
+
 function callPreset(
   preset: Record<string, unknown>,
   unenv: Record<string, unknown>
 ): unknown {
   const defineEnv = unenv['defineEnv'];
   const getCloudflarePreset = preset['getCloudflarePreset'];
-  if (
-    typeof defineEnv !== 'function' ||
-    typeof getCloudflarePreset !== 'function'
-  ) {
+  if (!isPresetFactory(defineEnv) || !isPresetFactory(getCloudflarePreset)) {
     throw new Error('unenv preset is missing defineEnv or getCloudflarePreset');
   }
   return defineEnv({

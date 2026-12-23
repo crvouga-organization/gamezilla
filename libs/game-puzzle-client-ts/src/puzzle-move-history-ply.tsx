@@ -41,9 +41,9 @@ function HistoryPlyChip(props: HistoryPlyChipProps): JSX.Element {
       }
     >
       <Section purpose="move" current={props.selected}>
-        {props.prefix !== null ? (
-          <MoveNumberLabel label={props.prefix} />
-        ) : null}
+        <Show when={props.prefix ?? undefined}>
+          {(prefix) => <MoveNumberLabel label={prefix()} />}
+        </Show>
         <Notation current={props.selected}>
           {props.writing.format(props.ply.label)}
         </Notation>
@@ -56,9 +56,8 @@ function SelectedPlyProbe(props: {
   ply: PuzzleHistoryPly;
   selected: boolean;
 }): JSX.Element {
-  if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
-    <Show when={props.selected}>
+    <Show when={PUZZLE_TEST_ENABLED && props.selected}>
       <Supplement purpose="diagnostic" testId="chess-puzzle-move-ply-selected">
         {`${props.ply.plyIndex}|${props.ply.label}`}
       </Supplement>

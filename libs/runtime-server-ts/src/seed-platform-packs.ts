@@ -14,7 +14,7 @@ export function platformPackSets(): readonly PlatformPackSet[] {
     const game = GAME_DEFINITIONS.find((entry) => entry.id === gameId);
     const rulesVersion =
       game !== undefined && 'puzzleContent' in game
-        ? game.puzzleContent?.rulesVersion
+        ? game.puzzleContent.rulesVersion
         : undefined;
     assert.ok(
       rulesVersion !== undefined,

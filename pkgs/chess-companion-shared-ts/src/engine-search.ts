@@ -134,7 +134,7 @@ export class EngineSearch {
       uci.push(moveUci(move));
       move = this.table.move(this.table.slot(this.position));
     }
-    for (let step = 0; step < uci.length; step++) this.position.unmake();
+    for (const _move of uci) this.position.unmake();
     return uci;
   }
 

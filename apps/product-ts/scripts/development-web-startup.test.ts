@@ -22,11 +22,11 @@ test('only frozen browser tests build into their own stack directory', () => {
 // regression: unavailable-api-prevents-local-client-start
 test('the local client starts despite the retained database and API failing', async () => {
   const spawnObserved = new Error('web startup reached');
-  let apiOrigin: string | null = null;
+  const observed: { apiOrigin: string | null } = { apiOrigin: null };
   const start = createWebStarter(
     (args) =>
       new Promise<never>(() => {
-        apiOrigin = args.apiOrigin;
+        observed.apiOrigin = args.apiOrigin;
         throw spawnObserved;
       })
   );
@@ -39,7 +39,7 @@ test('the local client starts despite the retained database and API failing', as
       ),
   }).catch((error: unknown) => error);
   expect(outcome).toBe(spawnObserved);
-  expect(apiOrigin === DEVELOPMENT_PLAN.apiOrigin).toBe(true);
+  expect(observed.apiOrigin).toBe(DEVELOPMENT_PLAN.apiOrigin);
 });
 
 // regression: unavailable-api-prevents-local-client-start
@@ -63,11 +63,13 @@ test('the front door retains web and diagnostics when other services fail', asyn
   };
   const failures: string[] = [];
   const values = await readDevelopmentServices(
-    async (name) => {
+    (name) => {
       const value = services[name];
       if (value === null)
-        throw new Error('Invalid mix of BigInt and other type in addition.');
-      return value;
+        return Promise.reject(
+          new Error('Invalid mix of BigInt and other type in addition.')
+        );
+      return Promise.resolve(value);
     },
     (name) => {
       failures.push(name);

@@ -44,13 +44,13 @@ test('live court readers share one encoding per rendered position', () => {
   try {
     const initial = readConsumers();
     expect(initial[0]).toStartWith('pong:');
-    expect(initial).toEqual(Array(3).fill(initial[0]));
+    expect(initial).toEqual([initial[0], initial[0], initial[0]]);
     expect(encode).toHaveBeenCalledTimes(1);
     controls?.onInput('white', { kind: 'direction', direction: 1 });
     frame(100);
     const next = readConsumers();
     expect(next[0]).not.toBe(initial[0]);
-    expect(next).toEqual(Array(3).fill(next[0]));
+    expect(next).toEqual([next[0], next[0], next[0]]);
     expect(encode).toHaveBeenCalledTimes(2);
     frame(100);
     expect(readConsumers()).toEqual(next);

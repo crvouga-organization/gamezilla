@@ -24,11 +24,14 @@ export class ContinuousInputPlayer {
   intervalMs(): number | null {
     return this.interval;
   }
+  currentGameId(): string | null {
+    return this.currentGame;
+  }
   suspend(): void {
     this.interval = null;
     this.currentGame = null;
     assert.ok(
-      this.interval === null && this.currentGame === null,
+      this.intervalMs() === null && this.currentGameId() === null,
       'suspended player must clear interval and current game'
     );
   }

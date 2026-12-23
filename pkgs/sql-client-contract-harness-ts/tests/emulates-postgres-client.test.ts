@@ -50,10 +50,10 @@ function registerInstanceTests(): void {
       defineTable({ domain: 't', name: 't', columns: { name: 'text' } }),
     ]);
     await alice.run(
-      sql<void>`INSERT INTO t (id, name) VALUES (${'1'}, ${'alice'})`
+      sql<unknown>`INSERT INTO t (id, name) VALUES (${'1'}, ${'alice'})`
     );
     await bob.run(
-      sql<void>`INSERT INTO t (id, name) VALUES (${'1'}, ${'bob'})`
+      sql<unknown>`INSERT INTO t (id, name) VALUES (${'1'}, ${'bob'})`
     );
     expect(
       await alice.query(
@@ -152,7 +152,7 @@ function registerSnapshotAndCastTests(): void {
     await applyTables(source, [
       defineTable({ domain: 't', name: 't', columns: {} }),
     ]);
-    await source.run(sql<void>`INSERT INTO t (id) VALUES (${'7'})`);
+    await source.run(sql<unknown>`INSERT INTO t (id) VALUES (${'7'})`);
     const bytes = source.exportDatabaseBytes();
 
     const dest = await openMem();

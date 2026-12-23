@@ -320,9 +320,10 @@ async function settleEntitySnapshot(
   markSweepFirst(entry);
   ctx.onSynced();
   ctx.onScopeSettled?.(entry.scope);
+  const didRebase = (): boolean => rebasedPending;
   return (
     outcome === 'applied' &&
-    !rebasedPending &&
+    !didRebase() &&
     isOptimisticPeerCacheKnownEmpty(ctx.db)
   );
 }
@@ -386,8 +387,7 @@ async function refetchInFull(
   const [full] = await postQueryBatch(ctx.postQueries, [
     baseQueryItem(entry.spec),
   ]);
-  if (full === undefined || full.status !== 'ok' || !settlement.isCurrent())
-    return 'none';
+  if (full?.status !== 'ok' || !settlement.isCurrent()) return 'none';
   const clean =
     'result' in full
       ? await settleResultSnapshot(ctx, entry, full, settlement)

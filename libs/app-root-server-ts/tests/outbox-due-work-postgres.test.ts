@@ -55,8 +55,9 @@ test('PostgreSQL witnesses scoped materialized and unmaterialized work with time
     registry.register({
       id: 'work',
       on: Ping,
-      handler: async (_ctx, event) => {
+      handler: (_ctx, event) => {
         seen.push(event.n);
+        return Promise.resolve();
       },
     });
     let nextId = 0;

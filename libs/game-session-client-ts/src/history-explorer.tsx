@@ -243,8 +243,7 @@ function useExploration(props: {
   }
   function back() {
     const at = anchor();
-    if (at !== undefined && at.line.length === at.start + 1)
-      props.change(at.line);
+    if (at?.line.length === (at?.start ?? -1) + 1) props.change(at.line);
     else step(line().slice(0, -1));
   }
   return {
@@ -319,10 +318,9 @@ function ExplorerNavigation(props: {
   model: ReturnType<typeof useExploration>;
   change: (line: HistoryLine) => void;
 }) {
-  const { line, expand, anchor, back } = props.model;
   return (
     <Section purpose="quickActions">
-      <Show when={expand()}>
+      <Show when={props.model.expand()}>
         {(position) => (
           <Action
             scope="item"
@@ -333,27 +331,27 @@ function ExplorerNavigation(props: {
           />
         )}
       </Show>
-      <PositionScope anchor={anchor()} change={props.change} />
-      <Show when={line().length}>
+      <PositionScope anchor={props.model.anchor()} change={props.change} />
+      <Show when={props.model.line().length}>
         <Action
           scope="item"
           purpose="support"
           label={
-            anchor()?.start === line().length - 1
-              ? line().length === 1
+            props.model.anchor()?.start === props.model.line().length - 1
+              ? props.model.line().length === 1
                 ? t`All starting positions`
                 : t`Exact move order`
               : t`Back one step`
           }
-          run={back}
+          run={() => props.model.back()}
         />
       </Show>
-      <Show when={line().length > 1}>
+      <Show when={props.model.line().length > 1}>
         <Action
           scope="item"
           purpose="support"
           label={t`First move`}
-          run={() => props.change(line().slice(0, 1))}
+          run={() => props.change(props.model.line().slice(0, 1))}
         />
       </Show>
     </Section>
@@ -395,11 +393,14 @@ export function HistoryExplorer(props: ExplorerProps): JSX.Element {
           }
         >
           <Narrative purpose="metadata">
-            {line().length ? (
+            <Show
+              when={line().length}
+              fallback={
+                <Trans>Choose your side to explore moves and results</Trans>
+              }
+            >
               <Trans>Next moves and your results in matching games</Trans>
-            ) : (
-              <Trans>Choose your side to explore moves and results</Trans>
-            )}
+            </Show>
           </Narrative>
           <Choices
             choices={result().choices}

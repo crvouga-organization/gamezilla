@@ -57,7 +57,10 @@ async function linesUnderTitle(
     return {
       words: [...line.querySelectorAll('p.textCaption')]
         .filter((p) => p.closest('[data-component="AvatarGroup"]') === null)
-        .map((p) => (p.textContent ?? '').trim()),
+        .map((p) => {
+          const textOrEmpty = (value: string | null): string => value ?? '';
+          return textOrEmpty(p.textContent).trim();
+        }),
       faces: group?.querySelectorAll('[data-component="Avatar"]').length ?? 0,
       overflow:
         group === null

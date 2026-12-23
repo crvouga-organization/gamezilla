@@ -41,7 +41,7 @@ export function pongAutomation(
     },
     async perform(ui, board, side, value) {
       const input = parsePongInput(value);
-      if (input === null || input.kind !== 'target')
+      if (input?.kind !== 'target')
         throw new Error('Invalid automated Pong target');
       await ui
         .get(`${board}-${side}-control`)

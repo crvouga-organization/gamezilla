@@ -8,10 +8,17 @@ import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import * as z from 'zod';
 
-function isRecordRow<T extends Record<string, unknown>>(
-  row: unknown
-): row is T {
+function isRecordRow(row: unknown): boolean {
   return typeof row === 'object' && row !== null && !Array.isArray(row);
+}
+
+function assertRecordRows<T extends Record<string, unknown>>(
+  rows: readonly Record<string, unknown>[],
+  _query: Sql<T>
+): asserts rows is T[] {
+  if (!rows.every(isRecordRow)) {
+    throw new Error('multiplayer space query returned a non-record row');
+  }
 }
 
 async function queryRecordRows<T extends Record<string, unknown>>(
@@ -19,9 +26,7 @@ async function queryRecordRows<T extends Record<string, unknown>>(
   query: Sql<T>
 ): Promise<T[]> {
   const rows = await ctx.db.query(query);
-  if (!rows.every(isRecordRow<T>)) {
-    throw new Error('multiplayer space query returned a non-record row');
-  }
+  assertRecordRows(rows, query);
   return rows;
 }
 
@@ -38,7 +43,7 @@ export const multiplayerSpaceQuery = defineQuery({
     const actor = {
       memberId: ctx.env.actorId,
       accountId: ctx.env.accountId ?? null,
-      deviceId: ctx.env.deviceId ?? ctx.env.actorId,
+      deviceId: ctx.env.deviceId,
     };
     const nowMs = ctx.env.now().getTime();
     const [spacePresence, decide] = await Promise.all([

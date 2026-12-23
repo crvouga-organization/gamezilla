@@ -58,9 +58,9 @@ function createBreakoutHarness(ids: {
     navigate: () => Promise.resolve(undefined),
     click: () => Promise.resolve(undefined),
     press: () => Promise.resolve(undefined),
-    evaluate: async (script) => {
+    evaluate: (script) => {
       scripts.push(script);
-      return window.eval(script);
+      return Promise.resolve<unknown>(window.eval(script));
     },
     screenshot: () =>
       new Promise((resolve) => {
@@ -137,7 +137,7 @@ test('driver scripts escape values that would close a script element', async () 
       name: fileName,
       bytes: [9, 8, 7],
     });
-    expect(fileInput.files?.[0]?.name).toBe(fileName);
+    expect(fileInput.files[0]?.name).toBe(fileName);
     assertBreakoutScripts(scripts);
   } finally {
     await driver.close();

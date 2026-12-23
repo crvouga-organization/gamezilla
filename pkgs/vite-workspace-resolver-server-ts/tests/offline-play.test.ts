@@ -81,7 +81,7 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
       open: () => Promise.resolve(cacheHandle),
       keys: () => Promise.resolve([]),
       delete: () => Promise.resolve(true),
-      match: async (path: string) => stored.get(path),
+      match: (path: string) => Promise.resolve(stored.get(path)),
     },
     fetch: mockFetch,
     Request,

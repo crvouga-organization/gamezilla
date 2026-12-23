@@ -72,30 +72,43 @@ export function gamePresentationLaws(game: HarnessGame): readonly GameLaw[] {
   return [...nameLaws(game), ...endingLaws(game), ...timeoutLaws(game)];
 }
 
+function isDefinedValue(value: unknown): boolean {
+  return value !== undefined && value !== null;
+}
+
 function nameLaws(game: HarnessGame): readonly GameLaw[] {
   const presentation = game.client.presentation;
   return [
     law(game, 'the game and each of its sides have a name of their own', () => {
-      must(presentation !== undefined, 'the game supplies no presentation');
-      must(filled(presentation.name()), 'the game has no name');
+      must({
+        holds: isDefinedValue(presentation),
+        problem: 'the game supplies no presentation',
+      });
+      must({
+        holds: filled(presentation.name()),
+        problem: 'the game has no name',
+      });
       const names = gameSides(game.shared.registration.rules).map((side) =>
         presentation.sideLabel(side)
       );
-      must(names.every(filled), 'a side has no name');
-      must(new Set(names).size === names.length, 'seated sides share a name');
+      must({ holds: names.every(filled), problem: 'a side has no name' });
+      must({
+        holds: new Set(names).size === names.length,
+        problem: 'seated sides share a name',
+      });
     }),
   ];
 }
 
 function describeEnding(presentation: GamePresentation, reason: string): void {
-  must(
-    filled(presentation.endingDescription(reason)),
-    `the ending "${reason}" has no description`
-  );
-  must(
-    filled(presentation.endingLabel(reason)),
-    `the ending "${reason}" has no label`
-  );
+  must({
+    holds: filled(presentation.endingDescription(reason)),
+    problem: `the ending "${reason}" has no description`,
+  });
+  must({
+    holds: filled(presentation.endingLabel(reason)),
+    problem: `the ending "${reason}" has no label`,
+  });
 }
 
 function endingLaws(game: HarnessGame): readonly GameLaw[] {
@@ -121,20 +134,20 @@ function endingLaws(game: HarnessGame): readonly GameLaw[] {
       for (const reason of new Set(knownEndings(game))) {
         const description = presentation.endingDescription(reason) ?? '';
         const earlier = byDescription.get(description);
-        must(
-          earlier === undefined,
-          `the endings "${String(earlier)}" and "${reason}" are both described as "${description}"`
-        );
+        must({
+          holds: earlier === undefined,
+          problem: `the endings "${String(earlier)}" and "${reason}" are both described as "${description}"`,
+        });
         byDescription.set(description, reason);
       }
     }),
     law(game, 'a reason the game never gives has no description', () => {
       const unknown = `not an ending of ${game.label}`;
       const description = presentation.endingDescription(unknown);
-      must(
-        description === undefined,
-        `the reason "${unknown}" is described as "${String(description)}"`
-      );
+      must({
+        holds: description === undefined,
+        problem: `the reason "${unknown}" is described as "${String(description)}"`,
+      });
     }),
   ];
 }
@@ -151,10 +164,10 @@ function timeoutLaws(game: HarnessGame): readonly GameLaw[] {
             'a draw on time is described whichever side ran out',
             () => {
               for (const side of gameSides(game.shared.registration.rules))
-                must(
-                  filled(presentation.timeoutDrawDescription?.(side)),
-                  `a draw on time against the ${sideName(side)} side has no description`
-                );
+                must({
+                  holds: filled(presentation.timeoutDrawDescription?.(side)),
+                  problem: `a draw on time against the ${sideName(side)} side has no description`,
+                });
             }
           ),
         ]),
@@ -166,16 +179,16 @@ function timeoutLaws(game: HarnessGame): readonly GameLaw[] {
             const [first, second] = SIDES.map((side) => {
               const description =
                 presentation.timeoutDrawDescription?.(side) ?? '';
-              must(
-                description.includes(presentation.sideLabel(side)),
-                `a draw on time against the ${sideName(side)} side ("${description}") does not name ${presentation.sideLabel(side)}`
-              );
+              must({
+                holds: description.includes(presentation.sideLabel(side)),
+                problem: `a draw on time against the ${sideName(side)} side ("${description}") does not name ${presentation.sideLabel(side)}`,
+              });
               return description;
             });
-            must(
-              first !== second,
-              `a draw on time reads "${String(first)}" whichever side ran out`
-            );
+            must({
+              holds: first !== second,
+              problem: `a draw on time reads "${first}" whichever side ran out`,
+            });
           }),
         ]),
   ];
@@ -218,7 +231,7 @@ function simulationFinish(
   const state = simulation?.codec.decode(expectedPosition);
   if (state === undefined || state === null) return undefined;
   const result = present(simulation, 'simulation').result(state);
-  if (result === null || result === undefined) return undefined;
+  if (result === null || !isDefinedValue(result)) return undefined;
   return { position: expectedPosition, winner: result.winner };
 }
 
@@ -242,27 +255,27 @@ function framesSeats(
 ): void {
   for (const side of sides) {
     const stat = frame.seats.stat(position, side);
-    must(
-      stat === null || (filled(stat.label) && filled(stat.value)),
-      `the ${side} seat's figure is ${JSON.stringify(stat)}`
-    );
+    must({
+      holds: stat === null || (filled(stat.label) && filled(stat.value)),
+      problem: `the ${side} seat's figure is ${JSON.stringify(stat)}`,
+    });
     for (const committed of [[], sides])
-      must(
-        frame.seats.facts(position, side, committed).every(filled),
-        `a fact of the ${side} seat is empty`
-      );
-    must(
-      typeof frame.seats.out(position, side) === 'boolean',
-      `whether the ${side} seat is out is not said`
-    );
+      must({
+        holds: frame.seats.facts(position, side, committed).every(filled),
+        problem: `a fact of the ${side} seat is empty`,
+      });
+    must({
+      holds: typeof frame.seats.out(position, side) === 'boolean',
+      problem: `whether the ${side} seat is out is not said`,
+    });
   }
   for (const viewer of [null, ...sides])
     for (const committed of [[], sides]) {
       const status = frame.turnStatus(position, viewer, committed, () => null);
-      must(
-        status === null || filled(status),
-        `the turn line for ${String(viewer)} is empty`
-      );
+      must({
+        holds: status === null || filled(status),
+        problem: `the turn line for ${String(viewer)} is empty`,
+      });
     }
 }
 
@@ -274,31 +287,34 @@ function framesResult(
   const summary = frame.result(finished.position, finished.winner);
   const winners = winningSides(finished.winner, sides);
   const seated = summary.standings.map((standing) => standing.side);
-  must(
-    seated.length === sides.length &&
+  must({
+    holds:
+      seated.length === sides.length &&
       sides.every((side) => seated.includes(side)),
-    `the result lists ${seated.join(', ')}, not each of ${sides.join(', ')} once`
-  );
+    problem: `the result lists ${seated.join(', ')}, not each of ${sides.join(', ')} once`,
+  });
   for (const standing of summary.standings) {
     const won = winners.includes(standing.side);
-    must(
-      Number.isInteger(standing.place) &&
+    must({
+      holds:
+        Number.isInteger(standing.place) &&
         (won ? standing.place === 1 : standing.place > winners.length),
-      `the ${standing.side} seat is placed ${String(standing.place)} in a game won by ${winners.join(', ')}`
-    );
-    must(
-      standing.score === null || filled(standing.score),
-      `the ${standing.side} seat's score is empty`
-    );
+      problem: `the ${standing.side} seat is placed ${String(standing.place)} in a game won by ${winners.join(', ')}`,
+    });
+    must({
+      holds: standing.score === null || filled(standing.score),
+      problem: `the ${standing.side} seat's score is empty`,
+    });
   }
-  must(
-    summary.scoreLabel === null || filled(summary.scoreLabel),
-    'the result names its score with nothing'
-  );
+  must({
+    holds: summary.scoreLabel === null || filled(summary.scoreLabel),
+    problem: 'the result names its score with nothing',
+  });
 }
 
 export function gameFrameLaws(game: HarnessGame): readonly GameLaw[] {
-  const frame = game.client.presentation?.frame;
+  const presentation = game.client.presentation;
+  const frame = presentation.frame;
   const sides = gameSides(game.shared.registration.rules);
   const finishes = () => knownFinishes(game);
   return [
@@ -306,7 +322,10 @@ export function gameFrameLaws(game: HarnessGame): readonly GameLaw[] {
       game,
       'the frame tells each seat and the turn in every position',
       () => {
-        must(frame !== undefined, 'the game supplies no frame');
+        must({
+          holds: isDefinedValue(frame),
+          problem: 'the game supplies no frame',
+        });
         for (const position of knownGamePositions(game))
           framesSeats(frame, sides, publicPosition(position));
         if (isTurnHarnessGame(game))
@@ -320,7 +339,10 @@ export function gameFrameLaws(game: HarnessGame): readonly GameLaw[] {
       }
     ),
     law(game, 'a finished game lists each seat once, its winners first', () => {
-      must(frame !== undefined, 'the game supplies no frame');
+      must({
+        holds: isDefinedValue(frame),
+        problem: 'the game supplies no frame',
+      });
       for (const finished of finishes()) {
         framesResult(frame, sides, finished);
         framesResult(frame, sides, { ...finished, winner: 'draw' });
@@ -394,15 +416,15 @@ function checkRecordPeople(
   people: readonly string[]
 ): void {
   const [first, second] = people;
-  must(
-    got.firstSide === first && got.secondSide === second,
-    `the record names ${String(got.firstSide)} and ${String(got.secondSide)}, not ${first} and ${second}`
-  );
+  must({
+    holds: got.firstSide === first && got.secondSide === second,
+    problem: `the record names ${String(got.firstSide)} and ${String(got.secondSide)}, not ${first} and ${second}`,
+  });
   if (people.length > 2)
-    must(
-      JSON.stringify(got.participants) === JSON.stringify(people),
-      'the record omits a declared participant'
-    );
+    must({
+      holds: JSON.stringify(got.participants) === JSON.stringify(people),
+      problem: 'the record omits a declared participant',
+    });
 }
 
 function checkRecordFacts(
@@ -411,18 +433,18 @@ function checkRecordFacts(
   clock: Clock,
   labels: readonly string[]
 ): void {
-  must(
-    got.result === outcome,
-    `the record gives ${String(got.result)}, not ${outcome}`
-  );
-  must(
-    got.clockChoice === clock.choice,
-    `the record gives the clock ${String(got.clockChoice)}, not ${clock.choice}`
-  );
-  must(
-    JSON.stringify(got.moves) === JSON.stringify(labels),
-    `the record's moves ${JSON.stringify(got.moves)} are not this game's ${JSON.stringify(labels)}`
-  );
+  must({
+    holds: got.result === outcome,
+    problem: `the record gives ${String(got.result)}, not ${outcome}`,
+  });
+  must({
+    holds: got.clockChoice === clock.choice,
+    problem: `the record gives the clock ${String(got.clockChoice)}, not ${clock.choice}`,
+  });
+  must({
+    holds: JSON.stringify(got.moves) === JSON.stringify(labels),
+    problem: `the record's moves ${JSON.stringify(got.moves)} are not this game's ${JSON.stringify(labels)}`,
+  });
 }
 
 function checkGameRecord(
@@ -483,7 +505,10 @@ function walkLine(rules: GameRules, line: readonly string[]) {
   const actions: string[] = [];
   for (const action of line) {
     const played = rules.play(position, action, history, actions);
-    must(played !== null, `the known move ${action} was refused`);
+    must({
+      holds: played !== null,
+      problem: `the known move ${action} was refused`,
+    });
     actions.push(action);
     position = present(played, 'played').position;
     history = present(played, 'played').history;

@@ -34,7 +34,7 @@ export type SyntheticUserEventsScreenViewProps = {
 function EventsScreen(props: {
   readonly population: SyntheticUserEventsScreenViewProps;
 }): JSX.Element {
-  const refresh = useRefreshAction(props.population);
+  const refresh = useRefreshAction(() => props.population);
   return (
     <Page
       purpose="history"

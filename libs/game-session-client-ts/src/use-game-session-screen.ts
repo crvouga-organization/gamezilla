@@ -118,8 +118,9 @@ function useShownGameSessions(
     if (finished && followsSessionResult(value, myId())) return value;
     return visit.shows(value.id, finished) ? value : null;
   });
+  const shown = createMemo(() => ({ ...visible(), current: current() }));
   return {
-    shown: createMemo(() => ({ ...visible(), current: current() })),
+    shown,
     dismiss: visit.dismiss,
   };
 }
@@ -339,19 +340,21 @@ function useGameSessionOverview(args: {
 }) {
   const { gameId, current, games, myId, following, away } = args;
   const rules = useTurnGames();
+  const elsewhere = createMemo(() => games().elsewhere);
+  const initialPosition = createMemo(() => rules.byId(gameId()).initial());
+  const entry = createMemo(() => ({
+    clock: rules.turnsForPosition(rules.byId(gameId()).initial()) !== undefined,
+    local:
+      rules.byId(gameId()).setup === undefined &&
+      rules.capability(gameId(), 'vs-human')?.localPlayers === true,
+    levels: rules.capability(gameId(), 'vs-bot')?.bots.difficulties ?? [],
+  }));
   return {
     sides: () => current()?.sides ?? gameSides(rules.byId(gameId())),
     otherGame: useOtherGame(current, gameId),
-    elsewhere: createMemo(() => games().elsewhere),
-    initialPosition: createMemo(() => rules.byId(gameId()).initial()),
-    entry: createMemo(() => ({
-      clock:
-        rules.turnsForPosition(rules.byId(gameId()).initial()) !== undefined,
-      local:
-        rules.byId(gameId()).setup === undefined &&
-        rules.capability(gameId(), 'vs-human')?.localPlayers === true,
-      levels: rules.capability(gameId(), 'vs-bot')?.bots.difficulties ?? [],
-    })),
+    elsewhere,
+    initialPosition,
+    entry,
     quickStart: () => rules.byId(gameId()).setup === undefined,
     mySide: useMySide(current, myId, following),
     awaySince: (person: string): number | null => away()[person] ?? null,
@@ -365,9 +368,11 @@ function useOwnSecrets(
 ) {
   const hand = useGameSessionHand(current, myId);
   const commitment = useGameSessionCommitment(current, myId);
+  const ownHand = createMemo(() => (following() ? null : hand()));
+  const ownCommitment = createMemo(() => (following() ? null : commitment()));
   return {
-    ownHand: createMemo(() => (following() ? null : hand())),
-    ownCommitment: createMemo(() => (following() ? null : commitment())),
+    ownHand,
+    ownCommitment,
   };
 }
 
@@ -427,6 +432,7 @@ export function useGameSessionScreen(
   const s = useSessionState({ mode, gameId, myId, scope, following });
   const { roomGames, visible, games, current, dismiss } = s.selection;
   const { simulation, command, privateSetup, choices } = s.workflow;
+  const underWay = createMemo(() => gameSessionUnderWay(roomGames()));
   return {
     myId,
     games,
@@ -448,7 +454,7 @@ export function useGameSessionScreen(
     movesWait: useMovesWait(s.presence.connected, current, myId),
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
     ...s.permissions,
-    underWay: createMemo(() => gameSessionUnderWay(roomGames())),
+    underWay,
     back,
     leaveSetup: leavingSetup({
       current,

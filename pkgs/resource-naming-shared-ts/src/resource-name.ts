@@ -30,8 +30,7 @@ export function resourceName(
   if (parts.length === 0) throw new Error(`${kind}: a name needs a part`);
   let name = parts.join('-');
   if (rule.lowercase) name = name.toLowerCase();
-  name = [...name]
-    .map((char) => (rule.allowed.test(char) ? char : '-'))
+  name = Array.from(name, (char) => (rule.allowed.test(char) ? char : '-'))
     .join('')
     .replace(/-{2,}/g, '-');
   name = trimHyphens(name);
@@ -68,8 +67,8 @@ function lengthViolations(rule: ProviderRule, name: string): string[] {
 }
 
 function edgeViolations(rule: ProviderRule, name: string): string[] {
-  const first = name[0];
-  const last = name[name.length - 1];
+  const first = name.at(0);
+  const last = name.at(-1);
   if (first === undefined || last === undefined) return [];
   return !rule.edge.test(first) || !rule.edge.test(last)
     ? ['starts or ends with a character it may not']

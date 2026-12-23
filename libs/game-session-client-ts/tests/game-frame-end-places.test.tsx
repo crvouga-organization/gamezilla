@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { frameProps, mountFrame, playSeat } from './frame-fixture';
 import { over } from './frame-place-fixture';
 
@@ -20,10 +20,12 @@ const barWords = () => barButtons().map((button) => button.textContent);
 // regression: ending-a-game-moves-the-command-bar
 test('when a game ends under the player, every command keeps its place', async () => {
   const [ended, setEnded] = createSignal(false);
-  mountFrame(() =>
-    ended()
-      ? frameProps({ phase: 'completed', play: FRAME_NO_PLAY })
-      : frameProps()
+  untrack(() =>
+    mountFrame(() =>
+      ended()
+        ? frameProps({ phase: 'completed', play: FRAME_NO_PLAY })
+        : frameProps()
+    )
   );
   const playing = barWords();
   expect(playing.length).toBeGreaterThan(2);
@@ -50,20 +52,22 @@ test('a game that was never offered those answers shows none spent', async () =>
 test('when a game against bots ends, every command keeps its place', async () => {
   const [ended, setEnded] = createSignal(false);
   const companion = { line: null, canHint: true, onHint: () => undefined };
-  mountFrame(
-    () =>
-      ended()
-        ? frameProps({
-            phase: 'completed',
-            play: FRAME_NO_PLAY,
-            companion: null,
-          })
-        : frameProps({
-            play: { ...FRAME_NO_PLAY, canResign: true },
-            companion,
-          }),
-    390,
-    'vs-bot'
+  untrack(() =>
+    mountFrame(
+      () =>
+        ended()
+          ? frameProps({
+              phase: 'completed',
+              play: FRAME_NO_PLAY,
+              companion: null,
+            })
+          : frameProps({
+              play: { ...FRAME_NO_PLAY, canResign: true },
+              companion,
+            }),
+      390,
+      'vs-bot'
+    )
   );
   const playing = barWords();
   expect(playing.length).toBeGreaterThan(2);
@@ -82,13 +86,15 @@ test('when a game against bots ends, every command keeps its place', async () =>
 // regression: ending-a-bot-game-moves-the-command-bar
 test('a bot game won while the move was still sending keeps Resign in place', async () => {
   const [ended, setEnded] = createSignal(false);
-  mountFrame(
-    () =>
-      ended()
-        ? frameProps({ phase: 'completed', play: FRAME_NO_PLAY })
-        : frameProps({ play: { ...FRAME_NO_PLAY, heldResign: true } }),
-    390,
-    'vs-bot'
+  untrack(() =>
+    mountFrame(
+      () =>
+        ended()
+          ? frameProps({ phase: 'completed', play: FRAME_NO_PLAY })
+          : frameProps({ play: { ...FRAME_NO_PLAY, heldResign: true } }),
+      390,
+      'vs-bot'
+    )
   );
   const playing = barWords();
 
@@ -104,21 +110,23 @@ test.each(['vs-bot', 'vs-human'] as const)(
   async (mode) => {
     const [ended, setEnded] = createSignal(false);
     const watched = frameProps();
-    mountFrame(
-      () =>
-        ended()
-          ? {
-              ...over(),
-              table: {
-                shape: 'strip',
-                near: playSeat('white', 'avery'),
-                others: [playSeat('black', 'jordan')],
-              },
-            }
-          : watched,
-      390,
-      mode,
-      'mirror'
+    untrack(() =>
+      mountFrame(
+        () =>
+          ended()
+            ? {
+                ...over(),
+                table: {
+                  shape: 'strip',
+                  near: playSeat('white', 'avery'),
+                  others: [playSeat('black', 'jordan')],
+                },
+              }
+            : watched,
+        390,
+        mode,
+        'mirror'
+      )
     );
     const band = () => document.querySelector('[data-stage-status]');
     expect(band()?.textContent).toContain('avery to move.');

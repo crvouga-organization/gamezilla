@@ -70,8 +70,7 @@ function stripQuoted(raw: string): string {
     escaped: false,
   };
   let out = '';
-  for (let i = 0; i < raw.length; i += 1) {
-    const ch = raw[i] ?? '';
+  for (const ch of raw) {
     if (advanceQuoteState(state, ch)) out += ch;
   }
   return out;

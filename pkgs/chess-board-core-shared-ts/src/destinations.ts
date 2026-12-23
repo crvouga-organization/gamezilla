@@ -36,10 +36,19 @@ function castleOf(flags: number): 'k' | 'q' | null {
   return null;
 }
 
+function isInternalMoveList(value: unknown): value is readonly InternalMove[] {
+  return Array.isArray(value);
+}
+
 function internalGenerator(chess: Chess): InternalGenerator | null {
   const generate: unknown = Reflect.get(chess, '_moves');
   if (typeof generate !== 'function') return null;
-  return (options) => generate.call(chess, options);
+  return (options) => {
+    const result: unknown = Reflect.apply(generate, chess, [options]);
+    if (!isInternalMoveList(result))
+      throw new Error('chess.js _moves returned a non-array');
+    return result;
+  };
 }
 
 export function hasFastDestinations(chess: Chess): boolean {

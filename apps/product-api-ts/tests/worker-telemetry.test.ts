@@ -34,7 +34,7 @@ test('deployedMetricsAggregate requires deployment, metrics collector url, and P
   const hub = {
     idFromName: () => ({}),
     get: () => ({
-      fetch: async () => new Response(null, { status: 204 }),
+      fetch: () => Promise.resolve(new Response(null, { status: 204 })),
     }),
   };
   expect(
@@ -96,9 +96,9 @@ test('ingestBrowserMetrics skips DO fetch when there are zero metric points', as
   const hub = {
     idFromName: () => ({}),
     get: () => ({
-      fetch: async () => {
+      fetch: () => {
         fetches += 1;
-        return new Response(null, { status: 204 });
+        return Promise.resolve(new Response(null, { status: 204 }));
       },
     }),
   };

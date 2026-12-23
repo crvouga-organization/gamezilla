@@ -1,4 +1,4 @@
-import parseTagExpression from '@cucumber/tag-expressions';
+import { parse as parseTagExpression } from '@cucumber/tag-expressions';
 
 export type TagFilter = (tags: readonly string[]) => boolean;
 

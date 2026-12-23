@@ -14,19 +14,20 @@ export async function firstVisit() {
   const origin = 'https://games.example';
   const files = new Map<string, Response>();
   let connected = false;
-  const fetch = async () => {
-    if (!connected) throw new Error('First visit is offline');
-    return new Response('<script src="/client.js"></script>');
+  const fetch = () => {
+    if (!connected) return Promise.reject(new Error('First visit is offline'));
+    return Promise.resolve(new Response('<script src="/client.js"></script>'));
   };
   const caches = {
     match: (path: string) => files.get(path),
-    open: async () => ({
-      addAll: async (requests: Request[]) => {
-        for (const request of requests)
-          files.set(new URL(request.url).pathname, await fetch());
-      },
-      put: (path: string, response: Response) => files.set(path, response),
-    }),
+    open: () =>
+      Promise.resolve({
+        addAll: async (requests: Request[]) => {
+          for (const request of requests)
+            files.set(new URL(request.url).pathname, await fetch());
+        },
+        put: (path: string, response: Response) => files.set(path, response),
+      }),
   };
   const handlers = new Map<
     string,
@@ -74,8 +75,9 @@ function visitWith(
   origin: string
 ) {
   return async function visit(kind: 'install' | 'fetch') {
-    let pending: Promise<void | Response> | undefined;
-    const collect = (p: Promise<void | Response>) => {
+    type PendingTask = Promise<void> | Promise<Response>;
+    let pending: PendingTask | undefined;
+    const collect = (p: PendingTask) => {
       pending = p;
     };
     handlers.get(kind)?.({

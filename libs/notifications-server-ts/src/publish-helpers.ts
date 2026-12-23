@@ -127,7 +127,7 @@ function upsertNotificationSql(
   createId: CreateId
 ): Sql {
   const values = upsertNotificationValues(input, now, createId);
-  return sql<void>`
+  return sql`
     INSERT INTO notifications (
       id, user_id, source_namespace, source_type, source_id, category,
       priority, group_key, title, subtitle, body, icon_key,

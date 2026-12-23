@@ -11,7 +11,7 @@ const PIECE_NAMES: Record<PieceType, string> = {
 };
 
 function pieceName(type: PieceType): string {
-  return PIECE_NAMES[type] ?? 'Piece';
+  return PIECE_NAMES[type];
 }
 
 function moverName(move: Move, piece: Piece | null): string {

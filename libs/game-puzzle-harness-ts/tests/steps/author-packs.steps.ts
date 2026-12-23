@@ -135,14 +135,12 @@ Then('Alice can edit the puzzle draft {string}', async (w, title: string) => {
 });
 
 Then('Alice can choose either saved pack order', async (w) => {
-  expect(
-    await w.run.until(keptPackOrderChoices, {
-      pred: (orders) =>
-        orders.includes('Harbor, River, Valley') &&
-        orders.includes('Valley, River, Harbor'),
-      maxMs: 5000,
-    })
-  ).toEqual(
-    expect.arrayContaining(['Harbor, River, Valley', 'Valley, River, Harbor'])
-  );
+  const orders = await w.run.until(keptPackOrderChoices, {
+    pred: (items) =>
+      items.includes('Harbor, River, Valley') &&
+      items.includes('Valley, River, Harbor'),
+    maxMs: 5000,
+  });
+  expect(orders).toContain('Harbor, River, Valley');
+  expect(orders).toContain('Valley, River, Harbor');
 });

@@ -1,3 +1,4 @@
+import { SpanStatusCode } from '@opentelemetry/api';
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { readUtf8, writeUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
@@ -86,7 +87,11 @@ function milliseconds(time: readonly [number, number]): number {
 function spanRecord(span: ReadableSpan): Record<string, unknown> {
   const context = span.spanContext();
   const status =
-    span.status.code === 2 ? 'error' : span.status.code === 1 ? 'ok' : 'unset';
+    span.status.code === SpanStatusCode.ERROR
+      ? 'error'
+      : span.status.code === SpanStatusCode.OK
+        ? 'ok'
+        : 'unset';
   return {
     traceId: context.traceId,
     spanId: context.spanId,

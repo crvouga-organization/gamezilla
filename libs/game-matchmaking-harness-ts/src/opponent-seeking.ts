@@ -131,17 +131,19 @@ function wayBackIn(
   );
 }
 
+export type FindingAnOpponentMode = 'required' | 'if-any';
+
 export function findingAnOpponentStep(
   visible: ReadonlySet<string>,
   gameId: string,
-  whereverItCan: boolean
-): 'arrived' | 'nowhere' | string | null {
+  mode: FindingAnOpponentMode = 'required'
+): 'arrived' | 'nowhere' | (string & {}) | null {
   if (visible.has(Handles.spaceLoading)) return null;
   if (visible.has('game-back-stay')) return 'game-back-stay';
   if (FINDING_SURFACES.some((surface) => visible.has(surface)))
     return 'arrived';
   if (NOWHERE_TO_FIND.some((surface) => visible.has(surface)))
-    return whereverItCan ? 'arrived' : 'nowhere';
+    return mode === 'if-any' ? 'arrived' : 'nowhere';
   if (visible.has(Handles.spaceJoinPrompt)) return joinStepOf(visible);
   if (visible.has(GAME_SESSION_CONTENT) && !visible.has(Handles.navBack))
     return 'arrived';
@@ -181,7 +183,7 @@ type LookNode = {
 export async function lookTowardsFindingAnOpponent(
   ui: { get(testId: string): LookNode },
   gameId: string,
-  whereverItCan: boolean
+  mode: FindingAnOpponentMode = 'required'
 ): Promise<FindingAnOpponentLook> {
   const visible = new Set<string>();
   for (const handle of findingAnOpponentHandles(gameId))
@@ -193,7 +195,7 @@ export async function lookTowardsFindingAnOpponent(
   return {
     visible,
     stage,
-    step: findingAnOpponentStep(visible, gameId, whereverItCan),
+    step: findingAnOpponentStep(visible, gameId, mode),
   };
 }
 
@@ -254,7 +256,7 @@ async function towardsFindingStep(
   const look = await lookTowardsFindingAnOpponent(
     c.ui,
     c.family,
-    c.whereverItCan
+    c.whereverItCan ? 'if-any' : 'required'
   );
   const { step } = look;
   c.log.saw(
@@ -323,8 +325,10 @@ async function reachFindingAnOpponent(
   await pollUntil(s, () => towardsFindingStep(context), {
     maxMs: 15_000,
     stepMs: 1,
-    description: async () =>
-      `${actor} opens finding an opponent (saw ${describeLooks(context.log.looks)})`,
+    description: () =>
+      Promise.resolve(
+        `${actor} opens finding an opponent (saw ${describeLooks(context.log.looks)})`
+      ),
     actor,
   });
 }
@@ -370,7 +374,7 @@ async function seekFromFindingAnOpponent(
     matchChoiceOf(timeControl)?.clock === null &&
     (await openMultiplayerPlace(s, actor, 'home')) !== 'unreachable'
   ) {
-    await forgetMultiplayerReply(s, actor);
+    forgetMultiplayerReply(s, actor);
     if (await isFindOfflineBlocked(ui)) return;
     await ui.get('multiplayer-find').tap();
     await s.session.waitForIdle();
@@ -386,7 +390,7 @@ async function seekFromFindingAnOpponent(
     );
     return;
   }
-  await forgetMultiplayerReply(s, actor);
+  forgetMultiplayerReply(s, actor);
   await choice.tap();
   if (await isFindOfflineBlocked(ui)) return;
   await ui.get('multiplayer-find').tap();
@@ -428,7 +432,7 @@ export const stopSeekingOpponent = scenarioAction({
   act: async (s, actor: string) => {
     const stop = (await actorUi(s, actor)).get('multiplayer-stop');
     if (await stop.isVisible()) {
-      await forgetMultiplayerReply(s, actor);
+      forgetMultiplayerReply(s, actor);
       const heldBack =
         (await stop.attribute('disabled')) !== null ||
         (await stop.attribute('aria-disabled')) === 'true';

@@ -39,7 +39,12 @@ function jsonResponse(status: number, body: unknown): Response {
 
 const sessionEnded: HttpFetch = (input) =>
   new Promise((resolve) => {
-    const url = String(input);
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input.url;
     if (url.includes('/identity/refresh')) {
       resolve(jsonResponse(401, { error: 'Invalid or expired session' }));
       return;
@@ -112,9 +117,9 @@ test('a sign-in that ends without the person asking here: an ended session leave
   await signedIn(store);
   const counted: string[] = [];
   const deps = makeDeps(store, {
-    countUnshared: async (accountId) => {
+    countUnshared: (accountId) => {
       counted.push(accountId);
-      return 2;
+      return Promise.resolve(2);
     },
   });
   await refreshSession(deps);

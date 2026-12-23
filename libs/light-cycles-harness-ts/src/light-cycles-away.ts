@@ -40,7 +40,7 @@ export const comeBack = scenarioAction({
       s,
       async () => {
         const board = await lightCyclesBoard(s, person);
-        return board === null || board.steering !== 'away' ? true : null;
+        return board?.steering !== 'away' ? true : null;
       },
       {
         maxMs: CAUGHT_UP_MS,

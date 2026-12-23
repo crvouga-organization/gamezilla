@@ -15,6 +15,12 @@ const log = createLogger({
 
 const nextPortId = createRpcIdFactory('port');
 
+function locksOf(
+  nav: { readonly locks?: LockManager | undefined } | undefined
+): LockManager | undefined {
+  return nav?.locks;
+}
+
 const broker = createBrokerCore(
   {
     setTimeout: (fn, ms) => self.setTimeout(fn, ms),
@@ -24,7 +30,7 @@ const broker = createBrokerCore(
     now: () => Date.now(),
   },
   (lock, gone) => {
-    const locks = self.navigator.locks;
+    const locks = locksOf(self.navigator);
     if (locks === undefined) return false;
     void locks.request(lock, () => gone());
     return true;

@@ -32,7 +32,7 @@ Then(
         secretValue: value,
         secrets,
       });
-      if (error !== null) invalid.push(`${secret.name}: ${String(error)}`);
+      if (error !== null) invalid.push(`${secret.name}: ${error}`);
     }
     expect(checked).toBeGreaterThan(0);
     expect(invalid).toEqual([]);

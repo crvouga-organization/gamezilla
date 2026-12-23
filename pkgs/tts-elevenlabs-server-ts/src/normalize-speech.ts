@@ -27,6 +27,37 @@ function isFiniteNumericString(value: unknown): value is string {
   return Number.isFinite(Number(value));
 }
 
+function readLoudnormFields(parsed: object) {
+  const inputI = 'input_i' in parsed ? parsed.input_i : undefined;
+  const inputTp = 'input_tp' in parsed ? parsed.input_tp : undefined;
+  const inputLra = 'input_lra' in parsed ? parsed.input_lra : undefined;
+  const inputThresh =
+    'input_thresh' in parsed ? parsed.input_thresh : undefined;
+  const targetOffset =
+    'target_offset' in parsed ? parsed.target_offset : undefined;
+  return { inputI, inputTp, inputLra, inputThresh, targetOffset };
+}
+
+function toLoudnormStats(
+  fields: ReturnType<typeof readLoudnormFields>
+): LoudnormStats | null {
+  if (
+    !isFiniteNumericString(fields.inputI) ||
+    !isFiniteNumericString(fields.inputTp) ||
+    !isFiniteNumericString(fields.inputLra) ||
+    !isFiniteNumericString(fields.inputThresh) ||
+    !isFiniteNumericString(fields.targetOffset)
+  )
+    return null;
+  return {
+    input_i: fields.inputI,
+    input_tp: fields.inputTp,
+    input_lra: fields.inputLra,
+    input_thresh: fields.inputThresh,
+    target_offset: fields.targetOffset,
+  };
+}
+
 function parseLoudnormStats(stderr: string): LoudnormStats | null {
   const match = /\{[\s\S]*?"input_i"[\s\S]*?\}/.exec(stderr);
   if (!match) return null;
@@ -37,26 +68,7 @@ function parseLoudnormStats(stderr: string): LoudnormStats | null {
     return null;
   }
   if (typeof parsed !== 'object' || parsed === null) return null;
-  const inputI = Reflect.get(parsed, 'input_i');
-  const inputTp = Reflect.get(parsed, 'input_tp');
-  const inputLra = Reflect.get(parsed, 'input_lra');
-  const inputThresh = Reflect.get(parsed, 'input_thresh');
-  const targetOffset = Reflect.get(parsed, 'target_offset');
-  if (
-    !isFiniteNumericString(inputI) ||
-    !isFiniteNumericString(inputTp) ||
-    !isFiniteNumericString(inputLra) ||
-    !isFiniteNumericString(inputThresh) ||
-    !isFiniteNumericString(targetOffset)
-  )
-    return null;
-  return {
-    input_i: inputI,
-    input_tp: inputTp,
-    input_lra: inputLra,
-    input_thresh: inputThresh,
-    target_offset: targetOffset,
-  };
+  return toLoudnormStats(readLoudnormFields(parsed));
 }
 
 async function runFfmpeg(

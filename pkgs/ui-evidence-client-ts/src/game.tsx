@@ -44,7 +44,7 @@ export function CountingMatch(props: {
           max="1"
           step="0.1"
           data-testid="multiplayer-board-black-control"
-          onInput={props.record}
+          onInput={() => props.record()}
         />
       </div>
     </div>

@@ -2,7 +2,7 @@ import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import type { Random } from '@pkgs/uuid-shared-ts/create-id';
 import type { JSX } from '@solidjs/web';
-import { createContext, useContext } from 'solid-js';
+import { createContext, untrack, useContext } from 'solid-js';
 
 type CreateRoomTransportArgs = {
   readonly topic: string;
@@ -27,7 +27,9 @@ export function RoomTransportFactoryProvider(props: {
   readonly children: JSX.Element;
   readonly createTransport: CreateRoomTransport;
 }): JSX.Element {
-  return <Ctx value={props.createTransport}>{props.children}</Ctx>;
+  return (
+    <Ctx value={untrack(() => props.createTransport)}>{props.children}</Ctx>
+  );
 }
 
 export function useCreateRoomTransport(): CreateRoomTransport {

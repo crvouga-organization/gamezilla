@@ -37,8 +37,9 @@ async function futureEventWaitsForAvailability(): Promise<void> {
   registry.register({
     id: 'scheduled',
     on: Ping,
-    handler: async (_ctx, payload) => {
+    handler: (_ctx, payload) => {
       seen.push(payload.n);
+      return Promise.resolve();
     },
   });
   await new Outbox({
@@ -71,8 +72,9 @@ async function sendIsIdempotentById(): Promise<void> {
     defineOutboxConsumer({
       id: 'ping-notify',
       on: Ping,
-      async handler(_ctx, payload) {
+      handler(_ctx, payload) {
         seen.push(payload.n);
+        return Promise.resolve();
       },
     })
   );
@@ -127,8 +129,9 @@ async function independentConsumerDeliveries(): Promise<void> {
     defineOutboxConsumer({
       id: 'a',
       on: Ping,
-      async handler(_ctx, payload) {
+      handler(_ctx, payload) {
         a.push(payload.n);
+        return Promise.resolve();
       },
     })
   );
@@ -136,8 +139,9 @@ async function independentConsumerDeliveries(): Promise<void> {
     defineOutboxConsumer({
       id: 'b',
       on: Ping,
-      async handler(_ctx, payload) {
+      handler(_ctx, payload) {
         b.push(payload.n);
+        return Promise.resolve();
       },
     })
   );
@@ -212,9 +216,10 @@ async function prepareRunsOutsideTransaction(): Promise<void> {
           resolve(`fetched:${String(payload.n)}`);
         });
       },
-      async handler(_ctx, _payload, prepared) {
+      handler(_ctx, _payload, prepared) {
         state.handlerInTx = tracked.isInTx();
         state.receivedPrepared = prepared;
+        return Promise.resolve();
       },
     })
   );

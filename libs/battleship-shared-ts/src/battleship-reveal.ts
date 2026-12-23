@@ -32,7 +32,8 @@ function unpack(code: string, mode?: string) {
   const places = code.split('.');
   if (places.length !== board.ships.length) return null;
   return parseFleet(
-    'fleet:' + board.ships.map(({ id }, i) => id + '@' + places[i]).join(';'),
+    'fleet:' +
+      board.ships.map(({ id }, i) => `${id}@${places[i] ?? ''}`).join(';'),
     board
   );
 }

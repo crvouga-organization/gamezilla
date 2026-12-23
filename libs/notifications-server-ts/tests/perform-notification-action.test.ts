@@ -36,8 +36,8 @@ function recordingPubSub(topics: string[], events: PublishedEvent[]): PubSub {
   return {
     publish: (topic, data) =>
       new Promise<void>((resolve) => {
-        topics.push(String(topic));
-        events.push({ topic: String(topic), data });
+        topics.push(topic);
+        events.push({ topic, data });
 
         resolve();
       }),
@@ -329,7 +329,7 @@ describe('performNotificationAction retries and ordering', () => {
 
 function hasRequestRows(data: unknown): boolean {
   if (typeof data !== 'object' || data === null) return false;
-  const rows = Reflect.get(data, 'rows');
+  const rows: unknown = Reflect.get(data, 'rows');
   if (typeof rows !== 'object' || rows === null) return false;
   return Reflect.get(rows, 'friends_requests') !== undefined;
 }

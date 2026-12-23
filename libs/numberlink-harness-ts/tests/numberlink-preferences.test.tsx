@@ -11,7 +11,7 @@ import {
   showCutPathsPreference,
 } from '@libs/numberlink-client-ts/numberlink-preferences';
 import type { JSX } from '@solidjs/web';
-import { flush, onSettled } from 'solid-js';
+import { createMemo, flush, onSettled } from 'solid-js';
 import {
   type Kv,
   playerFixture,
@@ -23,14 +23,16 @@ type Record = NonNullable<Awaited<ReturnType<Kv['get']>>>;
 type Seeded = readonly (readonly [GamePreference, boolean])[];
 
 function Seeder(props: { readonly saved: Seeded }): JSX.Element {
-  const writes = props.saved.map(([preference, value]) => {
-    const [, save] = usePreferenceState(preference);
-    return () => {
-      save(value);
-    };
-  });
+  const writes = createMemo(() =>
+    props.saved.map(([preference, value]) => {
+      const [, save] = usePreferenceState(preference);
+      return () => {
+        save(value);
+      };
+    })
+  );
   onSettled(() => {
-    for (const write of writes) write();
+    for (const write of writes()) write();
   });
   return null;
 }

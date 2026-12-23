@@ -16,10 +16,10 @@ export const establishSharedPong = scenarioAction({
 
 export const joinSharedPong = scenarioAction({
   name: 'joinSharedPong',
-  act: async (s, actor: string = 'carol', host: string = 'alice') => {
-    const link = await readSpaceLink(s, host);
-    if (link === null) throw new Error(`${host} has no space link`);
-    await Promise.resolve(joinViaLink.act(s, actor, link));
+  act: async (s, actor?: string, host?: string) => {
+    const link = await readSpaceLink(s, host ?? 'alice');
+    if (link === null) throw new Error(`${host ?? 'alice'} has no space link`);
+    await Promise.resolve(joinViaLink.act(s, actor ?? 'carol', link));
   },
 });
 

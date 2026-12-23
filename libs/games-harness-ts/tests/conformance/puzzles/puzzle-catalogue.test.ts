@@ -122,7 +122,7 @@ forEveryTurnGame(import.meta.path, (game) => {
   test("the device's next pick offers its own puzzles alone", async () => {
     const db = await catalogue();
     try {
-      const rows = await db.query(
+      const rows: readonly { readonly id: string | number }[] = await db.query(
         buildPuzzleCandidatesSql({
           namespace,
           rating: 1500,

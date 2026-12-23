@@ -166,7 +166,9 @@ test('a pending chooser probe uses the remaining provider deadline', async () =>
   } as const;
   const result = f.channel
     .request({ call }, 1250)
-    .catch((cause: Error) => cause.message);
+    .catch((cause: unknown) =>
+      cause instanceof Error ? cause.message : String(cause)
+    );
   f.receive({
     id: 1,
     stage: 'executing',

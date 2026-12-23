@@ -110,11 +110,14 @@ export function useSpaceOpenSession(spaceId: string | Accessor<string>): {
         `
   );
   const row = createMemo(() => query.rows()[0] ?? null);
+  const joinAnnounced = createMemo(
+    () => paintReady() && Boolean(row()?.join_announced)
+  );
+  const isOpen = createMemo(() => paintReady() && row() !== null);
+  const isLoading = createMemo(() => (paintReady() ? query.isLoading() : true));
   return {
-    joinAnnounced: createMemo(
-      () => paintReady() && Boolean(row()?.join_announced)
-    ),
-    isOpen: createMemo(() => paintReady() && row() !== null),
-    isLoading: createMemo(() => (paintReady() ? query.isLoading() : true)),
+    joinAnnounced,
+    isOpen,
+    isLoading,
   };
 }

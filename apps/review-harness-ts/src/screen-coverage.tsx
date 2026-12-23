@@ -1,7 +1,10 @@
 // @io-wall-ok network
 
 import { Button, Input } from '@heroui/react';
-import type { ScreenReport } from '@pkgs/experience-harness-ts/contracts';
+import {
+  type ScreenReport,
+  screenReport,
+} from '@pkgs/experience-harness-ts/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Choice } from './controls';
 import type { DashboardState } from './main';
@@ -39,8 +42,17 @@ export function Screens(state: DashboardState) {
           );
           return;
         }
-        const data: ScreenReport = await response.json();
-        if (!controller.signal.aborted) setReport(data);
+        const raw: unknown = await response.json();
+        const parsed = screenReport.safeParse(raw);
+        if (!parsed.success) {
+          if (!controller.signal.aborted) {
+            setMessage(
+              'The screen report is invalid or unavailable. Regenerate it and refresh.'
+            );
+          }
+          return;
+        }
+        if (!controller.signal.aborted) setReport(parsed.data);
       })
       .catch(() => {
         if (!controller.signal.aborted)

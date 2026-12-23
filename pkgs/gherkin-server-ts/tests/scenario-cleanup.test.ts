@@ -54,12 +54,13 @@ test('successful cleanup retains the result and executes once', async () => {
   const calls: string[] = [];
   expect(
     await withScenarioCleanup(
-      async () => {
+      () => {
         calls.push('step');
-        return false;
+        return Promise.resolve(false);
       },
-      async () => {
+      () => {
         calls.push('cleanup');
+        return Promise.resolve();
       }
     )
   ).toBe(false);

@@ -34,7 +34,7 @@ function draftFromDetails(
     ? T
     : never
 ): ProfileDetailsDraft {
-  const defaultTz = dateTimeFormat(undefined).resolvedOptions().timeZone ?? '';
+  const defaultTz = dateTimeFormat(undefined).resolvedOptions().timeZone;
   return {
     city: nonNullStr(d.city),
     region: nonNullStr(d.region),

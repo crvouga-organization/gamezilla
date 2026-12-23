@@ -82,8 +82,10 @@ function sortQueries(queries: readonly WorkloadQuery[]): WorkloadQuery[] {
 }
 
 export function ingestManifest(manifest: WorkloadManifest): IngestResult {
-  assert.ok(manifest !== undefined, 'manifest required');
-  assert.ok(manifest.version === 1, 'manifest.version must be 1');
+  const manifestArg: unknown = manifest;
+  const version: number = manifest.version;
+  assert.ok(manifestArg !== undefined, 'manifest required');
+  assert.ok(version === 1, 'manifest.version must be 1');
   assert.ok(Array.isArray(manifest.queries), 'manifest.queries required');
 
   const queries = sortQueries(manifest.queries);
@@ -91,7 +93,9 @@ export function ingestManifest(manifest: WorkloadManifest): IngestResult {
     LIMITS.maxStatements,
     queries.reduce((n, q) => n + q.statements.length, 0)
   );
-  const statements: IngestedStatement[] = new Array(capacity);
+  const statements: IngestedStatement[] = new Array<IngestedStatement>(
+    capacity
+  );
   const skipped: SkippedItem[] = [];
   let write = 0;
 

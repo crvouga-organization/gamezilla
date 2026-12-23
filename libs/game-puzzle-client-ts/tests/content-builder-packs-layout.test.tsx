@@ -39,7 +39,7 @@ test("a pack's puzzles are listed in order, each with its tools and no play cont
   ));
   const order = screen.getByTestId('content-pack-order');
   expect(
-    order.textContent?.startsWith('Puzzles in this pack1Puzzle aPublished')
+    order.textContent.startsWith('Puzzles in this pack1Puzzle aPublished')
   ).toBe(true);
   expect(screen.getByTestId('content-pack-position-b').textContent).toBe('2');
   expect(

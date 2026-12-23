@@ -199,7 +199,9 @@ async function gameRoomGrants(
 ): Promise<readonly string[]> {
   const granted = await Promise.all(
     (await loadGameServers(state)).map((server) =>
-      server.roomGrants === undefined ? [] : server.roomGrants(ctx)
+      server.roomGrants === undefined
+        ? Promise.resolve<readonly string[]>([])
+        : Promise.resolve(server.roomGrants(ctx))
     )
   );
   return unionSorted(granted);

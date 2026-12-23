@@ -258,7 +258,7 @@ export async function publishAuthRevocation(args: {
   if (accountId.length === 0) return false;
   invalidateBearerAccountCache(accountId, args.db);
   const publisher = args.publisher ?? publisherState.current;
-  if (publisher === null || publisher === undefined) return false;
+  if (publisher === null) return false;
   const event: AuthRevocationEvent = {
     type: AUTH_REVOCATION_EVENT_TYPE,
     accountId,

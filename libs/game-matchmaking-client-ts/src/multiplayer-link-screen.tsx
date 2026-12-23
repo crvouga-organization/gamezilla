@@ -2,6 +2,7 @@ import { useDenialView } from '@libs/permissions-client-ts/denial-surface';
 import type { Decision } from '@pkgs/permissions-shared-ts/decision';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { MultiplayerLinkScreenView } from './multiplayer-link-screen-view';
 import { useMultiplayerLinkOpening } from './use-multiplayer-link-opening';
 
@@ -10,7 +11,7 @@ const ALLOWED: Decision = { allowed: true, policyVersion: '' };
 /** `/multiplayer/:gameId`: wires `MultiplayerLinkScreenView` to opening the link. */
 export function MultiplayerLinkScreen(props: { gameId: string }): JSX.Element {
   const router = useRouter();
-  const link = useMultiplayerLinkOpening(props.gameId);
+  const link = useMultiplayerLinkOpening(untrack(() => props.gameId));
   const limited = (): Decision | null => {
     const current = link.opening();
     return current.kind === 'spaceLimited' ? current.decision : null;

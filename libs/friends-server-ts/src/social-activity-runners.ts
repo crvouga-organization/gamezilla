@@ -32,6 +32,7 @@ import {
   mapCoreSocialToFeed,
   mapLessonsToFeed,
   mapPuzzlesToFeed,
+  strOf,
   userLessonsSql,
   userMatchesSql,
   userPuzzlesSql,
@@ -67,7 +68,7 @@ function applyReactionsToItems(
   const countsByKey = new Map<string, Map<ReactionEmoji, number>>();
   const mineByKey = new Map<string, ReactionEmoji>();
   for (const row of rows) {
-    const targetKey = String(row['target_key'] ?? '');
+    const targetKey = strOf(row['target_key']);
     const emoji = asReactionEmoji(row['emoji']);
     if (emoji === null) continue;
     let map = countsByKey.get(targetKey);
@@ -76,8 +77,7 @@ function applyReactionsToItems(
       countsByKey.set(targetKey, map);
     }
     map.set(emoji, (map.get(emoji) ?? 0) + 1);
-    if (String(row['user_id'] ?? '') === viewerId)
-      mineByKey.set(targetKey, emoji);
+    if (strOf(row['user_id']) === viewerId) mineByKey.set(targetKey, emoji);
   }
   return items.map((item) => {
     const map = countsByKey.get(item.targetKey);
@@ -114,7 +114,7 @@ function matchResultOf(
   row: Record<string, unknown>,
   userId: string
 ): 'won' | 'lost' | 'draw' {
-  const outcome = String(row['outcome'] ?? '');
+  const outcome = strOf(row['outcome']);
   if (outcome === 'draw') return 'draw';
   const winnerMap: Record<string, unknown> = {
     white: row['white_id'],
@@ -122,7 +122,7 @@ function matchResultOf(
     red: row['red_id'],
     blue: row['blue_id'],
   };
-  return String(winnerMap[outcome] ?? '') === userId ? 'won' : 'lost';
+  return strOf(winnerMap[outcome]) === userId ? 'won' : 'lost';
 }
 
 function mapMatchesToFeed(
@@ -131,7 +131,7 @@ function mapMatchesToFeed(
 ): ActivityFeedItem[] {
   return matches.map((match) => ({
     ...emptyItem(
-      `match:${String(match['id'] ?? '')}`,
+      `match:${strOf(match['id'])}`,
       'match',
       wireInstant(match['created_at'])
     ),
@@ -649,7 +649,7 @@ function mapFriendEntries(
     .map((row) => {
       const relation = friendRelation(row['relation']);
       return {
-        userId: String(row['fid'] ?? ''),
+        userId: strOf(row['fid']),
         username: writtenText('username', row['username']),
         avatarConfig: row['avatar_config'] ?? null,
         isMutual: relation === 'friend',

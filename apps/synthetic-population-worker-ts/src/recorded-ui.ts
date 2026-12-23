@@ -19,7 +19,7 @@ export function recordedUi(
     recorder: {
       async record(meta, run) {
         const action =
-          `${meta.selector ?? ''}: ${meta.title.split(' ')[0] ?? 'action'}`.slice(
+          `${meta.selector}: ${meta.title.split(' ')[0] ?? 'action'}`.slice(
             0,
             256
           );

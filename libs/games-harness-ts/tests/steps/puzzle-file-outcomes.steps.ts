@@ -104,20 +104,18 @@ Then('{actor} is offered to choose a puzzle file', async (w, actor: Actor) => {
 Then(
   '{actor} is told the file could not be saved and why',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleSource(w.s, actor)).toMatchObject({
-      saveFailed: true,
-      saveError: expect.any(String),
-    });
+    const result = await inspectPuzzleSource(w.s, actor);
+    expect(result.saveFailed).toBe(true);
+    expect(typeof result.saveError).toBe('string');
   }
 );
 
 Then(
   '{actor} is told saving the puzzle file stopped',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleSource(w.s, actor)).toMatchObject({
-      saving: false,
-      saveError: expect.stringContaining('Saving stopped'),
-    });
+    const result = await inspectPuzzleSource(w.s, actor);
+    expect(result.saving).toBe(false);
+    expect(result.saveError).toContain('Saving stopped');
   }
 );
 Then(
@@ -134,33 +132,28 @@ Then(
   '{actor} still sees the same saved puzzle file',
   async (w, actor: Actor) => {
     const seen = w.memo.get(SEEN_FILE);
-    expect(await inspectPuzzleSource(w.s, actor)).toMatchObject({
-      saved: true,
-      filename:
-        seen === undefined
-          ? expect.stringContaining(SAVED_PUZZLE_FILE_NAME)
-          : seen,
-    });
+    const result = await inspectPuzzleSource(w.s, actor);
+    expect(result.saved).toBe(true);
+    if (typeof seen === 'string') expect(result.filename).toBe(seen);
+    else expect(result.filename).toContain(SAVED_PUZZLE_FILE_NAME);
   }
 );
 Then(
   '{actor} is offered the puzzle file already saved by the team',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleSource(w.s, actor)).toMatchObject({
-      saved: true,
-      filename: expect.stringContaining(SAVED_PUZZLE_FILE_NAME),
-      startOffered: true,
-    });
+    const result = await inspectPuzzleSource(w.s, actor);
+    expect(result.saved).toBe(true);
+    expect(result.filename).toContain(SAVED_PUZZLE_FILE_NAME);
+    expect(result.startOffered).toBe(true);
   }
 );
 Then(
   "the other environment's saved puzzle file has not been replaced",
   async (w) => {
     await w.s.apply(refreshOtherPuzzleSource);
-    expect(await w.s.read(readOtherPuzzleSource)).toMatchObject({
-      saved: true,
-      filename: expect.stringContaining(SAVED_PUZZLE_FILE_NAME),
-    });
+    const result = await w.s.read(readOtherPuzzleSource);
+    expect(result.saved).toBe(true);
+    expect(result.filename).toContain(SAVED_PUZZLE_FILE_NAME);
   }
 );
 Then(

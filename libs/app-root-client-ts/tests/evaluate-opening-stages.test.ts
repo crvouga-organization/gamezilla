@@ -92,7 +92,10 @@ test('a task scheduler can yield between imports without nesting timers', async 
   await evaluateOpeningStages(
     page,
     createHarnessClock().timers,
-    async (url) => order.push(url),
+    (url) => {
+      order.push(url);
+      return Promise.resolve();
+    },
     {
       yieldTask: () =>
         new Promise<void>((resolve) => {

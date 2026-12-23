@@ -46,16 +46,17 @@ function botAccepted(
     state.history,
     state.actions
   );
-  must(
-    committingAt(game, state.position) ||
+  must({
+    holds:
+      committingAt(game, state.position) ||
       offered(
         game,
         { rules, position: state.position },
         action,
         () => played !== null
       ),
-    `a bot chose ${action} at ${state.position}`
-  );
+    problem: `a bot chose ${action} at ${state.position}`,
+  });
   return mustBe(played, `the bot's ${action} was refused`);
 }
 
@@ -91,7 +92,10 @@ function botPlayout(
       );
     });
     if (legal.length === 0) {
-      must(chosen === null, 'a bot moved in a finished game');
+      must({
+        holds: chosen === null,
+        problem: 'a bot moved in a finished game',
+      });
       return;
     }
     const action = mustBe(
@@ -124,10 +128,10 @@ export function gameBotLaws(
   const seats = gameSides(rules).length;
   return [
     law(game, 'each strength is offered once', () =>
-      must(
-        new Set(bots.difficulties).size === bots.difficulties.length,
-        'a strength is offered twice'
-      )
+      must({
+        holds: new Set(bots.difficulties).size === bots.difficulties.length,
+        problem: 'a strength is offered twice',
+      })
     ),
     law(
       game,

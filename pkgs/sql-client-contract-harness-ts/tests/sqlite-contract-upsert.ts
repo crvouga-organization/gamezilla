@@ -21,7 +21,7 @@ function registerConditionalDoUpdateTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO auth_external_accounts (
           id, user_id, provider, external_id, metadata, updated_at
         ) VALUES (
@@ -29,7 +29,7 @@ function registerConditionalDoUpdateTest(getClient: SqliteClientGetter): void {
           ${'{}'}, ${'t0'}
         )
       `,
-      sql<void>`
+      sql<unknown>`
         INSERT INTO auth_external_accounts (
           id, user_id, provider, external_id, metadata, updated_at
         )
@@ -64,11 +64,11 @@ function registerReservedColumnUpsertTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO client_config (id, created_at, updated_at, deleted_at, value)
         VALUES (${'k'}, ${'t0'}, ${'t0'}, NULL, ${'"old"'})
       `,
-      sql<void>`
+      sql<unknown>`
         INSERT INTO client_config (id, created_at, updated_at, deleted_at, value)
         VALUES (${'k'}, ${'t1'}, ${'t1'}, NULL, ${'"new"'})
         ON CONFLICT (id) DO UPDATE SET
@@ -150,8 +150,8 @@ function registerDoNothingTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO kv (id, v) VALUES (${'k'}, ${'old'})`,
-      sql<void>`
+      sql<unknown>`INSERT INTO kv (id, v) VALUES (${'k'}, ${'old'})`,
+      sql<unknown>`
         INSERT INTO kv (id, v) VALUES (${'k'}, ${'new'})
         ON CONFLICT (id) DO NOTHING
       `,

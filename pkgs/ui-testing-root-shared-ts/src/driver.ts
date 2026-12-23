@@ -50,7 +50,7 @@ export type ActiveFocus = {
 export function isWaitTextCondition(
   state: WaitState | WaitTextCondition
 ): state is WaitTextCondition {
-  return typeof state === 'object' && state !== null && 'text' in state;
+  return typeof state === 'object' && Boolean(state) && 'text' in state;
 }
 
 export function waitTextMatches(

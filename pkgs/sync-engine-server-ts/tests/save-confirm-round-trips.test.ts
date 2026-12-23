@@ -233,10 +233,15 @@ function watcherTopicMap(onLookup: () => void) {
       topicsByRow: async (rows, _ctx, db) => {
         onLookup();
         if (db === undefined) return rows.map(() => ['user:alice']);
+        const rawId = rows[0]?.['id'];
+        const itemId =
+          typeof rawId === 'string' || typeof rawId === 'number'
+            ? String(rawId)
+            : '';
         const watchers = await db.query(
           sql<{
             user_id: string;
-          }>`SELECT user_id FROM watchers WHERE item_id = ${String(rows[0]?.['id'] ?? '')}`
+          }>`SELECT user_id FROM watchers WHERE item_id = ${itemId}`
         );
         return rows.map(() => [
           'user:alice',

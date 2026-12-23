@@ -46,12 +46,13 @@ export async function driveToSettled(
   budgetMs = DRIVE_BUDGET_MS
 ): Promise<void> {
   let settled = false;
+  const isSettled = (): boolean => settled;
   const mark = () => {
     settled = true;
   };
   const started = op().then(mark, mark);
-  await advanceUntilSettled(s, budgetMs, () => settled);
-  if (!settled) {
+  await advanceUntilSettled(s, budgetMs, isSettled);
+  if (!isSettled()) {
     throw new Error(
       `sync pin: '${label}' did not settle within ${String(budgetMs)}ms`
     );

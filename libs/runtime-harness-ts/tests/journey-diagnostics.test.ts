@@ -14,15 +14,16 @@ test('journey diagnostics report Battleship counts without exposing fleet cells'
       'multiplayer-board-status': 'You sank the whole fleet. You win.',
     },
   });
-  const failure = await battleshipFleetsSeenBeyondShots({
+  const message = await battleshipFleetsSeenBeyondShots({
     act: (_name, action) =>
       new Promise<void>((resolve) => {
         resolve(action(ui));
       }),
     actAsGuest: () =>
       Promise.reject(new Error('A missing own fleet cannot be compared')),
-  }).catch(String);
-  const message = String(failure);
+  }).catch((error: unknown) =>
+    error instanceof Error ? error.message : String(error)
+  );
   expect(message).toContain('"boardPresent":true');
   expect(message).toContain('"snapshotPresent":true');
   expect(message).toContain('"ownCells":1');
@@ -43,14 +44,14 @@ test('journey diagnostics distinguish an unavailable snapshot from an absent fle
     captions: {},
     texts: { 'multiplayer-board-view-own': 'Your fleet' },
   });
-  const message = String(
-    await battleshipFleetsSeenBeyondShots({
-      act: (_name, action) =>
-        new Promise<void>((resolve) => {
-          resolve(action(ui));
-        }),
-      actAsGuest: () => Promise.resolve(),
-    }).catch(String)
+  const message = await battleshipFleetsSeenBeyondShots({
+    act: (_name, action) =>
+      new Promise<void>((resolve) => {
+        resolve(action(ui));
+      }),
+    actAsGuest: () => Promise.resolve(),
+  }).catch((error: unknown) =>
+    error instanceof Error ? error.message : String(error)
   );
   expect(message).toContain('"boardPresent":true');
   expect(message).toContain('"snapshotPresent":false');

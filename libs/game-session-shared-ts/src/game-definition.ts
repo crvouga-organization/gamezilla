@@ -258,10 +258,7 @@ export function defineGame<C extends TurnGameCapabilities>(
   game: TurnGame<C>
 ): TurnGameDefinition<C>;
 export function defineGame<C extends TurnGameCapabilities>(
-  game: SimulationGame<C>
-): GameRegistration<C>;
-export function defineGame<C extends TurnGameCapabilities>(
-  game: Game<C>
+  game: SimulationGame<C> | Game<C>
 ): GameRegistration<C>;
 export function defineGame<C extends TurnGameCapabilities>(
   game: Game<C> | PuzzleOnlyGame

@@ -280,12 +280,13 @@ test('Settings opens the space administration for its host', () => {
 // regression: space-game-list-repeats-spectator-rule
 test('each tile says how many play and how many watch, once', () => {
   const container = mount({ role: 'host', people: [you(AVERY), ...GUESTS] });
-  const text = container.textContent ?? '';
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  const text = textOrEmpty(container.textContent);
   expect(text).toContain('Pick a game');
   expect(text).not.toMatch(/Pick a game for \d+ players/);
   expect(text).not.toMatch(/others watch|everyone else here/);
-  const marks = GAMES.map(
-    (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
+  const marks = GAMES.map((game) =>
+    textOrEmpty(screen.getByTestId(Handles.gameMenu(game.id)).textContent)
   );
   expect(marks).toEqual([
     'Chess2 players · 3 watching',
@@ -341,8 +342,9 @@ test('a waiting guest reads every game\u2019s count as the host\u2019s tile says
         ? [you(AVERY), guest, ...rest]
         : [AVERY, you(guest), ...rest];
     mount({ role, people });
-    const marks = GAMES.map(
-      (game) => screen.getByTestId(Handles.gameMenu(game.id)).textContent ?? ''
+    const textOrEmpty = (value: string | null): string => value ?? '';
+    const marks = GAMES.map((game) =>
+      textOrEmpty(screen.getByTestId(Handles.gameMenu(game.id)).textContent)
     );
     cleanup();
     return marks;

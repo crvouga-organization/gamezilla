@@ -1,9 +1,9 @@
 export function setPageKeysSelected(
   keys: readonly string[],
   pageKeys: readonly string[],
-  selectAll: boolean
+  action: 'select' | 'deselect'
 ): readonly string[] {
-  if (selectAll) {
+  if (action === 'select') {
     const next = new Set(keys);
     for (const key of pageKeys) {
       next.add(key);
@@ -17,9 +17,9 @@ export function setPageKeysSelected(
 export function toggleSelectedKey(
   keys: readonly string[],
   key: string,
-  selected: boolean
+  action: 'select' | 'deselect'
 ): readonly string[] {
-  if (selected) {
+  if (action === 'select') {
     return keys.includes(key) ? keys : [...keys, key];
   }
   return keys.filter((k) => k !== key);

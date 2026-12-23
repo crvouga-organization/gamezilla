@@ -37,24 +37,30 @@ const authServer: AuthServerPort = {
   deleteUser: () => Promise.resolve(),
 };
 
+function wrapSqlClient(db: SqlClient, query: SqlClient['query']): SqlClient {
+  return {
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    query,
+    run: (statement) => db.run(statement),
+    transaction: (fn, mode) => db.transaction(fn, mode),
+    prepare: (statement) => db.prepare(statement),
+  };
+}
+
 function countingRoundTrips(db: SqlClient) {
   let inFlight = 0;
   let roundTrips = 0;
   let statements = 0;
-  const client = new Proxy(db, {
-    get(target, property) {
-      if (property !== 'query') return Reflect.get(target, property, target);
-      return async (statement: Parameters<SqlClient['query']>[0]) => {
-        if (inFlight === 0) roundTrips += 1;
-        statements += 1;
-        inFlight += 1;
-        try {
-          return await target.query(statement);
-        } finally {
-          inFlight -= 1;
-        }
-      };
-    },
+  const client = wrapSqlClient(db, async (statement) => {
+    if (inFlight === 0) roundTrips += 1;
+    statements += 1;
+    inFlight += 1;
+    try {
+      return await db.query(statement);
+    } finally {
+      inFlight -= 1;
+    }
   });
   return {
     client,
@@ -296,7 +302,7 @@ test('scoped bearer resolution hits cache across distinct request SqlClients wit
     const dbScope = createPostgresDbScope('bearer_cache_test');
     const resolveFreshClient = async () => {
       const counted = countingRoundTrips(db);
-      const client = Object.assign(Object.create(counted.client), { dbScope });
+      const client = { ...counted.client, dbScope };
       const ctx = await new BearerAuthResolver(
         client,
         authServer,
@@ -320,10 +326,10 @@ test('scoped bearer resolution hits cache across distinct request SqlClients wit
     expect(req2.statements).toBe(0);
 
     const isolatedCounted = countingRoundTrips(db);
-    const isolatedClient = Object.assign(
-      Object.create(isolatedCounted.client),
-      { dbScope: createPostgresDbScope('bearer_cache_test') }
-    );
+    const isolatedClient = {
+      ...isolatedCounted.client,
+      dbScope: createPostgresDbScope('bearer_cache_test'),
+    };
     await new BearerAuthResolver(
       isolatedClient,
       authServer,

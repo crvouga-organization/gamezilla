@@ -186,7 +186,7 @@ function withDeadline<T>(
       },
       (error: unknown) => {
         composed.timers.clearTimeout(timer);
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       }
     );
   });

@@ -194,7 +194,9 @@ function RankedPlayers(props: { profile: RankingProps; board: Places }) {
       </Show>
       <WinRanking
         pageSize={INITIAL_PLACES}
-        entries={(focused() && comparison()?.rows) || props.board.entries}
+        entries={
+          (focused() ? comparison()?.rows : undefined) ?? props.board.entries
+        }
         myId={props.profile.myId}
         name={props.profile.name}
       />
@@ -319,9 +321,9 @@ function SpeedRanking(props: {
   read: ReadSpeed;
   filter: MatchSpeedFilter;
 }) {
-  const board = props.read(props.filter);
+  const board = createMemo(() => props.read(props.filter));
   return (
-    <BoardRegion state={board()} onRetry={props.profile.onRetry}>
+    <BoardRegion state={board()()} onRetry={props.profile.onRetry}>
       {(values) => <Ranking profile={props.profile} board={values} />}
     </BoardRegion>
   );

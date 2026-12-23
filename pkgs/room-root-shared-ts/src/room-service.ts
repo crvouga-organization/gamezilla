@@ -81,7 +81,13 @@ function expandErasure(
     return [];
   }
   if (Array.isArray(source)) return expandErasedArray(source, place);
-  return expandErasedRecord(source, place, erasure);
+  if (isRecord(source)) return expandErasedRecord(source, place, erasure);
+  place(source);
+  return [];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function expandErasedArray(
@@ -99,7 +105,7 @@ function expandErasedArray(
 }
 
 function expandErasedRecord(
-  record: object,
+  record: Record<string, unknown>,
   place: ValueTask['place'],
   erasure: RoomIdentityErasure
 ): readonly ValueTask[] {

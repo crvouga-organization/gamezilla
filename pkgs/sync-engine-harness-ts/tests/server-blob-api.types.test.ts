@@ -12,10 +12,14 @@ import type { EngineBlobs } from '@pkgs/sync-engine-snapshots-client-ts/engine-b
 import * as z from 'zod';
 
 type Equals<A, B> =
-  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+  (<T>(value: T) => T extends A ? 1 : 2) extends <T>(
+    value: T
+  ) => T extends B ? 1 : 2
     ? true
     : false;
-function assertType<_T extends true>(): void {}
+function assertType<T extends true>(_proof?: T): T | undefined {
+  return _proof;
+}
 
 assertType<
   Equals<MutationArgs<typeof importFile>, { label: string; file: BlobRef }>

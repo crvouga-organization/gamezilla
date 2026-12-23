@@ -6,8 +6,27 @@ import type {
   DriverNode,
 } from '@pkgs/ui-testing-root-shared-ts/driver';
 
-// regression: journey-tab-shell-tapped-under-boot-overlay
-test('a relaunched device is not tapped until its boot overlay is gone', async () => {
+function bootExpect(
+  id: string,
+  visible: (target: string) => boolean,
+  onBootOverlayHidden: () => void,
+  unused: () => never
+): DriverNode['expect'] {
+  return {
+    hidden: () => {
+      if (id === Handles.bootLoading) onBootOverlayHidden();
+      if (visible(id)) return Promise.reject(new Error(`${id} visible`));
+      return Promise.resolve();
+    },
+    text: unused,
+    visible: () =>
+      !visible(id)
+        ? Promise.reject(new Error(`${id} hidden`))
+        : Promise.resolve(),
+  };
+}
+
+function createBootDriver() {
   let booting = true;
   let tappedWhileBooting = false;
   let accountOpen = false;
@@ -40,30 +59,38 @@ test('a relaunched device is not tapped until its boot overlay is gone', async (
       scroll: unused,
       wait: unused,
       text: unused,
-      isVisible: () =>
-        new Promise((resolve) => {
-          resolve(visible(id));
-        }),
-      tap: async () => {
+      isVisible: () => Promise.resolve(visible(id)),
+      tap: () => {
         if (booting) tappedWhileBooting = true;
         taps.push(id);
         if (id === Handles.globalMenuAccount) accountOpen = true;
         if (id === Handles.navBack) accountOpen = false;
+        return Promise.resolve();
       },
-      expect: {
-        hidden: async () => {
-          if (id === Handles.bootLoading) booting = false;
-          if (visible(id)) throw new Error(`${id} visible`);
+      expect: bootExpect(
+        id,
+        visible,
+        () => {
+          booting = false;
         },
-        text: unused,
-        visible: async () => {
-          if (!visible(id)) throw new Error(`${id} hidden`);
-        },
-      },
+        unused
+      ),
     }),
   };
-  await confirmSignedIn(ui);
-  expect(taps).toEqual([Handles.globalMenuAccount, Handles.navBack]);
-  expect(accountOpen).toBe(false);
-  expect(tappedWhileBooting).toBe(false);
+  return {
+    ui,
+    taps,
+    state: () => ({ accountOpen, tappedWhileBooting }),
+  };
+}
+
+// regression: journey-tab-shell-tapped-under-boot-overlay
+test('a relaunched device is not tapped until its boot overlay is gone', async () => {
+  const boot = createBootDriver();
+  await confirmSignedIn(boot.ui);
+  expect(boot.taps).toEqual([Handles.globalMenuAccount, Handles.navBack]);
+  expect(boot.state()).toEqual({
+    accountOpen: false,
+    tappedWhileBooting: false,
+  });
 });

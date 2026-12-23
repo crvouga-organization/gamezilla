@@ -124,6 +124,7 @@ test('an unreadable browser at dispose preserves the billing step that failed', 
   const combined = error;
   expect(combined.message).toContain(input.message);
   expect(combined.message).toContain(cleanup.message);
-  expect(combined.errors[0].cause).toBe(input);
+  const first: unknown = combined.errors[0];
+  expect(first instanceof Error ? first.cause : undefined).toBe(input);
   expect(combined.errors[1]).toBe(cleanup);
 });

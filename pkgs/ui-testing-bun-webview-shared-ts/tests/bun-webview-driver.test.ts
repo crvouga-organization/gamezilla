@@ -9,42 +9,62 @@ const timers = createHarnessClock().timers;
 
 type PointerCounts = { down: number; up: number; click?: number };
 
+type ClickFn = (
+  selectorOrX: string | number,
+  y?: number,
+  options?: { readonly button?: 'left' | 'right' | 'middle' }
+) => Promise<void>;
+
 function createFakeView(): BunWebView & {
   pointer: PointerCounts;
-  navigate: ReturnType<typeof mock>;
-  click: ReturnType<typeof mock>;
-  press: ReturnType<typeof mock>;
-  evaluate: ReturnType<typeof mock>;
-  screenshot: ReturnType<typeof mock>;
-  close: ReturnType<typeof mock>;
+  navigate: ReturnType<typeof mock<BunWebView['navigate']>>;
+  click: ReturnType<typeof mock<ClickFn>>;
+  press: ReturnType<typeof mock<BunWebView['press']>>;
+  evaluate: ReturnType<typeof mock<BunWebView['evaluate']>>;
+  screenshot: ReturnType<typeof mock<BunWebView['screenshot']>>;
+  close: ReturnType<typeof mock<BunWebView['close']>>;
 } {
   const pointer: PointerCounts = { down: 0, up: 0, click: 0 };
   return {
     pointer,
-    navigate: mock(() => Promise.resolve()),
-    click: mock(() => {
+    navigate: mock<BunWebView['navigate']>(() => Promise.resolve()),
+    click: mock<ClickFn>(() => {
       pointer.down += 1;
       pointer.up += 1;
       pointer.click = (pointer.click ?? 0) + 1;
       return Promise.resolve();
     }),
-    press: mock(() => Promise.resolve()),
-    evaluate: mock(async (script: string) => {
+    press: mock<BunWebView['press']>(() => Promise.resolve()),
+    evaluate: mock<BunWebView['evaluate']>((script: string) => {
       if (script.includes('__uiTestingPointerCounts')) {
-        return [pointer.down, pointer.up, pointer.click ?? 0, 1, true];
+        return Promise.resolve<unknown>([
+          pointer.down,
+          pointer.up,
+          pointer.click ?? 0,
+          1,
+          true,
+        ]);
       }
       if (script.includes('visibleText') || script.includes('.value')) {
-        return 'typed';
+        return Promise.resolve<unknown>('typed');
       }
       if (script.includes('x: r.x')) {
-        return { x: 0, y: 0, width: 100, height: 100 };
+        return Promise.resolve<unknown>({
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 100,
+        });
       }
-      if (script.includes('getComputedStyle')) return true;
-      if (script.includes('outerHTML')) return '<html><body>ok</body></html>';
-      return undefined;
+      if (script.includes('getComputedStyle')) return Promise.resolve(true);
+      if (script.includes('outerHTML'))
+        return Promise.resolve('<html><body>ok</body></html>');
+      return Promise.resolve(undefined);
     }),
-    screenshot: mock(() => Promise.resolve(new Uint8Array())),
-    close: mock(() => undefined),
+    screenshot: mock<BunWebView['screenshot']>(() =>
+      Promise.resolve(new Uint8Array())
+    ),
+    close: mock<BunWebView['close']>(() => undefined),
   };
 }
 
@@ -117,7 +137,7 @@ describe('BunWebviewDriver Google press errors', () => {
     const tap = new BunWebviewDriver({ view, timers })
       .get('auth-method-google')
       .tap()
-      .catch((error: Error) => error);
+      .catch((error: unknown) => error);
     try {
       await entered.promise;
       clock.advance(1000);
@@ -135,19 +155,19 @@ describe('BunWebviewDriver off-target clicks', () => {
     // regression: browser-tap-accepts-unrelated-click
     const view = createFakeView();
     const fallback = view.evaluate.getMockImplementation();
-    view.evaluate.mockImplementation(async (script: string) => {
+    view.evaluate.mockImplementation((script: string) => {
       if (script.includes('document.elementFromPoint'))
-        return '[data-ui-testing-press-target="10"]';
+        return Promise.resolve('[data-ui-testing-press-target="10"]');
       if (script.includes('__uiTestingPointerCounts'))
-        return [
+        return Promise.resolve([
           view.pointer.down,
           view.pointer.up,
           view.pointer.click,
           1,
           false,
           'BUTTON[data-testid=other-action]',
-        ];
-      return fallback?.(script);
+        ]);
+      return fallback?.(script) ?? Promise.resolve(undefined);
     });
     await expect(
       new BunWebviewDriver({ view, timers }).get('content-start-attempt').tap()
@@ -168,13 +188,13 @@ describe('BunWebviewDriver enabled state', () => {
     const observed = new Promise<void>((resolve) => {
       observe = resolve;
     });
-    view.evaluate.mockImplementation(async (script: string) => {
+    view.evaluate.mockImplementation((script: string) => {
       if (script.includes('controlIsEnabled')) {
         const value = !disabled;
         present(observe, 'observe')();
-        return value;
+        return Promise.resolve(value);
       }
-      return fallback?.(script);
+      return fallback?.(script) ?? Promise.resolve(undefined);
     });
     const driver = new BunWebviewDriver({ view, timers });
     let ready = false;
@@ -208,7 +228,7 @@ describe('BunWebviewDriver delivered clicks', () => {
           documentId,
           true,
         ]);
-      return evaluate?.(script);
+      return evaluate?.(script) ?? Promise.resolve(undefined);
     });
     view.click.mockImplementation(() => {
       documentId += 1;
@@ -229,7 +249,7 @@ describe('BunWebviewDriver delivered clicks', () => {
     view.evaluate.mockImplementation((script: string) =>
       script.includes('document.elementFromPoint')
         ? Promise.resolve('[data-ui-testing-press-target="1"]')
-        : evaluate?.(script)
+        : (evaluate?.(script) ?? Promise.resolve(undefined))
     );
     view.click.mockImplementation(() => {
       view.pointer.down += 1;
@@ -261,7 +281,7 @@ describe('BunWebviewDriver late clicks', () => {
           view.pointer.click = (view.pointer.click ?? 0) + 1;
           late = false;
         }
-        return fallback?.(script);
+        return fallback?.(script) ?? Promise.resolve(undefined);
       });
       view.click.mockImplementation(() => {
         view.pointer.down += 1;
@@ -285,7 +305,7 @@ describe('BunWebviewDriver menu presses and attributes', () => {
     view.evaluate.mockImplementation((script: string) =>
       script.includes('document.elementFromPoint')
         ? Promise.resolve('[data-ui-testing-press-target="1"]')
-        : evaluate?.(script)
+        : (evaluate?.(script) ?? Promise.resolve(undefined))
     );
     const deliveries: PointerCounts[] = [
       { down: 1, up: 0 },
@@ -310,7 +330,7 @@ describe('BunWebviewDriver menu presses and attributes', () => {
     view.evaluate.mockImplementation((script: string) =>
       script.includes('getAttribute')
         ? Promise.resolve(script.includes('data-fen') ? 'position' : null)
-        : evaluate?.(script)
+        : (evaluate?.(script) ?? Promise.resolve(undefined))
     );
     const node = new BunWebviewDriver({ view, timers }).get('multiplayer-game');
     expect(await node.attribute('data-fen')).toBe('position');
@@ -325,7 +345,8 @@ describe('BunWebviewDriver attribute script literal', () => {
     const scripts: string[] = [];
     const fallback = view.evaluate.getMockImplementation();
     view.evaluate.mockImplementation((source: string) => {
-      if (!source.includes('getAttribute')) return fallback?.(source);
+      if (!source.includes('getAttribute'))
+        return fallback?.(source) ?? Promise.resolve(undefined);
       scripts.push(source);
       return Promise.resolve('kept');
     });
@@ -424,7 +445,7 @@ describe('BunWebviewDriver secondary and pointer completion', () => {
     const view = createFakeView();
     let dropped = 1;
     const deliver = view.click.getMockImplementation();
-    view.click.mockImplementation((...args: unknown[]) => {
+    view.click.mockImplementation((...args: Parameters<ClickFn>) => {
       if (dropped > 0) {
         dropped -= 1;
         return Promise.resolve();

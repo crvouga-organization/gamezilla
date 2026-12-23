@@ -94,7 +94,7 @@ function renderWide(ui: () => JSX.Element): HTMLElement {
 
 function buttonsNamed(root: ParentNode, name: string): number {
   return [...root.querySelectorAll('button')].filter(
-    (button) => button.textContent?.trim() === name
+    (button) => button.textContent.trim() === name
   ).length;
 }
 
@@ -214,7 +214,7 @@ test('the friends list puts who is playing, by room, above everyone else', () =>
       onRetry={() => undefined}
     />
   ));
-  const text = container.textContent ?? '';
+  const text = container.textContent;
   const playing = container.querySelector(
     '[data-testid="friends-group-playing"]'
   );

@@ -129,11 +129,7 @@ function isFromInsideFuncKeyword(
   const parenIdx = parsed.enclosingParen[fromIndex];
   if (parenIdx === undefined || parenIdx <= 0) return false;
   const before = parsed.tokens[parenIdx - 1];
-  return (
-    before !== undefined &&
-    before.kind === 'word' &&
-    FROM_IN_FUNC_KEYWORDS.has(before.lower)
-  );
+  return before?.kind === 'word' && FROM_IN_FUNC_KEYWORDS.has(before.lower);
 }
 
 function isBareAliasToken(tok: SqlToken): boolean {
@@ -222,7 +218,7 @@ function collectFromList(
   const { tokens } = parsed;
   let next = readTableFactor(parsed, fromIndex + 1, clauseDepth, tables);
   if (next < 0) return false;
-  for (let commaCount = 0; commaCount < tokens.length; commaCount += 1) {
+  for (let remaining = tokens.length; remaining > 0; remaining -= 1) {
     const sep = tokens[next];
     if (
       sep === undefined ||
@@ -244,7 +240,7 @@ function inspectSourceToken(
   rawTables: Set<string>
 ): boolean {
   const tok = parsed.tokens[index];
-  if (tok === undefined || tok.kind !== 'word') return true;
+  if (tok?.kind !== 'word') return true;
   if (tok.lower === 'with') {
     return skipWithHeader(parsed, index + 1, cteNames) >= 0;
   }

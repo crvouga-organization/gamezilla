@@ -13,10 +13,10 @@ async function recover(fault: Fault, size: number, index: number) {
   );
   const calls: string[][] = [];
   try {
-    const result = await drain(db, async (rows) => {
+    const result = await drain(db, (rows) => {
       calls.push(rows.map((row) => row.id));
       if (calls.length > 1) {
-        return applied(rows);
+        return Promise.resolve(applied(rows));
       }
       const at = index % rows.length;
       const good = applied(rows);
@@ -36,7 +36,7 @@ async function recover(fault: Fault, size: number, index: number) {
           mutationId: present(rows[at], 'the refused row').id,
           status: 'rejected',
         };
-      return Object.assign({}, good, { verdicts });
+      return Promise.resolve(Object.assign({}, good, { verdicts }));
     });
     expect(calls[0]).toEqual(['m-1', 'm-2']);
     expect(calls[1]).toEqual(calls[0]);
@@ -107,12 +107,12 @@ test('malformed topicPushSeqs and rejection meta reject the response before reti
     const db = await queueWith([JSON.stringify({ n: 1 })]);
     let calls = 0;
     try {
-      const result = await drain(db, async (rows) => {
+      const result = await drain(db, (rows) => {
         calls += 1;
         if (calls > 1) {
-          return applied(rows);
+          return Promise.resolve(applied(rows));
         }
-        return badResponse(applied(rows));
+        return Promise.resolve(badResponse(applied(rows)));
       });
       expect(calls).toBe(2);
       expect(result.errors).toHaveLength(1);

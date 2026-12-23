@@ -14,7 +14,7 @@ function sideMaterial(letters: readonly string[]): string {
 }
 
 function materialOf(fen: string): string {
-  const letters = [...(fen.split(' ')[0] ?? '')].filter((c) =>
+  const letters = Array.from(fen.split(' ')[0] ?? '').filter((c) =>
     /[a-z]/i.test(c)
   );
   const white = letters.filter((c) => c === c.toUpperCase());
@@ -23,7 +23,7 @@ function materialOf(fen: string): string {
 }
 
 function swapCase(text: string): string {
-  return [...text]
+  return Array.from(text)
     .map((c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()))
     .join('');
 }

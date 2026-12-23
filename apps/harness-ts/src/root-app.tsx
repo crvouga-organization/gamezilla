@@ -58,7 +58,9 @@ export function RootApp(props: { readonly env: ConsoleEnv }): JSX.Element {
       clock={props.env.ports.clock}
       timers={props.env.ports.timers}
     >
-      <HttpClientProvider value={{ fetch: props.env.ports.fetch }}>
+      <HttpClientProvider
+        value={{ fetch: (input, init) => props.env.ports.fetch(input, init) }}
+      >
         <IdProvider createId={props.env.createId} random={props.env.random}>
           <I18nProvider i18n={props.env.i18n}>
             <ConsoleShell ports={props.env.ports} />

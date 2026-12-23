@@ -6,7 +6,7 @@ export function queueTransport() {
   const sent: unknown[] = [];
   const transport: ClientTransport = {
     isConnected: true,
-    connect: () => {},
+    connect: () => undefined,
     sendJson: (raw) => {
       sent.push(raw);
     },

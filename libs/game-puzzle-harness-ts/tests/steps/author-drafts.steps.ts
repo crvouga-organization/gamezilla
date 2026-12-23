@@ -165,7 +165,8 @@ Then(
         maxMs: 5_000,
       }
     );
-    expect(copies).toEqual(expect.arrayContaining([first, second]));
+    expect(copies).toContain(first);
+    expect(copies).toContain(second);
   }
 );
 

@@ -22,7 +22,7 @@ import type { SpeakingAvatarSpeaker } from '@pkgs/ui-root-client-ts/speaking-ava
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { ThemeProvider } from '@pkgs/ui-root-client-ts/theme-context';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 function LessonMenu(props: {
   game: GameClientRegistration;
@@ -49,8 +49,8 @@ function LessonMenu(props: {
           }
         >
           <SurfaceStackProvider>
-            <AudioPlaybackProvider value={props.audio}>
-              <KvProvider value={props.kv}>
+            <AudioPlaybackProvider value={untrack(() => props.audio)}>
+              <KvProvider value={untrack(() => props.kv)}>
                 <SoundsPreferenceProvider>
                   <GameCuePortProvider
                     port={{ play: (cue) => props.onCue?.(cue) }}

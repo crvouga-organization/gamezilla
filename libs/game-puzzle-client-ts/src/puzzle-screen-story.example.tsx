@@ -6,7 +6,7 @@ import { ChessDiagram } from '@pkgs/game-board-ui-client-ts/diagrams';
 import { StudyPosition } from '@pkgs/game-companion-client-ts/review';
 import { Region, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
+import { createSignal, dynamicComponent } from 'solid-js';
 import { fn } from 'storybook/test';
 import { createJSXDecorator } from 'storybook-solidjs-vite';
 import type { PuzzleBoardMarks } from './puzzle-client';
@@ -279,7 +279,7 @@ function StoryPuzzlePlay(props: {
   readonly scene: PuzzleScene;
   readonly Board: (props: StoryPuzzleBoardProps) => JSX.Element;
 }): JSX.Element {
-  const Board = props.Board;
+  const Board = dynamicComponent(() => props.Board);
   return (
     <PuzzleStageScreenView
       supportsMoveBrowsing={props.args.supportsMoveBrowsing}

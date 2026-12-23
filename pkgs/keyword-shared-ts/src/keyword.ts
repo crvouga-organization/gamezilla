@@ -15,18 +15,31 @@ export const KEYWORD_NAMESPACE_MAX_SEGMENTS = 16;
 
 export const KEYWORD_MAX_LENGTH = 256;
 
-assert.ok(
-  KEYWORD_SEGMENT_MIN_LENGTH <= KEYWORD_SEGMENT_MAX_LENGTH,
-  'Tiger: KEYWORD_SEGMENT_MIN_LENGTH must not exceed KEYWORD_SEGMENT_MAX_LENGTH'
-);
-assert.ok(
-  KEYWORD_NAMESPACE_MAX_SEGMENTS >= 1,
-  'Tiger: KEYWORD_NAMESPACE_MAX_SEGMENTS must allow at least one namespace segment'
-);
-assert.ok(
-  KEYWORD_MAX_LENGTH >=
-    KEYWORD_SEGMENT_MIN_LENGTH + 1 + KEYWORD_SEGMENT_MIN_LENGTH,
-  'Tiger: KEYWORD_MAX_LENGTH must fit a minimal valid key (prefix/local plus one slash)'
+function assertKeywordBounds(
+  minLen: number,
+  maxLen: number,
+  maxNs: number,
+  maxKey: number
+): void {
+  assert.ok(
+    minLen <= maxLen,
+    'Tiger: KEYWORD_SEGMENT_MIN_LENGTH must not exceed KEYWORD_SEGMENT_MAX_LENGTH'
+  );
+  assert.ok(
+    maxNs >= 1,
+    'Tiger: KEYWORD_NAMESPACE_MAX_SEGMENTS must allow at least one namespace segment'
+  );
+  assert.ok(
+    maxKey >= minLen + 1 + minLen,
+    'Tiger: KEYWORD_MAX_LENGTH must fit a minimal valid key (prefix/local plus one slash)'
+  );
+}
+
+assertKeywordBounds(
+  KEYWORD_SEGMENT_MIN_LENGTH,
+  KEYWORD_SEGMENT_MAX_LENGTH,
+  KEYWORD_NAMESPACE_MAX_SEGMENTS,
+  KEYWORD_MAX_LENGTH
 );
 
 export const CLOJURE_NAMESPACED_KEYWORD_REGEX =
@@ -155,7 +168,7 @@ export function assertKeyword<const S extends string>(key: S): S & Keyword {
 
 export function assertKeywordRecord(
   a: Assert,
-  record: Record<string, unknown>,
+  record: unknown,
   label: string
 ): asserts record is Record<Keyword, unknown> {
   if (!a.isEnabled()) return;

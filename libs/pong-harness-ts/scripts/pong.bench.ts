@@ -178,7 +178,7 @@ async function profileRoom(spectators: number) {
   const elapsedMs = (Bun.nanoseconds() - start) / 1_000_000;
   const cpuMs = processPorts.resources().cpuMilliseconds - cpu;
   const sample = await run.read(readPongRoomProfile);
-  if (sample === null || sample.endingState === null)
+  if (sample?.endingState === undefined || sample.endingState === null)
     throw new Error('Profile produced no valid room sample');
   if (sample.endingState.winner !== null)
     throw new Error('Profile ended before its measurement window completed');

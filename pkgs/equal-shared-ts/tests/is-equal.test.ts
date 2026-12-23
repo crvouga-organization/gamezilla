@@ -76,10 +76,8 @@ function plainObjectCases(): void {
     });
 
     test('null prototype object', () => {
-      const a = Object.create(null);
-      a.k = 1;
-      const b = Object.create(null);
-      b.k = 1;
+      const a = { __proto__: null, k: 1 };
+      const b = { __proto__: null, k: 1 };
       expect(isEqual(a, b)).toBe(true);
     });
 

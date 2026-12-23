@@ -97,9 +97,10 @@ export async function loadPostgresData(
   client: PostgresSqlClient,
   dump: SqlDataDump
 ): Promise<void> {
-  if (dump.version !== SQL_DATA_DUMP_VERSION) {
+  const version: number = dump.version;
+  if (version !== SQL_DATA_DUMP_VERSION) {
     throw new Error(
-      `loadPostgresData: unsupported dump version ${String(dump.version)}`
+      `loadPostgresData: unsupported dump version ${String(version)}`
     );
   }
   const schema = client.dbScope.schema;

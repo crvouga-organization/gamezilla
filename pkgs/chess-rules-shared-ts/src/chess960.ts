@@ -116,7 +116,7 @@ function castle(board: Chess, king: Square, rook: Square): Castle | null {
 function options(board: Chess, rights: string) {
   const king = board.findPiece({ type: 'k', color: board.turn() })[0];
   if (!king || board.inCheck()) return [];
-  return [...rights]
+  return Array.from(rights)
     .map(home)
     .filter((rook) => rook[1] === king[1])
     .flatMap((rook) => castle(board, king, rook) ?? []);
@@ -125,7 +125,7 @@ function options(board: Chess, rights: string) {
 function remaining(board: Chess, rights: string, uci: string) {
   const from = uci.slice(0, 2);
   const king = isSquare(from) && board.get(from)?.type === 'k';
-  return [...rights]
+  return Array.from(rights)
     .filter((r) => {
       const rook = home(r);
       if (king && rook[1] === from[1]) return false;

@@ -231,7 +231,11 @@ export class SubscriptionRuntime {
     this.disposeLifecycle = null;
     for (const entry of this.entries.values()) entry.generation += 1;
     resolveFlushWaiters(this.flushWaiters, Number.POSITIVE_INFINITY);
-    assert.ok(!this.running && this.pending === null, 'runtime stopped');
+    assert.ok(this.isStopped(), 'runtime stopped');
+  }
+
+  private isStopped(): boolean {
+    return !this.running && this.pending === null;
   }
 
   async stopAndDrain(): Promise<void> {
@@ -372,9 +376,7 @@ export class SubscriptionRuntime {
       }
       return;
     }
-    if (event === 'offline') {
-      this.clearCoalesceTimer();
-    }
+    this.clearCoalesceTimer();
   }
 
   private ensureEntry(spec: QuerySubscriptionSpec): Entry {

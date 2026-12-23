@@ -206,7 +206,7 @@ async function runCommands(
     await expectAgreement(m, h);
     expectModelInvariants(m);
   }
-  return h.read(fingerprint);
+  return await h.read(fingerprint);
 }
 
 const arbLookup = fc.constantFrom(...LOOKUPS);

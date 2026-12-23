@@ -36,21 +36,26 @@ function clientOver(
 }
 
 function recordingFetch(sent: Sent[]) {
-  return async (url: RequestInfo | URL, init?: RequestInit) => {
+  return (url: RequestInfo | URL, init?: RequestInit) => {
+    const target =
+      typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
     sent.push({
       method: init?.method,
-      url: String(url),
+      url: target,
       headers: [...new Headers(init?.headers).keys()].sort(),
     });
-    if (init?.method === 'OPTIONS') return new Response(null, { status: 204 });
-    return String(url).endsWith('/api/query')
-      ? Response.json({ responses: [{ status: 'not_modified' }] })
-      : Response.json({
-          ok: true,
-          serverTimeMs: 1,
-          ackSeq: 1,
-          verdicts: [{ mutationId: 'write', status: 'applied' }],
-        });
+    if (init?.method === 'OPTIONS')
+      return Promise.resolve(new Response(null, { status: 204 }));
+    return Promise.resolve(
+      target.endsWith('/api/query')
+        ? Response.json({ responses: [{ status: 'not_modified' }] })
+        : Response.json({
+            ok: true,
+            serverTimeMs: 1,
+            ackSeq: 1,
+            verdicts: [{ mutationId: 'write', status: 'applied' }],
+          })
+    );
   };
 }
 

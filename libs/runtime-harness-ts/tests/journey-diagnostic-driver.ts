@@ -15,6 +15,36 @@ const unusedDiagnosticGesture = (): never => {
   throw new Error('Unexpected diagnostic gesture');
 };
 
+function diagnosticExpect(
+  input: JourneyDiagnosticInput,
+  id: string
+): DriverNode['expect'] {
+  return {
+    visible: () =>
+      input.refusedVisible === id
+        ? Promise.reject(
+            new Error('Timed out after 20000ms waiting for visible')
+          )
+        : Promise.resolve(),
+    hidden: () =>
+      input.visible.includes(id)
+        ? Promise.reject(
+            new Error('Timed out after 20000ms waiting for hidden')
+          )
+        : Promise.resolve(),
+    text: (expected, options) => {
+      const value = input.texts[id];
+      const matches =
+        options?.exact === false
+          ? value?.includes(expected)
+          : value === expected;
+      if (!matches)
+        return Promise.reject(new Error('Timed out waiting for expected text'));
+      return Promise.resolve();
+    },
+  };
+}
+
 function diagnosticNode(
   input: JourneyDiagnosticInput,
   taps: string[],
@@ -23,14 +53,13 @@ function diagnosticNode(
   return {
     get: unusedDiagnosticGesture,
     attribute: (name) =>
-      new Promise((resolve) => {
-        resolve(name === 'aria-label' ? (input.captions[id] ?? null) : null);
-      }),
-    tap: () =>
-      new Promise<void>((resolve) => {
-        taps.push(id);
-        resolve();
-      }),
+      Promise.resolve(
+        name === 'aria-label' ? (input.captions[id] ?? null) : null
+      ),
+    tap: () => {
+      taps.push(id);
+      return Promise.resolve();
+    },
     tapAt: unusedDiagnosticGesture,
     drag: unusedDiagnosticGesture,
     layout: unusedDiagnosticGesture,
@@ -40,32 +69,9 @@ function diagnosticNode(
     key: unusedDiagnosticGesture,
     scroll: unusedDiagnosticGesture,
     wait: unusedDiagnosticGesture,
-    isVisible: () =>
-      new Promise((resolve) => {
-        resolve(input.visible.includes(id));
-      }),
-    text: () =>
-      new Promise((resolve) => {
-        resolve(input.texts[id] ?? null);
-      }),
-    expect: {
-      visible: async () => {
-        if (input.refusedVisible === id)
-          throw new Error('Timed out after 20000ms waiting for visible');
-      },
-      hidden: async () => {
-        if (input.visible.includes(id))
-          throw new Error('Timed out after 20000ms waiting for hidden');
-      },
-      text: async (expected, options) => {
-        const value = input.texts[id];
-        const matches =
-          options?.exact === false
-            ? value?.includes(expected)
-            : value === expected;
-        if (!matches) throw new Error('Timed out waiting for expected text');
-      },
-    },
+    isVisible: () => Promise.resolve(input.visible.includes(id)),
+    text: () => Promise.resolve(input.texts[id] ?? null),
+    expect: diagnosticExpect(input, id),
   };
 }
 

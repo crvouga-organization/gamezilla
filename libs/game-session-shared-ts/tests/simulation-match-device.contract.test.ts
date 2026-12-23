@@ -119,9 +119,14 @@ test('matched arrival rejects captured old proof, resets queued inputs, accepts 
     transfer(rig);
     old.live.send(delayed);
     await rig.settle();
-    expect(old.status.read().lastError).toMatchObject({
-      reason: expect.stringContaining('source space'),
-    });
+    const lastError = old.status.read().lastError;
+    expect(
+      lastError !== null &&
+        typeof lastError === 'object' &&
+        'reason' in lastError &&
+        typeof lastError.reason === 'string' &&
+        lastError.reason.includes('source space')
+    ).toBe(true);
     const current = await requestState(phone);
     expect(current.epoch).not.toBe(delayed.payload.input.payload.epoch);
     phone.live.send(await input(phone, 1));

@@ -36,13 +36,13 @@ async function receiveGame(alice: readonly View[], bob: readonly View[]) {
 
             resolve();
           }),
-        until: async (
-          _observe: unknown,
-          opts: { pred: (view: View) => boolean }
-        ) => {
+        until: (_observe: unknown, opts: { pred: (view: View) => boolean }) => {
           const found = snapshots.find(opts.pred);
-          if (!found) throw new Error('Device never showed the expected game');
-          return found;
+          if (!found)
+            return Promise.reject(
+              new Error('Device never showed the expected game')
+            );
+          return Promise.resolve(found);
         },
       },
     },

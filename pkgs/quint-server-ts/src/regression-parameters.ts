@@ -10,7 +10,7 @@ function validateScope(
   regression: Regression,
   parameters: ModelParameters
 ): void {
-  const scope = regression.parameters;
+  const scope: unknown = regression.parameters;
   if (scope === undefined) return;
   const names = Object.keys(parameters).sort();
   if (

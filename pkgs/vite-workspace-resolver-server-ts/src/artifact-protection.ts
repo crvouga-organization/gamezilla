@@ -77,7 +77,8 @@ export function artifactProtection(): Plugin {
     apply: 'build',
     enforce: 'post',
     configResolved(config) {
-      commit = config.env['VITE_COMMIT_HASH'] ?? '';
+      const value: unknown = config.env['VITE_COMMIT_HASH'];
+      commit = typeof value === 'string' ? value : '';
     },
     writeBundle: {
       order: 'post',

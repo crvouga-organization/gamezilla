@@ -15,8 +15,9 @@ test('runSqlChunks and querySqlChunks slice deterministically and reject tiny ch
   await runSqlChunks(
     Array.from({ length: 25 }, (_, i) => i),
     10,
-    async (chunk) => {
+    (chunk) => {
       seen.push([...chunk]);
+      return Promise.resolve();
     }
   );
   expect(seen.map((c) => c.length)).toEqual([10, 10, 5]);
@@ -24,7 +25,7 @@ test('runSqlChunks and querySqlChunks slice deterministically and reject tiny ch
   const queried = await querySqlChunks(
     Array.from({ length: 12 }, (_, i) => i),
     10,
-    async (chunk) => chunk.map(doubleValue)
+    (chunk) => Promise.resolve(chunk.map(doubleValue))
   );
   expect(queried).toHaveLength(12);
   expect(queried[11]).toBe(22);

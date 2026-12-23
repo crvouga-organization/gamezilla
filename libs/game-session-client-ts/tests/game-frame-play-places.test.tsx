@@ -134,10 +134,9 @@ function thePlacePart2(): void {
 
   test('the result opens after the resigning player dismisses Done', async () => {
     const [finished, setFinished] = createSignal(false);
-    mountFrame(() =>
-      finished()
-        ? over()
-        : frameProps({ onChoose: () => act(() => setFinished(true)) })
+    const finish = () => act(() => setFinished(true));
+    untrack(() =>
+      mountFrame(() => (finished() ? over() : frameProps({ onChoose: finish })))
     );
     fireEvent.click(screen.getByTestId('game-session-resign-now'));
     fireEvent.click(screen.getByTestId('game-session-resign-confirm'));
@@ -252,7 +251,7 @@ function thePlacePart5(): void {
     const outline = screen.getByTestId('game-session-record-outline');
     expect(outline.textContent).toContain('Deal 1');
     expect(outline.textContent).toContain('Pass right');
-    expect(outline.textContent?.match(/Now/g)).toHaveLength(1);
+    expect(outline.textContent.match(/Now/g)).toHaveLength(1);
   });
 }
 

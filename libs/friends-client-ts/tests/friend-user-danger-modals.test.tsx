@@ -69,9 +69,10 @@ test('a failed remove shows a retryable error and keeps the confirmation open', 
   renderModals({
     removeOpen: true,
     blockOpen: false,
-    onRemove: async () => {
+    onRemove: () => {
       attempts += 1;
-      if (attempts === 1) throw new Error('network down');
+      if (attempts === 1) return Promise.reject(new Error('network down'));
+      return Promise.resolve();
     },
     onBlock: () => Promise.resolve(),
     onClose: () => {
@@ -242,9 +243,12 @@ test('a failed report offers standalone blocking and retries with the chosen rea
     reportOpen: true,
     onRemove: () => Promise.resolve(),
     onBlock: () => Promise.resolve(),
-    onReport: async (reason) => {
+    onReport: (reason) => {
       attempts.push(reason);
-      if (attempts.length === 1) throw new Error('storage full');
+      if (attempts.length === 1) {
+        return Promise.reject(new Error('storage full'));
+      }
+      return Promise.resolve();
     },
     onClose: () => {},
   });

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -20,7 +20,7 @@ function recording() {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
-      add: (_value: number, attributes: MetricAttributes = {}) => {
+      add: (_value: number, attributes: Attributes = {}) => {
         if (name === 'sync.work.target')
           targets.push(String(attributes['app.outcome']));
       },
@@ -188,9 +188,9 @@ test('disabled performance telemetry adds no backlog query', () => {
   let queries = 0;
   const db: SqlClient = {
     ...emptySql(),
-    query: async () => {
+    query: () => {
       queries++;
-      return [];
+      return Promise.resolve([]);
     },
   };
   const observation = createRecoveryObservation(db, () => 'client', {

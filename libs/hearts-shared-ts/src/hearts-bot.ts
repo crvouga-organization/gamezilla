@@ -185,7 +185,7 @@ function chooseMoonOption(
   const addEnds = matchOver(addScores, rules);
   const addWins = addEnds && lowestSeats(addScores).includes(seat);
   if (addWins) return 'moon:add';
-  if (addEnds && !addWins) return 'moon:sub';
+  if (addEnds) return 'moon:sub';
   const myScore = position.scores[seat] ?? 0;
   const maxOther = Math.max(
     ...position.scores.filter((_, index) => index !== seat)

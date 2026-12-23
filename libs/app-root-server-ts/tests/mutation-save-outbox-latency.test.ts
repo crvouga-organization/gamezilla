@@ -199,8 +199,9 @@ test('Outbox.send pipelines event and delivery inserts, and drainOutbox skips tx
     registry.register({
       id: 'foreground:work',
       on: ForegroundEvent,
-      handler: async (_ctx, event) => {
+      handler: (_ctx, event) => {
         seen.push(event.n);
+        return Promise.resolve();
       },
     });
     await syncOutboxSubscriptions(rawDb, {

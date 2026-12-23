@@ -19,8 +19,10 @@ const QUERY_DEADLINE_MS = 60_000;
 const MAX_RESPONSE_BYTES = 16 * 1_048_576;
 
 function measuredEnvironment(): string {
-  return secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV)
-    .env;
+  const raw = process.env['SECRETS_ENV']?.trim();
+  return secretsEnv(
+    raw !== undefined && raw.length > 0 ? raw : LOCAL_SECRETS_ENV
+  ).env;
 }
 
 function liveMeasures(

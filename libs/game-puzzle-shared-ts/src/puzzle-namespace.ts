@@ -31,6 +31,6 @@ export function puzzleNamespaceCondition(
     throw new Error(`"${namespace}" is not a puzzle namespace`);
   const name = column === 'puzzle_id' ? ident('puzzle_id') : ident('id');
   return namespace === ''
-    ? sql<void>`${name} NOT LIKE '%/%'`
-    : sql<void>`${name} LIKE ${`${namespace}%`}`;
+    ? sql`${name} NOT LIKE '%/%'`
+    : sql`${name} LIKE ${`${namespace}%`}`;
 }

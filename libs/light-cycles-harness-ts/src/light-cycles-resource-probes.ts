@@ -20,7 +20,10 @@ function counted(
 function unsubscriberOf(value: unknown): () => unknown {
   if (typeof value !== 'function')
     throw new TypeError('a subscription must return its unsubscribe function');
-  return () => Reflect.apply(value, undefined, []);
+  return () => {
+    const out: unknown = Reflect.apply(value, undefined, []);
+    return out;
+  };
 }
 
 function once(run: () => void): () => void {
@@ -47,7 +50,8 @@ export function countingRoom<R extends object>(
       )
         return countingRoom(value, ledger);
       if (typeof value !== 'function') return value;
-      const bound: (...args: unknown[]) => unknown = value.bind(target);
+      const bound = (...args: unknown[]): unknown =>
+        Reflect.apply(value, target, args);
       if (!SUBSCRIBERS.has(key)) return bound;
       return (...args: unknown[]) =>
         counted(ledger, unsubscriberOf(bound(...args)));

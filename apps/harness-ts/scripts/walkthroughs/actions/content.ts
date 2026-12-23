@@ -313,9 +313,10 @@ function devices(d: Director): JourneyHost {
     Promise.reject(
       Error('Unsupported device operation in a local publishing journey')
     );
-  const anonymous = async (access: string) => {
-    if (access !== 'anonymous') throw Error('Expected a guest');
-  };
+  const anonymous = (access: string): Promise<void> =>
+    access === 'anonymous'
+      ? Promise.resolve()
+      : Promise.reject(Error('Expected a guest'));
   const deferred = new Map<string, Parameters<JourneyHost['defer']>[1]>();
   const device = (p: Player) => ({
     offline: () => p.page.context().setOffline(true),
@@ -323,7 +324,7 @@ function devices(d: Director): JourneyHost {
     reopen: async () => {
       await p.page.reload();
     },
-    spaceLink: async () => spaceLinkFromLocation(p.page.url()),
+    spaceLink: () => Promise.resolve(spaceLinkFromLocation(p.page.url())),
   });
   return {
     ...device(a),

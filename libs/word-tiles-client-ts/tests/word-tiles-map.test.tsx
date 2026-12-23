@@ -102,7 +102,7 @@ test('the scrollable phone board names each destination and shows its coordinate
     expect(label).toContain(
       cell.getAttribute('data-cell') ?? 'missing coordinate'
     );
-    const visible = cell.textContent?.trim();
+    const visible = cell.textContent.trim();
     if (visible) expect(label).toContain(visible);
   }
   const center = view.getByTestId('board-fixture-cell-h8');

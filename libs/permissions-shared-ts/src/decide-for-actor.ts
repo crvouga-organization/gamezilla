@@ -193,10 +193,7 @@ export async function quotaLimitForActor(
   return fallback === undefined ? null : fallback.limit;
 }
 
-export type ScopedDecider = (
-  key: AppGrantKey,
-  scope?: AccessScope | undefined
-) => Decision;
+export type ScopedDecider = (key: AppGrantKey, scope?: AccessScope) => Decision;
 
 export async function scopedDeciderForActor(
   db: AccessReader,

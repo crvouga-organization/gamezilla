@@ -95,10 +95,10 @@ export function puzzleWords(
     lines.length,
     'puzzle commentary line bank must be non-empty'
   );
-  const seed = [...chooser].reduce(
-    (sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973,
-    0
-  );
+  let seed = 0;
+  for (const letter of chooser) {
+    seed = (seed * 31 + letter.charCodeAt(0)) % 9973;
+  }
   return lines[seed % lines.length] ?? lines[0];
 }
 

@@ -6,9 +6,10 @@ import { showLoaderPlace } from './puzzle-loader-places';
 
 export const askToLeaveAddingPuzzles = scenarioAction({
   name: 'askToLeaveAddingPuzzles',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
-    await showLoaderPlace(s, actor, 'load');
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    const ui = await actorUi(s, who);
+    await showLoaderPlace(s, who, 'load');
     await ui.get(Handles.navBack).tap();
     await s.session.waitForIdle();
   },
@@ -16,16 +17,16 @@ export const askToLeaveAddingPuzzles = scenarioAction({
 
 export const cancelLeavingAddingPuzzles = scenarioAction({
   name: 'cancelLeavingAddingPuzzles',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, actor?: string) => {
+    const ui = await actorUi(s, actor ?? 'alice');
     await ui.get('pending-navigation-stay').tap();
   },
 });
 
 export const confirmLeavingAddingPuzzles = scenarioAction({
   name: 'confirmLeavingAddingPuzzles',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, actor?: string) => {
+    const ui = await actorUi(s, actor ?? 'alice');
     await ui.get('pending-navigation-leave').tap();
     await s.session.waitForIdle();
   },
@@ -33,9 +34,10 @@ export const confirmLeavingAddingPuzzles = scenarioAction({
 
 export const prepareChoosingPuzzleFileDeparture = scenarioAction({
   name: 'prepareChoosingPuzzleFileDeparture',
-  act: async (s, actor: string = 'alice') => {
-    await Promise.resolve(prepareSavingPuzzleFile.act(s, actor));
-    await Promise.resolve(askToLeaveAddingPuzzles.act(s, actor));
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    await Promise.resolve(prepareSavingPuzzleFile.act(s, who));
+    await Promise.resolve(askToLeaveAddingPuzzles.act(s, who));
   },
 });
 

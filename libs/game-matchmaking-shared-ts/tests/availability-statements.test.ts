@@ -8,9 +8,9 @@ test.each([true, false])(
   async (available) => {
     const statements: string[] = [];
     const tx: SqlTx = {
-      query: async (query) => {
+      query: (query) => {
         statements.push(query.sql);
-        return [];
+        return Promise.resolve([]);
       },
       run: (query) =>
         new Promise((resolve) => {

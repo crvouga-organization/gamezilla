@@ -60,7 +60,8 @@ export async function readGameSessionHeard(s: ProductHarness, actor: string) {
   )
     throw new Error('the game session status is not announced');
   return {
-    description: status.textContent ?? '',
+    description:
+      typeof status.textContent === 'string' ? status.textContent : '',
     problems: auditTree(page).map(formatFailure),
   };
 }

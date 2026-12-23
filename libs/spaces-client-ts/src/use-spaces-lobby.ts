@@ -104,14 +104,15 @@ export function useSpacesLobby(): SpacesLobbyRead {
       if (ready && member.length > 0) setSettledMember(member);
     }
   );
+  const spaces = createMemo(() =>
+    visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
+  );
   return {
     status: () =>
       readyNow() || (baseReady() && settledMember() === memberId())
         ? 'ready'
         : 'loading',
     hostedCount: hosted.count,
-    spaces: createMemo(() =>
-      visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
-    ),
+    spaces,
   };
 }

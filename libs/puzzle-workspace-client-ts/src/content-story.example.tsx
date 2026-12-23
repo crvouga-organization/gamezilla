@@ -36,12 +36,12 @@ export function StoryCountingPlayer(props: {
       <Action
         run={() => setCount((value) => Math.min(7, value + 1))}
         label="Take one step"
-        disabled={props.disabled || count() + 1 > 7}
+        disabled={props.disabled ?? count() + 1 > 7}
       />
       <Action
         run={() => setCount((value) => Math.min(7, value + 2))}
         label="Take two steps"
-        disabled={props.disabled || count() + 2 > 7}
+        disabled={props.disabled ?? count() + 2 > 7}
       />
     </Section>
   );

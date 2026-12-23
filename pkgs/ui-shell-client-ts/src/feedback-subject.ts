@@ -232,7 +232,7 @@ export function bindCanvasPointer(args: {
       const canvas = args.getCanvas();
       if (!canvas || args.isSaving()) return;
       pointerId = e.pointerId;
-      canvas.setPointerCapture?.(e.pointerId);
+      canvas.setPointerCapture(e.pointerId);
       args.setActive({
         tool: args.tool(),
         ink: args.ink(),

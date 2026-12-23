@@ -308,7 +308,7 @@ function ReplaySeat(props: ReplaySeatProps): JSX.Element {
         </Show>
       }
       facts={
-        <Show when={final() && (clock() || won())}>
+        <Show when={final() && (Boolean(clock()) || won())}>
           <Section purpose="attribute">
             <Show when={clock()}>
               {(left) => (
@@ -345,7 +345,7 @@ function ReplayPlayers(props: {
   return (
     <Show
       when={
-        props.replay.scored ||
+        Boolean(props.replay.scored) ||
         shown().length !== 2 ||
         !shown()[0]?.you ||
         !shown()[1]?.bot ||

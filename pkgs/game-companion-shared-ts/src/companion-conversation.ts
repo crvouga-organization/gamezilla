@@ -90,7 +90,7 @@ export function standingWords(
   game: string,
   turn: number
 ): CompanionWords {
-  const seed = [...game].reduce(
+  const seed = Array.from(game).reduce(
     (sum, letter) => sum + letter.charCodeAt(0),
     Math.floor(turn / TURNS_PER_WORDING)
   );

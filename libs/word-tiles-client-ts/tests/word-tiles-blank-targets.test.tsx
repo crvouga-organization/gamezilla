@@ -28,7 +28,7 @@ test('all 26 blank letters use full medium controls and native keyboard-focusabl
   ));
   const buttons = view
     .getAllByRole('button')
-    .filter((button) => /^[A-Z]$/.test(button.textContent ?? ''));
+    .filter((button) => /^[A-Z]$/.test(button.textContent));
   expect(buttons).toHaveLength(26);
   expect(
     view

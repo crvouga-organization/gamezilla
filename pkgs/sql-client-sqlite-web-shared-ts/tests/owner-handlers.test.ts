@@ -43,9 +43,9 @@ function createStubClient(): SqlClient & {
     log,
     connect: () => Promise.resolve(undefined),
     disconnect: () => Promise.resolve(undefined),
-    query: async <T extends Record<string, unknown>>(q: { sql: string }) => {
+    query: <T extends Record<string, unknown>>(q: { sql: string }) => {
       log.push(`query:${q.sql}`);
-      return parseRowList<T>([{ ok: 1 }]);
+      return Promise.resolve(parseRowList<T>([{ ok: 1 }]));
     },
     run: (q) =>
       new Promise((resolve) => {
@@ -55,9 +55,9 @@ function createStubClient(): SqlClient & {
     prepare: <T extends Record<string, unknown>>(q: { sql: string }) => {
       log.push(`prepare:${q.sql}`);
       const stmt: PreparedStatement<T> = {
-        query: async (params) => {
+        query: (params) => {
           log.push(`stmtQuery:${JSON.stringify(params ?? [])}`);
-          return parseRowList<T>([{ v: 1 }]);
+          return Promise.resolve(parseRowList<T>([{ v: 1 }]));
         },
         run: (params) =>
           new Promise((resolve) => {
@@ -80,7 +80,7 @@ function createDeps(
   const timers = mockTimers();
   const runExclusive = createAsyncMutex();
   const client = createStubClient();
-  const stmts = new Map<string, PreparedStatement<Record<string, unknown>>>();
+  const stmts = new Map<string, PreparedStatement>();
   let stmtN = 0;
   let txN = 0;
   let activeTx: ActiveTx | null = null;
@@ -100,13 +100,14 @@ function createDeps(
       tx.idleTimerId = timers.setTimeout(() => undefined, 10_000);
     },
     createBypassClient: (owner) => owner,
-    resetDatabase: async () => {
+    resetDatabase: () => {
       resetCalls.push('reset');
       if (activeTx !== null) {
         activeTx.rejectGate(new Error('aborted by reset'));
         activeTx = null;
         txGate = null;
       }
+      return Promise.resolve();
     },
     exportBytes: () =>
       new Promise((resolve) => {

@@ -40,16 +40,20 @@ function boardIgnoring(ignoredPairs: number): {
     expect: {
       visible: () => Promise.resolve(),
       hidden: unused,
-      text: async (expected) => {
+      text: (expected) => {
         if (id === 'game-session-status') {
           expect('White: ReadyGuineafowl685. Black: Bot. Your turn.').toContain(
             expected
           );
-          return;
+          return Promise.resolve();
         }
         if (id !== 'game-session-review-move-1' || expected !== 'e4')
           return unused();
-        if (!moved()) throw new Error('Timed out waiting for text equals "e4"');
+        if (!moved())
+          return Promise.reject(
+            new Error('Timed out waiting for text equals "e4"')
+          );
+        return Promise.resolve();
       },
     },
   });

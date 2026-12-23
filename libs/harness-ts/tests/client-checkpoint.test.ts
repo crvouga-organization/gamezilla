@@ -95,8 +95,9 @@ test('a device checkpoint preserves its sixteen pending uploads', async () => {
     };
     const device = webviewCheckpoint(
       {
-        evaluate: async (script) => {
-          return runInNewContext(script, browser);
+        evaluate: (script) => {
+          const out: unknown = runInNewContext(script, browser);
+          return Promise.resolve(out);
         },
       },
       () => Promise.resolve()

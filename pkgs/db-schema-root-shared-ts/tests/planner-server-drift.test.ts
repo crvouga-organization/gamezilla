@@ -82,14 +82,15 @@ describe('planServer — fail-closed drift on extra and retired columns', () => 
     const result = planServer(schema, existing);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected a plan');
-    expect(result.operations).toContainEqual(
-      expect.objectContaining({
-        kind: 'add_column',
-        table: 'alpha',
-        column: 'legacy',
-        type: 'text',
-      })
-    );
+    expect(
+      result.operations.some(
+        (op) =>
+          op.kind === 'add_column' &&
+          op.table === 'alpha' &&
+          op.column === 'legacy' &&
+          op.type === 'text'
+      )
+    ).toBe(true);
   });
 });
 

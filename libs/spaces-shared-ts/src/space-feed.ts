@@ -144,8 +144,9 @@ function steppingOut(): Telling {
   let away: SpaceAwayMap = {};
   return ({ event }) => {
     if (SpaceSeatLeft.is(event)) {
-      const remaining = { ...away };
-      delete remaining[event.payload.memberId];
+      const remaining: SpaceAwayMap = Object.fromEntries(
+        Object.entries(away).filter(([id]) => id !== event.payload.memberId)
+      );
       away = remaining;
       return [];
     }

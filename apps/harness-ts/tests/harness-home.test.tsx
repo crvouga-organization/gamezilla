@@ -64,7 +64,7 @@ test('the harness app lists every instance in one group, then the emulators, and
     'emulator:notifications',
   ]);
   expect(rows('home-tool')).toEqual(['nodes', 'snapshots', 'commands']);
-  const text = document.body.textContent ?? '';
+  const text = document.body.textContent;
   expect(text).toContain('Instances');
   expect(text).not.toContain('Behind the apps');
   for (const row of document.querySelectorAll<HTMLElement>(

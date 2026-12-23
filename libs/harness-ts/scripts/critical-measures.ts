@@ -344,6 +344,20 @@ export function criticalInputs(names: readonly string[]) {
   return { head, range, digest };
 }
 
+function isUnmeasuredSource(
+  file: string,
+  measured: ReadonlySet<string>
+): boolean {
+  const pkg = file.split('/src/')[0];
+  if (pkg === undefined || !measured.has(`@${pkg}`)) return false;
+  if (!file.includes('/src/') || !/\.[cm]?[jt]sx?$/.test(file)) return false;
+  return (
+    !/\.[cm]?tsx?$/.test(file) ||
+    /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
+    /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file)
+  );
+}
+
 function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
   const files = git(
     'ls-files',
@@ -359,14 +373,7 @@ function inputDigest(inputs: readonly string[], measured: ReadonlySet<string>) {
     .sort();
   const digest = createHash('sha256');
   for (const file of files) {
-    if (
-      measured.has('@' + file.split('/src/')[0]) &&
-      file.includes('/src/') &&
-      /\.[cm]?[jt]sx?$/.test(file) &&
-      (!/\.[cm]?tsx?$/.test(file) ||
-        /\.(?:test|spec|bench)\.[cm]?tsx?$/.test(file) ||
-        /\/(?:dist|node_modules|__snapshots__|\.cache|\.turbo)\//.test(file))
-    )
+    if (isUnmeasuredSource(file, measured))
       throw new Error('Unmeasured source ' + file);
     const path = join(root, file);
     if (!existsSync(path)) continue;

@@ -177,7 +177,7 @@ export async function observeKeptOfflineNumberlink(
         );
       await expectJourneyCompletion(device, 'Completion saved');
       for (const row of [0, 1, 2])
-        await observeNumberlinkJourneyRow(device, row, true);
+        await observeNumberlinkJourneyRow(device, row, 'connected');
     }
   );
 }

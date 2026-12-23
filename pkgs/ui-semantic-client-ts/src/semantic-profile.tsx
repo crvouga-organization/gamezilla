@@ -177,20 +177,19 @@ type MessagePlan = ReturnType<typeof messagePlan>;
 type Letter = { item: MessageProps; plan: () => MessagePlan };
 
 function MessageText(props: Letter & { date: () => JSX.Element }) {
-  const item = props.item;
   return (
     <Section purpose="workspace">
       <Narrative
         purpose="notification"
-        meaning={item.expired ? 'inactive' : undefined}
+        meaning={props.item.expired ? 'inactive' : undefined}
       >
-        {item.message.title}
+        {props.item.message.title}
       </Narrative>
       <Show when={!props.plan().dateWithReply}>{props.date()}</Show>
-      <Show when={item.message.body} keyed>
+      <Show when={props.item.message.body} keyed>
         {(text) => (
           <Show
-            when={item.timeCritical}
+            when={props.item.timeCritical}
             fallback={<Narrative purpose="summary">{text}</Narrative>}
           >
             <Section
@@ -209,18 +208,6 @@ function MessageText(props: Letter & { date: () => JSX.Element }) {
   );
 }
 
-function messageDate(item: MessageProps) {
-  const relative = useRelativeTimeLabel(() => item.message.createdAt);
-  const meta = createMemo(() =>
-    [relative(), item.message.subtitle].filter(Boolean).join(' · ')
-  );
-  return () => (
-    <Narrative purpose="annotation" testId="notification-card-meta">
-      {meta()}
-    </Narrative>
-  );
-}
-
 function receipt(item: MessageProps) {
   return item.testId === undefined
     ? undefined
@@ -231,34 +218,45 @@ function messageTarget(item: MessageProps) {
   return item.open !== undefined && item.response !== 'choices';
 }
 
+function MessageDate(props: { readonly message: MessageProps['message'] }) {
+  const relative = useRelativeTimeLabel(() => props.message.createdAt);
+  const meta = createMemo(() =>
+    [relative(), props.message.subtitle].filter(Boolean).join(' · ')
+  );
+  return (
+    <Narrative purpose="annotation" testId="notification-card-meta">
+      {meta()}
+    </Narrative>
+  );
+}
+
 function MessageContent(props: Letter) {
-  const item = props.item;
-  const date = messageDate(item);
+  const date = () => <MessageDate message={props.item.message} />;
   const message = () => (
-    <MessageText item={item} plan={props.plan} date={date} />
+    <MessageText item={props.item} plan={props.plan} date={date} />
   );
   const headline = () => (
-    <Show when={item.open} keyed fallback={message()}>
+    <Show when={props.item.open} keyed fallback={message()}>
       {(open) => (
         <Activate
           intent="read-notification"
           run={open}
           testId={
-            item.testId === undefined || messageTarget(item)
-              ? item.testId
-              : item.testId + '-open'
+            props.item.testId === undefined || messageTarget(props.item)
+              ? props.item.testId
+              : props.item.testId + '-open'
           }
-          dataSet={messageTarget(item) ? receipt(item) : undefined}
+          dataSet={messageTarget(props.item) ? receipt(props.item) : undefined}
         >
           {message()}
         </Activate>
       )}
     </Show>
   );
-  const answers = createMemo(() => item.answers);
-  const history = createMemo(() => item.history);
+  const answers = createMemo(() => props.item.answers);
+  const history = createMemo(() => props.item.history);
   const reply = () => (
-    <Show when={item.response !== 'none'}>
+    <Show when={props.item.response !== 'none'}>
       <Section
         purpose="answers"
         scope={props.plan().separateReplies ? 'task' : 'item'}

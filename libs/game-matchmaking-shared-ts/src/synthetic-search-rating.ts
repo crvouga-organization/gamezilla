@@ -15,7 +15,7 @@ export async function searchRating(
 ): Promise<number> {
   const [player] = await tx.query(sql<{
     account_kind: string | null;
-    rating: number | null;
+    rating: number | string | null;
   }>`SELECT
     (SELECT account_kind FROM profile
       WHERE id = ${args.ownerId} AND deleted_at IS NULL) AS account_kind,

@@ -1,5 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { createSignal } from 'solid-js';
+import { type Accessor, createSignal, type Setter, untrack } from 'solid-js';
 
 type Standing = 'live' | 'over';
 
@@ -9,10 +9,22 @@ export class SpaceVisit {
   readonly standings = new Map<string, Standing>();
   readonly spent = new Map<string, number>();
   private link: { game: string; screen: string } | null = null;
-  private readonly changes = createSignal(0);
+  private readonly getChanges: Accessor<number>;
+  private readonly setChanges: Setter<number>;
+
+  constructor() {
+    const [changes, setChanges] = createSignal(0);
+    assert.equals(
+      untrack(changes),
+      0,
+      'space visit change counter must start at 0'
+    );
+    this.getChanges = changes;
+    this.setChanges = setChanges;
+  }
 
   private changed(): void {
-    this.changes[1]((count) => count + 1);
+    this.setChanges((count) => count + 1);
   }
 
   openLinked(game: string, screen: string): void {
@@ -44,7 +56,7 @@ export class SpaceVisit {
   shows(id: string, over: boolean): boolean {
     assert.nonEmptyString(id, 'space visit requires item id');
     assert.boolean(over, 'space visit over flag must be boolean');
-    this.changes[0]();
+    this.getChanges();
     if (this.link?.game === this.game && this.link.screen === this.screen)
       this.link = null;
     else if (over && !this.standings.has(id)) return false;

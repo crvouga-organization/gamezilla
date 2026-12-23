@@ -111,8 +111,7 @@ function elapseCandidate<S>(
     act: async () => {
       await advanceTime(ms);
     },
-    is: (candidate): candidate is AppliedAction<unknown[]> =>
-      candidate?.name === 'elapse',
+    is: (candidate): candidate is AppliedAction => candidate?.name === 'elapse',
   };
   return {
     action,

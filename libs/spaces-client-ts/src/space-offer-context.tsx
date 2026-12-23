@@ -1,5 +1,11 @@
 import type { JSX } from '@solidjs/web';
-import { type Component, createContext, Show, useContext } from 'solid-js';
+import {
+  type Component,
+  createContext,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 
 const SpaceOfferContext = createContext<Component | null>(null);
 
@@ -13,7 +19,9 @@ export function SpaceOfferProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <SpaceOfferContext value={props.offer}>{props.children}</SpaceOfferContext>
+    <SpaceOfferContext value={untrack(() => props.offer)}>
+      {props.children}
+    </SpaceOfferContext>
   );
 }
 

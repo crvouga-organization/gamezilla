@@ -70,7 +70,7 @@ const STILL = {
 function stubRouter(pushed: string[] = []): AppRouter {
   return {
     push: (href) => {
-      pushed.push(String(href));
+      pushed.push(typeof href === 'string' ? href : JSON.stringify(href));
     },
     replace: () => undefined,
     back: () => undefined,

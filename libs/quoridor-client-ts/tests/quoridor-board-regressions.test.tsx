@@ -21,7 +21,7 @@ import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { fireEvent } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 
 const BOARD: Omit<
   GameBoardProps,
@@ -68,13 +68,13 @@ test('an accepted wall clears its preview instead of reporting an overlap', () =
   fireEvent.focus(anchor);
   fireEvent.click(anchor);
   // regression: quoridor-wall-touch-commit
-  expect(game().walls).toEqual([]);
+  expect(untrack(() => game().walls)).toEqual([]);
   expect(anchor.getAttribute('data-preview-edge-top')).toBe('true');
   fireEvent.click(view.getByTestId('wall-preview-wall-cancel'));
-  expect(game().walls).toEqual([]);
+  expect(untrack(() => game().walls)).toEqual([]);
   fireEvent.click(anchor);
   fireEvent.click(view.getByTestId('wall-preview-wall-commit'));
-  expect(game().walls).toEqual(['a1h']);
+  expect(untrack(() => game().walls)).toEqual(['a1h']);
   expect(
     view.getByTestId('wall-preview-wall-status').textContent
   ).not.toContain('overlaps');
@@ -87,9 +87,9 @@ test('outside wall anchors never paint a partial wall preview', () => {
     const cells = withWallPreview(
       quoridorBoardCells(newQuoridor('hill'), 'h', true),
       preview,
-      true
+      'refused'
     );
-    expect(cells.every((cell) => cell.previewEdges?.length === 0)).toBe(true);
+    expect(cells.every((cell) => cell.previewEdges.length === 0)).toBe(true);
   }
 });
 
@@ -246,9 +246,10 @@ test('mandatory pass leads the tools and updates when the position changes', () 
   expect(pass.textContent).toContain('pass turn');
   expect(pass.hasAttribute('disabled')).toBe(false);
   expect(present(session, 'session').actions()).toEqual([]);
-  expect(
-    quoridorFrame(true).turnStatus(position(), 'white', [], (side) => side)
-  ).toBe('No pawn move or wall is legal. Pass your turn.');
+  const pos = untrack(() => position());
+  expect(quoridorFrame(true).turnStatus(pos, 'white', [], (side) => side)).toBe(
+    'No pawn move or wall is legal. Pass your turn.'
+  );
   fireEvent.click(pass);
   expect(actions).toEqual(['pass']);
   setInteractive(false);

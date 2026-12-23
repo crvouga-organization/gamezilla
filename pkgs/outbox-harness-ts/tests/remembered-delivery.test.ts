@@ -20,9 +20,11 @@ async function withPassOn(
       defineOutboxPassOn({
         id: 'ping-worker',
         on: Ping,
-        passOn: async (_, payload) => {
+        passOn: (_, payload): Promise<void> => {
           seen.push(payload.n);
-          if (failOnce && seen.length === 1) throw new Error('try later');
+          return failOnce && seen.length === 1
+            ? Promise.reject(new Error('try later'))
+            : Promise.resolve();
         },
       })
     );

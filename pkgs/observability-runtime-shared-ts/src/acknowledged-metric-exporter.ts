@@ -14,8 +14,7 @@ export function acknowledgedMetricExporter(
       url,
       headers,
       serializer: JsonMetricsSerializer,
-      rejected: (response) =>
-        Number(response.partialSuccess?.rejectedDataPoints ?? 0),
+      rejected: (response) => response.partialSuccess?.rejectedDataPoints ?? 0,
     },
     http,
     timers

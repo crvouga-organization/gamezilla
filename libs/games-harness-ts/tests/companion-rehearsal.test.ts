@@ -111,7 +111,9 @@ async function repeatWithHelp({
   }
   await ui.get('companion-rehearse-reveal').tap();
   await complete.expect.hidden();
-  await ui.get('companion-rehearse-play').expect.text('Play ' + labels[seats]);
+  await ui
+    .get('companion-rehearse-play')
+    .expect.text(`Play ${present(labels[seats], 'next label')}`);
   await ui.get('companion-rehearse-play').tap();
   await complete.expect.text(line);
   await prompt.expect.text('Line complete with help.', { exact: false });
@@ -190,7 +192,7 @@ async function rehearseLaterSide(replay: Replay, player: string) {
   await ui.get('companion-rehearse-reveal').tap();
   await ui
     .get('companion-rehearse-play')
-    .expect.text('Play ' + labels[first - 1]);
+    .expect.text(`Play ${present(labels[first - 1], 'first label')}`);
   await ui.get('companion-rehearse-play').tap();
   await checkDecision(second);
   await again.tap();

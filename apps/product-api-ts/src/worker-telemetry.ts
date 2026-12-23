@@ -118,14 +118,19 @@ function hasRecordDataPoints(metric: unknown): boolean {
   return false;
 }
 
+function buildShaOf(value: string | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  return trimmed === '' ? 'development' : trimmed;
+}
+
 function hasScopeMetricPoints(scopeMetric: unknown): boolean {
   const metrics = readArrayField(scopeMetric, 'metrics');
-  return metrics !== null && metrics.some(hasRecordDataPoints);
+  return metrics?.some(hasRecordDataPoints) ?? false;
 }
 
 function hasResourceMetricPoints(resourceMetric: unknown): boolean {
   const scopes = readArrayField(resourceMetric, 'scopeMetrics');
-  return scopes !== null && scopes.some(hasScopeMetricPoints);
+  return scopes?.some(hasScopeMetricPoints) ?? false;
 }
 
 function hasOtlpMetricPoints(payload: ArrayBuffer): boolean {
@@ -162,7 +167,7 @@ function buildRoomTelemetry(
   ) {
     return { flushWith: () => undefined };
   }
-  const buildSha = env.BUILD_SHA?.trim() || 'development';
+  const buildSha = buildShaOf(env.BUILD_SHA);
   const authorization = otlpAuthorization({
     user: env.OBSERVABILITY_COLLECTOR_USER,
     token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
@@ -227,8 +232,8 @@ export function businessEventDeliveryOptions(
   const deliverBusinessEvent = createBusinessEventDelivery(
     {
       serviceName: SERVER_SERVICE_NAME,
-      serviceVersion: env.BUILD_SHA?.trim() || 'development',
-      buildSha: env.BUILD_SHA?.trim() || 'development',
+      serviceVersion: buildShaOf(env.BUILD_SHA),
+      buildSha: buildShaOf(env.BUILD_SHA),
       environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
       logsUrl,
       ...(authorization === undefined
@@ -274,7 +279,7 @@ function buildWorkerTelemetry(
 ): WorkerTelemetryRuntime {
   if (telemetryIsDisabled(env)) return NO_TELEMETRY;
   const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  const buildSha = env.BUILD_SHA?.trim() || 'development';
+  const buildSha = buildShaOf(env.BUILD_SHA);
   const authorization = otlpAuthorization({
     user: env.OBSERVABILITY_COLLECTOR_USER,
     token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),

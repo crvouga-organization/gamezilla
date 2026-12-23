@@ -42,7 +42,7 @@ function matchPlayingState(input: MatchNavigationInput) {
       leave: () => input.onBackFromBoard(false),
     } as const;
   const action = input.leaveAction;
-  if (!input.online || !action) return { phase: 'locked' } as const;
+  if (!input.online) return { phase: 'locked' } as const;
   return {
     phase: 'playing',
     id: game.id,

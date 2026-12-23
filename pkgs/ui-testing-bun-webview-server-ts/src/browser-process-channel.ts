@@ -34,7 +34,11 @@ const UI_ERRORS: ReadonlyMap<string, UiErrorFactory> = new Map<
   [
     'ElementNotFoundError',
     (message, options) =>
-      withReportedMessage(new ElementNotFoundError(''), message, options),
+      withReportedMessage(
+        new ElementNotFoundError('remote element'),
+        message,
+        options
+      ),
   ],
   [
     'NotImplementedError',

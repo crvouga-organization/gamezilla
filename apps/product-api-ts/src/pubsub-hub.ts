@@ -30,6 +30,10 @@ type MetricsAggregator = ReturnType<typeof createMetricsAggregator>;
 type RoomAuthorityStore = ReturnType<typeof createRoomAuthorityStore>;
 type HubHost = InstanceType<ReturnType<typeof createHubDurableObjectClass>>;
 
+function isDefined(value: unknown): boolean {
+  return value !== null && value !== undefined;
+}
+
 export class PubSubHub {
   private readonly ctx: HubDurableObjectState;
   private readonly env: ApiWorkerEnv;
@@ -38,14 +42,14 @@ export class PubSubHub {
   private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
-    crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
-    crash(env !== null && env !== undefined, 'pubsub hub env');
+    crash(isDefined(ctx), 'pubsub hub durable object state');
+    crash(isDefined(env), 'pubsub hub env');
     this.ctx = ctx;
     this.env = env;
   }
 
   private getHubHost(): Promise<HubHost> {
-    crash(this.ctx !== null && this.ctx !== undefined, 'pubsub hub context');
+    crash(isDefined(this.ctx), 'pubsub hub context');
     const ctx = this.ctx;
     this.hubHostPromise ??= import(
       '@pkgs/pubsub-websocket-server-ts/durable-object-hub'
@@ -65,10 +69,7 @@ export class PubSubHub {
   }
 
   private getRoomAuthority(): Promise<RoomAuthorityStore> {
-    crash(
-      this.ctx.storage !== null && this.ctx.storage !== undefined,
-      'pubsub hub storage for room authority'
-    );
+    crash(isDefined(this.ctx.storage), 'pubsub hub storage for room authority');
     const storage = this.ctx.storage;
     this.roomAuthorityPromise ??= import(
       '@libs/room-app-server-ts/room-authority-hub'
@@ -83,7 +84,7 @@ export class PubSubHub {
 
   private getAggregator(): Promise<MetricsAggregator> {
     crash(
-      this.ctx.storage !== null && this.ctx.storage !== undefined,
+      isDefined(this.ctx.storage),
       'pubsub hub storage for metrics aggregator'
     );
     const storage = this.ctx.storage;

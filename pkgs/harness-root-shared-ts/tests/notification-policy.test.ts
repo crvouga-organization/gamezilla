@@ -137,10 +137,12 @@ function checkPromise(fault: NotificationFault, delivery: Delivery): void {
     case 'suppress':
       expect(arrivals).toEqual([]);
       return;
-    case 'drop':
-      expect(sent).toEqual(expect.arrayContaining(ids(arrivals)));
+    case 'drop': {
+      const sentSet = new Set(sent);
+      expect(ids(arrivals).every((id) => sentSet.has(id))).toBe(true);
       expect(new Set(ids(arrivals)).size).toBe(arrivals.length);
       return;
+    }
     case 'duplicate':
       expect(arrivals).toHaveLength(sent.length * fault.copies);
       return;

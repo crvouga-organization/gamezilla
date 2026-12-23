@@ -16,7 +16,7 @@ await mock.module('@apps/product-api-ts/product-server', () => {
         resolve();
       }),
     default: {
-      fetch: async () => new Response('unexpected product server'),
+      fetch: () => Promise.resolve(new Response('unexpected product server')),
       scheduled: () => Promise.resolve(),
     },
   };

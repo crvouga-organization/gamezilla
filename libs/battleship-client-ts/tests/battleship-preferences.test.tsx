@@ -16,7 +16,7 @@ import { asKeyword, type Keyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import type { Kv, KvRecord } from '@pkgs/kv-root-shared-ts/interface';
 import { fireEvent } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
 const FLEET =
@@ -198,7 +198,7 @@ test('aiming guides mark the row and column of the aimed cell until turned off',
 
 async function shotLands(entries: readonly (readonly [string, boolean])[]) {
   const [position, setPosition] = createSignal(encodeBattleshipPosition([]));
-  await playOn(entries, [], position);
+  await untrack(() => playOn(entries, [], position));
   setPosition(encodeBattleshipPosition(['e5:miss']));
   flush();
   return document.querySelectorAll('[data-shot-arrived]').length;

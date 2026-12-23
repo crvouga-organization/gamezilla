@@ -85,7 +85,11 @@ export const returnToLobby = scenarioAction({
 const openLobbyCard = scenarioAction({
   name: 'openLobbyCard',
   act: async (s, actorId: string, hostUsername: string) => {
-    await tapLobbyCard(s, actorId, hostUsername, true);
+    await tapLobbyCard(s, actorId, hostUsername);
+    const ui = await actorUi(s, actorId);
+    await ui.get(Handles.spaceJoin).expect.visible({
+      timeoutMs: SPACE_WAIT_MS,
+    });
   },
 });
 
@@ -105,7 +109,7 @@ export const joinFromPrompt = scenarioAction({
 export const joinFromLobby = scenarioAction({
   name: 'joinFromLobby',
   act: async (s, actorId: string, hostUsername: string) => {
-    await tapLobbyCard(s, actorId, hostUsername, false);
+    await tapLobbyCard(s, actorId, hostUsername);
     await s.session.waitForIdle();
     const ui = await actorUi(s, actorId);
     const outcome = await waitSpaceOutcome(

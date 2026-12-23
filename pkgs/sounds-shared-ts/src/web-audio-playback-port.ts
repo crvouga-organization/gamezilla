@@ -329,8 +329,14 @@ function whenShown(
   };
 }
 
+function getGlobalDocument(): Document | undefined {
+  return typeof globalThis.document === 'undefined'
+    ? undefined
+    : globalThis.document;
+}
+
 function pageIsShown(): boolean {
-  return globalThis.document?.visibilityState !== 'hidden';
+  return getGlobalDocument()?.visibilityState !== 'hidden';
 }
 
 function decodeWithContext(

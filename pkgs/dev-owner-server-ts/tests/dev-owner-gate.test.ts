@@ -50,7 +50,7 @@ test('gated launch execs an absolute path with shell metacharacters as one progr
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let stderr = '';
-  child.stderr?.on('data', (chunk) => {
+  child.stderr?.on('data', (chunk: Buffer | string) => {
     stderr += chunk.toString();
   });
   try {

@@ -300,7 +300,7 @@ export async function cancel(w: AppWorld): Promise<Path> {
         async () => {
           await d.hit(stripe.portalCancelPlan);
           const reason = PLUS_MEMBERSHIP_OFFER.portal.cancellationReasons[0];
-          if (reason) await d.hit(stripe.portalCancelReason(reason));
+          if (reason.length > 0) await d.hit(stripe.portalCancelReason(reason));
           await d.hit(stripe.portalCancelConfirm);
           await d.see(stripe.portalNotice);
           await w.s.apply(returnFromPortal, d.id);

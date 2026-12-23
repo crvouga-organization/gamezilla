@@ -73,7 +73,8 @@ function boardMatches(board: string, tiles: readonly number[]): boolean {
   const visible = board.replaceAll('.', '').replace(/[a-z]/g, BLANK);
   return (
     visible.length === tiles.length &&
-    [...visible].sort().join('') === tiles.map(tileSymbol).sort().join('')
+    Array.from(visible).sort().join('') ===
+      tiles.map(tileSymbol).sort().join('')
   );
 }
 

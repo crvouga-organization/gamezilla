@@ -361,11 +361,11 @@ test('startup batch shares billing_subscriptions and auth_external_accounts read
     result: {
       value: {
         confirmedBy: 'materialized',
-        membership: expect.objectContaining({
+        membership: {
           provider: 'stub',
           status: 'active',
           credit_cents: 500,
-        }),
+        },
       },
     },
   });

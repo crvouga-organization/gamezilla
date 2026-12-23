@@ -125,7 +125,11 @@ function createLanes(args: ReadLanesArgs) {
   const disconnect = async (): Promise<void> => {
     sendWaitingToFirst();
     await Promise.all(opening);
-    await Promise.all(pool.lanes.map((lane) => lane.client?.disconnect()));
+    await Promise.all(
+      pool.lanes.flatMap((lane) =>
+        lane.client === null ? [] : [lane.client.disconnect()]
+      )
+    );
   };
 
   return { read, sendWaitingToFirst, disconnect };

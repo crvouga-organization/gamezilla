@@ -189,8 +189,8 @@ test('hand-written Pong input checks accept exactly what the schema did', () => 
       fc.constantFrom('direction', 'target', 'extra'),
       (base, value, key) => {
         const candidate = { ...base, [key]: value };
-        expect<unknown>(parsePongInput(candidate)).toEqual(
-          referencePongInput(candidate)
+        expect(referencePongInput(candidate)).toEqual(
+          parsePongInput(candidate)
         );
       }
     ),

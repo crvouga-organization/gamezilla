@@ -145,6 +145,12 @@ function applyRead<T extends Record<string, unknown>>(
   publishRows(watch, next);
 }
 
+function isWatchClosed<T extends Record<string, unknown>>(
+  watch: WatchState<T>
+): boolean {
+  return watch.closed;
+}
+
 async function refreshWatch<T extends Record<string, unknown>>(
   watch: WatchState<T>
 ): Promise<void> {
@@ -157,7 +163,7 @@ async function refreshWatch<T extends Record<string, unknown>>(
   try {
     applyRead(watch, await watch.args.db.query(watch.args.query));
   } catch (error) {
-    if (watch.closed) return;
+    if (isWatchClosed(watch)) return;
     scheduleRetry(watch);
     if (
       errorChainMessageMatches(

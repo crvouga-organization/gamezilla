@@ -11,6 +11,10 @@ export type Captured = {
   readonly output: string;
 };
 
+function textOutput(value: string | null | undefined): string {
+  return value ?? '';
+}
+
 export function runTool(
   command: string,
   args: readonly string[],
@@ -32,7 +36,7 @@ export function runTool(
   const failure = result.error === undefined ? '' : String(result.error);
   return {
     status: result.status,
-    output: `${result.stdout ?? ''}${result.stderr ?? ''}${failure}`,
+    output: `${textOutput(result.stdout)}${textOutput(result.stderr)}${failure}`,
   };
 }
 

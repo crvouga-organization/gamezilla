@@ -66,7 +66,10 @@ function linkedTraces(traceValue: Trace, mutationId: string): PendingTrace[] {
     for (const link of spanValue.links?.slice(0, MAX_CAUSAL_LINKS_PER_TRACE) ??
       []) {
       const linkedMutation = link.attributes?.[ATTR.APP_MUTATION_ID];
-      if (linkedMutation !== undefined && String(linkedMutation) !== mutationId)
+      if (
+        linkedMutation !== undefined &&
+        (typeof linkedMutation !== 'string' || linkedMutation !== mutationId)
+      )
         continue;
       const originTime = link.attributes?.[ATTR.APP_MUTATION_ORIGIN_TIME_MS];
       linked.push({

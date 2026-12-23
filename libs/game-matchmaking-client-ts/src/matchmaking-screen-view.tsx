@@ -519,8 +519,9 @@ export function MatchmakingPlayView(props: {
           <Switch>
             <Match
               when={
-                props.match.boardPending ||
-                (props.match.stage === 'setup' && props.match.setup?.pending)
+                props.match.boardPending === true ||
+                (props.match.stage === 'setup' &&
+                  props.match.setup?.pending === true)
               }
             >
               <Loading scope="page" />

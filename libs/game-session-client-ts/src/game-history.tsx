@@ -77,20 +77,25 @@ function reviewPlayers(
   myId: string,
   names: ReadonlyMap<string, string>
 ): readonly GameReplayPlayer[] {
-  return record.participants.map((participant) => ({
-    ...historyPlayer(participant),
-    remainingMs: finalBalance(record, participant.remainingMs),
-    plainName: participant.bot
-      ? t`Bot`
-      : participant.local
-        ? t`Player on this device`
-        : names.get(participant.person) || game.sideLabel(participant.side),
-    sideLabel: game.sideLabel(participant.side),
-    participant: { gameId: game.id, side: participant.side },
-    winner:
-      record.result === 'won' && record.winners.includes(participant.side),
-    you: participant.person !== '' && participant.person === myId,
-  }));
+  return record.participants.map((participant) => {
+    const knownName = names.get(participant.person);
+    return {
+      ...historyPlayer(participant),
+      remainingMs: finalBalance(record, participant.remainingMs),
+      plainName: participant.bot
+        ? t`Bot`
+        : participant.local
+          ? t`Player on this device`
+          : knownName && knownName.length > 0
+            ? knownName
+            : game.sideLabel(participant.side),
+      sideLabel: game.sideLabel(participant.side),
+      participant: { gameId: game.id, side: participant.side },
+      winner:
+        record.result === 'won' && record.winners.includes(participant.side),
+      you: participant.person !== '' && participant.person === myId,
+    };
+  });
 }
 
 function RecordBoard(props: {
@@ -458,7 +463,10 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
 export function GameHistory(props: HistoryProps): JSX.Element {
   const space = useSpaceRoomSessionId();
   const owner = useMyId();
-  const mode = useHistoryMode(() => props.gameId, props.tournaments);
+  const mode = useHistoryMode(
+    () => props.gameId,
+    () => Boolean(props.tournaments)
+  );
   const scope = createMemo(() =>
     JSON.stringify([
       owner(),

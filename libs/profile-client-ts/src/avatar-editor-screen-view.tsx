@@ -99,9 +99,14 @@ function TraitPickers(props: {
                   index() === 0 ? Handles.profileAvatarTrait : null
                 }
                 onSelect={(variant) => {
-                  const next = { ...props.options };
-                  if (variant === null) delete next[field.key];
-                  else next[field.key] = [variant];
+                  const next =
+                    variant === null
+                      ? Object.fromEntries(
+                          Object.entries(props.options).filter(
+                            ([k]) => k !== field.key
+                          )
+                        )
+                      : { ...props.options, [field.key]: [variant] };
                   props.onOptionsChange(next);
                 }}
               />

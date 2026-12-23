@@ -32,7 +32,7 @@ export class ClientConfigRepository {
   }): Promise<void> {
     const nowIso = new Date(this.clock.now()).toISOString();
     const valueJson = JSON.stringify(args.value);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       INSERT INTO client_config (
         id,
         created_at,
@@ -56,7 +56,7 @@ export class ClientConfigRepository {
 
   async softDelete(id: string): Promise<void> {
     const nowIso = new Date(this.clock.now()).toISOString();
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       UPDATE client_config
       SET deleted_at = ${nowIso},
           updated_at = ${nowIso}

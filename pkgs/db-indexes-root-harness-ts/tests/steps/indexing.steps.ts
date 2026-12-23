@@ -174,9 +174,8 @@ When('the reconciler plans', (world) => world.apply(runSafetyPlan));
 When('a fresh reconciler runs', (world) => world.apply(resumeSafetyReconcile));
 
 Then('the owned index is present', async (world) => {
-  expect(await world.read((s) => s.db.introspectIndexes())).toContainEqual(
-    expect.objectContaining({ name: SAFETY_INDEX })
-  );
+  const indexes = await world.read((s) => s.db.introspectIndexes());
+  expect(indexes.some((ix) => ix.name === SAFETY_INDEX)).toBe(true);
 });
 Then('the owned index is absent', async (world) => {
   const indexes = await world.read((s) => s.db.introspectIndexes());
@@ -253,9 +252,10 @@ Then(
 );
 Then('exactly one valid desired index exists', async (world) => {
   const indexes = await world.read((s) => s.db.introspectIndexes());
-  expect(indexes.filter((ix) => ix.isOwned)).toEqual([
-    expect.objectContaining({ name: SAFETY_INDEX, isValid: true }),
-  ]);
+  const owned = indexes.filter((ix) => ix.isOwned);
+  expect(owned).toHaveLength(1);
+  expect(owned[0]?.name).toBe(SAFETY_INDEX);
+  expect(owned[0]?.isValid).toBe(true);
 });
 Then('both desired indexes are valid', async (world) => {
   const indexes = await world.read((s) => s.db.introspectIndexes());
@@ -267,9 +267,8 @@ Then('the run reports a deferred action with its reason', async (world) => {
   expect(
     await world.read((s) => present(s.report, 's.report').deferred)
   ).toHaveLength(1);
-  expect(
-    await world.read((s) => present(s.report, 's.report').notes)
-  ).toContainEqual(expect.stringContaining('lock_timeout'));
+  const notes = await world.read((s) => present(s.report, 's.report').notes);
+  expect(notes.some((note) => note.includes('lock_timeout'))).toBe(true);
   expect(
     await world.read((s) => present(s.report, 's.report').completed)
   ).toEqual([]);
@@ -295,9 +294,8 @@ Then('the plan has {int} desired indexes', async (world, count: number) => {
 Then(
   'the plan explains the exclusion as {string}',
   async (world, reason: string) => {
-    expect(
-      await world.read((s) => present(s.plan, 's.plan').skipped)
-    ).toContainEqual(expect.objectContaining({ reason }));
+    const skipped = await world.read((s) => present(s.plan, 's.plan').skipped);
+    expect(skipped.some((item) => item.reason === reason)).toBe(true);
   }
 );
 Then('the plan has no exclusions', async (world) => {

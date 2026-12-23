@@ -30,7 +30,7 @@ function contentType(path: string): string {
 }
 
 function acceptsGzip(request: IncomingMessage): boolean {
-  return String(request.headers['accept-encoding'] ?? '').includes('gzip');
+  return (request.headers['accept-encoding'] ?? '').includes('gzip');
 }
 
 function compressible(type: string): boolean {

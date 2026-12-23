@@ -78,24 +78,29 @@ async function openSeededDb() {
   return db;
 }
 
+function wrapSqlClient(db: SqlClient, query: SqlClient['query']): SqlClient {
+  return {
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    query,
+    run: (statement) => db.run(statement),
+    transaction: (fn, mode) => db.transaction(fn, mode),
+    prepare: (statement) => db.prepare(statement),
+  };
+}
+
 function countingClient(db: SqlClient) {
   let statements = 0;
-  const client = new Proxy(db, {
-    get(target, property) {
-      if (property !== 'query') return Reflect.get(target, property, target);
-      return async (statement: Parameters<SqlClient['query']>[0]) => {
-        statements += 1;
-        return target.query(statement);
-      };
-    },
+  const client = wrapSqlClient(db, async (statement) => {
+    statements += 1;
+    return db.query(statement);
   });
   return { client, statements: () => statements };
 }
 
 test('AUTH_PRIVACY.withdraw immediately invalidates both scoped and unscoped bearer caches and publishes a revocation event', async () => {
   const db = await openSeededDb();
-  const published: Array<{ readonly topic: string; readonly data: unknown }> =
-    [];
+  const published: { readonly topic: string; readonly data: unknown }[] = [];
   const unregister = registerAuthRevocationPublisher({
     publish: (topic, data) => {
       published.push({ topic, data });
@@ -105,7 +110,10 @@ test('AUTH_PRIVACY.withdraw immediately invalidates both scoped and unscoped bea
     const ports = createHarnessAdapters({ seed: 1, startMs: 10_000 });
     const time = { clock: ports.clock, createId: ports.createId };
     const dbScope = createPostgresDbScope('withdraw_cache_test');
-    const scopedDb = Object.assign(Object.create(db), { dbScope });
+    const scopedDb = {
+      ...wrapSqlClient(db, (statement) => db.query(statement)),
+      dbScope,
+    };
 
     const firstUnscoped = await new BearerAuthResolver(
       db,
@@ -205,19 +213,14 @@ function delayedFirstQueryClient(db: SqlClient) {
   const gate = Promise.withResolvers<undefined>();
   let firstQueryEntered = false;
   let queryCount = 0;
-  const client = new Proxy(db, {
-    get(target, property) {
-      if (property !== 'query') return Reflect.get(target, property, target);
-      return async (statement: Parameters<SqlClient['query']>[0]) => {
-        queryCount += 1;
-        const result = await target.query(statement);
-        if (queryCount === 1) {
-          firstQueryEntered = true;
-          await gate.promise;
-        }
-        return result;
-      };
-    },
+  const client = wrapSqlClient(db, async (statement) => {
+    queryCount += 1;
+    const result = await db.query(statement);
+    if (queryCount === 1) {
+      firstQueryEntered = true;
+      await gate.promise;
+    }
+    return result;
   });
   return {
     client,

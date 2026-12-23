@@ -212,10 +212,10 @@ function selectedFormat(value: string) {
   return value === 'swiss' || value === 'arena' ? value : undefined;
 }
 
-function useTournament(props: StandingsProps) {
+function useTournament(route: () => StandingsProps) {
   const all = useSpaceRoomSelector(TournamentsAttr.from);
   const entry = createMemo(() => {
-    const id = props.view.tournament;
+    const id = route().view.tournament;
     return all().find((e) => (id ? e.id === id : e.limit === null));
   });
   const [format, setFormat] = createSignal('round-robin');
@@ -227,20 +227,25 @@ function useTournament(props: StandingsProps) {
   );
   const rules = useTurnGames();
   const presentation = useGamePresentation();
-  const game = createMemo(() => entry()?.game ?? props.gameId);
+  const game = createMemo(() => entry()?.game ?? route().gameId);
   const name = (id: string) => presentation(rules.byId(id).initial()).name();
   const scores = createMemo(() => {
     const active = entry();
     if (!active || active.first === null) return null;
-    return tournamentResults(active, props.model.spaceGames(), (fen) =>
+    return tournamentResults(active, route().model.spaceGames(), (fen) =>
       competitiveGame(rules, fen)
     );
   });
   const open = (game: GameSession) => {
-    const record = props.model.spaceRecord(game);
-    if (record) props.select(record);
+    const record = route().model.spaceRecord(game);
+    if (record) route().select(record);
   };
   const seats = createMemo(() => gameSides(rules.byId(game())).length);
+  const size = createMemo(() => tournamentSize(seats(), selected()));
+  const history = createMemo(() => all().filter((e) => e.limit !== null));
+  const timed = createMemo(
+    () => rules.turnsForPosition(rules.byId(game()).initial()) !== undefined
+  );
   return {
     entry,
     format,
@@ -248,16 +253,14 @@ function useTournament(props: StandingsProps) {
     selected,
     expired: () => timeUp() || shortRoster(entry()),
     arena: () => selected() === 'arena',
-    size: createMemo(() => tournamentSize(seats(), selected())),
+    size,
     game,
     name,
     scores,
     seats,
     open,
-    history: createMemo(() => all().filter((e) => e.limit !== null)),
-    timed: createMemo(
-      () => rules.turnsForPosition(rules.byId(game()).initial()) !== undefined
-    ),
+    history,
+    timed,
     available: () => rules.offers(game(), 'vs-human'),
   };
 }
@@ -268,20 +271,19 @@ function Standings(props: {
   actions: Actions;
   me: string;
 }) {
-  const model = props.model;
   return (
-    <Show when={model.scores()}>
+    <Show when={props.model.scores()}>
       {(scores) => (
         <>
           {' '}
           <TournamentTable
             scores={scores()}
-            arena={model.arena()}
-            expired={model.expired()}
+            arena={props.model.arena()}
+            expired={props.model.expired()}
             live={props.actions.fixture() === props.entry.id}
             pair={
               props.entry.limit === null &&
-              !model.expired() &&
+              !props.model.expired() &&
               props.actions.canPair()
                 ? (players) =>
                     void props.actions.send({
@@ -293,12 +295,14 @@ function Standings(props: {
                 : undefined
             }
             closed={props.entry.limit !== null}
-            open={model.open}
+            open={props.model.open}
             me={props.me}
           />
           <Show
             when={
-              model.arena() && !model.expired() && props.entry.limit === null
+              props.model.arena() &&
+              !props.model.expired() &&
+              props.entry.limit === null
             }
           >
             <ArenaWithdrawal
@@ -369,13 +373,12 @@ function Competition(props: {
   me: string;
   modeControl?: (() => JSX.Element) | undefined;
 }) {
-  const model = props.model;
   return (
     <Show
-      when={model.entry()}
+      when={props.model.entry()}
       fallback={
         <CreateTournament
-          model={model}
+          model={props.model}
           actions={props.actions}
           modeControl={props.modeControl}
         />
@@ -384,7 +387,7 @@ function Competition(props: {
       {(entry) => (
         <ActiveCompetition
           entry={entry()}
-          model={model}
+          model={props.model}
           actions={props.actions}
           me={props.me}
         />
@@ -422,15 +425,20 @@ function History(props: { model: Model; route: StandingsProps }) {
 }
 
 function Feedback(props: { actions: Actions }) {
-  const actions = props.actions;
   return (
-    <Show when={!actions.synced() || actions.pending() || actions.error()}>
+    <Show
+      when={
+        !props.actions.synced() ||
+        props.actions.pending() ||
+        props.actions.error()
+      }
+    >
       <Narrative purpose="metadata" update="event" testId="tournament-feedback">
-        {!actions.synced()
+        {!props.actions.synced()
           ? t`Reconnect to update this tournament.`
-          : actions.pending()
+          : props.actions.pending()
             ? t`Updating tournament…`
-            : actions.error()}
+            : props.actions.error()}
       </Narrative>
     </Show>
   );
@@ -441,13 +449,12 @@ function LiveFixture(page: {
   model: Model;
   actions: Actions;
 }) {
-  const { route: props, model, actions } = page;
   return (
     <Show
       when={
-        actions.fixture() &&
-        actions.fixture() === model.entry()?.id &&
-        props.onPlayFriends
+        page.actions.fixture() &&
+        page.actions.fixture() === page.model.entry()?.id &&
+        page.route.onPlayFriends
       }
     >
       <Section purpose="quickActions">
@@ -457,7 +464,7 @@ function LiveFixture(page: {
           task="play"
           label={t`Open live game`}
           dataSet={{ testid: 'tournament-watch' }}
-          run={() => props.onPlayFriends?.()}
+          run={() => page.route.onPlayFriends?.()}
         />
       </Section>
     </Show>
@@ -468,20 +475,20 @@ export function TournamentView(page: {
   route: StandingsProps;
   actions: Actions;
 }) {
-  const props = page.route;
-  const model = useTournament(props);
-  const actions = page.actions;
+  const model = useTournament(() => page.route);
   return (
     <>
       <DefineSpaceTitle title={t`Tournaments`} />
       <DefineBackButton
         label={
-          props.view.tournament
+          page.route.view.tournament
             ? t`Tournaments`
-            : (props.backLabel ?? t`Game history`)
+            : (page.route.backLabel ?? t`Game history`)
         }
         onPress={() =>
-          props.choose(props.view.tournament ? { tournament: '' } : null)
+          page.route.choose(
+            page.route.view.tournament ? { tournament: '' } : null
+          )
         }
       />
       <Activity
@@ -509,22 +516,22 @@ export function TournamentView(page: {
             />
           )}
         </Show>
-        <Feedback actions={actions} />
-        <LiveFixture route={props} model={model} actions={actions} />
+        <Feedback actions={page.actions} />
+        <LiveFixture route={page.route} model={model} actions={page.actions} />
         <Competition
           model={model}
-          actions={actions}
-          me={props.myId}
-          modeControl={props.modeControl}
+          actions={page.actions}
+          me={page.route.myId}
+          modeControl={page.route.modeControl}
         />
         <TournamentRules arena={model.arena()} seats={model.seats()} />
-        <History model={model} route={props} />
+        <History model={model} route={page.route} />
       </Activity>
     </>
   );
 }
 
 export function TournamentRoute(page: { route: StandingsProps }) {
-  const actions = useTournamentActions(page.route);
+  const actions = useTournamentActions(() => page.route);
   return <TournamentView route={page.route} actions={actions} />;
 }

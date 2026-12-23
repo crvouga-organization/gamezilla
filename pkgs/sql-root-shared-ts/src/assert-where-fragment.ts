@@ -95,8 +95,9 @@ export function assertWhereFragment(
   fragment: WhereFragment,
   context?: Record<string, unknown>
 ): asserts fragment is WhereFragment {
+  const candidate: unknown = fragment;
   assert.ok(
-    typeof fragment === 'object' && fragment !== null,
+    typeof candidate === 'object' && candidate !== null,
     'WhereFragment: not an object',
     { ...context, fragment }
   );

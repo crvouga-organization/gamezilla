@@ -94,8 +94,11 @@ export async function withKnownSetup(
   if (input.operation !== 'setup' || input.setup !== '') return input;
   const probe = await readGameSessionProbe(s, actor);
   if (probe?.current == null || probe.mySide === null) return input;
+  const arranged = probe.privateSetup?.arranged;
   const setup = keepsOwnPrivateSetup(s, actor)
-    ? probe.privateSetup?.arranged || undefined
+    ? arranged !== undefined && arranged.length > 0
+      ? arranged
+      : undefined
     : knownSetupAt(s, probe.current.fen, probe.mySide);
   return setup === undefined ? input : { ...input, setup };
 }

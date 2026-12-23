@@ -31,9 +31,9 @@ function useSessionSetup(props: { session: FramePlaceProps }) {
   const friend = useFriendSettings(props);
   const table = createMemo(() => {
     const setup = props.session.setup;
-    return props.session.phase === 'configuring' && setup
-      ? merge(props.session, { setup })
-      : null;
+    if (props.session.phase !== 'configuring' || !setup) return null;
+    const merged = merge(props.session, { setup });
+    return merged;
   });
   return { gameName, bots, bot, friend, table };
 }

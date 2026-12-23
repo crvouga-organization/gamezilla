@@ -236,8 +236,10 @@ async function indexes(w: AppWorld): Promise<Transition[]> {
       async () => {
         await r.apply(selectSafetyFixture, 'above row threshold');
         expect(
-          await r.read((s) => s.db.introspectIndexes())
-        ).not.toContainEqual(expect.objectContaining({ name: SAFETY_INDEX }));
+          (await r.read((s) => s.db.introspectIndexes())).some(
+            (index) => index.name === SAFETY_INDEX
+          )
+        ).toBe(false);
       }
     ),
     via(
@@ -245,9 +247,11 @@ async function indexes(w: AppWorld): Promise<Transition[]> {
       'Database Maintenance: Planned maintenance',
       async () => {
         await r.apply(runSafetyPlan);
-        expect(await r.read((s) => s.plan?.actions)).toContainEqual(
-          expect.objectContaining({ name: SAFETY_INDEX })
-        );
+        expect(
+          (await r.read((s) => s.plan?.actions))?.some(
+            (action) => action.name === SAFETY_INDEX
+          )
+        ).toBe(true);
       }
     ),
     via(
@@ -264,13 +268,12 @@ async function indexes(w: AppWorld): Promise<Transition[]> {
       async () => {
         expect(await r.read((s) => s.report?.remaining)).toEqual([]);
         expect(await r.read((s) => s.report?.failed)).toEqual([]);
-        expect(await r.read((s) => s.db.introspectIndexes())).toContainEqual(
-          expect.objectContaining({
-            name: SAFETY_INDEX,
-            isOwned: true,
-            isValid: true,
-          })
-        );
+        expect(
+          (await r.read((s) => s.db.introspectIndexes())).some(
+            (index) =>
+              index.name === SAFETY_INDEX && index.isOwned && index.isValid
+          )
+        ).toBe(true);
       }
     ),
     home(w),

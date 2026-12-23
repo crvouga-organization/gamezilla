@@ -129,11 +129,11 @@ function canonicalizeRow(
     readonly type: LogicalColumnType;
   }[]
 ): Record<string, SqlDumpValue> {
-  const out: Record<string, SqlDumpValue> = Object.create(null);
+  const out = new Map<string, SqlDumpValue>();
   for (const col of columns) {
-    out[col.name] = canonicalizeCell(row[col.name], col.type);
+    out.set(col.name, canonicalizeCell(row[col.name], col.type));
   }
-  return out;
+  return Object.fromEntries(out);
 }
 
 export function canonicalizeRows(
@@ -173,16 +173,29 @@ function scalarOrContainerSlots(slot: SortSlot): SortSlot[] {
       },
     }));
   }
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = {};
   assign(out);
   const keys = Object.keys(source).sort();
-  for (const key of keys) out[key] = undefined;
-  return keys.map((key) => ({
-    source: Reflect.get(source, key),
-    assign: (sorted: unknown) => {
-      out[key] = sorted;
-    },
-  }));
+  return keys.map((key) => {
+    Object.defineProperty(out, key, {
+      value: undefined,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+    const entry: unknown = Reflect.get(source, key);
+    return {
+      source: entry,
+      assign: (sorted: unknown) => {
+        Object.defineProperty(out, key, {
+          value: sorted,
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+      },
+    };
+  });
 }
 
 function sortKeys(root: unknown): unknown {

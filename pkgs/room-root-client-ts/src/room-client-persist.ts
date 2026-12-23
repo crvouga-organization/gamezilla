@@ -166,8 +166,8 @@ export function createRoomClientPersist(args: {
   const state = createPersistState();
   return {
     appendCommitted: (entries) => {
-      for (let i = 0; i < entries.length; i++)
-        state.appendPending.push(present(entries[i], 'entries[i]'));
+      for (const entry of entries)
+        state.appendPending.push(present(entry, 'entries[i]'));
       scheduleWrite(env, state);
     },
     resetCommitted: () => {

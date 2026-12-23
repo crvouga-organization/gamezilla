@@ -37,7 +37,8 @@ import { requireActor } from './types';
 import {
   appleAccountDeletedFlow,
   appleConsentRevokedFlow,
-  appleRelayForwardingFlow,
+  disableAppleRelayForwardingFlow,
+  enableAppleRelayForwardingFlow,
   googleEmailChangedFlow,
   rotateKeysFlow,
   setFaultsFlow,
@@ -376,7 +377,11 @@ export const appleRelayForwarding = defineAction({
     s: AuthSurface,
     args: { readonly email: string; readonly forwarding: boolean }
   ) => {
-    await appleRelayForwardingFlow(s, args.email, args.forwarding);
+    if (args.forwarding) {
+      await enableAppleRelayForwardingFlow(s, args.email);
+    } else {
+      await disableAppleRelayForwardingFlow(s, args.email);
+    }
   },
 });
 

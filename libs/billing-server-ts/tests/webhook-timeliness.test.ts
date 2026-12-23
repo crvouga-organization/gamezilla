@@ -63,6 +63,20 @@ function stubProvider(): MembershipBilling {
   };
 }
 
+function formatMetricField(value: unknown): string {
+  return typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+    ? String(value)
+    : '';
+}
+
+function formatMetricValue(value: unknown): string {
+  return typeof value === 'number' || typeof value === 'string'
+    ? String(value)
+    : JSON.stringify(value);
+}
+
 function telemetry() {
   const exporter = new InMemoryMetricExporter(
     AggregationTemporality.CUMULATIVE
@@ -84,7 +98,7 @@ function telemetry() {
         .find((m) => m.descriptor.name === name)
         ?.dataPoints.map(
           (p) =>
-            `${String(p.attributes['app.outcome'] ?? '')}=${String(p.value)}`
+            `${formatMetricField(p.attributes['app.outcome'])}=${formatMetricValue(p.value)}`
         )
         .sort() ?? []
     );

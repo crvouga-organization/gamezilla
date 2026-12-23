@@ -25,7 +25,7 @@ export class RecoverAccountData {
       const receipts = await tx.query(
         sql<{
           owner_id: string;
-          erase_by: string;
+          erase_by: string | Date;
         }>`SELECT owner_id, erase_by FROM profile_deletion_receipts WHERE deleted_at IS NULL`
       );
       await restore(tx);

@@ -16,17 +16,18 @@ export function usePuzzleRecommendations(args: {
   );
   const contributors = createMemo(() => Object.keys(recommendations()));
   const entries = createMemo(() => sortedRecommendations(recommendations()));
+  const suggestions = createMemo(() =>
+    entries()
+      .filter((entry) => entry.by !== args.excludeMemberId())
+      .map((entry) => ({
+        by: entry.by,
+        from: entry.from,
+        to: entry.to,
+        contributors: contributors(),
+      }))
+  );
   return {
     entries,
-    suggestions: createMemo(() =>
-      entries()
-        .filter((entry) => entry.by !== args.excludeMemberId())
-        .map((entry) => ({
-          by: entry.by,
-          from: entry.from,
-          to: entry.to,
-          contributors: contributors(),
-        }))
-    ),
+    suggestions,
   };
 }

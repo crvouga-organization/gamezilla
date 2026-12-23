@@ -245,7 +245,13 @@ export class ChessPuzzleSeeder {
     resumeCursor: string | null
   ): boolean {
     if (resumeCursor === null) return false;
-    const id = String(row['PuzzleId'] ?? '').trim();
+    const rawId = row['PuzzleId'];
+    const id =
+      typeof rawId === 'string'
+        ? rawId.trim()
+        : typeof rawId === 'number'
+          ? String(rawId).trim()
+          : '';
     return id.length > 0 && (id < resumeCursor || id === resumeCursor);
   }
 

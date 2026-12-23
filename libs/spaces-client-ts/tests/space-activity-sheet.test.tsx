@@ -51,12 +51,14 @@ function open(items: readonly SpaceFeedItem[], onClose = mock()) {
   return onClose;
 }
 
+const textOrEmpty = (value: string | null): string => value ?? '';
+
 const rows = () =>
   screen
     .getByTestId(Handles.spaceActivityList)
     .querySelectorAll('[data-component="TimelineEntry"]')
     .values()
-    .map((row) => row.textContent ?? '')
+    .map((row) => textOrEmpty(row.textContent))
     .toArray();
 
 test('with nothing yet it says so', () => {

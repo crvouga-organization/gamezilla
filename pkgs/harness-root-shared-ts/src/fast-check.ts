@@ -26,7 +26,9 @@ function randomGeneratorOver(rng: Rng): RandomGenOver {
     getState(): readonly number[] {
       return [];
     },
-    unsafeJump() {},
+    unsafeJump() {
+      return undefined;
+    },
     jump() {
       return self;
     },

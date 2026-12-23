@@ -76,11 +76,12 @@ export function scheduleCoverage<T, U>(
     capacity
   );
   const normal = baseline(width);
-  const measured =
-    instrument &&
-    (resolved === 1
-      ? normal.then(() => instrument(1))
-      : instrument(Math.min(2, resolved - width)));
+  const measured: Promise<U | undefined> =
+    instrument === undefined
+      ? Promise.resolve(undefined)
+      : resolved === 1
+        ? normal.then(() => instrument(1))
+        : instrument(Math.min(2, resolved - width));
   return Promise.allSettled([normal, measured] as const);
 }
 

@@ -129,13 +129,24 @@ test('export is owner scoped, withdrawal queues only the primary identity and er
     provider: billingCustomerLinkProvider('sample'),
     externalId: 'customer',
   });
-  expect(await AUTH_PRIVACY.snapshot(f.ctx, rooms)).toMatchObject({
-    identities: expect.arrayContaining([
-      expect.objectContaining({ provider: 'idp' }),
-      expect.objectContaining({ provider: 'billing:sample' }),
-    ]),
-    devices: [{ device_name: 'tablet' }],
-  });
+  const snapshot = await AUTH_PRIVACY.snapshot(f.ctx, rooms);
+  const hasProvider = (list: readonly unknown[], provider: string): boolean =>
+    list.some(
+      (item) =>
+        typeof item === 'object' &&
+        item !== null &&
+        'provider' in item &&
+        item.provider === provider
+    );
+  expect(
+    typeof snapshot === 'object' &&
+      snapshot !== null &&
+      'identities' in snapshot &&
+      Array.isArray(snapshot.identities) &&
+      hasProvider(snapshot.identities, 'idp') &&
+      hasProvider(snapshot.identities, 'billing:sample')
+  ).toBe(true);
+  expect(snapshot).toMatchObject({ devices: [{ device_name: 'tablet' }] });
   await AUTH_PRIVACY.withdraw(f.ctx);
   expect(await f.events()).toEqual([
     { payload: JSON.stringify({ externalId: 'profile-alice' }) },
@@ -189,7 +200,7 @@ test('repeated withdrawal preserves the original deletion date and sends one req
  UNION ALL SELECT deleted_at FROM auth_external_accounts WHERE user_id=${'alice'}
  UNION ALL SELECT deleted_at FROM auth_account_devices WHERE user_id=${'alice'}`);
   expect(rows.map((row) => row.deleted_at)).toEqual(
-    Array(4).fill(new Date(start).toISOString())
+    Array.from({ length: 4 }, () => new Date(start).toISOString())
   );
 });
 

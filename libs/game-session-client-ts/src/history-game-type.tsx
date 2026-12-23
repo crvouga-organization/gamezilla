@@ -21,9 +21,9 @@ const byType = {
 
 export type GameType = keyof typeof byType | 'all';
 
-export function useGameType(history: GameHistoryScreenViewProps) {
+export function useGameType(history: () => GameHistoryScreenViewProps) {
   const options = createMemo(() => {
-    const records = history.records;
+    const records = history().records;
     const types: { key: keyof typeof byType; label: string }[] = [
       { key: 'rated', label: t`Rated` },
       { key: 'human', label: t`People only` },
@@ -33,13 +33,13 @@ export function useGameType(history: GameHistoryScreenViewProps) {
     ];
     const choices = types.filter(
       ({ key }) =>
-        key === history.controls.gameType ||
+        key === history().controls.gameType ||
         (records.some(byType[key]) && !records.every(byType[key]))
     );
     return [{ key: 'all' as const, label: t`All games` }, ...choices];
   });
   function accepts(row: GameHistoryRow) {
-    const key = history.controls.gameType;
+    const key = history().controls.gameType;
     return key === 'all' || byType[key](row);
   }
   const control = () => (
@@ -48,8 +48,8 @@ export function useGameType(history: GameHistoryScreenViewProps) {
         purpose="classification"
         accessibleName={t`Filter by game type`}
         options={options()}
-        value={history.controls.gameType}
-        change={history.controls.onGameType}
+        value={history().controls.gameType}
+        change={(value) => history().controls.onGameType(value)}
         dataSet={{ testid: 'history-game-type' }}
       />
     </Show>
@@ -57,6 +57,6 @@ export function useGameType(history: GameHistoryScreenViewProps) {
   return {
     control,
     accepts,
-    active: () => history.controls.gameType !== 'all',
+    active: () => history().controls.gameType !== 'all',
   };
 }

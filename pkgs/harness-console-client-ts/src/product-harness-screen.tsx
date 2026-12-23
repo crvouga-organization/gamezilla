@@ -222,7 +222,7 @@ function SessionInspector(props: {
       subject="console"
       active={props.active && selected()?.kind !== 'client'}
     >
-      <Show when={selected() || dashboard()}>
+      <Show when={selected() ?? dashboard()}>
         <Action label="Instances" run={() => props.show(HARNESS_APP_VIEW)} />
       </Show>
       <Switch

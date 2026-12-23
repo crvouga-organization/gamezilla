@@ -34,8 +34,7 @@ export class ChessSecondLook {
     if (this.sure !== null) return true;
     if (this.again !== null) return this.again.think();
     if (!this.glance.think()) return false;
-    this.weigh(this.glance.next());
-    return this.sure !== null;
+    return this.weigh(this.glance.next());
   }
 
   next(): ChessVerdict | null {
@@ -51,19 +50,21 @@ export class ChessSecondLook {
     return verdict;
   }
 
-  private weigh(verdict: ChessVerdict | null): void {
+  private weigh(verdict: ChessVerdict | null): boolean {
     assert.nonNegativeInteger(
       this.ply,
       'chess second look ply must be a non-negative integer'
     );
     const from = this.ply;
     this.ply += 1;
-    if (verdict === null || !isRegretted(verdict.grade))
+    if (verdict === null || !isRegretted(verdict.grade)) {
       this.sure = { verdict };
-    else
-      this.again = new ChessGameReviewer(this.moves.slice(0, this.ply), {
-        from,
-        nodes: SECOND_LOOK_NODES,
-      });
+      return true;
+    }
+    this.again = new ChessGameReviewer(this.moves.slice(0, this.ply), {
+      from,
+      nodes: SECOND_LOOK_NODES,
+    });
+    return false;
   }
 }

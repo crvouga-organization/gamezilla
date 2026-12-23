@@ -69,12 +69,15 @@ function Controls(props: {
     },
     play: (action) => props.played.push(action),
   });
+  const expected = createMemo(() => null);
+  const error = createMemo<string | null>(() => null);
+  const created = createMemo<string | null>(() => null);
   return (
     <ContentAttemptControls
       writer={{
-        expected: createMemo(() => null),
+        expected,
         pending: () => false,
-        error: createMemo<string | null>(() => null),
+        error,
         execute: () => undefined,
         retry: unusedMember,
       }}
@@ -83,7 +86,7 @@ function Controls(props: {
         asking: () => false,
         close: () => undefined,
         restart: () => Promise.resolve(undefined),
-        created: createMemo<string | null>(() => null),
+        created,
         open: () => undefined,
         replaying: () => false,
         playAgain: () => Promise.resolve(undefined),

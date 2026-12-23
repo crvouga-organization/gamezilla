@@ -14,17 +14,17 @@ export const productHarnessLogicalSqlDumpSchema = z.object({
 export const productHarnessSnapshotInfoSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
-  createdAtMs: z.number().finite(),
+  createdAtMs: z.number(),
   compatible: z.boolean().optional(),
   incompatibleReason: z.string().optional(),
-  totalBytes: z.number().finite().nonnegative().optional(),
+  totalBytes: z.number().nonnegative().optional(),
 });
 
 const productHarnessSnapshotManifestLegacyShared = {
   id: z.string().min(1),
   label: z.string().min(1),
-  createdAtMs: z.number().finite(),
-  clockMs: z.number().finite(),
+  createdAtMs: z.number(),
+  clockMs: z.number(),
   clockPaused: z.boolean(),
   clientIds: z.array(z.string()),
   roomTopics: z.array(z.string()),

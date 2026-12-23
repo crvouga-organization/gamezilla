@@ -134,12 +134,10 @@ describe('connecting to the database broker', () => {
     const failure = await connectAfter(
       CONNECT_HANDSHAKE_TIMEOUT_MS * CONNECT_HANDSHAKE_ATTEMPTS
     );
-    expect(failure).toBeInstanceOf(Error);
-    expect(failure).toEqual(
-      expect.objectContaining({
-        message: expect.stringContaining('RPC timed out'),
-      })
-    );
+    if (!(failure instanceof Error)) {
+      throw new Error('expected connection failure to be an Error');
+    }
+    expect(failure.message).toContain('RPC timed out');
     expect(ports.every((port) => port.closed)).toBe(true);
     expect(await connectAfter(CONNECT_HANDSHAKE_TIMEOUT_MS)).toBe('connected');
     expect(ports).toHaveLength(CONNECT_HANDSHAKE_ATTEMPTS + 1);

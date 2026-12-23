@@ -83,21 +83,27 @@ const timers: Timers = {
   clearInterval: () => undefined,
 };
 
+function bodyText(body: RequestInit['body']): string {
+  if (typeof body === 'string') return body;
+  if (body instanceof URLSearchParams) return body.toString();
+  if (body === null || body === undefined) return '';
+  throw new Error('unexpected request body type');
+}
+
 function harness() {
-  const stored = new Map<string, unknown>();
+  const stored = new Map<string>();
   const storage: MetricsAggregateStorage = {
-    list: async ({ prefix }) => {
-      return new Map([...stored].filter(([key]) => key.startsWith(prefix)));
-    },
+    list: ({ prefix }) =>
+      Promise.resolve(
+        new Map([...stored].filter(([key]) => key.startsWith(prefix)))
+      ),
     delete: (keys) =>
       new Promise<void>((resolve) => {
         for (const key of keys) stored.delete(key);
 
         resolve();
       }),
-    get: async (key) => {
-      return stored.get(key);
-    },
+    get: (key) => Promise.resolve(stored.get(key)),
     put: (entries) =>
       new Promise<void>((resolve) => {
         for (const [key, value] of Object.entries(entries))
@@ -121,7 +127,7 @@ function harness() {
       http: {
         fetch: (_url: string, init?: RequestInit) =>
           new Promise((resolve) => {
-            sent.push(String(init?.body ?? ''));
+            sent.push(bodyText(init?.body));
             resolve(new Response(null, { status: 204 }));
           }),
       },

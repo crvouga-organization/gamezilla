@@ -21,8 +21,8 @@ test('a document refresh preserves the complete callback query and starts a GET'
   });
 });
 
-test('callback codes survive document navigation and redirect methods match browser semantics', async () => {
-  await assertProperty(
+test('callback codes survive document navigation and redirect methods match browser semantics', () => {
+  assertProperty(
     'oauth-navigation-callback-code',
     fc.property(
       fc.string(),

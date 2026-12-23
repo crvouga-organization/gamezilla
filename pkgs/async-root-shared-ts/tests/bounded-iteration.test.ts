@@ -86,7 +86,7 @@ test('attempts stop at the first result', () => {
 test('attempts give up after their limit', () => {
   let calls = 0;
   expect(
-    boundedAttempts(3, () => {
+    boundedAttempts<string>(3, () => {
       calls += 1;
       return undefined;
     })
@@ -96,9 +96,9 @@ test('attempts give up after their limit', () => {
 
 test('async attempts are bounded the same way', async () => {
   let calls = 0;
-  const result = await boundedAttemptsAsync(4, async () => {
+  const result = await boundedAttemptsAsync<number>(4, () => {
     calls += 1;
-    return undefined;
+    return Promise.resolve(undefined);
   });
   expect(result).toBeUndefined();
   expect(calls).toBe(4);

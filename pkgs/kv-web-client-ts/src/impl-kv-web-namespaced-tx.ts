@@ -63,7 +63,9 @@ export class KvImplWebNamespacedTx implements Kv {
     });
   }
 
-  async tx<T>(_fn: (tx: Kv) => Promise<T>): Promise<T> {
-    assert.fail('KvImplWebNamespaced: nested transaction');
+  tx<T>(_fn: (tx: Kv) => Promise<T>): Promise<T> {
+    return new Promise<T>(() => {
+      assert.fail('KvImplWebNamespaced: nested transaction');
+    });
   }
 }

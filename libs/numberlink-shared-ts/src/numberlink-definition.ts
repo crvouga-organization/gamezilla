@@ -7,16 +7,17 @@ import { definitionOfNotation } from './numberlink-notation-definition';
 import { GATE_DIRECTIONS } from './numberlink-special-tiles';
 import { terrainIssues } from './numberlink-terrain';
 import {
-  accept,
   cellKey,
+  createAcceptanceGate,
   inBounds,
   type NumberlinkDefinition,
   type NumberlinkIssue,
   PAIR_COLORS,
   type Validation,
   WRAP_MODES,
-  wasAccepted,
 } from './numberlink-types';
+
+const acceptedDefinitions = createAcceptanceGate<NumberlinkDefinition>();
 
 const PAIR_LABEL = /^\d{1,3}$/;
 const DRAFT_PAIR_LABEL = /^\d{0,3}$/;
@@ -156,7 +157,7 @@ function endpointIssues(definition: NumberlinkDefinition): NumberlinkIssue[] {
 export function validateNumberlinkDefinition(
   input: unknown
 ): Validation<NumberlinkDefinition> {
-  if (wasAccepted<NumberlinkDefinition>(input))
+  if (acceptedDefinitions.wasAccepted(input))
     return { valid: true, value: input };
   const parsed = numberlinkDefinitionSchema.safeParse(input);
   if (!parsed.success)
@@ -172,7 +173,7 @@ export function validateNumberlinkDefinition(
     ...terrainIssues(parsed.data),
   ];
   return issues.length === 0
-    ? { valid: true, value: accept(parsed.data) }
+    ? { valid: true, value: acceptedDefinitions.accept(parsed.data) }
     : { valid: false, issues };
 }
 

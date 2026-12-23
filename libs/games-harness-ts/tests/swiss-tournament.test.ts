@@ -118,6 +118,6 @@ test('four Chess players finish both Swiss games before winners and losers pair 
   for (const side of ['white', 'black'] as const) {
     const a = present(await s.read(nameEveryoneSeesOf, first[side]), side);
     const b = present(await s.read(nameEveryoneSeesOf, second[side]), side);
-    expect(next.some((row) => row?.includes(a) && row.includes(b))).toBe(true);
+    expect(next.some((row) => row.includes(a) && row.includes(b))).toBe(true);
   }
 }, 120_000);

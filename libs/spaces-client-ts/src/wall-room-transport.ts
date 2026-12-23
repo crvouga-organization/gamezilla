@@ -135,10 +135,11 @@ function createLazyRoomTransport(
   const state = createLazyTransportState(() => destroyed);
   const ensureTransport = createLazyTransportLoader(args, post, state);
 
+  const isDestroyed = (): boolean => destroyed;
   const connect = async (): Promise<void> => {
-    if (destroyed) return;
+    if (isDestroyed()) return;
     const transport = await ensureTransport();
-    if (!destroyed) return transport.connect();
+    if (!isDestroyed()) return transport.connect();
   };
 
   return {

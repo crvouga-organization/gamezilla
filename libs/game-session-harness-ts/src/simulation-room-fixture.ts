@@ -88,7 +88,7 @@ function fixtureGame(
   if (players.length !== sides.length)
     throw new Error('The simulation fixture needs one player for every seat');
   const creator = players.find((player) => player !== null);
-  if (creator === undefined || creator === null)
+  if (creator === undefined)
     throw new Error('The simulation fixture needs at least one person');
   const game: GameSession = {
     ...newGameSession({ id: options.id, creator, position, sides }),

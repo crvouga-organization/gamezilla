@@ -11,7 +11,9 @@ function requireFact(
   fact: ProductHarness['probes']['releaseFact']
 ) {
   if (s.probes.releaseFact !== fact)
-    throw new Error('Expected initial release condition ' + fact);
+    throw new Error(
+      'Expected initial release condition ' + (fact ?? 'undefined')
+    );
 }
 
 const initial = {

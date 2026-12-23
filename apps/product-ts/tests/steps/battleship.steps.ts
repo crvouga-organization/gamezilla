@@ -29,7 +29,11 @@ Then(
   async (w) => {
     const first = w.memo.get('battleship-first');
     if (typeof first !== 'boolean') throw new Error('Battleship did not start');
-    await observeGameJourney(w.journey, BATTLESHIP_PLAYABLE, first);
+    await observeGameJourney(
+      w.journey,
+      BATTLESHIP_PLAYABLE,
+      first ? 'host' : 'guest'
+    );
     await expectRevealedFleets(w.journey);
   }
 );

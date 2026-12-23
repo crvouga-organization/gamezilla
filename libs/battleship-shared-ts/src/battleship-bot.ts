@@ -215,6 +215,18 @@ export function chooseBattleshipShot(
   if (!cell || !hasPowers(battle.mode)) return cell;
   return chooseRound(battle, intel, cell);
 }
+function preferredRound(
+  aligned: string | undefined,
+  cell: string
+): 'column' | 'row' | 'pulse' {
+  if (aligned === undefined) return 'pulse';
+  const sameColumn =
+    aligned.length > 0
+      ? cell.startsWith(aligned.slice(0, 1))
+      : cell.length === 0;
+  return sameColumn ? 'column' : 'row';
+}
+
 function chooseRound(
   battle: BattleshipPosition,
   intel: ShotIntel,
@@ -224,11 +236,7 @@ function chooseRound(
   const aligned = intel.unresolved.find((hit) =>
     orthogonalNeighbours(hit).includes(cell)
   );
-  const preferred = aligned
-    ? aligned[0] === cell[0]
-      ? 'column'
-      : 'row'
-    : 'pulse';
+  const preferred = preferredRound(aligned, cell);
   const round = available.includes(preferred) ? preferred : available[0];
   if (!round) return cell;
   if (round === 'radar' && hasDrops(battle.mode))

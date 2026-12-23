@@ -189,13 +189,13 @@ describe('SecureStorageStore hydration', () => {
 function observable() {
   const calls: PromiseWithResolvers<string | null>[] = [];
   const started = Array.from({ length: 4 }, () =>
-    Promise.withResolvers<void>()
+    Promise.withResolvers<undefined>()
   );
   const listeners = new Set<(key: string) => void>();
   const storage = wrapSecureStorage({
     getItem() {
       const next = Promise.withResolvers<string | null>();
-      started[calls.length]?.resolve();
+      started[calls.length]?.resolve(undefined);
       calls.push(next);
       return next.promise;
     },
@@ -266,8 +266,8 @@ test('a change during initial hydration causes a new read after hydration settle
   calls[0]?.resolve('old');
   expect(await original).toBe('old');
   await next;
-  const seen = Promise.withResolvers<void>();
-  store.subscribe('color', seen.resolve);
+  const seen = Promise.withResolvers<undefined>();
+  store.subscribe('color', () => seen.resolve(undefined));
   calls[1]?.resolve('blue');
   await seen.promise;
   expect(store.getValue('color')).toBe('blue');

@@ -74,6 +74,7 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
       throw error;
     }
     let stopping = false;
+    const isStopping = () => stopping;
     let cancelWait: () => void = () => undefined;
     const stopWait = new Promise<'stopped'>((resolve) => {
       cancelWait = () => resolve('stopped');
@@ -86,13 +87,13 @@ const DEV_SERVICES: { readonly [K in ServiceName]: Service<K> } = {
             context.need('server'),
             stopWait,
           ]);
-          if (stopping || outcome === 'stopped') return;
+          if (isStopping() || outcome === 'stopped') return;
           const { runLocalSeed } = await import(
             '@apps/product-api-ts/scripts/run-local-postgres-seed'
           );
           await runLocalSeed(postgres.url);
         } catch (error) {
-          if (!stopping) {
+          if (!isStopping()) {
             process.stderr.write(
               `[postgres] background seed skipped: ${error instanceof Error ? error.message : String(error)}\n`
             );
@@ -276,7 +277,8 @@ async function startServerService(
   const { plan } = context;
   const deps = await loadServerInputs(context);
   const { startLoadBalancer } = deps.loadBalancer;
-  let balancer: ReturnType<typeof startLoadBalancer> | null = null;
+  const balancerRef: { current: ReturnType<typeof startLoadBalancer> | null } =
+    { current: null };
   const tier = await deps.bootStackServices
     .startApiTier({
       dataDir: plan.dataDir,
@@ -301,15 +303,18 @@ async function startServerService(
         deps.populationSidecars.syntheticPopulationStackSecrets(plan.dataDir),
       ports: plan.ports.apiNodes,
       onSpawned(backends) {
-        balancer = startLoadBalancer({ port: plan.ports.api, backends });
+        balancerRef.current = startLoadBalancer({
+          port: plan.ports.api,
+          backends,
+        });
       },
     })
     .catch(async (error: unknown) => {
-      await balancer?.stop();
+      await balancerRef.current?.stop();
       throw error;
     });
   const activeBalancer =
-    balancer ??
+    balancerRef.current ??
     startLoadBalancer({ port: plan.ports.api, backends: tier.backends });
   await deps.freePort.waitForHttp(`${activeBalancer.origin}/api/health`);
   return {

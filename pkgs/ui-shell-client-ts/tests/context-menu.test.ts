@@ -329,16 +329,15 @@ describe('reporting a bug about this', () => {
   test('names the thing the way the app does, with where it was', () => {
     rightClick('settings');
     choose('report-bug');
-    expect(world.reported).toEqual([
-      expect.objectContaining({
-        testIds: ['settings', 'home'],
-        screen: 'home',
-        name: 'Settings',
-        role: 'button',
-        pointer: { x: 40, y: 50 },
-        selectedText: null,
-      }),
-    ]);
+    expect(world.reported).toHaveLength(1);
+    expect(world.reported[0]).toMatchObject({
+      testIds: ['settings', 'home'],
+      screen: 'home',
+      name: 'Settings',
+      role: 'button',
+      pointer: { x: 40, y: 50 },
+      selectedText: null,
+    });
   });
 
   test('a field is named by its label, never by what was typed in it', () => {

@@ -32,21 +32,24 @@ function passingHand(ignoredCard?: string) {
           new Promise((resolve) => {
             resolve(name === 'aria-pressed' ? String(chosen.has(card)) : null);
           }),
-        wait: async (state) => {
+        wait: (state) => {
           expect(state).toBe('enabled');
           if (id === PASS) expect(chosen.size).toBe(3);
           else if (HAND.includes(card)) interactive = true;
-          else throw new Error('No such card');
+          else return Promise.reject(new Error('No such card'));
+          return Promise.resolve();
         },
-        tap: async () => {
+        tap: () => {
           taps.push(id);
           if (id === PASS) {
-            if (chosen.size !== 3) throw new Error('Pass is disabled');
+            if (chosen.size !== 3)
+              return Promise.reject(new Error('Pass is disabled'));
             passed = true;
           } else if (interactive && card !== ignoredCard) {
             if (chosen.has(card)) chosen.delete(card);
             else chosen.add(card);
           }
+          return Promise.resolve();
         },
         expect: {
           ...node.expect,

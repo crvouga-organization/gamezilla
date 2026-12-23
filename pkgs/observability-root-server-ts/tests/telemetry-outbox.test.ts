@@ -20,11 +20,13 @@ function setup() {
       logs: 'https://app.test/logs',
     },
     http: {
-      async fetch(_input: RequestInfo | URL, init?: RequestInit) {
-        sent.push(String(init?.body));
-        return new Response(acknowledgement, {
-          status: statuses.shift() ?? status,
-        });
+      fetch(_input: RequestInfo | URL, init?: RequestInit) {
+        sent.push(typeof init?.body === 'string' ? init.body : '');
+        return Promise.resolve(
+          new Response(acknowledgement, {
+            status: statuses.shift() ?? status,
+          })
+        );
       },
     },
   };

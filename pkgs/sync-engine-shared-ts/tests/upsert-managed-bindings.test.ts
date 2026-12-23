@@ -6,9 +6,9 @@ import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
 test('managed insert values precede the upsert clause parameters', async () => {
   let captured: readonly unknown[] = [];
   const tx = {
-    query: async (query: { values: readonly unknown[] }) => {
+    query: (query: { values: readonly unknown[] }) => {
       captured = query.values;
-      return [];
+      return Promise.resolve([]);
     },
     run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };
@@ -31,10 +31,10 @@ test('multi-row bulk inserts inject managed columns into every tuple', async () 
   let capturedSql = '';
   let capturedValues: readonly unknown[] = [];
   const tx = {
-    query: async (query: { sql: string; values: readonly unknown[] }) => {
+    query: (query: { sql: string; values: readonly unknown[] }) => {
       capturedSql = query.sql;
       capturedValues = query.values;
-      return [];
+      return Promise.resolve([]);
     },
     run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
   };

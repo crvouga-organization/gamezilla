@@ -20,12 +20,14 @@ export type Depot = ReturnType<typeof readDepot>;
 
 export function readDepot(rows: readonly string[]) {
   const floor = rows.join('');
-  const cargo = [...floor].flatMap((symbol, index) =>
-    '$H~RB'.includes(symbol) ? [{ symbol, index }] : []
-  );
-  const plates = [...floor].flatMap((symbol, index) =>
-    symbol === '!' ? [index] : []
-  );
+  const cargo = floor
+    .split('')
+    .flatMap((symbol, index) =>
+      '$H~RB'.includes(symbol) ? [{ symbol, index }] : []
+    );
+  const plates = floor
+    .split('')
+    .flatMap((symbol, index) => (symbol === '!' ? [index] : []));
   const centers = ['o', 'p']
     .map((mark) => floor.indexOf(mark))
     .filter((at) => at >= 0);
@@ -118,7 +120,7 @@ function slide(
   const { direction, ice } = motion;
   let at = start;
   const exits = new Set<number>();
-  for (let step = 0; step < board.floor.length; step++) {
+  for (const _cell of board.floor) {
     const cell = roomStep(
       board,
       frame,
@@ -263,7 +265,7 @@ function sizeIssue(rows: readonly string[]) {
 }
 export function relayIssue(rows: readonly string[]) {
   if (sizeIssue(rows)) return 'size';
-  const cells = [...rows.join('')];
+  const cells = rows.join('').split('');
   if (cells.some((cell) => !relaySymbols.some((symbol) => symbol === cell)))
     return 'symbol';
   const count = (symbol: string) =>

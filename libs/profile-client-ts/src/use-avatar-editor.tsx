@@ -34,9 +34,9 @@ function usePersistedConfig() {
       return parsed;
     }
     const id = profileId() ?? deviceId();
-    return createDefaultAvatarConfig(id ?? '');
+    return createDefaultAvatarConfig(id);
   });
-  const seedFallback = createMemo(() => profileId() ?? deviceId() ?? '');
+  const seedFallback = createMemo(() => profileId() ?? deviceId());
   return { seedFallback, profileId, persisted, ready };
 }
 

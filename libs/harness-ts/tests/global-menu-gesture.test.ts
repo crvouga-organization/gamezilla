@@ -85,10 +85,7 @@ test('taps the avatar again once a boot remount under the first tap has finished
       key: unused,
       scroll: unused,
       wait: unused,
-      isVisible: () =>
-        new Promise((resolve) => {
-          resolve(visible(id));
-        }),
+      isVisible: () => Promise.resolve(visible(id)),
       text: unused,
       tap: () =>
         new Promise<void>((resolve) => {
@@ -99,16 +96,17 @@ test('taps the avatar again once a boot remount under the first tap has finished
             throw new Error('trusted click missed; hit boot-loading');
           }
           menuOpen = true;
-
           resolve();
         }),
       expect: {
-        visible: async () => {
-          if (!visible(id)) throw new Error(`${id} hidden`);
-        },
-        hidden: async () => {
-          if (id === Handles.bootLoading) booting = false;
-        },
+        visible: () =>
+          visible(id)
+            ? Promise.resolve()
+            : Promise.reject(new Error(`${id} hidden`)),
+        hidden: () =>
+          Promise.resolve(
+            id === Handles.bootLoading ? void (booting = false) : undefined
+          ),
         text: unused,
       },
     }),

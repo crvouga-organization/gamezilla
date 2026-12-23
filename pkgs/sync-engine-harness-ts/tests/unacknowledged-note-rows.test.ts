@@ -56,9 +56,10 @@ for (const interrupted of [false, true]) {
         maxMs: 15_000,
         pred: (found) => found.some((row) => row.id === 'Groceries'),
       });
-      expect(rows.filter((row) => row.title === 'Groceries')).toEqual([
-        expect.objectContaining({ id: 'Groceries', body: 'milk' }),
-      ]);
+      const matched = rows.filter((row) => row.title === 'Groceries');
+      expect(matched).toHaveLength(1);
+      expect(matched[0]?.id).toBe('Groceries');
+      expect(matched[0]?.body).toBe('milk');
     }
   });
 }

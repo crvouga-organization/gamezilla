@@ -22,10 +22,11 @@ export function MatchmakingStartExample(props: {
       <StoryPlaces
         match={props.match}
         stage={paired() ? 'playing' : 'idle'}
-        onFind={async (control) => {
-          await props.match.onFind(control);
-          setPaired(true);
-        }}
+        onFind={(control) =>
+          props.match.onFind(control).then(() => {
+            setPaired(true);
+          })
+        }
         game={
           paired()
             ? {

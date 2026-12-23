@@ -10,6 +10,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
+  createMemo,
   createSignal,
   Match,
   merge,
@@ -21,7 +22,7 @@ import {
 import { FrameMovesPlace } from './game-frame-moves-view';
 import { FrameResultPlace } from './game-frame-result-place-view';
 import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
-import { withStableTable } from './game-frame-stable-table';
+import { useStableTable } from './game-frame-stable-table';
 import type { FramePhase } from './game-frame-view-types';
 import type {
   FramePlaceProps,
@@ -80,7 +81,9 @@ function SessionPlay(props: {
     props.session.onReviewing?.(false);
     props.session.onReturnLive();
   });
-  const active = merge(props.session, { onOpenMoves: () => showMoves(true) });
+  const active = createMemo(() =>
+    merge(props.session, { onOpenMoves: () => showMoves(true) })
+  );
   return (
     <Switch>
       <Match when={moves() ? props.session.record : null}>
@@ -99,10 +102,10 @@ function SessionPlay(props: {
           (props.session.phase === 'completed' && !reveal())
         }
       >
-        <props.pages.Stage session={active} />
+        <props.pages.Stage session={active()} />
       </Match>
       <Match when={framePlays(props.session.phase)}>
-        <FrameResultPlace session={active} confirming={props.confirming} />
+        <FrameResultPlace session={active()} confirming={props.confirming} />
       </Match>
     </Switch>
   );
@@ -132,12 +135,15 @@ export function SessionScreenView(props: {
       if (locked) confirm.close();
     }
   );
-  const session = merge(withStableTable(props.session), {
-    get mode() {
-      return props.mode;
-    },
-    onConfirm: confirm.ask,
-  });
+  const session = merge(
+    useStableTable(() => props.session),
+    {
+      get mode() {
+        return props.mode;
+      },
+      onConfirm: confirm.ask,
+    }
+  );
   return (
     <>
       <Show

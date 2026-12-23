@@ -137,7 +137,11 @@ function attachUpstreamHandshake(
     };
     upstream.addEventListener('open', () => finish(pair));
     upstream.addEventListener('message', (event: MessageEvent) => {
-      const data: Frame = event.data;
+      const raw: unknown = event.data;
+      const data: Frame =
+        typeof raw === 'string' || raw instanceof ArrayBuffer
+          ? raw
+          : String(raw);
       if (pair.client === null) {
         pair.earlyFrames.push(data);
         return;

@@ -163,15 +163,14 @@ type FriendChoices = {
 
 /** How the game with a friend is played: on which devices and on what clock. */
 export function FriendTerms(props: FriendChoices): JSX.Element {
-  const { where, setWhere } = props.choices;
   return (
     <>
       <Show when={props.session.canCreate && props.session.entry?.local}>
         <Choice
           purpose="mode"
           label={<Trans>Play on</Trans>}
-          value={where()}
-          change={setWhere}
+          value={props.choices.where()}
+          change={(value) => props.choices.setWhere(value)}
           options={[
             { key: 'space', label: t`Separate devices` },
             {

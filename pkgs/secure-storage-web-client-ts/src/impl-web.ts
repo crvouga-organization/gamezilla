@@ -19,7 +19,7 @@ function persistentStorage(prefix: string): SecureStorage {
       const physicalKey = prefix + key;
       return (
         globalThis.localStorage.getItem(physicalKey) ??
-        globalThis.sessionStorage?.getItem(physicalKey) ??
+        sessionStorageOrUndefined()?.getItem(physicalKey) ??
         null
       );
     },
@@ -32,11 +32,11 @@ function persistentStorage(prefix: string): SecureStorage {
           resolve(persisted);
           return;
         }
-        const previous =
-          globalThis.sessionStorage?.getItem(physicalKey) ?? null;
-        if (previous !== null) {
+        const session = sessionStorageOrUndefined();
+        const previous = session?.getItem(physicalKey) ?? null;
+        if (previous !== null && session !== undefined) {
           globalThis.localStorage.setItem(physicalKey, previous);
-          globalThis.sessionStorage.removeItem(physicalKey);
+          session.removeItem(physicalKey);
         }
         resolve(previous);
       });
@@ -45,7 +45,7 @@ function persistentStorage(prefix: string): SecureStorage {
       return new Promise<void>((resolve) => {
         assertLocalStorageAvailable();
         globalThis.localStorage.setItem(prefix + key, value);
-        globalThis.sessionStorage?.removeItem(prefix + key);
+        sessionStorageOrUndefined()?.removeItem(prefix + key);
 
         resolve();
       });
@@ -54,7 +54,7 @@ function persistentStorage(prefix: string): SecureStorage {
       return new Promise<void>((resolve) => {
         assertLocalStorageAvailable();
         globalThis.localStorage.removeItem(prefix + key);
-        globalThis.sessionStorage?.removeItem(prefix + key);
+        sessionStorageOrUndefined()?.removeItem(prefix + key);
 
         resolve();
       });
@@ -89,13 +89,19 @@ function clearStorageKeysWithPrefix(
   const toRemove: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (key !== null && key.startsWith(prefix)) {
+    if (key?.startsWith(prefix)) {
       toRemove.push(key);
     }
   }
   for (const key of toRemove) {
     storage.removeItem(key);
   }
+}
+
+function sessionStorageOrUndefined(): Storage | undefined {
+  return typeof globalThis.sessionStorage === 'undefined'
+    ? undefined
+    : globalThis.sessionStorage;
 }
 
 function assertLocalStorageAvailable(): void {

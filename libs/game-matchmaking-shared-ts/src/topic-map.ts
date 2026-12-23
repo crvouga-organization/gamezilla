@@ -13,8 +13,14 @@ import {
 
 const PLAYER_KEYS = ['white_id', 'black_id', 'red_id', 'blue_id'] as const;
 
+function textOf(value: unknown, fallback = ''): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : fallback;
+}
+
 function rowOwners(row: Readonly<Record<string, unknown>>): string[] {
-  return PLAYER_KEYS.map((key) => String(row[key] ?? '')).filter(
+  return PLAYER_KEYS.map((key) => textOf(row[key])).filter(
     (id) => id.length > 0
   );
 }
@@ -46,14 +52,14 @@ async function gameTopicsByRow(
 const ownerTopic = (
   row: Readonly<Record<string, unknown>>,
   ctx: { readonly actorId: string }
-) => [`user:${String(row['owner_id'] ?? ctx.actorId)}`] as const;
+) => [`user:${textOf(row['owner_id'], ctx.actorId)}`] as const;
 
 const ownedRows: TopicMapEntry = {
   topics: (row, ctx, db) =>
-    multiplayerTopics([String(row['owner_id'] ?? ctx.actorId)], db),
+    multiplayerTopics([textOf(row['owner_id'], ctx.actorId)], db),
   topicsByRow: (rows, ctx, db) =>
     multiplayerTopicsByRow(
-      rows.map((row) => [String(row['owner_id'] ?? ctx.actorId)]),
+      rows.map((row) => [textOf(row['owner_id'], ctx.actorId)]),
       db
     ),
 };

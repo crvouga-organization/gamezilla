@@ -86,8 +86,8 @@ async function arrive(
       .evaluate(
         `document.querySelector('[data-testid="${Handles.billingActionFailure}"]')?.textContent`
       );
-    if (failure)
-      throw new Error(`Billing handoff failed. ${String(failure)}`, { cause });
+    if (typeof failure === 'string' && failure.length > 0)
+      throw new Error(`Billing handoff failed. ${failure}`, { cause });
     throw cause;
   }
   await w.journey.act('see the provider page', (ui) =>

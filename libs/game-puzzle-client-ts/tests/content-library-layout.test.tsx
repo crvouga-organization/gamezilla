@@ -4,8 +4,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext, TaskHistory } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, merge, Show } from 'solid-js';
 import {
   OWN,
   PLACES,
@@ -63,7 +62,7 @@ test('Play waits for the first pack list and keeps it visible during later updat
   const [syncing, setSyncing] = createSignal(true);
   const [completed, setCompleted] = createSignal(2);
   renderLibrary(
-    mergeProps(VIEW, {
+    merge(VIEW, {
       get bundledPacks() {
         const progress = { completed: completed(), total: 5 };
         return VIEW.bundledPacks.map((pack) => ({ ...pack, progress }));
@@ -149,7 +148,7 @@ test('History keeps unfinished and solved apart; playtests are their own list', 
     'Each puzzle keeps your place, even if its author changes it later.'
   );
   const finished = screen.getByTestId('content-attempt-attempt-2');
-  expect(section(finished)?.textContent?.startsWith('Solved')).toBe(true);
+  expect(section(finished)?.textContent.startsWith('Solved')).toBe(true);
   expect(section(unfinished)).not.toBe(section(finished));
   expect(screen.queryByTestId('content-attempt-playtest-1')).toBeNull();
   expect(screen.getByTestId('content-history-solved').textContent).toContain(
@@ -182,7 +181,7 @@ test('the history note is plain and said once for the list', () => {
       'Each puzzle keeps your place, even if its author changes it later.'
     )
   ).toHaveLength(1);
-  const text = document.body.textContent ?? '';
+  const text = document.body.textContent;
   expect(text).not.toContain('Your progress is kept at this edition.');
   expect(text).not.toContain('Each attempt keeps your progress');
   expect(text).not.toMatch(/\bedition\b/i);
@@ -260,7 +259,7 @@ test('each list ends in a spinner that loads its own next page', () => {
     expect(
       screen
         .queryAllByRole('button')
-        .filter((button) => (button.textContent ?? '').startsWith('Load '))
+        .filter((button) => button.textContent.startsWith('Load '))
     ).toEqual([]);
     for (const observer of observers)
       observer.callback([{ isIntersecting: true }]);
@@ -333,7 +332,7 @@ test('returning from a pack restores the library scroll for its game and space',
       <TaskContext scope="content" viewport={{ width: 414, height: 714 }}>
         <Show when={!open()} fallback={<Observation>Pack details</Observation>}>
           {libraryView(
-            mergeProps(VIEW, {
+            merge(VIEW, {
               get gameId() {
                 return game();
               },

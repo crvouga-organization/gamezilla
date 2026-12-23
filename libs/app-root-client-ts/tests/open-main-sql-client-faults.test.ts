@@ -50,7 +50,8 @@ test('an open taking eight seconds still returns the saved database', async () =
   const delayed = new Proxy(db, {
     get(target, property) {
       if (property === 'connect') return () => connection.promise;
-      return Reflect.get(target, property, target);
+      const value: unknown = Reflect.get(target, property, target);
+      return value;
     },
   });
   const pending = openMainSqlClient(

@@ -63,8 +63,10 @@ async function openedPage(
   const view = {
     url,
     addEventListener: events.addEventListener.bind(events),
-    evaluate: async (script: string) =>
-      script.includes('__mainThreadFrames') ? frameMonitor : STILL,
+    evaluate: (script: string) =>
+      Promise.resolve(
+        script.includes('__mainThreadFrames') ? frameMonitor : STILL
+      ),
     cdp: () => Promise.resolve({}),
   };
   const layout = await watchChromeLayout(

@@ -119,8 +119,7 @@ export class LightCyclesWireTap {
       this.rejections.push({
         client,
         commandId: wire.commandId,
-        reason:
-          'reason' in wire.error ? String(wire.error.reason) : wire.error.type,
+        reason: 'reason' in wire.error ? wire.error.reason : wire.error.type,
       });
       return;
     }

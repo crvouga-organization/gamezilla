@@ -137,19 +137,18 @@ type Mounted = {
   readonly dispose: () => void;
 };
 
-function mount(
-  c: ServerCase,
-  device: {
-    readonly engine: SyncEngine;
-    readonly store: Awaited<ReturnType<typeof secureStorageFor>>;
-    readonly options: ClientLayerOptions;
-  }
-): Mounted {
+type MountedDevice = {
+  readonly engine: SyncEngine;
+  readonly store: Awaited<ReturnType<typeof secureStorageFor>>;
+  readonly options: ClientLayerOptions;
+};
+
+function mount(c: ServerCase, device: MountedDevice): Mounted {
   const { clock, timers } = createHarnessClock({ startMs: c.nowMs });
   const ids = createHarnessIds(20_260_919);
-  let read: ClientProbe | null = null;
+  const state: { read: ClientProbe | null } = { read: null };
   const probe = (): JSX.Element => {
-    read = device.options.probe(c.input);
+    state.read = device.options.probe(c.input);
     return null;
   };
   const dispose = createRoot((disposeRoot) => {
@@ -194,8 +193,9 @@ function mount(
     createRenderEffect(rendered, () => undefined);
     return disposeRoot;
   });
-  if (read === null) throw new Error('conformance: the probe never mounted');
-  return { read, dispose };
+  if (state.read === null)
+    throw new Error('conformance: the probe never mounted');
+  return { read: state.read, dispose };
 }
 
 async function answerCase(

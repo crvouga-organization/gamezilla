@@ -252,7 +252,7 @@ function readSharedTopicSeq(
         `
         );
         const n = rows[0]?.n;
-        const seq = n === undefined || n === null ? null : String(n);
+        const seq = n === undefined ? null : String(n);
         deps.batchTopicSeqs?.set(topic, seq);
         return seq;
       } catch {
@@ -451,21 +451,21 @@ async function readTogetherUnlessClipped(
   assert.defined(def.runMany, `Query ${def.name}: runMany missing`);
   const limit = first.limit * requests.length;
   const ctx = enforcedCtx(deps, first.env, limit);
-  let clipped = false;
+  const readState = { clipped: false };
   const tables = await def.runMany(
     {
       env: ctx.env,
       db: propagateRequestMeta(deps.db, {
         query: async (query: Sql<unknown>) => {
           const rows = await ctx.db.query(query);
-          if (rows.length > limit) clipped = true;
+          if (rows.length > limit) readState.clipped = true;
           return rows;
         },
       }),
     },
     requests.map((request) => request.params)
   );
-  return clipped ? null : tables;
+  return readState.clipped ? null : tables;
 }
 
 export async function runGroupedQuery(
@@ -487,7 +487,8 @@ export async function runGroupedQuery(
   let next = 0;
   return Promise.all(
     preparations.map((preparation) => {
-      if ('response' in preparation) return preparation.response;
+      if ('response' in preparation)
+        return Promise.resolve(preparation.response);
       const tables = together[next++];
       assert.defined(tables, `Query ${def.name}: request left unanswered`);
       return finishQuery(deps, def, preparation.prepared, tables);

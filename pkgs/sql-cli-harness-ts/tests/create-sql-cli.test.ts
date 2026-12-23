@@ -56,11 +56,11 @@ async function dtListsTables({ evaluate }: SqlCli): Promise<void> {
   const result = await evaluate('\\dt');
   expect(result.kind).toBe('rows');
   if (result.kind !== 'rows') return;
-  expect(result.rows).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ table_name: 'users', type: 'table' }),
-    ])
-  );
+  expect(
+    result.rows.some(
+      (row) => row['table_name'] === 'users' && row['type'] === 'table'
+    )
+  ).toBe(true);
 }
 
 async function dtWithoutBackslashListsTables({
@@ -75,15 +75,9 @@ async function describesTable({ evaluate }: SqlCli): Promise<void> {
   expect(result.kind).toBe('rows');
   if (result.kind !== 'rows') return;
   expect(result.rows.length).toBeGreaterThanOrEqual(2);
-  expect(result.rows.map((row) => row['name'])).toEqual(
-    expect.arrayContaining([
-      'id',
-      'name',
-      'created_at',
-      'updated_at',
-      'deleted_at',
-    ])
-  );
+  const names = result.rows.map((row) => row['name']);
+  for (const column of ['id', 'name', 'created_at', 'updated_at', 'deleted_at'])
+    expect(names).toContain(column);
 }
 
 async function summaryReturnsRowCounts({ evaluate }: SqlCli): Promise<void> {

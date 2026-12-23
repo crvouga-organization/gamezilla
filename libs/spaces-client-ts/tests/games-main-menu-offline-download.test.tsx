@@ -53,7 +53,14 @@ import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Errored, flush } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Errored,
+  flush,
+  untrack,
+} from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
 import { createOriginDouble } from './origin-double';
 import { stubAuthPort } from './stub-auth-port';
@@ -228,10 +235,11 @@ function SpaceRouteProviders(props: {
   readonly outerErrors: unknown[];
   readonly children: JSX.Element;
 }): JSX.Element {
+  const games = createMemo(() => props.games);
   return (
     <NavigationSession history="memory">
       <SpacesNavProvider>
-        <GamesRegistryProvider value={props.games}>
+        <GamesRegistryProvider value={games}>
           <SpaceSessionUiProvider
             value={{
               spaceId: SPACE_ID,
@@ -272,20 +280,22 @@ function SpaceTestTree(props: {
   readonly outerErrors: unknown[];
   readonly Router: ReturnType<typeof createRouter>;
 }): JSX.Element {
+  const now = untrack(() => props.time.clock.now);
+  const store = untrack(() => props.store);
+  const origin = untrack(() => props.origin);
+  const engine = untrack(() => props.engine);
   return (
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <IdProvider createId={() => USER_ID} random={() => 0.5}>
-          <LoggerProvider
-            value={createLogger({ name: 'test', now: props.time.clock.now })}
-          >
+          <LoggerProvider value={createLogger({ name: 'test', now })}>
             <ConfigServiceProvider
               value={{ getApiUrl: () => 'https://api.example' }}
             >
-              <SecureStorageStoreProvider value={props.store}>
+              <SecureStorageStoreProvider value={store}>
                 <AuthClientProvider port={stubAuthPort()}>
-                  <OriginAvailabilityProvider value={props.origin}>
-                    <SyncEngineProvider value={props.engine}>
+                  <OriginAvailabilityProvider value={origin}>
+                    <SyncEngineProvider value={engine}>
                       <SpaceOpenRoomsStoreProvider>
                         <HeldRoom room={props.room} />
                         <SpaceRoomProvider spaceId={SPACE_ID}>

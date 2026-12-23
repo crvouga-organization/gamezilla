@@ -68,7 +68,12 @@ function fixtureFetch(options: SignOutFixtureOptions): HttpFetch {
   return (input) =>
     new Promise((resolve) => {
       if (!options.online) throw new HttpNetworkError('offline');
-      const url = String(input);
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
       const scripted = scriptedResponse(url, options);
       if (scripted !== undefined) {
         resolve(scripted);

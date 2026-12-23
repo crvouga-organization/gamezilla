@@ -65,17 +65,19 @@ function isTimestampColumn(
   return timestampColumns.has(column) || column.endsWith('_at');
 }
 
-function isRowRecord<T extends Record<string, unknown>>(
+function isRowForQuery<T extends Record<string, unknown>>(
+  _query: Sql<T>,
   value: unknown
 ): value is T {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function hydrateRow<T extends Record<string, unknown>>(
+  query: Sql<T>,
   row: unknown,
   timestampColumns: ReadonlySet<string>
 ): T {
-  if (!isRowRecord<T>(row)) {
+  if (!isRowForQuery(query, row)) {
     throw new Error('coalesced read returned a non-object row');
   }
   let overrides: Record<string, unknown> | null = null;
@@ -96,6 +98,7 @@ function hydrateRow<T extends Record<string, unknown>>(
 }
 
 function parseRowsCell<T extends Record<string, unknown>>(
+  query: Sql<T>,
   cell: unknown,
   timestampColumns: ReadonlySet<string>
 ): T[] {
@@ -104,7 +107,7 @@ function parseRowsCell<T extends Record<string, unknown>>(
   if (!Array.isArray(parsed)) {
     throw new Error('coalesced read cell is not an array');
   }
-  return parsed.map((row) => hydrateRow<T>(row, timestampColumns));
+  return parsed.map((row) => hydrateRow(query, row, timestampColumns));
 }
 
 function buildCombinedReadSql(
@@ -404,7 +407,7 @@ function createQueuedRead<T extends Record<string, unknown>>(
   return {
     query: retypeSql<Record<string, unknown>>(query),
     parseCell: (cell, tsCols) => {
-      const rows = parseRowsCell<T>(cell, tsCols);
+      const rows = parseRowsCell(query, cell, tsCols);
       return () => resolve(rows);
     },
     runDirect: (inner, finish) => {

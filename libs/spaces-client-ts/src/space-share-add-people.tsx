@@ -66,7 +66,7 @@ function useAdditionOutcome(
 ): Accessor<SpaceAddOutcome | undefined> {
   return createMemo((): SpaceAddOutcome | undefined => {
     const state = addition.state();
-    if (state.status === 'success' && state.value !== null) {
+    if (state.status === 'success') {
       return { kind: 'added', name: state.value };
     }
     if (state.status !== 'error') return undefined;
@@ -110,6 +110,12 @@ function useSpaceAddPeople(
     if (pick !== null) run(pick);
   };
 
+  const access = createMemo<SpaceShareAddPeopleViewProps['access']>(() =>
+    search.canSearch
+      ? { allowed: true }
+      : { allowed: false, notice: <UserSearchDenied /> }
+  );
+
   return {
     get query() {
       return query();
@@ -125,9 +131,7 @@ function useSpaceAddPeople(
       return addition.loading();
     },
     get access() {
-      return search.canSearch
-        ? { allowed: true as const }
-        : { allowed: false as const, notice: <UserSearchDenied /> };
+      return access();
     },
     onPick: run,
     get outcome() {
@@ -149,26 +153,30 @@ export function SpaceShareAddPeople(props: {
     () => props.spaceId,
     () => props.listedIds
   );
-  return props.children({
-    trigger: (
-      <SpaceShareAddPeopleView
-        query={state.query}
-        onQueryChange={state.onQueryChange}
-        candidates={state.candidates}
-        searching={state.searching}
-        adding={state.adding}
-        access={state.access}
-        onPick={state.onPick}
-        outcome={state.outcome}
-        onRetry={state.onRetry}
-      />
-    ),
-    feedback: (
-      <SpaceShareAddPeopleFeedback
-        access={state.access}
-        outcome={state.outcome}
-        onRetry={state.onRetry}
-      />
-    ),
-  });
+  return (
+    <>
+      {props.children({
+        trigger: (
+          <SpaceShareAddPeopleView
+            query={state.query}
+            onQueryChange={state.onQueryChange}
+            candidates={state.candidates}
+            searching={state.searching}
+            adding={state.adding}
+            access={state.access}
+            onPick={state.onPick}
+            outcome={state.outcome}
+            onRetry={state.onRetry}
+          />
+        ),
+        feedback: (
+          <SpaceShareAddPeopleFeedback
+            access={state.access}
+            outcome={state.outcome}
+            onRetry={state.onRetry}
+          />
+        ),
+      })}
+    </>
+  );
 }

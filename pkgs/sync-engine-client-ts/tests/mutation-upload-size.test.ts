@@ -15,9 +15,9 @@ test('online commands have their own transaction and preserve the surrounding up
     const batches: string[][] = [];
     const result = await drain(
       db,
-      async (rows) => {
+      (rows) => {
         batches.push(rows.map((row) => row.id));
-        return applied(rows);
+        return Promise.resolve(applied(rows));
       },
       (name) => Promise.resolve(name === 'command')
     );
@@ -42,9 +42,9 @@ test('a reconnect backlog is uploaded in short ordered batches', async () => {
   ]);
   const batches: string[][] = [];
   try {
-    const result = await drain(db, async (rows) => {
+    const result = await drain(db, (rows) => {
       batches.push(rows.map((row) => row.id));
-      return applied(rows);
+      return Promise.resolve(applied(rows));
     });
     expect(result).toEqual({ errors: [], refused: [] });
     expect(batches.flat()).toEqual([
@@ -81,10 +81,11 @@ describe('mutation uploads over the byte cap', () => {
   test('a batch the server refuses as too large is split until every write is sent', async () => {
     const db = await queueWith(['{"n":1}', '{"n":2}', '{"n":3}']);
     const sent: string[][] = [];
-    const result = await drain(db, async (rows) => {
+    const result = await drain(db, (rows) => {
       sent.push(rowIds(rows));
-      if (rows.length > 1) throw new SyncHttpPayloadTooLargeError(1);
-      return applied(rows);
+      if (rows.length > 1)
+        return Promise.reject(new SyncHttpPayloadTooLargeError(1));
+      return Promise.resolve(applied(rows));
     });
     expect(result).toEqual({ errors: [], refused: [] });
     expect(sent.filter((ids) => ids.length === 1).flat()).toEqual([
@@ -98,9 +99,9 @@ describe('mutation uploads over the byte cap', () => {
     const huge = JSON.stringify({ text: 'x'.repeat(MAX_MUTATIONS_BODY_BYTES) });
     const db = await queueWith(['{"n":1}', huge, '{"n":3}']);
     const sent: string[] = [];
-    const result = await drain(db, async (rows) => {
+    const result = await drain(db, (rows) => {
       sent.push(...rowIds(rows));
-      return applied(rows);
+      return Promise.resolve(applied(rows));
     });
     expect(result.errors).toEqual([]);
     expect(result.refused).toEqual([
@@ -111,10 +112,10 @@ describe('mutation uploads over the byte cap', () => {
 
   test('a single write the server refuses as too large is refused locally', async () => {
     const db = await queueWith(['{"n":1}', '{"n":2}']);
-    const result = await drain(db, async (rows) => {
+    const result = await drain(db, (rows) => {
       if (rowIds(rows).includes('m-1'))
-        throw new SyncHttpPayloadTooLargeError(16);
-      return applied(rows);
+        return Promise.reject(new SyncHttpPayloadTooLargeError(16));
+      return Promise.resolve(applied(rows));
     });
     expect(result.errors).toEqual([]);
     expect(result.refused).toEqual([

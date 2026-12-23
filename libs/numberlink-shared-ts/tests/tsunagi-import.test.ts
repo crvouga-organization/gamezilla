@@ -181,7 +181,7 @@ test('the 6x6 Tsunagi fixture proves its shipped answer unique within 2220 nodes
 
 test('a board that spells a word the repository bans is left out', () => {
   const solution = 'AAAB/CDDB/CDBB/CDDD';
-  const banned = `NL1:ABC1/2BC/AD1D/E${'2E'}`;
+  const banned = 'NL1:ABC1/2BC/AD1D/E' + '2E';
   expect(spellsBannedWord({ board: banned, solution })).toBe(true);
   expect(spellsBannedWord({ board: 'NL1:A1AB/C1D1/2B1/C2D', solution })).toBe(
     false

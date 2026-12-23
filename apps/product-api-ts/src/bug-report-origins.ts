@@ -11,11 +11,12 @@ export function bugReportOrigins(
   const declared = ['WEB_CLIENT_ORIGIN', 'WEB_CLIENT_APEX_ORIGIN']
     .map((name) => bindings[name]?.trim() ?? '')
     .filter((value) => value.length > 0);
+  const apiUrl = env.API_URL?.trim() ?? '';
   return [
     ...new Set([
       ...(declared.length > 0
         ? declared
-        : [resolveWebClientOrigin(env.API_URL?.trim() || origin)]),
+        : [resolveWebClientOrigin(apiUrl === '' ? origin : apiUrl)]),
       origin,
       ...MOBILE_APP_ORIGINS,
     ]),

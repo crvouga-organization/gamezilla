@@ -15,7 +15,7 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
-import { type JSX, mergeProps } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createMemo,
@@ -205,7 +205,7 @@ export function useDeviceBoardProps(
     canFlip,
     () => (simulation()?.sides.length ?? 0) > 0
   );
-  return mergeProps(board, {
+  return merge(board, {
     get orientation() {
       return orientation();
     },
@@ -230,7 +230,7 @@ function useFrameBoardProps(
   state: BoardState
 ): GameFrameBoardProps {
   const names = useSeatNames(model);
-  return mergeProps(
+  return merge(
     frameBoardSimulationProps(model, review),
     frameBoardStateProps(state),
     frameBoardOwnProps(model, review),

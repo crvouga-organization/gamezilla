@@ -39,7 +39,7 @@ const SEED_STEP_MS = 1000;
 function ranked(query: DialogueQuery, now: number): readonly Rule[] {
   const order: Rule[] = [];
   let left = responseRules;
-  for (let round = 0; round < responseRules.length; round++) {
+  for (const _round of responseRules) {
     const { rule } = selectResponse(query, left, empty, now);
     if (!rule) return order;
     order.push(rule);

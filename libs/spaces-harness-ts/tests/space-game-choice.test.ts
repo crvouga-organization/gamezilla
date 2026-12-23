@@ -81,8 +81,7 @@ async function send(
   let ids = 0;
   const gateway: HarnessRoomGateway = {
     roomGrants: ({ topic, actor }) =>
-      spaceRoomGrants({ db, topic, actor, nowMs: clock.now() }) ??
-      Promise.resolve([]),
+      spaceRoomGrants({ db, topic, actor, nowMs: clock.now() }),
   };
   const env = {
     clock,

@@ -8,14 +8,17 @@ import type { ContentRevision } from '@libs/game-puzzle-shared-ts/content-types'
 import { markWritten } from '@libs/moderation-shared-ts/user-written';
 import type { ContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { createSignal } from 'solid-js';
+import { createMemo, createRoot } from 'solid-js';
 
 const GAME_ID = 'garden';
 const PACK_ID = 'bundled:garden:plots:aaaaaaaa';
 
-const [noRows] = createSignal<readonly never[]>([]);
-const [noCount] = createSignal(0);
-const [noMore] = createSignal(false);
+const { noRows, noCount, noMore } = createRoot(() => {
+  const rows = createMemo<readonly never[]>(() => []);
+  const count = createMemo(() => 0);
+  const more = createMemo(() => false);
+  return { noRows: rows, noCount: count, noMore: more };
+});
 const noMoreRows = (): void => undefined;
 const noIds = {
   afterIds: noRows,

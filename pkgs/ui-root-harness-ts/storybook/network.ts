@@ -11,7 +11,9 @@ function network(
   key: string,
   fallback: string
 ) {
-  const rawPort = env[key] || fallback;
+  const configured = env[key];
+  const rawPort =
+    configured !== undefined && configured.length > 0 ? configured : fallback;
   const port = Number(rawPort);
   if (!/^\d+$/.test(rawPort) || port < 1024 || port > 65535)
     throw new Error(`${key} must be an integer between 1024 and 65535`);

@@ -10,6 +10,10 @@ export type CompanionDownload = {
   readonly busy: boolean;
 };
 
+function isAborted(signal: AbortSignal): boolean {
+  return signal.aborted;
+}
+
 async function scan(
   runtime: Loader,
   lines: Iterable<string>,
@@ -33,7 +37,7 @@ async function scan(
           available,
         })
         .catch(() => null);
-      if (!signal.aborted) update(text, open);
+      if (!isAborted(signal)) update(text, open);
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
@@ -92,7 +96,7 @@ export function createCompanionDownload(
     publish();
     if (runtime && catalogue) {
       await scan(runtime, lines, { signal, localOnly: true }, update);
-      if (online && !signal.aborted) {
+      if (online && !isAborted(signal)) {
         const missing = [...lines].filter((text) => !ready.has(text));
         await download(runtime, missing, { signal, opened }, update);
       }

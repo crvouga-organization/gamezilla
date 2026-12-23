@@ -117,7 +117,7 @@ export async function readPuzzleResultHeard(
   )
     return { words: '', problems: ["the puzzle's results are not announced"] };
   return {
-    words: region.textContent ?? '',
+    words: typeof region.textContent === 'string' ? region.textContent : '',
     problems: auditTree(page).map(formatFailure),
   };
 }

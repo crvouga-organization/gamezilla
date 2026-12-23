@@ -29,19 +29,19 @@ function scalar(value: Value): SQLQueryBindings {
 function nativeSqlite(): Replica {
   let db = new Database(':memory:');
   const client: SqlClient = createRecordingSqlClient({
-    async query<T extends Record<string, unknown>>(q: Sql<T>) {
-      return db
-        .query<T, SQLQueryBindings[]>(q.sql)
-        .all(...q.values.map(scalar));
+    query<T extends Record<string, unknown>>(q: Sql<T>) {
+      return Promise.resolve(
+        db.query<T, SQLQueryBindings[]>(q.sql).all(...q.values.map(scalar))
+      );
     },
-    async run(q) {
+    run(q) {
       const result = db
         .query<unknown, SQLQueryBindings[]>(q.sql)
         .run(...q.values.map(scalar));
-      return {
+      return Promise.resolve({
         changes: result.changes,
         lastInsertRowid: Number(result.lastInsertRowid),
-      };
+      });
     },
     async transaction(fn) {
       db.run('BEGIN');

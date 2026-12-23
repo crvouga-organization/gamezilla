@@ -154,9 +154,10 @@ function movesViewOf(
   deps: GameViewDeps
 ): MultiplayerGameView['moves'] {
   if (!hasTurns) return null;
+  const heading = deps.presentation(game.fen).moveHeading?.();
   return {
     ...movesOf(deps.view, participantAt(game, deps)),
-    heading: deps.presentation(game.fen).moveHeading?.() || undefined,
+    heading: heading !== undefined && heading.length > 0 ? heading : undefined,
   };
 }
 

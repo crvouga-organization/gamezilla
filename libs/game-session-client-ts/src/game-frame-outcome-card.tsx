@@ -46,19 +46,19 @@ function sessionVerdict(session: Props): SessionVerdict {
   return own.place === 1 ? 'won' : 'lost';
 }
 
-function outcomeReason(props: Props): string {
-  if (props.phase === 'cancelled')
+function outcomeReason(session: Props): string {
+  if (session.phase === 'cancelled')
     return t`Nobody won; the game was stopped before it finished.`;
-  if (props.result === null) return '';
-  const description = props.status?.description ?? '';
-  if (!drawn(props.result)) return description;
-  if (props.result.reason) return props.result.reason;
+  if (session.result === null) return '';
+  const description = session.status?.description ?? '';
+  if (!drawn(session.result)) return description;
+  if (session.result.reason) return session.result.reason;
   return /^game drawn\.?$/i.test(description.trim()) ? '' : description;
 }
 
-function outcomeCaption(props: Props): string | undefined {
-  const note = props.result?.note ?? '';
-  const caption = [outcomeReason(props), note]
+function outcomeCaption(session: Props): string | undefined {
+  const note = session.result?.note ?? '';
+  const caption = [outcomeReason(session), note]
     .filter((part) => part !== '')
     .join(' ');
   return caption === '' ? undefined : caption;
@@ -119,7 +119,7 @@ function resultPrompt(
   if (!outcome || session.viewerSide === null) return undefined;
   return {
     scope: 'bot',
-    key: session.gameKey + ':result',
+    key: `${session.gameKey ?? ''}:result`,
     ...(exactOnly ? { exactOnly: true } : {}),
     query: { concept: 'gameEnded', outcome, ...session.companionFacts },
   };

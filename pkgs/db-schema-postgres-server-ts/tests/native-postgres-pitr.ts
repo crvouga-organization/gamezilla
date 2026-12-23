@@ -103,11 +103,12 @@ export async function verifyArchiveRecovery(
     expect(statSync(join(root, 'archive', segment)).size).toBe(1024 * 1024);
   }
   await verifyMissingWal(root, point.segment);
-  await withCluster(root, 'end-of-log', async (cmd) => {
+  await withCluster(root, 'end-of-log', (cmd) => {
     expect(
       query(cmd, `SELECT pg_last_wal_replay_lsn() >= '${point.later}'::pg_lsn`)
     ).toBe('t');
     expect(query(cmd, 'SELECT receipt FROM rounds')).toBe('after-loss');
+    return Promise.resolve();
   });
   await withCluster(root, 'replay', async (cmd) => {
     expect(query(cmd, 'SELECT pg_is_in_recovery()')).toBe('f');

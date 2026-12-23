@@ -188,8 +188,9 @@ export function GameChoicesName(props: {
       return () => nav?.setPlace(id, undefined);
     }
   );
+  const name = createMemo(() => props.name);
   return (
-    <GameChoicesNameContext value={() => props.name}>
+    <GameChoicesNameContext value={name}>
       {props.children}
     </GameChoicesNameContext>
   );

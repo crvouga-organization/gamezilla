@@ -96,8 +96,9 @@ async function drainWithFailingConsumer(failure: DatabaseError) {
   registry.register({
     id: 'b-healthy',
     on: Ping,
-    handler: async () => {
+    handler: () => {
       delivered.push('b-healthy');
+      return Promise.resolve();
     },
   });
   const observed: { info: DeliveryInfo; result: DeliveryResult }[] = [];

@@ -43,8 +43,8 @@ test('a refused create still present as a live space invites to Plus', () => {
   ).toBe(true);
 });
 
-test('nobody who hosts no live space is ever found over the limit', async () => {
-  await assertProperty(
+test('nobody who hosts no live space is ever found over the limit', () => {
+  assertProperty(
     'no live space, no invitation',
     fc.property(
       fc.boolean(),

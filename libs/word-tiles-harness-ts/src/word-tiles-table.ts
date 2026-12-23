@@ -75,7 +75,7 @@ type TableSetup = {
 };
 
 function idsOf(letters: string, taken: Set<number>): number[] {
-  return [...letters].map((symbol) => {
+  return Array.from(letters).map((symbol) => {
     const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
     if (tile === undefined) throw new Error(`no ${symbol} tile is left`);
     taken.add(tile.id);
@@ -88,9 +88,9 @@ function boardWith(words: TableSetup['words'], size: number): string {
   for (const [start, direction, letters] of words ?? []) {
     const first = parseCell(start, size);
     if (first === null) throw new Error(`no square ${start}`);
-    [...letters].forEach((letter, n) => {
+    for (const [n, letter] of Array.from(letters).entries()) {
       cells[first + n * (direction === 'across' ? 1 : size)] = letter;
-    });
+    }
   }
   return cells.join('');
 }
@@ -101,7 +101,7 @@ function seatCountOf(count: number): WordTilesSeatCount {
 }
 
 function fillOuterRows(layout: string, ids: readonly number[]) {
-  const cells = [...layout];
+  const cells = Array.from(layout);
   for (const [index, id] of ids.entries()) {
     const offset = Math.floor(index / 2);
     const cell = index % 2 === 0 ? offset : cells.length - offset - 1;
@@ -172,7 +172,7 @@ function rackTiles(
   letters: string
 ): number[] {
   const rack = [...(hiddenOf(s).racks[seatOf(actor)] ?? [])];
-  return [...letters].map((symbol) => {
+  return Array.from(letters).map((symbol) => {
     const at = rack.findIndex((id) => TILES[id]?.symbol === symbol);
     if (at < 0) return -1;
     const tileId = rack.splice(at, 1)[0];
@@ -242,7 +242,7 @@ function wordPlacements(
   if (first === null || last === null) throw new Error('no such square');
   const step = last - first >= size ? size : 1;
 
-  return [...word].flatMap((letter, n) => {
+  return Array.from(word).flatMap((letter, n) => {
     const cell = first + n * step;
     if (board[cell] !== '.') return [];
     const square = cellName(cell, size);
@@ -355,7 +355,7 @@ export function lettersBetween(
   );
   const count = Math.floor((last - first) / step) + 1;
   let word = '';
-  for (let n = 0; n < count; n++) word += board[first + n * step];
+  for (let n = 0; n < count; n++) word += board[first + n * step] ?? '';
   return word;
 }
 
@@ -389,7 +389,7 @@ function challengeAction(
   placements: readonly Placement[]
 ): string {
   const read = readPuzzle(s.challenge?.definition ?? '');
-  const rack = read.valid ? [...read.value.rack] : [];
+  const rack = read.valid ? Array.from(read.value.rack) : [];
   return `play:${placements
     .map((p) => {
       const index = rack.findIndex((tile) => tile === p.letter);

@@ -89,11 +89,8 @@ export function writeOutcomeReads(args: {
   readonly surfacedMutationNames?: readonly string[] | undefined;
 }): WriteOutcomeReads {
   const refusalFilter: MutationRegistry | readonly string[] =
-    args.surfacedMutationNames !== undefined
-      ? args.surfacedMutationNames
-      : typeof args.registry === 'function'
-        ? []
-        : args.registry;
+    args.surfacedMutationNames ??
+    (typeof args.registry === 'function' ? [] : args.registry);
   return {
     mutationOutcome: (mutationId) => mutationStatus(args.db, mutationId),
     mutationFeedback: (mutationName, scope) =>

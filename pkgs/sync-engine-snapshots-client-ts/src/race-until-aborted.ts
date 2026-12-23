@@ -21,7 +21,12 @@ export function raceUntilAborted<T>(
       (error: unknown) => {
         signal.removeEventListener('abort', onAbort);
         if (signal.aborted) resolve(null);
-        else reject(error);
+        else
+          reject(
+            error instanceof Error
+              ? error
+              : new Error(String(error), { cause: error })
+          );
       }
     );
   });

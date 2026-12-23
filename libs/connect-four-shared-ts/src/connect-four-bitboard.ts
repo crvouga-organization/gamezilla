@@ -154,8 +154,8 @@ export function writeWinningMask(
   addDirectionThreats(lo, hi, 7, out);
   addDirectionThreats(lo, hi, 6, out);
   addDirectionThreats(lo, hi, 8, out);
-  out[0] = (out[0] ?? 0) & BOARD_LO;
-  out[1] = (out[1] ?? 0) & BOARD_HI;
+  out[0] = out[0] & BOARD_LO;
+  out[1] = out[1] & BOARD_HI;
 }
 
 export function hasImmediateWin(state: BitboardState): boolean {

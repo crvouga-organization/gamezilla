@@ -1,5 +1,12 @@
 import { AdMob, AdmobConsentStatus } from '@capacitor-community/admob';
 
+function requiresPrivacyOptions(
+  info: Awaited<ReturnType<typeof AdMob.requestConsentInfo>>
+): boolean {
+  const status: string = info.privacyOptionsRequirementStatus;
+  return status === 'REQUIRED';
+}
+
 type Privacy = { open: () => Promise<void> } | null;
 export function createNativeRewards(
   setAdPrivacy: (v: Privacy) => void,
@@ -13,15 +20,12 @@ export function createNativeRewards(
   async function open() {
     await AdMob.showPrivacyOptionsForm();
     const consent = await AdMob.requestConsentInfo();
-    if (consent.privacyOptionsRequirementStatus !== 'REQUIRED')
-      setAdPrivacy(null);
+    if (!requiresPrivacyOptions(consent)) setAdPrivacy(null);
   }
   function updatePrivacy(
     info: Awaited<ReturnType<typeof AdMob.requestConsentInfo>>
   ) {
-    setAdPrivacy(
-      info.privacyOptionsRequirementStatus === 'REQUIRED' ? { open } : null
-    );
+    setAdPrivacy(requiresPrivacyOptions(info) ? { open } : null);
   }
   void AdMob.requestConsentInfo()
     .then(updatePrivacy)

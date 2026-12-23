@@ -150,7 +150,7 @@ export function createGamesCommandRouter(
 }
 
 export function createGamesEventReducer() {
-  return createMessageRouter<RoomState, void, RoomState>(gamesEvtNs)
+  return createMessageRouter<RoomState, undefined, RoomState>(gamesEvtNs)
     .on(GameSelected, (state, _identity, event) => {
       const previous = GamesRoomAttr.selected.from(state);
       const next = event.payload.game;
@@ -377,7 +377,7 @@ export function classroomCommands(
 
 export const classroomEvents = {
   namespace: events,
-  router: createMessageRouter<RoomState, void, RoomState>(events).on(
+  router: createMessageRouter<RoomState, undefined, RoomState>(events).on(
     Presented,
     (state, _ctx, { payload }) => ({
       ...state,

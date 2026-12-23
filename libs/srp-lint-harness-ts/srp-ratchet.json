@@ -64,7 +64,6 @@
     "SRP-PKG-FILES": 1
   },
   "libs/auth-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -176,7 +175,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/game-matchmaking-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -194,7 +192,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/game-puzzle-catalogue-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
@@ -216,7 +213,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/game-puzzle-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 4,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -231,8 +227,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/game-session-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 9,
+    "SRP-MOD-EXPORTS": 8,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -242,7 +237,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/game-session-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -253,7 +247,6 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 5,
     "SRP-MOD-IO-CAPS": 3,
     "SRP-PKG-COHESION": 1,
@@ -262,7 +255,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/hearts-client-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-DEPS": 1
   },
@@ -295,7 +287,6 @@
     "SRP-PKG-FILES": 1
   },
   "libs/notifications-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -306,9 +297,6 @@
   },
   "libs/numberlink-client-ts": {
     "SRP-PKG-COHESION": 1
-  },
-  "libs/numberlink-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1
   },
   "libs/numberlink-shared-ts": {
     "SRP-PKG-FILES": 1,
@@ -375,7 +363,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/quoridor-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
@@ -389,7 +376,7 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/runtime-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 5,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -426,7 +413,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/spaces-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -434,7 +420,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/spaces-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -461,7 +446,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "libs/synthetic-population-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -515,18 +499,13 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/auth-root-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 4
   },
   "pkgs/billing-paddle-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 1
   },
   "pkgs/billing-root-shared-ts": {
     "SRP-PKG-COHESION": 1
-  },
-  "pkgs/billing-stripe-server-ts": {
-    "SRP-FN-BOOL-FLAG": 1
   },
   "pkgs/billing-stripe-shared-ts": {
     "SRP-PKG-COHESION": 1
@@ -536,7 +515,6 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/chess-board-core-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 3,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-FILES": 1
   },
@@ -553,7 +531,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "pkgs/chess-board-root-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
     "SRP-PKG-COHESION": 1
   },
   "pkgs/chess-rules-shared-ts": {
@@ -619,7 +596,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "pkgs/harness-root-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -641,7 +617,6 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/observability-root-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
@@ -687,7 +662,6 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/room-root-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
@@ -768,7 +742,6 @@
     "SRP-PKG-FILES": 1
   },
   "pkgs/sync-engine-snapshots-client-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
@@ -783,13 +756,11 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "pkgs/ui-devtools-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "pkgs/ui-root-client-ts": {
-    "SRP-FN-BOOL-FLAG": 2,
     "SRP-MOD-EXPORTS": 5,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -802,7 +773,6 @@
     "SRP-PKG-DEPS": 1
   },
   "pkgs/ui-root-shared-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,

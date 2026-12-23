@@ -29,9 +29,9 @@ function clientWithRefusal(reason: string, recover = false, rawBody?: string) {
       getDeviceId: () => 'device',
       getSessionToken: () => 'saved-token',
     },
-    getFreshAuthToken: async () => {
+    getFreshAuthToken: () => {
       refreshes++;
-      return 'refreshed-token';
+      return Promise.resolve('refreshed-token');
     },
     timers,
     now: clock.now,

@@ -10,14 +10,17 @@ function request(pinned = false) {
   store.run('CREATE TABLE receipts(id INTEGER PRIMARY KEY)');
   const calls: string[] = [];
   const owner = {
-    query: async (text: string) => {
+    query: (text: string) => {
       calls.push(text);
-      if (text.startsWith('SET ')) return { rowCount: 0 };
+      if (text.startsWith('SET ')) return Promise.resolve({ rowCount: 0 });
       const result = store.run(text.startsWith('BEGIN') ? 'BEGIN' : text);
-      return { rowCount: result.changes };
+      return Promise.resolve({ rowCount: result.changes });
     },
     connect: () => Promise.resolve(),
-    end: async () => store.close(),
+    end: () => {
+      store.close();
+      return Promise.resolve();
+    },
   };
   const scope = createPostgresDbScope('billing');
   const pool = adaptPgClientAsPool(

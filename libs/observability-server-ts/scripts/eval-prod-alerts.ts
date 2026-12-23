@@ -47,6 +47,15 @@ const OBS_QUERY_TIMEOUT_MS = 20_000;
 const EVIDENCE_BUDGET_MS = 90_000;
 const MAX_RESPONSE_BYTES = 16 * 1_048_576;
 
+function textOutput(value: string | null | undefined): string {
+  return value ?? '';
+}
+
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
+}
+
 function runObs(args: readonly string[]): ObsOutcome {
   const command = alertObsCommand(args, process.env);
   const run = spawnSync(
@@ -62,8 +71,8 @@ function runObs(args: readonly string[]): ObsOutcome {
   );
   return {
     code: run.error === undefined ? run.status : null,
-    stdout: run.stdout ?? '',
-    stderr: run.stderr ?? '',
+    stdout: textOutput(run.stdout),
+    stderr: textOutput(run.stderr),
   };
 }
 
@@ -175,12 +184,12 @@ function judgingWorkflow(argv: readonly string[]): CiWorkflow | undefined {
 function parseArgs(argv: readonly string[]): EvalArgs {
   return {
     environment:
-      flagValue(argv, 'env')?.trim() ||
-      process.env['SECRETS_ENV']?.trim() ||
+      nonEmpty(flagValue(argv, 'env')) ??
+      nonEmpty(process.env['SECRETS_ENV']) ??
       'prd',
     outPath: resolve(
       REPO_ROOT,
-      flagValue(argv, 'out')?.trim() || '.cache/health-alerts/work-items.json'
+      nonEmpty(flagValue(argv, 'out')) ?? '.cache/health-alerts/work-items.json'
     ),
     alertsOnly: argv.includes('--alerts-only'),
     failOnAlerts: argv.includes('--fail-on-alerts'),
@@ -278,12 +287,12 @@ function fallbackWorkItem(environment: string, message: string): WorkItem {
 function writeFallbackOnError(error: unknown): never {
   const argv = process.argv.slice(2);
   const environment =
-    flagValue(argv, 'env')?.trim() ||
-    process.env['SECRETS_ENV']?.trim() ||
+    nonEmpty(flagValue(argv, 'env')) ??
+    nonEmpty(process.env['SECRETS_ENV']) ??
     'prd';
   const outPath = resolve(
     REPO_ROOT,
-    flagValue(argv, 'out')?.trim() || '.cache/health-alerts/work-items.json'
+    nonEmpty(flagValue(argv, 'out')) ?? '.cache/health-alerts/work-items.json'
   );
   const message = error instanceof Error ? error.message : String(error);
   const generatedAt = new Date(wallClock.now()).toISOString();

@@ -12,6 +12,7 @@ import { pongSettings } from '@libs/pong-client-ts/pong-settings';
 import { pongConfig } from '@libs/pong-shared-ts/pong-config';
 import { pongPositionCodec } from '@libs/pong-shared-ts/pong-game';
 import { initialPongState } from '@libs/pong-shared-ts/pong-state';
+import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent } from '@solidjs/testing-library';
@@ -26,11 +27,39 @@ async function settled(): Promise<void> {
   for (let turn = 0; turn < HYDRATION_TURNS; turn += 1) await Promise.resolve();
 }
 
+type RecordedInput = [
+  GameSide,
+  { readonly kind: string; readonly target?: number },
+];
+
+function recordInput(
+  inputs: RecordedInput[],
+  side: GameSide,
+  input: unknown
+): void {
+  if (
+    typeof input !== 'object' ||
+    input === null ||
+    !('kind' in input) ||
+    typeof input.kind !== 'string'
+  ) {
+    return;
+  }
+  const target =
+    'target' in input && typeof input.target === 'number'
+      ? input.target
+      : undefined;
+  inputs.push([
+    side,
+    target !== undefined ? { kind: input.kind, target } : { kind: input.kind },
+  ]);
+}
+
 async function court(
   saved: readonly SavedPreference[],
   position = pongPositionCodec.encode(initialPongState(pongConfig(), () => 0))
 ) {
-  const inputs: unknown[] = [];
+  const inputs: RecordedInput[] = [];
   const view = renderOnDevice(
     () => (
       <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
@@ -56,7 +85,7 @@ async function court(
             paused: false,
             stale: false,
             sides: ['white'],
-            onInput: (side, input) => inputs.push([side, input]),
+            onInput: (side, input) => recordInput(inputs, side, input),
             onRelease: () => {},
           }}
         />
@@ -117,9 +146,13 @@ describe('drag sensitivity', () => {
   test('sends a further target for the same drag at a higher sensitivity', async () => {
     const view = await court([[dragSensitivity, 'highest']]);
     drag(view, 300);
-    expect(view.inputs).toEqual([
-      ['white', { kind: 'target', target: expect.closeTo(0.9) }],
-    ]);
+    expect(view.inputs).toHaveLength(1);
+    const first = view.inputs[0];
+    expect(first?.[0]).toBe('white');
+    expect(first?.[1].kind).toBe('target');
+    if (first?.[1].kind === 'target') {
+      expect(first[1].target).toBeCloseTo(0.9);
+    }
   });
 });
 

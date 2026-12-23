@@ -64,7 +64,7 @@ export async function settleDueGame(
   const { gameId, nowMs, serverNow, createId } = deadline;
   const repository = new MultiplayerGameRepository(tx);
   const found = await repository.byId(gameId);
-  if (found === null || found.outcome !== 'ongoing') return [];
+  if (found?.outcome !== 'ongoing') return [];
   const simulated =
     rules.simulation(rules.forPosition(found.fen).id) !== undefined;
   const due = multiplayerDeadlineMs(found);

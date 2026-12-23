@@ -65,7 +65,7 @@ export class Director {
   }
   async together(ids: string, act: (p: Player) => Promise<void>) {
     await barrier(
-      [...ids].map(async (id) => {
+      Array.from(ids).map(async (id) => {
         try {
           await act(this.actor(id));
         } catch (e) {
@@ -149,7 +149,7 @@ export class Director {
     const s: Step = {
       id,
       chapter,
-      active: [...active],
+      active: Array.from(active),
       action,
       expected,
       start: this.time(),

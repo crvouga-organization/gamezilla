@@ -6,7 +6,7 @@ import { asKeyword } from '@pkgs/keyword-shared-ts/keyword';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { useGameBookmarks } from '../src/game-bookmarks';
 
 const key = asKeyword('game.archive/bookmarks-v1');
@@ -23,13 +23,13 @@ function mount(storage?: Kv) {
   }
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      {storage ? (
-        <KvProvider value={storage}>
-          <Probe />
-        </KvProvider>
-      ) : (
-        <Probe />
-      )}
+      <Show when={storage} fallback={<Probe />}>
+        {(kv) => (
+          <KvProvider value={kv()}>
+            <Probe />
+          </KvProvider>
+        )}
+      </Show>
     </ClockProvider>
   ));
   if (!marks) throw new Error('Missing bookmarks');

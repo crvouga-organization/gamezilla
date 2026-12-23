@@ -75,7 +75,7 @@ function saveQueue(ids: string[], ts: number): Cmd {
       queue.length = 0;
       await expectAgrees(m, r);
     },
-    toString: (): string => `saveQueue([${ids}],${ts})`,
+    toString: (): string => `saveQueue([${ids.join(',')}],${ts})`,
   };
 }
 

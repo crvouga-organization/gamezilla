@@ -101,7 +101,7 @@ function snapshotDetails(props: SnapshotSelectProps, id: string) {
 }
 
 export function SnapshotSelect(props: SnapshotSelectProps) {
-  const load = useLoadSnapshot(props.list);
+  const load = useLoadSnapshot(() => props.list);
   const allChecked = () =>
     props.sortedSnaps.length > 0 &&
     props.sortedSnaps.every((s) => props.checkedIds.has(s.id));

@@ -64,7 +64,7 @@ function discardRecovery(state: RecoveryObservation): void {
 
 function completeRecovery(state: RecoveryObservation): void {
   const run = state.current;
-  if (run === null || run.finish === null) return;
+  if (run?.finish == null) return;
   if (run.pending.size > 0 || run.scopes.size > 0) return;
   run.finish(true);
   state.current = null;
@@ -260,10 +260,8 @@ function isQualifiedBacklog(
   return (
     rows.length <= 100 &&
     [...acknowledged].every((id) => rows.some((row) => row.id === id)) &&
-    rows.every(
-      (row) => Number.isFinite(Number(row.bytes)) && Number(row.bytes) >= 0
-    ) &&
-    rows.reduce((total, row) => total + Number(row.bytes), 0) <= 1024 * 1024
+    rows.every((row) => Number.isFinite(row.bytes) && row.bytes >= 0) &&
+    rows.reduce((total, row) => total + row.bytes, 0) <= 1024 * 1024
   );
 }
 

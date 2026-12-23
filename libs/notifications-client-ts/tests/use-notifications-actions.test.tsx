@@ -19,9 +19,9 @@ function mountActions(options: {
   const submitted: Submission[] = [];
   const opened: unknown[] = [];
   const actions = createNotificationsActions({
-    mutate: async (mutation, args) => {
+    mutate: (mutation, args) => {
       submitted.push({ name: mutation.name, args });
-      return options.mutate(mutation.name);
+      return Promise.resolve(options.mutate(mutation.name));
     },
     openOperation: (_def, selection) => {
       opened.push(selection);
@@ -75,7 +75,7 @@ describe('the inbox choices are engine mutations', () => {
     const { actions } = mountActions({ mutate: () => OFFLINE });
     const error = await failureOf(actions.markRead('n1'));
     expect(error).toBeInstanceOf(InboxChoiceRefused);
-    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(error, 'offline')).toBe('connection-missing');
   });
 
   test('a refusal by the inbox is a refusal, not a missing connection', async () => {
@@ -92,7 +92,7 @@ describe('the inbox choices are engine mutations', () => {
       }),
     });
     const error = await failureOf(actions.archive('gone'));
-    expect(inboxChoiceFailure(error, true)).toBe('refused');
+    expect(inboxChoiceFailure(error, 'online')).toBe('refused');
   });
 });
 
@@ -125,13 +125,13 @@ describe('performing a notification action', () => {
     const error = await failureOf(actions.performAction('n1', 'accept'));
     expect(error).toBeInstanceOf(InboxChoiceRefused);
     expect(error).toHaveProperty('message', 'Friend request is not pending.');
-    expect(inboxChoiceFailure(error, true)).toBe('refused');
+    expect(inboxChoiceFailure(error, 'online')).toBe('refused');
   });
 
   test('without a connection nothing is submitted to wait on', async () => {
     const { actions, opened } = mountActions({ mutate: () => OFFLINE });
     const error = await failureOf(actions.performAction('n1', 'accept'));
-    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(error, 'offline')).toBe('connection-missing');
     expect(opened).toEqual([]);
     expect(actions.lastActionId()).toBeNull();
   });
@@ -142,7 +142,7 @@ describe('performing a notification action', () => {
       outcome: () => ({ phase: 'unresolved', reason: 'unknown_outcome' }),
     });
     const error = await failureOf(actions.performAction('n1', 'accept'));
-    expect(inboxChoiceFailure(error, true)).toBe('failed');
+    expect(inboxChoiceFailure(error, 'online')).toBe('failed');
   });
 
   test('an operation that never settles fails after its wait', async () => {
@@ -156,7 +156,7 @@ describe('performing a notification action', () => {
     time.clock.advance(30_000);
     const error = await pending;
     expect(error).toBeInstanceOf(Error);
-    expect(inboxChoiceFailure(error, true)).toBe('failed');
+    expect(inboxChoiceFailure(error, 'online')).toBe('failed');
   });
 });
 
@@ -174,7 +174,7 @@ test('the retryable answer owns offline feedback even when marking read settles 
   const reading = inbox.markRead('n1');
   const answer = await failureOf(inbox.performAction('n1', 'accept'));
   await reading;
-  expect(inboxChoiceFailure(answer, false)).toBe('connection-missing');
+  expect(inboxChoiceFailure(answer, 'offline')).toBe('connection-missing');
   expect(answer).toBeInstanceOf(InboxChoiceRefused);
   expect(reports).toEqual(['connection-missing', null]);
 });

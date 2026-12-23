@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Show, untrack } from 'solid-js';
 import type { PlayNavigation } from './game-stage-back';
 import { DefineBackButton, useGameChoicesName } from './spaces-nav-context';
 
@@ -12,7 +12,7 @@ export type ModeScreensProps = {
 
 export function ModeScreens(props: ModeScreensProps): JSX.Element {
   const choices = useGameChoicesName();
-  const nav = props.navigation;
+  const nav = untrack(() => props.navigation);
   return (
     <>
       <DefineBackButton

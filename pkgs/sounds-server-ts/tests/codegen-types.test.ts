@@ -12,9 +12,9 @@ const GENERATED_PATH = path.resolve(
   'pkgs/sounds-shared-ts/src/sounds.generated'
 );
 
-afterEach(async () => {
+afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    await removeTree(dir);
+    removeTree(dir);
   }
 });
 
@@ -35,10 +35,13 @@ async function typecheckSnippet(code: string): Promise<{
     noUncheckedIndexedAccess: true,
     exactOptionalPropertyTypes: true,
     skipLibCheck: true,
-    baseUrl: REPO_ROOT,
     paths: {
-      '@pkgs/turn-game-shared-ts/*': ['pkgs/turn-game-shared-ts/src/*.ts'],
-      '@pkgs/ui-root-shared-ts/*': ['pkgs/ui-root-shared-ts/src/*.ts'],
+      '@pkgs/turn-game-shared-ts/*': [
+        path.resolve(REPO_ROOT, 'pkgs/turn-game-shared-ts/src/*.ts'),
+      ],
+      '@pkgs/ui-root-shared-ts/*': [
+        path.resolve(REPO_ROOT, 'pkgs/ui-root-shared-ts/src/*.ts'),
+      ],
     },
   };
   const program = ts.createProgram([entry], options);

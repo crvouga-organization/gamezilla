@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import {
   frameProps,
   hostSetup,
@@ -144,28 +144,30 @@ test('at a bot table shared with another person, readiness can still be taken ba
 test('the host keeps a read-only row above settings until a seat reopens', () => {
   const [open, setOpen] = createSignal(true);
   let shares = 0;
-  mountFrame(() =>
-    setupProps({
-      onShare: () => {
-        shares += 1;
-      },
-      setup: hostSetup({
-        options: CLOCK,
-        seats: [
-          setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
-            host: true,
-            own: true,
-          }),
-          open()
-            ? setupSeat('black', { kind: 'open' }, 'Open')
-            : setupSeat(
-                'black',
-                { kind: 'invitation', person: 'jordan' },
-                'Jordan'
-              ),
-        ],
-      }),
-    })
+  untrack(() =>
+    mountFrame(() =>
+      setupProps({
+        onShare: () => {
+          shares += 1;
+        },
+        setup: hostSetup({
+          options: CLOCK,
+          seats: [
+            setupSeat('white', { kind: 'person', person: 'avery' }, 'Avery', {
+              host: true,
+              own: true,
+            }),
+            open()
+              ? setupSeat('black', { kind: 'open' }, 'Open')
+              : setupSeat(
+                  'black',
+                  { kind: 'invitation', person: 'jordan' },
+                  'Jordan'
+                ),
+          ],
+        }),
+      })
+    )
   );
   const share = () => screen.getByTestId('game-session-share-table');
   fireEvent.click(share());
@@ -186,15 +188,17 @@ test('the host keeps a read-only row above settings until a seat reopens', () =>
 
 test('the host reserves Start above the readiness command through a live update', () => {
   const [ready, setReady] = createSignal(false);
-  mountFrame(() =>
-    setupProps({
-      setup: hostSetup({
-        start: {
-          ...hostSetup().start,
-          readiness: { ready: ready(), blocked: false },
-        },
-      }),
-    })
+  untrack(() =>
+    mountFrame(() =>
+      setupProps({
+        setup: hostSetup({
+          start: {
+            ...hostSetup().start,
+            readiness: { ready: ready(), blocked: false },
+          },
+        }),
+      })
+    )
   );
   const commandRow = () =>
     screen.getByTestId('game-session-ready').closest('[data-reserve-start]');

@@ -85,9 +85,11 @@ export function GamesBootstrapFromPlugins(
     )
   );
 
+  const clients = createMemo(() => props.clients);
+
   return (
     <SpaceModuleProvider value={spaceRoomModule}>
-      <GamesRegistryProvider value={props.clients}>
+      <GamesRegistryProvider value={clients}>
         <TurnGamesProvider rules={rules()} presentations={presentations()}>
           <GameFeedback>{props.children}</GameFeedback>
         </TurnGamesProvider>

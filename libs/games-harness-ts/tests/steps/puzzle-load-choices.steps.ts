@@ -103,10 +103,9 @@ Then(
 Then(
   '{actor} is told adding puzzles could not be stopped and why',
   async (w, actor: Actor) => {
-    expect(await w.s.read(readStopPuzzleChoice, actor)).toMatchObject({
-      failed: true,
-      text: expect.stringContaining('It may still be running'),
-    });
+    const choice = await w.s.read(readStopPuzzleChoice, actor);
+    expect(choice.failed).toBe(true);
+    expect(choice.text).toContain('It may still be running');
   }
 );
 Then(

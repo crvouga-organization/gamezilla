@@ -61,7 +61,7 @@ function presenceOfSpaceRow(
     deviceId: actor.deviceId,
   });
   if (hosts) return 'host';
-  return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
+  return row.joined_id !== null ? 'guest' : null;
 }
 
 function isSpacePermissionRows(value: unknown): value is SpacePermissionRow[] {

@@ -24,16 +24,11 @@ export function TurnGamesProvider(props: {
   presentations: readonly GamePresentation<JSX.Element>[];
   children: JSX.Element;
 }): JSX.Element {
-  return (
-    <Context
-      value={() => ({
-        rules: props.rules,
-        presentations: props.presentations,
-      })}
-    >
-      {props.children}
-    </Context>
-  );
+  const value = createMemo(() => ({
+    rules: props.rules,
+    presentations: props.presentations,
+  }));
+  return <Context value={value}>{props.children}</Context>;
 }
 export function useTurnRules(): Accessor<TurnGames> {
   const read = useContext(Context);
@@ -83,18 +78,24 @@ export type GameCuePort = {
 
 const SILENT: GameCuePort = { play: () => undefined, feel: () => undefined };
 
-const CuePortContext = createContext<GameCuePort>(SILENT);
+const CuePortContext = createContext<Accessor<GameCuePort>>(() => SILENT);
 
 /** Provides the active game audio and haptic cue port to descendants. */
 export function GameCuePortProvider(props: {
   readonly port: GameCuePort;
   readonly children: JSX.Element;
 }): JSX.Element {
-  return <CuePortContext value={props.port}>{props.children}</CuePortContext>;
+  const port = createMemo(() => props.port);
+  return <CuePortContext value={port}>{props.children}</CuePortContext>;
 }
 
 export function useGameCuePort(): GameCuePort {
-  return useContext(CuePortContext);
+  const read = useContext(CuePortContext);
+  return {
+    play: (cue) => read().play(cue),
+    feel: (cue) => read().feel?.(cue),
+    ambience: (theme) => read().ambience?.(theme) ?? (() => undefined),
+  };
 }
 
 export function useGameAmbience(

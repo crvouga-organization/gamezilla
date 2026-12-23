@@ -19,17 +19,18 @@ export function useJoinableLiveSpaceIds(): {
     enabled() ? query.rows().map((r) => r.id) : []
   );
   const loading = createMemo(() => enabled() && query.isLoading());
+  const hostedIds = createMemo(
+    () =>
+      new Set(
+        query
+          .rows()
+          .filter((row) => row.hosted_by_viewer === 1)
+          .map((row) => row.id)
+      )
+  );
   return {
     spaceIds,
-    hostedIds: createMemo(
-      () =>
-        new Set(
-          query
-            .rows()
-            .filter((row) => row.hosted_by_viewer === 1)
-            .map((row) => row.id)
-        )
-    ),
+    hostedIds,
     isLoading: loading,
   };
 }

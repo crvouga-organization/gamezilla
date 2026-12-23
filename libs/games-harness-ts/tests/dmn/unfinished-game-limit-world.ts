@@ -29,22 +29,24 @@ const GAME_SESSION_SPACE = 'game-session-space-of-';
 
 export function limitRooms(game: HarnessGame) {
   return {
-    read: async (topic: string) => {
+    read: (topic: string) => {
       const host = topic.split(`space:${GAME_SESSION_SPACE}`)[1];
-      if (host === undefined) return {};
-      return GameSessionsAttr({
-        current: {
-          ...newGameSession({
-            id: `game-session-of-${host}`,
-            creator: host,
-            position: game.shared.registration.rules.initial(),
-          }),
-          status: 'active',
-          white: { kind: 'person', person: host },
-          black: BOT_GAME_SESSION_SIDE,
-        },
-        history: [],
-      });
+      if (host === undefined) return Promise.resolve({});
+      return Promise.resolve(
+        GameSessionsAttr({
+          current: {
+            ...newGameSession({
+              id: `game-session-of-${host}`,
+              creator: host,
+              position: game.shared.registration.rules.initial(),
+            }),
+            status: 'active',
+            white: { kind: 'person', person: host },
+            black: BOT_GAME_SESSION_SIDE,
+          },
+          history: [],
+        })
+      );
     },
   };
 }

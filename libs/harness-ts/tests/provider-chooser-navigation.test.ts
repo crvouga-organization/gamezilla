@@ -84,13 +84,14 @@ function chooserNode(run: ChooserRun, id: string) {
       new Promise((resolve) => {
         resolve(probeChooserVisibility(run, id));
       }),
-    tap: async () => {
+    tap: () => {
       run.taps.push(id);
       run.index += 1;
       if (run.chooserNavigatesDuringPress && id === run.accountButton)
-        throw new Error(
-          'Inspected target navigated or closed; the element is gone'
+        return Promise.reject(
+          new Error('Inspected target navigated or closed; the element is gone')
         );
+      return Promise.resolve();
     },
   });
 }
@@ -144,8 +145,9 @@ function chooserHarness(run: ChooserRun, ui: Driver): ProviderHarness {
     app,
     google,
     scheduler: { virtual: false, clock: run.clock, starvedAdvances: () => 0 },
-    advanceTime: async () => {
+    advanceTime: () => {
       if (run.index === 1 || run.index === 3 || run.index === 4) run.index += 1;
+      return Promise.resolve();
     },
   });
 }
@@ -265,10 +267,11 @@ function sessionChooserUi(run: SessionChooser) {
           new Promise((resolve) => {
             resolve(sessionChooserOffers(run, id));
           }),
-        tap: async () => {
+        tap: () => {
           run.taps.push(id);
           if (id === SIGNED_OUT_ACCOUNT) run.signedIn = true;
           else run.everyAccount = true;
+          return Promise.resolve();
         },
       }),
   });

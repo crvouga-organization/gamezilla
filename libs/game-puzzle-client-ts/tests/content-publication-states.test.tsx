@@ -134,9 +134,11 @@ test("a failed publication says so in a toast, whose retry runs it again, under 
         validation: 'valid',
         proven: true,
         copyState: { kind: 'draft' },
-        onPublish: async () => {
+        onPublish: () => {
           calls += 1;
-          if (calls === 1) throw new Error('The pack puzzle is unavailable.');
+          return calls === 1
+            ? Promise.reject(new Error('The pack puzzle is unavailable.'))
+            : Promise.resolve();
         },
       }),
     })

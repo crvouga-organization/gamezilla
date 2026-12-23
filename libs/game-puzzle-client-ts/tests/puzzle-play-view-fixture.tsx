@@ -10,7 +10,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 
 export const none = (): void => undefined;
 
@@ -129,7 +129,7 @@ export function mountPlay(
   overrides: Partial<PuzzleStageScreenViewProps> = {},
   width = 390
 ): void {
-  const state = mergeProps(VIEW, overrides);
+  const state = merge(VIEW, overrides);
   mount(
     () => (
       <PuzzleStageScreenView
@@ -169,7 +169,7 @@ export function mountPlay(
 export function mountSetup(
   overrides: Partial<PuzzleSetupViewProps> = {}
 ): void {
-  const state = mergeProps(SETUP, overrides);
+  const state = merge(SETUP, overrides);
   mount(
     () => (
       <PuzzleSetupView
@@ -199,7 +199,7 @@ export function filledCommands(): readonly string[] {
     ...document.querySelectorAll(
       '[data-component="Button"][data-variant="solid"]'
     ),
-  ].map((button) => button.textContent ?? '');
+  ].map((button) => button.textContent);
 }
 
 export function region(name: string): Element {

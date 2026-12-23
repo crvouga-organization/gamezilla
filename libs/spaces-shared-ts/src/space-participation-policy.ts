@@ -10,8 +10,8 @@ export function isHostMember(args: {
   readonly hostMemberId: string;
   readonly memberId: string;
 }): boolean {
-  const host = args.hostMemberId ?? '';
-  const member = args.memberId ?? '';
+  const host = args.hostMemberId;
+  const member = args.memberId;
   return host.length > 0 && member.length > 0 && host === member;
 }
 
@@ -35,7 +35,7 @@ export function isSpaceHostActor(args: {
   ) {
     return true;
   }
-  if (nonEmptyEqual(args.hostId ?? '', args.deviceId ?? '')) {
+  if (nonEmptyEqual(args.hostId, args.deviceId)) {
     return true;
   }
   return nonEmptyEqual(args.hostAccountId ?? '', args.accountId ?? '');

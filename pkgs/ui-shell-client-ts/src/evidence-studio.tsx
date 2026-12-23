@@ -27,7 +27,7 @@ import {
   XIcon,
 } from '@pkgs/ui-root-client-ts/icons';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, Show } from 'solid-js';
+import { createEffect, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   exportAnnotatedCanvas,
   loadCanvasImage,
@@ -59,11 +59,22 @@ export type ElementPickerOverlayProps = {
 const MAX_CANVAS_EDGE = 1280;
 
 function ToolIcon(props: { readonly tool: AnnotationTool }): JSX.Element {
-  if (props.tool === 'arrow') return <ArrowUpRightIcon size="sm" />;
-  if (props.tool === 'pen') return <SquarePenIcon size="sm" />;
-  if (props.tool === 'rect') return <Maximize2Icon size="sm" />;
-  if (props.tool === 'highlight') return <PaintbrushIcon size="sm" />;
-  return <EyeOffIcon size="sm" />;
+  return (
+    <Switch fallback={<EyeOffIcon size="sm" />}>
+      <Match when={props.tool === 'arrow'}>
+        <ArrowUpRightIcon size="sm" />
+      </Match>
+      <Match when={props.tool === 'pen'}>
+        <SquarePenIcon size="sm" />
+      </Match>
+      <Match when={props.tool === 'rect'}>
+        <Maximize2Icon size="sm" />
+      </Match>
+      <Match when={props.tool === 'highlight'}>
+        <PaintbrushIcon size="sm" />
+      </Match>
+    </Switch>
+  );
 }
 
 function HistoryControls(props: {
@@ -82,7 +93,7 @@ function HistoryControls(props: {
         class={styles['iconBtn']}
         aria-label="Undo annotation"
         disabled={!props.canUndo || props.disabled}
-        onClick={props.onUndo}
+        onClick={() => props.onUndo()}
         data-testid="annotator-undo"
       >
         <UndoIcon size="sm" />
@@ -92,7 +103,7 @@ function HistoryControls(props: {
         class={styles['iconBtn']}
         aria-label="Redo annotation"
         disabled={!props.canRedo || props.disabled}
-        onClick={props.onRedo}
+        onClick={() => props.onRedo()}
         data-testid="annotator-redo"
       >
         <RedoIcon size="sm" />
@@ -102,7 +113,7 @@ function HistoryControls(props: {
         class={styles['iconBtn']}
         aria-label="Clear annotations"
         disabled={!props.canClear || props.disabled}
-        onClick={props.onClear}
+        onClick={() => props.onClear()}
         data-testid="annotator-clear"
       >
         <Trash2Icon size="sm" />
@@ -372,7 +383,7 @@ function PickerPinChip(props: {
       <button
         type="button"
         class={styles['pinSelect']}
-        onClick={props.onSelect}
+        onClick={() => props.onSelect()}
       >
         {`#${props.pin.index} ${subjectSummary(props.pin.subject)}`}
       </button>
@@ -380,7 +391,7 @@ function PickerPinChip(props: {
         type="button"
         class={styles['pinRemove']}
         aria-label={`Remove pin ${props.pin.index}`}
-        onClick={props.onRemove}
+        onClick={() => props.onRemove()}
       >
         <XIcon size="xs" />
       </button>
@@ -401,6 +412,7 @@ function PickerTray(props: {
   const stop = (e: Event): void => e.stopPropagation();
   return (
     <div
+      role="presentation"
       class={styles['pickerTray']}
       data-testid="element-picker-tray"
       onPointerDown={stop}
@@ -450,6 +462,7 @@ function PickerHud(props: {
   };
   return (
     <div
+      role="presentation"
       class={styles['pickerHud']}
       onPointerDown={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}

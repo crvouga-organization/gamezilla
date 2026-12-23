@@ -25,7 +25,13 @@ function tempo(
     urls,
     fetch(input) {
       return new Promise((resolve) => {
-        const url = new URL(String(input));
+        const url = new URL(
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        );
         urls.push(url);
         const { status = 200, body } = answer(url);
         resolve(Response.json(body, { status }));

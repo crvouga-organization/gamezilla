@@ -110,7 +110,8 @@ export function generateCandidates(
     readonly config: Config;
   }
 ): CandidateGenResult {
-  assert.ok(parsed !== undefined, 'parsed required');
+  const parsedArg: unknown = parsed;
+  assert.ok(parsedArg !== undefined, 'parsed required');
   const skipped: SkippedItem[] = [];
   if (!parsed.ok) {
     skipped.push({

@@ -19,7 +19,9 @@ export class RedactingSpanProcessor implements SpanProcessor {
     this.#redact = redact;
   }
 
-  onStart(_span: SdkSpan, _parentContext: Context): void {}
+  onStart(_span: SdkSpan, _parentContext: Context): void {
+    return undefined;
+  }
 
   onEnding(span: SdkSpan): void {
     if (span.status.message !== undefined) {
@@ -35,7 +37,9 @@ export class RedactingSpanProcessor implements SpanProcessor {
     for (const link of span.links) redactRecord(link.attributes, this.#redact);
   }
 
-  onEnd(_span: ReadableSpan): void {}
+  onEnd(_span: ReadableSpan): void {
+    return undefined;
+  }
 
   forceFlush(): Promise<void> {
     return Promise.resolve();
@@ -53,11 +57,11 @@ function redactRecord(
   if (attributes === undefined) return;
   for (const [key, value] of Object.entries(attributes)) {
     if (value === undefined) {
-      delete attributes[key];
+      Reflect.deleteProperty(attributes, key);
       continue;
     }
     const replacement = redact(key, value);
-    if (replacement === undefined) delete attributes[key];
+    if (replacement === undefined) Reflect.deleteProperty(attributes, key);
     else attributes[key] = replacement;
   }
 }

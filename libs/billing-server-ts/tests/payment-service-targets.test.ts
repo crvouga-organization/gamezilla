@@ -254,6 +254,12 @@ async function confirmEveryAnswer(
   );
 }
 
+function formatMetricValue(value: unknown): string {
+  return typeof value === 'number' || typeof value === 'string'
+    ? String(value)
+    : JSON.stringify(value);
+}
+
 function handledPoints(exporter: InMemoryMetricExporter): string[] | undefined {
   return exporter
     .getMetrics()
@@ -261,7 +267,7 @@ function handledPoints(exporter: InMemoryMetricExporter): string[] | undefined {
     .find((m) => m.descriptor.name === 'app.service.target')
     ?.dataPoints.map(
       (p) =>
-        `${String(p.attributes['app.service.target'])}:${String(p.attributes['app.outcome'])}=${p.value}`
+        `${String(p.attributes['app.service.target'])}:${String(p.attributes['app.outcome'])}=${formatMetricValue(p.value)}`
     );
 }
 

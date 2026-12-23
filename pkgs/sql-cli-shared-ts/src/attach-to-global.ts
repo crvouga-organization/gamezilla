@@ -12,8 +12,8 @@ export function attachToGlobal(
   const name = config.name ?? 'q';
   Reflect.set(globalThis, name, sql);
 
-  const win = Reflect.get(globalThis, 'window');
-  if (win !== undefined && win !== null && typeof win === 'object') {
+  const win: unknown = Reflect.get(globalThis, 'window');
+  if (typeof win === 'object' && win !== null) {
     Reflect.set(win, name, sql);
   }
 }

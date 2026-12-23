@@ -31,7 +31,7 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, Match, Show, Switch, untrack } from 'solid-js';
 import type { LibraryState } from './study-library';
 import { LineResults, type Progress } from './study-lines';
 import { StudyMarkEditor } from './study-mark-editor';
@@ -70,28 +70,28 @@ function glyphNames() {
 
 type EditorProps = { state: StudyState; move: string };
 
-function useComment(s: StudyState) {
-  const note = () => s.branch()?.notes?.[s.moves().length] ?? EMPTY_NOTE;
+function useComment(getState: () => StudyState) {
+  const note = () =>
+    getState().branch()?.notes?.[getState().moves().length] ?? EMPTY_NOTE;
   const [draft, setDraft] = createSignal<string>();
   const text = () => draft() ?? note().comment;
   const edit = (comment: string) => {
     setDraft(comment);
     if (validComment(comment))
-      s.annotate({ ...note(), comment: comment.trim() });
+      getState().annotate({ ...note(), comment: comment.trim() });
   };
   return { note, edit, text };
 }
 
 export function StudyAnnotation(props: EditorProps): JSX.Element {
-  const s = props.state;
-  const { note, edit, text } = useComment(s);
+  const { note, edit, text } = useComment(() => props.state);
   const other = () => note().nags.filter((n) => n < 1 || n > GLYPHS.length);
   const toggle = (nag: number) => {
     const current = note().nags;
     const nags = current.includes(nag)
       ? current.filter((value) => value !== nag)
       : [nag, ...other()];
-    s.annotate({ ...note(), nags });
+    props.state.annotate({ ...note(), nags });
   };
   return (
     <Section purpose="form">
@@ -117,7 +117,7 @@ export function StudyAnnotation(props: EditorProps): JSX.Element {
               scope="item"
               purpose="alternative"
               label={glyph}
-              name={glyph + ' ' + glyphNames()[i()]}
+              name={`${glyph} ${glyphNames()[i()] ?? ''}`}
               disabled={other().length >= NAG_LIMIT}
               selected={note().nags.includes(i() + 1)}
               run={() => toggle(i() + 1)}
@@ -129,13 +129,13 @@ export function StudyAnnotation(props: EditorProps): JSX.Element {
             scope="item"
             purpose="support"
             label={t`Clear symbols`}
-            run={() => s.annotate({ ...note(), nags: [] })}
+            run={() => props.state.annotate({ ...note(), nags: [] })}
           />
         </Show>
       </Section>
       <StudyMarkEditor
         marks={note().marks ?? []}
-        onChange={(marks) => s.annotate({ ...note(), marks })}
+        onChange={(marks) => props.state.annotate({ ...note(), marks })}
       />
     </Section>
   );
@@ -146,7 +146,9 @@ function LineName(props: {
   book: StudyBook;
   cancel: () => void;
 }) {
-  const [draft, setDraft] = createSignal(props.entry.lineName ?? '');
+  const [draft, setDraft] = createSignal(
+    untrack(() => props.entry.lineName ?? '')
+  );
   const valid = () => validLineName(draft().trim());
   const save = () => {
     if (valid()) props.book.rename(props.entry, draft());
@@ -219,35 +221,38 @@ function LineActions(props: {
   edit: () => void;
   remove: () => void;
 }) {
-  const { entry, name } = props;
-  const branch = entry.result === 'branch';
+  const branch = () => props.entry.result === 'branch';
   return (
     <Section purpose="tools">
       <Action
         scope="item"
         disabled={!props.available}
         label={
-          branch
+          branch()
             ? t`Resume`
-            : entry.result === 'retry'
+            : props.entry.result === 'retry'
               ? t`Retry`
               : t`Practice again`
         }
         name={
-          branch
-            ? t`Resume ${name}`
-            : entry.result === 'retry'
-              ? t`Retry ${name}`
-              : t`Practice again ${name}`
+          branch()
+            ? t`Resume ${props.name}`
+            : props.entry.result === 'retry'
+              ? t`Retry ${props.name}`
+              : t`Practice again ${props.name}`
         }
         run={props.resume}
       />
-      <Show when={branch}>
+      <Show when={branch()}>
         <Action
           scope="item"
           purpose="alternative"
-          label={entry.lineName ? t`Rename` : t`Name line`}
-          name={entry.lineName ? t`Rename ${name}` : t`Name line ${name}`}
+          label={props.entry.lineName ? t`Rename` : t`Name line`}
+          name={
+            props.entry.lineName
+              ? t`Rename ${props.name}`
+              : t`Name line ${props.name}`
+          }
           run={props.edit}
         />
       </Show>
@@ -256,7 +261,9 @@ function LineActions(props: {
         purpose="support"
         label={t`Remove`}
         name={
-          branch ? t`Remove line ${name}` : t`Remove practice result ${name}`
+          branch()
+            ? t`Remove line ${props.name}`
+            : t`Remove practice result ${props.name}`
         }
         run={props.remove}
       />
@@ -350,45 +357,48 @@ export function SavedRow(props: {
   };
   readonly entry: Entry;
 }): JSX.Element {
-  const entry = props.entry;
-  const { notation, available } = lineNotation(entry);
-  const name = entry.lineName ?? notation;
-  const branch = entry.result === 'branch';
+  const info = () => lineNotation(props.entry);
+  const name = () => props.entry.lineName ?? info().notation;
+  const branch = () => props.entry.result === 'branch';
   const [mode, setMode] = createSignal<'open' | 'name' | 'remove'>('open');
   const cancel = () => setMode('open');
   const remove = () => {
-    if (props.puzzle.state.branch() === entry) props.puzzle.state.jump(0);
-    props.puzzle.book.remove(entry);
+    if (props.puzzle.state.branch() === props.entry) props.puzzle.state.jump(0);
+    props.puzzle.book.remove(props.entry);
   };
   const resume = () =>
     props.puzzle.open({
       line: {
-        ...entry,
+        ...props.entry,
         title: t`Saved line`,
         explanation: t`You found the saved continuation.`,
       },
-      practice: !branch,
-      resume: branch,
+      practice: !branch(),
+      resume: branch(),
     });
   return (
     <Section purpose="exercise">
-      <Show when={entry.lineName}>
-        <Narrative purpose="label">{entry.lineName}</Narrative>
+      <Show when={props.entry.lineName}>
+        <Narrative purpose="label">{props.entry.lineName}</Narrative>
       </Show>
-      <Narrative purpose="instruction">{notation}</Narrative>
-      <LineResults entry={entry} />
+      <Narrative purpose="instruction">{info().notation}</Narrative>
+      <LineResults entry={props.entry} />
       <Switch>
         <Match when={mode() === 'name'}>
-          <LineName entry={entry} book={props.puzzle.book} cancel={cancel} />
+          <LineName
+            entry={props.entry}
+            book={props.puzzle.book}
+            cancel={cancel}
+          />
         </Match>
         <Match when={mode() === 'remove'}>
-          <RemoveLine entry={entry} remove={remove} cancel={cancel} />
+          <RemoveLine entry={props.entry} remove={remove} cancel={cancel} />
         </Match>
         <Match when={mode() === 'open'}>
           <LineActions
-            entry={entry}
-            name={name}
-            available={available}
+            entry={props.entry}
+            name={name()}
+            available={info().available}
             resume={resume}
             edit={() => setMode('name')}
             remove={() => setMode('remove')}
@@ -444,15 +454,14 @@ export function StudyCopy(props: {
 }
 
 export function SavedFilters(props: { library: LibraryState }): JSX.Element {
-  const library = props.library;
   return (
     <Section purpose="form">
       <Field
         meaning="search"
         accessibleName={t`Search saved lines`}
         placeholder={t`Line name or moves`}
-        value={library.query()}
-        onEdit={library.search}
+        value={props.library.query()}
+        onEdit={props.library.search}
         dataSet={{ sensitive: 'true' }}
       />
       <Choice<Progress>
@@ -463,10 +472,10 @@ export function SavedFilters(props: { library: LibraryState }): JSX.Element {
           { key: 'unfinished', label: t`Unfinished` },
           { key: 'due', label: t`Due for review` },
         ]}
-        value={library.progress()}
-        change={library.select}
+        value={props.library.progress()}
+        change={props.library.select}
       />
-      <Show when={library.progress() !== 'all'}>
+      <Show when={props.library.progress() !== 'all'}>
         <Choice<TrainingSide>
           purpose="classification"
           accessibleName={t`Practice side`}
@@ -474,23 +483,24 @@ export function SavedFilters(props: { library: LibraryState }): JSX.Element {
             { key: 'white', label: t`White` },
             { key: 'black', label: t`Black` },
           ]}
-          value={library.side()}
-          change={library.changeSide}
+          value={props.library.side()}
+          change={props.library.changeSide}
         />
       </Show>
-      <Show when={library.filtering()}>
+      <Show when={props.library.filtering()}>
         <Narrative purpose="metadata" update="event">
           <Trans>
-            {library.results().length} of {library.saved().length} saved lines
+            {props.library.results().length} of {props.library.saved().length}{' '}
+            saved lines
           </Trans>
         </Narrative>
         <Action
           scope="item"
           purpose="support"
           label={t`Reset filters`}
-          run={library.reset}
+          run={props.library.reset}
         />
-        <Show when={!library.results().length}>
+        <Show when={!props.library.results().length}>
           <Narrative purpose="instruction">
             <Trans>No saved lines match these filters.</Trans>
           </Narrative>

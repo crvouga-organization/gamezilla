@@ -89,14 +89,17 @@ describe('every objective', () => {
     for (const slo of slos().filter(
       (slo) => alertedObjective(slo).target === 1
     )) {
-      expect(rules()).toContainEqual(
-        expect.objectContaining({
-          covers: slo.name,
-          name: `${slo.displayName ?? slo.name}: integrity violation`,
-          route: tierOf(slo) <= 1 ? 'page' : 'push',
-          for: '0s',
-        })
-      );
+      const expectedName = `${slo.displayName ?? slo.name}: integrity violation`;
+      const expectedRoute = tierOf(slo) <= 1 ? 'page' : 'push';
+      expect(
+        rules().some(
+          (rule) =>
+            rule.covers === slo.name &&
+            rule.name === expectedName &&
+            rule.route === expectedRoute &&
+            rule.for === '0s'
+        )
+      ).toBe(true);
     }
   });
 

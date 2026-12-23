@@ -55,7 +55,7 @@ export function ReplayProfileLinks(
               props.open(`/profile/user/${encodeURIComponent(player.person)}`)
             }
             dataSet={{
-              testid: 'game-history-profile-' + player.participant?.side,
+              testid: `game-history-profile-${player.participant?.side ?? ''}`,
             }}
           />
         )}

@@ -1,6 +1,9 @@
 import { defaultTextMapGetter, ROOT_CONTEXT } from '@opentelemetry/api';
 import { SeverityNumber } from '@opentelemetry/api-logs';
-import { W3CTraceContextPropagator } from '@opentelemetry/core';
+import {
+  ExportResultCode,
+  W3CTraceContextPropagator,
+} from '@opentelemetry/core';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
   LoggerProvider,
@@ -106,11 +109,12 @@ async function exportAcknowledged(
             try {
               input.exporter.export(records, (result) => {
                 done(result);
-                if (result.code === 0) acknowledged.resolve(undefined);
+                if (result.code === ExportResultCode.SUCCESS)
+                  acknowledged.resolve(undefined);
                 else acknowledged.reject(new Error('Telemetry export failed'));
               });
             } catch {
-              done({ code: 1 });
+              done({ code: ExportResultCode.FAILED });
               acknowledged.reject(new Error('Telemetry export failed'));
             }
           },

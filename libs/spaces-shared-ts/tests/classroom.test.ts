@@ -55,7 +55,7 @@ function classroomRouters() {
     ActorContext,
     HandleResult
   >([classroomCmd, { namespace: gamesCmdNs, router: gamesCmd }]);
-  const events = createComposedMessageRouter<RoomState, void, RoomState>([
+  const events = createComposedMessageRouter<RoomState, undefined, RoomState>([
     classroomEvents,
     { namespace: gamesEvtNs, router: gamesEvt },
   ]);

@@ -70,12 +70,13 @@ export function SyncedMatchLeaderboard(props: {
         })),
       }))
   );
+  const ownerId = () => props.userId;
   return (
     <ProfileMatchLeaderboardView
       state={state()}
       myId={props.viewerId ?? props.userId}
       ownerId={props.userId}
-      readSpeed={(filter) => speedRanking(() => props.userId, filter)}
+      readSpeed={(filter) => speedRanking(ownerId, filter)}
       name={(person) => <Opponent person={person} />}
       onRetry={() => void engine.refreshQueries()}
       onFindMatch={props.onFindMatch}

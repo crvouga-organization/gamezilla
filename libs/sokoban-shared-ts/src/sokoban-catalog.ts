@@ -26,7 +26,7 @@ function packOf(pack: CatalogPack): BundledPuzzlePack {
       description: '',
       difficulty: pack.difficulty,
       definition: puzzle.board,
-      witness: [...puzzle.solution],
+      witness: puzzle.solution.split(''),
     })),
   };
 }

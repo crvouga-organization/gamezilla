@@ -6,8 +6,9 @@ export function useCurrentSpaceCount(): {
   readonly isLoading: Accessor<boolean>;
 } {
   const current = useCurrentSpaceIds();
+  const count = createMemo(() => current.entries().length);
   return {
-    count: createMemo(() => current.entries().length),
+    count,
     isLoading: current.isLoading,
   };
 }

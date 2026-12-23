@@ -69,9 +69,7 @@ export async function awaitSubscriptionLive(
   items.length = 0;
 }
 
-export async function expectRejects(
-  fn: () => unknown | Promise<unknown>
-): Promise<unknown> {
+export async function expectRejects(fn: () => unknown): Promise<unknown> {
   try {
     await fn();
   } catch (err) {

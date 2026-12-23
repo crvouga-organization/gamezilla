@@ -23,10 +23,14 @@ export const MAX_FANOUT_ROWS = PROTOCOL_MAX_FANOUT_ROWS;
 
 export const MAX_FANOUT_BYTES = PROTOCOL_MAX_FANOUT_BYTES;
 
-assert.ok(MAX_MUTATIONS_BATCH > 0, 'MAX_MUTATIONS_BATCH');
-assert.ok(MAX_QUERY_BATCH > 0, 'MAX_QUERY_BATCH');
-assert.ok(MAX_MUTATIONS_BODY_BYTES > 0, 'MAX_MUTATIONS_BODY_BYTES');
-assert.ok(MAX_QUERY_BODY_BYTES > 0, 'MAX_QUERY_BODY_BYTES');
-assert.ok(MAX_IN_FLIGHT_POLLS > 0, 'MAX_IN_FLIGHT_POLLS');
-assert.ok(MAX_FANOUT_ROWS > 0, 'MAX_FANOUT_ROWS');
-assert.ok(MAX_FANOUT_BYTES > 0, 'MAX_FANOUT_BYTES');
+function isPositive(value: number): boolean {
+  return value > 0;
+}
+
+assert.ok(isPositive(MAX_MUTATIONS_BATCH), 'MAX_MUTATIONS_BATCH');
+assert.ok(isPositive(MAX_QUERY_BATCH), 'MAX_QUERY_BATCH');
+assert.ok(isPositive(MAX_MUTATIONS_BODY_BYTES), 'MAX_MUTATIONS_BODY_BYTES');
+assert.ok(isPositive(MAX_QUERY_BODY_BYTES), 'MAX_QUERY_BODY_BYTES');
+assert.ok(isPositive(MAX_IN_FLIGHT_POLLS), 'MAX_IN_FLIGHT_POLLS');
+assert.ok(isPositive(MAX_FANOUT_ROWS), 'MAX_FANOUT_ROWS');
+assert.ok(isPositive(MAX_FANOUT_BYTES), 'MAX_FANOUT_BYTES');

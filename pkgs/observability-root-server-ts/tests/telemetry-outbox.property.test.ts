@@ -26,10 +26,11 @@ test('durable delivery preserves every batch across failed uploads and reopening
             logs: 'https://example.test/logs',
           },
           http: {
-            async fetch(_input: RequestInfo | URL, init?: RequestInit) {
-              if (!available) return new Response(null, { status: 503 });
-              accepted.push(String(init?.body));
-              return Response.json({});
+            fetch(_input: RequestInfo | URL, init?: RequestInit) {
+              if (!available)
+                return Promise.resolve(new Response(null, { status: 503 }));
+              accepted.push(typeof init?.body === 'string' ? init.body : '');
+              return Promise.resolve(Response.json({}));
             },
           },
         };

@@ -143,7 +143,7 @@ Then(
     );
   }
 );
-Then('Bob is told no wait is available to her/him', async (w) => {
+Then('Bob is told no wait is available to her/him', (w) => {
   expect(w.privateStatus).toBeNull();
 });
 

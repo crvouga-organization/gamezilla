@@ -226,10 +226,7 @@ async function reconcileAuthSession(args: {
     return;
   }
   if (!wasBaSignedInRef.current) {
-    if (
-      deps.lastSyncedAtRef === undefined ||
-      deps.lastSyncedAtRef.current === null
-    ) {
+    if ((deps.lastSyncedAtRef?.current ?? null) === null) {
       deps.lastSyncedTokenRef.current = null;
     }
     wasBaSignedInRef.current = true;

@@ -18,7 +18,9 @@ test('a game Back confirmation must be canceled before arrival', () => {
     Handles.navBack,
     'game-back-stay',
   ]);
-  expect(findingAnOpponentStep(visible, GAME, false)).toBe('game-back-stay');
+  expect(findingAnOpponentStep(visible, GAME, 'required')).toBe(
+    'game-back-stay'
+  );
 });
 
 // regression: ended-space-multiplayer-show
@@ -28,41 +30,41 @@ test('a stopped space is the arrival, even though Back is also on screen', () =>
     'status-current-user',
     Handles.spaceStopped,
   ]);
-  expect(findingAnOpponentStep(ended, GAME, true)).toBe('arrived');
-  expect(findingAnOpponentStep(ended, GAME, false)).toBe('nowhere');
+  expect(findingAnOpponentStep(ended, GAME, 'if-any')).toBe('arrived');
+  expect(findingAnOpponentStep(ended, GAME, 'required')).toBe('nowhere');
   expect(
-    findingAnOpponentStep(new Set([Handles.spaceNotFound]), GAME, true)
+    findingAnOpponentStep(new Set([Handles.spaceNotFound]), GAME, 'if-any')
   ).toBe('arrived');
-  expect(findingAnOpponentStep(new Set([Handles.navBack]), GAME, true)).toBe(
-    Handles.navBack
-  );
   expect(
-    findingAnOpponentStep(new Set([Handles.gameMenu(GAME)]), GAME, true)
+    findingAnOpponentStep(new Set([Handles.navBack]), GAME, 'if-any')
+  ).toBe(Handles.navBack);
+  expect(
+    findingAnOpponentStep(new Set([Handles.gameMenu(GAME)]), GAME, 'if-any')
   ).toBe(Handles.gameMenu(GAME));
   expect(
     findingAnOpponentStep(
       new Set([Handles.gameMenu(GAME), 'multiplayer-find']),
       GAME,
-      false
+      'required'
     )
   ).toBe('arrived');
 });
 
 test('a place opened within finding an opponent is the arrival, never a Back to press', () => {
   const opened = new Set([Handles.navBack, 'multiplayer-screen']);
-  expect(findingAnOpponentStep(opened, GAME, false)).toBe('arrived');
-  expect(findingAnOpponentStep(opened, GAME, true)).toBe('arrived');
+  expect(findingAnOpponentStep(opened, GAME, 'required')).toBe('arrived');
+  expect(findingAnOpponentStep(opened, GAME, 'if-any')).toBe('arrived');
 });
 
 test('a space held on a game session under way is as far as finding an opponent goes', () => {
   const held = new Set([GAME_SESSION_CONTENT]);
-  expect(findingAnOpponentStep(held, GAME, false)).toBe('arrived');
-  expect(findingAnOpponentStep(held, GAME, true)).toBe('arrived');
+  expect(findingAnOpponentStep(held, GAME, 'required')).toBe('arrived');
+  expect(findingAnOpponentStep(held, GAME, 'if-any')).toBe('arrived');
   expect(
     findingAnOpponentStep(
       new Set([GAME_SESSION_CONTENT, Handles.navBack]),
       GAME,
-      false
+      'required'
     )
   ).toBe(Handles.navBack);
 });
@@ -71,7 +73,7 @@ test('a space held on a game session under way is as far as finding an opponent 
 test('a new device stays in the space while its games load under the Back button', () => {
   expect(findingAnOpponentHandles(GAME)).toContain(Handles.spaceLoading);
   const loading = new Set([Handles.navBack, Handles.spaceLoading]);
-  expect(findingAnOpponentStep(loading, GAME, false)).toBeNull();
+  expect(findingAnOpponentStep(loading, GAME, 'required')).toBeNull();
 });
 
 // regression: finding-opponent-leaves-join-preview
@@ -79,11 +81,13 @@ test('a second device waits in the join preview and enters when Join appears', (
   const preview = new Set<string>([Handles.spaceJoinPrompt, Handles.navBack]);
   expect(findingAnOpponentHandles(GAME)).toContain(Handles.spaceJoinPrompt);
   expect(findingAnOpponentHandles(GAME)).toContain(Handles.spaceJoin);
-  expect(findingAnOpponentStep(preview, GAME, false)).toBeNull();
+  expect(findingAnOpponentStep(preview, GAME, 'required')).toBeNull();
   preview.add(Handles.spaceJoin);
-  expect(findingAnOpponentStep(preview, GAME, false)).toBe(Handles.spaceJoin);
+  expect(findingAnOpponentStep(preview, GAME, 'required')).toBe(
+    Handles.spaceJoin
+  );
   preview.add(Handles.spaceNotFound);
-  expect(findingAnOpponentStep(preview, GAME, false)).toBe('nowhere');
+  expect(findingAnOpponentStep(preview, GAME, 'required')).toBe('nowhere');
 });
 
 // regression: second-device-join-gone-before-tap
@@ -145,7 +149,7 @@ test("a second device's space that shows itself during a look is never left by i
           reads
         ),
         GAME,
-        false
+        'required'
       );
       expect({ shown, reads, step: look.step }).not.toMatchObject({
         step: Handles.navBack,

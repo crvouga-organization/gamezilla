@@ -54,7 +54,7 @@ function readBurnRate(at: Cursor, condition: Mapping): BurnRate | null {
   if (condition['kind'] !== 'burnrate') {
     return report(
       at,
-      `condition.kind must be burnrate, got ${JSON.stringify(condition['kind']) ?? 'nothing'}`
+      `condition.kind must be burnrate, got ${condition['kind'] === undefined ? 'nothing' : JSON.stringify(condition['kind'])}`
     );
   }
   const op = readOneOf<Operator>(at, {
@@ -90,7 +90,7 @@ function readThreshold(at: Cursor, condition: Mapping): number | null {
   }
   return report(
     at,
-    `condition.threshold must be a positive number, got ${JSON.stringify(threshold) ?? 'nothing'}`
+    `condition.threshold must be a positive number, got ${threshold === undefined ? 'nothing' : JSON.stringify(threshold)}`
   );
 }
 

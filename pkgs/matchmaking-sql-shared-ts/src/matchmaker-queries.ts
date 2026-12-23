@@ -31,7 +31,7 @@ export function activePartitionsQuery(
 }
 
 export function prunePartitionsQuery(nowIso: string): SqlFragment {
-  return sql<void>`
+  return sql`
     UPDATE matchmaking_active_partitions AS ap
        SET deleted_at = ${nowIso},
            updated_at = ${nowIso}
@@ -73,7 +73,7 @@ export function insertMatchedRowsQuery(
     readonly nowIso: string;
   }[]
 ): SqlFragment {
-  return sql<void>`
+  return sql`
     INSERT INTO matchmaking_matched (
       id, owner_id, match_id, joined_at, matched_at, data, metadata,
       created_at, updated_at, deleted_at

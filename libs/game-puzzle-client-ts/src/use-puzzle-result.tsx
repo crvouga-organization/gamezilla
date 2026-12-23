@@ -59,8 +59,8 @@ function RatingFeedback(props: {
 }): JSX.Element {
   const feedback = usePuzzleFeedback();
   usePuzzleRatingFeedback({
-    completion: props.completion,
-    feedbackEnabled: props.enabled,
+    completion: () => props.completion(),
+    feedbackEnabled: () => props.enabled(),
     onDisplayRatingChange: noopRating,
     onRatingComplete: feedback.onRatingComplete,
   });

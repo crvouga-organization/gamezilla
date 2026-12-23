@@ -25,7 +25,7 @@ export async function captureCheckpoint(
   const blobs = await collectSqlAndKv(ctx, clientIds);
   const capturedAtMs = ctx.clock.now();
   return {
-    label: label?.trim() || 'notify',
+    label: label === undefined || label.trim() === '' ? 'notify' : label.trim(),
     capturedAtMs,
     clockMs: capturedAtMs,
     clockPaused: ctx.getClockPaused(),

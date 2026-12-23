@@ -62,7 +62,8 @@ function mountAccount(syncFailed = false): void {
 }
 
 function rowText(testid: string): string {
-  return screen.getByTestId(testid).textContent ?? '';
+  const text: unknown = screen.getByTestId(testid).textContent;
+  return typeof text === 'string' ? text : '';
 }
 
 // regression: account-danger-zone-outweighs-routine

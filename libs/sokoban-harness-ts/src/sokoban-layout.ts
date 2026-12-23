@@ -41,7 +41,7 @@ export function boardWords(definition: string): readonly (readonly string[])[] {
   const board = decodeSokobanBoard(definition);
   if (!board.valid) return [];
   return sokobanBoardRows(board.value).map((row) =>
-    [...row].map((symbol) => WORDS[symbol] ?? symbol)
+    Array.from(row, (symbol) => WORDS[symbol] ?? symbol)
   );
 }
 

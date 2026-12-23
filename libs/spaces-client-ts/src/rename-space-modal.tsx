@@ -45,9 +45,7 @@ export function RenameSpaceModal(props: RenameSpaceModalProps): JSX.Element {
       refused={refused()}
       onChangeValue={(next) => setValue(next)}
       onClose={props.onClose}
-      operation={async () => {
-        await renameSpace(props.spaceId, value());
-      }}
+      operation={() => renameSpace(props.spaceId, value())}
     />
   );
 }

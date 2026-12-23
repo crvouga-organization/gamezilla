@@ -25,5 +25,5 @@ const PRIORITY: Readonly<Record<Intent, number>> = {
 };
 
 export function intentPriority(intent: Intent): number {
-  return PRIORITY[intent] ?? 1;
+  return PRIORITY[intent];
 }

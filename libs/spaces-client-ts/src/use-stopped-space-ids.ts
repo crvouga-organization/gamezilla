@@ -13,10 +13,12 @@ export function useStoppedSpaceIds(): {
   const query = createQuery(() =>
     stoppedHostedSpaceIdsSql({ memberId: memberId() })
   );
+  const spaceIds = createMemo(() =>
+    enabled() ? query.rows().map((row) => row.id) : []
+  );
+  const isLoading = createMemo(() => enabled() && query.isLoading());
   return {
-    spaceIds: createMemo(() =>
-      enabled() ? query.rows().map((row) => row.id) : []
-    ),
-    isLoading: createMemo(() => enabled() && query.isLoading()),
+    spaceIds,
+    isLoading,
   };
 }

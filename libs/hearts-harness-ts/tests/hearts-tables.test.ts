@@ -79,18 +79,15 @@ test('the frozen seeds reach the later deals their scenarios name', () => {
     const line = awaitingPassesIn(deal);
     const at = heartsReached(line).position;
     expect([at.deal, at.phase]).toEqual([deal, 'pass']);
-    expect(hand(line, 'white')).toEqual(
-      expect.arrayContaining(['AS', 'KS', 'QS'])
-    );
-    expect(hand(line, 'blue')).toEqual(
-      expect.arrayContaining(['2D', '3D', '4D'])
-    );
+    const whiteHand = hand(line, 'white');
+    for (const card of ['AS', 'KS', 'QS']) expect(whiteHand).toContain(card);
+    const blueHand = hand(line, 'blue');
+    for (const card of ['2D', '3D', '4D']) expect(blueHand).toContain(card);
   }
   const fourth = fourthDealStarted();
   expect(heartsReached(fourth).position.deal).toBe(4);
-  expect(hand(fourth, 'white')).toEqual(
-    expect.arrayContaining(['AS', 'KS', 'QS'])
-  );
+  const fourthWhite = hand(fourth, 'white');
+  for (const card of ['AS', 'KS', 'QS']) expect(fourthWhite).toContain(card);
   const third = heartsReached(thirdDealLastCard()).position;
   expect([third.deal, third.plays.length, seatToPlay(third)]).toEqual([
     3, 51, 3,

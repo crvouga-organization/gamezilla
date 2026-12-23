@@ -8,6 +8,11 @@ const request = {
   voice: DEFAULT_TTS_VOICE,
   format: 'mp3',
 } as const;
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 test('downloads once by hash without sending text or requesting synthesis', async () => {
   const calls: string[] = [];
   const client = new TtsClient({
@@ -17,7 +22,7 @@ test('downloads once by hash without sending text or requesting synthesis', asyn
       new Promise((resolve) => {
         expect(init?.method ?? 'GET').toBe('GET');
         expect(init?.body).toBeUndefined();
-        calls.push(String(url));
+        calls.push(requestUrl(url));
         resolve(
           new Response('mp3', { headers: { 'Content-Type': 'audio/mpeg' } })
         );
@@ -53,7 +58,7 @@ test('localRecordings returns an empty set on 404 for localhost without firing a
     objectStore: new ObjectStoreImplInMemory(),
     fetch: (url) =>
       new Promise((resolve) => {
-        urls.push(String(url));
+        urls.push(requestUrl(url));
         resolve(new Response('{"error":"not_found"}', { status: 404 }));
       }),
   });

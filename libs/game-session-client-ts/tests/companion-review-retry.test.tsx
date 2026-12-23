@@ -6,7 +6,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { mountFrame } from './frame-fixture';
 import { over } from './frame-place-fixture';
 
@@ -70,36 +70,38 @@ test('a failed report leaves replay playable and one retry restores analysis at 
   flush();
   time.clock.advance(1200);
   flush();
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
   retryAnalysis();
-  expect(review()).toBeNull();
+  expect(untrack(review)).toBeNull();
   setReview(pending);
   flush();
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
   expect(screen.getByTestId('companion-review-best')).toBeDefined();
   expect(screen.queryByTestId('companion-review-report')).toBeNull();
   expect(screen.getByTestId('evaluation-graph-seek')).toBeDefined();
   fireEvent.click(screen.getByTestId('companion-review-open'));
   flush();
   expect(screen.getByTestId('companion-review-report')).toBeDefined();
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
 });
 
 test('a bot result preserves the outcome and offers retry instead of a stale summary', () => {
   const [failed, setFailed] = createSignal(true);
-  mountFrame(
-    () => ({
-      ...over(),
-      companionReview: failed()
-        ? { ...pending, retry: () => setFailed(false) }
-        : null,
-    }),
-    390,
-    'vs-bot'
+  untrack(() =>
+    mountFrame(
+      () => ({
+        ...over(),
+        companionReview: failed()
+          ? { ...pending, retry: () => setFailed(false) }
+          : null,
+      }),
+      390,
+      'vs-bot'
+    )
   );
   expect(screen.queryByText('Reading the game')).toBeNull();
   retryAnalysis();
-  expect(failed()).toBe(false);
+  expect(untrack(failed)).toBe(false);
   expect(screen.getByTestId('game-session-result-headline')).toHaveTextContent(
     'You lost'
   );

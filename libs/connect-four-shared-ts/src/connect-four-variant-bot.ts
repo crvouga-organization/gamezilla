@@ -233,9 +233,8 @@ export function chooseVariantStep(
     if (next === null) continue;
     const immediate = stepResultScore(game, next, depth);
     const score =
-      immediate !== null
-        ? immediate
-        : -searchVariant(next, depth - 1, { nodes: 0, maxNodes: perMove });
+      immediate ??
+      -searchVariant(next, depth - 1, { nodes: 0, maxNodes: perMove });
     if (score > bestScore) {
       bestScore = score;
       selected = step;

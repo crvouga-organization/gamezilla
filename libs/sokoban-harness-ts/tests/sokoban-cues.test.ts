@@ -10,7 +10,7 @@ function cuesOfWitness(
   definition: string,
   witness: readonly string[]
 ): readonly (readonly TableCue[])[] {
-  const cues = sokobanGameClient.puzzleContent?.cues;
+  const cues = sokobanGameClient.puzzleContent.cues;
   if (typeof cues !== 'function')
     throw new Error('Sokoban declares its cues as a function');
   const { rules } = sokobanPuzzleContent;
@@ -36,7 +36,7 @@ test('every move of every starter puzzle sounds exactly one of the sokoban cues'
   for (const puzzle of sokobanStarterPack.puzzles)
     for (const made of cuesOfWitness(puzzle.definition, puzzle.witness)) {
       expect(made).toHaveLength(1);
-      expect(SOKOBAN_TABLE_CUES).toEqual(expect.arrayContaining(made));
+      for (const cue of made) expect(SOKOBAN_TABLE_CUES).toContain(cue);
     }
 });
 

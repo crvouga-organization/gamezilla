@@ -94,9 +94,9 @@ test('bot space scores match full distance maps as trails, gates, layouts and di
       { circuit: true, gates: true },
     ] as const) {
       const state = { ...start, round, ...course };
-      const trails = [...state.trails]
-        .map((cell) => (random() < 0.25 ? '0' : cell))
-        .join('');
+      const trails = Array.from(state.trails, (cell) =>
+        random() < 0.25 ? '0' : cell
+      ).join('');
       for (const rider of state.riders) {
         checkScores(search, state, rider);
         checkScores(search, { ...state, trails }, rider);

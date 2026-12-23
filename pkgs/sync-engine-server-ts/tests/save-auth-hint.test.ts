@@ -191,10 +191,19 @@ function ownedTopicMap(onLookup: (ownerId: string) => void) {
         if (db === undefined) return rows.map(() => [`user:${ctx.actorId}`]);
         const out: (readonly string[])[] = [];
         for (const row of rows) {
-          const ownerId = String(row['owner_id'] ?? ctx.actorId);
+          const rawOwner = row['owner_id'];
+          const ownerId =
+            typeof rawOwner === 'string' || typeof rawOwner === 'number'
+              ? String(rawOwner)
+              : ctx.actorId;
+          const rawId = row['id'];
+          const itemId =
+            typeof rawId === 'string' || typeof rawId === 'number'
+              ? String(rawId)
+              : '';
           onLookup(ownerId);
           const watchers = await db.query(sql<{ user_id: string }>`
-            SELECT user_id FROM watchers WHERE item_id = ${String(row['id'] ?? '')} AND owner_id = ${ownerId}
+            SELECT user_id FROM watchers WHERE item_id = ${itemId} AND owner_id = ${ownerId}
           `);
           out.push([
             `user:${ownerId}`,

@@ -69,7 +69,7 @@ function blankNoise(source: string): string {
 }
 
 function identifiers(text: string): readonly string[] {
-  return [...text.matchAll(/\b[A-Za-z_]\w*\b/g)].map((match) => match[0] ?? '');
+  return [...text.matchAll(/\b[A-Za-z_]\w*\b/g)].map((match) => match[0]);
 }
 
 export function mentions(text: string, name: string): boolean {

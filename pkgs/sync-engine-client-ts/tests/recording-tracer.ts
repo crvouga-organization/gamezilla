@@ -27,18 +27,22 @@ export class RecordingTracer implements Tracer {
     context: Context,
     callback: (span: Span) => Result
   ): Result;
-  startActiveSpan<Result>(name: string, ...args: readonly unknown[]): Result {
-    const callback = args.at(-1);
-    if (!isSpanCallback<Result>(callback)) {
+  startActiveSpan<Result>(
+    name: string,
+    second: SpanOptions | ((span: Span) => Result),
+    third?: Context | ((span: Span) => Result),
+    fourth?: (span: Span) => Result
+  ): Result {
+    const callback =
+      typeof second === 'function'
+        ? second
+        : typeof third === 'function'
+          ? third
+          : fourth;
+    if (callback === undefined) {
       throw new Error('startActiveSpan requires a callback');
     }
     this.events.push(`start:${name}`);
     return callback(new RecordingSpan(name, this.events));
   }
-}
-
-function isSpanCallback<Result>(
-  value: unknown
-): value is (span: Span) => Result {
-  return typeof value === 'function';
 }

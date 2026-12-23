@@ -78,7 +78,6 @@ export function cachedLinguiMacro(
     cacheDir === undefined ||
     cacheDir.trim().length === 0 ||
     typeof inner !== 'object' ||
-    inner === null ||
     !('handler' in inner)
   ) {
     return plugin;
@@ -90,7 +89,7 @@ export function cachedLinguiMacro(
     configResolved(config) {
       cacheEnabled = config.command === 'build' && !config.build.sourcemap;
       const hook = plugin.configResolved;
-      if (typeof hook === 'function') hook.call(this, config);
+      if (typeof hook === 'function') void hook.call(this, config);
     },
     transform: {
       ...inner,

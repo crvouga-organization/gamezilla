@@ -17,7 +17,13 @@ import { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import { ROOM_PRESENCE_IDENTITY } from '@pkgs/room-root-shared-ts/builtin';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
 import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
-import { createEffect, createRoot, createSignal, flush } from 'solid-js';
+import {
+  createEffect,
+  createRoot,
+  createSignal,
+  flush,
+  untrack,
+} from 'solid-js';
 
 async function device(
   clientId: string,
@@ -178,7 +184,9 @@ test('a game changed before its first connection is adopted only by its first co
 
 test('an open room checks the current device on each command without replaying work on change', async () => {
   const [currentDevice, setDevice] = createSignal('away:phone');
-  const { room, storage } = await device('phone', true, currentDevice);
+  const { room, storage } = await device('phone', true, () =>
+    untrack(currentDevice)
+  );
   const [request, setRequest] = createSignal(0);
   const accepted: boolean[] = [];
   const dispose = createRoot((dispose) => {

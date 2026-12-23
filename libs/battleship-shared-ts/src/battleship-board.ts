@@ -165,9 +165,9 @@ export function resizedBoard(
   choice: string
 ): BoardSpec | null {
   const [name, amount] = choice.split('=');
-  if (/^size=(8|10|12)$/.test(choice))
+  if (/^size=(8|10|12)$/.test(choice) && amount !== undefined)
     return parseBoard(
-      amount + '.' + board.ships.map((ship) => ship.length).join('')
+      `${amount}.${board.ships.map((ship) => ship.length).join('')}`
     );
   if (!/^hull[1-5]=[0-4]$/.test(choice)) return null;
   const length = Number(name?.at(-1));

@@ -56,8 +56,9 @@ test('observers hear about presence and screens on the observatory topic as engi
     const time = createHarnessClock({ startMs: 1 });
     const heard: unknown[] = [];
     const pubsub: PubSub = {
-      publish: async (topic, data) => {
+      publish: (topic, data) => {
         if (topic === OBSERVATORY_TOPIC) heard.push(data);
+        return Promise.resolve();
       },
       subscribe: () => () => undefined,
       status: () => 'connected',

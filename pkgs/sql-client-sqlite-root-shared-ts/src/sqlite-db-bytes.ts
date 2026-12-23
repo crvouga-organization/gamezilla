@@ -2,6 +2,19 @@ const SQLITE_HEADER = 'SQLite format 3\0';
 
 const MAX_ERROR_CAUSE_DEPTH = 64;
 
+function describeNonError(value: unknown): string {
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    typeof value === 'bigint' ||
+    typeof value === 'symbol'
+  ) {
+    return String(value);
+  }
+  return Object.prototype.toString.call(value);
+}
+
 function flattenErrorText(error: unknown): string {
   const parts: string[] = [];
   const seen = new Set<unknown>();
@@ -10,7 +23,7 @@ function flattenErrorText(error: unknown): string {
     if (current === null || current === undefined || seen.has(current)) break;
     seen.add(current);
     if (!(current instanceof Error)) {
-      parts.push(String(current));
+      parts.push(describeNonError(current));
       break;
     }
     parts.push(`${current.name} ${current.message}`);

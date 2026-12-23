@@ -21,10 +21,7 @@ import { readContentDocumentCached } from './save-content-draft-mutation';
 function isContentDraft(value: unknown): value is ContentDraft | null {
   return (
     value === null ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      'document_id' in value)
+    (typeof value === 'object' && 'id' in value && 'document_id' in value)
   );
 }
 

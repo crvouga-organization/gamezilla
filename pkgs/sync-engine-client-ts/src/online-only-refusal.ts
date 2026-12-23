@@ -17,7 +17,7 @@ async function lastQueuedSeq(db: SqlClient, clientId: string): Promise<number> {
     SELECT COALESCE(MAX(seq), 0) AS seq FROM sync_engine_mutations
     WHERE client_id = ${clientId}
   `);
-  return Number(rows[0]?.seq ?? 0);
+  return rows[0]?.seq ?? 0;
 }
 
 export async function refuseQueuedOnlineOnly(args: {

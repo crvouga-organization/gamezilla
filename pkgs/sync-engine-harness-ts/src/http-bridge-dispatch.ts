@@ -209,7 +209,7 @@ async function dispatchQuery(args: {
     httpFaultRoute(faults?.peekHttpFault(clientNode, 'abortResponseBody')) ===
       'query';
   const body = await handlers.handleQuery(payload.requests, clientNode);
-  if (abortBody && clientNode !== undefined) {
+  if (abortBody) {
     faults?.takeHttpFault(clientNode, 'abortResponseBody');
     return;
   }

@@ -58,11 +58,10 @@ async function qualifiesHypopgCallsWithExtensionSchema() {
       lowConfidence: false,
     },
   ]);
-  expect(ran).toEqual([
-    'SELECT "extensions".hypopg_reset()',
-    expect.stringContaining('SELECT "extensions".hypopg_create_index('),
-    'SELECT "extensions".hypopg_reset()',
-  ]);
+  expect(ran).toHaveLength(3);
+  expect(ran[0]).toBe('SELECT "extensions".hypopg_reset()');
+  expect(ran[1]).toContain('SELECT "extensions".hypopg_create_index(');
+  expect(ran[2]).toBe('SELECT "extensions".hypopg_reset()');
 }
 
 async function fallsBackWhenHypopgResetNotCallable() {
@@ -137,11 +136,10 @@ async function resetsHypopgWhenSecondExplainFails() {
   const evals = await port.evaluateCandidates(SAMPLE_STMTS, [SAMPLE_CANDIDATE]);
 
   expect(evals[0]?.lowConfidence).toBe(true);
-  expect(ran).toEqual([
-    'SELECT "public".hypopg_reset()',
-    expect.stringContaining('SELECT "public".hypopg_create_index('),
-    'SELECT "public".hypopg_reset()',
-  ]);
+  expect(ran).toHaveLength(3);
+  expect(ran[0]).toBe('SELECT "public".hypopg_reset()');
+  expect(ran[1]).toContain('SELECT "public".hypopg_create_index(');
+  expect(ran[2]).toBe('SELECT "public".hypopg_reset()');
 }
 
 async function installsHypopgWhenAvailable() {
@@ -174,12 +172,11 @@ async function installsHypopgWhenAvailable() {
 
   expect(evals[0]?.lowConfidence).toBe(false);
   expect(evals[0]?.improvement).toBe(4);
-  expect(ran).toEqual([
-    'CREATE EXTENSION IF NOT EXISTS hypopg',
-    'SELECT "public".hypopg_reset()',
-    expect.stringContaining('SELECT "public".hypopg_create_index('),
-    'SELECT "public".hypopg_reset()',
-  ]);
+  expect(ran).toHaveLength(4);
+  expect(ran[0]).toBe('CREATE EXTENSION IF NOT EXISTS hypopg');
+  expect(ran[1]).toBe('SELECT "public".hypopg_reset()');
+  expect(ran[2]).toContain('SELECT "public".hypopg_create_index(');
+  expect(ran[3]).toBe('SELECT "public".hypopg_reset()');
 }
 
 describe('postgres owned index metadata', () => {
@@ -281,9 +278,9 @@ test('an unavailable concurrent drop fails without taking a blocking lock', asyn
     FIXED_CLOCK.now() + 1_000
   );
   expect(result.status).toBe('failed');
-  expect(ran.filter((sql) => sql.startsWith('DROP INDEX'))).toEqual([
-    expect.stringContaining('DROP INDEX CONCURRENTLY'),
-  ]);
+  const drops = ran.filter((sql) => sql.startsWith('DROP INDEX'));
+  expect(drops).toHaveLength(1);
+  expect(drops[0]).toContain('DROP INDEX CONCURRENTLY');
 });
 
 const CREATE = {
@@ -314,9 +311,9 @@ test('index creation never retries as blocking DDL and restores both session tim
     const expected =
       failure === 'lock_timeout' ? 'deferred' : failure ? 'failed' : 'ok';
     expect(result.status).toBe(expected);
-    expect(ran.filter((q) => q.startsWith('CREATE INDEX'))).toEqual([
-      expect.stringContaining('CREATE INDEX CONCURRENTLY'),
-    ]);
+    const creates = ran.filter((q) => q.startsWith('CREATE INDEX'));
+    expect(creates).toHaveLength(1);
+    expect(creates[0]).toContain('CREATE INDEX CONCURRENTLY');
     expect(ran.at(-3)).toContain(CREATE.name);
     expect(ran.slice(-2)).toEqual([
       "SET lock_timeout = '0'",

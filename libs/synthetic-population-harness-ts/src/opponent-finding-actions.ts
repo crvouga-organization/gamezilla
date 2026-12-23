@@ -57,7 +57,7 @@ export async function lookingForOpponent(
   return rows.filter((row) => {
     if (cast.has(row.owner_id)) return false;
     const pool = matchmakingPoolOf(row.data);
-    return pool !== null && pool.startsWith(`${id}.`);
+    return pool?.startsWith(`${id}.`) ?? false;
   }).length;
 }
 
@@ -140,9 +140,7 @@ export async function multiplayerOpponentShown(
   const own = await signedInAccountOf(s, actor);
   const game = (await multiplayerView(s, actor)).game;
   if (game === null || own === null || game.outcome !== 'ongoing') return null;
-  const other = [game.white_id, game.black_id].find(
-    (id) => id !== null && id !== own
-  );
+  const other = [game.white_id, game.black_id].find((id) => id !== own);
   const opponent = await nameOfAccount(s, other ?? null);
   if (opponent === null) return null;
   const looking = lookingOf(s).get(actor);

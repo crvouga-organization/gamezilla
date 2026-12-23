@@ -253,9 +253,7 @@ export function isIdentToken(token: SqlToken | undefined): token is SqlToken {
 }
 
 export function isWord(token: SqlToken | undefined, keyword: string): boolean {
-  return (
-    token !== undefined && token.kind === 'word' && token.lower === keyword
-  );
+  return token?.kind === 'word' && token.lower === keyword;
 }
 
 function isValidReadHead(acc: TokenAccumulator): boolean {
@@ -272,7 +270,7 @@ export function tokenizeReadSql(text: string): TokenizedSql | null {
     openStack: [],
   };
   let i = 0;
-  for (let step = 0; step < text.length; step += 1) {
+  for (let remaining = text.length; remaining > 0; remaining -= 1) {
     if (i >= text.length) break;
     if (isWhitespace(text.charCodeAt(i))) {
       i += 1;
@@ -338,7 +336,7 @@ export function skipWithHeader(
 ): number {
   const { tokens } = parsed;
   let i = isWord(tokens[startIndex], 'recursive') ? startIndex + 1 : startIndex;
-  for (let count = 0; count < tokens.length; count += 1) {
+  for (let remaining = tokens.length; remaining > 0; remaining -= 1) {
     i = skipSingleCte(parsed, i, cteNames);
     if (i < 0) return -1;
     if (tokens[i]?.kind !== 'comma') return i;

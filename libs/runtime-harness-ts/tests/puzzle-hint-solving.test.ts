@@ -92,9 +92,10 @@ function puzzleNode(
     (id !== queen || state.promotion === true) &&
     id !== Handles.chessPuzzleEmptyPool &&
     (id !== Handles.chessPuzzleSummary || state.ply === line.length);
-  const check = async () => {
-    if (!shown()) throw new Error(`${id} is not shown`);
-  };
+  const check = () =>
+    !shown()
+      ? Promise.reject(new Error(`${id} is not shown`))
+      : Promise.resolve();
   return {
     get: unused,
     attribute: () =>

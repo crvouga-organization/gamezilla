@@ -7,8 +7,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, merge } from 'solid-js';
 import { attemptView } from './puzzle-fixture-views';
 import { StageProviders } from './puzzle-stage-providers';
 
@@ -49,7 +48,7 @@ function mount(
     onRetryChange: () => undefined,
     onReturnToLibrary: () => undefined,
   };
-  const state = mergeProps(initialState, overrides);
+  const state = merge(initialState, overrides);
   renderWithI18n(() => (
     <StageProviders time={time} viewport={{ width: 390, height: 844 }}>
       {attemptView(state)}

@@ -15,7 +15,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-frame';
 import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { passHeading } from './hearts-copy';
+import { passingHeading } from './hearts-copy';
 import { tableCenter } from './hearts-table-view';
 
 const HeartsBoard = deferredComponent(
@@ -224,11 +224,10 @@ export const heartsFrame: GameFrame<JSX.Element> = {
   turnStatus: (position, viewer, committed, nameOf) => {
     const decoded = decodeHearts(position);
     return decoded?.phase === 'pass'
-      ? passHeading(
+      ? passingHeading(
           positionRules(decoded).passing === 'none'
             ? 'hold'
-            : passDirection(decoded.deal),
-          false
+            : passDirection(decoded.deal)
         )
       : tableCenter(
           {

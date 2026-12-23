@@ -137,7 +137,13 @@ export function defineOutboxPassOn<P>({
   return {
     ...defineOutboxConsumer({
       ...def,
-      prepare: passOn,
+      prepare: async (
+        ctx,
+        payload
+      ): Promise<Pick<OutboxConsumerResult, 'afterCommit'> | undefined> => {
+        const result = await passOn(ctx, payload);
+        return typeof result === 'object' ? result : undefined;
+      },
       handler: (_ctx, _payload, passedOn) => Promise.resolve(passedOn),
     }),
     writesNothing: true,

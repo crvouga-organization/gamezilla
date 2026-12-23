@@ -24,7 +24,6 @@ export function watchStartupStall(watch: StartupStallWatch): void {
   const { timers } = watch;
   let slowTimer: unknown;
   let reloadTimer: unknown;
-  let ceilingTimer: unknown;
   let stopObserving: () => void = () => undefined;
 
   const settle = (): void => {
@@ -72,7 +71,10 @@ export function watchStartupStall(watch: StartupStallWatch): void {
   };
 
   waitForProgress();
-  ceilingTimer = timers.setTimeout(reloadStalledStartup, STARTUP_CEILING_MS);
+  const ceilingTimer = timers.setTimeout(
+    reloadStalledStartup,
+    STARTUP_CEILING_MS
+  );
   stopObserving = watch.progress.observe(() => {
     if (stillOpening()) waitForProgress();
   });

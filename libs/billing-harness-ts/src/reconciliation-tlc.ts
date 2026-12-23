@@ -47,7 +47,7 @@ function miseWhere(tool: string): string | null {
     cwd: PACKAGE_ROOT,
     encoding: 'utf8',
   });
-  const path = result.stdout?.trim() ?? '';
+  const path = result.stdout.trim();
   return result.status === 0 && path.length > 0 ? path : null;
 }
 
@@ -173,7 +173,7 @@ export async function runModuleTlcPool(
   const lanes = Math.max(1, Math.min(limits.lanes, availableParallelism() - 1));
   await Promise.all(
     Array.from({ length: lanes }, async () => {
-      for (let claimed = 0; claimed < configs.length; claimed++) {
+      for (const _claimed of configs) {
         const job = queue.shift();
         if (job === undefined) return;
         results[job.index] = await runTlc(

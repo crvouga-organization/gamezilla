@@ -3,7 +3,9 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 
 const RANKS = '23456789TJQKA';
 const suit = (letter: string): string =>
-  [...RANKS].map((rank) => `${rank}${letter}`).join('');
+  RANKS.split('')
+    .map((rank) => `${rank}${letter}`)
+    .join('');
 
 export const SUITS_HANDS = {
   white: suit('C'),
@@ -14,7 +16,7 @@ export const SUITS_HANDS = {
 export const SUITS_DEAL = `1.2.3.4|${SUITS_HANDS.white}|${SUITS_HANDS.black}|${SUITS_HANDS.red}|${SUITS_HANDS.blue}`;
 
 export function cardsOf(suitLetter: string, ranks: string): string[] {
-  return [...ranks].map((rank) => `${rank}${suitLetter}`);
+  return ranks.split('').map((rank) => `${rank}${suitLetter}`);
 }
 
 export function holdDealStart(scores: readonly number[]): string {

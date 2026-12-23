@@ -71,6 +71,7 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
   let choices: ReturnType<typeof useGameSessionChoices> | undefined;
 
   function Host() {
+    const draft = createMemo(() => '');
     choices = useGameSessionChoices({
       myId: () => 'alice',
       gameId: () => 'counting-race',
@@ -78,7 +79,7 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
       latest: () => current,
       privateSetup: {
         has: () => false,
-        draft: createMemo(() => ''),
+        draft,
         complete: () => true,
       },
       send: (choice) =>

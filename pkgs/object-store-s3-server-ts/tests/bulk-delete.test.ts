@@ -15,7 +15,11 @@ test('bulk delete uses at most 1,000 keys per request and refuses namespace esca
     http: {
       fetch(_input, init) {
         return new Promise((resolve) => {
-          requests.push(String(init?.body));
+          const body = init?.body;
+          if (typeof body !== 'string') {
+            throw new TypeError('expected string request body');
+          }
+          requests.push(body);
           resolve(
             new Response(
               '<DeleteResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"/>'

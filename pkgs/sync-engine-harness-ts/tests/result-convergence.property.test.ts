@@ -155,8 +155,8 @@ async function runOperations(operations: readonly Operation[]) {
       observedBoard.availability !== 'available'
     )
       throw new Error('results unavailable after healing');
-    expect<unknown>(observedTotal.value).toEqual(okValue(expectedTotal));
-    expect<unknown>(observedBoard.value).toEqual(okValue(expectedBoard));
+    expect(okValue(expectedTotal)).toEqual(observedTotal.value);
+    expect(okValue(expectedBoard)).toEqual(observedBoard.value);
   } finally {
     await w.dispose();
   }

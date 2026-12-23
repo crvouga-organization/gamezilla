@@ -19,10 +19,15 @@ const rows = [row('a'), row('b')];
 function run(online: boolean, failing: boolean) {
   const marked: string[][] = [];
   const post = interruptedOnFailure(
-    async () => {
-      if (failing) throw new Error('503');
-      return { ok: true, serverTimeMs: 0, ackSeq: 0, verdicts: [] };
-    },
+    () =>
+      failing
+        ? Promise.reject(new Error('503'))
+        : Promise.resolve({
+            ok: true,
+            serverTimeMs: 0,
+            ackSeq: 0,
+            verdicts: [],
+          }),
     {
       isOnline: () => online,
       markInterrupted: (ids) =>

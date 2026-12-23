@@ -45,13 +45,16 @@ export const counterCommandRouter: MessageRouter<
   .on(Increment, () => ({ ok: true, events: [CounterIncremented({})] }))
   .on(Decrement, () => ({ ok: true, events: [CounterDecremented({})] }));
 
-export const counterEventReducer: MessageRouter<RoomState, void, RoomState> =
-  createMessageRouter<RoomState, void, RoomState>(counterEvtNs)
-    .on(CounterIncremented, (state) => ({
-      ...state,
-      ...CounterRoomAttr.count(readCount(state) + 1),
-    }))
-    .on(CounterDecremented, (state) => ({
-      ...state,
-      ...CounterRoomAttr.count(readCount(state) - 1),
-    }));
+export const counterEventReducer: MessageRouter<
+  RoomState,
+  undefined,
+  RoomState
+> = createMessageRouter<RoomState, undefined, RoomState>(counterEvtNs)
+  .on(CounterIncremented, (state) => ({
+    ...state,
+    ...CounterRoomAttr.count(readCount(state) + 1),
+  }))
+  .on(CounterDecremented, (state) => ({
+    ...state,
+    ...CounterRoomAttr.count(readCount(state) - 1),
+  }));

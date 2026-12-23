@@ -53,13 +53,13 @@ test('cleanup resigns a game whose Abort was refused because play began', async 
       }),
     expect: {
       ...get(id).expect,
-      visible: async () => {
-        if (!(id === 'multiplayer-abort' && view.commands && !view.started))
-          throw new Error(`${id} is not visible`);
-      },
+      visible: () =>
+        !(id === 'multiplayer-abort' && view.commands && !view.started)
+          ? Promise.reject(new Error(`${id} is not visible`))
+          : Promise.resolve(),
     },
     wait: () => Promise.resolve(),
-    tap: async () => {
+    tap: () => {
       taps.push(id);
       if (id === 'multiplayer-open-commands') view.commands = true;
       if (id === 'multiplayer-abort' || id === 'multiplayer-resign')
@@ -69,6 +69,7 @@ test('cleanup resigns a game whose Abort was refused because play began', async 
         view.started = true;
         if (dialog === 'multiplayer-resign') view.outcome = 'white';
       }
+      return Promise.resolve();
     },
   });
   await retirePreviousMultiplayer(ui);

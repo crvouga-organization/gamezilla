@@ -65,7 +65,7 @@ export class SyntheticPopulationSession {
     );
     const admission = await this.db.query(
       sql<{
-        position: number;
+        position: number | string;
       }>`SELECT COUNT(*) AS position FROM population_users WHERE worker_id IS NOT NULL AND lease_until > ${isoAt(this.ports.clock.now())} AND deleted_at IS NULL AND id <= ${lease.userId}`
     );
     return {

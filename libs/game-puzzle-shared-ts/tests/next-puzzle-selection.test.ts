@@ -134,9 +134,9 @@ describe('buildPuzzleCandidatesSql history filters', () => {
     });
     const normalized = query.sql.replace(/\s+/g, ' ');
     expect(normalized).toContain('instr(themes, ?) > 0 OR instr(themes, ?)');
-    expect(query.values).toEqual(
-      expect.arrayContaining(['"fork"', '"mate"', 50])
-    );
+    for (const expected of ['"fork"', '"mate"', 50]) {
+      expect(query.values).toContain(expected);
+    }
   });
 });
 

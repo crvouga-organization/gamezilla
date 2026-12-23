@@ -41,7 +41,7 @@ export function sanitizeBrowserOtlp(
     readonly serviceName: string;
     readonly environment: string;
   }
-): unknown | undefined {
+): unknown {
   if (!record(input)) return undefined;
   const key = signal === 'logs' ? 'resourceLogs' : 'resourceMetrics';
   const resources = input[key];
@@ -87,7 +87,7 @@ export function stampBrowserTraceResource(
     readonly serviceName: string;
     readonly environment: string;
   }
-): unknown | undefined {
+): unknown {
   if (!record(input)) return undefined;
   const resources = input['resourceSpans'];
   if (!Array.isArray(resources)) return input;
@@ -277,10 +277,7 @@ function safeSeverity(input: RecordValue): RecordValue {
   };
 }
 
-function sanitizeMetric(
-  input: RecordValue,
-  environment: string
-): unknown | undefined {
+function sanitizeMetric(input: RecordValue, environment: string): unknown {
   const sync = sanitizeSyncMetric(input, environment, sanitizePoint);
   if (sync !== undefined) return sync;
   const name = input['name'];
@@ -478,7 +475,7 @@ function sanitizeSyncMetric(
   input: Row,
   environment: string,
   histogramPoint: (point: Row) => Row
-): unknown | undefined {
+): unknown {
   const contract = contracts.find((c) => c.name === input['name']);
   if (contract === undefined) return undefined;
   const kind = contract.type === 'counter' ? 'sum' : 'histogram';

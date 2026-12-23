@@ -43,7 +43,7 @@ Then('the app tells crawlers what they may visit', async (w) => {
 });
 
 function hasNonEmptyTextField(record: object, field: string): boolean {
-  const val = Object.getOwnPropertyDescriptor(record, field)?.value;
+  const val: unknown = Object.getOwnPropertyDescriptor(record, field)?.value;
   return typeof val === 'string' && val.length > 0;
 }
 

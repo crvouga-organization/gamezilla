@@ -225,7 +225,7 @@ async function introspectIndexes(client: SqlClient): Promise<IndexInfo[]> {
 
 async function introspectTables(client: SqlClient): Promise<TableInfo[]> {
   const rows = await client.query(
-    unsafe<{ relname: string; n_live_tup: number }>(`
+    unsafe<{ relname: string; n_live_tup: number | string }>(`
       SELECT c.relname, COALESCE(s.n_live_tup, 0)::bigint AS n_live_tup
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -424,8 +424,10 @@ export function createPostgresPort(
     readonly dbScope?: PostgresDbScope;
   }
 ): DbPort {
-  assert.ok(client !== undefined, 'sql client required');
-  assert.ok(options.clock !== undefined, 'clock required');
+  const maybeClient: unknown = client;
+  const maybeClock: unknown = options.clock;
+  assert.ok(maybeClient !== undefined, 'sql client required');
+  assert.ok(maybeClock !== undefined, 'clock required');
   const clock = options.clock;
   const _config = { ...DEFAULT_CONFIG, ...options.config };
   void _config;
@@ -437,9 +439,7 @@ export function createPostgresPort(
   );
 
   function ensureHypopg(): Promise<string | null> {
-    if (hypopgSchema === null) {
-      hypopgSchema = resolveHypopgSchema(client);
-    }
+    hypopgSchema ??= resolveHypopgSchema(client);
     return hypopgSchema;
   }
 

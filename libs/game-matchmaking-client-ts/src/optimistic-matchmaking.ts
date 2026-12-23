@@ -247,7 +247,10 @@ function withOfferVote(
     const votes = [...new Set([...prior, actorId])];
     return {
       ...game,
-      [offerKey]: game[offerKey] || actorId,
+      [offerKey]:
+        game[offerKey] !== null && game[offerKey].length > 0
+          ? game[offerKey]
+          : actorId,
       [votesKey]: JSON.stringify(votes),
     };
   }

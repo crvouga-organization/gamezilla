@@ -34,12 +34,12 @@ const accepted: MatchRoomGame = {
   reason: null,
   paused_at_ms: null,
 };
-async function deliver(
+function deliver(
   state: RoomState,
   game: MatchRoomGame,
   identity = ROOM_SERVICE_IDENTITY
 ) {
-  const result = await matchRoomModule.decide(
+  const result = matchRoomModule.decide(
     state,
     { id: 'delivery', ts: 0, payload: MultiplayerGameChanged(game) },
     identity
@@ -54,10 +54,10 @@ async function deliver(
   };
 }
 
-test('room peers cannot forge an accepted game snapshot, including matched players', async () => {
-  const state = (await deliver({}, accepted)).state;
+test('room peers cannot forge an accepted game snapshot, including matched players', () => {
+  const state = deliver({}, accepted).state;
   for (const identity of ['alice', 'bob', 'guest']) {
-    const attempted = await deliver(
+    const attempted = deliver(
       state,
       { ...accepted, revision: 999, outcome: 'white' },
       identity
@@ -67,51 +67,43 @@ test('room peers cannot forge an accepted game snapshot, including matched playe
   }
 });
 
-test('delayed snapshots cannot undo accepted moves or a same-position resignation', async () => {
-  const state = (await deliver({}, accepted)).state;
+test('delayed snapshots cannot undo accepted moves or a same-position resignation', () => {
+  const state = deliver({}, accepted).state;
   const finished = {
     ...accepted,
     outcome: 'white' as const,
     turn: '',
     reason: 'resignation',
   };
-  const finalState = (await deliver(state, finished)).state;
-  expect(matchRoomGame((await deliver(finalState, accepted)).state)).toEqual(
-    finished
-  );
+  const finalState = deliver(state, finished).state;
+  expect(matchRoomGame(deliver(finalState, accepted).state)).toEqual(finished);
   expect(
-    matchRoomGame(
-      (await deliver(finalState, { ...accepted, revision: 0 })).state
-    )
+    matchRoomGame(deliver(finalState, { ...accepted, revision: 0 }).state)
   ).toEqual(finished);
   expect(
     matchRoomGame(
-      (
-        await deliver(finalState, {
-          ...accepted,
-          id: 'different-match',
-          revision: 2,
-        })
-      ).state
+      deliver(finalState, {
+        ...accepted,
+        id: 'different-match',
+        revision: 2,
+      }).state
     )
   ).toEqual(finished);
 });
 
 // regression: chess-match-room-erased-identity
-test('identity erasure refreshes a finished room without reopening the game', async () => {
+test('identity erasure refreshes a finished room without reopening the game', () => {
   const finished = {
     ...accepted,
     outcome: 'black' as const,
     reason: 'account deletion',
     turn: '',
   };
-  const state = (await deliver({}, finished)).state;
+  const state = deliver({}, finished).state;
   const erased = { ...finished, white_id: 'deleted:accepted-match:white' };
-  const erasedState = (await deliver(state, erased)).state;
+  const erasedState = deliver(state, erased).state;
   expect(matchRoomGame(erasedState)).toEqual(erased);
-  expect(matchRoomGame((await deliver(erasedState, finished)).state)).toEqual(
-    erased
-  );
+  expect(matchRoomGame(deliver(erasedState, finished).state)).toEqual(erased);
 });
 
 test('compact PGN delta encoding and application reconstruct exact PGN across formats', () => {
@@ -140,9 +132,8 @@ test('compact PGN delta encoding and application reconstruct exact PGN across fo
   expect(applyPgnDelta('1. e4', '')).toBe('1. e4');
 });
 
-test('MatchMoveApplied ignores missing, mismatched, and unknown events', async () => {
-  const initial = (await deliver({}, { ...accepted, revision: 0, pgn: '' }))
-    .state;
+test('MatchMoveApplied ignores missing, mismatched, and unknown events', () => {
+  const initial = deliver({}, { ...accepted, revision: 0, pgn: '' }).state;
   const moveDelta = {
     id: accepted.id,
     revision: 1,
@@ -167,9 +158,8 @@ test('MatchMoveApplied ignores missing, mismatched, and unknown events', async (
   ).toBe(initial);
 });
 
-test('MatchMoveApplied reduce updates state and optional fields while resisting stale snapshots', async () => {
-  const initial = (await deliver({}, { ...accepted, revision: 0, pgn: '' }))
-    .state;
+test('MatchMoveApplied reduce updates state and optional fields while resisting stale snapshots', () => {
+  const initial = deliver({}, { ...accepted, revision: 0, pgn: '' }).state;
   const afterOne = matchRoomModule.reduce(
     initial,
     MatchMoveApplied({
@@ -214,7 +204,7 @@ test('MatchMoveApplied reduce updates state and optional fields while resisting 
     draw_offer_by: 'alice',
     draw_votes: 'white',
   });
-  const stale = await deliver(afterTwo, { ...accepted, revision: 1 });
+  const stale = deliver(afterTwo, { ...accepted, revision: 1 });
   expect(matchRoomGame(stale.state)?.revision).toBe(2);
   expect(matchRoomGame(stale.state)?.pgn).toBe('1. e4 e5');
 });
@@ -321,9 +311,9 @@ test('isDoAuthoritativeTurnGame excludes setup, simulation, non-turn, and hidden
   ).toBe(false);
 });
 
-test('SubmitMatchMove validates the active turn in matchRoomModule.decide', async () => {
-  const initial = (await deliver({}, accepted)).state;
-  const okClient = await matchRoomModule.decide(
+test('SubmitMatchMove validates the active turn in matchRoomModule.decide', () => {
+  const initial = deliver({}, accepted).state;
+  const okClient = matchRoomModule.decide(
     initial,
     {
       id: 'm1',
@@ -337,7 +327,7 @@ test('SubmitMatchMove validates the active turn in matchRoomModule.decide', asyn
     'bob'
   );
   expect(okClient).toEqual({ ok: true, events: [] });
-  const wrongTurn = await matchRoomModule.decide(
+  const wrongTurn = matchRoomModule.decide(
     initial,
     {
       id: 'm2',

@@ -107,7 +107,11 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
         const target =
           stops.length === 0
             ? el
-            : nextTabStop(stops, document.activeElement, ev.shiftKey);
+            : nextTabStop(
+                stops,
+                document.activeElement,
+                ev.shiftKey ? 'backward' : 'forward'
+              );
         if (target === null) return;
         ev.preventDefault();
         target.focus();

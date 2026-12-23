@@ -29,8 +29,12 @@ const BULK_ROW_CLOSE = ')';
 
 export const MAX_BOUND_VALUES = 32766;
 
+function isPositiveBound(limit: number): boolean {
+  return limit >= 1;
+}
+
 assert.ok(
-  MAX_BOUND_VALUES >= 1,
+  isPositiveBound(MAX_BOUND_VALUES),
   'MAX_BOUND_VALUES must allow at least one bound value'
 );
 
@@ -250,7 +254,7 @@ function listGlueStrings(
 ): string[] {
   assert.ok(termCount >= 1, 'Sql: list needs at least one term', { termCount });
   assertSafeGlue(separator, prefix, suffix);
-  return [prefix, ...Array(termCount - 1).fill(separator), suffix];
+  return [prefix, ...Array<string>(termCount - 1).fill(separator), suffix];
 }
 
 export class Sql<out T = void> {
@@ -316,7 +320,7 @@ export function join(
 }
 
 export function bulk(
-  data: readonly ReadonlyArray<RawValue>[],
+  data: readonly (readonly RawValue[])[],
   separator = DEFAULT_LIST_SEPARATOR,
   prefix = DEFAULT_LIST_PREFIX,
   suffix = DEFAULT_LIST_SUFFIX
@@ -354,7 +358,7 @@ export function bulk(
 }
 
 function atRawRow(
-  data: readonly ReadonlyArray<RawValue>[],
+  data: readonly (readonly RawValue[])[],
   index: number
 ): readonly RawValue[] {
   const row = data[index];

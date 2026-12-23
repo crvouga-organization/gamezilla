@@ -239,10 +239,8 @@ function QuickCommands(props: QuickProps): JSX.Element {
   );
 }
 
-function allMovesLink(props: PlayProps) {
-  return (props.game.moves?.moves.length ?? 0) > 0
-    ? () => props.onMoves()
-    : undefined;
+function allMovesLink(hasMoves: boolean, onMoves: () => void) {
+  return hasMoves ? () => onMoves() : undefined;
 }
 
 function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
@@ -260,7 +258,7 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
           leave: props.match.game.leave,
           canFlip: !!props.match.game.flip,
           recorded: !!props.match.game.moves,
-          choosing: !!props.match.menuOpen,
+          choosing: props.match.menuOpen,
         }}
         flip={
           <Action
@@ -332,7 +330,14 @@ export function MatchmakingStageView(props: PlayProps): JSX.Element {
         seats={props.game.players}
         notices={props.notices}
         status={device?.readOnly ? undefined : props.status}
-        review={device?.readOnly ? undefined : allMovesLink(props)}
+        review={
+          device?.readOnly
+            ? undefined
+            : allMovesLink(
+                (props.game.moves?.moves.length ?? 0) > 0,
+                props.onMoves
+              )
+        }
         commands={
           device?.readOnly ? undefined : <MatchCommandBar match={props} />
         }

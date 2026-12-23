@@ -67,6 +67,10 @@ function readFailures(dir: string): {
   return { environments, failures };
 }
 
+function textOutput(value: string | null | undefined): string {
+  return value ?? '';
+}
+
 function runObs(args: readonly string[]): ObsOutcome {
   const command = alertObsCommand(args, process.env);
   const run = spawnSync(
@@ -82,8 +86,8 @@ function runObs(args: readonly string[]): ObsOutcome {
   );
   return {
     code: run.error === undefined ? run.status : null,
-    stdout: run.stdout ?? '',
-    stderr: run.stderr ?? '',
+    stdout: textOutput(run.stdout),
+    stderr: textOutput(run.stderr),
   };
 }
 
@@ -122,7 +126,9 @@ function main(): void {
 
 function writeErrorFallback(error: unknown): void {
   const dir = dirArg(process.argv.slice(2));
-  const environment = process.env['SECRETS_ENV']?.trim() || 'prd';
+  const envRaw = process.env['SECRETS_ENV']?.trim();
+  const environment =
+    envRaw !== undefined && envRaw.length > 0 ? envRaw : 'prd';
   const message = error instanceof Error ? error.message : String(error);
   const generatedAt = new Date(wallClock.now()).toISOString();
   const fallbackItem: WorkItem = {

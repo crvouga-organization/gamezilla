@@ -92,7 +92,7 @@ function scanGlyph(scan: Scan, char: string, cell: Cell): boolean {
 function scanRows(rows: readonly string[]): Scan | null {
   const scan: Scan = { squares: [], crates: [], workers: [] };
   for (const [y, row] of rows.entries())
-    for (const [x, char] of [...row].entries())
+    for (const [x, char] of row.split('').entries())
       if (!scanGlyph(scan, char, { x, y })) return null;
   return scan;
 }

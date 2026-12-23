@@ -7,6 +7,18 @@ function strOrNull(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 ? v : null;
 }
 
+export function strOf(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (
+    typeof v === 'number' ||
+    typeof v === 'bigint' ||
+    typeof v === 'boolean'
+  ) {
+    return String(v);
+  }
+  return '';
+}
+
 export function emptyItem(
   id: string,
   kind: ActivityFeedItem['kind'],
@@ -201,8 +213,8 @@ export function userPuzzlesSql(userId: string): Sql<unknown> {
 }
 
 function mapCoreRow(row: Record<string, unknown>): ActivityFeedItem | null {
-  const src = String(row['src'] ?? '');
-  const rawId = String(row['id'] ?? '');
+  const src = strOf(row['src']);
+  const rawId = strOf(row['id']);
   const createdAt = wireInstant(row['created_at']);
   if (src === 'joined') {
     return emptyItem(`joined:${rawId}`, 'joined', createdAt);
@@ -240,7 +252,7 @@ export function mapLessonsToFeed(
 ): ActivityFeedItem[] {
   return rows.map((row) => ({
     ...emptyItem(
-      `lesson:${String(row['id'] ?? '')}`,
+      `lesson:${strOf(row['id'])}`,
       'lesson',
       wireInstant(row['created_at'])
     ),
@@ -254,8 +266,8 @@ export function mapPuzzlesToFeed(
 ): ActivityFeedItem[] {
   const items: ActivityFeedItem[] = [];
   for (const row of rows) {
-    const src = String(row['src'] ?? '');
-    const rawId = String(row['id'] ?? '');
+    const src = strOf(row['src']);
+    const rawId = strOf(row['id']);
     const createdAt = wireInstant(row['created_at']);
     const gameId = strOrNull(row['game_id']);
     const puzzleTitle = writtenText('puzzleTitle', row['title']);

@@ -101,14 +101,12 @@ export function isResultQuery(def: QueryContract): def is ResultQueryDef {
   return def.storage === 'result';
 }
 
-export type ObservableQuery =
-  | ReadableQueryDef<unknown, Record<string, unknown>>
-  | ResultQueryDef;
+export type ObservableQuery = ReadableQueryDef | ResultQueryDef;
 
 export type QueryParams<D> =
   D extends ResultQueryDef<string, infer P>
     ? P
-    : D extends ReadableQueryDef<infer P, Record<string, unknown>>
+    : D extends ReadableQueryDef<infer P>
       ? P
       : never;
 

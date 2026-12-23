@@ -86,9 +86,13 @@ export function predictedWriteRows<T extends QueryRow = QueryRow>(
     },
     get(target, prop, receiver) {
       if (prop === PREDICTED_SLOT) return slot;
-      if (slot.real !== null) return Reflect.get(slot.real, prop, receiver);
+      if (slot.real !== null) {
+        const value: unknown = Reflect.get(slot.real, prop, receiver);
+        return value;
+      }
       if (rejectsPredictedRead(prop)) throw new LocalWriteReplay();
-      return Reflect.get(target, prop, receiver);
+      const value: unknown = Reflect.get(target, prop, receiver);
+      return value;
     },
   });
 }
@@ -175,16 +179,13 @@ function followImages<T extends QueryRow>(
   });
 }
 
-function isQueryRow<T extends QueryRow>(row: QueryRow): row is T {
-  return typeof row === 'object';
-}
-
 function adoptPredictedRows<T extends QueryRow>(
   rows: readonly QueryRow[]
 ): T[] {
+  const isRow = (row: QueryRow): row is T => typeof row === 'object';
   const adopted: T[] = [];
   for (const row of rows) {
-    if (isQueryRow<T>(row)) adopted.push(row);
+    if (isRow(row)) adopted.push(row);
   }
   return adopted;
 }
@@ -394,7 +395,7 @@ function idsFromTuples(
   const ids: QueryRow[] = [];
   for (const tuple of tuples) {
     const item = tuple[idIndex];
-    if (item === undefined || item.kind !== 'placeholder') return null;
+    if (item?.kind !== 'placeholder') return null;
     const id = boundId(query, item.index);
     if (id === null) return null;
     ids.push(id);

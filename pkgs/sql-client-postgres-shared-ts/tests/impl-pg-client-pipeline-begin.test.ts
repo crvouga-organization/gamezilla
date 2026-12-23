@@ -123,9 +123,9 @@ test('SqlClientImplPgClient drains un-awaited in-flight tx queries before COMMIT
     createPostgresDbScope('public'),
     false
   );
-  const leakedTx = await db.transaction(async (tx) => {
+  const leakedTx = await db.transaction((tx) => {
     void tx.query(sql<{ n: number }>`SELECT 42 AS n`);
-    return tx;
+    return Promise.resolve(tx);
   });
 
   expect(tracker.executed).toEqual([

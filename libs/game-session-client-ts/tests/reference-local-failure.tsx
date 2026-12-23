@@ -24,7 +24,7 @@ import { TurnGamesProvider } from '@pkgs/turn-game-client-ts/turn-games-context'
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { onSettled } from 'solid-js';
+import { onSettled, untrack } from 'solid-js';
 import { raceGame } from './reference-race-game';
 
 export async function localFailure() {
@@ -94,7 +94,7 @@ function localModule(game: GameSession, now: () => number) {
 function offlineTransport(): ClientTransport {
   return {
     isConnected: false,
-    connect: () => {},
+    connect: () => undefined,
     sendJson: () => undefined,
     subscribe: () => () => undefined,
     onHandlers: () => () => undefined,
@@ -127,6 +127,7 @@ export function LocalFailureProviders(props: {
   readonly frame?: FramePort;
   readonly children: JSX.Element;
 }) {
+  const initialLogger = untrack(() => props.logger);
   return (
     <ClockProvider
       clock={props.rig.clock}
@@ -134,7 +135,7 @@ export function LocalFailureProviders(props: {
       frame={props.frame}
     >
       <IdProvider createId={props.rig.createId} random={() => 0}>
-        <LoggerProvider value={props.logger}>
+        <LoggerProvider value={initialLogger}>
           <TurnGamesProvider rules={props.rig.rules} presentations={[]}>
             <SpaceOpenRoomsStoreProvider>
               <RegisteredRoom rig={props.rig}>{props.children}</RegisteredRoom>

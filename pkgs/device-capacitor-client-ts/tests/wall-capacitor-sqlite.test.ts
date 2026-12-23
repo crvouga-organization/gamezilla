@@ -69,7 +69,7 @@ function executeOnDb(
     return { rows };
   }
   if (params.length === 0 && statement.includes(';')) {
-    db.exec(statement);
+    db.run(statement);
     return { changes: 0, lastInsertRowid: 0 };
   }
   const res = db.query(statement).run(...params);
@@ -82,7 +82,7 @@ function createFakeNativePlugin(): NativeSqlitePlugin {
     const existing = dbs.get(dbName);
     if (existing !== undefined) return existing;
     const db = new Database(':memory:');
-    db.exec('PRAGMA foreign_keys = ON');
+    db.run('PRAGMA foreign_keys = ON');
     dbs.set(dbName, db);
     return db;
   };

@@ -407,33 +407,38 @@ export function GameHistoryScreenView(
   props: GameHistoryScreenViewProps | DeniedHistory
 ): JSX.Element {
   return (
-    <>
-      {denied(props) ? (
-        <Restriction denial={props.denial} />
-      ) : (
-        <Activity
-          purpose="records"
-          route="game-history"
-          title={<Trans>History and stats</Trans>}
-          description={
-            props.bookmarks?.active() ? (
-              <Trans>Games bookmarked on this device.</Trans>
-            ) : undefined
-          }
-          dataSet={{ component: 'GameHistoryScreen' }}
-        >
-          {props.modeControl?.()}
-          <ArchiveControls
-            bookmarks={props.bookmarks}
-            populated={props.records.length > 0}
-            onWeekly={props.onWeekly}
-            onTournaments={props.onTournaments}
-          />
-          {props.practice}
-          <HistoryBrowser history={props} />
-        </Activity>
-      )}
-    </>
+    <Show
+      when={denied(props) ? props : undefined}
+      fallback={
+        <Show when={!denied(props) ? props : undefined}>
+          {(allowed) => (
+            <Activity
+              purpose="records"
+              route="game-history"
+              title={<Trans>History and stats</Trans>}
+              description={
+                allowed().bookmarks?.active() ? (
+                  <Trans>Games bookmarked on this device.</Trans>
+                ) : undefined
+              }
+              dataSet={{ component: 'GameHistoryScreen' }}
+            >
+              {allowed().modeControl?.()}
+              <ArchiveControls
+                bookmarks={allowed().bookmarks}
+                populated={allowed().records.length > 0}
+                onWeekly={allowed().onWeekly}
+                onTournaments={allowed().onTournaments}
+              />
+              {allowed().practice}
+              <HistoryBrowser history={allowed()} />
+            </Activity>
+          )}
+        </Show>
+      }
+    >
+      {(blocked) => <Restriction denial={blocked().denial} />}
+    </Show>
   );
 }
 
@@ -442,7 +447,9 @@ function ExplorerAction(props: {
   matches: readonly GameHistoryRow[];
 }): JSX.Element {
   return (
-    <Show when={props.controls.line || props.matches.some(personalGame)}>
+    <Show
+      when={Boolean(props.controls.line) || props.matches.some(personalGame)}
+    >
       <Action
         scope="item"
         purpose="support"
@@ -457,9 +464,9 @@ function ExplorerAction(props: {
 function HistoryBrowser(props: {
   history: GameHistoryScreenViewProps;
 }): JSX.Element {
-  const type = useGameType(props.history);
+  const type = useGameType(() => props.history);
   const { term, matches, totals } = useHistorySearch(
-    props.history,
+    () => props.history,
     () => props.history.controls.query,
     type
   );

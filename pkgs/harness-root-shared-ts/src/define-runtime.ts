@@ -1,5 +1,5 @@
 import type { Awaitable } from './awaitable';
-import type { Ports, Runtime } from './runtime-types';
+import type { Runtime } from './runtime-types';
 
 const RUNTIME_TAG = Symbol.for('dst.RuntimeDef');
 
@@ -7,13 +7,13 @@ export type RuntimeDef = {
   readonly [RUNTIME_TAG]: true;
   readonly name: string;
   readonly default: boolean;
-  readonly create: () => Awaitable<Runtime<Ports>>;
+  readonly create: () => Awaitable<Runtime>;
 };
 
 export function defineRuntime(def: {
   readonly name: string;
   readonly default?: boolean;
-  readonly create: () => Awaitable<Runtime<Ports>>;
+  readonly create: () => Awaitable<Runtime>;
 }): RuntimeDef {
   if (!def.name) throw new Error('defineRuntime: name is required');
   return {

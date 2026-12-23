@@ -40,10 +40,12 @@ function parseLeanAxioms(
   for (const raw of output.split('\n')) {
     const line = raw.trim();
     const listed = AXIOMS_LINE.exec(line);
-    if (listed?.[1] !== undefined && listed[2] !== undefined) {
+    const decl = listed?.at(1);
+    const axioms = listed?.at(2);
+    if (decl !== undefined && axioms !== undefined) {
       found.set(
-        listed[1],
-        listed[2]
+        decl,
+        axioms
           .split(',')
           .map((axiom) => axiom.trim())
           .filter((axiom) => axiom.length > 0)

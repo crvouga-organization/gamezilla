@@ -148,11 +148,11 @@ export function scheduleTabSwitchFrameCheck(
   targetPath: string,
   timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>
 ): () => void {
-  if (
-    !hotAssert().isEnabled() ||
-    typeof PerformanceObserver === 'undefined' ||
-    !PerformanceObserver.supportedEntryTypes?.includes('paint')
-  ) {
+  const supportedEntryTypes: readonly string[] | undefined =
+    typeof PerformanceObserver === 'undefined'
+      ? undefined
+      : PerformanceObserver.supportedEntryTypes;
+  if (!hotAssert().isEnabled() || !supportedEntryTypes?.includes('paint')) {
     return () => undefined;
   }
   const handle = timers.setTimeout(() => {

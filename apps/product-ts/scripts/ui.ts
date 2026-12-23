@@ -97,7 +97,7 @@ export class PbtSessionUi {
   private attemptsPassed = 0;
 
   constructor(private readonly options: PbtSessionOptions) {
-    this.useTty = Boolean(process.stdout.isTTY);
+    this.useTty = process.stdout.isTTY;
   }
 
   startSession(): void {
@@ -220,10 +220,11 @@ export class PbtSessionUi {
       return;
     }
     this.renderLock = true;
+    const hasQueued = () => this.renderQueued;
     for (let pass = 0; pass < MAX_RENDER_PASSES; pass++) {
       this.renderQueued = false;
       this.doRender();
-      if (!this.renderQueued) break;
+      if (!hasQueued()) break;
     }
     this.renderLock = false;
   }
@@ -274,7 +275,7 @@ export class PbtSessionUi {
         ? `  ${ansi.dim('last —')}`
         : `  ${ansi.dim('last')} ${ansi.green('✓')} ${ansi.dim(shortName(this.lastCompleted.file))} ${ansi.dim(formatDuration(this.lastCompleted.ms))}`;
 
-    const maxWidth = Math.max(20, (process.stdout.columns ?? 80) - 1);
+    const maxWidth = Math.max(20, process.stdout.columns - 1);
     return [header, progress, active, last].map((line) =>
       truncateToWidth(line, maxWidth)
     );

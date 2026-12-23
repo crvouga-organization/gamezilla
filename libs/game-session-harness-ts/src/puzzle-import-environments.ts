@@ -55,11 +55,13 @@ export const followOtherPuzzleEnvironment = scenarioAction({
   },
 });
 
-export async function readOtherPuzzleSource(s: ProductHarness) {
+export function readOtherPuzzleSource(s: ProductHarness) {
   const source = environments.get(s)?.source;
   if (!source)
-    throw new Error('Refresh the other environment before reading it');
-  return source;
+    return Promise.reject(
+      new Error('Refresh the other environment before reading it')
+    );
+  return Promise.resolve(source);
 }
 
 export const refreshOtherPuzzleSource = scenarioAction({

@@ -230,7 +230,15 @@ test('synchronous driver errors keep the callback and promise contracts', async 
   });
   await expect(query('SELECT 1')).rejects.toBe(failure);
   const done = Promise.withResolvers<unknown>();
-  expect(query('SELECT 2', (error) => done.resolve(error))).toBeUndefined();
+  const invokeQuery: (
+    text: string,
+    callback: (error: Error | undefined) => void
+  ) => unknown = query;
+  expect(
+    invokeQuery('SELECT 2', (error) => {
+      done.resolve(error);
+    })
+  ).toBeUndefined();
   expect(await done.promise).toBe(failure);
 });
 

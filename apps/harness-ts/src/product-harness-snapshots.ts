@@ -146,7 +146,8 @@ export function saveProductHarnessSnapshot(
 ): Promise<ProductHarnessSnapshotInfo> {
   return new Promise<ProductHarnessSnapshotInfo>((resolve) => {
     const now = ctx.clock.now();
-    const displayLabel = label?.trim() || defaultSnapshotLabel(now);
+    const trimmed = label?.trim() ?? '';
+    const displayLabel = trimmed === '' ? defaultSnapshotLabel(now) : trimmed;
     resolve(
       writeHarnessSnapshot(ctx, {
         id: slugLabel(label, now),

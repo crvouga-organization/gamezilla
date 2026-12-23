@@ -26,14 +26,14 @@ export type SharingExampleProps = SpaceSharingPanelProps & {
   readonly onClose: () => void;
 };
 
-function accessRows(props: {
+function accessRows(input: {
   readonly people: readonly SpacePerson[];
   readonly hostId: string | null;
   readonly viewerId?: string | undefined;
 }): SpaceMemberRow[] {
-  return props.people.map((person, index) => {
-    const isYou = props.viewerId === person.id;
-    const isHost = props.hostId === person.id;
+  return input.people.map((person, index) => {
+    const isYou = input.viewerId === person.id;
+    const isHost = input.hostId === person.id;
     const online = isYou || isHost || index === 1;
     return {
       actor: { id: person.id, clientId: `${person.id}-tab` },

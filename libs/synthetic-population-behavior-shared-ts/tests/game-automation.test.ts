@@ -89,8 +89,9 @@ test('choosing to find an opponent returns only once that screen has opened', as
           resolve(visible.has(id));
         }),
       tap: () => Promise.resolve(undefined),
-      wait: async () => {
+      wait: () => {
         if (id === 'multiplayer-screen') visible.add(id);
+        return Promise.resolve();
       },
     })
   );

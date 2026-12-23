@@ -13,7 +13,7 @@ import {
   createRequestReadScope,
   getRequestReadScope,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
-import sql, { join, raw } from '@pkgs/sql-root-shared-ts/sql';
+import sql, { join, raw, type Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const dbScope = createPostgresDbScope('public');
 
@@ -21,7 +21,8 @@ function isDateValue(value: unknown): value is Date {
   return value instanceof Date;
 }
 
-function isRowOf<T extends Record<string, unknown>>(
+function isRowForQuery<T extends Record<string, unknown>>(
+  _query: Sql<T>,
   value: unknown
 ): value is T {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -37,13 +38,11 @@ function createMockPgClient(
     dbScope,
     connect: () => Promise.resolve(undefined),
     disconnect: () => Promise.resolve(undefined),
-    query: async <T extends Record<string, unknown>>(
-      q: Parameters<SqlClient['query']>[0]
-    ) => {
+    query: async <T extends Record<string, unknown>>(q: Sql<T>) => {
       const rows = await onQuery(q.sql, q.values);
       const out: T[] = [];
       for (const row of rows) {
-        if (isRowOf<T>(row)) out.push(row);
+        if (isRowForQuery(q, row)) out.push(row);
       }
       return out;
     },
@@ -185,7 +184,7 @@ test('falls back to individual queries when a combined statement errors so valid
     db.query(sql<{ ok: number }>`SELECT 1 AS ok FROM good_b`),
   ]);
   expect(settled[0]).toEqual({ status: 'fulfilled', value: [{ ok: 1 }] });
-  expect(settled[1]?.status).toBe('rejected');
+  expect(settled[1].status).toBe('rejected');
   expect(settled[2]).toEqual({ status: 'fulfilled', value: [{ ok: 1 }] });
 });
 

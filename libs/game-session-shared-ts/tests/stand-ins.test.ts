@@ -21,6 +21,7 @@ import {
   ROOM_SCHEDULER_IDENTITY,
 } from '@pkgs/room-root-shared-ts/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@pkgs/room-root-shared-ts/service-identity';
+import type { RoomEffect } from '@pkgs/room-root-shared-ts/types';
 import { fourSeatRoom, PEOPLE } from './four-seat-room';
 
 const AWAY_AT = 2_000;
@@ -103,15 +104,29 @@ function expectCarolAt(room: ReturnType<typeof fourSeatRoom>, due: number) {
   expect(room.current().standIns).toEqual(['black']);
 }
 
+function hasScheduledAt(
+  effects: readonly RoomEffect[] | false | undefined,
+  at: number
+): boolean {
+  if (effects === false || effects === undefined) return false;
+  return effects.some((effect) => {
+    const payload = 'payload' in effect ? effect.payload : undefined;
+    return (
+      typeof payload === 'object' &&
+      payload !== null &&
+      'at' in payload &&
+      payload.at === at
+    );
+  });
+}
+
 test('the departed Arena creator cannot stall a table hosted by a present player', () => {
   const room = arenaTable();
   observePresence(room, ['alice', 'bob', 'dave', 'eve'], AWAY_AT, 'bob');
   observePresence(room, ['bob', 'dave', 'eve'], AWAY_AT + 10_000);
   const left = ApplySpaceMembership({ memberId: 'alice', change: 'left' });
   const result = room.deliver(ROOM_SERVICE_IDENTITY, left, AWAY_AT + 20_000);
-  expect(result.ok && result.effects).toContainEqual(
-    expect.objectContaining({ payload: expect.objectContaining({ at: DUE }) })
-  );
+  expect(hasScheduledAt(result.ok && result.effects, DUE)).toBe(true);
   expect(room.current().creator).toBe('alice');
   expectCarolAt(room, DUE);
 });
@@ -122,11 +137,7 @@ test('an Arena host transfer without a presence change restarts the remaining gr
   observePresence(room, ['alice', ...here], AWAY_AT);
   observePresence(room, here, AWAY_AT + 10_000);
   const effects = observePresence(room, here, AWAY_AT + 30_000, 'bob');
-  expect(effects).toContainEqual(
-    expect.objectContaining({
-      payload: expect.objectContaining({ at: DUE + 20_000 }),
-    })
-  );
+  expect(hasScheduledAt(effects, DUE + 20_000)).toBe(true);
   expectCarolAt(room, DUE + 20_000);
 });
 
@@ -212,11 +223,7 @@ test('nobody gets a stand-in while the host is away, and the pause never counts 
   expect(standIn(room, DUE).ok).toBe(true);
   expect(room.current().standIns).toEqual([]);
   const effects = room.available(true, AWAY_AT + 40_000);
-  expect(effects).toContainEqual(
-    expect.objectContaining({
-      payload: expect.objectContaining({ at: DUE + 30_000 }),
-    })
-  );
+  expect(hasScheduledAt(effects, DUE + 30_000)).toBe(true);
   standIn(room, DUE + 29_000);
   expect(room.current().standIns).toEqual([]);
   standIn(room, DUE + 30_000);
@@ -285,11 +292,7 @@ test('the stand-in timer resumes when the host returns', () => {
   expect(room.current().standIns).toEqual([]);
 
   const effects = observePresence(room, ['alice', 'carol', 'dave'], DUE);
-  expect(effects).toContainEqual(
-    expect.objectContaining({
-      payload: expect.objectContaining({ at: DUE + 50_000 }),
-    })
-  );
+  expect(hasScheduledAt(effects, DUE + 50_000)).toBe(true);
   expect(standIn(room, DUE + 49_999).ok).toBe(true);
   expect(room.current().standIns).toEqual([]);
   expect(standIn(room, DUE + 50_000).ok).toBe(true);

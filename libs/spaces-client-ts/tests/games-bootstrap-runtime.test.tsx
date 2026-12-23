@@ -80,10 +80,12 @@ test('a retry after a transient space room composer failure loads and publishes 
   const time = createHarnessClock();
   const [retryToken, setRetryToken] = createSignal(1);
   let attempts = 0;
-  const composer = deferredModule(async () => {
+  const composer = deferredModule(() => {
     attempts += 1;
-    if (attempts === 1) throw new Error('transient composer chunk failure');
-    return { composeSpaceRoomModule };
+    if (attempts === 1) {
+      return Promise.reject(new Error('transient composer chunk failure'));
+    }
+    return Promise.resolve({ composeSpaceRoomModule });
   });
   const published: LoadedGamesRuntime[] = [];
 

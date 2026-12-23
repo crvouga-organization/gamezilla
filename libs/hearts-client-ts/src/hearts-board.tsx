@@ -34,7 +34,8 @@ import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import {
   cardName,
   passActionTo,
-  passHeadingTo,
+  passedHeadingTo,
+  passingHeadingTo,
   passWaiting,
 } from './hearts-copy';
 import { guideNotes } from './hearts-guide';
@@ -102,13 +103,14 @@ function passShown(
     props.commitment === null
       ? table.chosen()
       : (parseCards(props.commitment) ?? []);
+  const direction = directionOf(props.position);
+  const recipient = recipientOf(props, table.players);
   return {
     size: passSize(props.position),
-    label: passHeadingTo(
-      directionOf(props.position),
-      props.commitment !== null,
-      recipientOf(props, table.players)
-    ),
+    label:
+      props.commitment !== null
+        ? passedHeadingTo(direction, recipient)
+        : passingHeadingTo(direction, recipient),
     cards: cards.map((card) => tableCard(card)),
   };
 }

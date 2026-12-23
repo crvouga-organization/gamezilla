@@ -13,7 +13,8 @@ function withoutStatus(): Response {
 function pageAt(href: string, answer: () => Response) {
   const page = {
     location: { href },
-    fetch: async (_input: RequestInfo | URL, _init?: RequestInit) => answer(),
+    fetch: (_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(answer()),
   };
   answerAppFileReads(page);
   return page;

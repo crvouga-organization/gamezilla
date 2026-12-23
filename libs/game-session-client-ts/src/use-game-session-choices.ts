@@ -334,9 +334,9 @@ function useOpenTable(
     challenge,
     openTable: () => challenge(),
     startTable: () => {
-      const id = openTableId();
-      return id !== null && id === options.current()?.id
-        ? () => afterNextPaint(() => startTable(id))
+      const staticId = openTableId();
+      return staticId !== null && staticId === options.current()?.id
+        ? () => afterNextPaint(() => startTable(staticId))
         : undefined;
     },
   };

@@ -8,7 +8,7 @@ export function registerTestCrashHandler(): () => void {
       throw new Error(
         context === undefined
           ? message
-          : `${String(message)} ${JSON.stringify(context)}`
+          : `${message} ${JSON.stringify(context)}`
       );
     },
   });

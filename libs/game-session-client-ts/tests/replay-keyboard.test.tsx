@@ -7,7 +7,7 @@ import { SessionState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -19,7 +19,17 @@ function mount(mode: 'replay' | 'live' | 'read-only' = 'replay') {
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="task" viewport={{ width: 375, height: 667 }}>
         <SessionState value={{ content: null, readOnly: mode === 'read-only' }}>
-          {mode === 'live' ? (
+          <Show
+            when={mode === 'live'}
+            fallback={
+              <ReviewMoves
+                source="replay"
+                total={4}
+                ply={ply()}
+                onSeek={seek}
+              />
+            }
+          >
             <ReviewMoves
               source="live"
               following={false}
@@ -28,9 +38,7 @@ function mount(mode: 'replay' | 'live' | 'read-only' = 'replay') {
               ply={ply()}
               onSeek={seek}
             />
-          ) : (
-            <ReviewMoves source="replay" total={4} ply={ply()} onSeek={seek} />
-          )}
+          </Show>
           <Surface
             purpose="review"
             visible={covered()}

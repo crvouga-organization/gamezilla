@@ -81,7 +81,7 @@ export const spaceActivityCommandRouter = createMessageRouter<
 
 export const spaceActivityEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(spaceActivityEvtNs).on(ActivityNoted, (state, _ctx, evt) => ({
   ...state,

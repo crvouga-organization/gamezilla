@@ -74,7 +74,7 @@ function safeWebClientOrigin(serverUrl: string): string | null {
 
 export function allowedCorsOriginsForServer(args: {
   readonly serverUrl: string | null;
-  readonly protection: 'production' | 'standard' | string;
+  readonly protection: string;
 }): ReadonlySet<string> | null {
   if (args.protection !== 'production') return null;
   const allowed = new Set<string>(MOBILE_APP_ORIGINS);

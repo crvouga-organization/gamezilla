@@ -38,7 +38,7 @@ const definition = defineGame({
         inputs.some((input) => input.playerId === 'black')
       )
         throw new Error(
-          `literal-bot-failure:${JSON.stringify(state)}:${inputs[0]?.value}:${context.random()}`
+          `literal-bot-failure:${JSON.stringify(state)}:${JSON.stringify(inputs[0]?.value ?? '')}:${String(context.random())}`
         );
       return original.step(state, inputs, context);
     },

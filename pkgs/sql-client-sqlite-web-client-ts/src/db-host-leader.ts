@@ -49,6 +49,12 @@ type RequestResult<O extends RpcOp> =
 
 type UntypedResolver = { resolve(value: unknown): void };
 
+function locksOf(
+  nav: { readonly locks?: LockManager | undefined } | undefined
+): LockManager | undefined {
+  return nav?.locks;
+}
+
 class LeaderTransportImpl implements LeaderTransport {
   private generation = 0;
   private pageReleased = false;
@@ -66,7 +72,7 @@ class LeaderTransportImpl implements LeaderTransport {
   private rpcChannel: BroadcastChannel | null = null;
   private changedChannel: BroadcastChannel | null = null;
   private releaseLock: (() => void) | null = null;
-  private heartbeatTimer: unknown | null = null;
+  private heartbeatTimer: unknown = null;
   private unsubOwnerChanged: (() => void) | null = null;
   private connected = false;
 
@@ -99,7 +105,7 @@ class LeaderTransportImpl implements LeaderTransport {
         generation,
         'leader ownership generation must be a non-negative integer'
       );
-      const locks = navigator.locks;
+      const locks = locksOf(navigator);
       if (locks === undefined) {
         resolve('owner');
         return;
@@ -162,9 +168,13 @@ class LeaderTransportImpl implements LeaderTransport {
     }
     this.role = null;
     assert.ok(
-      this.ownerRuntime === null && this.role === null,
+      this.ownerCleared(),
       'teardownOwner must clear owner runtime and role'
     );
+  }
+
+  private ownerCleared(): boolean {
+    return this.ownerRuntime === null && this.role === null;
   }
 
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
@@ -189,7 +199,10 @@ class LeaderTransportImpl implements LeaderTransport {
     if (this.rpcChannel === null) {
       this.rpcChannel = new BroadcastChannel(`db-rpc:${this.dbName}`);
       this.rpcChannel.onmessage = (event) => {
-        void this.onRpcMessage(event.data);
+        const data: unknown = event.data;
+        if (isRpcResponse(data) || isRpcRequest(data) || isDbChanged(data)) {
+          void this.onRpcMessage(data);
+        }
       };
     }
     if (this.changedChannel === null) {

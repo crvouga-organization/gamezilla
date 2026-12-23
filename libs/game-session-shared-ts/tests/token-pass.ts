@@ -31,12 +31,15 @@ function parse(text: string): Position | null {
     return {
       phase: 'play',
       lead: seatNumbered(Number(play[1])),
-      plays: [...present(play[2], 'play[2]')].map(Number),
+      plays: Array.from(present(play[2], 'play[2]')).map(Number),
     };
   const done = /^token-pass:done:([1-8]{4})$/.exec(text);
   return done === null
     ? null
-    : { phase: 'done', plays: [...present(done[1], 'done[1]')].map(Number) };
+    : {
+        phase: 'done',
+        plays: Array.from(present(done[1], 'done[1]')).map(Number),
+      };
 }
 
 function write(position: Position): string {
@@ -157,7 +160,9 @@ const tokenPassHands: DealtHandsRules = {
     };
   },
   proposals: (text, hand) =>
-    seatToPlay(parse(text) ?? { phase: 'pass' }) === null ? [] : [...hand],
+    seatToPlay(parse(text) ?? { phase: 'pass' }) === null
+      ? []
+      : Array.from(hand),
   commit: {
     sides: (text) => (parse(text)?.phase === 'pass' ? SIDES : []),
     accept: (text, _side, hand, commitment) =>

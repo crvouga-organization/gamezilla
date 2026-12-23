@@ -145,7 +145,7 @@ function bunTest(campaign: Campaign, testFile: string, mutant?: Mutant): void {
       env: childEnv(mutant?.id ?? ''),
     }
   );
-  const log = result.stderr ?? '';
+  const log = result.stderr;
   if (result.error) throw result.error;
   if (result.signal)
     throw new Error(
@@ -265,7 +265,7 @@ async function runBatchWorker(): Promise<void> {
   const outcomes: BatchOutcome[] = Array.from({ length: request.jobs.length });
   let next = 0;
   const worker = async (): Promise<void> => {
-    for (let step = 0; step < request.jobs.length; step++) {
+    for (const _step of request.jobs) {
       const index = next;
       if (index >= request.jobs.length) return;
       next = index + 1;
@@ -305,7 +305,7 @@ function runBatchSync(
       'Mutation batch runner failed (' +
         String(result.status) +
         ')\n' +
-        (result.stderr ?? '').slice(-3000)
+        result.stderr.slice(-3000)
     );
   return parseBatchOutcomes(result.stdout);
 }
@@ -367,7 +367,7 @@ function validateMutants(mutants: readonly Mutant[]): void {
   }
 }
 
-const REGEX_META = new Set([...'\\()[]{}|^$*+?']);
+const REGEX_META = new Set(Array.from('\\()[]{}|^$*+?'));
 
 function hasNamePattern(flags: readonly string[]): boolean {
   return flags.some(
@@ -391,7 +391,7 @@ function evidencePattern(
     if (rest.startsWith('>')) rest = rest.slice(1).trimStart();
   }
   const text = rest.trim();
-  if (text.length < 4 || [...text].some((ch) => REGEX_META.has(ch)))
+  if (text.length < 4 || Array.from(text).some((ch) => REGEX_META.has(ch)))
     return undefined;
   return text;
 }

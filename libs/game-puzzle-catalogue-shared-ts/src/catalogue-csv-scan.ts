@@ -97,9 +97,12 @@ export type HeaderRead =
   | { readonly state: 'more' }
   | { readonly state: 'ready'; readonly record: string | undefined };
 
-export function readCsvHeader(bytes: Uint8Array, final: boolean): HeaderRead {
+export function readCsvHeader(
+  bytes: Uint8Array,
+  boundary: 'chunk' | 'final'
+): HeaderRead {
   const end = bytes.indexOf(NEWLINE);
-  if (end < 0 && !final) {
+  if (end < 0 && boundary !== 'final') {
     if (bytes.length > MAX_RECORD_BYTES) throw oversized();
     return { state: 'more' };
   }

@@ -5,9 +5,12 @@ const QUIET_CLIENT_CAPACITY = 512;
 const marks = new Map<string, (quiet: boolean) => void>();
 const notedQuiet = createBoundedCache<string, true>(QUIET_CLIENT_CAPACITY);
 
-export function noteSpaceQuiet(clientId: string, quiet: boolean): void {
-  if (quiet) notedQuiet.set(clientId, true);
-  else notedQuiet.delete(clientId);
+export function setSpaceClientQuiet(clientId: string): void {
+  notedQuiet.set(clientId, true);
+}
+
+export function clearSpaceClientQuiet(clientId: string): void {
+  notedQuiet.delete(clientId);
 }
 
 export function spaceClientIsQuiet(clientId: string): boolean {

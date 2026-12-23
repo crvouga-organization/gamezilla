@@ -126,8 +126,9 @@ test('a change whose commit is retried after a conflict is counted once', async 
     h.registry.register({
       id: 'pass-on',
       on: Moved,
-      handler: async () => {
+      handler: () => {
         handled = true;
+        return Promise.resolve();
       },
     });
     await new Outbox({
@@ -156,8 +157,9 @@ test('a change nobody else waits on leaves with its request and is not held back
       id: 'found',
       delivery: 'unshared',
       on: Moved,
-      handler: async () => {
+      handler: () => {
         handled += 1;
+        return Promise.resolve();
       },
     });
     await new Outbox({
@@ -250,8 +252,9 @@ test('a scheduled slot picked up after its start is not a change held back', asy
           isOutboxRecurringSlot
         ),
         everyMs: 5 * 60_000,
-        handler: async () => {
+        handler: () => {
           runs += 1;
+          return Promise.resolve();
         },
       })
     );
@@ -301,16 +304,18 @@ function registerScheduledWithForegroundChild(
     id: 'background-backlog',
     delivery: 'background',
     on: Backlog,
-    handler: async (_ctx, payload) => {
+    handler: (_ctx, payload) => {
       state.order.push(`backlog:${payload.n}`);
+      return Promise.resolve();
     },
   });
   registry.register({
     id: 'pass-on',
     on: Moved,
-    handler: async (_ctx, payload) => {
+    handler: (_ctx, payload) => {
       expect(state.isClosed()).toBe(false);
       state.order.push(`pass-on:${payload.n}`);
+      return Promise.resolve();
     },
   });
 }
@@ -386,9 +391,10 @@ function registerSlowAfterCommitParent(registry: OutboxConsumerRegistry) {
   registry.register({
     id: 'child',
     on: Moved,
-    handler: async () => {
+    handler: () => {
       childDeliveredFirst = !afterCommitFinished;
       releaseAfterCommit?.();
+      return Promise.resolve();
     },
   });
   return {

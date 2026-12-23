@@ -27,21 +27,29 @@ export async function syntheticUserSignIn(
     id: string;
     email: string;
     worker_id: string | null;
-    generation: number;
+    generation: number | string;
     lease_until: string | Date | null;
   }>`
     SELECT id, email, worker_id, generation, lease_until FROM population_users
     WHERE username = ${name} AND deleted_at IS NULL`);
   const row = rows[0];
-  if (row === undefined || row.worker_id === null || row.lease_until === null)
+  const workerId = row?.worker_id;
+  const leaseUntil = row?.lease_until;
+  if (
+    row === undefined ||
+    workerId === undefined ||
+    workerId === null ||
+    leaseUntil === undefined ||
+    leaseUntil === null
+  )
     throw new Error(`No worker is running the Synthetic User ${name}`);
   return {
     email: row.email,
     lease: {
       userId: row.id,
-      workerId: row.worker_id,
+      workerId,
       generation: Number(row.generation),
-      expiresAt: new Date(row.lease_until).toISOString(),
+      expiresAt: new Date(leaseUntil).toISOString(),
     },
   };
 }

@@ -22,12 +22,6 @@ export type ProfileRowSource = {
   readonly onWatch: () => void;
 };
 
-function isProfileRowsOf<T extends Row>(
-  rows: readonly Row[]
-): rows is readonly T[] {
-  return rows.every((row) => PROFILE_ROW_KEYS.every((key) => key in row));
-}
-
 export function profileRowSyncEngine(source: ProfileRowSource): SyncEngine {
   const watch: SyncEngine['watch'] = <T extends Row>(
     _query: Parameters<SyncEngine['watch']>[0]
@@ -36,11 +30,14 @@ export function profileRowSyncEngine(source: ProfileRowSource): SyncEngine {
     return {
       getSnapshot: () => {
         const rows = source.getSnapshot();
-        if (!isProfileRowsOf<T>(rows))
+        const typed = rows.filter((row): row is T =>
+          PROFILE_ROW_KEYS.every((key) => key in row)
+        );
+        if (typed.length !== rows.length)
           throw new TypeError(
             'fake profile watch rows must carry profile columns'
           );
-        return rows;
+        return typed;
       },
       getHydrated: source.getHydrated,
       subscribe: source.subscribe,

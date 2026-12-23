@@ -182,7 +182,7 @@ test('the card menu is a quiet icon with no visible word', () => {
   mountCard(invite([{ id: 'accept', label: 'Join', variant: 'ghost' }]));
   const more = screen.getByRole('button', { name: 'More' });
   expect(more.getAttribute('data-component')).toBe('IconButton');
-  expect(more.textContent ?? '').not.toContain('More');
+  expect(more.textContent).not.toContain('More');
   expect(screen.queryByText('Archive')).toBeNull();
 });
 

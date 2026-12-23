@@ -243,14 +243,16 @@ export async function measureInteraction(
   const before = await readCdpMetrics(ctx.cdp);
   await beginProbeWindow(ctx.page);
 
-  let wallMs = 0;
-  let paintedAtMs: number | null = null;
+  const timing: { wallMs: number; paintedAtMs: number | null } = {
+    wallMs: 0,
+    paintedAtMs: null,
+  };
   const execute = async (): Promise<void> => {
     const started = performance.now();
     await step.act();
     await step.waitReady();
-    paintedAtMs = await markProbePainted(ctx.page);
-    wallMs = performance.now() - started;
+    timing.paintedAtMs = await markProbePainted(ctx.page);
+    timing.wallMs = performance.now() - started;
   };
 
   let traceTasks: readonly LongTaskBreakdown[] | undefined;
@@ -264,9 +266,9 @@ export async function measureInteraction(
   const after = await readCdpMetrics(ctx.cdp);
   const probe = await endProbeWindow(ctx.page);
   const clickToPaintMs =
-    paintedAtMs !== null && probe.firstInputAt !== null
-      ? Math.max(0, paintedAtMs - probe.firstInputAt)
-      : wallMs;
+    timing.paintedAtMs !== null && probe.firstInputAt !== null
+      ? Math.max(0, timing.paintedAtMs - probe.firstInputAt)
+      : timing.wallMs;
   const sample = summarizeProbe({
     id: step.id,
     category: step.category,

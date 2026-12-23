@@ -254,7 +254,9 @@ for (const count of [3, 4]) {
     const actions = end.pgn.split(' ');
     expect(actions).toHaveLength(7);
     expect(actions[0]).toBe('play:f8W.g8O.h8N.i8T.j8S');
-    expect(actions.slice(1, count)).toEqual(Array(count - 1).fill('swap:2'));
+    expect(actions.slice(1, count)).toEqual(
+      Array.from({ length: count - 1 }, () => 'swap:2')
+    );
     expect(actions.at(-1)).toMatch(/^pass;end:\d+(,\d+)+$/);
     expect(rules.replay(actions, actions.length)).toEqual(end.fen);
     await checkRatings(w, id, seats, end);

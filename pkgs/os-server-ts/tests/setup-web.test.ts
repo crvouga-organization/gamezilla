@@ -14,7 +14,8 @@ async function open(submit: (data: FormData) => Promise<Page>, now = () => 0) {
   const redirect = await fetch(app.url, { redirect: 'manual' });
   expect(redirect.status).toBe(303);
   const origin = new URL(app.url).origin;
-  const url = origin + redirect.headers.get('location');
+  const location = redirect.headers.get('location') ?? '';
+  const url = `${origin}${location}`;
   const cookie = redirect.headers.get('set-cookie')?.split(';')[0] ?? '';
   const get = () => fetch(url, { headers: { cookie } });
   async function csrf() {
@@ -206,7 +207,7 @@ test('hot updates preserve a selected tool and its form through submission', asy
     const entry = await fetch(app.url, { redirect: 'manual' });
     const cookie = entry.headers.get('set-cookie')?.split(';')[0] ?? '';
     const origin = new URL(app.url).origin;
-    const url = origin + entry.headers.get('location');
+    const url = `${origin}${entry.headers.get('location') ?? ''}`;
     const read = async () => (await fetch(url, { headers: { cookie } })).text();
     const data = new FormData();
     data.set(
@@ -246,11 +247,11 @@ test('a live panel needs the session cookie and refreshes without submitting a f
     port: 0,
     view: () => '',
     submit: () => Promise.reject(new Error('unexpected write')),
-    liveStatus: async () => String(++reads),
+    liveStatus: () => Promise.resolve(String(++reads)),
   });
   try {
     const entry = await fetch(app.url, { redirect: 'manual' });
-    const url = new URL(app.url).origin + entry.headers.get('location');
+    const url = `${new URL(app.url).origin}${entry.headers.get('location') ?? ''}`;
     const headers = {
       cookie: entry.headers.get('set-cookie')?.split(';')[0] ?? '',
     };

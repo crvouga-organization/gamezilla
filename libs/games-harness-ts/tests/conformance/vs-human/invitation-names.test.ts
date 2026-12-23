@@ -35,7 +35,7 @@ forEveryGame(
       });
       const invitation = await s.until(
         (world) => readGameSessionInvitation(world, 'bob', 'black'),
-        { pred: (text) => text !== null && text.includes(String(host)) }
+        { pred: (text) => text?.includes(String(host)) === true }
       );
       expect(invitation).toContain(String(host));
     }, 120_000);

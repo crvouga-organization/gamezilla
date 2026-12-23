@@ -239,7 +239,11 @@ export function awaitRpcResponse<T>(args: {
         } catch (error: unknown) {
           args.timers.clearTimeout(timerId);
           args.pending.delete(args.id);
-          reject(error);
+          reject(
+            error instanceof Error
+              ? error
+              : new Error('RPC send failed', { cause: error })
+          );
         }
       })
     );

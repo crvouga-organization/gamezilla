@@ -418,8 +418,8 @@ function movesSnapshot(checkpoint: string, fen: string, at: number) {
 // regression: peer-move-waits-behind-unnamed-change-reload
 test('an older reload answered late does not undo a move already shown', async () => {
   const reload = () => ({
-    asked: Promise.withResolvers<void>(),
-    answered: Promise.withResolvers<void>(),
+    asked: Promise.withResolvers<undefined>(),
+    answered: Promise.withResolvers<undefined>(),
   });
   const [first, late, follow] = [reload(), reload(), reload()];
   const waiting = [
@@ -430,24 +430,24 @@ test('an older reload answered late does not undo a move already shown', async (
   const h = await fanoutHearingDevice(async () => {
     const next = waiting.shift();
     if (next === undefined) return [];
-    next.asked.resolve();
+    next.asked.resolve(undefined);
     await next.answered.promise;
     return [next.snapshot];
   });
   try {
     h.runtime.start();
     await first.asked.promise;
-    first.answered.resolve();
+    first.answered.resolve(undefined);
     await h.runtime.waitForScopes();
     await handlePush(h.bag, 'user:reader', { pushSeq: '2' });
     await late.asked.promise;
 
     await handlePush(h.bag, 'user:reader', movePush('3', '30', 'pos-2', 2));
-    late.answered.resolve();
+    late.answered.resolve(undefined);
     await follow.asked.promise;
 
     expect(await shownFen(h.db)).toBe('pos-2');
-    follow.answered.resolve();
+    follow.answered.resolve(undefined);
   } finally {
     await h.runtime.stopAndDrain();
     await h.cleanup();

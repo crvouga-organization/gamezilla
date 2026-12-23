@@ -5,7 +5,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { ResponseField } from '@pkgs/ui-semantic-client-ts/semantic-field';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Change } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { NOTE_LIMIT, type SavedVariation } from './analysis-notebook';
 import type { AnalysisLine } from './companion-analysis';
 import type { Notebook } from './notebook-progress';
@@ -21,28 +21,36 @@ function EditNote(props: {
   book: Notebook;
   close: () => void;
 }) {
-  const { entry, ply, positionLabel } = props.selection;
-  const original = entry.notes?.[ply] ?? '';
-  const [draft, edit] = createSignal(original);
+  const original = () =>
+    props.selection.entry.notes?.[props.selection.ply] ?? '';
+  const [draft, edit] = createSignal(
+    untrack(() => props.selection.entry.notes?.[props.selection.ply] ?? '')
+  );
   async function save() {
-    if (!(await props.book.annotate(entry, ply, draft())))
+    if (
+      !(await props.book.annotate(
+        props.selection.entry,
+        props.selection.ply,
+        draft()
+      ))
+    )
       throw new Error('Unable to update this position');
   }
   return (
     <Change
       visible
       consequence="change"
-      title={<Trans>Private note · {positionLabel}</Trans>}
+      title={<Trans>Private note · {props.selection.positionLabel}</Trans>}
       submitDataSet={{ testid: 'companion-note-save' }}
       cancelDataSet={{ testid: 'companion-note-cancel' }}
       submitLabel={
-        draft().trim() || !original ? (
+        draft().trim() || !original() ? (
           <Trans>Save note</Trans>
         ) : (
           <Trans>Remove note</Trans>
         )
       }
-      submitDisabled={draft().trim() === original || props.book.pending()}
+      submitDisabled={draft().trim() === original() || props.book.pending()}
       operation={save}
       loadingLabel={<Trans>Saving note…</Trans>}
       successTitle={<Trans>Note updated</Trans>}

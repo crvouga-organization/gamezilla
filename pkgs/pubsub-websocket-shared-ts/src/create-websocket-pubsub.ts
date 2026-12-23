@@ -70,8 +70,8 @@ class WebSocketPubSub implements PubSub {
   private closed = false;
   private renewCredentials = false;
   private reconnectAttempt = 0;
-  private reconnectTimer: unknown | null = null;
-  private keepaliveTimer: unknown | null = null;
+  private reconnectTimer: unknown = null;
+  private keepaliveTimer: unknown = null;
   private readonly topics = new Map<Topic, Set<Handler>>();
   private readonly pending = new Set<Topic>();
   private readonly grants = new TopicGrants();
@@ -168,7 +168,7 @@ class WebSocketPubSub implements PubSub {
     live?.socket.close();
     this.flushConnectWaiters();
     assert.ok(
-      this.closed && this.live === null,
+      this.isClosedWithoutSocket(),
       'WebSocketPubSub: closed client must have no live socket'
     );
   }
@@ -193,7 +193,7 @@ class WebSocketPubSub implements PubSub {
     const wantedAtConnect = [...this.topics.keys()];
     try {
       const query = await this.options.credentials(this.renewCredentials);
-      if (this.closed) return;
+      if (this.isClosed()) return;
       const url = new URL(this.options.url);
       for (const [name, value] of Object.entries(query)) {
         url.searchParams.set(name, value);
@@ -318,7 +318,7 @@ class WebSocketPubSub implements PubSub {
     )
       return;
     assert.ok(
-      this.live.admitted && this.pending.size === 0,
+      this.isAdmittedAndSettled(),
       'WebSocketPubSub: ready state requires admitted connection with empty pending set'
     );
     this.reconnectAttempt = 0;
@@ -448,6 +448,18 @@ class WebSocketPubSub implements PubSub {
   private flushConnectWaiters(): void {
     for (const waiter of [...this.connectWaiters]) waiter();
     this.connectWaiters.clear();
+  }
+
+  private isClosed(): boolean {
+    return this.closed;
+  }
+
+  private isClosedWithoutSocket(): boolean {
+    return this.closed && this.live === null;
+  }
+
+  private isAdmittedAndSettled(): boolean {
+    return this.live !== null && this.live.admitted && this.pending.size === 0;
   }
 
   private assertOpen(): void {

@@ -119,35 +119,24 @@ test('the record counts every occupied seat once and excludes watched, unfinishe
 test('activity lists the latest finishes, newest first with stable ties, mapped to a game when one is recognized', async () => {
   const { db, activity } = await open();
   try {
-    const result = await activity.run(ctxFor(db, 'me'), { userId: 'me' });
-    expect(result).toEqual({
-      recent: [
-        {
-          id: 'blue-loss',
-          gameId: 'game-a',
-          result: 'lost',
-          startedAt: expect.any(String),
-        },
-        {
-          id: 'red-win',
-          gameId: null,
-          result: 'won',
-          startedAt: expect.any(String),
-        },
-        {
-          id: 'black-draw',
-          gameId: 'game-a',
-          result: 'draw',
-          startedAt: expect.any(String),
-        },
-        {
-          id: 'white-win',
-          gameId: 'game-a',
-          result: 'won',
-          startedAt: expect.any(String),
-        },
-      ],
-    });
+    const result = plain(
+      await activity.run(ctxFor(db, 'me'), { userId: 'me' })
+    );
+    expect(
+      result.recent.map(({ id, gameId, result: outcome }) => ({
+        id,
+        gameId,
+        result: outcome,
+      }))
+    ).toEqual([
+      { id: 'blue-loss', gameId: 'game-a', result: 'lost' },
+      { id: 'red-win', gameId: null, result: 'won' },
+      { id: 'black-draw', gameId: 'game-a', result: 'draw' },
+      { id: 'white-win', gameId: 'game-a', result: 'won' },
+    ]);
+    expect(
+      result.recent.every((row) => typeof row.startedAt === 'string')
+    ).toBe(true);
   } finally {
     await db.disconnect();
   }

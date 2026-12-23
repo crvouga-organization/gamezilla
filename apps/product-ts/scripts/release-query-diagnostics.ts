@@ -29,7 +29,10 @@ function summarizeTrace(spans: readonly NarrateSpan[], mutation: NarrateSpan) {
       .map((span) => ({
         offsetMs: Math.round(span.startTimeMs - mutation.startTimeMs),
         durationMs: Math.round(span.durationMs),
-        sql: String(span.attributes['db.query.text'] ?? '')
+        sql: (() => {
+          const text = span.attributes['db.query.text'];
+          return typeof text === 'string' ? text : '';
+        })()
           .replace(/\s+/g, ' ')
           .slice(0, 300),
       })),

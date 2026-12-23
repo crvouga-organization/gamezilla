@@ -1,6 +1,7 @@
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
+import { Show, untrack } from 'solid-js';
 import type { PuzzleAttempt } from './puzzle-client';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
@@ -24,11 +25,10 @@ function watchProbe(attempt: PuzzleAttempt): string {
 export function PuzzleTestProbes(props: {
   readonly attempt: PuzzleAttempt;
 }): JSX.Element {
-  if (!PUZZLE_TEST_ENABLED) return <></>;
-  const a = props.attempt;
+  const a = untrack(() => props.attempt);
   const next = (): string => a.nextAction() ?? '';
   return (
-    <>
+    <Show when={PUZZLE_TEST_ENABLED}>
       <Supplement purpose="diagnostic" testId="chess-puzzle-board-orientation">
         {a.solverSide()}
       </Supplement>
@@ -45,6 +45,6 @@ export function PuzzleTestProbes(props: {
       <Supplement purpose="diagnostic" testId="chess-puzzle-test-spectator">
         {watchProbe(a)}
       </Supplement>
-    </>
+    </Show>
   );
 }

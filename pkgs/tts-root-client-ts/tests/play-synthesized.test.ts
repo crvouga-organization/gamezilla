@@ -10,8 +10,9 @@ test('an old position cannot start speaking when cancelled synthesis resolves la
   const work = playSynthesized(
     { signal: controller.signal },
     () => pending.promise,
-    async (result) => {
+    (result) => {
       spoken.push(result.url);
+      return Promise.resolve();
     }
   );
   controller.abort();

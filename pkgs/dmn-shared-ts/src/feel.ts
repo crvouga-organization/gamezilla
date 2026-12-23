@@ -184,7 +184,7 @@ function expectChar(s: Scanner, ch: string): void {
 
 function readDisjunction(s: Scanner): UnaryTest[] {
   const tests = [readSimple(s)];
-  for (let alternatives = 0; alternatives < s.text.length; alternatives += 1) {
+  for (const _ch of s.text) {
     const next = readAlternative(s);
     if (next === null) return tests;
     tests.push(next);

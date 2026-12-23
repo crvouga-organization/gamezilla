@@ -187,7 +187,7 @@ export async function offeredStarter(
   const board = view?.queryByTestId('content-return-board') ?? null;
   if (onward !== null && board !== null) fireEvent.click(board);
   return (await starterEditions(s, clientId)).findIndex(
-    (puzzle) => offer === `Next puzzle: ${puzzle.title}`
+    (puzzle) => offer === `Next puzzle: ${titleText(puzzle.title)}`
   );
 }
 

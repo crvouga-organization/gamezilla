@@ -122,12 +122,11 @@ Then(
   "the Quoridor board identifies South's circle, West's diamond, North's triangle and East's square",
   async (w) => {
     const view = await viewQuoridor(w);
-    expect(view.pawnLabels).toEqual([
-      expect.stringContaining('South red circle'),
-      expect.stringContaining('West gold diamond'),
-      expect.stringContaining('North green triangle'),
-      expect.stringContaining('East black square'),
-    ]);
+    expect(view.pawnLabels).toHaveLength(4);
+    expect(view.pawnLabels[0]).toContain('South red circle');
+    expect(view.pawnLabels[1]).toContain('West gold diamond');
+    expect(view.pawnLabels[2]).toContain('North green triangle');
+    expect(view.pawnLabels[3]).toContain('East black square');
   }
 );
 Then(

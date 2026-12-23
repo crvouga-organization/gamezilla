@@ -119,7 +119,9 @@ export function serializeSnapshotFile(file: SchemaSnapshotFile): string {
 }
 
 export function readBaselineSnapshot(
-  ref = process.env['PR_BASE'] || 'origin/main'
+  ref = process.env['PR_BASE'] !== undefined && process.env['PR_BASE'] !== ''
+    ? process.env['PR_BASE']
+    : 'origin/main'
 ): SchemaSnapshotFile | null {
   const result = Bun.spawnSync(
     ['git', 'show', `${ref}:${SNAPSHOT_REPO_PATH}`],

@@ -130,15 +130,20 @@ export function isPartitioned(
   return state.partitioned.has(edgeKey(a, b));
 }
 
-export function setPartition(
+export function addPartition(
   state: NetworkState,
   a: EndpointId,
-  b: EndpointId,
-  on: boolean
+  b: EndpointId
 ): void {
-  const k = edgeKey(a, b);
-  if (on) state.partitioned.add(k);
-  else state.partitioned.delete(k);
+  state.partitioned.add(edgeKey(a, b));
+}
+
+export function removePartition(
+  state: NetworkState,
+  a: EndpointId,
+  b: EndpointId
+): void {
+  state.partitioned.delete(edgeKey(a, b));
 }
 
 export function effectiveFaults(

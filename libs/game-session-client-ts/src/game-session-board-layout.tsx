@@ -36,13 +36,13 @@ export function FrameFacts(
   );
 }
 
-function allMovesOf(props: FramePlayProps): (() => void) | undefined {
-  const record = props.record;
+function allMovesOf(session: FramePlayProps): (() => void) | undefined {
+  const record = session.record;
   if (record === null || !record.turns || record.moves.length === 0)
     return undefined;
   return () => {
-    props.onSeek(record.displayedPly);
-    props.onOpenMoves();
+    session.onSeek(record.displayedPly);
+    session.onOpenMoves();
   };
 }
 

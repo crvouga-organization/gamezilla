@@ -11,7 +11,7 @@ export async function lockPartition(
   }
 ): Promise<void> {
   const iso = new Date(args.nowMs).toISOString();
-  await tx.run(sql<void>`INSERT INTO matchmaking_active_partitions
+  await tx.run(sql`INSERT INTO matchmaking_active_partitions
     (id, partition_signature, group_size, first_seen_at, accepted_count, created_at, updated_at, deleted_at)
     VALUES (${activePartitionId(args.signature, args.groupSize)}, ${args.signature}, ${args.groupSize},
       ${args.nowMs}, ${0}, ${iso}, ${iso}, ${null})

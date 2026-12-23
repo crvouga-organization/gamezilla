@@ -33,24 +33,42 @@ function assertFunctions(
       );
 }
 
+function readMember(obj: unknown, key: string): unknown {
+  if (typeof obj !== 'object' || obj === null || !(key in obj))
+    return undefined;
+  const value: unknown = Reflect.get(obj, key);
+  return value;
+}
+
+function isExplicitFalse(value: unknown): boolean {
+  return value === false;
+}
+
 function assertBots(
   id: string,
   capabilities: TurnGameCapabilities,
   simulation?: RegisteredSimulation
 ): void {
   const human = capabilities['vs-human'];
-  if (human?.localPlayers !== undefined && !human.localPlayers)
+  if (isExplicitFalse(human?.localPlayers))
     throw new Error(`${id}: localPlayers must be true when offered`);
   const bot = capabilities['vs-bot'];
   if (bot === undefined) return;
+  const bots = readMember(bot, 'bots');
   if (simulation === undefined)
-    assertFunctions(id, 'vs-bot', { 'bots.choose': bot.bots?.choose });
+    assertFunctions(id, 'vs-bot', {
+      'bots.choose': readMember(bots, 'choose'),
+    });
   else if (simulation.bots === undefined)
     throw new Error(`${id}: game sessions need simulation bot inputs`);
-  const difficulties = bot.bots?.difficulties;
+  const difficultyNames: readonly string[] = BOT_DIFFICULTIES;
+  const difficulties = readMember(bots, 'difficulties');
   if (
     !Array.isArray(difficulties) ||
-    difficulties.some((difficulty) => !BOT_DIFFICULTIES.includes(difficulty))
+    difficulties.some(
+      (difficulty: unknown) =>
+        typeof difficulty !== 'string' || !difficultyNames.includes(difficulty)
+    )
   )
     throw new Error(
       `${id}: capabilities.vs-bot.bots.difficulties must be an array of ${BOT_DIFFICULTIES.join(', ')} (empty for a single bot)`
@@ -70,15 +88,16 @@ export function assertTurnGameCapabilities(
     assertFunctions(id, 'history', { record: capabilities.history.record });
   const matched = capabilities.matchmaking;
   if (matched !== undefined) {
+    const notice = readMember(matched, 'notice');
     if (matched.clockChoices === true)
       assertFunctions(id, 'matchmaking', {
-        'notice.timeoutDraw': matched.notice?.timeoutDraw,
+        'notice.timeoutDraw': readMember(notice, 'timeoutDraw'),
       });
     assertFunctions(id, 'matchmaking', {
-      'notice.side': matched.notice?.side,
-      'notice.ending': matched.notice?.ending,
+      'notice.side': readMember(notice, 'side'),
+      'notice.ending': readMember(notice, 'ending'),
     });
-    if (matched.clockChoices !== undefined && !matched.clockChoices)
+    if (isExplicitFalse(matched.clockChoices))
       throw new Error(
         `${id}: matchmaking.clockChoices is true when turn clocks are offered, otherwise leave it out`
       );
@@ -91,7 +110,7 @@ export function assertTurnGameCapabilities(
   if (puzzles === undefined) return;
   puzzleLineLayout(puzzles);
   assertFunctions(id, 'puzzles', {
-    'content.validate': puzzles.content?.validate,
+    'content.validate': readMember(readMember(puzzles, 'content'), 'validate'),
     marks: puzzles.marks,
     isCell: puzzles.isCell,
   });

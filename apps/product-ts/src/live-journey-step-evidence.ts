@@ -58,8 +58,9 @@ export function createJourneyBoardCapture(
   store: ObjectStore
 ) {
   let captured = false;
+  const isCaptured = () => captured;
   return async (view: JourneyStepView, action: string): Promise<void> => {
-    if (captured) return;
+    if (isCaptured()) return;
     const visible = await view.evaluate(`Array.from(document.querySelectorAll(
       '[data-game-board], [data-testid="game-session-board"], [data-testid="chess-puzzle-board-frame"]'
     )).some(board => {
@@ -67,7 +68,7 @@ export function createJourneyBoardCapture(
       const { width, height, top, bottom } = board.getBoundingClientRect();
       return width > 0 && height > 0 && top < innerHeight && bottom > 0;
     })`);
-    if (!visible || captured) return;
+    if (!visible || isCaptured()) return;
     captured = true;
     const record = createJourneyStepRecorder(
       `${scenarioId}.board`,

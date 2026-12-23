@@ -18,8 +18,9 @@ describe('the browser lane of a health run', () => {
         started.push(stubs.join(' '));
         return stubs[0] === 'records' ? records.promise : Promise.resolve(0);
       },
-      finished: async (features) => {
+      finished: (features) => {
         if (features[0] === 'data-copies') copiesRecorded.resolve(undefined);
+        return Promise.resolve();
       },
     });
     await copiesRecorded.promise;

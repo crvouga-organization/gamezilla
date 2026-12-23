@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { type SwissRound, swissPairings } from '../src/swiss-pairings';
 
-const roster = [...'ABCDEFGH'];
+const roster = Array.from('ABCDEFGH');
 
 function scored(values: number[]) {
   return new Map(roster.map((player, i) => [player, values[i] ?? 0]));

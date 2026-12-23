@@ -268,12 +268,14 @@ export class IdpRepository {
         idp_oauth_states.pending_link_id
     `);
     const row = rows[0];
-    if (row === undefined || row.user_id === null) return null;
+    if (row === undefined) return null;
+    const userId = row.user_id;
+    if (userId === null) return null;
     if (!isLive(row.expires_at, this.clock.now())) return null;
     if (row.intent === 'link' && row.pending_link_id !== null) {
       await this.deleteSessionByHash(row.pending_link_id);
     }
-    return row.user_id;
+    return userId;
   }
 
   async createLinkTicket(args: {

@@ -52,8 +52,14 @@ function productionEnv(calls: TelemetryCall[]): BrowserTelemetryEnv {
     observabilityCollectorToken: 'fixture-token',
     now: () => 1_750_000_000_000,
     async fetch(input, init) {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
       calls.push({
-        url: String(input),
+        url,
         authorization: new Headers(init?.headers).get('authorization'),
         payload: await new Response(init?.body).json(),
       });
@@ -168,6 +174,25 @@ function spanPayload(span: { traceId: string; spanId: string; name: string }) {
   });
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function resourceAttributes(payload: unknown): unknown[] {
+  if (!isRecord(payload) || !Array.isArray(payload['resourceSpans'])) {
+    throw new Error('Expected resourceSpans payload');
+  }
+  const firstSpan: unknown = payload['resourceSpans'][0];
+  if (
+    !isRecord(firstSpan) ||
+    !isRecord(firstSpan['resource']) ||
+    !Array.isArray(firstSpan['resource']['attributes'])
+  ) {
+    throw new Error('Expected resource.attributes payload');
+  }
+  return firstSpan['resource']['attributes'];
+}
+
 test('browser spans are stated in the deployment that served them, whatever the page claims', async () => {
   // regression: browser-traces-claim-their-own-environment
   const calls: unknown[] = [];
@@ -193,36 +218,21 @@ test('browser spans are stated in the deployment that served them, whatever the 
   expect(calls[0]).toMatchObject({
     resourceSpans: [
       {
-        resource: {
-          attributes: expect.arrayContaining([
-            {
-              key: 'deployment.environment.name',
-              value: { stringValue: 'dev' },
-            },
-            {
-              key: 'service.name',
-              value: { stringValue: serviceName('client') },
-            },
-            { key: 'service.version', value: { stringValue: '1.2.3' } },
-          ]),
-        },
         scopeSpans: [{ spans: [span] }],
       },
     ],
   });
-  expect(calls[0]).not.toMatchObject({
-    resourceSpans: [
-      {
-        resource: {
-          attributes: expect.arrayContaining([
-            {
-              key: 'deployment.environment.name',
-              value: { stringValue: 'prod' },
-            },
-          ]),
-        },
-      },
-    ],
+  const attrs = resourceAttributes(calls[0]);
+  for (const expected of [
+    { key: 'deployment.environment.name', value: { stringValue: 'dev' } },
+    { key: 'service.name', value: { stringValue: serviceName('client') } },
+    { key: 'service.version', value: { stringValue: '1.2.3' } },
+  ]) {
+    expect(attrs).toContainEqual(expected);
+  }
+  expect(attrs).not.toContainEqual({
+    key: 'deployment.environment.name',
+    value: { stringValue: 'prod' },
   });
 });
 

@@ -57,7 +57,7 @@ import {
   MenuSectionContent,
 } from '@pkgs/ui-root-client-ts/menu-section';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { Tracking } from './structure-policy';
 import { type EntrySubject, entryPolicy } from './structure-policy';
 
@@ -245,8 +245,11 @@ function valueLines(kind: EntryProps['valueKind']): 2 | 4 | undefined {
   return kind === 'details' || kind === 'timestamp' ? 2 : undefined;
 }
 
-function titleLines(props: EntryProps): 2 | undefined {
-  return props.benefit || props.control !== undefined ? 2 : undefined;
+function titleLines(
+  benefit: EntryProps['benefit'],
+  control: EntryProps['control']
+): 2 | undefined {
+  return benefit || control !== undefined ? 2 : undefined;
 }
 
 /**
@@ -282,7 +285,7 @@ export function Entry(props: EntryProps): JSX.Element {
       title={props.title}
       caption={props.description}
       captionUpdates={props.valueKind === 'progress'}
-      titleLines={titleLines(props)}
+      titleLines={titleLines(props.benefit, props.control)}
       leading={
         props.topic === undefined ? (
           props.identity
@@ -412,17 +415,6 @@ type OptionsProps = Common & {
     | { scope: Exclude<OptionScope, 'account' | 'notebook'> }
   );
 
-function describeOptions(props: OptionsProps): OverflowMenuHeader | undefined {
-  if (props.scope === 'account')
-    return {
-      title: props.account.title,
-      subtitle: props.account.description,
-      avatar: props.account.portrait,
-    };
-  if (props.scope === 'notebook') return { title: props.subject };
-  return undefined;
-}
-
 function optionRows(actions: readonly Option[]): OverflowMenuAction[] {
   return actions.map((action, i) => {
     const row = optionPolicy(action, actions[i + 1]);
@@ -435,11 +427,21 @@ function optionRows(actions: readonly Option[]): OverflowMenuAction[] {
 /** Contextual tasks. The same task carries its feedback and risk treatment in every collection. */
 export function Options(props: OptionsProps): JSX.Element {
   const policy = () => optionsPolicy(props.scope);
+  const header = createMemo<OverflowMenuHeader | undefined>(() => {
+    if (props.scope === 'account')
+      return {
+        title: props.account.title,
+        subtitle: props.account.description,
+        avatar: props.account.portrait,
+      };
+    if (props.scope === 'notebook') return { title: props.subject };
+    return undefined;
+  });
   return (
     <OverflowMenuButton
       aria-label={props.name}
       actions={optionRows(props.actions)}
-      header={describeOptions(props)}
+      header={header()}
       trigger={props.scope === 'account' ? props.account.identity : undefined}
       size={policy().size}
       width={policy().width}

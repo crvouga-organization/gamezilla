@@ -1,11 +1,13 @@
 import { Button } from '@pkgs/ui-root-client-ts/button';
 import { CollectionScreen } from '@pkgs/ui-root-client-ts/collection-screen';
+import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
 import { ContentScreen } from '@pkgs/ui-root-client-ts/content-screen';
 import {
   HouseIcon,
   PlusIcon,
   RefreshCwIcon,
 } from '@pkgs/ui-root-client-ts/icons';
+import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
 import { MenuScreen } from '@pkgs/ui-root-client-ts/menu-screen';
 import { usePendingNavigation } from '@pkgs/ui-root-client-ts/pending-navigation';
 import {
@@ -22,10 +24,18 @@ import type {
 } from '@pkgs/ui-root-client-ts/screen-base-types';
 import { useScreenActive } from '@pkgs/ui-root-client-ts/screen-focus';
 import { useBreadcrumbNav } from '@pkgs/ui-root-client-ts/use-breadcrumb-nav';
+import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { Href } from '@pkgs/ui-root-shared-ts/href';
 import type { JSX } from '@solidjs/web';
-import { createContext, createMemo, Show, useContext } from 'solid-js';
+import {
+  createContext,
+  createMemo,
+  Match,
+  Show,
+  Switch,
+  useContext,
+} from 'solid-js';
 import { Section } from './semantic-section';
 import type { Tracking } from './structure-policy';
 import { directoryPlan, type PagePurpose, pagePlan } from './structure-policy';
@@ -141,7 +151,9 @@ export function Page(props: PageProps): JSX.Element {
 }
 
 export type Creation = Pick<ScreenBasePrimaryAction, 'labels'> & {
-  operation: () => Promise<void | 'declined' | (() => void)>;
+  operation: () =>
+    | Promise<undefined | 'declined' | (() => void)>
+    | Promise<void>;
   dataSet?: Tracking;
   result: 'joined-space';
 };
@@ -258,32 +270,29 @@ export type Place =
 
 const InboxUnreadContext = createContext<(() => number) | undefined>(undefined);
 
-function NotificationsBadgedArt(props: IconProps): JSX.Element {
-  const unread = useContext(InboxUnreadContext);
-  return (
-    <BadgedIcon
-      intent="destructive"
-      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
-    >
-      <NotificationsArt size={props.size} />
-    </BadgedIcon>
-  );
+function badgedInboxIcon(Glyph: IconComponent): IconComponent {
+  return (props: IconProps) => {
+    const unread = useContext(InboxUnreadContext);
+    return (
+      <BadgedIcon
+        intent="destructive"
+        badge={unread === undefined ? undefined : inboxCount.badge(unread())}
+      >
+        <Glyph size={props.size} />
+      </BadgedIcon>
+    );
+  };
 }
+const NotificationsBadgedArt = badgedInboxIcon(NotificationsArt);
 
-function navigationArt(place: Place): IconComponent {
-  switch (place) {
-    case 'home':
-      return HouseIcon;
-    case 'spaces':
-      return GamesArt;
-    case 'profile':
-      return ProfileArt;
-    case 'search':
-      return SearchArt;
-    default:
-      return NotificationsBadgedArt;
-  }
-}
+const PLACE_ART: Record<Exclude<Place, object>, IconComponent> = {
+  home: HouseIcon,
+  spaces: GamesArt,
+  profile: ProfileArt,
+  search: SearchArt,
+};
+const navigationArt = (place: Place): IconComponent =>
+  typeof place === 'object' ? NotificationsBadgedArt : PLACE_ART[place];
 
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
@@ -311,28 +320,33 @@ export function Application(
         readonly children: JSX.Element;
       }
 ): JSX.Element {
-  if (props.scope === 'administration')
-    return (
-      <AppFrameChromeProvider screenNavigation={false}>
-        <AppFrame>{props.children}</AppFrame>
-      </AppFrameChromeProvider>
-    );
   return (
-    <ApplicationNavigation value="application">
-      <AppFrameChromeProvider
-        screenNavigation
-        globalStatus={props.status}
-        notifications={props.notifications}
-        globalTrailing={
-          <Section purpose="bar">
-            {props.status}
-            {props.account}
-          </Section>
-        }
-      >
-        <AppFrame header={props.navigation}>{props.children}</AppFrame>
-      </AppFrameChromeProvider>
-    </ApplicationNavigation>
+    <Show
+      when={props.scope !== 'administration' ? props : undefined}
+      fallback={
+        <AppFrameChromeProvider screenNavigation={false}>
+          <AppFrame>{props.children}</AppFrame>
+        </AppFrameChromeProvider>
+      }
+    >
+      {(p) => (
+        <ApplicationNavigation value="application">
+          <AppFrameChromeProvider
+            screenNavigation
+            globalStatus={p().status}
+            notifications={p().notifications}
+            globalTrailing={
+              <Section purpose="bar">
+                {p().status}
+                {p().account}
+              </Section>
+            }
+          >
+            <AppFrame header={p().navigation}>{props.children}</AppFrame>
+          </AppFrameChromeProvider>
+        </ApplicationNavigation>
+      )}
+    </Show>
   );
 }
 
@@ -369,6 +383,35 @@ function readInboxUnread(routes: readonly Route[]): number {
   return 0;
 }
 
+function navItem<T extends Route>(
+  route: T,
+  props: NavigationProps<T>,
+  named: ReturnType<typeof inboxCount.useName>
+) {
+  const activate = () => props.open(route);
+  const current = () => props.current(route);
+  return {
+    id: route.name,
+    label: route.label,
+    get accessibleLabel() {
+      return named(route.label, inboxCount.at(route.destination));
+    },
+    icon: navigationArt(route.destination),
+    get current() {
+      return current();
+    },
+    get active() {
+      return current();
+    },
+    onClick: activate,
+    onPress: activate,
+    dataSet:
+      props.scope === 'workspace'
+        ? { component: 'AppTabButton', testid: route.testID }
+        : { testid: route.testID },
+  };
+}
+
 export function Navigation<T extends Route>(
   props: NavigationProps<T>
 ): JSX.Element {
@@ -376,32 +419,11 @@ export function Navigation<T extends Route>(
   const { t } = useLingui();
   const named = inboxCount.useName();
   const items = createMemo(() =>
-    props.routes.map((route) => {
-      const activate = () => props.open(route);
-      return {
-        id: route.name,
-        label: route.label,
-        get accessibleLabel() {
-          return named(route.label, inboxCount.at(route.destination));
-        },
-        icon: navigationArt(route.destination),
-        get current() {
-          return props.current(route);
-        },
-        get active() {
-          return props.current(route);
-        },
-        onClick: activate,
-        onPress: activate,
-        dataSet:
-          props.scope === 'workspace'
-            ? { component: 'AppTabButton', testid: route.testID }
-            : { testid: route.testID },
-      };
-    })
+    props.routes.map((route) => navItem(route, props, named))
   );
+  const unread = createMemo(() => readInboxUnread(props.routes));
   return (
-    <InboxUnreadContext value={() => readInboxUnread(props.routes)}>
+    <InboxUnreadContext value={unread}>
       <Show
         when={props.scope === 'application' && props}
         fallback={
@@ -435,17 +457,7 @@ import { IconButton } from '@pkgs/ui-root-client-ts/icon-button';
 import { BellIcon } from '@pkgs/ui-root-client-ts/icons';
 import { namedCommand } from './action-policy';
 
-function NotificationsBellIcon(props: IconProps): JSX.Element {
-  const unread = useContext(InboxUnreadContext);
-  return (
-    <BadgedIcon
-      intent="destructive"
-      badge={unread === undefined ? undefined : inboxCount.badge(unread())}
-    >
-      <BellIcon size={props.size} />
-    </BadgedIcon>
-  );
-}
+const NotificationsBellIcon = badgedInboxIcon(BellIcon);
 
 function visitSymbol(place: Place): IconComponent {
   return typeof place === 'object'
@@ -543,13 +555,8 @@ export function InteractionHost(props: InteractionHostProps): JSX.Element {
   );
 }
 
-import { CommandRegistryProvider } from '@pkgs/ui-root-client-ts/command-registry-context';
-import { KeyboardShortcutScope } from '@pkgs/ui-root-client-ts/keyboard-shortcut-scope';
-import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
-
 type TaskOwner = { readonly children: JSX.Element } & (
-  | { subject: 'embedded'; active: boolean }
-  | { subject: 'console'; active: boolean }
+  | { subject: 'embedded' | 'console'; active: boolean }
   | {
       subject: 'application';
       ownsInput: boolean;
@@ -562,32 +569,43 @@ function ActiveTasks(props: { children: JSX.Element }) {
   const search = useCommandPalette();
   return <Show when={search.isOpen()}>{props.children}</Show>;
 }
+
 /** Only the active workspace handles task shortcuts. */
 export function TaskScope(props: TaskOwner): JSX.Element {
-  if (props.subject === 'embedded')
-    return (
-      <KeyboardShortcutScope active={props.active}>
-        {props.children}
-      </KeyboardShortcutScope>
-    );
-  if (props.subject === 'console')
-    return (
-      <CommandRegistryProvider enableDefaultShortcuts={props.active}>
-        {props.children}
-      </CommandRegistryProvider>
-    );
-  const content = () => (
-    <ScreenRefreshProvider value={props.onRefresh}>
-      <CommandRegistryProvider enableDefaultShortcuts>
-        <ActiveTasks>{props.tasks}</ActiveTasks>
-        {props.children}
-      </CommandRegistryProvider>
-    </ScreenRefreshProvider>
-  );
   return (
-    <Show when={props.ownsInput} fallback={content()}>
-      <KeyboardShortcutScope active>{content()}</KeyboardShortcutScope>
-    </Show>
+    <Switch>
+      <Match when={props.subject === 'embedded' ? props : undefined}>
+        {(e) => (
+          <KeyboardShortcutScope active={e().active}>
+            {props.children}
+          </KeyboardShortcutScope>
+        )}
+      </Match>
+      <Match when={props.subject === 'console' ? props : undefined}>
+        {(c) => (
+          <CommandRegistryProvider enableDefaultShortcuts={c().active}>
+            {props.children}
+          </CommandRegistryProvider>
+        )}
+      </Match>
+      <Match when={props.subject === 'application' ? props : undefined}>
+        {(app) => {
+          const inner = () => (
+            <ScreenRefreshProvider value={app().onRefresh}>
+              <CommandRegistryProvider enableDefaultShortcuts>
+                <ActiveTasks>{app().tasks}</ActiveTasks>
+                {props.children}
+              </CommandRegistryProvider>
+            </ScreenRefreshProvider>
+          );
+          return (
+            <Show when={app().ownsInput} fallback={inner()}>
+              <KeyboardShortcutScope active>{inner()}</KeyboardShortcutScope>
+            </Show>
+          );
+        }}
+      </Match>
+    </Switch>
   );
 }
 

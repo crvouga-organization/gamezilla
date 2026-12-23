@@ -188,9 +188,10 @@ function assertSimulationGame(
   if (fixtures === undefined)
     return fail('a simulation supplies independent examples');
   assertSimulationFixtures(simulation, fixtures, fail);
+  const history: unknown = game.shared.capabilities.history;
   if (
     game.shared.capabilities.matchmaking !== undefined &&
-    game.shared.capabilities.history !== undefined &&
+    history !== undefined &&
     game.readRecord === undefined
   )
     fail('a game whose matched games offer a game record reads it back');
@@ -277,7 +278,7 @@ function assertFirstSideVictory(
     }
     if (next.label !== firstSideVictoryLabels[index]) {
       fail(
-        `victory move ${action} is not written ${String(firstSideVictoryLabels[index])}`
+        `victory move ${action} is not written ${firstSideVictoryLabels[index]}`
       );
       return;
     }
@@ -294,22 +295,20 @@ export function sameCuesEveryMove(
   return victory.map(() => cues);
 }
 
-function assertCueExamples(
+function checkCueExamples(
   game: TurnHarnessGame,
+  cues: Exclude<
+    HarnessGame['client']['presentation']['cues'],
+    'board-owned' | undefined
+  >,
+  examples: readonly (readonly TableCue[])[],
   fail: (problem: string) => void
 ): void {
-  const examples = game.cueExamples;
-  const { firstSideVictory } = game.fixtures;
-  if (examples === undefined) return;
-  if (examples.length !== firstSideVictory.length)
-    fail('name the cues of every move of the first-side victory (cueExamples)');
-  const cues = game.client.presentation?.cues;
-  if (typeof cues !== 'function') return;
   const played = playedRulesOf(game);
   let position = played.initial();
   let history = '';
   const actions: string[] = [];
-  for (const [index, action] of firstSideVictory.entries()) {
+  for (const [index, action] of game.fixtures.firstSideVictory.entries()) {
     const next = played.play(position, action, history, actions);
     if (next === null) return;
     const made = cues({
@@ -318,14 +317,28 @@ function assertCueExamples(
       action,
       mover: index % 2 === 0 ? 'viewer' : 'opponent',
     });
-    if (made.join() !== (examples[index] ?? []).join())
+    const expected = examples[index] ?? [];
+    if (made.join() !== expected.join())
       fail(
-        `victory move ${action} gives the cues ${made.join(', ')}, not ${(examples[index] ?? []).join(', ')} (cueExamples)`
+        `victory move ${action} gives the cues ${made.join(', ')}, not ${expected.join(', ')} (cueExamples)`
       );
     position = next.position;
     history = next.history;
     actions.push(action);
   }
+}
+
+function assertCueExamples(
+  game: TurnHarnessGame,
+  fail: (problem: string) => void
+): void {
+  const examples = game.cueExamples;
+  if (examples === undefined) return;
+  if (examples.length !== game.fixtures.firstSideVictory.length)
+    fail('name the cues of every move of the first-side victory (cueExamples)');
+  const cues = game.client.presentation.cues;
+  if (typeof cues !== 'function') return;
+  checkCueExamples(game, cues, examples, fail);
 }
 
 function assertPuzzleFile(

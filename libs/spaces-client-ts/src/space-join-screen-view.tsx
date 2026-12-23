@@ -342,18 +342,23 @@ function JoinPromptBody(props: {
     <Show
       when={props.space.status === 'live'}
       fallback={
-        <Show
-          when={props.space.status === 'live' ? undefined : props.space.status}
-          keyed
-        >
-          {(status) =>
-            status === 'loading' ? (
-              <Recovery
-                cause="loading"
-                title={recovery(status).title}
-                testId={recovery(status).testId}
-              />
-            ) : (
+        <>
+          <Show when={props.space.status === 'loading'}>
+            <Recovery
+              cause="loading"
+              title={recovery('loading').title}
+              testId={recovery('loading').testId}
+            />
+          </Show>
+          <Show
+            when={
+              props.space.status === 'live' || props.space.status === 'loading'
+                ? undefined
+                : props.space.status
+            }
+            keyed
+          >
+            {(status) => (
               <Recovery
                 cause={status}
                 title={recovery(status).title}
@@ -362,9 +367,9 @@ function JoinPromptBody(props: {
               >
                 <SpaceJoinRecoveryActions joining={props.space} />
               </Recovery>
-            )
-          }
-        </Show>
+            )}
+          </Show>
+        </>
       }
     >
       <SpaceJoinLiveBody
@@ -380,15 +385,18 @@ function JoinPromptBody(props: {
 function useSpaceJoinPageTitle(
   props: SpaceJoinScreenViewProps
 ): () => JSX.Element {
-  return () => {
-    if (props.status !== 'live') return <Trans>Join space</Trans>;
-    if (props.space === null) return props.title ?? <Trans>Join space</Trans>;
-    return props.joinPending ? (
-      <Trans>Check your join</Trans>
-    ) : (
-      <Trans>Join space</Trans>
-    );
-  };
+  return () => (
+    <Show when={props.status === 'live'} fallback={<Trans>Join space</Trans>}>
+      <Show
+        when={props.space !== null}
+        fallback={props.title ?? <Trans>Join space</Trans>}
+      >
+        <Show when={props.joinPending} fallback={<Trans>Join space</Trans>}>
+          <Trans>Check your join</Trans>
+        </Show>
+      </Show>
+    </Show>
+  );
 }
 
 function SpaceJoinConditions(props: {

@@ -131,7 +131,11 @@ function WidePinnedFooter(props: {
 function WideBodyContent(props: BodyProps): JSX.Element {
   return (
     <>
-      {props.content(buildBodyContentProps(props.scroll, undefined))}
+      {props.content(
+        buildBodyContentProps(
+          props.scroll ? { mode: 'scroll' } : { mode: 'fixed' }
+        )
+      )}
       <Show when={props.footer}>
         {(footer) => (
           <WidePinnedFooter measure={props.measure}>

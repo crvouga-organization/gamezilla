@@ -36,11 +36,12 @@ test('a zero-delay retry remains visible after a partially successful pass', asy
       id: 'ping-worker',
       on: Ping,
       retryPolicy: { maxAttempts: 3, backoffMs: [0] },
-      handler: async () => {
+      handler: (): Promise<void> => {
         if (first) {
           first = false;
-          throw new Error('retry');
+          return Promise.reject(new Error('retry'));
         }
+        return Promise.resolve();
       },
     });
     await h.append({ id: 'retry' });
@@ -101,8 +102,9 @@ test('the witness reads newly committed work and time advanced during delivery',
     h.registerConsumer({
       id: 'ping-worker',
       on: Ping,
-      handler: async () => {
+      handler: () => {
         h.advance(10);
+        return Promise.resolve();
       },
     });
     await h.append({ id: 'root' });

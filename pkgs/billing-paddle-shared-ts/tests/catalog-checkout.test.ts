@@ -56,6 +56,16 @@ const destination = {
     .map((name) => ({ name })),
 };
 type Catalog = { products: unknown[]; prices: unknown[]; settings: unknown[] };
+function requestUrl(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+function requestBody(body: BodyInit | null | undefined): string {
+  if (typeof body !== 'string') throw new Error('Expected string body');
+  return body;
+}
+
 function catalog(overrides: Partial<Catalog> = {}) {
   const rows: Record<string, unknown[]> = {
     '/products': overrides.products ?? [product],
@@ -68,11 +78,11 @@ function catalog(overrides: Partial<Catalog> = {}) {
     apiKey: 'fixture',
     fetch: (url, init) =>
       new Promise((resolve) => {
-        const path = new URL(String(url)).pathname;
+        const path = new URL(requestUrl(url)).pathname;
         if (init?.method === 'GET') {
           if (
             path === '/notification-settings' &&
-            !new URL(String(url)).search
+            !new URL(requestUrl(url)).search
           ) {
             resolve(
               Response.json({
@@ -97,9 +107,9 @@ function catalog(overrides: Partial<Catalog> = {}) {
           resolve(Response.json({ data: rows[path] }));
           return;
         }
-        const body = JSON.parse(String(init?.body));
+        const body: unknown = JSON.parse(requestBody(init?.body));
         if (!isRecord(body)) throw new Error('Expected request object');
-        writes.push({ route: init?.method + ' ' + path, body });
+        writes.push({ route: `${init?.method ?? ''} ${path}`, body });
         resolve(
           Response.json({
             data: { ...body, id: 'created', active: true, status: 'active' },
@@ -272,26 +282,33 @@ function checkout(options: Partial<Checkout> = {}) {
     offer,
     now: () => CONTRACT_NOW_MS,
     checkoutUrl: options.checkoutUrl ?? null,
-    fetch: async (url, init) => {
-      const path = new URL(String(url)).pathname;
-      const route = init?.method + ' ' + path;
+    fetch: (url, init) => {
+      const path = new URL(requestUrl(url)).pathname;
+      const route = `${init?.method ?? ''} ${path}`;
       if (init?.method !== 'GET')
-        writes.push({ route, body: JSON.parse(String(init?.body)) });
+        writes.push({
+          route,
+          body: JSON.parse(requestBody(init?.body)),
+        });
       if (Object.hasOwn(reads, route))
-        return Response.json({ data: reads[route] });
+        return Promise.resolve(Response.json({ data: reads[route] }));
       switch (route) {
         case 'POST /customers':
-          return options.existing
-            ? Response.json(
-                { error: { code: 'customer_already_exists' } },
-                { status: 409 }
-              )
-            : Response.json({ data: customer });
+          return Promise.resolve(
+            options.existing
+              ? Response.json(
+                  { error: { code: 'customer_already_exists' } },
+                  { status: 409 }
+                )
+              : Response.json({ data: customer })
+          );
         case 'POST /transactions':
-          return Response.json({ data: options.created ?? ready });
+          return Promise.resolve(
+            Response.json({ data: options.created ?? ready })
+          );
         case 'PATCH /transactions/txn_1':
         case 'PATCH /transactions/txn_2':
-          return Response.json({ data: {} });
+          return Promise.resolve(Response.json({ data: {} }));
         default:
           throw new Error('Unexpected request ' + route);
       }

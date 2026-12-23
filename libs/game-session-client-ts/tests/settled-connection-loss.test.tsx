@@ -10,20 +10,37 @@ import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { cleanup } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
+
+function AfterFirstReading(props: {
+  readonly lost: () => boolean;
+}): JSX.Element {
+  const settled = createLossAfterFirstConnection(() => props.lost());
+  return (
+    <Observation testId="reading">{settled() ? 'lost' : 'live'}</Observation>
+  );
+}
+
+function SettledReading(props: { readonly lost: () => boolean }): JSX.Element {
+  const settled = createSettledConnectionLoss(() => props.lost());
+  return (
+    <Observation testId="reading">{settled() ? 'lost' : 'live'}</Observation>
+  );
+}
 
 function Reading(props: {
   readonly lost: () => boolean;
   readonly afterFirstConnection?: boolean;
 }): JSX.Element {
-  const settled =
-    props.afterFirstConnection === true
-      ? createLossAfterFirstConnection(props.lost)
-      : createSettledConnectionLoss(props.lost);
   return (
-    <Observation testId="reading">{settled() ? 'lost' : 'live'}</Observation>
+    <Show
+      when={props.afterFirstConnection === true}
+      fallback={<SettledReading lost={props.lost} />}
+    >
+      <AfterFirstReading lost={props.lost} />
+    </Show>
   );
 }
 

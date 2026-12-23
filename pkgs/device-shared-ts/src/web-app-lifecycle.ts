@@ -4,7 +4,7 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
 
 export type WebDocumentLike = {
-  readonly visibilityState: 'visible' | 'hidden' | string;
+  readonly visibilityState: 'visible' | 'hidden' | (string & {});
   addEventListener(type: 'visibilitychange', listener: () => void): void;
 };
 

@@ -28,7 +28,7 @@ const STOPPED_MESSAGE =
   'Saving stopped. Any complete saved file remains available.';
 
 export function savingStopped(signal: AbortSignal): Error {
-  const { reason } = signal;
+  const reason: unknown = signal.reason;
   return reason instanceof Error && reason.name !== 'AbortError'
     ? reason
     : new Error(STOPPED_MESSAGE);

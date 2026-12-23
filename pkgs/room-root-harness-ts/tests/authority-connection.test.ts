@@ -73,9 +73,9 @@ test('authority leaving during authorization refuses the waiting command', async
             : { mode: 'dependent', reason: 'room authority is offline' },
       },
     },
-    authorize: async () => {
+    authorize: () => {
       stopHost();
-      return { ok: true };
+      return Promise.resolve({ ok: true });
     },
   });
   connectPerson(rig, 'alice', ['lead']);
@@ -110,10 +110,25 @@ test('dependent readers receive history while authority is absent but cannot wri
   });
   const welcomes = framesOfKind(reader.frames, ROOM_WIRE_KIND.welcome);
   expect(welcomes).toHaveLength(1);
-  expect(welcomes[0]).toMatchObject({
-    lastSeq: 1,
-    entries: expect.arrayContaining([expect.objectContaining({ seq: 1 })]),
-  });
+  const welcome = welcomes[0];
+  expect(welcome).toMatchObject({ lastSeq: 1 });
+  if (
+    typeof welcome !== 'object' ||
+    welcome === null ||
+    !('entries' in welcome) ||
+    !Array.isArray(welcome.entries)
+  ) {
+    throw new Error('Expected welcome frame with entries');
+  }
+  expect(
+    welcome.entries.some(
+      (entry: unknown) =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        'seq' in entry &&
+        entry.seq === 1
+    )
+  ).toBe(true);
   expect(rig.server.getRoster()).toEqual([]);
   await rig.server.peer('bob', 'bob').receive(addOneCommand('blocked-reader'));
   expect(readTally(rig.server.getCommittedState())).toBe(1);

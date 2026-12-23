@@ -157,7 +157,7 @@ export function relayLocalMutationFanout(args: {
     args.mutation.pendingUx === 'local'
   )
     return;
-  if (args.push === undefined || args.push.rowImageFanout !== true) return;
+  if (args.push?.rowImageFanout !== true) return;
   const topicMap = withFrameworkTopicMap(args.push.topicMap);
   const fanoutArgs = {
     db: args.db,

@@ -84,7 +84,7 @@ function readinessBody(text: string | null | undefined): ReadinessJson {
 
 function failingChecks(body: ReadinessJson): string[] {
   const failing: string[] = [];
-  for (const [name, results] of Object.entries(body.checks ?? {})) {
+  for (const [name, results] of Object.entries(body.checks)) {
     for (const check of results) {
       if (check.status !== 'pass') {
         failing.push(`${name}: ${check.output ?? check.status}`);

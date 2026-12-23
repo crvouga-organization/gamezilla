@@ -39,14 +39,7 @@ export class MatchmakingDevice {
     const known = this.known;
     if (known === null) return 5;
     const formula = known.formulas[0]?.radius;
-    const radius =
-      formula === undefined
-        ? DEFAULT_RADIUS_OPTIONS
-        : {
-            baseRadius: formula.baseRadius ?? 0,
-            radiusGrowthPerSecond: formula.radiusGrowthPerSecond ?? 0,
-            maxRadius: formula.maxRadius ?? formula.baseRadius ?? 0,
-          };
+    const radius = formula ?? DEFAULT_RADIUS_OPTIONS;
     return expandingRadius(known.joinedAtMs, known.observedAtMs, radius);
   }
 
@@ -65,7 +58,7 @@ export class MatchmakingDevice {
     if (!this.online) return;
     const version = ++this.readVersion;
     const current = await this.ports.matchmaking().current(this.ownerId);
-    if (this.online && version === this.readVersion) this.known = current;
+    if (this.connected() && version === this.readVersion) this.known = current;
   }
 
   async begin(input: Omit<JoinInput, 'ownerId'>): Promise<JoinResult | null> {

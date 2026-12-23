@@ -73,11 +73,12 @@ function oneStatementAtATimeProxy() {
 
   const roundTrips = async (work: Promise<unknown>): Promise<number> => {
     let settled = false;
+    const isSettled = (): boolean => settled;
     const done = work.finally(() => {
       settled = true;
     });
     let rounds = 0;
-    for (let turn = 0; turn < MAX_TURNS && !settled; turn += 1) {
+    for (let turn = 0; turn < MAX_TURNS && !isSettled(); turn += 1) {
       await yieldMicrotasks();
       const answered = connections.flatMap(
         (connection) => connection.waiting.shift() ?? []

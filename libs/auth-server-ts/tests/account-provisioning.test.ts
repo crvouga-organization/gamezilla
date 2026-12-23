@@ -59,11 +59,11 @@ function provisionExternalUser(
 
 async function linkExternalUser(db: SqlClient, userId: string): Promise<void> {
   const now = new Date(adapters.clock.now()).toISOString();
-  await db.run(sql<void>`
+  await db.run(sql<undefined>`
     INSERT INTO auth_users (id, created_at)
     VALUES (${userId}, ${now})
   `);
-  await db.run(sql<void>`
+  await db.run(sql<undefined>`
     INSERT INTO auth_external_accounts (
       id,
       user_id,
@@ -141,10 +141,21 @@ describe('AccountProvisioningService telemetry', () => {
       sql<{ payload: string }>`SELECT payload FROM outbox_events`
     );
     expect(events).toHaveLength(1);
-    const payload = JSON.parse(present(events[0], 'events[0]').payload);
-    expect(payload).toMatchObject({
-      attributes: { 'subject.id': expect.stringMatching(/^[a-f0-9]{64}$/) },
-    });
+    const payload: unknown = JSON.parse(
+      present(events[0], 'events[0]').payload
+    );
+    const attributes =
+      typeof payload === 'object' && payload !== null && 'attributes' in payload
+        ? payload.attributes
+        : undefined;
+    const subjectId =
+      typeof attributes === 'object' &&
+      attributes !== null &&
+      'subject.id' in attributes
+        ? attributes['subject.id']
+        : undefined;
+    expect(typeof subjectId).toBe('string');
+    expect(String(subjectId)).toMatch(/^[a-f0-9]{64}$/);
     expect(present(events[0], 'events[0]').payload).not.toContain(resolved);
   });
 });

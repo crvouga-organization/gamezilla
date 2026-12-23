@@ -82,7 +82,7 @@ export async function appendCompanionFanoutRows(args: {
   if (hooks.length === 0) return;
   const extras = await Promise.all(
     hooks.map(({ companionRows, rows }) =>
-      companionRows({ rows, ctx: args.ctx, db })
+      Promise.resolve(companionRows({ rows, ctx: args.ctx, db }))
     )
   );
   for (const extra of extras) mergeCompanionRows(args.out, extra);

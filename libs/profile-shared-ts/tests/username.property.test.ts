@@ -17,9 +17,8 @@ import fc from 'fast-check';
 
 const moderation = createAppModeration(SHIPPED_TEAM_RULES);
 
-const ALPHABET = [
-  ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',
-];
+const ALPHABET =
+  'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_'.split('');
 
 const arbWellFormed = fc
   .array(fc.constantFrom(...ALPHABET), { maxLength: USERNAME_MAX_LENGTH + 4 })
@@ -37,7 +36,7 @@ const arbRaw = fc.oneof(
 );
 
 function isInAlphabet(s: string): boolean {
-  return [...s].every((c) => ALPHABET.includes(c));
+  return Array.from(s).every((c) => ALPHABET.includes(c));
 }
 
 function validateIsStableUnderNormalization(): void {

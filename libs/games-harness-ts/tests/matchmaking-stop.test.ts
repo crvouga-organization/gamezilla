@@ -61,7 +61,7 @@ async function stopWithLostFindReply(
   try {
     await ui.get('multiplayer-find').tap();
     await ui.get('multiplayer-stop').wait('enabled');
-    await s.until(async () => held.requestsStarted() > 0, {
+    await s.until(() => Promise.resolve(held.requestsStarted() > 0), {
       maxMs: 5_000,
     });
     if (!visibleBeforeStop) {
@@ -162,7 +162,7 @@ test('a late Stop reaching the server after pairing leaves the same game open', 
   let id: string;
   try {
     await ui.get('multiplayer-stop').tap();
-    await s.until(async () => held.requestsStarted() > 0, {
+    await s.until(() => Promise.resolve(held.requestsStarted() > 0), {
       maxMs: 5000,
     });
     expect(await s.read(waitingSearchCount)).toBe(1);
@@ -207,7 +207,7 @@ test('stopping matchmaking shows Find immediately without a blank screen and sou
   const held = net.holdHttp(actor, mutations, { admitted: true });
   try {
     await ui.get('multiplayer-stop').tap();
-    await s.until(async () => held.requestsStarted() > 0, {
+    await s.until(() => Promise.resolve(held.requestsStarted() > 0), {
       maxMs: 5_000,
     });
     await ui.get('multiplayer-find').expect.visible();

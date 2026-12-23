@@ -141,16 +141,26 @@ function onPrepareWipeMessage(
   });
 }
 
+function isPrepareWipeMessage(value: unknown): value is PrepareWipeMessage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    value.type === 'prepare-wipe' &&
+    'requestId' in value &&
+    typeof value.requestId === 'string'
+  );
+}
+
 function attachWipeChannelLifecycle(
   client: WebSqlClient,
   channelName: string
 ): void {
   if (typeof BroadcastChannel === 'undefined') return;
   const wipeChannel = new BroadcastChannel(channelName);
-  wipeChannel.onmessage = (event: MessageEvent<PrepareWipeMessage>) => {
-    const data = event.data;
-    if (data === null || typeof data !== 'object') return;
-    if (data.type === 'prepare-wipe') {
+  wipeChannel.onmessage = (event: MessageEvent<unknown>) => {
+    const data: unknown = event.data;
+    if (isPrepareWipeMessage(data)) {
       onPrepareWipeMessage(client, wipeChannel, data);
     }
   };

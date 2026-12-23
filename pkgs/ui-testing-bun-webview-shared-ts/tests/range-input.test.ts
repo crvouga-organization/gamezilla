@@ -21,9 +21,7 @@ test('range input selects an absolute value while text input appends', async () 
     navigate: () => Promise.resolve(undefined),
     click: () => Promise.resolve(undefined),
     press: () => Promise.resolve(undefined),
-    evaluate: async (script) => {
-      return window.eval(script);
-    },
+    evaluate: (script) => Promise.resolve<unknown>(window.eval(script)),
     screenshot: () =>
       new Promise((resolve) => {
         resolve(new Uint8Array());

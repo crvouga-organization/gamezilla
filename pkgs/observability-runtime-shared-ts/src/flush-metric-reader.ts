@@ -30,7 +30,8 @@ export class FlushMetricReader extends MetricReader {
     if (result.errors.length > 0) throw new Error('Metric collection failed');
     await new Promise<void>((resolve, reject) => {
       this.#exporter.export(result.resourceMetrics, (outcome) => {
-        if (outcome.code === 0) resolve();
+        const code: number = outcome.code;
+        if (code === 0) resolve();
         else reject(new Error('Metric export failed'));
       });
     });

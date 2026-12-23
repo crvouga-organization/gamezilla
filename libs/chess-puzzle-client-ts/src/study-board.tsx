@@ -35,7 +35,7 @@ import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
 import { moveLabel, StudySaveWarning } from './study-annotation';
 import { RehearsalProgress } from './study-lines';
@@ -94,36 +94,37 @@ export function StudyBoard(props: {
   state: StudyState;
   locked?: () => boolean;
 }): JSX.Element {
-  const s = props.state;
   const look = useChessBoardLook();
-  const mark = (shape: StudyMark) => markGesture(s, shape);
-  const markings = createMemo(() => studyMarkings(s));
+  const mark = (shape: StudyMark) => markGesture(props.state, shape);
+  const markings = createMemo(() => studyMarkings(props.state));
   const candidates = createMemo(() => {
-    const arrow = s.arrow();
+    const arrow = props.state.arrow();
     return arrow
       ? [arrow]
-      : s.choices().flatMap((move) => squares(move.uci) ?? []);
+      : props.state.choices().flatMap((move) => squares(move.uci) ?? []);
   });
   return (
     <ChessPosition
-      activity={s.practice ? 'practice' : 'study'}
+      activity={props.state.practice ? 'practice' : 'study'}
       preferences={look}
-      variantStudy={!!s.variant}
-      fen={s.fen()}
-      fenSyncKey={s.revision()}
-      orientation={s.flipped() ? 'black' : 'white'}
-      interactive={!props.locked?.() && s.interactive()}
+      variantStudy={!!props.state.variant}
+      fen={props.state.fen()}
+      fenSyncKey={props.state.revision()}
+      orientation={props.state.flipped() ? 'black' : 'white'}
+      interactive={!props.locked?.() && props.state.interactive()}
       onBrowse={
-        props.locked || s.waiting() || (s.rehearsal && s.done())
+        props.locked ||
+        props.state.waiting() ||
+        (props.state.rehearsal && props.state.done())
           ? undefined
-          : s.browse
+          : props.state.browse
       }
       candidates={candidates()}
       markings={markings()}
-      onMark={savedNote(s) ? mark : undefined}
-      lastMove={squares(s.moves().at(-1)?.uci ?? '')}
+      onMark={savedNote(props.state) ? mark : undefined}
+      lastMove={squares(props.state.moves().at(-1)?.uci ?? '')}
       onMove={(move) => {
-        if (!props.locked?.()) s.attempt(formatUci(move));
+        if (!props.locked?.()) props.state.attempt(formatUci(move));
       }}
       testId={'chess-study-board'}
     />
@@ -135,41 +136,44 @@ export function StudyStatus(props: {
   book: StudyBook;
   leave: (() => void) | undefined;
 }): JSX.Element {
-  const s = props.state;
   const turn = () =>
-    s.fen().split(' ')[1] === 'w' ? t`White to move` : t`Black to move`;
+    props.state.fen().split(' ')[1] === 'w'
+      ? t`White to move`
+      : t`Black to move`;
   const message = () => {
-    if (s.feedback()) return s.feedback();
-    if (s.waiting()) return t`Opponent replying…`;
-    if (s.moves().length === MAX_PLIES)
+    if (props.state.feedback()) return props.state.feedback();
+    if (props.state.waiting()) return t`Opponent replying…`;
+    if (props.state.moves().length === MAX_PLIES)
       return t`Line limit reached. Step back to branch.`;
-    if (s.status()) return s.status();
+    if (props.state.status()) return props.state.status();
     return turn();
   };
   return (
     <Section purpose="announcement">
       <StudySaveWarning book={props.book} leave={props.leave} />
       <Narrative purpose="instruction">{message()}</Narrative>
-      <VariantStatus outcome={s.outcome} />
+      <VariantStatus outcome={props.state.outcome} />
       <Show
-        when={s.rehearsal}
+        when={props.state.rehearsal}
         keyed
         fallback={
           <>
             <Narrative purpose="metadata">
-              {s.practice
-                ? s.done()
-                  ? s.line.explanation
+              {props.state.practice
+                ? props.state.done()
+                  ? props.state.line.explanation
                   : t`Find the continuation. Swipe right from empty space to retry.`
                 : t`Tap the last move’s empty origin to undo. Swipe right to rewind or left to follow a line.`}
             </Narrative>
             <Narrative purpose="metadata">
-              {s.done() ? t`Tap the left half to retry.` : studyHelp(s)}
+              {props.state.done()
+                ? t`Tap the left half to retry.`
+                : studyHelp(props.state)}
             </Narrative>
           </>
         }
       >
-        {(run) => <RehearsalProgress run={run} state={s} />}
+        {(run) => <RehearsalProgress run={run} state={props.state} />}
       </Show>
     </Section>
   );
@@ -295,31 +299,34 @@ function turnMessage(game: Game) {
 type Controls = { back: () => void; analyze: (actions: string[]) => void };
 
 function Commands(props: Controls & { game: Game }) {
-  const g = props.game;
   return (
     <>
       <CastleControls
         state={{
-          outcome: g.variantState,
-          attempt: g.attempt,
-          interactive: g.interactive,
+          outcome: props.game.variantState,
+          attempt: props.game.attempt,
+          interactive: props.game.interactive,
         }}
       />
-      <Show when={g.failed()}>
-        <Action label={t`Retry reply`} run={g.retry} />
+      <Show when={props.game.failed()}>
+        <Action label={t`Retry reply`} run={props.game.retry} />
       </Show>
-      <Action label={t`Take back`} disabled={!g.canUndo()} run={g.undo} />
-      <Show when={g.moves().length > g.historyLength}>
+      <Action
+        label={t`Take back`}
+        disabled={!props.game.canUndo()}
+        run={props.game.undo}
+      />
+      <Show when={props.game.moves().length > props.game.historyLength}>
         <Action
           scope="item"
           label={t`Analyze game`}
-          run={() => props.analyze(g.moves().map((m) => m.uci))}
+          run={() => props.analyze(props.game.moves().map((m) => m.uci))}
         />
         <Action
           scope="item"
           purpose="alternative"
           label={t`Restart game`}
-          run={g.reset}
+          run={props.game.reset}
         />
       </Show>
       <Action
@@ -377,23 +384,25 @@ function ComputerStatus(props: {
 }
 
 export function ComputerPractice(props: Controls & { config: ComputerGame }) {
-  const config = props.config;
-  const game = useStudyComputer(config, useRandom());
+  const game = useStudyComputer(
+    untrack(() => props.config),
+    useRandom()
+  );
   const look = useChessBoardLook();
   const notation = createMemo(() =>
-    game.moves().map((m, i) => moveLabel(config.position, i, m.san))
+    game.moves().map((m, i) => moveLabel(props.config.position, i, m.san))
   );
   return (
     <GameActivity
       activity="study"
-      name={t`Computer practice · ${label(config.level)}`}
+      name={t`Computer practice · ${label(props.config.level)}`}
       finish={props.back}
     >
       <GuidedPlay
         task="study"
         objective={
           <ComputerStatus
-            side={config.side}
+            side={props.config.side}
             last={notation().at(-1)}
             game={game}
           />
@@ -413,13 +422,13 @@ export function ComputerPractice(props: Controls & { config: ComputerGame }) {
         }
       >
         <ChessPosition
-          activity={config.variant ? 'study' : 'practice'}
-          variantStudy={!!config.variant}
+          activity={props.config.variant ? 'study' : 'practice'}
+          variantStudy={!!props.config.variant}
           candidates={[]}
           preferences={look}
           fen={game.fen()}
           fenSyncKey={game.revision()}
-          orientation={config.side}
+          orientation={props.config.side}
           interactive={game.interactive()}
           lastMove={squares(game.moves().at(-1)?.uci ?? '')}
           onMove={(move) => game.attempt(formatUci(move))}

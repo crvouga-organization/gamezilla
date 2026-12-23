@@ -11,7 +11,7 @@ import { Related, Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
 import type { BillingActions } from './billing-plan-actions';
@@ -74,7 +74,9 @@ type BillingOffer = {
 };
 
 function useBillingOffer(props: BillingScreenViewProps): BillingOffer {
-  const [chosenKey, setChosenKey] = createSignal(props.offer.defaultPriceKey);
+  const [chosenKey, setChosenKey] = createSignal(
+    untrack(() => props.offer.defaultPriceKey)
+  );
   const selectedPriceKey = (): string => {
     const key = chosenKey();
     return Object.hasOwn(props.offer.prices, key)

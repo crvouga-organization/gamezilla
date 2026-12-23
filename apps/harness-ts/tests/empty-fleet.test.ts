@@ -70,7 +70,7 @@ test('the notification screens are listed after the vendors, where the page can 
     id: 'google',
     title: 'Google sign-in',
     origin: 'http://google.local',
-    fetch: async () => new Response(null),
+    fetch: () => Promise.resolve(new Response(null)),
   };
   const harness = { emulators: () => [vendor] };
   const emulatorDashboardUrl = (id: string) => `/__emulators/page/${id}/ui`;
@@ -102,7 +102,7 @@ test('the notification screens read the vendors that deliver to a person, and no
     id,
     title: id,
     origin: `http://${id}.local`,
-    fetch: async () => new Response(id),
+    fetch: () => Promise.resolve(new Response(id)),
   });
   const read = notifyingEmulators(
     ['google', 'stripe', 'resend', 's3', 'twilio'].map(emulator)

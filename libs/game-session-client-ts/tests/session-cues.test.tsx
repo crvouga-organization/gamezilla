@@ -160,7 +160,7 @@ function mountReview(actions: string) {
   const played = (moves: string): GameSession => ({
     ...started,
     fen: 'fixture:' + (moves || '0'),
-    moves: [...moves].map((uci) => ({ uci, san: uci.toUpperCase() })),
+    moves: moves.split('').map((uci) => ({ uci, san: uci.toUpperCase() })),
   });
   const [current, setCurrent] = createSignal(played(actions));
   const mounted: ReturnType<typeof useGameSessionReview>[] = [];
@@ -353,7 +353,7 @@ test('timed sessions emit low-on-time once and tick down the final five seconds'
     turnStartedAt: 1000,
     remaining: { white: 12_000, black: 60_000, red: 0, blue: 0 },
   };
-  const [game] = createSignal<GameSession | null>(timed);
+  const game = (): GameSession | null => timed;
   function ClockWatcher(): JSX.Element {
     useSessionClockCues({ game, side: () => 'white' });
     return null;

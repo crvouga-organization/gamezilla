@@ -11,6 +11,7 @@ import {
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 
 export function gameSideOf(side: string): GameSide {
   return present(
@@ -32,11 +33,9 @@ export function renderBoard(
   );
   return renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
-      {kv === undefined ? (
-        themed()
-      ) : (
-        <KvProvider value={kv}>{themed()}</KvProvider>
-      )}
+      <Show when={kv} fallback={themed()}>
+        {(presentKv) => <KvProvider value={presentKv()}>{themed()}</KvProvider>}
+      </Show>
     </ClockProvider>
   ));
 }

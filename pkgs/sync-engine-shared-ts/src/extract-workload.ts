@@ -226,7 +226,8 @@ export async function extractWorkload(
   envFixtures?: readonly EnvFixture[],
   runners?: WorkloadRunners
 ): Promise<WorkloadManifest> {
-  assert.ok(registry !== undefined, 'registry required');
+  const registryArg: unknown = registry;
+  assert.ok(registryArg !== undefined, 'registry required');
   const fixtures = resolveEnvFixtures(envFixtures);
 
   const queries: WorkloadQuery[] = [];
@@ -275,10 +276,13 @@ export async function assertQueryRegistryIndexable(
   registry: QueryRegistry,
   opts: AssertQueryRegistryIndexableOpts
 ): Promise<void> {
-  assert.ok(registry !== undefined, 'registry required');
-  assert.ok(opts !== undefined, 'opts required');
+  const registryArg: unknown = registry;
+  const optsArg: unknown = opts;
+  const catalogArg: unknown = opts.catalogTables;
+  assert.ok(registryArg !== undefined, 'registry required');
+  assert.ok(optsArg !== undefined, 'opts required');
   assert.ok(Array.isArray(opts.schemaIndexes), 'schemaIndexes array');
-  assert.ok(opts.catalogTables !== undefined, 'catalogTables required');
+  assert.ok(catalogArg !== undefined, 'catalogTables required');
   const manifest = await extractWorkload(
     registry,
     opts.envFixtures,

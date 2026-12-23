@@ -64,7 +64,7 @@ async function resultRequestBasis(
 }
 
 function resultBasis(row: SnapshotRow | null): ResultRequestBasis {
-  if (row === null || row.kind !== 'result' || !storedResultIsIntact(row))
+  if (row?.kind !== 'result' || !storedResultIsIntact(row))
     return { sources: [] };
   return {
     sources: parseStoredSources(row.sources),

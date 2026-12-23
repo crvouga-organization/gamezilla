@@ -367,7 +367,9 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
             class="box absolute inset-0 flex-1"
             {...dataAttrs({ component: 'FloatingMenu', ...props.dataSet })}
             ref={presence.ref}
-            data-ending-style={endingStyleAttr(presence.ending())}
+            data-ending-style={endingStyleAttr(
+              presence.ending() ? 'ending' : 'active'
+            )}
             inert={presence.ending()}
           >
             <div

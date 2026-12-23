@@ -67,10 +67,8 @@ type FenProps = {
   readonly analyze: (fen: string, variant?: 'Chess960') => void;
 };
 
-function currentFen(props: FenProps) {
-  return props.outcome?.variant === 'Chess960'
-    ? props.outcome.fen
-    : canonicalPosition(props.fen);
+function currentFen(fen: string, outcome: ReturnType<typeof variantLine>) {
+  return outcome?.variant === 'Chess960' ? outcome.fen : canonicalPosition(fen);
 }
 
 function readFen(fen: string) {
@@ -87,7 +85,9 @@ export function StudyFen(props: FenProps): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   const [draft, setDraft] = createSignal<string>();
   const [invalid, setInvalid] = createSignal(false);
-  const current = createMemo(() => (expanded() ? currentFen(props) : null));
+  const current = createMemo(() =>
+    expanded() ? currentFen(props.fen, props.outcome) : null
+  );
   const value = () => draft() ?? current() ?? '';
   const edit = (text: string) => {
     setDraft(text === current() ? undefined : text);
@@ -219,37 +219,40 @@ function StudyImport(props: {
   source: string;
   load: (entries: Entry[] | null) => void;
 }): JSX.Element {
-  const picker = props.picker;
   return (
     <>
       <Show
-        when={picker.games()}
+        when={props.picker.games()}
         keyed
         fallback={
           <Action
             purpose="alternative"
             label={t`Preview games`}
             disabled={!props.source.trim()}
-            run={() => picker.preview(props.source)}
+            run={() => props.picker.preview(props.source)}
           />
         }
       >
         {(games) => (
           <GamePicker
             games={games}
-            selected={picker.selected()}
-            select={picker.select}
+            selected={props.picker.selected()}
+            select={props.picker.select}
           />
         )}
       </Show>
       <Action
         label={
-          picker.games() ? t`Import selected games` : t`Import and analyze`
+          props.picker.games()
+            ? t`Import selected games`
+            : t`Import and analyze`
         }
         disabled={
-          picker.games() ? !picker.selected().length : !props.source.trim()
+          props.picker.games()
+            ? !props.picker.selected().length
+            : !props.source.trim()
         }
-        run={() => props.load(picker.lines(props.source))}
+        run={() => props.load(props.picker.lines(props.source))}
       />
     </>
   );
@@ -297,20 +300,65 @@ type PgnProps = {
   state: StudyState;
 };
 
+function StudyArchiveExports(props: {
+  book: StudyBook;
+  disabled: boolean;
+  write: (text: string | null, failure?: PgnProblem) => void;
+}): JSX.Element {
+  const hasBranch = () =>
+    props.book.entries().some((line) => line.result === 'branch');
+  const hasNamed = () => props.book.entries().some((line) => line.lineName);
+  return (
+    <Show when={hasBranch()}>
+      <Action
+        label={t`Export entire study`}
+        disabled={props.disabled}
+        run={() => props.write(exportStudy(props.book.entries()))}
+      />
+      <Show when={hasNamed()}>
+        <Action
+          purpose="alternative"
+          label={t`Export entire study with line names`}
+          disabled={props.disabled}
+          run={() => props.write(exportStudy(props.book.entries(), 'include'))}
+        />
+        <Narrative purpose="metadata">
+          <Trans>
+            Only the export with line names includes them. Anyone with that PGN
+            can read the names. Other chess apps may ignore these tags.
+          </Trans>
+        </Narrative>
+      </Show>
+      <Narrative purpose="metadata">
+        <Trans>
+          One game per starting position, including variations, comments,
+          symbols and board markings. Practice results and review dates stay
+          private.
+        </Trans>
+      </Narrative>
+    </Show>
+  );
+}
+
 function StudyExports(props: {
   study: PgnProps;
   disabled: boolean;
   write: (text: string | null, failure?: PgnProblem) => void;
 }): JSX.Element {
-  const { book, state } = props.study;
-  const branches = () => savedBranches(book.entries(), state.line.position);
+  const branches = () =>
+    savedBranches(props.study.book.entries(), props.study.state.line.position);
   return (
     <>
-      <Show when={state.variant || state.moves().length}>
+      <Show
+        when={
+          props.study.state.variant !== undefined ||
+          props.study.state.moves().length > 0
+        }
+      >
         <Action
           label={t`Export current line to PGN field`}
           disabled={props.disabled}
-          run={() => props.write(currentPgn(state), 'line')}
+          run={() => props.write(currentPgn(props.study.state), 'line')}
         />
       </Show>
       <Show when={branches().length}>
@@ -318,38 +366,20 @@ function StudyExports(props: {
           label={t`Export all saved variations from this starting position`}
           disabled={props.disabled}
           run={() =>
-            props.write(exportVariations(book.entries(), state.path()))
+            props.write(
+              exportVariations(
+                props.study.book.entries(),
+                props.study.state.path()
+              )
+            )
           }
         />
       </Show>
-      <Show when={book.entries().some((line) => line.result === 'branch')}>
-        <Action
-          label={t`Export entire study`}
-          disabled={props.disabled}
-          run={() => props.write(exportStudy(book.entries()))}
-        />
-        <Show when={book.entries().some((line) => line.lineName)}>
-          <Action
-            purpose="alternative"
-            label={t`Export entire study with line names`}
-            disabled={props.disabled}
-            run={() => props.write(exportStudy(book.entries(), 'include'))}
-          />
-          <Narrative purpose="metadata">
-            <Trans>
-              Only the export with line names includes them. Anyone with that
-              PGN can read the names. Other chess apps may ignore these tags.
-            </Trans>
-          </Narrative>
-        </Show>
-        <Narrative purpose="metadata">
-          <Trans>
-            One game per starting position, including variations, comments,
-            symbols and board markings. Practice results and review dates stay
-            private.
-          </Trans>
-        </Narrative>
-      </Show>
+      <StudyArchiveExports
+        book={props.study.book}
+        disabled={props.disabled}
+        write={props.write}
+      />
     </>
   );
 }

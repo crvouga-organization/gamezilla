@@ -117,9 +117,9 @@ describe('only the room itself can act as the room', () => {
     // regression: room-connection-carries-service-grant
     const seen: (readonly string[])[] = [];
     const rig = await startServer({
-      authorize: async (_identity, _topic, _command, grants) => {
+      authorize: (_identity, _topic, _command, grants) => {
         seen.push(grants);
-        return { ok: true };
+        return Promise.resolve({ ok: true });
       },
     });
     connectPerson(rig, 'mallory', [ROOM_SERVICE_GRANT, 'lead']);

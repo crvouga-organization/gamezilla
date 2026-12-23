@@ -126,8 +126,7 @@ test('feedback belongs to its client and dismissing a refusal does not claim acc
   expect(bob.getSnapshot()).toEqual([]);
   await s.apply(mutate, 'alice', localNote, { ...NOTE, body: 'refused' });
   const rejection = await waitFeedback(s, alice, 'rejected');
-  if (rejection === null || rejection === undefined)
-    throw new Error('No refusal');
+  if (rejection === null) throw new Error('No refusal');
   await s.apply(mutate, 'alice', acknowledgeWriteRejectionMutation, {
     mutationId: rejection.mutationId,
   });

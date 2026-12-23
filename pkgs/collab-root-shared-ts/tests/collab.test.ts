@@ -29,9 +29,11 @@ const Ignored = demoNs(
     Object.keys(p).length === 0
 );
 
-const router = createMessageRouter<void, LogLineContext, LogLineDraft | null>(
-  demoNs
-)
+const router = createMessageRouter<
+  undefined,
+  LogLineContext,
+  LogLineDraft | null
+>(demoNs)
   .on(Renamed, (_s, _ctx, msg) => ({
     text: asLocalized(`renamed to ${msg.payload.title}`),
     targetKeys: ['space/title'],

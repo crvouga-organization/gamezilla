@@ -7,6 +7,7 @@ import {
 import { useRegisterCommands } from '@pkgs/ui-root-client-ts/register-command';
 import { useCommandPalette } from '@pkgs/ui-root-client-ts/use-command-palette';
 import type { JSX } from '@solidjs/web';
+import { Match, Switch } from 'solid-js';
 
 const operations = {
   performance: GaugeIcon,
@@ -49,17 +50,29 @@ const CommandPalette = deferredComponent(
 type TaskDiscovery =
   | { subject: 'application'; testId: string; queryId: string }
   | { subject: 'console'; tasks: readonly SearchableTask[] };
+function ConsoleTaskSearch(props: {
+  readonly tasks: readonly SearchableTask[];
+}): JSX.Element {
+  useAvailableTasks(() => props.tasks);
+  return <CommandPalette />;
+}
+
 /** Resolve and invoke the tasks available in this workspace. */
 export function TaskSearch(props: TaskDiscovery): JSX.Element {
-  if (props.subject === 'console') {
-    useAvailableTasks(() => props.tasks);
-    return <CommandPalette />;
-  }
   return (
-    <CommandPalette
-      dataSet={{ testid: props.testId }}
-      inputDataSet={{ testid: props.queryId }}
-    />
+    <Switch>
+      <Match when={props.subject === 'console' ? props : false}>
+        {(consoleProps) => <ConsoleTaskSearch tasks={consoleProps().tasks} />}
+      </Match>
+      <Match when={props.subject === 'application' ? props : false}>
+        {(appProps) => (
+          <CommandPalette
+            dataSet={{ testid: appProps().testId }}
+            inputDataSet={{ testid: appProps().queryId }}
+          />
+        )}
+      </Match>
+    </Switch>
   );
 }
 

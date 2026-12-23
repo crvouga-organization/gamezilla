@@ -200,7 +200,8 @@ function cloneTasks(source: unknown, place: Place): CopyTask[] {
 }
 
 function mapCopyTasks(source: Map<unknown, unknown>, place: Place): CopyTask[] {
-  const out = new Map<unknown, unknown>();
+  const outEntries: readonly (readonly [unknown, unknown])[] = [];
+  const out = new Map(outEntries);
   place(out);
   const tasks: CopyTask[] = [];
   for (const [key, child] of source) {

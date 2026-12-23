@@ -32,9 +32,19 @@ function integerScope(source: string): number {
   return Math.max(4, ...scopes.map((scope) => Number(scope[1])));
 }
 
-export async function auditSnapshots(
+export function auditSnapshots(
   options: AuditOptions
 ): Promise<readonly SnapshotVerdict[]> {
+  try {
+    return Promise.resolve(auditSnapshotsSync(options));
+  } catch (error) {
+    return Promise.reject(
+      error instanceof Error ? error : new Error(String(error))
+    );
+  }
+}
+
+function auditSnapshotsSync(options: AuditOptions): readonly SnapshotVerdict[] {
   const name = options.name ?? 'model';
   const dirs =
     options.workDir === undefined

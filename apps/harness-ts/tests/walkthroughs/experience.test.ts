@@ -222,7 +222,7 @@ test('profile changes select decisive and void matched games', () => {
     [],
     ['libs/profile-client-ts/src/profile.tsx']
   );
-  expect(affected.map((s) => s.id)).toEqual(
-    expect.arrayContaining(['standings', 'void-result'])
-  );
+  const ids = affected.map((s) => s.id);
+  expect(ids).toContain('standings');
+  expect(ids).toContain('void-result');
 });

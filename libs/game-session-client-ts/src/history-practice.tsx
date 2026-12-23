@@ -75,6 +75,26 @@ type PracticeGameProps = {
   exit: () => void;
 };
 
+function buildPracticeSource(
+  games: ReturnType<typeof useTurnGames>,
+  presentation: ReturnType<typeof useGamePresentation>,
+  scope: Scope,
+  record: GameHistoryRecord
+): AnalysisSource | null {
+  const rules = games.turnsForPosition(record.position);
+  if (!rules || rules.id !== scope.gameId || rules.hands || rules.setup)
+    return null;
+  return {
+    rules,
+    moves: record.moves,
+    game: presentation(record.position),
+    viewer:
+      record.participants.find((seat) => seat.person === scope.owner)?.side ??
+      null,
+    suggest: () => null,
+  };
+}
+
 function PracticeGame(props: PracticeGameProps) {
   const { scope, record } = untrack(() => props);
   const games = useTurnGames();
@@ -90,44 +110,37 @@ function PracticeGame(props: PracticeGameProps) {
       props.saving(pending);
     }
   );
-  const rules = games.turnsForPosition(record.position);
-  if (!rules || rules.id !== scope.gameId || rules.hands || rules.setup)
-    return <Unavailable exit={props.exit} />;
-  const source: AnalysisSource = {
-    rules,
-    moves: record.moves,
-    game: presentation(record.position),
-    viewer:
-      record.participants.find((seat) => seat.person === scope.owner)?.side ??
-      null,
-    suggest: () => null,
-  };
+  const source = () => buildPracticeSource(games, presentation, scope, record);
   return (
-    <>
-      <NotebookError book={book} />
-      <Show when={!book.error() && !book.ready()}>
-        <Loading scope="page" />
-      </Show>
-      <Show when={book.ready()}>
-        {(_ready) => {
-          const round = untrack(() =>
-            nextRehearsal(source, book, () => clock.now())
-          );
-          return round ? (
-            <PracticeRound
-              source={source}
-              round={round}
-              exit={props.exit}
-              book={book}
-              scope={scope}
-              start={props.start}
-            />
-          ) : (
-            <Unavailable exit={props.exit} />
-          );
-        }}
-      </Show>
-    </>
+    <Show when={source()} fallback={<Unavailable exit={props.exit} />}>
+      {(validSource) => (
+        <>
+          <NotebookError book={book} />
+          <Show when={!book.error() && !book.ready()}>
+            <Loading scope="page" />
+          </Show>
+          <Show when={book.ready()}>
+            {(_ready) => {
+              const round = untrack(() =>
+                nextRehearsal(validSource(), book, () => clock.now())
+              );
+              return round ? (
+                <PracticeRound
+                  source={validSource()}
+                  round={round}
+                  exit={props.exit}
+                  book={book}
+                  scope={scope}
+                  start={props.start}
+                />
+              ) : (
+                <Unavailable exit={props.exit} />
+              );
+            }}
+          </Show>
+        </>
+      )}
+    </Show>
   );
 }
 

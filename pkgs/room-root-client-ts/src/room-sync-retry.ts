@@ -14,7 +14,7 @@ export function createSyncRetry(args: {
   readonly sendSync: () => void;
   readonly reconnect: (() => void) | undefined;
 }): SyncRetry {
-  let timer: unknown | null = null;
+  let timer: unknown = null;
   let retries = 0;
 
   const clearTimer = (): void => {

@@ -127,7 +127,7 @@ function useLiveDescriptions(props: Hub) {
 
 function SyntheticPopulationHub(props: Hub): JSX.Element {
   const { t } = useLingui();
-  const refresh = useRefreshAction(props.population);
+  const refresh = useRefreshAction(() => props.population);
   const live = useLiveDescriptions(props);
   return (
     <Page

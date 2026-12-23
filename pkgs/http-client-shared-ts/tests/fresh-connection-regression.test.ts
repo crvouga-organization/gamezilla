@@ -7,7 +7,15 @@ test('a synthetic-monitor sign-in is never written into an idle pooled connectio
   const sent: { readonly input: string; readonly init: RequestInit }[] = [];
   const inner: HttpClient = {
     fetch: (input, init) => {
-      sent.push({ input: String(input), init: init ?? {} });
+      sent.push({
+        input:
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url,
+        init: init ?? {},
+      });
       return Promise.resolve(new Response('{}'));
     },
   };

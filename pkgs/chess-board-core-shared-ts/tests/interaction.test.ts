@@ -73,9 +73,9 @@ describe('BoardInteraction tap flow', () => {
     interaction.tap('e2');
     expect(interaction.getSnapshot().selected).toBeNull();
     expect(interaction.beginDrag('e2')).toBe(false);
-    interaction.setInteractive(true);
+    interaction.setInteractive('interactive');
     expect(interaction.beginDrag('e2')).toBe(true);
-    interaction.setInteractive(false);
+    interaction.setInteractive('readonly');
     expect(interaction.getSnapshot().dragFrom).toBeNull();
   });
 });
@@ -197,13 +197,13 @@ describe('BoardInteraction premove settings', () => {
     const { game, interaction, events } = setup();
     game.tryMove({ from: 'e2', to: 'e4' });
     interaction.setPlayerColor('w');
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.tap('d2');
     expect(interaction.getSnapshot().selected).toBe('d2');
     expect(interaction.getSnapshot().legalTargets).toContain('d4');
     expect(interaction.getSnapshot().premove).toBeNull();
 
-    interaction.setPremovesEnabled(false);
+    interaction.setPremovesEnabled('disabled');
     expect(interaction.getSnapshot().selected).toBeNull();
     expect(interaction.getSnapshot().legalTargets).toEqual([]);
     interaction.tap('d4');
@@ -215,10 +215,10 @@ describe('BoardInteraction premove settings', () => {
     const { game, interaction, events } = setup();
     game.tryMove({ from: 'e2', to: 'e4' });
     interaction.setPlayerColor('w');
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     expect(interaction.drop('d2', 'd4').kind).toBe('premove');
 
-    interaction.setPremovesEnabled(false);
+    interaction.setPremovesEnabled('disabled');
     expect(interaction.getSnapshot().premove).toBeNull();
     expect(interaction.getSnapshot().premves).toEqual([]);
     game.tryMove({ from: 'e7', to: 'e5' });
@@ -231,7 +231,7 @@ describe('BoardInteraction premove settings', () => {
     interaction.setPlayerColor('w');
     interaction.tap('d2');
 
-    for (const enabled of [true, false]) {
+    for (const enabled of ['enabled', 'disabled'] as const) {
       interaction.setPremovesEnabled(enabled);
       expect(interaction.getSnapshot().selected).toBe('d2');
       expect([...interaction.getSnapshot().legalTargets].sort()).toEqual([
@@ -246,7 +246,7 @@ describe('BoardInteraction premove settings', () => {
 describe('BoardInteraction premoves', () => {
   test('queues a premove on your piece while the opponent is to move', () => {
     const { game, interaction } = setup();
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.setPlayerColor('w');
     interaction.tap('e2');
     interaction.tap('e4');
@@ -262,7 +262,7 @@ describe('BoardInteraction premoves', () => {
 
   test('flushPremmove applies when it becomes your turn', () => {
     const { game, interaction, events } = setup();
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.setPlayerColor('w');
     interaction.tap('e2');
     interaction.tap('e4');
@@ -277,7 +277,7 @@ describe('BoardInteraction premoves', () => {
 
   test('flushPremmove reports illegal and clears the queue', () => {
     const { game, interaction, events } = setup();
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.setPlayerColor('w');
     interaction.tap('e2');
     interaction.tap('e4');
@@ -293,7 +293,7 @@ describe('BoardInteraction premoves', () => {
 describe('BoardInteraction premove queue', () => {
   test('flushPremmove keeps the queue while the opponent is still to move', () => {
     const { game, interaction } = setup();
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.setPlayerColor('w');
     interaction.tap('e2');
     interaction.tap('e4');
@@ -319,7 +319,7 @@ describe('BoardInteraction premove queue', () => {
     const { game, interaction, events } = setup(
       '4k3/8/8/8/8/2n5/B7/4K3 b - - 0 1'
     );
-    interaction.setPremovesEnabled(true);
+    interaction.setPremovesEnabled('enabled');
     interaction.setPlayerColor('w');
     expect(interaction.drop('a2', 'd5').kind).toBe('premove');
     game.tryMove({ from: 'c3', to: 'a2' });
@@ -332,7 +332,7 @@ describe('BoardInteraction premove queue', () => {
 describe('BoardInteraction autoPromoteQueen', () => {
   test('applies queen without parking pendingPromotion', () => {
     const { game, interaction, events } = setup('8/P7/8/8/8/8/8/k6K w - - 0 1');
-    interaction.setAutoPromoteQueen(true);
+    interaction.setAutoPromoteQueen('enabled');
     const outcome = interaction.drop('a7', 'a8');
     expect(outcome.kind).toBe('applied');
     expect(interaction.getSnapshot().pendingPromotion).toBeNull();
@@ -368,7 +368,7 @@ test('a seated player can only queue their own reply until the opposing move arr
     onApplied: ({ move }) => moves.push(move.from + move.to),
   });
   interaction.setPlayerColor('b');
-  interaction.setPremovesEnabled(true);
+  interaction.setPremovesEnabled('enabled');
   expect(interaction.canDrag('e2')).toBe(false);
   expect(interaction.drop('e2', 'e4').kind).toBe('illegal');
   interaction.tap('e7');

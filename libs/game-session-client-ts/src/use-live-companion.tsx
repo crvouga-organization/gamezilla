@@ -413,17 +413,18 @@ export function useLiveCompanion(model: AccompaniedModel) {
       ? { ...current, mood: 'thinking' }
       : current;
   };
+  const companionState = createMemo((): FrameCompanion | null => {
+    const found = guided();
+    if (found !== null)
+      return {
+        line: line(found),
+        canHint: myTurn(found) && !fullyShown(hint()),
+        onHint: ask,
+      };
+    return taught()?.companion && companion() !== 'failed' ? ARRIVING : null;
+  });
   return {
-    companion: createMemo((): FrameCompanion | null => {
-      const found = guided();
-      if (found !== null)
-        return {
-          line: line(found),
-          canHint: myTurn(found) && !fullyShown(hint()),
-          onHint: ask,
-        };
-      return taught()?.companion && companion() !== 'failed' ? ARRIVING : null;
-    }),
+    companion: companionState,
     pointed: (): string | null => {
       const given = hint();
       return given !== null && fullyShown(given)

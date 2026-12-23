@@ -76,8 +76,9 @@ function validateStateKeys(
   const cache = core.validatedKeys;
   if (cache === null) return;
   const a: Assert = hotAssert();
+  const value: unknown = state;
   a.ok(
-    state !== null && typeof state === 'object' && !Array.isArray(state),
+    value !== null && typeof value === 'object' && !Array.isArray(value),
     'Tiger: room module state must be a plain record'
   );
   const keys = Object.keys(state);
@@ -110,8 +111,7 @@ function reduceAll<S extends RoomState, E extends RoomEvent>(
   events: readonly E[]
 ): S {
   let s = state;
-  for (let i = 0; i < events.length; i++)
-    s = module.reduce(s, present(events[i], 'events[i]'));
+  for (const event of events) s = module.reduce(s, present(event, 'events[i]'));
   return s;
 }
 

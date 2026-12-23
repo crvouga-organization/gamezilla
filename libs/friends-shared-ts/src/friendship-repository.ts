@@ -30,7 +30,7 @@ export class FriendshipRepository {
     readonly now: string;
   }): Promise<void> {
     const { userLow, userHigh } = canonicalUserPair(args.userA, args.userB);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       INSERT INTO friends_friendships (id, user_low, user_high, created_at, source_request_id, deleted_at)
       VALUES (
         ${pairId(userLow, userHigh)},
@@ -48,7 +48,7 @@ export class FriendshipRepository {
   }
 
   async softDeleteById(id: string, now: string): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_friendships
       SET deleted_at = ${now}
       WHERE id = ${id}
@@ -58,7 +58,7 @@ export class FriendshipRepository {
 
   async softDelete(userA: string, userB: string, now: string): Promise<void> {
     const { userLow, userHigh } = canonicalUserPair(userA, userB);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_friendships
       SET deleted_at = ${now}
       WHERE user_low = ${userLow}
@@ -69,7 +69,7 @@ export class FriendshipRepository {
 
   async delete(userA: string, userB: string, now: string): Promise<void> {
     const { userLow, userHigh } = canonicalUserPair(userA, userB);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_friendships
       SET deleted_at = ${now}, updated_at = ${now}
       WHERE user_low = ${userLow}

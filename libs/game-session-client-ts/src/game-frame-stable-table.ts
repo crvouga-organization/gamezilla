@@ -1,4 +1,4 @@
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import type { FramePlaySeat, FrameTable } from './game-frame-view-types';
 
 type ValuePair = readonly [unknown, unknown];
@@ -54,13 +54,13 @@ export function stableFrameTable(
   });
 }
 
-export function withStableTable<P extends { readonly table: FrameTable }>(
-  props: P
+export function useStableTable<P extends { readonly table: FrameTable }>(
+  source: Accessor<P>
 ): P {
-  const table = stableFrameTable(() => props.table);
-  return new Proxy(props, {
-    get(target, key, receiver) {
-      return key === 'table' ? table() : Reflect.get(target, key, receiver);
+  const table = stableFrameTable(() => source().table);
+  return new Proxy(untrack(source), {
+    get(_target, key, receiver) {
+      return key === 'table' ? table() : Reflect.get(source(), key, receiver);
     },
   });
 }

@@ -28,8 +28,9 @@ export function useAccountPrivacy(): AccountPrivacy {
     () =>
       sql<AccountPrivacyRow>`SELECT * FROM profile_account_privacy WHERE owner_id = ${myId()} AND deleted_at IS NULL`
   );
+  const row = createMemo(() => query.rows()[0] ?? null);
   return {
-    row: createMemo(() => query.rows()[0] ?? null),
+    row,
     isLoading: query.isLoading,
   };
 }

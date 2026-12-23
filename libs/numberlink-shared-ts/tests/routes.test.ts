@@ -95,7 +95,7 @@ test('redraws count toward par and old snapshots keep their original move count'
     moves: 4,
     optimalMoves: 3,
   });
-  expect(content.statistics?.(puzzle.definition, state)?.['fillPercent']).toBe(
+  expect(content.statistics?.(puzzle.definition, state)['fillPercent']).toBe(
     100
   );
 });

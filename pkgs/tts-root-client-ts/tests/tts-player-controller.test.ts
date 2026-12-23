@@ -12,13 +12,13 @@ const flush = async (): Promise<void> => {
 
 function createSeekGatedAudio() {
   const memory = createInMemoryAudioPlaybackPort();
-  const seeks: ReturnType<typeof Promise.withResolvers<void>>[] = [];
+  const seeks: ReturnType<typeof Promise.withResolvers<undefined>>[] = [];
   const audio: AudioPlaybackPort = {
     ...memory,
     createPlayer(source) {
       const target = memory.createPlayer(source);
       target.seekTo = () => {
-        const pending = Promise.withResolvers<void>();
+        const pending = Promise.withResolvers<undefined>();
         seeks.push(pending);
         return pending.promise;
       };
@@ -35,10 +35,10 @@ test('an interrupted seek cannot start speech for a later context with the same 
   await player.play('same-observation.mp3');
   player.stop();
   const next = player.play('same-observation.mp3');
-  present(seeks[0], 'seeks[0]').resolve();
+  present(seeks[0], 'seeks[0]').resolve(undefined);
   await flush();
   expect(player.getSnapshot().isPlaying).toBe(false);
-  present(seeks[1], 'seeks[1]').resolve();
+  present(seeks[1], 'seeks[1]').resolve(undefined);
   await next;
   expect(player.getSnapshot().isPlaying).toBe(true);
   player.dispose();

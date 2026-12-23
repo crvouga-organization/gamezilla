@@ -185,7 +185,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       if (
         existing.length !== 1 ||
         !customer ||
-        customer.email?.toLowerCase() !== input.email.toLowerCase() ||
+        customer.email.toLowerCase() !== input.email.toLowerCase() ||
         customer.custom_data?.[PADDLE_CUSTOM_DATA.accountId] !== input.accountId
       )
         throw new Error(
@@ -245,7 +245,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       live.filter((subscription) =>
         isMembershipLive(membershipStatusOf(subscription.status))
       ),
-      (subscription) => toMembership(subscription, false)
+      (subscription) => toMembership(subscription, 'status')
     );
   }
 
@@ -506,7 +506,7 @@ export class PaddleMembershipBilling implements MembershipBilling {
       customerId,
       subscriptionId: subscription.id,
       offerPriceKey: this.offerPriceKey(subscription),
-      membership: toMembership(subscription, ended),
+      membership: toMembership(subscription, ended ? 'forced-ended' : 'status'),
       ...paddlePriceFields(subscription),
       ...paddleChangedAt(subscription),
     };

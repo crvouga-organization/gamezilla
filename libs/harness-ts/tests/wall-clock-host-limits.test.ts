@@ -11,11 +11,12 @@ type ConnectionRun = Parameters<typeof cutConnection>[0]['s'];
 function runOn(caps: readonly Capability[], outcome: 'enabled' | 'refused') {
   const applied: Applied[] = [];
   const s: ConnectionRun = {
-    apply: async (action, ...args) => {
+    apply: (action, ...args) => {
       applied.push({ name: action.name, args });
       const candidate: unknown = action;
       if (candidate === partition && outcome === 'refused')
-        throw new ActionNotEnabled(action.name);
+        return Promise.reject(new ActionNotEnabled(action.name));
+      return Promise.resolve();
     },
     read: () =>
       new Promise((resolve) => {

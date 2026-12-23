@@ -35,10 +35,12 @@ function roomObjectOver(sockets: readonly Socket[]) {
     clock: { now: () => 1 },
     createId: () => 'generated-id',
     telemetry: () => ({ flushWith: () => undefined }),
-    authorize: async (_identity, _topic, _command, grants) =>
-      grants.includes('tally')
-        ? { ok: true }
-        : { ok: false, reason: 'not a tally keeper' },
+    authorize: (_identity, _topic, _command, grants) =>
+      Promise.resolve(
+        grants.includes('tally')
+          ? { ok: true }
+          : { ok: false, reason: 'not a tally keeper' }
+      ),
   });
   return new RoomObject(state, {});
 }

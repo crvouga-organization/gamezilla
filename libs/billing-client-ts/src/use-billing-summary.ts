@@ -11,8 +11,7 @@ export type MyMembershipRow = {
 
 export function useMyMembershipRow(): MyMembershipRow {
   const summary = createQuery(billingSummary, () => ({}));
-  return {
-    row: createMemo(() => membershipRowOf(summary())),
-    loading: createMemo(() => summaryIsLoading(summary())),
-  };
+  const row = createMemo(() => membershipRowOf(summary()));
+  const loading = createMemo(() => summaryIsLoading(summary()));
+  return { row, loading };
 }

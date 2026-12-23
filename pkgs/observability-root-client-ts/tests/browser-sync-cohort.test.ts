@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { browserSyncCohort } from '@pkgs/observability-root-client-ts/experience-device';
@@ -31,7 +31,7 @@ function cohortsOfOneLoad(window: Browser): ReadonlySet<unknown> {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
-      add: (_value: number, attributes?: MetricAttributes) => {
+      add: (_value: number, attributes?: Attributes) => {
         if (name === 'sync.work.target')
           cohorts.push(attributes?.['app.sync.cohort']);
       },

@@ -13,7 +13,7 @@ import { SpaceVisit } from '@pkgs/space-ui-client-ts/visit';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, Show, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -44,7 +44,7 @@ const tabNames = () => screen.getAllByRole('tab').map((tab) => tab.textContent);
 
 test('a guest opens Space settings straight onto Sound, with the Game music switch', () => {
   const page = openSettings(false);
-  expect(page()).toEqual({ area: 'settings', tab: 'sound' });
+  expect(untrack(page)).toEqual({ area: 'settings', tab: 'sound' });
   expect(tabNames()).toEqual(['Sound', 'People']);
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();
   expect(screen.queryByTestId(Handles.spaceSettingsName)).toBeNull();
@@ -59,7 +59,7 @@ test('whoever manages the space keeps General first and reaches Sound beside it'
   );
   fireEvent.click(screen.getByRole('tab', { name: 'Sound' }));
   flush();
-  expect(page()).toEqual({ area: 'settings', tab: 'sound' });
+  expect(untrack(page)).toEqual({ area: 'settings', tab: 'sound' });
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();
 });
 
@@ -114,7 +114,7 @@ test('a following device keeps Space settings enabled and opens Sound controls e
   fireEvent.click(settingsButton);
   flush();
 
-  expect(page()).toEqual({ area: 'settings', tab: 'sound' });
+  expect(untrack(page)).toEqual({ area: 'settings', tab: 'sound' });
   expect(tabNames()).toEqual(['Sound', 'People']);
   expect(screen.getByTestId('sound-effects-switch')).toBeTruthy();
   expect(screen.getByTestId('settings-companion-speech-switch')).toBeTruthy();

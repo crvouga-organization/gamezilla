@@ -32,11 +32,18 @@ function section(key: string, ids: readonly string[]): NotificationSection {
   return { key, title: key, items: ids.map(item) };
 }
 
+function titleText(title: unknown): string {
+  return typeof title === 'string' || typeof title === 'number'
+    ? String(title)
+    : JSON.stringify(title);
+}
+
 function shape(rows: readonly ListRow[]): string[] {
   return rows.map((row) => {
-    if (row.kind === 'group') return `group:${String(row.title)}:${row.count}`;
+    if (row.kind === 'group')
+      return `group:${titleText(row.title)}:${row.count}`;
     if (row.kind === 'header')
-      return `${row.nested ? 'day>' : 'day:'}${String(row.title)}`;
+      return `${row.nested ? 'day>' : 'day:'}${titleText(row.title)}`;
     return row.kind === 'item' ? `item:${row.key}` : 'loading';
   });
 }

@@ -35,7 +35,7 @@ import { harnessGameOf, knownSetupAt } from './harness-game-of';
 import { splitCommittedProposal } from './played-rules';
 import { queueRoomDraws } from './room-draws';
 
-export type GameSessionSeat = string | 'bot' | 'local' | 'open';
+export type GameSessionSeat = 'bot' | 'local' | 'open' | (string & {});
 
 export type GameSessionLineup = {
   readonly host?: string;
@@ -276,8 +276,8 @@ export async function playHistory(
       spaceId,
       white: String(seats.white),
       black: String(seats.black),
-      ...(seats.red === undefined ? {} : { red: String(seats.red) }),
-      ...(seats.blue === undefined ? {} : { blue: String(seats.blue) }),
+      ...(seats.red === undefined ? {} : { red: seats.red }),
+      ...(seats.blue === undefined ? {} : { blue: seats.blue }),
       moves: history.moves,
     })
   );

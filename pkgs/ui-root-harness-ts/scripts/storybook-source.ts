@@ -70,7 +70,7 @@ function importDeclarationEntries(
     /storybook|\.(stories|example)(?:\.[cm]?tsx?)?$|\/fixtures\//.test(module)
   )
     return [{ name: '*', module }];
-  if (node.importClause?.isTypeOnly) return [];
+  if (node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword) return [];
   const bindings = node.importClause?.namedBindings;
   if (!node.importClause || (bindings && ts.isNamespaceImport(bindings)))
     return [{ name: '*', module }];

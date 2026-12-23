@@ -19,6 +19,7 @@ import { lowOnTimeLimitMs } from '@libs/game-matchmaking-shared-ts/multiplayer-c
 import { Given, Then } from '@libs/harness-ts/define';
 import { readSoundsOn } from '@libs/harness-ts/sounds-preference';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { present } from '../present-value';
 import { gameOf } from './game-world';
 import {
   firstMoves,
@@ -56,10 +57,11 @@ async function newWarnings(w: HarnessWorld, actor: string) {
 }
 
 function firstSideName(w: HarnessWorld): string {
-  const presentation = gameOf(w).client.presentation;
-  if (presentation === undefined)
-    throw new Error(`${gameOf(w).label} has no board to name its sides`);
-  return presentation.sideLabel('white');
+  const game = gameOf(w);
+  return present(
+    game.client.presentation,
+    `${game.label} has no board to name its sides`
+  ).sideLabel('white');
 }
 
 Given(

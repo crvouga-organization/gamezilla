@@ -53,16 +53,16 @@ export type StateInputs<R> = {
   readonly pendingWrites: number;
 };
 
-export function deriveSyncState(
-  activity: ScopeActivity,
-  online: boolean
-): SyncState {
-  if (activity.failure !== null)
-    return { kind: 'failed', reason: activity.failure };
-  if (!online) return { kind: 'offline' };
-  if (activity.refreshing) return { kind: 'refreshing' };
-  if (activity.retryAfterMs !== null)
-    return { kind: 'retrying', retryAfterMs: activity.retryAfterMs };
+export function deriveSyncState(input: {
+  readonly activity: ScopeActivity;
+  readonly online: boolean;
+}): SyncState {
+  if (input.activity.failure !== null)
+    return { kind: 'failed', reason: input.activity.failure };
+  if (!input.online) return { kind: 'offline' };
+  if (input.activity.refreshing) return { kind: 'refreshing' };
+  if (input.activity.retryAfterMs !== null)
+    return { kind: 'retrying', retryAfterMs: input.activity.retryAfterMs };
   return { kind: 'synced' };
 }
 
@@ -83,7 +83,10 @@ export function deriveFreshness(
 
 export function deriveQueryState<R>(inputs: StateInputs<R>): QueryState<R> {
   if (!inputs.hydrated) return { availability: 'reading' };
-  const sync = deriveSyncState(inputs.activity, inputs.online);
+  const sync = deriveSyncState({
+    activity: inputs.activity,
+    online: inputs.online,
+  });
   const snapshot = inputs.snapshot;
   if (snapshot?.state === 'denied') return { availability: 'denied' };
   if (snapshot === null || !inputs.value.ok)

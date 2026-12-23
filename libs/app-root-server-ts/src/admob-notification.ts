@@ -7,7 +7,7 @@ export function admobNotification(
   keys: ReturnType<typeof createKeyReader>,
   reconcile: (event: Event) => Promise<void>
 ) {
-  return defineNotificationRoute<Event, void>({
+  return defineNotificationRoute<Event, undefined>({
     name: 'AdMob rewarded completion',
     source: {
       kind: 'push-only',
@@ -28,7 +28,10 @@ export function admobNotification(
             reply: { status: 403, body: { error: 'Invalid reward receipt' } },
           };
     },
-    reconcile,
+    reconcile: async (event) => {
+      await reconcile(event);
+      return undefined;
+    },
     reply: () => ({ status: 200, body: { received: true } }),
   });
 }

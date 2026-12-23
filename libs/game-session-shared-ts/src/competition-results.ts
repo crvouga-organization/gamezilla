@@ -130,7 +130,7 @@ function validOutcome(
 ) {
   if (game.outcome === 'draw') return true;
   const side = winners[0];
-  if (winners.length === 1) {
+  if (winners.length === 1 && side !== undefined) {
     if (
       game.outcome === side + ' wins on time' ||
       game.outcome === side + ' wins because the opponent stayed away'

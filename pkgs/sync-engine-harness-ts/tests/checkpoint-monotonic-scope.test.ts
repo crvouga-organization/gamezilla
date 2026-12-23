@@ -22,10 +22,13 @@ test('transaction snapshots retain scope and topic high water marks on the same 
     await db.run(
       sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${earlier}`
     );
-    expect(await check(), 'checkpoint-monotonic-per-scope').toMatchObject({
-      invariant: 'checkpoint-monotonic-per-scope',
-      detail: expect.stringContaining('regressed'),
-    });
+    const violation = await check();
+    expect(violation?.invariant, 'checkpoint-monotonic-per-scope').toBe(
+      'checkpoint-monotonic-per-scope'
+    );
+    expect(violation?.detail, 'checkpoint-monotonic-per-scope').toContain(
+      'regressed'
+    );
     await db.run(
       sql`UPDATE sync_engine_scope_meta SET last_checkpoint = ${later}`
     );

@@ -8,7 +8,7 @@ export async function withOpenTimeout<T>(
   promise: Promise<T>,
   timers: Timers
 ): Promise<T> {
-  let timeoutId: unknown | undefined;
+  let timeoutId: unknown;
   const timeout = new Promise<never>((_, reject) => {
     timeoutId = timers.setTimeout(() => {
       reject(
@@ -48,7 +48,11 @@ export async function sleepMs(
   await new Promise<void>((resolve, reject) => {
     const aborted = () => {
       timers.clearTimeout(timer);
-      reject(signal?.reason);
+      reject(
+        signal?.reason instanceof Error
+          ? signal.reason
+          : new Error('Sleep aborted', { cause: signal?.reason })
+      );
     };
     const timer = timers.setTimeout(() => {
       signal?.removeEventListener('abort', aborted);

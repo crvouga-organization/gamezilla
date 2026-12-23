@@ -183,8 +183,8 @@ export class BoardContacts {
     const id = cell?.dataset['cell'];
     if (
       id &&
-      (!this.input.direct || cell?.dataset['tone'] !== 'occupied') &&
-      cell?.getAttribute('aria-disabled') === 'false'
+      (!this.input.direct || cell.dataset['tone'] !== 'occupied') &&
+      cell.getAttribute('aria-disabled') === 'false'
     ) {
       this.input.onDrop(id);
     } else if (drop && cell) {

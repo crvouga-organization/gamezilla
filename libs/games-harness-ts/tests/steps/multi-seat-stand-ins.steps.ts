@@ -58,8 +58,7 @@ async function standInPlays(w: HarnessWorld, actor: string): Promise<void> {
   const seen = await w.s.until((s) => gameSessionView(s, hostOf(w)), {
     pred: (shown) =>
       shown.current?.standIns.includes(side) === true ||
-      (toMove &&
-        (shown.current?.moves.length ?? 0) > (earlier?.moves.length ?? 0)),
+      (toMove && (shown.current?.moves.length ?? 0) > earlier.moves.length),
     maxMs: SHOWN_WITHIN_MS,
   });
   expect(seen.current).not.toBeNull();

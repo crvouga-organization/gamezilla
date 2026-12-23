@@ -115,6 +115,21 @@ function mutationEnvFromArgs(args: BuildHarnessClientArgs): () => MutationEnv {
   });
 }
 
+function checkLocalMigratePhase(
+  args: BuildHarnessClientArgs,
+  phase: string
+): Promise<void> {
+  if (
+    phase === 'afterCacheWipe' &&
+    args.faults?.takeCrash(args.id, 'onNextEngineOpenAfterCacheWipe') === true
+  ) {
+    return Promise.reject(
+      new Error('harness: crash during epoch migrate after cache wipe')
+    );
+  }
+  return Promise.resolve();
+}
+
 async function connectEngine(
   args: BuildHarnessClientArgs,
   db: SqlClient,
@@ -153,15 +168,7 @@ async function connectEngine(
     ...(args.schemaEpoch !== undefined
       ? { schemaEpoch: args.schemaEpoch }
       : {}),
-    onLocalMigratePhase: async (phase) => {
-      if (
-        phase === 'afterCacheWipe' &&
-        args.faults?.takeCrash(args.id, 'onNextEngineOpenAfterCacheWipe') ===
-          true
-      ) {
-        throw new Error('harness: crash during epoch migrate after cache wipe');
-      }
-    },
+    onLocalMigratePhase: (phase) => checkLocalMigratePhase(args, phase),
   });
   const mutationClient = createMutationSide({
     mutations: args.mutationRegistry,

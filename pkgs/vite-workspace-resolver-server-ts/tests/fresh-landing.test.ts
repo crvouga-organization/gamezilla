@@ -91,7 +91,8 @@ function firstVisitWidth(wideViewport: boolean): string | undefined {
   let chosen: string | undefined;
   const template = { content: { cloneNode: () => null }, remove: () => null };
   const storage = { getItem: () => null };
-  runInNewContext(String(script), {
+  if (typeof script !== 'string') throw new Error('Expected inline script');
+  runInNewContext(script, {
     location: { pathname: '/' },
     localStorage: storage,
     sessionStorage: storage,
@@ -135,7 +136,9 @@ function appPreloadScript(): string {
     wide: '',
   }).tags.findLast((candidate) => candidate.tag === 'script');
   expect(tag?.injectTo).toBe('body');
-  return String(tag?.children);
+  if (typeof tag?.children !== 'string')
+    throw new Error('Expected inline script');
+  return tag.children;
 }
 
 function preloadsOnVisit(args: {

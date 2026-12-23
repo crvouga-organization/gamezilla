@@ -1,7 +1,7 @@
 // @io-wall-ok platform build
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { NetworkStatePort } from '@pkgs/device-shared-ts/network-state';
-import { createSignal, onCleanup } from 'solid-js';
+import { createRoot, createSignal, onCleanup } from 'solid-js';
 
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
@@ -9,9 +9,8 @@ import { createOfflineNetworkState } from './offline-network-state';
 const OFFLINE_PLAY_REGISTER_IDLE_MS = 2_000;
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
-const [availability, setAvailability] = createSignal<Availability | undefined>(
-  undefined,
-  { ownedWrite: true }
+const [availability, setAvailability] = createRoot(() =>
+  createSignal<Availability | undefined>(undefined, { ownedWrite: true })
 );
 
 export { availability as offlinePlayStatus };
@@ -114,14 +113,12 @@ export function prepareOfflinePlay(
 }
 
 export async function applyGameUpdate(reload: () => void): Promise<void> {
-  if (
-    typeof navigator === 'undefined' ||
-    !navigator.serviceWorker?.controller
-  ) {
+  const workers: ServiceWorkerContainer | undefined =
+    typeof navigator === 'undefined' ? undefined : navigator.serviceWorker;
+  if (!workers?.controller) {
     reload();
     return;
   }
-  const workers = navigator.serviceWorker;
   try {
     const registration = await workers.getRegistration();
     if (!registration?.active?.scriptURL.endsWith('/offline-play.js')) {

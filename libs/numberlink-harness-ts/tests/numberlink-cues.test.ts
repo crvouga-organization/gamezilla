@@ -9,7 +9,7 @@ function cuesOfWitness(
   definition: string,
   witness: readonly string[]
 ): readonly (readonly string[])[] {
-  const cues = numberlinkGameClient.puzzleContent?.cues;
+  const cues = numberlinkGameClient.puzzleContent.cues;
   if (typeof cues !== 'function')
     throw new Error('Numberlink declares its cues as a function');
   const { rules } = numberlinkPuzzleContent;
@@ -33,11 +33,15 @@ function cuesOfWitness(
 
 const FIRST_PACK = numberlinkSeedPacks.slice(0, 1);
 
+function assertPuzzleCues(definition: string, witness: readonly string[]) {
+  for (const made of cuesOfWitness(definition, witness))
+    for (const cue of made) expect(NUMBERLINK_TABLE_CUES).toContain(cue);
+}
+
 test('every stroke of a shipped puzzle sounds only numberlink cues', () => {
   for (const pack of FIRST_PACK)
     for (const puzzle of pack.puzzles.slice(0, 6))
-      for (const made of cuesOfWitness(puzzle.definition, puzzle.witness))
-        expect(NUMBERLINK_TABLE_CUES).toEqual(expect.arrayContaining(made));
+      assertPuzzleCues(puzzle.definition, puzzle.witness);
 });
 
 test('the solving stroke leaves feedback to the puzzle completion cue', () => {

@@ -8,11 +8,12 @@ test('keyboard activation waits for a delayed rematch control to become visible 
   const events: string[] = [];
   const ui = {
     get: (id: string) => ({
-      wait: async (condition: string) => {
+      wait: (condition: string) => {
         events.push(`wait:${id}:${condition}`);
         if (id === 'multiplayer-offer-rematch' && condition === 'visible') {
           visible = true;
         }
+        return Promise.resolve();
       },
       key: (key: string) =>
         new Promise<void>((resolve) => {

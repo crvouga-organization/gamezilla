@@ -330,10 +330,12 @@ describe('room server: the authorize hook', () => {
 
 describe('room server: grants the connection was admitted with', () => {
   const tallyKeepers: StartServerOpts = {
-    authorize: async (_identity, _topic, _command, grants) =>
-      grants.includes('tally')
-        ? { ok: true }
-        : { ok: false, reason: 'not a tally keeper' },
+    authorize: (_identity, _topic, _command, grants) =>
+      Promise.resolve(
+        grants.includes('tally')
+          ? { ok: true }
+          : { ok: false, reason: 'not a tally keeper' }
+      ),
   };
 
   test('reach the authorize hook with every command the connection sends', async () => {

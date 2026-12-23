@@ -38,14 +38,11 @@ function minuteGauge(input: {
   for (let minute = 0; minute <= WEEK_MINUTES; minute++) {
     const atMs = input.untilMs - WEEK + minute * MINUTE;
     const { outage } = input;
-    const stalled =
-      outage !== undefined && atMs >= outage.fromMs && atMs < outage.toMs;
-    points.push({
-      atMs,
-      value: stalled
-        ? (atMs - (outage?.fromMs ?? atMs)) / 1000 + input.healthy
-        : input.healthy,
-    });
+    const value =
+      outage !== undefined && atMs >= outage.fromMs && atMs < outage.toMs
+        ? (atMs - outage.fromMs) / 1000 + input.healthy
+        : input.healthy;
+    points.push({ atMs, value });
   }
   return { name: input.name, labels: {}, environment: ENV, points };
 }

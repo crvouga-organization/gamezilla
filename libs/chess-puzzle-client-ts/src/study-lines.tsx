@@ -40,7 +40,7 @@ function NextReview(props: {
 }): JSX.Element {
   const { i18n } = useLingui();
   const date = (due: number) =>
-    i18n().date(new Date(due), {
+    new Date(due).toLocaleString(i18n().locale, {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
@@ -275,28 +275,27 @@ export function RehearsalProgress(props: {
   run: Rehearsal;
   state: StudyState;
 }): JSX.Element {
-  const { run, state } = props;
   const completed = () =>
-    run.total -
-    run.remaining.length +
-    Number(state.done() && !state.assisted());
+    props.run.total -
+    props.run.remaining.length +
+    Number(props.state.done() && !props.state.assisted());
   return (
     <>
       <Narrative purpose="metadata" update="event">
         <Trans>
-          {completed()} of {run.total} variations mastered
+          {completed()} of {props.run.total} variations mastered
         </Trans>
       </Narrative>
       <Narrative purpose="metadata">
-        {completed() === run.total
+        {completed() === props.run.total
           ? t`All variations complete!`
-          : state.assisted()
+          : props.state.assisted()
             ? t`Retry to count this line.`
-            : state.done()
+            : props.state.done()
               ? t`Continue with a different variation.`
               : t`Play any remaining variation in this run.`}
       </Narrative>
-      <NextReview due={state.nextReview()} />
+      <NextReview due={props.state.nextReview()} />
     </>
   );
 }
@@ -306,18 +305,19 @@ export function RehearsalResult(props: {
   state: StudyState;
   open: Open;
 }): JSX.Element {
-  const { state, run } = props;
   const next = () => {
-    const completed = state.matching();
-    const remaining = run.remaining.filter((entry) => entry !== completed);
-    begin(props.open, { ...run, remaining });
+    const completed = props.state.matching();
+    const remaining = props.run.remaining.filter(
+      (entry) => entry !== completed
+    );
+    begin(props.open, { ...props.run, remaining });
   };
   return (
     <Show
-      when={!state.assisted()}
-      fallback={<Action label={t`Retry line`} run={state.reset} />}
+      when={!props.state.assisted()}
+      fallback={<Action label={t`Retry line`} run={props.state.reset} />}
     >
-      <Show when={run.remaining.length > 1}>
+      <Show when={props.run.remaining.length > 1}>
         <Action label={t`Next variation`} run={next} />
       </Show>
     </Show>

@@ -35,7 +35,7 @@ function isHarnessPollable(
 
 async function targetReady(target: UntilTarget): Promise<boolean> {
   if (typeof target === 'function') {
-    return Boolean(await target());
+    return await target();
   }
   if (isHarnessPollable(target)) {
     return target.__harnessPoll();

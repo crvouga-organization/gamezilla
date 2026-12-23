@@ -51,7 +51,7 @@ import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, flush } from 'solid-js';
+import { createEffect, flush, untrack } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
 import { stubAuthPort } from './stub-auth-port';
 import {
@@ -197,22 +197,23 @@ function UnsyncedSpaceProviders(props: {
   readonly engine: SyncEngine;
   readonly children: JSX.Element;
 }): JSX.Element {
+  const now = untrack(() => props.time.clock.now);
+  const storage = untrack(() => props.storage);
+  const engine = untrack(() => props.engine);
   return (
     <TaskContext scope="content" viewport={{ width: 1200, height: 800 }}>
       <ClockProvider clock={props.time.clock} timers={props.time.timers}>
         <IdProvider createId={() => 'client-id-1'} random={() => 0.5}>
-          <LoggerProvider
-            value={createLogger({ name: 'test', now: props.time.clock.now })}
-          >
+          <LoggerProvider value={createLogger({ name: 'test', now })}>
             <KvProvider value={new KvImplInMemory()}>
               <AppLifecycleProvider value={ALWAYS_ON_LIFECYCLE}>
-                <SecureStorageStoreProvider value={props.storage}>
+                <SecureStorageStoreProvider value={storage}>
                   <ConfigServiceProvider
                     value={{ getApiUrl: () => 'https://api.example' }}
                   >
                     <HttpClientProvider value={stubHttp}>
                       <AuthClientProvider port={stubAuthPort()}>
-                        <SyncEngineProvider value={props.engine}>
+                        <SyncEngineProvider value={engine}>
                           <MutationClientContext value={stubMutationClient}>
                             <RoomTransportFactoryProvider
                               createTransport={stubTransport}

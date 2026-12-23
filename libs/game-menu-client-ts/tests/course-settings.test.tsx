@@ -9,7 +9,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 
 const LESSON: GameLesson = [
   {
@@ -107,14 +107,14 @@ test('course settings lets a learner reset completed progress with confirmation 
     flush();
     queryTestId('practice-reset-cancel')?.click();
     flush();
-    expect(completed().size).toBe(2);
+    expect(untrack(() => completed().size)).toBe(2);
 
     queryTestId('practice-reset-progress')?.click();
     flush();
     queryTestId('practice-reset-confirm')?.click();
     await flushMicrotasks();
     expect(document.body.textContent).toContain('Couldn’t reset progress');
-    expect(completed().size).toBe(2);
+    expect(untrack(() => completed().size)).toBe(2);
 
     queryTestId('practice-reset-confirm')?.click();
     await flushMicrotasks();

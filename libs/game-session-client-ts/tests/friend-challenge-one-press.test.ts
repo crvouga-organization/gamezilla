@@ -39,6 +39,7 @@ function friendChoices(options: {
     },
     current: () => current,
   };
+  const draft = createMemo(() => '');
   const { choices, dispose } = createRoot((close) => ({
     dispose: close,
     choices: useGameSessionChoices({
@@ -48,7 +49,7 @@ function friendChoices(options: {
       latest: () => current,
       privateSetup: {
         has: () => false,
-        draft: createMemo(() => ''),
+        draft,
         complete: () => true,
       },
       send: async (choice) => {

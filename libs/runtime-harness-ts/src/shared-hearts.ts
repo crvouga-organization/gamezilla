@@ -48,7 +48,7 @@ function playDeal(
   const hands = initial.map((hand) => hand.slice());
   let table = start;
   const line: Play[] = [];
-  for (let index = 0; index < DECK.length; index++) {
+  for (const _card of DECK) {
     const seat = seatToPlay(table);
     if (seat === null) throw Error('Expected another Hearts trick');
     const hand = hands[seat];

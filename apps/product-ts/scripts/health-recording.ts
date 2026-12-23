@@ -126,8 +126,10 @@ export function checkRecorder(input: RecorderInput): {
 } {
   const skipped = input.cli.objectives || input.cli.tags !== undefined;
   const sources = input.sources ?? liveSources();
+  const rawVersion = process.env['GITHUB_SHA']?.trim();
   const sent: Sent = {
-    version: process.env['GITHUB_SHA']?.trim() || 'local',
+    version:
+      rawVersion !== undefined && rawVersion.length > 0 ? rawVersion : 'local',
     runAtMs: sources.now(),
     names: [],
     lost: false,

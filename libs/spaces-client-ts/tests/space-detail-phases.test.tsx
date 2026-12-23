@@ -60,8 +60,8 @@ const presences: fc.Arbitrary<SpacePresence> = fc.oneof(
   fc.constant<SpacePresence>({ status: 'join', stopped: true, role: null })
 );
 
-test('whatever order presence changes in, the stage is one set of rows for as long as the viewer is not on the join or stopped screen', async () => {
-  await assertProperty(
+test('whatever order presence changes in, the stage is one set of rows for as long as the viewer is not on the join or stopped screen', () => {
+  assertProperty(
     'the stage node survives every run of loading and active presence',
     fc.property(
       fc.array(presences, { minLength: 1, maxLength: 12 }),

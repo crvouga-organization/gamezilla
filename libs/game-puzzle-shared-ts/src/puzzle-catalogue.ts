@@ -123,7 +123,7 @@ export async function insertNewCatalogueRows(
   at: string
 ): Promise<number> {
   if (rows.length === 0) return 0;
-  const result = await tx.run(sql<void>`
+  const result = await tx.run(sql`
     INSERT INTO chess_puzzles (
       id,
       created_at,

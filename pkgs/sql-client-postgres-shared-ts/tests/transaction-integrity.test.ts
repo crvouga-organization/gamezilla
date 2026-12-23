@@ -164,9 +164,8 @@ test('a rejected pipelined BEGIN cannot execute callback effects or autocommit w
   const failed = new Error('failed BEGIN');
   using f = session({
     pipeline: true,
-    onQuery: async (text) => {
-      if (text.startsWith('BEGIN')) throw failed;
-    },
+    onQuery: (text) =>
+      text.startsWith('BEGIN') ? Promise.reject(failed) : Promise.resolve(),
   });
   let called = false;
   await expect(

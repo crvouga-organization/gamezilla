@@ -6,8 +6,20 @@ import { hashQueryTables } from '@pkgs/sync-engine-shared-ts/canonical';
 import { sqliteWireValue } from '@pkgs/sync-engine-shared-ts/sqlite-wire-value';
 import fc from 'fast-check';
 
+function idText(id: unknown): string {
+  if (typeof id === 'string') return id;
+  if (
+    typeof id === 'number' ||
+    typeof id === 'boolean' ||
+    typeof id === 'bigint'
+  ) {
+    return String(id);
+  }
+  return id == null ? '' : JSON.stringify(id);
+}
+
 function referenceStoredRow(row: Readonly<Record<string, unknown>>): string {
-  const out: Record<string, string | null> = Object.create(null);
+  const out: Record<string, string | null> = { __proto__: null };
   for (const key of Object.keys(row).sort()) {
     const v = row[key];
     if (v === undefined) continue;
@@ -24,8 +36,8 @@ function referenceHashQueryTables(
   for (const name of Object.keys(tables).sort()) {
     parts.push(name);
     const rows = [...(tables[name] ?? [])].sort((a, b) => {
-      const aid = String(a['id'] ?? '');
-      const bid = String(b['id'] ?? '');
+      const aid = idText(a['id']);
+      const bid = idText(b['id']);
       return aid < bid ? -1 : aid > bid ? 1 : 0;
     });
     parts.push(String(rows.length));
@@ -59,7 +71,7 @@ test('streaming hashQueryTables matches reference on tricky edge cases', () => {
   expect(hashQueryTables(tables)).toBe(referenceHashQueryTables(tables));
 });
 
-test('streaming hashQueryTables matches reference for arbitrary table payloads', async () => {
+test('streaming hashQueryTables matches reference for arbitrary table payloads', () => {
   const cellArb = fc.oneof(
     fc.constant(undefined),
     fc.constant(null),
@@ -80,7 +92,7 @@ test('streaming hashQueryTables matches reference for arbitrary table payloads',
     fc.array(rowArb, { maxLength: 20 }),
     { maxKeys: 6 }
   );
-  await assertProperty(
+  assertProperty(
     'streaming hashQueryTables equals reference digest',
     fc.property(tablesArb, (tables) => {
       expect(hashQueryTables(tables)).toBe(referenceHashQueryTables(tables));

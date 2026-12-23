@@ -5,7 +5,15 @@ import { createScopedHttpClient } from '@pkgs/http-client-shared-ts/scoped-http-
 const http = createScopedHttpClient({
   fetch: (input) =>
     new Promise((resolve) => {
-      resolve(new Response(String(input)));
+      resolve(
+        new Response(
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        )
+      );
     }),
 });
 const first = Promise.withResolvers<undefined>();

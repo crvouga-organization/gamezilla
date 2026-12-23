@@ -44,15 +44,18 @@ function providerControls(
             expect(id).toBe('oauth-mock-signup-error');
             resolve(rejection ?? null);
           }),
-        tap: async () => {
+        tap: () => {
           record.taps.push(id);
           if (id === 'oauth-mock-create-account') walk.phase = 'signup';
           if (id === 'oauth-mock-signup-submit') walk.phase = 'submitted';
           if (id === 'oauth-mock-allow') walk.phase = 'app';
+          return Promise.resolve();
         },
       }),
-    visibleRegion: async () =>
-      walk.phase === 'consent' ? 'oauth-mock-consent' : 'oauth-mock-signup',
+    visibleRegion: () =>
+      Promise.resolve(
+        walk.phase === 'consent' ? 'oauth-mock-consent' : 'oauth-mock-signup'
+      ),
     exposedControl: () => Promise.resolve(false),
   };
 }
@@ -72,8 +75,9 @@ function providerSession(walk: Walk, rejection: string | undefined) {
       },
     },
     scheduler: { virtual: true, clock, starvedAdvances: () => 0 },
-    advanceTime: async () => {
+    advanceTime: () => {
       if (walk.phase === 'submitted' && !rejection) walk.phase = 'consent';
+      return Promise.resolve();
     },
     waitForIdle: () => Promise.resolve(),
   };
@@ -87,7 +91,7 @@ function signup(rejection?: string) {
     currentUrl: unwired,
     waitForNavigation: unwired,
     documentControls: () => ui,
-    readyDocument: async () => readyDocumentFor(walk.phase),
+    readyDocument: () => Promise.resolve(readyDocumentFor(walk.phase)),
   };
   const result = completeProviderSignIn({
     s: {

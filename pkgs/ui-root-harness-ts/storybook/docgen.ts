@@ -27,7 +27,7 @@ export function configureDocgen(plugin: Plugin, directories: string[]): void {
   const id = transform.filter?.id;
   if (typeof id !== 'object' || id instanceof RegExp || Array.isArray(id))
     throw new Error('The Solid docgen hook filter changed; review its scope');
-  const excludes = id?.exclude ?? [];
+  const excludes = id.exclude ?? [];
   const isLibrary = (directory: string): boolean =>
     /[/\\]libs[/\\]/.test(directory);
   const roots = directories

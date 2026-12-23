@@ -139,7 +139,7 @@ export async function playToLastMove(
   w.memo.set(KNOWN_LINE, line);
   const host = hostOf(w);
   const game = (await w.s.read(gameSessionView, host)).current;
-  if (game === null || game.moves.length !== 0)
+  if (game?.moves.length !== 0)
     throw new Error('The game session is not at its start');
   const seated = await Promise.all(
     game.sides.map(async (side) => ({

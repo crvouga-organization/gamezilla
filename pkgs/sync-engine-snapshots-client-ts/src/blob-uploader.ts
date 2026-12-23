@@ -165,9 +165,11 @@ async function uploadLoop(
   state: UploadState,
   waiter: Waiter
 ): Promise<void> {
+  const isRunning = (): boolean => state.running;
+  const isOnline = (): boolean => state.online;
   await collectOrphanBlobs(deps.db, deps.now()).catch(deps.onError);
-  for (let turn = 0; turn < MAX_UPLOAD_TURNS && state.running; turn++) {
-    if (!state.online) {
+  for (let turn = 0; turn < MAX_UPLOAD_TURNS && isRunning(); turn++) {
+    if (!isOnline()) {
       await waiter.sleep(null);
       continue;
     }
@@ -176,8 +178,8 @@ async function uploadLoop(
       if (await uploadNext(deps, state)) continue;
       await waiter.sleep(null);
     } catch (error) {
-      if (!state.running) return;
-      if (!state.online || error instanceof UploadHalted) continue;
+      if (!isRunning()) return;
+      if (!isOnline() || error instanceof UploadHalted) continue;
       deps.onError(error);
       state.errorAttempts += 1;
       waiter.clearPending();

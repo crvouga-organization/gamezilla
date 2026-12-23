@@ -73,9 +73,13 @@ function accountOf(env: { readonly accountId: string | null }): string {
 
 function changePlanExecutor(provider: FakeProvider, policy: ProviderPolicy) {
   return implementMutation(changePlan, {
-    async authorize({ env }) {
-      if (policy.suspended.has(accountOf(env)))
-        throw new MutationError('account_suspended', 'Account suspended.');
+    authorize({ env }) {
+      if (policy.suspended.has(accountOf(env))) {
+        return Promise.reject(
+          new MutationError('account_suspended', 'Account suspended.')
+        );
+      }
+      return Promise.resolve();
     },
     execute: ({ env, operation }, { planId }) =>
       operation.step('change', {

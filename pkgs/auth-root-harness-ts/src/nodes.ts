@@ -77,10 +77,18 @@ async function serveApp(
   return await (await mailless).request(url, init);
 }
 
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+}
+
 function egressVia(idps: AuthIdps): HttpClient {
   return {
     async fetch(input, init) {
-      const url = String(input);
+      const url = requestUrl(input);
       const idp = idpForUrl(idps, url);
       if (idp === null) return new Response('not found', { status: 404 });
       return await idp.fetch(new Request(url, init));
@@ -105,7 +113,7 @@ export async function startStore(
   const idps = await startIdpNodes({
     ports,
     egress: {
-      fetch: (input, init) => toApp(String(input), init),
+      fetch: (input, init) => toApp(requestUrl(input), init),
     },
   });
   const wire = async (url: string, init?: RequestInit): Promise<Response> => {

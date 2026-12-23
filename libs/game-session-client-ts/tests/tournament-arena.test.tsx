@@ -28,7 +28,7 @@ import {
 } from '@pkgs/room-root-client-ts/room-clients-context';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -47,7 +47,7 @@ test('the host can choose each Arena duration in minutes', () => {
     expect(option.textContent).toContain(`${value} min`);
     fireEvent.click(option);
     flush();
-    expect(minutes()).toBe(value);
+    expect(untrack(minutes)).toBe(value);
     expect(option.getAttribute('aria-checked')).toBe('true');
   }
 });

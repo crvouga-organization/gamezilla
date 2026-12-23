@@ -44,7 +44,8 @@ function chainSignaturesValid(certs: readonly X509Certificate[]): boolean {
     if (!child.verify(parent.publicKey)) return false;
   }
   const root = certs[certs.length - 1];
-  return root !== undefined && root.verify(root.publicKey);
+  if (root === undefined) return false;
+  return root.verify(root.publicKey);
 }
 
 function verifyCertificateChain(

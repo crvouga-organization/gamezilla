@@ -52,11 +52,12 @@ test.each(['on', 'off'])(
         timeoutMs: 1000,
       });
       const native = await exitStatus(args);
-      expect(native).toEqual(
-        process.platform === 'win32'
-          ? { code: expect.any(Number), signal: null }
-          : { code: null, signal: 'SIGTERM' }
-      );
+      if (process.platform === 'win32') {
+        expect(typeof native.code).toBe('number');
+        expect(native.signal).toBeNull();
+      } else {
+        expect(native).toEqual({ code: null, signal: 'SIGTERM' });
+      }
       expect(native.code).not.toBe(0);
       expect({ code: result.code, signal: result.signal }).toEqual(native);
       expect(result.timedOut).toBe(false);

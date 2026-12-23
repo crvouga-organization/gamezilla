@@ -83,7 +83,9 @@ function documentState(device: BrowserDevice) {
   const load = device.documentLoad?.();
   return {
     url: viewUrl(device.view),
-    loading: Boolean(load?.loading || Reflect.get(device.view, 'loading')),
+    loading: Boolean(
+      (load?.loading ?? false) || Reflect.get(device.view, 'loading')
+    ),
     navigation: load?.navigation ?? 0,
   };
 }
@@ -214,13 +216,21 @@ async function invokeMethod(
   call: BrowserCall
 ): Promise<unknown> {
   const names = call.method.split('.');
-  const owner = names
-    .slice(0, -1)
-    .reduce<object>(
-      (value, name) => Reflect.get(value, name),
-      methodOwner(device, call)
-    );
-  const method = Reflect.get(owner, present(names.at(-1), 'names.at(-1)'));
+  const owner = names.slice(0, -1).reduce<object>(
+    (value, name) => {
+      const next: unknown = Reflect.get(value, name);
+      if (typeof next !== 'object' || next === null)
+        throw new Error(`Browser call target ${call.method} is missing`);
+      return next;
+    },
+    methodOwner(device, call)
+  );
+  const method: unknown = Reflect.get(
+    owner,
+    present(names.at(-1), 'names.at(-1)')
+  );
+  if (typeof method !== 'function')
+    throw new Error(`Browser call method ${call.method} is not callable`);
   const result: unknown = await Reflect.apply(method, owner, [...call.args]);
   return call.method === 'screenshot' ? encodeScreenshot(result) : result;
 }

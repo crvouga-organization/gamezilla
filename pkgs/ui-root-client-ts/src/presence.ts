@@ -121,6 +121,6 @@ export function createPresence(
   };
 }
 
-export function endingStyleAttr(ending: boolean): '' | undefined {
-  return ending ? '' : undefined;
+export function endingStyleAttr(phase: 'ending' | 'active'): '' | undefined {
+  return phase === 'ending' ? '' : undefined;
 }

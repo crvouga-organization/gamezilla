@@ -82,7 +82,7 @@ export function useSpaceActivity(
   const synced = useSpaceRoomStatusField('isSynced');
   const [told, setTold] = createSignal<SpaceFeedItem | null>(null);
   const watch = createActivityWatch();
-  let folding: ReturnType<typeof timers.setTimeout> | null = null;
+  let folding: unknown = null;
   const unfold = (): void => {
     if (folding !== null) timers.clearTimeout(folding);
     folding = null;

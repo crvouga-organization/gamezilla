@@ -58,7 +58,8 @@ export function trapAmbientAccess(
     const trap = (...args: unknown[]): unknown => {
       seen.push(api);
       if (mode === 'throw') throw new AmbientAccessError(api);
-      return original(...args);
+      const result: unknown = Reflect.apply(original, owner, args);
+      return result;
     };
     Reflect.set(owner, member, trap);
     restores.push(() => {

@@ -1,6 +1,36 @@
 import { expect, test } from 'bun:test';
 import { readCloudflareErrors } from '@pkgs/observability-cli-shared-ts/cloudflare-errors';
 
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+}
+
+function assertQueryRequest(
+  input: RequestInfo | URL,
+  init: RequestInit | undefined
+): void {
+  expect(requestUrl(input)).toEndWith(
+    '/accounts/account/workers/observability/telemetry/query'
+  );
+  const body = init?.body;
+  if (typeof body !== 'string') {
+    throw new TypeError('expected string request body');
+  }
+  expect(JSON.parse(body)).toMatchObject({
+    timeframe: { from: 1000, to: 2000 },
+    parameters: {
+      filters: [
+        { value: 'example-worker' },
+        { filters: [{}, { key: '$workers.outcome' }] },
+      ],
+    },
+  });
+}
+
 // regression: platform-termination-missing-from-investigation
 test('retained platform failures remain readable without an application trace', async () => {
   const result = await readCloudflareErrors({
@@ -12,18 +42,7 @@ test('retained platform failures remain readable without an application trace', 
     http: {
       fetch(input, init) {
         return new Promise((resolve) => {
-          expect(String(input)).toEndWith(
-            '/accounts/account/workers/observability/telemetry/query'
-          );
-          expect(JSON.parse(String(init?.body))).toMatchObject({
-            timeframe: { from: 1000, to: 2000 },
-            parameters: {
-              filters: [
-                { value: 'example-worker' },
-                { filters: [{}, { key: '$workers.outcome' }] },
-              ],
-            },
-          });
+          assertQueryRequest(input, init);
           resolve(
             Response.json({
               success: true,

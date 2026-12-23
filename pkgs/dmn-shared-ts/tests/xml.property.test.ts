@@ -9,9 +9,16 @@ function isXmlChar(ch: string): boolean {
   return !control && code !== 0xfffe && code !== 0xffff;
 }
 
+function hasOnlyXmlChars(text: string): boolean {
+  for (const ch of text) {
+    if (!isXmlChar(ch)) return false;
+  }
+  return true;
+}
+
 const xmlText = fc
   .string({ unit: 'grapheme', maxLength: 30 })
-  .filter((s) => [...s].every(isXmlChar) && s.isWellFormed());
+  .filter((s) => hasOnlyXmlChars(s) && s.isWellFormed());
 
 describe('escaping', () => {
   test('any text escaped into an element or an attribute reads back unchanged', () => {

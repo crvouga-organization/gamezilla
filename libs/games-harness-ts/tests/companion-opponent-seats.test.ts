@@ -55,13 +55,13 @@ async function cancelSwitch(
         String(index === 0)
       );
   }
-  await turn.expect.text(names[0] + ' to move');
+  await turn.expect.text(`${present(names[0], 'first seat name')} to move`);
   await seat(names.length === 4 ? 'red' : 'black').tap();
   await ui.get('companion-analysis-recorded').expect.hidden();
   await seat('white').tap();
   await s.advanceTime(2_000);
   await path.expect.text(root);
-  await turn.expect.text(names[0] + ' to move');
+  await turn.expect.text(`${present(names[0], 'first seat name')} to move`);
   await ui.get('companion-analysis-recorded').expect.visible();
 }
 
@@ -80,7 +80,7 @@ async function awaitOpening(
     expect(await step.attribute('aria-label')).toContain(name);
     expect(await step.attribute('aria-current')).toBe('step');
   }
-  await turn.expect.text(names.at(-1) + ' to move');
+  await turn.expect.text(`${present(names.at(-1), 'last seat name')} to move`);
   const line = present(await path.text(), 'computer opening');
   expect(line.split(' · ')).toHaveLength(names.length - 1);
   await s.advanceTime(2_000);
@@ -107,10 +107,10 @@ async function playAndRewind(
   await path.expect.text(line + ' · ' + label);
   await ui.get('companion-analysis-undo').tap();
   await path.expect.text(line);
-  await turn.expect.text(names.at(-1) + ' to move');
+  await turn.expect.text(`${present(names.at(-1), 'last seat name')} to move`);
   await ui.get('companion-analysis-reset').tap();
   await path.expect.text(root);
-  await turn.expect.text(names[0] + ' to move');
+  await turn.expect.text(`${present(names[0], 'first seat name')} to move`);
 }
 
 for (const [id, names] of cases) {

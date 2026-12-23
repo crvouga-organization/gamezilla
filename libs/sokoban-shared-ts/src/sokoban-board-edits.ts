@@ -63,7 +63,7 @@ function removalsBeyond(
   return removed;
 }
 
-function sizeRefusal<T>(width: number, height: number): Validation<T> | null {
+function sizeRefusal(width: number, height: number): Validation<never> | null {
   if (!Number.isInteger(width) || !Number.isInteger(height))
     return refuse('invalid_size', 'Choose a whole number of columns and rows.');
   if (width > SOKOBAN_MAX_SIZE || height > SOKOBAN_MAX_SIZE)
@@ -128,7 +128,7 @@ export function resizeSokobanBoard(
   width: number,
   height: number
 ): Validation<SokobanResize> {
-  const refusal = sizeRefusal<SokobanResize>(width, height);
+  const refusal = sizeRefusal(width, height);
   if (refusal !== null) return refusal;
   if (width === board.width && height === board.height)
     return { valid: true, value: { board, removed: [] } };
@@ -182,10 +182,10 @@ export function eraseSokobanSquare(
   };
 }
 
-function placementRefusal<T>(
+function placementRefusal(
   board: SokobanBoard,
   cell: Cell
-): Validation<T> | null {
+): Validation<never> | null {
   const square = squareAt(board, cell);
   if (square === null) return offBoard();
   if (!isStandable(square))
@@ -202,7 +202,7 @@ export function placeSokobanWorker(
   board: SokobanBoard,
   cell: Cell
 ): Validation<SokobanBoard> {
-  const refusal = placementRefusal<SokobanBoard>(board, cell);
+  const refusal = placementRefusal(board, cell);
   if (refusal !== null) return refusal;
   if (workerAt(board, cell)) return { valid: true, value: board };
   return { valid: true, value: { ...board, worker: { x: cell.x, y: cell.y } } };
@@ -212,7 +212,7 @@ export function placeSokobanCrate(
   board: SokobanBoard,
   cell: Cell
 ): Validation<SokobanBoard> {
-  const refusal = placementRefusal<SokobanBoard>(board, cell);
+  const refusal = placementRefusal(board, cell);
   if (refusal !== null) return refusal;
   if (workerAt(board, cell))
     return refuse('occupied', 'That square already has a piece.');

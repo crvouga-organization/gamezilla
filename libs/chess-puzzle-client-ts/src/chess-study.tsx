@@ -47,43 +47,46 @@ import { CastleControls, StudyTools, variantName } from './study-tools';
 type ActiveProps = StudyProps & { readonly state: StudyState };
 
 function DrillControls(props: ActiveProps): JSX.Element {
-  const s = props.state;
   const next = () => {
     if (props.deck.length === 0) return;
     assert.positiveInteger(
       props.deck.length,
       'study drill deck must be non-empty'
     );
-    const index = props.deck.findIndex((line) => sameLine(line, s.line));
+    const index = props.deck.findIndex((line) =>
+      sameLine(line, props.state.line)
+    );
     const line = props.deck[(index + 1) % props.deck.length];
     if (line) props.open({ line, practice: true });
   };
   return (
     <>
       <Show
-        when={s.done()}
+        when={props.state.done()}
         fallback={
           <Action
             label={t`Hint`}
-            disabled={s.waiting() || !!s.arrow()}
-            run={s.reveal}
+            disabled={props.state.waiting() || !!props.state.arrow()}
+            run={props.state.reveal}
           />
         }
       >
         <Show
-          when={s.rehearsal}
+          when={props.state.rehearsal}
           keyed
           fallback={<Action label={t`Next tactic`} run={next} />}
         >
-          {(run) => <RehearsalResult run={run} state={s} open={props.open} />}
+          {(run) => (
+            <RehearsalResult run={run} state={props.state} open={props.open} />
+          )}
         </Show>
       </Show>
       <Action
         purpose="alternative"
         label={t`Analyze`}
         run={() => {
-          const path = s.path();
-          if (!s.rehearsal && path.actions.length)
+          const path = props.state.path();
+          if (!props.state.rehearsal && path.actions.length)
             props.book.save({ ...path, result: 'branch' });
           props.open(analysis(path.position, path.actions));
         }}
@@ -95,55 +98,58 @@ function DrillControls(props: ActiveProps): JSX.Element {
 function BranchControls(
   props: ActiveProps & { start: (config: ComputerGame) => void }
 ): JSX.Element {
-  const s = props.state;
-  if (s.variant)
-    return (
-      <>
-        <CastleControls state={s} />
-        <Action
-          label={t`Undo move`}
-          disabled={!s.moves().length}
-          run={() => s.browse('back')}
-        />
-        <ComputerStart state={s} start={props.start} />
-        <Action
-          label={t`Standard study`}
-          purpose="alternative"
-          run={() => props.open(analysis(s.fen()))}
-        />
-      </>
-    );
-  const train = (replies: boolean) => props.open(s.practiceLine(replies));
+  const train = (replies: boolean) =>
+    props.open(props.state.practiceLine(replies));
   return (
-    <>
+    <Show
+      when={props.state.variant}
+      fallback={
+        <>
+          <Action
+            scope="item"
+            label={t`Practice line`}
+            disabled={!props.state.playable()}
+            run={() => train(false)}
+          />
+          <ComputerStart state={props.state} start={props.start} />
+          <StudyEditor
+            fen={props.state.fen()}
+            analyze={(fen) => props.open(analysis(fen))}
+          />
+          <Show when={props.state.moves().length >= 2}>
+            <Action
+              scope="item"
+              purpose="alternative"
+              label={t`Practice replies`}
+              disabled={!props.state.playable()}
+              run={() => train(true)}
+            />
+          </Show>
+        </>
+      }
+    >
+      <CastleControls state={props.state} />
       <Action
-        scope="item"
-        label={t`Practice line`}
-        disabled={!s.playable()}
-        run={() => train(false)}
+        label={t`Undo move`}
+        disabled={!props.state.moves().length}
+        run={() => props.state.browse('back')}
       />
-      <ComputerStart state={s} start={props.start} />
-      <StudyEditor fen={s.fen()} analyze={(fen) => props.open(analysis(fen))} />
-      <Show when={s.moves().length >= 2}>
-        <Action
-          scope="item"
-          purpose="alternative"
-          label={t`Practice replies`}
-          disabled={!s.playable()}
-          run={() => train(true)}
-        />
-      </Show>
-    </>
+      <ComputerStart state={props.state} start={props.start} />
+      <Action
+        label={t`Standard study`}
+        purpose="alternative"
+        run={() => props.open(analysis(props.state.fen()))}
+      />
+    </Show>
   );
 }
 function BranchHistory(props: { state: StudyState }): JSX.Element {
-  const s = props.state;
   return (
     <Section purpose="sequence">
-      <Show when={s.variation().length}>
+      <Show when={props.state.variation().length}>
         <Narrative purpose="label">
           <Show
-            when={s.branch()?.lineName}
+            when={props.state.branch()?.lineName}
             fallback={<Trans>Jump to a move</Trans>}
           >
             {(name) => <Trans>Jump to a move in {name()}</Trans>}
@@ -154,39 +160,39 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
             scope="item"
             purpose="alternative"
             label={t`Start`}
-            selected={!s.moves().length}
-            run={() => s.jump(0)}
+            selected={!props.state.moves().length}
+            run={() => props.state.jump(0)}
           />
-          <For each={s.variation()}>
+          <For each={props.state.variation()}>
             {(move, index) => (
               <Action
                 scope="item"
                 purpose="alternative"
                 label={moveLabel(
-                  s.line.position,
+                  props.state.line.position,
                   index(),
                   move.san,
-                  s.branch()?.notes?.[index() + 1]
+                  props.state.branch()?.notes?.[index() + 1]
                 )}
-                selected={s.moves().length === index() + 1}
-                run={() => s.jump(index() + 1)}
+                selected={props.state.moves().length === index() + 1}
+                run={() => props.state.jump(index() + 1)}
               />
             )}
           </For>
         </Section>
       </Show>
-      <Show when={s.choices().length > 1}>
+      <Show when={props.state.choices().length > 1}>
         <Narrative purpose="label">
           <Trans>Saved continuations</Trans>
         </Narrative>
         <Section purpose="tools">
-          <For each={s.choices()}>
+          <For each={props.state.choices()}>
             {(move) => (
               <Action
                 scope="item"
                 purpose="alternative"
                 label={move.san}
-                run={() => s.attempt(move.uci)}
+                run={() => props.state.attempt(move.uci)}
               />
             )}
           </For>
@@ -197,18 +203,17 @@ function BranchHistory(props: { state: StudyState }): JSX.Element {
 }
 
 function StudyAside(props: ActiveProps): JSX.Element {
-  const s = props.state;
   const library = useLibrary(props);
   const branches = createMemo(() =>
-    savedBranches(props.book.entries(), s.line.position)
+    savedBranches(props.book.entries(), props.state.line.position)
   );
   return (
     <Section purpose="workflow">
       <StudySaveWarning book={props.book} retry />
-      <Show when={!s.practice}>
-        <Show when={!s.variant}>
+      <Show when={!props.state.practice}>
+        <Show when={!props.state.variant}>
           <StudyTools
-            state={s}
+            state={props.state}
             load={(line) =>
               props.open(analysis(line.position, line.actions, line.variant))
             }
@@ -217,51 +222,48 @@ function StudyAside(props: ActiveProps): JSX.Element {
             <RehearsalStart entries={branches()} open={props.open} />
           </Show>
         </Show>
-        <BranchHistory state={s} />
-        <Show when={s.branch() && s.moves().at(-1)} keyed>
+        <BranchHistory state={props.state} />
+        <Show when={props.state.branch() && props.state.moves().at(-1)} keyed>
           {(move) => (
             <StudyAnnotation
-              state={s}
-              move={moveLabel(s.line.position, s.moves().length - 1, move.san)}
+              state={props.state}
+              move={moveLabel(
+                props.state.line.position,
+                props.state.moves().length - 1,
+                move.san
+              )}
             />
           )}
         </Show>
       </Show>
-      <Show when={s.practice && s.moves().length > 0}>
+      <Show when={props.state.practice && props.state.moves().length > 0}>
         <Narrative purpose="identifier">
-          {s
+          {props.state
             .moves()
             .map((m) => m.san)
             .join('  ')}
         </Narrative>
       </Show>
       <StudyFen
-        fen={s.fen()}
-        outcome={s.outcome()}
+        fen={props.state.fen()}
+        outcome={props.state.outcome()}
         analyze={(fen, variant) => props.open(analysis(fen, [], variant))}
       />
-      <StudyPgn book={props.book} open={props.open} state={s} />
-      <Show when={!s.rehearsal}>
+      <StudyPgn book={props.book} open={props.open} state={props.state} />
+      <Show when={!props.state.rehearsal}>
         <Library puzzle={props} library={library} />
       </Show>
     </Section>
   );
 }
 
-function Workspace(
+function StudySessionWorkspace(
   props: StudyProps & { session: Session; onExit: () => void }
 ): JSX.Element {
-  if (props.session.run)
-    return (
-      <Challenge
-        options={props}
-        session={props.session}
-        run={props.session.run}
-        exit={props.onExit}
-        board={(state, locked) => <StudyBoard state={state} locked={locked} />}
-      />
-    );
-  const s = useStudySession(props.session, props.book);
+  const s = useStudySession(
+    untrack(() => props.session),
+    untrack(() => props.book)
+  );
   const [computer, start] = createSignal<ComputerGame>();
   return (
     <Show
@@ -295,20 +297,52 @@ function Workspace(
   );
 }
 
+function Workspace(
+  props: StudyProps & { session: Session; onExit: () => void }
+): JSX.Element {
+  return (
+    <Show
+      when={props.session.run}
+      keyed
+      fallback={
+        <StudySessionWorkspace
+          session={props.session}
+          open={props.open}
+          book={props.book}
+          deck={props.deck}
+          root={props.root}
+          onExit={props.onExit}
+        />
+      }
+    >
+      {(run) => (
+        <Challenge
+          options={props}
+          session={props.session}
+          run={run}
+          exit={props.onExit}
+          board={(state, locked) => (
+            <StudyBoard state={state} locked={locked} />
+          )}
+        />
+      )}
+    </Show>
+  );
+}
+
 type WorkspaceProps = ActiveProps & {
   onExit: () => void;
   start: (config: ComputerGame) => void;
 };
 function StudyWorkspace(props: WorkspaceProps) {
-  const s = props.state;
   const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
       activity="study"
       name={
-        s.variant
-          ? variantName(s.variant)
-          : (s.branch()?.lineName ?? s.line.title)
+        props.state.variant
+          ? variantName(props.state.variant)
+          : (props.state.branch()?.lineName ?? props.state.line.title)
       }
       finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
     >
@@ -316,14 +350,14 @@ function StudyWorkspace(props: WorkspaceProps) {
         task="study"
         objective={
           <StudyStatus
-            state={s}
+            state={props.state}
             book={props.book}
             leave={leaving() ? props.onExit : undefined}
           />
         }
         commands={
           <Show
-            when={s.practice}
+            when={props.state.practice}
             fallback={
               <BranchControls
                 start={props.start}
@@ -331,7 +365,7 @@ function StudyWorkspace(props: WorkspaceProps) {
                 book={props.book}
                 deck={props.deck}
                 root={props.root}
-                state={s}
+                state={props.state}
               />
             }
           >
@@ -340,7 +374,7 @@ function StudyWorkspace(props: WorkspaceProps) {
               book={props.book}
               deck={props.deck}
               root={props.root}
-              state={s}
+              state={props.state}
             />
           </Show>
         }
@@ -350,11 +384,11 @@ function StudyWorkspace(props: WorkspaceProps) {
             book={props.book}
             deck={props.deck}
             root={props.root}
-            state={s}
+            state={props.state}
           />
         }
       >
-        <StudyBoard state={s} />
+        <StudyBoard state={props.state} />
       </GuidedPlay>
     </GameActivity>
   );

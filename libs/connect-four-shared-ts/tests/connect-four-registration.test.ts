@@ -31,7 +31,11 @@ function keyboard(events: string[]): Ui {
       },
       wait(state) {
         return new Promise<void>((resolve) => {
-          events.push(id + ' ' + String(state));
+          events.push(
+            id +
+              ' ' +
+              (typeof state === 'string' ? state : JSON.stringify(state))
+          );
 
           resolve();
         });
@@ -53,7 +57,7 @@ function keyboard(events: string[]): Ui {
   };
 }
 
-const line = [...'200114333526'];
+const line = Array.from('200114333526');
 test('automation selects a winning pop, changes mode before the column and stops on the win', async () => {
   const moves = line.map((c) => 'p71:' + c);
   const board = rules.replay(moves, moves.length);
@@ -153,7 +157,7 @@ test('wide drops use one-based controls and malformed classic or pop actions emi
 });
 
 test('classic exports retain one-based columns and notices label the correct clock owner', () => {
-  const sequence = [...'0101010'];
+  const sequence = Array.from('0101010');
   const final = rules.replay(sequence, sequence.length);
   const record = history.record(final, sequence.join(''), {
     participants: [

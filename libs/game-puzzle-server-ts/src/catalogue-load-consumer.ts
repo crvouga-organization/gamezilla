@@ -121,7 +121,8 @@ export function createCatalogueLoadConsumer(games: TurnGames) {
         return { notifyUserIds: [job.requested_by] };
       }
       const { offer, counts: loaded } = result;
-      const counts = await ctx.tx.query(catalogueCountSql(offer.namespace));
+      const counts: readonly { readonly count?: number | string }[] =
+        await ctx.tx.query(catalogueCountSql(offer.namespace));
       const poolRows = Number(counts[0]?.count ?? 0);
       const completed = payload.part + 1;
       const finished = completed === job.total_chunks;

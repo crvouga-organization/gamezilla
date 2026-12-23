@@ -410,12 +410,15 @@ test('resignMultiplayer routes ongoing DO-authoritative turn games through the l
           if (topic !== undefined) readTopics.push(topic);
           resolve({});
         }),
-      async (_topic, _id, payload) => {
+      (_topic, _id, payload) => {
         sent.push(payload);
         const stateGame = MultiplayerGameChanged.is(payload)
           ? liveRoomGame
           : { ...liveRoomGame, outcome: 'black', reason: 'resignation' };
-        return { ok: true, state: { [MATCH_GAME_KEY]: stateGame } };
+        return Promise.resolve({
+          ok: true,
+          state: { [MATCH_GAME_KEY]: stateGame },
+        });
       }
     );
 
@@ -471,10 +474,11 @@ test('resignMultiplayer surfaces room initialization failures and missing room s
   try {
     const failingRooms = stubRooms(
       () => Promise.resolve({}),
-      async () => ({
-        ok: false,
-        error: { type: ROOM_ERROR_TYPE.internal, reason: 'room down' },
-      })
+      () =>
+        Promise.resolve({
+          ok: false,
+          error: { type: ROOM_ERROR_TYPE.internal, reason: 'room down' },
+        })
     );
     await expect(
       resignMultiplayerMutation.run(

@@ -157,10 +157,7 @@ export function buildLinkedProviders(
   if (primaryAuth === null) return [];
 
   const snapshot = sources.authSnapshotData ?? { id: primaryAuth.externalId };
-  const entityCreatedAt =
-    sources.entityCreatedAt ??
-    primaryAuth.createdAt ??
-    new Date(0).toISOString();
+  const entityCreatedAt = sources.entityCreatedAt ?? primaryAuth.createdAt;
   const primaryAuthEmail =
     parseMetadataEmail(primaryAuth.metadata) ?? readString(snapshot['email']);
 

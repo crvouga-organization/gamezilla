@@ -52,11 +52,23 @@ function createPageSelection<T>(
         checked: state.all,
         indeterminate: state.some,
         onToggle: (next) =>
-          emit(setPageKeysSelected(selectedKeys(), pageKeys(), next)),
+          emit(
+            setPageKeysSelected(
+              selectedKeys(),
+              pageKeys(),
+              next ? 'select' : 'deselect'
+            )
+          ),
       },
       isSelected: (key) => selectedSet().has(key),
       toggleRow: (key, selected) =>
-        emit(toggleSelectedKey(selectedKeys(), key, selected)),
+        emit(
+          toggleSelectedKey(
+            selectedKeys(),
+            key,
+            selected ? 'select' : 'deselect'
+          )
+        ),
     };
   });
 }

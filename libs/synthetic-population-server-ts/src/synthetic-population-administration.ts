@@ -67,10 +67,11 @@ export class SyntheticPopulationAdministration {
             actor_id: string;
           }>`SELECT user_id, command, actor_id FROM population_commands WHERE id = ${value.operationId}`
         );
+        const prev = previous[0];
         return (
-          previous[0]?.user_id === userId &&
-          previous[0]?.command === value.command &&
-          previous[0]?.actor_id === actorId
+          prev?.user_id === userId &&
+          prev.command === value.command &&
+          prev.actor_id === actorId
         );
       }
       if (value.command === 'pause' || value.command === 'resume') {

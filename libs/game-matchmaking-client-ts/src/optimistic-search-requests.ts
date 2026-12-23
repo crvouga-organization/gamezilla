@@ -48,7 +48,7 @@ type Goal = {
   readonly previousSearchId: string | null;
   readonly reads: OptimisticReadPort;
   readonly commands: OptimisticCommandPort;
-  readonly deferred: PromiseWithResolvers<void>;
+  readonly deferred: PromiseWithResolvers<undefined>;
 };
 
 export type SearchingGoal = Goal & {

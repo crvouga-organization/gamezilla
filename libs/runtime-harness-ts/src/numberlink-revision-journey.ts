@@ -95,6 +95,6 @@ export async function observeEarlierNumberlink(
       .get(root)
       .expect.text(kept.source.title, { ...device, exact: false });
     await NUMBERLINK_JOURNEY_BOARD.preview(device);
-    await observeNumberlinkJourneyRow(device, 0, true);
+    await observeNumberlinkJourneyRow(device, 0, 'connected');
   });
 }

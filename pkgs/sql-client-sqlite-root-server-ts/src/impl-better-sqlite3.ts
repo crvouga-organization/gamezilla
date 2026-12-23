@@ -99,7 +99,7 @@ export class SqlClientImplBetterSqlite implements SqlClient {
       .prepare(query.sql)
       .run(...toBetterSqliteBinds(query.values));
     return Promise.resolve({
-      changes: Number(result.changes),
+      changes: result.changes,
       lastInsertRowid: Number(result.lastInsertRowid),
     });
   }
@@ -115,7 +115,7 @@ export class SqlClientImplBetterSqlite implements SqlClient {
       run: (params?: Value[]) => {
         const result = stmt.run(...toBetterSqliteBinds(params ?? []));
         return Promise.resolve({
-          changes: Number(result.changes),
+          changes: result.changes,
           lastInsertRowid: Number(result.lastInsertRowid),
         });
       },

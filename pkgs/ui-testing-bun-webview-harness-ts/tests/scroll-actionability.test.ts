@@ -50,9 +50,18 @@ function pressGesture(
     )
       throw new Error('Find an opponent is covered by the sticky footer');
     state.clicks++;
-    const counts = Reflect.get(window, '__uiTestingPointerCounts');
-    counts.down++;
-    counts.up++;
+    const counts: unknown = Reflect.get(window, '__uiTestingPointerCounts');
+    if (
+      typeof counts === 'object' &&
+      counts !== null &&
+      'down' in counts &&
+      'up' in counts &&
+      typeof counts.down === 'number' &&
+      typeof counts.up === 'number'
+    ) {
+      counts.down++;
+      counts.up++;
+    }
     trustedClick(button);
 
     resolve();
@@ -85,8 +94,9 @@ async function pressBelowFooter(
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => {
-      return runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
+      return Promise.resolve(value);
     },
     click: (x, y) => pressGesture(button, state, x, y),
   });

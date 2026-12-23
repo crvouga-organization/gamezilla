@@ -475,9 +475,12 @@ export function createTurnGames(games: readonly RegisteredGame[]): TurnGames {
 }
 export async function prepareTurnGames(turnGames: TurnGames): Promise<void> {
   await Promise.all(
-    turnGames.games.map((game) =>
-      turnGames.turnsForPosition(game.rules.initial())?.prepare?.()
-    )
+    turnGames.games.flatMap((game) => {
+      const prepared = turnGames
+        .turnsForPosition(game.rules.initial())
+        ?.prepare?.();
+      return prepared === undefined ? [] : [prepared];
+    })
   );
 }
 

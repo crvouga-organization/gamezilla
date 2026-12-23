@@ -21,9 +21,9 @@ for (const mode of ['commit', 'rollback']) {
     try {
       const captured = Promise.withResolvers<ReturnType<typeof capture>>();
       const task = db.transaction(async (tx) => {
-        const handles = await tx.transaction(async (nested) => {
-          return capture(nested);
-        });
+        const handles = await tx.transaction((nested) =>
+          Promise.resolve(capture(nested))
+        );
         expect(await handles.prepared.query()).toEqual([]);
         captured.resolve(handles);
         if (mode === 'rollback') throw new Error('abort');

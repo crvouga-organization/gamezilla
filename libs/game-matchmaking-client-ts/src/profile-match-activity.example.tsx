@@ -51,13 +51,10 @@ export const EMPTY_ACTIVITY: MatchActivityState = {
   notice: null,
   values: { finished: 0, won: 0, drawn: 0, recent: [] },
 };
-export const OFFLINE_ACTIVITY: MatchActivityState =
-  POPULATED_ACTIVITY.kind === 'ready'
-    ? {
-        ...POPULATED_ACTIVITY,
-        notice: { kind: 'offline', validatedAt: '2026-11-30T07:30:00Z' },
-      }
-    : POPULATED_ACTIVITY;
+export const OFFLINE_ACTIVITY: MatchActivityState = {
+  ...POPULATED_ACTIVITY,
+  notice: { kind: 'offline', validatedAt: '2026-11-30T07:30:00Z' },
+};
 
 export function EmptyMatchActivity(): JSX.Element {
   return (

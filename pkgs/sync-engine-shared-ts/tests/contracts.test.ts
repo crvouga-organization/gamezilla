@@ -91,10 +91,12 @@ test('parseStandardSchema supports async schemas and schemaIssuesToFailures maps
     '~standard': {
       version: 1,
       vendor: 'test',
-      async validate(value) {
-        return typeof value === 'string'
-          ? { value }
-          : { issues: [{ message: 'expected string' }] };
+      validate(value) {
+        return Promise.resolve(
+          typeof value === 'string'
+            ? { value }
+            : { issues: [{ message: 'expected string' }] }
+        );
       },
     },
   };

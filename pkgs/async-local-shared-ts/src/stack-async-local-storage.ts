@@ -17,9 +17,13 @@ export class StackAsyncLocalStorage<T> {
   private store: T | undefined;
   private readonly stack: (T | undefined)[] = [];
 
-  disable(): void {}
+  disable(): void {
+    assert.array(this.stack, 'async local storage stack must be an array');
+  }
 
-  enable(): void {}
+  enable(): void {
+    assert.array(this.stack, 'async local storage stack must be an array');
+  }
 
   enterWith(store: T): void {
     assert.array(this.stack, 'async local storage stack must be an array');

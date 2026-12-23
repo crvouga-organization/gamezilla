@@ -119,7 +119,7 @@ function registerReservedColumnNamesTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO inbox (id, cursor, value) VALUES (${'1'}, ${'c'}, ${'v'})`,
+      sql<unknown>`INSERT INTO inbox (id, cursor, value) VALUES (${'1'}, ${'c'}, ${'v'})`,
     ]);
     await expectQuery(
       client,

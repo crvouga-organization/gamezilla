@@ -41,7 +41,9 @@ export function cellAt(
     : row * size + column;
 }
 export function cellName(cell: number, size = BOARD_SIZE): string {
-  return COLUMNS[cellColumn(cell, size)] + String(cellRow(cell, size) + 1);
+  return (
+    (COLUMNS[cellColumn(cell, size)] ?? '') + String(cellRow(cell, size) + 1)
+  );
 }
 export function parseCell(name: string, size = BOARD_SIZE): number | null {
   const match = /^([a-u])([1-9]|1[0-9]|2[01])$/.exec(name);

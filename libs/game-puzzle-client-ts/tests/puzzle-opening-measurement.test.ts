@@ -4,9 +4,9 @@ import { PuzzleInteractionDb } from '@libs/game-puzzle-client-ts/puzzle-interact
 import { PUZZLE_TABLES } from '@libs/game-puzzle-shared-ts/puzzle-tables';
 import { uniqueTables } from '@libs/permissions-shared-ts/world';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
@@ -23,7 +23,7 @@ function timedChanges(): { count: number } {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: () => ({
-      add: (_value: number, attributes: MetricAttributes = {}) => {
+      add: (_value: number, attributes: Attributes = {}) => {
         if (attributes['app.sync.target'] === 'local-write-fast')
           timed.count += 1;
       },

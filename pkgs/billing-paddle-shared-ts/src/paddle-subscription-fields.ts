@@ -135,11 +135,10 @@ function accessEndMs(
 
 export function toMembership(
   subscription: PaddleSubscription,
-  forcedEnded: boolean
+  mode: 'status' | 'forced-ended' = 'status'
 ): Membership {
-  const status = forcedEnded
-    ? 'ended'
-    : membershipStatusOf(subscription.status);
+  const status =
+    mode === 'forced-ended' ? 'ended' : membershipStatusOf(subscription.status);
   const scheduled = subscription.scheduled_change?.action;
   return {
     status,

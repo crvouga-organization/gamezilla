@@ -7,12 +7,9 @@ import type { RoomDispatch } from './room-server-dispatch';
 
 const crash: Assert = Assert.crash();
 
-export async function planAvailabilityCommit<
-  S extends RoomState,
-  Identity,
->(args: {
+export async function planAvailabilityCommit<S extends RoomState>(args: {
   readonly module: Pick<
-    RoomDispatch<S, Identity>['connections'],
+    RoomDispatch<S, unknown>['connections'],
     'availabilityChange'
   >;
   readonly storage: RoomStorage;

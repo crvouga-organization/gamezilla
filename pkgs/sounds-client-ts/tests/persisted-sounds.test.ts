@@ -7,7 +7,7 @@ import { readPersistedSoundsOn } from '@pkgs/sounds-client-ts/solid';
 test('sound reads belong to the supplied device store', async () => {
   const codec = booleanKvCodec(asKeyword('ui.prefs/value'));
   const mutedDevice = {
-    get: async () => codec.encode(true),
+    get: () => Promise.resolve(codec.encode(true)),
   };
   const freshDevice = { get: () => Promise.resolve(null) };
   expect(await readPersistedSoundsOn(mutedDevice)).toBe(false);

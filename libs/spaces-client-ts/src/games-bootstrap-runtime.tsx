@@ -15,7 +15,13 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { useRandom } from '@pkgs/uuid-client-ts/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  untrack,
+} from 'solid-js';
 import type { SpaceRoomModule } from './space-module-context';
 import { SPACE_ROOM_COMPOSER } from './space-room-composer';
 
@@ -29,7 +35,7 @@ function CuePortReader(props: {
   readonly onPort: (port: GameCuePort) => void;
 }): JSX.Element {
   const port = useGameCuePort();
-  props.onPort(port);
+  untrack(() => props.onPort)(port);
   return null;
 }
 
@@ -105,7 +111,7 @@ export function GamesBootstrapRuntime(props: {
   const random = useRandom();
   const composer = useSpaceRoomComposer(
     () => props.retryToken ?? 0,
-    props.composer ?? SPACE_ROOM_COMPOSER
+    untrack(() => props.composer ?? SPACE_ROOM_COMPOSER)
   );
   const spaceRoomModule = createMemo<SpaceRoomModule | undefined>(() => {
     const loaded = composer();

@@ -27,7 +27,7 @@ function makeFileHandle(parent: DirNode, name: string): OpfsFileHandle {
     },
     getFile() {
       const node = parent.children.get(name);
-      if (node === undefined || node.kind !== 'file') {
+      if (node?.kind !== 'file') {
         return Promise.reject(notFoundError(name));
       }
       assert.nonNegativeInteger(
@@ -77,8 +77,14 @@ function makeDirHandle(node: DirNode): OpfsDirHandle {
       node.children.delete(name);
       return Promise.resolve();
     },
-    async *keys() {
-      for (const name of node.children.keys()) yield name;
+    keys() {
+      const iter = node.children.keys();
+      return {
+        [Symbol.asyncIterator]() {
+          return this;
+        },
+        next: () => Promise.resolve(iter.next()),
+      };
     },
   };
 }

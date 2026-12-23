@@ -215,7 +215,7 @@ function buildStarterWitnesses(
 ): ReadonlyMap<string, ReadonlyMap<string, string>> {
   const map = new Map<string, ReadonlyMap<string, string>>();
   for (const puzzle of sokobanStarterPack.puzzles) {
-    if (!puzzle.witness?.length) continue;
+    if (!puzzle.witness.length) continue;
     const byPosition = buildPuzzleWitnessMap(
       reader,
       puzzle.definition,

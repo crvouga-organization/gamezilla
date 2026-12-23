@@ -23,12 +23,12 @@ async function openProfileDb() {
 describe('profile username uniqueness', () => {
   test('the database refuses a second live profile with the same username', async () => {
     const client = await openProfileDb();
-    await client.run(sql<void>`
+    await client.run(sql<undefined>`
       INSERT INTO profile (id, created_at, username, username_norm, avatar_config)
       VALUES ('p1', '2026-01-01T00:00:00.000Z', 'Alice', 'alice', '{}')
     `);
     await expect(
-      client.run(sql<void>`
+      client.run(sql<undefined>`
         INSERT INTO profile (id, created_at, username, username_norm, avatar_config)
         VALUES ('p2', '2026-01-01T00:00:00.000Z', 'Alice', 'alice', '{}')
       `)
@@ -37,11 +37,11 @@ describe('profile username uniqueness', () => {
 
   test('profiles without a claimed username (NULL norm) do not collide', async () => {
     const client = await openProfileDb();
-    await client.run(sql<void>`
+    await client.run(sql<undefined>`
       INSERT INTO profile (id, created_at, username, username_norm, avatar_config)
       VALUES ('p1', '2026-01-01T00:00:00.000Z', '', NULL, '{}')
     `);
-    await client.run(sql<void>`
+    await client.run(sql<undefined>`
       INSERT INTO profile (id, created_at, username, username_norm, avatar_config)
       VALUES ('p2', '2026-01-01T00:00:00.000Z', '', NULL, '{}')
     `);

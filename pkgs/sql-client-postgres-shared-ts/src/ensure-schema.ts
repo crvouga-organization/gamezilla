@@ -19,13 +19,11 @@ export async function ensurePostgresSchema(
 }
 
 function toPgQueryable(sqlClient: SqlClient): {
-  query<R extends Record<string, unknown>>(
-    queryText: string
-  ): Promise<{ rows: R[] }>;
+  query(queryText: string): Promise<{ rows: Record<string, unknown>[] }>;
 } {
   return {
-    query: async <R extends Record<string, unknown>>(queryText: string) => ({
-      rows: await sqlClient.query(raw<R>(queryText)),
+    query: async (queryText: string) => ({
+      rows: await sqlClient.query(raw<Record<string, unknown>>(queryText)),
     }),
   };
 }

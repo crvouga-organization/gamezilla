@@ -27,9 +27,11 @@ function walk(items: readonly string[], size: number) {
       cursor,
       size,
     });
-    feed = appendPage(feed, page);
-    if (feed === null || feed.next === null) break;
-    cursor = feed.next;
+    const updated: PagedFeed<string> | null = appendPage(feed, page);
+    feed = updated;
+    if (updated === null) break;
+    if (updated.next === null) break;
+    cursor = updated.next;
   }
   return feed;
 }

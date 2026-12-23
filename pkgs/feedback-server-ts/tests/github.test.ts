@@ -171,7 +171,14 @@ test('duplicate and daily limit checks share one GitHub listing per submission',
   const app = intake(
     {
       fetch(input, init) {
-        if (init?.method !== 'POST') listings.push(String(input));
+        if (init?.method !== 'POST')
+          listings.push(
+            typeof input === 'string'
+              ? input
+              : input instanceof URL
+                ? input.href
+                : input.url
+          );
         return http.fetch(input, init);
       },
     },

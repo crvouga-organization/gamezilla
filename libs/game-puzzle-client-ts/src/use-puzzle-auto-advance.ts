@@ -2,7 +2,7 @@ import { puzzleAutoAdvanceDelayMs } from '@libs/game-puzzle-shared-ts/feed-confi
 import type { SolveStatus } from '@libs/game-puzzle-shared-ts/solve-status';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useCompanionBusy } from '@pkgs/ui-semantic-client-ts/semantic-surface';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
 const MAX_HANDOFF_MS = 5000;
@@ -51,7 +51,7 @@ export function useAdvanceTimer(
         }
         setWaiting(true);
         handle = timers.setTimeout(() => {
-          if (!waiting()) return;
+          if (!untrack(waiting)) return;
           setWaiting(false);
           args.onNext();
         }, remaining);

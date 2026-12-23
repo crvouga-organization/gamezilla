@@ -29,7 +29,12 @@ export const GAME_SESSION_SEATS_TABLES = [gameSessionSeats] as const;
 export const GAME_SESSION_SEATS_TOPIC_MAP = {
   chess_game_session_seats: {
     topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
+      const ownerId = row['owner_id'];
+      const owner =
+        typeof ownerId === 'string' || typeof ownerId === 'number'
+          ? String(ownerId)
+          : ctx.actorId;
+      return [`user:${owner}`];
     },
   } satisfies TopicMapEntry,
 } as const;
@@ -37,9 +42,7 @@ export const GAME_SESSION_SEATS_TOPIC_MAP = {
 function gameSessionSeatedPeople(game: GameSession): readonly string[] {
   const people = game.sides.flatMap((side) => {
     const seat = game[side];
-    return seat.kind === 'person' && seat.person !== undefined
-      ? [seat.person]
-      : [];
+    return seat.kind === 'person' ? [seat.person] : [];
   });
   return [...new Set(people)].sort();
 }

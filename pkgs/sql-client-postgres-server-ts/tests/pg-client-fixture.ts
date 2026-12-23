@@ -9,9 +9,9 @@ export function openConnection() {
     on: (event: 'error', listener: (error: Error) => void) =>
       events.on(event, listener),
     connect: () => Promise.resolve(undefined),
-    query: async () => {
+    query: () => {
       queries += 1;
-      return { rows: [{ value: 1 }], rowCount: 1 };
+      return Promise.resolve({ rows: [{ value: 1 }], rowCount: 1 });
     },
     end: () =>
       new Promise<void>((resolve) => {

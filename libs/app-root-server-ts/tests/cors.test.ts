@@ -106,16 +106,16 @@ function preflightWarmsAllSyncHeaders(): Promise<void> {
     const allowed = (res.headers.get('Access-Control-Allow-Headers') ?? '')
       .split(',')
       .map((header) => header.trim().toLowerCase());
-    expect(allowed).toEqual(
-      expect.arrayContaining([
-        'authorization',
-        'content-type',
-        'traceparent',
-        'x-anon-id',
-        'x-sync-protocol',
-        'x-custom-probe',
-      ])
-    );
+    for (const header of [
+      'authorization',
+      'content-type',
+      'traceparent',
+      'x-anon-id',
+      'x-sync-protocol',
+      'x-custom-probe',
+    ]) {
+      expect(allowed).toContain(header);
+    }
     expect(new Set(allowed).size).toBe(allowed.length);
 
     resolve();

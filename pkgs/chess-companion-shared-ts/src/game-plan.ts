@@ -99,7 +99,7 @@ function unusedOpenFile({ chess, side }: View): string | null {
     ({ piece, color }) => color === side && 'rq'.includes(piece)
   );
   if (!heavy.some(({ piece }) => piece === 'r')) return null;
-  const open = [...FILES].find((_, file) => {
+  const open = FILES.split('').find((_, file) => {
     const pawns = pawnsOnFile(chess, 'w', file) + pawnsOnFile(chess, 'b', file);
     return pawns === 0 && !heavy.some(({ square }) => fileOf(square) === file);
   });

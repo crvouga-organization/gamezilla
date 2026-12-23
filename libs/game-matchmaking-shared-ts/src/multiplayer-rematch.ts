@@ -160,6 +160,10 @@ async function startRematch(
   return { ...game, rematch_offer_by: '', rematch_votes: null };
 }
 
+function nextRematchOfferBy(current: string | null, actorId: string): string {
+  return current !== null && current.length > 0 ? current : actorId;
+}
+
 async function decideRematch(
   ctx: MutationCtx,
   game: MultiplayerGame,
@@ -183,7 +187,7 @@ async function decideRematch(
       return startRematch(ctx, game, nowMs);
     return {
       ...game,
-      rematch_offer_by: game.rematch_offer_by || actorId,
+      rematch_offer_by: nextRematchOfferBy(game.rematch_offer_by, actorId),
       rematch_votes: JSON.stringify(votes),
     };
   }

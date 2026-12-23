@@ -15,66 +15,82 @@ export type CdpSession = {
   cdp(method: string, params?: Record<string, unknown>): Promise<unknown>;
 };
 
-function onNetwork<T>(
+function strProp(obj: object, key: string): string | undefined {
+  const value: unknown = Reflect.get(obj, key);
+  return typeof value === 'string' ? value : undefined;
+}
+
+function numProp(obj: object, key: string): number | undefined {
+  const value: unknown = Reflect.get(obj, key);
+  return typeof value === 'number' ? value : undefined;
+}
+
+function objProp(obj: object, key: string): object | null {
+  const value: unknown = Reflect.get(obj, key);
+  return typeof value === 'object' && value !== null ? value : null;
+}
+
+function onNetwork(
   view: NetworkEvents,
   type: `Network.${string}`,
-  listener: (data: T) => void
+  listener: (data: object) => void
 ): void {
   view.addEventListener(type, (event: unknown) => {
     if (typeof event !== 'object' || event === null) return;
-    const payload: T = Reflect.get(event, 'data');
-    listener(payload);
+    const data = objProp(event, 'data');
+    if (data !== null) listener(data);
   });
 }
 
 type EvidenceRecorder = (entry: unknown) => void;
 
-function socketEvidence(view: NetworkEvents, record: EvidenceRecorder): void {
-  onNetwork<{ requestId: string; url: string }>(
-    view,
-    'Network.webSocketCreated',
-    (data) => {
-      const url = new URL(data.url);
-      record({
-        event: 'socket',
-        id: data.requestId,
-        url: `${url.origin}${url.pathname}`,
-      });
-    }
-  );
-  onNetwork<{
-    requestId: string;
-    response: { opcode: number; payloadData: string };
-  }>(view, 'Network.webSocketFrameReceived', (data) => {
-    if (data.response.opcode !== 1) return;
-    const push = pushFrameEvidence(data.response.payloadData);
-    if (push !== undefined)
-      record({ event: 'push', id: data.requestId, ...push });
+function socketLifecycleEvidence(
+  view: NetworkEvents,
+  record: EvidenceRecorder
+): void {
+  onNetwork(view, 'Network.webSocketCreated', (data) => {
+    const rawUrl = strProp(data, 'url');
+    if (rawUrl === undefined) return;
+    const url = new URL(rawUrl);
+    record({
+      event: 'socket',
+      id: strProp(data, 'requestId'),
+      url: `${url.origin}${url.pathname}`,
+    });
   });
-  onNetwork<{ requestId: string; response: { status: number } }>(
-    view,
-    'Network.webSocketHandshakeResponseReceived',
-    (data) => {
-      record({
-        event: 'socket-response',
-        id: data.requestId,
-        status: data.response.status,
-      });
-    }
-  );
-  onNetwork<{ requestId: string; errorMessage: string }>(
-    view,
-    'Network.webSocketFrameError',
-    (data) => {
-      record({
-        event: 'socket-error',
-        id: data.requestId,
-        error: data.errorMessage.replace(/\w+:\/\/\S+/g, '[url]'),
-      });
-    }
-  );
-  onNetwork<{ requestId: string }>(view, 'Network.webSocketClosed', (data) => {
-    record({ event: 'socket-closed', id: data.requestId });
+  onNetwork(view, 'Network.webSocketClosed', (data) => {
+    record({ event: 'socket-closed', id: strProp(data, 'requestId') });
+  });
+}
+
+function socketEvidence(view: NetworkEvents, record: EvidenceRecorder): void {
+  socketLifecycleEvidence(view, record);
+  onNetwork(view, 'Network.webSocketFrameReceived', (data) => {
+    const response = objProp(data, 'response');
+    if (response === null || numProp(response, 'opcode') !== 1) return;
+    const payloadData = strProp(response, 'payloadData');
+    if (payloadData === undefined) return;
+    const push = pushFrameEvidence(payloadData);
+    if (push !== undefined)
+      record({ event: 'push', id: strProp(data, 'requestId'), ...push });
+  });
+  onNetwork(view, 'Network.webSocketHandshakeResponseReceived', (data) => {
+    const response = objProp(data, 'response');
+    if (response === null) return;
+    record({
+      event: 'socket-response',
+      id: strProp(data, 'requestId'),
+      status: numProp(response, 'status'),
+    });
+  });
+  onNetwork(view, 'Network.webSocketFrameError', (data) => {
+    const errorMessage = strProp(data, 'errorMessage');
+    if (errorMessage === undefined) return;
+    record({
+      event: 'socket-error',
+      id: strProp(data, 'requestId'),
+      error: errorMessage.replace(/\w+:\/\/\S+/g, '[url]'),
+    });
   });
 }
 
@@ -83,22 +99,23 @@ function requestEvidence(
   record: EvidenceRecorder,
   requests: Map<string, string>
 ): void {
-  onNetwork<{ requestId: string; request: { url: string; postData?: string } }>(
-    view,
-    'Network.requestWillBeSent',
-    (data) => {
-      const url = new URL(data.request.url);
-      if (!url.pathname.startsWith('/api/')) return;
-      const path = `${url.origin}${url.pathname}`;
-      requests.set(data.requestId, path);
-      record({
-        event: 'request',
-        id: data.requestId,
-        url: path,
-        names: syncRequestEvidence(path, data.request.postData),
-      });
-    }
-  );
+  onNetwork(view, 'Network.requestWillBeSent', (data) => {
+    const requestId = strProp(data, 'requestId');
+    const request = objProp(data, 'request');
+    const rawUrl = request === null ? undefined : strProp(request, 'url');
+    if (requestId === undefined || request === null || rawUrl === undefined)
+      return;
+    const url = new URL(rawUrl);
+    if (!url.pathname.startsWith('/api/')) return;
+    const path = `${url.origin}${url.pathname}`;
+    requests.set(requestId, path);
+    record({
+      event: 'request',
+      id: requestId,
+      url: path,
+      names: syncRequestEvidence(path, strProp(request, 'postData')),
+    });
+  });
 }
 
 function responseEvidence(
@@ -106,25 +123,25 @@ function responseEvidence(
   record: EvidenceRecorder,
   requests: Map<string, string>
 ): void {
-  onNetwork<{
-    requestId: string;
-    response: {
-      status: number;
-      protocol: string;
-      timing?: unknown;
-      remoteIPAddress?: string;
-      fromServiceWorker?: boolean;
-    };
-  }>(view, 'Network.responseReceived', (data) => {
-    if (!requests.has(data.requestId)) return;
+  onNetwork(view, 'Network.responseReceived', (data) => {
+    const requestId = strProp(data, 'requestId');
+    const response = objProp(data, 'response');
+    if (
+      requestId === undefined ||
+      response === null ||
+      !requests.has(requestId)
+    )
+      return;
+    const fromSw: unknown = Reflect.get(response, 'fromServiceWorker');
+    const timing: unknown = Reflect.get(response, 'timing');
     record({
       event: 'response',
-      id: data.requestId,
-      status: data.response.status,
-      protocol: data.response.protocol,
-      peer: data.response.remoteIPAddress,
-      serviceWorker: data.response.fromServiceWorker,
-      timing: data.response.timing,
+      id: requestId,
+      status: numProp(response, 'status'),
+      protocol: strProp(response, 'protocol'),
+      peer: strProp(response, 'remoteIPAddress'),
+      serviceWorker: typeof fromSw === 'boolean' ? fromSw : undefined,
+      timing,
     });
   });
 }
@@ -134,24 +151,22 @@ function completionEvidence(
   record: EvidenceRecorder,
   requests: Map<string, string>
 ): void {
-  onNetwork<{
-    requestId: string;
-    errorText: string;
-    blockedReason?: string;
-    canceled?: boolean;
-  }>(view, 'Network.loadingFailed', (data) => {
-    if (!requests.has(data.requestId)) return;
+  onNetwork(view, 'Network.loadingFailed', (data) => {
+    const requestId = strProp(data, 'requestId');
+    if (requestId === undefined || !requests.has(requestId)) return;
+    const canceled: unknown = Reflect.get(data, 'canceled');
     record({
       event: 'failed',
-      id: data.requestId,
-      error: data.errorText,
-      blocked: data.blockedReason,
-      canceled: data.canceled,
+      id: requestId,
+      error: strProp(data, 'errorText'),
+      blocked: strProp(data, 'blockedReason'),
+      canceled: typeof canceled === 'boolean' ? canceled : undefined,
     });
-    requests.delete(data.requestId);
+    requests.delete(requestId);
   });
-  onNetwork<{ requestId: string }>(view, 'Network.loadingFinished', (data) => {
-    requests.delete(data.requestId);
+  onNetwork(view, 'Network.loadingFinished', (data) => {
+    const requestId = strProp(data, 'requestId');
+    if (requestId !== undefined) requests.delete(requestId);
   });
 }
 

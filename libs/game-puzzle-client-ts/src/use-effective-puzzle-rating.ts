@@ -28,9 +28,11 @@ export function usePuzzleProfileRating(): PuzzleRatingRead {
     `
   );
   const { rows, isLoading } = createQuery(query);
+  const rating = createMemo(() => resolveProfilePuzzleRating(rows()[0]?.value));
+  const loading = createMemo(() => myId().length > 0 && isLoading());
   return {
-    rating: createMemo(() => resolveProfilePuzzleRating(rows()[0]?.value)),
-    isLoading: createMemo(() => myId().length > 0 && isLoading()),
+    rating,
+    isLoading: loading,
   };
 }
 
@@ -38,13 +40,14 @@ export function useEffectivePuzzleRatingFor(
   config: Accessor<PuzzleFeedConfig>
 ): PuzzleRatingRead {
   const profile = usePuzzleProfileRating();
+  const rating = createMemo(() =>
+    resolveEffectivePuzzleRating({
+      config: config(),
+      profileRating: profile.rating(),
+    })
+  );
   return {
-    rating: createMemo(() =>
-      resolveEffectivePuzzleRating({
-        config: config(),
-        profileRating: profile.rating(),
-      })
-    ),
+    rating,
     isLoading: profile.isLoading,
   };
 }

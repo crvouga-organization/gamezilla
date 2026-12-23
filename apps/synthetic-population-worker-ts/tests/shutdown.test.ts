@@ -11,13 +11,17 @@ test.each([
   async (input) => {
     const calls: string[] = [];
     await shutdownSyntheticPopulationWorker(
-      async () => {
+      () => {
         calls.push('drain');
-        if (input.drainFails) throw new Error('database unavailable');
+        return input.drainFails
+          ? Promise.reject(new Error('database unavailable'))
+          : Promise.resolve();
       },
-      async () => {
+      () => {
         calls.push('flush');
-        if (input.flushFails) throw new Error('collector unavailable');
+        return input.flushFails
+          ? Promise.reject(new Error('collector unavailable'))
+          : Promise.resolve();
       },
       (code) => calls.push(`exit:${code}`)
     );

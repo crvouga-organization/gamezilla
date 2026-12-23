@@ -111,15 +111,14 @@ function levelName(level: BotDifficulty) {
 }
 
 function SeatChoices(props: { practice: Practice }) {
-  const { game, rules } = props.practice.line.source;
   return (
     <Section purpose="commands">
-      <For each={gameSides(rules)}>
+      <For each={gameSides(props.practice.line.source.rules)}>
         {(seat) => (
           <Action
             scope="command"
             purpose="alternative"
-            label={t`Play as ${game.sideLabel(seat)}`}
+            label={t`Play as ${props.practice.line.source.game.sideLabel(seat)}`}
             selected={props.practice.side() === seat}
             run={() => props.practice.chooseSeat(seat)}
             dataSet={{ testid: 'companion-opponent-seat-' + seat }}

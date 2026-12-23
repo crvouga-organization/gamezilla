@@ -161,11 +161,13 @@ export function collectStaticSpecifiers(source: string): string[] {
 }
 
 function advanceBracketDepth(depth: number, chunk: string): number {
-  return [...chunk].reduce((current, ch) => {
-    if (BRACKET_OPENERS.has(ch)) return current + 1;
-    if (BRACKET_CLOSERS.has(ch)) return Math.max(0, current - 1);
-    return current;
-  }, depth);
+  let current = depth;
+  for (let i = 0; i < chunk.length; i += 1) {
+    const ch = chunk.charAt(i);
+    if (BRACKET_OPENERS.has(ch)) current += 1;
+    else if (BRACKET_CLOSERS.has(ch)) current = Math.max(0, current - 1);
+  }
+  return current;
 }
 
 function isTypeOnlyImportCall(before: string, after: string): boolean {
@@ -316,7 +318,9 @@ function exportedSource(root: string, specifier: string) {
   if (!existsSync(manifest)) return undefined;
   const pkg: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
   const entries = isRecord(pkg) ? pkg['exports'] : undefined;
-  const name = './' + match[3];
+  const subpath = match[3];
+  if (subpath === undefined) return undefined;
+  const name = './' + subpath;
   const target = isRecord(entries) ? entries[name] : undefined;
   if (typeof target !== 'string' || !/\.[cm]?[jt]sx?$/.test(target))
     return undefined;

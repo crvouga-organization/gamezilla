@@ -119,7 +119,9 @@ describe('Battleship automation', () => {
       isVisible: () => Promise.resolve(false),
       wait: (state) =>
         new Promise<void>((resolve) => {
-          calls.push(`${id} wait ${String(state)}`);
+          calls.push(
+            `${id} wait ${typeof state === 'string' ? state : JSON.stringify(state)}`
+          );
 
           resolve();
         }),
@@ -151,14 +153,17 @@ test('a shot waits for the target after the opponent move arrives', async () => 
   let fired = false;
   const ui = fakeDriver((id) => ({
     isVisible: () => Promise.resolve(false),
-    wait: async (state) => {
+    wait: (state) => {
       if (id === 'multiplayer-board-confirmation') controlsShown = true;
       if (id === 'multiplayer-board-target-i2') targetReady = controlsShown;
       if (id === 'multiplayer-board-lock-on' && state === 'hidden')
         fired = true;
+      return Promise.resolve();
     },
-    key: async () => {
-      if (!targetReady) throw new Error('Keyboard target not found');
+    key: () => {
+      if (!targetReady)
+        return Promise.reject(new Error('Keyboard target not found'));
+      return Promise.resolve();
     },
   }));
   await battleshipAutomation.perform(ui, 'multiplayer-board', 'i2');

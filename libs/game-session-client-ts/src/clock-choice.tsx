@@ -12,7 +12,7 @@ const clocks = [
 ];
 export function createClockChoice(flexible = false) {
   const [time, setTime] = createSignal(flexible ? 'any' : 'none');
-  const [minutes, setMinutes] = createSignal('5');
+  const [minutes, updateMinutes] = createSignal('5');
   const [increment, setIncrement] = createSignal('0');
 
   const selection = () => {
@@ -29,7 +29,7 @@ export function createClockChoice(flexible = false) {
     time,
     setTime,
     minutes,
-    setMinutes,
+    updateMinutes,
     increment,
     setIncrement,
     flexible,
@@ -39,34 +39,33 @@ export function createClockChoice(flexible = false) {
 export function ClockChoice(props: {
   choices: ReturnType<typeof createClockChoice>;
 }) {
-  const { time, setTime, minutes, setMinutes, increment, setIncrement } =
-    props.choices;
-  const prefix = props.choices.flexible ? 'tournament-time-' : 'friend-time-';
+  const prefix = () =>
+    props.choices.flexible ? 'tournament-time-' : 'friend-time-';
   return (
     <>
       <Choice
         purpose="mode"
         label={<Trans>Time control</Trans>}
-        value={time()}
-        change={setTime}
+        value={props.choices.time()}
+        change={(value) => props.choices.setTime(value)}
         options={[
           ...(props.choices.flexible
-            ? [{ key: 'any', label: t`Any clock`, testid: prefix + 'any' }]
+            ? [{ key: 'any', label: t`Any clock`, testid: prefix() + 'any' }]
             : []),
           ...clocks.map(({ key, minutes }) => ({
             key,
             label: minutes === 0 ? t`Untimed` : key,
-            testid: prefix + key,
+            testid: prefix() + key,
           })),
-          { key: 'custom', label: t`Custom`, testid: prefix + 'custom' },
+          { key: 'custom', label: t`Custom`, testid: prefix() + 'custom' },
         ]}
       />
-      <Show when={time() === 'custom'}>
+      <Show when={props.choices.time() === 'custom'}>
         <ClockTimeFields
-          minutes={minutes()}
-          increment={increment()}
-          onMinutes={setMinutes}
-          onIncrement={setIncrement}
+          minutes={props.choices.minutes()}
+          increment={props.choices.increment()}
+          onMinutes={(value) => props.choices.updateMinutes(value)}
+          onIncrement={(value) => props.choices.setIncrement(value)}
         />
       </Show>
     </>

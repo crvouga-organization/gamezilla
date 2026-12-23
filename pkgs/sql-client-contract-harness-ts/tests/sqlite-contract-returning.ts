@@ -79,7 +79,7 @@ function registerUpdateReturningAllTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO profile (id, username, username_norm)
         VALUES (${'u1'}, ${'old'}, ${'old'})
       `,
@@ -126,7 +126,7 @@ function registerUpdateReturningPredicateTest(
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO spaces (id, ended_at, host_id)
         VALUES (${'s1'}, ${null}, ${'d1'})
       `,
@@ -174,7 +174,7 @@ function registerUpdateReturningSoftDeleteTest(
       }),
     ]);
     await setup(client, [
-      sql<void>`
+      sql<unknown>`
         INSERT INTO spaces_open_sessions (id, space_id)
         VALUES (${'sess1'}, ${'s1'})
       `,
@@ -218,7 +218,7 @@ function registerPrimarySubqueryAliasTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO sample_auth_user (id, email) VALUES (${'u1'}, ${'a@b.co'})`,
+      sql<unknown>`INSERT INTO sample_auth_user (id, email) VALUES (${'u1'}, ${'a@b.co'})`,
     ]);
     await expectQuery(
       client,

@@ -52,7 +52,7 @@ function nestedValues({ value, path }: PendingValue): PendingValue[] {
     }));
   }
   if (typeof value !== 'object' || value === null) return [];
-  return Object.entries(value).map(([key, nested]) => ({
+  return Object.entries(value).map(([key, nested]: [string, unknown]) => ({
     value: nested,
     path: `${path}.${key}`,
   }));

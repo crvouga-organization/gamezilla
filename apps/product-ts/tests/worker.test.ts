@@ -110,7 +110,9 @@ describe('application Worker dispatch', () => {
   test('retained room storage rejects requests and finishes alarms without accessing storage', () => {
     const archive = new RoomStorageArchive();
     expect(archive.fetch().status).toBe(410);
-    expect(archive.alarm()).toBeUndefined();
+    expect((): void => {
+      archive.alarm();
+    }).not.toThrow();
   });
   test('serves a shipped asset exactly as the asset binding returns it', async () => {
     const response = new Response('export {}', {

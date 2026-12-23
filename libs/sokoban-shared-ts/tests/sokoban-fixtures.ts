@@ -24,7 +24,7 @@ export function rowsText(...rows: readonly string[]): string {
 
 export function boardOf(...rows: readonly string[]): SokobanBoard {
   const board = decodeSokobanBoard(rowsText(...rows));
-  if (!board.valid) throw new Error(`fixture board refused: ${rows}`);
+  if (!board.valid) throw new Error(`fixture board refused: ${rows.join(',')}`);
   return board.value;
 }
 

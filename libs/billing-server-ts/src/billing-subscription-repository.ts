@@ -40,7 +40,7 @@ function upsertStatement(
 ) {
   const periodEnd = isoOrNull(projection.periodEndMs);
   const disputedAt = isoOrNull(projection.disputedAtMs);
-  return sql<void>`
+  return sql`
     INSERT INTO billing_subscriptions (
       id, created_at, updated_at, deleted_at,
       account_id, provider, provider_subscription_id, price_key,

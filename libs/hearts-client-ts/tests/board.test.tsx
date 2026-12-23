@@ -14,7 +14,6 @@ import { GAME_SIDES } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { createSolidDomDriver } from '@pkgs/ui-testing-solid-dom-client-ts/solid-dom-driver';
 import { fireEvent } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
@@ -42,7 +41,7 @@ function board(overrides: Partial<GameBoardProps>, played: string[] = []) {
     testId: 'hearts',
     onAction: (action) => played.push(action),
   };
-  const state = mergeProps(initialState, overrides);
+  const state: GameBoardProps = { ...initialState, ...overrides };
   return renderBoard(() => (
     <HeartsBoard
       onBrowse={state.onBrowse}
@@ -153,10 +152,11 @@ test('the game automation passes three dealt cards once the hand becomes interac
   const [interactive, setInteractive] = createSignal(false);
   const driver = createSolidDomDriver({
     clock: time.clock,
-    pump: async () => {
+    pump: () => {
       time.clock.advance(1);
       setInteractive(true);
       flush();
+      return Promise.resolve();
     },
     harness: {
       createRoot: () => () => (

@@ -1,5 +1,45 @@
 import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
 
+export function facets(m: Manifest) {
+  const s = m.scenario;
+  return {
+    feature: s.features,
+    walkthrough: [s.title],
+    actors: [String(s.actors.length)],
+    role: s.actors.map((a) => a.role),
+    device: [s.device],
+    theme: [s.theme],
+    version: [m.version.revision],
+    status: [m.status],
+    route: s.routes,
+    state: s.states,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function hasArray(value: Record<string, unknown>, key: string): boolean {
+  return Array.isArray(value[key]);
+}
+
+const LIBRARY_ARRAY_KEYS = [
+  'runs',
+  'coverage',
+  'problems',
+  'feedback',
+] as const;
+
+export function isLibrary(value: unknown): value is Library {
+  return (
+    isRecord(value) &&
+    value['schema'] === 1 &&
+    isRecord(value['version']) &&
+    LIBRARY_ARRAY_KEYS.every((key) => hasArray(value, key))
+  );
+}
+
 export function watchLink(m: Manifest, actor: string, at: number) {
   const url = new URL(location.href);
   url.hash = `watch?${String(new URLSearchParams({ run: m.run, actor, at: at.toFixed(3) }))}`;

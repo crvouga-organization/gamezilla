@@ -10,9 +10,7 @@ test('the deployed hub does not schedule an idle residency timer so it hibernate
         get: () => Promise.resolve(undefined),
         put: () => Promise.resolve(undefined),
         delete: () => Promise.resolve(0),
-        list: async () => {
-          return new Map();
-        },
+        list: () => Promise.resolve(new Map()),
       },
       acceptWebSocket: () => undefined,
       getWebSockets: () => [],

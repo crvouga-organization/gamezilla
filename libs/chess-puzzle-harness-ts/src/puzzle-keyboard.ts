@@ -105,7 +105,7 @@ export async function readPuzzleHeard(
     return { words: '', problems: ['the puzzle is not announced'] };
   }
   return {
-    words: region.textContent ?? '',
+    words: region.textContent,
     problems: auditTree(page).map(formatFailure),
   };
 }

@@ -27,7 +27,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@pkgs/turn-game-shared-ts/game-rules';
-import { createRoot, createSignal, flush } from 'solid-js';
+import { createRoot, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
   return {
@@ -141,7 +141,7 @@ function createHarness(options: {
 }) {
   const sent: { readonly name: string; readonly args: unknown }[] = [];
   return createRoot((dispose) => {
-    const [rawGame] = createSignal<MultiplayerGame | null>(options.game);
+    const rawGame = () => options.game;
     const optimistic = createOptimisticMatchmaking();
     let seq = 0;
     const reads: OptimisticReadPort = {

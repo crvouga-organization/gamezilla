@@ -226,6 +226,11 @@ function ensureProfilePrefetchTopics(
   ] as const;
 }
 
+type EnsureProfileArgs = {
+  readonly avatarConfig?: string | Record<string, unknown>;
+  readonly username?: string;
+};
+
 export const ensureProfileMutation = defineMutation({
   name: 'ensureProfile',
   startedByApp: true,
@@ -239,7 +244,7 @@ export const ensureProfileMutation = defineMutation({
   },
   readAhead: readEnsureProfileAhead,
   prefetchTopics: ensureProfilePrefetchTopics,
-  async run(ctx, { avatarConfig, username }) {
+  async run(ctx, { avatarConfig, username }: EnsureProfileArgs) {
     const { tx, env } = ctx;
     const profileId = env.actorId;
     const rules = contentRulesIn(env);

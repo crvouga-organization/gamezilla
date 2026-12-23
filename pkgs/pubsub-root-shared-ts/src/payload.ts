@@ -2,10 +2,14 @@ import type { Logger } from '@pkgs/logger-shared-ts/logger';
 
 export const PAYLOAD_MAX_BYTES = 32 * 1024;
 
+function stringifyJson(value: unknown): string | undefined {
+  return JSON.stringify(value);
+}
+
 export function encodePayload(data: unknown): string {
-  let encoded: string;
+  let encoded: string | undefined;
   try {
-    encoded = JSON.stringify(data);
+    encoded = stringifyJson(data);
   } catch (cause) {
     throw new Error('Payload is not JSON-serializable', { cause });
   }

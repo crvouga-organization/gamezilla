@@ -120,15 +120,15 @@ function mountPhone(viewerSide: GameSide | null) {
 test('phone rail: a watcher sees no "You"; the seated viewer still does', () => {
   mountPhone(null);
   const rail = document.querySelector('[data-component="GamePlayerRail"]');
-  expect(rail?.textContent?.includes('You')).toBe(false);
+  expect(rail?.textContent.includes('You')).toBe(false);
   expect(screen.getByTestId('game-session-seat-near')).toBeTruthy();
   cleanup();
   mountPhone('white');
   const seated = document.querySelector('[data-component="GamePlayerRail"]');
   expect(
-    screen.getByTestId('game-session-seat-near').textContent?.includes('You')
+    screen.getByTestId('game-session-seat-near').textContent.includes('You')
   ).toBe(true);
-  expect(seated?.textContent?.match(/You/g)?.length).toBe(1);
+  expect(seated?.textContent.match(/You/g)?.length).toBe(1);
 });
 
 test('a spectator hears the next round without leaving the board', () => {

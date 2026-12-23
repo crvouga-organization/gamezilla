@@ -8,8 +8,8 @@ import {
 } from '@pkgs/room-root-shared-ts/wire';
 
 export type HeartbeatState = {
-  interval: unknown | null;
-  timeout: unknown | null;
+  interval: unknown;
+  timeout: unknown;
   sentAt: number | null;
 };
 
@@ -93,25 +93,21 @@ export function startHeartbeat(
   );
 }
 
-export function raceWithTimeout<T>(
+export async function raceWithTimeout<T>(
   promise: Promise<T>,
   timeoutMs: number,
   label: string,
   timers: Timers
 ): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = timers.setTimeout(() => {
+  let timer: unknown;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = timers.setTimeout(() => {
       reject(new Error(`${label} timed out after ${timeoutMs}ms`));
     }, timeoutMs);
-    promise.then(
-      (v) => {
-        timers.clearTimeout(timer);
-        resolve(v);
-      },
-      (err: unknown) => {
-        timers.clearTimeout(timer);
-        reject(err);
-      }
-    );
   });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    timers.clearTimeout(timer);
+  }
 }

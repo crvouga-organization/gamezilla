@@ -49,7 +49,7 @@ function cover(
   const taken = traces.map((trace) => actionsOf(trace, bound));
   const covered = new Set<string>();
   const chosen: number[] = [];
-  for (let round = 0; round < traces.length; round++) {
+  for (const _trace of traces) {
     const best = bestTrace(traces, taken, covered);
     if (best < 0) break;
     chosen.push(best);

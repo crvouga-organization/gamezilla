@@ -60,7 +60,12 @@ function startingEngine(
     fetchFn: (url, init) => {
       sent.push({
         method: init?.method,
-        url: String(url),
+        url:
+          typeof url === 'string'
+            ? url
+            : url instanceof URL
+              ? url.href
+              : url.url,
         headers: [...new Headers(init?.headers).keys()].sort(),
       });
       return Promise.resolve(

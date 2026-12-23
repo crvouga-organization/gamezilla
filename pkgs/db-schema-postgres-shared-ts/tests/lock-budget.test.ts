@@ -59,10 +59,10 @@ test('a rewrite locks out writers before counting and refuses missing size evide
   await expect(assertLockBudget(client, [computed])).rejects.toThrow(
     'invalid row count for entries'
   );
-  expect(client.calls.map((call) => call.sql)).toEqual([
-    'LOCK TABLE entries IN SHARE ROW EXCLUSIVE MODE',
-    expect.stringContaining('SELECT count(*)'),
-  ]);
+  const statements = client.calls.map((call) => call.sql);
+  expect(statements).toHaveLength(2);
+  expect(statements[0]).toBe('LOCK TABLE entries IN SHARE ROW EXCLUSIVE MODE');
+  expect(statements[1]).toContain('SELECT count(*)');
 });
 
 test('a full locked backfill uses ten writes, checks for overflow, and never writes row 10,001', async () => {

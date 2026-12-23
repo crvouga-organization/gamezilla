@@ -31,7 +31,7 @@ const commands = createComposedMessageRouter<
   HandleResult
 >(mergeGameRouterEntries(session.commandRouters));
 
-const events = createComposedMessageRouter<RoomState, void, RoomState>(
+const events = createComposedMessageRouter<RoomState, undefined, RoomState>(
   mergeGameRouterEntries(session.eventRouters)
 );
 

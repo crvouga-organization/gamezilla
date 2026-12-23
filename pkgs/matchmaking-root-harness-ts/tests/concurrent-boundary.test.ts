@@ -158,11 +158,11 @@ function gate(): {
   readonly promise: Promise<void>;
   readonly open: () => void;
 } {
-  let open: (value: void) => void = () => undefined;
+  let open: () => void = () => undefined;
   const promise = new Promise<void>((resolve) => {
-    open = resolve;
+    open = () => resolve();
   });
-  return { promise, open: () => open() };
+  return { promise, open };
 }
 
 test('a suspended handoff never publishes an uncommitted match', async () => {

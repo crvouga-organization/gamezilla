@@ -22,7 +22,7 @@ import { ToastProvider } from '@pkgs/ui-root-client-ts/toaster';
 import { LOADING_FACE_DELAY_MS } from '@pkgs/ui-root-client-ts/use-slow-loading';
 import type { VirtualListViewport } from '@pkgs/ui-root-shared-ts/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import { untrack } from 'solid-js';
+import { Show, untrack } from 'solid-js';
 
 export type { UiCue } from '@pkgs/ui-root-client-ts/theme-context';
 
@@ -95,18 +95,32 @@ function TaskDestination(
 ): JSX.Element {
   const router = untrack(() => props.task.destination);
   const collection = untrack(() => props.task.collection);
-  const body = () =>
-    collection ? (
-      <TestViewportProvider value={collection}>
-        {props.children}
-      </TestViewportProvider>
-    ) : (
-      props.children
-    );
-  return router ? (
-    <StaticAppRouterProvider router={router}>{body()}</StaticAppRouterProvider>
-  ) : (
-    body()
+  return (
+    <Show
+      when={router}
+      keyed
+      fallback={
+        <Show when={collection} keyed fallback={props.children}>
+          {(viewport) => (
+            <TestViewportProvider value={viewport}>
+              {props.children}
+            </TestViewportProvider>
+          )}
+        </Show>
+      }
+    >
+      {(activeRouter) => (
+        <StaticAppRouterProvider router={activeRouter}>
+          <Show when={collection} keyed fallback={props.children}>
+            {(viewport) => (
+              <TestViewportProvider value={viewport}>
+                {props.children}
+              </TestViewportProvider>
+            )}
+          </Show>
+        </StaticAppRouterProvider>
+      )}
+    </Show>
   );
 }
 
@@ -127,7 +141,8 @@ export function FeedbackRecorder(
     readonly record: UiCuePort;
   }
 ): JSX.Element {
-  return <UiCueProvider value={props.record}>{props.children}</UiCueProvider>;
+  const record: UiCuePort = (cue) => props.record(cue);
+  return <UiCueProvider value={record}>{props.children}</UiCueProvider>;
 }
 
 export {
@@ -144,12 +159,14 @@ export function TaskHistory(
   const content = () => (
     <ScreenFocusProvider>{props.children}</ScreenFocusProvider>
   );
-  return route ? (
-    <ScrollMemoryContext value={createScrollMemory(24)}>
-      <ScreenKeyContext value={route}>{content()}</ScreenKeyContext>
-    </ScrollMemoryContext>
-  ) : (
-    content()
+  return (
+    <Show when={route} keyed fallback={content()}>
+      {(currentRoute) => (
+        <ScrollMemoryContext value={createScrollMemory(24)}>
+          <ScreenKeyContext value={currentRoute}>{content()}</ScreenKeyContext>
+        </ScrollMemoryContext>
+      )}
+    </Show>
   );
 }
 

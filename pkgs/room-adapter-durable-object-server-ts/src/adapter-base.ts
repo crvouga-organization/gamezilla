@@ -392,7 +392,9 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     }
     const moduleImpl = this.config.modulesByName.get(moduleName);
     crash.ok(moduleImpl !== undefined, 'module disappeared', { moduleName });
-    let server: AdapterServer<S> | undefined;
+    const serverRef: { current: AdapterServer<S> | undefined } = {
+      current: undefined,
+    };
     const schedule = await openDoModuleSchedule({
       storage: this.ctx.storage,
       moduleName,
@@ -401,18 +403,19 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       hub: this.alarmHub,
       topic,
       injectCommand: (cmd) =>
-        present(server, 'room server').injectCommand({
+        present(serverRef.current, 'room server').injectCommand({
           id: cmd.id,
           payload: cmd.payload,
           identity: cmd.identity,
         }),
     });
-    server = this.buildRoomServer(
+    const server = this.buildRoomServer(
       topic,
       moduleName,
       moduleImpl,
       schedule.handler
     );
+    serverRef.current = server;
     await server.ready;
     await persistModuleTopic(this.ctx.storage, moduleName, topic);
     this.servers.set(moduleName, server);

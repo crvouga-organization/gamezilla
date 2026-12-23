@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -23,10 +23,10 @@ function recordReconnects(): string[] {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
-      add: (_value: number, attributes: MetricAttributes = {}) => {
+      add: (_value: number, attributes: Attributes = {}) => {
         const target = String(attributes['app.sync.target']);
         if (name === 'sync.work.target' && target.startsWith('reconnect'))
-          reconnects.push(`${target}:${attributes['app.outcome']}`);
+          reconnects.push(`${target}:${String(attributes['app.outcome'])}`);
       },
     }),
     createHistogram: () => ({ record: () => {} }),
@@ -36,12 +36,15 @@ function recordReconnects(): string[] {
 }
 
 function answering(app: App, time: ReturnType<typeof createHarnessClock>) {
-  return async (batch: readonly { readonly name: string }[]) => {
+  return (batch: readonly { readonly name: string }[]) => {
     app.attempts += 1;
     time.clock.advance(app.answersAfterMs);
-    if (!app.reachable) throw new HttpNetworkError('net::ERR_FAILED');
+    if (!app.reachable)
+      return Promise.reject(new HttpNetworkError('net::ERR_FAILED'));
     app.asked.push(...batch.map((query) => query.name));
-    return batch.map(() => ({ status: 'not_modified' as const }));
+    return Promise.resolve(
+      batch.map(() => ({ status: 'not_modified' as const }))
+    );
   };
 }
 

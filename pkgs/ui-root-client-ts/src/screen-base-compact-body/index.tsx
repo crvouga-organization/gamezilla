@@ -117,8 +117,9 @@ function ScrollableBody(
       </Show>
       {props.content(
         buildBodyContentProps(
-          props.scroll,
-          props.scroll ? undefined : props.titleScroll
+          props.scroll
+            ? { mode: 'scroll' }
+            : { mode: 'fixed', titleScroll: props.titleScroll }
         )
       )}
     </BodyInner>

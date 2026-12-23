@@ -11,10 +11,18 @@ import { applied, queueWith } from './mutation-upload-fixture';
 test('a background page leaves the database alone, and uploads at once on return', async () => {
   const db = await queueWith([]);
   let reads = 0;
-  const counted: typeof db = Object.assign(Object.create(db), {
-    query: (query: Parameters<typeof db.query>[0]) => {
-      reads += 1;
-      return db.query(query);
+  const counted: typeof db = new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === 'query') {
+        return (query: Parameters<typeof db.query>[0]) => {
+          reads += 1;
+          return target.query(query);
+        };
+      }
+      const value: unknown = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]): unknown =>
+        Reflect.apply(value, target, args);
     },
   });
   const { clock, timers } = createHarnessClock({ startMs: 10_000 });
@@ -23,9 +31,8 @@ test('a background page leaves the database alone, and uploads at once on return
     db: counted,
     bus: createTableChangeBus(),
     clientId: () => 'client-1',
-    postBatch: async (rows: readonly MutationUploadRow[]) => {
-      return applied(rows);
-    },
+    postBatch: (rows: readonly MutationUploadRow[]) =>
+      Promise.resolve(applied(rows)),
     onError: () => undefined,
     lifecycle,
     timers,

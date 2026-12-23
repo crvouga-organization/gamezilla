@@ -34,7 +34,7 @@ import {
 } from './hearts-world';
 
 function seatsNamed(
-  named: readonly (string | GameSide)[]
+  named: readonly string[]
 ): Partial<Record<GameSide, string>> {
   const persons = named.slice(0, 4);
   const sides = named.slice(4).map((side) => sideNamed(side));

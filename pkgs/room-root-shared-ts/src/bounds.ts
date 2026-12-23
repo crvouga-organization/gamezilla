@@ -16,22 +16,32 @@ export function exceedsClientFrameLimit(text: string): boolean {
   return new TextEncoder().encode(text).byteLength > MAX_CLIENT_FRAME_BYTES;
 }
 
-assert.ok(
-  MAX_PENDING_OUTBOUND_COMMANDS > 0,
+function checkPositive(value: number, message: string): void {
+  assert.ok(value > 0, message);
+}
+
+function checkAtMost(value: number, max: number, message: string): void {
+  assert.ok(value <= max, message);
+}
+
+checkPositive(
+  MAX_PENDING_OUTBOUND_COMMANDS,
   'Tiger: MAX_PENDING_OUTBOUND_COMMANDS'
 );
-assert.ok(
-  MAX_WELCOME_ENTRIES_PER_FRAME > 0,
+checkPositive(
+  MAX_WELCOME_ENTRIES_PER_FRAME,
   'Tiger: MAX_WELCOME_ENTRIES_PER_FRAME'
 );
-assert.ok(MAX_ROSTER_SIZE > 0, 'Tiger: MAX_ROSTER_SIZE');
-assert.ok(
-  MAX_PENDING_OUTBOUND_COMMANDS <= 1024,
+checkPositive(MAX_ROSTER_SIZE, 'Tiger: MAX_ROSTER_SIZE');
+checkAtMost(
+  MAX_PENDING_OUTBOUND_COMMANDS,
+  1024,
   'Tiger: pending outbound upper bound'
 );
-assert.ok(
-  MAX_WELCOME_ENTRIES_PER_FRAME <= 4096,
+checkAtMost(
+  MAX_WELCOME_ENTRIES_PER_FRAME,
+  4096,
   'Tiger: welcome batch upper bound'
 );
-assert.ok(MAX_ROSTER_SIZE <= 256, 'Tiger: roster size upper bound');
-assert.ok(MAX_CLIENT_FRAME_BYTES > 0, 'Tiger: MAX_CLIENT_FRAME_BYTES');
+checkAtMost(MAX_ROSTER_SIZE, 256, 'Tiger: roster size upper bound');
+checkPositive(MAX_CLIENT_FRAME_BYTES, 'Tiger: MAX_CLIENT_FRAME_BYTES');

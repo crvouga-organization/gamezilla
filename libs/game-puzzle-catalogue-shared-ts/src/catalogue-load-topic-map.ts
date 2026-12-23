@@ -4,8 +4,13 @@ import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 export const CATALOGUE_LOAD_TOPIC_MAP = {
   chess_puzzle_load: {
     async topics(row, ctx, db) {
-      if (db === undefined)
-        return [`user:${String(row['requested_by'] ?? ctx.actorId)}`];
+      if (db === undefined) {
+        const requestedBy =
+          typeof row['requested_by'] === 'string'
+            ? row['requested_by']
+            : ctx.actorId;
+        return [`user:${requestedBy}`];
+      }
       return (await puzzleManagementAudience(db)).map((id) => `user:${id}`);
     },
   },

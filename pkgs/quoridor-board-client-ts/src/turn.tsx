@@ -40,7 +40,7 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
       when={props.task === 'wall' && props}
       fallback={
         <StackHorizontal
-          dataSet={availability(props)}
+          dataSet={availability(props.task)}
           align={props.task === 'access' ? undefined : 'center'}
           justify={props.task === 'turn' ? 'center' : undefined}
           gap={props.task === 'access' ? undefined : 'xs'}
@@ -56,12 +56,14 @@ export function QuoridorInteraction(props: Interaction): JSX.Element {
   );
 }
 
-function availability(props: Interaction): Record<string, string> | undefined {
-  if (props.task === 'access') return { 'quoridor-access': '' };
-  if (props.task === 'turn') return { 'quoridor-turn': '' };
-  if (props.task === 'target')
+function availability(
+  task: Interaction['task']
+): Record<string, string> | undefined {
+  if (task === 'access') return { 'quoridor-access': '' };
+  if (task === 'turn') return { 'quoridor-turn': '' };
+  if (task === 'target')
     return { 'quoridor-coordinates': 'true', 'board-input': '' };
-  if (props.task === 'choices') return { 'quoridor-tools': 'true' };
+  if (task === 'choices') return { 'quoridor-tools': 'true' };
   return undefined;
 }
 

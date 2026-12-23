@@ -44,12 +44,10 @@ class ObjectStoreImplOpfs implements ObjectStore {
       this.baseDir,
       'OPFS object store baseDir must be non-empty'
     );
-    if (this.basePromise === null) {
-      this.basePromise = (async () => {
-        const root = await this.getRoot();
-        return root.getDirectoryHandle(this.baseDir, { create: true });
-      })();
-    }
+    this.basePromise ??= (async () => {
+      const root = await this.getRoot();
+      return root.getDirectoryHandle(this.baseDir, { create: true });
+    })();
     return this.basePromise;
   }
 

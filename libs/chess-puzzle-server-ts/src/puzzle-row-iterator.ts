@@ -18,6 +18,19 @@ function isAbortError(error: unknown): boolean {
   return isAbortCode || isAbortName;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+async function* asRecordStream(
+  records: AsyncIterable<unknown>
+): AsyncIterable<Record<string, unknown>> {
+  for await (const record of records) {
+    assert.ok(isRecord(record), 'seed:puzzles: parsed CSV row must be object');
+    yield record;
+  }
+}
+
 export class PuzzleRowIterator {
   async iterate(
     resolved: ResolvedSource,
@@ -43,7 +56,7 @@ export class PuzzleRowIterator {
     const pass = new RowPass(onRow, options);
     try {
       await pipeline(fileStream, decode, parser, (records) =>
-        pass.consume(records)
+        pass.consume(asRecordStream(records))
       );
     } catch (err) {
       if (pass.failed) throw pass.rowCallbackError;

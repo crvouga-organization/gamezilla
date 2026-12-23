@@ -26,6 +26,7 @@ import {
   rememberedPositionRestored,
 } from '@libs/game-puzzle-harness-ts/pack-progress-observations';
 import { resumeEarlierContentAttempt } from '@libs/game-puzzle-harness-ts/retained-content-actions';
+import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { Given, Then, When } from './world';
 
 Given(
@@ -222,7 +223,11 @@ Then(
     if (current !== null) {
       const next = await w.run.read(currentAttemptView, 'bob:phone');
       expect(next?.attemptId).not.toBe(current.attemptId);
-      await w.run.apply(startPuzzleAgain, 'bob:phone', String(current.title));
+      await w.run.apply(
+        startPuzzleAgain,
+        'bob:phone',
+        storedText(current.title)
+      );
       await w.run.apply(resumeAttemptThroughScreen, 'bob:phone');
       expect(await w.run.read(rememberedPositionRestored, 'bob:phone')).toBe(
         true

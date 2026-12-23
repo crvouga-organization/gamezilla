@@ -59,8 +59,11 @@ async function judged(scenario: Scenario): Promise<boolean[]> {
     );
     await reconcileOutbox(db);
     const outcomes: boolean[] = [];
-    const erase: AccountPrivacyContribution['erase'] = async () => {
-      if (scenario.erasing === 'fails') throw new Error('storage offline');
+    const erase: AccountPrivacyContribution['erase'] = () => {
+      if (scenario.erasing === 'fails') {
+        return Promise.reject(new Error('storage offline'));
+      }
+      return Promise.resolve();
     };
     const contribution: AccountPrivacyContribution = {
       name: 'notes',

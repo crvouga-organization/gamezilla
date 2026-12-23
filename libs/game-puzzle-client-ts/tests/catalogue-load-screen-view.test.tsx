@@ -396,9 +396,11 @@ const toasts = (): HTMLElement[] => screen.queryAllByTestId('toast');
 describe('how a button says it went', () => {
   test('a failed upload says so in a toast with a retry; the button keeps its words', async () => {
     let calls = 0;
-    const onSave = mock(async () => {
+    const onSave = mock(() => {
       calls += 1;
-      if (calls === 1) throw new Error('Saving stopped.');
+      return calls === 1
+        ? Promise.reject(new Error('Saving stopped.'))
+        : Promise.resolve();
     });
     source(CHOSEN, { onSave });
     fireEvent.click(screen.getByTestId('puzzle-source-save'));
@@ -425,9 +427,11 @@ describe('how a button says it went', () => {
 
   test('a load that could not start says so in a toast with a retry', async () => {
     let calls = 0;
-    const onStart = mock(async () => {
+    const onStart = mock(() => {
       calls += 1;
-      if (calls === 1) throw new Error('No room left.');
+      return calls === 1
+        ? Promise.reject(new Error('No room left.'))
+        : Promise.resolve();
     });
     loader({ onStart });
     fireEvent.click(screen.getByTestId('puzzle-load-start'));

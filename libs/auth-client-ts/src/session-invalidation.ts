@@ -218,27 +218,30 @@ async function hydrateSessionWhenReachable(
 }
 
 function createRefreshCoalescer(port: AuthClientPort) {
-  let inFlight = false;
-  let queued = false;
-  let disposed = false;
+  const state = { inFlight: false, queued: false, disposed: false };
+  const isQueued = (): boolean => state.queued;
 
   const drain = async (): Promise<void> => {
-    inFlight = true;
+    state.inFlight = true;
     try {
-      for (let pass = 0; pass < MAX_COALESCED_PASSES && !disposed; pass++) {
-        queued = false;
+      for (
+        let pass = 0;
+        pass < MAX_COALESCED_PASSES && !state.disposed;
+        pass++
+      ) {
+        state.queued = false;
         await Promise.resolve(port.session.refresh()).catch(() => undefined);
-        if (!queued) break;
+        if (!isQueued()) break;
       }
     } finally {
-      inFlight = false;
+      state.inFlight = false;
     }
   };
 
   const trigger = (): void => {
-    if (disposed) return;
-    if (inFlight) {
-      queued = true;
+    if (state.disposed) return;
+    if (state.inFlight) {
+      state.queued = true;
       return;
     }
     void drain();
@@ -247,8 +250,8 @@ function createRefreshCoalescer(port: AuthClientPort) {
   return {
     trigger,
     dispose: () => {
-      disposed = true;
-      queued = false;
+      state.disposed = true;
+      state.queued = false;
     },
   };
 }
@@ -296,25 +299,28 @@ function bindRevalidationListeners(args: {
   readonly onImmediateInvalidation: (() => void) | undefined;
 }): () => void {
   const { lifecycle, interval, coalescer } = args;
-  let sawOffline = !lifecycle.isOnline();
-  let pendingRevalidate = false;
+  const listenerState = {
+    sawOffline: !lifecycle.isOnline(),
+    pendingRevalidate: false,
+  };
+  const isPendingRevalidate = (): boolean => listenerState.pendingRevalidate;
   const unsubLifecycle = lifecycle.subscribe((event) => {
     if (event === 'background') {
       interval.stop();
     } else if (event === 'offline') {
-      sawOffline = true;
+      listenerState.sawOffline = true;
       interval.stop();
     } else if (event === 'online') {
-      if (sawOffline) {
-        sawOffline = false;
+      if (listenerState.sawOffline) {
+        listenerState.sawOffline = false;
         if (lifecycle.isForeground()) coalescer.trigger();
-        else pendingRevalidate = true;
+        else listenerState.pendingRevalidate = true;
       }
       interval.start();
-    } else if (event === 'foreground') {
+    } else {
       interval.start();
-      if (pendingRevalidate && lifecycle.isOnline()) {
-        pendingRevalidate = false;
+      if (isPendingRevalidate() && lifecycle.isOnline()) {
+        listenerState.pendingRevalidate = false;
         coalescer.trigger();
       }
     }
@@ -323,10 +329,10 @@ function bindRevalidationListeners(args: {
     if (!matchesAccount(trigger, args.accountId)) return;
     args.onImmediateInvalidation?.();
     if (!lifecycle.isOnline()) {
-      pendingRevalidate = true;
+      listenerState.pendingRevalidate = true;
       return;
     }
-    pendingRevalidate = false;
+    listenerState.pendingRevalidate = false;
     coalescer.trigger();
   });
   return () => {
@@ -383,15 +389,15 @@ export function useRevalidateSessionWhenOriginReturns(args: {
     () => args.enabled(),
     (enabled) => {
       const origin = args.origin;
-      if (!enabled || origin === undefined || origin.kind !== 'health') {
+      if (!enabled || origin?.kind !== 'health') {
         return;
       }
       let sawUnavailable = false;
       return origin.subscribe(() => {
-        const next = originRevalidate(
+        const next = originRevalidate({
           sawUnavailable,
-          origin.getSnapshot().phase
-        );
+          phase: origin.getSnapshot().phase,
+        });
         sawUnavailable = next.sawUnavailable;
         if (!next.revalidate) return;
         void args.port.session.refresh();

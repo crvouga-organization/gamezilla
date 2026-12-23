@@ -93,8 +93,7 @@ function traceTransport(
       url: options.otlpUrl,
       headers: options.otlpHeaders ?? {},
       serializer: JsonTraceSerializer,
-      rejected: (response) =>
-        Number(response.partialSuccess?.rejectedSpans ?? 0),
+      rejected: (response) => response.partialSuccess?.rejectedSpans ?? 0,
     },
     transport.http,
     transport.timers
@@ -114,7 +113,7 @@ function logOverride(
         headers: options.otlpHeaders ?? {},
         serializer: JsonLogsSerializer,
         rejected: (response) =>
-          Number(response.partialSuccess?.rejectedLogRecords ?? 0),
+          response.partialSuccess?.rejectedLogRecords ?? 0,
       },
       transport.http,
       transport.timers
@@ -207,8 +206,7 @@ export function workerMetricExporter(
       url,
       headers,
       serializer: JsonMetricsSerializer,
-      rejected: (response) =>
-        Number(response.partialSuccess?.rejectedDataPoints ?? 0),
+      rejected: (response) => response.partialSuccess?.rejectedDataPoints ?? 0,
     },
     http,
     timers

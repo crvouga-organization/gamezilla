@@ -32,6 +32,7 @@ async function startAcrossChange(changeAfter: number, change: Change) {
       close,
       none: () => undefined,
     };
+    const draft = createMemo(() => '');
     return {
       dispose: close,
       choices: useGameSessionChoices({
@@ -41,7 +42,7 @@ async function startAcrossChange(changeAfter: number, change: Change) {
         gameId: () => title,
         privateSetup: {
           has: () => false,
-          draft: createMemo(() => ''),
+          draft,
           complete: () => true,
         },
         send: async (choice) => {

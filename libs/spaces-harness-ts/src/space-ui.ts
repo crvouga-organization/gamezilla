@@ -109,17 +109,11 @@ async function waitForLobbyCard(
 export async function tapLobbyCard(
   s: ProductHarness,
   actorId: string,
-  hostUsername: string,
-  expectJoinPrompt: boolean
+  hostUsername: string
 ): Promise<void> {
   const handle = await waitForLobbyCard(s, actorId, hostUsername);
   const ui = await actorUi(s, actorId);
   await ui.get(handle).tap({ timeoutMs: SPACE_WAIT_MS });
-  if (expectJoinPrompt) {
-    await ui.get(Handles.spaceJoin).expect.visible({
-      timeoutMs: SPACE_WAIT_MS,
-    });
-  }
 }
 
 export async function leaveToLobby(
@@ -223,7 +217,7 @@ export async function reenterSpace(
     return;
   }
   await showSpacesTab(s, actorId);
-  await tapLobbyCard(s, actorId, hostUsername, false);
+  await tapLobbyCard(s, actorId, hostUsername);
   await waitActiveSpace(s, actorId);
 }
 

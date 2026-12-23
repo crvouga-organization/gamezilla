@@ -39,6 +39,7 @@ import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  createMemo,
   createSignal,
   dynamicComponent,
   For,
@@ -99,15 +100,17 @@ type AlertProps = {
     }
 );
 
-function alertTone(props: AlertProps): NoticeTone {
-  return props.cause === 'offline' ? 'warning' : props.severity;
-}
-
 export function Alert(props: AlertProps): JSX.Element {
+  const tone = createMemo(() =>
+    props.cause === 'offline' ? 'warning' : props.severity
+  );
+  const icon = createMemo(() =>
+    props.cause === 'offline' ? WifiOffIcon : undefined
+  );
   return (
     <Notice
-      tone={alertTone(props)}
-      icon={props.cause === 'offline' ? WifiOffIcon : undefined}
+      tone={tone()}
+      icon={icon()}
       id={props.id}
       onDismiss={props.onDismiss}
       dataSet={props.dataSet}
@@ -334,15 +337,19 @@ type OtherFailureProps = (
     cause?: 'offline' | 'failure';
   };
 
-function primaryRecovery(props: FailureRecovery): ErrorStateRetry {
-  if (props.retry !== undefined) return props.retry;
+function primaryRecovery(
+  retry: FailureRecovery['retry'],
+  next: FailureRecovery['next']
+): ErrorStateRetry {
+  if (retry !== undefined) return retry;
+  if (next === undefined) {
+    throw new Error('Failure recovery requires retry or next');
+  }
   return {
-    label: props.next.label,
-    onClick: () => props.next.onClick(),
+    label: next.label,
+    onClick: () => next.onClick(),
     cue: 'none',
-    ...(props.next.dataSet === undefined
-      ? {}
-      : { dataSet: props.next.dataSet }),
+    ...(next.dataSet === undefined ? {} : { dataSet: next.dataSet }),
   };
 }
 
@@ -388,7 +395,7 @@ function OtherFailure(props: OtherFailureProps): JSX.Element {
       icon={props.cause === undefined ? undefined : topics[props.cause]}
       body={props.body}
       details={props.details}
-      retry={primaryRecovery(props)}
+      retry={primaryRecovery(props.retry, props.next)}
       secondary={props.secondary}
       dataSet={props.dataSet}
     />
@@ -607,7 +614,7 @@ export function DecisionSubject<T extends object | string>(props: {
   );
   return (
     <Show when={held()} keyed>
-      {(item) => props.children(item, () => props.subject === item)}
+      {(item) => <>{props.children(item, () => props.subject === item)}</>}
     </Show>
   );
 }

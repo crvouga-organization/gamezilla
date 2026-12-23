@@ -65,7 +65,7 @@ function sendStatic(
   response: ServerResponse,
   entry: CachedFile
 ): void {
-  const acceptsGzip = String(request.headers['accept-encoding'] ?? '').includes(
+  const acceptsGzip = (request.headers['accept-encoding'] ?? '').includes(
     'gzip'
   );
   const useGzip = acceptsGzip && entry.gzip !== null;

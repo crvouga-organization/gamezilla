@@ -65,10 +65,10 @@ test('the sixth scoreless turn and an emptied rack cannot be forged or reopened'
   }
 });
 
-const faces = [
-  ...'AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ??',
-];
-const points = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ?'].map(
+const faces = Array.from(
+  'AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ??'
+);
+const points = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ?').map(
   (symbol, i) =>
     [
       symbol,

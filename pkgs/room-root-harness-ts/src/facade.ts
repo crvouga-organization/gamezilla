@@ -65,7 +65,7 @@ function withAuxFlush<
 >(drainCtx: () => DrainCtx<S, C, E>, pred: UntilPredicate): UntilPredicate {
   return async () => {
     await flushRoomAux(drainCtx());
-    return Boolean(await pred());
+    return await pred();
   };
 }
 

@@ -96,9 +96,7 @@ function accessConfigRowsFromAll(
   rows: readonly Row[]
 ): readonly ClientConfigDbRow[] {
   return clientConfigRowsOf(rows).filter(
-    (row) =>
-      ACCESS_CONFIG_KEY_SET.has(row.id) &&
-      (row.deleted_at === null || row.deleted_at === undefined)
+    (row) => ACCESS_CONFIG_KEY_SET.has(row.id) && row.deleted_at === null
   );
 }
 
@@ -110,11 +108,8 @@ async function queryAccessConfig(
     ACCESS_CACHE_KEY,
     'client_config:all'
   );
-  if (shared !== undefined) {
-    const rows = await shared;
-    if (rows.length <= DEFAULT_QUERY_LIMIT) {
-      return accessConfigRowsFromAll(rows);
-    }
+  if (shared !== undefined && (await shared).length <= DEFAULT_QUERY_LIMIT) {
+    return accessConfigRowsFromAll(await shared);
   }
   if (requestReadSharing.getBatchQueryNames(db)?.has('clientConfig') === true) {
     const rows = await requestReadSharing.shareRows(
@@ -333,6 +328,12 @@ function updatedAtKey(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+function rowIdKey(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : '';
+}
+
 function compareSubscriptionRecency(a: Row, b: Row): number {
   const ua = updatedAtKey(a['updated_at']);
   const ub = updatedAtKey(b['updated_at']);
@@ -341,8 +342,8 @@ function compareSubscriptionRecency(a: Row, b: Row): number {
     if (ub === null) return -1;
     return ua > ub ? -1 : 1;
   }
-  const ia = String(a['id'] ?? '');
-  const ib = String(b['id'] ?? '');
+  const ia = rowIdKey(a['id']);
+  const ib = rowIdKey(b['id']);
   return ia < ib ? -1 : ia > ib ? 1 : 0;
 }
 

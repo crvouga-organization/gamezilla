@@ -153,10 +153,10 @@ describe('createConfiguredMembershipProviders', () => {
 
 describe('createConfiguredMembershipProviders error isolation', () => {
   test('a broken secondary provider logs an error and does not disable Stripe', async () => {
-    const logged: Array<{
+    const logged: {
       readonly message: string;
       readonly meta: Readonly<Record<string, unknown>> | undefined;
-    }> = [];
+    }[] = [];
     const brokenApple: MembershipProviderModule = {
       provider: 'apple',
       secrets: [],

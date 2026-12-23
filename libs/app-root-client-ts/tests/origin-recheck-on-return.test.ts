@@ -48,7 +48,13 @@ async function appThatLostItsConnection() {
   const fetch = (input: RequestInfo | URL): Promise<Response> =>
     new Promise<Response>((resolve) => {
       if (!network.up) throw new TypeError('Failed to fetch');
-      sent.push(String(input));
+      sent.push(
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+      );
       resolve(Response.json({ status: 'ok' }));
     });
   const availability = createHealthOriginAvailability({

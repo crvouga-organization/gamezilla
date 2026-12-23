@@ -99,9 +99,9 @@ function trackAuthorizeWave() {
 
 test('profile match runners and multiplayerSpaceQuery pipeline authorize reads in one wave and resolve guest space presence in one query', async () => {
   const matchRunner = profileMatchRunners(createTurnGames([]))[0];
-  expect(matchRunner?.authorize).toBeDefined();
+  expect(matchRunner.authorize).toBeDefined();
   const matchTracker = trackAuthorizeWave();
-  await matchRunner?.authorize?.(
+  await matchRunner.authorize?.(
     {
       db: matchTracker.db,
       env: {
@@ -139,10 +139,10 @@ test('profile match runners and multiplayerSpaceQuery pipeline authorize reads i
 
 test('profile match runners prefetch finished games in parallel for non-self viewers on a request read scope', async () => {
   const matchRunner = profileMatchRunners(createTurnGames([]))[0];
-  expect(matchRunner?.authorize).toBeDefined();
+  expect(matchRunner.authorize).toBeDefined();
   const tracker = trackAuthorizeWave();
   const scopedDb = attachRequestReadScope(tracker.db);
-  await matchRunner?.authorize?.(
+  await matchRunner.authorize?.(
     {
       db: scopedDb,
       env: {
@@ -170,7 +170,7 @@ test('profile match runners prefetch finished games in parallel for non-self vie
     },
   });
   await expect(
-    matchRunner?.authorize?.(
+    matchRunner.authorize?.(
       {
         db: failingDb,
         env: {

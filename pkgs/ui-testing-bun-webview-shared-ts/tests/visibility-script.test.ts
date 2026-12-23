@@ -9,7 +9,7 @@ test('a draft in an inactive library panel is not visible', () => {
   window.document.body.innerHTML = `
     <button id="mine">My creations</button>
     <section hidden><button id="draft">River</button></section>`;
-  const visible = () => window.eval(visibilityScript(['#draft']));
+  const visible = (): unknown => window.eval(visibilityScript(['#draft']));
   expect(visible()).toBe(false);
   expect(window.eval(visibilityScript(['#draft', '#mine']))).toBe(true);
   const panel = present(
@@ -31,7 +31,7 @@ test('transparent choice inputs require a visible label and ancestors', () => {
     <section><label for="choice">Choose</label>
       <input id="choice" type="radio" style="opacity:0">
     </section>`;
-  const visible = () => window.eval(visibilityScript(['#choice']));
+  const visible = (): unknown => window.eval(visibilityScript(['#choice']));
   expect(visible()).toBe(true);
   present(
     window.document.querySelector('section'),
@@ -50,7 +50,7 @@ test('a browser journey sees an element with no drawn box as not visible', () =>
   const size = (width: number, height: number) => {
     board.getBoundingClientRect = () => new window.DOMRect(0, 0, width, height);
   };
-  const seen = (selector: string, requireBox: boolean) =>
+  const seen = (selector: string, requireBox: boolean): unknown =>
     window.eval(visibilityScript([selector], 'visible', requireBox));
   size(0, 0);
   expect(seen('#board', false)).toBe(true);

@@ -37,7 +37,10 @@ export function fakeHibernatableSocket(
       closed.push({ code, reason });
     },
     send: (raw) => {
-      sent.push(JSON.parse(String(raw)));
+      if (typeof raw !== 'string') {
+        throw new TypeError('fakeHibernatableSocket expected string frame');
+      }
+      sent.push(JSON.parse(raw));
     },
     deserializeAttachment: () => attachment,
     serializeAttachment: () => undefined,

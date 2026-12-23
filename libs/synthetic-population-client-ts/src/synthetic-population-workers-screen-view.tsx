@@ -340,10 +340,13 @@ function WorkersCapacity(props: {
   );
 }
 
-function useWorkersRead(population: SyntheticPopulationWorkersScreenViewProps) {
+function useWorkersRead(
+  getPopulation: () => SyntheticPopulationWorkersScreenViewProps
+) {
   const { t } = useLingui();
-  return () =>
-    retrieval({
+  return () => {
+    const population = getPopulation();
+    return retrieval({
       pending: population.loading,
       label: t`Reading Synthetic Population Workers…`,
       failure: population.failed
@@ -353,6 +356,7 @@ function useWorkersRead(population: SyntheticPopulationWorkersScreenViewProps) {
           }
         : undefined,
     });
+  };
 }
 
 function WorkersTable(props: {
@@ -360,9 +364,9 @@ function WorkersTable(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const columns = useWorkerColumns();
-  const refresh = useRefreshAction(props.population);
+  const refresh = useRefreshAction(() => props.population);
   const tally = useHealthTally();
-  const read = useWorkersRead(props.population);
+  const read = useWorkersRead(() => props.population);
   const rows = () =>
     props.population.overview === undefined
       ? undefined

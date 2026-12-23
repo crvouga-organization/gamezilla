@@ -51,11 +51,16 @@ async function signEvent(payload: Record<string, unknown>) {
   };
 }
 
+function requestUrl(input: string | URL | Request): URL {
+  if (input instanceof URL) return input;
+  return new URL(typeof input === 'string' ? input : input.url);
+}
+
 function setupCheckout(offer: PlusMembershipOffer = VERSIONED_OFFER) {
-  const writes: Array<{
+  const writes: {
     readonly path: string;
     readonly params: URLSearchParams;
-  }> = [];
+  }[] = [];
   const billing = createStripeMembershipBilling({
     secretKey: 'sk_test_checkout',
     webhookSecret: WEBHOOK_SECRET,
@@ -65,7 +70,7 @@ function setupCheckout(offer: PlusMembershipOffer = VERSIONED_OFFER) {
       origin: 'http://stripe.checkout:12111',
       fetch: (input, init) =>
         new Promise((resolve) => {
-          const url = new URL(String(input));
+          const url = requestUrl(input);
           const method = init?.method ?? 'GET';
           if (method === 'GET' && url.pathname === '/v1/prices') {
             const lookupKey = url.searchParams.get('lookup_keys[0]');
@@ -198,7 +203,7 @@ test('Stripe resolves archived price without lookup_key via metadata.catalog_pri
       origin: 'http://stripe.archived:12111',
       fetch: (input) =>
         new Promise((resolve) => {
-          const path = new URL(String(input)).pathname;
+          const path = requestUrl(input).pathname;
           if (path === '/v1/subscriptions/sub_legacy') {
             resolve(Response.json(archivedSub));
             return;
@@ -278,7 +283,7 @@ function setupCallbackBilling() {
       origin: 'http://stripe.cb:12111',
       fetch: (input) =>
         new Promise((resolve) => {
-          const path = new URL(String(input)).pathname;
+          const path = requestUrl(input).pathname;
           const body = routes[path];
           if (body === undefined) throw new Error(`Unexpected path: ${path}`);
           resolve(Response.json(body));

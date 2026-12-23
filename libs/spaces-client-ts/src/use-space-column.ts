@@ -77,5 +77,6 @@ export function useSpaceTitle(
   spaceId: string | Accessor<string>
 ): SpaceTitleColumn {
   const { title, isLoading } = useSpaceColumns(spaceId);
-  return { value: createMemo(title), isLoading };
+  const value = createMemo(title);
+  return { value, isLoading };
 }

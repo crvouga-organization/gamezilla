@@ -46,7 +46,7 @@ export async function recordCatalogueLoadProgress(
   }
 ): Promise<void> {
   const { sourceEtag, cursor, finishedAt } = args.progress;
-  await db.run(sql<void>`
+  await db.run(sql`
     INSERT INTO chess_puzzle_load (
       id,
       created_at,

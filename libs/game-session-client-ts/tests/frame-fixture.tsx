@@ -20,7 +20,7 @@ import { VisitSession } from '@pkgs/space-ui-client-ts/testing';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
-import { createMemo, Show } from 'solid-js';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 
 export function playSeat(
   side: GameSide,
@@ -212,8 +212,8 @@ export function FrameScenario(input: {
   readonly session: () => GameSessionScreenViewProps;
   readonly mode: keyof typeof SCREEN_VIEWS;
 }) {
-  const View = SCREEN_VIEWS[input.mode];
-  const state = createMemo(input.session);
+  const View = dynamicComponent(() => SCREEN_VIEWS[input.mode]);
+  const state = createMemo(() => input.session());
   return (
     <View
       onSeek={state().onSeek}

@@ -14,10 +14,14 @@ import { createBillingScriptSecretStore } from './billing-script-secret-store';
 const log = createLogger({ name: 'billing sync', now: wallClock.now });
 const cliHttp = createGlobalHttpClient();
 
+const rawSecretsEnv = process.env['SECRETS_ENV']?.trim();
+const resolvedSecretsEnv =
+  rawSecretsEnv !== undefined && rawSecretsEnv.length > 0
+    ? rawSecretsEnv
+    : LOCAL_SECRETS_ENV;
+
 await syncBillingOffer({
-  production: isProductionEnv(
-    secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV)
-  ),
+  production: isProductionEnv(secretsEnv(resolvedSecretsEnv)),
   createSecretReader: async () =>
     membershipSecretReader(
       await createBillingScriptSecretStore({

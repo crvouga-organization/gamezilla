@@ -56,12 +56,12 @@ async function privateTable(d: Director, hearts: boolean, single = false) {
     'Claim seats in order',
     'Each guest has a different seat and may get ready',
     async () => {
-      for (const [i, id] of [...d.all.slice(1)].entries()) {
+      for (const [i, id] of Array.from(d.all.slice(1)).entries()) {
         const v = d.actor(id),
-          side = ['black', 'red', 'blue'][i];
+          side = ['black', 'red', 'blue'][i] ?? '';
         await v.hit('game-session-take-seat');
-        await v.see('game-session-' + side + '-you');
-        await a.see('game-session-' + side + '-person', v.handle);
+        await v.see(`game-session-${side}-you`);
+        await a.see(`game-session-${side}-person`, v.handle);
       }
     }
   );
@@ -380,7 +380,7 @@ async function readDeal(d: Director) {
     }
   );
   const cards = await Promise.all(
-    [...d.all].map((id) =>
+    Array.from(d.all).map((id) =>
       d
         .actor(id)
         .page.locator('[data-testid^=game-session-board-card-]:visible')
@@ -446,7 +446,7 @@ async function sharedVictory(d: Director) {
   const winners = deal.winners.map((i) => seatNames[i]).join(' and ');
   await d.step(
     ['result', 'Shared victory', d.all[last.seat] ?? ''],
-    seatNames[last.seat] + ' plays the final card',
+    `${seatNames[last.seat] ?? ''} plays the final card`,
     winners +
       ' share the lowest score. All four players see the same two winners.',
     async () => {

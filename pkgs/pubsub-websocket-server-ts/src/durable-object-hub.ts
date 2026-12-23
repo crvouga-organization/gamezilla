@@ -285,12 +285,14 @@ function createAttachmentHubStore(ctx: HubDurableObjectState): HubStore {
   };
 
   return {
-    get: async (key) => {
+    get: (key) => {
       hydrateAttachments(state);
-      if (!key.startsWith(CONN_PREFIX)) return undefined;
+      if (!key.startsWith(CONN_PREFIX)) return Promise.resolve(undefined);
       const connId = key.slice(CONN_PREFIX.length);
-      if (!state.grantsByConn.has(connId)) return undefined;
-      return { grants: state.grantsByConn.get(connId) ?? null };
+      if (!state.grantsByConn.has(connId)) return Promise.resolve(undefined);
+      return Promise.resolve({
+        grants: state.grantsByConn.get(connId) ?? null,
+      });
     },
     put: (entries) =>
       new Promise<void>((resolve) => {

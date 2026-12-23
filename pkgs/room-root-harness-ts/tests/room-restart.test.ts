@@ -74,9 +74,11 @@ test('a replayed command must retain its original actor even when its sequence e
   await expectInSync(run);
   const kit = await run.read((s) => s.kit);
   const snapshot = kit.storage.exportTopic(kit.topic);
-  const first = snapshot?.entries[0];
-  if (!first || !snapshot?.dedup) throw new Error('Missing committed command');
-  const original = { ...snapshot, dedup: snapshot.dedup };
+  if (snapshot === null) throw new Error('Missing committed command');
+  const first = snapshot.entries[0];
+  const dedup = snapshot.dedup;
+  if (!first || !dedup) throw new Error('Missing committed command');
+  const original = { ...snapshot, dedup };
   try {
     kit.storage.replaceTopic(kit.topic, {
       ...original,

@@ -72,12 +72,12 @@ describe('a device signed out of an account is signed into it nowhere', () => {
       {}
     );
 
-    expect(tables['auth_account_devices']).toEqual([
-      expect.objectContaining({
-        user_id: account,
-        device_id: PHONE,
-        deleted_at: expect.any(String),
-      }),
-    ]);
+    const devices = tables['auth_account_devices'] ?? [];
+    expect(devices).toHaveLength(1);
+    expect(devices[0]).toMatchObject({
+      user_id: account,
+      device_id: PHONE,
+    });
+    expect(typeof devices[0]?.['deleted_at']).toBe('string');
   });
 });

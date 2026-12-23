@@ -10,7 +10,7 @@ type LessonUi = ReturnType<typeof mountMenu>;
 function syllabusControl(ui: LessonUi, label: string) {
   return Array.from(
     ui.document.querySelectorAll<HTMLElement>('button, [role="radio"]')
-  ).find((element) => element.textContent?.trim() === label);
+  ).find((element) => element.textContent.trim() === label);
 }
 
 function selectSyllabusControl(ui: LessonUi, label: string) {

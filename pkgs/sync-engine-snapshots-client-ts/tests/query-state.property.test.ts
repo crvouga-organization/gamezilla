@@ -51,24 +51,36 @@ function inputs(
 
 function failureOutranksOfflineAndSync(): void {
   expect(
-    deriveSyncState(
-      { ...IDLE, failure: 'incompatible', refreshing: true },
-      false
-    )
+    deriveSyncState({
+      activity: { ...IDLE, failure: 'incompatible', refreshing: true },
+      online: false,
+    })
   ).toEqual({ kind: 'failed', reason: 'incompatible' });
-  expect(deriveSyncState({ ...IDLE, refreshing: true }, false)).toEqual({
+  expect(
+    deriveSyncState({ activity: { ...IDLE, refreshing: true }, online: false })
+  ).toEqual({
     kind: 'offline',
   });
   expect(
-    deriveSyncState({ ...IDLE, refreshing: true, retryAfterMs: 5 }, true)
+    deriveSyncState({
+      activity: { ...IDLE, refreshing: true, retryAfterMs: 5 },
+      online: true,
+    })
   ).toEqual({
     kind: 'refreshing',
   });
-  expect(deriveSyncState({ ...IDLE, retryAfterMs: 250 }, true)).toEqual({
+  expect(
+    deriveSyncState({
+      activity: { ...IDLE, retryAfterMs: 250 },
+      online: true,
+    })
+  ).toEqual({
     kind: 'retrying',
     retryAfterMs: 250,
   });
-  expect(deriveSyncState(IDLE, true)).toEqual({ kind: 'synced' });
+  expect(deriveSyncState({ activity: IDLE, online: true })).toEqual({
+    kind: 'synced',
+  });
 }
 
 function staleExactlyWhenAgeExceedsThreshold(): void {

@@ -342,7 +342,7 @@ function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
     hasAuthority(topic) {
       return new Promise((resolve) => {
         const entry = state.topics.get(topic);
-        resolve(entry !== undefined && entry.server.hasAuthority());
+        resolve(entry?.server.hasAuthority() === true);
       });
     },
     async send(topic, commandId, payload) {

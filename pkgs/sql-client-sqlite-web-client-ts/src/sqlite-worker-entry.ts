@@ -21,7 +21,7 @@ const workerScope: SqliteWorkerPort = globalThis;
 
 if (typeof globalThis.addEventListener === 'function') {
   globalThis.addEventListener('unhandledrejection', (event) => {
-    const reason =
+    const reason: unknown =
       event instanceof PromiseRejectionEvent ? event.reason : event;
     const message = reason instanceof Error ? reason.message : String(reason);
     throw new Error(`sqlite-worker unhandled rejection: ${message}`);

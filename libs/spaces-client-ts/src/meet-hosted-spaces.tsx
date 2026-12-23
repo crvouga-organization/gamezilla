@@ -55,10 +55,8 @@ function useLiveHostedIds(): Read<readonly string[]> {
     ORDER BY created_at ASC
   `
   );
-  return {
-    value: createMemo(() => query.rows().map((row) => row.id)),
-    isLoading: query.isLoading,
-  };
+  const value = createMemo(() => query.rows().map((row) => row.id));
+  return { value, isLoading: query.isLoading };
 }
 
 function useRejectedCreateIds(): Read<ReadonlySet<string>> {
@@ -96,10 +94,8 @@ function useFlaggedHosted(): Read<boolean> {
     LIMIT 1
   `
   );
-  return {
-    value: createMemo(() => query.rows().length > 0),
-    isLoading: query.isLoading,
-  };
+  const value = createMemo(() => query.rows().length > 0);
+  return { value, isLoading: query.isLoading };
 }
 
 function useStoppedHostedIds(): Read<ReadonlySet<string>> {
@@ -111,10 +107,8 @@ function useStoppedHostedIds(): Read<ReadonlySet<string>> {
       AND (host_member_id = ${myId()} OR host_account_id = ${myId()})
   `
   );
-  return {
-    value: createMemo(() => idsOf(query.rows())),
-    isLoading: query.isLoading,
-  };
+  const value = createMemo(() => idsOf(query.rows()));
+  return { value, isLoading: query.isLoading };
 }
 
 /**

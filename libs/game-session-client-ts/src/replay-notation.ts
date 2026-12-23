@@ -78,7 +78,8 @@ export function replayNotation(
       const index = record.participants.findIndex(
         (player) => player.side === side
       );
-      const name = players[index]?.plainName.trim() || side;
+      const trimmed = players[index]?.plainName.trim();
+      const name = trimmed && trimmed.length > 0 ? trimmed : side;
       return { name, rating: record.participants[index]?.rating ?? null };
     });
     const history = notationHistory(record, rules);

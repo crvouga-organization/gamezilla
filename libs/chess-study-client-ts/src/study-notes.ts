@@ -116,12 +116,16 @@ function appendComment(
 }
 
 function editPly(notes: Notes | undefined, ply: number, note: MoveNote) {
-  const updated = { ...notes };
   const { comment, nags } = note;
   const marks = note.marks ?? notes?.[ply]?.marks;
-  if (marks?.length) updated[ply] = { comment, nags, marks };
-  else if (comment.trim() || nags.length) updated[ply] = { comment, nags };
-  else delete updated[ply];
+  if (marks?.length) return { ...notes, [ply]: { comment, nags, marks } };
+  if (comment.trim() || nags.length)
+    return { ...notes, [ply]: { comment, nags } };
+  const updated: Record<number, MoveNote> = {};
+  for (const [key, value] of Object.entries(notes ?? {})) {
+    const entryPly = Number(key);
+    if (entryPly !== ply) updated[entryPly] = value;
+  }
   return updated;
 }
 

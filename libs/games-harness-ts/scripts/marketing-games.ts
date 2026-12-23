@@ -249,7 +249,7 @@ function wordsChallenge(rand: RandomIndex, day: number): Clip {
       ' '
     );
   const word = pick(words, day);
-  const letters = [...word];
+  const letters = Array.from(word);
   for (let i = 5; i > 0; i--) {
     const j = rand(i);
     [letters[i], letters[j]] = [pick(letters, j), pick(letters, i)];

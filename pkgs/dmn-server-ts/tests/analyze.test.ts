@@ -52,10 +52,9 @@ describe('completeness', () => {
       },
     ]);
     for (const gap of found) {
-      expect(evaluateDecision(seeded, gap.input)).toMatchObject({
-        ok: false,
-        error: expect.stringContaining('no rule answers'),
-      });
+      const result = evaluateDecision(seeded, gap.input);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error).toContain('no rule answers');
     }
   });
 

@@ -52,9 +52,8 @@ function mateInOneMoves(chess: Chess): string[] {
 }
 
 function hasMateInOne(chess: Chess): boolean {
-  const moves = chess.moves();
-  for (let i = 0; i < moves.length; i += 1) {
-    if (moves[i]?.endsWith('#')) return true;
+  for (const move of chess.moves()) {
+    if (move.endsWith('#')) return true;
   }
   return false;
 }

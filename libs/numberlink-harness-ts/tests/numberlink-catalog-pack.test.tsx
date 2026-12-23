@@ -36,8 +36,11 @@ const BOB = 'bob:phone';
 const PACK = 'First threads';
 
 const SHIPPED_PACKS = numberlinkSeedPacks.slice(0, 1);
-const client = numberlinkGameClient.puzzleContent;
-if (client === undefined) throw new Error('Numberlink has no puzzle client');
+function requireClient<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('Numberlink has no puzzle client');
+  return value;
+}
+const client = requireClient(numberlinkGameClient.puzzleContent);
 
 type View = Awaited<ReturnType<typeof mountContentExample>>;
 
@@ -330,7 +333,7 @@ function reviewPaths(view: View, labels: readonly string[]) {
   enter(button('Next path'));
   expect(joined()).toHaveLength(2);
   expect(joined()[0]?.getAttribute('aria-label')).toContain(
-    'endpoint ' + labels[0] + ', connected'
+    `endpoint ${labels[0] ?? ''}, connected`
   );
   enter(button('Show last path'));
   expect(joined()).toHaveLength(labels.length * 2);

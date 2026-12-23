@@ -34,7 +34,7 @@ const ACTIVE_GAME_PATH = /^\/(?:play|games?|match(?:es)?|daily-game)(?:\/|$)/;
 
 export function isActiveGameRoute(
   pathname: string,
-  gameParam?: string | string[] | undefined
+  gameParam?: string | string[]
 ): boolean {
   if (ACTIVE_GAME_PATH.test(pathname)) return true;
   if (typeof gameParam === 'string') return gameParam.length > 0;

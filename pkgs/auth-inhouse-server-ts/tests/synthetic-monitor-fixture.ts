@@ -92,7 +92,7 @@ export function monitorSignInOf(body: unknown): MonitorSignIn {
 }
 
 export async function monitorUserRows(booted: Booted): Promise<number> {
-  const rows = await booted.sql.query(sql<{ n: number }>`
+  const rows = await booted.sql.query(sql<{ n: number | string }>`
     SELECT COUNT(*) AS n FROM idp_users WHERE id LIKE ${'synthetic-monitor:%'}
   `);
   return Number(rows[0]?.n ?? 0);

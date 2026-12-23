@@ -18,10 +18,11 @@ import { clockShown, daily } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 
 function sideName(w: HarnessWorld, side: 'white' | 'black'): string {
-  const presentation = gameOf(w).client.presentation;
-  if (presentation === undefined)
-    throw new Error(`${gameOf(w).label} has no board to name its sides`);
-  return presentation.sideLabel(side);
+  const game = gameOf(w);
+  return present(
+    game.client.presentation,
+    `${game.label} has no board to name its sides`
+  ).sideLabel(side);
 }
 
 async function pairedAs(

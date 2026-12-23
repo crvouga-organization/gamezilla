@@ -6,8 +6,10 @@ export function renderPlanMarkdown(
   plan: IndexPlan,
   manifest: WorkloadManifest
 ): string {
-  assert.ok(plan !== undefined, 'plan required');
-  assert.ok(manifest !== undefined, 'manifest required');
+  const planArg: unknown = plan;
+  const manifestArg: unknown = manifest;
+  assert.ok(planArg !== undefined, 'plan required');
+  assert.ok(manifestArg !== undefined, 'manifest required');
   const lines: string[] = [];
   lines.push('# Index plan');
   lines.push('');

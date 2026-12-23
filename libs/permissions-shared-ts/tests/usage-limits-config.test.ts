@@ -233,18 +233,18 @@ test('evaluateQuota re-queries ledger when quota window starts before today', as
   const nowMs = Date.parse('2026-09-19T12:00:00.000Z');
   let ledgerQueries = 0;
   const db = {
-    query: async (q: { readonly sql: string }) => {
+    query: (q: { readonly sql: string }) => {
       if (q.sql.includes('client_config')) {
-        return [
+        return Promise.resolve([
           {
             id: ClientConfigKey.permissionPolicy,
             value: JSON.stringify(weeklyPolicy),
             deleted_at: null,
           },
-        ];
+        ]);
       }
       ledgerQueries += 1;
-      return [];
+      return Promise.resolve([]);
     },
   };
   const decision = await evaluateQuota(db, {

@@ -36,7 +36,7 @@ const press = scenarioAction({
     const page = await actorPage(world, actor);
     const button = Array.from(
       page.querySelectorAll<HTMLElement>('button, [role="button"]')
-    ).find((node) => node.textContent?.trim().startsWith(label));
+    ).find((node) => node.textContent.trim().startsWith(label));
     present(button, label).focus();
     await (await actorUi(world, actor)).key('enter');
     await world.session.waitForIdle();
@@ -46,7 +46,7 @@ const press = scenarioAction({
 async function shown(s: OpenHarness, label: string) {
   await s.until(
     async (world) =>
-      (await actorPage(world, actor)).textContent?.includes(label),
+      (await actorPage(world, actor)).textContent.includes(label),
     { maxMs: 5000 }
   );
 }

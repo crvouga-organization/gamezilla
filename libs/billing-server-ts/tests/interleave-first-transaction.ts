@@ -15,8 +15,10 @@ export function interleaveFirstTransaction(
           }
           return db.transaction(body);
         };
-      const value = Reflect.get(target, key, target);
-      return typeof value === 'function' ? value.bind(target) : value;
+      const value: unknown = Reflect.get(target, key, target);
+      return typeof value === 'function'
+        ? (...args: unknown[]): unknown => Reflect.apply(value, target, args)
+        : value;
     },
   });
   return { db: proxied, fired: () => fired };

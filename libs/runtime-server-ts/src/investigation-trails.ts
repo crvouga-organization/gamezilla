@@ -55,7 +55,7 @@ export class InvestigationTrails {
     await this.follow(id);
     return { kind: 'refused' };
   }
-  async preservationObligation(id: string): Promise<unknown | null> {
+  async preservationObligation(id: string): Promise<unknown> {
     const text = await readUtf8(
       this.ports.objectStore,
       `preserved-investigation/${id}.json`

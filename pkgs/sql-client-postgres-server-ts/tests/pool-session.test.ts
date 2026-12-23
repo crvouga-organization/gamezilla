@@ -4,9 +4,9 @@ import { createPostgresDbScope } from '@pkgs/sql-client-root-shared-ts/postgres-
 
 test('request pool checkouts preserve the owner and serialize pinned statements', async () => {
   const calls: string[] = [];
-  const query = async (text: string) => {
+  const query = (text: string) => {
     calls.push(text);
-    return { rowCount: 0 };
+    return Promise.resolve({ rowCount: 0 });
   };
   const owner = {
     query,

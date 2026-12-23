@@ -66,7 +66,7 @@ export const VOICE_NAMES: readonly VoiceName[] = Object.values(Voices).map(
 export const VOICES: readonly Voice[] = Object.values(Voices);
 
 export function ttsProviderIdForVoice(voice: Voice): string {
-  if (voice.provider === 'eleven-labs') return 'elevenlabs';
-  const exhaustive: never = voice.provider;
-  throw new Error(`unknown voice provider: ${exhaustive}`);
+  const provider: string = voice.provider;
+  if (provider === 'eleven-labs') return 'elevenlabs';
+  throw new Error(`unknown voice provider: ${provider}`);
 }

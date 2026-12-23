@@ -29,7 +29,10 @@ Then('the app can keep an upload, show it again and remove it', async (w) => {
     secretAccessKey: requireSecret(S3SecretName.secretAccessKey),
     bucket: requireSecret(S3SecretName.bucket),
     endpoint: requireSecret(S3SecretName.endpoint),
-    region: process.env[S3SecretName.region]?.trim() || 'auto',
+    region: (() => {
+      const region = process.env[S3SecretName.region]?.trim();
+      return region !== undefined && region.length > 0 ? region : 'auto';
+    })(),
     rootPrefix: `${PRODUCT_CONFIG.objectStore.namespace}/`,
     http: w.http,
   });

@@ -110,7 +110,8 @@ describe('billing screen: every caller × row × switch × customer', () => {
       expectMarkers(view, status);
       const credit = screen.queryByTestId(Handles.billingCredit);
       expect(credit !== null).toBe(view.creditCents > 0);
-      expect(status.textContent?.length ?? 0).toBeGreaterThan(0);
+      const textOrEmpty = (value: string | null): string => value ?? '';
+      expect(textOrEmpty(status.textContent).length).toBeGreaterThan(0);
       cleanup();
     });
   }

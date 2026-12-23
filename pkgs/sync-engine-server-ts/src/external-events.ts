@@ -60,7 +60,7 @@ type EventRow = {
   readonly event_id: string;
   readonly order_key: string | null;
   readonly payload: string;
-  readonly attempts: number;
+  readonly attempts: number | string;
 };
 
 function claimEvents(
@@ -106,7 +106,8 @@ async function settleEvent(
     `);
     return;
   }
-  if (row.attempts >= MAX_EXTERNAL_EVENT_ATTEMPTS) {
+  const attempts = Number(row.attempts);
+  if (attempts >= MAX_EXTERNAL_EVENT_ATTEMPTS) {
     await deps.db.run(sql`
       UPDATE sync_engine_external_events
       SET status = ${'abandoned'}, lease_until = ${null}, updated_at = ${at}
@@ -117,7 +118,7 @@ async function settleEvent(
   const delay =
     outcome instanceof Error
       ? (EXTERNAL_EVENT_BACKOFF_MS[
-          Math.min(row.attempts, EXTERNAL_EVENT_BACKOFF_MS.length) - 1
+          Math.min(attempts, EXTERNAL_EVENT_BACKOFF_MS.length) - 1
         ] ?? 1_000)
       : outcome.retryAfterMs;
   await deps.db.run(sql`

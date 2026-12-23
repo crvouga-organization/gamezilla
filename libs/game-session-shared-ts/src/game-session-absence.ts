@@ -117,13 +117,18 @@ function resumeAbsencePause(
   return { pausedAt: null, shifts };
 }
 
-export function changeGameSessionAbsence(
-  state: RoomState,
-  available: boolean,
-  now: number,
-  previous: GameSessionAbsence
+export function pauseGameSessionAbsence(
+  previous: GameSessionAbsence,
+  now: number
 ): GameSessionAbsence {
-  if (!available) return { ...previous, pausedAt: now };
+  return { ...previous, pausedAt: now };
+}
+
+export function resumeGameSessionAbsence(
+  state: RoomState,
+  previous: GameSessionAbsence,
+  now: number
+): GameSessionAbsence {
   return {
     ...previous,
     ...resumeAbsencePause(previous, SpaceMembersRoomAttr.away.from(state), now),

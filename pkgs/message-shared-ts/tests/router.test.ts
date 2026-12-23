@@ -21,7 +21,7 @@ function captureError(fn: () => unknown): unknown {
   return undefined;
 }
 
-const NOOP = () => {};
+const NOOP = () => undefined;
 const MISS = () => 'miss';
 
 function registerDispatchTests(): void {
@@ -29,7 +29,7 @@ function registerDispatchTests(): void {
     const ns = createMessageNamespace('app');
     const A = ns('aa', (p): p is number => typeof p === 'number');
     const B = ns('bb', (p): p is string => typeof p === 'string');
-    const r = createMessageRouter<void, void, string>()
+    const r = createMessageRouter<undefined, undefined, string>()
       .on(A, (_, __, msg) => `num:${msg.payload}`)
       .on(B, (_, __, msg) => `str:${msg.payload}`);
 
@@ -82,11 +82,14 @@ function registerDispatchTests(): void {
   });
 }
 
-function registerRegistrationTests(): void {
+function registerValidationTests(): void {
   it('throws ValidationError when type matches but payload fails validation', () => {
     const ns = createMessageNamespace('app');
     const A = ns('aa', (p): p is number => typeof p === 'number');
-    const r = createMessageRouter<void, void, string>().on(A, () => 'hit');
+    const r = createMessageRouter<undefined, undefined, string>().on(
+      A,
+      () => 'hit'
+    );
     expect(() =>
       r.dispatch(
         undefined,
@@ -100,7 +103,10 @@ function registerRegistrationTests(): void {
   it('includes message type in ValidationError context', () => {
     const ns = createMessageNamespace('app');
     const A = ns('aa', (p): p is number => typeof p === 'number');
-    const r = createMessageRouter<void, void, string>().on(A, () => 'hit');
+    const r = createMessageRouter<undefined, undefined, string>().on(
+      A,
+      () => 'hit'
+    );
     const error = captureError(() =>
       r.dispatch(
         undefined,
@@ -116,11 +122,18 @@ function registerRegistrationTests(): void {
     expect(error.context['type']).toBe(A.type);
     expect(error.context['payload']).toBe(false);
   });
+}
+
+function registerRegistrationTests(): void {
+  registerValidationTests();
 
   it('has returns true only for a registered full type', () => {
     const ns = createMessageNamespace('app');
     const A = ns('aa', acceptUnknownPayload);
-    const r = createMessageRouter<void, void, void>().on(A, () => {});
+    const r = createMessageRouter<undefined, undefined, undefined>().on(
+      A,
+      () => undefined
+    );
     expect(r.has(A({}))).toBe(true);
     expect(r.has({ type: A.type, payload: {} })).toBe(true);
     expect(r.has({ type: asKeyword('app/aaaa'), payload: null })).toBe(false);
@@ -131,9 +144,9 @@ function registerRegistrationTests(): void {
     const ns = createMessageNamespace('app');
     const A = ns('aa', acceptUnknownPayload);
     expect(() =>
-      createMessageRouter<void, void, void>()
-        .on(A, () => {})
-        .on(A, () => {})
+      createMessageRouter<undefined, undefined, undefined>()
+        .on(A, () => undefined)
+        .on(A, () => undefined)
     ).toThrow(/duplicate message router registration/);
   });
 }
@@ -174,7 +187,7 @@ describe('createMessageRouter with namespace', () => {
     const nsB = createMessageNamespace('nb');
     const TagB = nsB('xx', acceptUnknownPayload);
     expect(() =>
-      createMessageRouter<void, void, void>(nsA).on(TagB, NOOP)
+      createMessageRouter<undefined, undefined, undefined>(nsA).on(TagB, NOOP)
     ).toThrow(/not in router namespace/);
   });
 
@@ -183,7 +196,7 @@ describe('createMessageRouter with namespace', () => {
     const nsB = createMessageNamespace('nb');
     const TagA = nsA('xx', acceptUnknownPayload);
     const TagB = nsB('xx', acceptUnknownPayload);
-    const r = createMessageRouter<void, void, string>(nsA).on(
+    const r = createMessageRouter<undefined, undefined, string>(nsA).on(
       TagA,
       () => 'inner'
     );
@@ -193,7 +206,10 @@ describe('createMessageRouter with namespace', () => {
   it('has returns false when message type is outside namespace', () => {
     const ns = createMessageNamespace('zz');
     const Z = ns('one', acceptUnknownPayload);
-    const r = createMessageRouter<void, void, void>(ns).on(Z, () => {});
+    const r = createMessageRouter<undefined, undefined, undefined>(ns).on(
+      Z,
+      () => undefined
+    );
     expect(r.has(Z({}))).toBe(true);
     expect(r.has({ type: asKeyword('other/one'), payload: {} })).toBe(false);
   });
@@ -205,11 +221,11 @@ describe('createComposedMessageRouter', () => {
     const nsB = createMessageNamespace('beta');
     const Afoo = nsA('foo', acceptUnknownPayload);
     const Bbar = nsB('bar', acceptUnknownPayload);
-    const routerA = createMessageRouter<void, void, string>(nsA).on(
+    const routerA = createMessageRouter<undefined, undefined, string>(nsA).on(
       Afoo,
       () => 'a'
     );
-    const routerB = createMessageRouter<void, void, string>(nsB).on(
+    const routerB = createMessageRouter<undefined, undefined, string>(nsB).on(
       Bbar,
       () => 'b'
     );
@@ -236,7 +252,10 @@ describe('createComposedMessageRouter', () => {
   it('has delegates to the child for that prefix', () => {
     const ns = createMessageNamespace('qq');
     const Q = ns('qq', acceptUnknownPayload);
-    const inner = createMessageRouter<void, void, void>(ns).on(Q, () => {});
+    const inner = createMessageRouter<undefined, undefined, undefined>(ns).on(
+      Q,
+      () => undefined
+    );
     const composed = createComposedMessageRouter([
       { namespace: ns, router: inner },
     ]);
@@ -248,7 +267,7 @@ describe('createComposedMessageRouter', () => {
 
   it('throws when two children share the same namespace prefix', () => {
     const ns = createMessageNamespace('dup');
-    const r = createMessageRouter<void, void, void>(ns);
+    const r = createMessageRouter<undefined, undefined, undefined>(ns);
     expect(() =>
       createComposedMessageRouter([
         { namespace: ns, router: r },
@@ -264,11 +283,11 @@ describe('composing message routers (fallback delegation)', () => {
     const nsInner = createMessageNamespace('inner');
     const OuterOnly = nsOuter('oh', acceptUnknownPayload);
     const InnerOnly = nsInner('ih', acceptUnknownPayload);
-    const inner = createMessageRouter<void, void, string>(nsInner).on(
+    const inner = createMessageRouter<undefined, undefined, string>(nsInner).on(
       InnerOnly,
       () => 'inner-hit'
     );
-    const outer = createMessageRouter<void, void, string>(nsOuter).on(
+    const outer = createMessageRouter<undefined, undefined, string>(nsOuter).on(
       OuterOnly,
       () => 'outer-hit'
     );

@@ -23,20 +23,19 @@ import {
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 
 function createMemoryStorage() {
-  const store = new Map<string, unknown>();
+  const store = new Map<string>();
   const storage: MetricsAggregateStorage = {
-    list: async ({ prefix }) => {
-      return new Map([...store].filter(([key]) => key.startsWith(prefix)));
-    },
+    list: ({ prefix }) =>
+      Promise.resolve(
+        new Map([...store].filter(([key]) => key.startsWith(prefix)))
+      ),
     delete: (keys) =>
       new Promise<void>((resolve) => {
         for (const key of keys) store.delete(key);
 
         resolve();
       }),
-    get: async (key) => {
-      return store.get(key);
-    },
+    get: (key) => Promise.resolve(store.get(key)),
     put: (entries) =>
       new Promise<void>((resolve) => {
         for (const [k, v] of Object.entries(entries)) store.set(k, v);
@@ -327,9 +326,10 @@ test('persists across handler restarts and exports aggregate delta histograms', 
     clock: { now: () => now },
     timers: fakeTimers(),
     http: {
-      fetch: async (_url: string, init?: RequestInit) => {
-        sent.push(String(init?.body ?? ''));
-        return new Response(null, { status: 204 });
+      fetch: (_url: string, init?: RequestInit) => {
+        const body = init?.body;
+        sent.push(typeof body === 'string' ? body : '');
+        return Promise.resolve(new Response(null, { status: 204 }));
       },
     },
   };

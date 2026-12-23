@@ -156,7 +156,7 @@ function fourPeople(): { state: RoomState; dealt: readonly Message[] } {
   const started = decide(state, 'alice', { operation: 'start' });
   return {
     state: started.state,
-    dealt: started.result.ok ? started.result.events : [],
+    dealt: started.result.events,
   };
 }
 
@@ -183,17 +183,17 @@ test('a phase of commitments opens with the game, every side awaited and none co
     awaiting: ['white', 'black', 'red', 'blue'],
     committed: [],
   });
-  for (const person of PEOPLE)
-    expect(
-      seenBy(person, space(), dealt) ? handOf(state, person) : ''
-    ).toHaveLength(2);
+  for (const person of PEOPLE) {
+    expect(seenBy(person, space(), dealt)).toBeDefined();
+    expect(handOf(state, person)).toHaveLength(2);
+  }
 });
 
 test('a commitment is read by its person alone; everyone sees only that the side has committed', () => {
   const { state } = fourPeople();
   const before = state;
   const { state: after, result } = commit(state, 'bob');
-  const events = result.ok ? result.events : [];
+  const events = result.events;
   const chosen = present(
     events.find((e) => GameSessionCommitmentChosen.is(e)),
     'events.find((e) => GameSessionCommitmentChosen.is(e))'
@@ -303,7 +303,7 @@ test('the last commitment resolves every one at once into one public action and 
     present(given['dave'], "given['dave']")
   );
   expect(GameSessionCommitmentsAttr.from(after)).toEqual({});
-  const events = last.result.ok ? last.result.events : [];
+  const events = last.result.events;
   expect(
     events.filter((e) => GameSessionHandShown.is(e)).length
   ).toBeGreaterThan(0);
@@ -323,9 +323,9 @@ test('bots commit for their sides with only their own hands, one wake after anot
   state = started.state;
   const wakes = (effects: readonly RoomEffect[] | undefined) =>
     (effects ?? []).flatMap((e) => (e.type === 'schedule' ? [e] : []));
-  expect(
-    JSON.stringify(started.result.ok ? started.result.effects : [])
-  ).not.toContain('"side":"black"');
+  expect(JSON.stringify(started.result.effects)).not.toContain(
+    '"side":"black"'
+  );
   expect(
     JSON.stringify(
       localGameSessionEffects(
@@ -449,7 +449,7 @@ test('a move is recorded as just what it adds, and every copy folding the log ho
       ),
       ply: game.moves.length,
     });
-    const events = result.ok ? result.events : [];
+    const events = result.events;
     const progress = events.find((e) => GameSessionProgressed.is(e));
     expect(progress).toBeDefined();
     expect(events.some((e) => GameSessionsChanged.is(e))).toBe(false);

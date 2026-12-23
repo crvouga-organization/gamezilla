@@ -65,10 +65,8 @@ test('an Arena entrant can stay or withdraw while the other two play and all thr
     (row) => row.textContent
   );
   expect(standings).toHaveLength(3);
-  expect(standings.filter((row) => row?.includes('Withdrawn'))).toHaveLength(1);
-  expect(standings.find((row) => row?.includes(bobName))).toContain(
-    'Withdrawn'
-  );
+  expect(standings.filter((row) => row.includes('Withdrawn'))).toHaveLength(1);
+  expect(standings.find((row) => row.includes(bobName))).toContain('Withdrawn');
 
   await s.read(bringToFront, 'alice');
   const pairing = alice.get('tournament-pairing');

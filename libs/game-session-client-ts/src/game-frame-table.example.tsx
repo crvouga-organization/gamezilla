@@ -112,108 +112,108 @@ type TableProps = {
   readonly board: StoryBoardProps;
 };
 
-function viewerOf(props: TableProps): GameSide | null {
-  return props.table.viewer === undefined
-    ? props.board.orientation
-    : props.table.viewer;
+function viewerOf(state: TableProps): GameSide | null {
+  return state.table.viewer === undefined
+    ? state.board.orientation
+    : state.table.viewer;
 }
 
-function seatClock(props: TableProps, side: GameSide): FrameClock | null {
-  const value = props.table.timed?.clocks[side];
+function seatClock(state: TableProps, side: GameSide): FrameClock | null {
+  const value = state.table.timed?.clocks[side];
   if (value === undefined) return null;
   return {
     value,
-    active: props.table.ending === undefined && side === props.table.turn,
+    active: state.table.ending === undefined && side === state.table.turn,
   };
 }
 
-function playSeat(props: TableProps, side: GameSide): FramePlaySeat {
-  const seats = props.game.frame.seats;
-  const position = props.board.position;
+function playSeat(state: TableProps, side: GameSide): FramePlaySeat {
+  const seats = state.game.frame.seats;
+  const position = state.board.position;
   return {
     side,
-    sideLabel: props.game.sideLabel(side),
+    sideLabel: state.game.sideLabel(side),
     holder: { kind: 'person', person: HOLDERS[side].id },
     plainName: HOLDERS[side].name,
-    participant: { gameId: props.gameId, side },
-    clock: seatClock(props, side),
+    participant: { gameId: state.gameId, side },
+    clock: seatClock(state, side),
     stat: seats.stat(position, side),
     state: seats.out(position, side) ? { kind: 'out', label: 'Out' } : null,
     standIn: false,
-    committed: props.board.committed.includes(side),
+    committed: state.board.committed.includes(side),
     choosing: false,
-    facts: seats.facts(position, side, props.board.committed),
+    facts: seats.facts(position, side, state.board.committed),
     deciding:
-      props.table.ending === undefined &&
-      side === props.table.turn &&
-      !(props.table.sending === true && side === viewerOf(props)),
+      state.table.ending === undefined &&
+      side === state.table.turn &&
+      !(state.table.sending === true && side === viewerOf(state)),
     reclaim: false,
   };
 }
 
-function tableLineup(props: TableProps): string {
-  return props.sides
-    .map((side) => `${props.game.sideLabel(side)}: ${HOLDERS[side].name}.`)
+function tableLineup(state: TableProps): string {
+  return state.sides
+    .map((side) => `${state.game.sideLabel(side)}: ${HOLDERS[side].name}.`)
     .join(' ');
 }
 
-function tableDescription(props: TableProps, own: string | null): string {
-  const ending = props.table.ending;
+function tableDescription(state: TableProps, own: string | null): string {
+  const ending = state.table.ending;
   if (ending !== undefined)
-    return props.game.endingDescription(ending.reason) ?? '';
-  const turn = props.table.turn ?? null;
-  return own ?? (turn === null ? '' : `${props.game.sideLabel(turn)} to move.`);
+    return state.game.endingDescription(ending.reason) ?? '';
+  const turn = state.table.turn ?? null;
+  return own ?? (turn === null ? '' : `${state.game.sideLabel(turn)} to move.`);
 }
 
 function tableActor(
-  props: TableProps,
+  state: TableProps,
   viewer: GameSide | null
 ): FrameStatus['actor'] {
-  const turn = props.table.turn ?? null;
-  return props.table.ending === undefined &&
+  const turn = state.table.turn ?? null;
+  return state.table.ending === undefined &&
     turn === viewer &&
-    props.table.sending !== true
+    state.table.sending !== true
     ? 'viewer'
     : 'none';
 }
 
-function tableStatus(props: TableProps): FrameStatus {
-  const viewer = viewerOf(props);
-  const own = props.game.frame.turnStatus(
-    props.board.position,
+function tableStatus(state: TableProps): FrameStatus {
+  const viewer = viewerOf(state);
+  const own = state.game.frame.turnStatus(
+    state.board.position,
     viewer,
-    props.board.committed,
+    state.board.committed,
     (side) => HOLDERS[side].name
   );
   return {
-    lineup: tableLineup(props),
-    description: tableDescription(props, own),
+    lineup: tableLineup(state),
+    description: tableDescription(state, own),
     plainTurn:
-      props.table.ending === undefined &&
+      state.table.ending === undefined &&
       own === null &&
-      (props.table.turn ?? null) !== null,
-    actor: tableActor(props, viewer),
+      (state.table.turn ?? null) !== null,
+    actor: tableActor(state, viewer),
     ready: false,
     sending:
-      props.table.sending === true || props.table.connection === 'waiting',
-    minutes: props.table.timed?.minutes ?? 0,
-    increment: props.table.timed?.increment ?? 0,
-    target: props.game.frame.target?.(props.board.position),
+      state.table.sending === true || state.table.connection === 'waiting',
+    minutes: state.table.timed?.minutes ?? 0,
+    increment: state.table.timed?.increment ?? 0,
+    target: state.game.frame.target?.(state.board.position),
   };
 }
 
 function tableResult(
-  props: TableProps,
+  state: TableProps,
   ending: NonNullable<GameTableStory['ending']>
 ): FrameResult {
-  const viewer = viewerOf(props);
-  const summary = props.game.frame.result(props.board.position, ending.winner);
+  const viewer = viewerOf(state);
+  const summary = state.game.frame.result(state.board.position, ending.winner);
   const winners = summary.standings
     .filter((standing) => standing.place === 1)
     .map((standing) => standing.side);
   const names = winners.map((side) => HOLDERS[side].name).join(' and ');
   const headline = (): string => {
-    if (winners.length === props.sides.length) return 'The game was drawn';
+    if (winners.length === state.sides.length) return 'The game was drawn';
     if (viewer !== null && winners.includes(viewer)) return 'You won';
     return `${names} won`;
   };
@@ -240,34 +240,37 @@ function withLine(status: FrameStatus, line: string | null): FrameStatus {
     : { ...status, description: line, plainTurn: false };
 }
 
-function tableRecord(props: TableProps): FrameRecord {
-  const moves = props.table.moves ?? [];
-  const movers = props.sides.map((side) => ({
-    sideLabel: props.game.sideLabel(side),
-    participant: { gameId: props.gameId, side },
+function tableRecord(state: TableProps): FrameRecord {
+  const moves = state.table.moves ?? [];
+  const movers = state.sides.map((side) => ({
+    sideLabel: state.game.sideLabel(side),
+    participant: { gameId: state.gameId, side },
   }));
   return {
     ...record(moves),
-    turns: props.table.turns ?? true,
-    moveHeading: props.game.moveHeading?.() ?? '',
-    outline: props.game.frame.outline?.(props.board.position) ?? [],
-    perTurn: props.table.seatedMoves === false ? 1 : movers.length,
+    turns: state.table.turns ?? true,
+    moveHeading: state.game.moveHeading?.() ?? '',
+    outline: state.game.frame.outline?.(state.board.position) ?? [],
+    perTurn: state.table.seatedMoves === false ? 1 : movers.length,
     movers: moves.flatMap((_, index) => {
-      if (props.table.seatedMoves === false) return [];
+      if (state.table.seatedMoves === false) return [];
       const mover = movers[index % movers.length];
       return mover === undefined ? [] : [mover];
     }),
   };
 }
 
-function reviewableTable(props: TableProps, viewer: () => GameSide | null) {
+function reviewableTable(state: TableProps, viewer: () => GameSide | null) {
   const [reviewing, setReviewing] = createSignal(false);
-  return { session: sessionBoard(props, viewer, reviewing), setReviewing };
+  return {
+    session: untrack(() => sessionBoard(state, viewer, reviewing)),
+    setReviewing,
+  };
 }
 
-function tableShape(props: TableProps): FrameTable['shape'] {
-  if (props.game.frame.playfield === 'card-table') return 'board';
-  return props.sides.length > 2 ? 'rail' : 'strip';
+function tableShape(state: TableProps): FrameTable['shape'] {
+  if (state.game.frame.playfield === 'card-table') return 'board';
+  return state.sides.length > 2 ? 'rail' : 'strip';
 }
 
 function tableDrawOffer(

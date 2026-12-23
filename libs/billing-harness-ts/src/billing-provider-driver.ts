@@ -436,7 +436,9 @@ export async function localSubscriber(origin: string) {
       });
       const due = invoices.data.find((i) => i.amount_due > 0);
       if (!due || due.status !== (card ? 'open' : 'paid'))
-        throw Error('Expected a finalized renewal invoice, got ' + due?.status);
+        throw Error(
+          `Expected a finalized renewal invoice, got ${due?.status ?? 'missing'}`
+        );
     },
     async status() {
       return (await latestSubscription(at)).status;

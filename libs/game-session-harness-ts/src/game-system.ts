@@ -192,7 +192,7 @@ function catalogueSlice(
   turnGames: TurnGames,
   games: readonly HarnessGame[]
 ): HarnessSlice {
-  const [server] = catalogueLoadServers(turnGames);
+  const server = catalogueLoadServers(turnGames).at(0);
   return {
     name: 'puzzle-catalogue',
     client: createPuzzleCatalogueClient({

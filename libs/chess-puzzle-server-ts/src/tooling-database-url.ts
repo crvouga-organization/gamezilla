@@ -22,9 +22,11 @@ export type ToolingDatabaseUrlArgs = {
 export async function resolveToolingDatabaseUrl(
   args: ToolingDatabaseUrlArgs
 ): Promise<{ readonly databaseUrl: string; readonly env: SecretsEnv }> {
+  const override = process.env['SECRETS_ENV']?.trim();
   const env = secretsEnv(
-    process.env['SECRETS_ENV']?.trim() ||
-      (await resolveSecretsScope(args.configStore)).env
+    override !== undefined && override !== ''
+      ? override
+      : (await resolveSecretsScope(args.configStore)).env
   );
   args.guardEnv?.(env);
   const databaseUrl = (

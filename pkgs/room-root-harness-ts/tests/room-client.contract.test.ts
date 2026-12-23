@@ -106,11 +106,13 @@ test('replacing a subscription during notification waits for the next room chang
 test('a listener removed during notification does not receive that room change', async () => {
   const rig = await openRoom();
   let notifications = 0;
-  let unsubscribe: (() => void) | undefined;
-  rig.room.status.watch(() => unsubscribe?.());
-  unsubscribe = rig.room.status.watch(() => {
-    notifications += 1;
-  });
+  const unsubscribes: (() => void)[] = [];
+  rig.room.status.watch(() => unsubscribes[0]?.());
+  unsubscribes.push(
+    rig.room.status.watch(() => {
+      notifications += 1;
+    })
+  );
   rig.transport.deliver(welcome([]));
   expect(notifications).toBe(0);
 });

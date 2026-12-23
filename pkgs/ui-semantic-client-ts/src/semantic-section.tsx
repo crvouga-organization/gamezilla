@@ -21,8 +21,10 @@ import {
   createMemo,
   createSignal,
   For,
+  Match,
   onSettled,
   Show,
+  Switch,
   untrack,
   useContext,
 } from 'solid-js';
@@ -467,24 +469,24 @@ type PrimaryJourneyProps =
       readonly children: JSX.Element;
     };
 
-export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
-  if ('purpose' in props) {
-    if (props.purpose === 'retained-pane') {
-      return (
-        <KeepAlivePane paneId={props.paneId} active={props.active}>
-          <RetainedRoutesContext value={EMPTY_RETAINED}>
-            {props.children}
-          </RetainedRoutesContext>
-        </KeepAlivePane>
-      );
-    }
-    const retained = useContext(RetainedRoutesContext);
-    return (
-      <Show when={!retained().has(normalizePath(props.path))}>
-        {props.children}
-      </Show>
-    );
-  }
+function RetainedFallback(props: {
+  readonly path: string;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const retained = useContext(RetainedRoutesContext);
+  return (
+    <Show when={!retained().has(normalizePath(props.path))}>
+      {props.children}
+    </Show>
+  );
+}
+
+function PrimaryJourneyRoot(props: {
+  readonly destinations: readonly { readonly path: string }[];
+  readonly retained?: readonly string[] | undefined;
+  readonly primary: JSX.Element;
+  readonly children: JSX.Element;
+}): JSX.Element {
   const path = usePathname();
   const paths = createMemo(
     () => new Set(props.destinations.map((route) => normalizePath(route.path)))
@@ -499,6 +501,52 @@ export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
       </KeepAlivePane>
       {props.children}
     </RetainedRoutesContext>
+  );
+}
+
+export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
+  return (
+    <Switch>
+      <Match
+        when={
+          'purpose' in props && props.purpose === 'retained-pane'
+            ? props
+            : undefined
+        }
+      >
+        {(pane) => (
+          <KeepAlivePane paneId={pane().paneId} active={pane().active}>
+            <RetainedRoutesContext value={EMPTY_RETAINED}>
+              {props.children}
+            </RetainedRoutesContext>
+          </KeepAlivePane>
+        )}
+      </Match>
+      <Match
+        when={
+          'purpose' in props && props.purpose === 'retained-fallback'
+            ? props
+            : undefined
+        }
+      >
+        {(fallback) => (
+          <RetainedFallback path={fallback().path}>
+            {props.children}
+          </RetainedFallback>
+        )}
+      </Match>
+      <Match when={!('purpose' in props) ? props : undefined}>
+        {(root) => (
+          <PrimaryJourneyRoot
+            destinations={root().destinations}
+            retained={root().retained}
+            primary={root().primary}
+          >
+            {props.children}
+          </PrimaryJourneyRoot>
+        )}
+      </Match>
+    </Switch>
   );
 }
 

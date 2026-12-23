@@ -43,7 +43,7 @@ import {
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, flush } from 'solid-js';
+import { createMemo, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -156,14 +156,17 @@ function tournamentActions(
   options: MountOptions,
   sent: TournamentRequest[]
 ): Actions {
-  const [pending] = createSignal(false);
-  const [error] = createSignal('');
+  const pending = createMemo(() => false);
+  const error = createMemo(() => '');
+  const fixture = createMemo(() => options.fixture);
+  const playing = createMemo(() => false);
+  const synced = createMemo(() => true);
   return {
     host: () => options.host ?? true,
     previous: () => null,
-    fixture: createMemo(() => options.fixture),
+    fixture,
     canPair: () => false,
-    playing: createMemo(() => false),
+    playing,
     send: (request) =>
       new Promise<void>((resolve) => {
         sent.push(request);
@@ -172,7 +175,7 @@ function tournamentActions(
       }),
     pending,
     error,
-    synced: createMemo(() => true),
+    synced,
     disabled: () => false,
   };
 }

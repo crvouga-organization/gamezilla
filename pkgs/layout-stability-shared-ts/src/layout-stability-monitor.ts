@@ -139,11 +139,16 @@ function noteDroppedLayoutShifts(state: MonitorState, options: unknown): void {
 }
 
 function observeLayoutShifts(state: MonitorState): void {
-  const Observer = state.window.PerformanceObserver;
-  if (!Observer?.supportedEntryTypes?.includes('layout-shift')) {
+  const supported = (
+    observer:
+      | { readonly supportedEntryTypes?: readonly string[] | undefined }
+      | undefined
+  ) => observer?.supportedEntryTypes?.includes('layout-shift') === true;
+  if (!supported(state.window.PerformanceObserver)) {
     state.unmeasured = 'this browser does not report layout-shift entries';
     return;
   }
+  const Observer = state.window.PerformanceObserver;
   try {
     const observer = new Observer((list, _observer, options?: unknown) => {
       noteDroppedLayoutShifts(state, options);
@@ -269,7 +274,7 @@ function reportLayoutStability(
   const report: unknown = Reflect.get(window, binding);
   if (typeof report !== 'function') return;
   monitor.subscribe((violation) => {
-    report(JSON.stringify(violation));
+    Reflect.apply(report, undefined, [JSON.stringify(violation)]);
   });
 }
 

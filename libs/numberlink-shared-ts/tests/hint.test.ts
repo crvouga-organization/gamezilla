@@ -30,7 +30,7 @@ test('Numberlink offers a hint', () => {
 
 test('repeated hints draw every pair until the board is complete', () => {
   let state = startState();
-  for (let step = 0; step < TWO_ROWS.pairs.length; step += 1) {
+  for (const _pair of TWO_ROWS.pairs) {
     expect(rules.complete(DEFINITION, state)).toBe(false);
     state = play(state, hintFor(state));
   }

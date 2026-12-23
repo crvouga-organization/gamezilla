@@ -154,9 +154,10 @@ function createRevocationQueue(storage: AuthClientStorage, key: string) {
 function createTokenMemory(persistence: InjectedPersistence) {
   let memoryToken: string | null | undefined;
   let explicitlyCleared = false;
+  const isCleared = (): boolean => explicitlyCleared;
 
   function peek(): string | null {
-    if (explicitlyCleared) return null;
+    if (isCleared()) return null;
     if (memoryToken !== undefined) return memoryToken;
     const fromDisk = persistence.peekSync();
     memoryToken = fromDisk;
@@ -164,10 +165,10 @@ function createTokenMemory(persistence: InjectedPersistence) {
   }
 
   async function read(): Promise<string | null> {
-    if (explicitlyCleared) return null;
+    if (isCleared()) return null;
     if (memoryToken !== undefined) return memoryToken;
     const stored = await persistence.read();
-    if (explicitlyCleared) return null;
+    if (isCleared()) return null;
     memoryToken = stored;
     return stored;
   }

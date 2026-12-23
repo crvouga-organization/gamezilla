@@ -47,7 +47,7 @@ function inOneLine(next: readonly string[], cells: readonly number[]) {
 }
 
 function touchesBoard(board: string, cells: ReadonlySet<number>) {
-  const old = [...board];
+  const old = Array.from(board);
   return [...cells].some((cell) =>
     [
       [-1, 0],
@@ -75,7 +75,7 @@ function accepted(board: string, placed: readonly Placed[]): boolean {
 }
 
 function withTiles(board: string, placed: readonly Placed[]): string[] {
-  const next = [...board];
+  const next = Array.from(board);
   for (const p of placed)
     next[p.cell] = p.blank ? p.letter.toLowerCase() : p.letter;
   return next;
@@ -143,7 +143,7 @@ function reference(board: string, placed: readonly Placed[]) {
   };
 }
 
-const LETTER = fc.constantFrom(...'AEIOUSTRNLCDMQZ');
+const LETTER = fc.constantFrom(...Array.from('AEIOUSTRNLCDMQZ'));
 
 const BOARD = fc.oneof(
   { weight: 1, arbitrary: fc.constant('.'.repeat(CELL_COUNT)) },
@@ -160,7 +160,7 @@ const BOARD = fc.oneof(
         { minLength: 1, maxLength: 20 }
       )
       .map((tiles) => {
-        const cells = [...'.'.repeat(CELL_COUNT)];
+        const cells = Array.from('.'.repeat(CELL_COUNT));
         for (const t of tiles)
           cells[t.row * BOARD_SIZE + t.column] = t.blank
             ? t.letter.toLowerCase()

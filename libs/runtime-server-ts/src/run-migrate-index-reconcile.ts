@@ -88,9 +88,12 @@ function assertProgressed(report: ReconcileReport): void {
 }
 
 function assertArgs(args: RunMigrateIndexReconcileArgs): void {
-  assert.ok(args.manifest !== undefined, 'manifest required');
-  assert.ok(args.db !== undefined, 'db required');
-  assert.ok(args.clock !== undefined, 'clock required');
+  const manifest: unknown = args.manifest;
+  const db: unknown = args.db;
+  const clock: unknown = args.clock;
+  assert.ok(manifest !== undefined, 'manifest required');
+  assert.ok(db !== undefined, 'db required');
+  assert.ok(clock !== undefined, 'clock required');
 }
 
 function assertUnfinished(maxRounds: number, progress: RoundProgress): never {

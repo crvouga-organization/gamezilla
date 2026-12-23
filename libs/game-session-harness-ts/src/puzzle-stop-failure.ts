@@ -29,10 +29,11 @@ function isMutationBatch(value: unknown): value is MutationBatchRequest {
 
 export const failStoppingPuzzleLoading = scenarioAction({
   name: 'failStoppingPuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
+  act: (s, actor?: string) => {
+    const who = actor ?? 'alice';
     const requests = s.harness.loadBalancer.requests;
-    requests.rewrite(actor, 'POST', '/api/mutations', async (request) => {
-      requests.rewrite(actor, 'POST', '/api/mutations', null);
+    requests.rewrite(who, 'POST', '/api/mutations', async (request) => {
+      requests.rewrite(who, 'POST', '/api/mutations', null);
       const body: unknown = await request.json();
       if (!isMutationBatch(body))
         throw new Error('The stopping mutation request is not a batch');
@@ -46,6 +47,7 @@ export const failStoppingPuzzleLoading = scenarioAction({
         }),
       });
     });
-    requests.set(actor, 'POST', '/api/mutations', null);
+    requests.set(who, 'POST', '/api/mutations', null);
+    return Promise.resolve();
   },
 });

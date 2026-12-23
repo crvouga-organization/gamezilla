@@ -79,7 +79,7 @@ test.each(['journey', 'parameter'] as const)(
         ? './' + name + '-journey.steps.ts'
         : './parameter-types-' + name + '.ts';
     const events: string[] = [];
-    const load = async () => events.push('loaded');
+    const load = () => Promise.resolve(events.push('loaded'));
     expect(() => bundledRegistrations(family, {})).toThrow('No ');
     for (const invalid of [
       '../other.ts',

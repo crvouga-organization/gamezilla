@@ -9,7 +9,7 @@ const ROOT_MARKERS = [
 function ancestorsOf(start: string): readonly string[] {
   const chain = [start];
   let current = start;
-  for (let step = 0; step < start.length; step++) {
+  for (const _step of Array.from({ length: start.length })) {
     const parent = dirname(current);
     if (parent === current) break;
     chain.push(parent);

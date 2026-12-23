@@ -48,9 +48,8 @@ function isElementShown(el: Element): boolean {
 
 function selectKeyRoot(selector: string): Element | null {
   const matches = document.querySelectorAll(selector);
-  for (let i = 0; i < matches.length; i++) {
-    const candidate = matches[i];
-    if (candidate && isElementShown(candidate)) return candidate;
+  for (const candidate of matches) {
+    if (isElementShown(candidate)) return candidate;
   }
   return matches[0] ?? null;
 }

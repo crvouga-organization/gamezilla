@@ -10,15 +10,19 @@ const BUNDLED_LOCAL_SCHEME_RE = /^(blob:|data:|file:|capacitor:|ionic:)/i;
 const BUNDLED_ASSET_PATH_RE =
   /(?:^|\/)(?:assets\/[^?#]+\.(?:mp3|ogg|wav)|pkgs\/sounds-shared-ts\/assets\/[^?#]+\.(?:mp3|ogg|wav))(?:\?.*)?$/i;
 
+function currentGlobalOrigin(): string | null {
+  const loc: unknown = globalThis.location;
+  if (loc === null || typeof loc !== 'object' || !('origin' in loc))
+    return null;
+  return typeof loc.origin === 'string' ? loc.origin : null;
+}
+
 function isBundledOriginUrl(uri: string): boolean {
   if (!BUNDLED_ASSET_PATH_RE.test(uri)) return false;
   if (uri.startsWith('/') || uri.startsWith('./') || uri.startsWith('../')) {
     return true;
   }
-  const currentOrigin =
-    typeof globalThis.location?.origin === 'string'
-      ? globalThis.location.origin
-      : null;
+  const currentOrigin = currentGlobalOrigin();
   if (currentOrigin === null) return false;
   try {
     return new URL(uri).origin === currentOrigin;

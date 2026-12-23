@@ -151,17 +151,25 @@ export function creditCentsFromCustomer(
   return Math.max(0, -Math.trunc(balance));
 }
 
-export function toMembership(
+function membershipFor(
   subscription: UnknownRecord,
-  forcedEnded: boolean
+  status: Membership['status']
 ): Membership {
-  const status = forcedEnded
-    ? 'ended'
-    : membershipStatusOf(readString(subscription, 'status') ?? '');
   return {
     status,
     periodEndMs: accessEndMs(subscription, status === 'ended'),
     endsAtPeriodEnd:
       status !== 'ended' && readBoolean(subscription, 'cancel_at_period_end'),
   };
+}
+
+export function toEndedMembership(subscription: UnknownRecord): Membership {
+  return membershipFor(subscription, 'ended');
+}
+
+export function toCurrentMembership(subscription: UnknownRecord): Membership {
+  return membershipFor(
+    subscription,
+    membershipStatusOf(readString(subscription, 'status') ?? '')
+  );
 }

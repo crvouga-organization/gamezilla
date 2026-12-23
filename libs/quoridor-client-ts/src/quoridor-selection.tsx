@@ -291,7 +291,7 @@ export function createBoardSelection(props: BoardViewProps) {
     const cells = withWallPreview(
       targets(),
       action,
-      reason !== null,
+      reason !== null ? 'refused' : 'allowed',
       game().size
     );
     if (reason !== 'blocks-path') return cells;

@@ -44,7 +44,8 @@ describe('the results a health run records', () => {
         evidence: () => LANES.map(passed),
         fetch: (_url, init) =>
           new Promise((resolve) => {
-            bodies.push(String(init?.body));
+            const body = init?.body;
+            bodies.push(typeof body === 'string' ? body : '');
             resolve(new Response('{}', { status: 200 }));
           }),
       },

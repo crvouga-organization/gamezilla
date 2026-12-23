@@ -60,15 +60,21 @@ export function roomClientEndpoint(clientKey: string): EndpointId {
 }
 
 function isFaultProfile(v: RoomNetSetArg): v is RoomFaultProfile {
-  return typeof v === 'object' && v !== null && 'latencyMeanMs' in v;
+  const candidate: unknown = v;
+  return (
+    typeof candidate === 'object' &&
+    candidate !== null &&
+    'latencyMeanMs' in candidate
+  );
 }
 
 function isDirectional(v: RoomNetSetArg): v is RoomNetDirectionalState {
+  const candidate: unknown = v;
   return (
-    typeof v === 'object' &&
-    v !== null &&
-    !('latencyMeanMs' in v) &&
-    ('toServer' in v || 'toClient' in v)
+    typeof candidate === 'object' &&
+    candidate !== null &&
+    !('latencyMeanMs' in candidate) &&
+    ('toServer' in candidate || 'toClient' in candidate)
   );
 }
 

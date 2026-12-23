@@ -12,7 +12,7 @@ import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { paintedFrame } from './painted-frame';
 
 afterEach(cleanup);
@@ -47,7 +47,7 @@ function mount(props: {
       />
     );
   }
-  const time = props.time ?? createHarnessClock();
+  const time = untrack(() => props.time) ?? createHarnessClock();
   function Chrome() {
     const back = useSpacesNavBack();
     return <SampleAction run={() => back()?.()}>Back</SampleAction>;

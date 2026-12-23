@@ -22,8 +22,8 @@ import { openConformanceHarness } from './conformance-world';
 
 const tap = scenarioAction({
   name: 'tapGameSetupChoice',
-  act: async (s, handle: string, actor: string = 'alice') =>
-    (await actorUi(s, actor)).get(handle).tap(),
+  act: async (s, handle: string, actor?: string) =>
+    (await actorUi(s, actor ?? 'alice')).get(handle).tap(),
 });
 
 async function openGameMenu(game: string) {

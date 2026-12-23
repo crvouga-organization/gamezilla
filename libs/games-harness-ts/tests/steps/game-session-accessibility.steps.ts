@@ -10,14 +10,16 @@ import type { GameSessionSide } from '@libs/game-session-shared-ts/game-session-
 import { gameSessionStartable } from '@libs/game-session-shared-ts/game-session-state';
 import { Then, When } from '@libs/harness-ts/define';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
+import { present } from '../present-value';
 import { current, seatOf } from './game-session-set-up-world';
 import { gameOf } from './game-world';
 
 function sideName(w: HarnessWorld, side: GameSessionSide): string {
-  const presentation = gameOf(w).client.presentation;
-  if (presentation === undefined)
-    throw new Error(`${gameOf(w).label} has no board to name its sides`);
-  return presentation.sideLabel(side);
+  const game = gameOf(w);
+  return present(
+    game.client.presentation,
+    `${game.label} has no board to name its sides`
+  ).sideLabel(side);
 }
 
 async function heard(w: HarnessWorld, actor: string): Promise<string> {

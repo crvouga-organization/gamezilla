@@ -37,7 +37,7 @@ import { foldServerDomainState, foldViewerDomainState } from './wait-for-idle';
 function assertDomainValid<S extends RoomState>(
   label: string,
   state: S,
-  args: ModuleConformanceArgs<S, RoomCommandPayload, RoomEvent>
+  args: ModuleConformanceArgs<S>
 ): void {
   if (!args.isValidState(state)) {
     throw new Error(`M4: ${label} failed isValidState`);

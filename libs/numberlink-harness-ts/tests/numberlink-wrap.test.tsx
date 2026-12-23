@@ -4,7 +4,7 @@ import { NumberlinkPlayer } from '@libs/numberlink-client-ts/numberlink-player';
 import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { fireEvent } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { renderNumberlink } from './numberlink-client-fixture';
 
 const WRAP_BOARD = 'NL1:A1A/3/B1B;wrap=x';
@@ -144,7 +144,7 @@ test('editor lets authors toggle wrap-around edges cleanly', () => {
         view.getByText('All edges (torus)')
     );
     flush();
-    const parsed = decodeNumberlinkDefinition(definition());
+    const parsed = decodeNumberlinkDefinition(untrack(definition));
     expect(parsed.valid).toBe(true);
     if (parsed.valid) expect(parsed.value.wrap).toBe('xy');
   } finally {

@@ -61,13 +61,14 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
         return 17;
       });
       await started.promise;
-      const next = deviceTransaction(second, lines, async () => {
+      const next = deviceTransaction(second, lines, () => {
         order.push('next');
-        return 23;
+        return Promise.resolve(23);
       });
       try {
-        await deviceTransaction(new KvImplInMemory(), marks, async () => {
+        await deviceTransaction(new KvImplInMemory(), marks, () => {
           order.push('independent');
+          return Promise.resolve();
         });
         expect(order).toEqual(['independent']);
       } finally {
@@ -93,9 +94,9 @@ for (const mode of ['Web Locks', 'in-process fallback']) {
     async () => {
       install(mode === 'Web Locks' ? browserLocks() : undefined);
       let attempts = 0;
-      const first = deviceTransaction(new KvImplInMemory(), lines, async () => {
+      const first = deviceTransaction(new KvImplInMemory(), lines, () => {
         attempts++;
-        throw new Error('edit failed');
+        return Promise.reject(new Error('edit failed'));
       });
       const next = deviceTransaction(new KvImplInMemory(), lines, () =>
         Promise.resolve('recovered')

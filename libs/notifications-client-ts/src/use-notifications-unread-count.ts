@@ -16,7 +16,7 @@ export function useNotificationsUnreadCount(): Accessor<number | null> {
     if (receive.isLoading() || isLoading()) return null;
     if (!canReceive() || shell.userId.length === 0) return 0;
     const raw = rows()[0]?.count ?? 0;
-    const n = typeof raw === 'string' ? Number.parseInt(raw, 10) : Number(raw);
+    const n = typeof raw === 'string' ? Number.parseInt(raw, 10) : raw;
     return Number.isFinite(n) ? n : 0;
   });
 }

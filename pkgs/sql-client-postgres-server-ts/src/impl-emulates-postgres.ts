@@ -257,6 +257,20 @@ function rollbackAfterFailure(db: Database, failure: unknown): never {
   throw failure;
 }
 
+function toQueryError(error: unknown): Error {
+  return error instanceof Error
+    ? error
+    : new Error('Postgres query failed', { cause: error });
+}
+
+function runValueAsPromise<T>(work: () => T): Promise<T> {
+  try {
+    return Promise.resolve(work());
+  } catch (err) {
+    return Promise.reject(toQueryError(err));
+  }
+}
+
 function createSessionClient(current: () => Database): SqlClient {
   const client: SqlClient = {
     connect: () =>
@@ -290,11 +304,10 @@ function createSessionClient(current: () => Database): SqlClient {
       current();
       const statementSql = query.sql;
       return {
-        query: async (params?: Value[]) => {
-          const db = current();
-          const { rows } = execOnDb<T>(db, statementSql, params);
-          return rows;
-        },
+        query: (params?: Value[]) =>
+          runValueAsPromise(
+            () => execOnDb<T>(current(), statementSql, params).rows
+          ),
         run: (params?: Value[]) =>
           new Promise((resolve) => {
             const db = current();
@@ -316,14 +329,8 @@ function createSessionClient(current: () => Database): SqlClient {
 }
 
 export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
-  const runQuery: PinnedQuery = (text, values) => {
-    try {
-      const { rows, rowCount } = execOnDb(getDb(), text, values ?? []);
-      return Promise.resolve({ rows, rowCount });
-    } catch (err) {
-      return Promise.reject(err);
-    }
-  };
+  const runQuery: PinnedQuery = (text, values) =>
+    runValueAsPromise(() => execOnDb(getDb(), text, values ?? []));
 
   const drained = Promise.withResolvers<undefined>();
   let ended = false;
@@ -421,28 +428,22 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
   }
 
   connect(): Promise<void> {
-    return new Promise<void>((resolve) => {
+    return runValueAsPromise(() => {
       try {
         this.requireDb().query('SELECT 1');
-        if (this.dbScope.schema !== 'public') {
+        if (this.dbScope.schema !== 'public')
           this.requireDb().exec(
             `SET search_path TO ${quotePgIdent(this.dbScope.schema)}`
           );
-        }
       } catch (err) {
         assert.ok(false, 'Database connection failed', { error: err });
       }
-
-      resolve();
     });
   }
 
   disconnect(): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (this.db == null) {
-        resolve();
-        return;
-      }
+    return runValueAsPromise(() => {
+      if (this.db == null) return;
       emulatesSession(this.db).assertIdle();
       try {
         this.db.close();
@@ -451,8 +452,6 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
       } finally {
         this.db = null;
       }
-
-      resolve();
     });
   }
 

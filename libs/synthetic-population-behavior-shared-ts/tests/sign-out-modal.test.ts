@@ -22,9 +22,10 @@ test('sign-out waits for the dismissed success surface to release the screen', a
                   signedOut
           );
         }),
-      tap: async () => {
+      tap: () => {
         if (id === Handles.authSignOutConfirm) signedOut = true;
         if (id === Handles.authSignOutDone) dismissed = true;
+        return Promise.resolve();
       },
       wait: async (state, options) => {
         if (id !== Handles.authSignOutModal || state !== 'hidden') return;
@@ -67,12 +68,13 @@ test('the signed-out screen can replace the pending confirmation', async () => {
 
           resolve();
         }),
-      wait: async (state, options) => {
+      wait: (state, options) => {
         if (id === Handles.authSignOutModal && modalVisible) {
           expect(state).toBe('hidden');
           expect(options?.visibleOr).toEqual([Handles.authSignOutDone]);
           modalVisible = false;
         }
+        return Promise.resolve();
       },
     })
   );
@@ -93,11 +95,12 @@ test.each([true, false])(
               ? open
               : id === Handles.authSignOutDone
           ),
-        tap: async () => {
+        tap: () => {
           if (id === Handles.authSignOutDone) {
             open = !closedDuringTap;
-            throw failedTap;
+            return Promise.reject(failedTap);
           }
+          return Promise.resolve();
         },
         wait: () => Promise.resolve(),
       })

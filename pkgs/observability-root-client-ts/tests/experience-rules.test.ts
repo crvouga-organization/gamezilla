@@ -16,20 +16,30 @@ import {
 
 describe('request outcome', () => {
   test('any answer below 500 is an answer, a refusal included', () => {
-    expect(requestOutcome({ kind: 'response', status: 200 }, true)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 404 }, false)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 429 }, true)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 503 }, true)).toBe(false);
+    expect(requestOutcome({ kind: 'response', status: 200 }, 'online')).toBe(
+      true
+    );
+    expect(requestOutcome({ kind: 'response', status: 404 }, 'offline')).toBe(
+      true
+    );
+    expect(requestOutcome({ kind: 'response', status: 429 }, 'online')).toBe(
+      true
+    );
+    expect(requestOutcome({ kind: 'response', status: 503 }, 'online')).toBe(
+      false
+    );
   });
 
   test('a request that never got an answer counts only while online', () => {
-    expect(requestOutcome({ kind: 'failed', aborted: false }, true)).toBe(
+    expect(requestOutcome({ kind: 'failed', aborted: false }, 'online')).toBe(
       false
     );
     expect(
-      requestOutcome({ kind: 'failed', aborted: false }, false)
+      requestOutcome({ kind: 'failed', aborted: false }, 'offline')
     ).toBeNull();
-    expect(requestOutcome({ kind: 'failed', aborted: true }, true)).toBeNull();
+    expect(
+      requestOutcome({ kind: 'failed', aborted: true }, 'online')
+    ).toBeNull();
   });
 });
 

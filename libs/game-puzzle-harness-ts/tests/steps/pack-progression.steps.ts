@@ -15,6 +15,7 @@ import {
   namedPackProgress,
   rememberedPositionRestored,
 } from '@libs/game-puzzle-harness-ts/pack-progress-observations';
+import { storedText } from '@libs/moderation-shared-ts/user-written';
 import { Given, Then, When } from './world';
 
 Given('Bob has restarted the puzzle "River"', async (w) => {
@@ -142,8 +143,10 @@ Then('Bob can play {string}', async (w, title: string) => {
 
 Then('{string} remains unplayed', async (w, title: string) => {
   expect(
-    (await w.run.read(currentPackProgress, 'bob:phone'))?.items
-  ).toContainEqual(expect.objectContaining({ title, status: 'unplayed' }));
+    (await w.run.read(currentPackProgress, 'bob:phone'))?.items.some(
+      (item) => storedText(item.title) === title && item.status === 'unplayed'
+    )
+  ).toBe(true);
 });
 
 Then('Bob sees that the pack {string} is complete', async (w, pack: string) => {

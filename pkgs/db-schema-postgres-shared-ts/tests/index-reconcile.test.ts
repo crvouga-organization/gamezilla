@@ -152,21 +152,23 @@ function legacyNotes(db: Database) {
     "INSERT INTO notes VALUES ('a',NULL,'first'), ('b','draft','second'), ('c','old','third')"
   );
   return createRecordingPostgresClient(createPostgresDbScope('public'), {
-    async query<T extends Record<string, unknown>>(q: Sql<T>) {
-      return db
-        .query<T, SQLQueryBindings[]>(q.sql.replace('::int', ''))
-        .all(...q.values.map(scalar));
+    query<T extends Record<string, unknown>>(q: Sql<T>) {
+      return Promise.resolve(
+        db
+          .query<T, SQLQueryBindings[]>(q.sql.replace('::int', ''))
+          .all(...q.values.map(scalar))
+      );
     },
-    async run(q) {
+    run(q) {
       if (!/^(ALTER TABLE|UPDATE)/.test(q.sql))
-        return { changes: 0, lastInsertRowid: 0 };
+        return Promise.resolve({ changes: 0, lastInsertRowid: 0 });
       const result = db
         .query<unknown, SQLQueryBindings[]>(q.sql)
         .run(...q.values.map(scalar));
-      return {
+      return Promise.resolve({
         changes: result.changes,
         lastInsertRowid: Number(result.lastInsertRowid),
-      };
+      });
     },
   });
 }
@@ -225,14 +227,18 @@ test('catalog distinguishes a valid full unique index from a partial, interrupte
     const client = createRecordingPostgresClient(
       createPostgresDbScope('public'),
       {
-        async query<T extends Record<string, unknown>>(q: Sql<T>) {
+        query<T extends Record<string, unknown>>(q: Sql<T>) {
           if (q.sql.includes('FROM pg_indexes'))
-            return db
-              .query<T, SQLQueryBindings[]>(q.sql)
-              .all(...q.values.map(scalar));
+            return Promise.resolve(
+              db
+                .query<T, SQLQueryBindings[]>(q.sql)
+                .all(...q.values.map(scalar))
+            );
           if (q.sql.includes('NOT i.indisvalid'))
-            return db.query<T, []>("SELECT 'interrupted' AS name").all();
-          return [];
+            return Promise.resolve(
+              db.query<T, []>("SELECT 'interrupted' AS name").all()
+            );
+          return Promise.resolve([]);
         },
       }
     );
@@ -275,10 +281,12 @@ test('a lock retry reenters the transaction and adds a constant without rewritin
   const scope = createPostgresDbScope('public');
   let locks = 0;
   const client = createRecordingPostgresClient(scope, {
-    async run(q) {
+    run(q) {
       if (q.sql.includes('pg_advisory_xact_lock') && ++locks === 1)
-        throw Object.assign(new Error('busy'), { code: '55P03' });
-      return { changes: 0, lastInsertRowid: 0 };
+        return Promise.reject(
+          Object.assign(new Error('busy'), { code: '55P03' })
+        );
+      return Promise.resolve({ changes: 0, lastInsertRowid: 0 });
     },
   });
   await reconcilePostgresSchema(client, expandedNotesSchema(), scope, {

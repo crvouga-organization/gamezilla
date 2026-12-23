@@ -19,26 +19,26 @@ export class InboxChoiceRefused extends Error {
 
 export function inboxChoiceFailure(
   error: unknown,
-  online: boolean
+  connectivity: 'online' | 'offline'
 ): InboxChoiceFailure {
   if (error instanceof InboxChoiceRefused)
     return error.code === OFFLINE_REFUSAL_CODE
       ? 'connection-missing'
       : 'refused';
-  return online ? 'failed' : 'connection-missing';
+  return connectivity === 'online' ? 'failed' : 'connection-missing';
 }
 
 export function inboxFailureOfOutcome(
   outcome: OperationOutcome<unknown> | null | undefined,
-  online: boolean
+  connectivity: 'online' | 'offline'
 ): InboxChoiceFailure | null {
   if (outcome === null || outcome === undefined) return null;
   if (outcome.phase === 'rejected')
     return inboxChoiceFailure(
       new InboxChoiceRefused(outcome.code, outcome.message),
-      online
+      connectivity
     );
   if (outcome.phase === 'unresolved' || outcome.phase === 'expired')
-    return inboxChoiceFailure(new Error(outcome.phase), online);
+    return inboxChoiceFailure(new Error(outcome.phase), connectivity);
   return null;
 }

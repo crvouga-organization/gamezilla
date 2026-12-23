@@ -10,15 +10,20 @@ const now = () => 123;
 const log = createNoopLogger();
 
 function fixture(values: Record<string, string> = {}) {
-  const reconcile = mock(() => Promise.resolve({ synced: true }));
+  const reconcile = mock<NonNullable<MembershipProviderModule['reconcile']>>(
+    () => Promise.resolve({ synced: true })
+  );
   const module: MembershipProviderModule = {
     provider: 'test',
     secrets: [],
     create: () => Promise.resolve(null),
     reconcile,
   };
-  const createSecretReader = mock(
-    async () => (name: string) => Promise.resolve(values[name]?.trim() || null)
+  const createSecretReader = mock(() =>
+    Promise.resolve((name: string) => {
+      const trimmed = values[name]?.trim() ?? '';
+      return Promise.resolve(trimmed.length > 0 ? trimmed : null);
+    })
   );
   const fetch = mock(
     (): Promise<Response> =>
@@ -55,8 +60,16 @@ describe('billing deployment', () => {
     const f = fixture({ API_URL: ' https://api.example.com/ ' });
     await syncBillingOffer(f.options);
     expect(f.createSecretReader).toHaveBeenCalledTimes(1);
-    expect(f.reconcile).toHaveBeenCalledWith({
-      readSecret: expect.any(Function),
+    expect(f.reconcile).toHaveBeenCalledTimes(1);
+    const call = f.reconcile.mock.calls[0]?.[0];
+    expect(typeof call?.readSecret).toBe('function');
+    expect({
+      offer: call?.offer,
+      callbackUrl: call?.callbackUrl,
+      now: call?.now,
+      fetch: call?.fetch,
+      log: call?.log,
+    }).toEqual({
       offer: PLUS_MEMBERSHIP_OFFER,
       callbackUrl: `https://api.example.com${membershipCallbackPath(PLUS_MEMBERSHIP_OFFER, 'test')}`,
       now,

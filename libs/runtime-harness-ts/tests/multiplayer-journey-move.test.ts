@@ -37,10 +37,13 @@ function boardIgnoring(ignoredPairs: number): {
     expect: {
       visible: () => Promise.resolve(),
       hidden: unused,
-      text: async (expected) => {
-        if (id === 'multiplayer-move-1' && expected === 'e4') return;
+      text: (expected) => {
+        if (id === 'multiplayer-move-1' && expected === 'e4')
+          return Promise.resolve();
         if (id !== 'multiplayer-move-2') return unused();
-        if (!moved()) throw new Error('Timed out waiting for text "e5"');
+        if (!moved())
+          return Promise.reject(new Error('Timed out waiting for text "e5"'));
+        return Promise.resolve();
       },
     },
   });

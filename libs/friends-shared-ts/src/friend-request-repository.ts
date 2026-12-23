@@ -154,7 +154,7 @@ export class FriendRequestRepository {
     readonly toUserId: string;
     readonly now: string;
   }): Promise<FriendRequest> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       INSERT INTO friends_requests (id, from_user_id, to_user_id, status, created_at, updated_at)
       VALUES (${args.id}, ${args.fromUserId}, ${args.toUserId}, 'pending', ${args.now}, ${args.now})
     `);
@@ -170,7 +170,7 @@ export class FriendRequestRepository {
     status: FriendRequestStatus,
     now: string
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_requests
       SET status = ${status}, updated_at = ${now}, responded_at = ${now}
       WHERE id = ${requestId}
@@ -182,7 +182,7 @@ export class FriendRequestRepository {
     userB: string,
     now: string
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_requests
       SET status = 'cancelled', updated_at = ${now}, responded_at = ${now}
       WHERE status = 'pending'

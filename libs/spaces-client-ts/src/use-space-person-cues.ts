@@ -39,7 +39,7 @@ export function useSpacePersonCues(input: {
 }): void {
   const cue = useFeedback();
   const timers = useTimers();
-  const departing = new Map<string, unknown>();
+  const departing = new Map<string, unknown>([]);
   const settle = (id: string): boolean => {
     const pending = departing.get(id);
     if (pending === undefined) return false;

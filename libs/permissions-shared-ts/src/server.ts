@@ -161,7 +161,7 @@ async function replay(
     }) => Promise<void>;
   }
 ): Promise<void> {
-  let refusal: MutationError | null = null;
+  const outcome: { refusal: MutationError | null } = { refusal: null };
   await c.db.transaction(async (txc) => {
     const { tx } = wrapMutationDb(txc, c.env);
     try {
@@ -175,10 +175,10 @@ async function replay(
       await step.body?.({ tx, env: c.env });
     } catch (error) {
       if (!(error instanceof MutationError)) throw error;
-      refusal = error;
+      outcome.refusal = error;
     }
   });
-  if (refusal !== null) throw refusal;
+  if (outcome.refusal !== null) throw outcome.refusal;
 }
 
 export function replayOperation<A>(

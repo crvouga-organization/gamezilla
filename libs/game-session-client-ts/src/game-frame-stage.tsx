@@ -15,11 +15,11 @@ type Props = {
   readonly view: 'stage' | 'moves' | 'result';
 };
 
-function stageTable(props: Props): FrameTable {
-  const table = props.session.table;
+function stageTable(input: Props): FrameTable {
+  const table = input.session.table;
   const still = (seat: FramePlaySeat): FramePlaySeat =>
     seat.deciding ? { ...seat, deciding: false } : seat;
-  if (!props.session.stopped && props.view !== 'moves') return table;
+  if (!input.session.stopped && input.view !== 'moves') return table;
   return {
     ...table,
     near: table.near === null ? null : still(table.near),

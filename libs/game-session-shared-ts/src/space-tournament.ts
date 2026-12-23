@@ -102,7 +102,7 @@ const tournament = z
     game: id,
     format,
     durationMinutes,
-    endsAt: z.number().finite().optional(),
+    endsAt: z.number().optional(),
     pauseRevision: z.number().int().nonnegative().optional(),
     pauses: z
       .array(

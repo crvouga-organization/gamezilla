@@ -205,14 +205,16 @@ async function lease(s: ProductHarness, member: LiveSyntheticUser) {
   const rows = await s.harness.serverSql.sqlClient.query(
     sql<{
       worker_id: string | null;
-      generation: number;
+      generation: number | string;
     }>`SELECT worker_id, generation FROM population_users WHERE id = ${member.userId}`
   );
   const row = rows[0];
-  if (row === undefined || row.worker_id === null) return null;
+  const workerId = row?.worker_id;
+  if (row === undefined || workerId === undefined || workerId === null)
+    return null;
   return {
     userId: member.userId,
-    workerId: row.worker_id,
+    workerId,
     generation: Number(row.generation),
   };
 }

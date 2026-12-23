@@ -30,15 +30,17 @@ export type RenderCounter = {
   reset(): void;
 };
 
-export function createRenderCounter(enabled: boolean): RenderCounter {
+export function createDisabledRenderCounter(): RenderCounter {
   const counts = emptyCounts();
-  if (!enabled) {
-    return {
-      bump: (_layer: RenderLayer) => undefined,
-      snapshot: () => counts,
-      reset: () => undefined,
-    };
-  }
+  return {
+    bump: (_layer: RenderLayer) => undefined,
+    snapshot: () => counts,
+    reset: () => undefined,
+  };
+}
+
+export function createRenderCounter(): RenderCounter {
+  const counts = emptyCounts();
   return {
     bump(layer) {
       counts[layer] += 1;
@@ -62,7 +64,7 @@ export function isChessBoardDevInstrumentation(): boolean {
   return isDev && globalThis.__CHESS_BOARD_DEV__ === true;
 }
 
-const liveCounts = createRenderCounter(true);
+const liveCounts = createRenderCounter();
 
 export function bumpChessBoardRender(layer: RenderLayer): void {
   if (!isChessBoardDevInstrumentation()) return;

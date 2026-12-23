@@ -201,7 +201,7 @@ export function createVisionBatcher(
         queue.push({ crops, resolve, reject });
         queuedCrops += crops.length;
         if (queuedCrops >= batchSize) drain();
-        else if (timer === null) timer = setTimeout(drain, maxDelayMs);
+        else timer ??= setTimeout(drain, maxDelayMs);
       }),
     flush: async () => {
       drain();

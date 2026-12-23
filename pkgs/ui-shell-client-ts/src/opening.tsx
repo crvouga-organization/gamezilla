@@ -25,6 +25,7 @@ import { finishOpeningAfterFonts } from '@pkgs/ui-root-shared-ts/fonts';
 import type { JSX } from '@solidjs/web';
 import type { ParentProps } from 'solid-js';
 import {
+  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -136,19 +137,19 @@ function createShellReveal(
   };
 }
 
-/** Coordinate application readiness with the browser's startup document and clock. */
-export function BrowserOpening(props: {
+type BrowserOpeningProps = {
   readonly root: HTMLElement;
   readonly timers: Timers;
   readonly frames: AnimationFramePort;
   readonly children: JSX.Element;
-}): JSX.Element {
+};
+
+function BrowserOpeningSession(
+  props: BrowserOpeningProps & { readonly shell: HTMLElement }
+): JSX.Element {
   const root = untrack(() => props.root);
+  const shell = untrack(() => props.shell);
   const timers = untrack(() => props.timers);
-  const shell = root.ownerDocument.querySelector<HTMLElement>(
-    '[data-startup-shell], [data-fresh-landing-shell]'
-  );
-  if (shell === null) return props.children;
   const { isOpen, quietActivity, reveal, afterReveal } = createShellReveal(
     root,
     shell,
@@ -184,6 +185,19 @@ export function BrowserOpening(props: {
   );
 }
 
+/** Coordinate application readiness with the browser's startup document and clock. */
+export function BrowserOpening(props: BrowserOpeningProps): JSX.Element {
+  const shell = () =>
+    props.root.ownerDocument.querySelector<HTMLElement>(
+      '[data-startup-shell], [data-fresh-landing-shell]'
+    );
+  return (
+    <Show when={shell()} fallback={props.children}>
+      {(found) => <BrowserOpeningSession {...props} shell={found()} />}
+    </Show>
+  );
+}
+
 /** Signal readiness when the initial content has settled. */
 export function OpeningContent(props: {
   readonly children: JSX.Element;
@@ -193,28 +207,32 @@ export function OpeningContent(props: {
   return <>{props.children}</>;
 }
 
+function OpeningStageWait(props: {
+  readonly opening: ReturnType<typeof useTransition>;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const [due, setDue] = createSignal(false);
+  untrack(() => props.opening).stage(() => setDue(true));
+  return <Show when={due()}>{props.children}</Show>;
+}
+
 /** Keep the startup experience available until the application can take over. */
 export function OpeningStage(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const opening = useTransition();
-  if (opening.queryTimers() === null) return props.children;
-  const [due, setDue] = createSignal(false);
-  opening.stage(() => setDue(true));
-  return <Show when={due()}>{props.children}</Show>;
+  return (
+    <Show when={opening.queryTimers() !== null} fallback={props.children}>
+      <OpeningStageWait opening={opening}>{props.children}</OpeningStageWait>
+    </Show>
+  );
 }
 
-export function OpeningStep(props: {
-  readonly afterReveal?: boolean;
+function OpeningStepWait(props: {
+  readonly opening: ReturnType<typeof useTransition>;
+  readonly timers: Timers | null;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const opening = useTransition();
-  const timers = opening.queryTimers();
-  if (
-    timers === null &&
-    (!untrack(() => props.afterReveal) || opening.step === undefined)
-  )
-    return props.children;
   const [due, setDue] = createSignal(false);
   let alive = true;
   onCleanup(() => {
@@ -223,9 +241,29 @@ export function OpeningStep(props: {
   const advance = (): void => {
     if (alive) setDue(true);
   };
+  const opening = untrack(() => props.opening);
+  const timers = untrack(() => props.timers);
   if (opening.step !== undefined) opening.step(advance);
   else timers?.setTimeout(advance, 0);
   return <Show when={due()}>{props.children}</Show>;
+}
+
+export function OpeningStep(props: {
+  readonly afterReveal?: boolean;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const opening = useTransition();
+  const timers = () => opening.queryTimers();
+  const shouldWait = () =>
+    timers() !== null ||
+    (props.afterReveal === true && opening.step !== undefined);
+  return (
+    <Show when={shouldWait()} fallback={props.children}>
+      <OpeningStepWait opening={opening} timers={timers()}>
+        {props.children}
+      </OpeningStepWait>
+    </Show>
+  );
 }
 
 type AfterRevealScheduleOptions = {
@@ -306,16 +344,24 @@ export type AfterRevealProps = {
 
 export function AfterReveal(props: AfterRevealProps): JSX.Element {
   const opening = useContext(OpeningContext);
-  const cancel = scheduleAfterRevealOrInteraction({
-    opening,
-    timers: props.timers,
-    fn: () => props.onDue(),
-    delayMs: props.delayMs,
-    ...(props.immediateEvent === undefined
-      ? {}
-      : { immediateEvent: props.immediateEvent }),
-  });
-  onCleanup(cancel);
+  createEffect(
+    () =>
+      ({
+        timers: props.timers,
+        delayMs: props.delayMs,
+        immediateEvent: props.immediateEvent,
+      }) as const,
+    (args) =>
+      scheduleAfterRevealOrInteraction({
+        opening,
+        timers: args.timers,
+        fn: () => props.onDue(),
+        delayMs: args.delayMs,
+        ...(args.immediateEvent === undefined
+          ? {}
+          : { immediateEvent: args.immediateEvent }),
+      })
+  );
   return null;
 }
 
@@ -481,7 +527,9 @@ export function ApplicationRewards(
       | undefined;
   }>
 ) {
-  const player = props.platform ? props.platform.rewards : browserRewards();
+  const player = untrack(() =>
+    props.platform ? props.platform.rewards : browserRewards()
+  );
   return (
     <RewardProviderRoot value={player}>{props.children}</RewardProviderRoot>
   );

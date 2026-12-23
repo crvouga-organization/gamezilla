@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { For } from 'solid-js';
+import { For, Match, Switch } from 'solid-js';
 
 type Evidence = {
   readonly testId?: string;
@@ -23,31 +23,41 @@ type Observation = Evidence &
 /** Report the designated evidence subject under its stable test identity. */
 export function Observation(props: Observation): JSX.Element {
   const body = () => props.children;
-  if (props.subject === 'route')
-    return <h1 data-testid={props.testId}>{body()}</h1>;
-  if (props.subject === 'navigation')
-    return <nav data-testid={props.testId}>{body()}</nav>;
-  if (props.subject === 'result')
-    return <output data-testid={props.testId}>{body()}</output>;
-  if (props.subject === 'sequence')
-    return (
-      <div data-waits-in-order data-testid={props.testId}>
-        {body()}
-      </div>
-    );
-  if (props.subject === 'stage')
-    return (
-      <div data-testid={props.testId} data-live={props.live ? 'yes' : 'no'}>
-        {body()}
-      </div>
-    );
-  if (props.subject === 'lifecycle')
-    return (
-      <div data-testid={props.testId} data-state={props.state}>
-        {body()}
-      </div>
-    );
-  return <span data-testid={props.testId}>{body()}</span>;
+  return (
+    <Switch fallback={<span data-testid={props.testId}>{body()}</span>}>
+      <Match when={props.subject === 'route'}>
+        <h1 data-testid={props.testId}>{body()}</h1>
+      </Match>
+      <Match when={props.subject === 'navigation'}>
+        <nav data-testid={props.testId}>{body()}</nav>
+      </Match>
+      <Match when={props.subject === 'result'}>
+        <output data-testid={props.testId}>{body()}</output>
+      </Match>
+      <Match when={props.subject === 'sequence'}>
+        <div data-waits-in-order data-testid={props.testId}>
+          {body()}
+        </div>
+      </Match>
+      <Match when={props.subject === 'stage' ? props : undefined}>
+        {(stage) => (
+          <div
+            data-testid={stage().testId}
+            data-live={stage().live ? 'yes' : 'no'}
+          >
+            {stage().children}
+          </div>
+        )}
+      </Match>
+      <Match when={props.subject === 'lifecycle' ? props : undefined}>
+        {(lifecycle) => (
+          <div data-testid={lifecycle().testId} data-state={lifecycle().state}>
+            {lifecycle().children}
+          </div>
+        )}
+      </Match>
+    </Switch>
+  );
 }
 
 /** Expose an evidence action with an optional handler for the observed operation. */

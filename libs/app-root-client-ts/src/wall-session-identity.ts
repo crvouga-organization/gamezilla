@@ -13,9 +13,10 @@ function browserStorage(storage: () => Storage): IdentityStorage {
       new Promise((resolve) => {
         resolve(storage().getItem(key));
       }),
-    write: async (key, value) => {
+    write: (key, value) => {
       if (value === null) storage().removeItem(key);
       else storage().setItem(key, value);
+      return Promise.resolve();
     },
   };
 }

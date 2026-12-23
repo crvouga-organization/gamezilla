@@ -18,7 +18,7 @@ import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { For, Match, Show, Switch } from 'solid-js';
 import type { EvidenceDraft } from './evidence';
 import styles from './evidence-studio.module.css';
 
@@ -44,10 +44,19 @@ function fileSizeText(bytes: number): string {
 }
 
 function CategoryIcon(props: { readonly id: FeedbackCategory }): JSX.Element {
-  if (props.id === 'bug') return <BugIcon size="xs" />;
-  if (props.id === 'ui') return <PaintbrushIcon size="xs" />;
-  if (props.id === 'idea') return <LightbulbIcon size="xs" />;
-  return <GaugeIcon size="xs" />;
+  return (
+    <Switch fallback={<GaugeIcon size="xs" />}>
+      <Match when={props.id === 'bug'}>
+        <BugIcon size="xs" />
+      </Match>
+      <Match when={props.id === 'ui'}>
+        <PaintbrushIcon size="xs" />
+      </Match>
+      <Match when={props.id === 'idea'}>
+        <LightbulbIcon size="xs" />
+      </Match>
+    </Switch>
+  );
 }
 
 type EvidenceLabels = {
@@ -414,7 +423,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
         dataSet={{ testid: 'bug-report-drop-zone' }}
       >
         {(open) => (
-          <div onPaste={onPaste} onKeyDown={onKeyDown}>
+          <div role="presentation" onPaste={onPaste} onKeyDown={onKeyDown}>
             <Form
               gap="md"
               aria-label={props.title}

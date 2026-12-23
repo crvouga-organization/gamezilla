@@ -36,10 +36,12 @@ function knownVictory(game: TurnHarnessGame): void {
       `the known move ${action} was refused`
     );
     const last = index === victory.length - 1;
-    must(
-      played.winner === (last ? 'white' : null),
-      last ? 'the known victory did not win' : `${action} ended the game early`
-    );
+    must({
+      holds: played.winner === (last ? 'white' : null),
+      problem: last
+        ? 'the known victory did not win'
+        : `${action} ended the game early`,
+    });
     actions.push(action);
     position = played.position;
     history = played.history;
@@ -49,14 +51,14 @@ function knownVictory(game: TurnHarnessGame): void {
     ...victory,
     ...game.fixtures.refusedOpenings,
   ])
-    must(
-      rules.play(position, action, history, actions) === null,
-      `a won game accepted ${action}`
-    );
-  must(
-    rules.replay(actions, actions.length) === position,
-    'replaying the known victory reached another position'
-  );
+    must({
+      holds: rules.play(position, action, history, actions) === null,
+      problem: `a won game accepted ${action}`,
+    });
+  must({
+    holds: rules.replay(actions, actions.length) === position,
+    problem: 'replaying the known victory reached another position',
+  });
 }
 
 function sideAfter(sides: readonly GameSide[], mover: GameSide): GameSide {
@@ -77,10 +79,10 @@ function takesTurns(game: TurnHarnessGame): void {
       for (const [ply, step] of played.steps.entries()) {
         if (step.winner !== null) return;
         const other = sideAfter(gameSides(rules), mover);
-        must(
-          step.turn === other,
-          `after ${mover}'s ${String(played.actions[ply])} at ply ${String(ply + 1)} it is ${String(step.turn)}'s turn, not ${other}'s`
-        );
+        must({
+          holds: step.turn === other,
+          problem: `after ${mover}'s ${played.actions[ply]} at ply ${ply + 1} it is ${step.turn}'s turn, not ${other}'s`,
+        });
         mover = other;
       }
     })
@@ -129,19 +131,20 @@ function namesItsSeats(game: TurnHarnessGame): void {
     `${game.label}: turns and results name its seats`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps) {
-        must(
-          sides.includes(step.turn),
-          `the turn at ${step.position} goes to ${step.turn}, not a seat of the game`
-        );
+        must({
+          holds: sides.includes(step.turn),
+          problem: `the turn at ${step.position} goes to ${step.turn}, not a seat of the game`,
+        });
         if (step.winner === null) continue;
-        must(
-          resultOfSeats(step.winner, sides),
-          `the result at ${step.position} names ${JSON.stringify(step.winner)}, not seats of the game`
-        );
-        must(
-          !matched || typeof plainWinner(step.winner, sides) === 'string',
-          `the matched result at ${step.position} has several winners`
-        );
+        must({
+          holds: resultOfSeats(step.winner, sides),
+          problem: `the result at ${step.position} names ${JSON.stringify(step.winner)}, not seats of the game`,
+        });
+        must({
+          holds:
+            !matched || typeof plainWinner(step.winner, sides) === 'string',
+          problem: `the matched result at ${step.position} has several winners`,
+        });
       }
     })
   );
@@ -151,24 +154,28 @@ function cannotWinOnlyWhereKnown(game: TurnHarnessGame): void {
   const rules = playedRulesOf(game);
   const both = (position: string) =>
     gameSides(rules).every((side) => rules.canWin(position, side));
-  must(both(rules.initial()), 'a side cannot win from the starting position');
+  must({
+    holds: both(rules.initial()),
+    problem: 'a side cannot win from the starting position',
+  });
   const line = game.fixtures.secondSideCannotWin;
   if (line !== undefined) {
     const end = rules.replay(line, line.length);
-    must(
-      !rules.canWin(end, 'black') && rules.canWin(end, 'white'),
-      'the known line leaves the second side able to win, or the first not'
-    );
+    must({
+      holds: !rules.canWin(end, 'black') && rules.canWin(end, 'white'),
+      problem:
+        'the known line leaves the second side able to win, or the first not',
+    });
     return;
   }
   assertProperty(
     `${game.label}: every side can win`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps)
-        must(
-          step.winner !== null || both(step.position),
-          `a side cannot win at ${step.position}, which the game names no line to`
-        );
+        must({
+          holds: step.winner !== null || both(step.position),
+          problem: `a side cannot win at ${step.position}, which the game names no line to`,
+        });
     })
   );
 }
@@ -182,20 +189,20 @@ function drawnOnlyWhereKnown(game: TurnHarnessGame): void {
     plainWinner(winner, sides) === 'draw';
   const line = game.fixtures.drawByRules;
   if (line !== undefined) {
-    must(
-      isDraw(walkLine(rules, line)),
-      'the known line its rules draw does not draw'
-    );
+    must({
+      holds: isDraw(walkLine(rules, line)),
+      problem: 'the known line its rules draw does not draw',
+    });
     return;
   }
   assertProperty(
     `${game.label}: never drawn by its rules`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps)
-        must(
-          !isDraw(step.winner),
-          `its rules drew at ${step.position}, which the game names no line to`
-        );
+        must({
+          holds: !isDraw(step.winner),
+          problem: `its rules drew at ${step.position}, which the game names no line to`,
+        });
     })
   );
 }
@@ -203,14 +210,14 @@ function drawnOnlyWhereKnown(game: TurnHarnessGame): void {
 function refusedOpeningsLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
   return law(game, 'the known refused openings are refused', () => {
     for (const action of game.fixtures.refusedOpenings) {
-      must(
-        rules.play(rules.initial(), action, '', []) === null,
-        `the opening ${action} was accepted`
-      );
-      must(
-        !rules.legal(rules.initial()).includes(action),
-        `the opening ${action} is offered as legal`
-      );
+      must({
+        holds: rules.play(rules.initial(), action, '', []) === null,
+        problem: `the opening ${action} was accepted`,
+      });
+      must({
+        holds: !rules.legal(rules.initial()).includes(action),
+        problem: `the opening ${action} is offered as legal`,
+      });
     }
   });
 }
@@ -237,10 +244,10 @@ function recognitionLaw(
     () => {
       for (const other of others)
         for (const position of knownGamePositions(other))
-          must(
-            !rules.recognizes(position),
-            `it claims ${other.label}'s ${position}`
-          );
+          must({
+            holds: !rules.recognizes(position),
+            problem: `it claims ${other.label}'s ${position}`,
+          });
       assertProperty(
         `${game.label}: positions name one game`,
         fc.property(picks, (drawn) => {
@@ -248,12 +255,15 @@ function recognitionLaw(
             rules.initial(),
             ...walk(rules, drawn).steps.map((step) => step.position),
           ]) {
-            must(rules.recognizes(position), `${position} is not recognized`);
+            must({
+              holds: rules.recognizes(position),
+              problem: `${position} is not recognized`,
+            });
             for (const other of others)
-              must(
-                !other.shared.registration.rules.recognizes(position),
-                `${other.label} claims ${position}`
-              );
+              must({
+                holds: !other.shared.registration.rules.recognizes(position),
+                problem: `${other.label} claims ${position}`,
+              });
           }
         })
       );
@@ -271,19 +281,19 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
           `${game.label}: replay`,
           fc.property(picks, (drawn) => {
             const first = walk(rules, drawn);
-            must(
-              same(walk(rules, drawn), first),
-              'the same actions played differently'
-            );
-            must(
-              rules.replay(first.actions, 0) === rules.initial(),
-              'replaying nothing is not the start'
-            );
+            must({
+              holds: same(walk(rules, drawn), first),
+              problem: 'the same actions played differently',
+            });
+            must({
+              holds: rules.replay(first.actions, 0) === rules.initial(),
+              problem: 'replaying nothing is not the start',
+            });
             for (const [ply, step] of first.steps.entries())
-              must(
-                rules.replay(first.actions, ply + 1) === step.position,
-                `replay to ply ${ply + 1} reached another position`
-              );
+              must({
+                holds: rules.replay(first.actions, ply + 1) === step.position,
+                problem: `replay to ply ${ply + 1} reached another position`,
+              });
           })
         )
     ),
@@ -300,8 +310,8 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
               played.history,
               played.actions
             );
-            must(
-              same(
+            must({
+              holds: same(
                 moves.map((move) => [move.label, move.before, move.after]),
                 played.steps.map((step, ply) => [
                   step.label,
@@ -309,8 +319,8 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
                   step.position,
                 ])
               ),
-              'the moves shown differ from the moves played'
-            );
+              problem: 'the moves shown differ from the moves played',
+            });
           })
         )
     ),
@@ -337,22 +347,25 @@ function authorityLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
                 ? misspellings(legal)
                 : [];
             for (const action of [...sent, ...near, ...(finished ? legal : [])])
-              must(
-                (rules.play(
-                  played.position,
-                  action,
-                  played.history,
-                  history
-                ) !==
-                  null) ===
+              must({
+                holds:
+                  (rules.play(
+                    played.position,
+                    action,
+                    played.history,
+                    history
+                  ) !==
+                    null) ===
                   (!finished && legal.includes(action)),
-                `${action} was ${finished ? 'accepted after the game finished' : 'accepted against its legality'} at ${played.position}`
-              );
-            must(
-              same(rules.legal(played.position), legal) &&
+                problem: `${action} was ${finished ? 'accepted after the game finished' : 'accepted against its legality'} at ${played.position}`,
+              });
+            must({
+              holds:
+                same(rules.legal(played.position), legal) &&
                 rules.replay(history, history.length) === played.position,
-              'attempted actions changed the starting position or legal choices'
-            );
+              problem:
+                'attempted actions changed the starting position or legal choices',
+            });
           }
         )
       )
@@ -376,10 +389,11 @@ function automationLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
             () => r,
             own.hand
           );
-          must(
-            legal.length === 0
-              ? chosen === null
-              : chosen !== null &&
+          must({
+            holds:
+              legal.length === 0
+                ? chosen === null
+                : chosen !== null &&
                   offered(
                     game,
                     { rules, position },
@@ -392,8 +406,8 @@ function automationLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
                         walk(rules, drawn).actions
                       ) !== null
                   ),
-            `the automated participant chose ${String(chosen)} at ${position}`
-          );
+            problem: `the automated participant chose ${String(chosen)} at ${position}`,
+          });
         })
       )
   );

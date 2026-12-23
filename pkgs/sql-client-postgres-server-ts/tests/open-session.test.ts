@@ -8,9 +8,10 @@ for (const phase of ['transport', 'schema'] as const) {
     const error = new Error(phase);
     await expect(
       openSession({
-        connect: async () => {
+        connect: () => {
           calls.push('connect');
-          if (phase === 'transport') throw error;
+          if (phase === 'transport') return Promise.reject(error);
+          return Promise.resolve();
         },
         initialize: () =>
           new Promise<never>(() => {

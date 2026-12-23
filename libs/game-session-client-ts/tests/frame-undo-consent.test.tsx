@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { FramePlay } from '@libs/game-session-client-ts/game-frame-view-types';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { frameProps, mountFrame, record } from './frame-fixture';
 import { shown } from './frame-place-fixture';
 
@@ -19,33 +19,35 @@ const vote = (action: Undo['action'], accepted: number): Undo => ({
 function mountVote(initial: Undo, width: 390 | 1440) {
   const chosen: unknown[] = [];
   const [undo, setUndo] = createSignal<Undo | undefined>(initial);
-  mountFrame(
-    () =>
-      frameProps({
-        record: record(['1', '2', '3', '4'], { history: false }),
-        play: {
-          ...FRAME_NO_PLAY,
-          canResign: true,
-          undo: undo(),
-          boardActions: [
-            {
-              id: 'move',
-              intent: 'move',
-              testId: 'play-on',
-              label: 'Play on',
-              enabled: true,
-              run: () => setUndo(undefined),
-            },
-          ],
-        },
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            chosen.push(input);
+  untrack(() =>
+    mountFrame(
+      () =>
+        frameProps({
+          record: record(['1', '2', '3', '4'], { history: false }),
+          play: {
+            ...FRAME_NO_PLAY,
+            canResign: true,
+            undo: undo(),
+            boardActions: [
+              {
+                id: 'move',
+                intent: 'move',
+                testId: 'play-on',
+                label: 'Play on',
+                enabled: true,
+                run: () => setUndo(undefined),
+              },
+            ],
+          },
+          onChoose: (input) =>
+            new Promise<void>((resolve) => {
+              chosen.push(input);
 
-            resolve();
-          }),
-      }),
-    width
+              resolve();
+            }),
+        }),
+      width
+    )
   );
   return { chosen, setUndo };
 }

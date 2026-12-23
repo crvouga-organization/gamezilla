@@ -32,9 +32,9 @@ async function settle(): Promise<void> {
 function stubMutationClient(onMutate: () => void): MutationClient {
   return {
     query: () => Promise.resolve([]),
-    mutate: async () => {
+    mutate: () => {
       onMutate();
-      return { ok: true, mutationId: 'm-1' };
+      return Promise.resolve({ ok: true, mutationId: 'm-1' });
     },
     drain: () => Promise.resolve(undefined),
   };

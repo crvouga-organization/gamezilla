@@ -72,15 +72,30 @@ function routesToReview(specs: Scenario[]) {
   }
   return rows;
 }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function specificationOwners() {
   const owners = new Map<string, string>();
   for (const path of new Glob('{apps,libs,pkgs}/*/package.json').scanSync(
     root
   )) {
-    const pkg = JSON.parse(readSource(path));
-    if (!Array.isArray(pkg.specDomains) || !pkg.scripts?.['test:spec'])
+    const pkg: unknown = JSON.parse(readSource(path));
+    if (!isRecord(pkg)) continue;
+    const domains = pkg['specDomains'];
+    const scripts = pkg['scripts'];
+    const name = pkg['name'];
+    if (
+      !Array.isArray(domains) ||
+      !isRecord(scripts) ||
+      !scripts['test:spec'] ||
+      typeof name !== 'string'
+    )
       continue;
-    for (const domain of pkg.specDomains) owners.set(domain, pkg.name);
+    for (const domain of domains) {
+      if (typeof domain === 'string') owners.set(domain, name);
+    }
   }
   return owners;
 }

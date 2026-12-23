@@ -38,11 +38,14 @@ export function usePuzzleFeedPoolStats(
     })
   );
   const total = createQuery(() => buildPuzzleTotalCountSql(namespace));
+  const matchedCount = createMemo(() => Number(matched.rows()[0]?.value ?? 0));
+  const totalCount = createMemo(() => Number(total.rows()[0]?.value ?? 0));
+  const isLoading = createMemo(
+    () => profile.isLoading() || matched.isLoading() || total.isLoading()
+  );
   return {
-    matched: createMemo(() => matched.rows()[0]?.value ?? 0),
-    total: createMemo(() => total.rows()[0]?.value ?? 0),
-    isLoading: createMemo(
-      () => profile.isLoading() || matched.isLoading() || total.isLoading()
-    ),
+    matched: matchedCount,
+    total: totalCount,
+    isLoading,
   };
 }

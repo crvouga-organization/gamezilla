@@ -36,9 +36,10 @@ function DoneButton(props: {
   );
 }
 
-function useStartsNextGame(props: Props): () => boolean {
-  const session = useSpaceSessionStatus();
-  return () => !session?.readOnly && props.next.plays && props.next.canCreate;
+function useStartsNextGame(session: () => Props): () => boolean {
+  const status = useSpaceSessionStatus();
+  return () =>
+    !status?.readOnly && session().next.plays && session().next.canCreate;
 }
 
 function FinishedGameActions(props: {
@@ -63,7 +64,7 @@ function FinishedGameActions(props: {
 }
 
 function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
-  const startsNextGame = useStartsNextGame(props.session);
+  const startsNextGame = useStartsNextGame(() => props.session);
   return (
     <Show
       when={startsNextGame()}
@@ -91,7 +92,7 @@ function ResultPrimaryAction(props: { readonly session: Props }): JSX.Element {
 }
 
 function NextActions(props: { readonly session: Props }): JSX.Element {
-  const startsNextGame = useStartsNextGame(props.session);
+  const startsNextGame = useStartsNextGame(() => props.session);
   return (
     <TurnActions scope="result" name={t`What next`}>
       <Show when={startsNextGame()}>

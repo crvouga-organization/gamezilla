@@ -266,7 +266,7 @@ describe('the live objectives', () => {
       'OBS_TEMPO_TOKEN',
     ] as const;
     const kept = names.map((name) => [name, process.env[name]] as const);
-    for (const name of names) delete process.env[name];
+    for (const name of names) Reflect.deleteProperty(process.env, name);
     try {
       for (const stem of ['request-success', 'request-speed']) {
         const path = join(REPO_ROOT, `specs/runtime/${stem}.openslo.yaml`);

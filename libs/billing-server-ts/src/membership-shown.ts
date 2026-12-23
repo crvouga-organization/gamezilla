@@ -61,8 +61,9 @@ export function registerMembershipShown(
       id: MEMBERSHIP_SHOWN_CONSUMER,
       delivery: 'background',
       on: membershipShown,
-      handler: async (_ctx, payload) => {
+      handler: (_ctx, payload) => {
         service().record('membership-reconciled', payload.lagMs);
+        return Promise.resolve();
       },
     })
   );

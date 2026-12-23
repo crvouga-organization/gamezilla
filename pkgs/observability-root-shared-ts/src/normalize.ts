@@ -43,7 +43,7 @@ function otlpTimeMs(value: unknown): number | undefined {
   return number(value);
 }
 
-function plainAttrValue(value: unknown): AttributeValue | undefined {
+function plainAttrValue(value: unknown): AttributeValue {
   if (typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (!Array.isArray(value)) return undefined;
@@ -57,14 +57,14 @@ function plainAttrValue(value: unknown): AttributeValue | undefined {
     .map(String);
 }
 
-function integerAttrValue(wrapped: UnknownMap): AttributeValue | undefined {
+function integerAttrValue(wrapped: UnknownMap): AttributeValue {
   const integer = wrapped['intValue'];
   if (typeof integer !== 'string' || !/^-?\d+$/.test(integer)) return undefined;
   const parsed = Number(integer);
   return Number.isSafeInteger(parsed) ? parsed : integer;
 }
 
-function attrValue(value: unknown): AttributeValue | undefined {
+function attrValue(value: unknown): AttributeValue {
   const pending: unknown[] = [value];
   for (let step = 0; step < ATTRIBUTE_VALUE_STEPS; step++) {
     if (pending.length === 0) return undefined;

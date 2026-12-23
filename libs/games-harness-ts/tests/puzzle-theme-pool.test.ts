@@ -15,7 +15,7 @@ test('after the counting race serves leap-past-four, then leap-home once limited
   if (game === undefined) throw new Error('the counting race offers puzzles');
   const { themed } = themePool(game);
   const seen = ['counting-race/leap-past-four', 'counting-race/leap-home'];
-  expect(themed).toEqual(expect.arrayContaining(seen));
+  for (const id of seen) expect(themed).toContain(id);
   expect(themed.filter((id) => !seen.includes(id)).length).toBeGreaterThan(0);
 });
 

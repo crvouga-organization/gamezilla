@@ -43,12 +43,14 @@ export class KvImplWeb implements Kv {
     return new Promise<KvRecord | null>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           const raw = requireLocalStorage().getItem(key);
           if (raw === null || raw.length === 0) {
-            return null;
+            return Promise.resolve(null);
           }
-          return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web get');
+          return Promise.resolve(
+            parseKvRecordFromUnknown(hotAssert(), raw, 'kv web get')
+          );
         })
       );
     });
@@ -59,8 +61,9 @@ export class KvImplWeb implements Kv {
       assertKvKey(key);
       assertKvRecord(hotAssert(), value, 'kv web put');
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           requireLocalStorage().setItem(key, JSON.stringify(value));
+          return Promise.resolve();
         })
       );
     });
@@ -70,8 +73,9 @@ export class KvImplWeb implements Kv {
     return new Promise<void>((resolve) => {
       assertKvKey(key);
       resolve(
-        this.enqueue(async () => {
+        this.enqueue(() => {
           requireLocalStorage().removeItem(key);
+          return Promise.resolve();
         })
       );
     });

@@ -211,7 +211,7 @@ export function quotaWindowOf(
   at: { readonly nowMs: number; readonly timeZone?: string | null }
 ): WindowBounds | undefined {
   const grant = quotasOf(policy, subject).get(quota);
-  if (grant === undefined || grant.limit === null) return undefined;
+  if (grant?.limit == null) return undefined;
   return quotaWindowBounds({
     grant,
     nowMs: at.nowMs,

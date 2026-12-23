@@ -60,7 +60,10 @@ function frameLabel(frame: {
   url?: string;
   lineNumber?: number;
 }): string {
-  const name = frame.functionName || '(anonymous)';
+  const name =
+    frame.functionName !== undefined && frame.functionName.length > 0
+      ? frame.functionName
+      : '(anonymous)';
   const file = frame.url ? frame.url.split('/').pop() : undefined;
   return file ? `${name} ${file}:${(frame.lineNumber ?? 0) + 1}` : name;
 }

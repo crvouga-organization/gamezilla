@@ -23,7 +23,7 @@ export const makeGameSessionSecretChoice = scenarioAction({
     if (probe === null || current === null || current === undefined)
       throw new Error(`${game.label}: ${actor} sees no game session`);
     const onBoard =
-      probe.gates['move'] === true &&
+      probe.gates['move'] &&
       probe.mySide !== null &&
       current.awaiting.includes(probe.mySide) &&
       current.moves.length === choice.ply;

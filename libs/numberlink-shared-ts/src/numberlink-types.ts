@@ -142,7 +142,6 @@ export function neighbors(board: NumberlinkDefinition, cell: Cell): Cell[] {
   return result;
 }
 
-const accepted = new WeakMap<object, object>();
 const BOARD = Object.freeze({});
 
 const FREEZE_VISIT_LIMIT = 1_000_000;
@@ -168,15 +167,19 @@ function freezeDeep<T>(value: T): T {
   return value;
 }
 
-export function accept<T extends object>(value: T, board?: object): T {
-  accepted.set(freezeDeep(value), board ?? BOARD);
-  return value;
-}
-
-export function wasAccepted<T extends object>(
-  value: unknown,
-  board?: object
-): value is T {
-  if (typeof value !== 'object' || value === null) return false;
-  return accepted.get(value) === (board ?? BOARD);
+export function createAcceptanceGate<T extends object>(): {
+  readonly accept: (value: T, board?: object) => T;
+  readonly wasAccepted: (value: unknown, board?: object) => value is T;
+} {
+  const store = new WeakMap<object, object>();
+  return {
+    accept(value, board) {
+      store.set(freezeDeep(value), board ?? BOARD);
+      return value;
+    },
+    wasAccepted(value, board): value is T {
+      if (typeof value !== 'object' || value === null) return false;
+      return store.get(value) === (board ?? BOARD);
+    },
+  };
 }

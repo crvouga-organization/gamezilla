@@ -29,7 +29,10 @@ async function capturedFrame(root: Element, secrets: readonly string[]) {
     baseUrl: 'https://api.example.test',
     fetch: (_input, init) =>
       new Promise((resolve) => {
-        sent.push(JSON.parse(String(init?.body)));
+        const body = init?.body;
+        if (typeof body !== 'string')
+          throw new Error('expected JSON string body');
+        sent.push(JSON.parse(body));
         resolve(Response.json({ kept: true }));
       }),
     headers: () => ({ 'content-type': 'application/json' }),

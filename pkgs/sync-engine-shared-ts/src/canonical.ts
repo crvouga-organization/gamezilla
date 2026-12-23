@@ -83,7 +83,7 @@ function placeObject(
   place: (sorted: unknown) => void,
   pending: SortTask[]
 ): void {
-  const sortedRecord: Record<string, unknown> = Object.create(null);
+  const sortedRecord: Record<string, unknown> = { __proto__: null };
   for (const key of Object.keys(record).sort()) {
     const value: unknown = Reflect.get(record, key);
     if (value === undefined) continue;
@@ -162,7 +162,13 @@ export function hashResultSnapshot(snapshot: {
 
 const STREAM_CHUNK_BYTES = 64 * 1024;
 const LAYOUT_CACHE_LIMIT = 256;
-const UTF8_ENCODER = new TextEncoder();
+type Utf8Encoder = {
+  encodeInto(
+    source: string,
+    destination: Uint8Array
+  ): { readonly read: number; readonly written: number };
+};
+const UTF8_ENCODER: Utf8Encoder = new TextEncoder();
 const EMPTY_OBJECT_BYTES = new Uint8Array([123, 125]);
 const BOOL_TRUE_BYTES = new Uint8Array([34, 49, 34]);
 const BOOL_FALSE_BYTES = new Uint8Array([34, 48, 34]);
@@ -252,7 +258,7 @@ function writeSafeJsonSpan(buf: Uint8Array, pos: number, text: string): number {
 }
 
 type HashStreamState = {
-  readonly buf: Uint8Array;
+  readonly buf: Uint8Array<ArrayBuffer>;
   readonly shared: boolean;
   readonly hasher: DigestHasher;
   pos: number;
@@ -393,7 +399,14 @@ function writeEncodedRow(
 function rowIdText(row: Readonly<Record<string, unknown>>): string {
   const id = row['id'];
   if (typeof id === 'string') return id;
-  return id == null ? '' : String(id);
+  if (
+    typeof id === 'number' ||
+    typeof id === 'boolean' ||
+    typeof id === 'bigint'
+  ) {
+    return String(id);
+  }
+  return id == null ? '' : JSON.stringify(id);
 }
 
 function compareRowsById(

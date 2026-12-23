@@ -35,7 +35,7 @@ async function walksIdleRunningSuccess(): Promise<void> {
 async function normalizesThrownValuesAndReportsOnError(): Promise<void> {
   const errors: Error[] = [];
   const runner = createAsyncRunner(
-    async () => {
+    () => {
       throw 'boom';
     },
     { onError: (e) => errors.push(e) }

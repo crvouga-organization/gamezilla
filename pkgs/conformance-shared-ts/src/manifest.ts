@@ -269,9 +269,10 @@ function readReadiness(where: At, value: unknown): ProductionReadiness {
   ]);
   const manual = readiness?.['manual testing allowed'];
   if (readiness !== null && manual !== false) {
+    const stringify: (raw: unknown) => string | undefined = JSON.stringify;
     report(
       at(where, 'manual testing allowed'),
-      `must be false — nothing is verified by hand (got ${JSON.stringify(manual) ?? 'nothing'})`
+      `must be false — nothing is verified by hand (got ${stringify(manual) ?? 'nothing'})`
     );
   }
   const requirements = texts(

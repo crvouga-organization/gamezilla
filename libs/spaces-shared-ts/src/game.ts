@@ -94,7 +94,7 @@ export type GameOwnRoom = {
     GameCommandContext,
     HandleResult
   >[];
-  readonly eventRouters: readonly GameRouterEntry<void, RoomState>[];
+  readonly eventRouters: readonly GameRouterEntry<undefined, RoomState>[];
   readonly initialState?: () => RoomState;
 };
 

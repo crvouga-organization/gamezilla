@@ -97,7 +97,7 @@ function readDocument(at: Cursor, document: unknown, into: Collected): void {
   if (document['apiVersion'] !== API_VERSION) {
     report(
       at,
-      `apiVersion must be ${API_VERSION}, got ${JSON.stringify(document['apiVersion']) ?? 'nothing'}`
+      `apiVersion must be ${API_VERSION}, got ${document['apiVersion'] === undefined ? 'nothing' : JSON.stringify(document['apiVersion'])}`
     );
     return;
   }
@@ -105,7 +105,7 @@ function readDocument(at: Cursor, document: unknown, into: Collected): void {
   if (typeof kind !== 'string' || !SUPPORTED_KINDS.includes(kind)) {
     report(
       at,
-      `kind ${JSON.stringify(kind) ?? 'nothing'} is not supported (${SUPPORTED_KINDS.join(', ')})`
+      `kind ${kind === undefined ? 'nothing' : JSON.stringify(kind)} is not supported (${SUPPORTED_KINDS.join(', ')})`
     );
     return;
   }

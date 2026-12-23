@@ -45,7 +45,7 @@ function unknownOpError(request: { readonly op?: unknown }): Error {
 class SqliteWorkerHostImpl implements SqliteWorkerHost {
   private opened: SqliteWorkerOpenedDatabase | null = null;
   private inTx = false;
-  private failedBegin: unknown = null;
+  private failedBegin: Error | null = null;
   private statementFailed = false;
 
   constructor(private readonly backend: SqliteWorkerBackend) {}
@@ -57,12 +57,16 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
     return this.opened.db;
   }
 
+  private hasCleanTxState(): boolean {
+    return !this.inTx && this.failedBegin === null && !this.statementFailed;
+  }
+
   private resetTxState(): void {
     this.inTx = false;
     this.failedBegin = null;
     this.statementFailed = false;
     assert.ok(
-      !this.inTx && this.failedBegin === null && !this.statementFailed,
+      this.hasCleanTxState(),
       'sqlite worker transaction state must be cleared after reset'
     );
   }
@@ -92,7 +96,12 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
       this.statementFailed = false;
       return result;
     } catch (error: unknown) {
-      if (!this.inTx) this.failedBegin = error;
+      if (!this.inTx) {
+        this.failedBegin =
+          error instanceof Error
+            ? error
+            : new Error('SQLite BEGIN failed', { cause: error });
+      }
       throw error;
     }
   }
@@ -278,7 +287,7 @@ export function attachSqliteWorkerHost(
 ): () => void {
   let tail: Promise<unknown> = Promise.resolve();
   port.onmessage = (event) => {
-    const data = event.data;
+    const data: unknown = event.data;
     if (!isSqliteWorkerRequest(data)) return;
     tail = tail.then(
       async () => {

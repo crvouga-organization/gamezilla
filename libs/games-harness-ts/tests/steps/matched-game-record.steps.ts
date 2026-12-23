@@ -45,7 +45,11 @@ async function copy(
 }
 
 async function copiedBy(w: HarnessWorld, person: string): Promise<string> {
-  const device = String(w.memo.get(copierKey(person)) ?? viewerOf(w, person));
+  const remembered: unknown = w.memo.get(copierKey(person));
+  const device =
+    typeof remembered === 'string' || typeof remembered === 'number'
+      ? String(remembered)
+      : viewerOf(w, person);
   const copied = await w.s.read(copiedMultiplayerText, device);
   if (copied === null) throw new Error(`${person} copied nothing`);
   return copied;

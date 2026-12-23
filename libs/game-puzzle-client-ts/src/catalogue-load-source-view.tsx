@@ -17,7 +17,7 @@ import {
   Loading,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { dynamicComponent, Show } from 'solid-js';
+import { dynamicComponent, Show, untrack } from 'solid-js';
 import type {
   CatalogueLoadCopy,
   CatalogueSourceUpload,
@@ -126,7 +126,7 @@ function SourceChoice(props: {
 }): JSX.Element {
   const FileLabel = dynamicComponent(() => props.catalogue.copy.fileLabel);
   const FileHint = dynamicComponent(() => props.catalogue.copy.fileHint);
-  const save = useSourceSave(props.catalogue);
+  const save = useSourceSave(untrack(() => props.catalogue));
   return (
     <>
       <SourceMissingNotice

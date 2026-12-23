@@ -153,13 +153,13 @@ export function driveSimulation<S, I>(
     state.stopped = true;
     ports.timers.clearTimeout(state.timer);
   };
+  const isRunning = (): boolean => !state.stopped && !state.suspended;
   const execute = () => {
-    if (state.stopped || state.suspended) return;
+    if (!isRunning()) return;
     const now = ports.clock.now();
     try {
       advanceSimulation(run, now);
-      if (!state.stopped && !state.suspended)
-        scheduleNext(run, ports.clock.now());
+      if (isRunning()) scheduleNext(run, ports.clock.now());
     } catch (error) {
       stop();
       ports.onError(error);

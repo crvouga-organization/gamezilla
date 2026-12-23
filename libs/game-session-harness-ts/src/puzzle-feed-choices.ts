@@ -122,7 +122,7 @@ async function adjustStepper(
 export const previewPuzzleFeedChoice = scenarioAction({
   name: 'previewPuzzleFeedChoice',
   act: async (s, actor: string, gameId: string, name: string) => {
-    const choice = CHOICES[name];
+    const choice = Object.hasOwn(CHOICES, name) ? CHOICES[name] : undefined;
     if (choice === undefined) throw new Error(`no feed choice ${name}`);
     await Promise.resolve(setPuzzleFeedMode.act(s, actor, 'auto'));
     await adjustStepper(s, actor, {

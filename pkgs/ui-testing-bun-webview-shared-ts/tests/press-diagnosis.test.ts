@@ -23,11 +23,11 @@ function failingAttemptView(
         resolve(new Uint8Array());
       }),
     close: () => undefined,
-    evaluate: async (script: string) => {
+    evaluate: (script: string) => {
       if (script.includes('__uiTestingPointerCounts')) {
-        return [0, 0, 0, 1, true];
+        return Promise.resolve<unknown>([0, 0, 0, 1, true]);
       }
-      return window.eval(script);
+      return Promise.resolve<unknown>(window.eval(script));
     },
     click: () =>
       new Promise<never>(() => {
@@ -146,7 +146,7 @@ test('diagnosis preserves subpixel movement that prevents native actionability',
     },
   });
   try {
-    const result = await window.eval(
+    const result: unknown = await window.eval(
       pressDiagnosisScript('[data-testid="attempt"]')
     );
     expect(result).toContain('moving: 0,100.125,100,40 -> 0,100.25,100,40');

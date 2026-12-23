@@ -59,13 +59,13 @@ test('cold OPTIONS preflight answers without loading or warming product-server',
   const allowHeaders = stringField(result, 'allowedHeaders')
     .split(',')
     .map((header) => header.trim().toLowerCase());
-  expect(allowHeaders).toEqual(
-    expect.arrayContaining([
-      'authorization',
-      'content-type',
-      'traceparent',
-      'x-anon-id',
-      'x-sync-protocol',
-    ])
-  );
+  for (const header of [
+    'authorization',
+    'content-type',
+    'traceparent',
+    'x-anon-id',
+    'x-sync-protocol',
+  ]) {
+    expect(allowHeaders).toContain(header);
+  }
 }, 60_000);

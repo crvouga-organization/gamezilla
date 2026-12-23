@@ -110,5 +110,5 @@ export const content: PuzzleContent = {
   },
 };
 
-export const defineUntypedClient = (input: object) =>
+export const defineUntypedClient = (input: object): unknown =>
   Reflect.apply(defineGameClient, undefined, [input]);

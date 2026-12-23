@@ -1,7 +1,14 @@
 // @io-wall-ok platform
+function clipboardOf(
+  nav: { readonly clipboard?: Clipboard | undefined } | undefined
+): Clipboard | undefined {
+  return nav?.clipboard;
+}
+
 export async function writeClipboard(text: string): Promise<void> {
-  if (globalThis.navigator?.clipboard === undefined) {
+  const clipboard = clipboardOf(globalThis.navigator);
+  if (clipboard === undefined) {
     return;
   }
-  await navigator.clipboard.writeText(text);
+  await clipboard.writeText(text);
 }

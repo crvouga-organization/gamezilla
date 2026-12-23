@@ -169,10 +169,10 @@ test('owned bun x executes its native subcommand without treating it as a packag
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
-  child.stdout?.on('data', (chunk) => {
+  child.stdout?.on('data', (chunk: Buffer | string) => {
     output += chunk.toString();
   });
-  child.stderr?.on('data', (chunk) => {
+  child.stderr?.on('data', (chunk: Buffer | string) => {
     output += chunk.toString();
   });
   try {
@@ -200,10 +200,10 @@ test('owned bun run keeps leading flags and executes the script', async () => {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
-  child.stdout?.on('data', (chunk) => {
+  child.stdout?.on('data', (chunk: Buffer | string) => {
     output += chunk.toString();
   });
-  child.stderr?.on('data', (chunk) => {
+  child.stderr?.on('data', (chunk: Buffer | string) => {
     output += chunk.toString();
   });
   try {

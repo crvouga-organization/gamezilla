@@ -15,7 +15,9 @@ export class FlushSpanProcessor implements SpanProcessor {
     this.queue = new FlushExportQueue(exporter);
   }
 
-  onStart(): void {}
+  onStart(): void {
+    return undefined;
+  }
 
   onEnd(span: ReadableSpan): void {
     if ((span.spanContext().traceFlags & TraceFlags.SAMPLED) !== 0)

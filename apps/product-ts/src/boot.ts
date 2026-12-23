@@ -44,7 +44,7 @@ function findReplayTarget(
   }
   if (click.r === 'tab' && click.l !== '') {
     for (const tab of root.querySelectorAll<HTMLElement>('[role="tab"]')) {
-      if ((tab.textContent ?? '').trim() === click.l) return tab;
+      if (tab.textContent.trim() === click.l) return tab;
     }
   }
   return null;
@@ -124,7 +124,7 @@ export function bootProductApp(
     build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',
     endpoint: import.meta.env.DEV
       ? '/api/bug-reports'
-      : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
+      : bugReportEndpoint(import.meta.env.VITE_API_URL ?? location.origin),
     applicationErrorEvent: 'product-crash',
     http: startupHttp,
     startApplication,

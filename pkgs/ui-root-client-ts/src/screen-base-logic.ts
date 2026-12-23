@@ -111,13 +111,20 @@ export function splitBreadcrumbTrail(
   };
 }
 
+export type BodyContentConfig =
+  | { readonly mode: 'scroll' }
+  | {
+      readonly mode: 'fixed';
+      readonly titleScroll?: ScreenTitleScrollProps | undefined;
+    };
+
 export function buildBodyContentProps(
-  scroll: boolean,
-  titleScroll: ScreenTitleScrollProps | undefined
+  config: BodyContentConfig
 ): BodyContentProps {
-  const bodyClass = scroll ? '' : 'flex-1 min-h-0';
-  if (titleScroll === undefined) return { bodyClass };
-  return { bodyClass, titleScroll };
+  if (config.mode === 'scroll') return { bodyClass: '' };
+  const bodyClass = 'flex-1 min-h-0';
+  if (config.titleScroll === undefined) return { bodyClass };
+  return { bodyClass, titleScroll: config.titleScroll };
 }
 
 export function bodyNeedsSafeBottom(p: {

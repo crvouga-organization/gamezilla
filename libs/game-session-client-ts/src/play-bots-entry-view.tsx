@@ -6,7 +6,7 @@ import type { BotDifficulty } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Choice } from '@pkgs/ui-semantic-client-ts/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
-import { createSignal, merge, Show } from 'solid-js';
+import { createMemo, createSignal, merge, Show } from 'solid-js';
 import {
   FrameAgreedSections,
   FramePrimaryOption,
@@ -45,19 +45,20 @@ function BotEntryOptions(props: {
   readonly setup: NonNullable<FramePlaceProps['setup']>;
 }): JSX.Element {
   const promoted = () => primaryRuleOption(props.setup.options);
+  const botSession = createMemo(() =>
+    merge(props.session, {
+      get setup() {
+        return props.setup;
+      },
+    })
+  );
   return (
     <>
       <FramePrimaryOption
         options={props.setup.options}
         onChoose={props.session.onChoose}
       />
-      <BotTable
-        session={merge(props.session, {
-          get setup() {
-            return props.setup;
-          },
-        })}
-      />
+      <BotTable session={botSession()} />
       <FrameAgreedSections
         options={props.setup.options}
         excludeOptionId={promoted()?.id}

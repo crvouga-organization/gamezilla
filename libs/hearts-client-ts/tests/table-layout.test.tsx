@@ -7,7 +7,6 @@ import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import { expectMatchingPlayingCards } from '@pkgs/game-ui-client-ts/testing';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
 import { byTestId, renderBoard } from './render';
 
 afterEach(cleanup);
@@ -28,7 +27,7 @@ function board(overrides: Partial<GameBoardProps> = {}) {
     testId: 'hearts',
     onAction: () => undefined,
   };
-  const state = mergeProps(initialState, overrides);
+  const state: GameBoardProps = { ...initialState, ...overrides };
   return renderBoard(() => (
     <HeartsBoard
       onBrowse={state.onBrowse}
@@ -62,7 +61,7 @@ test("the list of players says each seat's score; the table says its cards too",
   expect(heartsFrame.seats.facts(position, 'black', [])).toEqual([]);
   expect(heartsFrame.seats.facts(position, 'white', ['white'])).toEqual([]);
   board();
-  const west = byTestId('hearts-seat-black').textContent ?? '';
+  const west = byTestId('hearts-seat-black').textContent;
   expect(west).toContain('13 cards');
   expect(west).toContain('Score 0');
   expect(west).toContain('Choosing');

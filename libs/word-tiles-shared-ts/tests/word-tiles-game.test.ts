@@ -45,9 +45,11 @@ function seeded(seed: number): () => number {
 }
 
 function boardAgrees(board: string, hidden: HiddenState): boolean {
-  const onBoard = [...board].filter((c) => c !== '.');
+  const onBoard = Array.from(board).filter((c) => c !== '.');
   const letters = (s: string) =>
-    [...s].map((c) => (c === c.toLowerCase() ? BLANK : c)).sort();
+    Array.from(s)
+      .map((c) => (c === c.toLowerCase() ? BLANK : c))
+      .sort();
   const symbols = hidden.board
     .map((id) => present(TILES[id], 'tile').symbol)
     .sort();

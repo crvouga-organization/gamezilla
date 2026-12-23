@@ -16,7 +16,10 @@ export function InboxActionOutcomeReporter(props: {
     mutationId: props.mutationId,
   }));
   createEffect(outcome, (settled) => {
-    const failure = inboxFailureOfOutcome(settled, props.online());
+    const failure = inboxFailureOfOutcome(
+      settled,
+      props.online() ? 'online' : 'offline'
+    );
     if (failure !== null) props.onFailure(failure);
   });
   return null;

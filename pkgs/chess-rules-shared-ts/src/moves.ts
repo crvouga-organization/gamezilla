@@ -171,7 +171,7 @@ export function isDrawnPosition(fen: string): boolean {
 
 export function hasMateInOne(fen: string): boolean {
   const chess = loadChess(fen);
-  return chess !== null && chess.moves().some((san) => san.endsWith('#'));
+  return chess?.moves().some((san) => san.endsWith('#')) ?? false;
 }
 
 export function sanFromUci(fen: string, uci: string): string | null {

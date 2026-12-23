@@ -26,7 +26,7 @@ import {
   ttsProviderIdForVoice,
 } from '@pkgs/tts-root-shared-ts/tts-voice';
 import { render } from '@solidjs/testing-library';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
 
 const ORIGIN = 'https://example.test';
 const atOnce = (start: () => void): void => start();
@@ -36,7 +36,7 @@ async function drain(): Promise<void> {
 }
 
 function Companion(props: { readonly args: Accessor<SpeakArgs> }) {
-  createSpeak(props.args);
+  createSpeak(() => props.args());
   return null;
 }
 
@@ -97,7 +97,7 @@ test('an unchanged observation keeps its pending speech, while a new context can
     contextKey: 'puzzle-a',
     enabled: true,
   });
-  const mounted = mountCompanion(args, store, audio);
+  const mounted = untrack(() => mountCompanion(args, store, audio));
   await started.promise;
   setArgs({ text, contextKey: 'puzzle-a', enabled: true });
   pending.resolve('first.mp3');
@@ -307,12 +307,12 @@ test('normalizes typographic apostrophes when matching cached speech clips', asy
     started.resolve(undefined);
     return uri;
   };
-  const [args] = createSignal<SpeakArgs>({
+  const args: Accessor<SpeakArgs> = () => ({
     text: 'You’re in great shape.',
     contextKey: 'curly-apostrophe',
     enabled: true,
   });
-  const mounted = mountCompanion(args, store, audio);
+  const mounted = untrack(() => mountCompanion(args, store, audio));
   await started.promise;
   await drain();
   expect(audio.players()).toHaveLength(1);
@@ -357,15 +357,17 @@ async function mountOpeningApp() {
   const onDevice = present([...companionRecordings()].at(-1), 'last cue');
   await cacheCue(store, onDevice);
   const starts: (() => void)[] = [];
-  const scanned = Promise.withResolvers<void>();
+  const scanned = Promise.withResolvers<undefined>();
   const requested = Promise.withResolvers<undefined>();
   let requests = 0;
-  const fetch = async () => {
+  const fetch = () => {
     requests += 1;
     requested.resolve(undefined);
-    return new Response('audio', {
-      headers: { 'Content-Type': 'audio/mpeg' },
-    });
+    return Promise.resolve(
+      new Response('audio', {
+        headers: { 'Content-Type': 'audio/mpeg' },
+      })
+    );
   };
   const [args, setArgs] = createSignal<SpeakArgs>({ text: '', enabled: false });
   const mounted = render(() => (
@@ -376,7 +378,7 @@ async function mountOpeningApp() {
             apiUrl="https://example.test"
             preloadCompanionAfter={(start) => starts.push(start)}
           >
-            <CacheProbe onSaved={scanned.resolve} />
+            <CacheProbe onSaved={() => scanned.resolve(undefined)} />
             <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>

@@ -24,10 +24,11 @@ import { RECORDED_INTERACTION_TYPES } from './interaction-timing';
 
 function readDeviceOs(window: BrowserWindow): ExperienceOsFamily {
   const navigator = window.navigator;
+  const rawTouch: unknown = Reflect.get(navigator, 'maxTouchPoints');
   return osFamilyOf({
     platform: platformOf(Reflect.get(navigator, 'userAgentData')),
     userAgent: navigator.userAgent,
-    maxTouchPoints: navigator.maxTouchPoints ?? 0,
+    maxTouchPoints: typeof rawTouch === 'number' ? rawTouch : 0,
   });
 }
 
@@ -97,7 +98,14 @@ function createLayoutShiftTally() {
 }
 
 function supports(window: BrowserWindow, type: string): boolean {
-  return window.PerformanceObserver?.supportedEntryTypes?.includes(type);
+  const observer: unknown = Reflect.get(window, 'PerformanceObserver');
+  if (
+    (typeof observer !== 'function' && typeof observer !== 'object') ||
+    observer === null
+  )
+    return false;
+  const raw: unknown = Reflect.get(observer, 'supportedEntryTypes');
+  return Array.isArray(raw) && raw.includes(type);
 }
 
 type EventCounts = {

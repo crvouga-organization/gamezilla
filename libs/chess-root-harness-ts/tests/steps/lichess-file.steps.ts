@@ -51,10 +51,9 @@ Then(
 Then(
   '{actor} is told the file could not be saved and why',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleSource(w.s, actor)).toMatchObject({
-      saveFailed: true,
-      saveError: expect.stringContaining('Lichess'),
-    });
+    const state = await inspectPuzzleSource(w.s, actor);
+    expect(state.saveFailed).toBe(true);
+    expect(state.saveError).toContain('Lichess');
   }
 );
 Then('{actor} is offered to choose a Lichess file', async (w, actor: Actor) => {

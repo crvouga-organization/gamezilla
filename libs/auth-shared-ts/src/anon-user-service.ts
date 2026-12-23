@@ -210,7 +210,7 @@ export class AnonUserService {
   async markUserSynthetic(userId: string, now: () => number): Promise<void> {
     assertUuid(userId, 'userId must be UUID');
     const nowIso = managedUpdatedAtIso(now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       UPDATE auth_users
       SET synthetic_at = ${nowIso}, updated_at = ${nowIso}
       WHERE id = ${userId} AND synthetic_at IS NULL AND deleted_at IS NULL
@@ -220,7 +220,7 @@ export class AnonUserService {
   async clearUserAnonFlag(userId: string, now: () => number): Promise<void> {
     assertUuid(userId, 'userId must be UUID');
     const nowIso = managedUpdatedAtIso(now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       UPDATE auth_users
       SET is_anon = false, updated_at = ${nowIso}
       WHERE id = ${userId}
@@ -254,7 +254,7 @@ export class AnonUserService {
     createId: CreateId
   ): Promise<void> {
     const managed = managedInsertColumns(createId, now, userId);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       INSERT INTO auth_users (id, created_at, updated_at, is_anon)
       VALUES (
         ${managed.id},
@@ -277,7 +277,7 @@ export class AnonUserService {
     const nowIso = managedUpdatedAtIso(now);
     if (!args.deviceExists) {
       const managed = managedInsertColumns(createId, now, deviceId);
-      await this.tx.run(sql<void>`
+      await this.tx.run(sql`
         INSERT INTO auth_devices (
           id, created_at, updated_at, user_id, first_seen_at, last_seen_at
         ) VALUES (
@@ -287,7 +287,7 @@ export class AnonUserService {
       `);
       return;
     }
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       UPDATE auth_devices
       SET user_id = ${userId},
           deleted_at = NULL,

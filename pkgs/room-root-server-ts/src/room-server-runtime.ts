@@ -46,8 +46,9 @@ export function roomRuntimePorts<C extends RoomCommandPayload>(args: {
       }),
     enqueue: (work) => {
       args
-        .enqueue(async () => {
+        .enqueue(() => {
           work();
+          return Promise.resolve();
         })
         .catch(args.onError);
     },

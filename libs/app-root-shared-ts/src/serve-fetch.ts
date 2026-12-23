@@ -4,8 +4,13 @@ import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
 const MAX_RESPONSE_BODY_BYTES = 100 * 1024 * 1024;
 
-function abortReasonOf(signal: AbortSignal): unknown {
-  if (signal.reason !== undefined) return signal.reason;
+function toError(err: unknown): Error {
+  return err instanceof Error ? err : new Error(String(err));
+}
+
+function abortReasonOf(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  if (reason !== undefined) return toError(reason);
   return new DOMException('The operation was aborted.', 'AbortError');
 }
 
@@ -98,7 +103,7 @@ function raceWithSignal<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
       },
       (err: unknown) => {
         signal.removeEventListener('abort', onAbort);
-        reject(err);
+        reject(toError(err));
       }
     );
   });
@@ -115,12 +120,13 @@ export function serveFetch(
     if (request.signal.aborted) {
       throw abortReasonOf(request.signal);
     }
+    const isAborted = (): boolean => request.signal.aborted;
     try {
       const response = await raceWithSignal(
         Promise.resolve(handler(request)),
         request.signal
       );
-      if (request.signal.aborted) {
+      if (isAborted()) {
         throw abortReasonOf(request.signal);
       }
       return await materializeResponse(response);

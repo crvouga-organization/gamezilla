@@ -354,7 +354,7 @@ export const positionSupport = {
       mode,
       ...(lastMover !== undefined ? { lastMover } : {}),
       spent: { white: sides.white.spent, black: sides.black.spent },
-      ...(dropState === undefined ? {} : dropState),
+      ...(dropState ?? {}),
     };
   },
   cachePosition(

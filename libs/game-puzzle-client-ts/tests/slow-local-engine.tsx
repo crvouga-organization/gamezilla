@@ -17,7 +17,15 @@ type Binding = string | number | null;
 function bindingOf(value: unknown): Binding {
   if (typeof value === 'string' || typeof value === 'number' || value === null)
     return value;
-  throw new Error(`unsupported query binding ${String(value)}`);
+  const label =
+    typeof value === 'boolean' ||
+    typeof value === 'bigint' ||
+    typeof value === 'symbol'
+      ? String(value)
+      : value === undefined
+        ? 'undefined'
+        : JSON.stringify(value);
+  throw new Error(`unsupported query binding ${label}`);
 }
 
 function createTable(db: Database, name: string, rows: readonly Row[]): void {

@@ -42,7 +42,7 @@ async function expectResult(
     [names.alice, '1 game'],
     [names.carol, '0 games'],
   ] as const) {
-    const row = standings.find((text) => text?.includes(`#2 · ${name}`));
+    const row = standings.find((text) => text.includes(`#2 · ${name}`));
     expect(row).toContain(games);
     expect(row).toContain('0 points');
   }

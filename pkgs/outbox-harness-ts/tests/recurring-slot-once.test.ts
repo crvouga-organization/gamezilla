@@ -20,8 +20,9 @@ function recurring(id: string, runs: string[]) {
     id,
     on: due,
     everyMs: 60_000,
-    handler: async (_ctx, payload) => {
+    handler: (_ctx, payload) => {
       runs.push(`${id}:${String(payload.slotMs)}`);
+      return Promise.resolve();
     },
   });
 }

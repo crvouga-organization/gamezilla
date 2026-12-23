@@ -31,6 +31,13 @@ import {
   simulationMeasures,
 } from './simulation-telemetry';
 
+function localSaveErrorReason(error: RoomError | null | undefined): string {
+  const reason = error && 'reason' in error ? error.reason : undefined;
+  return reason !== undefined && reason.length > 0
+    ? reason
+    : 'local game state could not be saved; reopen the game to try again';
+}
+
 export type LocalSimulationRoom = {
   readonly command: (message: Message) => {
     readonly id: string | null;
@@ -107,11 +114,7 @@ export class LocalSimulationSession {
         commitCommand: (_id, message) =>
           this.enqueue(async () => {
             const { id, error } = options.room.command(message);
-            if (id === null)
-              throw new Error(
-                (error && 'reason' in error && error.reason) ||
-                  'local game state could not be saved; reopen the game to try again'
-              );
+            if (id === null) throw new Error(localSaveErrorReason(error));
             await options.room.persistence.flush();
           }),
         enqueue: (work) => {

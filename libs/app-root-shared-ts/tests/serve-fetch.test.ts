@@ -2,10 +2,12 @@ import { expect, test } from 'bun:test';
 import { serveFetch } from '@libs/app-root-shared-ts/serve-fetch';
 
 test('serveFetch materializes JSON bodies so callers can read text()', async () => {
-  const fetch = serveFetch(async () =>
-    Response.json(
-      { userId: 'u1', accountId: 'u1', isAnon: true },
-      { status: 200 }
+  const fetch = serveFetch(() =>
+    Promise.resolve(
+      Response.json(
+        { userId: 'u1', accountId: 'u1', isAnon: true },
+        { status: 200 }
+      )
     )
   );
   const res = await fetch('http://harness.local/api/identity/anon/ensure', {
@@ -31,15 +33,17 @@ test('serveFetch maps handler throws to a 500 Response', async () => {
 
 test('serveFetch recovers JSON from _bodyInit when stream body was wiped', async () => {
   const payload = JSON.stringify({ accountId: 'acc-1' });
-  const fetch = serveFetch(async () => {
-    return Object.assign(
-      new Response(undefined, {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      }),
-      { _bodyInit: payload }
-    );
-  });
+  const fetch = serveFetch(() =>
+    Promise.resolve(
+      Object.assign(
+        new Response(undefined, {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+        { _bodyInit: payload }
+      )
+    )
+  );
   const res = await fetch('http://harness.local/api/identity/refresh', {
     method: 'POST',
   });
@@ -68,7 +72,9 @@ test('serveFetch preserves arbitrary binary bytes without UTF-8 corruption', asy
 });
 
 test('serveFetch returns a null body for 204 No Content without throwing', async () => {
-  const fetch = serveFetch(async () => new Response(null, { status: 204 }));
+  const fetch = serveFetch(() =>
+    Promise.resolve(new Response(null, { status: 204 }))
+  );
   const res = await fetch('http://harness.local/api/room');
   expect(res.status).toBe(204);
   expect(res.body).toBeNull();
@@ -78,9 +84,9 @@ test('serveFetch honors pre-aborted and in-flight AbortSignal', async () => {
   const already = new AbortController();
   already.abort(new DOMException('cancelled', 'AbortError'));
   let called = 0;
-  const fetch = serveFetch(async () => {
+  const fetch = serveFetch(() => {
     called += 1;
-    return new Response('ok');
+    return Promise.resolve(new Response('ok'));
   });
   await expect(
     fetch('http://harness.local/api/slow', { signal: already.signal })

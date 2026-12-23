@@ -17,7 +17,12 @@ export const myLiveWatches = defineQuery({
 export const OBSERVATORY_TOPIC_MAP = {
   population_live_watches: {
     topics(row, ctx) {
-      return [`user:${String(row['account_id'] ?? ctx.actorId)}`];
+      const raw = row['account_id'];
+      const id =
+        typeof raw === 'string' || typeof raw === 'number'
+          ? String(raw)
+          : ctx.actorId;
+      return [`user:${id}`];
     },
     fallbackTopics(ctx) {
       return [`user:${ctx.actorId}`];

@@ -83,11 +83,9 @@ export function SessionCompanion(props: {
       return t`Let’s see how they answer.`;
     if (props.session.record?.moves.length && props.session.ruleReminder)
       return props.session.ruleReminder;
-    return (
-      props.session.goal ||
-      props.session.ruleReminder ||
-      t`Select a move to see it on the board.`
-    );
+    if (props.session.goal) return props.session.goal;
+    if (props.session.ruleReminder) return props.session.ruleReminder;
+    return t`Select a move to see it on the board.`;
   };
   return (
     <Show

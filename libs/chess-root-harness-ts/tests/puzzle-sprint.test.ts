@@ -31,7 +31,7 @@ const press = scenarioAction({
     const page = await actorPage(world, actor);
     const choice = Array.from(
       page.querySelectorAll<HTMLElement>('button, [role="button"]')
-    ).find((node) => node.textContent?.trim() === label);
+    ).find((node) => node.textContent.trim() === label);
     if (!choice) throw new Error('Missing button ' + label);
     choice.focus();
     await (await actorUi(world, actor)).key('enter');
@@ -71,7 +71,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   }
   await s.until(
     async (world) =>
-      (await actorPage(world, actor)).textContent?.includes(
+      (await actorPage(world, actor)).textContent.includes(
         '1 solved · 0 wrong · 0 skipped'
       ),
     { maxMs: 3000 }

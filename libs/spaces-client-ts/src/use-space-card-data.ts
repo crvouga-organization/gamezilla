@@ -41,11 +41,12 @@ function useSpaceCardPeople(
     if (playing === undefined) return null;
     return playing.mode?.game ?? playing.presentation?.name() ?? playing.title;
   });
+  const hostHere = createMemo(() =>
+    present.people().some((person) => person.id === hostId())
+  );
   return {
     guests: useSpacePeople(guestIds),
-    hostHere: createMemo(() =>
-      present.people().some((person) => person.id === hostId())
-    ),
+    hostHere,
     gameTitle,
     gameId: () => game()?.id ?? null,
     isLoading: present.isLoading,

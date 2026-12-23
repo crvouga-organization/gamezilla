@@ -6,7 +6,10 @@ import { useAuthClientPort } from './auth-client-provider';
 
 export function useFreshAuthToken(): Accessor<string | null> {
   const item = createSecureStorageItem(SESSION_TOKEN_KEY);
-  return () => item.value() || null;
+  return () => {
+    const value = item.value();
+    return value !== null && value.length > 0 ? value : null;
+  };
 }
 
 export type GetFreshAuthTokenFn = (

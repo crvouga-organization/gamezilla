@@ -152,7 +152,7 @@ test('the defaults keep the board as it was', async () => {
 
 test('hiding tile points leaves the letters on the board and in the rack', async () => {
   const { view } = await board({ 'tile-points': false });
-  expect(view.getByTestId('wt-cell-g8').textContent?.trim()).toBe('C');
+  expect(view.getByTestId('wt-cell-g8').textContent.trim()).toBe('C');
   expect(view.getByTestId('wt-rack-11').textContent).not.toMatch(/\d/);
   expect(view.getByTestId('wt-rack-11').getAttribute('aria-label')).toMatch(
     /\d+ points/
@@ -162,7 +162,7 @@ test('hiding tile points leaves the letters on the board and in the rack', async
 
 test('hiding bonus labels keeps the star and the colours of the squares', async () => {
   const { view } = await board({ 'bonus-labels': false }, START);
-  expect(view.getByTestId('wt-cell-a1').textContent?.trim()).toBe('');
+  expect(view.getByTestId('wt-cell-a1').textContent.trim()).toBe('');
   expect(view.getByTestId('wt-cell-a1').getAttribute('data-square')).toBe('DL');
   expect(view.getByTestId('wt-cell-h8').textContent).toContain('★');
   view.unmount();

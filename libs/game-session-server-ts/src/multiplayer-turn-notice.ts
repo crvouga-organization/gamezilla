@@ -93,7 +93,7 @@ async function heldTurnNotice(r: TurnNoticeReconcile): Promise<HeldTurnNotice> {
     thisTurn,
     reminderLeft:
       thisTurn &&
-      existing?.payload['reminder'] === true &&
+      existing.payload['reminder'] === true &&
       typeof left === 'string'
         ? left
         : null,

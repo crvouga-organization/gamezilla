@@ -33,7 +33,7 @@ test('a trusted nested-target click remains acknowledged after its handler remov
         resolve(new Uint8Array());
       }),
     close: () => undefined,
-    evaluate: async (script: string) => window.eval(script),
+    evaluate: (script: string) => Promise.resolve<unknown>(window.eval(script)),
     click: () =>
       new Promise<void>((resolve) => {
         const event = new window.MouseEvent('click', {
@@ -88,7 +88,7 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
     press: () => Promise.resolve(undefined),
     screenshot: () => Promise.resolve(new Uint8Array()),
     close: () => undefined,
-    evaluate: async (script: string) => window.eval(script),
+    evaluate: (script: string) => Promise.resolve<unknown>(window.eval(script)),
     click: () => {
       sends++;
       window.setTimeout(() => {

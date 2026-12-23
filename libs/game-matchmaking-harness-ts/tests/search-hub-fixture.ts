@@ -11,10 +11,12 @@ export function searchHub(shows: (id: string) => boolean) {
 
           resolve();
         }),
-      isVisible: async () =>
-        id === 'multiplayer-screen' ||
-        id.startsWith('multiplayer-time-control-') ||
-        shows(id),
+      isVisible: () =>
+        Promise.resolve(
+          id === 'multiplayer-screen' ||
+            id.startsWith('multiplayer-time-control-') ||
+            shows(id)
+        ),
     }),
   };
   return { ui, pressed };

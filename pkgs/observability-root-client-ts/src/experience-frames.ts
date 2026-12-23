@@ -21,13 +21,46 @@ export type IntervalTimers = {
 
 type Span = { readonly startTime: number; readonly duration: number };
 
+function supportedTypesOf(observer: unknown): readonly string[] {
+  if (
+    (typeof observer !== 'function' && typeof observer !== 'object') ||
+    observer === null
+  )
+    return [];
+  const raw: unknown = Reflect.get(observer, 'supportedEntryTypes');
+  return Array.isArray(raw)
+    ? raw.filter((item): item is string => typeof item === 'string')
+    : [];
+}
+
+function isOrientationTarget(value: unknown): value is {
+  addEventListener(type: string, listener: () => void): void;
+  removeEventListener(type: string, listener: () => void): void;
+} {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'addEventListener' in value &&
+    typeof value.addEventListener === 'function' &&
+    'removeEventListener' in value &&
+    typeof value.removeEventListener === 'function'
+  );
+}
+
+function screenOrientation(window: BrowserWindow) {
+  const screen: unknown = Reflect.get(window, 'screen');
+  if (typeof screen !== 'object' || screen === null) return undefined;
+  const orientation: unknown = Reflect.get(screen, 'orientation');
+  return isOrientationTarget(orientation) ? orientation : undefined;
+}
+
 function observeLongFrames(
   window: BrowserWindow,
   seen: (span: Span) => void
 ): PerformanceObserver | null {
   const Observer = window.PerformanceObserver;
   if (typeof Observer !== 'function') return null;
-  const supported = Observer.supportedEntryTypes ?? [];
+  const supported = supportedTypesOf(Observer);
   const type = ['long-animation-frame', 'longtask'].find((name) =>
     supported.includes(name)
   );
@@ -180,7 +213,7 @@ export function installResizeExperience(args: {
     frames.resized(args.now());
     drawing.schedule();
   };
-  const orientation = window.screen?.orientation;
+  const orientation = screenOrientation(window);
   window.addEventListener('resize', resized);
   orientation?.addEventListener('change', resized);
   return () => {

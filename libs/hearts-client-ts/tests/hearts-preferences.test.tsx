@@ -14,7 +14,6 @@ import { encodeHearts } from '@libs/hearts-shared-ts/hearts-position';
 import { heartsRules } from '@libs/hearts-shared-ts/hearts-rules';
 import type { GameBoardProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { fireEvent } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { byTestId, renderBoard } from './render';
 
@@ -48,7 +47,7 @@ async function board(
     testId: 'hearts',
     onAction: (action) => played.push(action),
   };
-  const state = mergeProps(initialState, overrides);
+  const state: GameBoardProps = { ...initialState, ...overrides };
   const view = renderBoard(
     () => (
       <HeartsBoard

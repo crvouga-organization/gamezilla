@@ -199,7 +199,11 @@ export class BoardPointer {
     });
     this.args.userShapes.begin(
       square,
-      brushFromModifiers(e.shiftKey, e.altKey, e.ctrlKey || e.metaKey)
+      brushFromModifiers({
+        shift: e.shiftKey,
+        alt: e.altKey,
+        ctrl: e.ctrlKey || e.metaKey,
+      })
     );
   }
 

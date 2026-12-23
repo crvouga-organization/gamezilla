@@ -15,7 +15,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -336,10 +336,10 @@ test('retrying a failed bookmark read leaves the search intact until the player 
   fireEvent.click(screen.getByText('Retry loading saved games'));
   flush();
   expect(screen.getAllByTestId('game-history-record')).toHaveLength(1);
-  expect(active()).toBe(false);
+  expect(untrack(active)).toBe(false);
   fireEvent.click(screen.getByText('Saved games'));
   flush();
-  expect(active()).toBe(true);
+  expect(untrack(active)).toBe(true);
   expect(screen.getByText('Show all games')).toBeTruthy();
 });
 

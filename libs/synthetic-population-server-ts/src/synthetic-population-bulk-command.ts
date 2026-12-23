@@ -43,9 +43,11 @@ export class SyntheticPopulationBulkCommands {
               actor_id: string;
             }>`SELECT command, actor_id FROM population_commands WHERE id = ${value.operationId} AND user_id IS NULL`
           );
+          const prev = previous[0];
           return (
-            previous[0]?.command === value.command &&
-            previous[0]?.actor_id === actorId
+            prev !== undefined &&
+            prev.command === value.command &&
+            prev.actor_id === actorId
           );
         })
       );

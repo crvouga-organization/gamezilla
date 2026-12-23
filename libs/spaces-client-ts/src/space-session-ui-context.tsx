@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { createContext, useContext } from 'solid-js';
+import { createContext, untrack, useContext } from 'solid-js';
 
 export type SpaceSessionUiValue = {
   readonly spaceId: string;
@@ -20,7 +20,7 @@ export function SpaceSessionUiProvider(
   props: SpaceSessionUiProviderProps
 ): JSX.Element {
   return (
-    <SpaceSessionUiContext value={props.value}>
+    <SpaceSessionUiContext value={untrack(() => props.value)}>
       {props.children}
     </SpaceSessionUiContext>
   );

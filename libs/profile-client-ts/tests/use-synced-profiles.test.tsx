@@ -6,7 +6,7 @@ import { SyncEngineProvider } from '@pkgs/sync-engine-client-ts/sync-engine-cont
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 import { render } from '@solidjs/testing-library';
 import fc from 'fast-check';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, Show, untrack } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 import { mountProfileSubscriptions } from './profile-subscription-probe';
 
@@ -38,7 +38,7 @@ test('keeps the 201st requested profile subscribed', async () => {
 test('updates the complete set and releases every former subscription', () => {
   const initial = profileIds(401);
   const [wanted, setWanted] = createSignal<readonly string[]>(initial);
-  const probe = mountProfileSubscriptions(wanted);
+  const probe = untrack(() => mountProfileSubscriptions(wanted));
   try {
     expect(probe.activeIds()).toEqual(initial);
     const count = probe.subscriptions.length;

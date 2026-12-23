@@ -109,5 +109,6 @@ export function toBoundaryMove(
   if (fault !== undefined) return http(clientId, fault);
   const move = pushOrLiveMove(kind, rng, clientId);
   if (move !== undefined) return move;
-  throw new Error(`unknown boundary fault ${String(kind)}`);
+  const unhandled: string = kind;
+  throw new Error(`unknown boundary fault ${unhandled}`);
 }

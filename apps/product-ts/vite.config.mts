@@ -63,34 +63,39 @@ const BOOT_LEAF_ENTRIES: readonly string[] = [
   '/ui-root-client-ts/src/icons.ts',
 ];
 
+function isPublicDocumentsFn(value: unknown): value is () => unknown {
+  return typeof value === 'function';
+}
+
 function publicDocumentsDev(): Plugin {
   return {
     name: 'public-documents-dev',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(async (request, response, next) => {
+      server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0];
         if (!path || !/^\/(privacy|terms|delete-account)$/.test(path)) {
           next();
           return;
         }
-        try {
-          const mod = await server.ssrLoadModule(
-            '@libs/app-root-client-ts/public-documents'
-          );
-          const render: unknown = mod['publicDocuments'];
-          if (typeof render !== 'function')
-            throw new Error('Missing public documents');
-          const pages: unknown = render();
-          if (!pages || typeof pages !== 'object')
-            throw new Error('Missing public pages');
-          const html: unknown = Reflect.get(pages, path.slice(1) + '.html');
-          if (typeof html !== 'string') throw new Error('Missing public page');
-          response.setHeader('Content-Type', 'text/html; charset=utf-8');
-          response.end(html);
-        } catch (error) {
-          next(error);
-        }
+        void server
+          .ssrLoadModule('@libs/app-root-client-ts/public-documents')
+          .then((mod) => {
+            const render: unknown = mod['publicDocuments'];
+            if (!isPublicDocumentsFn(render))
+              throw new Error('Missing public documents');
+            const pages: unknown = render();
+            if (!pages || typeof pages !== 'object')
+              throw new Error('Missing public pages');
+            const html: unknown = Reflect.get(pages, path.slice(1) + '.html');
+            if (typeof html !== 'string')
+              throw new Error('Missing public page');
+            response.setHeader('Content-Type', 'text/html; charset=utf-8');
+            response.end(html);
+          })
+          .catch((error: unknown) => {
+            next(error);
+          });
       });
     },
   };

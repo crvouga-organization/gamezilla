@@ -229,7 +229,10 @@ function toEventTimingEntry(entry: PerformanceEntry): EventTimingEntry {
     entryType: entry.entryType,
     startTime: entry.startTime,
     duration: entry.duration,
-    toJSON: () => entry.toJSON(),
+    toJSON: () => {
+      const json: unknown = entry.toJSON();
+      return json;
+    },
     processingStart: readOptionalNumber(entry, 'processingStart'),
     processingEnd: readOptionalNumber(entry, 'processingEnd'),
     interactionId: readOptionalNumber(entry, 'interactionId'),

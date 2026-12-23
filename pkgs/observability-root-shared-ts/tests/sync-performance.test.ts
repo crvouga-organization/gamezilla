@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import {
@@ -19,16 +19,16 @@ afterEach(() => metrics.disable());
 type Point = {
   readonly name: string;
   readonly value: number;
-  readonly attributes: MetricAttributes;
+  readonly attributes: Attributes;
 };
 
 function measurements(): Point[] {
   const points: Point[] = [];
   const instrument = (name: string) => ({
-    add: (value: number, attributes: MetricAttributes = {}) => {
+    add: (value: number, attributes: Attributes = {}) => {
       points.push({ name, value, attributes });
     },
-    record: (value: number, attributes: MetricAttributes = {}) => {
+    record: (value: number, attributes: Attributes = {}) => {
       points.push({ name, value, attributes });
     },
   });
@@ -59,7 +59,7 @@ test('unsampled work counts exact threshold boundaries and failures separately',
       })
     ).rejects.toThrow('unavailable');
     expect(points.map((p) => p.name)).toEqual(
-      Array(4).fill('sync.work.target')
+      Array.from({ length: 4 }, () => 'sync.work.target')
     );
     expect(
       points

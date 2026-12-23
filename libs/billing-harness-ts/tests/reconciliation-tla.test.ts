@@ -79,13 +79,13 @@ test('the five required mutants are rejected on every pull request', () => {
   const mutants = manifest.checks
     .filter((check) => check.role === 'mutant')
     .map((check) => check.id);
-  expect(mutants).toEqual(
-    expect.arrayContaining([
-      'mutant-notify-installs',
-      'mutant-cursor-first',
-      'mutant-volatile-obligation',
-      'mutant-no-fence',
-      'mutant-no-fairness',
-    ])
-  );
+  for (const mutant of [
+    'mutant-notify-installs',
+    'mutant-cursor-first',
+    'mutant-volatile-obligation',
+    'mutant-no-fence',
+    'mutant-no-fairness',
+  ]) {
+    expect(mutants).toContain(mutant);
+  }
 });

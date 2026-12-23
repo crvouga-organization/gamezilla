@@ -115,7 +115,7 @@ describe('drag geometry', () => {
         fc.integer({ min: 8, max: 200 }),
         fc.boolean(),
         (x, y, cellPx, touch) => {
-          const g = dragGeometry(cellPx, touch);
+          const g = dragGeometry(cellPx, touch ? 'touch' : 'pointer');
           const avatar = paintedBox(avatarTransform(x, y, g), cellPx * g.zoom);
           const piece = paintedBox(handoverTransform(x, y, g), cellPx);
           expect(piece.cx).toBeCloseTo(avatar.cx, 6);
@@ -127,13 +127,13 @@ describe('drag geometry', () => {
   });
 
   test('a mouse holds the piece by its centre at true size', () => {
-    const g = dragGeometry(40, false);
+    const g = dragGeometry(40, 'pointer');
     expect(avatarTransform(100, 100, g)).toBe('translate(80px, 80px)');
     expect(handoverTransform(100, 100, g)).toBe('translate(80px, 80px)');
   });
 
   test('a finger holds the grown piece by its base, the piece above it', () => {
-    const g = dragGeometry(40, true);
+    const g = dragGeometry(40, 'touch');
     const side = 40 * TOUCH_ZOOM;
     const box = paintedBox(avatarTransform(100, 300, g), side);
     expect(box.side).toBeCloseTo(40 * TOUCH_ZOOM, 6);
@@ -163,7 +163,7 @@ describe('createPieceDrag', () => {
     expect(avatar.style.display).toBe('block');
     expect(avatar.classList.contains('avatar-touch')).toBe(false);
     expect(el.classList.contains('lifted')).toBe(true);
-    const g = dragGeometry(40, false);
+    const g = dragGeometry(40, 'pointer');
     assertProperty(
       'drag-move-cost',
       fc.property(
@@ -199,7 +199,7 @@ describe('createPieceDrag under a finger', () => {
       touch: true,
     });
     const avatar = avatarOf();
-    const g = dragGeometry(40, true);
+    const g = dragGeometry(40, 'touch');
     expect(avatar.style.width).toBe(`${40 * TOUCH_ZOOM}px`);
     expect(avatar.classList.contains('avatar-touch')).toBe(true);
     expect(avatar.style.transform).toBe(avatarTransform(100, 100, g));

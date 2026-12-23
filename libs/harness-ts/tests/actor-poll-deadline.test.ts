@@ -12,7 +12,10 @@ test('browser reads consume the 15 second finding-an-opponent deadline', async (
     session: {
       scheduler: { virtual: false, clock, starvedAdvances: () => 0 },
       ports: { timers: createHarnessClock().timers },
-      advanceTime: (ms: number) => Promise.resolve(clock.advance(ms)),
+      advanceTime: (ms: number) => {
+        clock.advance(ms);
+        return Promise.resolve();
+      },
       waitForIdle: () => Promise.resolve(),
     },
   };

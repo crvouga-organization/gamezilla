@@ -5,16 +5,18 @@ export function clientPermissionPolicy(
   try {
     const policy: unknown =
       typeof value === 'string' ? JSON.parse(value) : value;
-    return (
-      JSON.stringify(policy, (key, predicate: unknown) => {
+    const serialized: string | undefined = JSON.stringify(
+      policy,
+      (key, predicate: unknown) => {
         if (key !== 'accountId' || predicate === null) return predicate;
         if (accountId === null) return [];
         return predicate === accountId ||
           (Array.isArray(predicate) && predicate.includes(accountId))
           ? [accountId]
           : [];
-      }) ?? 'null'
+      }
     );
+    return typeof serialized === 'string' ? serialized : 'null';
   } catch {
     return 'null';
   }

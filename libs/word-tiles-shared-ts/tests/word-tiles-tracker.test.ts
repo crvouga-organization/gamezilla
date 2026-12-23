@@ -17,16 +17,16 @@ function boardWith(
     const start = parseCell(entry.from);
     if (start === null) throw new Error(`bad cell ${entry.from}`);
     const step = entry.down ? 15 : 1;
-    [...entry.letters].forEach((ch, index) => {
+    for (const [index, ch] of Array.from(entry.letters).entries()) {
       cells[start + index * step] = ch;
-    });
+    }
   }
   return cells.join('');
 }
 
 function tileIds(letters: string): string {
   const taken = new Set<number>();
-  return [...letters]
+  return Array.from(letters)
     .map((symbol) => {
       const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
       if (!tile) throw new Error(`no ${symbol}`);

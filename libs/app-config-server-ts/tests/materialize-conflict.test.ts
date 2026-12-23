@@ -8,6 +8,7 @@ import {
   attachRequestReadScope,
   requestReadSharing,
 } from '@pkgs/sql-client-root-shared-ts/statement-cache';
+import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 
 const desired: DesiredClientConfig = {
   kind: 'complete',
@@ -21,7 +22,7 @@ const desired: DesiredClientConfig = {
   billingGracePeriodMs: 0,
 };
 
-function database(failure: object) {
+function database(failure: Error) {
   let attempts = 0;
   const db: SqlClient = {
     connect: () => Promise.resolve(undefined),
@@ -41,10 +42,11 @@ function database(failure: object) {
 }
 
 test('materialization recovers a PostgreSQL-confirmed serialization abort', async () => {
-  const fixture = database({
-    code: '40001',
-    message: 'could not serialize access due to concurrent update',
-  });
+  const failure = Object.assign(
+    new Error('could not serialize access due to concurrent update'),
+    { code: '40001' }
+  );
+  const fixture = database(failure);
   const service = new EnsureClientConfigMaterialized(
     fixture.db,
     createHarnessClock().clock
@@ -54,7 +56,7 @@ test('materialization recovers a PostgreSQL-confirmed serialization abort', asyn
 });
 
 test('materialization propagates permanent failures without repeating writes', async () => {
-  const failure = { code: '23505' };
+  const failure = Object.assign(new Error('duplicate key'), { code: '23505' });
   const fixture = database(failure);
   const service = new EnsureClientConfigMaterialized(
     fixture.db,
@@ -65,7 +67,8 @@ test('materialization propagates permanent failures without repeating writes', a
 });
 
 function isRowOf<T extends Record<string, unknown>>(
-  value: unknown
+  value: unknown,
+  _query: Sql<T>
 ): value is T {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -75,9 +78,9 @@ function mockConfigDb(rows: readonly Record<string, unknown>[]) {
   const db: SqlClient = attachRequestReadScope<SqlClient>({
     connect: () => Promise.resolve(undefined),
     disconnect: () => Promise.resolve(undefined),
-    query: async <T extends Record<string, unknown>>() => {
+    query: <T extends Record<string, unknown>>(query: Sql<T>) => {
       reads += 1;
-      return rows.filter(isRowOf<T>);
+      return Promise.resolve(rows.filter((row) => isRowOf(row, query)));
     },
     run: () => Promise.resolve({ changes: 1, lastInsertRowid: 0 }),
     prepare: () => {

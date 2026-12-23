@@ -79,7 +79,9 @@ test('round 1 starts in countdown with spawns marked, then runs after 90 ticks',
   const initial = initialLightCyclesState(config, LIGHT_CYCLES_SEATS[4]);
   expect(initial.phase).toBe('countdown');
   expect(initial.round).toBe(1);
-  expect([...initial.trails].filter((cell) => cell !== '.')).toHaveLength(4);
+  expect(
+    Array.from(initial.trails).filter((cell) => cell !== '.')
+  ).toHaveLength(4);
   expect(initial.riders.map((rider) => [rider.x, rider.y])).toEqual([
     [9, 6],
     [30, 21],

@@ -40,17 +40,20 @@ function connectingNode(state: ConnectionState, id: string): DriverNode {
     wait: unusedConnectionGesture,
     isVisible: unusedConnectionGesture,
     text: unusedConnectionGesture,
-    tap: async () => {
+    tap: () => {
       state.taps.push(id);
       if (!state.connected && id === state.first)
-        throw new Error('connection needed');
+        return Promise.reject(new Error('connection needed'));
+      return Promise.resolve();
     },
     expect: {
-      visible: async () => {
+      visible: () => {
         if (id === state.first) {
-          if (!state.connected) throw new Error('connection needed');
+          if (!state.connected)
+            return Promise.reject(new Error('connection needed'));
           state.visible.push(id);
         }
+        return Promise.resolve();
       },
       hidden: () =>
         new Promise<void>((resolve) => {

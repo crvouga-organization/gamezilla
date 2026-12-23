@@ -23,13 +23,17 @@ export function createNamespacedAuthClientStorage(
   };
 }
 
+function readLocalStorage(): Storage | undefined {
+  return globalThis.localStorage;
+}
+
 export function clearNamespacedAuthClientStorage(namespace: string): void {
-  const storage = globalThis.localStorage;
+  const storage = readLocalStorage();
   if (storage === undefined) return;
   const toRemove: string[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (key !== null && key.startsWith(`${namespace}.`)) {
+    if (key?.startsWith(`${namespace}.`) === true) {
       toRemove.push(key);
     }
   }

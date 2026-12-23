@@ -16,7 +16,10 @@ import { otherDevice, pairedAt, readyPeople, seenOn } from './matched-game';
 import { pairedGame } from './paired-game';
 
 function searchDevice(w: HarnessWorld, actor: string): string {
-  return String(w.memo.get(`finding-an-opponent:search-on:${actor}`) ?? actor);
+  const value: unknown = w.memo.get(`finding-an-opponent:search-on:${actor}`);
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : actor;
 }
 
 Given(

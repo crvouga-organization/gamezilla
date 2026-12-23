@@ -70,7 +70,7 @@ const RANGE_ROLES = new Set([
 
 function fieldValue(node: Element): string {
   if ('value' in node && typeof node.value === 'string') return node.value;
-  return node.textContent ?? '';
+  return node.textContent;
 }
 
 function isSelected(option: Element): boolean {
@@ -82,7 +82,7 @@ function selectedText(node: Element): string {
   const options = Array.from(
     node.querySelectorAll('option, [role="option"]')
   ).filter(isSelected);
-  return options.map((option) => option.textContent ?? '').join(' ');
+  return options.map((option) => option.textContent).join(' ');
 }
 
 function embeddedValue(node: Element): string | null {

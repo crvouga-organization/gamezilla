@@ -181,12 +181,13 @@ function rackFor(moment: SpaceExampleWordTilesMoment): readonly TileRackTile[] {
 function WordTilesExampleBoard(props: {
   moment: SpaceExampleWordTilesMoment;
 }): JSX.Element {
-  const myTurn = props.moment === 'tilesPlaced';
+  const myTurn = () => props.moment === 'tilesPlaced';
   const session = useSpaceSessionStatus();
-  const tiles = tilesFor(props.moment);
-  const cells = Array.from({ length: SIZE * SIZE }, (_, index) =>
-    cellOf(index, tiles, myTurn)
-  );
+  const tiles = () => tilesFor(props.moment);
+  const cells = () =>
+    Array.from({ length: SIZE * SIZE }, (_, index) =>
+      cellOf(index, tiles(), myTurn())
+    );
   return (
     <WordTileWorkspace
       rack={
@@ -199,7 +200,7 @@ function WordTilesExampleBoard(props: {
       }
       feedback={
         <P role="status" tone="secondary">
-          {myTurn ? 'This move: 6 pts' : 'Waiting for bob'}
+          {myTurn() ? 'This move: 6 pts' : 'Waiting for bob'}
         </P>
       }
       board={
@@ -209,7 +210,7 @@ function WordTilesExampleBoard(props: {
           measure="compact"
           columnLabels={COLUMNS}
           rowLabels={ROWS}
-          cells={cells}
+          cells={cells()}
           squareText={(square) => SQUARE_TEXT[square]}
           onActivate={() => undefined}
           readOnly={session?.readOnly === true}

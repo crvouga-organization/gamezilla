@@ -46,7 +46,7 @@ function routePlan(line: string): Action {
           ? board('action-' + move)
           : sequence(
               board('coordinates'),
-              board('mode-' + move[2]),
+              board(`mode-${move[2] ?? ''}`),
               board('action-' + move),
               board('wall-commit')
             )

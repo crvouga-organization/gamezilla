@@ -9,8 +9,8 @@ import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
 describe('auth shared PBT', () => {
-  test('token hash is deterministic and secret-sensitive', async () => {
-    await assertProperty(
+  test('token hash is deterministic and secret-sensitive', () => {
+    assertProperty(
       'hashAuthSecret',
       fc.property(
         fc.string({ minLength: 8, maxLength: 64 }),
@@ -30,8 +30,8 @@ describe('auth shared PBT', () => {
     );
   });
 
-  test('pkce S256 is deterministic', async () => {
-    await assertProperty(
+  test('pkce S256 is deterministic', () => {
+    assertProperty(
       'pkceS256Challenge',
       fc.property(fc.string({ minLength: 1, maxLength: 128 }), (verifier) => {
         const a = pkceS256Challenge(verifier);

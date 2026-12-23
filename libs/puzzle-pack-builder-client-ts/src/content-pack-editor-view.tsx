@@ -172,7 +172,12 @@ function CandidateRow(
         />
       }
       title={props.candidate?.title}
-      description={props.candidate?.caption || undefined}
+      description={
+        props.candidate?.caption !== undefined &&
+        props.candidate.caption.length > 0
+          ? props.candidate.caption
+          : undefined
+      }
       name={t`Add ${details()} to the pack`}
       control={<EntryOperation operation="create" />}
       disabled={props.addDisabled}

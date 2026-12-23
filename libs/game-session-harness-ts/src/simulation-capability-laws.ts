@@ -12,19 +12,25 @@ import type { HarnessGame } from './harness-game';
 export function simulationEndingReasons(game: HarnessGame): readonly string[] {
   const simulation = game.shared.registration.simulation;
   if (simulation === undefined) return [];
-  must(
-    game.simulationFixtures !== undefined,
-    'simulation examples are missing'
-  );
+  must({
+    holds: game.simulationFixtures !== undefined,
+    problem: 'simulation examples are missing',
+  });
   return present(
     game.simulationFixtures,
     'game.simulationFixtures'
   ).examples.flatMap((example) => {
     const state = simulation.codec.decode(example.expectedPosition);
-    must(state !== null, 'a simulation expected position cannot be decoded');
+    must({
+      holds: state !== null,
+      problem: 'a simulation expected position cannot be decoded',
+    });
     const result = simulation.result(state);
     if (result === null) return [];
-    must(result.reason.trim() !== '', 'a simulation ending has no reason');
+    must({
+      holds: result.reason.trim() !== '',
+      problem: 'a simulation ending has no reason',
+    });
     return [result.reason];
   });
 }
@@ -35,10 +41,10 @@ export function simulationRecordLaws(game: HarnessGame): readonly GameLaw[] {
   const read = game.readRecord;
   if (history === undefined || read === undefined) return [];
   const examples = game.simulationFixtures?.examples;
-  must(
-    examples !== undefined && examples.length > 0,
-    'simulation record examples are missing'
-  );
+  must({
+    holds: examples !== undefined && examples.length > 0,
+    problem: 'simulation record examples are missing',
+  });
   const name = fc.stringMatching(/^[a-z][a-z0-9]{2,11}$/);
   return [
     law(
@@ -64,18 +70,19 @@ export function simulationRecordLaws(game: HarnessGame): readonly GameLaw[] {
               const record = read(
                 history.record(example.initialPosition, '', metadata)
               );
-              must(
-                record.firstSide === first && record.secondSide === second,
-                'the live record changes its participants'
-              );
-              must(
-                record.result === outcome,
-                'the live record changes its result'
-              );
-              must(
-                record.clockChoice === null,
-                'the live record invents a clock'
-              );
+              must({
+                holds:
+                  record.firstSide === first && record.secondSide === second,
+                problem: 'the live record changes its participants',
+              });
+              must({
+                holds: record.result === outcome,
+                problem: 'the live record changes its result',
+              });
+              must({
+                holds: record.clockChoice === null,
+                problem: 'the live record invents a clock',
+              });
             }
           )
         );

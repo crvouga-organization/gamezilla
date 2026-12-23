@@ -39,9 +39,9 @@ function invitation(
     s: fakeProductHarness({
       actors,
       runtime: {
-        launchActor: async (_actor: string, path = '/') => {
+        launchActor: (_actor: string, path = '/') => {
           launches.push(path);
-          return device;
+          return Promise.resolve(device);
         },
       },
       session: {

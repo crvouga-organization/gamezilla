@@ -108,10 +108,9 @@ const VALUES: readonly unknown[] = [
 ];
 
 function edited(base: object, key: string, value: unknown): unknown {
-  const copy: Record<string, unknown> = { ...base };
-  if (value === ABSENT) delete copy[key];
-  else copy[key] = value;
-  return copy;
+  const entries = Object.entries(base).filter(([entryKey]) => entryKey !== key);
+  if (value !== ABSENT) entries.push([key, value]);
+  return Object.fromEntries(entries);
 }
 
 test('every single-field edit of each simulation message is judged as its schema judged it', () => {

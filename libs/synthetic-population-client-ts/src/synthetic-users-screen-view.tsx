@@ -100,20 +100,20 @@ type SyntheticUsersRegisterProps = SyntheticUsersScreenViewProps & {
 };
 
 function useEveryUserActions(
-  onAsk: (command: EveryCommand) => void
+  getOnAsk: () => (command: EveryCommand) => void
 ): readonly BatchTask[] {
   const { t } = useLingui();
   return [
     {
       label: t`Pause all`,
       task: 'pause',
-      run: () => onAsk('pause-all'),
+      run: () => getOnAsk()('pause-all'),
       testId: 'synthetic-population-pause-all',
     },
     {
       label: t`Resume all`,
       task: 'resume',
-      run: () => onAsk('resume-all'),
+      run: () => getOnAsk()('resume-all'),
       testId: 'synthetic-population-resume-all',
     },
   ];
@@ -153,7 +153,7 @@ function SyntheticUsersRegister(
   const columns = useSyntheticUserColumns();
   const count = useCount(props);
   const paging = usePaging(props);
-  const actions = useEveryUserActions(props.onAsk);
+  const actions = useEveryUserActions(() => props.onAsk);
   const emptyFor = useEmptyUsers();
   const failure = useReadFailure(props);
   return (
@@ -194,12 +194,10 @@ function SyntheticUsersRegister(
 function SyntheticUsersTable(props: {
   readonly population: SyntheticUsersScreenViewProps;
 }): JSX.Element {
-  const refresh = useRefreshAction({
-    get loading() {
-      return props.population.loading;
-    },
+  const refresh = useRefreshAction(() => ({
+    loading: props.population.loading,
     onRefresh: () => props.population.onRetry(),
-  });
+  }));
   const [asking, setAsking] = createSignal<EveryCommand | null>(null);
   return (
     <Page

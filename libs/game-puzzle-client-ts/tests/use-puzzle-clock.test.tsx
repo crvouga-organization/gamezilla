@@ -13,6 +13,7 @@ import {
   createSignal,
   flush,
   Show,
+  untrack,
 } from 'solid-js';
 
 afterEach(cleanup);
@@ -35,12 +36,12 @@ function ClockProbe(props: {
 }) {
   const clock = usePuzzleClock({
     puzzleId: () => 'p1',
-    status: props.status,
+    status: () => props.status(),
     startedAtMs: () => STARTED_AT_MS,
-    endedAtMs: props.endedAtMs,
+    endedAtMs: () => props.endedAtMs(),
   });
   createRenderEffect(clock.elapsedMs, (elapsed) => {
-    props.seen.push(elapsed);
+    untrack(() => props.seen.push(elapsed));
   });
   return null;
 }

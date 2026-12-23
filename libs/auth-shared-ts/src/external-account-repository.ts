@@ -83,7 +83,7 @@ export class ExternalAccountRepository {
     const isAnon = args.isAnon ?? false;
     const managed = managedInsertColumns(args.createId, args.now, args.userId);
     const created = args.createdAt ?? managed.created_at;
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       INSERT INTO auth_users (id, created_at, updated_at, is_anon)
       VALUES (
         ${managed.id},
@@ -99,7 +99,7 @@ export class ExternalAccountRepository {
     const id = `${args.provider}:${args.externalId}`;
     const managed = managedInsertColumns(args.createId, args.now, id);
     const metadataJson = JSON.stringify(args.metadata ?? {});
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       INSERT INTO auth_external_accounts (
         id,
         created_at,
@@ -132,7 +132,7 @@ export class ExternalAccountRepository {
     const id = `${args.provider}:${args.externalId}`;
     const managed = managedInsertColumns(args.createId, args.now, id);
     const metadataJson = JSON.stringify(args.metadata ?? {});
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       INSERT INTO auth_external_accounts (
         id,
         created_at,
@@ -171,7 +171,7 @@ export class ExternalAccountRepository {
     const id = `${args.provider}:${args.externalId}`;
     const managed = managedInsertColumns(args.createId, args.now, id);
     const metadataJson = JSON.stringify(args.metadata ?? {});
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       INSERT INTO auth_external_accounts (
         id,
         created_at,
@@ -217,7 +217,7 @@ export class ExternalAccountRepository {
     readonly now: () => number;
   }): Promise<void> {
     const nowIso = new Date(args.now()).toISOString();
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       UPDATE auth_external_accounts
       SET external_id = ${args.externalId},
           updated_at = ${nowIso}

@@ -108,41 +108,50 @@ type StageProps = BoardProps & {
   readonly simulation: ReturnType<typeof useMatchedSimulation>;
 };
 
-const boardPosition = (props: StageProps): string =>
-  props.simulation.position() ?? props.view.earlier()?.fen ?? props.game.fen;
-
-const boardLastAction = (props: StageProps) =>
-  props.simulation.active()
-    ? null
-    : (props.view.moves()[props.view.shownPly() - 1]?.action ?? null);
-
-const boardSimulation = (props: StageProps) =>
-  props.simulation.active() ? props.simulation.controls() : undefined;
-
-const drawToAnswer = (props: StageProps): boolean =>
-  props.canMove &&
-  Boolean(props.game.draw_offer_by) &&
-  props.game.draw_offer_by !== props.myId;
-
-function useStageBoardProps(
-  props: StageProps,
-  nearSide: () => MultiplayerSide
-): GameFrameBoardProps {
-  const names = new Map(
-    MULTIPLAYER_SIDES.map((side) => [
+function seatLabelsOf(
+  sides: readonly MultiplayerSide[],
+  names: ReadonlyMap<MultiplayerSide, () => string | null | undefined>
+) {
+  return sides.map((side) => {
+    const name = names.get(side)?.();
+    return {
       side,
-      useShownName(() => multiplayerOwner(props.game, side)),
-    ])
+      name:
+        name !== undefined && name !== null && name.length > 0
+          ? name
+          : undefined,
+    };
+  });
+}
+
+function boardPositionOf(stage: StageProps): string {
+  return (
+    stage.simulation.position() ?? stage.view.earlier()?.fen ?? stage.game.fen
   );
+}
+
+function boardLastActionOf(stage: StageProps) {
+  return stage.simulation.active()
+    ? null
+    : (stage.view.moves()[stage.view.shownPly() - 1]?.action ?? null);
+}
+
+function stageBoardPropsOf(
+  props: StageProps,
+  nearSide: () => MultiplayerSide,
+  names: ReadonlyMap<MultiplayerSide, () => string | null | undefined>
+): GameFrameBoardProps {
   return {
     get position() {
-      return boardPosition(props);
+      return boardPositionOf(props);
     },
     get lastAction() {
-      return boardLastAction(props);
+      return boardLastActionOf(props);
     },
     get simulation() {
-      return boardSimulation(props);
+      return props.simulation.active()
+        ? props.simulation.controls()
+        : undefined;
     },
     get orientation() {
       return nearSide();
@@ -166,21 +175,35 @@ function useStageBoardProps(
     committed: [],
     commitment: null,
     get drawToAnswer() {
-      return drawToAnswer(props);
+      return (
+        props.canMove &&
+        Boolean(props.game.draw_offer_by) &&
+        props.game.draw_offer_by !== props.myId
+      );
     },
     get viewer() {
       return multiplayerSideOf(props.game, props.myId);
     },
     get seats() {
-      return multiplayerSides(props.game).map((side) => ({
-        side,
-        name: names.get(side)?.() || undefined,
-      }));
+      return seatLabelsOf(multiplayerSides(props.game), names);
     },
     onAction: (action) => {
       void props.onMove(action);
     },
   };
+}
+
+function useStageBoardProps(
+  props: StageProps,
+  nearSide: () => MultiplayerSide
+): GameFrameBoardProps {
+  const names = new Map(
+    MULTIPLAYER_SIDES.map((side) => [
+      side,
+      useShownName(() => multiplayerOwner(props.game, side)),
+    ])
+  );
+  return stageBoardPropsOf(props, nearSide, names);
 }
 
 function BoardStage(props: StageProps): JSX.Element {

@@ -19,8 +19,11 @@ export function law(
   };
 }
 
-export function must(holds: boolean, problem: string): void {
-  if (!holds) throw new Error(problem);
+export function must(check: {
+  readonly holds: boolean;
+  readonly problem: string;
+}): void {
+  if (!check.holds) throw new Error(check.problem);
 }
 
 export function mustBe<Value>(value: Value | null, problem: string): Value {

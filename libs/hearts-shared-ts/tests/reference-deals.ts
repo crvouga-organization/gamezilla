@@ -1,9 +1,9 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 
 const word = 1n << 32n;
-const pack = [...'CDSH'].flatMap((suit) =>
-  [...'23456789TJQKA'].map((rank) => rank + suit)
-);
+const pack = 'CDSH'
+  .split('')
+  .flatMap((suit) => '23456789TJQKA'.split('').map((rank) => rank + suit));
 
 function seatOf(original: number, selections: readonly number[]): number {
   let slot = original;

@@ -45,9 +45,10 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
     title: 'Crate Puzzle',
     caption: 'Push crates onto goals',
     subtitle: () => 'Push every crate onto a goal, one at a time.',
-    loadBoardAssets: async () => {
+    loadBoardAssets: () => {
       attempts += 1;
-      if (failPreload) throw new Error(CSS_PRELOAD_ERROR);
+      if (failPreload) return Promise.reject(new Error(CSS_PRELOAD_ERROR));
+      return Promise.resolve();
     },
     puzzleContent: { cues: () => [], Player: () => null, frame: contentFrame },
   });

@@ -12,7 +12,7 @@ import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import type { JSX } from '@solidjs/web';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 
 const COPY: CatalogueLoadCopy = {
   title: () => 'Load chess puzzles',
@@ -92,7 +92,7 @@ function mount(ui: () => JSX.Element): void {
 export function loader(
   props: Partial<CatalogueLoadScreenViewProps> = {}
 ): void {
-  const state = mergeProps(BASE, props);
+  const state = merge(BASE, props);
   mount(() => (
     <CatalogueLoadScreenView
       frame={state.frame}

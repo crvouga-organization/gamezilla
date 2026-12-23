@@ -136,7 +136,7 @@ async function withProvider(
   } finally {
     stub.mockRestore();
     for (const [key, value] of previous) {
-      if (value === undefined) delete process.env[key];
+      if (value === undefined) Reflect.deleteProperty(process.env, key);
       else process.env[key] = value;
     }
   }

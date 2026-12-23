@@ -41,7 +41,10 @@ export const pileSource: PuzzleCatalogueSource = {
         plays: 10,
         themes: ['endgame'],
       },
-      url: record['Source'] || null,
+      url:
+        record['Source'] !== undefined && record['Source'].length > 0
+          ? record['Source']
+          : null,
       tags: [],
     };
   },

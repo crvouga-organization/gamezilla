@@ -36,7 +36,6 @@ function controlsTable(game: GameSession, actor: string) {
       game.sides.every((side) => side === own || game[side].kind === 'local')
     );
   return (
-    game.mode === 'vs-bot' &&
     own === game.turn &&
     game.sides.every((side) => side === own || game[side].kind === 'bot')
   );

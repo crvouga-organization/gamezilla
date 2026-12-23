@@ -320,13 +320,13 @@ function createBoardActions(
     untrack(args.interactive)
   );
   createEffect(args.interactive, (value) => {
-    actions.setInteractive(value);
+    actions.setInteractive(value ? 'interactive' : 'readonly');
   });
   createEffect(args.premoves, (value) => {
-    actions.setPremovesEnabled(value);
+    actions.setPremovesEnabled(value ? 'enabled' : 'disabled');
   });
   createEffect(args.autoPromoteQueen, (value) => {
-    actions.setAutoPromoteQueen(value);
+    actions.setAutoPromoteQueen(value ? 'enabled' : 'disabled');
   });
   createEffect(args.playerColor, (value) => {
     actions.setPlayerColor(value);

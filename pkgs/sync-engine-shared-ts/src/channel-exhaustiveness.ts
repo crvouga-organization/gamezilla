@@ -35,7 +35,8 @@ export async function findChannelExhaustivenessGaps(
       ) {
         continue;
       }
-      if (topicMap[table] === undefined) {
+      const topicEntry: unknown = topicMap[table];
+      if (topicEntry === undefined) {
         gaps.push({
           table,
           query: query.name,

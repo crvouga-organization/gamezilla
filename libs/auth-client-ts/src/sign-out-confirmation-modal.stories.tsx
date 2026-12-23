@@ -54,7 +54,7 @@ export const Confirm: Story = {};
 
 /** Confirmed: the dialog waits while this device signs out. */
 export const SigningOut: Story = {
-  args: { signOut: fn(() => Promise.withResolvers<void>().promise) },
+  args: { signOut: fn(() => Promise.withResolvers<undefined>().promise) },
   play: async ({ args, canvasElement }) => {
     await confirmSignOut(canvasElement);
     outlastLoadingDelay(canvasElement);

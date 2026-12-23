@@ -15,7 +15,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { fireEvent } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 function mount(listen: boolean) {
   const { clock, timers } = createHarnessClock();
@@ -44,13 +44,11 @@ function mount(listen: boolean) {
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="content">
-        {listen ? (
+        <Show when={listen} fallback={board()}>
           <FeedbackRecorder record={(cue) => heard.push(cue)}>
             {board()}
           </FeedbackRecorder>
-        ) : (
-          board()
-        )}
+        </Show>
       </TaskContext>
     </ClockProvider>
   ));

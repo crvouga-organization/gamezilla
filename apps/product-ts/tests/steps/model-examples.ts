@@ -351,9 +351,12 @@ export async function maintenance(w: AppWorld): Promise<Path> {
         'Database Maintenance: Retiring maintenance',
         async () => {
           await r.apply(runSafetyPlan);
-          expect(await r.read((s) => s.plan?.actions)).toContainEqual(
-            expect.objectContaining({ name: SAFETY_INDEX, kind: 'drop' })
-          );
+          const actions = await r.read((s) => s.plan?.actions);
+          expect(
+            actions?.some(
+              (action) => action.name === SAFETY_INDEX && action.kind === 'drop'
+            )
+          ).toBe(true);
         }
       ),
       via(

@@ -13,9 +13,9 @@ Given(
     const view = await viewQuoridor(w);
     expect(view.game.remaining[0]).toBe(0);
     expect(view.game.pawns).toEqual([13, 22, 31, 44]);
-    expect(view.game.walls).toEqual(
-      expect.arrayContaining(['d2v', 'e2v', 'd1h'])
-    );
+    expect(view.game.walls).toContain('d2v');
+    expect(view.game.walls).toContain('e2v');
+    expect(view.game.walls).toContain('d1h');
   }
 );
 When('{actor} passes her Quoridor turn', (w, actor: string) =>

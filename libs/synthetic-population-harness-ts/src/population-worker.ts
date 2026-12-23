@@ -188,25 +188,37 @@ async function report(
   });
 }
 
-export async function setHeldPlaying(
+export async function markHeldPlaying(
   s: ProductHarness,
-  userId: string,
-  playing: boolean
+  userId: string
 ): Promise<void> {
   const worker = workerOf(s);
   const lease = worker.held.get(userId);
   if (lease === undefined)
     throw new Error('That Synthetic User is not online now');
-  if (playing) worker.playing.add(userId);
-  else worker.playing.delete(userId);
-  await report(s, lease, playing ? 'playing' : 'browsing');
+  worker.playing.add(userId);
+  await report(s, lease, 'playing');
 }
 
-export function setDeviceConnected(
+export async function markHeldBrowsing(
   s: ProductHarness,
-  userId: string,
-  connected: boolean
+  userId: string
+): Promise<void> {
+  const worker = workerOf(s);
+  const lease = worker.held.get(userId);
+  if (lease === undefined)
+    throw new Error('That Synthetic User is not online now');
+  worker.playing.delete(userId);
+  await report(s, lease, 'browsing');
+}
+
+export function markDeviceConnected(s: ProductHarness, userId: string): void {
+  workerOf(s).unreachable.delete(userId);
+}
+
+export function markDeviceDisconnected(
+  s: ProductHarness,
+  userId: string
 ): void {
-  if (connected) workerOf(s).unreachable.delete(userId);
-  else workerOf(s).unreachable.add(userId);
+  workerOf(s).unreachable.add(userId);
 }

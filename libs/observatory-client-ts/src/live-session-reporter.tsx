@@ -118,12 +118,12 @@ export function useLiveHeartbeatLoop(args: {
   const leave = (): void => {
     void args.report.end();
   };
-  globalThis.addEventListener?.('pagehide', leave);
+  globalThis.addEventListener('pagehide', leave);
   onCleanup(() => {
     generation += 1;
     clearBeat();
     stopVisibility?.();
-    globalThis.removeEventListener?.('pagehide', leave);
+    globalThis.removeEventListener('pagehide', leave);
     leave();
   });
 }
@@ -160,5 +160,5 @@ export function LiveSessionReporter(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   useLiveSessionReport();
-  return props.children;
+  return <>{props.children}</>;
 }

@@ -6,9 +6,29 @@ import { identByteLength } from '@pkgs/db-schema-root-shared-ts/snake-case';
 function domainReads(tableCount: number): number {
   let reads = 0;
   const domains = new Proxy(['auth', 'profile', 'game_session'], {
-    get(target, key, receiver) {
-      if (typeof key === 'string' && /^\d+$/.test(key)) reads += 1;
-      return Reflect.get(target, key, receiver);
+    get(target, key) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) {
+        reads += 1;
+        return target[Number(key)];
+      }
+      if (key === 'length') return target.length;
+      if (key === 'join') return (sep?: string) => target.join(sep);
+      if (key === Symbol.iterator) {
+        return () => {
+          let index = 0;
+          return {
+            next: () => {
+              if (index >= target.length)
+                return { done: true as const, value: undefined };
+              reads += 1;
+              const value = target[index];
+              index += 1;
+              return { done: false as const, value };
+            },
+          };
+        };
+      }
+      return undefined;
     },
   });
   const tables = Object.fromEntries(

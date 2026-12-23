@@ -24,19 +24,33 @@ type FakeHibernatableSocket = WebSocket & {
 function createFakeSocket(): FakeHibernatableSocket {
   let attachment: unknown = null;
   const sent: string[] = [];
-  const base = Object.create(null);
-  return Object.assign(base, {
+  const binaryType: BinaryType = 'blob';
+  return Object.assign(new EventTarget(), {
+    CONNECTING: WebSocket.CONNECTING,
+    OPEN: WebSocket.OPEN,
+    CLOSING: WebSocket.CLOSING,
+    CLOSED: WebSocket.CLOSED,
+    binaryType,
+    bufferedAmount: 0,
+    extensions: '',
+    onclose: null,
+    onerror: null,
+    onmessage: null,
+    onopen: null,
+    protocol: '',
+    readyState: WebSocket.OPEN,
+    url: 'wss://hub.internal/connect',
     sent,
-    send(raw: string) {
+    send(raw: string): void {
       sent.push(raw);
     },
-    close() {
+    close(): void {
       return undefined;
     },
-    serializeAttachment(value: unknown) {
+    serializeAttachment(value: unknown): void {
       attachment = structuredClone(value);
     },
-    deserializeAttachment() {
+    deserializeAttachment(): unknown {
       return structuredClone(attachment);
     },
   });
@@ -47,9 +61,9 @@ function createFakeState() {
   const sockets: { ws: WebSocket; tags: readonly string[] }[] = [];
   const state: HubDurableObjectState = {
     storage: {
-      get: async () => {
+      get: () => {
         storageCalls.get += 1;
-        return undefined;
+        return Promise.resolve(undefined);
       },
       put: () =>
         new Promise<void>((resolve) => {
@@ -62,9 +76,9 @@ function createFakeState() {
           storageCalls.delete += 1;
           resolve(0);
         }),
-      list: async () => {
+      list: () => {
         storageCalls.list += 1;
-        return new Map();
+        return Promise.resolve(new Map());
       },
     },
     acceptWebSocket(ws, tags = []) {
@@ -91,7 +105,7 @@ function withFakeWebSocketPair<T>(
   work: (created: FakeHibernatableSocket[]) => Promise<T>
 ): Promise<T> {
   const created: FakeHibernatableSocket[] = [];
-  const original = Reflect.get(globalThis, 'WebSocketPair');
+  const original: unknown = Reflect.get(globalThis, 'WebSocketPair');
   class FakeWebSocketPair {
     0: FakeHibernatableSocket;
     1: FakeHibernatableSocket;

@@ -26,15 +26,20 @@ function authServer() {
     setReachable(next: boolean) {
       reachable = next;
     },
-    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (!reachable) throw new TypeError('fetch failed');
-      const url = String(input);
+    fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!reachable) return Promise.reject(new TypeError('fetch failed'));
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
       if (url.endsWith('/auth/sign-out')) {
         const bearer = new Headers(init?.headers).get('authorization') ?? '';
         revoked.push(bearer.replace(/^Bearer /, ''));
-        return Response.json({ ok: true });
+        return Promise.resolve(Response.json({ ok: true }));
       }
-      return new Response('{}', { status: 401 });
+      return Promise.resolve(new Response('{}', { status: 401 }));
     },
   };
 }

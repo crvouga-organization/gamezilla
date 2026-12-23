@@ -12,16 +12,10 @@ test('standard Workers turn server error responses into invocation failures', as
       }),
   });
   await expect(
-    runWorkerHttp(
-      http,
-      { DEPLOYMENT_PROTECTION: 'standard' },
-      ctx,
-      async () => {
-        return Response.json(
-          { error: 'Internal server error' },
-          { status: 500 }
-        );
-      }
+    runWorkerHttp(http, { DEPLOYMENT_PROTECTION: 'standard' }, ctx, () =>
+      Promise.resolve(
+        Response.json({ error: 'Internal server error' }, { status: 500 })
+      )
     )
   ).rejects.toThrow('Worker returned HTTP 500 in a standard environment');
 });
@@ -54,15 +48,10 @@ test('standard Workers expose rejected background work despite foreground succes
       }),
   });
   await expect(
-    runWorkerHttp(
-      http,
-      { DEPLOYMENT_PROTECTION: 'standard' },
-      ctx,
-      async (local) => {
-        local.waitUntil(Promise.reject(new Error('export failed')));
-        return Response.json({ ok: true });
-      }
-    )
+    runWorkerHttp(http, { DEPLOYMENT_PROTECTION: 'standard' }, ctx, (local) => {
+      local.waitUntil(Promise.reject(new Error('export failed')));
+      return Promise.resolve(Response.json({ ok: true }));
+    })
   ).rejects.toThrow('export failed');
 });
 

@@ -142,7 +142,7 @@ const UNTIL_WAKEUP_LIMIT = 10_000;
 function completeTags(received: Buffer): string[] {
   const found: string[] = [];
   let at = 0;
-  for (let attempt = 0; attempt < received.length; attempt++) {
+  for (const _attempt of received) {
     if (received.length - at < 5) break;
     const total = received.readInt32BE(at + 1) + 1;
     if (received.length - at < total) break;

@@ -16,6 +16,7 @@ function botEntry() {
   let current: GameSession | null = null;
   const pending = Promise.withResolvers<string | null>();
   const operations: string[] = [];
+  const draft = createMemo(() => '');
   const { choices, dispose } = createRoot((close) => ({
     dispose: close,
     choices: useGameSessionChoices({
@@ -25,7 +26,7 @@ function botEntry() {
       latest: () => current,
       privateSetup: {
         has: () => false,
-        draft: createMemo(() => ''),
+        draft,
         complete: () => true,
       },
       send: (choice) =>

@@ -13,7 +13,8 @@ afterAll(() => GlobalRegistrator.unregister());
 
 function visible(html: string, selector = '[data-testid="target"]'): boolean {
   document.body.innerHTML = html;
-  return runInThisContext(visibilityScript([selector]));
+  const result: unknown = runInThisContext(visibilityScript([selector]));
+  return result === true;
 }
 
 // regression: webview-visibility-hidden-tab-descendant

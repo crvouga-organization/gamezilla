@@ -58,7 +58,13 @@ async function disconnectedReason(
 type ModifiedDevice = Awaited<ReturnType<ProductHarness['harness']['client']>>;
 
 function modifiedRoomNode(s: ProductHarness, env: ModifiedDevice) {
-  if (env.room === undefined)
+  const rawEnv: unknown = env;
+  if (
+    typeof rawEnv !== 'object' ||
+    rawEnv === null ||
+    !('room' in rawEnv) ||
+    typeof rawEnv.room !== 'function'
+  )
     throw new Error('modified device has no room transport');
   return { ...s.harness.roomNode, createTransport: env.room };
 }

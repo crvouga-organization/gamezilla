@@ -57,16 +57,22 @@ export const spaceQuietCommandRouter: MessageRouter<
   events: [QuietMarked(cmd.payload)],
 }));
 
-export const spaceQuietEventReducer: MessageRouter<RoomState, void, RoomState> =
-  createMessageRouter<RoomState, void, RoomState>(spaceQuietEvtNs).on(
-    QuietMarked,
-    (state, _ctx, evt) => {
-      const quiet = { ...SpaceQuietRoomAttr.quiet.from(state) };
-      if (evt.payload.quiet) quiet[evt.payload.clientId] = true;
-      else delete quiet[evt.payload.clientId];
-      return { ...state, ...SpaceQuietRoomAttr.quiet(quiet) };
-    }
-  );
+export const spaceQuietEventReducer: MessageRouter<
+  RoomState,
+  undefined,
+  RoomState
+> = createMessageRouter<RoomState, undefined, RoomState>(spaceQuietEvtNs).on(
+  QuietMarked,
+  (state, _ctx, evt) => {
+    const current = SpaceQuietRoomAttr.quiet.from(state);
+    const quiet = evt.payload.quiet
+      ? { ...current, [evt.payload.clientId]: true }
+      : Object.fromEntries(
+          Object.entries(current).filter(([id]) => id !== evt.payload.clientId)
+        );
+    return { ...state, ...SpaceQuietRoomAttr.quiet(quiet) };
+  }
+);
 
 export function memberIsIdle(
   quiet: SpaceQuietMap,

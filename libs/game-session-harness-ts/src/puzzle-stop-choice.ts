@@ -12,8 +12,8 @@ import { failStoppingPuzzleLoading } from './puzzle-stop-failure';
 
 export const preparePuzzleStopChoice = scenarioAction({
   name: 'preparePuzzleStopChoice',
-  act: async (s, phase: string, existingActor: boolean = false) => {
-    if (!existingActor) {
+  act: async (s, phase: string, existingActor?: boolean) => {
+    if (!(existingActor ?? false)) {
       await Promise.resolve(signInWithGoogle.act(s, 'alice'));
       await Promise.resolve(joinPuzzleTeam.act(s, 'alice'));
     }
@@ -43,9 +43,10 @@ export const preparePuzzleStopChoice = scenarioAction({
 
 export const followPuzzleStopChoice = scenarioAction({
   name: 'followPuzzleStopChoice',
-  act: async (s, actor: string = 'alice') => {
-    if ((await readStopPuzzleChoice(s, actor)).succeeded)
-      await (await actorUi(s, actor)).key('escape');
-    await Promise.resolve(followPuzzleImport.act(s, actor));
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    if ((await readStopPuzzleChoice(s, who)).succeeded)
+      await (await actorUi(s, who)).key('escape');
+    await Promise.resolve(followPuzzleImport.act(s, who));
   },
 });

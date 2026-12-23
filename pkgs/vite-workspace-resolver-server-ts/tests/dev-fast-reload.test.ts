@@ -12,11 +12,43 @@ import {
   stripInlineSourceMap,
 } from '../src/dev-fast-reload';
 
-interface FakeDevResponse extends DevResponseTarget<FakeDevResponse> {
+type FakeDevResponse = {
   headersSent: boolean;
   statusCode: number;
   readonly headers: Map<string, number | string | string[]>;
   readonly chunks: string[];
+  getHeader(name: string): number | string | string[] | undefined;
+  setHeader(
+    name: string,
+    value: number | string | readonly string[]
+  ): FakeDevResponse;
+  writeHead: {
+    (
+      statusCode: number,
+      statusMessage?: string,
+      headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]
+    ): FakeDevResponse;
+    (
+      statusCode: number,
+      headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]
+    ): FakeDevResponse;
+  };
+  write: DevResponseTarget<never>['write'];
+  end: {
+    (cb?: () => void): FakeDevResponse;
+    (chunk: unknown, cb?: () => void): FakeDevResponse;
+    (
+      chunk: unknown,
+      encoding: BufferEncoding,
+      cb?: () => void
+    ): FakeDevResponse;
+  };
+};
+
+function chunkText(chunk: unknown): string {
+  if (typeof chunk === 'string') return chunk;
+  if (chunk instanceof Uint8Array) return new TextDecoder().decode(chunk);
+  return JSON.stringify(chunk);
 }
 
 function normalizeHeaderValue(
@@ -71,13 +103,13 @@ function createFakeDevResponse(statusCode = 200): FakeDevResponse {
     },
     write(chunk: unknown) {
       res.headersSent = true;
-      if (chunk !== undefined) chunks.push(String(chunk));
+      if (chunk !== undefined) chunks.push(chunkText(chunk));
       return true;
     },
     end(chunk?: unknown) {
       res.headersSent = true;
       if (chunk !== undefined && typeof chunk !== 'function') {
-        chunks.push(String(chunk));
+        chunks.push(chunkText(chunk));
       }
       return res;
     },

@@ -157,7 +157,8 @@ function createColdRuntimeBridge(args: {
           if (!disposed) coldAction?.();
         };
         await mod.prepareFullBrowserRuntime(http);
-        if (disposed) return;
+        const isDisposed = () => disposed;
+        if (isDisposed()) return;
         args.onLoaded({ component: mod.FullBrowserApp });
         if (coldAction !== null) wallTimers.setTimeout(replay, 0);
         if (prefetchRequested || intent !== null) dispatchPrefetchNow();

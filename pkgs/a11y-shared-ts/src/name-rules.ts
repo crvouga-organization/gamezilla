@@ -113,8 +113,8 @@ function isolatedArtworkGlyphs(image: Element): boolean {
   return (
     panels.size > 1 &&
     !panels.has(image) &&
-    marks.every((mark) => /^[\p{L}\p{N}]$/u.test(mark.textContent ?? '')) &&
-    marks.map((mark) => mark.textContent).join('') === image.textContent?.trim()
+    marks.every((mark) => /^[\p{L}\p{N}]$/u.test(mark.textContent)) &&
+    marks.map((mark) => mark.textContent).join('') === image.textContent.trim()
   );
 }
 
@@ -125,7 +125,7 @@ function decorativeArtwork(child: Element): boolean {
     child.getAttribute('aria-hidden') === 'true' &&
     child.querySelector('path,rect,polygon,circle,image,use') !== null &&
     isolatedArtworkGlyphs(child) &&
-    !/^\s*[+−-]?[\p{N}.%,\s]+$/u.test(child.textContent ?? '') &&
+    !/^\s*[+−-]?[\p{N}.%,\s]+$/u.test(child.textContent) &&
     child.querySelector('a,foreignObject,[tabindex]') === null
   );
 }

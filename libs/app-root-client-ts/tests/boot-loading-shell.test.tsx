@@ -29,7 +29,15 @@ import {
 } from '@pkgs/ui-shell-client-ts/opening';
 import { render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush, Loading, Show, useContext } from 'solid-js';
+import {
+  createSignal,
+  flush,
+  Loading,
+  onSettled,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 
 function PassiveActivity(props: {
   readonly children: JSX.Element;
@@ -139,7 +147,9 @@ test('a failed identity hands the opening document to recovery', () => {
 });
 
 function AfterReveal(props: { readonly onReveal: () => void }): JSX.Element {
-  useBrowserOpening()?.afterReveal(props.onReveal);
+  onSettled(() => {
+    useBrowserOpening()?.afterReveal(() => untrack(() => props.onReveal()));
+  });
   return null;
 }
 

@@ -6,7 +6,14 @@ import {
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import type {
   DeferredGameRegistry,
   GameRegistry,
@@ -150,10 +157,12 @@ export function DeferredGamesProvider(props: {
     setRetryToken((count) => count + 1);
     void source.load().catch(() => undefined);
   };
+  const spaceRoomModule = createMemo(() => runtime()?.spaceRoomModule);
+  const clients = createMemo(() => loaded()?.clients ?? []);
   return (
     <EnsureGamesLoadedContext value={ensureLoaded}>
-      <SpaceModuleProvider value={() => runtime()?.spaceRoomModule}>
-        <GamesRegistryProvider value={loaded()?.clients ?? []}>
+      <SpaceModuleProvider value={spaceRoomModule}>
+        <GamesRegistryProvider value={clients}>
           <TurnGamesProvider
             rules={runtime()?.rules ?? EMPTY_TURN_GAMES}
             presentations={runtime()?.presentations ?? []}

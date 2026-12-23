@@ -9,7 +9,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -71,7 +71,7 @@ function mount(
   place: PuzzleStatsPlace,
   overrides: Partial<PuzzleStatsScreenViewProps> = {}
 ): void {
-  const state = mergeProps(VIEW, overrides);
+  const state = merge(VIEW, overrides);
   renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>

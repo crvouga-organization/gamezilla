@@ -83,9 +83,8 @@ export function FrameUndoActions(props: {
   ) => {
     const undo = props.session.play.undo;
     if (!undo) return;
-    choices.choose(operation, () =>
-      props.session.onChoose({ operation, ply: undo.ply })
-    );
+    const onChoose = props.session.onChoose;
+    choices.choose(operation, () => onChoose({ operation, ply: undo.ply }));
   };
   return (
     <>

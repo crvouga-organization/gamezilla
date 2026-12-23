@@ -3,6 +3,14 @@ import { createS3ObjectStore } from '@pkgs/object-store-s3-server-ts/impl-s3';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+}
+
 function listingStore(keys: readonly string[], holdChildren = false) {
   let active = 0;
   let peak = 0;
@@ -24,7 +32,7 @@ function listingStore(keys: readonly string[], holdChildren = false) {
         peak = Math.max(peak, active);
         await Promise.resolve();
         await Promise.resolve();
-        const url = new URL(String(input));
+        const url = new URL(requestUrl(input));
         const prefix = url.searchParams.get('prefix') ?? '';
         if (holdChildren && prefix.includes('/source-')) {
           children += 1;

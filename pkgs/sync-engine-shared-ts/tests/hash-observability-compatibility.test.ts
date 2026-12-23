@@ -7,8 +7,20 @@ import {
 import { sqliteWireValue } from '@pkgs/sync-engine-shared-ts/sqlite-wire-value';
 import fc from 'fast-check';
 
+function idText(id: unknown): string {
+  if (typeof id === 'string') return id;
+  if (
+    typeof id === 'number' ||
+    typeof id === 'boolean' ||
+    typeof id === 'bigint'
+  ) {
+    return String(id);
+  }
+  return id == null ? '' : JSON.stringify(id);
+}
+
 function storedRowText(row: Record<string, unknown>): string {
-  const stored: Record<string, string | null> = Object.create(null);
+  const stored: Record<string, string | null> = { __proto__: null };
   for (const key of Object.keys(row).sort()) {
     const value = row[key];
     if (value === undefined) continue;
@@ -22,8 +34,8 @@ function originalHash(tables: Record<string, Record<string, unknown>[]>) {
   const parts = ['hqtv2'];
   for (const table of Object.keys(tables).sort()) {
     const rows = [...(tables[table] ?? [])].sort((a, b) => {
-      const left = String(a['id'] ?? '');
-      const right = String(b['id'] ?? '');
+      const left = idText(a['id']);
+      const right = idText(b['id']);
       return left < right ? -1 : left > right ? 1 : 0;
     });
     parts.push(table, String(rows.length));
@@ -39,11 +51,12 @@ test('instrumented hashing preserves the wire format without mutating rows', asy
       fc.array(fc.record({ id: fc.string(), value: fc.jsonValue() }), {
         maxLength: 40,
       }),
-      async (rows) => {
+      (rows) => {
         const before = JSON.stringify(rows);
         const tables = { notes: rows };
         expect(hashQueryTables(tables)).toBe(originalHash(tables));
         expect(JSON.stringify(rows)).toBe(before);
+        return Promise.resolve();
       }
     )
   );

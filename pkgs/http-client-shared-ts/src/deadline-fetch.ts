@@ -41,6 +41,12 @@ export function createDeadlineFetch(args: {
   };
 }
 
+function toRejectionError(reason: unknown): Error {
+  return reason instanceof Error
+    ? reason
+    : new Error(String(reason), { cause: reason });
+}
+
 function observeRequest(
   inner: HttpFetch,
   input: RequestInfo | URL,
@@ -51,7 +57,7 @@ function observeRequest(
     const { signal, release } = observation;
     const abort = (): void => {
       release();
-      reject(signal.reason);
+      reject(toRejectionError(signal.reason));
     };
     signal.addEventListener('abort', abort, { once: true });
     if (signal.aborted) {
@@ -64,7 +70,7 @@ function observeRequest(
     } catch (error) {
       signal.removeEventListener('abort', abort);
       release();
-      reject(error);
+      reject(toRejectionError(error));
       return;
     }
     void request.then(
@@ -78,13 +84,13 @@ function observeRequest(
           resolve(trackAbortableResponse(response, signal, release));
         } catch (error) {
           release();
-          reject(error);
+          reject(toRejectionError(error));
         }
       },
       (error: unknown) => {
         signal.removeEventListener('abort', abort);
         release();
-        reject(signal.aborted ? signal.reason : error);
+        reject(toRejectionError(signal.aborted ? signal.reason : error));
       }
     );
   });

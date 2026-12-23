@@ -180,7 +180,9 @@ test('joinSpace still enforces private-space friendship restrictions', async () 
       )
     ).rejects.toThrow('Not allowed to join this space.');
 
-    const [low, high] = HOST < GUEST ? [HOST, GUEST] : [GUEST, HOST];
+    const pair: [string, string] = [HOST, GUEST];
+    pair.sort();
+    const [low, high] = pair;
     await db.run(sql`
       INSERT INTO friends_friendships (id, user_low, user_high)
       VALUES (${'fr-1'}, ${low}, ${high})

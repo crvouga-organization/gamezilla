@@ -157,7 +157,7 @@ Given("{actor}'s billing period has ended", async (w, actor: Actor) => {
     pred: (row) =>
       row !== null &&
       (row.status !== before?.status ||
-        row.current_period_end !== before?.current_period_end),
+        row.current_period_end !== before.current_period_end),
   });
 });
 

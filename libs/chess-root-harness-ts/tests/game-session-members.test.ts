@@ -3,11 +3,13 @@ import { readGameSessionScreen } from '@libs/game-session-harness-ts/game-sessio
 import { openHarness } from './open-chess-harness';
 import { customHumans, customSpace } from './steps/game-session-world';
 
+const EMPTY_MEMO: readonly (readonly [string, unknown])[] = [];
+
 // regression: chess-board-before-member-joins
 // regression: chess-session-harness-missing-mode
 test('Bob joins Alice as Black and Carol watches the same game session', async () => {
   await using s = await openHarness();
-  const world = { s, memo: new Map<string, unknown>() };
+  const world = { s, memo: new Map(EMPTY_MEMO) };
   await customHumans(world, { host: 'alice', white: 'alice', black: 'bob' });
   await customSpace(world, 'alice', ['carol']);
   const bob = await s.read(readGameSessionScreen, 'bob');

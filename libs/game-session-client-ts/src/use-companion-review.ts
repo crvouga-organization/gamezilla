@@ -55,9 +55,11 @@ export function useCompanionReview(
     const result = reading();
     return result === null || result.retry ? null : id();
   });
-  const pointer = createMemo(() =>
-    record() === null ? null : createSignal<Pointed | null>(null)
-  );
+  const pointer = createMemo(() => {
+    if (record() === null) return null;
+    const [read, write] = createSignal<Pointed | null>(null);
+    return [read, write] as const;
+  });
   const point = (
     target: ReturnType<typeof pointer>,
     verdict: MoveVerdict | null
@@ -71,15 +73,15 @@ export function useCompanionReview(
   };
   const review = createMemo((): CompanionReview | null => {
     const known = reading();
-    const target = pointer();
+    const initialTarget = pointer();
     return known === null
       ? null
       : {
           ...known,
           id: id(),
           sides: sides(),
-          pointed: target?.[0]() ?? null,
-          onPoint: (verdict) => point(target, verdict),
+          pointed: initialTarget?.[0]() ?? null,
+          onPoint: (verdict) => point(initialTarget, verdict),
         };
   });
   return {

@@ -63,7 +63,7 @@ export class WebSocketRoomTransport implements ClientTransport {
   private readonly reconnectSchedule: ReconnectSchedule;
 
   private socket: WebSocket | null = null;
-  private connectTimeout: unknown | null = null;
+  private connectTimeout: unknown = null;
   private destroyed = false;
   private openGeneration = 0;
   private lastResolvedUrl = '';

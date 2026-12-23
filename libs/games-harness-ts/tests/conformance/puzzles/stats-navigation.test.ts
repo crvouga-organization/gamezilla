@@ -34,10 +34,18 @@ function statsSurface(entryScreen: string, gameId: string) {
   const ui = {
     snapshotHtml: () => Promise.resolve(`<div data-testid="${card}"></div>`),
     get: (handle: string) => ({
-      isVisible: async () => visible(handle),
-      wait: async () => shown(handle),
-      expect: { visible: async () => shown(handle) },
-      tap: async () => {
+      isVisible: () => Promise.resolve(visible(handle)),
+      wait: () => {
+        shown(handle);
+        return Promise.resolve();
+      },
+      expect: {
+        visible: () => {
+          shown(handle);
+          return Promise.resolve();
+        },
+      },
+      tap: () => {
         if (screen === 'join') screen = 'games';
         expect(visible(handle)).toBe(true);
         taps.push(handle);
@@ -45,14 +53,16 @@ function statsSurface(entryScreen: string, gameId: string) {
           screen = entryScreen;
         } else if (handle === Handles.gameMenu(gameId)) screen = 'game-menu';
         else if (handle === Handles.gameChoice('stats')) screen = 'stats';
+        return Promise.resolve();
       },
     }),
   };
   const harness = fakeProductHarness({
     actors: new Map([['alice_phone', { ui }]]),
     session: {
-      advanceTime: async () => {
+      advanceTime: () => {
         if (screen === 'loading' || screen === 'join') screen = 'games';
+        return Promise.resolve();
       },
       waitForIdle: () => Promise.resolve(undefined),
       scheduler: { virtual: true, starvedAdvances: () => 0 },

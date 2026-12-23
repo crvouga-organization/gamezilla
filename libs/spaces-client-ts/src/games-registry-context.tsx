@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
+  createMemo,
   type ParentProps,
   useContext,
 } from 'solid-js';
@@ -13,9 +14,19 @@ const GamesRegistryContext = createContext<
 
 export type GamesRegistryProviderProps = {
   /** Game client definitions, registered at the composition root. */
-  readonly value: readonly GameClientDefinition[];
+  readonly value:
+    | readonly GameClientDefinition[]
+    | Accessor<readonly GameClientDefinition[]>;
   readonly children: JSX.Element;
 };
+
+function readRegistryValue(
+  value:
+    | readonly GameClientDefinition[]
+    | Accessor<readonly GameClientDefinition[]>
+): readonly GameClientDefinition[] {
+  return typeof value === 'function' ? value() : value;
+}
 
 function liveGamesRegistry(
   read: Accessor<readonly GameClientDefinition[]>
@@ -26,7 +37,8 @@ function liveGamesRegistry(
       if (prop === Symbol.iterator) {
         return () => current[Symbol.iterator]();
       }
-      return Reflect.get(current, prop, current);
+      const value: unknown = Reflect.get(current, prop, current);
+      return value;
     },
     has(_target, prop) {
       return Reflect.has(read(), prop);
@@ -49,10 +61,9 @@ function liveGamesRegistry(
 export function GamesRegistryProvider(
   props: ParentProps<GamesRegistryProviderProps>
 ): JSX.Element {
+  const value = createMemo(() => readRegistryValue(props.value));
   return (
-    <GamesRegistryContext value={() => props.value}>
-      {props.children}
-    </GamesRegistryContext>
+    <GamesRegistryContext value={value}>{props.children}</GamesRegistryContext>
   );
 }
 

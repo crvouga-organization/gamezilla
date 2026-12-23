@@ -3,7 +3,7 @@ import { beginExperience } from '@pkgs/observability-root-shared-ts/experience-m
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
 export const PUZZLE_READINESS_PROBE = 'puzzle-readiness-timing';
@@ -87,11 +87,12 @@ export function PuzzleReadinessProbe(props: {
   timing: PuzzleReadinessTiming | undefined;
 }): JSX.Element {
   return (
-    PUZZLE_TEST_ENABLED &&
-    props.timing && (
-      <Supplement purpose="diagnostic" testId={PUZZLE_READINESS_PROBE}>
-        {JSON.stringify(props.timing.reading())}
-      </Supplement>
-    )
+    <Show when={PUZZLE_TEST_ENABLED && props.timing}>
+      {(timing) => (
+        <Supplement purpose="diagnostic" testId={PUZZLE_READINESS_PROBE}>
+          {JSON.stringify(timing().reading())}
+        </Supplement>
+      )}
+    </Show>
   );
 }

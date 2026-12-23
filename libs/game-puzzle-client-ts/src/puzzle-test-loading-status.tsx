@@ -3,6 +3,7 @@ import type { PuzzlePickState } from '@libs/game-puzzle-shared-ts/pick-state';
 import { Supplement } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
 export type PuzzleTestLoadingStatusProps = {
@@ -22,28 +23,29 @@ export type PuzzleTestLoadingStatusProps = {
   rated: boolean;
 };
 
-function pickStatusLabel(props: PuzzleTestLoadingStatusProps): string {
+function pickStatusLabel(selection: PuzzleTestLoadingStatusProps): string {
   return [
-    `pick=${props.nextId ?? 'null'}`,
-    `pickState=${props.pickState}`,
-    `active=${props.activePuzzleId ?? 'null'}`,
-    `banded=${String(props.bandedCount)}`,
-    `fallback=${String(props.fallbackCount)}`,
-    `pool=${props.poolReady ? 'ready' : 'pending'}`,
-    `loading=${props.loading ? '1' : '0'}`,
-    `window=${String(props.halfWindow)}`,
-    `source=${props.source ?? 'none'}`,
-    `rated=${props.rated ? '1' : '0'}`,
+    `pick=${selection.nextId ?? 'null'}`,
+    `pickState=${selection.pickState}`,
+    `active=${selection.activePuzzleId ?? 'null'}`,
+    `banded=${String(selection.bandedCount)}`,
+    `fallback=${String(selection.fallbackCount)}`,
+    `pool=${selection.poolReady ? 'ready' : 'pending'}`,
+    `loading=${selection.loading ? '1' : '0'}`,
+    `window=${String(selection.halfWindow)}`,
+    `source=${selection.source ?? 'none'}`,
+    `rated=${selection.rated ? '1' : '0'}`,
   ].join(' ');
 }
 
 export function PuzzleTestLoadingStatus(props: {
   selection: PuzzleTestLoadingStatusProps;
 }): JSX.Element {
-  if (!PUZZLE_TEST_ENABLED) return <></>;
   return (
-    <Supplement purpose="diagnostic" testId="chess-puzzle-pick-status">
-      {pickStatusLabel(props.selection)}
-    </Supplement>
+    <Show when={PUZZLE_TEST_ENABLED}>
+      <Supplement purpose="diagnostic" testId="chess-puzzle-pick-status">
+        {pickStatusLabel(props.selection)}
+      </Supplement>
+    </Show>
   );
 }

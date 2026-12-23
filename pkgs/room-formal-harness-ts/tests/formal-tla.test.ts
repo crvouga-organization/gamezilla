@@ -88,8 +88,7 @@ test('the manifest lists a safety, a liveness and a mutant check, and every muta
     if (check.kind === 'mutant') {
       expect(check.violates).toBeDefined();
       expect(check.violationMessage).toMatch(
-        check.kind === 'mutant' &&
-          check.properties?.some((p) => p.startsWith('Eventually'))
+        check.properties?.some((p) => p.startsWith('Eventually'))
           ? /Temporal properties were violated/
           : new RegExp(check.violates ?? '')
       );

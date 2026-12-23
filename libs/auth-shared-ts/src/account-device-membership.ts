@@ -88,7 +88,7 @@ export class AccountDeviceMembership {
     id: string,
     deletedAt: string | null
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       UPDATE auth_account_devices
       SET deleted_at = ${deletedAt},
           updated_at = ${managedUpdatedAtIso(this.time.now)}
@@ -102,7 +102,7 @@ export class AccountDeviceMembership {
     left: boolean
   ): Promise<void> {
     const managed = managedInsertColumns(this.time.createId, this.time.now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql`
       INSERT INTO auth_account_devices (
         id, created_at, updated_at, deleted_at, user_id, device_id
       )

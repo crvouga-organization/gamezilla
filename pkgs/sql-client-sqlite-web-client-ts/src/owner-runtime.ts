@@ -147,10 +147,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private client: SqlClient | null = null;
   private openPromise: Promise<void> | null = null;
   private openController: AbortController | null = null;
-  private readonly stmts = new Map<
-    string,
-    PreparedStatement<Record<string, unknown>>
-  >();
+  private readonly stmts = new Map<string, PreparedStatement>();
   private readonly nextStmtId = createRpcIdFactory('stmt');
   private readonly nextTxId = createRpcIdFactory('tx');
   private readonly changeListeners = new Set<
@@ -266,10 +263,21 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       })();
     }
     await this.openPromise;
-    if (this.client === null) {
+    const opened = this.readClient();
+    if (opened === null) {
       throw new Error(`Failed to open owner runtime for "${this.dbName}"`);
     }
+    return opened;
+  }
+
+  private readClient(): SqlClient | null {
     return this.client;
+  }
+
+  private stateCleared(): boolean {
+    return (
+      this.client === null && this.activeTx === null && this.stmts.size === 0
+    );
   }
 
   private deps(): OwnerHandlerDeps {
@@ -317,7 +325,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.client = null;
     this.openPromise = null;
     assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      this.stateCleared(),
       'close must clear client, active transaction, and prepared statements'
     );
     await this.owner.close();
@@ -339,7 +347,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.client = null;
     this.openPromise = null;
     assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      this.stateCleared(),
       'release must clear client, active transaction, and prepared statements'
     );
     this.owner.release();
@@ -373,7 +381,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.client = null;
     this.openPromise = null;
     assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
+      this.stateCleared(),
       'resetDatabase must clear client, active transaction, and statements'
     );
     await this.runExclusive(async () => {

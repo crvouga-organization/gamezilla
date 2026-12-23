@@ -63,7 +63,10 @@ export type RowSource = {
   readonly subscribe: (listener: () => void) => () => void;
 };
 
-function isRowsOf<T extends Row>(rows: readonly Row[]): rows is readonly T[] {
+function isRowsOf<T extends Row>(
+  rows: readonly Row[],
+  _query: Sql<T>
+): rows is readonly T[] {
   return rows.every((row) => typeof row === 'object');
 }
 
@@ -75,7 +78,7 @@ export function watchRows(
     return {
       getSnapshot: () => {
         const rows = source.rows();
-        if (!isRowsOf<T>(rows))
+        if (!isRowsOf(rows, query))
           throw new TypeError('fake watch rows must be records');
         return rows;
       },

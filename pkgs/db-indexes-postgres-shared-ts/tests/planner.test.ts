@@ -93,11 +93,10 @@ test('matched statement and quoted partial covering index compare costs without 
     improvement: 4,
     lowConfidence: false,
   });
-  expect(explains).toEqual(
-    Array(2).fill(
-      'EXPLAIN (FORMAT JSON) SELECT body FROM notes WHERE user_id=3'
-    )
-  );
+  expect(explains).toEqual([
+    'EXPLAIN (FORMAT JSON) SELECT body FROM notes WHERE user_id=3',
+    'EXPLAIN (FORMAT JSON) SELECT body FROM notes WHERE user_id=3',
+  ]);
   expect(ran[1]).toContain(
     `("user_id" DESC) INCLUDE ("body") WHERE status = ''active''`
   );

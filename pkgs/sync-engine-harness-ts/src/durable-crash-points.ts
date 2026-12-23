@@ -147,6 +147,7 @@ async function durableTransaction<T>(
   const { ctx, gen, inner } = on;
   alive(gen);
   let killAfter: DurableBoundary | null = null;
+  const readKillAfter = (): DurableBoundary | null => killAfter;
   const result = await inner.transaction(async (tx) => {
     alive(gen);
     const writes: string[] = [];
@@ -170,8 +171,9 @@ async function durableTransaction<T>(
     }
     return value;
   });
-  if (killAfter !== null) {
-    ctx.kill(gen, killAfter, 'afterCommit');
+  const pendingKill = readKillAfter();
+  if (pendingKill !== null) {
+    ctx.kill(gen, pendingKill, 'afterCommit');
     throw new HarnessProcessDied(gen.clientId);
   }
   return result;

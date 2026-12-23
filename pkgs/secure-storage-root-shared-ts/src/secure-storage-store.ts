@@ -9,7 +9,7 @@ export class SecureStorageStore {
   private readonly hydrated = new Set<string>();
   private readonly hydrating = new Map<string, Promise<string | null>>();
   private readonly epochs = new Map<string, number>();
-  private readonly writing = new Map<string, Promise<void>>();
+  private readonly writing = new Map<string, Promise<undefined>>();
   private readonly following = new Map<string, symbol>();
   private epochClock = 0;
 
@@ -132,7 +132,7 @@ export class SecureStorageStore {
     assertSecureStorageKey(key);
     if (value !== null) assertSecureStorageValue(value);
     const previous = this.writing.get(key);
-    const done = Promise.withResolvers<void>();
+    const done = Promise.withResolvers<undefined>();
     this.writing.set(key, done.promise);
     this.following.delete(key);
     const epoch = this.stage(key, value);

@@ -123,7 +123,12 @@ test('GitHub lookup uses a bounded first page, parallelizes search once history 
   let searchStartedWhileRecentPending = false;
   const observedHttp: HttpClient = {
     async fetch(input, init) {
-      const url = String(input);
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
       urls.push(url);
       if (
         url.includes('/repos/team/app/issues?') &&
@@ -167,7 +172,13 @@ test('high-volume daily count falls back to a since-scoped full page and include
   const records = new GitHubBugReportRecords({
     http: {
       fetch(input, init) {
-        urls.push(String(input));
+        urls.push(
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        );
         return http.fetch(input, init);
       },
     },

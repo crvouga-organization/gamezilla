@@ -108,7 +108,7 @@ async function letters(p: Player) {
   const available = await tiles.evaluateAll((els) =>
     els.map((el) => ({
       key: el.getAttribute('data-testid') ?? '',
-      letter: el.textContent?.trim().charAt(0).toLowerCase(),
+      letter: el.textContent.trim().charAt(0).toLowerCase(),
     }))
   );
   for (const word of candidates) {

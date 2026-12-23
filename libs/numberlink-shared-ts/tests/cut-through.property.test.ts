@@ -57,7 +57,7 @@ function drawStroke(
 
 function prefixOf(shorter: readonly Cell[], longer: readonly Cell[]): boolean {
   return shorter.every(
-    (cell, index) => cell.x === longer[index]?.x && cell.y === longer[index]?.y
+    (cell, index) => cell.x === longer[index]?.x && cell.y === longer[index].y
   );
 }
 

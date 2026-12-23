@@ -21,7 +21,7 @@ import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation'
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -68,7 +68,7 @@ const STILL = {
 };
 
 function Tabs(props: { readonly mounted: (() => void) | undefined }) {
-  props.mounted?.();
+  untrack(() => props.mounted?.());
   return (
     <SocialProfileTabs
       userId={STORY_IDENTITY.profileId}

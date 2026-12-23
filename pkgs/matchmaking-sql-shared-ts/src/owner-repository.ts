@@ -123,7 +123,7 @@ export async function writeReceipt(
     readonly iso: string;
   }
 ): Promise<void> {
-  await tx.run(sql<void>`
+  await tx.run(sql`
     INSERT INTO matchmaking_requests (id, owner_id, request_id, kind, result, created_at, updated_at, deleted_at)
     VALUES (${JSON.stringify([args.input.ownerId, args.input.requestId])}, ${args.input.ownerId},
       ${args.input.requestId}, ${args.kind}, ${JSON.stringify(args.result)}, ${args.iso}, ${args.iso}, ${null})`);
@@ -140,13 +140,13 @@ export async function changeAvailability(
   const iso = new Date(args.nowMs).toISOString();
   assert.nonEmptyString(args.ownerId, 'matchmaking: ownerId required');
   const writes: Promise<unknown>[] = [
-    tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
+    tx.run(sql`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
       VALUES (${args.ownerId}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})
       ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`),
   ];
   if (!args.available) {
     writes.push(
-      tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
+      tx.run(sql`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
         WHERE owner_id = ${args.ownerId} AND deleted_at IS NULL`)
     );
   }
@@ -169,13 +169,13 @@ export async function changeAvailabilities(
     (id) => sql`(${id}, ${null}, ${args.available}, ${iso}, ${iso}, ${null})`
   );
   const writes: Promise<unknown>[] = [
-    tx.run(sql<void>`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
+    tx.run(sql`INSERT INTO matchmaking_owners (id, current_id, available, created_at, updated_at, deleted_at)
       VALUES ${join(values)}
       ON CONFLICT (id) DO UPDATE SET available = excluded.available, updated_at = excluded.updated_at`),
   ];
   if (!args.available) {
     writes.push(
-      tx.run(sql<void>`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
+      tx.run(sql`UPDATE matchmaking_waiting SET deleted_at = ${iso}, updated_at = ${iso}, ended_at = ${args.nowMs}
         WHERE owner_id IN (${join(owners)}) AND deleted_at IS NULL`)
     );
   }
@@ -197,7 +197,7 @@ export async function changeRestriction(
   const ownerA = present(owners[0], 'owners[0]');
   const ownerB = present(owners[1], 'owners[1]');
   await lockOwners(tx, owners, iso);
-  await tx.run(sql<void>`
+  await tx.run(sql`
     INSERT INTO matchmaking_restrictions (id, owner_a, owner_b, restricted, created_at, updated_at, deleted_at)
     VALUES (${JSON.stringify(owners)}, ${ownerA}, ${ownerB}, ${args.restricted}, ${iso}, ${iso}, ${null})
     ON CONFLICT (id) DO UPDATE SET restricted = excluded.restricted, updated_at = excluded.updated_at`);

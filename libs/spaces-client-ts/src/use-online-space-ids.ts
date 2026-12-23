@@ -114,8 +114,9 @@ export function useOnlineSpaceIds(
     })
   );
 
+  const isLoading = createMemo(() => pendingNow() && !settled());
   return {
     onlineIds,
-    isLoading: createMemo(() => pendingNow() && !settled()),
+    isLoading,
   };
 }

@@ -110,7 +110,7 @@ function bodyToBytes(body: unknown): Promise<Uint8Array> {
 }
 
 async function readStreamBytes(
-  stream: ReadableStream<Uint8Array>
+  stream: ReadableStream<unknown>
 ): Promise<Uint8Array> {
   const buffer = await new Response(stream).arrayBuffer();
   assert.nonNegativeInteger(

@@ -14,11 +14,14 @@ export function dispatchLocalSimulation(
   message: Message
 ): void {
   const { id, error } = room.command(message);
-  if (id === null)
+  if (id === null) {
+    const reason = error && 'reason' in error ? error.reason : undefined;
     throw new Error(
-      (error && 'reason' in error && error.reason) ||
-        'the game could not be saved; reopen it to try again'
+      reason !== undefined && reason.length > 0
+        ? reason
+        : 'the game could not be saved; reopen it to try again'
     );
+  }
   const notice = GameSessionNoticeAttr.from(room.state.read());
   if (notice.commandId === id && notice.reason !== '')
     throw new Error(notice.reason);
@@ -37,7 +40,7 @@ export function checkpointLocalProgress(options: {
     current.id !== before.id ||
     (current.fen === before.fen &&
       current.execution.tick === before.execution?.tick &&
-      current.execution.epoch === before.execution?.epoch)
+      current.execution.epoch === before.execution.epoch)
   )
     return;
   dispatchLocalSimulation(

@@ -29,7 +29,10 @@ async function sendChunk(
   index: number
 ): Promise<void> {
   const bytes = await readStagedChunk(deps.db, blob.blob_id, index);
-  if (bytes === null || bytes.byteLength !== chunkLengthOf(blob.size, index))
+  if (
+    bytes === null ||
+    bytes.byteLength !== chunkLengthOf(Number(blob.size), index)
+  )
     throw new BlobRefusedError('blob_corrupt');
   await deps.transport.putChunk({
     id: blob.blob_id,
@@ -57,11 +60,13 @@ async function sendAll(
 ): Promise<void> {
   let next = 0;
   const failures: unknown[] = [];
+  const limit = indexes.length;
   const worker = async (): Promise<void> => {
-    for (let claimed = 0; claimed < indexes.length; claimed++) {
+    for (let step = 0; step < limit; step++) {
+      const cursor = next++;
+      if (cursor >= limit) return;
       if (failures.length > 0 || !deps.isActive()) return;
-      const index = indexes[next];
-      next += 1;
+      const index = indexes[cursor];
       if (index === undefined) return;
       try {
         await sendChunk(deps, blob, index);

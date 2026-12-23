@@ -24,7 +24,7 @@ import {
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, onSettled, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -39,7 +39,9 @@ type Controls = {
 
 function Dock(props: { readonly controls: Controls }): JSX.Element {
   const [shown, setShown] = createSignal(false);
-  props.controls.showPill = setShown;
+  onSettled(() => {
+    props.controls.showPill = setShown;
+  });
   return (
     <>
       <Show when={shown()}>

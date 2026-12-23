@@ -70,7 +70,9 @@ const BOARD_SOUND_NAMES: Readonly<Record<string, string>> = {
 function boardSoundNames(game: TurnHarnessGame): ReadonlyMap<string, string> {
   const names = new Map<string, string>();
   for (const [source, kind] of Object.entries(game.puzzleSounds ?? {})) {
-    const name = BOARD_SOUND_NAMES[kind];
+    const name = Object.hasOwn(BOARD_SOUND_NAMES, kind)
+      ? BOARD_SOUND_NAMES[kind]
+      : undefined;
     if (name !== undefined) names.set(soundSourceKey(source), name);
   }
   return names;

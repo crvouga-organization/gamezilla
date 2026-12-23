@@ -238,15 +238,8 @@ export function StoryProductShell(props: {
       props.id.startsWith('screens-admin-') ||
       props.id.startsWith('screens-puzzles-import')
   );
-  const route = storyRoute(props.id, props.route);
+  const route = untrack(() => storyRoute(props.id, props.route));
   const viewpoint = () => storyViewpointOf(props.spaceViewpoint);
-  if (admin) {
-    return (
-      <Application scope="administration">
-        {untrack(() => props.story())}
-      </Application>
-    );
-  }
   const content = () => (
     <ShellBody
       route={route}
@@ -257,12 +250,21 @@ export function StoryProductShell(props: {
     />
   );
   return (
-    <StoryApplication cause={cause} pathname={route.pathname}>
-      <Show when={route.spaceBody === 'shell'} fallback={content()}>
-        <StorySpaceSession viewpoint={viewpoint()}>
-          {content()}
-        </StorySpaceSession>
-      </Show>
-    </StoryApplication>
+    <Show
+      when={!admin}
+      fallback={
+        <Application scope="administration">
+          {untrack(() => props.story())}
+        </Application>
+      }
+    >
+      <StoryApplication cause={cause} pathname={route.pathname}>
+        <Show when={route.spaceBody === 'shell'} fallback={content()}>
+          <StorySpaceSession viewpoint={viewpoint()}>
+            {content()}
+          </StorySpaceSession>
+        </Show>
+      </StoryApplication>
+    </Show>
   );
 }

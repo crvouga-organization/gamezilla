@@ -53,30 +53,40 @@ type MultiplayerStatusProps = {
 
 type StatusProps = MultiplayerStatusProps;
 
-const ownSide = (props: StatusProps) =>
-  multiplayerSideOf(props.game, props.viewer.myId) ?? 'white';
+const ownSide = (match: StatusProps) =>
+  multiplayerSideOf(match.game, match.viewer.myId) ?? 'white';
 
-function useFrameTurnStatus(props: StatusProps): () => string | null {
+function useFrameTurnStatus(match: () => StatusProps): () => string | null {
   const presentation = useGamePresentation();
   const names = new Map(
     MULTIPLAYER_SIDES.map((side) => [
       side,
-      useShownName(() => multiplayerOwner(props.game, side)),
+      useShownName(() => multiplayerOwner(match().game, side)),
     ])
   );
-  return () =>
-    props.game.outcome === 'ongoing' && !awaitingSetups(props.game)
-      ? (props.boardLine ?? null) ||
-        presentation(props.game.fen).frame.turnStatus(
-          props.game.fen,
-          multiplayerSideOf(props.game, props.viewer.myId),
-          [],
-          (side) =>
-            multiplayerOwner(props.game, side)
-              ? names.get(side)?.() || null
-              : null
-        )
-      : null;
+  return () => {
+    const current = match();
+    if (current.game.outcome !== 'ongoing' || awaitingSetups(current.game)) {
+      return null;
+    }
+    if (
+      current.boardLine !== undefined &&
+      current.boardLine !== null &&
+      current.boardLine.length > 0
+    ) {
+      return current.boardLine;
+    }
+    return presentation(current.game.fen).frame.turnStatus(
+      current.game.fen,
+      multiplayerSideOf(current.game, current.viewer.myId),
+      [],
+      (side) => {
+        if (!multiplayerOwner(current.game, side)) return null;
+        const name = names.get(side)?.();
+        return name !== undefined && name.length > 0 ? name : null;
+      }
+    );
+  };
 }
 
 function PlayerResult(props: { readonly match: StatusProps }): JSX.Element {
@@ -257,7 +267,7 @@ function PlayerTurnLine(props: TurnStatusProps): JSX.Element {
 }
 
 function PlayerHeadline(props: { readonly match: StatusProps }): JSX.Element {
-  const turnStatus = useFrameTurnStatus(props.match);
+  const turnStatus = useFrameTurnStatus(() => props.match);
   const turnName = useShownName(() => props.match.game.turn);
   return (
     <Show
@@ -370,7 +380,7 @@ function WatcherOutcome(props: { readonly match: StatusProps }): JSX.Element {
 }
 
 function WatcherHeadline(props: { readonly match: StatusProps }): JSX.Element {
-  const turnStatus = useFrameTurnStatus(props.match);
+  const turnStatus = useFrameTurnStatus(() => props.match);
   const turnName = useShownName(() => props.match.game.turn);
   return (
     <>
@@ -504,23 +514,23 @@ function RatingChange(props: { readonly match: StatusProps }): JSX.Element {
   );
 }
 
-function drawStatusOf(props: StatusProps) {
+function drawStatusOf(match: StatusProps) {
   return multiplayerOfferStatus({
-    game: props.game,
-    open: props.game.outcome === 'ongoing',
-    actorId: props.viewer.myId,
-    offerBy: props.game.draw_offer_by,
-    votes: props.game.draw_votes,
+    game: match.game,
+    open: match.game.outcome === 'ongoing',
+    actorId: match.viewer.myId,
+    offerBy: match.game.draw_offer_by,
+    votes: match.game.draw_votes,
   });
 }
 
-function rematchStatusOf(props: StatusProps) {
+function rematchStatusOf(match: StatusProps) {
   return multiplayerOfferStatus({
-    game: props.game,
-    open: props.game.outcome !== 'ongoing' && props.game.outcome !== 'aborted',
-    actorId: props.viewer.myId,
-    offerBy: props.game.rematch_offer_by,
-    votes: props.game.rematch_votes,
+    game: match.game,
+    open: match.game.outcome !== 'ongoing' && match.game.outcome !== 'aborted',
+    actorId: match.viewer.myId,
+    offerBy: match.game.rematch_offer_by,
+    votes: match.game.rematch_votes,
   });
 }
 
@@ -624,47 +634,47 @@ export function MultiplayerRatingChange(props: StatusProps): JSX.Element {
   return <RatingChange match={props} />;
 }
 
-export function multiplayerStatusHasDetail(props: StatusProps): boolean {
-  const game = props.game;
+export function multiplayerStatusHasDetail(match: StatusProps): boolean {
+  const game = match.game;
   if (game.outcome !== 'ongoing') return true;
-  if (!props.viewer.participant) return false;
-  const draw = drawStatusOf(props).state;
-  const rematch = rematchStatusOf(props).state;
+  if (!match.viewer.participant) return false;
+  const draw = drawStatusOf(match).state;
+  const rematch = rematchStatusOf(match).state;
   return (
     draw === 'answer' ||
     draw === 'offered' ||
     rematch === 'answer' ||
     rematch === 'offered' ||
-    game[`${ownSide(props)}_rating_diff`] != null
+    game[`${ownSide(match)}_rating_diff`] != null
   );
 }
 
-function drawOfferedToMe(props: StatusProps): boolean {
-  return props.viewer.participant && drawStatusOf(props).state === 'answer';
+function drawOfferedToMe(match: StatusProps): boolean {
+  return match.viewer.participant && drawStatusOf(match).state === 'answer';
 }
 
-const ownClockLow = (props: StatusProps): boolean =>
-  props.lowOnTime !== null &&
-  props.viewer.participant &&
-  props.lowOnTime.side === ownSide(props);
+const ownClockLow = (match: StatusProps): boolean =>
+  match.lowOnTime !== null &&
+  match.viewer.participant &&
+  match.lowOnTime.side === ownSide(match);
 
-function nextActor(props: StatusProps): NextActor {
-  if (props.game.outcome !== 'ongoing' || !props.viewer.participant)
+function nextActor(match: StatusProps): NextActor {
+  if (match.game.outcome !== 'ongoing' || !match.viewer.participant)
     return 'none';
-  if (props.game.turn === props.viewer.myId) return 'viewer';
-  return awaitingFirstMoves(props) ? 'none' : 'opponent';
+  if (match.game.turn === match.viewer.myId) return 'viewer';
+  return awaitingFirstMoves(match) ? 'none' : 'opponent';
 }
 
-const needsSetup = (props: StatusProps): boolean =>
-  props.viewer.participant &&
-  !setupReadySides(props.game).includes(ownSide(props));
+const needsSetup = (match: StatusProps): boolean =>
+  match.viewer.participant &&
+  !setupReadySides(match.game).includes(ownSide(match));
 
-const awaitingFirstMoves = (props: StatusProps): boolean =>
-  props.game.outcome === 'ongoing' &&
-  props.game.clock_at_ms !== null &&
-  props.game.paused_at_ms === null &&
-  !bothHaveMoved(props.game) &&
-  !isDailyTimeControl(props.game.time_control);
+const awaitingFirstMoves = (match: StatusProps): boolean =>
+  match.game.outcome === 'ongoing' &&
+  match.game.clock_at_ms !== null &&
+  match.game.paused_at_ms === null &&
+  !bothHaveMoved(match.game) &&
+  !isDailyTimeControl(match.game.time_control);
 
 /**
  * The headline: a paused game says so first, then whose turn it is or how
@@ -699,7 +709,7 @@ export function MultiplayerStatusTitle(props: StatusProps): JSX.Element {
 }
 
 function createTitleWords(props: StatusProps): () => string {
-  const turnStatus = useFrameTurnStatus(props);
+  const turnStatus = useFrameTurnStatus(() => props);
   const turnName = useShownName(() => props.game.turn);
   return createMemo(() =>
     [

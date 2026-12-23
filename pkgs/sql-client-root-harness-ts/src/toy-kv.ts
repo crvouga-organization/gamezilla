@@ -21,7 +21,7 @@ const toyKvSchema = registerTables([toyKvTable]);
 
 async function readUserVersion(client: SqlClient): Promise<number> {
   const rows = await client.query(
-    raw<{ user_version: number }>('PRAGMA user_version')
+    raw<{ user_version: number | string }>('PRAGMA user_version')
   );
   return Number(rows[0]?.user_version ?? 0);
 }

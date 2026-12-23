@@ -12,8 +12,9 @@ import type { HandleResult, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { withdrawArena } from './arena-membership';
 import {
-  changeGameSessionAbsence,
   GameSessionAbsenceAttr,
+  pauseGameSessionAbsence,
+  resumeGameSessionAbsence,
   updateGameSessionStandInPause,
 } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
@@ -147,7 +148,9 @@ function hostAbsenceChange(
   const sharedAbsence =
     available === null
       ? previous
-      : changeGameSessionAbsence(state, available, now, previous);
+      : available
+        ? resumeGameSessionAbsence(state, previous, now)
+        : pauseGameSessionAbsence(previous, now);
   const absence = updateGameSessionStandInPause(state, {
     previous,
     absence: sharedAbsence,

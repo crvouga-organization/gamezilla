@@ -326,7 +326,7 @@ export const gameRoomModule = defineRoom<RoomState, Message, Message, string>({
       if (matchStatusAttr.from(state) !== MATCH_STATUS.playing) return null;
       const event = clockAvailability(
         state,
-        available,
+        available ? 'available' : 'unavailable',
         now,
         readPlayerToMove(state)
       );

@@ -227,7 +227,7 @@ test('startPuzzleAttempt with quota does not seal pipelined transaction before b
 test('publishPuzzleContent for a pack over 100 items does not seal before all pack item chunks are written', async () => {
   const db = await openServerDb();
   try {
-    const items: Array<{ puzzleId: string; revisionId: string }> = [];
+    const items: { puzzleId: string; revisionId: string }[] = [];
     for (let i = 0; i < 101; i += 1) {
       const puzzleId = `puz-${String(i)}`;
       const revisionId = `rev-${String(i)}`;

@@ -128,7 +128,7 @@ function createQuoridorRules(mode: QuoridorMode): GameRules {
         mode === 'classic'
           ? ['South', 'North']
           : ['South', 'West', 'North', 'East'];
-      return 'Quoridor turn: ' + names[QUORIDOR_SIDES.indexOf(turn)];
+      return 'Quoridor turn: ' + (names[QUORIDOR_SIDES.indexOf(turn)] ?? turn);
     },
     sides,
     configuration: quoridorConfiguration(mode),

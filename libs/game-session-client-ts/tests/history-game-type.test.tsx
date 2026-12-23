@@ -61,7 +61,7 @@ function mountArchive(withTakebacks = false) {
           records={records}
           loading={false}
           statistics={{ wins: 2, draws: 1, losses: 3 }}
-          onSelect={(id, ply) => opened.push(id + '@' + ply)}
+          onSelect={(id, ply) => opened.push(`${id}@${ply ?? ''}`)}
         />
       </TaskContext>
     </ClockProvider>
@@ -126,7 +126,7 @@ test('takebacks combine with result tabs, move search, totals and replay at the 
   const rows = () => screen.getAllByTestId('game-history-record');
   const totals = () => screen.getByTestId('game-history-statistics');
   expect(
-    rows().filter((row) => row.textContent?.includes('Takeback used'))
+    rows().filter((row) => row.textContent.includes('Takeback used'))
   ).toHaveLength(2);
   click('With takebacks');
   expect(rows()).toHaveLength(2);

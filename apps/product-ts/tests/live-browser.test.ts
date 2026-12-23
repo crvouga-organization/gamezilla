@@ -93,9 +93,9 @@ test('network observation leaves the gesture CDP channel alone until failure col
   const view = {
     addEventListener: (name: string, listener: NetworkListener) =>
       listeners.set(name, listener),
-    cdp: async () => {
+    cdp: () => {
       calls++;
-      return {
+      return Promise.resolve({
         body: JSON.stringify({
           responses: [
             {
@@ -105,7 +105,7 @@ test('network observation leaves the gesture CDP channel alone until failure col
             },
           ],
         }),
-      };
+      });
     },
   };
   const evidence = browserNetworkEvidence(view);
@@ -260,12 +260,14 @@ test('a match inside one journey step records its first visible board once', asy
   let visible = false;
   const view = {
     ...successfulStepView(),
-    evaluate: async (script: string) =>
-      script === 'location.href'
-        ? 'https://example.test/space/one'
-        : script.startsWith('Array.from')
-          ? visible
-          : [],
+    evaluate: (script: string) =>
+      Promise.resolve(
+        script === 'location.href'
+          ? 'https://example.test/space/one'
+          : script.startsWith('Array.from')
+            ? visible
+            : []
+      ),
   };
   await capture(view, 'open room');
   expect(
@@ -297,9 +299,9 @@ test('successful journey step evidence follows completed actions and preserves o
   expect(
     await record(SUCCESS_STEP, () => Promise.resolve('before browser'))
   ).toBe('before browser');
-  const result = await record(SUCCESS_STEP, async () => {
+  const result = await record(SUCCESS_STEP, () => {
     shown = successfulStepView();
-    return 'completed';
+    return Promise.resolve('completed');
   });
   expect(result).toBe('completed');
   expect(
@@ -403,11 +405,12 @@ test.each([
       },
     ];
     const view = {
-      evaluate: async (script: string) => {
-        if (script === 'location.href') return 'https://example.test/game';
-        return script.startsWith('Array.from') ? true : parts;
+      evaluate: (script: string) => {
+        if (script === 'location.href')
+          return Promise.resolve('https://example.test/game');
+        return Promise.resolve(script.startsWith('Array.from') ? true : parts);
       },
-      screenshot: async () => new Uint8Array([137, 80, 78, 71]),
+      screenshot: () => Promise.resolve(new Uint8Array([137, 80, 78, 71])),
     };
     await expect(
       createJourneyBoardCapture(scenario, store)(view, 'enter the game')

@@ -74,7 +74,7 @@ export class AcknowledgedLogExporter implements LogRecordExporter {
     const bytes = await acknowledgementBytes(response, signal);
     if (bytes.byteLength === 0) return;
     const outcome = JsonLogsSerializer.deserializeResponse(bytes);
-    const rejected = Number(outcome.partialSuccess?.rejectedLogRecords ?? 0);
+    const rejected = outcome.partialSuccess?.rejectedLogRecords ?? 0;
     if (!Number.isSafeInteger(rejected) || rejected !== 0)
       throw new Error('OTLP records rejected');
   }

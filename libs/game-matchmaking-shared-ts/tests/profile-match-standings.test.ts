@@ -91,8 +91,8 @@ test('a viewer sees won, lost or draw from the seat their id holds', () => {
   expect(matchResultFor(game('me', 'you', 'draw'), 'me')).toBe('draw');
 });
 
-test('rank is 1-based, non-decreasing down the board, and the board stays bounded', async () => {
-  await assertProperty(
+test('rank is 1-based, non-decreasing down the board, and the board stays bounded', () => {
+  assertProperty(
     'standing ranks',
     fc.property(
       fc.array(

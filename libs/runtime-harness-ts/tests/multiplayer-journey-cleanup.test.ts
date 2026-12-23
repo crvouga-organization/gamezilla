@@ -78,9 +78,10 @@ function quietJourneyHost(clock: {
 
 function recorder(searched: Set<Device>, guestActs: JourneyGestures[]) {
   return (device: Device) =>
-    async (name: string, gestures: JourneyGestures): Promise<void> => {
+    (name: string, gestures: JourneyGestures): Promise<void> => {
       if (SEARCHES.has(name)) searched.add(device);
       if (device === 'guest') guestActs.push(gestures);
+      return Promise.resolve();
     };
 }
 

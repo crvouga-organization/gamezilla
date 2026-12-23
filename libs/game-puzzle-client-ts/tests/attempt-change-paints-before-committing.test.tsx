@@ -18,7 +18,7 @@ import type { GameCues } from '@pkgs/turn-game-shared-ts/game-cue';
 import type { PuzzleRules } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { PuzzleContentCatalog } from '@pkgs/turn-game-shared-ts/puzzle-content-catalog';
 import { IdProvider } from '@pkgs/uuid-client-ts/solid';
-import { createSignal, flush } from 'solid-js';
+import { flush } from 'solid-js';
 
 function unused(): never {
   throw new Error('Unused fixture member');
@@ -137,7 +137,7 @@ function recordingMutationClient(
   return {
     query: unused,
     drain: () => Promise.resolve(undefined),
-    mutate: async (_mutation, args: unknown) => {
+    mutate: (_mutation, args: unknown) => {
       if (typeof args === 'object' && args !== null && 'command' in args) {
         const command = Reflect.get(args, 'command');
         const positionId = String(Reflect.get(args, 'positionId') ?? '');
@@ -151,7 +151,7 @@ function recordingMutationClient(
             : '';
         calls.push({ action, positionId });
       }
-      return { ok: true, mutationId: `m-${calls.length}` };
+      return Promise.resolve({ ok: true, mutationId: `m-${calls.length}` });
     },
   };
 }
@@ -161,7 +161,7 @@ function mountWriter(options: { readonly synchronized?: boolean } = {}) {
   const screen = paintedScreen();
   const calls: { readonly action: string; readonly positionId: string }[] = [];
   let nextId = 0;
-  const [attempt] = createSignal(ATTEMPT);
+  const attempt = (): ContentAttempt => ATTEMPT;
   const game = createFixtureGame();
   const library = createFixtureLibrary(attempt);
   const mutationClient = recordingMutationClient(calls);

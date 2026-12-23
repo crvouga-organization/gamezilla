@@ -23,8 +23,9 @@ test('wallWebShareLink forwards resolved url, title, and text to navigator.share
   const calls: unknown[] = [];
   Object.defineProperty(globalThis.navigator, 'share', {
     configurable: true,
-    value: async (data: unknown) => {
+    value: (data: unknown) => {
       calls.push(data);
+      return Promise.resolve();
     },
   });
   const shareLink = wallWebShareLink(() => 'https://example.test');
@@ -45,9 +46,8 @@ test('wallWebShareLink forwards resolved url, title, and text to navigator.share
 test('wallWebShareLink treats user AbortError cancellation as a clean no-op', async () => {
   Object.defineProperty(globalThis.navigator, 'share', {
     configurable: true,
-    value: async () => {
-      throw new DOMException('Share canceled', 'AbortError');
-    },
+    value: () =>
+      Promise.reject(new DOMException('Share canceled', 'AbortError')),
   });
   const shareLink = wallWebShareLink(() => 'https://example.test');
   await expect(shareLink?.('/space/123')).resolves.toBeUndefined();

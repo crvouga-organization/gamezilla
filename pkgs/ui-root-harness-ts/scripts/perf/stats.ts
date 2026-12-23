@@ -271,7 +271,7 @@ export function budgetFor(category: StepCategory, cpuRate: number): PerfBudget {
 }
 
 function retentionFailures({ retention, runs }: PerfReport): string[] {
-  if (!retention || retention.length !== runs || runs < 1)
+  if (retention.length !== runs || runs < 1)
     return ['Missing menu retention samples'];
   const failures: string[] = [];
   for (const [index, { nodes, bytes }] of retention.entries()) {

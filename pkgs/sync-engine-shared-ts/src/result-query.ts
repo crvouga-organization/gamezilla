@@ -94,11 +94,12 @@ export function computedAsOf<R>(
 export function isComputedResult<R>(
   output: R | ComputedResult<R>
 ): output is ComputedResult<R> {
+  const candidate: unknown = output;
   return (
-    typeof output === 'object' &&
-    output !== null &&
-    'computed' in output &&
-    output.computed &&
-    'sourceAsOfMs' in output
+    typeof candidate === 'object' &&
+    candidate !== null &&
+    'computed' in candidate &&
+    candidate.computed === true &&
+    'sourceAsOfMs' in candidate
   );
 }

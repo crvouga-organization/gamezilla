@@ -28,9 +28,9 @@ test('a table change with the same Alice row keeps its snapshot and notification
   const bus = createTableChangeBus();
   let rows: Row[] = [{ id: 'alice', value: 7 }];
   const db: Pick<SqlClient, 'query'> = {
-    query: async <T extends Record<string, unknown>>() => {
+    query: <T extends Record<string, unknown>>() => {
       const result: Record<string, unknown>[] = structuredClone(rows);
-      return answered<T>(result);
+      return Promise.resolve(answered<T>(result));
     },
   };
   const watch = createSqlWatch({
@@ -111,11 +111,12 @@ async function settle(): Promise<void> {
 function failingDatabase(failures: number) {
   let reads = 0;
   const db: Pick<SqlClient, 'query'> = {
-    query: async <T extends Record<string, unknown>>() => {
+    query: <T extends Record<string, unknown>>() => {
       reads += 1;
-      if (reads <= failures) throw new Error('database is locked');
+      if (reads <= failures)
+        return Promise.reject(new Error('database is locked'));
       const result: Record<string, unknown>[] = [{ id: 'alice', value: 7 }];
-      return answered<T>(result);
+      return Promise.resolve(answered<T>(result));
     },
   };
   return { db, reads: () => reads };
@@ -222,10 +223,10 @@ test('SQLite handoff retries canceled reads and still reports query failures', a
   ];
   const watch = createSqlWatch({
     db: {
-      query: async () => {
+      query: () => {
         const failure = failures.shift();
-        if (failure) throw new Error(failure);
-        return [];
+        if (failure) return Promise.reject(new Error(failure));
+        return Promise.resolve([]);
       },
     },
     bus: createTableChangeBus(),
@@ -251,9 +252,8 @@ test('SQL watches preserve deep equality for nested columns and reordered keys, 
   let row: Record<string, unknown> = { id: 'a', value: { count: 1 }, score: 0 };
   const watch = createSqlWatch({
     db: {
-      query: async <T extends Record<string, unknown>>() => {
-        return answered<T>([row]);
-      },
+      query: <T extends Record<string, unknown>>() =>
+        Promise.resolve(answered<T>([row])),
     },
     bus,
     query: sql<Record<string, unknown>>`SELECT id, value, score FROM people`,
@@ -290,7 +290,8 @@ test('snapshot and hydration reads validate each published row array only once',
     return new Proxy(snapshot, {
       get(target, key, receiver) {
         if (key === '0') visits++;
-        return Reflect.get(target, key, receiver);
+        const value: unknown = Reflect.get(target, key, receiver);
+        return value;
       },
     });
   }

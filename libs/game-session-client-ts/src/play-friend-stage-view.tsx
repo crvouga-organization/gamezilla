@@ -26,14 +26,14 @@ import type { FramePlayProps } from './game-session-screen-view';
 
 type Props = FramePlayProps;
 
-function commandsOffered(props: Props): boolean {
+function commandsOffered(session: Props): boolean {
   return (
-    props.play.undo?.action === 'request' ||
-    props.play.canOfferDraw ||
-    props.play.offerAgainLater ||
-    props.play.canResign ||
-    (props.play.canCancel && !props.play.heldResign) ||
-    props.record?.history === true
+    session.play.undo?.action === 'request' ||
+    session.play.canOfferDraw ||
+    session.play.offerAgainLater ||
+    session.play.canResign ||
+    (session.play.canCancel && !session.play.heldResign) ||
+    session.record?.history === true
   );
 }
 

@@ -54,11 +54,14 @@ export async function postQueryBatch(
       chunks[0].length
     );
   }
-  const out: (readonly QueryResponse[])[] = new Array(chunks.length);
+  const out: (readonly QueryResponse[])[] = Array.from(
+    { length: chunks.length },
+    () => []
+  );
   let nextIndex = 0;
   const workerCount = Math.min(MAX_CONCURRENT_BATCHES, chunks.length);
   const runWorker = async (): Promise<void> => {
-    for (let step = 0; step < chunks.length; step++) {
+    for (const _chunk of chunks) {
       const index = nextIndex;
       if (index >= chunks.length) return;
       nextIndex += 1;

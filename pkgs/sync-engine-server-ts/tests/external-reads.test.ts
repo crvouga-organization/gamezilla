@@ -29,9 +29,9 @@ const FRESH = {
 test('concurrent readers share one provider call and one cached value', async () => {
   const { reads } = open();
   let calls = 0;
-  const load = async () => {
+  const load = () => {
     calls += 1;
-    return 'value';
+    return Promise.resolve('value');
   };
   const [a, b] = await Promise.all([
     reads.read({ key: 'k', ...FRESH }, load),

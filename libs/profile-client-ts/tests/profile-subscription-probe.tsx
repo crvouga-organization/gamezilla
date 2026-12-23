@@ -50,7 +50,7 @@ function subscriptionEngine() {
 function ProfileSubscriptions(props: {
   readonly ids: Accessor<readonly string[]>;
 }) {
-  useSyncedProfiles(props.ids);
+  useSyncedProfiles(() => props.ids());
   return null;
 }
 

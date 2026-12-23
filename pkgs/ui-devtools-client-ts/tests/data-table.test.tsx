@@ -240,10 +240,13 @@ describe('data-table pure helpers', () => {
 
   test('pageCacheKey and selection helpers', () => {
     expect(pageCacheKey(null, 'asc', 0, 50)).toBe(':asc:0:50');
-    expect(setPageKeysSelected(['a'], ['b', 'a'], true)).toEqual(['a', 'b']);
-    expect(setPageKeysSelected(['a', 'c'], ['a'], false)).toEqual(['c']);
-    expect(toggleSelectedKey(['a'], 'a', true)).toEqual(['a']);
-    expect(toggleSelectedKey(['a'], 'a', false)).toEqual([]);
+    expect(setPageKeysSelected(['a'], ['b', 'a'], 'select')).toEqual([
+      'a',
+      'b',
+    ]);
+    expect(setPageKeysSelected(['a', 'c'], ['a'], 'deselect')).toEqual(['c']);
+    expect(toggleSelectedKey(['a'], 'a', 'select')).toEqual(['a']);
+    expect(toggleSelectedKey(['a'], 'a', 'deselect')).toEqual([]);
     expect(pageSelectionState(['a', 'b'], ['a'])).toEqual({
       all: false,
       some: true,

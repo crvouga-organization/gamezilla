@@ -51,7 +51,11 @@ function macStamps(pids: number[]): Map<number, OwnerStamp> {
   for (const line of probeMacOwners(pids).trim().split('\n')) {
     const [pid, root, boot, cwd] = line.split('\t');
     if (root)
-      stamps.set(Number(pid), { root, boot: boot || null, cwd: cwd || null });
+      stamps.set(Number(pid), {
+        root,
+        boot: boot === undefined || boot === '' ? null : boot,
+        cwd: cwd === undefined || cwd === '' ? null : cwd,
+      });
   }
   return stamps;
 }

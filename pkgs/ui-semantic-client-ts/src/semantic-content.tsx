@@ -169,8 +169,19 @@ export function Details(props: {
 }): JSX.Element {
   const layout = useLayoutMode();
   const initial = untrack(() => detailPlan(props.purpose, layout()));
-  if (initial.task) {
-    return (
+  return (
+    <Show
+      when={initial.task}
+      fallback={
+        <Collapsible
+          title={props.title}
+          defaultOpen={initial.initiallyOpen}
+          dataSet={props.dataSet}
+        >
+          {props.children}
+        </Collapsible>
+      }
+    >
       <DisclosureCard
         title={props.title}
         defaultOpen={initial.initiallyOpen}
@@ -179,16 +190,7 @@ export function Details(props: {
       >
         {props.children}
       </DisclosureCard>
-    );
-  }
-  return (
-    <Collapsible
-      title={props.title}
-      defaultOpen={initial.initiallyOpen}
-      dataSet={props.dataSet}
-    >
-      {props.children}
-    </Collapsible>
+    </Show>
   );
 }
 

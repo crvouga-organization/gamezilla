@@ -21,7 +21,7 @@ function watchUnhandled(): {
   return { reasons, stop: () => process.off('unhandledRejection', remember) };
 }
 
-async function playRejecting(reason: unknown): Promise<{
+async function playRejecting(reason: Error): Promise<{
   readonly blockedCalls: number;
   readonly unhandled: readonly unknown[];
 }> {

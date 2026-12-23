@@ -5,10 +5,10 @@ import { NEW_MULTIPLAYER_RATING } from './multiplayer-rating';
 import type { MultiplayerRatingPool } from './time-control';
 
 type RatingRow = {
-  readonly rating: number | null;
-  readonly rating_deviation: number | null;
-  readonly volatility_micros: number | null;
-  readonly games: number | null;
+  readonly rating: number | string | null;
+  readonly rating_deviation: number | string | null;
+  readonly volatility_micros: number | string | null;
+  readonly games: number | string | null;
 };
 
 function multiplayerRatingId(

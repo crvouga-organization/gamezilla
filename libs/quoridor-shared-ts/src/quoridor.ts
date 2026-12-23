@@ -51,8 +51,9 @@ export function newQuoridor(
   mode: QuoridorMode,
   options: QuoridorSetupOptions = {}
 ): Quoridor {
+  if (!Object.hasOwn(QUORIDOR_MODES, mode))
+    throw new Error('Unknown Quoridor mode');
   const config = QUORIDOR_MODES[mode];
-  if (config === undefined) throw new Error('Unknown Quoridor mode');
   const size = options.size ?? QUORIDOR_SIZE;
   if (!isQuoridorBoardSize(size))
     throw new Error('Invalid Quoridor board size');

@@ -154,5 +154,6 @@ test('a timed-out sign-in identifies the person, submitted screen and recent nat
       'Timed out after 15000ms waiting for a provider sign-in screen (bob, google, last submitted: chooser; observed: provider return → API relay → unknown provider page without a visible form → consent marker absent)'
     )
   );
-  expect(run.taps).toEqual([expect.stringMatching(/^oauth-mock-account-/)]);
+  expect(run.taps).toHaveLength(1);
+  expect(run.taps[0]).toMatch(/^oauth-mock-account-/);
 });

@@ -76,7 +76,7 @@ export type RegisteredSimulation = {
     inputs: readonly SimulationInput<unknown>[],
     context: SimulationContext
   ): unknown;
-  readonly parseInput: (value: unknown) => unknown | null;
+  readonly parseInput: (value: unknown) => unknown;
   readonly codec: SimulationCodec<unknown>;
   result(state: unknown): SimulationResult | null;
   phase?(state: unknown): 'countdown' | 'running' | 'completed';
@@ -145,7 +145,7 @@ export function defineSimulation<S, I>(
   assertExecutionFeatures(features);
   if (!(timing.snapshotRate > 0 && timing.snapshotRate <= timing.tickRate))
     throw new Error('invalid simulation snapshot rate');
-  if (typeof features.presentation?.interpolate !== 'function')
+  if (typeof features.presentation.interpolate !== 'function')
     throw new Error('a realtime simulation must interpolate between ticks');
   if (typeof features.presentation.settle !== 'function')
     throw new Error('a realtime simulation must settle its corrections');

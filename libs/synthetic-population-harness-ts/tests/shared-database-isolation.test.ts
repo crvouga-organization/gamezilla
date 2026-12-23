@@ -116,10 +116,11 @@ test('a scenario after another on one database starts from a fresh Synthetic Pop
   const stack = await stackDatabase();
   const first = scenarioWorld(stack, 'aaaa0001');
   await retireEarlierPopulation(stack.db, first.ports);
-  expect(await first.repo.config()).toMatchObject({
-    ...DEFAULT_SYNTHETIC_POPULATION_CONFIG,
-    revision: expect.any(Number),
-  });
+  const { revision: _ignoredRevision, ...expectedConfig } =
+    DEFAULT_SYNTHETIC_POPULATION_CONFIG;
+  const config = await first.repo.config();
+  expect(config).toMatchObject(expectedConfig);
+  expect(typeof config.revision).toBe('number');
   expect(await leaseCedar(first)).not.toBeNull();
 
   const second = scenarioWorld(stack, 'bbbb0002');

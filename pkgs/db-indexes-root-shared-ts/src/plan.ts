@@ -49,7 +49,7 @@ export function usageChange(
   meta: OwnedMeta,
   row: UsageInfo | undefined
 ): UsageChange {
-  if (row === undefined || row.epoch === null) return 'untracked';
+  if (row?.epoch === undefined || row.epoch === null) return 'untracked';
   const recorded = meta.usageAtDeprecation;
   if (recorded === null || (meta.usageEpoch ?? null) !== row.epoch) {
     return 'stats_reset';
@@ -154,7 +154,7 @@ function pushCreateActions(args: {
       });
     }
     const existing = args.ownedActual.find((ix) => ix.name === cand.name);
-    if (existing !== undefined && existing.isValid) {
+    if (existing?.isValid) {
       args.kept.push(cand.name);
       continue;
     }
@@ -431,9 +431,12 @@ export async function planIndexes(args: {
   readonly clock: Clock;
   readonly config?: Partial<Config>;
 }): Promise<IndexPlan> {
-  assert.ok(args.manifest !== undefined, 'manifest required');
-  assert.ok(args.db !== undefined, 'db port required');
-  assert.ok(args.clock !== undefined, 'clock required');
+  const manifestArg: unknown = args.manifest;
+  const dbArg: unknown = args.db;
+  const clockArg: unknown = args.clock;
+  assert.ok(manifestArg !== undefined, 'manifest required');
+  assert.ok(dbArg !== undefined, 'db port required');
+  assert.ok(clockArg !== undefined, 'clock required');
   const config = resolveConfig(args.config);
   const now = args.clock.now();
   assert.ok(Number.isFinite(now), 'clock.now must be finite');

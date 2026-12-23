@@ -70,7 +70,7 @@ function mountRows(
           records={records()}
           statistics={{ wins: 2, losses: 1, draws: 2 }}
           loading={false}
-          onSelect={(id, ply) => opened.push(id + '@' + ply)}
+          onSelect={(id, ply) => opened.push(`${id}@${ply ?? ''}`)}
         />
       </TaskContext>
     </ClockProvider>
@@ -297,7 +297,7 @@ test('the opening uses the first board, never the next move or an unreadable sta
   choose('Back one step', 'Find at any move');
   const matches = screen.getAllByTestId('game-history-record');
   expect(matches).toHaveLength(2);
-  const opening = matches.find((match) => match.textContent?.includes('Start'));
+  const opening = matches.find((match) => match.textContent.includes('Start'));
   if (!opening)
     throw new Error('Repeated game did not start at its first match');
   fireEvent.click(opening);

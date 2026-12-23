@@ -18,9 +18,9 @@ test('a reset during open yields a fresh session for the schema check', async ()
   };
   const session = { connected: true };
   let attempts = 0;
-  const result = await connectPostgresProbe(async () => {
-    if (++attempts === 1) throw reset;
-    return session;
+  const result = await connectPostgresProbe(() => {
+    if (++attempts === 1) return Promise.reject(reset);
+    return Promise.resolve(session);
   }, timers);
   expect(result).toBe(session);
   expect(delays).toEqual([500]);

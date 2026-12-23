@@ -51,7 +51,8 @@ describe('client → server wire parsing', () => {
       ts: 1,
       payload: 'anything',
     };
-    expect<unknown>(parseClientToServerWire(cmd)).toEqual(cmd);
+    const parsedCmd: unknown = parseClientToServerWire(cmd);
+    expect(parsedCmd).toEqual(cmd);
     expect(parseClientToServerWire({ v: 2, kind: 'ping' })).toBeNull();
     expect(parseClientToServerWire('nope')).toBeNull();
     expect(
@@ -68,10 +69,13 @@ describe('server → client wire parsing', () => {
       commandId: 'x',
       entries: [entry],
     };
-    expect<unknown>(parseServerToClientWire(committed)).toEqual(committed);
-    expect<unknown>(
-      parseServerToClientWire({ ...committed, commandId: '' })
-    ).toEqual({
+    const parsedCommitted: unknown = parseServerToClientWire(committed);
+    expect(parsedCommitted).toEqual(committed);
+    const parsedEmptyId: unknown = parseServerToClientWire({
+      ...committed,
+      commandId: '',
+    });
+    expect(parsedEmptyId).toEqual({
       v: WIRE_VERSION,
       kind: 'committed',
       entries: [entry],

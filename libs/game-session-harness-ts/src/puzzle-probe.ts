@@ -108,9 +108,14 @@ export type PuzzleWatchProbe = {
 function parseSuggestions(raw: string): readonly PuzzleSuggestionSeen[] {
   if (raw.length === 0) return [];
   return raw.split(',').flatMap((entry) => {
-    const [by, cells] = entry.split(':');
-    const [from, to] = cells?.split('-') ?? [];
-    if (by === undefined || !from || !to) return [];
+    const colon = entry.indexOf(':');
+    if (colon < 0) return [];
+    const by = entry.slice(0, colon);
+    const cells = entry.slice(colon + 1);
+    const dash = cells.indexOf('-');
+    if (dash <= 0 || dash === cells.length - 1) return [];
+    const from = cells.slice(0, dash);
+    const to = cells.slice(dash + 1);
     return [{ by, from, to }];
   });
 }
@@ -124,18 +129,18 @@ export async function readPuzzleWatch(
     const raw = stripProbe(
       await ui.get(Handles.chessPuzzleTestSpectator).text()
     );
-    const fields: Record<string, string> = {};
+    const fields = new Map<string, string>();
     for (const part of raw.split(' ')) {
       const at = part.indexOf('=');
-      if (at > 0) fields[part.slice(0, at)] = part.slice(at + 1);
+      if (at > 0) fields.set(part.slice(0, at), part.slice(at + 1));
     }
-    const clock = fields['clock'];
+    const clock = fields.get('clock');
     return {
-      spectating: fields['spectating'] === '1',
-      leadsPuzzle: fields['leads'] === '1',
-      statusKind: fields['kind'] ?? '',
+      spectating: fields.get('spectating') === '1',
+      leadsPuzzle: fields.get('leads') === '1',
+      statusKind: fields.get('kind') ?? '',
       clockMs: clock !== undefined && clock !== '-' ? Number(clock) : null,
-      suggestions: parseSuggestions(fields['recs'] ?? ''),
+      suggestions: parseSuggestions(fields.get('recs') ?? ''),
     };
   } catch {
     return null;

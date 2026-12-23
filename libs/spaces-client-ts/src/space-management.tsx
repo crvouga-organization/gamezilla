@@ -102,7 +102,8 @@ function SpacePeopleActions(props: {
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () =>
-    session?.following || (props.page.area === 'people' && session?.paused);
+    (session?.following ?? false) ||
+    (props.page.area === 'people' && (session?.paused ?? false));
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));

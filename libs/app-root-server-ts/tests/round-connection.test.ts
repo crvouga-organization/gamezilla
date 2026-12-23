@@ -26,7 +26,7 @@ const Ping = createMessageNamespace('outbox', 'round-connection')(
 function serverThatDropsIdleConnections(db: SqlClient) {
   const open = new Set<{ dropped: boolean }>();
   let opened = 0;
-  const connect = async () => {
+  const connect = () => {
     const socket = { dropped: false };
     open.add(socket);
     opened += 1;
@@ -51,15 +51,19 @@ function serverThatDropsIdleConnections(db: SqlClient) {
         return db.transaction(fn, mode);
       },
     };
-    return {
+    return Promise.resolve({
       sqlClient,
-      ping: async () => alive(),
+      ping: () =>
+        new Promise<void>((resolve) => {
+          alive();
+          resolve();
+        }),
       close: () => {
         open.delete(socket);
         alive();
         return Promise.resolve();
       },
-    };
+    });
   };
   return {
     connect,
@@ -92,8 +96,9 @@ async function openOutbox() {
   registry.register({
     id: 'work',
     on: Ping,
-    handler: async (_ctx, event) => {
+    handler: (_ctx, event) => {
       seen.push(event.n);
+      return Promise.resolve();
     },
   });
   let nextId = 0;

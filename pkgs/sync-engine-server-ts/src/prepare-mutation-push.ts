@@ -33,7 +33,9 @@ function byIdFor(
 }
 
 function rememberImage(byId: Map<string, QueryRow>, row: QueryRow): void {
-  const id = String(row['id'] ?? '');
+  const raw = row['id'];
+  const id =
+    typeof raw === 'string' || typeof raw === 'number' ? String(raw) : '';
   if (id.length > 0) byId.set(id, { ...row });
 }
 

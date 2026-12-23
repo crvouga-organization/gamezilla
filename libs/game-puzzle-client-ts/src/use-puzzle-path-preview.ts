@@ -44,8 +44,8 @@ type ShowPath = NonNullable<PuzzlePlayerProps['pathPreview']>['show'];
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
   let staged: (() => string) | undefined;
   let sent: Preview | undefined;
-  let scheduled: ReturnType<typeof timers.setTimeout> | undefined;
-  let heartbeat: ReturnType<typeof timers.setInterval> | undefined;
+  let scheduled: unknown;
+  let heartbeat: unknown;
   let closed = false;
 
   function clear(notify = true) {
@@ -98,7 +98,7 @@ function receivePaths(
   timers: Timers,
   show: (action: string | null) => void
 ) {
-  let expiry: ReturnType<typeof timers.setTimeout> | undefined;
+  let expiry: unknown;
   let closed = false;
   const stop = room.live.on(PreviewPuzzlePath, (preview) => {
     if (closed || !samePosition(preview, scope)) return;

@@ -3,6 +3,7 @@ import {
   context,
   propagation,
   ROOT_CONTEXT,
+  SpanStatusCode,
   TraceFlags,
   trace,
 } from '@opentelemetry/api';
@@ -38,7 +39,7 @@ test('a late background rejection preserves its error and flushes the diagnostic
       .getFinishedSpans()
       .some(
         (span) =>
-          span.status.code === 2 &&
+          span.status.code === SpanStatusCode.ERROR &&
           span.events.some(
             (event) =>
               event.attributes?.[ATTR.EXCEPTION_MESSAGE] === reason.message
@@ -138,7 +139,9 @@ test('an incoming unsampled trace cannot hide a server exception by default', as
   ).rejects.toThrow('literal unsampled request failure');
   await runtime.forceFlush();
   expect(
-    exporter.getFinishedSpans().some((span) => span.status.code === 2)
+    exporter
+      .getFinishedSpans()
+      .some((span) => span.status.code === SpanStatusCode.ERROR)
   ).toBe(true);
   await runtime.shutdown();
 });

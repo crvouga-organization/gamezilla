@@ -7,7 +7,7 @@ import { polyfillBuffer } from '@pkgs/polyfill-shared-ts/buffer';
 import { polyfillDisposal } from '@pkgs/polyfill-shared-ts/disposal';
 import { createFailureHandler } from '@pkgs/ui-recovery-client-ts/recovery';
 
-const forceHotAsserts = import.meta.env.VITE_FORCE_HOT_ASSERTS;
+const forceHotAsserts = import.meta.env['VITE_FORCE_HOT_ASSERTS'];
 if (forceHotAsserts === '1' || forceHotAsserts === 'true') {
   setHotAssertsEnabled(true);
 } else if (forceHotAsserts === '0' || forceHotAsserts === 'false') {

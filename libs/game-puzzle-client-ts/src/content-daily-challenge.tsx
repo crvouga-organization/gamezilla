@@ -14,7 +14,13 @@ import { Phrase } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Failure, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+} from 'solid-js';
 import {
   DAY_MS,
   type DailyPuzzle,
@@ -114,15 +120,18 @@ function ChallengeRows(
   );
 }
 
-export function ContentPackChallenges(
-  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
+function ContentPackChallengesReady(
+  props: Preview & {
+    readonly player: ContentPlay & { packIndex: () => PackIndex };
+    children?: JSX.Element;
+    packs?: JSX.Element;
+  }
 ): JSX.Element {
-  const player = LibraryPlayer.useOptional();
-  if (!player) return [props.children, props.packs];
   const { t } = useLingui();
   const game = useContentGame();
   const data = useContentLibraryState();
   const { day, minutesLeft } = useDailyCountdown();
+  const player = untrack(() => props.player);
   const rules = useDailyRules(() => day() !== null && player.allowed());
   const readyDay = createMemo(() =>
     player.allowed() && rules.status() === 'ready' ? day() : null
@@ -164,6 +173,34 @@ export function ContentPackChallenges(
         renderPreview={props.renderPreview}
       />
       {props.packs}
+    </Show>
+  );
+}
+
+export function ContentPackChallenges(
+  props: Preview & { children?: JSX.Element; packs?: JSX.Element }
+): JSX.Element {
+  const player = LibraryPlayer.useOptional();
+  return (
+    <Show
+      when={player}
+      keyed
+      fallback={
+        <>
+          {props.children}
+          {props.packs}
+        </>
+      }
+    >
+      {(activePlayer) => (
+        <ContentPackChallengesReady
+          player={activePlayer}
+          renderPreview={props.renderPreview}
+          packs={props.packs}
+        >
+          {props.children}
+        </ContentPackChallengesReady>
+      )}
     </Show>
   );
 }

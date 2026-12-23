@@ -10,8 +10,10 @@ export type KvFault =
   | { readonly kind: 'fail-before-commit' }
   | { readonly kind: 'fail-after-commit' };
 
+const EMPTY_ENTRIES: readonly (readonly [string, unknown])[] = [];
+
 export class TransactionalKv implements DurableObjectKvStorage {
-  values = new Map<string, unknown>();
+  values = new Map(EMPTY_ENTRIES);
   private pending: KvFault | null = null;
   committedTransactions = 0;
   rolledBackTransactions = 0;

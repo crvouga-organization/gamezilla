@@ -128,19 +128,21 @@ function PracticeMisses(props: {
   );
 }
 
-function PracticeThemes(props: {
+function PracticeThemesContent(props: {
   runs: readonly SprintRun[];
   puzzles: ReadonlyMap<string, SprintPuzzle>;
   practice: Practice['practice'];
+  themes: NonNullable<ReturnType<typeof usePuzzleGame>['client']['themes']>;
+  practiceThemes: readonly string[];
 }) {
-  const { themes } = usePuzzleGame().client;
-  if (!themes?.practice) return null;
   const { t } = useLingui();
-  const topics = themes.practice.filter((choice) =>
-    themes.choices.includes(choice)
+  const topics = createMemo(() =>
+    props.practiceThemes.filter((choice) =>
+      props.themes.choices.includes(choice)
+    )
   );
   const suggestions = createMemo(() =>
-    recurringThemes(props.runs, props.puzzles, topics)
+    recurringThemes(props.runs, props.puzzles, topics())
   );
   return (
     <Show when={suggestions().length}>
@@ -158,7 +160,7 @@ function PracticeThemes(props: {
         {(item) => (
           <Entry
             behavior="open"
-            title={t`Practice ${themes.label(item.theme)}`}
+            title={t`Practice ${props.themes.label(item.theme)}`}
             description={
               <Trans>
                 {item.misses} puzzles missed or skipped across {item.runs} runs
@@ -170,6 +172,31 @@ function PracticeThemes(props: {
           />
         )}
       </For>
+    </Show>
+  );
+}
+
+function PracticeThemes(props: {
+  runs: readonly SprintRun[];
+  puzzles: ReadonlyMap<string, SprintPuzzle>;
+  practice: Practice['practice'];
+}) {
+  const { themes } = usePuzzleGame().client;
+  return (
+    <Show when={themes?.practice}>
+      {(practiceThemes) => (
+        <Show when={themes}>
+          {(loadedThemes) => (
+            <PracticeThemesContent
+              runs={props.runs}
+              puzzles={props.puzzles}
+              practice={props.practice}
+              themes={loadedThemes()}
+              practiceThemes={practiceThemes()}
+            />
+          )}
+        </Show>
+      )}
     </Show>
   );
 }

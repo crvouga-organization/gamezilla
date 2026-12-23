@@ -108,6 +108,10 @@ function checkThirdPartyProvenance(slot: LockedSoundSlot): readonly string[] {
   return errors;
 }
 
+function isProjectOriginalLicense(license: string): boolean {
+  return license === 'CC0-1.0' || license === 'PROJECT-ORIGINAL';
+}
+
 export function provenanceViolations(slot: LockedSoundSlot): readonly string[] {
   const errors: string[] = [];
   if (hasDisallowedOrigin(slot)) {
@@ -117,10 +121,7 @@ export function provenanceViolations(slot: LockedSoundSlot): readonly string[] {
   }
   if (slot.provider !== 'project-original') {
     errors.push(...checkThirdPartyProvenance(slot));
-  } else if (
-    slot.license !== 'CC0-1.0' &&
-    slot.license !== 'PROJECT-ORIGINAL'
-  ) {
+  } else if (!isProjectOriginalLicense(slot.license)) {
     errors.push(`Invalid project-original license "${slot.license}".`);
   }
   if (!SHA256_PATTERN.test(slot.sourceSha256)) {

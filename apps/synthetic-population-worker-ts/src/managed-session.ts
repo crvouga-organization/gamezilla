@@ -64,12 +64,15 @@ export class ManagedSession {
       Math.max(0, Date.parse(expiresAt) - this.ports.clock.now())
     );
   }
+  private isClosed(): boolean {
+    return this.closed;
+  }
   async renew(draining: boolean): Promise<boolean> {
-    if (this.closed) return false;
+    if (this.isClosed()) return false;
     const response = await this.ports.rpc.renew.$post({
       json: ownership(this.assignment),
     });
-    if (this.closed) return false;
+    if (this.isClosed()) return false;
     if (response.status !== 200) {
       this.abort();
       return false;

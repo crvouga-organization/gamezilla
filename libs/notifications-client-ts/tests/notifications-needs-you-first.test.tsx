@@ -151,11 +151,9 @@ test('no filter chip repeats a heading of the list under it', () => {
   expect(chips).toEqual(['All', 'Action needed', 'Archived']);
   const headings = screen
     .getAllByRole('heading')
-    .map((heading) => heading.textContent ?? '');
+    .map((heading) => heading.textContent);
   for (const chip of chips) {
-    expect(headings.some((heading) => heading.startsWith(chip ?? ''))).toBe(
-      false
-    );
+    expect(headings.some((heading) => heading.startsWith(chip))).toBe(false);
   }
 });
 

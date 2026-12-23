@@ -14,7 +14,8 @@ import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createScriptSecretStore } from '@pkgs/secret-store-shared-ts/create-script-secret-store';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 
-const env = secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV);
+const requestedEnv = process.env['SECRETS_ENV']?.trim() ?? '';
+const env = secretsEnv(requestedEnv === '' ? LOCAL_SECRETS_ENV : requestedEnv);
 await refreshSecretsIntoEnv();
 const secrets = createScriptSecretStore();
 const url = (await secrets.getRequired('DATABASE_URL')).readSecretValue();

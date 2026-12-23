@@ -86,7 +86,7 @@ export function normalizeWord(input: string): string | null {
   let word = '';
   for (let at = 0; at < input.length; at++) {
     const code = input.charCodeAt(at);
-    if (code >= 65 && code <= 90) word += input[at];
+    if (code >= 65 && code <= 90) word += String.fromCharCode(code);
     else if (code >= 97 && code <= 122) word += String.fromCharCode(code - 32);
     else return null;
   }

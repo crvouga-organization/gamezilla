@@ -11,8 +11,8 @@ type EncodeTask = {
 
 function encodeBytes(bytes: Uint8Array): string {
   let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(present(bytes[i], 'value[i]'));
+  for (const byte of bytes) {
+    binary += String.fromCharCode(present(byte, 'value[i]'));
   }
   return btoa(binary);
 }
@@ -22,8 +22,10 @@ function encodePrimitive(value: unknown): SqlDumpValue {
   if (typeof value === 'boolean' || typeof value === 'string') return value;
   if (typeof value === 'number')
     return Number.isFinite(value) ? value : String(value);
-  if (typeof value === 'bigint') return value.toString();
-  return String(value);
+  if (typeof value === 'bigint' || typeof value === 'symbol')
+    return value.toString();
+  if (typeof value === 'function') return value.toString();
+  return Object.prototype.toString.call(value);
 }
 
 function encodeLeaf(value: unknown): SqlDumpValue {

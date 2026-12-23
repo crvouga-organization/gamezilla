@@ -445,7 +445,7 @@ function stepBattleship(
     turn: nextTurn,
     winner: won ? mover : null,
     ...positionSupport.updateInventory(prev, round),
-    ...(drops.state === undefined ? {} : drops.state),
+    ...(drops.state ?? {}),
   });
 }
 

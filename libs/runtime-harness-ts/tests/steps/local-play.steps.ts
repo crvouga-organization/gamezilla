@@ -107,7 +107,7 @@ async function expectDisconnected(w: World) {
   expect(
     await w.s.read(
       (s) =>
-        s.actors.get('alice')?.network.isOffline() ||
+        (s.actors.get('alice')?.network.isOffline() ?? false) ||
         s.session.network.partitions().some((pair) => pair.includes('alice'))
     )
   ).toBe(true);

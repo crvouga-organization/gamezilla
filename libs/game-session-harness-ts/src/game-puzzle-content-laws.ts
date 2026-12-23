@@ -47,16 +47,16 @@ function ownPuzzlesLaw(
     () => {
       const unprefixed = game.shared.turnGame.unprefixedNamespace === true;
       const namespace = puzzleGame.puzzles.namespace;
-      must(
-        namespace === (unprefixed ? '' : `${game.shared.id}/`),
-        `its puzzle namespace is "${namespace}"`
-      );
+      must({
+        holds: namespace === (unprefixed ? '' : `${game.shared.id}/`),
+        problem: `its puzzle namespace is "${namespace}"`,
+      });
       for (const { record } of known) {
         const verdict = puzzleGame.puzzles.content.validate(record);
-        must(
-          verdict.ok,
-          `its own known puzzle ${record.id} is refused: ${verdict.ok ? '' : `${verdict.reason}: ${verdict.detail}`}`
-        );
+        must({
+          holds: verdict.ok,
+          problem: `its own known puzzle ${record.id} is refused: ${verdict.ok ? '' : `${verdict.reason}: ${verdict.detail}`}`,
+        });
       }
     }
   );
@@ -81,10 +81,10 @@ function othersRefusedLaw(
             namespace,
             `from-${other.shared.id}-${index}`
           );
-          must(
-            !puzzleGame.puzzles.content.validate(filed).ok,
-            `it accepts ${other.label}'s known puzzle ${record.id} as its own`
-          );
+          must({
+            holds: !puzzleGame.puzzles.content.validate(filed).ok,
+            problem: `it accepts ${other.label}'s known puzzle ${record.id} as its own`,
+          });
         }
     }
   );
@@ -98,16 +98,16 @@ function recognisedLaw(
   return law(game, 'a known puzzle is recognised by its own game alone', () => {
     const rules = game.shared.turnGame.rules;
     for (const { record } of known) {
-      must(
-        rules.recognizes(record.position),
-        `${record.id}'s position is not recognised`
-      );
+      must({
+        holds: rules.recognizes(record.position),
+        problem: `${record.id}'s position is not recognised`,
+      });
       for (const other of others)
         if (other.shared.id !== game.shared.id)
-          must(
-            !other.shared.turnGame.rules.recognizes(record.position),
-            `${other.label} claims ${record.id}'s position`
-          );
+          must({
+            holds: !other.shared.turnGame.rules.recognizes(record.position),
+            problem: `${other.label} claims ${record.id}'s position`,
+          });
     }
   });
 }
@@ -131,21 +131,21 @@ function admissionLaw(
           record,
           source: { url: null, tags: [] },
         });
-        must(
-          own.ok && own.row.id === record.id,
-          `${record.id} is not admitted as itself: ${own.ok ? own.row.id : own.detail}`
-        );
+        must({
+          holds: own.ok && own.row.id === record.id,
+          problem: `${record.id} is not admitted as itself: ${own.ok ? own.row.id : own.detail}`,
+        });
         for (const other of offering) {
           const namespace =
             other.shared.turnGame.capabilities.puzzles?.namespace ?? '';
           const filed = filedUnder(record, namespace, `from-${game.shared.id}`);
-          must(
-            !admitCataloguePuzzle(games, {
+          must({
+            holds: !admitCataloguePuzzle(games, {
               record: filed,
               source: { url: null, tags: [] },
             }).ok,
-            `${record.id} is admitted into ${other.label}'s namespace`
-          );
+            problem: `${record.id} is admitted into ${other.label}'s namespace`,
+          });
         }
       }
     }
@@ -163,15 +163,15 @@ function duplicatesLaw(
       const keys = new Map<string, string>();
       for (const { record } of known) {
         const key = catalogueKey(game, record);
-        must(
-          catalogueKey(game, { ...record, id: `${record.id}x` }) === key,
-          `a copy of ${record.id} under another id is not its duplicate`
-        );
+        must({
+          holds: catalogueKey(game, { ...record, id: `${record.id}x` }) === key,
+          problem: `a copy of ${record.id} under another id is not its duplicate`,
+        });
         const same = keys.get(key);
-        must(
-          same === undefined,
-          `${String(same)} and ${record.id} share the key ${key}`
-        );
+        must({
+          holds: same === undefined,
+          problem: `${String(same)} and ${record.id} share the key ${key}`,
+        });
         keys.set(key, record.id);
       }
     }

@@ -5,7 +5,7 @@ import {
   useBrowserOpening,
 } from '@pkgs/ui-shell-client-ts/opening';
 import type { JSX } from '@solidjs/web';
-import { type Component, createComponent } from 'solid-js';
+import { type Component, createComponent, Show } from 'solid-js';
 
 const settledOpeningPaths = new Set([
   '/',
@@ -37,14 +37,25 @@ export function OpeningRoute(props: {
   readonly screen: Component;
 }): JSX.Element {
   const opening = useBrowserOpening();
-  const timers = opening?.queryTimers() ?? null;
   const render = () => createComponent(props.screen, {});
-  if (opening === null || timers === null) return render();
-  if (!waitsForOpening(props.path))
-    return <OpeningStage>{render()}</OpeningStage>;
+  const openingTimers = () => {
+    const timers = opening?.queryTimers();
+    return opening === null || timers === undefined || timers === null
+      ? undefined
+      : opening.queryTimers;
+  };
   return (
-    <ScreenQueryOpening value={opening.queryTimers}>
-      <DeferredFallback value={null}>{render()}</DeferredFallback>
-    </ScreenQueryOpening>
+    <Show when={openingTimers()} fallback={<>{render()}</>}>
+      {(queryTimers) => (
+        <Show
+          when={waitsForOpening(props.path)}
+          fallback={<OpeningStage>{render()}</OpeningStage>}
+        >
+          <ScreenQueryOpening value={queryTimers()}>
+            <DeferredFallback value={null}>{render()}</DeferredFallback>
+          </ScreenQueryOpening>
+        </Show>
+      )}
+    </Show>
   );
 }

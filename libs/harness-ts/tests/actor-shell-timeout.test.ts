@@ -56,7 +56,10 @@ test('Alice’s first shell timeout records the startup state before she joins t
     runtime: { launchActor: () => Promise.resolve(actor) },
     session: {
       scheduler: { virtual: true, clock, starvedAdvances: () => 0 },
-      advanceTime: (ms: number) => Promise.resolve(clock.advance(ms)),
+      advanceTime: (ms: number) => {
+        clock.advance(ms);
+        return Promise.resolve();
+      },
       waitForIdle: () => Promise.resolve(),
       ports: {
         timers: createHarnessClock().timers,
@@ -64,7 +67,7 @@ test('Alice’s first shell timeout records the startup state before she joins t
       },
     },
   };
-  const error = await ensureActor(s, 'alice').catch((cause: Error) => cause);
+  const error = await ensureActor(s, 'alice').catch((cause: unknown) => cause);
   expect(error).toBeInstanceOf(TimeoutError);
   expect(error).toHaveProperty('cause', timeout);
   expect(error).toHaveProperty(

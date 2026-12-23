@@ -128,20 +128,30 @@ function ClockBudget(props: {
             update="event"
             testId="multiplayer-clock-budget"
           >
-            {clock.daysPerMove > 0 ? (
+            <Show
+              when={clock.daysPerMove > 0}
+              fallback={
+                <Show
+                  when={seconds === 0}
+                  fallback={
+                    <Trans>
+                      {clock.minutes} min each, plus {seconds} sec per move.
+                      About {estimate()} min in total.
+                    </Trans>
+                  }
+                >
+                  <Trans>
+                    {clock.minutes} min each. No time added per move.
+                  </Trans>
+                </Show>
+              }
+            >
               <Plural
                 value={clock.daysPerMove}
                 one="Up to # day for each move. You can leave and come back."
                 other="Up to # days for each move. You can leave and come back."
               />
-            ) : seconds === 0 ? (
-              <Trans>{clock.minutes} min each. No time added per move.</Trans>
-            ) : (
-              <Trans>
-                {clock.minutes} min each, plus {seconds} sec per move. About{' '}
-                {estimate()} min in total.
-              </Trans>
-            )}
+            </Show>
           </Narrative>
         );
       }}

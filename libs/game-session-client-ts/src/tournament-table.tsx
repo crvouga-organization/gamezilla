@@ -61,24 +61,23 @@ function arenaStatus(table: TableProps, completed: number) {
 }
 
 function Progress(page: { table: TableProps; completed: number }) {
-  const props = page.table;
   return (
     <>
-      <RoundProgress scores={props.scores} />
+      <RoundProgress scores={page.table.scores} />
       <Narrative purpose="metadata" update="event" testId="tournament-status">
-        {props.arena
-          ? arenaStatus(props, page.completed)
-          : props.scores.finished
+        {page.table.arena
+          ? arenaStatus(page.table, page.completed)
+          : page.table.scores.finished
             ? t`Final standings`
-            : props.closed
+            : page.table.closed
               ? t`Ended early`
               : t`In progress`}
         {' · '}
         <Show
-          when={props.arena}
+          when={page.table.arena}
           fallback={
             <>
-              {page.completed}/{props.scores.total}
+              {page.completed}/{page.table.scores.total}
             </>
           }
         >
@@ -98,21 +97,20 @@ function Overview(props: {
   pending: number;
   table: TableProps;
 }) {
-  const table = props.table;
-  const closed = () => table.closed || table.expired;
+  const closed = () => props.table.closed || props.table.expired;
   const arenaProgress = () => {
     if (props.player.withdrawn) return t`Withdrawn`;
     if (closed()) return null;
     if (props.player.paused) return t`Pairings paused`;
     if (!props.pending) return t`Waiting for a turn`;
-    return table.live ? t`Playing now` : t`Next game`;
+    return props.table.live ? t`Playing now` : t`Next game`;
   };
   const progress = () => {
-    if (table.arena) return arenaProgress();
-    if (table.scores.byes.includes(props.player.person))
+    if (props.table.arena) return arenaProgress();
+    if (props.table.scores.byes.includes(props.player.person))
       return t`Bye this round (+3)`;
     if (closed()) return t`${props.pending} unplayed`;
-    if (table.scores.round) return t`${props.pending} to play this round`;
+    if (props.table.scores.round) return t`${props.pending} to play this round`;
     return t`${props.pending} to play`;
   };
   return (
@@ -263,24 +261,27 @@ function Upcoming(page: {
   remaining: Scores['fixtures'];
   personal: boolean;
 }) {
-  const props = page.table;
   const seat = (people: string[]) => {
-    const n = people.indexOf(props.me) + 1;
+    const n = people.indexOf(page.table.me) + 1;
     if (!page.personal) return undefined;
-    return props.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
+    return page.table.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
   };
   return (
     <Show
       when={
-        page.remaining.length && !(props.arena && (props.expired || props.live))
+        page.remaining.length > 0 &&
+        !(
+          Boolean(page.table.arena) &&
+          (Boolean(page.table.expired) || Boolean(page.table.live))
+        )
       }
     >
       <Collection
         scope="topic"
         title={
-          props.arena
+          page.table.arena
             ? t`Next game`
-            : props.closed
+            : page.table.closed
               ? t`Unplayed`
               : t`Still to play`
         }
@@ -288,7 +289,7 @@ function Upcoming(page: {
         <For each={page.remaining}>
           {(fixture) => (
             <Show
-              when={props.pair}
+              when={page.table.pair}
               fallback={
                 <Entry
                   behavior="read"
@@ -304,7 +305,7 @@ function Upcoming(page: {
                 value={seat(fixture.people)}
                 description={<Trans>Invite players and set up game</Trans>}
                 dataSet={{ testid: 'tournament-pairing' }}
-                run={() => props.pair?.(fixture.people)}
+                run={() => page.table.pair?.(fixture.people)}
               />
             </Show>
           )}
@@ -315,18 +316,17 @@ function Upcoming(page: {
 }
 
 function Rankings(page: { table: TableProps }) {
-  const props = page.table;
   return (
     <Collection scope="sequence">
-      <For each={props.scores.players}>
+      <For each={page.table.scores.players}>
         {(player) => (
           <Entry
             behavior="read"
             title={
               <>
                 #{player.rank} · <Names players={[player.person]} />
-                {player.person === props.me ? ' · ' + t`You` : ''}
-                <Show when={player.paused && !props.expired}>
+                {player.person === page.table.me ? ' · ' + t`You` : ''}
+                <Show when={player.paused && !page.table.expired}>
                   {' · '}
                   <Trans>Pairings paused</Trans>
                 </Show>

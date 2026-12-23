@@ -26,6 +26,14 @@ import {
   privacyText,
 } from './privacy-reads';
 
+function hasStringField(value: unknown, key: string): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof Reflect.get(value, key) === 'string'
+  );
+}
+
 async function request(w: HarnessWorld, actor: Actor) {
   if ((await w.s.read(signedInAccountOf, actor)) === null)
     await w.s.apply(proveAccount, actor);
@@ -177,14 +185,20 @@ Then(
       expect(categories[category], category).toBeDefined();
       expect(categories[category], category).not.toBeNull();
     }
-    expect(categories['profile']).toContainEqual(
-      expect.objectContaining({ username: expect.any(String) })
-    );
-    expect(categories['account and devices']).toMatchObject({
-      identities: expect.arrayContaining([
-        expect.objectContaining({ provider: expect.any(String) }),
-      ]),
-    });
+    const profile = categories['profile'];
+    expect(
+      Array.isArray(profile) &&
+        profile.some((entry) => hasStringField(entry, 'username'))
+    ).toBe(true);
+    const account = categories['account and devices'];
+    const identities: unknown =
+      typeof account === 'object' && account !== null
+        ? Reflect.get(account, 'identities')
+        : undefined;
+    expect(
+      Array.isArray(identities) &&
+        identities.some((entry) => hasStringField(entry, 'provider'))
+    ).toBe(true);
     expect(Object.keys(categories).sort()).toEqual(
       (await w.s.read(exportCategories)).sort()
     );

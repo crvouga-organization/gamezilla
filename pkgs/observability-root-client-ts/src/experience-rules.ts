@@ -10,10 +10,10 @@ export type RequestResult =
 
 export function requestOutcome(
   result: RequestResult,
-  online: boolean
+  connectivity: 'online' | 'offline'
 ): boolean | null {
   if (result.kind === 'response') return result.status < 500;
-  if (result.aborted || !online) return null;
+  if (result.aborted || connectivity === 'offline') return null;
   return false;
 }
 

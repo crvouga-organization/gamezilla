@@ -59,9 +59,10 @@ describe('the machine-readable assurance case', () => {
   });
 
   test('every required invariant is present', () => {
-    expect(assurance.invariants.map((invariant) => invariant.id)).toEqual(
-      expect.arrayContaining([...REQUIRED_INVARIANTS])
-    );
+    const ids = assurance.invariants.map((invariant) => invariant.id);
+    for (const required of REQUIRED_INVARIANTS) {
+      expect(ids).toContain(required);
+    }
   });
 
   test('no invariant is claimed as proven unless a Lean theorem supports it', () => {

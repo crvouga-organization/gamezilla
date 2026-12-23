@@ -92,7 +92,7 @@ const MAX_PERMUTATIONS = 720;
 
 function permutations(items: readonly string[]): string[][] {
   let partial: string[][] = [[]];
-  for (let depth = 0; depth < items.length; depth++) {
+  for (const _depth of items) {
     partial = partial.flatMap((prefix) =>
       items
         .filter((item) => !prefix.includes(item))

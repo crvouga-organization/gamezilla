@@ -49,12 +49,26 @@ test('the signed room ticket payload omits the minting install ID', async () => 
       const encoded = ticket.slice(0, ticket.indexOf('.'));
       const payload = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
       const claims: unknown = JSON.parse(payload);
-      expect(claims).toEqual({
+      expect(claims).toMatchObject({
         accountId: ACCOUNT_ID,
         topic: TOPIC,
-        jti: expect.any(String),
-        expiresAtMs: expect.any(Number),
       });
+      if (
+        typeof claims !== 'object' ||
+        claims === null ||
+        !('jti' in claims) ||
+        !('expiresAtMs' in claims)
+      ) {
+        throw new Error('Expected ticket claims');
+      }
+      expect(Object.keys(claims).sort()).toEqual([
+        'accountId',
+        'expiresAtMs',
+        'jti',
+        'topic',
+      ]);
+      expect(typeof claims.jti).toBe('string');
+      expect(typeof claims.expiresAtMs).toBe('number');
       expect(payload).not.toContain(INSTALL_ID);
     });
   });

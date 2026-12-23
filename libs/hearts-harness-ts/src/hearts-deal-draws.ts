@@ -10,7 +10,7 @@ export function heartsDealDraws(
 ): readonly number[] {
   const target = SEATS.flatMap((side) => {
     const cards = parseCards(hands[side]);
-    if (cards === null || cards.length !== 13)
+    if (cards?.length !== 13)
       throw new Error(`${side} is not dealt thirteen cards`);
     return cards;
   });

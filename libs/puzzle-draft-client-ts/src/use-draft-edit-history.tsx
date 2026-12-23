@@ -26,9 +26,10 @@ const sessions = new WeakMap<SyncEngine, SessionHistories>();
 function sessionHistories(engine: SyncEngine): SessionHistories {
   const existing = sessions.get(engine);
   if (existing !== undefined) return existing;
-  const created = createSignal<ReadonlyMap<string, DraftEditHistory>>(
-    new Map()
-  );
+  const [histories, setHistories] = createSignal<
+    ReadonlyMap<string, DraftEditHistory>
+  >(new Map());
+  const created: SessionHistories = [histories, setHistories];
   sessions.set(engine, created);
   return created;
 }

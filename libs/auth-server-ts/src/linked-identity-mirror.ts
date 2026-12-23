@@ -115,7 +115,7 @@ export class LinkedIdentityMirror {
     identity: AuthIdentity
   ): Promise<void> {
     const nowIso = managedUpdatedAtIso(this.time.now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<undefined>`
       UPDATE auth_external_accounts
       SET user_id = ${userId},
           external_id = ${identity.providerUserId},
@@ -129,7 +129,7 @@ export class LinkedIdentityMirror {
   private async retire(row: MirrorRow, identity: AuthIdentity): Promise<void> {
     const nowIso = managedUpdatedAtIso(this.time.now);
     const retired = `${identity.providerUserId}:retired:${this.time.createId()}`;
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<undefined>`
       UPDATE auth_external_accounts
       SET external_id = ${retired},
           deleted_at = COALESCE(deleted_at, ${nowIso}),
@@ -157,7 +157,7 @@ export class LinkedIdentityMirror {
       return;
     }
     const managed = managedInsertColumns(this.time.createId, this.time.now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<undefined>`
       INSERT INTO auth_external_accounts (
         id, created_at, updated_at, user_id, provider, external_id, metadata
       )
@@ -170,9 +170,9 @@ export class LinkedIdentityMirror {
   }
 
   private async tombstone(mine: MirrorRow | null): Promise<void> {
-    if (mine === null || mine.deleted_at !== null) return;
+    if (mine?.deleted_at !== null) return;
     const nowIso = managedUpdatedAtIso(this.time.now);
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<undefined>`
       UPDATE auth_external_accounts
       SET deleted_at = ${nowIso}, updated_at = ${nowIso}
       WHERE id = ${mine.id}

@@ -47,10 +47,11 @@ function controlRig(readRoom?: () => Promise<RoomState>) {
 
 test('source read failure rejects input and releases an already held controller', async () => {
   let failed = false;
-  const rig = controlRig(async () => {
-    if (failed) throw new Error('source offline');
-    return source;
-  });
+  const rig = controlRig(() =>
+    failed
+      ? Promise.reject(new Error('source offline'))
+      : Promise.resolve(source)
+  );
   try {
     expect(await rig.control.accept('alice', proof)).toBe(true);
     failed = true;
@@ -90,8 +91,8 @@ test('slow source reads coalesce, do not queue tick work, and cannot reset after
 test('an older failed refresh cannot undo a fresh admission for the same controller', async () => {
   const delayed = Promise.withResolvers<RoomState>();
   let reads = 0;
-  const rig = controlRig(async () =>
-    ++reads === 2 ? delayed.promise : source
+  const rig = controlRig(() =>
+    ++reads === 2 ? delayed.promise : Promise.resolve(source)
   );
   try {
     expect(await rig.control.accept('alice', proof)).toBe(true);

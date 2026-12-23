@@ -74,7 +74,8 @@ function account(patch: Partial<BillingViewInput>): BillingViewInput {
 }
 
 function textOf(testId: string): string {
-  return screen.getByTestId(testId).textContent ?? '';
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  return textOrEmpty(screen.getByTestId(testId).textContent);
 }
 
 function priceRow(key: string): HTMLElement {

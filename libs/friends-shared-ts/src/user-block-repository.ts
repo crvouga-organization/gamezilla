@@ -43,7 +43,7 @@ export class UserBlockRepository {
     blockedId: string,
     now: string
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, deleted_at)
       VALUES (${pairId(blockerId, blockedId)}, ${blockerId}, ${blockedId}, ${now}, ${null})
       ON CONFLICT (blocker_id, blocked_id) DO UPDATE SET
@@ -59,7 +59,7 @@ export class UserBlockRepository {
     createId: CreateId
   ): Promise<void> {
     const managed = managedAtIso(createId, now, pairId(blockerId, blockedId));
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       INSERT INTO friends_blocks (
         id, blocker_id, blocked_id, created_at, updated_at, deleted_at
       )
@@ -91,7 +91,7 @@ export class UserBlockRepository {
   }
 
   async softDeleteById(id: string, now: string): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_blocks
       SET deleted_at = ${now}
       WHERE id = ${id}
@@ -104,7 +104,7 @@ export class UserBlockRepository {
     blockedId: string,
     now: string
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_blocks
       SET deleted_at = ${now}
       WHERE blocker_id = ${blockerId}
@@ -118,7 +118,7 @@ export class UserBlockRepository {
     blockedId: string,
     now: string
   ): Promise<void> {
-    await this.tx.run(sql<void>`
+    await this.tx.run(sql<unknown>`
       UPDATE friends_blocks
       SET deleted_at = ${now}, updated_at = ${now}
       WHERE blocker_id = ${blockerId}

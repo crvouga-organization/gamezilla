@@ -1,5 +1,11 @@
 import type { JSX } from '@solidjs/web';
-import { createContext, createSignal, useContext } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createSignal,
+  type Setter,
+  useContext,
+} from 'solid-js';
 
 export type SpaceManagementPage =
   | { readonly area: 'people'; readonly tab: 'people' }
@@ -15,21 +21,23 @@ export const SPACE_SETTINGS_HOME: Readonly<
   member: { area: 'settings', tab: 'sound' },
 };
 
-function managementState(spaceId: () => string) {
-  return createSignal<SpaceManagementPage | null>(() => {
-    spaceId();
-    return null;
-  });
-}
-
-const Management = createContext<ReturnType<typeof managementState>>();
+const Management =
+  createContext<
+    readonly [
+      Accessor<SpaceManagementPage | null>,
+      Setter<SpaceManagementPage | null>,
+    ]
+  >();
 
 export function SpaceManagementProvider(props: {
   readonly spaceId: string;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const state = managementState(() => props.spaceId);
-  return <Management value={state}>{props.children}</Management>;
+  const [page, setPage] = createSignal<SpaceManagementPage | null>(() => {
+    void props.spaceId;
+    return null;
+  });
+  return <Management value={[page, setPage]}>{props.children}</Management>;
 }
 
 export function useSpaceManagement() {

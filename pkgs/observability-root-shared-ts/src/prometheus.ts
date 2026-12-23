@@ -197,11 +197,24 @@ function objectOrEmpty(value: unknown): Record<string, unknown> {
   return isObjectValue(value) ? value : {};
 }
 
+function messageValue(value: unknown, fallback: string): string {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value);
+  }
+  return JSON.stringify(value);
+}
+
 function resultOf(text: string, resultType: 'vector' | 'matrix'): unknown[] {
   const answer = objectOrEmpty(jsonAnswer(text));
   if (answer['status'] !== 'success') {
     throw new PrometheusQueryError(
-      `Prometheus reported ${String(answer['errorType'] ?? 'an error')}: ${String(answer['error'] ?? 'no detail')}`
+      `Prometheus reported ${messageValue(answer['errorType'], 'an error')}: ${messageValue(answer['error'], 'no detail')}`
     );
   }
   const data = objectOrEmpty(answer['data']);

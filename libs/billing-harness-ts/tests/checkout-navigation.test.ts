@@ -67,13 +67,15 @@ function checkoutDriver(state: CheckoutState) {
           }),
         hidden: () => Promise.resolve(),
       },
-      isVisible: async () => shownOnBilling(state, id),
-      attribute: async (name: string) =>
-        shownOnBilling(state, id) &&
-        id === Handles.billingStatus &&
-        name === 'data-state'
-          ? state.membership
-          : null,
+      isVisible: () => Promise.resolve(shownOnBilling(state, id)),
+      attribute: (name: string) =>
+        Promise.resolve(
+          shownOnBilling(state, id) &&
+            id === Handles.billingStatus &&
+            name === 'data-state'
+            ? state.membership
+            : null
+        ),
       text: () => Promise.resolve('paid'),
     }),
   };
@@ -81,11 +83,11 @@ function checkoutDriver(state: CheckoutState) {
 
 function checkoutBrowser(state: CheckoutState) {
   return {
-    waitForNavigation: async (match: (url: string) => boolean) => {
+    waitForNavigation: (match: (url: string) => boolean) => {
       expect(match(state.loaded)).toBe(false);
       expect(match(state.destination)).toBe(true);
       state.loaded = state.destination;
-      return state.loaded;
+      return Promise.resolve(state.loaded);
     },
   };
 }

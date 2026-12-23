@@ -115,7 +115,7 @@ function played(
 function exampleProposals(position: string, hand: string): readonly string[] {
   const decoded = decodePosition(position);
   const rack = parseHand(hand);
-  if (decoded === null || decoded.ended !== null || rack === null) return [];
+  if (decoded?.ended !== null || rack === null) return [];
   if (decoded.pending) return ['accept', 'challenge'];
   const examples = ['pass'];
   if (decoded.bag >= RULESET.exchangeMinimumBag && rack.length > 0)

@@ -54,7 +54,13 @@ test('ending seven SQL spans does not open collector connections on the foregrou
     http: {
       fetch: (input) =>
         new Promise((resolve) => {
-          requests.push(String(input));
+          requests.push(
+            typeof input === 'string'
+              ? input
+              : input instanceof URL
+                ? input.toString()
+                : input.url
+          );
           resolve(Response.json({}));
         }),
     },
@@ -86,7 +92,13 @@ test('a full log batch stays in memory until the invocation schedules its flush'
     http: {
       fetch: (input) =>
         new Promise((resolve) => {
-          requests.push(String(input));
+          requests.push(
+            typeof input === 'string'
+              ? input
+              : input instanceof URL
+                ? input.toString()
+                : input.url
+          );
           resolve(Response.json({}));
         }),
     },

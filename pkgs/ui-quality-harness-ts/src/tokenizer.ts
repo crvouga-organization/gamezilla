@@ -98,10 +98,10 @@ function runBpe(
   const cached = cache.get(token);
   if (cached) return cached;
   if (token.length === 0) return [];
-  let word = [...token];
+  let word = Array.from(token);
   const last = word[word.length - 1];
   if (last !== undefined) word[word.length - 1] = `${last}</w>`;
-  for (let step = 0; step < token.length; step++) {
+  for (const _step of Array.from({ length: token.length })) {
     if (word.length <= 1) break;
     const pair = bestPairOf(word, ranks);
     if (pair === null) break;

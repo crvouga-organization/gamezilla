@@ -76,13 +76,15 @@ function menuNode(state: MenuState, inGame: boolean, id: string): DriverNode {
         resolve();
       }),
     expect: {
-      hidden: async () => {
-        if (menuVisible(state, inGame, id)) throw new Error(`${id} visible`);
-      },
+      hidden: () =>
+        menuVisible(state, inGame, id)
+          ? Promise.reject(new Error(`${id} visible`))
+          : Promise.resolve(),
       text: unused,
-      visible: async () => {
-        if (!menuVisible(state, inGame, id)) throw new Error(`${id} hidden`);
-      },
+      visible: () =>
+        !menuVisible(state, inGame, id)
+          ? Promise.reject(new Error(`${id} hidden`))
+          : Promise.resolve(),
     },
   };
 }

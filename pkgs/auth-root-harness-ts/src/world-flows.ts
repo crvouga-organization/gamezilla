@@ -69,7 +69,7 @@ export async function appleAccountDeletedFlow(
   }
 }
 
-export async function appleRelayForwardingFlow(
+async function setAppleRelayForwarding(
   s: AuthSurface,
   email: string,
   forwarding: boolean
@@ -92,6 +92,20 @@ export async function appleRelayForwardingFlow(
   if (on !== forwarding) {
     violate(s, `relay forwarding for ${email}: stored ${String(stored)}`);
   }
+}
+
+export async function enableAppleRelayForwardingFlow(
+  s: AuthSurface,
+  email: string
+): Promise<void> {
+  await setAppleRelayForwarding(s, email, true);
+}
+
+export async function disableAppleRelayForwardingFlow(
+  s: AuthSurface,
+  email: string
+): Promise<void> {
+  await setAppleRelayForwarding(s, email, false);
 }
 
 export function movedGoogleEmail(email: string): string {

@@ -11,14 +11,15 @@ export function useStoppedSpacesState(): {
   const cards = mapArray(stopped.spaceIds, (spaceId) =>
     useSpaceCardData(() => spaceId)
   );
+  const spaces = createMemo(() =>
+    cards()
+      .map((card) => card())
+      .filter((card) => !card.loading && card.stopped)
+      .map((card) => ({ ...card, hostedByViewer: true }))
+  );
   return {
     isLoading: () =>
       stopped.isLoading() || cards().some((card) => card().loading),
-    spaces: createMemo(() =>
-      cards()
-        .map((card) => card())
-        .filter((card) => !card.loading && card.stopped)
-        .map((card) => ({ ...card, hostedByViewer: true }))
-    ),
+    spaces,
   };
 }

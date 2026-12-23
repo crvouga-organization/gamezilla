@@ -161,9 +161,8 @@ export function History<T extends Cluster>(
   );
   const estimates = createMemo(() => {
     const plan = recordPlan(props.source);
-    const list = rows();
     return (index: number) => {
-      const row = list[index];
+      const row = rows()[index];
       return row?.kind === 'day'
         ? row.leading
           ? plan.first

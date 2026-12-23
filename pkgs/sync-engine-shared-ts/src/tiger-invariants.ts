@@ -6,10 +6,17 @@ import {
   MAX_QUERY_BATCH,
 } from './bounds';
 
-assert.ok(MAX_MUTATIONS_BATCH <= 128, 'Tiger: mutation batch upper bound');
-assert.ok(MAX_QUERY_BATCH <= 128, 'Tiger: query batch upper bound');
+function atMost(value: number, limit: number): boolean {
+  return value <= limit;
+}
+
 assert.ok(
-  MAX_IN_FLIGHT_POLLS <= 4,
+  atMost(MAX_MUTATIONS_BATCH, 128),
+  'Tiger: mutation batch upper bound'
+);
+assert.ok(atMost(MAX_QUERY_BATCH, 128), 'Tiger: query batch upper bound');
+assert.ok(
+  atMost(MAX_IN_FLIGHT_POLLS, 4),
   'Tiger: query batch concurrency upper bound'
 );
 

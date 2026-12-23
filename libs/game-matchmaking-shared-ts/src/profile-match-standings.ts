@@ -24,17 +24,23 @@ function nullableText(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+function textOf(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : '';
+}
+
 export function finishedMatchOf(
   row: Readonly<Record<string, unknown>>
 ): FinishedMatch {
   return {
-    white_id: String(row['white_id'] ?? ''),
-    black_id: String(row['black_id'] ?? ''),
+    white_id: textOf(row['white_id']),
+    black_id: textOf(row['black_id']),
     red_id: nullableText(row['red_id']),
     blue_id: nullableText(row['blue_id']),
-    outcome: String(row['outcome'] ?? ''),
+    outcome: textOf(row['outcome']),
     time_control: nullableText(row['time_control']),
-    fen: String(row['fen'] ?? ''),
+    fen: textOf(row['fen']),
   };
 }
 

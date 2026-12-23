@@ -168,9 +168,12 @@ function portraitKind(subject: PortraitProps['subject']) {
   }
 }
 
-function letters(props: PortraitProps) {
-  if (props.subject !== 'person') return undefined;
-  const value = avatarInitials(props.name ?? '');
+function letters(
+  subject: PortraitProps['subject'],
+  name: string | null | undefined
+) {
+  if (subject !== 'person') return undefined;
+  const value = avatarInitials(name ?? '');
   return value.length > 0 ? value : undefined;
 }
 
@@ -192,7 +195,10 @@ export function Portrait(props: PortraitProps): JSX.Element {
       kind={portraitKind(props.subject)}
       size={portraitPolicy(props.purpose)}
       you={props.subject === 'self'}
-      initials={letters(props)}
+      initials={letters(
+        props.subject,
+        props.subject === 'person' ? props.name : undefined
+      )}
       tintKey={props.subject === 'person' ? props.id : undefined}
       background={props.subject === 'artwork' ? 'surface' : undefined}
       ring={
@@ -225,7 +231,9 @@ export function People<T>(props: {
       ringColor="surface"
     >
       <For each={visible()}>
-        {(person, index) => props.member(person, policy().purpose, index)}
+        {(person, index) => (
+          <>{props.member(person, policy().purpose, index)}</>
+        )}
       </For>
     </AvatarGroup>
   );

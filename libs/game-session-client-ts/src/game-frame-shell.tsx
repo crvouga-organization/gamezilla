@@ -111,10 +111,10 @@ function ConfirmFailure(props: { readonly cancelling: boolean }): JSX.Element {
 function UndoneTitle(props: {
   readonly bot: boolean | undefined;
 }): JSX.Element {
-  return props.bot ? (
-    <Trans>Your previous turn is restored</Trans>
-  ) : (
-    <Trans>Last move undone</Trans>
+  return (
+    <Show when={props.bot} fallback={<Trans>Last move undone</Trans>}>
+      <Trans>Your previous turn is restored</Trans>
+    </Show>
   );
 }
 
@@ -242,25 +242,28 @@ export function FrameConfirmDialog(props: {
 }): JSX.Element {
   return (
     <Show when={props.confirm.asked()} keyed>
-      {(asked) =>
-        asked.operation === 'takeback' ? (
+      {(asked) => (
+        <Show
+          when={asked.operation === 'takeback'}
+          fallback={
+            <ConfirmModal
+              confirm={props.confirm}
+              asked={asked}
+              onChoose={props.onChoose}
+              beforeGame={props.beforeGame}
+              resignMessage={props.resignMessage}
+              drawnByResigning={props.drawnByResigning}
+              localTurn={props.localTurn}
+            />
+          }
+        >
           <TakebackDialog
             bot={props.botTakeback}
             confirm={props.confirm}
             onChoose={props.onChoose}
           />
-        ) : (
-          <ConfirmModal
-            confirm={props.confirm}
-            asked={asked}
-            onChoose={props.onChoose}
-            beforeGame={props.beforeGame}
-            resignMessage={props.resignMessage}
-            drawnByResigning={props.drawnByResigning}
-            localTurn={props.localTurn}
-          />
-        )
-      }
+        </Show>
+      )}
     </Show>
   );
 }

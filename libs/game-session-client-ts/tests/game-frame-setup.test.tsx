@@ -19,7 +19,7 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { GameOptionGroup } from '@pkgs/turn-game-shared-ts/game-frame';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -172,7 +172,7 @@ function renderOptions(editable: boolean) {
     new Promise<void>((resolve) => {
       applied.push(choice);
       settle = () => {
-        const [target, size] = position().split(':');
+        const [target, size] = untrack(position).split(':');
         setPosition(
           choice.startsWith('size=')
             ? `${target}:${choice.slice(5)}`

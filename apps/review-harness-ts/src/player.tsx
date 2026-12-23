@@ -231,7 +231,9 @@ function Movie({
             }
             setTime(Math.max(0, Math.min(m.duration, t)));
           }}
-        />
+        >
+          <track kind="captions" />
+        </video>
       ) : (
         <p role="alert">No playable video was finalized.</p>
       )}

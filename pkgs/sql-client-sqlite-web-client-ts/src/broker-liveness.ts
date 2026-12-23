@@ -48,6 +48,12 @@ export async function liveBrokerSuccessor(
   );
 }
 
+function locksOf(
+  nav: { readonly locks?: LivenessLocks | undefined } | undefined
+): LivenessLocks | undefined {
+  return nav?.locks;
+}
+
 export function defaultLocks(): LivenessLocks | undefined {
-  return globalThis.navigator?.locks;
+  return locksOf(globalThis.navigator);
 }

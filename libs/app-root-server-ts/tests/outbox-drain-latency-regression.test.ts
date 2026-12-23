@@ -283,7 +283,7 @@ test('a claim is let go when the check for missing deliveries fails', async () =
 });
 
 function wrapPipelinedTxSpy(raw: SqlClient) {
-  const modes: Array<SqlTransactionMode | undefined> = [];
+  const modes: (SqlTransactionMode | undefined)[] = [];
   let pipelinedCommits = 0;
   const db: SqlClient = {
     connect: () => raw.connect(),
@@ -311,8 +311,9 @@ test('drainOutbox uses serializable-pipelined-begin and pipelines commit after m
   registry.register({
     id: 'worker',
     on: Ping,
-    handler: async () => {
-      if (shouldFail) throw new Error('handler failed');
+    handler: () => {
+      if (shouldFail) return Promise.reject(new Error('handler failed'));
+      return Promise.resolve();
     },
   });
   const { raw, createId } = await announcedWithItsDelivery(registry, clock);

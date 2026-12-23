@@ -19,10 +19,11 @@ function sha256Bytes(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-export async function cleanupTempDirs(tempDirs: string[]): Promise<void> {
+export function cleanupTempDirs(tempDirs: string[]): Promise<void> {
   for (const dir of tempDirs.splice(0)) {
-    await removeTree(dir);
+    removeTree(dir);
   }
+  return Promise.resolve();
 }
 
 export async function makeTempRoot(tempDirs: string[]): Promise<string> {
@@ -80,12 +81,12 @@ export function buildCatalogYaml(args: {
   for (const eventId of REQUIRED_EVENTS) {
     if (eventId === args.omitEvent) continue;
     const mapped = args.eventOverrides?.[eventId] ?? null;
-    lines.push(`  ${eventId}: ${mapped === null ? 'null' : mapped}`);
+    lines.push(`  ${eventId}: ${mapped ?? 'null'}`);
   }
   if (args.lightOverrides !== undefined) {
     lines.push('themes:', '  light:');
     for (const [eventId, target] of Object.entries(args.lightOverrides)) {
-      lines.push(`    ${eventId}: ${target === null ? 'null' : target}`);
+      lines.push(`    ${eventId}: ${target ?? 'null'}`);
     }
   }
   return `${lines.join('\n')}\n`;

@@ -45,7 +45,7 @@ function observe(p: Player, d: Director) {
     d.report(
       'request',
       p.id,
-      new URL(req.url()).pathname + ' ' + req.failure()?.errorText
+      `${new URL(req.url()).pathname} ${req.failure()?.errorText ?? ''}`
     )
   );
   p.page.on('response', (r) => {
@@ -262,42 +262,36 @@ async function finish(d: Director, { b, contexts, marks, events }: Session) {
     }
   }
 }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function sanitizedAction(line: string) {
-  const entry = JSON.parse(line);
-  if (!['context-options', 'before', 'after', 'input'].includes(entry.type))
+  const entry: unknown = JSON.parse(line);
+  if (!isRecord(entry)) return [];
+  const type = entry['type'];
+  if (
+    typeof type !== 'string' ||
+    !['context-options', 'before', 'after', 'input'].includes(type)
+  )
     return [];
-  const {
-    type,
-    version,
-    origin,
-    browserName,
-    platform,
-    wallTime,
-    monotonicTime,
-    callId,
-    startTime,
-    endTime,
-    pageId,
-    class: cls,
-    method,
-    title,
-  } = entry;
+  const title = entry['title'];
   return [
     JSON.stringify({
       type,
-      version,
-      origin,
-      browserName,
-      platform,
-      wallTime,
-      monotonicTime,
-      callId,
-      startTime,
-      endTime,
-      pageId,
-      class: cls,
-      method,
-      title: redact(title ?? ''),
+      version: entry['version'],
+      origin: entry['origin'],
+      browserName: entry['browserName'],
+      platform: entry['platform'],
+      wallTime: entry['wallTime'],
+      monotonicTime: entry['monotonicTime'],
+      callId: entry['callId'],
+      startTime: entry['startTime'],
+      endTime: entry['endTime'],
+      pageId: entry['pageId'],
+      class: entry['class'],
+      method: entry['method'],
+      title: redact(typeof title === 'string' ? title : ''),
       params: {},
       options: {},
     }),
@@ -326,19 +320,26 @@ function begin(plan: Plan) {
   return { dir, m };
 }
 
+function recordCompositionFailure(m: Manifest, error: unknown): void {
+  m.diagnostics.push({
+    kind: 'capture',
+    message: redact(String(error)),
+    actor: 'all',
+    at: m.duration,
+    step: 'composition',
+  });
+}
+
 async function assemble(dir: string, m: Manifest, crf: number) {
-  for (const task of [() => thumbnails(dir, m), () => compose(dir, m, crf)]) {
-    try {
-      await task();
-    } catch (e) {
-      m.diagnostics.push({
-        kind: 'capture',
-        message: redact(String(e)),
-        actor: 'all',
-        at: m.duration,
-        step: 'composition',
-      });
-    }
+  try {
+    await thumbnails(dir, m);
+  } catch (e) {
+    recordCompositionFailure(m, e);
+  }
+  try {
+    compose(dir, m, crf);
+  } catch (e) {
+    recordCompositionFailure(m, e);
   }
 }
 export async function finalizeInterrupted(m: Manifest) {

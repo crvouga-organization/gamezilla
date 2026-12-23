@@ -29,9 +29,10 @@ function persistentIdentities() {
         new Promise((resolve) => {
           resolve(values.get(key) ?? null);
         }),
-      write: async (key, value) => {
+      write: (key, value) => {
         if (value === null) values.delete(key);
         else values.set(key, value);
+        return Promise.resolve();
       },
     },
   });

@@ -64,10 +64,12 @@ export const offerRematchTo = scenarioAction({
 
 export function rematchAnswerSeen(s: ProductHarness) {
   const offer = offers.get(s);
-  if (offer === undefined || offer.answeredAt === null) return null;
+  const answeredAt = offer?.answeredAt;
+  if (offer === undefined || answeredAt === undefined || answeredAt === null)
+    return null;
   return {
     accepted: offer.accepted,
-    afterMs: offer.answeredAt - offer.offeredAt,
+    afterMs: answeredAt - offer.offeredAt,
   };
 }
 

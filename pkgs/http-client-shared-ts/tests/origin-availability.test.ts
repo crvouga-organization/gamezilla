@@ -6,6 +6,14 @@ import { createOriginAwareFetch } from '@pkgs/http-client-shared-ts/origin-aware
 import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
 
 const HEALTH = 'http://localhost:8788/api/health';
+
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+}
 const SESSION = 'http://localhost:8788/api/auth/get-session';
 const OTHER = 'https://example.test/v1';
 
@@ -73,7 +81,7 @@ test('createHealthOriginAvailability while down, inner fetch is health-only', as
   const calls: string[] = [];
   const fetchFn: HttpFetch = (input) =>
     new Promise<never>(() => {
-      calls.push(String(input));
+      calls.push(requestUrl(input));
       throw new HttpNetworkError('down');
     });
   const { timers } = createManualTimers();
@@ -98,7 +106,7 @@ test('createHealthOriginAvailability waiters resolve after a successful probe', 
   let healthOk = false;
   const fetchFn: HttpFetch = (input) =>
     new Promise((resolve) => {
-      const href = String(input);
+      const href = requestUrl(input);
       calls.push(href);
       if (href === HEALTH) {
         if (!healthOk) throw new HttpNetworkError('down');
@@ -137,7 +145,7 @@ test('createHealthOriginAvailability a later network error returns to probing', 
   let healthOk = true;
   const fetchFn: HttpFetch = (input) =>
     new Promise((resolve) => {
-      if (String(input) === HEALTH) {
+      if (requestUrl(input) === HEALTH) {
         if (!healthOk) throw new HttpNetworkError('down');
         resolve(jsonOk());
         return;
@@ -166,7 +174,7 @@ test('createHealthOriginAvailability does not open after N failures — still re
   let healthCalls = 0;
   const fetchFn: HttpFetch = (input) =>
     new Promise((resolve) => {
-      if (String(input) !== HEALTH) {
+      if (requestUrl(input) !== HEALTH) {
         if (!healthOk) throw new Error('origin request while down');
         resolve(new Response(null, { status: 200 }));
         return;
@@ -215,8 +223,8 @@ test('createHealthOriginAvailability other origins bypass the gate while down', 
   const calls: string[] = [];
   const fetchFn: HttpFetch = (input) =>
     new Promise((resolve) => {
-      calls.push(String(input));
-      if (String(input) === HEALTH) throw new HttpNetworkError('down');
+      calls.push(requestUrl(input));
+      if (requestUrl(input) === HEALTH) throw new HttpNetworkError('down');
       resolve(new Response(null, { status: 204 }));
     });
   const { timers } = createManualTimers();
@@ -238,8 +246,9 @@ test('createHealthOriginAvailability other origins bypass the gate while down', 
 test('a request made before the first health check answers is sent, not refused', async () => {
   const calls: string[] = [];
   const fetchFn: HttpFetch = (input) => {
-    calls.push(String(input));
-    if (String(input) === HEALTH) return new Promise<Response>(() => undefined);
+    calls.push(requestUrl(input));
+    if (requestUrl(input) === HEALTH)
+      return new Promise<Response>(() => undefined);
     return Promise.resolve(new Response(null, { status: 200 }));
   };
   const { timers } = createManualTimers();
@@ -274,7 +283,8 @@ test('non-ok HTTP responses such as 404 or 503 do not promote origin availabilit
   const { timers } = createManualTimers();
   let status = 404;
   const fetchFn: HttpFetch = (input) => {
-    if (String(input) === HEALTH) return new Promise<Response>(() => undefined);
+    if (requestUrl(input) === HEALTH)
+      return new Promise<Response>(() => undefined);
     return Promise.resolve(new Response(null, { status }));
   };
   const availability = createHealthOriginAvailability({

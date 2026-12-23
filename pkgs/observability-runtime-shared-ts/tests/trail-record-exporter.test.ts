@@ -41,6 +41,13 @@ function child(parent: Span): Context {
   return trace.setSpan(ROOT_CONTEXT, parent);
 }
 
+function assertTrailSpanId(record: { readonly spanId: string } | undefined) {
+  const spanId = record?.spanId;
+  if (typeof spanId !== 'string' || spanId.length === 0)
+    throw new Error('Expected non-empty spanId');
+  return spanId;
+}
+
 test('a request is one record that says what happened, to whom and how long its steps took', () => {
   const spans = recorded((tracer) => {
     const remote = trace.setSpanContext(ROOT_CONTEXT, {
@@ -82,10 +89,11 @@ test('a request is one record that says what happened, to whom and how long its 
   });
   const [record, ...rest] = trailRecords(spans);
   expect(rest).toEqual([]);
+  const spanId = assertTrailSpanId(record);
   expect(record).toEqual({
     trail: 'worker.fetch',
     traceId: REMOTE_TRACE,
-    spanId: expect.any(String),
+    spanId,
     environment: 'prd',
     service: 'server',
     version: 'abc123',

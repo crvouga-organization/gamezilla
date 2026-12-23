@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
@@ -18,7 +18,7 @@ function localWriteOutcomes(): string[] {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: () => ({
-      add: (_value: number, attributes: MetricAttributes = {}) => {
+      add: (_value: number, attributes: Attributes = {}) => {
         if (attributes['app.sync.target'] === 'local-write-tail')
           outcomes.push(String(attributes['app.outcome']));
       },

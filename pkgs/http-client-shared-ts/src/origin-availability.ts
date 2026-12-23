@@ -191,9 +191,13 @@ class HealthOriginAvailability implements OriginAvailability {
     this.probeAbort = null;
     this.rejectWaiters(new HttpAbortError('Origin availability stopped'));
     assert.ok(
-      !this.started && this.timerHandle === null,
+      !this.isStarted() && this.timerHandle === null,
       'stopped origin availability must clear active state'
     );
+  }
+
+  private isStarted(): boolean {
+    return this.started;
   }
 
   waitUntilAvailable(signal?: AbortSignal | null): Promise<void> {

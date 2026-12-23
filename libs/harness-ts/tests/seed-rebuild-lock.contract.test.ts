@@ -29,10 +29,11 @@ test('one process rebuilds a seed while another waits', async () => {
     });
     for (let poll = 0; inside === 0 && poll < SEED_LOCK_POLL_LIMIT; poll++)
       await Bun.sleep(5);
-    const second = withSeedRebuildLock(dir, 'harness-seed', async () => {
+    const second = withSeedRebuildLock(dir, 'harness-seed', () => {
       inside += 1;
       overlap = Math.max(overlap, inside);
       inside -= 1;
+      return Promise.resolve();
     });
     expect(inside).toBe(1);
     release();
@@ -61,8 +62,9 @@ test('a lock held by a terminated process is released by the OS', async () => {
     child.kill('SIGKILL');
     await exited;
     let ran = false;
-    await withSeedRebuildLock(dir, 'harness-seed', async () => {
+    await withSeedRebuildLock(dir, 'harness-seed', () => {
       ran = true;
+      return Promise.resolve();
     });
     expect(ran).toBe(true);
   } finally {
@@ -78,13 +80,10 @@ test('a checkout with no cache directory still rebuilds its seed', async () => {
   const cache = join(dir, '.cache');
   try {
     let ran = false;
-    await withSeedRebuildLock(
-      cache,
-      'harness-seed-wire-isolation',
-      async () => {
-        ran = true;
-      }
-    );
+    await withSeedRebuildLock(cache, 'harness-seed-wire-isolation', () => {
+      ran = true;
+      return Promise.resolve();
+    });
     expect(ran).toBe(true);
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
@@ -100,8 +99,9 @@ test('a failed builder releases its lease for the next rebuild', async () => {
       )
     ).rejects.toThrow('Build interrupted');
     let ran = false;
-    await withSeedRebuildLock(dir, 'harness-seed', async () => {
+    await withSeedRebuildLock(dir, 'harness-seed', () => {
       ran = true;
+      return Promise.resolve();
     });
     expect(ran).toBe(true);
   } finally {

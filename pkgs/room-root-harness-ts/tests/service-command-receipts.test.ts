@@ -32,9 +32,11 @@ test('a service receipt captures its serial state and retries count once', async
 test('a service retry returns the stored refusal after authorization changes', async () => {
   let allowed = false;
   const rig = await startServer({
-    authorize: async (_identity, _topic, _command, grants) => {
+    authorize: (_identity, _topic, _command, grants) => {
       expect(grants).toContain(ROOM_SERVICE_GRANT);
-      return allowed ? { ok: true } : { ok: false, reason: 'closed' };
+      return Promise.resolve(
+        allowed ? { ok: true } : { ok: false, reason: 'closed' }
+      );
     },
   });
   const command = { id: 'refused', payload: AddOne({}), identity: 'service' };

@@ -38,8 +38,8 @@ async function measureWatchReads(db: SqlClient) {
     scheduleNotify: undefined,
   });
   const watch = registry.watch(sql<{ id: string }>`SELECT id FROM notes`);
-  const ready = Promise.withResolvers<void>();
-  const stop = watch.subscribe(ready.resolve);
+  const ready = Promise.withResolvers<undefined>();
+  const stop = watch.subscribe(() => ready.resolve(undefined));
   try {
     await ready.promise;
     return await measure('watch-snapshot-and-hydration-x100', () => {

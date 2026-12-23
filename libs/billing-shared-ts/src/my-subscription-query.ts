@@ -36,15 +36,28 @@ function compareTextAsc(left: string, right: string): number {
   return left < right ? -1 : 1;
 }
 
+function rowText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean' ||
+    value instanceof Date
+  ) {
+    return String(value);
+  }
+  return '';
+}
+
 function compareRecencyThenId(a: Row, b: Row): number {
-  const leftUpdated = a['updated_at'] == null ? '' : String(a['updated_at']);
-  const rightUpdated = b['updated_at'] == null ? '' : String(b['updated_at']);
+  const leftUpdated = a['updated_at'] == null ? '' : rowText(a['updated_at']);
+  const rightUpdated = b['updated_at'] == null ? '' : rowText(b['updated_at']);
   if (leftUpdated !== rightUpdated) {
     if (leftUpdated === '') return 1;
     if (rightUpdated === '') return -1;
     return compareTextAsc(rightUpdated, leftUpdated);
   }
-  return compareTextAsc(String(a['id'] ?? ''), String(b['id'] ?? ''));
+  return compareTextAsc(rowText(a['id']), rowText(b['id']));
 }
 
 export const mySubscription = defineQuery({

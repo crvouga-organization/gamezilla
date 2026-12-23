@@ -48,20 +48,23 @@ function StatusLineTrailing(props: {
   );
 }
 
-export function puzzleShowsResult(props: PuzzleStageScreenViewProps): boolean {
+export function puzzleShowsResult(
+  attempt: PuzzleStageScreenViewProps
+): boolean {
   return (
-    !props.spectator &&
-    (props.status === 'solved' ||
-      props.status === 'revealed' ||
-      props.status === 'skipped')
+    !attempt.spectator &&
+    (attempt.status === 'solved' ||
+      attempt.status === 'revealed' ||
+      attempt.status === 'skipped')
   );
 }
 
 export function finishedAfterFailing(
-  props: PuzzleStageScreenViewProps
+  attempt: PuzzleStageScreenViewProps
 ): boolean {
   return (
-    props.status === 'solved' && props.result.completion?.outcome === 'failed'
+    attempt.status === 'solved' &&
+    attempt.result.completion?.outcome === 'failed'
   );
 }
 

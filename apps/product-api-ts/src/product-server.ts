@@ -183,15 +183,7 @@ function buildServerEnv(args: {
     typeof readOptionalDatabaseUrlOverride
   >;
 }): ServerEnv {
-  const {
-    env,
-    secretStore,
-    objectStore,
-    billing,
-    dbScope,
-    serverUrl,
-    databaseUrlOverride,
-  } = args;
+  const { env } = args;
   const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
@@ -202,9 +194,9 @@ function buildServerEnv(args: {
     openSqlClient: (sqlArgs) =>
       openSqlClientForBoot({
         env,
-        secretStore,
-        databaseUrlOverride,
-        dbScope,
+        secretStore: args.secretStore,
+        databaseUrlOverride: args.databaseUrlOverride,
+        dbScope: args.dbScope,
         connections: sqlArgs?.connections,
         expectedReads: sqlArgs?.expectedReads,
         now: wallClock.now,
@@ -212,22 +204,24 @@ function buildServerEnv(args: {
     events:
       env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
     kv: null,
-    blob: objectStore,
-    billing,
-    secrets: secretStore,
+    blob: args.objectStore,
+    billing: args.billing,
+    secrets: args.secretStore,
     auth: APP_AUTH_PROVIDER,
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
     ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
-    serverUrl,
+    serverUrl: args.serverUrl,
     ...telemetryEndpointOptions(env),
     ...businessEventDeliveryOptions(env, workerHttp, wallTimers),
-    observabilityCollectorToken:
-      env.OBSERVABILITY_COLLECTOR_TOKEN?.trim() || null,
-    observabilityCollectorUser:
-      env.OBSERVABILITY_COLLECTOR_USER?.trim() || null,
+    observabilityCollectorToken: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim()
+      ? env.OBSERVABILITY_COLLECTOR_TOKEN.trim()
+      : null,
+    observabilityCollectorUser: env.OBSERVABILITY_COLLECTOR_USER?.trim()
+      ? env.OBSERVABILITY_COLLECTOR_USER.trim()
+      : null,
     skipDatabaseUrlPolicy: false,
     fetch: observedFetch,
   };

@@ -94,7 +94,7 @@ export class AccountProvisioningService {
   }): Promise<void> {
     const { anonUsers, externalAccounts, candidateUserId, now, createId } =
       args;
-    if (candidateUserId === args.upgradeUserId && args.upgradeUserId !== null) {
+    if (candidateUserId === args.upgradeUserId) {
       await anonUsers.clearUserAnonFlag(candidateUserId, now);
       return;
     }

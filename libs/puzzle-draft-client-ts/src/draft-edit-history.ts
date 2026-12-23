@@ -26,10 +26,10 @@ export function draftEditChoices(
   history: DraftEditHistory | undefined,
   working: string
 ): { readonly undo: boolean; readonly redo: boolean } {
-  const known = history?.current === working;
+  if (history?.current !== working) return { undo: false, redo: false };
   return {
-    undo: known && (history?.earlier.length ?? 0) > 0,
-    redo: known && (history?.undone.length ?? 0) > 0,
+    undo: history.earlier.length > 0,
+    redo: history.undone.length > 0,
   };
 }
 

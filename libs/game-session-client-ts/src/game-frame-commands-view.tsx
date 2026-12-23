@@ -134,7 +134,7 @@ function MenuCommands(
     >;
   } & { readonly onDone?: (() => void) | undefined }
 ): JSX.Element {
-  const choices = createFrameChoices(props.onDone);
+  const choices = createFrameChoices(() => props.onDone?.());
   const needsConfirmation = (): boolean =>
     props.session.play.canTakeBack === true ||
     props.session.play.canResign ||
@@ -196,20 +196,20 @@ function commandBarPlay(play: Props['play']) {
   }
 }
 
-export function sessionFacts(props: Props) {
+export function sessionFacts(session: Props) {
   return {
-    play: commandBarPlay(props.play),
-    canFlip: !!props.canFlip,
-    observing: props.viewerSide === null,
-    accompanied: props.viewerSide !== null && !!props.companion,
-    stopped: props.stopped,
-    otherGame: !!props.otherGame,
-    record: recordPlayed(props.record)
+    play: commandBarPlay(session.play),
+    canFlip: !!session.canFlip,
+    observing: session.viewerSide === null,
+    accompanied: session.viewerSide !== null && !!session.companion,
+    stopped: session.stopped,
+    otherGame: !!session.otherGame,
+    record: recordPlayed(session.record)
       ? 'played'
-      : props.record?.turns
+      : session.record?.turns
         ? 'empty'
         : 'none',
-    history: props.record?.history === true,
+    history: session.record?.history === true,
   } as const;
 }
 

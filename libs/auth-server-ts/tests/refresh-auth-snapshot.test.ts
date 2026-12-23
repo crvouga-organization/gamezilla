@@ -176,7 +176,7 @@ describe('AuthSnapshotRefresher external accounts', () => {
 
   test('updates primary auth metadata without removing other external_account rows', async () => {
     const now = new Date(adapters.clock.now()).toISOString();
-    await sqlClient.run(sql<void>`
+    await sqlClient.run(sql<undefined>`
       INSERT INTO auth_external_accounts (
         id,
         user_id,

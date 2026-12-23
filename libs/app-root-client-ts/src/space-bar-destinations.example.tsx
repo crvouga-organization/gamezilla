@@ -1,14 +1,15 @@
 import type { ComposedSubClients } from '@libs/sub-client-ts/compose-client';
 import { ExampleContext } from '@pkgs/ui-semantic-client-ts/testing/examples';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { SpaceBarDestinations } from './app-bar-host';
 import { AppCompositionProvider } from './app-subs-context';
 
 function Passthrough(props: { children: JSX.Element }): JSX.Element {
-  return props.children;
+  return <>{props.children}</>;
 }
 
-function notificationsClients(unread: number): ComposedSubClients {
+function notificationsClients(unread: () => number): ComposedSubClients {
   return {
     subNames: [],
     routes: [],
@@ -18,7 +19,7 @@ function notificationsClients(unread: number): ComposedSubClients {
         href: '/notifications',
         order: 0,
         label: () => 'Notifications',
-        destination: { inbox: () => () => unread },
+        destination: { inbox: () => unread },
         testID: 'tab-notifications',
         showInSpaceBar: true,
       },
@@ -35,13 +36,12 @@ function NotificationsComposition(props: {
   readonly unread: number;
   readonly children: JSX.Element;
 }): JSX.Element {
+  const composition = {
+    clients: untrack(() => notificationsClients(() => props.unread)),
+    loadApp: () => Promise.reject(new Error('not loaded')),
+  };
   return (
-    <AppCompositionProvider
-      value={{
-        clients: notificationsClients(props.unread),
-        loadApp: () => Promise.reject(new Error('not loaded')),
-      }}
-    >
+    <AppCompositionProvider value={composition}>
       {props.children}
     </AppCompositionProvider>
   );

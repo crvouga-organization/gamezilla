@@ -62,11 +62,15 @@ async function openOutboxWithTwoDeliveries() {
   registry.register({
     id: 'work',
     on: Ping,
-    handler: async (_ctx, event) => {
-      if (event.n === 2)
-        throw Object.assign(new Error('could not serialize access'), {
-          code: '40001',
-        });
+    handler: (_ctx, event) => {
+      if (event.n === 2) {
+        return Promise.reject(
+          Object.assign(new Error('could not serialize access'), {
+            code: '40001',
+          })
+        );
+      }
+      return Promise.resolve();
     },
   });
   let nextId = 0;

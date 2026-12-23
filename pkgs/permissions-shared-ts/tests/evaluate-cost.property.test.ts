@@ -16,7 +16,8 @@ function countingRoles(roles: Record<string, Role>) {
   const proxy = new Proxy(roles, {
     get(target, key, receiver) {
       if (typeof key === 'string' && key in target) counts.reads += 1;
-      return Reflect.get(target, key, receiver);
+      const value: unknown = Reflect.get(target, key, receiver);
+      return value;
     },
     ownKeys(target) {
       counts.scans += 1;

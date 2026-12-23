@@ -121,7 +121,10 @@ export async function rememberGameSession(w: HarnessWorld): Promise<void> {
 }
 
 export function hostOf(w: HarnessWorld): string {
-  return String(w.memo.get('game-session-host') ?? 'alice');
+  const value: unknown = w.memo.get('game-session-host');
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : 'alice';
 }
 
 export function before(w: HarnessWorld): View {

@@ -84,13 +84,14 @@ export function useHarnessView(
   const show = (panel: string): void => {
     if (panel !== untrack(shownId)) untrack(nav).onShow(panel, 'push');
   };
+  const shown = createMemo(
+    () => panels().find((panel) => panel.id === shownId()) ?? null
+  );
   return {
     revision,
     panels,
     shownId,
-    shown: createMemo(
-      () => panels().find((panel) => panel.id === shownId()) ?? null
-    ),
+    shown,
     show,
   };
 }

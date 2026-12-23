@@ -79,7 +79,7 @@ When("Bob looks for {actor}'s profile", async (w, person: Actor) => {
 });
 Then(
   'Bob cannot find the deleted profile because Alice deleted the account',
-  async (w) => {
+  (w) => {
     expect(recall(w, 'profile-found')).toBeNull();
   }
 );
@@ -126,14 +126,12 @@ Given('Alice has not used the app for 2 years', async (w) => {
 Then(
   '{actor} has the same account and retained personal data',
   async (w, actor: Actor) => {
-    expect<unknown>(await w.s.read(signedInAccountOf, actor)).toBe(
-      recall(w, signedInAccountKey(actor))
+    const account: unknown = await w.s.read(signedInAccountOf, actor);
+    expect(account).toBe(recall(w, signedInAccountKey(actor)));
+    const profile: unknown = await w.s.read(
+      profileVisibleToPeople,
+      String(recall(w, signedInAccountKey(actor)))
     );
-    expect<unknown>(
-      await w.s.read(
-        profileVisibleToPeople,
-        String(recall(w, signedInAccountKey(actor)))
-      )
-    ).toEqual(recall(w, 'personal-data'));
+    expect(profile).toEqual(recall(w, 'personal-data'));
   }
 );

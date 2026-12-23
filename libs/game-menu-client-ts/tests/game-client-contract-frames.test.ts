@@ -32,7 +32,9 @@ test('a client defineGameClient did not make is refused at type checking and by 
   const defined = defineGameClient(client);
   expect(present(defined.presentation, 'defined.presentation').id).toBe('race');
 
-  const copy = { ...defined };
+  const copy: Record<string, unknown> = Object.fromEntries(
+    Object.entries(defined)
+  );
   expectTypeOf(copy).not.toExtend<GameClientRegistration>();
   const handBuilt = {
     id: 'race',
@@ -144,8 +146,21 @@ test('a frame offering other player counts names a mode for each', () => {
 });
 
 test('the registry lists every mode a frame names, of the same family', () => {
-  const defined = withFrame({
-    players: { min: 2, max: 3, default: 2, modes: { 2: 'race', 3: 'race-3' } },
+  const defined = defineGameClient({
+    ...parts,
+    shared: plain,
+    presentation: {
+      ...parts.presentation,
+      frame: {
+        ...frame,
+        players: {
+          min: 2,
+          max: 3,
+          default: 2,
+          modes: { 2: 'race', 3: 'race-3' },
+        },
+      },
+    },
   });
   expect(() => assertGameModes('GAME_CLIENT_DEFINITIONS', [defined])).toThrow(
     'GAME_CLIENT_DEFINITIONS: race names race-3 for 3 players, which is not listed'

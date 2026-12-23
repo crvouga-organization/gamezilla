@@ -67,10 +67,12 @@ export async function readPersonTrouble(
   const report = await findPersonTrouble(
     store,
     {
-      async resolvePeople(name) {
-        return normalizePersonName(name) === wanted
-          ? [{ userId: question.userId, matchedAs: 'name' }]
-          : [];
+      resolvePeople(name) {
+        return Promise.resolve(
+          normalizePersonName(name) === wanted
+            ? [{ userId: question.userId, matchedAs: 'name' }]
+            : []
+        );
       },
     },
     {

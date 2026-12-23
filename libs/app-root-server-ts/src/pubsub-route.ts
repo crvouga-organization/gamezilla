@@ -56,7 +56,7 @@ export function createPubSubApp(
     })
     .get('/pubsub', async (c) => {
       const store = requireRequestStore();
-      const hub = c.env?.PUBSUB_HUB;
+      const hub = c.env.PUBSUB_HUB;
       const shouldPrefetchConfig =
         isWebSocketUpgrade(c.req.raw) && hub !== undefined;
       const prefetchedConfig = shouldPrefetchConfig

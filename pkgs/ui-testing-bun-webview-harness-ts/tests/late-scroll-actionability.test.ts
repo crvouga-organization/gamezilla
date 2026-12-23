@@ -144,8 +144,9 @@ async function lateShift(args: ShiftArgs) {
   stubFrames(pending);
   stubLayout(button, overlay, args, state);
   const view = webViewStub({
-    evaluate: async (script: string) => {
-      return runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
+      return Promise.resolve(value);
     },
     click: () => nativeTap(button, args, state),
   });

@@ -36,7 +36,7 @@ export function observeRoomLiveError(
 ): Promise<void> {
   return withSpan(
     'room.live.failure',
-    async (span) => {
+    (span) => {
       const exception =
         error instanceof Error ? error : new Error(String(error));
       recordException(span, exception);
@@ -44,6 +44,7 @@ export function observeRoomLiveError(
         code: SpanStatusCode.ERROR,
         message: exception.message,
       });
+      return Promise.resolve();
     },
     { [ATTR.APP_ROOM_MODULE]: moduleName }
   );

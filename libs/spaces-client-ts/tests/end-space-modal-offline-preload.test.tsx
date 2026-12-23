@@ -24,6 +24,7 @@ import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import {
   answeredEmpty,
   syncEngineDouble,
@@ -110,7 +111,7 @@ function RouteProviders(props: {
     deleteItem: () => Promise.resolve(undefined),
   });
   const mutations = {
-    query: props.engine.db.query,
+    query: untrack(() => props.engine.db.query),
     mutate: () =>
       Promise.reject(new Error('A stopped space must not be reopened')),
     drain: () => Promise.resolve(undefined),
@@ -124,7 +125,7 @@ function RouteProviders(props: {
         >
           <SecureStorageStoreProvider value={store}>
             <ModerationProvider rules={shippedModerationRules()}>
-              <SyncEngineProvider value={props.engine}>
+              <SyncEngineProvider value={untrack(() => props.engine)}>
                 <MutationClientContext value={mutations}>
                   <SpaceOpenRoomsStoreProvider>
                     {props.children}

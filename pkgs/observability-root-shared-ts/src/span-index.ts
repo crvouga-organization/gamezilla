@@ -61,6 +61,18 @@ function spanStartsIn(span: NarrateSpan, range: TimeRange): boolean {
   return span.startTimeMs >= range.startMs && span.startTimeMs <= range.endMs;
 }
 
+function matchesScalar(item: unknown, value: string): boolean {
+  if (typeof item === 'string') return item === value;
+  if (
+    typeof item === 'number' ||
+    typeof item === 'bigint' ||
+    typeof item === 'boolean'
+  ) {
+    return String(item) === value;
+  }
+  return false;
+}
+
 function spanHasAttribute(
   span: NarrateSpan,
   key: string,
@@ -68,8 +80,8 @@ function spanHasAttribute(
 ): boolean {
   const matches = (attribute: NarrateSpan['attributes'][string]) =>
     Array.isArray(attribute)
-      ? attribute.some((item) => String(item) === value)
-      : attribute !== undefined && String(attribute) === value;
+      ? attribute.some((item) => matchesScalar(item, value))
+      : matchesScalar(attribute, value);
   return (
     matches(span.attributes[key]) ||
     (span.events?.some((event) => matches(event.attributes?.[key])) ?? false)

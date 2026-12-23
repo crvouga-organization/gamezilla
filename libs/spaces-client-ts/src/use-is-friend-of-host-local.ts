@@ -57,8 +57,9 @@ export function useIsFriendOfHostLocal(
       LIMIT 1
     `;
   });
+  const isFriend = createMemo(() => enabled() && query.rows().length > 0);
   return {
-    isFriend: createMemo(() => enabled() && query.rows().length > 0),
+    isFriend,
     isLoading: query.isLoading,
   };
 }

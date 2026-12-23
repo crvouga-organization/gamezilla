@@ -4,6 +4,39 @@ import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-key
 import { registerSokobanRecovery } from '@libs/runtime-harness-ts/sokoban-recovery.steps';
 import type { LiveWorld } from './live-world';
 
+function stringField(record: object, key: string): string | undefined {
+  const value: unknown = Reflect.get(record, key);
+  return typeof value === 'string' ? value : undefined;
+}
+
+function recordField(record: object, key: string): object | null {
+  const value: unknown = Reflect.get(record, key);
+  return typeof value === 'object' && value !== null ? value : null;
+}
+
+function handleBrokerMessage(
+  data: unknown,
+  op: string,
+  callbacks: {
+    readonly clearTimeout: () => void;
+    readonly resolve: (value: { role?: string }) => void;
+    readonly reject: (reason: Error) => void;
+  }
+): void {
+  if (typeof data !== 'object' || data === null) return;
+  if (Reflect.get(data, 'id') !== op) return;
+  callbacks.clearTimeout();
+  if (Reflect.get(data, 'ok') === true) {
+    const result = recordField(data, 'result');
+    const role = result === null ? undefined : stringField(result, 'role');
+    callbacks.resolve(role === undefined ? {} : { role });
+    return;
+  }
+  const error = recordField(data, 'error');
+  const message = error === null ? undefined : stringField(error, 'message');
+  callbacks.reject(new Error(message ?? 'Database broker failed'));
+}
+
 async function runOnOwner(dbName: string, sql: string): Promise<void> {
   const worker = new SharedWorker('/sql-workers/db-host-shared-worker.js', {
     name: 'sql-db-host-v1',
@@ -15,12 +48,14 @@ async function runOnOwner(dbName: string, sql: string): Promise<void> {
       const timeout = AbortSignal.timeout(10000);
       timeout.onabort = () =>
         reject(new Error(`Database broker timed out on ${op}`));
-      port.onmessage = ({ data }) => {
-        if (data.id !== op) return;
-        timeout.onabort = null;
-        if (data.ok) resolve(data.result);
-        else reject(new Error(data.error.message));
-      };
+      port.onmessage = ({ data }: { readonly data: unknown }) =>
+        handleBrokerMessage(data, op, {
+          clearTimeout: () => {
+            timeout.onabort = null;
+          },
+          resolve,
+          reject,
+        });
       port.postMessage({ id: op, dbName, op, payload });
     });
   try {

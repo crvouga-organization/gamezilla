@@ -248,7 +248,11 @@ export class MutationUploadQueue {
     await this.loopPromise;
     await this.retries.withdrawStopped();
     this.loopPromise = null;
-    assert.ok(!this.running && this.loopPromise === null, 'queue stopped');
+    assert.ok(this.isStopped(), 'queue stopped');
+  }
+
+  private isStopped(): boolean {
+    return !this.running && this.loopPromise === null;
   }
 
   wake(): void {

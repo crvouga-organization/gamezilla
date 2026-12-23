@@ -40,6 +40,12 @@ function usernameNonEmpty(row: Record<string, unknown>): boolean {
   return typeof username === 'string' && username.length > 0;
 }
 
+function rowString(value: unknown, fallback = ''): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : fallback;
+}
+
 export const exampleTopicMap = defineTopicMap({
   notes: {
     topics(row, ctx) {
@@ -67,15 +73,15 @@ export const exampleTopicMap = defineTopicMap({
       if (row['deleted_at'] != null || db === undefined) {
         return base;
       }
-      const ownerId = String(row['owner_id'] ?? '');
+      const ownerId = rowString(row['owner_id']);
       const friends = await ownerFriendTopics(db, ownerId);
       return [...new Set([...base, ...friends])];
     },
   },
   spaces_users: {
     topics(row, ctx) {
-      const spaceId = String(row['space_id'] ?? '');
-      const userId = String(row['user_id'] ?? '');
+      const spaceId = rowString(row['space_id']);
+      const userId = rowString(row['user_id']);
       return [
         ...(spaceId.length > 0 ? [roomTopic(spaceId)] : []),
         ...(userId.length > 0 ? [userTopic(userId)] : []),
@@ -84,7 +90,7 @@ export const exampleTopicMap = defineTopicMap({
     },
     subscribeTopics(row, ctx) {
       if (row['user_id'] !== ctx.actorId) return [];
-      const spaceId = String(row['space_id'] ?? '');
+      const spaceId = rowString(row['space_id']);
       return spaceId.length > 0 ? [roomTopic(spaceId)] : [];
     },
   },
@@ -98,7 +104,7 @@ export const exampleTopicMap = defineTopicMap({
   },
   profile: {
     topics(row, ctx) {
-      return [userTopic(String(row['id'] ?? ctx.actorId))];
+      return [userTopic(rowString(row['id'], ctx.actorId))];
     },
     rowImage: {
       publish(row) {
@@ -108,8 +114,8 @@ export const exampleTopicMap = defineTopicMap({
   },
   friends_friendships: {
     topics(row) {
-      const low = String(row['user_low'] ?? '');
-      const high = String(row['user_high'] ?? '');
+      const low = rowString(row['user_low']);
+      const high = rowString(row['user_high']);
       const out: Topic[] = [];
       if (low.length > 0) out.push(userTopic(low));
       if (high.length > 0) out.push(userTopic(high));

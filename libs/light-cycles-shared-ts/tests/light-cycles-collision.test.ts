@@ -183,7 +183,7 @@ test.each([2, 3, 4])(
         const { x, y, cell } = present(destinations[digit], 'destination');
         return { seat, x, y, cell };
       });
-      const trails = [...board.trails];
+      const trails = Array.from(board.trails);
       const outcomes = moves.map(({ seat, x, y, cell }, index) => {
         const others = moves.filter(
           (item) => item.cell === cell && item.seat !== seat

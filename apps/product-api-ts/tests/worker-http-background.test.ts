@@ -14,7 +14,7 @@ async function detachedResponse(
         resolve(Response.json({}));
       }),
   });
-  const gates = failures.map(() => Promise.withResolvers<void>());
+  const gates = failures.map(() => Promise.withResolvers<undefined>());
   const pending: Promise<unknown>[] = [];
   let settled = false;
   let returned: Response | undefined;
@@ -29,7 +29,7 @@ async function detachedResponse(
       },
       passThroughOnException() {},
     },
-    async (context) => {
+    (context) => {
       for (const [index, gate] of gates.entries()) {
         context.waitUntil(
           gate.promise.then(() => {
@@ -37,14 +37,14 @@ async function detachedResponse(
           })
         );
       }
-      return Response.json({ status: 'ok' }, { status });
+      return Promise.resolve(Response.json({ status: 'ok' }, { status }));
     }
   ).then(
     (response) => {
       settled = true;
       returned = response;
     },
-    (error) => {
+    (error: unknown) => {
       settled = true;
       rejected = error;
     }
@@ -55,7 +55,7 @@ async function detachedResponse(
     if (status >= 500) expect(String(rejected)).toContain(`HTTP ${status}`);
     else expect(returned?.status).toBe(status);
   } finally {
-    for (const gate of gates) gate.resolve();
+    for (const gate of gates) gate.resolve(undefined);
     await reply;
     completions = await Promise.allSettled(pending);
   }
@@ -98,13 +98,13 @@ test('an unread background response still fails platform completion after replyi
       },
       passThroughOnException() {},
     },
-    async (context) => {
+    (context) => {
       context.waitUntil(
         gate.promise.then(() =>
           http.fetch('https://collector.example/v1/traces')
         )
       );
-      return Response.json({ status: 'ok' });
+      return Promise.resolve(Response.json({ status: 'ok' }));
     }
   );
   gate.resolve(undefined);

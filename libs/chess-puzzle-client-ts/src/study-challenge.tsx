@@ -42,7 +42,7 @@ function begin(options: Options, run: Run) {
 
 export function Challenges(props: { options: Options }) {
   const clock = useClock();
-  const best = props.options.book.runs.best;
+  const best = () => props.options.book.runs.best();
   const start = (mode: Mode) =>
     begin(props.options, startRun(mode, clock.now()));
   return (
@@ -64,7 +64,14 @@ export function Challenges(props: { options: Options }) {
   );
 }
 
-function useChallenge(options: Options, first: Run, session: Session) {
+function useChallenge(
+  getOptions: () => Options,
+  getFirst: () => Run,
+  getSession: () => Session
+) {
+  const options = untrack(getOptions);
+  const first = untrack(getFirst);
+  const session = untrack(getSession);
   const clock = useClock();
   const [run, setRun] = createSignal(first);
   const size = untrack(() => options.deck.length);
@@ -100,32 +107,31 @@ function useChallenge(options: Options, first: Run, session: Session) {
 
 type Round = ReturnType<typeof useChallenge>;
 function RunStatus(props: { round: Round }) {
-  const r = props.round;
-  const score = r.run;
+  const score = () => props.round.run();
   const message = () => {
-    if (r.remaining() === 0) return t`Time’s up`;
-    if (r.scored()) return score().streak ? t`Solved` : t`Missed`;
-    if (r.state.waiting()) return t`Opponent replying…`;
-    return r.state.fen().split(' ')[1] === 'w'
+    if (props.round.remaining() === 0) return t`Time’s up`;
+    if (props.round.scored()) return score().streak ? t`Solved` : t`Missed`;
+    if (props.round.state.waiting()) return t`Opponent replying…`;
+    return props.round.state.fen().split(' ')[1] === 'w'
       ? t`White to move`
       : t`Black to move`;
   };
   const timer = () => {
-    const seconds = r.remaining() ?? 0;
+    const seconds = props.round.remaining() ?? 0;
     return (
       `${Math.floor(seconds / 60)}:` + String(seconds % 60).padStart(2, '0')
     );
   };
   return (
     <Section purpose="workflow">
-      <Show when={r.remaining() !== null}>
+      <Show when={props.round.remaining() !== null}>
         <Narrative purpose="identifier">{t`${timer()} remaining`}</Narrative>
       </Show>
       <Section purpose="announcement">
         <Narrative purpose="instruction">{message()}</Narrative>
         <Narrative purpose="label">{t`Solved ${score().correct} · Streak ${score().streak} · Misses ${score().mistakes}`}</Narrative>
         <Narrative purpose="metadata">
-          {r.finished()
+          {props.round.finished()
             ? t`Challenge complete`
             : score().mode === 'daily'
               ? t`One tactic per round. A new one each day.`
@@ -143,7 +149,11 @@ export function Challenge(props: {
   board: (s: StudyState, locked: () => boolean) => JSX.Element;
   exit: () => void;
 }) {
-  const round = useChallenge(props.options, props.run, props.session);
+  const round = useChallenge(
+    () => props.options,
+    () => props.run,
+    () => props.session
+  );
   const clock = useClock();
   const back = () =>
     props.options.open({ line: props.session.line, practice: true });

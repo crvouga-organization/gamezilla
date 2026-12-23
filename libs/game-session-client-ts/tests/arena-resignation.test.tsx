@@ -24,7 +24,7 @@ import {
 import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -89,7 +89,7 @@ function mountRound(sides: GameSession['sides'], arena = true) {
   const sent: string[] = [];
   function Board() {
     const confirm = createFrameConfirm();
-    const [current] = createSignal(game);
+    const current = createMemo(() => game);
     const leave = useLeavePlay(
       {
         current,
@@ -109,7 +109,11 @@ function mountRound(sides: GameSession['sides'], arena = true) {
     );
     return (
       <>
-        <SampleAction run={async () => confirm.ask('resign')}>
+        <SampleAction
+          run={() => {
+            confirm.ask('resign');
+          }}
+        >
           Resign
         </SampleAction>
         <SampleAction run={leave.back}>Back</SampleAction>

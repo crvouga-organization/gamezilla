@@ -13,8 +13,8 @@ export function firstLegalMove(
   position: string
 ): string {
   const move =
-    game.shared.turnGame.rules.legal(position)[0] ??
-    game.fixtures.firstSideVictory[0];
+    game.shared.turnGame.rules.legal(position).at(0) ??
+    game.fixtures.firstSideVictory.at(0);
   if (move === undefined)
     throw new Error(`${game.label}: the game offers no first move`);
   return move;
@@ -61,7 +61,7 @@ export const makeGameSessionMove = scenarioAction({
     if (probe === null || current === null || current === undefined)
       throw new Error(`${game.label}: ${actor} sees no game session`);
     const action = move ?? firstLegalMove(game, current.fen);
-    if (probe.gates['move'] === true) {
+    if (probe.gates['move']) {
       await game.shared.automation.turns.perform(
         await actorUi(s, actor),
         GAME_SESSION_BOARD,

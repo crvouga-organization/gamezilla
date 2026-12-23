@@ -55,7 +55,7 @@ test('pinned pixels require compatible verified evidence and report the changed 
         'baseline'
       );
     writeFileSync(
-      join(baseline, 'images', reference.image + '.png'),
+      join(baseline, 'images', `${reference.image ?? ''}.png`),
       'replaced'
     );
     await expect(

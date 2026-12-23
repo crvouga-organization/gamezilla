@@ -52,18 +52,22 @@ function drawOfferMenu(answer: 'accepted' | 'refused') {
   const ui = {
     get: (id: string) => ({
       layout: () => Promise.resolve(null),
-      isVisible: async () => visible(id),
+      isVisible: () => Promise.resolve(visible(id)),
       attribute: (name: string) =>
         Promise.resolve(name === 'data-place' ? place : null),
-      text: async () => JSON.stringify(drawOfferProbe(answer, settled)),
-      tap: async () => {
+      text: () =>
+        Promise.resolve(JSON.stringify(drawOfferProbe(answer, settled))),
+      tap: () => {
         taps.push(id);
         if (!visible(id))
-          throw new Error(
-            `${id} is covered by the game-session-stage-menu ModalScrim`
+          return Promise.reject(
+            new Error(
+              `${id} is covered by the game-session-stage-menu ModalScrim`
+            )
           );
         if (id === 'game-session-offer') settled++;
         if (id === 'game-session-resume') place = 'stage';
+        return Promise.resolve();
       },
       expect: {
         hidden: () =>
@@ -79,7 +83,12 @@ function drawOfferMenu(answer: 'accepted' | 'refused') {
   };
   const s = fakeProductHarness({
     actors: new Map([['alice', { ui }]]),
-    session: { waitForIdle: async () => render() },
+    session: {
+      waitForIdle: () => {
+        render();
+        return Promise.resolve();
+      },
+    },
   });
   return { s, taps, place: () => place };
 }

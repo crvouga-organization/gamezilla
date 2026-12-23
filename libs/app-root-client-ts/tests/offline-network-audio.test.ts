@@ -11,13 +11,10 @@ function makeStubOffline(initial: boolean): OfflineNetworkController {
     ready: () => Promise.resolve(),
     persisted: () => Promise.resolve(),
     isOffline: () => offline,
-    setOffline: (next: boolean) =>
-      new Promise<void>((resolve) => {
-        offline = next;
-        for (const listener of listeners) listener(next);
-
-        resolve();
-      }),
+    setOffline: (next: boolean) => {
+      offline = next;
+      for (const listener of listeners) listener(next);
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -54,7 +51,7 @@ describe('offline audio playback boundary', () => {
       );
     }
 
-    await offline.setOffline(true);
+    offline.setOffline(true);
     if (initialInner !== undefined) {
       expect(inner.getSource(initialInner)).toBeUndefined();
     }

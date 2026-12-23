@@ -7,11 +7,21 @@ import {
 
 describe('brushFromModifiers', () => {
   test('maps shift/alt/ctrl to brushes', () => {
-    expect(brushFromModifiers(false, false, false)).toBe('primary');
-    expect(brushFromModifiers(true, false, false)).toBe('danger');
-    expect(brushFromModifiers(false, true, false)).toBe('secondary');
-    expect(brushFromModifiers(false, false, true)).toBe('alt');
-    expect(brushFromModifiers(true, true, true)).toBe('alt');
+    expect(brushFromModifiers({ shift: false, alt: false, ctrl: false })).toBe(
+      'primary'
+    );
+    expect(brushFromModifiers({ shift: true, alt: false, ctrl: false })).toBe(
+      'danger'
+    );
+    expect(brushFromModifiers({ shift: false, alt: true, ctrl: false })).toBe(
+      'secondary'
+    );
+    expect(brushFromModifiers({ shift: false, alt: false, ctrl: true })).toBe(
+      'alt'
+    );
+    expect(brushFromModifiers({ shift: true, alt: true, ctrl: true })).toBe(
+      'alt'
+    );
   });
 });
 

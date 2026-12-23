@@ -26,7 +26,12 @@ export function useSignInState(): Accessor<boolean | null> {
   return createMemo(() => {
     const isAnon = anon();
     if (isAnon === null) return null;
-    return resolveIsSignedIn(account.value(), token.value() || null, isAnon);
+    const rawToken = token.value();
+    return resolveIsSignedIn(
+      account.value(),
+      rawToken !== null && rawToken.length > 0 ? rawToken : null,
+      isAnon
+    );
   });
 }
 

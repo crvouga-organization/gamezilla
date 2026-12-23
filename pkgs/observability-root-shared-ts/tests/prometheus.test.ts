@@ -49,7 +49,7 @@ describe('an instant query', () => {
     expect(headers.get('authorization')).toBe(
       `Basic ${btoa('1234:glc_secret')}`
     );
-    const body = new URLSearchParams(String(call?.init?.body));
+    const body = new URLSearchParams(bodyText(call?.init?.body));
     expect(body.get('query')).toBe('sum(up)');
     expect(body.get('time')).toBe('1790000000.500');
   });
@@ -79,6 +79,12 @@ describe('an instant query', () => {
     ).toEqual([]);
   });
 });
+
+function bodyText(body: RequestInit['body']): string {
+  if (typeof body === 'string') return body;
+  if (body instanceof URLSearchParams) return body.toString();
+  throw new Error('expected string or URLSearchParams body');
+}
 
 const matrix = (
   ...series: readonly [Record<string, string>, [number, string][]][]
@@ -122,7 +128,7 @@ describe('a range selector', () => {
         points: [{ atMs: 1_790_000_000_000, value: 1 }],
       },
     ]);
-    const body = new URLSearchParams(String(calls[0]?.init?.body));
+    const body = new URLSearchParams(bodyText(calls[0]?.init?.body));
     expect(body.get('query')).toBe('probe_success[7d]');
   });
 

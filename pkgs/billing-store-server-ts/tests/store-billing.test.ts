@@ -58,6 +58,11 @@ function makeAppleBilling(args: {
   });
 }
 
+function requestUrl(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 function makeGoogleBilling(onAck: () => void): GoogleMembershipBilling {
   return new GoogleMembershipBilling({
     packageName: 'app.exampleproduct.mobile',
@@ -70,7 +75,7 @@ function makeGoogleBilling(onAck: () => void): GoogleMembershipBilling {
     now: () => NOW_MS,
     fetch: (input) =>
       new Promise((resolve) => {
-        const url = String(input);
+        const url = requestUrl(input);
         if (url === 'https://oauth2.googleapis.com/token') {
           resolve(
             jsonResponse({ access_token: 'ya29.test', expires_in: 3600 })
@@ -121,7 +126,7 @@ test('AppleMembershipBilling verifies purchase with sandbox fallback', async () 
     },
     fetch: (input) =>
       new Promise((resolve) => {
-        const url = String(input);
+        const url = requestUrl(input);
         calls.push(url);
         if (
           url.startsWith(
@@ -349,7 +354,7 @@ test('AppleMembershipBilling normalizes uppercase StoreKit UUID appAccountToken'
     },
     fetch: (input) =>
       new Promise((resolve) => {
-        const url = String(input);
+        const url = requestUrl(input);
         if (url.includes('/inApps/v1/transactions/tx_uuid')) {
           resolve(jsonResponse({ signedTransactionInfo: 'tx-uuid' }));
           return;

@@ -2,7 +2,7 @@ import type { PuzzlePacksHomeScreenViewProps } from '@libs/game-puzzle-client-ts
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { screen } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 import { libraryView } from './puzzle-fixture-views';
 
 const none = (): void => undefined;
@@ -75,7 +75,7 @@ export function renderPlace(
   place: Screen,
   view: Partial<PuzzlePacksHomeScreenViewProps> = {}
 ): void {
-  renderLibrary(mergeProps(VIEW, view, { place: { screen: place } }));
+  renderLibrary(merge(VIEW, view, { place: { screen: place } }));
 }
 
 export function buttonNamed(testid: string): HTMLButtonElement {
@@ -117,10 +117,10 @@ export function renderWide(
   place: Screen,
   view: Partial<PuzzlePacksHomeScreenViewProps> = {}
 ): void {
-  const state = mergeProps(VIEW, view);
+  const state = merge(VIEW, view);
   renderWithI18n(() => (
     <TaskContext scope="content" viewport={{ width: 1440, height: 900 }}>
-      {libraryView(mergeProps(state, { place: { screen: place } }))}
+      {libraryView(merge(state, { place: { screen: place } }))}
     </TaskContext>
   ));
 }

@@ -77,7 +77,7 @@ class SharedWorkerTransport implements WebSqlTransport {
   private role: 'owner' | 'proxy' | null = null;
   private ownerRuntime: OwnerRuntime | null = null;
   private unsubOwnerChanged: (() => void) | null = null;
-  private heartbeatTimer: unknown | null = null;
+  private heartbeatTimer: unknown = null;
   private connected = false;
   private readonly locks: LivenessLocks | undefined;
   private liveness: HeldLock | null = null;
@@ -170,9 +170,10 @@ class SharedWorkerTransport implements WebSqlTransport {
   }
 
   private async onRpcRequest(message: BrokerToTabMessage): Promise<void> {
+    const raw: unknown = message;
     if (
-      typeof message !== 'object' ||
-      message === null ||
+      typeof raw !== 'object' ||
+      raw === null ||
       !('op' in message) ||
       typeof message.id !== 'string'
     ) {

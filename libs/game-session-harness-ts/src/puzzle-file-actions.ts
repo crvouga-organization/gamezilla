@@ -14,29 +14,31 @@ const SOURCE_SAVE_PATH = '/api/blobs/*';
 
 export const leavePuzzleLoading = scenarioAction({
   name: 'leavePuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
-    await actorUi(s, actor);
-    await s.actors.get(actor)?.openLink('/');
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    await actorUi(s, who);
+    await s.actors.get(who)?.openLink('/');
     await s.session.waitForIdle();
   },
 });
 
 export const controlPuzzleFileCheck = scenarioAction({
   name: 'controlPuzzleFileCheck',
-  act: async (s, outcome: 'hold' | 'fail' | null, actor: string = 'alice') => {
+  act: (s, outcome: 'hold' | 'fail' | null, actor?: string) => {
     s.harness.loadBalancer.requests.set(
-      actor,
+      actor ?? 'alice',
       'POST',
       SOURCE_CHECK_PATH,
       outcome
     );
+    return Promise.resolve();
   },
 });
 
 export const forgetPuzzleFileChecks = scenarioAction({
   name: 'forgetPuzzleFileChecks',
-  act: async (s, actor: string = 'alice') => {
-    const db = actorLocalSql(s, actor);
+  act: async (s, actor?: string) => {
+    const db = actorLocalSql(s, actor ?? 'alice');
     if (db === null) return;
     await db.run(
       sql`DELETE FROM sync_engine_query_snapshots WHERE sync_engine_query_snapshots.query_name = ${catalogueSource.name}`
@@ -46,52 +48,57 @@ export const forgetPuzzleFileChecks = scenarioAction({
 
 export const reopenPuzzleFile = scenarioAction({
   name: 'reopenPuzzleFile',
-  act: async (s, actor: string = 'alice') => {
-    await Promise.resolve(leavePuzzleLoading.act(s, actor));
-    await openPuzzleLoader(s, actor);
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    await Promise.resolve(leavePuzzleLoading.act(s, who));
+    await openPuzzleLoader(s, who);
     await s.session.waitForIdle();
   },
 });
 
 export const reopenPuzzleFileWithCheck = scenarioAction({
   name: 'reopenPuzzleFileWithCheck',
-  act: async (s, outcome: 'hold' | 'fail' | null, actor: string = 'alice') => {
-    await Promise.resolve(leavePuzzleLoading.act(s, actor));
+  act: async (s, outcome: 'hold' | 'fail' | null, actor?: string) => {
+    const who = actor ?? 'alice';
+    await Promise.resolve(leavePuzzleLoading.act(s, who));
     s.harness.loadBalancer.requests.set(
-      actor,
+      who,
       'POST',
       SOURCE_CHECK_PATH,
       outcome
     );
-    await openPuzzleLoader(s, actor);
+    await openPuzzleLoader(s, who);
     await s.session.waitForIdle();
   },
 });
 
 export const checkPuzzleFileAgain = scenarioAction({
   name: 'checkPuzzleFileAgain',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
-    await showLoaderPlace(s, actor, 'source');
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    const ui = await actorUi(s, who);
+    await showLoaderPlace(s, who, 'source');
     const recheck = ui.get('puzzle-source-recheck');
     if (await recheck.isVisible()) {
       if ((await recheck.attribute('disabled')) === null) await recheck.tap();
-    } else await Promise.resolve(reopenPuzzleFile.act(s, actor));
+    } else await Promise.resolve(reopenPuzzleFile.act(s, who));
     await s.session.waitForIdle();
   },
 });
 
 export const choosePuzzleFile = scenarioAction({
   name: 'choosePuzzleFile',
-  act: async (s, invalid: boolean = false, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, invalid?: boolean, actor?: string) => {
+    const who = actor ?? 'alice';
+    const isInvalid = invalid ?? false;
+    const ui = await actorUi(s, who);
     const { file } = puzzleFileGameOf(s);
-    await showLoaderPlace(s, actor, 'source');
+    await showLoaderPlace(s, who, 'source');
     await ui.get('puzzle-load-file').selectFile({
-      name: `${actor}-puzzles.csv`,
+      name: `${who}-puzzles.csv`,
       bytes: [
         ...new TextEncoder().encode(
-          invalid ? file.notAPuzzleFile : twoPartPuzzleFile(file, 2)
+          isInvalid ? file.notAPuzzleFile : twoPartPuzzleFile(file, 2)
         ),
       ],
     });
@@ -100,9 +107,10 @@ export const choosePuzzleFile = scenarioAction({
 
 export const saveChosenPuzzleFile = scenarioAction({
   name: 'saveChosenPuzzleFile',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
-    await showLoaderPlace(s, actor, 'source');
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    const ui = await actorUi(s, who);
+    await showLoaderPlace(s, who, 'source');
     if (await ui.get('puzzle-source-save').isVisible())
       await ui.get('puzzle-source-save').tap();
     await s.session.waitForIdle();
@@ -111,22 +119,24 @@ export const saveChosenPuzzleFile = scenarioAction({
 
 export const controlPuzzleFileSave = scenarioAction({
   name: 'controlPuzzleFileSave',
-  act: async (s, outcome: 'hold' | 'fail' | null, actor: string = 'alice') => {
+  act: (s, outcome: 'hold' | 'fail' | null, actor?: string) => {
     s.harness.loadBalancer.requests.set(
-      actor,
+      actor ?? 'alice',
       SOURCE_SAVE_METHOD,
       SOURCE_SAVE_PATH,
       outcome
     );
+    return Promise.resolve();
   },
 });
 
 export const awaitPuzzleFileSaveSettled = scenarioAction({
   name: 'awaitPuzzleFileSaveSettled',
-  act: async (s, actor: string = 'alice') => {
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
     await pollUntil(
       s,
-      async () => ((await surveyPuzzleSource(s, actor)).saving ? null : true),
+      async () => ((await surveyPuzzleSource(s, who)).saving ? null : true),
       { maxMs: 15000, description: 'puzzle file save settled' }
     );
   },
@@ -134,16 +144,17 @@ export const awaitPuzzleFileSaveSettled = scenarioAction({
 
 export const finishSavingChosenPuzzleFile = scenarioAction({
   name: 'finishSavingChosenPuzzleFile',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
-    await showLoaderPlace(s, actor, 'source');
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    const ui = await actorUi(s, who);
+    await showLoaderPlace(s, who, 'source');
     if (!(await ui.get('puzzle-source-save').isVisible())) return;
-    if ((await surveyPuzzleSource(s, actor)).offline) return;
-    await Promise.resolve(saveChosenPuzzleFile.act(s, actor));
+    if ((await surveyPuzzleSource(s, who)).offline) return;
+    await Promise.resolve(saveChosenPuzzleFile.act(s, who));
     await pollUntil(
       s,
       async () => {
-        const source = await surveyPuzzleSource(s, actor);
+        const source = await surveyPuzzleSource(s, who);
         return source.saved || source.saveFailed ? true : null;
       },
       { maxMs: 15000, description: 'chosen puzzle file save outcome' }
@@ -174,10 +185,11 @@ export async function readStopPuzzleChoice(s: ProductHarness, actor = 'alice') {
 
 export const askToStopPuzzleLoading = scenarioAction({
   name: 'askToStopPuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
+    const ui = await actorUi(s, who);
     if (!(await ui.get('puzzle-load-stop').isVisible()))
-      await showLoaderPlace(s, actor, 'load');
+      await showLoaderPlace(s, who, 'load');
     if (await ui.get('puzzle-load-stop').isVisible())
       await ui.get('puzzle-load-stop').tap();
   },
@@ -185,16 +197,16 @@ export const askToStopPuzzleLoading = scenarioAction({
 
 export const cancelStoppingPuzzleLoading = scenarioAction({
   name: 'cancelStoppingPuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, actor?: string) => {
+    const ui = await actorUi(s, actor ?? 'alice');
     await ui.key('escape');
   },
 });
 
 export const confirmStoppingPuzzleLoading = scenarioAction({
   name: 'confirmStoppingPuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
-    const ui = await actorUi(s, actor);
+  act: async (s, actor?: string) => {
+    const ui = await actorUi(s, actor ?? 'alice');
     const confirm = ui.get('puzzle-load-stop-confirm');
     if (
       (await confirm.isVisible()) &&
@@ -207,11 +219,11 @@ export const confirmStoppingPuzzleLoading = scenarioAction({
 
 export const awaitStoppingPuzzleLoading = scenarioAction({
   name: 'awaitStoppingPuzzleLoading',
-  act: async (s, actor: string = 'alice') => {
+  act: async (s, actor?: string) => {
+    const who = actor ?? 'alice';
     await pollUntil(
       s,
-      async () =>
-        (await readStopPuzzleChoice(s, actor)).stopping ? true : null,
+      async () => ((await readStopPuzzleChoice(s, who)).stopping ? true : null),
       { maxMs: 15000, description: 'unfinished stop shown as stopping' }
     );
   },
@@ -219,12 +231,13 @@ export const awaitStoppingPuzzleLoading = scenarioAction({
 
 export const controlStoppingPuzzleLoading = scenarioAction({
   name: 'controlStoppingPuzzleLoading',
-  act: async (s, outcome: 'hold' | 'fail' | null, actor: string = 'alice') => {
+  act: (s, outcome: 'hold' | 'fail' | null, actor?: string) => {
     s.harness.loadBalancer.requests.set(
-      actor,
+      actor ?? 'alice',
       'POST',
       '/api/mutations',
       outcome
     );
+    return Promise.resolve();
   },
 });

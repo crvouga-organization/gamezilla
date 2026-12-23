@@ -70,9 +70,9 @@ test('signals reuse room authorization and never write the event log or command 
   const received: unknown[] = [];
   const authorized: unknown[] = [];
   const rig = await startServer({
-    authorize: async (identity, topic, command, grants) => {
+    authorize: (identity, topic, command, grants) => {
       authorized.push({ identity, topic, command, grants });
-      return { ok: true };
+      return Promise.resolve({ ok: true });
     },
     module: {
       ...gameRoomModule,

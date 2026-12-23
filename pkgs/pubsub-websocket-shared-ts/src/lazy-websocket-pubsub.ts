@@ -79,17 +79,18 @@ export function createLazyWebSocketPubSub(
     statusListeners: new Set(),
     statusUnsubs: [],
   };
+  const isClosed = (): boolean => state.closed;
   const ensureLoaded = createLazyPubSubLoader(state, loadPubSub);
   return {
     publish: async (topic, data) => {
-      if (state.closed) return;
+      if (isClosed()) return;
       const instance = await ensureLoaded();
-      if (!state.closed) return instance.publish(topic, data);
+      if (!isClosed()) return instance.publish(topic, data);
     },
     publishBatch: async (messages: readonly PubSubBatchMessage[]) => {
-      if (state.closed) return;
+      if (isClosed()) return;
       const instance = await ensureLoaded();
-      if (!state.closed) return instance.publishBatch?.(messages);
+      if (!isClosed()) return instance.publishBatch?.(messages);
     },
     subscribe: (topic, handler) => {
       if (state.loaded !== null) return state.loaded.subscribe(topic, handler);

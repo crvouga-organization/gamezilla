@@ -19,7 +19,7 @@ import {
 import type { GameArrival } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { useSpaceSessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import {
   MatchmakingConfirmView,
   MatchmakingPlayView,
@@ -185,64 +185,68 @@ function MatchBoard(
 
 function useGameDeadline(props: ScreenProps) {
   const sync = useSyncEngine();
+  const data = untrack(() => props.data);
+  const controls = untrack(() => props.controls);
   useDeadlineSettle({
-    game: props.data.current,
-    stored: props.data.stored,
+    game: data.current,
+    stored: data.stored,
     online: () => sync.status().online,
-    settle: props.controls.settle,
+    settle: controls.settle,
     refresh: sync.refreshQueries,
   });
 }
 
 export function useMultiplayerScreen(props: ScreenProps) {
   useGameDeadline(props);
+  const data = untrack(() => props.data);
+  const controls = untrack(() => props.controls);
+  const view = untrack(() => props.view);
   const { denial, pending } = useMultiplayerAccess(
-    props.data,
-    props.controls.unfinishedLoading
+    data,
+    controls.unfinishedLoading
   );
   const stage = useMultiplayerStage(
-    props.data,
+    data,
     () => denial() !== undefined,
     pending
   );
   const goal = useGameGoal();
-  const simulated = createSignal<SimulationReport | null>(null);
+  const [simulation, setSimulation] = createSignal<SimulationReport | null>(
+    null
+  );
+  const [boardLine, setBoardLine] = createSignal<string | null>(null);
   const arrival = useMatchedCues({
-    game: props.data.game,
-    myId: props.data.myId,
-    view: props.view,
-    simulation: simulated[0],
+    game: data.game,
+    myId: data.myId,
+    view,
+    simulation,
   });
-  const gameView = useMultiplayerGameView(props.data, props.view);
+  const gameView = useMultiplayerGameView(data, view);
   return {
     denial,
     arrival,
     stage,
-    goal: () => goal(props.data.gameId()),
+    goal: () => goal(data.gameId()),
     result: () => {
-      const game = props.data.game();
+      const game = data.game();
       return game === null || game.outcome === 'ongoing'
         ? undefined
-        : multiplayerResultShown(game, props.data.myId());
+        : multiplayerResultShown(game, data.myId());
     },
     confirm: useMultiplayerConfirm(
-      props.data,
-      props.controls,
+      data,
+      controls,
       () => gameView()?.leave ?? null
     ),
-    search: useMultiplayerSearch(
-      props.data.search,
-      props.data.ratings,
-      props.data.seeksForSpace
-    ),
-    ratings: useMultiplayerRatings(props.data.gameId, props.data.ratings),
-    hand: useMultiplayerHand(props.data.game, props.data.myId),
-    setup: useMultiplayerPrivateSetup(props.data.game, props.data.myId),
-    finding: useMultiplayerFind(props.data),
-    returnToGame: useReturnInsteadOfSeeking(props.controls.returnInstead),
+    search: useMultiplayerSearch(data.search, data.ratings, data.seeksForSpace),
+    ratings: useMultiplayerRatings(data.gameId, data.ratings),
+    hand: useMultiplayerHand(data.game, data.myId),
+    setup: useMultiplayerPrivateSetup(data.game, data.myId),
+    finding: useMultiplayerFind(data),
+    returnToGame: useReturnInsteadOfSeeking(controls.returnInstead),
     game: gameView,
-    boardLine: createSignal<string | null>(null),
-    simulated,
+    boardLine: [boardLine, setBoardLine] as const,
+    simulated: [simulation, setSimulation] as const,
   };
 }
 
@@ -350,7 +354,9 @@ function useMatchReview(data: ScreenProps['data']) {
 }
 
 function useMatchContent(props: ScreenProps) {
-  const { data, controls } = props;
+  const data = untrack(() => props.data);
+  const controls = untrack(() => props.controls);
+  const view = untrack(() => props.view);
   const sync = useSyncEngine();
   const screen = useMultiplayerScreen(props);
   const rules = useTurnGames();
@@ -366,7 +372,7 @@ function useMatchContent(props: ScreenProps) {
   };
   const commands = useMultiplayerGameCommands(
     controls,
-    props.view,
+    view,
     screen.confirm.open
   );
   const navigation = useMatchNavigation(props, screen);
@@ -416,7 +422,8 @@ function MultiplayerCommandDenial(props: {
 }
 
 function MultiplayerContent(props: ScreenProps): JSX.Element {
-  const { data, controls } = props;
+  const data = untrack(() => props.data);
+  const controls = untrack(() => props.controls);
   const content = useMatchContent(props);
   const { sync, screen } = content;
   const devicePending = useDevicePending(screen.stage);

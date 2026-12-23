@@ -198,9 +198,9 @@ async function render(clip: Clip, output: string) {
     if (i > 0 && i % 30 === 0) bottom = await footer(i / 30);
     const middle = await pending;
     if (i < 299) pending = frame((i + 1) / 30);
-    encoder.stdin.write(header);
-    encoder.stdin.write(middle);
-    encoder.stdin.write(bottom);
+    await encoder.stdin.write(header);
+    await encoder.stdin.write(middle);
+    await encoder.stdin.write(bottom);
     await encoder.stdin.flush();
   }
   await encoder.stdin.end();

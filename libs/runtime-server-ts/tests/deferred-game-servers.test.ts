@@ -87,7 +87,9 @@ test('deferred pubsub topics cover the game topics core servers omit', async () 
       (
         await Promise.all(
           omittedServers.map((server) =>
-            server.pubsubTopics === undefined ? [] : server.pubsubTopics(ctx)
+            server.pubsubTopics === undefined
+              ? Promise.resolve<readonly string[]>([])
+              : Promise.resolve(server.pubsubTopics(ctx))
           )
         )
       ).flat()

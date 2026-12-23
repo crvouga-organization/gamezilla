@@ -228,10 +228,10 @@ function applyCourt(base: PongState, current: VariantChoice, choice: string) {
 export function effectiveSpinEnabled(
   variant: PongVariant | undefined
 ): boolean {
-  return Boolean(
+  return (
     variant?.arcade?.active === 'curve' ||
-      variant?.spin ||
-      variant?.arena === 'vortex'
+    (variant?.spin ?? false) ||
+    variant?.arena === 'vortex'
   );
 }
 

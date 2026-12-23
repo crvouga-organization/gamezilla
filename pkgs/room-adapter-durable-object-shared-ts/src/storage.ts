@@ -161,9 +161,7 @@ export class DurableObjectRoomStorage
       'room DO metadata key must be non-empty'
     );
     if (this.migrated) return;
-    if (this.migratePromise === null) {
-      this.migratePromise = this.runMigrateIfNeeded();
-    }
+    this.migratePromise ??= this.runMigrateIfNeeded();
     return this.migratePromise;
   }
 

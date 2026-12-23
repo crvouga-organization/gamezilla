@@ -68,7 +68,7 @@ function buildPlacements(
 }
 const FLEET_PLACEMENTS = new Map<string, ReturnType<typeof buildPlacements>>();
 export function allPlacements(length: number, size = 10) {
-  const key = `${`${size}:`}${length}`;
+  const key = `${size}:${length}`;
   const known = FLEET_PLACEMENTS.get(key);
   if (known) return known;
   const placements = buildPlacements(length, size);

@@ -41,12 +41,15 @@ function createScriptDriver(handlers: {
           resolve();
         }),
       expect: {
-        visible: async () => {
-          if (!handlers.isVisible(id)) throw new Error(`${id} hidden`);
-        },
-        hidden: async () => {
+        visible: () =>
+          handlers.isVisible(id)
+            ? Promise.resolve()
+            : Promise.reject(new Error(`${id} hidden`)),
+        hidden: () => {
           handlers.onHidden?.(id);
-          if (handlers.isVisible(id)) throw new Error(`${id} still shown`);
+          if (handlers.isVisible(id))
+            return Promise.reject(new Error(`${id} still shown`));
+          return Promise.resolve();
         },
         text: unexpectedGesture,
       },

@@ -124,8 +124,7 @@ async function tryColdServiceFetch<Env>(
   const empty = ctx.getWebSockets(moduleName).length === 0;
   const hasAuthorityGrants = coldOptions?.hasAuthorityGrants;
   const canInspectHibernated =
-    hasAuthorityGrants !== undefined &&
-    hasAuthorityGrants(moduleName, []) !== undefined;
+    hasAuthorityGrants?.(moduleName, []) !== undefined;
   if (!empty && !canInspectHibernated) return null;
   const body: unknown = await request
     .clone()

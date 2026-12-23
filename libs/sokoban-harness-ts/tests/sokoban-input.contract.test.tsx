@@ -163,22 +163,26 @@ test('a tap beside the worker steps toward it and any other tap does nothing', (
 
 test('the editor paints with its tools, refuses misplaced pieces and lists corrections', () => {
   const [definition, setDefinition] = createSignal(CORRIDOR);
+  let latest = CORRIDOR;
   const view = render(() => (
     <SokobanEditor
       definition={definition()}
       disabled={false}
-      onChange={setDefinition}
+      onChange={(next) => {
+        latest = next;
+        setDefinition(next);
+      }}
     />
   ));
   fireEvent.click(view.getByTestId('sokoban-tool-worker'));
   fireEvent.click(view.getByTestId('sokoban-square-A1'));
-  expect(definition()).toBe(CORRIDOR);
+  expect(latest).toBe(CORRIDOR);
   expect(
     view.getByTestId('sokoban-edit-refusal').getAttribute('data-code')
   ).toBe('not_standable');
   fireEvent.click(view.getByTestId('sokoban-tool-erase'));
   fireEvent.click(view.getByTestId('sokoban-square-B1'));
-  const board = decodeSokobanBoard(definition());
+  const board = decodeSokobanBoard(latest);
   expect(board.valid && board.value.worker).toBeNull();
   expect(view.queryByTestId('sokoban-correction-needs_worker')).not.toBeNull();
   expect(view.queryByLabelText('Columns')).toBeNull();
@@ -402,7 +406,7 @@ test('the close view chip is read on demand, not announced on every move', () =>
 
 test('the player shows no counts, hints or solved text, only the board', () => {
   const { view, board } = player();
-  const words = (): string => view.container.textContent ?? '';
+  const words = (): string => view.container.textContent;
   expect(words()).not.toMatch(
     /\d moves?|\d push|Swipe, tap|arrow keys, W A S D|Solved:|Saving your move/
   );

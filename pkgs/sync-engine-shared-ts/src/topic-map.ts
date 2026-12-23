@@ -161,7 +161,7 @@ export function topicsFromHeldRows(args: {
   add(args.entryTopics);
   for (const [table, rows] of Object.entries(args.liveRowsByTable)) {
     const entry = args.topicMap[table];
-    if (entry === undefined || entry.subscribeTopics === undefined) continue;
+    if (entry?.subscribeTopics === undefined) continue;
     for (const row of rows) {
       add(entry.subscribeTopics(row, args.ctx, held));
     }

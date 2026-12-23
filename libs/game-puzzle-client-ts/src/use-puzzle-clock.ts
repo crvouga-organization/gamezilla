@@ -65,19 +65,20 @@ export function usePuzzleClock(args: {
       return () => timers.clearInterval(handle);
     }
   );
+  const elapsedMs = createMemo(() => {
+    const current = stretch();
+    const elapsed =
+      running() && current?.key === key() && current.bank === spent()
+        ? puzzleSpentMs(current, nowMs())
+        : puzzleRestingElapsedMs({
+            spentMs: spent().get(key()),
+            startedAtMs: args.startedAtMs(),
+            endedAtMs: args.endedAtMs(),
+          });
+    return elapsed === null ? null : wholeSecondsMs(elapsed);
+  });
   return {
-    elapsedMs: createMemo(() => {
-      const current = stretch();
-      const elapsed =
-        running() && current?.key === key() && current.bank === spent()
-          ? puzzleSpentMs(current, nowMs())
-          : puzzleRestingElapsedMs({
-              spentMs: spent().get(key()),
-              startedAtMs: args.startedAtMs(),
-              endedAtMs: args.endedAtMs(),
-            });
-      return elapsed === null ? null : wholeSecondsMs(elapsed);
-    }),
+    elapsedMs,
     running,
   };
 }

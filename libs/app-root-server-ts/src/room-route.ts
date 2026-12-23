@@ -77,8 +77,8 @@ async function openRoom(
   topic: string,
   ticket: string | null
 ): Promise<Response> {
-  const ns = c.env?.ROOM;
-  if (ns === undefined || ns === null) {
+  const ns = c.env.ROOM;
+  if (ns === undefined) {
     return c.json({ error: 'ROOM binding not configured' }, 503);
   }
 

@@ -69,7 +69,7 @@ export const SpaceDeviceRosterChanged = spaceDeviceEvtNs(
 );
 export const spaceDeviceEventReducer = createMessageRouter<
   RoomState,
-  void,
+  undefined,
   RoomState
 >(spaceDeviceEvtNs)
   .on(SpaceDeviceControlChanged, (state, _ctx, { payload }) => ({

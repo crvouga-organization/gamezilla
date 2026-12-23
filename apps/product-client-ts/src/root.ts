@@ -75,11 +75,17 @@ watchStartupStallOnWall({
     sessionStorage.removeItem(STARTUP_STALL_RELOAD_KEY),
 });
 
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const apiOrigin =
+  configuredApiUrl !== undefined && configuredApiUrl.length > 0
+    ? configuredApiUrl
+    : location.origin;
+
 bootBrowserBugReports({
   build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',
   endpoint: import.meta.env.DEV
     ? '/api/bug-reports'
-    : bugReportEndpoint(import.meta.env.VITE_API_URL || location.origin),
+    : bugReportEndpoint(apiOrigin),
   applicationErrorEvent: 'product-crash',
   http: startupHttp,
   startApplication,

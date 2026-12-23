@@ -106,10 +106,7 @@ describe('a crash at any statement of a match pass never leaves a half-created m
           backend,
           fault
         );
-        expect({ fault, whole: [NOTHING, WHOLE] }).toEqual({
-          fault,
-          whole: expect.arrayContaining([afterCrash]),
-        });
+        expect([NOTHING, WHOLE]).toContainEqual(afterCrash);
         expect({ fault, afterRetry }).toEqual({ fault, afterRetry: WHOLE });
       }
     }, 240_000);

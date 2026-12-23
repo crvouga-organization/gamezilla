@@ -10,7 +10,10 @@ import { current, identityOf, toldOf } from './game-session-set-up-world';
 import { anotherGame, before, gameOf, hostOf } from './game-world';
 
 function spaceHostOf(w: HarnessWorld): string {
-  return String(w.memo.get('spaceHost') ?? hostOf(w));
+  const value: unknown = w.memo.get('spaceHost');
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : hostOf(w);
 }
 
 When('{actor} creates a game session', async (w, actor: string) => {

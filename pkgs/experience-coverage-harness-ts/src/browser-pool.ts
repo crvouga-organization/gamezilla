@@ -247,12 +247,15 @@ export function storyReadinessInPage(storyId: string): StoryReadiness {
       error: `Storybook error display visible: ${err.innerText.trim().slice(0, 200)}`,
     };
   const root = document.getElementById('storybook-root');
-  if (root?.getAttribute('data-story-status') === 'error')
-    return {
-      error:
-        root.getAttribute('data-story-error') ||
-        'Storybook reported a render error',
+  if (root?.getAttribute('data-story-status') === 'error') {
+    const readError = (): string => {
+      const message = root.getAttribute('data-story-error');
+      return message !== null && message.length > 0
+        ? message
+        : 'Storybook reported a render error';
     };
+    return { error: readError() };
+  }
   if (root?.getAttribute('data-story-ready') !== 'true') return false;
   const completed = root.getAttribute('data-story-completed-id');
   if (
@@ -262,7 +265,7 @@ export function storyReadinessInPage(storyId: string): StoryReadiness {
     return {
       error: `Expected ${storyId}, got incomplete or different story: ${String(completed)}`,
     };
-  if (!root.childElementCount && !root.textContent?.trim())
+  if (!root.childElementCount && !root.textContent.trim())
     return { error: `Empty Storybook root for ${storyId}` };
   function readyMirrors(): StoryReadiness {
     const mirrors = document.querySelectorAll<HTMLIFrameElement>(

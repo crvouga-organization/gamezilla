@@ -96,11 +96,19 @@ export function fixture(input: FixtureInput = {}) {
     origin: 'https://paddle.test',
     fetch: (url, init) =>
       new Promise((resolve) => {
-        const request = new URL(String(url));
+        const request = new URL(
+          typeof url === 'string'
+            ? url
+            : url instanceof URL
+              ? url.href
+              : url.url
+        );
         if (init?.method === 'POST') {
+          if (typeof init.body !== 'string')
+            throw new Error('Expected string body');
           writes.push({
             path: request.pathname,
-            body: JSON.parse(String(init.body)),
+            body: JSON.parse(init.body),
           });
           resolve(Response.json({ data: {} }));
           return;

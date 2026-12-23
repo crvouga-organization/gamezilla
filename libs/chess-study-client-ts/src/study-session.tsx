@@ -459,6 +459,14 @@ export function useStudySession(session: Session, book: StudyBook) {
     book,
     session.practice
   );
+  const status = createMemo(() => {
+    if (!session.variant) return situation(state);
+    const outcome = state.outcome();
+    const result = outcome?.result;
+    if (result === 'w') return t`White wins`;
+    if (result === 'b') return t`Black wins`;
+    return result === 'draw' ? t`Draw` : '';
+  });
   return {
     ...state,
     ...lineTraining(state, book),
@@ -468,13 +476,7 @@ export function useStudySession(session: Session, book: StudyBook) {
     annotate: (note: MoveNote) => {
       if (branch()) book.annotate(state.path(), note);
     },
-    status: createMemo(() => {
-      if (!session.variant) return situation(state);
-      const result = state.outcome()?.result;
-      if (result === 'w') return t`White wins`;
-      if (result === 'b') return t`Black wins`;
-      return result === 'draw' ? t`Draw` : '';
-    }),
+    status,
     ...drill,
     nextReview: () => {
       if (!state.rehearsal || !drill.done() || drill.assisted()) return;

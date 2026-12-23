@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
 
-interface ImportMetaEnv {
+type ImportMetaEnv = {
   readonly VITE_FORCE_HOT_ASSERTS?: string;
-}
+};

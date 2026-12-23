@@ -3,7 +3,7 @@ import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import {
   frameProps,
   HOST_CHOICES,
@@ -36,21 +36,23 @@ function mountEntry() {
   const [count, setCount] = createSignal(5);
   const [profiles, setProfiles] = createSignal(opponents);
   const sent: (string | undefined)[] = [];
-  mountFrame(() =>
-    frameProps({
-      phase: 'none',
-      status: null,
-      viewerSide: null,
-      play: FRAME_NO_PLAY,
-      record: null,
-      opponents: profiles().slice(0, count()),
-      onChallenge: (person) =>
-        new Promise<void>((resolve) => {
-          sent.push(person);
+  untrack(() =>
+    mountFrame(() =>
+      frameProps({
+        phase: 'none',
+        status: null,
+        viewerSide: null,
+        play: FRAME_NO_PLAY,
+        record: null,
+        opponents: profiles().slice(0, count()),
+        onChallenge: (person) =>
+          new Promise<void>((resolve) => {
+            sent.push(person);
 
-          resolve();
-        }),
-    })
+            resolve();
+          }),
+      })
+    )
   );
   return { sent, setCount, setProfiles };
 }
@@ -62,28 +64,35 @@ function mountSeat() {
     opponents
       .slice(0, count())
       .map((person) => ({ ...person, disabled: person.person === 'user-0' }));
-  mountFrame(
-    () =>
-      setupProps({
-        setup: hostSetup({
-          seats: [
-            setupSeat('white', { kind: 'person', person: 'user-0' }, 'Avery', {
-              host: true,
-              own: true,
-            }),
-            setupSeat('black', { kind: 'open' }, 'Open seat', {
-              choices: { ...HOST_CHOICES, invitees: invitees() },
-            }),
-          ],
-        }),
-        onChoose: (input) =>
-          new Promise<void>((resolve) => {
-            sent.push(input);
-
-            resolve();
+  untrack(() =>
+    mountFrame(
+      () =>
+        setupProps({
+          setup: hostSetup({
+            seats: [
+              setupSeat(
+                'white',
+                { kind: 'person', person: 'user-0' },
+                'Avery',
+                {
+                  host: true,
+                  own: true,
+                }
+              ),
+              setupSeat('black', { kind: 'open' }, 'Open seat', {
+                choices: { ...HOST_CHOICES, invitees: invitees() },
+              }),
+            ],
           }),
-      }),
-    1440
+          onChoose: (input) =>
+            new Promise<void>((resolve) => {
+              sent.push(input);
+
+              resolve();
+            }),
+        }),
+      1440
+    )
   );
   fireEvent.click(screen.getByTestId('game-session-black-choices'));
   return { sent, setCount };
@@ -103,8 +112,8 @@ test('Play a Friend filters profile names and sends the selected invitation to i
     .getAllByTestId(challenge)
     .map((row) => row.textContent);
   expect(matches).toHaveLength(2);
-  expect(matches).toContainEqual(expect.stringContaining('Morgan'));
-  expect(matches).toContainEqual(expect.stringContaining('Mona'));
+  expect(matches.some((text) => text.includes('Morgan'))).toBe(true);
+  expect(matches.some((text) => text.includes('Mona'))).toBe(true);
   search(entrySearch, 'user-3');
   expect(screen.queryAllByTestId(challenge)).toHaveLength(0);
   expect(screen.getByText('No matching players')).toBeVisible();

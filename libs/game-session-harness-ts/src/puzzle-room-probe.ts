@@ -132,9 +132,10 @@ function controllingClientId(
 ): string | null {
   const state = s.harness.roomNode.inspect(`space:${spaceId}`)?.committedState;
   if (state === undefined) return null;
-  return (
-    SpaceDeviceControlAttr.controls.from(state)[identity]?.clientId ?? null
+  const controls = new Map(
+    Object.entries(SpaceDeviceControlAttr.controls.from(state))
   );
+  return controls.get(identity)?.clientId ?? null;
 }
 
 async function probeIdentity(

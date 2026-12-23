@@ -7,8 +7,9 @@ const WAIT_MS = 15_000;
 export async function chooseOfflineCommand(
   s: ActorHarness,
   actorId: string,
-  offline: boolean
+  mode: 'offline' | 'online'
 ): Promise<void> {
+  const offline = mode === 'offline';
   const ui = await actorUi(s, actorId);
   if ((await ui.get(Handles.statusWorkOffline).isVisible()) === offline) return;
   await expectShellShown(ui, WAIT_MS);

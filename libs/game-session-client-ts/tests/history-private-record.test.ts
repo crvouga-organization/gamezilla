@@ -29,7 +29,7 @@ test('space replays show only the current player’s hand and setup', () => {
     }),
   };
   const [owner, change] = createSignal('alice');
-  const account = spyOn(user, 'useMyId').mockReturnValue(owner);
+  const account = spyOn(user, 'useMyId').mockImplementation(() => owner);
   const games = spyOn(turn, 'useTurnGames').mockReturnValue(
     createTurnGames([raceGame.registration])
   );

@@ -31,58 +31,66 @@ test('a working collector or an empty trace cannot pass the app trail check', as
   expect(await appTraceIsReadable(empty, credentials)).toBe(false);
 });
 
+function sampleServerTraceResponse(): Response {
+  return Response.json({
+    resourceSpans: [
+      {
+        resource: {
+          attributes: [
+            {
+              key: 'service.name',
+              value: { stringValue: serviceName('server') },
+            },
+          ],
+        },
+        scopeSpans: [
+          {
+            spans: [
+              {
+                traceId: probe.traceId,
+                spanId: '3333333333333333',
+                name: 'worker.fetch',
+                startTimeUnixNano: '1700000000000000000',
+                endTimeUnixNano: '1700000000001000000',
+                attributes: [
+                  {
+                    key: 'http.response.status_code',
+                    value: { intValue: '200' },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+}
+
 test('the app request and the readable server span use the same investigation id', async () => {
   const calls: string[] = [];
   const http: HttpClient = {
     fetch: (input, init) =>
       new Promise((resolve) => {
-        calls.push(String(input));
-        if (String(input).endsWith('/api/health')) {
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url;
+        calls.push(url);
+        if (url.endsWith('/api/health')) {
           expect(new Headers(init?.headers).get('traceparent')).toBe(
             `00-${probe.traceId}-${probe.spanId}-01`
           );
           resolve(Response.json({ status: 'ok' }));
           return;
         }
-        expect(String(input)).toEndWith(`/api/traces/${probe.traceId}`);
+        expect(url).toEndWith(`/api/traces/${probe.traceId}`);
         expect(new Headers(init?.headers).get('authorization')).toStartWith(
           'Basic '
         );
-        resolve(
-          Response.json({
-            resourceSpans: [
-              {
-                resource: {
-                  attributes: [
-                    {
-                      key: 'service.name',
-                      value: { stringValue: serviceName('server') },
-                    },
-                  ],
-                },
-                scopeSpans: [
-                  {
-                    spans: [
-                      {
-                        traceId: probe.traceId,
-                        spanId: '3333333333333333',
-                        name: 'worker.fetch',
-                        startTimeUnixNano: '1700000000000000000',
-                        endTimeUnixNano: '1700000000001000000',
-                        attributes: [
-                          {
-                            key: 'http.response.status_code',
-                            value: { intValue: '200' },
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          })
-        );
+        resolve(sampleServerTraceResponse());
       }),
   };
   expect(await requestAppTrace(http, 'https://app.example', probe)).toBe(true);
@@ -126,7 +134,12 @@ test('the database request carries the investigation id to a route that opens th
   const http: HttpClient = {
     fetch: (input, init) =>
       new Promise((resolve) => {
-        seen.url = String(input);
+        seen.url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url;
         seen.traceparent = new Headers(init?.headers).get('traceparent');
         resolve(Response.json({ status: 'pass' }));
       }),

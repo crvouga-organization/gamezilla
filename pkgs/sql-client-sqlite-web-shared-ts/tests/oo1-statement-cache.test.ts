@@ -16,12 +16,19 @@ function wrapStatementTracking<T extends object>(
         return () => {
           onFinalize();
           const fn: unknown = Reflect.get(target, prop, target);
-          if (typeof fn === 'function') return fn.call(target);
+          if (typeof fn === 'function') {
+            const result: unknown = fn.call(target);
+            return result;
+          }
           return undefined;
         };
       }
       const value: unknown = Reflect.get(target, prop, receiver);
-      return typeof value === 'function' ? value.bind(target) : value;
+      if (typeof value === 'function') {
+        const bound: unknown = value.bind(target);
+        return bound;
+      }
+      return value;
     },
   });
 }
@@ -41,7 +48,11 @@ function wrapDbPrepareTracking<T extends { prepare: (text: string) => object }>(
         };
       }
       const value: unknown = Reflect.get(target, prop, receiver);
-      return typeof value === 'function' ? value.bind(target) : value;
+      if (typeof value === 'function') {
+        const bound: unknown = value.bind(target);
+        return bound;
+      }
+      return value;
     },
   });
 }

@@ -87,7 +87,7 @@ export function membershipRole(
 ): SpacePresenceRole | null {
   if (row === undefined || (row.host_id ?? '').length === 0) return null;
   if (hostsSpace(row, actor)) return 'host';
-  return row.joined_id !== null && row.joined_id !== undefined ? 'guest' : null;
+  return row.joined_id !== null ? 'guest' : null;
 }
 
 export async function storedSpacePresence(

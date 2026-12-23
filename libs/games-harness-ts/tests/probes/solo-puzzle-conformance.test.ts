@@ -7,6 +7,7 @@ import {
   type PuzzleFixture,
 } from '@libs/game-session-harness-ts/known-puzzles';
 import { wrongMoveAt } from '@libs/game-session-harness-ts/puzzle-moves';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { COUNTING_RACE_GAME } from '../reference-game/counting-race-game';
 import { SOLO_COUNT_GAME } from './solo-count-game';
 
@@ -39,7 +40,7 @@ test('extra catalogue puzzles keep the same wrong-move promise as the known exam
 
 // regression: solo-probe-no-wrong-opening
 test('the solo attempt model can make a wrong opening on the one-two puzzle', () => {
-  const fixture = SOLO_COUNT_GAME.fixtures.puzzles?.[2];
+  const fixture = SOLO_COUNT_GAME.fixtures.puzzles[2];
   if (fixture === undefined) throw new Error('Missing solo fixture');
   expect(fixture.record.position).toBe('solo-count:4w');
   expect(fixture.record.line).toEqual(['one', 'two']);
@@ -57,10 +58,14 @@ test('the solo solution is judged and replayed from its first move', () => {
 
 // regression: solver-only-known-puzzle-parity
 test('the declared solo line keeps both solver moves without inventing an opponent input', () => {
-  const known = SOLO_COUNT_GAME.fixtures.puzzles?.[0];
-  const puzzles = SOLO_COUNT_GAME.shared.registration.capabilities.puzzles;
-  if (known === undefined || puzzles === undefined)
-    throw new Error('Missing solo fixture');
+  const known = present(
+    SOLO_COUNT_GAME.fixtures.puzzles[0],
+    'Missing solo fixture'
+  );
+  const puzzles = present(
+    SOLO_COUNT_GAME.shared.registration.capabilities.puzzles,
+    'Missing solo puzzle capability'
+  );
   const { opponentMove: _opponentMove, ...solo } = known;
   expect(solo.record.position).toBe('solo-count:3w');
   expect(solo.record.line).toEqual(['two', 'two']);

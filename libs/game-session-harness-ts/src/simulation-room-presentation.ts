@@ -103,7 +103,9 @@ export function slowLiveStorage<
               }, session.ports.random() * storageMs);
             }),
         };
-      return typeof value === 'function' ? value.bind(target) : value;
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]): unknown =>
+        Reflect.apply(value, target, args);
     },
   });
 }

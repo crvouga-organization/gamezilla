@@ -58,8 +58,8 @@ test('sync evidence preserves query order, verdicts and row counts without value
   expect(JSON.stringify(response)).not.toContain('private-');
 });
 
-test('push evidence keeps only received push metadata', async () => {
-  await assertProperty(
+test('push evidence keeps only received push metadata', () => {
+  assertProperty(
     'safe live push evidence',
     fc.property(fc.string(), (draw) => {
       const summary = pushFrameEvidence(pushFrame(`private-${draw}`));

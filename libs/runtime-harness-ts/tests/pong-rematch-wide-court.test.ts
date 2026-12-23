@@ -39,7 +39,7 @@ function wideCourt(
     ...base,
     get: (id) => ({
       ...base.get(id),
-      wait: async (condition) => {
+      wait: (condition) => {
         if (id === 'multiplayer-colour') {
           expect(condition).toEqual({
             text: side === 'white' ? 'play Left' : 'play Right',
@@ -54,6 +54,7 @@ function wideCourt(
           });
           expect(active).toBe(true);
         }
+        return Promise.resolve();
       },
       attribute: (name) =>
         new Promise((resolve) => {

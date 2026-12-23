@@ -287,12 +287,15 @@ function usePlayedOut(props: {
   const timers = useTimers();
   const [ply, setPly] = createSignal(untrack(() => props.from));
   createEffect(
-    () => (ply() < props.game.moves.length ? props.everyMs : 0),
-    (everyMs) => {
-      if (everyMs === 0) return undefined;
+    () =>
+      ply() < props.game.moves.length
+        ? { everyMs: props.everyMs, maxPly: props.game.moves.length }
+        : null,
+    (step) => {
+      if (step === null || step.everyMs === 0) return undefined;
       const next = timers.setInterval(
-        () => setPly((now) => Math.min(now + 1, props.game.moves.length)),
-        everyMs
+        () => setPly((now) => Math.min(now + 1, step.maxPly)),
+        step.everyMs
       );
       return () => timers.clearInterval(next);
     }

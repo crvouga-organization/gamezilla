@@ -60,22 +60,23 @@ export async function loadSqliteData(
   client: SqlClient,
   dump: SqlDataDump
 ): Promise<void> {
-  if (dump.version !== SQL_DATA_DUMP_VERSION) {
+  const version: number = dump.version;
+  if (version !== SQL_DATA_DUMP_VERSION) {
     throw new Error(
-      `loadSqliteData: unsupported dump version ${String(dump.version)}`
+      `loadSqliteData: unsupported dump version ${String(version)}`
     );
   }
   const names = validatedTableNames(dump);
   if (!names.length) return;
-  let entered = false;
+  const txState = { entered: false };
   try {
     await client.transaction((tx) => {
-      entered = true;
+      txState.entered = true;
       return restoreTables(tx, names, dump);
     });
   } catch (error) {
     if (
-      entered ||
+      txState.entered ||
       !(error instanceof Error) ||
       !error.message.includes('cannot start a transaction within a transaction')
     )

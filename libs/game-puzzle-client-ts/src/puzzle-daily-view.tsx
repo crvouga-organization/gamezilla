@@ -72,15 +72,30 @@ export function DailyAction(
         dataSet={{ testid: 'chess-puzzle-daily' }}
       />
       <Narrative purpose="guidance">
-        {blocked() ? (
+        <Show
+          when={blocked()}
+          fallback={
+            <Show
+              when={props.available}
+              fallback={<Trans>Waiting for the daily puzzle to sync.</Trans>}
+            >
+              <Show
+                when={props.result === 'solved'}
+                fallback={
+                  <Trans>
+                    Picked for you on this device. Changes at midnight UTC.
+                  </Trans>
+                }
+              >
+                <Trans>
+                  Solved today. A new puzzle arrives at midnight UTC.
+                </Trans>
+              </Show>
+            </Show>
+          }
+        >
           <Trans>Finish your current puzzle first.</Trans>
-        ) : !props.available ? (
-          <Trans>Waiting for the daily puzzle to sync.</Trans>
-        ) : props.result === 'solved' ? (
-          <Trans>Solved today. A new puzzle arrives at midnight UTC.</Trans>
-        ) : (
-          <Trans>Picked for you on this device. Changes at midnight UTC.</Trans>
-        )}
+        </Show>
       </Narrative>
     </Section>
   );

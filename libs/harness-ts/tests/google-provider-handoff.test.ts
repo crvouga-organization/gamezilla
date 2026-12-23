@@ -72,9 +72,7 @@ function harnessAt(
     get: () =>
       unwiredDriverNode({
         isVisible: () => Promise.resolve(visible),
-        wait: async () => {
-          if (!visible) throw failure;
-        },
+        wait: () => (visible ? Promise.resolve() : Promise.reject(failure)),
       }),
     visibleRegion: unwired,
     exposedControl: unwired,

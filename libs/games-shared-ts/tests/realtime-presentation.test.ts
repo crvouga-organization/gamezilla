@@ -138,9 +138,9 @@ function consecutive(frames: readonly Frame[]) {
 }
 
 test('every realtime game is checked here', () => {
-  expect(REALTIME.map((game) => game.id)).toEqual(
-    expect.arrayContaining(['pong', 'light-cycles'])
-  );
+  const ids = REALTIME.map((game) => game.id);
+  expect(ids).toContain('pong');
+  expect(ids).toContain('light-cycles');
 });
 
 describe.each(REALTIME)('$id watched from another device', (game) => {

@@ -36,10 +36,10 @@ export function usePracticeBook(line: AnalysisLine) {
     book.entries().find((entry) => sameVariation(entry, current()))
   );
   const recordResult = createMemo(() => {
-    const entry = saved();
-    if (!entry) return undefined;
+    const staticEntry = saved();
+    if (!staticEntry) return undefined;
     return (player: GameSide, kind: RehearsalResult) =>
-      book.record(entry, player, kind, clock.now());
+      book.record(staticEntry, player, kind, clock.now());
   });
   return { ...book, current, saved, recordResult };
 }

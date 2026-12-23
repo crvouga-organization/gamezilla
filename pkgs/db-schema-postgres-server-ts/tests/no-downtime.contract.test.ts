@@ -27,7 +27,8 @@ const entryShape = defineTable({
 });
 
 function entries(columns: Parameters<typeof defineTable>[0]['columns']) {
-  if (entryShape.name !== 'entries') throw new Error('entries shape drifted');
+  const tableName: string = entryShape.name;
+  if (tableName !== 'entries') throw new Error('entries shape drifted');
   return registerTables([
     defineTable({ domain: 'entries', name: 'entries', columns }),
   ]);

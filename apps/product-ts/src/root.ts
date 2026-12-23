@@ -25,9 +25,9 @@ function readEarlyClicks(): FreshLandingClick[] {
   const clicks: FreshLandingClick[] = [];
   for (const item of raw) {
     if (typeof item !== 'object' || item === null) continue;
-    const t = Reflect.get(item, 't');
-    const r = Reflect.get(item, 'r');
-    const l = Reflect.get(item, 'l');
+    const t: unknown = Reflect.get(item, 't');
+    const r: unknown = Reflect.get(item, 'r');
+    const l: unknown = Reflect.get(item, 'l');
     clicks.push({
       t: typeof t === 'string' ? t : null,
       r: typeof r === 'string' ? r : null,
@@ -47,20 +47,20 @@ function captureClickTarget(event: Event): FreshLandingClick | null {
   return {
     t: el.getAttribute('data-testid'),
     r: el.getAttribute('role'),
-    l: (el.textContent ?? '').trim(),
+    l: el.textContent.trim(),
   };
 }
 
 function startWithFreshLanding(shell: HTMLElement): void {
   let pendingClick: FreshLandingClick | null = readEarlyClicks().at(-1) ?? null;
   let started = false;
-  let idle: { readonly cancel: () => void } | undefined;
   const listeners = new AbortController();
+  const pendingIdle: { cancel?: () => void } = {};
 
   const launch = (): void => {
     if (started) return;
     started = true;
-    idle?.cancel();
+    pendingIdle.cancel?.();
     listeners.abort();
     void import('./boot')
       .then((mod) => mod.bootProductApp(() => pendingClick))
@@ -85,7 +85,7 @@ function startWithFreshLanding(shell: HTMLElement): void {
     return;
   }
 
-  idle = armIdleBoot({
+  pendingIdle.cancel = armIdleBoot({
     loaded: document.readyState === 'complete',
     whenLoaded: (arm) =>
       window.addEventListener('load', arm, {
@@ -98,7 +98,7 @@ function startWithFreshLanding(shell: HTMLElement): void {
     },
     started: () => started,
     launch,
-  });
+  }).cancel;
 }
 
 const freshShell = document.querySelector<HTMLElement>(

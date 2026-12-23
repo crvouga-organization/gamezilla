@@ -169,9 +169,11 @@ function classifyIngestedStatement(
 }
 
 function assertIndexabilityInputs(args: AnalyzeIndexabilityArgs): void {
-  assert.ok(args.manifest !== undefined, 'manifest required');
+  const manifestArg: unknown = args.manifest;
+  const catalogArg: unknown = args.catalogTables;
+  assert.ok(manifestArg !== undefined, 'manifest required');
   assert.ok(Array.isArray(args.schemaIndexes), 'schemaIndexes array');
-  assert.ok(args.catalogTables !== undefined, 'catalogTables required');
+  assert.ok(catalogArg !== undefined, 'catalogTables required');
   resolveConfig();
 
   for (let i = 0; i < args.schemaIndexes.length; i++) {

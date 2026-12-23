@@ -71,8 +71,9 @@ function useLocalPuzzleTotal(rating: Accessor<number>): {
       halfWindow: PUZZLE_NEXT_MAX_BAND,
     })
   );
+  const total = createMemo(() => Number(rows()[0]?.value ?? 0));
   return {
-    total: createMemo(() => Number(rows()[0]?.value ?? 0)),
+    total,
     isLoading,
   };
 }
@@ -149,11 +150,7 @@ function useNextPuzzleLoading(args: {
   );
 }
 
-export function useNextPuzzleId(args: {
-  currentPuzzleId: Accessor<string | null>;
-  seed: Accessor<string>;
-  poolReady: Accessor<boolean>;
-}): {
+type NextPuzzleSelection = {
   puzzleId: Accessor<string | null>;
   rating: Accessor<number>;
   halfWindow: Accessor<number>;
@@ -162,7 +159,13 @@ export function useNextPuzzleId(args: {
   bandedCount: Accessor<number>;
   fallbackCount: Accessor<number>;
   localPuzzleTotal: Accessor<number>;
-} {
+};
+
+export function useNextPuzzleId(args: {
+  currentPuzzleId: Accessor<string | null>;
+  seed: Accessor<string>;
+  poolReady: Accessor<boolean>;
+}): NextPuzzleSelection {
   const myId = useMyId();
   const { status } = useSyncEngine();
   const [config] = usePuzzleFeedConfig();
@@ -199,14 +202,17 @@ export function useNextPuzzleId(args: {
     online: () => status().online,
   });
 
+  const bandedCount = () => banded.rows().length;
+  const fallbackCount = () => fallback.rows().length;
+  const source = createMemo(() => pick().source);
   return {
     puzzleId,
     rating,
     halfWindow,
-    source: createMemo(() => pick().source),
+    source,
     loading,
-    bandedCount: () => banded.rows().length,
-    fallbackCount: () => fallback.rows().length,
+    bandedCount,
+    fallbackCount,
     localPuzzleTotal,
   };
 }

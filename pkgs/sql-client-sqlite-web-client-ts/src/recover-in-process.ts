@@ -65,7 +65,9 @@ export async function forceReleaseSharedWorkerOwners(args: {
         );
         resolve(ok);
       };
-      port.onmessage = (event: MessageEvent<{ ok?: boolean; id?: string }>) => {
+      port.onmessage = (
+        event: MessageEvent<{ ok?: boolean; id?: string } | null | undefined>
+      ) => {
         const data = event.data;
         if (data?.ok === true && data.id === 'force-release-all') {
           done(true);
@@ -152,6 +154,12 @@ export type RunWebOpfsRecoveryOptions = {
   readonly sharedWorkerUrl?: string;
 };
 
+function locationOf(
+  win: { readonly location?: Location | undefined } | undefined
+): Location | undefined {
+  return win?.location;
+}
+
 export async function runWebOpfsRecoveryAndReload(
   opts: RunWebOpfsRecoveryOptions
 ): Promise<void> {
@@ -166,8 +174,9 @@ export async function runWebOpfsRecoveryAndReload(
     await closeLocalBudgeted(opts.timers, opts.closeLocal, opts.logger);
   }
   await wipeOpfsSahPoolStores();
-  if (typeof globalThis.window?.location !== 'undefined') {
-    window.location.reload();
+  const location = locationOf(globalThis.window);
+  if (location !== undefined) {
+    location.reload();
     await new Promise<void>(() => undefined);
   }
 }

@@ -132,12 +132,20 @@ type CustomerLink = {
   readonly customerId: string;
 };
 
+function rowText(value: unknown): string {
+  return typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+    ? String(value)
+    : '';
+}
+
 function compareProviderAndId(a: QueryRow, b: QueryRow): number {
-  const pa = String(a['provider'] ?? '');
-  const pb = String(b['provider'] ?? '');
+  const pa = rowText(a['provider']);
+  const pb = rowText(b['provider']);
   if (pa !== pb) return pa < pb ? -1 : 1;
-  const ia = String(a['id'] ?? '');
-  const ib = String(b['id'] ?? '');
+  const ia = rowText(a['id']);
+  const ib = rowText(b['id']);
   return ia < ib ? -1 : ia > ib ? 1 : 0;
 }
 

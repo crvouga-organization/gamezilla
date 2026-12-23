@@ -70,7 +70,7 @@ import {
 } from '@pkgs/ui-root-client-ts/use-mutation-button';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, untrack } from 'solid-js';
+import { createEffect, createSignal, Show, untrack } from 'solid-js';
 import {
   type ActionPurpose,
   type ActionScope,
@@ -334,7 +334,7 @@ export function Command(props: Command): JSX.Element {
       }
       focusTarget={
         props.intent === 'more-moves'
-          ? props.continuation?.[destination]
+          ? props.continuation[destination]
           : undefined
       }
       dataSet={props.dataSet}
@@ -379,17 +379,12 @@ type Activation = {
     }
 );
 
-function activationLabel(props: Activation): JSX.Element {
-  switch (props.intent) {
-    case 'clear-suggestion':
-      return <XIcon size="xs" tone="secondary" />;
-    case 'finish-coordinates':
-      return <CheckIcon size="md" />;
-    case 'choose-coordinates':
-      return <LayoutGridIcon size="md" />;
-    default:
-      return props.children;
-  }
+function activationLabel(intent: Activation['intent'], children: JSX.Element) {
+  if (intent === 'clear-suggestion')
+    return <XIcon size="xs" tone="secondary" />;
+  if (intent === 'finish-coordinates') return <CheckIcon size="md" />;
+  if (intent === 'choose-coordinates') return <LayoutGridIcon size="md" />;
+  return children;
 }
 
 /** Activate a record or game target. Toggle and disclosure state are required for their respective behaviors. */
@@ -418,8 +413,10 @@ export function Activate(props: Activation): JSX.Element {
       testId={props.testId}
       dataSet={props.dataSet}
     >
-      {describeContent() ? <VisuallyHidden>{props.name}</VisuallyHidden> : null}
-      {activationLabel(props)}
+      <Show when={describeContent()}>
+        <VisuallyHidden>{props.name}</VisuallyHidden>
+      </Show>
+      {activationLabel(props.intent, props.children)}
     </Pressable>
   );
 }

@@ -123,8 +123,10 @@ test('practice offers both forced setups and lets the player follow the alternat
     const finish = /Connect five in column ([27])/.exec(
       view.container.textContent
     );
-    expect(finish).toBeTruthy();
-    view.getByTestId('rematch-board-column-' + finish?.[1]).click();
+    const finishColumn = finish?.[1];
+    expect(finishColumn).toBeTruthy();
+    if (finishColumn === undefined) throw new Error('expected winning column');
+    view.getByTestId('rematch-board-column-' + finishColumn).click();
     await settled();
     expect(view.container.textContent).toContain('You won this line');
   } finally {

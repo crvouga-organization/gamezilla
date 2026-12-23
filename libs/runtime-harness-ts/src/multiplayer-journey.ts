@@ -179,11 +179,11 @@ async function seeE5(ui: Driver): Promise<void> {
 export async function openWithE4AndE5(
   host: Pick<JourneyHost, 'act' | 'actAsGuest'>
 ): Promise<void> {
-  let firstIsWhite = false;
+  const colour = { firstIsWhite: false };
   await host.act('readMultiplayerColour', async (ui) => {
-    firstIsWhite = await playsWhite(ui);
+    colour.firstIsWhite = await playsWhite(ui);
   });
-  const [white, black] = firstIsWhite
+  const [white, black] = colour.firstIsWhite
     ? [host.act, host.actAsGuest]
     : [host.actAsGuest, host.act];
   await white('playMultiplayerE4', PLAY_E4);

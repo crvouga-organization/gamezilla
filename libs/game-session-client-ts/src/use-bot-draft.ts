@@ -94,15 +94,16 @@ export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
       ? previewDraftSession(model, mode, changes(), rules)
       : model.current()
   );
+  const mySide = createMemo(() => {
+    if (!editing()) return model.mySide();
+    const game = current();
+    return game ? gameSessionPersonSide(game, model.myId()) : null;
+  });
   return {
     model: {
       ...model,
       current,
-      mySide: createMemo(() => {
-        if (!editing()) return model.mySide();
-        const game = current();
-        return game ? gameSessionPersonSide(game, model.myId()) : null;
-      }),
+      mySide,
       canConfigure: () => editing() || model.canConfigure(),
       canBot: () => (mode === 'vs-bot' && editing()) || model.canBot(),
     },

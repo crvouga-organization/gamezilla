@@ -6,6 +6,7 @@ import {
   SimulationStateChanged,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { createSpaceModule } from '@libs/spaces-shared-ts/space-module';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
@@ -80,7 +81,7 @@ function createRaceAuthority(
   }
 ): SimulationAuthority<RaceState, number> {
   const { time, publish, errors, processingMs } = parts;
-  return new SimulationAuthority(
+  return new SimulationAuthority<RaceState, number>(
     simulation,
     {
       epoch: 'race-round-1',
@@ -135,8 +136,12 @@ async function startRaceServer(parts: {
       ...module,
       live: {
         start: () => ({
-          stateChanged() {},
-          dispose() {},
+          stateChanged() {
+            return undefined;
+          },
+          dispose() {
+            return undefined;
+          },
           receiveSignal: (command, identity: string) =>
             authority().receive(command, identity),
         }),
@@ -196,20 +201,22 @@ export async function simulationRoom(simulation = raceSimulation()) {
   const errors: unknown[] = [];
   const processingMs: number[] = [];
   const nextId = counter();
-  let authority: SimulationAuthority<RaceState, number>;
+  const authorityHolder: { current?: SimulationAuthority<RaceState, number> } =
+    {};
   const { server, schedules } = await startRaceServer({
     time,
     module,
     storage,
     nextId,
-    authority: () => authority,
+    authority: () => present(authorityHolder.current, 'authority'),
   });
-  authority = createRaceAuthority(simulation, {
+  authorityHolder.current = createRaceAuthority(simulation, {
     time,
     publish: (message, audience) => server.publishSignal(message, audience),
     errors,
     processingMs,
   });
+  const authority = authorityHolder.current;
   const { clients, transports, connect } = raceConnector({
     time,
     module,

@@ -1,11 +1,10 @@
 import type { HubStore } from './hub';
 
 export function createMemoryHubStore(): HubStore {
-  const entries = new Map<string, unknown>();
+  const initialEntries: readonly (readonly [string, unknown])[] = [];
+  const entries = new Map(initialEntries);
   return {
-    get: async (key) => {
-      return entries.get(key);
-    },
+    get: (key) => Promise.resolve(entries.get(key)),
     put: (values) =>
       new Promise<void>((resolve) => {
         for (const [key, value] of Object.entries(values))

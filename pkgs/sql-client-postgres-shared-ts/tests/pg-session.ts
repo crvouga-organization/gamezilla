@@ -23,7 +23,10 @@ export function session(options: SessionOptions = {}) {
   const calls: string[] = [];
   const releases: (Error | boolean | undefined)[] = [];
   const query = createQuery(store, options, calls);
-  const end = async () => store.close();
+  const end = () => {
+    store.close();
+    return Promise.resolve();
+  };
   const connection: PoolClient = {
     query,
     release: (reason) => {

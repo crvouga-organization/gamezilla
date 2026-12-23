@@ -6,7 +6,7 @@ test('one configured solver serializes all phases without dropping a proof', asy
   let active = 0;
   let peak = 0;
   const attempted: number[] = [];
-  const verdict = await runVerifyPhaseGroup(
+  const verdict = await runVerifyPhaseGroup<number, Error>(
     [0, 1, 2, 3],
     async (phase) => {
       attempted.push(phase);
@@ -47,9 +47,9 @@ test('a failed proof retains its verdict and stops queued phases', async () => {
   expect(
     await runVerifyPhaseGroup(
       [0, 1, 2],
-      async (phase) => {
+      (phase) => {
         attempted.push(phase);
-        return failure;
+        return Promise.resolve(failure);
       },
       '1'
     )

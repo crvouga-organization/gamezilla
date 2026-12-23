@@ -9,8 +9,8 @@ import { createRaceHarness, searchRow } from './optimistic-search-fixture';
 
 describe('optimistic Stop-then-Find reconciliation', () => {
   test('Stop then immediate Find waits for Stop and local sync without flickering or CHESS_ALREADY_LOOKING', async () => {
-    const stopGate = Promise.withResolvers<void>();
-    const findGate = Promise.withResolvers<void>();
+    const stopGate = Promise.withResolvers<undefined>();
+    const findGate = Promise.withResolvers<undefined>();
     const h = createRaceHarness({
       initialSearch: searchRow('srv-initial', 'waiting'),
       gates: [stopGate, findGate],
@@ -25,12 +25,12 @@ describe('optimistic Stop-then-Find reconciliation', () => {
       flush();
       observed.push(h.search()?.standing ?? null);
 
-      stopGate.resolve();
+      stopGate.resolve(undefined);
       await stopTask;
       flush();
       observed.push(h.search()?.standing ?? null);
 
-      findGate.resolve();
+      findGate.resolve(undefined);
       await beginTask;
       h.syncLocal();
       observed.push(h.search()?.standing ?? null);
@@ -50,8 +50,8 @@ describe('optimistic Stop-then-Find reconciliation', () => {
 
 describe('optimistic Find-Stop reconciliation', () => {
   test('rapid Find then Stop with reconciliation never flickers back to waiting while Stop cancels', async () => {
-    const beginGate = Promise.withResolvers<void>();
-    const stopGate = Promise.withResolvers<void>();
+    const beginGate = Promise.withResolvers<undefined>();
+    const stopGate = Promise.withResolvers<undefined>();
     const h = createRaceHarness({
       gates: [beginGate, stopGate],
       syncOnFind: true,
@@ -65,12 +65,12 @@ describe('optimistic Find-Stop reconciliation', () => {
       flush();
       expect(h.search()).toBeNull();
 
-      beginGate.resolve();
+      beginGate.resolve(undefined);
       await beginTask;
       flush();
       expect(h.search()).toBeNull();
 
-      stopGate.resolve();
+      stopGate.resolve(undefined);
       await stopTask;
       flush();
       expect(h.calls).toEqual([
@@ -87,7 +87,7 @@ describe('optimistic Find-Stop reconciliation', () => {
 
 describe('optimistic Find-Stop-Find while first Find is in flight', () => {
   test('same clock reuses the in-flight search without CHESS_ALREADY_LOOKING', async () => {
-    const beginGate = Promise.withResolvers<void>();
+    const beginGate = Promise.withResolvers<undefined>();
     const h = createRaceHarness({ gates: [beginGate] });
     try {
       const first = h.begin('req-20', 'fixture/5+0');
@@ -98,7 +98,7 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
       flush();
       expect(h.search()?.standing).toBe('waiting');
 
-      beginGate.resolve();
+      beginGate.resolve(undefined);
       await Promise.all([first, stop, second]);
       h.syncLocal();
       expect(h.search()?.standing).toBe('waiting');
@@ -110,7 +110,7 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
   });
 
   test('different clock stops the first search before starting the new one', async () => {
-    const firstGate = Promise.withResolvers<void>();
+    const firstGate = Promise.withResolvers<undefined>();
     const h = createRaceHarness({ gates: [firstGate] });
     try {
       const first = h.begin('req-tc-1', 'fixture/5+0');
@@ -121,7 +121,7 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
       flush();
       expect(h.search()?.time_control).toBe('fixture/3+0');
 
-      firstGate.resolve();
+      firstGate.resolve(undefined);
       await Promise.all([first, stop, second]);
       h.syncLocal();
       expect(h.calls).toEqual([
@@ -139,7 +139,7 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
 
 describe('optimistic superseded failure and immediate match handling', () => {
   test('failed Find superseded by Stop clears stale errors without sending a no-search Stop', async () => {
-    const firstGate = Promise.withResolvers<void>();
+    const firstGate = Promise.withResolvers<undefined>();
     const clearError = mock(() => undefined);
     const h = createRaceHarness({
       gates: [firstGate],
@@ -152,7 +152,7 @@ describe('optimistic superseded failure and immediate match handling', () => {
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
 
-      firstGate.resolve();
+      firstGate.resolve(undefined);
       await Promise.all([first, stop]);
       flush();
       expect(h.calls).toEqual(['findChessOpponent']);
@@ -165,7 +165,7 @@ describe('optimistic superseded failure and immediate match handling', () => {
   });
 
   test('Stop queued behind an in-flight Find that already matched skips stopFindingChessOpponent', async () => {
-    const firstGate = Promise.withResolvers<void>();
+    const firstGate = Promise.withResolvers<undefined>();
     const h = createRaceHarness({ gates: [firstGate], matchOnFind: true });
     try {
       const first = h.begin('req-match-1', 'fixture/5+0');
@@ -173,7 +173,7 @@ describe('optimistic superseded failure and immediate match handling', () => {
       const stop = runOptimisticStop(h.reads, h.commands);
       flush();
 
-      firstGate.resolve();
+      firstGate.resolve(undefined);
       await Promise.all([first, stop]);
       flush();
       expect(h.calls).toEqual(['findChessOpponent']);
@@ -188,8 +188,8 @@ describe('optimistic superseded failure and immediate match handling', () => {
 describe('optimistic repeated start-stop storm', () => {
   test('repeated Find-Stop-Find-Stop-Find toggles settle cleanly without errors or flicker', async () => {
     const gates = [
-      Promise.withResolvers<void>(),
-      Promise.withResolvers<void>(),
+      Promise.withResolvers<undefined>(),
+      Promise.withResolvers<undefined>(),
     ];
     const h = createRaceHarness({ gates });
     try {
@@ -203,7 +203,7 @@ describe('optimistic repeated start-stop storm', () => {
       flush();
       expect(h.search()).toBeNull();
 
-      for (const gate of gates) gate.resolve();
+      for (const gate of gates) gate.resolve(undefined);
       await Promise.all([t1, t2, t3, t4]);
       flush();
       expect(h.search()?.standing).toBe('ended');
@@ -400,9 +400,9 @@ test('a delayed old queue cannot silently abandon the current clock on a failed 
 });
 
 test('a withdrawn Find with a lost response cannot replace an immediate new Find', async () => {
-  const committed = Promise.withResolvers<void>();
+  const committed = Promise.withResolvers<undefined>();
   const h = createRaceHarness({
-    lostResponse: { committed: committed.resolve },
+    lostResponse: { committed: () => committed.resolve(undefined) },
   });
   try {
     const first = h.begin('lost', 'fixture/5+0');
@@ -425,7 +425,7 @@ test('a withdrawn Find with a lost response cannot replace an immediate new Find
 
 test('a failed Find and withdrawal cannot satisfy a new Find on the same clock', async () => {
   const sent = Promise.withResolvers<undefined>();
-  const firstResponse = Promise.withResolvers<void>();
+  const firstResponse = Promise.withResolvers<undefined>();
   const h = createRaceHarness({
     gates: [firstResponse],
     onSend: () => sent.resolve(undefined),
@@ -459,10 +459,10 @@ test('a failed Find and withdrawal cannot satisfy a new Find on the same clock',
 });
 
 test('refresh can confirm a waiting Find when both responses were lost', async () => {
-  const committed = Promise.withResolvers<void>();
+  const committed = Promise.withResolvers<undefined>();
   const h = createRaceHarness({
     lostResponse: {
-      committed: committed.resolve,
+      committed: () => committed.resolve(undefined),
       beforeWithdrawal() {
         throw new Error('Offline');
       },

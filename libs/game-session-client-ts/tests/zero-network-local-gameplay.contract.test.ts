@@ -157,11 +157,9 @@ function createStrictBoundaries() {
     },
     { preconnect: originalFetch.preconnect }
   );
-  class ThrowingWebSocket {
-    constructor() {
-      counts.webSocketOpens += 1;
-      throw new Error('unexpected WebSocket open during local gameplay');
-    }
+  function ThrowingWebSocket() {
+    counts.webSocketOpens += 1;
+    throw new Error('unexpected WebSocket open during local gameplay');
   }
   Reflect.set(globalThis, 'fetch', fetchSpy);
   Reflect.set(globalThis, 'WebSocket', ThrowingWebSocket);

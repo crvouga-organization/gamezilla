@@ -48,7 +48,7 @@ function handValue(hidden: Hidden, side: GameSide): number | undefined {
 function playAction(position: string, action: string) {
   const at = parse(position);
   const match = /^(keep|swap)(?::end:([1-6]),([1-6]))?$/.exec(action);
-  if (at === null || at.end !== null || match === null) return null;
+  if (at?.end !== null || match === null) return null;
   const ply = at.ply + 1;
   const ends = match[2] !== undefined;
   if (ends !== (ply === LAST_PLY)) return null;
@@ -79,7 +79,7 @@ const handDrawHands: DealtHandsRules = {
   hand: (hidden, side) => String(handValue(readHidden(hidden), side)),
   resolve: (position, proposal, hiddenText) => {
     const at = parse(position);
-    if (at === null || at.end !== null) return { refusal: 'the game is over' };
+    if (at?.end !== null) return { refusal: 'the game is over' };
     if (proposal !== 'keep' && proposal !== 'swap')
       return { refusal: 'not a move' };
     const hidden = readHidden(hiddenText);

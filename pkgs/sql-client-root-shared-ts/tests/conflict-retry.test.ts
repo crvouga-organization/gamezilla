@@ -74,9 +74,9 @@ describe('withConflictRetry', () => {
   test('anything but a confirmed conflict is thrown at once', async () => {
     let attempts = 0;
     await expect(
-      withConflictRetry(async () => {
+      withConflictRetry(() => {
         attempts += 1;
-        throw new Error('connection lost');
+        return Promise.reject(new Error('connection lost'));
       }, noWait)
     ).rejects.toThrow('connection lost');
     expect(attempts).toBe(1);

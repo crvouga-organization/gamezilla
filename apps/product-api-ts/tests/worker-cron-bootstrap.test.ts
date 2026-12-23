@@ -26,36 +26,52 @@ async function runWorker(...args: string[]) {
     child.once('close', resolve);
   });
   expect(code, stderr).toBe(0);
-  const messages = stderr
+  const messages: unknown[] = stderr
     .trim()
     .split('\n')
     .filter(Boolean)
-    .map((line) => JSON.parse(line));
+    .map((line): unknown => JSON.parse(line));
   const lastLine = stdout.trim().split('\n').at(-1) ?? '';
-  const result = JSON.parse(lastLine);
+  const result: unknown = JSON.parse(lastLine);
   return { messages, result };
+}
+
+function hasMessage(
+  messages: readonly unknown[],
+  level: string,
+  msg: string
+): boolean {
+  return messages.some(
+    (entry) =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      Reflect.get(entry, 'level') === level &&
+      Reflect.get(entry, 'msg') === msg
+  );
 }
 
 test('incomplete purchase credentials disable checkout without blocking the worker', async () => {
   const { messages, result } = await runWorker('--partial-billing');
-  expect(messages).toContainEqual(
-    expect.objectContaining({
-      level: 'error',
-      msg: 'Invalid billing configuration. Purchases are disabled.',
-    })
-  );
+  expect(
+    hasMessage(
+      messages,
+      'error',
+      'Invalid billing configuration. Purchases are disabled.'
+    )
+  ).toBe(true);
   expect(result).toMatchObject({ composed: 1, queried: true });
 }, 60_000);
 
 // regression: worker-cron-cold-outbox-registry
 test('deployed cron exports bounded metrics and releases each database session', async () => {
   const { messages, result } = await runWorker();
-  expect(messages).toContainEqual(
-    expect.objectContaining({
-      level: 'warn',
-      msg: 'no billing provider configured; billing routes will return 503',
-    })
-  );
+  expect(
+    hasMessage(
+      messages,
+      'warn',
+      'no billing provider configured; billing routes will return 503'
+    )
+  ).toBe(true);
   expect(result).toMatchObject({
     composed: 1,
     queried: true,
@@ -132,24 +148,30 @@ function expectScheduledMetrics(payloads: readonly unknown[]) {
       },
       { name: 'telemetry.pipeline.heartbeat', dimensions: [] },
     ]) {
-      expect(metrics).toContainEqual(
-        expect.objectContaining({
-          name,
-          sum: expect.objectContaining({
-            aggregationTemporality: 2,
-            isMonotonic: true,
-            dataPoints: [
-              expect.objectContaining({
-                asDouble: index + 1,
-                attributes: [
-                  attribute('deployment.environment.name', 'prd'),
-                  ...dimensions,
-                ],
-              }),
-            ],
-          }),
-        })
+      const match = metrics.find(
+        (entry) =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          Reflect.get(entry, 'name') === name
       );
+      expect(match).toBeDefined();
+      const sum: unknown =
+        typeof match === 'object' && match !== null
+          ? Reflect.get(match, 'sum')
+          : undefined;
+      expect(sum).toMatchObject({
+        aggregationTemporality: 2,
+        isMonotonic: true,
+        dataPoints: [
+          {
+            asDouble: index + 1,
+            attributes: [
+              attribute('deployment.environment.name', 'prd'),
+              ...dimensions,
+            ],
+          },
+        ],
+      });
     }
   }
 }

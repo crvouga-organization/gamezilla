@@ -36,11 +36,12 @@ test.each([
 ])('walking at $width px reads terrain only under moving pieces', (fixture) => {
   const { layout, initial } = start(fixture.definition);
   const [position, setPosition] = createSignal(initial);
+  let current = initial;
   const reads: number[] = [];
   const board = {
     ...layout,
     squares: new Proxy(layout.squares, {
-      get(target, prop, receiver) {
+      get(target, prop, receiver): unknown {
         if (typeof prop === 'string' && /^\d+$/.test(prop))
           reads.push(Number(prop));
         return Reflect.get(target, prop, receiver);
@@ -55,8 +56,9 @@ test.each([
         board={board}
         pieces={position()}
         onDirection={(direction) => {
-          const next = applySokobanMove(layout, position(), direction);
+          const next = applySokobanMove(layout, current, direction);
           if (!next.valid) throw new Error('Refused regression move');
+          current = next.value;
           setPosition(next.value);
         }}
         onTile={() => undefined}
@@ -74,7 +76,7 @@ test.each([
   }
   for (let i = 0; i < fixture.pushes; i++) press('ArrowRight');
   const places = new Set(
-    position().crates.map((cell) => cell.y * board.width + cell.x)
+    current.crates.map((cell) => cell.y * board.width + cell.x)
   );
   const tile = within(grid).getByRole('img', {
     name: `${fixture.worker}: floor, worker`,
@@ -85,9 +87,9 @@ test.each([
     expect(tile.getAttribute('aria-label')).toBe(
       `${fixture.worker}: floor${i % 2 === 0 ? '' : ', worker'}`
     );
-    const { x, y } = position().worker;
+    const { x, y } = current.worker;
     places.add(y * board.width + x);
   }
-  expect(position().moves).toBe(20 + fixture.pushes);
+  expect(current.moves).toBe(20 + fixture.pushes);
   expect(reads.filter((index) => !places.has(index))).toHaveLength(0);
 });

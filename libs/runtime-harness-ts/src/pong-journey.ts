@@ -28,12 +28,12 @@ async function findPong(host: JourneyHost): Promise<PongJourneyStart> {
   };
   await host.act('findPongOpponent', find);
   await host.actAsGuest('findPongOpponent', find);
-  let first: PongJourneyStart | null = null;
+  const assigned: { first: PongJourneyStart | null } = { first: null };
   await host.act('readPongAssignment', async (ui) => {
-    first = await pongJourneyStart(ui);
+    assigned.first = await pongJourneyStart(ui);
   });
-  check(first !== null, 'Alice has no Pong assignment');
-  const start: PongJourneyStart = first;
+  check(assigned.first !== null, 'Alice has no Pong assignment');
+  const start: PongJourneyStart = assigned.first;
   await host.actAsGuest('readPongAssignment', async (ui) => {
     const second = await pongJourneyStart(ui);
     check(
@@ -54,11 +54,11 @@ async function guidePongRound(
   lead: ReturnType<typeof createPongJourneyGuide>,
   follow: ReturnType<typeof createPongJourneyGuide>
 ): Promise<boolean> {
-  let finished = false;
+  const state = { finished: false };
   await host.act('guidePongBall', async (ui) => {
-    finished = await lead(ui);
+    state.finished = await lead(ui);
   });
-  if (finished) return true;
+  if (state.finished) return true;
   await host.actAsGuest('guidePongBall', async (ui) => {
     await follow(ui);
   });
@@ -85,15 +85,18 @@ export async function observePongVictory(
   host: JourneyHost,
   start: PongJourneyStart
 ): Promise<void> {
-  let first: Awaited<ReturnType<typeof pongJourneyCourt>> | null = null;
+  const observed: {
+    first: Awaited<ReturnType<typeof pongJourneyCourt>> | null;
+  } = { first: null };
   await host.act('observePongVictory', async (ui) => {
     await expectMultiplayerWin(ui);
-    first = await pongJourneyCourt(ui);
-    check(first.stage === 'finished', 'Pong did not finish');
+    const court = await pongJourneyCourt(ui);
+    observed.first = court;
+    check(court.stage === 'finished', 'Pong did not finish');
     const side = start.side === 'white' ? 'left' : 'right';
-    check(first.winner === side, 'Alice did not win Pong');
+    check(court.winner === side, 'Alice did not win Pong');
     check(
-      first.score[side] === start.targetScore,
+      court.score[side] === start.targetScore,
       'Pong ended before its target'
     );
   });
@@ -101,11 +104,11 @@ export async function observePongVictory(
     await expectMultiplayerLoss(ui);
     const second = await pongJourneyCourt(ui);
     check(
-      second.stage === 'finished' && second.winner === first?.winner,
+      second.stage === 'finished' && second.winner === observed.first?.winner,
       'The people see different Pong winners'
     );
     check(
-      JSON.stringify(second.score) === JSON.stringify(first?.score),
+      JSON.stringify(second.score) === JSON.stringify(observed.first.score),
       'The people see different final Pong scores'
     );
   });

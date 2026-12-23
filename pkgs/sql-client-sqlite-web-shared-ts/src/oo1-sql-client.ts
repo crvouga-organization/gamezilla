@@ -242,7 +242,7 @@ export class Oo1SqlClient implements SqliteWorkerDatabase {
 
   private runResult(): RunResult {
     return {
-      changes: Number(this.db.changes()),
+      changes: this.db.changes(),
       lastInsertRowid: Number(
         this.sqlite3.capi.sqlite3_last_insert_rowid(this.db)
       ),

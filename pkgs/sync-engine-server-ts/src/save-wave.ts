@@ -252,7 +252,7 @@ export function prefetchSaveWaveTopics(
   ctx: TopicMapCtx
 ): void {
   const wave = waveOf(tx);
-  if (wave === undefined || wave.topicMap === undefined) return;
+  if (wave?.topicMap === undefined) return;
   wave.ctx = ctx;
   wave.activePrefetchTables = new Set(entries.map((entry) => entry.table));
   for (const item of entries) {

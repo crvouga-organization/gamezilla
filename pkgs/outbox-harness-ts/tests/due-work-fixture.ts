@@ -58,8 +58,9 @@ function registerConsumers(
       registry.register({
         id,
         on: id === 'pong-worker' ? Pong : Ping,
-        handler: async (_ctx, event) => {
+        handler: (_ctx, event) => {
           seen.push(`${id}:${event.n}`);
+          return Promise.resolve();
         },
       });
   };

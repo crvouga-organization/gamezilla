@@ -14,7 +14,7 @@ type LessonUi = ReturnType<typeof mountMenu>;
 function filter(ui: LessonUi, label: string) {
   return Array.from(
     ui.document.querySelectorAll<HTMLElement>('[role="radio"]')
-  ).find((node) => node.textContent?.trim() === label);
+  ).find((node) => node.textContent.trim() === label);
 }
 
 function choose(ui: LessonUi, label: string) {

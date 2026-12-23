@@ -171,7 +171,7 @@ async function untilFinished(
 function job(bytes: Uint8Array, options: SliceOptions = {}): Job {
   const recorder: Recorder = {
     objects: new TimedObjects(),
-    steps: new Map<string, unknown>(),
+    steps: new Map(),
     ran: [],
     reads: { count: 0, longest: 0 },
   };

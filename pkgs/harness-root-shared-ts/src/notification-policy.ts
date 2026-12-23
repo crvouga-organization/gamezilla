@@ -221,7 +221,9 @@ class SeededNotificationGate implements NotificationGate {
             'duplicate notification copy count exceeds bound'
           );
           return Promise.all(
-            Array.from({ length: copies }, () => send('configured'))
+            Array.from({ length: copies }, () =>
+              Promise.resolve(send('configured'))
+            )
           ).then(nothing);
         });
       case 'delay':

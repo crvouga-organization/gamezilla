@@ -82,11 +82,13 @@ export class BoardInteraction {
     };
   };
 
-  setPremovesEnabled(enabled: boolean): void {
-    assert.boolean(
-      enabled,
-      'BoardInteraction: premovesEnabled must be a boolean'
+  setPremovesEnabled(mode: 'enabled' | 'disabled'): void {
+    assert.oneOf(
+      mode,
+      ['enabled', 'disabled'],
+      'BoardInteraction: premoves mode must be enabled or disabled'
     );
+    const enabled = mode === 'enabled';
     if (this.premovesEnabled === enabled) return;
     this.premovesEnabled = enabled;
     if (enabled) return;
@@ -116,19 +118,21 @@ export class BoardInteraction {
   }
 
   setPlayerColor(color: PieceColor | null): void {
-    assert.ok(
-      color === null || color === 'w' || color === 'b',
+    assert.oneOf<PieceColor | null>(
+      color,
+      [null, 'w', 'b'],
       'BoardInteraction: playerColor must be w, b, or null'
     );
     this.playerColor = color;
   }
 
-  setAutoPromoteQueen(enabled: boolean): void {
-    assert.boolean(
-      enabled,
-      'BoardInteraction: autoPromoteQueen must be a boolean'
+  setAutoPromoteQueen(mode: 'enabled' | 'disabled'): void {
+    assert.oneOf(
+      mode,
+      ['enabled', 'disabled'],
+      'BoardInteraction: autoPromoteQueen mode must be enabled or disabled'
     );
-    this.autoPromoteQueen = enabled;
+    this.autoPromoteQueen = mode === 'enabled';
   }
 
   private publish(patch: Partial<BoardInteractionSnapshot>): void {
@@ -161,7 +165,8 @@ export class BoardInteraction {
     );
   }
 
-  setInteractive(interactive: boolean): void {
+  setInteractive(mode: 'interactive' | 'readonly'): void {
+    const interactive = mode === 'interactive';
     if (interactive === this.snapshot.interactive) return;
     if (interactive) {
       this.publish({ interactive });

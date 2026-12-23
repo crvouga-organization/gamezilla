@@ -99,6 +99,12 @@ export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
               const item = entry();
               return item && props.progress?.(item);
             });
+            const title = createMemo(() => {
+              const value = entry()?.title;
+              return value !== undefined && value !== ''
+                ? value
+                : props.defaultTitle;
+            });
             return (
               <PreviewCard
                 picture={
@@ -109,7 +115,7 @@ export function Library<T extends Work>(props: LibraryProps<T>): JSX.Element {
                     renderPreview={props.renderPreview}
                   />
                 }
-                title={entry()?.title || props.defaultTitle}
+                title={title()}
                 caption={caption()}
                 meta={progress()}
                 onClick={() => props.onOpen(id)}

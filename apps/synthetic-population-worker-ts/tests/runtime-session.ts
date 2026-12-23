@@ -77,8 +77,8 @@ export async function runtimeSession(
     )
   );
   const authenticated = authenticationSignal(realm);
-  let renewal: ReturnType<typeof backend.wall.timers.setInterval>;
-  const stopRenewing = () => backend.wall.timers.clearInterval(renewal);
+  const stop = { fn: (): void => undefined };
+  const stopRenewing = () => stop.fn();
   const signInLinks: string[] = [];
   const thread: SessionWorker = {
     ...realm,
@@ -96,7 +96,7 @@ export async function runtimeSession(
     onClose: stopRenewing,
   });
   let renewing = false;
-  renewal = backend.wall.timers.setInterval(() => {
+  const renewal = backend.wall.timers.setInterval(() => {
     if (renewing) return;
     renewing = true;
     void session
@@ -106,6 +106,7 @@ export async function runtimeSession(
         renewing = false;
       });
   }, 5_000);
+  stop.fn = () => backend.wall.timers.clearInterval(renewal);
   session.start(backend.origin);
   return {
     session,

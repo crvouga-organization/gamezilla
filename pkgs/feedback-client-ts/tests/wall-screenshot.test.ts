@@ -20,6 +20,25 @@ function createJpegCanvas() {
   return { canvas, restore: () => encode.mockRestore() };
 }
 
+function wrapComputedStyle(style: CSSStyleDeclaration, background: string) {
+  return new Proxy(style, {
+    get(inner, prop, receiver) {
+      if (prop === 'length') return inner.length + 1;
+      if (prop === 'item')
+        return (index: number) =>
+          index === inner.length ? 'background-image' : inner.item(index);
+      if (prop === 'getPropertyValue')
+        return (name: string) =>
+          name === 'background-image'
+            ? background
+            : inner.getPropertyValue(name);
+      const value: unknown = Reflect.get(inner, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]): unknown => Reflect.apply(value, inner, args);
+    },
+  });
+}
+
 function mirrorBrowserSvgBackgroundCssom(target: Element, background: string) {
   const rawBackgrounds = new WeakMap<CSSStyleDeclaration, string>();
   const originalSetProperty = CSSStyleDeclaration.prototype.setProperty;
@@ -57,21 +76,7 @@ function mirrorBrowserSvgBackgroundCssom(target: Element, background: string) {
     (element, pseudo) => {
       const style = originalGetComputedStyle.call(window, element, pseudo);
       if (element !== target || pseudo) return style;
-      return new Proxy(style, {
-        get(inner, prop, receiver) {
-          if (prop === 'length') return inner.length + 1;
-          if (prop === 'item')
-            return (index: number) =>
-              index === inner.length ? 'background-image' : inner.item(index);
-          if (prop === 'getPropertyValue')
-            return (name: string) =>
-              name === 'background-image'
-                ? background
-                : inner.getPropertyValue(name);
-          const value: unknown = Reflect.get(inner, prop, receiver);
-          return typeof value === 'function' ? value.bind(inner) : value;
-        },
-      });
+      return wrapComputedStyle(style, background);
     }
   );
   return () => {
@@ -104,10 +109,10 @@ test('asset waits and WebKit redraws leave time to attach the screenshot', async
   const { canvas, restore: restoreCanvas } = createJpegCanvas();
   const received: { options?: screenshotLibrary.Options | undefined } = {};
   const render = spyOn(screenshotLibrary, 'domToCanvas').mockImplementation(
-    async (nodeOrContext, options?: screenshotLibrary.Options) => {
+    (nodeOrContext, options?: screenshotLibrary.Options) => {
       received.options =
         '__CONTEXT__' in nodeOrContext ? nodeOrContext : options;
-      return canvas;
+      return Promise.resolve(canvas);
     }
   );
 

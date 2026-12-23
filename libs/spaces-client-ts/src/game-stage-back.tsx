@@ -184,7 +184,7 @@ type NavigationState = ReturnType<typeof useNavigationState>;
 async function runCommand(
   nav: NavigationState,
   command: Pending,
-  run: () => Promise<boolean | void>
+  run: () => Promise<boolean | undefined> | Promise<void>
 ) {
   try {
     const result = await run();
@@ -219,12 +219,14 @@ function applyStep(
   const command = { ...routes, state: step.state };
   switch (step.effect) {
     case 'menu':
-      return routes.menu();
+      routes.menu();
+      return;
     case 'personal':
       if (current.phase === 'watching') current.leave();
       return;
     case 'return':
-      return nav.finish(step, routes);
+      nav.finish(step, routes);
+      return;
     case 'stop':
       if (current.phase === 'searching') {
         nav.setPending(command);
@@ -246,13 +248,13 @@ function applyStep(
 export function usePlayTransitions(source: Accessor<PlayBoard>) {
   const board = createMemo(source);
   const nav = useNavigationState(board);
-  const send = eventHandler(nav, board);
+  const send = eventHandler(nav, source);
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   const Dialog = () => (
     <ExitDialog
       state={nav.state()}
-      board={board()}
+      board={source()}
       cancel={() => void send({ type: 'cancel' })}
       confirm={() =>
         runAfterPaint(frame, timers, () => send({ type: 'confirm' }))

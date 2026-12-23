@@ -101,7 +101,8 @@ test('a local database that failed to open says what happened in plain words and
   expect(
     screen.getByRole('heading', { name: 'Couldn’t open your saved data' })
   ).toBeTruthy();
-  const plain = document.body.textContent ?? '';
+  const bodyText: unknown = document.body.textContent;
+  const plain = typeof bodyText === 'string' ? bodyText : '';
   expect(plain).not.toContain('Could not start local database');
   expect(plain).toContain('Everything saved on this device is kept');
   expect(plain).not.toContain('RPC timed out');

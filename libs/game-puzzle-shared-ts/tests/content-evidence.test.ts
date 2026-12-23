@@ -119,7 +119,7 @@ test('a completed playtest of the exact definition is replayed and publishes it'
     await publishWith(f, 'river-first', 'river-first-test');
     const rows = await f.db.query(
       sql<{
-        rules_version: number;
+        rules_version: number | string;
       }>`SELECT rules_version FROM puzzle_content_revisions WHERE id = ${'river-first'}`
     );
     expect(rows.map((row) => Number(row.rules_version))).toEqual([1]);

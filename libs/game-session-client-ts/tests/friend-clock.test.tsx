@@ -3,7 +3,7 @@ import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import type { FriendSettings } from '@libs/game-session-client-ts/use-game-session-choices';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';
 
 afterEach(cleanup);
@@ -14,24 +14,26 @@ function friendEntry(width: 390 | 1440, clock = true) {
     settings: FriendSettings | undefined;
   }[] = [];
   const [supported, setSupported] = createSignal(clock);
-  mountFrame(
-    () =>
-      frameProps({
-        phase: 'none',
-        status: null,
-        viewerSide: null,
-        play: FRAME_NO_PLAY,
-        record: null,
-        entry: { clock: supported(), local: true, levels: [] },
-        opponents: [{ person: 'bob-id', plainName: 'Bob', disabled: false }],
-        onChallenge: (person, settings) =>
-          new Promise<void>((resolve) => {
-            sent.push({ person, settings });
+  untrack(() =>
+    mountFrame(
+      () =>
+        frameProps({
+          phase: 'none',
+          status: null,
+          viewerSide: null,
+          play: FRAME_NO_PLAY,
+          record: null,
+          entry: { clock: supported(), local: true, levels: [] },
+          opponents: [{ person: 'bob-id', plainName: 'Bob', disabled: false }],
+          onChallenge: (person, settings) =>
+            new Promise<void>((resolve) => {
+              sent.push({ person, settings });
 
-            resolve();
-          }),
-      }),
-    width
+              resolve();
+            }),
+        }),
+      width
+    )
   );
   return { sent, setSupported };
 }

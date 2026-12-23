@@ -35,9 +35,11 @@ const commandRouter = createComposedMessageRouter<
   HandleResult
 >(mergeGameRouterEntries(modules.flatMap((module) => module.commandRouters)));
 
-const eventReducer = createComposedMessageRouter<RoomState, void, RoomState>(
-  mergeGameRouterEntries(modules.flatMap((module) => module.eventRouters))
-);
+const eventReducer = createComposedMessageRouter<
+  RoomState,
+  undefined,
+  RoomState
+>(mergeGameRouterEntries(modules.flatMap((module) => module.eventRouters)));
 
 export function createChessModule(
   random: Random

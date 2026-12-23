@@ -90,9 +90,9 @@ function localDatabase(subscription: readonly Row[]) {
       subscribe: () => () => undefined,
     },
   });
-  const mutate: MutationClient['mutate'] = async (_mutation, args) => {
+  const mutate: MutationClient['mutate'] = (_mutation, args) => {
     stopped.push(args);
-    return { ok: true, mutationId: `m-${stopped.length}` };
+    return Promise.resolve({ ok: true, mutationId: `m-${stopped.length}` });
   };
   const mutationClient: MutationClient = {
     query: () => Promise.reject(new Error('not used')),

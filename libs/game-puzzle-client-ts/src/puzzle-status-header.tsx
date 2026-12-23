@@ -72,52 +72,52 @@ export type PuzzleStatusHeaderProps = {
   trailing?: JSX.Element;
 };
 
-function shownKind(props: PuzzleStatusHeaderProps): PuzzleStatusKind {
-  return props.solvedLate === true && props.kind === 'solved'
+function shownKind(header: PuzzleStatusHeaderProps): PuzzleStatusKind {
+  return header.solvedLate === true && header.kind === 'solved'
     ? 'failed'
-    : props.kind;
+    : header.kind;
 }
 
 function attemptMeaning(
-  props: PuzzleStatusHeaderProps
+  header: PuzzleStatusHeaderProps
 ): 'success' | 'failure' | undefined {
-  if (props.solutionShown) return undefined;
-  const kind = shownKind(props);
+  if (header.solutionShown) return undefined;
+  const kind = shownKind(header);
   if (kind === 'solved') return 'success';
   return kind === 'failed' ? 'failure' : undefined;
 }
 
-function attemptWords(props: PuzzleStatusHeaderProps): JSX.Element {
+function attemptWords(header: PuzzleStatusHeaderProps): JSX.Element {
   return (
     <Narrative
       purpose="attempt"
-      meaning={attemptMeaning(props)}
+      meaning={attemptMeaning(header)}
       testId="chess-puzzle-status-label"
     >
       <Show
         when={
-          !props.solutionShown && props.kind === 'started'
-            ? props.solverSide
+          !header.solutionShown && header.kind === 'started'
+            ? header.solverSide
             : null
         }
         fallback={
-          props.solutionShown ? (
+          header.solutionShown ? (
             <Trans>Solution shown</Trans>
-          ) : props.retryOpen === true && props.kind === 'failed' ? (
+          ) : header.retryOpen === true && header.kind === 'failed' ? (
             <Trans>Wrong move</Trans>
           ) : (
-            statusLabel(shownKind(props))
+            statusLabel(shownKind(header))
           )
         }
       >
         {(side) => (
           <Phrase
             purpose="instruction"
-            meaning={props.correct === true ? 'success' : undefined}
+            meaning={header.correct === true ? 'success' : undefined}
             testId="chess-puzzle-your-move"
-            dataSet={{ correct: String(props.correct === true) }}
+            dataSet={{ correct: String(header.correct === true) }}
           >
-            {yourTurnLabel(side(), props.correct === true)}
+            {yourTurnLabel(side(), header.correct === true)}
           </Phrase>
         )}
       </Show>
@@ -125,9 +125,9 @@ function attemptWords(props: PuzzleStatusHeaderProps): JSX.Element {
   );
 }
 
-function marked(props: PuzzleStatusHeaderProps): boolean {
-  const kind = shownKind(props);
-  return !props.solutionShown && kind !== 'loading' && kind !== 'started';
+function marked(header: PuzzleStatusHeaderProps): boolean {
+  const kind = shownKind(header);
+  return !header.solutionShown && kind !== 'loading' && kind !== 'started';
 }
 
 /**

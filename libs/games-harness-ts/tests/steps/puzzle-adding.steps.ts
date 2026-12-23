@@ -190,10 +190,9 @@ Then('this environment is still adding puzzles', async (w) => {
 Then(
   '{actor} is told only the team can add or stop adding puzzles',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleImport(w.s, actor)).toMatchObject({
-      denied: true,
-      denialText: expect.stringContaining('Only the puzzle team'),
-    });
+    const result = await inspectPuzzleImport(w.s, actor);
+    expect(result.denied).toBe(true);
+    expect(result.denialText).toContain('Only the puzzle team');
   }
 );
 Then(
@@ -285,10 +284,9 @@ Then(
 Then(
   '{actor} is told adding puzzles failed and why',
   async (w, actor: Actor) => {
-    expect(await inspectPuzzleImport(w.s, actor)).toMatchObject({
-      status: 'failed',
-      error: expect.stringContaining('incomplete'),
-    });
+    const result = await inspectPuzzleImport(w.s, actor);
+    expect(result.status).toBe('failed');
+    expect(result.error).toContain('incomplete');
   }
 );
 Then("this environment's puzzle pool holds the added puzzles", async (w) => {

@@ -43,8 +43,7 @@ export async function editPackDefinition(
     );
   const puzzle = await readContentDocument(ctx.tx, edit.puzzleId);
   if (
-    puzzle === null ||
-    puzzle.kind !== 'puzzle' ||
+    puzzle?.kind !== 'puzzle' ||
     puzzle.status !== 'published' ||
     puzzle.published_revision_id === null
   )

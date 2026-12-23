@@ -66,7 +66,8 @@ function account(patch: Partial<BillingViewInput>): BillingViewInput {
 }
 
 function statusText(): string {
-  return screen.getByTestId(Handles.billingStatus).textContent ?? '';
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  return textOrEmpty(screen.getByTestId(Handles.billingStatus).textContent);
 }
 
 describe('billing screen: before the membership is known', () => {

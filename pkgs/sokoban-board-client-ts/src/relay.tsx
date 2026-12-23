@@ -1,4 +1,5 @@
 import { sokobanSymbols } from '@pkgs/game-ui-client-ts/game-tile/puzzle-art';
+import { Show } from 'solid-js';
 import { symbol, warehouseArt } from './piece';
 import { centerArt, roomArt } from './room-piece';
 import styles from './warehouse.module.css';
@@ -49,7 +50,7 @@ function cargo(ice: boolean) {
 function portal(second: boolean, active = false) {
   return symbol(() => (
     <g stroke={second ? amber : mint} stroke-width="3" fill="none">
-      {active ? (
+      <Show when={active}>
         <g class={styles['warp']}>
           <circle
             cx="20"
@@ -67,7 +68,7 @@ function portal(second: boolean, active = false) {
             stroke="none"
           />
         </g>
-      ) : null}
+      </Show>
       <ellipse cx="20" cy="20" rx="12" ry="17" transform="rotate(28 20 20)" />
       <path
         d={second ? 'M17 22l5-9m-3 14 5-9' : 'M16 26l8-12'}
@@ -89,7 +90,7 @@ function markedCargo(triangle: boolean, filled: boolean) {
   const color = triangle ? amber : mint;
   return symbol(() => (
     <g>
-      {filled ? (
+      <Show when={filled}>
         <rect
           x="3"
           y="3"
@@ -100,7 +101,7 @@ function markedCargo(triangle: boolean, filled: boolean) {
           stroke={slate}
           stroke-width="2"
         />
-      ) : null}
+      </Show>
       <path
         stroke={filled ? slate : color}
         fill="none"

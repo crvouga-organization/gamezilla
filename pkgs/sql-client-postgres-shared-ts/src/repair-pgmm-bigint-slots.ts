@@ -110,6 +110,10 @@ function asBigint(value: unknown): unknown {
   return value;
 }
 
+function isStringMap<V>(value: unknown): value is Map<string, V> {
+  return value instanceof Map;
+}
+
 function readRepairState(db: object): RepairState | null {
   if (!('state' in db)) return null;
   const state = db.state;
@@ -117,7 +121,10 @@ function readRepairState(db: object): RepairState | null {
   if (!('schemas' in state) || !('sequenceCurrval' in state)) return null;
   const schemas = state.schemas;
   const sequenceCurrval = state.sequenceCurrval;
-  if (!(schemas instanceof Map) || !(sequenceCurrval instanceof Map)) {
+  if (
+    !isStringMap<RepairSchema>(schemas) ||
+    !isStringMap<unknown>(sequenceCurrval)
+  ) {
     return null;
   }
   return { schemas, sequenceCurrval };

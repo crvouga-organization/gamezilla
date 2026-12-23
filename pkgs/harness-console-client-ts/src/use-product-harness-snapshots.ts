@@ -101,12 +101,12 @@ function snapshotCommands(args: {
 type SnapshotList = ReturnType<typeof useProductHarnessSnapshots>;
 
 export function useSaveSnapshot(
-  list: SnapshotList,
+  list: () => SnapshotList,
   onSaved: (id: string) => void
 ): () => void {
   const save = useOperation({
     operation: async () => {
-      const info = await list.onSave();
+      const info = await list().onSave();
       onSaved(info.id);
     },
     labels: {
@@ -118,11 +118,13 @@ export function useSaveSnapshot(
   return () => void save.run();
 }
 
-export function useLoadSnapshot(list: SnapshotList): (id: string) => void {
+export function useLoadSnapshot(
+  list: () => SnapshotList
+): (id: string) => void {
   let wanted = '';
   const load = useOperation({
     operation: async () => {
-      await list.onLoad(wanted);
+      await list().onLoad(wanted);
     },
     labels: { idle: 'Load snapshot', error: "Couldn't load the snapshot" },
   });

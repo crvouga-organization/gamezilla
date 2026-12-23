@@ -25,7 +25,8 @@ test('closing the database releases pool handles before the next open reacquires
               target.close();
             };
           }
-          return Reflect.get(target, property, target);
+          const value: unknown = Reflect.get(target, property, target);
+          return value;
         },
       });
     },

@@ -91,17 +91,14 @@ function bindServiceLifecycle<K extends ServiceName>(
   return stop;
 }
 
-async function runService<K extends ServiceName>(
-  plan: StackPlan,
-  name: K
-): Promise<never> {
+async function runService(plan: StackPlan, name: ServiceName): Promise<never> {
   const startedAtMs = Date.now();
   const context: ServiceContext = {
     plan,
     repoRoot: REPO_ROOT,
     need: (other) => awaitService(plan, other),
   };
-  let running: RunningService<StackServices[K]> | null;
+  let running: RunningService<StackServices[ServiceName]> | null;
   try {
     running = await startService(name, context);
   } catch (error) {

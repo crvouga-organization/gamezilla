@@ -169,7 +169,7 @@ test('drawing, refusing and solving add no text around the board', () => {
         (node) =>
           node.closest('[data-component="PathGridBoard"]') === null &&
           node.children.length === 0 &&
-          (node.textContent ?? '').trim() !== ''
+          node.textContent.trim() !== ''
       )
       .map((node) => node.textContent);
   try {

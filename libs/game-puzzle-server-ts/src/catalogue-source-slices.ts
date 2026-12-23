@@ -67,7 +67,7 @@ async function writeAll(
 ): Promise<void> {
   let next = 0;
   const worker = async (): Promise<void> => {
-    for (let claimed = 0; claimed < tasks.length; claimed += 1) {
+    for (const _slot of tasks) {
       const task = tasks[next];
       next += 1;
       if (task === undefined) return;

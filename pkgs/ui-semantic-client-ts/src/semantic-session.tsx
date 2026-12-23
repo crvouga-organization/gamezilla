@@ -17,7 +17,9 @@ import {
   createMemo,
   createSignal,
   For,
+  Match,
   Show,
+  Switch,
   useContext,
 } from 'solid-js';
 
@@ -35,20 +37,22 @@ export type SpaceSessionStatus = {
 const Context = createContext<SpaceSessionStatus | null>(null);
 
 function createMemoizedSessionStatus(
-  props: SpaceSessionStatus
+  readStatus: () => SpaceSessionStatus
 ): SpaceSessionStatus {
-  const following = createMemo(() => props.following === true);
-  const paused = createMemo(() => props.paused === true);
-  const readOnly = createMemo(() => props.readOnly);
-  const checking = createMemo(() => props.checking === true);
-  const liveReadOnly = createMemo(() => props.liveReadOnly ?? props.readOnly);
-  const transient = createMemo(() => props.transientNotice === true);
+  const following = createMemo(() => readStatus().following === true);
+  const paused = createMemo(() => readStatus().paused === true);
+  const readOnly = createMemo(() => readStatus().readOnly);
+  const checking = createMemo(() => readStatus().checking === true);
+  const liveReadOnly = createMemo(
+    () => readStatus().liveReadOnly ?? readStatus().readOnly
+  );
+  const transient = createMemo(() => readStatus().transientNotice === true);
   return {
     get toolbar() {
-      return props.toolbar;
+      return readStatus().toolbar;
     },
     get content() {
-      return props.content;
+      return readStatus().content;
     },
     get following() {
       return following();
@@ -75,7 +79,7 @@ export function SessionState(props: {
   value: SpaceSessionStatus;
   children: JSX.Element;
 }): JSX.Element {
-  const session = createMemoizedSessionStatus(props.value);
+  const session = createMemoizedSessionStatus(() => props.value);
   return <Context value={session}>{props.children}</Context>;
 }
 
@@ -309,16 +313,21 @@ export function Pace(props: PaceSpec): JSX.Element {
     paceMark(props.subject === 'rating' ? props.pool : props.speed);
   return (
     <Show when={mark()} keyed>
-      {(Symbol) =>
-        props.subject === 'rating' ? (
-          <Symbol size="md" />
-        ) : (
-          <Section purpose="attribute">
-            <Symbol size="sm" tone="secondary" />
-            {props.children}
-          </Section>
-        )
-      }
+      {(Symbol) => (
+        <Switch>
+          <Match when={props.subject === 'rating'}>
+            <Symbol size="md" />
+          </Match>
+          <Match when={props.subject !== 'rating' ? props : undefined}>
+            {(game) => (
+              <Section purpose="attribute">
+                <Symbol size="sm" tone="secondary" />
+                {game().children}
+              </Section>
+            )}
+          </Match>
+        </Switch>
+      )}
     </Show>
   );
 }

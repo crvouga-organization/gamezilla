@@ -86,7 +86,7 @@ function createSqlHost(): SqlHostApi {
     run: async (sql, values = []) => {
       const result = await requireClient().run(makeSql(sql, values));
       return {
-        lastInsertRowId: Number(result.lastInsertRowid),
+        lastInsertRowId: result.lastInsertRowid,
         changes: result.changes,
       };
     },

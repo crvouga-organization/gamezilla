@@ -1,4 +1,4 @@
-import type { AttributeValue, Counter, Meter } from '@opentelemetry/api';
+import type { Counter, Meter } from '@opentelemetry/api';
 import type {
   LogRecordExporter,
   ReadableLogRecord,
@@ -66,9 +66,7 @@ export class GuardedLogExporter implements LogRecordExporter {
             ? {}
             : { severityText: record.severityText }),
           attributes,
-          body:
-            record.eventName ??
-            String(attributes['app.log.name'] ?? 'diagnostic'),
+          body: record.eventName ?? formatLogName(attributes['app.log.name']),
           instrumentationScope: { name: '@pkgs/observability' },
         },
       ];
@@ -126,17 +124,24 @@ function isOptionalSynthetic(value: unknown): boolean {
   return value === undefined || typeof value === 'boolean';
 }
 
+type LogScalar = string | number | boolean;
+type LogAttrValue = LogScalar | (LogScalar | null | undefined)[];
+
+function formatLogName(value: unknown): string {
+  return isScalar(value) ? String(value) : 'diagnostic';
+}
+
 function attributeInput(
   attributes: ReadableLogRecord['attributes']
-): Record<string, AttributeValue> {
-  const kept: [string, AttributeValue][] = [];
+): Record<string, LogAttrValue> {
+  const kept: [string, LogAttrValue][] = [];
   for (const [key, value] of Object.entries(attributes)) {
     if (isAttributeValue(value)) kept.push([key, value]);
   }
   return Object.fromEntries(kept);
 }
 
-function isAttributeValue(value: unknown): value is AttributeValue {
+function isAttributeValue(value: unknown): value is LogAttrValue {
   if (Array.isArray(value))
     return value.every(
       (item) => item === null || item === undefined || isScalar(item)
@@ -144,7 +149,7 @@ function isAttributeValue(value: unknown): value is AttributeValue {
   return isScalar(value);
 }
 
-function isScalar(value: unknown): value is string | number | boolean {
+function isScalar(value: unknown): value is LogScalar {
   return (
     typeof value === 'string' ||
     typeof value === 'number' ||

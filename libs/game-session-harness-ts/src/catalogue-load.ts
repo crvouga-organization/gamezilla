@@ -119,7 +119,7 @@ export const failCatalogueLoad = scenarioAction({
 export async function readCataloguePool(s: ProductHarness): Promise<number> {
   const rows = await s.harness.serverSql.sqlClient.query(
     sql<{
-      count: number;
+      count: number | string;
     }>`SELECT count(*) AS count FROM chess_puzzles WHERE deleted_at IS NULL`
   );
   return Number(rows[0]?.count ?? 0);

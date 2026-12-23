@@ -15,15 +15,21 @@ function ownerTopic(
   return [`user:${id}`];
 }
 
+function profileIdOf(row: Record<string, unknown>, fallbackId: string): string {
+  const value = row['id'];
+  if (typeof value === 'string' || typeof value === 'number') {
+    return String(value);
+  }
+  return fallbackId;
+}
+
 export const PROFILE_TOPIC_MAP = {
   profile: {
     topics(row, ctx) {
-      const id = String(row['id'] ?? ctx.actorId);
-      return [`user:${id}`];
+      return [`user:${profileIdOf(row, ctx.actorId)}`];
     },
     subscribeTopics(row, ctx) {
-      const id = String(row['id'] ?? ctx.actorId);
-      return [`user:${id}`];
+      return [`user:${profileIdOf(row, ctx.actorId)}`];
     },
     fallbackTopics(ctx) {
       return [`user:${ctx.actorId}`];

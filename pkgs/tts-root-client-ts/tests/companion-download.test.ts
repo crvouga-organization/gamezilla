@@ -14,6 +14,11 @@ test('the whole companion catalogue fits in the audio cache with room to spare',
   );
 });
 
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 test('interrupted companion download reopens locally and repairs only missing cues on reconnect', async () => {
   const store = new ObjectStoreImplInMemory();
   const total = companionRecordings().size;
@@ -25,7 +30,7 @@ test('interrupted companion download reopens locally and repairs only missing cu
       objectStore: store,
       fetch: (url) =>
         new Promise((resolve) => {
-          calls.push(String(url));
+          calls.push(requestUrl(url));
           resolve(
             new Response(interrupted && calls.length === 1 ? 'x' : 'audio', {
               headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '5' },
@@ -82,7 +87,7 @@ test('an empty local store needs one index request and no missing audio requests
     objectStore: new ObjectStoreImplInMemory(),
     fetch: (url) =>
       new Promise((resolve) => {
-        calls.push(String(url));
+        calls.push(requestUrl(url));
         resolve(Response.json([]));
       }),
   });

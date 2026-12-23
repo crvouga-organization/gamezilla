@@ -12,17 +12,19 @@ function tempoOf(hits: readonly SearchHit[]) {
   const asked: { startMs: number; endMs: number }[] = [];
   return {
     asked,
-    fetchPage: async (range: { startMs: number; endMs: number }) => {
+    fetchPage: (range: { startMs: number; endMs: number }) => {
       asked.push(range);
       const first = Math.floor(range.startMs / 1000);
       const last = Math.ceil(range.endMs / 1000);
-      return hits
-        .filter((hit) => {
-          const second = hit.startedAtMs / 1000;
-          return second >= first && second <= last;
-        })
-        .sort((a, b) => a.startedAtMs - b.startedAtMs)
-        .slice(0, PAGE_SIZE);
+      return Promise.resolve(
+        hits
+          .filter((hit) => {
+            const second = hit.startedAtMs / 1000;
+            return second >= first && second <= last;
+          })
+          .sort((a, b) => a.startedAtMs - b.startedAtMs)
+          .slice(0, PAGE_SIZE)
+      );
     },
   };
 }

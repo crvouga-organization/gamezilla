@@ -83,9 +83,15 @@ export class TtsClient {
     this.envelopes.clear();
     for (const url of this.liveUrls.splice(0)) revokeObjectUrl(url);
     assert.ok(
-      this.disposed && this.envelopes.size === 0 && this.liveUrls.length === 0,
+      this.isDisposed() &&
+        this.envelopes.size === 0 &&
+        this.liveUrls.length === 0,
       'dispose must clear envelopes and live URLs'
     );
+  }
+
+  private isDisposed(): boolean {
+    return this.disposed;
   }
 
   readEnvelope(hash: string): Promise<readonly number[] | null> {
@@ -112,9 +118,9 @@ export class TtsClient {
     if (this.disposed) return null;
     try {
       const stored = await this.cache.store.get(hash);
-      if (!stored || this.disposed) return null;
+      if (!stored || this.isDisposed()) return null;
       const bytes = await new Response(stored.body).arrayBuffer();
-      return this.disposed ? null : extractSpeechEnvelope(bytes);
+      return this.isDisposed() ? null : await extractSpeechEnvelope(bytes);
     } catch {
       return null;
     }

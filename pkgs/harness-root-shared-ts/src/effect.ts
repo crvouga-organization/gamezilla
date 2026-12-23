@@ -54,7 +54,7 @@ export type CatalogAction<S> = {
   readonly sample: ((s: S) => Awaitable<Gen<unknown>>) | undefined;
   readonly pool: boolean;
   readonly act: BivariantFn<(s: S, ...args: unknown[]) => Awaitable<void>>;
-  readonly is: (action: CheckpointAction) => action is AppliedAction<unknown[]>;
+  readonly is: (action: CheckpointAction) => action is AppliedAction;
 };
 
 export type PropertyDef<S, M = void> = {

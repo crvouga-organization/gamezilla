@@ -15,7 +15,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 type Wait = {
   owner_id: string;
   id: string;
-  primary_rating: number;
+  primary_rating: number | string;
   formulas: unknown;
 };
 export async function setupRatings(

@@ -39,8 +39,9 @@ async function openPartition(): Promise<Partition> {
     all.register({
       id,
       on: ping,
-      handler: async (_ctx, p) => {
+      handler: (_ctx, p) => {
         seen.push(`${id}:${p.n}`);
+        return Promise.resolve();
       },
     });
   return { db, clock, createId, all, seen };

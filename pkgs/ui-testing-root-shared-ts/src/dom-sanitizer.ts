@@ -138,11 +138,16 @@ export function sanitizeDomSnapshot(
   const inventory = readDomInventory(document);
   const controls = [...inventory.pressables, ...inventory.inputs]
     .filter((item) => !sensitive.has(item.testId))
-    .map((item) => ({
-      testId: redact(item.testId),
-      role: item.role ?? '',
-      name: redact(item.accessibleName || item.text || '').slice(0, 256),
-    }));
+    .map((item) => {
+      const accessibleName = item.accessibleName ?? '';
+      return {
+        testId: redact(item.testId),
+        role: item.role ?? '',
+        name: redact(
+          accessibleName.length > 0 ? accessibleName : (item.text ?? '')
+        ).slice(0, 256),
+      };
+    });
   const element =
     'documentElement' in source
       ? mode === 'screen'

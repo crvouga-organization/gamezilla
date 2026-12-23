@@ -217,9 +217,7 @@ async function waitForArrangedCheckpoints(
     if (!key.startsWith(prefix)) continue;
     await pollUntil(
       s,
-      async () => {
-        return storage.getItem(key) !== value ? true : null;
-      },
+      () => Promise.resolve(storage.getItem(key) !== value ? true : null),
       {
         maxMs: 2000,
         stepMs: 10,

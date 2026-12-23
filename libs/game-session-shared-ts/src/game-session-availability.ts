@@ -4,8 +4,9 @@ import type { Message } from '@pkgs/message-shared-ts/message';
 import type { RoomModule, RoomState } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
-  changeGameSessionAbsence,
   GameSessionAbsenceAttr,
+  pauseGameSessionAbsence,
+  resumeGameSessionAbsence,
   updateGameSessionStandInPause,
 } from './game-session-absence';
 import {
@@ -50,7 +51,9 @@ export function createGameSessionAvailabilityChange(
     const previous = GameSessionAbsenceAttr.from(state);
     const absence = updateGameSessionStandInPause(state, {
       previous,
-      absence: changeGameSessionAbsence(state, available, now, previous),
+      absence: available
+        ? resumeGameSessionAbsence(state, previous, now)
+        : pauseGameSessionAbsence(previous, now),
       game,
       now,
     });

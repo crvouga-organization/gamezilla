@@ -125,7 +125,11 @@ function RecordMoves(
       moves={moves()}
       onSelect={props.onSelect}
       earlier={<EarlierMoves count={first()} />}
-      heading={props.record.moveHeading || undefined}
+      heading={
+        props.record.moveHeading && props.record.moveHeading.length > 0
+          ? props.record.moveHeading
+          : undefined
+      }
       ended={props.phase === 'completed' || props.phase === 'cancelled'}
     />
   );
@@ -247,7 +251,7 @@ function RecordSelect(props: {
         label={<Trans>Game</Trans>}
         options={options()}
         value={props.session.record.selection}
-        change={(value) => props.session.onSelectRecord(String(value))}
+        change={(value) => props.session.onSelectRecord(value)}
         dataSet={{ testid: 'game-session-history' }}
       />
     </Show>

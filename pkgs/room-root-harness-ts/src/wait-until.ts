@@ -24,7 +24,7 @@ function withFlush(kit: WaitKit, pred: UntilPredicate): UntilPredicate {
     if (kit.flushBeforePoll !== undefined) {
       await kit.flushBeforePoll();
     }
-    return Boolean(await pred());
+    return await pred();
   };
 }
 

@@ -35,7 +35,7 @@ export function indexScreens(report: ScreenReport, unavailable: Set<string>) {
       Screen: [title],
       State: [storyName],
       Game: game ? [game] : [],
-      Viewport: [`${`${width} × `}${height}`],
+      Viewport: [`${width} × ${height}`],
       Orientation: [
         width === height ? 'Square' : width > height ? 'Landscape' : 'Portrait',
       ],

@@ -118,7 +118,7 @@ async function upsertSchemaFingerprint(
 ): Promise<void> {
   const iso = new Date(nowMs).toISOString();
   await sqlClient.run(
-    sql<void>`
+    sql`
       INSERT INTO matchmaking_schema_state (
         id, schema_fingerprint, created_at, updated_at, deleted_at
       )

@@ -59,7 +59,7 @@ async function pumpTurn(
   await settle();
   const now = scheduler.clock.now();
   const next = scheduler.nextDueAt();
-  if (next === null || next === undefined || next > end) return true;
+  if (next === null || next > end) return true;
   await scheduler.runFor(Math.max(0, next - now));
   return false;
 }

@@ -35,20 +35,24 @@ import {
 afterEach(cleanup);
 
 function makeSetupFixture(random: () => void): MultiplayerPrivateSetup {
-  return createRoot(() => ({
-    has: () => true,
-    side: createMemo(() => 'white' as const),
-    own: () => null,
-    isLoading: () => false,
-    draft: createMemo(() => 'draft'),
-    choose: (setup: string, send: (value: string) => Promise<void>) =>
-      send(setup),
-    choosing: () => true,
-    ready: () => false,
-    arrange: () => undefined,
-    complete: () => true,
-    random,
-  }));
+  return createRoot(() => {
+    const side = createMemo(() => 'white' as const);
+    const draft = createMemo(() => 'draft');
+    return {
+      has: () => true,
+      side,
+      own: () => null,
+      isLoading: () => false,
+      draft,
+      choose: (setup: string, send: (value: string) => Promise<void>) =>
+        send(setup),
+      choosing: () => true,
+      ready: () => false,
+      arrange: () => undefined,
+      complete: () => true,
+      random,
+    };
+  });
 }
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {

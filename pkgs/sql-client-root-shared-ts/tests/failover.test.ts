@@ -136,9 +136,10 @@ test('a fallback that fails preparation closes before later recovery and a healt
       new Promise((resolve) => {
         resolve(++attempts === 1 ? failed.client : retry.client);
       }),
-    prepareFallback: async () => {
-      if (attempts === 1) throw new Error('bootstrap failed');
-    },
+    prepareFallback: () =>
+      attempts === 1
+        ? Promise.reject(new Error('bootstrap failed'))
+        : Promise.resolve(),
   });
   const unknown = STORAGE_FAULTS.unrecognised();
   failing.failNextCallWith(unknown);

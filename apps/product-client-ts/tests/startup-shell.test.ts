@@ -57,9 +57,11 @@ test('the opening document is one fixed overlay the app replaces in one frame, a
 // regression: splash-spinner-shown-on-every-opening
 test('the opening splash shows its activity indicator only once the startup is slow', async () => {
   const html = await Bun.file(join(import.meta.dir, '..', 'index.html')).text();
-  const head =
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  const head = textOrEmpty(
     new DOMParser().parseFromString(opening.render(html), 'text/html').head
-      .textContent ?? '';
+      .textContent
+  );
   expect(head).toMatch(
     /\.startup-shell \.activity-socket \{[^}]*visibility: hidden;/
   );
@@ -77,13 +79,16 @@ test('the opening reserves the indicator footprint before its SVG arrives', asyn
     opening.render(html),
     'text/html'
   );
+  const textOrEmpty = (value: string | null): string => value ?? '';
   const socket = /\.startup-shell \.activity-socket\s*\{([^}]+)\}/.exec(
-    doc.head.textContent ?? ''
+    textOrEmpty(doc.head.textContent)
   )?.[1];
   const indicator = doc.querySelector('.activity-socket svg');
   for (const dimension of ['width', 'height']) {
     const size = indicator?.getAttribute(dimension);
     expect(size).toBeTruthy();
+    if (size === null || size === undefined)
+      throw new Error(`missing ${dimension} attribute`);
     expect(socket).toContain(dimension + ': ' + size + 'px');
   }
 });

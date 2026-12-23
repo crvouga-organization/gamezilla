@@ -18,6 +18,7 @@ import { Given, Then, When } from '@libs/harness-ts/define';
 import { actorHtml } from '@libs/harness-ts/observations';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
 import { nameEveryoneSeesOf } from '@libs/profile-harness-ts/profile-ui-reads';
+import { present } from '../present-value';
 import { clockShown, seeking } from './finding-an-opponent-world';
 import { gameOf } from './game-world';
 import {
@@ -33,10 +34,11 @@ function open(w: HarnessWorld, actor: string) {
 }
 
 function sideName(w: HarnessWorld, side: 'white' | 'black'): string {
-  const presentation = gameOf(w).client.presentation;
-  if (presentation === undefined)
-    throw new Error(`${gameOf(w).label} has no board to name its sides`);
-  return presentation.sideLabel(side);
+  const game = gameOf(w);
+  return present(
+    game.client.presentation,
+    `${game.label} has no board to name its sides`
+  ).sideLabel(side);
 }
 
 async function hears(

@@ -39,10 +39,10 @@ function registerIsolationTests(): void {
       defineTable({ domain: 't', name: 't', columns: { name: 'text' } }),
     ]);
     await alice.run(
-      sql<void>`INSERT INTO t (id, name) VALUES (${'1'}, ${'alice'})`
+      sql<unknown>`INSERT INTO t (id, name) VALUES (${'1'}, ${'alice'})`
     );
     await bob.run(
-      sql<void>`INSERT INTO t (id, name) VALUES (${'1'}, ${'bob'})`
+      sql<unknown>`INSERT INTO t (id, name) VALUES (${'1'}, ${'bob'})`
     );
     expect(
       await alice.query(
@@ -62,7 +62,7 @@ function registerIsolationTests(): void {
     await applyTables(first, [
       defineTable({ domain: 't', name: 't', columns: {} }),
     ]);
-    await first.run(sql<void>`INSERT INTO t (id) VALUES (${'1'})`);
+    await first.run(sql<unknown>`INSERT INTO t (id) VALUES (${'1'})`);
     await first.disconnect();
 
     const second = await openMem();
@@ -83,11 +83,11 @@ function registerTransactionAndSnapshotTests(): void {
     ]);
     const held = Promise.withResolvers<undefined>();
     const first = client.transaction(async (tx) => {
-      await tx.run(sql<void>`INSERT INTO t (id, n) VALUES (${'1'}, ${1})`);
+      await tx.run(sql<unknown>`INSERT INTO t (id, n) VALUES (${'1'}, ${1})`);
       await held.promise;
     });
     const second = client.transaction(async (tx) => {
-      await tx.run(sql<void>`INSERT INTO t (id, n) VALUES (${'2'}, ${2})`);
+      await tx.run(sql<unknown>`INSERT INTO t (id, n) VALUES (${'2'}, ${2})`);
     });
     held.resolve(undefined);
     await Promise.all([first, second]);
@@ -102,7 +102,7 @@ function registerTransactionAndSnapshotTests(): void {
     await applyTables(source, [
       defineTable({ domain: 't', name: 't', columns: {} }),
     ]);
-    await source.run(sql<void>`INSERT INTO t (id) VALUES (${'7'})`);
+    await source.run(sql<unknown>`INSERT INTO t (id) VALUES (${'7'})`);
     await source.run(raw('PRAGMA user_version = 42'));
     const bytes = source.exportDatabaseBytes();
 

@@ -52,13 +52,13 @@ const TOKEN_SPEEDS = invert(SPEED_TOKENS);
 type CourseHeader = Course & { readonly storm?: number | undefined };
 
 function hasExtendedCourse(state: CourseHeader): boolean {
-  return Boolean(
-    state.powers ||
-      state.arena ||
-      state.torus ||
-      state.speed ||
-      state.trailLimit !== undefined ||
-      (state.storm ?? 0) > 0
+  return (
+    state.powers !== undefined ||
+    state.arena !== undefined ||
+    state.torus === true ||
+    state.speed !== undefined ||
+    state.trailLimit !== undefined ||
+    (state.storm ?? 0) > 0
   );
 }
 

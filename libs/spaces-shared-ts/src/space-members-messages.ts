@@ -125,29 +125,37 @@ function readSeats(state: RoomState): SpaceSeatsMap {
 
 export function createSpaceMembersEventReducer(
   now: () => number
-): MessageRouter<RoomState, void, RoomState> {
-  return createMessageRouter<RoomState, void, RoomState>(spaceMembersEvtNs)
+): MessageRouter<RoomState, undefined, RoomState> {
+  return createMessageRouter<RoomState, undefined, RoomState>(spaceMembersEvtNs)
     .on(SpaceHostObserved, (state, _ctx, evt) => ({
       ...state,
       ...SpaceMembersRoomAttr.hostMemberId(evt.payload.memberId),
     }))
     .on(SpaceSeatJoined, (state, _ctx, evt) => {
       const seats = { ...readSeats(state) };
-      if (seats[evt.payload.memberId] === undefined) {
-        seats[evt.payload.memberId] = {
-          joinedAt: new Date(now()).toISOString(),
-        };
-      }
+      seats[evt.payload.memberId] ??= {
+        joinedAt: new Date(now()).toISOString(),
+      };
       return { ...state, ...SpaceMembersRoomAttr.seats(seats) };
     })
     .on(SpaceSeatLeft, (state, _ctx, evt) => {
-      const seats = { ...readSeats(state) };
-      delete seats[evt.payload.memberId];
-      const controls = { ...SpaceDeviceControlAttr.controls.from(state) };
-      delete controls[evt.payload.memberId];
-      const away = { ...SpaceMembersRoomAttr.away.from(state) };
-      const wasAway = Object.hasOwn(away, evt.payload.memberId);
-      delete away[evt.payload.memberId];
+      const seats = Object.fromEntries(
+        Object.entries(readSeats(state)).filter(
+          ([id]) => id !== evt.payload.memberId
+        )
+      );
+      const controls = Object.fromEntries(
+        Object.entries(SpaceDeviceControlAttr.controls.from(state)).filter(
+          ([id]) => id !== evt.payload.memberId
+        )
+      );
+      const previousAway = SpaceMembersRoomAttr.away.from(state);
+      const wasAway = Object.hasOwn(previousAway, evt.payload.memberId);
+      const away = Object.fromEntries(
+        Object.entries(previousAway).filter(
+          ([id]) => id !== evt.payload.memberId
+        )
+      );
       return {
         ...state,
         ...SpaceMembersRoomAttr.seats(seats),

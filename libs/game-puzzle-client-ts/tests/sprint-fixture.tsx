@@ -21,6 +21,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import type { JSX } from '@solidjs/web';
+import { untrack } from 'solid-js';
 import { StageProviders } from './puzzle-stage-providers';
 import { PUZZLE_NAMESPACE, PUZZLE_TURN_GAMES } from './puzzle-turn-games';
 import { slowLocalEngine } from './slow-local-engine';
@@ -136,14 +137,27 @@ export function mountSprint(
   const time = createHarnessClock();
   let exited = false;
   let board: PuzzleBoardProps | undefined;
-  function Board(props: PuzzleBoardProps) {
-    board = props;
-    return <Observation testId={props.testId}>{props.position}</Observation>;
+  function Board(boardProps: PuzzleBoardProps) {
+    board = untrack(() => boardProps);
+    return (
+      <Observation testId={boardProps.testId}>
+        {boardProps.position}
+      </Observation>
+    );
   }
   const client = {
     Board,
     supportsMoveBrowsing: true,
     ...(themes && { themes: themeLabels }),
+  };
+  const feed = {
+    config: () => DEFAULT_PUZZLE_FEED_CONFIG,
+    setConfig: () => undefined,
+    poolReady: () => true,
+    configReady: () => true,
+  };
+  const onExit = () => {
+    exited = true;
   };
   renderWithI18n(() => (
     <StageProviders time={time} viewport={{ width: 320, height: 667 }}>
@@ -151,21 +165,8 @@ export function mountSprint(
         <local.Provider>
           <KvProvider value={storage}>
             <PuzzleGameProvider gameId={rules.id} client={client}>
-              <PuzzleFeedContext.Provider
-                value={{
-                  config: () => DEFAULT_PUZZLE_FEED_CONFIG,
-                  setConfig: () => undefined,
-                  poolReady: () => true,
-                  configReady: () => true,
-                }}
-              >
-                <PuzzleSprint
-                  mode={mode}
-                  owner={owner}
-                  onExit={() => {
-                    exited = true;
-                  }}
-                />
+              <PuzzleFeedContext.Provider value={feed}>
+                <PuzzleSprint mode={mode} owner={owner} onExit={onExit} />
               </PuzzleFeedContext.Provider>
             </PuzzleGameProvider>
           </KvProvider>

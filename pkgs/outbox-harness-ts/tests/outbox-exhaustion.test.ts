@@ -88,9 +88,10 @@ test('a delivery that used up its attempts runs again once its consumer recovers
     id: 'recovers-later',
     on: Ping,
     retryPolicy: { maxAttempts: 2, backoffMs: [1_000] },
-    handler: async () => {
-      if (!providerUp) throw new Error('provider down');
-    },
+    handler: (): Promise<void> =>
+      providerUp
+        ? Promise.resolve()
+        : Promise.reject(new Error('provider down')),
   });
   await new Outbox({
     tx: db,

@@ -29,7 +29,7 @@ import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { flush, Show } from 'solid-js';
 import {
   frameFixture,
   presentationFixture,
@@ -165,7 +165,9 @@ function mountLeaderboard(
       <TaskContext viewport={{ width: 320, height: 568 }}>
         <SyncEngineProvider value={engine}>
           <GamesRegistryProvider value={games}>
-            {games.length > 0 && <ModeRatings />}
+            <Show when={games.length > 0}>
+              <ModeRatings />
+            </Show>
             <SyncedMatchLeaderboard userId={ME} />
           </GamesRegistryProvider>
         </SyncEngineProvider>

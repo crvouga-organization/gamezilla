@@ -190,9 +190,13 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
       LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
+  const interactionRows = createMemo(() =>
+    rows().map(interactionRowFromSql).reverse()
+  );
+  const ready = createMemo(() => myId().length > 0 && !isLoading());
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql).reverse()),
-    ready: createMemo(() => myId().length > 0 && !isLoading()),
+    rows: interactionRows,
+    ready,
   };
 }
 
@@ -219,9 +223,11 @@ export function usePuzzleAllInteractions(): {
       LIMIT ${CHESS_PUZZLE_INTERACTION_LIMIT}
     `;
   const { rows, isLoading } = createQuery(query);
+  const allRows = createMemo(() => rows().map(interactionRowFromSql));
+  const loading = createMemo(() => myId().length > 0 && isLoading());
   return {
-    rows: createMemo(() => rows().map(interactionRowFromSql)),
-    isLoading: createMemo(() => myId().length > 0 && isLoading()),
+    rows: allRows,
+    isLoading: loading,
   };
 }
 

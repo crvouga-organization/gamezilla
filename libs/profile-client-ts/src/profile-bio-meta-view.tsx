@@ -216,7 +216,7 @@ export function ProfileBioMetaView(props: {
   readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.view || props.reserveStats}>
+    <Show when={props.view !== null || props.reserveStats === true}>
       <Section purpose="chapter">
         <Show
           when={props.view}

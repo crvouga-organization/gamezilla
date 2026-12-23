@@ -169,10 +169,11 @@ export const Join: Story = {
             ? { ...args.space, badge: 'current' }
             : args.space
         }
-        onJoin={async () => {
-          await args.onJoin();
-          setJoined(true);
-        }}
+        onJoin={() =>
+          args.onJoin().then(() => {
+            setJoined(true);
+          })
+        }
       />
     );
   },

@@ -127,8 +127,7 @@ export function promptsForFormFactor(formFactor: FormFactor): {
 
 export function l2Normalize(vector: Float32Array): Float32Array {
   let sumSq = 0;
-  for (let i = 0; i < vector.length; i++) {
-    const value = vector[i] ?? 0;
+  for (const value of vector) {
     sumSq += value * value;
   }
   const norm = Math.sqrt(sumSq);

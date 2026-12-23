@@ -54,7 +54,7 @@ function session() {
 test('a threat wins over praise in both the bubble and the recorded response', () => {
   const companion = session();
   const result = companion.onMove(context);
-  if (!result || typeof result === 'string' || !result.speech)
+  if (typeof result === 'string' || !result.speech)
     throw new Error('Expected feedback');
   expect(result.message).toBe('Their queen threatens mate on g2.');
   const speak = createCompanionDialogue();
@@ -73,7 +73,7 @@ test('a greeting and an ordinary observation stay readable without a spoken line
       { ...danger, topic: 'development', lines: ['Both knights are active.'] },
     ],
   });
-  if (!result || typeof result === 'string' || !result.speech)
+  if (typeof result === 'string' || !result.speech)
     throw new Error('Expected feedback');
   expect(result.message).toBe('Both knights are active.');
   expect(createCompanionDialogue()(result.speech, 0).reason).toBe(

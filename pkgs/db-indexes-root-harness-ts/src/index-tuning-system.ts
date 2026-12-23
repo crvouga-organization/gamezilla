@@ -192,8 +192,12 @@ const tuningInvariantsHold = defineProperty({
       lastCompleted,
     });
     for (const a of lastCompleted) {
-      if (!isOwnedName(a.name)) {
-        violations.push({ id: 'I1_executed', detail: `executed ${a.name}` });
+      const actionName: string = a.name;
+      if (!isOwnedName(actionName)) {
+        violations.push({
+          id: 'I1_executed',
+          detail: `executed ${actionName}`,
+        });
       }
     }
     if (violations.length > 0) {

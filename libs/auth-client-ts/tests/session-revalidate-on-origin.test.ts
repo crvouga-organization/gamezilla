@@ -3,21 +3,32 @@ import { originRevalidate } from '@libs/auth-client-ts/session-revalidate-on-ori
 
 // regression: reconnect-rechecks-session
 test('a session recheck is armed only by an outage', () => {
-  expect(originRevalidate(false, 'available')).toEqual({
+  expect(
+    originRevalidate({ sawUnavailable: false, phase: 'available' })
+  ).toEqual({
     sawUnavailable: false,
     revalidate: false,
   });
-  expect(originRevalidate(false, 'probing')).toEqual({
+  expect(originRevalidate({ sawUnavailable: false, phase: 'probing' })).toEqual(
+    {
+      sawUnavailable: false,
+      revalidate: false,
+    }
+  );
+  const down = originRevalidate({
     sawUnavailable: false,
-    revalidate: false,
+    phase: 'unavailable',
   });
-  const down = originRevalidate(false, 'unavailable');
   expect(down).toEqual({ sawUnavailable: true, revalidate: false });
-  expect(originRevalidate(down.sawUnavailable, 'probing')).toEqual({
+  expect(
+    originRevalidate({ sawUnavailable: down.sawUnavailable, phase: 'probing' })
+  ).toEqual({
     sawUnavailable: true,
     revalidate: false,
   });
-  expect(originRevalidate(true, 'available')).toEqual({
+  expect(
+    originRevalidate({ sawUnavailable: true, phase: 'available' })
+  ).toEqual({
     sawUnavailable: false,
     revalidate: true,
   });

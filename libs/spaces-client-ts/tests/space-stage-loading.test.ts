@@ -84,7 +84,7 @@ test('membership and both sources of the game choice must resolve before the sta
           expect(facts.live && facts.roomHydrated && facts.browseReady).toBe(
             true
           );
-          if (facts.online && !facts.startedHere) {
+          if (facts.online) {
             expect(facts.hasSyncedState && facts.roomCurrent).toBe(true);
           }
         }

@@ -35,9 +35,10 @@ export async function gameSessionBeforeDeletion(
   remember(w, DELETED_LINK, await spaceLinkOf(w));
 }
 
-Given("Alice's deleted account had a game session", async (w) => {
+Given("Alice's deleted account had a game session", (w) => {
   expect(recall(w, DELETED_GAME)).toBeString();
   expect(recall(w, DELETED_LINK)).toBeString();
+  return Promise.resolve();
 });
 
 Then("{actor}'s space has not stopped", async (w, actor: string) => {
@@ -56,17 +57,21 @@ Then(
   async (w, actor: string) => {
     const game = before(w).current;
     if (game === null) throw new Error('No game session was remembered');
-    expect(await w.s.read(readExportedGameSessions, actor)).toContainEqual(
-      expect.objectContaining({
-        id: game.id,
-        white: game.white,
-        black: game.black,
-        minutes: game.minutes,
-        increment: game.increment,
-        moves: game.moves.map(({ uci, san }) => ({ uci, san })),
-        outcome: String(w.memo.get('game-session-resigned')),
-      })
-    );
+    const exported = await w.s.read(readExportedGameSessions, actor);
+    expect(exported).not.toBeNull();
+    expect(
+      exported?.some(
+        (entry) =>
+          entry.id === game.id &&
+          entry.white === game.white &&
+          entry.black === game.black &&
+          entry.minutes === game.minutes &&
+          entry.increment === game.increment &&
+          entry.outcome === String(w.memo.get('game-session-resigned')) &&
+          JSON.stringify(entry.moves) ===
+            JSON.stringify(game.moves.map(({ uci, san }) => ({ uci, san })))
+      )
+    ).toBe(true);
     expect(game.moves.map((move) => move.uci)).toEqual(
       recordedLine(
         turnGameOf(w),

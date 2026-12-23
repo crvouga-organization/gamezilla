@@ -96,29 +96,30 @@ function mergeEpisodeArgs(defaults: unknown, overlay: unknown): unknown {
   return overlay;
 }
 
+const isArgsGen = (value: unknown): value is Gen<unknown> =>
+  typeof value === 'function';
+
 function resolveEpisodeArgs<S, Args>(
   system: System<S, Args>,
   opts: ExploreOptions<S, Args>,
   rng: Rng
 ): unknown {
-  const overlay = opts.args;
-  if (typeof overlay === 'function') return overlay(rng);
-  if (system.sample !== undefined && overlay === undefined) {
+  if (isArgsGen(opts.args)) return opts.args(rng);
+  if (system.sample !== undefined && opts.args === undefined)
     return system.sample()(rng);
-  }
-  return mergeEpisodeArgs(system.args, overlay);
+  return mergeEpisodeArgs(system.args, opts.args);
 }
 
 type EpisodeAcc = {
   readonly failures: Failure[];
   readonly obligationMisses: Map<string, number>;
-  readonly allActions: Record<string, number>;
+  readonly allActions: Map<string, number>;
   readonly allStates: Set<string>;
 };
 
 function mergeCoverage(acc: EpisodeAcc, w: RandomActionsReport): void {
   for (const [k, v] of Object.entries(w.coverage.actions)) {
-    acc.allActions[k] = (acc.allActions[k] ?? 0) + v;
+    acc.allActions.set(k, (acc.allActions.get(k) ?? 0) + v);
   }
   for (const s of w.coverage.states) acc.allStates.add(s);
 }
@@ -312,13 +313,10 @@ export async function explore<S, Args = void>(
 
   const acc: EpisodeAcc = {
     failures: [],
-    obligationMisses: new Map(),
-    allActions: Object.create(null),
+    obligationMisses: new Map(properties.map((p) => [p.name, 0])),
+    allActions: new Map(),
     allStates: new Set(),
   };
-  for (const p of properties) {
-    acc.obligationMisses.set(p.name, 0);
-  }
 
   let completed = 0;
   for (let ep = 0; ep < episodes; ep++) {
@@ -347,7 +345,10 @@ export async function explore<S, Args = void>(
     episodes: completed,
     failures: acc.failures,
     vacuity,
-    coverage: { states: acc.allStates.size, actions: acc.allActions },
+    coverage: {
+      states: acc.allStates.size,
+      actions: Object.fromEntries(acc.allActions),
+    },
   };
 
   if (!report.ok) throw new ExploreFailedError(report);

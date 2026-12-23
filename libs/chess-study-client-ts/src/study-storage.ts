@@ -20,6 +20,7 @@ function useStudyLoader(
   const [ready, setReady] = createSignal(loaded);
   const [loadFailed, setLoadFailed] = createSignal(false);
   let disposed = false;
+  const isDisposed = () => disposed;
   let loading = false;
   onCleanup(() => {
     disposed = true;
@@ -29,7 +30,7 @@ function useStudyLoader(
     loading = true;
     try {
       const record = await kv.get(studyKey);
-      if (disposed) return;
+      if (isDisposed()) return;
       const book = record === null ? [] : studyCodec.decode(record);
       if (!book) {
         setLoadFailed(true);
@@ -40,7 +41,7 @@ function useStudyLoader(
       setLoadFailed(false);
       setReady(true);
     } catch {
-      if (!disposed) setLoadFailed(true);
+      if (!isDisposed()) setLoadFailed(true);
     } finally {
       loading = false;
     }

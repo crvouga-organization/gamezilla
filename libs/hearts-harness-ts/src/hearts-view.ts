@@ -92,7 +92,7 @@ export async function heartsHeard(
     .filter(
       (region) => region.closest('[aria-hidden="true"], [hidden]') === null
     )
-    .map((region) => (region.textContent ?? '').trim())
+    .map((region) => region.textContent.trim())
     .filter((text) => text !== '')
     .join('\n');
 }

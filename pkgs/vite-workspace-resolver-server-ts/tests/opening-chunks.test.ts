@@ -236,8 +236,12 @@ test('boot entries group their dependencies only after opening chunks claim shar
   );
   const matches = boot?.['test'];
   if (typeof matches !== 'function') throw new Error('Missing boot matcher');
-  expect(matches('/repo/runtime/boot.ts')).toBe(true);
-  expect(matches('/repo/other/boot.ts')).toBe(false);
+  expect(Reflect.apply(matches, undefined, ['/repo/runtime/boot.ts'])).toBe(
+    true
+  );
+  expect(Reflect.apply(matches, undefined, ['/repo/other/boot.ts'])).toBe(
+    false
+  );
 });
 
 test('buildEnd skips specifier resolution for modules unreachable from startup and opening', async () => {
@@ -263,7 +267,7 @@ test('buildEnd skips specifier resolution for modules unreachable from startup a
   const context = {
     getModuleIds: () => Object.keys(modules).values(),
     getModuleInfo: (id: string) => modules[id] ?? null,
-    resolve: async (spec: string, importer: string) => {
+    resolve: (spec: string, importer: string) => {
       resolvedImporters.push(importer);
       const map: Record<string, string> = {
         './boot': '/src/boot.ts',
@@ -271,7 +275,7 @@ test('buildEnd skips specifier resolution for modules unreachable from startup a
         './heavy': '/src/heavy.ts',
       };
       const id = map[spec];
-      return id ? { id } : null;
+      return Promise.resolve(id ? { id } : null);
     },
   };
   const hook = plugin.buildEnd;

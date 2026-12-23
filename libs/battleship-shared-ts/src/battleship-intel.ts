@@ -32,10 +32,7 @@ function sunkRun(
       const bow = offsetCell(shot.cell, delta, -before);
       const cells =
         bow === null ? null : placementCells({ bow, orientation }, length);
-      if (
-        cells !== null &&
-        cells.every((cell) => hits.has(cell) && !attributed.has(cell))
-      )
+      if (cells?.every((cell) => hits.has(cell) && !attributed.has(cell)))
         return cells;
     }
   }

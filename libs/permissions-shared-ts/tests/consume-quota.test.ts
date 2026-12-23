@@ -98,7 +98,9 @@ async function consume(
 }
 
 async function ledgerCount(db: SqlClient, owner: string): Promise<number> {
-  const rows = await db.query<{ n: number }>(sql<{ n: number }>`
+  const rows = await db.query<{ n: number | string }>(sql<{
+    n: number | string;
+  }>`
     SELECT COUNT(*) AS n FROM permissions_quota_ledger WHERE owner_id = ${owner}
   `);
   return Number(rows[0]?.n ?? 0);

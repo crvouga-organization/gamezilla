@@ -76,6 +76,7 @@ async function judgedTransaction<T>(
   mode?: SqlTransactionMode
 ): Promise<T> {
   let started = false;
+  const wasStarted = () => started;
   let commit: ReturnType<StorageJudge['begin']> | undefined;
   try {
     const result = await client.transaction(async (tx) => {
@@ -88,7 +89,7 @@ async function judgedTransaction<T>(
     return result;
   } catch (error) {
     commit?.(false);
-    if (!started) judge.begin()(false);
+    if (!wasStarted()) judge.begin()(false);
     throw error;
   }
 }

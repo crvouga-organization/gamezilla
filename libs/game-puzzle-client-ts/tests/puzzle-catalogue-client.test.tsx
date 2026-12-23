@@ -22,7 +22,7 @@ import {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { mergeProps } from '@solidjs/web';
+import { merge } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -87,12 +87,12 @@ describe('every game whose puzzles load from a file gets a loader', () => {
       [game('pile', true), game('lanterns', true)],
       [client('pile'), client('lanterns')]
     ).routes;
-    expect(routes?.map((route) => route.path)).toEqual([
+    expect(routes.map((route) => route.path)).toEqual([
       '/admin/puzzles',
       '/admin/puzzles/pile',
       '/admin/puzzles/lanterns',
     ]);
-    for (const route of routes ?? [])
+    for (const route of routes)
       expect(route.component).toHaveProperty('preload');
   });
 
@@ -101,7 +101,7 @@ describe('every game whose puzzles load from a file gets a loader', () => {
       [game('pile', true), game('lanterns', true), game('marbles', false)],
       [client('pile'), client('marbles')]
     ).routes;
-    expect(routes?.map((route) => route.path)).toEqual([
+    expect(routes.map((route) => route.path)).toEqual([
       '/admin/puzzles',
       '/admin/puzzles/pile',
     ]);
@@ -109,7 +109,7 @@ describe('every game whose puzzles load from a file gets a loader', () => {
 
   test('with no game to offer only the choice of game remains', () => {
     expect(
-      catalogue([game('marbles', false)], [client('marbles')]).routes?.map(
+      catalogue([game('marbles', false)], [client('marbles')]).routes.map(
         (route) => route.path
       )
     ).toEqual(['/admin/puzzles']);
@@ -135,7 +135,7 @@ function choice(props: Partial<CatalogueGamesScreenViewProps> = {}) {
     games: GAMES,
     onOpen: onOpen,
   };
-  const state = mergeProps(initialState, props);
+  const state = merge(initialState, props);
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }}>

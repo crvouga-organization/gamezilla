@@ -39,8 +39,8 @@ describe('Connect Four configuration and presets', () => {
     );
     expect(bo3).toBe('c4:2:p82:');
     const backClassic = connectFourRules.configuration?.apply(
-      connectFourRules.configuration?.apply(
-        connectFourRules.configuration?.apply(bo3 ?? '', 'classic') ?? '',
+      connectFourRules.configuration.apply(
+        connectFourRules.configuration.apply(bo3 ?? '', 'classic') ?? '',
         '7x6'
       ) ?? '',
       'series-1'
@@ -245,7 +245,7 @@ describe('Best-of-N match series', () => {
 
 test('a full Pop Out board stays live while the next player owns a bottom disc', () => {
   const draw = '611523561222603364514146102042630440033555';
-  const position = 'c4:2:p71:' + [...draw].join(',');
+  const position = 'c4:2:p71:' + Array.from(draw).join(',');
   const game = decodeConnectFour(position);
   expect(game.result).toBe(0);
   const actions = legalSteps(game);

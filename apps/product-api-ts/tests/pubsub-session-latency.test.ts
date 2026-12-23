@@ -176,11 +176,11 @@ function captureHub(captured: { grants: readonly string[] | null }) {
     PUBSUB_HUB: {
       idFromName: (name: string) => ({ name }),
       get: () => ({
-        fetch: async (request: Request) => {
+        fetch: (request: Request) => {
           const raw = request.headers.get(HUB_GRANTS_HEADER);
           captured.grants =
             raw === null ? null : (decodeHubGrants(raw) ?? null);
-          return new Response(null, { status: 200 });
+          return Promise.resolve(new Response(null, { status: 200 }));
         },
       }),
     },

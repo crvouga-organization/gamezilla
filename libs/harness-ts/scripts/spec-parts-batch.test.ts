@@ -14,7 +14,8 @@ test('a complete assignment reads its inventory once across sixty-four parts', (
   const observed = new Proxy(units, {
     get(target, property, receiver) {
       if (property === Symbol.iterator) inventoriesRead++;
-      return Reflect.get(target, property, receiver);
+      const value: unknown = Reflect.get(target, property, receiver);
+      return value;
     },
   });
   const parts = partsOf(observed, 64);

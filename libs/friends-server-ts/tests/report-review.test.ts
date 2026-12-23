@@ -94,11 +94,15 @@ test('only admins can read and act on evidence and a decision cannot be replayed
   expect(await reportQueueRunner.authorize?.(context('bob'), {})).toBe(false);
   expect(await reportQueueRunner.authorize?.(context('admin'), {})).toBe(true);
   const result = await reportQueueRunner.run(context('admin'), {});
-  expect(result).toEqual({
-    reports: [
-      expect.objectContaining({ evidence: 'Original', target_id: 'room' }),
-    ],
-  });
+  expect('reports' in result).toBe(true);
+  if ('reports' in result) {
+    expect(Object.keys(result)).toEqual(['reports']);
+    expect(result.reports).toHaveLength(1);
+    expect(result.reports[0]).toMatchObject({
+      evidence: 'Original',
+      target_id: 'room',
+    });
+  }
   expect(JSON.stringify(result)).not.toContain('alice');
   expect(await review('remove', 'bob')).not.toBe('ok');
   expect(await review('remove')).toBe('ok');

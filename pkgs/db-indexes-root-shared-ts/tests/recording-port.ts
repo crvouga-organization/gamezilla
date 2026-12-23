@@ -64,8 +64,9 @@ export class RecordingPort implements DbPort {
     });
   }
 
-  async releaseReconcileLease(owner: string): Promise<void> {
+  releaseReconcileLease(owner: string): Promise<void> {
     if (this.leaseOwner === owner) this.leaseOwner = null;
+    return Promise.resolve();
   }
 
   seizeLease(owner: string): void {
@@ -100,16 +101,17 @@ export class RecordingPort implements DbPort {
     });
   }
 
-  async writeOwnedMeta(m: OwnedMeta): Promise<void> {
+  writeOwnedMeta(m: OwnedMeta): Promise<void> {
     this.writtenMeta.push(m);
-    if (!this.mutable) return;
+    if (!this.mutable) return Promise.resolve();
     const idx = this.metas.findIndex((x) => x.name === m.name);
     if (m.payload.length === 0 && m.deprecatedAt == null) {
       if (idx >= 0) this.metas.splice(idx, 1);
-      return;
+      return Promise.resolve();
     }
     if (idx >= 0) this.metas[idx] = m;
     else this.metas.push(m);
+    return Promise.resolve();
   }
 
   evaluateCandidates(

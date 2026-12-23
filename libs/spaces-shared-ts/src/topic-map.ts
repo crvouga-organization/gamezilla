@@ -79,6 +79,12 @@ async function hostFriendTopics(
   return [...topics];
 }
 
+function rowString(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : '';
+}
+
 function spaceHasStopped(held: HeldRows, spaceId: string): boolean {
   return (held['spaces'] ?? []).some(
     (space) => space['id'] === spaceId && isSpaceRowStopped(space)
@@ -88,7 +94,7 @@ function spaceHasStopped(held: HeldRows, spaceId: string): boolean {
 export const SPACES_TOPIC_MAP = {
   spaces: {
     async topics(row, ctx, db) {
-      const id = String(row['id'] ?? '');
+      const id = rowString(row['id']);
       const base: Topic[] = [
         ...(id.length > 0 ? [`room:${id}`] : []),
         `user:${ctx.actorId}`,
@@ -99,8 +105,8 @@ export const SPACES_TOPIC_MAP = {
       }
       const friendPromise = hostFriendTopics(
         db,
-        String(row['host_account_id'] ?? ''),
-        String(row['host_member_id'] ?? '')
+        rowString(row['host_account_id']),
+        rowString(row['host_member_id'])
       );
       if (isSpaceRowStopped(row)) {
         const [friendTopics, party] = await Promise.all([
@@ -112,7 +118,7 @@ export const SPACES_TOPIC_MAP = {
       return [...new Set([...base, ...(await friendPromise)])];
     },
     subscribeTopics(row, ctx, held) {
-      const id = String(row['id'] ?? '');
+      const id = rowString(row['id']);
       if (
         id.length === 0 ||
         isSpaceRowStopped(row) ||
@@ -131,8 +137,8 @@ export const SPACES_TOPIC_MAP = {
   },
   spaces_users: {
     topics(row) {
-      const spaceId = String(row['space_id'] ?? '');
-      const userId = String(row['user_id'] ?? '');
+      const spaceId = rowString(row['space_id']);
+      const userId = rowString(row['user_id']);
       const out: Topic[] = [];
       if (spaceId.length > 0) out.push(`room:${spaceId}`);
       if (userId.length > 0) out.push(`user:${userId}`);
@@ -140,7 +146,7 @@ export const SPACES_TOPIC_MAP = {
     },
     subscribeTopics(row, ctx, held) {
       if (row['user_id'] !== ctx.actorId) return [];
-      const spaceId = String(row['space_id'] ?? '');
+      const spaceId = rowString(row['space_id']);
       if (spaceId.length === 0 || spaceHasStopped(held, spaceId)) return [];
       return [`room:${spaceId}`];
     },

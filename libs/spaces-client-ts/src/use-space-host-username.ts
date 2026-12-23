@@ -33,8 +33,9 @@ export function useSpaceHostUsername(
     const name = query.rows()[0]?.username ?? null;
     return writtenText('username', name);
   });
+  const isLoading = createMemo(() => enabled() && query.isLoading());
   return {
     username,
-    isLoading: createMemo(() => enabled() && query.isLoading()),
+    isLoading,
   };
 }

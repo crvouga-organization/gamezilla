@@ -403,7 +403,7 @@ function attachUniqueIndex(
   op: Extract<ServerOperation, { kind: 'create_unique_index' }>
 ): void {
   const last = out.at(-1);
-  if (last === undefined || last.op !== 'create_table')
+  if (last?.op !== 'create_table')
     throw new Error('unique index outside a created table');
   out[out.length - 1] = {
     ...last,
@@ -441,7 +441,7 @@ function postColumn(col: IntrospectedColumn | undefined): string {
   const physical = col.physical.toLowerCase();
   const narrow = physical === 'int2' || physical === 'int4';
   const def = col.columnDefault == null || col.columnDefault === '' ? '-' : 'd';
-  return `${String(col.type)}:${col.nullable ? 'n' : 'r'}${narrow ? 'w' : '-'}${def}`;
+  return `${col.type}:${col.nullable ? 'n' : 'r'}${narrow ? 'w' : '-'}${def}`;
 }
 
 export function postColumns(catalog: IntrospectedCatalog): readonly string[] {

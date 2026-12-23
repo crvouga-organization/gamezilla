@@ -21,7 +21,7 @@ import {
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -102,15 +102,13 @@ function mountKeepAliveTabs(options?: {
               <Router>
                 {(route) => (
                   <Journey history="local">
-                    {options?.persistent ? (
+                    <Show when={options?.persistent} fallback={route.children}>
                       <PersistentTabDeck
-                        prewarmReady={options.prewarmReady ?? (() => false)}
+                        prewarmReady={options?.prewarmReady ?? (() => false)}
                       >
                         {route.children}
                       </PersistentTabDeck>
-                    ) : (
-                      route.children
-                    )}
+                    </Show>
                   </Journey>
                 )}
               </Router>

@@ -26,7 +26,9 @@ function probe(
   };
   return runInNewContext(`(${storyReadinessInPage.toString()})(requested)`, {
     requested: STORY,
-    HTMLElement: class {},
+    HTMLElement: function MockHtmlElement() {
+      return undefined;
+    },
     document: {
       querySelector: () => null,
       querySelectorAll: (selector: string) =>
@@ -52,31 +54,38 @@ test('all mirrored screens must finish loading their documents and fonts', () =>
   });
 });
 
+function expectErrorContaining(value: unknown, fragment: string): void {
+  expect(value).toBeObject();
+  const error =
+    value !== null && typeof value === 'object' && 'error' in value
+      ? value.error
+      : undefined;
+  expect(typeof error).toBe('string');
+  expect(error).toContain(fragment);
+}
+
 test('the browser waits for readiness and requires the exact story to finish', () => {
   expect(probe(null)).toBe(false);
   expect(probe({})).toBe(false);
   expect(probe(SUCCESS)).toEqual({ error: null });
   for (const completed of ['', 'screens-game--default']) {
-    expect(probe({ ...SUCCESS, 'data-story-completed-id': completed })).toEqual(
-      {
-        error: expect.stringContaining(STORY),
-      }
+    expectErrorContaining(
+      probe({ ...SUCCESS, 'data-story-completed-id': completed }),
+      STORY
     );
   }
-  expect(
-    probe({ 'data-story-ready': 'true', 'data-story-status': 'success' })
-  ).toEqual({
-    error: expect.stringContaining(STORY),
-  });
-  expect(probe({ ...SUCCESS, 'data-story-status': 'loading' })).toEqual({
-    error: expect.stringContaining(STORY),
-  });
+  expectErrorContaining(
+    probe({ 'data-story-ready': 'true', 'data-story-status': 'success' }),
+    STORY
+  );
+  expectErrorContaining(
+    probe({ ...SUCCESS, 'data-story-status': 'loading' }),
+    STORY
+  );
 });
 
 test('a blank canvas or failed render cannot produce a clean capture', () => {
-  expect(probe(SUCCESS, 0, '   ')).toEqual({
-    error: expect.stringContaining('Empty'),
-  });
+  expectErrorContaining(probe(SUCCESS, 0, '   '), 'Empty');
   expect(probe(SUCCESS, 0, 'Text only')).toEqual({ error: null });
   expect(
     probe({

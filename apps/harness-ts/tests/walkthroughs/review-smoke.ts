@@ -1,5 +1,10 @@
-import type { Library, Manifest } from '@pkgs/experience-harness-ts/contracts';
+import {
+  coverage,
+  type Manifest,
+  manifest,
+} from '@pkgs/experience-harness-ts/contracts';
 import { inputs } from '@pkgs/experience-harness-ts/input-contracts';
+import * as z from 'zod';
 import { browserPath } from '../../scripts/walkthroughs/environment';
 
 process.env['PLAYWRIGHT_BROWSERS_PATH'] = browserPath;
@@ -37,7 +42,9 @@ async function pressNavigation(m: Manifest | undefined) {
 try {
   const loaded = page.request.get(origin + '/library');
   await page.goto(origin);
-  const library: Library = await (await loaded).json();
+  const library = z
+    .object({ runs: z.array(manifest), coverage: z.array(coverage) })
+    .parse(await (await loaded).json());
   const flagship = library.runs.filter((r) => r.scenario.id === 'full');
   const button = page.getByRole('button', {
     name: 'Review From strangers to rivals',

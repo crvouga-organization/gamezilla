@@ -53,13 +53,14 @@ test('a chess journey leaves Connect Four choices before finding an opponent', a
           }
           resolve(node.isVisible());
         }),
-      tap: async () => {
+      tap: () => {
         taps.push(id);
         if (id === Handles.navBack) choices = false;
         if (id === 'game-menu-chess') {
           expect(chessReady).toBe(true);
           choices = true;
         }
+        return Promise.resolve();
       },
     };
   };

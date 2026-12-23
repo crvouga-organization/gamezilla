@@ -35,7 +35,7 @@ export const cedarMovesOnce = scenarioAction({
       ) {
         await bringToFront(s, 'cedar');
         const game = (await multiplayerView(s, 'cedar')).game;
-        if (game === null || game.outcome !== 'ongoing') return;
+        if (game?.outcome !== 'ongoing') return;
         await app.continueCurrentGame();
         await recordMovesSeen(s);
         if (movesSeenBy(s, 'bob').length > seen) return;
@@ -52,7 +52,7 @@ export const bobLeavesGame = scenarioAction({
   name: 'bobLeavesGame',
   act: async (s) => {
     const game = (await multiplayerView(s, 'bob')).game;
-    if (game === null || game.outcome !== 'ongoing') return;
+    if (game?.outcome !== 'ongoing') return;
     for (const name of ['abortMultiplayer', 'resignMultiplayer'])
       await Promise.resolve(
         sendMultiplayerCommand.act(s, 'bob', {

@@ -4,7 +4,7 @@ import type { RuntimeDef } from './define-runtime';
 import { isRuntimeDef } from './define-runtime';
 import type { CatalogAction, CatalogProperty, SYSTEM_TAG } from './effect';
 import type { Gen } from './gen';
-import type { Ports, Runtime, Session } from './runtime-types';
+import type { Runtime, Session } from './runtime-types';
 
 type SystemCreate<S, Args = void> = {
   bivarianceHack(session: Session, args: Args): Awaitable<S>;
@@ -13,7 +13,7 @@ type SystemCreate<S, Args = void> = {
 export type SystemRuntimeEntry = {
   readonly name: string;
   readonly isDefault: boolean;
-  readonly create: () => Awaitable<Runtime<Ports>>;
+  readonly create: () => Awaitable<Runtime>;
 };
 
 export type SystemRegistry<S> = {
@@ -93,7 +93,7 @@ export type RuntimeOption = string | RuntimeDef;
 
 export type ResolvedRuntime = {
   readonly name: string;
-  readonly runtime: Runtime<Ports>;
+  readonly runtime: Runtime;
 };
 
 export async function resolveRuntime<S>(

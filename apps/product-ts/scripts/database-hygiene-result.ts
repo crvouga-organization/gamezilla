@@ -58,6 +58,11 @@ function parsePassedFlag(argv: readonly string[]): boolean {
   );
 }
 
+function nonEmptyOr(value: string | undefined, fallback: string): string {
+  const trimmed = value?.trim();
+  return trimmed !== undefined && trimmed.length > 0 ? trimmed : fallback;
+}
+
 export function parseDatabaseHygieneArgs(
   argv: readonly string[],
   defaultEnv = LOCAL_SECRETS_ENV
@@ -65,7 +70,7 @@ export function parseDatabaseHygieneArgs(
   readonly environment: string;
   readonly passed: boolean;
 } {
-  const rawEnv = flagValue(argv, 'env')?.trim() || defaultEnv;
+  const rawEnv = nonEmptyOr(flagValue(argv, 'env'), defaultEnv);
   return {
     environment: secretsEnv(rawEnv).env,
     passed: parsePassedFlag(argv),
@@ -85,7 +90,7 @@ function envSecretsFromProcess(): ReadonlyMap<string, string> | undefined {
 }
 
 if (import.meta.main) {
-  const defaultEnv = process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV;
+  const defaultEnv = nonEmptyOr(process.env['SECRETS_ENV'], LOCAL_SECRETS_ENV);
   const { environment, passed } = parseDatabaseHygieneArgs(
     process.argv.slice(2),
     defaultEnv
@@ -95,7 +100,7 @@ if (import.meta.main) {
       passed,
       environment,
       atMs: wallClock.now(),
-      version: process.env['GITHUB_SHA']?.trim() || 'manual',
+      version: nonEmptyOr(process.env['GITHUB_SHA'], 'manual'),
     })
   );
   const http = createGlobalHttpClient();

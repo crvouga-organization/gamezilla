@@ -157,9 +157,18 @@ function createStoryRuntime(
   };
 }
 
+function readStoryField(
+  record: Readonly<Record<string, unknown>>,
+  key: string
+): unknown {
+  return record[key];
+}
+
 const withProviders = createJSXDecorator((Story, context) => {
   const safeArea =
-    context.parameters['safeArea'] ?? context.globals['safeArea'] ?? 'none';
+    readStoryField(context.parameters, 'safeArea') ??
+    readStoryField(context.globals, 'safeArea') ??
+    'none';
   onCleanup(applyStorySafeArea(context.canvasElement, safeArea));
   if (context.viewMode === 'story') {
     fillStoryViewport(context.canvasElement, context.parameters['layout']);

@@ -42,11 +42,7 @@ function waitForChildExit(child: ChildProcess): Promise<void> {
       resolve(undefined);
       return;
     }
-    reject(
-      new Error(
-        `child exited with ${signal === null ? `code ${String(code)}` : signal}`
-      )
-    );
+    reject(new Error(`child exited with ${signal ?? `code ${String(code)}`}`));
   });
   return promise;
 }

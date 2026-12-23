@@ -167,11 +167,10 @@ Then(
 );
 
 Then('Bob can choose either saved puzzle continuation', async (w) => {
-  expect(
-    await w.run.until((s) => keptAttemptStates(s, 'bob:phone'), {
-      pred: (states) =>
-        states.includes('count:1') && states.includes('count:2'),
-      maxMs: 5000,
-    })
-  ).toEqual(expect.arrayContaining(['count:1', 'count:2']));
+  const states = await w.run.until((s) => keptAttemptStates(s, 'bob:phone'), {
+    pred: (items) => items.includes('count:1') && items.includes('count:2'),
+    maxMs: 5000,
+  });
+  expect(states).toContain('count:1');
+  expect(states).toContain('count:2');
 });

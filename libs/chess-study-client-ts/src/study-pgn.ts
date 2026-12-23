@@ -120,7 +120,7 @@ function validCounters(fields: FenFields) {
 
 function kingSafeBeforeDoublePush(fields: FenFields, expanded: string) {
   if (fields.enPassant === '-') return true;
-  const ranks = expanded.split('/').map((row) => [...row]);
+  const ranks = expanded.split('/').map((row) => Array.from(row));
   const blackPushed = fields.sideToMove === 'w';
   const origin = ranks[blackPushed ? 1 : 6];
   const destination = ranks[blackPushed ? 3 : 4];
@@ -439,7 +439,7 @@ export function importPgn(source: string): Entry[] | null {
 
 function moveNumber(fen: string) {
   const fields = fen.split(' ');
-  return fields[5] + (fields[1] === 'b' ? '...' : '.');
+  return (fields[5] ?? '') + (fields[1] === 'b' ? '...' : '.');
 }
 
 function addGlyph(move: NotedMove, token: string) {
@@ -487,11 +487,11 @@ function parseLines(
   const parents: Line[] = [];
   let line: Line = { moves: [], start: 0 };
   const lines = [line];
-  let numbered = false;
+  const state = { numbered: false };
   let pending = '';
   function variation(token: string) {
     const count = line.moves.length;
-    if (numbered || count <= line.start) return false;
+    if (state.numbered || count <= line.start) return false;
     if (token === '(') {
       if (lines.length >= LIMIT) return false;
       parents.push(line);
@@ -507,8 +507,8 @@ function parseLines(
   function readMove(token: string) {
     const fen = line.moves.at(-1)?.fen ?? position;
     if (/^\d+\./.test(token)) {
-      if (numbered || token !== moveNumber(fen)) return false;
-      numbered = true;
+      if (state.numbered || token !== moveNumber(fen)) return false;
+      state.numbered = true;
       return true;
     }
     if (--budget.moves < 0) return false;
@@ -516,12 +516,12 @@ function parseLines(
     if (!move) return false;
     line.moves.push(move);
     pending = '';
-    numbered = false;
+    state.numbered = false;
     return true;
   }
   function readToken(token: string) {
     if (token === '(' || token === ')') return variation(token);
-    const last = previousMove(line, numbered);
+    const last = previousMove(line, state.numbered);
     if (/^(?:\$\d+|[!?]{1,2})$/.test(token))
       return !!last && addGlyph(last, token);
     const text = commentText(token);
@@ -533,6 +533,6 @@ function parseLines(
     return true;
   }
   if (!tokens.every(readToken)) return null;
-  if (parents.length || numbered || !line.moves.length) return null;
+  if (parents.length || state.numbered || !line.moves.length) return null;
   return lines;
 }

@@ -47,11 +47,11 @@ function sourceTap(check: SourceCheck, id: string): void {
 function sourceUi(check: SourceCheck) {
   return {
     get: (id: string) => ({
-      isVisible: async () => sourceVisible(check, id),
-      attribute: async (name: string) => {
-        if (id !== 'puzzle-load-content') return null;
-        if (name === 'data-place') return check.place;
-        return name === 'data-stage' ? 'ready' : null;
+      isVisible: () => Promise.resolve(sourceVisible(check, id)),
+      attribute: (name: string) => {
+        if (id !== 'puzzle-load-content') return Promise.resolve(null);
+        if (name === 'data-place') return Promise.resolve(check.place);
+        return Promise.resolve(name === 'data-stage' ? 'ready' : null);
       },
       text: () => Promise.resolve('team-puzzles.csv'),
       selectFile: () =>
@@ -61,7 +61,10 @@ function sourceUi(check: SourceCheck) {
 
           resolve();
         }),
-      tap: async () => sourceTap(check, id),
+      tap: () => {
+        sourceTap(check, id);
+        return Promise.resolve();
+      },
     }),
   };
 }

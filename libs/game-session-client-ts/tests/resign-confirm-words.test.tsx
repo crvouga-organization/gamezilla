@@ -6,7 +6,7 @@ afterEach(cleanup);
 
 const askToResign = (): string => {
   fireEvent.click(screen.getByTestId('game-session-resign-now'));
-  return screen.getByRole('dialog').textContent ?? '';
+  return screen.getByRole('dialog').textContent;
 };
 
 // regression: resign-confirm-promises-loss-at-bigger-table

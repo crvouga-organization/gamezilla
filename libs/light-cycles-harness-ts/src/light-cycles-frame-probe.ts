@@ -173,7 +173,7 @@ type LightCyclesFrames = Awaited<ReturnType<typeof createFrameRide>>;
 
 function ride(s: LightCyclesFrames, device: FrameDevice) {
   const shown = device.shown;
-  if (shown === null || shown.phase !== 'running') return;
+  if (shown?.phase !== 'running') return;
   assert.positive(
     simulation.timing.tickRate,
     'simulation tickRate must be positive'

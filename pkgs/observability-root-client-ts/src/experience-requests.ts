@@ -36,7 +36,7 @@ export function measureApiRequests(
       const response = await inner(input, init);
       recordExperience(
         'device-request',
-        requestOutcome({ kind: 'response', status: response.status }, true)
+        requestOutcome({ kind: 'response', status: response.status }, 'online')
       );
       return response;
     } catch (error) {
@@ -45,7 +45,7 @@ export function measureApiRequests(
           kind: 'failed',
           aborted: isHttpAbortError(error) || aborted(input, init),
         },
-        args.online()
+        args.online() ? 'online' : 'offline'
       );
       if (outcome !== null) recordExperience('device-request', outcome);
       throw error;

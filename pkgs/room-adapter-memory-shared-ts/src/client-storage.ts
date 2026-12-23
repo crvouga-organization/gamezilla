@@ -30,8 +30,8 @@ export class InMemoryClientStorage implements ClientRoomStorage {
 
   appendCommitted(entries: readonly LogEntry[]): Promise<void> {
     return new Promise<void>((resolve) => {
-      for (let i = 0; i < entries.length; i++)
-        this.entries.push(present(entries[i], 'entries[i]'));
+      for (const entry of entries)
+        this.entries.push(present(entry, 'entries[i]'));
 
       resolve();
     });

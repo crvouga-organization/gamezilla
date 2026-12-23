@@ -419,7 +419,7 @@ games.push({
     const players = groups.find((pair) => pair.includes(d.actor('A'))),
       others = groups.find((pair) => pair !== players);
     const white = players?.[0];
-    if (!white || !players || !others) throw Error('No separate games');
+    if (!white || !others) throw Error('No separate games');
     await d.step(
       ['independent', 'Blitz', white.id],
       'Play e4 on Alice’s board',

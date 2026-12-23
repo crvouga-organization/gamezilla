@@ -185,9 +185,10 @@ function scriptedEnding(tag: string, tokens: string[]) {
 }
 
 test('an unclinched series ends at its round limit even on a seven-disc winning line', () => {
-  const { game, played } = scriptedEnding('c72', [
-    ...(draw.repeat(7) + '0101010'),
-  ]);
+  const { game, played } = scriptedEnding(
+    'c72',
+    Array.from(draw.repeat(7) + '0101010')
+  );
   expect(game.round).toBe(8);
   expect(game.roundMoves).toBe(7);
   expect(game.board.filter(Boolean)).toHaveLength(7);
@@ -200,9 +201,10 @@ test('an unclinched series ends at its round limit even on a seven-disc winning 
 });
 
 test('a clinching point in the final round wins the series', () => {
-  const { game, played } = scriptedEnding('c72', [
-    ...(draw.repeat(6) + '01010121' + '0101010'),
-  ]);
+  const { game, played } = scriptedEnding(
+    'c72',
+    Array.from(draw.repeat(6) + '01010121' + '0101010')
+  );
   expect(game.round).toBe(8);
   expect(game.scores).toEqual([0, 2]);
   expect(played.winner).toBe('black');
@@ -212,6 +214,8 @@ test('a clinching point in the final round wins the series', () => {
 test('single-round draws distinguish a full board from the Pop Out move limit', () => {
   const cycle = ['0', '1', 'p0', 'p1'];
   const tokens = Array.from({ length: 21 }, () => cycle).flat();
-  expect(scriptedEnding('c71', [...draw]).played.reason).toBe('full board');
+  expect(scriptedEnding('c71', Array.from(draw)).played.reason).toBe(
+    'full board'
+  );
   expect(scriptedEnding('p71', tokens).played.reason).toBe('move limit');
 });

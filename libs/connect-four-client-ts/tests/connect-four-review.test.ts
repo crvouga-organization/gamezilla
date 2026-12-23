@@ -4,7 +4,7 @@ import { connectFourPresentation } from '../src/connect-four-presentation';
 import { connectFourCompanion } from '../src/connect-four-review';
 
 function history(drops: string) {
-  return connectFourRules.moves('c4:1:' + drops, '', [...drops]);
+  return connectFourRules.moves('c4:1:' + drops, '', drops.split(''));
 }
 
 test('the game review grades a missed block, points at a playable alternative and credits the finish', async () => {

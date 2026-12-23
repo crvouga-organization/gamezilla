@@ -28,8 +28,8 @@ export type ContinuousAutomation<Ui> = {
       readonly random: Random;
       readonly strength?: BotDifficulty;
     }
-  ) => unknown | null;
-  readonly parseInput: (value: unknown) => unknown | null;
+  ) => unknown;
+  readonly parseInput: (value: unknown) => unknown;
   readonly perform: (
     ui: Ui,
     board: string,

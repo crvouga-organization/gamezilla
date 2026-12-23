@@ -31,9 +31,13 @@ export function useSpacePresence(): {
     return roster().some((c) => c.id === memberId() && c.clientId === client);
   });
 
+  const selfPeerId = createMemo(() => (selfInRoster() ? selfClientId() : null));
+  const ownClientId = createMemo(() =>
+    selfInRoster() ? selfClientId() : null
+  );
   return {
     peersByMemberId,
-    selfPeerId: createMemo(() => (selfInRoster() ? selfClientId() : null)),
-    selfClientId: createMemo(() => (selfInRoster() ? selfClientId() : null)),
+    selfPeerId,
+    selfClientId: ownClientId,
   };
 }

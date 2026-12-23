@@ -13,8 +13,15 @@ test('the creator joins once and starting requires and locks a full roster', () 
   const { change, refused, tournaments } = tournamentRoom();
   const lobby = change('alice', create, 42);
   const { id } = lobby;
-  expect(lobby).toEqual({
-    id: expect.any(String),
+  expect(typeof id).toBe('string');
+  expect({
+    game: lobby.game,
+    players: lobby.players,
+    seats: lobby.seats,
+    first: lobby.first,
+    limit: lobby.limit,
+    createdAt: lobby.createdAt,
+  }).toEqual({
     game: create.game,
     players: ['alice'],
     seats: 4,

@@ -58,7 +58,7 @@ function scriptedSqlClient(
     if (db.kind === 'hang') return new Promise<never>(() => undefined);
     if (db.kind === 'error') return Promise.reject(new Error(db.message));
     if (db.kind === 'no-row') return Promise.resolve([]);
-    const delayMs = db.kind === 'ok' ? db.delayMs : 0;
+    const delayMs = db.delayMs;
     return new Promise((resolve, reject) => {
       timers.setTimeout(() => {
         real.query(statement).then(resolve, reject);
@@ -92,15 +92,16 @@ async function probe(db: DbCase): Promise<{
       .route('/', createHealthApp({ clock, timers }));
 
     let settled: Response | null = null;
+    const isSettled = () => settled !== null;
     const pending = Promise.resolve(app.request('/health/ready')).then(
       (res) => {
         settled = res;
         return res;
       }
     );
-    for (let step = 0; step < MAX_TIMER_STEPS && settled === null; step += 1) {
+    for (let step = 0; step < MAX_TIMER_STEPS && !isSettled(); step += 1) {
       for (let tick = 0; tick < 20; tick += 1) await Promise.resolve();
-      if (settled !== null) break;
+      if (isSettled()) break;
       const nextDue = clock.nextDueAt();
       if (nextDue === null) break;
       clock.set(nextDue);

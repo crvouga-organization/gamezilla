@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import type { MoveVerdict } from '@pkgs/turn-game-shared-ts/game-companion';
 import { fireEvent } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { MoveAnalysis } from '../src/analysis';
 import { EXAMPLE_VERDICTS } from '../storybook/fixtures/review-example-data';
 
@@ -30,7 +30,7 @@ test('grade jumps follow only the selected player, wrap and include newly review
   const select = (key: string, expected: number) => {
     fireEvent.click(view.getByTestId('review-grade-' + key));
     flush();
-    expect(ply()).toBe(expected);
+    expect(untrack(ply)).toBe(expected);
   };
   select('red-mistake', 3);
   expect(view.queryByTestId('review-grade-blue-mistake')).toBeNull();
@@ -42,7 +42,7 @@ test('grade jumps follow only the selected player, wrap and include newly review
   select('blue-best', 4);
   expect(afterJump).toHaveBeenCalledTimes(5);
   fireEvent.input(view.getByRole('slider'), { target: { value: '1' } });
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
   expect(afterJump).toHaveBeenCalledTimes(5);
   view.unmount();
 });

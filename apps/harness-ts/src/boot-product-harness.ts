@@ -68,15 +68,22 @@ function startHarnessClockTick(
   };
 }
 
+function readPinned(box: {
+  current: ProductHarness | null;
+}): ProductHarness | null {
+  return box.current;
+}
+
 async function pinHarness(s: Run<ProductHarness>): Promise<ProductHarness> {
-  let pinned: ProductHarness | null = null;
+  const box: { current: ProductHarness | null } = { current: null };
   const capture = defineAction({
     name: 'bootProductHarness.pinHarness',
     act: (surface: ProductHarness) => {
-      pinned = surface;
+      box.current = surface;
     },
   });
   await s.apply(capture);
+  const pinned = readPinned(box);
   if (pinned === null) {
     throw new Error('bootProductHarness: surface pin did not run');
   }
@@ -105,7 +112,7 @@ export async function bootProductHarnessSession(
   }
   const clock = startHarnessClockTick(harness, env);
   const domainWake: { fire: (label: string) => void } = {
-    fire() {},
+    fire: () => undefined,
   };
   const breathe = createBreathe(env.clock, createHandBack(env.timers));
   const gateway = env.openEmulatorGateway?.(() => harness.emulators());

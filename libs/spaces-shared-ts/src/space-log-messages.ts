@@ -81,15 +81,18 @@ export const spaceLogCommandRouter: MessageRouter<
     events: [SpaceRenamed({ title: cmd.payload.title })],
   }));
 
-export const spaceLogEventReducer: MessageRouter<RoomState, void, RoomState> =
-  createMessageRouter<RoomState, void, RoomState>(spaceLogEvtNs)
-    .on(MemberJoined, (state) => state)
-    .on(MemberLeft, (state) => state)
-    .on(SpaceRenamed, (state) => state)
-    .on(SpaceEnded, (state) => ({
-      ...state,
-      ...SpaceMembersRoomAttr.stopped(true),
-      ...SpaceDeviceControlAttr.controls({}),
-      ...SpaceDeviceControlAttr.roster([]),
-      ...SpaceMembersRoomAttr.seats({}),
-    }));
+export const spaceLogEventReducer: MessageRouter<
+  RoomState,
+  undefined,
+  RoomState
+> = createMessageRouter<RoomState, undefined, RoomState>(spaceLogEvtNs)
+  .on(MemberJoined, (state) => state)
+  .on(MemberLeft, (state) => state)
+  .on(SpaceRenamed, (state) => state)
+  .on(SpaceEnded, (state) => ({
+    ...state,
+    ...SpaceMembersRoomAttr.stopped(true),
+    ...SpaceDeviceControlAttr.controls({}),
+    ...SpaceDeviceControlAttr.roster([]),
+    ...SpaceMembersRoomAttr.seats({}),
+  }));

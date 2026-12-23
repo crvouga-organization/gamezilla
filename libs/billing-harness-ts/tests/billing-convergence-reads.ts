@@ -115,7 +115,7 @@ export type BillingEffects = {
 export async function billingEffects(
   world: BillingWorld
 ): Promise<BillingEffects> {
-  const links = await world.db.query(sql<{ readonly n: number }>`
+  const links = await world.db.query(sql<{ readonly n: number | string }>`
     SELECT COUNT(*) AS n FROM auth_external_accounts
     WHERE user_id = ${MEMBER_ACCOUNT}`);
   const stripe = world.provider.stripe;

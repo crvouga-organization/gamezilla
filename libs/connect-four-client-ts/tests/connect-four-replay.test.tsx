@@ -225,7 +225,7 @@ async function analysisBoard(confirmDrop = false) {
 test('a full rack selects the only available move type', async () => {
   const { view, rack, tap, setPosition, actions } = await analysisBoard();
   try {
-    setPosition('c4:2:p71:' + [...fullRack].join(','));
+    setPosition('c4:2:p71:' + fullRack.split('').join(','));
     flush();
     expect(rack).toHaveAttribute('data-pop-mode', 'true');
     tap('rack-column-3');

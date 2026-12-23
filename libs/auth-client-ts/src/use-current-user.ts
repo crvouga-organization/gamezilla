@@ -86,8 +86,7 @@ export function useMyAccountId(): Accessor<string | null> {
 }
 
 export function useMyDeviceId(): Accessor<string> {
-  const id = useDeviceId();
-  return createMemo(() => id() ?? '');
+  return useDeviceId();
 }
 
 export function useSessionAccountEmail(): SessionAccountEmail {

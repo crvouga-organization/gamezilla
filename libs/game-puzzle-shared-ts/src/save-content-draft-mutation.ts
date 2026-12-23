@@ -46,10 +46,7 @@ function assertExistingDraftMatches(
 function isContentDocument(value: unknown): value is ContentDocument | null {
   return (
     value === null ||
-    (typeof value === 'object' &&
-      value !== null &&
-      'id' in value &&
-      'owner_id' in value)
+    (typeof value === 'object' && 'id' in value && 'owner_id' in value)
   );
 }
 

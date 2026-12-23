@@ -20,7 +20,9 @@ function registerCommitTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await client.transaction(async (tx) => {
-      await tx.run(sql<void>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`);
+      await tx.run(
+        sql<unknown>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`
+      );
     });
     await expectQuery(
       client,
@@ -41,12 +43,12 @@ function registerRollbackTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`,
+      sql<unknown>`INSERT INTO items (id, n) VALUES (${'1'}, ${1})`,
     ]);
     await expect(
       client.transaction(async (tx) => {
         await tx.run(
-          sql<void>`INSERT INTO items (id, n) VALUES (${'2'}, ${2})`
+          sql<unknown>`INSERT INTO items (id, n) VALUES (${'2'}, ${2})`
         );
         throw new Error('abort');
       })
@@ -96,8 +98,8 @@ function registerSoftDeleteFilterTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO domain_rows (id, deleted_at, body) VALUES (${'alive'}, NULL, ${'a'})`,
-      sql<void>`INSERT INTO domain_rows (id, deleted_at, body) VALUES (${'gone'}, ${'t1'}, ${'b'})`,
+      sql<unknown>`INSERT INTO domain_rows (id, deleted_at, body) VALUES (${'alive'}, NULL, ${'a'})`,
+      sql<unknown>`INSERT INTO domain_rows (id, deleted_at, body) VALUES (${'gone'}, ${'t1'}, ${'b'})`,
     ]);
     await expectQuery(
       client,
@@ -108,7 +110,7 @@ function registerSoftDeleteFilterTest(getClient: SqliteClientGetter): void {
     );
     await expectRun(
       client,
-      sql<void>`UPDATE domain_rows SET deleted_at = ${'t2'} WHERE id = ${'alive'}`,
+      sql<unknown>`UPDATE domain_rows SET deleted_at = ${'t2'} WHERE id = ${'alive'}`,
       1
     );
     await expectQuery(
@@ -132,12 +134,12 @@ function registerUniqueConflictTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO items (id, v) VALUES (${'k'}, ${'v1'})`,
+      sql<unknown>`INSERT INTO items (id, v) VALUES (${'k'}, ${'v1'})`,
     ]);
     await expect(
       client.transaction(async (tx) => {
         await tx.run(
-          sql<void>`INSERT INTO items (id, v) VALUES (${'k'}, ${'v2'})`
+          sql<unknown>`INSERT INTO items (id, v) VALUES (${'k'}, ${'v2'})`
         );
       })
     ).rejects.toThrow();
@@ -160,12 +162,12 @@ function registerUpdateChangesCountTest(getClient: SqliteClientGetter): void {
       }),
     ]);
     await setup(client, [
-      sql<void>`INSERT INTO counters (id, n) VALUES (${'1'}, ${0})`,
-      sql<void>`INSERT INTO counters (id, n) VALUES (${'2'}, ${0})`,
+      sql<unknown>`INSERT INTO counters (id, n) VALUES (${'1'}, ${0})`,
+      sql<unknown>`INSERT INTO counters (id, n) VALUES (${'2'}, ${0})`,
     ]);
     await expectRun(
       client,
-      sql<void>`UPDATE counters SET n = 1 WHERE id = ${'1'}`,
+      sql<unknown>`UPDATE counters SET n = 1 WHERE id = ${'1'}`,
       1
     );
     await expectQuery(

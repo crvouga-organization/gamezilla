@@ -46,7 +46,7 @@ async function resolveRequestDatabaseUrl(
   databaseUrlOverride?: string | null
 ): Promise<string> {
   const override = databaseUrlOverride?.trim();
-  if (override !== undefined && override !== null && override.length > 0) {
+  if (override !== undefined && override.length > 0) {
     return override;
   }
   const cached = resolvedDbUrlCache.get(secretStore);
@@ -212,12 +212,21 @@ async function disconnectRequestSqlClient(sqlClient: SqlClient): Promise<void> {
   try {
     await sqlClient.disconnect();
   } catch (error: unknown) {
-    await withSpan('db.disconnect', () => Promise.reject(error), {
-      [ATTR.DB_SYSTEM_NAME]: 'postgresql',
-      [ATTR.CODE_FILE_PATH]:
-        'libs/app-root-server-ts/src/request-db-middleware.ts',
-      [ATTR.CODE_FUNCTION_NAME]: 'disconnect',
-    }).catch(() => undefined);
+    await withSpan(
+      'db.disconnect',
+      () =>
+        Promise.reject(
+          error instanceof Error
+            ? error
+            : new Error('db disconnect failed', { cause: error })
+        ),
+      {
+        [ATTR.DB_SYSTEM_NAME]: 'postgresql',
+        [ATTR.CODE_FILE_PATH]:
+          'libs/app-root-server-ts/src/request-db-middleware.ts',
+        [ATTR.CODE_FUNCTION_NAME]: 'disconnect',
+      }
+    ).catch(() => undefined);
   }
 }
 
@@ -322,9 +331,13 @@ async function releaseRequestSqlClient(
   sqlClient: SqlClient,
   followOns: ReturnType<typeof afterResponseWork>
 ): Promise<void> {
-  const closing = followOns
-    .settled()
-    .finally(() => disconnectRequestSqlClient(sqlClient));
+  const closing = followOns.settled().then(
+    () => disconnectRequestSqlClient(sqlClient),
+    async (error: unknown) => {
+      await disconnectRequestSqlClient(sqlClient);
+      throw error;
+    }
+  );
   if (waitUntil === undefined) {
     await closing;
     return;
@@ -382,7 +395,7 @@ function buildRequestStore(args: {
 
 async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
-): Promise<Response | void> {
+): Promise<Response | undefined> {
   const { c, next, options, secretStore, clientConfigLatch } = args;
   const { pathname } = new URL(c.req.url);
   const waitUntil = requestWaitUntil(c);
@@ -405,7 +418,7 @@ async function attachRequestDatabase(
     waitUntil,
     followOns,
   });
-  return await withRememberedOutboxEvents(() =>
+  await withRememberedOutboxEvents(() =>
     apiRequestAsyncLocalStorage.run(store, async () => {
       c.set('sqlClient', sqlClient);
       c.set('sessionAuth', sessionAuth);
@@ -432,6 +445,7 @@ async function attachRequestDatabase(
       }
     })
   );
+  return undefined;
 }
 
 export function createRequestDbMiddleware(

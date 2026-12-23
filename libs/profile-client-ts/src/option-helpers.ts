@@ -19,9 +19,9 @@ export function buildThumbnailEnumOptions(
     return merged;
   }
   if (variant === null) {
-    const next = { ...merged };
-    delete next[fieldKey];
-    return next;
+    return Object.fromEntries(
+      Object.entries(merged).filter(([k]) => k !== fieldKey)
+    );
   }
   return { ...merged, [fieldKey]: [variant] };
 }

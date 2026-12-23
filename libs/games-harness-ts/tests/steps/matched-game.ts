@@ -153,11 +153,17 @@ export function actOnOtherDevice(
 }
 
 export function actingDevice(w: HarnessWorld, person: string): string {
-  return String(w.memo.get(`matched-game:acting:${person}`) ?? person);
+  const value: unknown = w.memo.get(`matched-game:acting:${person}`);
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : person;
 }
 
 export function seenOn(w: HarnessWorld, person: string): string {
-  return String(w.memo.get(`multiplayer:other:${person}`) ?? person);
+  const value: unknown = w.memo.get(`multiplayer:other:${person}`);
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : person;
 }
 
 export function told(w: HarnessWorld, person: string, code: string) {

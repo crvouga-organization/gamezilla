@@ -86,4 +86,6 @@ export function authorityActorIds(
     .map((connection) => connection.actor.id);
 }
 
-function noop(): void {}
+function noop(): void {
+  return undefined;
+}

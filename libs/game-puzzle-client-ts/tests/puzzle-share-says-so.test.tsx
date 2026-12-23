@@ -63,9 +63,11 @@ test('a copied link says so in a toast; the share control keeps its words', asyn
 test('a link that could not be copied says so in a toast, whose retry copies again', async () => {
   let calls = 0;
   mount({
-    writeText: async () => {
+    writeText: () => {
       calls += 1;
-      if (calls === 1) throw new Error('blocked');
+      return calls === 1
+        ? Promise.reject(new Error('blocked'))
+        : Promise.resolve();
     },
   });
   fireEvent.click(screen.getByTestId('share'));

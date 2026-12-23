@@ -34,7 +34,7 @@ export function createSqliteWorkerRpc(port: SqliteWorkerPort): SqliteWorkerRpc {
   const nextId = createRpcIdFactory('sqlw');
 
   port.onmessage = (event) => {
-    const data = event.data;
+    const data: unknown = event.data;
     if (!isSqliteWorkerResponse(data)) return;
     const entry = pending.get(data.id);
     if (entry === undefined) return;

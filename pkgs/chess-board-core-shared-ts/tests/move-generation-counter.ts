@@ -9,9 +9,10 @@ export function withMoveGenerationCounter<T>(
   Reflect.set(
     Chess.prototype,
     '_moves',
-    function (this: Chess, ...args: unknown[]) {
+    function (this: Chess, ...args: unknown[]): unknown {
       generations += 1;
-      return original.apply(this, args);
+      const result: unknown = Reflect.apply(original, this, args);
+      return result;
     }
   );
   try {

@@ -55,10 +55,8 @@ function AttemptFigures(props: {
   );
 }
 
-function completionSaved(props: PuzzlePackStageScreenViewProps): boolean {
-  return (
-    props.complete && !props.playtest && !props.saving && !props.changeError
-  );
+function completionSaved(view: PuzzlePackStageScreenViewProps): boolean {
+  return view.complete && !view.playtest && !view.saving && !view.changeError;
 }
 
 /** Where the last change stands: saved, or still being saved. */

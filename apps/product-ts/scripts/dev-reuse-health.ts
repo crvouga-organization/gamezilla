@@ -73,6 +73,15 @@ function attendedStorybook(root: string, pid: unknown): boolean {
   );
 }
 
+function resolveStoryPort(
+  requestedStoryPort: string | undefined,
+  webPort: number | null
+): number {
+  return requestedStoryPort !== undefined && requestedStoryPort.length > 0
+    ? Number(requestedStoryPort)
+    : Number(webPort) + 2;
+}
+
 export async function healthyStack(
   root: string,
   webPort: string | undefined,
@@ -95,7 +104,7 @@ export async function healthyStack(
     ),
     'storybook'
   );
-  const storyPort = Number(requestedStoryPort || Number(plan.ports.web) + 2);
+  const storyPort = resolveStoryPort(requestedStoryPort, plan.ports.web);
   const storyOrigin = origin(storyPort);
   if (story['status'] !== 'ready' || story['localUrl'] !== storyOrigin)
     return false;

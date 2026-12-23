@@ -10,6 +10,12 @@ import {
 } from './puzzle-board-mount';
 import { puzzleCase } from './puzzle-room';
 
+function hasPreload(
+  value: object
+): value is { readonly preload: () => Promise<void> | void } {
+  return 'preload' in value && typeof value.preload === 'function';
+}
+
 function boardMounts() {
   let mounted: SolidDomDriver | null = null;
 
@@ -27,8 +33,7 @@ function boardMounts() {
     mounted = await puzzleBoardDriver(game, props, played);
     await mounted.launch();
     const board = game.client.puzzles?.Board;
-    if (board && 'preload' in board && typeof board.preload === 'function')
-      await board.preload();
+    if (board && hasPreload(board)) await board.preload();
     return mounted;
   }
 

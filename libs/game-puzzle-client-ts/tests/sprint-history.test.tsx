@@ -225,16 +225,15 @@ test('a damaged Survival row cannot displace a valid streak or block a new one',
     elapsedMs: null,
   };
   const damaged = { ...score, skipped: 1 };
-  const previous = Array(10).fill(score);
+  const previous = Array.from({ length: 10 }, () => score);
   await storage.put(survival, { [runs]: [damaged, ...previous] });
   const { move } = await setup(storage, true);
   await screen.findByText(/Last 10 runs · Average streak 2/);
   click('Start survival');
   move('mistake');
   await screen.findByText(/Last 10 runs · Average streak 1.8/);
-  const latest = expect.objectContaining({ ...score, solved: 0, wrong: 1 });
-  expect((await storage.get(survival))?.[runs]).toEqual([
-    latest,
+  expect((await storage.get(survival))?.[runs]).toMatchObject([
+    { ...score, solved: 0, wrong: 1 },
     ...previous.slice(1),
     damaged,
   ]);
@@ -267,7 +266,11 @@ test('only the ten newest scores per game and player count toward the average', 
   };
   const other = { ...row, game: 'another-game' };
   await storage.put(key, {
-    [runs]: [other, ...Array(9).fill(row), { ...row, solved: 12 }],
+    [runs]: [
+      other,
+      ...Array.from({ length: 9 }, () => row),
+      { ...row, solved: 12 },
+    ],
   });
   const { move, clock } = await setup(storage);
   click(start);

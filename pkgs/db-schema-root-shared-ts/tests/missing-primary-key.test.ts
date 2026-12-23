@@ -29,10 +29,13 @@ describe('an existing table without its primary key column', () => {
     const result = planServer(schema, existing);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error('expected drift');
-    expect(result.drift).toContainEqual({
-      path: 'alpha.id',
-      message: expect.stringContaining('primary key column is missing'),
-    });
+    expect(
+      result.drift.some(
+        (d) =>
+          d.path === 'alpha.id' &&
+          d.message.includes('primary key column is missing')
+      )
+    ).toBe(true);
   });
 
   test('the client planner reports drift instead of adding a nullable id', () => {
@@ -44,10 +47,13 @@ describe('an existing table without its primary key column', () => {
     const result = planClient(schema, existing);
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error('expected drift');
-    expect(result.drift).toContainEqual({
-      path: 'alpha.id',
-      message: expect.stringContaining('primary key column is missing'),
-    });
+    expect(
+      result.drift.some(
+        (d) =>
+          d.path === 'alpha.id' &&
+          d.message.includes('primary key column is missing')
+      )
+    ).toBe(true);
   });
 });
 
@@ -64,12 +70,13 @@ for (const dialect of ['postgres', 'sqlite'] as const) {
       );
       const result = plan(schema, catalog({ tables: [{ ...valid, columns }] }));
       if (result.ok) throw new Error('expected key drift');
-      expect(result.drift).toContainEqual({
-        path: `alpha.${name}`,
-        message: expect.stringContaining(
-          'primary key must consist of id alone'
-        ),
-      });
+      expect(
+        result.drift.some(
+          (d) =>
+            d.path === `alpha.${name}` &&
+            d.message.includes('primary key must consist of id alone')
+        )
+      ).toBe(true);
     }
   });
   test(`${dialect} distinguishes healthy unique keys from namesakes in the cache repair list`, () => {

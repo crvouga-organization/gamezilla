@@ -292,14 +292,19 @@ test('a 20 by 20 board plays through the rules, and 21 is refused', () => {
 
 function checkCorridor(distance: number, mirrored: boolean) {
   const row = '#@-$' + '-'.repeat(distance - 1) + '.#';
-  const definition = 'SK1:' + (mirrored ? [...row].reverse().join('') : row);
+  const definition =
+    'SK1:' + (mirrored ? row.split('').reverse().join('') : row);
   const x = (index: number) => (mirrored ? row.length - 1 - index : index);
   const forward = mirrored ? 'l' : 'r';
   const backward = mirrored ? 'r' : 'l';
   const initial = rules.initial(definition);
   if (!initial.accepted) throw new Error(definition);
   let state = initial.state;
-  const actions = [forward, backward, ...forward.repeat(distance + 1)];
+  const actions = [
+    forward,
+    backward,
+    ...forward.repeat(distance + 1).split(''),
+  ];
   for (const [index, action] of actions.entries()) {
     expect(rules.apply(definition, state, 'u').accepted).toBe(false);
     expect(rules.apply(definition, state, 'd').accepted).toBe(false);

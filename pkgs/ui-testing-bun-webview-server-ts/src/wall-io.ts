@@ -108,11 +108,8 @@ async function openBrowserTab<Open>(
   };
 }
 
-export function connectIsolatedBrowser<Open>(
-  open: Open,
-  process: IsolatedWorker
-) {
-  const channel = browserProcessChannel<Open>(process, wallTimers);
+export function connectIsolatedBrowser(open: unknown, process: IsolatedWorker) {
+  const channel = browserProcessChannel(process, wallTimers);
   return openBrowserTab(channel, open, channel.close);
 }
 

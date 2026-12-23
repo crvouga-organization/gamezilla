@@ -11,7 +11,7 @@ export function resolveChromeBinary(overridePath?: string): string | undefined {
   const selected = spawnSync('mise', ['where', CHROME_FOR_TESTING_TOOL], {
     encoding: 'utf8',
   });
-  const directory = selected.stdout?.trim();
+  const directory = selected.stdout.trim();
   if (selected.status !== 0 || !directory) return undefined;
   return resolve(directory, chromeArchivePath(process.platform));
 }

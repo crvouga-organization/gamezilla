@@ -45,13 +45,19 @@ function serverRefusals(s: Run) {
         h,
         'server-refusals',
         'server',
-        sql`SELECT acknowledged FROM sync_engine_write_rejections`
+        sql<{
+          acknowledged: number | string;
+        }>`SELECT acknowledged FROM sync_engine_write_rejections`
       ),
     {
       maxMs: WAIT_MS,
       pred: (found) =>
         found.length > 0 &&
-        found.every((row) => Number(Object(row).acknowledged) === 1),
+        found.every((row) => {
+          if (typeof row !== 'object' || row === null) return false;
+          const acknowledged: unknown = Reflect.get(row, 'acknowledged');
+          return Number(acknowledged) === 1;
+        }),
     }
   );
 }

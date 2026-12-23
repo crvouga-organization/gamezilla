@@ -344,7 +344,8 @@ async function runMerge(
     if (rebased) input.onRebasedPending?.();
     applied = true;
   });
-  if (!applied) return 'stale';
+  const didApply = (): boolean => applied;
+  if (!didApply()) return 'stale';
   observeSyncNow('notify', () => deps.bus.emit([...changed]));
   return 'applied';
 }
@@ -493,7 +494,8 @@ export async function applyResultSnapshot(
     });
     if (applied) deps.bus.emit(SNAPSHOT_TABLES);
   });
-  return applied ? 'applied' : 'stale';
+  const didApply = (): boolean => applied;
+  return didApply() ? 'applied' : 'stale';
 }
 
 export async function denyScope(

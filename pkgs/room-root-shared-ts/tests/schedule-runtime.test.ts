@@ -25,9 +25,10 @@ function wakeFixture() {
   const calls: (number | null)[] = [];
   let fail = false;
   const runtime = new ScheduleRuntime({
-    arm: async (at) => {
+    arm: (at) => {
       calls.push(at);
-      if (fail) throw new Error('wake unavailable');
+      if (fail) return Promise.reject(new Error('wake unavailable'));
+      return Promise.resolve();
     },
   });
   return {

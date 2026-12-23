@@ -119,7 +119,11 @@ test('every reachable state handles every input, and locked states reject screen
     if (seen.has(key)) continue;
     seen.add(key);
     checkRoundContext(state);
-    phases.add(String(state.value));
+    phases.add(
+      typeof state.value === 'string'
+        ? state.value
+        : JSON.stringify(state.value)
+    );
     const events: PlayEvent[] = [
       { type: 'configure' },
       { type: 'stop' },

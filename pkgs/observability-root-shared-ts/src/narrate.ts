@@ -1,4 +1,4 @@
-import type { Attributes, AttributeValue } from '@opentelemetry/api';
+import type { AnyValue, Attributes } from '@opentelemetry/api';
 import { ATTR } from './attributes';
 import { EVENT } from './events';
 import { allowlistedAttributes } from './redaction';
@@ -192,7 +192,7 @@ function appendLinks(
   }
 }
 
-function formatValue(value: AttributeValue | undefined): string {
+function formatValue(value: AnyValue): string {
   const rendered = Array.isArray(value)
     ? `[${value.join(',')}]`
     : String(value);

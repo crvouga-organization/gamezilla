@@ -65,14 +65,16 @@ function checkJumpGeometry(): void {
   const game = { ...newQuoridor('classic'), pawns: [31, 40] };
   expect(pawnMoves(game)).toContain(49);
   expect(pawnMoves(game)).not.toContain(39);
-  expect(pawnMoves({ ...game, walls: ['e5h'] })).toEqual(
-    expect.arrayContaining([39, 41])
-  );
-  expect(pawnMoves({ ...game, pawns: [67, 76] })).toEqual(
-    expect.arrayContaining([75, 77])
-  );
+  const walled = pawnMoves({ ...game, walls: ['e5h'] });
+  expect(walled).toContain(39);
+  expect(walled).toContain(41);
+  const edge = pawnMoves({ ...game, pawns: [67, 76] });
+  expect(edge).toContain(75);
+  expect(edge).toContain(77);
   const hill = { ...newQuoridor('hill'), pawns: [22, 31, 40, 44] };
-  expect(pawnMoves(hill)).toEqual(expect.arrayContaining([30, 32]));
+  const hillMoves = pawnMoves(hill);
+  expect(hillMoves).toContain(30);
+  expect(hillMoves).toContain(32);
   expect(pawnMoves(hill)).not.toContain(49);
 }
 

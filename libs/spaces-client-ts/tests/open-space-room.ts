@@ -11,7 +11,7 @@ import { assertRoomModuleName } from '@pkgs/room-root-shared-ts/types';
 function offlineTransport(): ClientTransport {
   return {
     isConnected: false,
-    connect: () => {},
+    connect: () => undefined,
     sendJson: () => undefined,
     subscribe: () => () => undefined,
     onHandlers: () => () => undefined,

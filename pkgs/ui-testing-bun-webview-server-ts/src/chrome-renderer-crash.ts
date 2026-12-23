@@ -22,7 +22,11 @@ function chromeRendererCrash(view: EventTarget) {
         call().then(resolve, reject).finally(settle);
       } catch (error) {
         settle();
-        reject(error);
+        reject(
+          error instanceof Error
+            ? error
+            : new Error(String(error), { cause: error })
+        );
       }
     });
   };

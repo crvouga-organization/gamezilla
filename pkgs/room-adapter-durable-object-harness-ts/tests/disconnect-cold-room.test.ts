@@ -117,8 +117,9 @@ function coldRoomObject(
     serviceIdentity: ROOM_SERVICE_IDENTITY,
     ...(onAuthorityChange === undefined ? {} : { onAuthorityChange }),
     ...(readyForService === undefined ? {} : { readyForService }),
-    ready: async () => {
+    ready: () => {
       readyCalls += 1;
+      return Promise.resolve();
     },
   });
   return {

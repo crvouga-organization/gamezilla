@@ -301,7 +301,7 @@ test('the serving player taps the ball or uses space, without launching on drag,
   const court = view.getByRole('application');
   court.setPointerCapture = () => undefined;
   const ball = view.getByRole('button', { name: /Tap to serve/ });
-  expect(ball).toHaveAccessibleName(ball.textContent ?? '');
+  expect(ball).toHaveAccessibleName(ball.textContent);
   const point = {
     pointerId: 1,
     pointerType: 'touch',

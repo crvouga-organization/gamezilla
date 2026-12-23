@@ -291,7 +291,7 @@ export function GamesMainMenu(props: {
     canSelectGame,
     hostChooses,
     onBackToGames,
-  } = useGameMenu(props.browse);
+  } = useGameMenu(untrack(() => props.browse));
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck

@@ -154,15 +154,12 @@ test('reports hidden keyboard focus and a layout that fails to recover on restor
     </script>`,
     async (page) => {
       const { findings } = await probeExperience(page);
-      expect(findings).toContainEqual(
-        expect.objectContaining({
-          rule: 'hidden-focus',
-          target: 'button#hidden',
-        })
-      );
-      expect(findings).toContainEqual(
-        expect.objectContaining({ rule: 'restore-overflow' })
-      );
+      expect(
+        findings.some(
+          (f) => f.rule === 'hidden-focus' && f.target === 'button#hidden'
+        )
+      ).toBe(true);
+      expect(findings.some((f) => f.rule === 'restore-overflow')).toBe(true);
     }
   );
 });

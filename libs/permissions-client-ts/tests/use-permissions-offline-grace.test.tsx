@@ -167,7 +167,7 @@ test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry match
     deleteItem: () => Promise.resolve(undefined),
   });
   const mutationClient: MutationClient = {
-    query: async (q) => rowsFor(q.sql),
+    query: (q) => Promise.resolve(rowsFor(q.sql)),
     drain: () => Promise.resolve(undefined),
     mutate: () => Promise.resolve({ ok: true, mutationId: 'm-1' }),
   };

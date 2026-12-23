@@ -160,7 +160,7 @@ export async function attachPushIfConfigured(
   }
   try {
     await resolvePushQueryHydrates(push.queryRegistry);
-    if (!state.connected || state.disposePush !== null) return;
+    if (!state.connected || hasDisposedPush(state)) return;
     const created = tryCreatePushPubSub(push.createPubSub);
     if (created === null) return;
     bindConfiguredPush(state, push, created, getMergeDeps);
@@ -168,4 +168,8 @@ export async function attachPushIfConfigured(
     warnPush('[push] attach failed; continuing without live push', error);
     abandonPushAttach(state);
   }
+}
+
+function hasDisposedPush(state: PushAttachState): boolean {
+  return state.disposePush !== null;
 }

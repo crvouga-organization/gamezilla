@@ -34,15 +34,16 @@ export function usePuzzleHistory(): {
     derivePuzzleGameLog(ratingEvents.events(), interactions.rows())
   );
 
+  const loading = createMemo(
+    () =>
+      myId().length === 0 ||
+      profile.isLoading() ||
+      ratingEvents.isLoading() ||
+      interactions.isLoading()
+  );
   return {
     stats,
     gameLog,
-    loading: createMemo(
-      () =>
-        myId().length === 0 ||
-        profile.isLoading() ||
-        ratingEvents.isLoading() ||
-        interactions.isLoading()
-    ),
+    loading,
   };
 }

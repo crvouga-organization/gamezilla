@@ -41,7 +41,8 @@ export async function isPuzzleRetiredOnDevice(
   const rows = await db.query(sql<{ readonly deleted_at: string | null }>`
     SELECT deleted_at FROM chess_puzzles WHERE id = ${puzzleId} LIMIT 1
   `);
-  return rows[0] !== undefined && rows[0].deleted_at !== null;
+  const row = rows.at(0);
+  return row !== undefined && row.deleted_at !== null;
 }
 
 export async function puzzleStarts(
@@ -65,7 +66,7 @@ export async function hasPlayedPuzzle(
 ): Promise<boolean> {
   const db = actorLocalSql(s, actorId);
   if (db === null) throw new Error(`${actorId} has no device database`);
-  const rows = await db.query(sql<{ readonly n: number }>`
+  const rows = await db.query(sql<{ readonly n: number | string }>`
     SELECT COUNT(*) AS n FROM chess_puzzle_interactions
     WHERE puzzle_id = ${puzzleId} AND deleted_at IS NULL
   `);

@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import { frameProps, mountFrame, record } from './frame-fixture';
 
 afterEach(cleanup);
@@ -23,20 +23,22 @@ test.each([390, 1440] as const)(
   async (width) => {
     const chosen: unknown[] = [];
     const [played, setPlayed] = createSignal(true);
-    mountFrame(
-      () =>
-        frameProps({
-          record: record(played() ? ['1'] : []),
-          play: { ...FRAME_NO_PLAY, canResign: true, canTakeBack: played() },
-          onChoose: (input) =>
-            new Promise<void>((resolve) => {
-              chosen.push(input);
-              setPlayed(false);
+    untrack(() =>
+      mountFrame(
+        () =>
+          frameProps({
+            record: record(played() ? ['1'] : []),
+            play: { ...FRAME_NO_PLAY, canResign: true, canTakeBack: played() },
+            onChoose: (input) =>
+              new Promise<void>((resolve) => {
+                chosen.push(input);
+                setPlayed(false);
 
-              resolve();
-            }),
-        }),
-      width
+                resolve();
+              }),
+          }),
+        width
+      )
     );
     const ask = () => {
       if (width === 390)
@@ -74,9 +76,11 @@ test('a failed undo remains visible until the player retries successfully', asyn
     () =>
       frameProps({
         play: { ...FRAME_NO_PLAY, canTakeBack: true },
-        onChoose: async () => {
+        onChoose: () => {
           attempts += 1;
-          if (attempts === 1) throw new Error('Move unavailable');
+          if (attempts === 1)
+            return Promise.reject(new Error('Move unavailable'));
+          return Promise.resolve();
         },
       }),
     1440

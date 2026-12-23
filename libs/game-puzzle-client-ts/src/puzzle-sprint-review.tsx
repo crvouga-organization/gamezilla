@@ -7,12 +7,12 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import { PuzzleReviewBoard } from './puzzle-review-board';
 import type { SprintMiss, SprintMode, SprintResult } from './puzzle-sprint';
 
 function MissedLine(props: { miss: SprintMiss }): JSX.Element {
-  const { puzzle } = props.miss;
+  const { puzzle } = untrack(() => props.miss);
   const [solveIdx, seek] = createSignal(puzzle.idx);
   return (
     <PuzzleReviewBoard
@@ -97,11 +97,12 @@ export function SprintSetup(props: {
     >
       <Section purpose="directory">
         <Heading purpose="section">
-          {props.mode === 'timed' ? (
+          <Show
+            when={props.mode === 'timed'}
+            fallback={<Trans>Puzzle survival</Trans>}
+          >
             <Trans>Puzzle sprint</Trans>
-          ) : (
-            <Trans>Puzzle survival</Trans>
-          )}
+          </Show>
         </Heading>
         <Show
           when={reviewing() && misses()}

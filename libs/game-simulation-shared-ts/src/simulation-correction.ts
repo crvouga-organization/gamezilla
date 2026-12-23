@@ -40,7 +40,7 @@ export class SimulationCorrection {
     state: unknown,
     tick: number,
     now: number,
-    redraw: (tick: number) => unknown | null
+    redraw: (tick: number) => unknown
   ): unknown {
     assert.number(tick, 'correction tick must be finite');
     assert.number(now, 'correction timestamp must be finite');
@@ -78,7 +78,7 @@ export function redrawnAt(
   simulation: RegisteredSimulation,
   timeline: RollbackTimeline<unknown, unknown>,
   tick: number
-): unknown | null {
+): unknown {
   const from = timeline.heldAt(Math.floor(tick));
   const to = timeline.heldAt(Math.ceil(tick));
   if (from === null || to === null) return null;

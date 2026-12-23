@@ -41,13 +41,13 @@ test('early, terminal and over-budget positions yield no partial proof', () => {
 test('wide boards use their own capacity, alignment length and action tags', () => {
   const wide = '14365072143650721456752043254553446721733107706613';
   const five = '385574616184586523150780732764548215377272121830832030414';
-  expect(outcomes('c4:2:c81:' + [...wide].join(','))).toEqual({
+  expect(outcomes('c4:2:c81:' + Array.from(wide).join(','))).toEqual({
     'c81:2': 'win',
     'c81:0': 'draw',
     'c81:1': 'draw',
     'c81:6': 'draw',
   });
-  expect(outcomes('c4:2:c91:' + [...five].join(','))).toEqual({
+  expect(outcomes('c4:2:c91:' + Array.from(five).join(','))).toEqual({
     'c91:0': 'win',
     'c91:6': 'draw',
     'c91:4': 'loss',
@@ -58,7 +58,7 @@ const cycles = '0,1,p0,p1,';
 const simultaneous = cycles.repeat(17) + '2,0,0,1,1,4,3,3,3,5,2,6,6,6';
 
 test('Pop Out follows the move clock and awards simultaneous lines to the mover', () => {
-  expect(outcomes('c4:2:p71:' + [...draw].join(','))).toBeNull();
+  expect(outcomes('c4:2:p71:' + Array.from(draw).join(','))).toBeNull();
   const choices = outcomes('c4:2:p71:' + simultaneous);
   expect(choices).toMatchObject({
     'p71:p3': 'win',

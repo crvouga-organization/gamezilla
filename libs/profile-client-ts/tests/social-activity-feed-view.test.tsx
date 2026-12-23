@@ -10,7 +10,7 @@ import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation'
 import { TaskContext, TaskSession } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { cleanup, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -347,7 +347,7 @@ test('draws only the activity rows near the viewport however long the history is
 
 test('keeps drawn activity rows when the feed answers again with the same items', async () => {
   const [items, setItems] = createSignal(longHistory(6, 'Club'));
-  const { container } = renderPhoneFeed(items);
+  const { container } = untrack(() => renderPhoneFeed(items));
   const before = container.querySelector('[data-component="TimelineEntry"]');
   expect(before).not.toBeNull();
 

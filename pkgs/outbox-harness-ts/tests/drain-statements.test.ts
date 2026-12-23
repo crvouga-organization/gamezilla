@@ -49,8 +49,9 @@ async function drainStatements(
       registry.register({
         id: `consumer-${index}`,
         on: type,
-        handler: async () => {
+        handler: () => {
           delivered += 1;
+          return Promise.resolve();
         },
       });
     });
@@ -107,15 +108,17 @@ test('missing-delivery and due-work checks anti-join expected consumers instead 
     registry.register({
       id: 'consumer-a',
       on: ping,
-      handler: async () => {
+      handler: () => {
         seen.push('consumer-a');
+        return Promise.resolve();
       },
     });
     registry.register({
       id: 'consumer-b',
       on: ping,
-      handler: async () => {
+      handler: () => {
         seen.push('consumer-b');
+        return Promise.resolve();
       },
     });
     const outbox = new Outbox({

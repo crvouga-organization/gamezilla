@@ -1,7 +1,6 @@
 import type { NetworkFaults } from '@pkgs/harness-root-shared-ts/network-state';
 import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
 import type {
-  Ports,
   Runtime,
   Session,
 } from '@pkgs/harness-root-shared-ts/runtime-types';
@@ -28,7 +27,7 @@ const PREPARE_HYDRATION_MS = 200;
 
 const RELIABLE_KERNEL_FAULTS: NetworkFaults = toKernelFaults(RELIABLE_FAULTS);
 
-export function syncVirtual(network?: NetworkFaults): Runtime<Ports> {
+export function syncVirtual(network?: NetworkFaults): Runtime {
   return virtualTimeRuntime({
     startTime: HARNESS_START_MS,
     network: network ?? RELIABLE_KERNEL_FAULTS,

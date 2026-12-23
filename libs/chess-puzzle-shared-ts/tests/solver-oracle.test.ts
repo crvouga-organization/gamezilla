@@ -45,7 +45,7 @@ test('Fool’s Mate replays the setup and forced reply, then ends with no furthe
 });
 
 function opening(rank: string, one: string, two: string, home: string) {
-  const pawns = [...'abcdefgh'].flatMap((file) => [
+  const pawns = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].flatMap((file) => [
     file + rank + file + one,
     file + rank + file + two,
   ]);

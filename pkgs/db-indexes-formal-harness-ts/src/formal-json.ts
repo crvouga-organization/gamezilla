@@ -37,6 +37,5 @@ export function flag(value: unknown, what: string): boolean {
 
 export function maybeNatural(value: unknown, what: string): number | null {
   if (value === null) return null;
-  const [n] = naturals([value], what);
-  return n ?? null;
+  return naturals([value], what).at(0) ?? null;
 }

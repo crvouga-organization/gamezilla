@@ -42,7 +42,7 @@ function packPuzzleIssue(
   revision: ContentRevision | null,
   gameId: string
 ): PuzzleValidation | null {
-  if (puzzle === null || puzzle.status !== 'published')
+  if (puzzle?.status !== 'published')
     return invalid(
       'PACK_PUZZLE_UNAVAILABLE',
       'A pack puzzle is no longer available. Remove it or choose another published puzzle.'

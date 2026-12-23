@@ -338,7 +338,15 @@ export class BunWebviewDriverNode implements DriverNode {
       throw new ElementNotFoundError(formatTestIdPath(this.path));
     }
     if (result === null) return null;
-    return typeof result === 'string' ? result : String(result);
+    if (typeof result === 'string') return result;
+    if (
+      typeof result === 'number' ||
+      typeof result === 'bigint' ||
+      typeof result === 'boolean'
+    ) {
+      return String(result);
+    }
+    return JSON.stringify(result);
   }
 
   async attribute(name: string): Promise<string | null> {

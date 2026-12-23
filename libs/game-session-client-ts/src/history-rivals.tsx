@@ -33,7 +33,8 @@ export function rivalGroups(
 
   const seen = new Map<string, number>();
   for (const [key, stats] of totals) {
-    const name = names?.get(key)?.trim() || t`Player`;
+    const trimmed = names?.get(key)?.trim();
+    const name = trimmed && trimmed.length > 0 ? trimmed : t`Player`;
     const index = (seen.get(name) ?? 0) + 1;
     seen.set(name, index);
     stats.key = key;

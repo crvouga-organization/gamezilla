@@ -64,7 +64,7 @@ export async function readDatabaseOpenMs(
     token: args.tempoToken,
   });
   const trace = await store.getTrace(args.probe.traceId);
-  if (trace === null || trace === undefined) return null;
+  if (trace === null) return null;
   const spans = trace.spans.filter(
     (span) => span.traceId === args.probe.traceId
   );

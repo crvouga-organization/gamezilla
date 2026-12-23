@@ -124,16 +124,15 @@ export function createTournamentOptions(gameId: () => string) {
 export function TournamentOptions(props: {
   choice: ReturnType<typeof createTournamentOptions>;
 }) {
-  const choice = props.choice;
   return (
-    <Show when={choice.game()} keyed>
+    <Show when={props.choice.game()} keyed>
       {(game) => (
         <Section purpose="form">
           <Choice
             purpose="mode"
             label={<Trans>Game rules</Trans>}
-            value={choice.draft() ? 'fixed' : 'any'}
-            change={choice.change}
+            value={props.choice.draft() ? 'fixed' : 'any'}
+            change={props.choice.change}
             options={[
               {
                 key: 'any',
@@ -147,7 +146,7 @@ export function TournamentOptions(props: {
               },
             ]}
           />
-          <RuleFields game={game} choice={choice} />
+          <RuleFields game={game} choice={props.choice} />
         </Section>
       )}
     </Show>
@@ -158,9 +157,8 @@ function RuleFields(props: {
   choice: ReturnType<typeof createTournamentOptions>;
   game: Game;
 }) {
-  const choice = props.choice;
   return (
-    <Show when={choice.draft()}>
+    <Show when={props.choice.draft()}>
       {(current) => (
         <>
           <Narrative purpose="metadata">
@@ -173,9 +171,9 @@ function RuleFields(props: {
             options={props.game.groups}
             position={current().position}
             editable
-            apply={choice.apply}
+            apply={props.choice.apply}
           />
-          <Show when={choice.selection() === null}>
+          <Show when={props.choice.selection() === null}>
             <Narrative
               purpose="instruction"
               update="event"
@@ -194,7 +192,7 @@ function RuleFields(props: {
                 purpose="alternative"
                 task="restart"
                 label={t`Reset game rules`}
-                run={() => choice.change('fixed')}
+                run={() => props.choice.change('fixed')}
               />
             </Section>
           </Show>

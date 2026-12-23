@@ -320,9 +320,9 @@ async function completePassedOnClaim(
     clock: deps.clock,
     createId: deps.createId,
   });
-  let completed = false;
+  const claimState = { completed: false };
   const complete = async (): Promise<DeliveryResult> => {
-    completed = await completeHeldClaim(deps.db, claim, deps.clock);
+    claimState.completed = await completeHeldClaim(deps.db, claim, deps.clock);
     return { ok: true, parked: false, notifyUserIds: [] };
   };
   try {
@@ -331,7 +331,7 @@ async function completePassedOnClaim(
       complete
     ) ?? complete());
   } catch (error) {
-    if (completed && passedOn?.afterCommit !== undefined)
+    if (claimState.completed && passedOn?.afterCommit !== undefined)
       await runPostCommitObservers(
         [passedOn.afterCommit],
         deps.db,
@@ -340,9 +340,9 @@ async function completePassedOnClaim(
       );
     throw error;
   }
-  if (completed && passedOn?.afterCommit !== undefined)
+  if (claimState.completed && passedOn?.afterCommit !== undefined)
     afterCommit.push(passedOn.afterCommit);
-  return { processed: completed ? 1 : 0, exhausted: 0 };
+  return { processed: claimState.completed ? 1 : 0, exhausted: 0 };
 }
 
 async function commitPreparedClaim(

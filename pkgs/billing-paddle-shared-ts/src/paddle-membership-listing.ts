@@ -18,7 +18,7 @@ function listingOf(
   subscription: PaddleSubscription,
   endedSinceMs: number | null
 ): MembershipListing | null {
-  const membership = toMembership(subscription, false);
+  const membership = toMembership(subscription, 'status');
   if (
     subscription.customer_id.length === 0 ||
     !isMembershipListed(membership, endedSinceMs)

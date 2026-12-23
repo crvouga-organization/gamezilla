@@ -171,10 +171,12 @@ async function readScreenshot(file: string): Promise<Shot> {
     );
   const image = sharp(path);
   const meta = await image.metadata();
+  const dim = (value: number | undefined, fallback: number): number =>
+    value ?? fallback;
   return {
     buffer: await image.png().toBuffer(),
-    width: meta.width ?? COMPARISON_VIEWPORT.width,
-    height: meta.height ?? COMPARISON_VIEWPORT.height,
+    width: dim(meta.width, COMPARISON_VIEWPORT.width),
+    height: dim(meta.height, COMPARISON_VIEWPORT.height),
   };
 }
 

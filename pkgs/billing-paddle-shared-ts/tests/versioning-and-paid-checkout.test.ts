@@ -72,6 +72,16 @@ const destination = {
   subscribed_events: [...PADDLE_CALLBACK_EVENTS].map((name) => ({ name })),
 };
 
+function requestUrl(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+function requestBody(body: BodyInit | null | undefined): string {
+  if (typeof body !== 'string') throw new Error('Expected string body');
+  return body;
+}
+
 function setupReconcile(livePrices: readonly unknown[]) {
   const writes: { route: string; body: unknown }[] = [];
   const api = new PaddleApi({
@@ -79,7 +89,7 @@ function setupReconcile(livePrices: readonly unknown[]) {
     apiKey: 'fixture',
     fetch: (url, init) =>
       new Promise((resolve) => {
-        const path = new URL(String(url)).pathname;
+        const path = new URL(requestUrl(url)).pathname;
         if (init?.method === 'GET') {
           const rows: Readonly<Record<string, readonly unknown[]>> = {
             '/products': [product],
@@ -89,7 +99,7 @@ function setupReconcile(livePrices: readonly unknown[]) {
           resolve(Response.json({ data: rows[path] ?? [] }));
           return;
         }
-        const body = JSON.parse(String(init?.body));
+        const body: unknown = JSON.parse(requestBody(init?.body));
         if (!isRecord(body)) throw new Error('Expected request object');
         writes.push({ route: `${init?.method} ${path}`, body });
         resolve(
@@ -171,10 +181,13 @@ function createCheckoutBilling(
     now: () => CONTRACT_NOW_MS,
     fetch: (url, init) =>
       new Promise((resolve) => {
-        const path = new URL(String(url)).pathname;
+        const path = new URL(requestUrl(url)).pathname;
         const route = `${init?.method ?? 'GET'} ${path}`;
         if (init?.method !== 'GET') {
-          writes.push({ route, body: JSON.parse(String(init?.body)) });
+          writes.push({
+            route,
+            body: JSON.parse(requestBody(init?.body)),
+          });
         }
         if (route === 'GET /prices') {
           resolve(Response.json({ data: [monthlyPrice, yearlyPrice] }));
@@ -252,7 +265,7 @@ test('Paddle readPaidCheckout resolves transaction -> subscription and populates
     now: () => CONTRACT_NOW_MS,
     fetch: (url) =>
       new Promise((resolve) => {
-        const path = new URL(String(url)).pathname;
+        const path = new URL(requestUrl(url)).pathname;
         if (path === '/transactions/txn_paid_1') {
           resolve(Response.json({ data: paidTxn }));
           return;
@@ -377,7 +390,7 @@ function makeEdgeBilling(): PaddleMembershipBilling {
     now: () => CONTRACT_NOW_MS,
     fetch: (url) =>
       new Promise((resolve) => {
-        const path = new URL(String(url)).pathname;
+        const path = new URL(requestUrl(url)).pathname;
         const entry = EDGE_RESPONSES[path];
         if (!entry) throw new Error(`Unexpected request ${path}`);
         resolve(Response.json(entry.body, { status: entry.status ?? 200 }));

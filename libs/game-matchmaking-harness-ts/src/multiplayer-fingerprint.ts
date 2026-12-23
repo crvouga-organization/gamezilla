@@ -8,13 +8,10 @@ type FingerprintGame = {
 
 type FingerprintSeat = { readonly owner_id: string };
 
-export function multiplayerFingerprint<
-  Game extends FingerprintGame,
-  Seat extends FingerprintSeat,
->(
+export function multiplayerFingerprint(
   snapshot: {
-    readonly games: readonly Game[];
-    readonly current: readonly Seat[];
+    readonly games: readonly FingerprintGame[];
+    readonly current: readonly FingerprintSeat[];
   },
   owners: ReadonlyMap<string, string>
 ): string {

@@ -33,10 +33,12 @@ function restoringLibrary(destinationAppears: boolean, initial = 'choice') {
     'Bun.WebView: trusted click missed the selected control; hit DIV; the element is gone'
   );
   const shown = (id: string): boolean => shownOn(screen, id);
-  const visible: DriverNode['expect']['visible'] = async (options) => {
+  const visible: DriverNode['expect']['visible'] = (options) => {
     destinationWaits.push(options?.timeoutMs ?? 0);
     if (screen === 'loading' && destinationAppears) screen = after(from);
-    if (screen === 'loading') throw new Error('Destination never appeared');
+    if (screen === 'loading')
+      return Promise.reject(new Error('Destination never appeared'));
+    return Promise.resolve();
   };
   const ui: Driver = {
     kind: 'script',

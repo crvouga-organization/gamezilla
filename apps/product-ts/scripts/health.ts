@@ -33,8 +33,9 @@ function environmentOffers(): {
   readonly name: string;
   readonly offers: Environment;
 } {
+  const rawEnv = process.env['SECRETS_ENV']?.trim();
   const env = secretsEnv(
-    process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV
+    rawEnv !== undefined && rawEnv.length > 0 ? rawEnv : LOCAL_SECRETS_ENV
   );
   return {
     name: env.env,
@@ -183,7 +184,7 @@ async function othersSettled(
   others: readonly Promise<unknown>[],
   capMs: number
 ): Promise<void> {
-  let cap: ReturnType<typeof wallTimers.setTimeout> | undefined;
+  let cap: unknown;
   await Promise.race([
     Promise.allSettled(others),
     new Promise<void>((done) => {

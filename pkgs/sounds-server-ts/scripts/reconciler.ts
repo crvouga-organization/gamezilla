@@ -109,10 +109,9 @@ function soundIdsForTheme(
   const overrides = catalog.themes.get(theme);
   const ids = new Set<string>();
   for (const [eventId, target] of catalog.events.entries()) {
-    const resolved =
-      overrides !== undefined && overrides.has(eventId)
-        ? (overrides.get(eventId) ?? null)
-        : target;
+    const resolved = overrides?.has(eventId)
+      ? (overrides.get(eventId) ?? null)
+      : target;
     if (resolved !== null) ids.add(resolved);
   }
   return ids;

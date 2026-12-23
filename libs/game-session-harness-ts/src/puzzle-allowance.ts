@@ -92,7 +92,7 @@ export const useUpPuzzleStartsToday = scenarioAction({
   name: 'useUpPuzzleStartsToday',
   act: async (s, actorId: string, allowance: number) => {
     const device = localSql(s, actorId);
-    const first = (await readLocalPuzzleStartLedger(s, actorId))[0];
+    const first = (await readLocalPuzzleStartLedger(s, actorId)).at(0);
     if (first === undefined) {
       throw new Error(`${actorId} has not started a rated puzzle today`);
     }

@@ -102,8 +102,8 @@ async function legacyShapeReconcilesInPlace(
 }
 
 describe('postgres legacy NOT NULL/int4 reconcile (contract)', () => {
-  let sqlClient: PostgresSqlClient;
-  let stop: () => Promise<void>;
+  let sqlClient: PostgresSqlClient | undefined;
+  let stop: (() => Promise<void>) | undefined;
   const testSchema = `contract_${randomUUID().replace(/-/g, '_')}`;
   const dataDir = join(tmpdir(), `pg-reconcile-contract-${randomUUID()}`);
 
@@ -118,6 +118,9 @@ describe('postgres legacy NOT NULL/int4 reconcile (contract)', () => {
     await stop?.();
   });
 
-  test('legacy NOT NULL, int4, and now() default reconcile in place', () =>
-    legacyShapeReconcilesInPlace(sqlClient));
+  test('legacy NOT NULL, int4, and now() default reconcile in place', () => {
+    if (sqlClient === undefined)
+      throw new Error('Postgres test client was not started');
+    return legacyShapeReconcilesInPlace(sqlClient);
+  });
 });

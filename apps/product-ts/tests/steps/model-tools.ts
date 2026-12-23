@@ -75,8 +75,8 @@ export function checkpoints(w: AppWorld): Transition[] {
     ),
   ];
 }
-export async function restore(w: AppWorld): Promise<Path> {
-  return {
+export function restore(w: AppWorld): Promise<Path> {
+  return Promise.resolve({
     steps: [
       ...checkpoints(w),
       via(
@@ -125,7 +125,7 @@ export async function restore(w: AppWorld): Promise<Path> {
         await expectRestored(w);
       },
     },
-  };
+  });
 }
 function correctAndRun(w: AppWorld, getCopy: () => string): Transition[] {
   return [

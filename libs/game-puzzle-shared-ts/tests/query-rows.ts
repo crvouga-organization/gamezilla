@@ -18,6 +18,8 @@ export function sqliteBindings(
   return values.map((value) => {
     if (typeof value === 'string' || typeof value === 'number') return value;
     if (value === null) return null;
-    throw new Error(`value cannot be bound to sqlite: ${String(value)}`);
+    throw new Error(
+      `value cannot be bound to sqlite: ${JSON.stringify(value)}`
+    );
   });
 }

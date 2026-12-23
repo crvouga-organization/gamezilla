@@ -186,6 +186,22 @@ export class SessionRuntime {
       },
     });
   }
+  private findPendingActionIndex(
+    actions: readonly UiAction[],
+    name: string
+  ): number {
+    for (let i = actions.length - 1; i >= 0; i -= 1) {
+      const entry = actions[i];
+      if (
+        entry !== undefined &&
+        entry.action === name &&
+        entry.outcome === 'started'
+      ) {
+        return i;
+      }
+    }
+    return -1;
+  }
   private observeUiAction(action: UiAction): void {
     assert.nonEmptyString(
       action.action,
@@ -195,10 +211,7 @@ export class SessionRuntime {
     const pendingIndex =
       action.outcome === 'started'
         ? -1
-        : next.findLastIndex(
-            (entry) =>
-              entry.action === action.action && entry.outcome === 'started'
-          );
+        : this.findPendingActionIndex(next, action.action);
     if (pendingIndex >= 0) next[pendingIndex] = action;
     else next.push(action);
     this.actions = next.slice(-ACTION_HISTORY_LIMIT);

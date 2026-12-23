@@ -419,9 +419,12 @@ export async function reconcileIndexes(args: {
   readonly deadlineMs?: number;
   readonly leaseOwner: string;
 }): Promise<ReconcileReport> {
-  assert.ok(args.manifest !== undefined, 'manifest required');
-  assert.ok(args.db !== undefined, 'db required');
-  assert.ok(args.clock !== undefined, 'clock required');
+  const manifestArg: unknown = args.manifest;
+  const dbArg: unknown = args.db;
+  const clockArg: unknown = args.clock;
+  assert.ok(manifestArg !== undefined, 'manifest required');
+  assert.ok(dbArg !== undefined, 'db required');
+  assert.ok(clockArg !== undefined, 'clock required');
 
   const config = resolveConfig(args.config);
   const start = args.clock.now();

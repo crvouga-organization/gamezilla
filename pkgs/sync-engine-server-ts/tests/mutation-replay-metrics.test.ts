@@ -181,13 +181,17 @@ test('a write saved after the server retried a lost race is counted once, as sav
     const race = defineMutation({
       name: 'race',
       args: z.object({}),
-      async run() {
+      run() {
         races += 1;
-        if (races === 1)
-          throw Object.assign(
-            new Error('could not serialize access due to concurrent update'),
-            { code: '40001' }
+        if (races === 1) {
+          return Promise.reject(
+            Object.assign(
+              new Error('could not serialize access due to concurrent update'),
+              { code: '40001' }
+            )
           );
+        }
+        return Promise.resolve();
       },
     });
     const app = replayApp(db, mutationRegistry([save, race]));

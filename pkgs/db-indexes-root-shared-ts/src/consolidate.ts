@@ -30,7 +30,12 @@ function sameColumnOptions(columns: readonly IndexColumn[]): boolean {
 }
 
 function hasKeyPrefix(kept: Candidate, cand: Candidate): boolean {
-  assert.ok(kept !== undefined && cand !== undefined, 'candidates required');
+  const keptArg: unknown = kept;
+  const candArg: unknown = cand;
+  assert.ok(
+    keptArg !== undefined && candArg !== undefined,
+    'candidates required'
+  );
   if (kept.definition.table !== cand.definition.table) return false;
   if (!predicateServes(kept.definition.predicate, cand.definition.predicate)) {
     return false;

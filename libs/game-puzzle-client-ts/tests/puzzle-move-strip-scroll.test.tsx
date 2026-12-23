@@ -22,7 +22,7 @@ test('the selected move is revealed inside the strip, never by scrolling the pag
   HTMLElement.prototype.scrollIntoView = function scrollIntoView(
     this: HTMLElement
   ): void {
-    pageReveals.push(this.textContent ?? '');
+    pageReveals.push(this.textContent);
   };
   const time = createHarnessClock();
   try {

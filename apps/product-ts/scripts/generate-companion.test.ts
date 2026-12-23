@@ -10,9 +10,9 @@ test('companion normalizer resolves ffmpeg lazily once and forwards its path', a
       resolveCalls++;
       return '/bundled/ffmpeg-static/ffmpeg';
     },
-    async (bytes, options) => {
+    (bytes, options) => {
       seenOptions.push(options);
-      return bytes;
+      return Promise.resolve(bytes);
     }
   );
   expect(resolveCalls).toBe(0);

@@ -170,7 +170,7 @@ function classifyRetiredColumn(args: {
       const wanted = expectedPhysicalOf(retired.type, mode, declared);
       out.drift.push({
         path: `${tableName}.${col.name}`,
-        message: `retired column changed shape: expected '${retired.type}' (${wanted}), found '${String(col.type)}' (${col.physical}) — old clients still read it`,
+        message: `retired column changed shape: expected '${retired.type}' (${wanted}), found '${col.type}' (${col.physical}) — old clients still read it`,
       });
       out.columnDeltas.push({
         table: tableName,
@@ -259,7 +259,7 @@ function classifyTypeMismatch(args: {
   const wanted = expectedPhysicalOf(expected.type, mode, expected);
   out.drift.push({
     path: `${tableName}.${col.name}`,
-    message: `column type mismatch: expected '${expected.type}' (${wanted}), found '${String(col.type)}' (${col.physical})${hint}`,
+    message: `column type mismatch: expected '${expected.type}' (${wanted}), found '${col.type}' (${col.physical})${hint}`,
   });
   out.columnDeltas.push({
     table: tableName,

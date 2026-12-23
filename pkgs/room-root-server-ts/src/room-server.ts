@@ -96,6 +96,7 @@ export class RoomServer<
   private committedState: S;
   private lastSeq = 0;
   private storageCommitFailed = false;
+  private didCommitFail = () => this.storageCommitFailed;
 
   constructor(config: RoomServerConfig<S, C, E, Identity>) {
     assert.nonEmptyString(config.topic, 'room server topic must be non-empty');
@@ -162,7 +163,9 @@ export class RoomServer<
   }
 
   readCommittedState(): Promise<S> {
-    return this.enqueue(async () => structuredClone(this.committedState));
+    return this.enqueue(() =>
+      Promise.resolve(structuredClone(this.committedState))
+    );
   }
 
   eraseIdentity(erasure: RoomIdentityErasure): Promise<void> {
@@ -242,13 +245,8 @@ export class RoomServer<
     if (change !== null) await this.commit(change);
   }
 
-  attach({
-    id,
-    send,
-    actor,
-    silent,
-    grants: requested,
-  }: RoomAttachment<Identity>): RoomPeer {
+  attach(a: RoomAttachment<Identity>): RoomPeer {
+    const { id, send, actor, silent, grants: requested } = a;
     const grants = withoutServiceGrant(requested ?? NO_GRANTS);
     const identity = actor.id;
     const peer: RoomPeer = {
@@ -327,8 +325,9 @@ export class RoomServer<
     });
     this.presence.note();
     const actors = liveRoster(this.connections);
-    this.enqueue(async () => {
+    this.enqueue(() => {
       this.runtime.presence(actors);
+      return Promise.resolve();
     }).catch((error: unknown) => this.runtime.report(error));
     if (returned)
       this.enqueue(() =>
@@ -353,7 +352,7 @@ export class RoomServer<
     try {
       return await work();
     } catch (error) {
-      if (this.storageCommitFailed) await this.restore();
+      if (this.didCommitFail()) await this.restore();
       throw error;
     }
   }
@@ -530,4 +529,4 @@ export class RoomServer<
   }
 }
 
-function noop(): void {}
+const noop = (): void => undefined;

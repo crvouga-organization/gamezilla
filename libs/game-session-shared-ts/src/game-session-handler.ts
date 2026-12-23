@@ -315,8 +315,7 @@ function currentWake(
   wake: GameSessionWake
 ): game is GameSession {
   return (
-    game !== null &&
-    game.status === 'active' &&
+    game?.status === 'active' &&
     !gameSessionAwaitingSetup(game) &&
     game.id === wake.gameId &&
     game.moves.length === wake.ply &&

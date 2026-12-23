@@ -13,10 +13,10 @@ function quietTrail(arrivesAfterReads: number) {
 
           resolve();
         }),
-      read: async () => {
+      read: () => {
         reads += 1;
         const answered = asked && reads > arrivesAfterReads ? 1 : 0;
-        return { answered, nameless: 0 };
+        return Promise.resolve({ answered, nameless: 0 });
       },
     },
     wait: {

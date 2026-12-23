@@ -64,7 +64,8 @@ test('Bob claims his shared-stack name once and Alice blocks that profile', asyn
   );
   const step = matchStep("Bob's username is @bob");
   if (step.kind !== 'match') throw new Error(step.kind);
-  const memo = new Map<string, unknown>();
+  const memoEntries: readonly (readonly [string, unknown])[] = [];
+  const memo = new Map(memoEntries);
   await step.definition.body({ s: run, memo }, ...step.args);
   expect(memo.get('username:bob')).toBe('bob_995ee9d9');
   expect(calls.some((call) => call.startsWith('apply submitUsername'))).toBe(

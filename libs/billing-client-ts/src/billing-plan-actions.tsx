@@ -148,12 +148,8 @@ function Restoring(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   return (
-    <Show when={props.actions.restore && props.view.tier === 'free'}>
-      {(_) =>
-        props.actions.restore ? (
-          <RestoreButton view={props.view} restore={props.actions.restore} />
-        ) : null
-      }
+    <Show when={props.view.tier === 'free' ? props.actions.restore : undefined}>
+      {(restore) => <RestoreButton view={props.view} restore={restore()} />}
     </Show>
   );
 }

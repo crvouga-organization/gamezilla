@@ -28,8 +28,7 @@ function scoreLabel(score: number, mate: number | null) {
 }
 
 function Variations(props: { state: StudyState }) {
-  const s = props.state;
-  const lines = createMemo(() => studyVariations(s.fen()));
+  const lines = createMemo(() => studyVariations(props.state.fen()));
   return (
     <Section purpose="actions">
       <Narrative purpose="label">{t`Engine lines · White’s perspective`}</Narrative>
@@ -37,7 +36,7 @@ function Variations(props: { state: StudyState }) {
         when={lines()[0]}
         fallback={
           <Narrative purpose="metadata">
-            {s.status() || t`No continuation`}
+            {props.state.status() || t`No continuation`}
           </Narrative>
         }
       >
@@ -50,7 +49,7 @@ function Variations(props: { state: StudyState }) {
             <For each={lines()}>
               {(line) => {
                 const moves = () =>
-                  trace(s.fen(), line.actions)
+                  trace(props.state.fen(), line.actions)
                     .map((move) => move.san)
                     .join(' ');
                 const score = scoreLabel(line.score, line.mate);
@@ -59,8 +58,8 @@ function Variations(props: { state: StudyState }) {
                     scope="item"
                     purpose="alternative"
                     label={t`${score} · ${moves()}`}
-                    disabled={s.moves().length >= MAX_PLIES}
-                    run={() => s.attempt(line.actions[0] ?? '')}
+                    disabled={props.state.moves().length >= MAX_PLIES}
+                    run={() => props.state.attempt(line.actions[0] ?? '')}
                   />
                 );
               }}
@@ -73,8 +72,8 @@ function Variations(props: { state: StudyState }) {
         scope="item"
         purpose="support"
         label={t`Undo move`}
-        disabled={!s.moves().length}
-        run={() => s.browse('back')}
+        disabled={!props.state.moves().length}
+        run={() => props.state.browse('back')}
       />
     </Section>
   );

@@ -37,9 +37,15 @@ function makeEndpoint(network: Network, id: string): Endpoint {
 
 function noopNetwork(): Network {
   return {
-    register() {},
-    unregister() {},
-    send() {},
+    register() {
+      return undefined;
+    },
+    unregister() {
+      return undefined;
+    },
+    send() {
+      return undefined;
+    },
     partition() {
       throw new CapabilityError('partition');
     },
@@ -50,14 +56,24 @@ function noopNetwork(): Network {
       throw new CapabilityError('partition');
     },
     isPartitioned: () => false,
-    hold() {},
-    release() {},
-    releaseAll() {},
+    hold() {
+      return undefined;
+    },
+    release() {
+      return undefined;
+    },
+    releaseAll() {
+      return undefined;
+    },
     isHeld: () => false,
     held: () => [],
     faults: () => RELIABLE_NETWORK,
-    setFaults() {},
-    clearFaults() {},
+    setFaults() {
+      return undefined;
+    },
+    clearFaults() {
+      return undefined;
+    },
     inFlight: () => 0,
     partitions: () => [],
   };
@@ -95,7 +111,7 @@ type RealTimeWorld = {
   readonly network: Network;
   readonly caps: ReadonlySet<Capability>;
   readonly waitForIdleOverride: RealTimeRuntimeOptions['waitForIdle'];
-  readonly forks: Map<string, Session<Ports>>;
+  readonly forks: Map<string, Session>;
   readonly disposeHooks: (() => void | Promise<void>)[];
   readonly lifecycle: { disposed: boolean };
 };
@@ -104,7 +120,7 @@ function makeRealTimeSession(
   world: RealTimeWorld,
   name: string,
   rng: RngInternal
-): Session<Ports> {
+): Session {
   const ports: Ports = {
     clock: world.scheduler.clock,
     timers: world.timers,
@@ -113,7 +129,7 @@ function makeRealTimeSession(
     random: rng._seeded.fork('io').random,
     network: makeEndpoint(world.network, name),
   };
-  const session: Session<Ports> = {
+  const session: Session = {
     ports,
     scheduler: world.scheduler,
     network: world.network,
@@ -162,8 +178,8 @@ function openRealTimeSession(
   caps: ReadonlySet<Capability>,
   faults: NetworkFaults,
   seed: number | bigint | string
-): Promise<Session<Ports>> {
-  return new Promise<Session<Ports>>((resolve) => {
+): Promise<Session> {
+  return new Promise<Session>((resolve) => {
     const rootRng = createRngInternal(seed);
     const scheduler = createWallScheduler(
       opts.settleMs !== undefined ? { settleMs: opts.settleMs } : undefined
@@ -199,7 +215,7 @@ function openRealTimeSession(
   });
 }
 
-export function realTimeRuntime(opts: RealTimeRuntimeOptions): Runtime<Ports> {
+export function realTimeRuntime(opts: RealTimeRuntimeOptions): Runtime {
   const caps = new Set<Capability>(
     opts.network === 'model' ? ['partition'] : []
   );

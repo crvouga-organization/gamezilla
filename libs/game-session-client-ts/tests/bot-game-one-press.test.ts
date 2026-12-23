@@ -24,6 +24,7 @@ function botChoices(options: {
     },
     current: () => current,
   };
+  const draft = createMemo(() => 'arranged');
   const { choices, dispose } = createRoot((close) => ({
     dispose: close,
     choices: useGameSessionChoices({
@@ -33,7 +34,7 @@ function botChoices(options: {
       latest: () => current,
       privateSetup: {
         has: () => options.setup !== undefined,
-        draft: createMemo(() => 'arranged'),
+        draft,
         complete: () => options.setup?.complete === true,
       },
       send: async (choice) => {

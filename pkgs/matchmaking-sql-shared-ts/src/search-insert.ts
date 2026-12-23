@@ -21,14 +21,14 @@ export function queueInsertSearchWrites(
   const iso = new Date(args.nowMs).toISOString();
   const partitionId = activePartitionId(args.signature, args.attrs.groupSize);
   return [
-    tx.run(sql<void>`
+    tx.run(sql`
       INSERT INTO matchmaking_active_partitions
         (id, partition_signature, group_size, first_seen_at, accepted_count, created_at, updated_at, deleted_at)
       VALUES (${partitionId}, ${args.signature}, ${args.attrs.groupSize}, ${args.nowMs}, ${1}, ${iso}, ${iso}, ${null})
       ON CONFLICT (partition_signature, group_size) DO UPDATE SET
         accepted_count = COALESCE(matchmaking_active_partitions.accepted_count, 0) + 1,
         deleted_at = NULL, updated_at = excluded.updated_at`),
-    tx.run(sql<void>`
+    tx.run(sql`
       INSERT INTO matchmaking_waiting
         (id, owner_id, accepted_order, joined_at, data, formulas, partition_signature,
           group_size, metadata, primary_rating, primary_bucket, created_at, updated_at, deleted_at)
@@ -39,7 +39,7 @@ export function queueInsertSearchWrites(
         ${JSON.stringify(args.input.data)}, ${JSON.stringify(args.input.formulas)}, ${args.signature},
         ${args.attrs.groupSize}, ${args.attrs.metadata === null ? null : JSON.stringify(args.attrs.metadata)},
         ${args.rating}, ${args.bucket}, ${iso}, ${iso}, ${null})`),
-    tx.run(sql<void>`UPDATE matchmaking_owners SET current_id = ${args.participantId}, updated_at = ${iso}
+    tx.run(sql`UPDATE matchmaking_owners SET current_id = ${args.participantId}, updated_at = ${iso}
       WHERE id = ${args.input.ownerId}`),
   ];
 }

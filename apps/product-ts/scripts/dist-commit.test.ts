@@ -60,16 +60,23 @@ test('a deploy takes only a bundle built for its commit', () => {
   }
 });
 
+function readManifestChecksum(manifest: unknown): string {
+  if (typeof manifest !== 'object' || manifest === null) return '';
+  if (!('checksum' in manifest)) return '';
+  return typeof manifest.checksum === 'string' ? manifest.checksum : '';
+}
+
 test('a mobile update identifies the native release and checksums the exact archive', async () => {
   const mobile = dist(COMMIT);
   const web = dist(COMMIT);
   try {
     await packageMobileUpdate(mobile, web, COMMIT);
-    const manifest = await Bun.file(
+    const manifest: unknown = await Bun.file(
       join(web, 'mobile-update', version + '.json')
     ).json();
+    const manifestChecksum = readManifestChecksum(manifest);
     const zip = Bun.file(
-      join(web, 'assets', 'mobile-' + manifest.checksum + '.zip')
+      join(web, 'assets', 'mobile-' + manifestChecksum + '.zip')
     );
     const checksum = createHash('sha256')
       .update(await zip.bytes())

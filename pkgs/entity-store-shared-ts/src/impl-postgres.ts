@@ -17,8 +17,8 @@ type Row = {
   external_id: string;
   owner_id: string | null;
   data: unknown;
-  created_at: string | Date;
-  updated_at: string | Date;
+  created_at: string | Date | number;
+  updated_at: string | Date | number;
 };
 
 function isDataRecord(value: unknown): value is Record<string, unknown> {
@@ -40,7 +40,7 @@ function parseData(value: unknown): Record<string, unknown> | null {
   return isDataRecord(value) ? value : null;
 }
 
-function toIso(value: string | Date): string {
+function toIso(value: string | Date | number): string {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
@@ -85,7 +85,7 @@ export class EntityStoreImplPostgres implements EntityStore {
     const ownerId = args.ownerId ?? null;
     const dataJson = JSON.stringify(args.data);
     const iso = new Date(this.now()).toISOString();
-    await this.sqlClient.run(sql<void>`
+    await this.sqlClient.run(sql`
       INSERT INTO entity_store (
         id, namespace, type, external_id, owner_id, data,
         created_at, updated_at, deleted_at
@@ -126,7 +126,7 @@ export class EntityStoreImplPostgres implements EntityStore {
 
   async delete(key: EntityStoreKey): Promise<void> {
     const iso = new Date(this.now()).toISOString();
-    await this.sqlClient.run(sql<void>`
+    await this.sqlClient.run(sql`
       UPDATE entity_store
       SET deleted_at = ${iso}, updated_at = ${iso}
       WHERE namespace = ${key.namespace}

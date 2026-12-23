@@ -268,7 +268,7 @@ Then(
     const cells: readonly string[] = RED_SHIP_CELLS[shipNamed(ship)];
     const sunk = (board: BattleshipBoardShown) =>
       cells.every(
-        (cell) => board[cell]?.mark === 'sunk' && board[cell]?.ship === ship
+        (cell) => board[cell]?.mark === 'sunk' && board[cell].ship === ship
       );
     await seesOnce(w, shooter, (v) => sunk(v.target));
     await seesOnce(w, owner, (v) => sunk(v.own));

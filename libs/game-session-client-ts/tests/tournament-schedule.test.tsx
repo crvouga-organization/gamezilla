@@ -36,11 +36,9 @@ function registration(initial?: number) {
 }
 
 function schedule() {
-  return (
-    screen
-      .getByTestId('tournament-schedule')
-      .textContent?.replace(/\s+/g, ' ') ?? ''
-  );
+  return screen
+    .getByTestId('tournament-schedule')
+    .textContent.replace(/\s+/g, ' ');
 }
 
 function expected(locale: string, utc = false) {

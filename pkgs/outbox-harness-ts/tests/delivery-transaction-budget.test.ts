@@ -38,8 +38,9 @@ test('each delivery releases its transaction before the next consumer runs', asy
     h.registerConsumer({
       id: 'consumer',
       on: Ping,
-      handler: async () => {
+      handler: () => {
         deliveredIn.push(trace.transactions);
+        return Promise.resolve();
       },
     });
     for (let i = 0; i < 30; i += 1) await h.append({ id: `event-${i}` });
@@ -164,7 +165,6 @@ test('delivery measurements include eligibility and finish after commit, not aft
   const events: string[] = [];
   let eligibleAt = Number.NaN;
   const db: SqlClient = {
-    ...h.db,
     connect: () => h.db.connect(),
     disconnect: () => h.db.disconnect(),
     query: (q) => h.db.query(q),
@@ -180,8 +180,9 @@ test('delivery measurements include eligibility and finish after commit, not aft
     h.registerConsumer({
       id: 'consumer',
       on: Ping,
-      handler: async () => {
+      handler: () => {
         events.push('handler');
+        return Promise.resolve();
       },
     });
     await h.append({ id: 'eligible' });

@@ -185,7 +185,7 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
     <div
       class="box absolute inset-0 boxNone"
       ref={props.presenceRef}
-      data-ending-style={endingStyleAttr(props.ending)}
+      data-ending-style={endingStyleAttr(props.ending ? 'ending' : 'active')}
       inert={props.ending}
     >
       <OnColorReset>

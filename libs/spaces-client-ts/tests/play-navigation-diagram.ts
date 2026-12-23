@@ -71,9 +71,11 @@ function addBoardEdges(edge: Edge) {
     action: 'resign',
     submit: () => Promise.resolve(true),
   };
+  const labelOf = (value: unknown): string =>
+    typeof value === 'string' ? value : JSON.stringify(value);
   const sync = (state: PlayState, update: PlayBoard, event: string) => {
     const next = transition(state, { type: 'sync', board: update }).state;
-    edge(String(state.value), event, String(next.value));
+    edge(labelOf(state.value), event, labelOf(next.value));
     return next;
   };
   const start = launchPlay();

@@ -21,9 +21,9 @@ function world(submitted: MutateResult, first: Outcome) {
   const listeners = new Set<() => void>();
   const submittedArgs: unknown[] = [];
   const deps: PopulationOperationDeps = {
-    mutate: async (_definition, args) => {
+    mutate: (_definition, args) => {
       submittedArgs.push(args);
-      return submitted;
+      return Promise.resolve(submitted);
     },
     openOperation: () => ({
       getSnapshot: () => snapshot,

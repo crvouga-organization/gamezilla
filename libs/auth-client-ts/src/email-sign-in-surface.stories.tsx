@@ -46,10 +46,13 @@ function emailRequestOf(state: unknown): AuthClientPort['requestEmailLink'] {
   }
   if (state !== 'resend-failed') return () => Promise.resolve(undefined);
   const sent = { count: 0 };
-  return async () => {
+  return () => {
     sent.count += 1;
     if (sent.count > 1)
-      throw new EmailLinkRefusedError('throttled', 'try_later');
+      return Promise.reject(
+        new EmailLinkRefusedError('throttled', 'try_later')
+      );
+    return Promise.resolve(undefined);
   };
 }
 
@@ -66,7 +69,7 @@ const meta = {
     pendingLink: null,
   },
   render: (args, context) => {
-    const state = context.parameters['emailRequest'];
+    const state: unknown = context.parameters['emailRequest'];
     const port = emailPort(emailRequestOf(state));
     return (
       <AuthClientProvider port={port}>

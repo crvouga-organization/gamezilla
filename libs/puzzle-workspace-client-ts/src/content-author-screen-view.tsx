@@ -22,7 +22,7 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
 
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { type Accessor, Match, Show, Switch } from 'solid-js';
 import {
   ContentAuthorNext,
   ContentAuthorTools,
@@ -210,17 +210,20 @@ function AuthorAlerts(props: {
   );
 }
 
-function usePlaceName(props: ContentAuthorScreenViewProps): () => string {
+function usePlaceName(
+  workspace: Accessor<ContentAuthorScreenViewProps>
+): () => string {
   const { t } = useLingui();
   return () => {
-    const pack = props.kind === 'pack';
+    const view = workspace();
+    const pack = view.kind === 'pack';
     return {
       details: t`Details`,
       board: pack ? t`Puzzles` : t`Board`,
       preview: t`Preview`,
       publish: t`Check and publish`,
       copies: t`Draft copies`,
-    }[props.place.screen];
+    }[view.place.screen];
   };
 }
 
@@ -251,7 +254,7 @@ function AuthorPlace(props: {
 function AuthorStatus(props: {
   readonly workspace: ContentAuthorScreenViewProps;
 }): JSX.Element {
-  const name = usePlaceName(props.workspace);
+  const name = usePlaceName(() => props.workspace);
   return (
     <>
       <Phrase purpose="citation" testId="content-author-stage-step">

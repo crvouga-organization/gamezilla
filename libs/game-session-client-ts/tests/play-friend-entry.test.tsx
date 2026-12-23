@@ -66,8 +66,9 @@ test('Play a Friend lists the other people in the space, each one press from a g
         { person: 'bob-id', plainName: 'bob', disabled: false },
         { person: 'carol-id', plainName: 'carol', disabled: false },
       ],
-      onChallenge: async (person) => {
+      onChallenge: (person) => {
         if (person) challenged.push(person);
+        return Promise.resolve();
       },
       onChoose: (input) =>
         new Promise<void>((resolve) => {
@@ -78,10 +79,9 @@ test('Play a Friend lists the other people in the space, each one press from a g
     })
   );
   const people = screen.getAllByTestId('play-friend-challenge');
-  expect(people.map((row) => row.textContent)).toEqual([
-    expect.stringContaining('bob'),
-    expect.stringContaining('carol'),
-  ]);
+  expect(people).toHaveLength(2);
+  expect(people[0]?.textContent).toContain('bob');
+  expect(people[1]?.textContent).toContain('carol');
   fireEvent.click(present(people[1], 'carol challenge row'));
   expect(challenged).toEqual(['carol-id']);
   expect(chosen).toEqual([]);

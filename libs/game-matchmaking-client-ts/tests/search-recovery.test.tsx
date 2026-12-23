@@ -18,9 +18,10 @@ function feedback(
 ) {
   return createRoot((dispose) => {
     const [rawSearch, setRaw] = createSignal(initial);
-    const refresh = mock(async () => {
+    const refresh = mock(() => {
       setRaw(searchRow('other', 'waiting'));
       flush();
+      return Promise.resolve();
     });
     const state = createMultiplayerRefusals(
       {
@@ -228,12 +229,12 @@ test('a failed clock switch keeps the previous queue visible with a recovery pro
 test.each([false, true])(
   'a refused withdrawal keeps Stop and its warning after losing Find acknowledgement (synced=%s)',
   async (syncOnFind) => {
-    const committed = Promise.withResolvers<void>();
+    const committed = Promise.withResolvers<undefined>();
     let control = false;
     const h = createRaceHarness({
       syncOnFind,
       lostResponse: {
-        committed: committed.resolve,
+        committed: () => committed.resolve(undefined),
         beforeWithdrawal() {
           if (!control) throw new Error('Use this device');
         },

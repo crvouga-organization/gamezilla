@@ -60,9 +60,9 @@ test('a refused write refresh does not hold the next write behind a read', async
       started.resolve(undefined);
       return refresh.promise;
     },
-    postBatch: async (rows) => {
+    postBatch: (rows) => {
       sent.push(...rows.map((row) => row.id));
-      return refusingBatchResult(rows, clock.now());
+      return Promise.resolve(refusingBatchResult(rows, clock.now()));
     },
   });
   await insertPendingMutation(db, 'first-choice', 1);

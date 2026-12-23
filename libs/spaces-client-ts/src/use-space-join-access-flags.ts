@@ -44,8 +44,9 @@ export function useHasSpaceUserLocal(
     `;
   });
   const row = createMemo(() => query.rows()[0] ?? null);
+  const has = createMemo(() => row() !== null);
   return {
-    has: createMemo(() => row() !== null),
+    has,
     isLoading: query.isLoading,
   };
 }

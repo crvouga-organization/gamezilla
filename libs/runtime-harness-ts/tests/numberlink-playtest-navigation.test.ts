@@ -29,17 +29,18 @@ function openingPlaytest(appears: boolean) {
   const saved: string[] = [];
   const common = (path: string[]) => ({
     ...unusedNodeOps,
-    attribute: async (name: string) => {
+    attribute: (name: string) => {
       if (name !== 'aria-label' || !path.includes('content-attempt'))
         return unused();
       labelReads.push(`${screen}:${path.at(-1)}`);
-      return keys.length === 4 ? 'connected' : 'empty';
+      return Promise.resolve(keys.length === 4 ? 'connected' : 'empty');
     },
-    wait: async () => {
+    wait: () => {
       if (path.includes('content-attempt')) {
-        if (!appears) throw new Error('Playtest did not open');
+        if (!appears) return Promise.reject(new Error('Playtest did not open'));
         screen = 'player';
       }
+      return Promise.resolve();
     },
     key: (key: string) =>
       new Promise<void>((resolve) => {

@@ -38,7 +38,11 @@ Then(
     const first = w.memo.get('quoridor-first');
     if (typeof first !== 'boolean')
       throw new Error('Classic Quoridor did not start');
-    await observeGameJourney(w.journey, QUORIDOR_PLAYABLE, first);
+    await observeGameJourney(
+      w.journey,
+      QUORIDOR_PLAYABLE,
+      first ? 'host' : 'guest'
+    );
   }
 );
 When(

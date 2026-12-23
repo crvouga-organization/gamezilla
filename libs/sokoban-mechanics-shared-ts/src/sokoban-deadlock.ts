@@ -169,7 +169,7 @@ function computeFrozenCrates(
   crateIndices: readonly number[]
 ): Set<number> {
   const frozen = new Set(crateIndices);
-  for (let pass = 0; pass < crateIndices.length; pass += 1) {
+  for (const _pass of crateIndices) {
     let changed = false;
     for (const at of [...frozen]) {
       const horiz = isAxisBlocked(grid, frozen, at, ['left', 'right']);

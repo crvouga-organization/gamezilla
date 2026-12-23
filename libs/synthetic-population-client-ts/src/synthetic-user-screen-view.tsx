@@ -201,7 +201,7 @@ function SyntheticUserInspector(props: {
 }): JSX.Element {
   const breadcrumbs = (): Ancestor[] =>
     panelCrumbs([{ name: <Trans>Control panel</Trans> }]);
-  const actions = useRefreshAction(props.population);
+  const actions = useRefreshAction(() => props.population);
   return (
     <Show
       when={props.population.user?.id}

@@ -165,7 +165,8 @@ function Reading(props: {
 }
 
 function text(id: string): string {
-  return screen.getByTestId(id).textContent ?? '';
+  const textOrEmpty = (value: string | null): string => value ?? '';
+  return textOrEmpty(screen.getByTestId(id).textContent);
 }
 
 type Case = {

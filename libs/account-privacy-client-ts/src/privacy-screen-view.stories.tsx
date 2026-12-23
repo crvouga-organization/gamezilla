@@ -109,7 +109,7 @@ export const ExportFailed: Story = {
 
 /** Export requested: the button waits while the request is sent. */
 export const RequestingExport: Story = {
-  args: { onRequestExport: fn(() => Promise.withResolvers<void>().promise) },
+  args: { onRequestExport: fn(() => new Promise<void>(() => undefined)) },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('privacy-export-request'));
@@ -319,6 +319,20 @@ export const ConfirmThenReceipt: Story = {
     const [access, setAccess] = createSignal<PrivacyActionAccess>({
       kind: 'allowed',
     });
+    const handleConfirmDelete = async (): Promise<void> => {
+      await args.onConfirmDelete();
+      setAccess({
+        kind: 'denied',
+        denial: {
+          ...PROOF_REQUIRED,
+          dataSet: { testid: 'privacy-current-access' },
+        },
+      });
+      setReceipt({
+        eraseBy: '2026-12-02T12:00:00.000Z',
+        cancellationComplete: false,
+      });
+    };
     return (
       <PrivacyScreenView
         status={args.status}
@@ -335,32 +349,15 @@ export const ConfirmThenReceipt: Story = {
         deletionAccess={access()}
         deletionConfirming={confirming()}
         deletionReceipt={receipt()}
-        onReviewDelete={() =>
-          new Promise<void>((resolve) => {
-            args.onReviewDelete();
-            setConfirming(true);
-
-            resolve();
-          })
-        }
+        onReviewDelete={() => {
+          args.onReviewDelete();
+          setConfirming(true);
+        }}
         onCancelDelete={() => {
           args.onCancelDelete();
           setConfirming(false);
         }}
-        onConfirmDelete={async () => {
-          await args.onConfirmDelete();
-          setAccess({
-            kind: 'denied',
-            denial: {
-              ...PROOF_REQUIRED,
-              dataSet: { testid: 'privacy-current-access' },
-            },
-          });
-          setReceipt({
-            eraseBy: '2026-12-02T12:00:00.000Z',
-            cancellationComplete: false,
-          });
-        }}
+        onConfirmDelete={handleConfirmDelete}
       />
     );
   },

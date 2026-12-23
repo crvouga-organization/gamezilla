@@ -57,7 +57,7 @@ async function runCheckpoint<S>(
   internal: RunInternal<S>,
   actionName: string,
   applyArgs: readonly unknown[],
-  act: (s: S, ...a: unknown[]) => unknown | Promise<unknown>
+  act: (s: S, ...a: unknown[]) => unknown
 ): Promise<void> {
   internal.step += 1;
   const result = await checkpoint({
@@ -129,6 +129,20 @@ async function runUntil<S, T>(
   );
 }
 
+function describeScalar(value: unknown): string {
+  if (typeof value === 'string') return value.slice(0, 200);
+  if (
+    typeof value === 'number' ||
+    typeof value === 'bigint' ||
+    typeof value === 'boolean' ||
+    typeof value === 'symbol' ||
+    typeof value === 'function'
+  ) {
+    return value.toString().slice(0, 200);
+  }
+  return '';
+}
+
 function describeValue(value: unknown): string {
   if (value === undefined) return 'undefined';
   if (value === null) return 'null';
@@ -139,7 +153,7 @@ function describeValue(value: unknown): string {
       return '[unserializable object]';
     }
   }
-  return String(value).slice(0, 200);
+  return describeScalar(value);
 }
 
 async function runNever<S, T>(

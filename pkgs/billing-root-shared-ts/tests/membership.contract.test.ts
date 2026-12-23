@@ -103,10 +103,11 @@ function openOtherProvider(): OtherProvider {
 
 class OtherProviderBilling implements MembershipBilling {
   readonly provider = 'other';
-  async cancelMembership(id: string): Promise<void> {
+  cancelMembership(id: string): Promise<void> {
     const plan = this.world.plans.get(id);
     if (plan !== undefined)
       this.world.plans.set(id, { ...plan, phase: 'over' });
+    return Promise.resolve();
   }
   closeCheckouts(holder: string): Promise<MembershipChange | null> {
     return new Promise<MembershipChange | null>((resolve) => {

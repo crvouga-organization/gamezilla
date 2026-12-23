@@ -105,7 +105,7 @@ export async function checkpoint<S>(args: {
   readonly observe: Observer<S> | undefined;
   readonly actionName: string;
   readonly applyArgs: readonly unknown[];
-  readonly act: (s: S, ...a: unknown[]) => unknown | Promise<unknown>;
+  readonly act: (s: S, ...a: unknown[]) => unknown;
   readonly surface: S;
   readonly waitForIdle: () => Promise<void>;
   readonly monitors: MonitorState<S>[];
@@ -148,11 +148,12 @@ export async function assertProperty<S>(
 
 export function transitionCoverage(transitions: readonly Transition[]) {
   const states = new Set<string>();
-  const actions: Record<string, number> = Object.create(null);
+  const actionCounts = new Map<string, number>();
   for (const { action, before, after } of transitions) {
-    actions[action.name] = (actions[action.name] ?? 0) + 1;
+    actionCounts.set(action.name, (actionCounts.get(action.name) ?? 0) + 1);
     if (Object.keys(before).length) states.add(fingerprint(before));
     if (Object.keys(after).length) states.add(fingerprint(after));
   }
+  const actions: Record<string, number> = Object.fromEntries(actionCounts);
   return { states, actions };
 }

@@ -245,7 +245,7 @@ export function FrameAgreedSections(props: {
   const summary = () =>
     props.options ? rulesSummary(groups(), props.options.position) : undefined;
   return (
-    <Show when={props.options?.clock || groups().length > 0}>
+    <Show when={Boolean(props.options?.clock) || groups().length > 0}>
       <MatchSettings
         clock={props.options?.clock ?? undefined}
         summary={summary()}

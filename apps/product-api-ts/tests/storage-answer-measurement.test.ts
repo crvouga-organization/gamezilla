@@ -6,9 +6,9 @@ import { openRequestDb } from '@libs/app-root-server-ts/open-request-db-postgres
 import { openRoundDb } from '@libs/app-root-server-ts/outbox-cron';
 import { withRoundConnection } from '@libs/app-root-server-ts/round-connection';
 import {
+  type Attributes,
   createNoopMeter,
   type Meter,
-  type MetricAttributes,
   metrics,
 } from '@opentelemetry/api';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
@@ -47,7 +47,7 @@ function recordStorageOutcomes(): void {
   const meter: Meter = {
     ...createNoopMeter(),
     createCounter: (name: string) => ({
-      add: (_: number, attributes: MetricAttributes = {}) => {
+      add: (_: number, attributes: Attributes = {}) => {
         if (name !== 'sync.work.target') return;
         if (attributes['app.sync.target'] !== 'database-fast') return;
         measured.outcomes.push(String(attributes['app.outcome']));
@@ -178,7 +178,7 @@ test('reads spread over several connections are each judged once', async () => {
         sqlClient.query(sql<{ one: number }>`SELECT 1 AS one`)
       )
     );
-    expect(measured.outcomes).toEqual(Array(12).fill('good'));
+    expect(measured.outcomes).toEqual(Array.from({ length: 12 }, () => 'good'));
   } finally {
     await sqlClient.disconnect();
   }

@@ -116,7 +116,11 @@ function ReportItem(props: {
     >
       <Entry
         behavior="read"
-        title={props.row.evidence || t`Unnamed item`}
+        title={
+          props.row.evidence && props.row.evidence.length > 0
+            ? props.row.evidence
+            : t`Unnamed item`
+        }
         description={props.row.detail ?? props.row.target_id}
       />
       <ReportDecisions row={props.row} onReview={props.onReview} />

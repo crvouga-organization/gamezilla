@@ -111,11 +111,14 @@ async function openHost(
 
 async function hookRejectsBeforeBodyRuns() {
   const seen: string[] = [];
-  const host = await openHost(async ({ name, args }) => {
+  const host = await openHost(({ name, args }) => {
     seen.push(`${name}:${JSON.stringify(args)}`);
     if (pingArgs.parse(args).n > 1) {
-      throw new MutationError('not_granted', 'denied by policy');
+      return Promise.reject(
+        new MutationError('not_granted', 'denied by policy')
+      );
     }
+    return Promise.resolve();
   });
   expect((await host.send('ping', { n: 1 })).status).toBe('applied');
   expect(await host.send('ping', { n: 2 })).toMatchObject({

@@ -70,7 +70,10 @@ describe('threshold indicators', () => {
   const p95 = objective({ op: 'lt', value: 200, target: 0.95 });
 
   test('p95 under 200 ms holds when 95% of samples are under 200', () => {
-    const values = [...Array(95).fill(120), ...Array(5).fill(900)];
+    const values = [
+      ...Array.from({ length: 95 }, () => 120),
+      ...Array.from({ length: 5 }, () => 900),
+    ];
     const result = evaluate({
       sli: THRESHOLD_SLI,
       objective: p95,
@@ -85,7 +88,10 @@ describe('threshold indicators', () => {
   });
 
   test('a sample at the threshold is not under it', () => {
-    const values = [...Array(94).fill(120), ...Array(6).fill(200)];
+    const values = [
+      ...Array.from({ length: 94 }, () => 120),
+      ...Array.from({ length: 6 }, () => 200),
+    ];
     const result = evaluate({
       sli: THRESHOLD_SLI,
       objective: p95,

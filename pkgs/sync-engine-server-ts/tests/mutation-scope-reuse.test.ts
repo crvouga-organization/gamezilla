@@ -44,8 +44,9 @@ function buildScopeRetryApp(
   const probe = defineMutation({
     name: 'scopeProbe',
     args: z.object({}).strict(),
-    async run() {
-      if (attempts === 1) throw conflictError();
+    run() {
+      if (attempts === 1) return Promise.reject(conflictError());
+      return Promise.resolve();
     },
   });
   const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 20) });

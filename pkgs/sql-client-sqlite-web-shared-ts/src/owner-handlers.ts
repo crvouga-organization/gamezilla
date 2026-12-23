@@ -57,7 +57,7 @@ function laneOf(sql: SqlWire): OwnerLane | undefined {
 }
 
 const preparedStatementLanes = new WeakMap<
-  PreparedStatement<Record<string, unknown>>,
+  PreparedStatement,
   OwnerLane | undefined
 >();
 
@@ -78,7 +78,7 @@ export type ActiveTx = {
   readonly client: SqlClient;
   readonly begin?: Promise<unknown>;
   readonly origin?: string;
-  idleTimerId: unknown | null;
+  idleTimerId: unknown;
   resolveGate: () => void;
   rejectGate: (error: unknown) => void;
 };
@@ -90,7 +90,7 @@ export type OwnerHandlerDeps = {
     SqlClient & { prepare: SqlClient['prepare'] }
   >;
   readonly emitChanged: (txId?: string, origin?: string) => void;
-  readonly stmts: Map<string, PreparedStatement<Record<string, unknown>>>;
+  readonly stmts: Map<string, PreparedStatement>;
   readonly nextStmtId: () => string;
   readonly nextTxId: () => string;
   readonly touchTxIdle: (tx: ActiveTx) => void;
@@ -133,10 +133,7 @@ function requireTx(deps: OwnerHandlerDeps, txId: string): ActiveTx {
   return activeTx;
 }
 
-function lookupStmt(
-  deps: OwnerHandlerDeps,
-  stmtId: string
-): PreparedStatement<Record<string, unknown>> {
+function lookupStmt(deps: OwnerHandlerDeps, stmtId: string): PreparedStatement {
   const stmt = deps.stmts.get(stmtId);
   if (stmt === undefined) {
     throw new Error(`Unknown statement ${stmtId}`);
@@ -155,7 +152,7 @@ async function handleBeginTx(
           try {
             const c = await deps.ensureOpen();
             const id = deps.nextTxId();
-            const gate = Promise.withResolvers<void>();
+            const gate = Promise.withResolvers<undefined>();
             deps.setTxGate(gate.promise);
             const bypass = deps.createBypassClient(c);
             let begin: Promise<unknown> | undefined;
@@ -172,7 +169,7 @@ async function handleBeginTx(
               ...(begin !== undefined ? { begin } : {}),
               ...(origin !== undefined ? { origin } : {}),
               idleTimerId: null,
-              resolveGate: gate.resolve,
+              resolveGate: () => gate.resolve(undefined),
               rejectGate: gate.reject,
             };
             deps.setActiveTx(activeTx);
@@ -183,7 +180,11 @@ async function handleBeginTx(
             });
             await deps.getTxGate();
           } catch (error: unknown) {
-            rejectBegin(error);
+            rejectBegin(
+              error instanceof Error
+                ? error
+                : new Error('Transaction begin failed', { cause: error })
+            );
             throw error;
           }
         }, 'transaction')

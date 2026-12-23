@@ -35,7 +35,7 @@ export type SyntheticUserInspectorScreenViewProps = {
 function InspectorScreen(props: {
   readonly population: SyntheticUserInspectorScreenViewProps;
 }): JSX.Element {
-  const refresh = useRefreshAction(props.population);
+  const refresh = useRefreshAction(() => props.population);
   return (
     <Page
       purpose="profile"

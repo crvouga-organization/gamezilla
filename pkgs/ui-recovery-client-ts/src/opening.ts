@@ -15,9 +15,16 @@ function element<K extends keyof HTMLElementTagNameMap>(
 }
 
 function startupErrorDetail(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : String(error ?? 'Unknown startup error');
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  if (
+    typeof error === 'number' ||
+    typeof error === 'boolean' ||
+    typeof error === 'bigint'
+  ) {
+    return String(error);
+  }
+  return 'Unknown startup error';
 }
 
 function startupFailureParts(args: Failure): HTMLElement[] {

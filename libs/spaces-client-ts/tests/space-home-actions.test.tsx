@@ -55,7 +55,7 @@ import { IdProvider } from '@pkgs/uuid-client-ts/solid';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush, untrack } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
 import { SAMPLE_GAMES } from './space-home-games';
 import { stubAuthPort } from './stub-auth-port';
@@ -271,18 +271,21 @@ function SpaceActionsTestTree(props: {
       <TaskContext viewport={{ width: 1280, height: 800 }}>
         <IdProvider createId={() => USER_ID} random={() => 0.5}>
           <LoggerProvider
-            value={createLogger({ name: 'test', now: props.time.clock.now })}
+            value={createLogger({
+              name: 'test',
+              now: untrack(() => props.time.clock.now),
+            })}
           >
-            <KvProvider value={props.kv}>
+            <KvProvider value={untrack(() => props.kv)}>
               <ConfigServiceProvider
                 value={{ getApiUrl: () => 'https://api.example' }}
               >
-                <SecureStorageStoreProvider value={props.store}>
+                <SecureStorageStoreProvider value={untrack(() => props.store)}>
                   <AuthClientProvider port={stubAuthPort()}>
                     <OriginAvailabilityProvider
                       value={createAlwaysAvailableOrigin()}
                     >
-                      <SyncEngineProvider value={props.engine}>
+                      <SyncEngineProvider value={untrack(() => props.engine)}>
                         <SpaceOpenRoomsStoreProvider>
                           <HeldRoom room={props.room} />
                           <SpaceRoomProvider spaceId={SPACE_ID}>

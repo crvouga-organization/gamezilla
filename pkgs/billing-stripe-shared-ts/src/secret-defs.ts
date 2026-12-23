@@ -36,7 +36,7 @@ async function validateStripeSecretKeyValue(
   }
 }
 
-async function validateStripePublishableKeyValue(
+function validateStripePublishableKeyValue(
   input: ValidateInput
 ): Promise<void> {
   const v = input.secretValue.trim();
@@ -44,6 +44,7 @@ async function validateStripePublishableKeyValue(
   if (!v.startsWith('pk_live_') && !v.startsWith('pk_test_')) {
     throw new Error('Must start with pk_live_ or pk_test_');
   }
+  return Promise.resolve();
 }
 
 function validateStripeWebhookSecretValue(input: ValidateInput): Promise<void> {

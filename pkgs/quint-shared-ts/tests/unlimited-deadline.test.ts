@@ -21,20 +21,17 @@ test('an unlimited deadline never overflows into an immediate cancellation', () 
   }
 });
 
-test('unlimited computation ignores time allowances while bounded proofs retain them', async () => {
-  await assertProperty(
+test('unlimited computation ignores time allowances while bounded proofs retain them', () => {
+  assertProperty(
     'unlimited-proof-deadline',
-    fc.asyncProperty(
-      fc.integer({ min: 1, max: 2_000_000_000 }),
-      async (declaredMs) => {
-        expect(
-          verifyDeadlineMs(declaredMs, { VERIFY_TIME_LIMITS: 'off' })
-        ).toBe(Number.POSITIVE_INFINITY);
-        expect(verifyDeadlineMs(declaredMs, { VERIFY_TIME_LIMITS: 'on' })).toBe(
-          declaredMs
-        );
-      }
-    )
+    fc.property(fc.integer({ min: 1, max: 2_000_000_000 }), (declaredMs) => {
+      expect(verifyDeadlineMs(declaredMs, { VERIFY_TIME_LIMITS: 'off' })).toBe(
+        Number.POSITIVE_INFINITY
+      );
+      expect(verifyDeadlineMs(declaredMs, { VERIFY_TIME_LIMITS: 'on' })).toBe(
+        declaredMs
+      );
+    })
   );
 });
 

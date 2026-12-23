@@ -5,11 +5,12 @@ import type {
   NetworkState,
 } from './network-state';
 import {
+  addPartition,
   allocMessageId,
   effectiveFaults,
   isPartitioned,
+  removePartition,
   sampleLatencyMs,
-  setPartition,
 } from './network-state';
 
 type MessageArgs = {
@@ -115,7 +116,7 @@ function maybeHealOrKeepPartition(
   if (!isPartitioned(state, from, to)) return true;
   if (faults.healProbability > 0) {
     if (state.rng.bool(faults.healProbability)) {
-      setPartition(state, from, to, false);
+      removePartition(state, from, to);
       return true;
     }
   }
@@ -184,7 +185,7 @@ function trySpontaneousPartition(
     faults.partitionProbability > 0 &&
     state.rng.bool(faults.partitionProbability)
   ) {
-    setPartition(state, from, to, true);
+    addPartition(state, from, to);
     dropPartition(state, from, to);
     return true;
   }

@@ -197,9 +197,13 @@ function seatActive(props: SeatProps, profileId: string): boolean {
   );
 }
 
-function seatTestId(props: SeatProps): string {
-  if (props.game.red_id) return `multiplayer-seat-${props.side}`;
-  return props.near ? 'multiplayer-seat-near' : 'multiplayer-seat-far';
+function seatTestId(
+  hasRed: boolean,
+  side: MultiplayerSide,
+  near: boolean
+): string {
+  if (hasRed) return `multiplayer-seat-${side}`;
+  return near ? 'multiplayer-seat-near' : 'multiplayer-seat-far';
 }
 
 /**
@@ -254,7 +258,7 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
           />
         </Show>
       }
-      testId={seatTestId(props)}
+      testId={seatTestId(Boolean(props.game.red_id), props.side, props.near)}
       side={props.side}
       profileId={profileId()}
     />

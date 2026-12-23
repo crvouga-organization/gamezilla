@@ -51,15 +51,18 @@ function controls(selected: string[], stuck = '') {
         },
         wait(state, options) {
           return new Promise<void>((resolve) => {
-            events.push([state, id, options?.timeoutMs].join('/'));
+            const label =
+              typeof state === 'string' ? state : JSON.stringify(state);
+            events.push([label, id, options?.timeoutMs].join('/'));
 
             resolve();
           });
         },
-        async tap(options) {
+        tap(options) {
           events.push(['tap', id, options?.timeoutMs].join('/'));
-          if (card === stuck || id === 'table-pass') return;
+          if (card === stuck || id === 'table-pass') return Promise.resolve();
           if (!pressed.delete(card)) pressed.add(card);
+          return Promise.resolve();
         },
       };
     },

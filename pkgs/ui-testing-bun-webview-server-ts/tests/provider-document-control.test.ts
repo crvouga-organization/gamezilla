@@ -18,7 +18,7 @@ async function chooserRead(
     press: () => Promise.resolve(),
     close: () => {},
     navigate: () => Promise.resolve(),
-    screenshot: async () => new Uint8Array(),
+    screenshot: () => Promise.resolve(new Uint8Array()),
   };
   const driver = new BunWebviewDriver({
     view,
@@ -54,11 +54,11 @@ async function chooserRead(
 // regression: provider-marker-opener-evaluation
 test('a visible chooser in the main document takes one visibility evaluation', async () => {
   const scripts: string[] = [];
-  const result = await chooserRead(async (script) => {
+  const result = await chooserRead((script) => {
     scripts.push(script);
     if (script.includes('__bunWebviewPopups'))
-      throw new Error('opener popup shim stalled');
-    return script.includes('oauth-mock-chooser');
+      return Promise.reject(new Error('opener popup shim stalled'));
+    return Promise.resolve(script.includes('oauth-mock-chooser'));
   });
   expect(result).toMatchObject({ id: 2, value: true });
   expect(scripts).toHaveLength(1);

@@ -112,9 +112,10 @@ export function fleetShown(
   const fleet = new Map<ShipId, string[]>();
   for (const cell of CELLS) {
     const shown = own[cell];
-    if (shown === undefined || shown.ship === null || shown.mark === 'open')
-      continue;
-    fleet.set(shown.ship, [...(fleet.get(shown.ship) ?? []), cell]);
+    if (shown?.mark === 'open') continue;
+    const ship = shown?.ship;
+    if (ship === undefined || ship === null) continue;
+    fleet.set(ship, [...(fleet.get(ship) ?? []), cell]);
   }
   return fleet;
 }

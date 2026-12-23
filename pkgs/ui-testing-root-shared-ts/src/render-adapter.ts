@@ -6,9 +6,9 @@ export type HostNode = unknown;
 export type RenderedApp = {
   activate?(): void | Promise<void>;
 
-  query(testId: string): HostNode | null;
+  query(testId: string): HostNode;
 
-  queryWithin(parent: HostNode, testId: string): HostNode | null;
+  queryWithin(parent: HostNode, testId: string): HostNode;
 
   isVisible(element: HostNode): boolean;
 

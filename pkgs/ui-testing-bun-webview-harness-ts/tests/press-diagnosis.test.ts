@@ -34,8 +34,9 @@ async function tapFailure(
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => {
-      return runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
+      return Promise.resolve(value);
     },
     click: () => Promise.reject(new Error(TIMEOUT)),
   });
@@ -105,8 +106,9 @@ test('a control buried under a stacked screen names both screens', async () => {
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => {
-      return runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
+      return Promise.resolve(value);
     },
     click: () =>
       Promise.reject(
@@ -157,8 +159,9 @@ test('a control under a modal names the modal by its components', async () => {
     return 1;
   };
   const view = webViewStub({
-    evaluate: async (script: string) => {
-      return runInThisContext(script);
+    evaluate: (script: string) => {
+      const value: unknown = runInThisContext(script);
+      return Promise.resolve(value);
     },
     click: () =>
       Promise.reject(

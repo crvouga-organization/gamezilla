@@ -120,24 +120,14 @@ export function ProductHarnessTopologySurface(props: {
   const [busy, setBusy] = createSignal(false);
   const rows = useTopologyRows(() => props.session);
 
-  const run = (work: () => Promise<unknown>, failed: string): void => {
+  const run = (work: Promise<unknown>, failed: string): void => {
     setBusy(true);
-    void work()
+    void work
       .catch((err: unknown) => {
         const reason = err instanceof Error ? err.message : String(err);
         report({ result: 'failed', message: `${failed}: ${reason}` });
       })
       .finally(() => setBusy(false));
-  };
-
-  const remove = (row: NodeRow): void => {
-    run(
-      () =>
-        row.kind === 'client'
-          ? props.session.removeClient(row.id)
-          : props.session.removeServer(row.id),
-      `Couldn't remove ${row.id}`
-    );
   };
 
   return (
@@ -154,13 +144,24 @@ export function ProductHarnessTopologySurface(props: {
           <TopologyAddButtons
             busy={busy()}
             onAddClient={() =>
-              run(() => props.session.addClient(), "Couldn't add a client")
+              run(props.session.addClient(), "Couldn't add a client")
             }
             onAddServer={() =>
-              run(() => props.session.addServer(), "Couldn't add a server")
+              run(props.session.addServer(), "Couldn't add a server")
             }
           />
-          <TopologyNodeList rows={rows()} busy={busy()} onRemove={remove} />
+          <TopologyNodeList
+            rows={rows()}
+            busy={busy()}
+            onRemove={(row: NodeRow) =>
+              run(
+                row.kind === 'client'
+                  ? props.session.removeClient(row.id)
+                  : props.session.removeServer(row.id),
+                `Couldn't remove ${row.id}`
+              )
+            }
+          />
         </Section>
       </Surface>
     </>

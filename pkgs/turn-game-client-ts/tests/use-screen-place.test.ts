@@ -22,6 +22,10 @@ const PLACES = defineScreenPlaces<Stage, Place>({
   isPlace,
 });
 
+function captureReturn(run: () => unknown): unknown {
+  return run();
+}
+
 function mounted(stage: Accessor<Stage>) {
   return createRoot((dispose) => ({
     navigation: useScreenPlace(PLACES, stage),
@@ -31,7 +35,10 @@ function mounted(stage: Accessor<Stage>) {
 
 test('a place opened in a stage is forgotten once the stage changes, even when the stage comes back', () => {
   const [stage, setStage] = createSignal<Stage>('play');
-  const { navigation, dispose } = mounted(stage);
+  const { navigation, dispose } = createRoot((release) => ({
+    navigation: useScreenPlace(PLACES, stage),
+    dispose: release,
+  }));
   navigation.open({ screen: 'menu' });
   flush();
   expect(navigation.place()).toEqual({ screen: 'menu' });
@@ -45,7 +52,7 @@ test('a place opened in a stage is forgotten once the stage changes, even when t
 });
 
 test('Back steps to the home, then reports there is nowhere further', () => {
-  const [stage] = createSignal<Stage>('play');
+  const stage: Accessor<Stage> = () => 'play';
   const { navigation, dispose } = mounted(stage);
   navigation.open({ screen: 'menu' });
   flush();
@@ -63,7 +70,10 @@ test('the data behind the stage changing leaves the opened place when the stage 
     stage: initial,
     moves: 0,
   });
-  const { navigation, dispose } = mounted(() => game().stage);
+  const { navigation, dispose } = createRoot((release) => ({
+    navigation: useScreenPlace(PLACES, () => game().stage),
+    dispose: release,
+  }));
   navigation.open({ screen: 'menu' });
   flush();
   setGame({ stage: 'play', moves: 1 });
@@ -77,10 +87,12 @@ test('the data behind the stage changing leaves the opened place when the stage 
 
 // regression: screen-place-move-returned-as-effect-cleanup
 test('a move made from an effect leaves the effect nothing to clean up with', () => {
-  const [stage] = createSignal<Stage>('play');
+  const stage: Accessor<Stage> = () => 'play';
   const { navigation, dispose } = mounted(stage);
-  expect(navigation.open({ screen: 'menu' }) as unknown).toBeUndefined();
-  expect(navigation.home() as unknown).toBeUndefined();
+  expect(
+    captureReturn(() => navigation.open({ screen: 'menu' }))
+  ).toBeUndefined();
+  expect(captureReturn(() => navigation.home())).toBeUndefined();
   dispose();
 });
 
@@ -91,7 +103,7 @@ function addressStore() {
 
 test('a place opened with a store is still shown by a screen mounted later from the same store', () => {
   const store = addressStore();
-  const [stage] = createSignal<Stage>('play');
+  const stage: Accessor<Stage> = () => 'play';
   const first = createRoot((dispose) => ({
     navigation: useScreenPlace(PLACES, stage, store),
     dispose,
@@ -113,7 +125,7 @@ test('a place opened with a store is still shown by a screen mounted later from 
 test('a stored place from a screen that no longer exists shows the stage home', () => {
   const store = addressStore();
   store.set('{"stage":"play","place":{"screen":"gone"}}');
-  const [stage] = createSignal<Stage>('play');
+  const stage: Accessor<Stage> = () => 'play';
   const stored = createRoot((release) => ({
     navigation: useScreenPlace(PLACES, stage, store),
     release,

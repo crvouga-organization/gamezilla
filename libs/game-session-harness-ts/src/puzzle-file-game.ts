@@ -50,7 +50,7 @@ export function puzzleFileGameOf(s: ProductHarness): PuzzleFileGame {
     const offered = puzzleFileGame(game);
     return offered === null ? [] : [offered];
   });
-  const [only] = offering;
+  const only = offering.at(0);
   if (only === undefined || offering.length > 1)
     throw new Error(
       'name the game whose puzzles this run adds (followPuzzleImport with its id)'

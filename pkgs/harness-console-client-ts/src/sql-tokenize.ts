@@ -148,7 +148,7 @@ export function classifySqlStatement(stmt: string): SqlStatementKind {
 
 function stripLeadingTrivia(src: string): string {
   let i = 0;
-  for (let step = 0; step < src.length; step++) {
+  for (const _ch of src) {
     const next = leadingTriviaEnd(src, i);
     if (next === null) break;
     i = next;

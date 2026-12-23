@@ -38,15 +38,19 @@ function reconnectingSetup(side: 'white' | 'black') {
           new Promise((resolve) => {
             resolve(setupAttribute(id, name, selected, side));
           }),
-        tap: async () => {
-          if (!online) throw new Error(`node ${id} tap: waiting for visible`);
+        tap: () => {
+          if (!online)
+            return Promise.reject(
+              new Error(`node ${id} tap: waiting for visible`)
+            );
           events.push(id);
           if (id.includes('-ship-')) selected = id;
           else if (id === 'multiplayer-setup-choose') chosen = true;
+          return Promise.resolve();
         },
         expect: {
           ...node.expect,
-          hidden: async () => {
+          hidden: () => {
             if (id === 'multiplayer-offline') {
               events.push('connected');
               online = true;
@@ -55,6 +59,7 @@ function reconnectingSetup(side: 'white' | 'black') {
               id === 'multiplayer-setup-status'
             )
               expect(chosen).toBe(true);
+            return Promise.resolve();
           },
         },
       };

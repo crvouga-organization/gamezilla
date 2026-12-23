@@ -15,17 +15,17 @@ function namesCells(
   action: string
 ): void {
   const marks = puzzleGame.puzzles.marks(position, action);
-  must(marks !== null, `${action} names no cells`);
+  must({ holds: marks !== null, problem: `${action} names no cells` });
   if (marks === null) return;
-  must(
-    puzzleGame.puzzles.isCell(marks.to),
-    `${action} ends on ${marks.to}, not a cell`
-  );
+  must({
+    holds: puzzleGame.puzzles.isCell(marks.to),
+    problem: `${action} ends on ${marks.to}, not a cell`,
+  });
   if (marks.from !== null)
-    must(
-      puzzleGame.puzzles.isCell(marks.from),
-      `${action} starts on ${marks.from}, not a cell`
-    );
+    must({
+      holds: puzzleGame.puzzles.isCell(marks.from),
+      problem: `${action} starts on ${marks.from}, not a cell`,
+    });
 }
 
 export function gamePuzzlePlaybackLaws(
@@ -45,15 +45,20 @@ export function gamePuzzlePlaybackLaws(
           record.line,
           record.line.length
         );
-        must(
-          JSON.stringify(replayed) === JSON.stringify(trail.slice(1)),
-          `${record.id} replays to other positions`
-        );
-        must(
-          positionAt(puzzleGame, record.position, record.line, layout.start) ===
-            trail[layout.start],
-          `${record.id} is not set up at its setup move`
-        );
+        must({
+          holds: JSON.stringify(replayed) === JSON.stringify(trail.slice(1)),
+          problem: `${record.id} replays to other positions`,
+        });
+        must({
+          holds:
+            positionAt(
+              puzzleGame,
+              record.position,
+              record.line,
+              layout.start
+            ) === trail[layout.start],
+          problem: `${record.id} is not set up at its setup move`,
+        });
       }
     }),
     law(
@@ -75,10 +80,10 @@ export function gamePuzzlePlaybackLaws(
           );
         }
         for (const junk of ['', 'not a cell at all'])
-          must(
-            !puzzleGame.puzzles.isCell(junk),
-            `"${junk}" is taken for a cell`
-          );
+          must({
+            holds: !puzzleGame.puzzles.isCell(junk),
+            problem: `"${junk}" is taken for a cell`,
+          });
       }
     ),
   ];

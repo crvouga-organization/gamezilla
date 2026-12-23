@@ -5,11 +5,15 @@ export type SyncSqlVariables = {
   sqlClient: SqlClient;
 };
 
+function optionalSql(value: SqlClient | undefined): SqlClient | undefined {
+  return value;
+}
+
 export function resolveRequestSql(
   c: Context<{ Variables: SyncSqlVariables }>,
   getSql: () => SqlClient
 ): SqlClient {
-  const fromContext: SqlClient | undefined = c.get('sqlClient');
+  const fromContext = optionalSql(c.get('sqlClient'));
   if (fromContext !== undefined) return fromContext;
   return getSql();
 }

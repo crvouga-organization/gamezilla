@@ -93,9 +93,9 @@ function createLobbyEnvironment(mutations: string[]) {
   const mutationClient: MutationClient = {
     query: () => Promise.resolve([]),
     drain: () => Promise.resolve(undefined),
-    mutate: async (mutation) => {
+    mutate: (mutation) => {
       mutations.push(mutation.name);
-      return { ok: true, mutationId: 'mut-1' };
+      return Promise.resolve({ ok: true, mutationId: 'mut-1' });
     },
   };
   const engine = syncEngineDouble({

@@ -63,16 +63,15 @@ function buildThemeCondition(themes: readonly string[]): SqlFragment | null {
   if (themes.length === 0) return null;
   const motifs = themes
     .filter((theme) => !theme.startsWith('tag:'))
-    .map((theme) => sql<void>`instr(themes, ${JSON.stringify(theme)}) > 0`);
+    .map((theme) => sql`instr(themes, ${JSON.stringify(theme)}) > 0`);
   const tags = themes
     .filter((theme) => theme.startsWith('tag:'))
     .map(
-      (theme) =>
-        sql<void>`instr(opening_tags, ${JSON.stringify(theme.slice(4))}) > 0`
+      (theme) => sql`instr(opening_tags, ${JSON.stringify(theme.slice(4))}) > 0`
     );
-  if (!tags.length) return sql<void>`(${join(motifs, ' OR ')})`;
-  if (!motifs.length) return sql<void>`(${join(tags, ' OR ')})`;
-  return sql<void>`((${join(motifs, ' OR ')}) AND (${join(tags, ' OR ')}))`;
+  if (!tags.length) return sql`(${join(motifs, ' OR ')})`;
+  if (!motifs.length) return sql`(${join(tags, ' OR ')})`;
+  return sql`((${join(motifs, ' OR ')}) AND (${join(tags, ' OR ')}))`;
 }
 
 function themeAnd(themes: readonly string[]) {
@@ -132,7 +131,7 @@ function qualityAnd() {
   return sql`AND popularity >= ${PUZZLE_MIN_POPULARITY} AND nb_plays >= ${PUZZLE_MIN_PLAYS}`;
 }
 
-const CANDIDATE_ORDER = sql<void>`ORDER BY popularity DESC, nb_plays DESC, id ASC`;
+const CANDIDATE_ORDER = sql`ORDER BY popularity DESC, nb_plays DESC, id ASC`;
 
 export type BuildPuzzleCandidatesSqlArgs = BuildPuzzleFilterArgs & {
   readonly pickOffset?: number;
@@ -228,7 +227,7 @@ export function buildExhaustedPuzzleCandidatesSql(
   `;
 }
 
-export type PuzzleCountRow = { readonly value: number };
+export type PuzzleCountRow = { readonly value: number | string };
 
 export function buildPuzzleMatchedCountSql(
   args: BuildPuzzleFilterArgs

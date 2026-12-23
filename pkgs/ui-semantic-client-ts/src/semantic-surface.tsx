@@ -38,10 +38,12 @@ import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/web';
 import {
   type Component,
+  createEffect,
   createMemo,
   createSignal,
   dynamicComponent,
   Show,
+  untrack,
 } from 'solid-js';
 import {
   type Consequence,
@@ -288,17 +290,24 @@ function DeferredIllustration(
 ): JSX.Element {
   const [loaded, setLoaded] = createSignal<{
     readonly component: Component<IllustrationProps>;
-  } | null>(cachedIllustration(props.kind));
-  if (illustrationCache[props.kind] === undefined) {
-    void ILLUSTRATION_MODULE.load().then((module) => {
-      illustrationCache.victory = module.VictoryArt;
-      illustrationCache.rewards = module.RewardsArt;
-      setLoaded({
-        component:
-          props.kind === 'victory' ? module.VictoryArt : module.RewardsArt,
-      });
-    });
-  }
+  } | null>(untrack(() => cachedIllustration(props.kind)));
+  createEffect(
+    () => props.kind,
+    (kind) => {
+      if (illustrationCache[kind] === undefined) {
+        void ILLUSTRATION_MODULE.load().then((module) => {
+          illustrationCache.victory = module.VictoryArt;
+          illustrationCache.rewards = module.RewardsArt;
+          setLoaded({
+            component:
+              kind === 'victory' ? module.VictoryArt : module.RewardsArt,
+          });
+        });
+      } else {
+        setLoaded(cachedIllustration(kind));
+      }
+    }
+  );
   const Mark = dynamicComponent(
     () => loaded()?.component ?? IllustrationPlaceholder
   );

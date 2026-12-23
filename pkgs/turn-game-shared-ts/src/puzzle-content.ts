@@ -160,6 +160,11 @@ export function assertPuzzleContent(
   }
 }
 
+function readOwnOrInherited(target: object, key: string): unknown {
+  const value: unknown = Reflect.get(target, key);
+  return value;
+}
+
 function registeredMethods(
   content: PuzzleContent
 ): Readonly<Record<string, unknown>> {
@@ -170,12 +175,30 @@ function registeredMethods(
     statistics: content.statistics,
     moveTarget: content.moveTarget,
   };
+  const rawRules: unknown = Reflect.get(content, 'rules');
+  const rulesRecord =
+    typeof rawRules === 'object' && rawRules !== null ? rawRules : undefined;
   return {
-    'rules.validateDefinition': content.rules?.validateDefinition,
-    'rules.initial': content.rules?.initial,
-    'rules.validateState': content.rules?.validateState,
-    'rules.apply': content.rules?.apply,
-    'rules.complete': content.rules?.complete,
+    'rules.validateDefinition':
+      rulesRecord === undefined
+        ? undefined
+        : readOwnOrInherited(rulesRecord, 'validateDefinition'),
+    'rules.initial':
+      rulesRecord === undefined
+        ? undefined
+        : readOwnOrInherited(rulesRecord, 'initial'),
+    'rules.validateState':
+      rulesRecord === undefined
+        ? undefined
+        : readOwnOrInherited(rulesRecord, 'validateState'),
+    'rules.apply':
+      rulesRecord === undefined
+        ? undefined
+        : readOwnOrInherited(rulesRecord, 'apply'),
+    'rules.complete':
+      rulesRecord === undefined
+        ? undefined
+        : readOwnOrInherited(rulesRecord, 'complete'),
     ...Object.fromEntries(
       Object.entries(optional).filter(([, method]) => method !== undefined)
     ),
@@ -191,7 +214,8 @@ export function assertPuzzleContentRegistration(
   ))
     if (typeof implementation !== 'function')
       throw new Error(`${id}: puzzle content needs ${name}`);
-  if (content.history !== undefined && content.history !== 'snapshots')
+  const history: string | undefined = content.history;
+  if (history !== undefined && history !== 'snapshots')
     throw new Error(`${id}: puzzle history must use snapshots`);
   if (!Number.isInteger(content.rulesVersion) || content.rulesVersion < 1)
     throw new Error(`${id}: puzzle rulesVersion must be a positive integer`);

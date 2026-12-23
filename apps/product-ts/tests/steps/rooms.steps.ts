@@ -80,11 +80,12 @@ Then('Bob sees the invitation from Alice to play Black', async (w) => {
 
 Then('the space service is available to the app', async (w) => {
   const bindings = await scriptBindings(w.http, workerName(w.deployed()));
-  expect(bindings).toContainEqual(
-    expect.objectContaining({
-      type: 'durable_object_namespace',
-      name: 'ROOM',
-      class_name: ROOM_CLASS,
-    })
-  );
+  expect(
+    bindings.some(
+      (binding) =>
+        binding['type'] === 'durable_object_namespace' &&
+        binding['name'] === 'ROOM' &&
+        binding['class_name'] === ROOM_CLASS
+    )
+  ).toBe(true);
 });

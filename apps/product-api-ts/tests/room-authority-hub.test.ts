@@ -16,7 +16,7 @@ import { PUBSUB_HUB_NAME } from '@pkgs/pubsub-websocket-server-ts/hub-http';
 function createMemoryHubStorage() {
   const data = new Map<string, unknown>();
   return {
-    get: async (key: string) => data.get(key),
+    get: (key: string) => Promise.resolve(data.get(key)),
     put: (entries: Record<string, unknown>) =>
       new Promise<void>((resolve) => {
         for (const [key, value] of Object.entries(entries)) {
@@ -25,19 +25,19 @@ function createMemoryHubStorage() {
 
         resolve();
       }),
-    delete: async (keys: string[]) => {
+    delete: (keys: string[]) => {
       let removed = 0;
       for (const key of keys) {
         if (data.delete(key)) removed += 1;
       }
-      return removed;
+      return Promise.resolve(removed);
     },
-    list: async (options: { readonly prefix: string }) => {
+    list: (options: { readonly prefix: string }) => {
       const matched = new Map<string, unknown>();
       for (const [key, value] of data.entries()) {
         if (key.startsWith(options.prefix)) matched.set(key, value);
       }
-      return matched;
+      return Promise.resolve(matched);
     },
   };
 }
@@ -108,8 +108,8 @@ function createColdRoomState(
     get: () => Promise.resolve(undefined),
     put: () => Promise.resolve(undefined),
     delete: () => Promise.resolve(false),
-    list: async () => new Map(),
-    transaction: async (fn) => fn(storage),
+    list: () => Promise.resolve(new Map()),
+    transaction: (fn) => fn(storage),
   };
   return {
     storage,

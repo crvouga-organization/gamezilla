@@ -17,6 +17,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { implementQuery } from '@pkgs/sync-engine-server-ts/implement-query';
 import type { QueryCtx } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isMissingRelation } from './missing-relation';
+import { strOf } from './social-activity-sql';
 
 type ScoreAccum = {
   score: number;
@@ -67,7 +68,7 @@ function scoreCandidate(row: Record<string, unknown>): RecommendedFriend {
     acc.reasons.push({ code: 'same_play_style' });
   }
   return {
-    userId: String(row['id'] ?? ''),
+    userId: strOf(row['id']),
     username: writtenText('username', row['username']),
     avatarConfig: row['avatar_config'] ?? null,
     distanceKm: null,

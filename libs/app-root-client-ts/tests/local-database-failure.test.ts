@@ -356,12 +356,14 @@ test('a second owner loss reaches recovery without looping or resetting saved da
           resolve();
         }),
       disconnect: () => Promise.resolve(),
-      query: async () => {
+      query: () => {
         failedReads += 1;
-        throw Object.assign(new Error('Database owner disconnected'), {
-          name: 'LeaderLostError',
-          code: 'E_LEADER_LOST',
-        });
+        return Promise.reject(
+          Object.assign(new Error('Database owner disconnected'), {
+            name: 'LeaderLostError',
+            code: 'E_LEADER_LOST',
+          })
+        );
       },
       run: (query) => db.run(query),
       prepare: (query) => db.prepare(query),

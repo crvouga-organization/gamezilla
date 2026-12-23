@@ -167,7 +167,7 @@ async function insertDeviceRow(
   const { deviceId, userId, attributes, now, createId } = args;
   const managed = managedInsertColumns(createId, now, deviceId);
   const seen = managed.created_at;
-  await tx.run(sql<void>`
+  await tx.run(sql<undefined>`
     INSERT INTO auth_devices (
       id, created_at, updated_at, user_id, first_seen_at, last_seen_at,
       platform, os_name, os_version, device_model_name, device_brand,
@@ -243,7 +243,7 @@ async function updateDeviceRow(
   ) {
     return;
   }
-  await tx.run(sql<void>`
+  await tx.run(sql<undefined>`
     UPDATE auth_devices SET
       user_id = ${userId},
       last_seen_at = ${nowIso},

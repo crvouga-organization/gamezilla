@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { createArenaRotation } from '../src/arena-rotation';
 
-const roster = [...'ZAGBFCHD'];
+const roster = Array.from('ZAGBFCHD');
 
 function spread(counts: number[]) {
   return Math.max(...counts) - Math.min(...counts);
@@ -103,8 +103,8 @@ test.each([
 ])(
   'duels on %s follow the remaining roster after pregame withdrawals of %s',
   (ids, departures) => {
-    const players = [...ids];
-    const withdrawn = [...departures];
+    const players = Array.from(ids);
+    const withdrawn = Array.from(departures);
     const active = players.filter((id) => !withdrawn.includes(id));
     const rotation = createArenaRotation(players, 2);
     const direct = createArenaRotation(active, 2);
@@ -125,10 +125,10 @@ test.each([
 );
 
 test('when an unseated player leaves mid-round, the others still get their first duel', () => {
-  const rotation = createArenaRotation([...'ABCDEFGH'], 2);
+  const rotation = createArenaRotation(Array.from('ABCDEFGH'), 2);
   for (const pair of ['AB', 'CD']) {
     const table = rotation.next(['H']);
-    expect(table).toEqual([...pair]);
+    expect(table).toEqual(Array.from(pair));
     rotation.played(table);
   }
   expect(rotation.next(['H', 'E']).toSorted()).toEqual(['F', 'G']);
@@ -253,7 +253,7 @@ test.each([2, 3, 4])(
       replay.played([...table]);
     }
     for (const paused of ['ZA', 'Z', 'G', 'AB', '', 'ZFG', 'G'])
-      play([...paused]);
+      play(Array.from(paused));
     for (let game = 0; game < 24; game++) {
       expect(draw.next()).toEqual(replay.next());
       play([]);

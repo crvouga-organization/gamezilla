@@ -10,7 +10,7 @@ test('the notification screens draw themselves into their element, once it is op
     await waitFor(() =>
       expect(opened.element.childElementCount).toBeGreaterThan(0)
     );
-    const text = opened.element.textContent ?? '';
+    const text = opened.element.textContent;
     expect(text).toContain('Notifications');
     expect(text).not.toContain('could not be loaded');
     expect(text).toContain('No messaging emulators found yet');

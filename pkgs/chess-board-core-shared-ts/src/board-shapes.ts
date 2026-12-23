@@ -14,14 +14,14 @@ export type BoardShape =
 
 export type ShapeBrush = 'primary' | 'secondary' | 'alt' | 'danger';
 
-export function brushFromModifiers(
-  shift: boolean,
-  alt: boolean,
-  ctrl: boolean
-): ShapeBrush {
-  if (ctrl) return 'alt';
-  if (alt) return 'secondary';
-  if (shift) return 'danger';
+export function brushFromModifiers(modifiers: {
+  readonly shift: boolean;
+  readonly alt: boolean;
+  readonly ctrl: boolean;
+}): ShapeBrush {
+  if (modifiers.ctrl) return 'alt';
+  if (modifiers.alt) return 'secondary';
+  if (modifiers.shift) return 'danger';
   return 'primary';
 }
 

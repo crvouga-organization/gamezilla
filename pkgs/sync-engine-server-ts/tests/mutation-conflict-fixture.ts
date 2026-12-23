@@ -75,7 +75,13 @@ function wrapConflictingTransactions(
       db.transaction(async (tx) => {
         const failure = nextFailure();
         const value = await fn(tx);
-        if (failure !== undefined) throw failure;
+        if (failure !== undefined) {
+          throw failure instanceof Error
+            ? failure
+            : new Error(
+                typeof failure === 'string' ? failure : 'injected failure'
+              );
+        }
         return value;
       }),
   };

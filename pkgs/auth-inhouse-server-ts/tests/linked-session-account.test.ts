@@ -19,7 +19,10 @@ function countingQueries(db: SqlClient) {
   let statements = 0;
   const client = new Proxy(db, {
     get(target, property, receiver) {
-      if (property !== 'query') return Reflect.get(target, property, receiver);
+      if (property !== 'query') {
+        const value: unknown = Reflect.get(target, property, receiver);
+        return value;
+      }
       return async (statement: Parameters<SqlClient['query']>[0]) => {
         statements += 1;
         return await target.query(statement);

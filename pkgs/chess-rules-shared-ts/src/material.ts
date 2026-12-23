@@ -90,7 +90,7 @@ function missingPieces(
 }
 
 export function materialBalance(position: string): MaterialBalance {
-  const placement = (positionPartOf(position) ?? '').split(' ')[0] ?? '';
+  const placement = positionPartOf(position).split(' ')[0] ?? '';
   const { white, black } = countPieces(placement);
   const whitePoints = totalPoints(white);
   const blackPoints = totalPoints(black);

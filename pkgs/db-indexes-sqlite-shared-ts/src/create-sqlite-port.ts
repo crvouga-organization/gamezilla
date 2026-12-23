@@ -300,11 +300,15 @@ async function executeAction(
   }
 }
 
+function isDefinedHandle(value: unknown): boolean {
+  return value !== undefined;
+}
+
 export function createSqlitePort(
   handle: SqlitePortHandle,
   options: { readonly clock: Clock; readonly config?: Partial<Config> }
 ): DbPort {
-  assert.ok(handle.db !== undefined, 'sqlite handle required');
+  assert.ok(isDefinedHandle(handle.db), 'sqlite handle required');
   const config = { ...DEFAULT_CONFIG, ...options.config };
   const db = handle.db;
   const lease = createSqliteLease(db, options.clock);

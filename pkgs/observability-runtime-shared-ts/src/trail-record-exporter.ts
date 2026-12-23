@@ -1,3 +1,4 @@
+import { SpanStatusCode } from '@opentelemetry/api';
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 
@@ -25,9 +26,9 @@ function milliseconds(time: readonly [number, number]): number {
 }
 
 function statusOf(span: ReadableSpan): TrailRecord['status'] {
-  return span.status.code === 2
+  return span.status.code === SpanStatusCode.ERROR
     ? 'error'
-    : span.status.code === 1
+    : span.status.code === SpanStatusCode.OK
       ? 'ok'
       : 'unset';
 }
@@ -107,7 +108,8 @@ export function trailRecords(
       ...(route === undefined ? {} : { route }),
       ...(userId === undefined ? {} : { userId }),
       spans: trace.length,
-      errors: trace.filter((span) => span.status.code === 2).length,
+      errors: trace.filter((span) => span.status.code === SpanStatusCode.ERROR)
+        .length,
       steps: stepsOf(root, trace),
     };
   });

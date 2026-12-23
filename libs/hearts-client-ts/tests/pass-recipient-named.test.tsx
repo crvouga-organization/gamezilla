@@ -5,8 +5,8 @@ import {
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
   passActionTo,
-  passHeadingTo,
   passInstructionTo,
+  passingHeadingTo,
 } from '../src/hearts-copy';
 import { passRecipient } from '../src/hearts-table-view';
 
@@ -20,7 +20,7 @@ test('South passing left in the first deal is told the cards go to jordan_plays,
   );
   expect(recipient).toBe('jordan_plays');
   expect(passActionTo('left', recipient)).toBe('Pass to jordan_plays');
-  expect(passHeadingTo('left', false, recipient)).toBe(
+  expect(passingHeadingTo('left', recipient)).toBe(
     'Passing to jordan_plays, on your left'
   );
   expect(passInstructionTo('left', recipient)).toBe(

@@ -43,9 +43,7 @@ class ObjectStoreImplCacheApi implements ObjectStore {
       this.baseDir,
       'cache API object store baseDir must be non-empty'
     );
-    if (this.cachePromise === null) {
-      this.cachePromise = this.caches.open(`object-store:${this.baseDir}`);
-    }
+    this.cachePromise ??= this.caches.open(`object-store:${this.baseDir}`);
     return this.cachePromise;
   }
 

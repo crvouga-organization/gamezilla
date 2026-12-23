@@ -291,6 +291,10 @@ async function runSfxMintSearch(
   return { ok: true, candidates: rankCandidates(accepted), rejectedCount };
 }
 
+function isCc0License(license: string): boolean {
+  return license === 'CC0-1.0';
+}
+
 async function runSfxMintDownload(args: {
   readonly fetchImpl: FetchLike;
   readonly baseUrl: string;
@@ -299,7 +303,7 @@ async function runSfxMintDownload(args: {
 }): Promise<SfxMintDownloadResult> {
   const { fetchImpl, baseUrl, candidate, apiKey } = args;
   const policyOk =
-    candidate.license === 'CC0-1.0' &&
+    isCc0License(candidate.license) &&
     candidate.pageUrl.startsWith(PUBLIC_SOUND_PAGE_PREFIX) &&
     candidate.wavUrl.startsWith(PUBLIC_DOWNLOAD_PREFIX);
   if (!policyOk) {

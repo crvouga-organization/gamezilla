@@ -34,7 +34,7 @@ function assertCannotWinLine(
   const actions: string[] = [];
   for (const action of line) {
     const played = rules.play(position, action, history, actions);
-    if (played === null || played.winner !== null) {
+    if (played?.winner !== null) {
       fail(`the line where the second side cannot win stops at ${action}`);
       return;
     }

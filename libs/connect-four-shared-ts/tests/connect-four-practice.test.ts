@@ -246,7 +246,9 @@ test('a single defensive drop stops the winning reply on every board, mode and s
         const game =
           tag === 'c71'
             ? from(moves)
-            : decodeConnectFour('c4:2:' + tag + ':' + [...moves].join(','));
+            : decodeConnectFour(
+                'c4:2:' + tag + ':' + Array.from(moves).join(',')
+              );
         const answer = { kind: 'drop', column: target } as const;
         const danger = present(directDefense(game), tag);
         expect(danger.first).toEqual(answer);

@@ -99,13 +99,15 @@ test('leaving a queen where a pawn takes it names the piece and the square', () 
   const verdicts = review('1. e4 e5 2. Qh5 Nc6 3. Qg6 hxg6');
   const loss = verdicts.get('white Qg6');
   expect(loss?.grade).toBe('blunder');
-  expect(loss?.faults).toContainEqual(
-    expect.objectContaining({ kind: 'loses piece', piece: 'q', square: 'g6' })
-  );
+  expect(loss?.faults.find((f) => f.kind === 'loses piece')).toMatchObject({
+    kind: 'loses piece',
+    piece: 'q',
+    square: 'g6',
+  });
   expect(loss?.better).not.toBeNull();
-  expect(verdicts.get('black hxg6')?.merits).toContainEqual(
-    expect.objectContaining({ kind: 'wins piece', piece: 'q' })
-  );
+  expect(
+    verdicts.get('black hxg6')?.merits.find((m) => m.kind === 'wins piece')
+  ).toMatchObject({ kind: 'wins piece', piece: 'q' });
 });
 
 test('a capture that loses as much as it wins is not called a gain', () => {

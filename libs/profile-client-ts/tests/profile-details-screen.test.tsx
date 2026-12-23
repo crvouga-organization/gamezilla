@@ -28,7 +28,7 @@ import {
   screen,
   waitFor,
 } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { flush, Show } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 
 afterEach(cleanup);
@@ -67,12 +67,6 @@ const STILL_CLOCK = {
   },
 };
 
-function isDetailRowsOf<T extends Row>(
-  rows: readonly Row[]
-): rows is readonly T[] {
-  return rows.every((row) => DETAIL_ROW_KEYS.every((key) => key in row));
-}
-
 function memoryStore(initial: Record<string, string>) {
   const map = new Map<string, string>(Object.entries(initial));
   const storage: StoreArg = {
@@ -104,8 +98,10 @@ function detailsSyncEngine(initial: Row, hydrated: boolean) {
     _query: Parameters<SyncEngine['watch']>[0]
   ): WatchSubscription<readonly T[]> => ({
     getSnapshot: () => {
-      const rows = [row];
-      if (!isDetailRowsOf<T>(rows)) {
+      const rows = [row].filter((item): item is T =>
+        DETAIL_ROW_KEYS.every((key) => key in item)
+      );
+      if (rows.length !== 1) {
         throw new TypeError('expected profile_details row shape');
       }
       return rows;
@@ -133,12 +129,12 @@ function captureMutationClient() {
   const calls: { readonly name: string; readonly args: unknown }[] = [];
   const client: MutationClient = {
     query: () => Promise.resolve([]),
-    mutate: async (mutation, args) => {
+    mutate: (mutation, args) => {
       calls.push({ name: mutation.name, args });
-      return {
+      return Promise.resolve({
         ok: true,
         mutationId: '00000000-0000-0000-0000-000000000001',
-      };
+      });
     },
     drain: () => Promise.resolve(undefined),
   };
@@ -167,11 +163,9 @@ async function mountDetailsScreen(
           <SecureStorageStoreProvider value={store}>
             <SyncEngineProvider value={engine}>
               <MutationClientContext value={client}>
-                {geolocation ? (
-                  <ProfileDetailsEditor geolocation={geolocation} />
-                ) : (
-                  <ProfileDetailsScreen />
-                )}
+                <Show when={geolocation} fallback={<ProfileDetailsScreen />}>
+                  {(geo) => <ProfileDetailsEditor geolocation={geo()} />}
+                </Show>
               </MutationClientContext>
             </SyncEngineProvider>
           </SecureStorageStoreProvider>

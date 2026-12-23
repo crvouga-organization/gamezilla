@@ -55,7 +55,7 @@ export function setupFen(setup: Setup): string {
 
 export function availableRights(setup: Setup): string {
   const position = fields(setup);
-  return [...'KQkq']
+  return Array.from('KQkq')
     .filter(
       (castling) =>
         !fenConsistencyError({ ...position, castling, enPassant: '-' })
@@ -66,7 +66,7 @@ export function availableRights(setup: Setup): string {
 export function availableEnPassant(setup: Setup): readonly string[] {
   const position = fields(setup);
   const rank = setup.turn === 'w' ? '6' : '3';
-  return [...'abcdefgh']
+  return Array.from('abcdefgh')
     .map((file) => file + rank)
     .filter(
       (enPassant) =>
@@ -76,7 +76,7 @@ export function availableEnPassant(setup: Setup): readonly string[] {
 
 function retainedRights(setup: Setup) {
   return (
-    [...availableRights(setup)]
+    Array.from(availableRights(setup))
       .filter((right) => setup.castling.includes(right))
       .join('') || '-'
   );
@@ -180,10 +180,9 @@ function useEditor(fen: string) {
 type Editor = ReturnType<typeof useEditor>;
 
 function Palette(props: { edit: Editor }): JSX.Element {
-  const e = props.edit;
   const chosen = () => {
-    const code = e.tool();
-    return code ? name(code, e.white()) : t`Eraser`;
+    const code = props.edit.tool();
+    return code ? name(code, props.edit.white()) : t`Eraser`;
   };
   return (
     <>
@@ -192,22 +191,22 @@ function Palette(props: { edit: Editor }): JSX.Element {
           scope="command"
           purpose="alternative"
           label={t`White pieces`}
-          selected={e.white() && !!e.tool()}
-          run={() => e.color(true)}
+          selected={props.edit.white() && !!props.edit.tool()}
+          run={() => props.edit.color(true)}
         />
         <Action
           scope="command"
           purpose="alternative"
           label={t`Black pieces`}
-          selected={!e.white() && !!e.tool()}
-          run={() => e.color(false)}
+          selected={!props.edit.white() && !!props.edit.tool()}
+          run={() => props.edit.color(false)}
         />
         <Action
           scope="command"
           purpose="alternative"
           label={t`Eraser`}
-          selected={!e.tool()}
-          run={() => e.setTool(null)}
+          selected={!props.edit.tool()}
+          run={() => props.edit.setTool(null)}
         />
       </Section>
       <Section purpose="commands">
@@ -216,10 +215,10 @@ function Palette(props: { edit: Editor }): JSX.Element {
             <Action
               scope="command"
               purpose="alternative"
-              label={(e.white() ? '♔♕♖♗♘♙' : '♚♛♜♝♞♟')[i()]}
-              name={name(code, e.white())}
-              selected={e.tool() === code}
-              run={() => e.setTool(code)}
+              label={(props.edit.white() ? '♔♕♖♗♘♙' : '♚♛♜♝♞♟')[i()]}
+              name={name(code, props.edit.white())}
+              selected={props.edit.tool() === code}
+              run={() => props.edit.setTool(code)}
             />
           )}
         </For>
@@ -232,71 +231,72 @@ function Palette(props: { edit: Editor }): JSX.Element {
 }
 
 function BoardTools(props: { edit: Editor }): JSX.Element {
-  const e = props.edit;
   return (
     <Section purpose="commands">
       <Action
         scope="command"
         purpose="alternative"
         label={t`Undo`}
-        disabled={!e.canUndo()}
-        run={e.undo}
+        disabled={!props.edit.canUndo()}
+        run={props.edit.undo}
       />
       <Action
         scope="command"
         purpose="alternative"
         label={t`Redo`}
-        disabled={!e.canRedo()}
-        run={e.redo}
+        disabled={!props.edit.canRedo()}
+        run={props.edit.redo}
       />
       <Action
         scope="command"
         purpose="alternative"
         label={t`Flip board`}
-        selected={e.flipped()}
-        run={e.flip}
+        selected={props.edit.flipped()}
+        run={props.edit.flip}
       />
       <Action
         scope="command"
         purpose="alternative"
         label={t`Clear board`}
         run={() => {
-          e.change(setupFromFen(EMPTY));
-          e.color(true);
-          e.setTool('k');
+          props.edit.change(setupFromFen(EMPTY));
+          props.edit.color(true);
+          props.edit.setTool('k');
         }}
       />
       <Action
         scope="command"
         purpose="alternative"
         label={t`Starting position`}
-        run={() => e.change(setupFromFen(START))}
+        run={() => props.edit.change(setupFromFen(START))}
       />
       <Action
         scope="command"
         purpose="alternative"
         label={t`Restore position`}
-        run={e.restore}
+        run={props.edit.restore}
       />
     </Section>
   );
 }
 
 function Castling(props: { edit: Editor }): JSX.Element {
-  const { draft, change } = props.edit;
-  const options = createMemo(() => availableRights(draft()));
+  const options = createMemo(() => availableRights(props.edit.draft()));
   const set = (key: string) => {
-    const current = draft().castling;
-    const next = [...options()].filter(
+    const current = props.edit.draft().castling;
+    const next = Array.from(options()).filter(
       (right) => current.includes(right) !== (right === key)
     );
-    change({ ...draft(), castling: next.join('') || '-' });
+    props.edit.change({
+      ...props.edit.draft(),
+      castling: next.join('') || '-',
+    });
   };
   return (
     <Show when={options()}>
       <Narrative purpose="label">{t`Castling rights`}</Narrative>
       <Section purpose="commands">
-        <For each={[...'KQkq']}>
+        <For each={Array.from('KQkq')}>
           {(key) => (
             <Show when={options().includes(key)}>
               <Action
@@ -311,7 +311,7 @@ function Castling(props: { edit: Editor }): JSX.Element {
                         ? t`Black O-O`
                         : t`Black O-O-O`
                 }
-                selected={draft().castling.includes(key)}
+                selected={props.edit.draft().castling.includes(key)}
                 run={() => set(key)}
               />
             </Show>
@@ -323,8 +323,7 @@ function Castling(props: { edit: Editor }): JSX.Element {
 }
 
 function SpecialMoves(props: { edit: Editor }): JSX.Element {
-  const e = props.edit;
-  const targets = createMemo(() => availableEnPassant(e.draft()));
+  const targets = createMemo(() => availableEnPassant(props.edit.draft()));
   return (
     <>
       <Section purpose="commands">
@@ -332,18 +331,18 @@ function SpecialMoves(props: { edit: Editor }): JSX.Element {
           scope="command"
           purpose="alternative"
           label={t`White to move`}
-          selected={e.draft().turn === 'w'}
-          run={() => e.turn('w')}
+          selected={props.edit.draft().turn === 'w'}
+          run={() => props.edit.turn('w')}
         />
         <Action
           scope="command"
           purpose="alternative"
           label={t`Black to move`}
-          selected={e.draft().turn === 'b'}
-          run={() => e.turn('b')}
+          selected={props.edit.draft().turn === 'b'}
+          run={() => props.edit.turn('b')}
         />
       </Section>
-      <Castling edit={e} />
+      <Castling edit={props.edit} />
       <Show when={targets().length > 0}>
         <Narrative purpose="label">{t`En passant target`}</Narrative>
         <Section purpose="commands">
@@ -353,8 +352,10 @@ function SpecialMoves(props: { edit: Editor }): JSX.Element {
                 scope="command"
                 purpose="alternative"
                 label={ep === '-' ? t`None` : ep}
-                selected={e.draft().ep === ep}
-                run={() => e.change({ ...e.draft(), ep, halfmove: 0 })}
+                selected={props.edit.draft().ep === ep}
+                run={() =>
+                  props.edit.change({ ...props.edit.draft(), ep, halfmove: 0 })
+                }
               />
             )}
           </For>

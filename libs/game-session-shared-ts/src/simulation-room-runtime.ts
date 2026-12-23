@@ -158,7 +158,7 @@ class RoomSimulationRuntime
     const transferred = this.people().some(
       (id) =>
         this.devices[id] !== undefined &&
-        this.devices[id]?.token !== next[id]?.token
+        this.devices[id].token !== next[id]?.token
     );
     if (transferred) this.shared.resetInputs();
     this.devices = next;

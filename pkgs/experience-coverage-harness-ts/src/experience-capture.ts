@@ -154,7 +154,7 @@ async function recordFailure(
 async function worker(run: Pool) {
   let handle = await openWorkerPage(run.browser, run.script);
   try {
-    for (let index = 0; index < run.selected.length; index++) {
+    for (const _selected of run.selected) {
       const state = run.next();
       if (!state) break;
       handle = await ensureFreshPage(run.browser, handle, run.script);
@@ -192,7 +192,7 @@ export async function capture(run: Run) {
         );
       rows.set(row.key, row);
       if (rows.size % 200 === 0)
-        run.report?.(`${`${rows.size}/`}${run.selected.length}` + '\n');
+        run.report?.(`${rows.size}/${run.selected.length}\n`);
     },
   };
   try {

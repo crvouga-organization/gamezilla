@@ -20,7 +20,7 @@ export type UserUsernameProps = {
  * the row hasn't synced (so layout positioning stays stable).
  */
 export function UserUsername(props: UserUsernameProps): JSX.Element {
-  const profileId = () => (props.profileId === null ? null : props.profileId);
+  const profileId = () => props.profileId ?? null;
   return (
     <Show when={profileId()} keyed>
       {(id) => (

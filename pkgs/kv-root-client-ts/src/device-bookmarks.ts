@@ -154,10 +154,12 @@ export function useDeviceBookmarks(
     }
   }
 
+  const ids = createMemo((): readonly string[] => [...selected()]);
+
   return {
     available: kv !== undefined,
     has: (id: string) => selected().has(id),
-    ids: createMemo((): readonly string[] => [...selected()]),
+    ids,
     ready: load.ready,
     loadFailed: load.loadFailed,
     retry: load.retry,

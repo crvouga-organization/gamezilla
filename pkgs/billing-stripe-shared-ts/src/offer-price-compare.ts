@@ -60,7 +60,7 @@ export function normalizeCurrencyOptions(
   if (raw === null || raw === undefined) return {};
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (typeof v?.unitAmount === 'number') {
+    if (typeof v.unitAmount === 'number') {
       out[k.toLowerCase()] = v.unitAmount;
     }
   }
@@ -73,7 +73,7 @@ export function normalizeSnakeCurrencyOptions(
   if (raw === null || raw === undefined) return {};
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (typeof v?.unit_amount === 'number') {
+    if (typeof v.unit_amount === 'number') {
       out[k.toLowerCase()] = v.unit_amount;
     }
   }
@@ -140,7 +140,7 @@ function priceScalarsMatchSpec(
 ): boolean {
   return (
     live.unitAmount === spec.unitAmount &&
-    live.currency?.toLowerCase() === spec.currency.toLowerCase() &&
+    live.currency.toLowerCase() === spec.currency.toLowerCase() &&
     live.interval === spec.interval &&
     (live.trialPeriodDays ?? null) === (spec.trialPeriodDays ?? null) &&
     (spec.taxBehavior === undefined || live.taxBehavior === spec.taxBehavior)

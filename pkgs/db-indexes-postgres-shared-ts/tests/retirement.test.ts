@@ -71,9 +71,10 @@ test('an interrupted repair retries only after the live build ends and stays con
   building = false;
   expect((await db.execute(repair, clock.now() + 500)).status).toBe('deferred');
   expect((await db.execute(repair, clock.now() + 500)).status).toBe('ok');
-  expect(ran.filter((q) => q.startsWith('DROP'))).toEqual(
-    Array(2).fill(`DROP INDEX CONCURRENTLY IF EXISTS "${name}"`)
-  );
+  expect(ran.filter((q) => q.startsWith('DROP'))).toEqual([
+    `DROP INDEX CONCURRENTLY IF EXISTS "${name}"`,
+    `DROP INDEX CONCURRENTLY IF EXISTS "${name}"`,
+  ]);
 });
 
 const metadata = {

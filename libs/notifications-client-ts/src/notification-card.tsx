@@ -48,7 +48,7 @@ export function NotificationCard(props: NotificationCardProps): JSX.Element {
 
   const customCard = createMemo<JSX.Element | null>(() => {
     const rendered = provider()?.renderCard?.(props.interaction, props.actions);
-    return rendered === undefined || rendered === null ? null : rendered;
+    return rendered ?? null;
   });
 
   return (

@@ -116,7 +116,12 @@ function createEntry(
     readRoom,
     clock: deps.clock,
     timers: deps.timers,
-    onError: (error) => deps.enqueueWake(topic, () => Promise.reject(error)),
+    onError: (error) =>
+      deps.enqueueWake(topic, () =>
+        Promise.reject(
+          error instanceof Error ? error : new Error(String(error))
+        )
+      ),
     ...(deps.authorize === undefined ? {} : { authorize: deps.authorize }),
     effectHandlers: [schedule.handler],
   });
@@ -155,7 +160,7 @@ function createService(
     if (isAuthorityServiceRequest(parsed.body)) {
       const existing = entries.get(entryKey(topic, moduleName));
       return Response.json({
-        authority: existing !== undefined && existing.server.hasAuthority(),
+        authority: existing?.server.hasAuthority() === true,
       });
     }
     const entry = entryFor(topic, moduleName);

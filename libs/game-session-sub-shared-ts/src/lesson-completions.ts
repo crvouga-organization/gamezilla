@@ -28,7 +28,14 @@ export type GameLessonCompletionRow = {
 };
 
 export const lessonCompletionTopic: TopicMapEntry = {
-  topics: (row, ctx) => [`user:${String(row['owner_id'] ?? ctx.actorId)}`],
+  topics: (row, ctx) => {
+    const ownerId = row['owner_id'];
+    const owner =
+      typeof ownerId === 'string' || typeof ownerId === 'number'
+        ? String(ownerId)
+        : ctx.actorId;
+    return [`user:${owner}`];
+  },
 };
 
 const catalogKey = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);

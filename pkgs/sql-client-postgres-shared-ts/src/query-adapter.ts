@@ -27,6 +27,10 @@ function withValues(text: string, values: unknown): QueryConfig | undefined {
   return Array.isArray(values) ? { text, values } : undefined;
 }
 
+function isCallback(value: unknown): value is Callback {
+  return typeof value === 'function';
+}
+
 export function adaptPgQuery(run: PgTextQuery) {
   function query(input: string | QueryConfig, callback: Callback): void;
   function query(
@@ -37,14 +41,14 @@ export function adaptPgQuery(run: PgTextQuery) {
   function query(input: QueryConfig): Promise<QueryResult>;
   function query(text: string, values?: unknown[]): Promise<QueryResult>;
   function query(...args: unknown[]): Promise<QueryResult> | undefined {
-    const callback = args.at(-1);
-    const notify = typeof callback === 'function';
-    if (notify) args.pop();
+    const maybeCallback = args.at(-1);
+    const callback = isCallback(maybeCallback) ? maybeCallback : undefined;
+    if (callback !== undefined) args.pop();
     const request = args.length <= 2 ? statement(args[0], args[1]) : undefined;
     const result = request
       ? dispatch(run, request)
       : Promise.reject<QueryResult>(new TypeError('Unsupported pinned query'));
-    if (!notify) return result;
+    if (callback === undefined) return result;
     void result.then(
       (value) => callback(undefined, value),
       (error: unknown) =>
@@ -65,7 +69,9 @@ function dispatch(
   try {
     return values === undefined ? run(text) : run(text, values);
   } catch (error) {
-    return Promise.reject(error);
+    return Promise.reject(
+      error instanceof Error ? error : new Error(String(error))
+    );
   }
 }
 
@@ -89,6 +95,7 @@ export function serialPgQuery(query: PgTextQuery): PgTextQuery {
 
 export function leasePgQuery(run: PgTextQuery, release: PoolClient['release']) {
   let released = false;
+  const isReleased = () => released;
   let pending = 0;
   let discard: Error | boolean | undefined;
   async function execute(text: string, values?: unknown[]) {
@@ -97,11 +104,11 @@ export function leasePgQuery(run: PgTextQuery, release: PoolClient['release']) {
     try {
       return await run(text, values);
     } catch (error) {
-      if (error instanceof PgRollbackError) discard ||= true;
+      if (error instanceof PgRollbackError && !discard) discard = true;
       throw error;
     } finally {
       pending -= 1;
-      if (released && pending === 0) release(discard);
+      if (isReleased() && pending === 0) release(discard);
     }
   }
   return {
@@ -109,7 +116,7 @@ export function leasePgQuery(run: PgTextQuery, release: PoolClient['release']) {
     release(reason?: Error | boolean) {
       if (released) return;
       released = true;
-      discard ||= reason;
+      discard = discard === undefined || discard === false ? reason : discard;
       if (pending === 0) release(discard);
     },
   };

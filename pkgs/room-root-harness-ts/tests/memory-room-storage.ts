@@ -107,11 +107,12 @@ export class MemoryRoomStorage implements RoomStorage {
     });
   }
 
-  async putDedupOutcome(
+  putDedupOutcome(
     _t: string,
     id: string,
     o: Extract<CommandDedupOutcome, { kind: 'rejected' }>
   ): Promise<void> {
     if (!this.dedup.has(id)) this.dedup.set(id, o);
+    return Promise.resolve();
   }
 }

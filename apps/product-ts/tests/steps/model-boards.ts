@@ -165,9 +165,9 @@ export async function board(w: AppWorld): Promise<Path> {
         'Chess Board: Personal marks',
         async () => {
           await r.apply(finishPersonalArrow);
-          expect((await r.read(readAnnotations)).personalArrows).toEqual([
-            expect.stringContaining('e2-e4'),
-          ]);
+          const arrows = (await r.read(readAnnotations)).personalArrows;
+          expect(arrows).toHaveLength(1);
+          expect(arrows[0]).toContain('e2-e4');
         }
       ),
       via(

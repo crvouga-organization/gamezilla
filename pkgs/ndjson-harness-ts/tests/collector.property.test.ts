@@ -36,15 +36,15 @@ function model(expected: number, frames: NdjsonFrame[]): Outcome {
   const first = frames.find((f) => f.frame === 'error');
   if (first !== undefined) return { kind: 'stream-error', first };
   if (firstEnd < 0) return { kind: 'truncated' };
-  const slots = new Map<number, unknown>();
+  const slots = new Map<number, { readonly value: unknown }>();
   for (const f of frames)
-    if (f.frame === 'result') slots.set(f.index, f.result);
+    if (f.frame === 'result') slots.set(f.index, { value: f.result });
   for (let i = 0; i < expected; i += 1) {
     if (!slots.has(i)) return { kind: 'omitted', index: i };
   }
   return {
     kind: 'ok',
-    results: Array.from({ length: expected }, (_, i) => slots.get(i)),
+    results: Array.from({ length: expected }, (_, i) => slots.get(i)?.value),
   };
 }
 

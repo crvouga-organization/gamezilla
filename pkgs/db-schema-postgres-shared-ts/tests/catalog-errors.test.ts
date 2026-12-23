@@ -16,9 +16,10 @@ test('reconciliation preserves the first catalog error and stops issuing DDL', a
   const client = createRecordingPostgresClient(
     createPostgresDbScope('public'),
     {
-      async query(statement) {
-        if (statement.sql.includes('i.indisvalid')) throw original;
-        return [];
+      query(statement) {
+        if (statement.sql.includes('i.indisvalid'))
+          return Promise.reject(original);
+        return Promise.resolve([]);
       },
     }
   );

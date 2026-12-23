@@ -3,6 +3,7 @@ import { Command } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import { useFindTask } from '@pkgs/ui-shell-client-ts/tasks';
+import { Show } from 'solid-js';
 import { SnapshotChromeModals } from './product-harness-snapshot-modals';
 import { SnapshotSelect } from './product-harness-snapshot-select';
 import {
@@ -22,8 +23,11 @@ function SnapshotChromeActions(props: {
   readonly onPurge: () => void;
   readonly openPalette: () => void;
 }) {
-  const save = useSaveSnapshot(props.list, props.onSaved);
-  const load = useLoadSnapshot(props.list);
+  const save = useSaveSnapshot(
+    () => props.list,
+    (id) => props.onSaved(id)
+  );
+  const load = useLoadSnapshot(() => props.list);
   return (
     <>
       <Command
@@ -41,14 +45,14 @@ function SnapshotChromeActions(props: {
           load(props.selectedId);
         }}
       />
-      {props.hasIncompatible ? (
+      <Show when={props.hasIncompatible}>
         <Command
           intent="purge-snapshots"
           label="Purge incompatible snapshots"
           disabled={props.list.busy}
           run={props.onPurge}
         />
-      ) : null}
+      </Show>
       <Command
         intent="find-command"
         label="Open command palette"
@@ -66,8 +70,8 @@ export function ProductHarnessSnapshotSurface(props: {
   const state = useSnapshotChromeState(list);
   const findTask = useFindTask();
   const nowMs = () => {
-    list.snaps;
-    list.busy;
+    void list.snaps;
+    void list.busy;
     return props.session.clock.now();
   };
   return (

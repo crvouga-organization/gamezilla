@@ -93,11 +93,12 @@ module maintenance {
         'maintenance.qnt'
       )
     ).toContain('no-connectivity');
-    expect(
-      codes(source.replace('indexed >= 0', 'true'), 'maintenance.qnt')
-    ).toEqual(
-      expect.arrayContaining(['trivial-invariant', 'var-unconstrained'])
+    const trivial = codes(
+      source.replace('indexed >= 0', 'true'),
+      'maintenance.qnt'
     );
+    expect(trivial).toContain('trivial-invariant');
+    expect(trivial).toContain('var-unconstrained');
     expect(
       codes(
         source.replace("action init = indexed' = 0", 'action init = true'),
@@ -179,13 +180,10 @@ describe('modelShapeIssues: structure and output', () => {
       'val invOfflineKeepsTally = PEOPLE.forall(p =>\n    _offline.contains(p) implies tally == _tallyAtCutOff\n  )',
       'val invAlways = true'
     ).replace("    _tallyAtCutOff' = 0,\n", '');
-    expect(codes(source)).toEqual(
-      expect.arrayContaining([
-        'trivial-invariant',
-        'var-uninitialized',
-        'no-coupling-invariant',
-      ])
-    );
+    const invalid = codes(source);
+    expect(invalid).toContain('trivial-invariant');
+    expect(invalid).toContain('var-uninitialized');
+    expect(invalid).toContain('no-coupling-invariant');
   });
 
   test('an action step never calls is unreachable, and so is a connection it drops for everyone', () => {
@@ -196,9 +194,9 @@ describe('modelShapeIssues: structure and output', () => {
       'any { addOne(person), _loseConnection(person), _connectionReturns }',
       'any { addOne(person), _connectionReturns }'
     );
-    expect(codes(source)).toEqual(
-      expect.arrayContaining(['unreachable-action', 'no-disconnect'])
-    );
+    const unreachable = codes(source);
+    expect(unreachable).toContain('unreachable-action');
+    expect(unreachable).toContain('no-disconnect');
   });
 
   test('a single bool is one device; a set that drops every device is not', () => {

@@ -34,7 +34,7 @@ type StagedBlobState = 'staging' | 'pending' | 'ready' | 'failed';
 export type StagedBlobRow = {
   readonly blob_id: string;
   readonly content_type: string;
-  readonly size: number;
+  readonly size: number | string;
   readonly sha256: string;
   readonly chunk_count: number;
   readonly uploaded_bytes: number;
@@ -140,7 +140,7 @@ export async function unsentChunkIndexes(
   db: Pick<SqlClient, 'query'>,
   blobId: string
 ): Promise<readonly number[]> {
-  const rows = await db.query(sql<{ chunk_index: number }>`
+  const rows = await db.query(sql<{ chunk_index: number | string }>`
     SELECT chunk_index FROM sync_engine_staged_blob_chunks
     WHERE blob_id = ${blobId} AND uploaded = ${0}
     ORDER BY chunk_index ASC

@@ -44,12 +44,14 @@ export function usePuzzleProfileRatings(myId: Accessor<string>): {
     const rd = paintReady() ? (rows()[0]?.rating_deviation ?? 0) : 0;
     return rd > 0 ? rd : PUZZLE_RATING_DEFAULT_RD;
   });
+  const provisional = createMemo(() => isProvisionalPuzzleRating(profileRd()));
+  const loading = createMemo(
+    () => !paintReady() || (myId().length > 0 && isLoading())
+  );
   return {
     profileRating,
     profileRd,
-    provisional: createMemo(() => isProvisionalPuzzleRating(profileRd())),
-    isLoading: createMemo(
-      () => !paintReady() || (myId().length > 0 && isLoading())
-    ),
+    provisional,
+    isLoading: loading,
   };
 }

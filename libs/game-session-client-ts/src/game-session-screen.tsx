@@ -98,12 +98,12 @@ function useFramePresentationFacts(model: FrameProps['model']) {
     return presentation(game?.fen ?? model.initialPosition());
   };
   return {
-    name: (): string | undefined => shown()?.name(),
-    goal: (): string | undefined => shown()?.goal?.(),
-    ruleReminder: (): string | undefined => shown()?.ruleReminder?.(),
-    playfield: () => shown()?.frame.playfield,
-    directBoard: () => shown()?.directBoard,
-    canFlip: () => shown()?.canFlip,
+    name: (): string | undefined => shown().name(),
+    goal: (): string | undefined => shown().goal?.(),
+    ruleReminder: (): string | undefined => shown().ruleReminder?.(),
+    playfield: () => shown().frame.playfield,
+    directBoard: () => shown().directBoard,
+    canFlip: () => shown().canFlip,
   };
 }
 
@@ -232,7 +232,7 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
 }
 
 function useFrameState(props: FrameProps) {
-  const model = props.model;
+  const model = untrack(() => props.model);
   const review = useGameSessionReview(model);
   const heard = useHeardTable(model);
   const live = useLiveCompanion(model);
@@ -242,7 +242,10 @@ function useFrameState(props: FrameProps) {
   );
   const refusal = useRefusalText();
   const status = useStageStatus(model, board);
-  const draft = useBotDraft(model, props.mode);
+  const draft = useBotDraft(
+    model,
+    untrack(() => props.mode)
+  );
   const setup = useFrameSetup(draft.model);
   const opponents = useFrameOpponents(model);
   const table = useFrameTable(model, board);
@@ -314,63 +317,65 @@ function framePhase(model: GameSessionScreenModel) {
     : status;
 }
 
+function frameScreenError(frame: FrameState): string {
+  return frame.refusal(frame.model.error(), frame.model.current()?.fen);
+}
+
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
   const chrome = useSpaceScreenChrome();
-  const frame = props.frame;
-  const model = frame.model;
   return (
-    <frame.Screen
-      title={frameTitle(frame, props.title)}
-      goal={frame.shown.goal()}
-      ruleReminder={frame.shown.ruleReminder()}
-      otherGame={frame.other.notice()}
-      phase={framePhase(model)}
-      confirm={frame.confirm}
-      viewerSide={model.mySide()}
-      watchers={frame.heard.watchers()}
-      connection={frame.connection()}
-      error={frame.refusal(model.error(), model.current()?.fen)}
-      stopped={model.simulation.error()}
-      onReopen={() => model.simulation.restart()}
-      status={frame.status()}
-      canCreate={model.canCreate()}
-      quickStart={model.quickStart()}
+    <props.frame.Screen
+      title={frameTitle(props.frame, props.title)}
+      goal={props.frame.shown.goal()}
+      ruleReminder={props.frame.shown.ruleReminder()}
+      otherGame={props.frame.other.notice()}
+      phase={framePhase(props.frame.model)}
+      confirm={props.frame.confirm}
+      viewerSide={props.frame.model.mySide()}
+      watchers={props.frame.heard.watchers()}
+      connection={props.frame.connection()}
+      error={frameScreenError(props.frame)}
+      stopped={props.frame.model.simulation.error()}
+      onReopen={() => props.frame.model.simulation.restart()}
+      status={props.frame.status()}
+      canCreate={props.frame.model.canCreate()}
+      quickStart={props.frame.model.quickStart()}
       onShare={chrome.onShare}
-      entry={model.entry()}
-      sides={model.sides()}
-      opponents={frame.opponents()}
-      setup={frame.setup()}
-      table={frame.table()}
-      play={frame.play()}
-      playSetup={frame.playSetup()}
-      result={frame.leave.exiting() ? null : frame.result()}
-      next={frame.next()}
-      record={frame.record()}
-      companion={frame.live.companion()}
-      boardTip={frame.boardTip()}
-      companionFacts={frame.companionFacts()}
-      gameKey={model.current()?.id}
-      companionReview={frame.reviewed.review()}
-      board={<FrameBoardMount board={frame.board} />}
-      setupBoard={<GameSessionSetupBoard model={model} />}
-      boardState={frame.boardState()}
-      playfield={frame.shown.playfield()}
-      directBoard={frame.shown.directBoard()}
-      canFlip={frame.shown.canFlip()}
+      entry={props.frame.model.entry()}
+      sides={props.frame.model.sides()}
+      opponents={props.frame.opponents()}
+      setup={props.frame.setup()}
+      table={props.frame.table()}
+      play={props.frame.play()}
+      playSetup={props.frame.playSetup()}
+      result={props.frame.leave.exiting() ? null : props.frame.result()}
+      next={props.frame.next()}
+      record={props.frame.record()}
+      companion={props.frame.live.companion()}
+      boardTip={props.frame.boardTip()}
+      companionFacts={props.frame.companionFacts()}
+      gameKey={props.frame.model.current()?.id}
+      companionReview={props.frame.reviewed.review()}
+      board={<FrameBoardMount board={props.frame.board} />}
+      setupBoard={<GameSessionSetupBoard model={props.frame.model} />}
+      boardState={props.frame.boardState()}
+      playfield={props.frame.shown.playfield()}
+      directBoard={props.frame.shown.directBoard()}
+      canFlip={props.frame.shown.canFlip()}
       people={PEOPLE}
-      onChoose={frame.draft.choose}
-      onReady={model.ready}
-      onStartTable={model.startTable()}
-      onStartBots={frame.draft.start}
-      onChallenge={frame.draft.challenge}
-      onRandomSetup={() => shuffleSetup(model)}
-      onChooseSetup={model.chooseSetup}
-      onBack={frame.leave.back}
-      onSeek={frame.reviewed.seek}
-      onReturnLive={frame.review.returnLive}
-      onReviewing={frame.review.setReviewing}
-      onSelectRecord={frame.review.select}
-      onOpenHistory={() => model.openHistory?.()}
+      onChoose={props.frame.draft.choose}
+      onReady={props.frame.model.ready}
+      onStartTable={props.frame.model.startTable()}
+      onStartBots={props.frame.draft.start}
+      onChallenge={props.frame.draft.challenge}
+      onRandomSetup={() => shuffleSetup(props.frame.model)}
+      onChooseSetup={props.frame.model.chooseSetup}
+      onBack={props.frame.leave.back}
+      onSeek={props.frame.reviewed.seek}
+      onReturnLive={props.frame.review.returnLive}
+      onReviewing={props.frame.review.setReviewing}
+      onSelectRecord={props.frame.review.select}
+      onOpenHistory={() => props.frame.model.openHistory?.()}
     />
   );
 }
@@ -439,10 +444,10 @@ export function WiredPlayScreen(
 
 function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
   const model = useGameSessionScreen(
-    props.mode,
-    props.onBack,
+    untrack(() => props.mode),
+    () => props.onBack(),
     () => props.gameId,
-    props.onHistory
+    () => props.onHistory?.()
   );
   const title = (): JSX.Element => props.title ?? props.fallbackTitle;
   const choices = useGameChoicesName();

@@ -7,30 +7,37 @@ import { ReviewMoves } from '@pkgs/game-ui-client-ts/game-subject';
 import { SessionState } from '@pkgs/ui-semantic-client-ts/semantic-session';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, Show, untrack } from 'solid-js';
 import * as clocks from './replay-clock-fixture';
 import { mountScreen } from './replay-review-fixture';
 
 afterEach(cleanup);
 
+function createVisibility() {
+  let visible = true;
+  const listeners = new Set<() => void>();
+  return {
+    listeners,
+    visibility: {
+      isVisible: () => visible,
+      subscribe: (notify: () => void) => {
+        listeners.add(notify);
+        return () => listeners.delete(notify);
+      },
+    },
+    setVisible: (next: boolean) => {
+      visible = next;
+      for (const listener of listeners) listener();
+      flush();
+    },
+  };
+}
+
 function mount(live = false) {
   const time = createHarnessClock();
   const [ply, seek] = createSignal(3);
   const [readOnly, lock] = createSignal(false);
-  let visible = true;
-  const listeners = new Set<() => void>();
-  const visibility = {
-    isVisible: () => visible,
-    subscribe: (notify: () => void) => {
-      listeners.add(notify);
-      return () => listeners.delete(notify);
-    },
-  };
-  const setVisible = (next: boolean) => {
-    visible = next;
-    for (const listener of listeners) listener();
-    flush();
-  };
+  const { visibility, setVisible, listeners } = createVisibility();
   const mounted = renderWithI18n(() => (
     <ClockProvider
       clock={time.clock}
@@ -46,7 +53,17 @@ function mount(live = false) {
             },
           }}
         >
-          {live ? (
+          <Show
+            when={live}
+            fallback={
+              <ReviewMoves
+                source="replay"
+                total={3}
+                ply={ply()}
+                onSeek={seek}
+              />
+            }
+          >
             <ReviewMoves
               source="live"
               following
@@ -55,9 +72,7 @@ function mount(live = false) {
               ply={ply()}
               onSeek={seek}
             />
-          ) : (
-            <ReviewMoves source="replay" total={3} ply={ply()} onSeek={seek} />
-          )}
+          </Show>
         </SessionState>
       </TaskContext>
     </ClockProvider>
@@ -330,15 +345,15 @@ test('changing the clock moves playback to the new timer and a shorter record ca
   flush();
   first.clock.advance(1200);
   flush();
-  expect(ply()).toBe(0);
+  expect(untrack(ply)).toBe(0);
   next.clock.advance(1200);
   flush();
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
   resize(3);
   flush();
   next.clock.advance(1200);
   flush();
-  expect(ply()).toBe(1);
+  expect(untrack(ply)).toBe(1);
   expect(screen.getByRole('button', { name: 'Play replay' })).toBeDefined();
 });
 

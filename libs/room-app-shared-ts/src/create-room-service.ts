@@ -158,11 +158,23 @@ function hasAuthorityWithTimeout(
             const authority = await readAuthorityResponse(response);
             finish(() => resolve(authority));
           } catch (error) {
-            finish(() => reject(error));
+            finish(() =>
+              reject(
+                error instanceof Error
+                  ? error
+                  : new Error('authority check failed', { cause: error })
+              )
+            );
           }
         },
         (error: unknown) => {
-          finish(() => reject(error));
+          finish(() =>
+            reject(
+              error instanceof Error
+                ? error
+                : new Error('authority check failed', { cause: error })
+            )
+          );
         }
       );
     });

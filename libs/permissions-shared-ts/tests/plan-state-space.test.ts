@@ -142,7 +142,8 @@ function expectDecodesRow(c: Case): void {
           cancelAtPeriodEnd: c.flag[1],
           verifiedAtMs: null,
         };
-  expect<unknown>({ case: label(c), snapshot }).toEqual({
+  const actual: unknown = { case: label(c), snapshot };
+  expect(actual).toEqual({
     case: label(c),
     snapshot: expected,
   });
@@ -163,11 +164,12 @@ function expectFactsAndRole(c: Case): void {
     billingEnabled: true,
   };
   const role = expectedRole(c);
-  expect<unknown>({
+  const actual: unknown = {
     case: label(c),
     facts: resolveAccessFacts(planFacts),
     role: resolvePlanRole(planFacts),
-  }).toEqual({
+  };
+  expect(actual).toEqual({
     case: label(c),
     facts: {
       auth: c.signedIn ? 'verified' : 'anonymous',

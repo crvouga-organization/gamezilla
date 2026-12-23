@@ -109,11 +109,16 @@ function readStringMap(
 ): Record<string, string> {
   const value = record[key];
   if (!isRecord(value)) throw new TypeError(`Expected object ${key}`);
-  const out: Record<string, string> = Object.create(null);
+  const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(value)) {
     if (typeof v !== 'string')
       throw new TypeError(`Expected string ${key}.${k}`);
-    out[k] = v;
+    Object.defineProperty(out, k, {
+      value: v,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   return out;
 }
@@ -299,15 +304,23 @@ function parseCritiqueSeverity(
   return 'minor';
 }
 
+function readTextOrDefault(value: unknown, fallback: string): string {
+  return typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+    ? String(value)
+    : fallback;
+}
+
 function parseOptionalCritique(value: unknown): VlmCritique | undefined {
   if (!isRecord(value)) return undefined;
   const rawIssues = Array.isArray(value['issues']) ? value['issues'] : [];
   const issues = rawIssues.filter(isRecord).map((entry) => ({
     severity: parseCritiqueSeverity(entry['severity']),
-    category: String(entry['category'] ?? 'visual'),
-    element: String(entry['element'] ?? 'screen'),
-    description: String(entry['description'] ?? ''),
-    suggestion: String(entry['suggestion'] ?? ''),
+    category: readTextOrDefault(entry['category'], 'visual'),
+    element: readTextOrDefault(entry['element'], 'screen'),
+    description: readTextOrDefault(entry['description'], ''),
+    suggestion: readTextOrDefault(entry['suggestion'], ''),
   }));
   return {
     model: readStringField(value, 'model'),

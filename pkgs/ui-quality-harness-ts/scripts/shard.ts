@@ -199,7 +199,7 @@ async function runWorkerLoop(
 ): Promise<void> {
   let handle = await openWorkerPage(browser, ctx.auditInitScript);
   try {
-    for (let guard = 0; guard < assigned.length; guard++) {
+    for (const _scenario of assigned) {
       const scenario = assigned[ctx.accumulator.cursor];
       ctx.accumulator.cursor += 1;
       if (!scenario) break;
@@ -370,13 +370,18 @@ export async function runUiQualityShard(
     interOpNumThreads: 1,
   });
   const modelLoadMs = performance.now() - tModel;
-  const run = await executeShardPool(options, {
-    session,
-    assigned,
-    promptBank: decodePromptBank(manifest.promptBank),
-    defectBank: decodeDefectBank(manifest.defectBank),
-    originMs,
-  }).finally(() => session.release());
+  let run: Awaited<ReturnType<typeof executeShardPool>>;
+  try {
+    run = await executeShardPool(options, {
+      session,
+      assigned,
+      promptBank: decodePromptBank(manifest.promptBank),
+      defectBank: decodeDefectBank(manifest.defectBank),
+      originMs,
+    });
+  } finally {
+    await session.release();
+  }
   verifyCapture(manifest, options.storybookDir);
   return persistShardArtifacts({
     commit: manifest.commit,

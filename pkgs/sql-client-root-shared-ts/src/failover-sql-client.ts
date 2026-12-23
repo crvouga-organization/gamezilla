@@ -137,18 +137,12 @@ class Failover {
     const { deadline } = this.options;
     if (deadline === undefined) return work;
     const { timers, ms } = deadline;
-    return new Promise<T>((resolve, reject) => {
-      const handle = timers.setTimeout(() => reject(timeoutError(ms)), ms);
-      work.then(
-        (value) => {
-          timers.clearTimeout(handle);
-          resolve(value);
-        },
-        (error: unknown) => {
-          timers.clearTimeout(handle);
-          reject(error);
-        }
-      );
+    let handle: unknown;
+    const timeout = new Promise<never>((_, reject) => {
+      handle = timers.setTimeout(() => reject(timeoutError(ms)), ms);
+    });
+    return Promise.race([work, timeout]).finally(() => {
+      timers.clearTimeout(handle);
     });
   }
 

@@ -63,6 +63,11 @@ export const HARNESS_STATS_EPOCH = 'harness-stats-1';
 
 type HarnessLease = { readonly owner: string; readonly expiresAt: number };
 
+function requireClock(clock: Clock | undefined): Clock {
+  assert.ok(clock !== undefined, 'HarnessDb: clock required');
+  return clock;
+}
+
 export class HarnessDb implements DbPort {
   private readonly clock: Clock;
   private tables: TableInfo[];
@@ -78,8 +83,7 @@ export class HarnessDb implements DbPort {
   readonly externalMutations: string[] = [];
 
   constructor(opts: HarnessDbOptions) {
-    assert.ok(opts.clock !== undefined, 'HarnessDb: clock required');
-    this.clock = opts.clock;
+    this.clock = requireClock(opts.clock);
     const tables = opts.tables ?? [];
     assertWithinLimit(tables.length, LIMITS.maxHarnessTables, 'harness tables');
     this.tables = tables.map((t) => ({
@@ -129,9 +133,10 @@ export class HarnessDb implements DbPort {
     });
   }
 
-  async releaseReconcileLease(owner: string): Promise<void> {
+  releaseReconcileLease(owner: string): Promise<void> {
     assert.nonEmptyString(owner, 'reconcile lease owner must be non-empty');
     if (this.lease?.owner === owner) this.lease = null;
+    return Promise.resolve();
   }
 
   seizeLease(owner: string, expiresAt: number): void {
@@ -149,25 +154,26 @@ export class HarnessDb implements DbPort {
     this.statsEpoch = `${this.statsEpoch}+reset`;
   }
 
-  private async applyFault(phase: string): Promise<void> {
+  private applyFault(phase: string): Promise<void> {
     assert.nonEmptyString(phase, 'harness fault phase must be non-empty');
     this.callCount += 1;
     const fault = this.faults.find(
       (f) => f.onCall === undefined || f.onCall === this.callCount
     );
-    if (fault === undefined || fault.kind === 'none') return;
+    if (fault === undefined || fault.kind === 'none') return Promise.resolve();
     if (fault.kind === 'transient') {
-      throw new Error(`harness transient failure at ${phase}`);
+      return Promise.reject(new Error(`harness transient failure at ${phase}`));
     }
-    if (phase !== 'execute') return;
+    if (phase !== 'execute') return Promise.resolve();
     if (fault.kind === 'lock_timeout') {
       const err = new Error('harness lock_timeout');
       err.name = 'LockTimeout';
-      throw err;
+      return Promise.reject(err);
     }
     if (fault.kind === 'crash_before' || fault.kind === 'crash_inside') {
-      throw new HarnessCrashError(`harness crash at ${phase}`);
+      return Promise.reject(new HarnessCrashError(`harness crash at ${phase}`));
     }
+    return Promise.resolve();
   }
 
   parseStatement(sql: string): ParsedStatement {
@@ -239,8 +245,9 @@ export class HarnessDb implements DbPort {
   }
 
   async execute(action: PlanAction, deadline: number): Promise<ActionResult> {
-    if (!isOwnedName(action.name)) {
-      throw new Error(`execute: owned name only (got ${action.name})`);
+    const actionName: string = action.name;
+    if (!isOwnedName(actionName)) {
+      throw new Error(`execute: owned name only (got ${actionName})`);
     }
     if (action.name.startsWith('ix_') || action.name.startsWith('ux_')) {
       throw new Error('execute: never touch db-schema indexes');

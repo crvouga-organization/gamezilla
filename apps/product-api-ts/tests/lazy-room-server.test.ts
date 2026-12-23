@@ -27,25 +27,16 @@ function fakeState(
         return Promise.resolve();
       },
       delete: () => Promise.resolve(false),
-      list: async () => {
-        return new Map();
-      },
-      transaction: async (body) => {
-        return body({
+      list: () => Promise.resolve(new Map()),
+      transaction: (body) =>
+        body({
           get: () => Promise.resolve(undefined),
-          put: async () => {
-            return Promise.resolve();
-          },
+          put: () => Promise.resolve(),
           delete: () => Promise.resolve(false),
-          list: async () => {
-            return new Map();
-          },
-        });
-      },
+          list: () => Promise.resolve(new Map()),
+        }),
     },
-    blockConcurrencyWhile: async (fn) => {
-      return fn();
-    },
+    blockConcurrencyWhile: (fn) => fn(),
     waitUntil: () => {},
   };
 }
@@ -73,7 +64,9 @@ function makeFakeRoomClass(
       message: string | ArrayBuffer
     ): Promise<void> {
       return new Promise<void>((resolve) => {
-        calls.push(`message:${String(message)}`);
+        calls.push(
+          `message:${typeof message === 'string' ? message : `[${message.byteLength} bytes]`}`
+        );
 
         resolve();
       });
@@ -91,19 +84,44 @@ function makeFakeRoomClass(
   };
 }
 
+function fakeSocket(): WebSocket {
+  return {
+    accept: () => undefined,
+    binaryType: 'blob',
+    bufferedAmount: 0,
+    extensions: '',
+    onclose: null,
+    onerror: null,
+    onmessage: null,
+    onopen: null,
+    protocol: '',
+    readyState: 1,
+    url: '',
+    CONNECTING: 0,
+    OPEN: 1,
+    CLOSING: 2,
+    CLOSED: 3,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+    close: () => undefined,
+    send: () => undefined,
+  };
+}
+
 test('lazy RoomServer loads its implementation once on first room call and delegates every lifecycle hook', async () => {
   let loads = 0;
   const calls: string[] = [];
-  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+  const LazyRoom = createLazyRoomServerDurableObject(() => {
     loads += 1;
-    return makeFakeRoomClass(calls, 'ok');
+    return Promise.resolve(makeFakeRoomClass(calls, 'ok'));
   });
 
   expect(loads).toBe(0);
   const room = new LazyRoom(fakeState(), {});
   expect(loads).toBe(0);
 
-  const socket = Object.create(null);
+  const socket = fakeSocket();
   await room.webSocketClose?.(socket, 1000, 'idle');
   expect(loads).toBe(0);
 
@@ -127,10 +145,10 @@ test('lazy RoomServer loads its implementation once on first room call and deleg
 test('lazy RoomServer retries loading if an earlier load rejected', async () => {
   let attempts = 0;
   const calls: string[] = [];
-  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+  const LazyRoom = createLazyRoomServerDurableObject(() => {
     attempts += 1;
-    if (attempts === 1) throw new Error('transient');
-    return makeFakeRoomClass(calls, 'recovered');
+    if (attempts === 1) return Promise.reject(new Error('transient'));
+    return Promise.resolve(makeFakeRoomClass(calls, 'recovered'));
   });
 
   const room = new LazyRoom(fakeState(), {});
@@ -160,9 +178,9 @@ function serviceRequest(
 test('cold lazy RoomServer answers authority and disconnect without loading room runtime when no sockets are attached', async () => {
   let loads = 0;
   const calls: string[] = [];
-  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+  const LazyRoom = createLazyRoomServerDurableObject(() => {
     loads += 1;
-    return makeFakeRoomClass(calls, 'loaded');
+    return Promise.resolve(makeFakeRoomClass(calls, 'loaded'));
   });
 
   const room = new LazyRoom(fakeState(), {});
@@ -207,12 +225,14 @@ test('cold lazy RoomServer answers authority and disconnect without loading room
 test('cold lazy RoomServer delegates authority checks when a hibernated socket is attached', async () => {
   let loads = 0;
   const calls: string[] = [];
-  const LazyRoom = createLazyRoomServerDurableObject(async () => {
+  const LazyRoom = createLazyRoomServerDurableObject(() => {
     loads += 1;
-    return makeFakeRoomClass(calls, JSON.stringify({ authority: true }));
+    return Promise.resolve(
+      makeFakeRoomClass(calls, JSON.stringify({ authority: true }))
+    );
   });
 
-  const socket: WebSocket = Object.create(null);
+  const socket = fakeSocket();
   const room = new LazyRoom(fakeState({ space: [socket] }), {});
   const response = await room.fetch(
     serviceRequest('space', 'space:live', { operation: 'authority' })

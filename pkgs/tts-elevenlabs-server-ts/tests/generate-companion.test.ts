@@ -13,8 +13,17 @@ test('a cold build writes each clip, a warm build needs no key, and repair only 
       () => 'fixture',
       (url, init) =>
         new Promise((resolve) => {
-          expect(String(url)).toContain(DEFAULT_TTS_VOICE.voiceId);
-          lines.add(String(init?.body));
+          const urlText =
+            typeof url === 'string'
+              ? url
+              : url instanceof URL
+                ? url.href
+                : url.url;
+          expect(urlText).toContain(DEFAULT_TTS_VOICE.voiceId);
+          const body = init?.body;
+          if (typeof body !== 'string')
+            throw new Error('expected string request body');
+          lines.add(body);
           resolve(
             new Response(new Uint8Array([255, 251, 144, 0]), {
               headers: { 'Content-Type': 'audio/mpeg' },
@@ -55,11 +64,13 @@ test('a failed generation is never cached', async () => {
 test('a stopped build keeps what it made and the next one finishes the rest', async () => {
   const store = new ObjectStoreImplInMemory();
   let calls = 0;
-  const synthesize = async () => {
+  const synthesize = () => {
     calls++;
-    return new Response(new Uint8Array([255, 251, 144, 0]), {
-      headers: { 'Content-Type': 'audio/mpeg' },
-    });
+    return Promise.resolve(
+      new Response(new Uint8Array([255, 251, 144, 0]), {
+        headers: { 'Content-Type': 'audio/mpeg' },
+      })
+    );
   };
   const key = () => 'fixture';
   const first = await generateCompanion(
@@ -81,8 +92,10 @@ test('normalized bytes are stored on cache misses and warm runs skip normalizati
   let normalizedCalls = 0;
   const raw = new Uint8Array([255, 251, 144, 0]);
   const mastered = new Uint8Array([255, 251, 144, 99]);
-  const synthesize = async () =>
-    new Response(raw, { headers: { 'Content-Type': 'audio/mpeg' } });
+  const synthesize = () =>
+    Promise.resolve(
+      new Response(raw, { headers: { 'Content-Type': 'audio/mpeg' } })
+    );
   const first = await generateCompanion(store, () => 'fixture', synthesize, {
     shouldStop: () => normalizedCalls >= 1,
     normalize: (bytes) =>

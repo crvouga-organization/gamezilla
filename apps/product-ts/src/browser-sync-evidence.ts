@@ -70,7 +70,7 @@ export function syncResponseEvidence(path: string, body: string) {
 export function pushFrameEvidence(payload: string) {
   try {
     const frame = parseHubFrame(payload);
-    if (frame === null || frame.op !== 'msg') return undefined;
+    if (frame?.op !== 'msg') return undefined;
     const topic = frame.topic;
     if (!/^(room|user|account|space)[:/][a-zA-Z0-9:_/-]+$/.test(topic))
       return undefined;

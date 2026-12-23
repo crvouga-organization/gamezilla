@@ -56,7 +56,7 @@ function boundary(
   environment: ReturnType<typeof environments>[number]
 ): ScreenScenarioSpec {
   const { width, height, theme, safeArea } = environment;
-  const suffix = '@' + [`${`${width}x`}${height}`, theme, safeArea].join('-');
+  const suffix = '@' + [`${width}x${height}`, theme, safeArea].join('-');
   const globals = { ...base.globals, theme, safeArea };
   return {
     ...base,

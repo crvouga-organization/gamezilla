@@ -159,13 +159,18 @@ test('a refused change is told over the page it lives on, moving none of it, say
   expect(mutate).toHaveBeenCalledWith(acknowledgeWriteRejectionMutation, {
     mutationId: RENAME_REFUSED.mutationId,
   });
-  expect(noticesIn('space').map((n) => n.textContent ?? '')).toEqual([
-    expect.stringContaining('This request was not saved.'),
-  ]);
+  const spaceNotices = noticesIn('space').map((n) =>
+    typeof n.textContent === 'string' ? n.textContent : ''
+  );
+  expect(spaceNotices).toHaveLength(1);
+  expect(spaceNotices[0]).toContain('This request was not saved.');
 
   set([RENAME_AGAIN_REFUSED, AVATAR_REFUSED, UNKNOWN_REFUSED]);
-  const sync = noticesIn('sync').map((node) => node.textContent ?? '');
-  expect(sync).toEqual([expect.stringContaining("A change wasn't saved")]);
+  const sync = noticesIn('sync').map((node) =>
+    typeof node.textContent === 'string' ? node.textContent : ''
+  );
+  expect(sync).toHaveLength(1);
+  expect(sync[0]).toContain("A change wasn't saved");
   expect(sync.join(' ')).toContain(
     'This request was not saved. Check the current details before trying again.'
   );

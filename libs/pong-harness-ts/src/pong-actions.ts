@@ -20,16 +20,18 @@ import {
 
 export const establishLocalPong = scenarioAction({
   name: 'establishLocalPong',
-  act: (s, active: boolean = true, targetScore: number = 2) =>
-    establishGameSession.act(s, 'pong', {
+  act: (s, active?: boolean, targetScore?: number) => {
+    const isActive = active ?? true;
+    return establishGameSession.act(s, 'pong', {
       host: 'alice',
       first: 'alice',
       second: 'local',
       guests: true,
-      active,
-      ready: active,
-      configuration: String(targetScore),
-    }),
+      active: isActive,
+      ready: isActive,
+      configuration: String(targetScore ?? 2),
+    });
+  },
 });
 
 async function begin(s: ProductHarness, targetScore = 2): Promise<void> {

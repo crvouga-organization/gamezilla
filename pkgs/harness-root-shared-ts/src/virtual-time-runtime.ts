@@ -79,7 +79,7 @@ type VirtualWorld = {
   readonly startTime: number;
   readonly waitForIdleOverride: VirtualTimeRuntimeOptions['waitForIdle'];
   readonly advanceTimeOverride: VirtualTimeRuntimeOptions['advanceTime'];
-  readonly forks: Map<string, Session<Ports>>;
+  readonly forks: Map<string, Session>;
   readonly disposeHooks: (() => void | Promise<void>)[];
   readonly lifecycle: { disposed: boolean };
 };
@@ -88,7 +88,7 @@ function makeVirtualSession(
   world: VirtualWorld,
   name: string,
   rng: RngInternal
-): Session<Ports> {
+): Session {
   const ports: Ports = {
     clock: world.clock,
     timers: world.timers,
@@ -97,7 +97,7 @@ function makeVirtualSession(
     random: rng._seeded.fork('io').random,
     network: makeEndpoint(world.network, name),
   };
-  const session: Session<Ports> = {
+  const session: Session = {
     ports,
     scheduler: world.scheduler,
     network: world.network,
@@ -150,8 +150,8 @@ function openVirtualSession(
   caps: ReadonlySet<Capability>,
   faults: NetworkFaults,
   seed: number | bigint | string
-): Promise<Session<Ports>> {
-  return new Promise<Session<Ports>>((resolve) => {
+): Promise<Session> {
+  return new Promise<Session>((resolve) => {
     const startTime = opts?.startTime ?? 0;
     const rootRng = createRngInternal(seed);
     const clock = createVirtualClock(startTime);
@@ -194,9 +194,7 @@ function openVirtualSession(
   });
 }
 
-export function virtualTimeRuntime(
-  opts?: VirtualTimeRuntimeOptions
-): Runtime<Ports> {
+export function virtualTimeRuntime(opts?: VirtualTimeRuntimeOptions): Runtime {
   const faults: NetworkFaults = opts?.network ?? RELIABLE_NETWORK;
   const caps = new Set<Capability>(VIRTUAL_CAPS);
   return createRuntime({

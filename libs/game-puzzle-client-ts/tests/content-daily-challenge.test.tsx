@@ -19,7 +19,7 @@ import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { Observation } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createSignal, flush, untrack } from 'solid-js';
 import { VIEW } from './content-library-fixtures';
 import { dailyVisibility } from './daily-visibility';
 import { packFixture } from './pack-replay-fixture';
@@ -132,14 +132,14 @@ test('a standalone daily card rotates its preview and play target at UTC midnigh
       retry: () => undefined,
       play: (edition, source) => opened.push([edition, source]),
     },
-    play
+    untrack(() => play)
   );
   const button = () => screen.getByTestId('content-daily-play');
   const preview = () => screen.getByTestId('preview').textContent;
   expect(preview()).toBe('One');
   expect(screen.getByRole('status').textContent).toBe('One · Not started');
   update({
-    ...play(),
+    ...untrack(play),
     completions: earlierCredit(),
   });
   flush();
@@ -257,7 +257,7 @@ test('the daily announces unfinished attempts and retained credit separately fro
       retry: () => undefined,
       play: (edition, source) => opened.push([edition, source]),
     },
-    play,
+    untrack(() => play),
     undefined,
     86_400_000 - 61 * 60_000
   );
@@ -327,7 +327,7 @@ test('practice opens a lower scoring puzzle in its pack, resumes a replay and up
       retry: () => undefined,
       play: (puzzle, packId) => opened.push([puzzle, packId]),
     },
-    play
+    untrack(() => play)
   );
   const card = () => screen.queryByTestId('content-pack-practice');
   expect(card()).toBeNull();

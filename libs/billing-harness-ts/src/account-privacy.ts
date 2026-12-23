@@ -35,9 +35,10 @@ export async function membershipCannotRenew(
 
 export const pauseCancellation = scenarioAction({
   name: 'pauseCancellation',
-  act: async (s) => {
+  act: (s) => {
     s.harness.partition('server-a', 'billing');
     s.harness.partition('server-b', 'billing');
+    return Promise.resolve();
   },
 });
 

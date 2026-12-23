@@ -55,7 +55,7 @@ export async function recordDurableBoundaries(
   await s.apply(trackDurableBoundaries, ALICE);
   await runDurableCrashScript(s);
   await expectInSync(s);
-  return s.read(durableBoundaries, ALICE);
+  return await s.read(durableBoundaries, ALICE);
 }
 
 export type CrashPointResult = {

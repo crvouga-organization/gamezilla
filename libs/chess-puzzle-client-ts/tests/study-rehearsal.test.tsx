@@ -61,13 +61,20 @@ test('rehearse every variation, count clean lines only and preserve the annotate
     view.unmount();
   }
   const restored = await session(kv);
-  expect(restored.book.entries()).toEqual(
-    (importPgn(source) ?? []).map((line) => ({
+  const expected = importPgn(source) ?? [];
+  const entries = restored.book.entries();
+  expect(entries).toHaveLength(expected.length);
+  for (const [i, entry] of entries.entries()) {
+    const line = expected[i];
+    if (line === undefined) throw new Error('missing expected line');
+    expect({ ...entry, schedule: undefined }).toEqual({
       ...line,
       training: { white: 'mastered' },
-      schedule: { white: { days: 1, due: expect.any(Number) } },
-    }))
-  );
+      schedule: undefined,
+    });
+    expect(entry.schedule?.white?.days).toBe(1);
+    expect(typeof entry.schedule?.white?.due).toBe('number');
+  }
   restored.close();
 });
 
@@ -406,15 +413,15 @@ test('practice a single saved variation and its replies on separate review sched
   }
   const restored = await session(kv);
   try {
-    expect(restored.book.entries()).toEqual([
-      {
-        position: START,
-        actions: ['e2e4', 'e7e5'],
-        result: 'branch',
-        training: { white: 'mastered', black: 'review' },
-        schedule: { white: { days: 1, due: expect.any(Number) } },
-      },
-    ]);
+    const entries = restored.book.entries();
+    expect(entries).toHaveLength(1);
+    const entry = entries[0];
+    expect(entry?.position).toBe(START);
+    expect(entry?.actions).toEqual(['e2e4', 'e7e5']);
+    expect(entry?.result).toBe('branch');
+    expect(entry?.training).toEqual({ white: 'mastered', black: 'review' });
+    expect(entry?.schedule?.white?.days).toBe(1);
+    expect(typeof entry?.schedule?.white?.due).toBe('number');
   } finally {
     restored.close();
   }

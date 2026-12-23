@@ -354,7 +354,15 @@ test('the GitHub issue is written with the token kept out of its text', async ()
   const records = new GitHubBugReportRecords({
     http: {
       fetch(input, init) {
-        requests.push({ url: String(input), init: init ?? {} });
+        requests.push({
+          url:
+            typeof input === 'string'
+              ? input
+              : input instanceof URL
+                ? input.href
+                : input.url,
+          init: init ?? {},
+        });
         return Promise.resolve(
           Response.json(
             { number: 7, html_url: 'https://github.com/team/app/issues/7' },
@@ -387,7 +395,7 @@ test('the GitHub issue is written with the token kept out of its text', async ()
   expect(new Headers(request?.init.headers).get('Authorization')).toBe(
     'Bearer secret-token'
   );
-  const body = String(request?.init.body);
+  const body = typeof request?.init.body === 'string' ? request.init.body : '';
   expect(body).not.toContain('secret-token');
   expect(JSON.parse(body)).toMatchObject({
     title: 'Feedback: The board froze',

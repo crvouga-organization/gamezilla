@@ -7,6 +7,7 @@ import {
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
 
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 
 function formatSignedDelta(delta: number): string {
   if (delta > 0) return `+${delta}`;
@@ -52,11 +53,12 @@ export function PuzzleRatingDelta(props: PuzzleRatingDeltaProps): JSX.Element {
           }}
           testId="chess-puzzle-summary-delta"
         >
-          {props.rated ? (
-            formatSignedDelta(props.delta)
-          ) : (
-            <Trans>Unrated · already played</Trans>
-          )}
+          <Show
+            when={props.rated}
+            fallback={<Trans>Unrated · already played</Trans>}
+          >
+            {formatSignedDelta(props.delta)}
+          </Show>
         </Narrative>
       </Section>
     </Section>

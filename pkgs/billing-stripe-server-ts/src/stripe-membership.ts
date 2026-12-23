@@ -37,7 +37,8 @@ import {
   readPriceFields,
   readString,
   stripeChangedAt,
-  toMembership,
+  toCurrentMembership,
+  toEndedMembership,
 } from './stripe-subscription-fields';
 
 export const STRIPE_PROVIDER = 'stripe';
@@ -209,7 +210,7 @@ export class StripeMembershipBilling implements MembershipBilling {
       return_url: input.returnUrl,
       ...(configuration === null ? {} : { configuration }),
     });
-    return { url: portal.url ?? '' };
+    return { url: portal.url };
   }
 
   private portalConfigurationId: string | null = null;
@@ -288,7 +289,7 @@ export class StripeMembershipBilling implements MembershipBilling {
     if (id === undefined) return null;
     const invoice = await this.stripe.invoices.retrieve(id);
     const subscription = invoice.parent?.subscription_details?.subscription;
-    if (subscription === undefined || subscription === null) return null;
+    if (subscription === undefined) return null;
     return typeof subscription === 'string' ? subscription : subscription.id;
   }
 
@@ -477,7 +478,9 @@ export class StripeMembershipBilling implements MembershipBilling {
     subscription: UnknownRecord,
     deleted: boolean
   ): Promise<Membership> {
-    const membership = toMembership(subscription, deleted);
+    const membership = deleted
+      ? toEndedMembership(subscription)
+      : toCurrentMembership(subscription);
     if (membership.status !== 'ended') return membership;
     const latestInvoice = readId(subscription, 'latest_invoice');
     if (latestInvoice === null) return membership;

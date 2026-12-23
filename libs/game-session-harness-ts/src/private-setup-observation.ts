@@ -11,6 +11,21 @@ import sql, { raw } from '@pkgs/sql-root-shared-ts/sql';
 import { mapSqlPerTable } from '@pkgs/sql-root-shared-ts/sql-batches';
 import { readGameSessionIdentity } from './game-session-identity';
 
+function assertRoomTransport<T extends { readonly room: unknown }>(
+  env: T,
+  actor: string
+): T['room'] {
+  const rawEnv: unknown = env;
+  if (
+    typeof rawEnv !== 'object' ||
+    rawEnv === null ||
+    !('room' in rawEnv) ||
+    typeof rawEnv.room !== 'function'
+  )
+    throw new Error(`${actor} has no room transport`);
+  return env.room;
+}
+
 export async function roomHistorySentTo(
   s: ProductHarness,
   actor: string,
@@ -18,7 +33,7 @@ export async function roomHistorySentTo(
 ): Promise<string> {
   await ensureActor(s, actor);
   const env = await s.harness.client(actor);
-  if (env.room === undefined) throw new Error(`${actor} has no room transport`);
+  assertRoomTransport(env, actor);
   const device = s.actors.get(actor);
   const installId = await device?.deviceId();
   if (!installId) throw new Error(`${actor} has no install identity`);

@@ -81,19 +81,6 @@ function useSelectedSnapshotId(
   };
 }
 
-function toggleAllHandler(
-  checked: ReturnType<typeof useCheckedSnapshotIds>,
-  sortedSnaps: () => readonly ProductHarnessSnapshotInfo[]
-): (next: boolean) => void {
-  return (next) => {
-    if (!next) {
-      checked.clearChecked();
-      return;
-    }
-    checked.setCheckedIds(new Set(sortedSnaps().map((s) => s.id)));
-  };
-}
-
 function useDeleteFlow(
   list: SnapshotListApi,
   checked: ReturnType<typeof useCheckedSnapshotIds>,
@@ -126,6 +113,18 @@ function usePurgeFlow(list: SnapshotListApi) {
   return { purgeOpen, setPurgeOpen, closePurge, runPurge };
 }
 
+function toggleAllChecked(
+  checked: ReturnType<typeof useCheckedSnapshotIds>,
+  sortedSnaps: () => readonly ProductHarnessSnapshotInfo[],
+  next: boolean
+): void {
+  if (!next) {
+    checked.clearChecked();
+    return;
+  }
+  checked.setCheckedIds(new Set(sortedSnaps().map((s) => s.id)));
+}
+
 export function useSnapshotChromeState(list: SnapshotListApi) {
   const [sort, setSort] = createSignal<SortKey>('newest');
   const snaps = () => list.snaps;
@@ -133,17 +132,12 @@ export function useSnapshotChromeState(list: SnapshotListApi) {
   const checked = useCheckedSnapshotIds(snaps);
   const deletion = useDeleteFlow(list, checked, selected);
   const purge = usePurgeFlow(list);
-
   const sortedSnaps = createMemo(() => sortSnaps(snaps(), sort()));
   const snapById = createMemo(() => snapByIdMap(snaps()));
-
-  const onToggleAll = toggleAllHandler(checked, sortedSnaps);
-
-  const selectedSnap = () => {
-    const id = selected.selectedId;
-    return id === null ? undefined : snapById().get(id);
-  };
-
+  const selectedSnap = () =>
+    selected.selectedId === null
+      ? undefined
+      : snapById().get(selected.selectedId);
   return {
     get selectedId() {
       return selected.selectedId;
@@ -171,14 +165,14 @@ export function useSnapshotChromeState(list: SnapshotListApi) {
       return snapById();
     },
     onToggleChecked: checked.onToggleChecked,
-    onToggleAll,
+    onToggleAll: (next: boolean) =>
+      toggleAllChecked(checked, sortedSnaps, next),
     closeDelete: deletion.closeDelete,
     runDelete: deletion.runDelete,
     closePurge: purge.closePurge,
     runPurge: purge.runPurge,
     get hasCompatibleSelection() {
-      const snap = selectedSnap();
-      return snap !== undefined && snap.compatible;
+      return selectedSnap()?.compatible === true;
     },
     get hasIncompatible() {
       return snaps().some((s) => !s.compatible);

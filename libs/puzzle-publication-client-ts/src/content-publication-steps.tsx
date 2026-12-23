@@ -76,8 +76,8 @@ export type PublicationStepsProps = {
   readonly finding?: JSX.Element;
 };
 
-function correctionFirst(props: PublicationStepsProps): boolean {
-  return props.next === 'playtest' && props.playable === false;
+function correctionFirst(step: PublicationStepsProps): boolean {
+  return step.next === 'playtest' && step.playable === false;
 }
 
 export function publicationNextStep(args: {
@@ -106,14 +106,15 @@ function stateOf(
 }
 
 function usePuzzlesLine(
-  publication: Pick<PublicationStepsProps, 'waitingOn' | 'packGap'>
+  publication: () => Pick<PublicationStepsProps, 'waitingOn' | 'packGap'>
 ): () => string {
   const { t } = useLingui();
   return () => {
-    const count = publication.waitingOn.length;
-    if (publication.packGap === 'empty')
+    const current = publication();
+    const count = current.waitingOn.length;
+    if (current.packGap === 'empty')
       return t`Next: put at least one puzzle in the pack.`;
-    if (publication.packGap === 'unreadable')
+    if (current.packGap === 'unreadable')
       return t`Next: go back to a copy of this pack that opens.`;
     return count === 1
       ? t`1 puzzle is still a draft. Publish it, then the pack.`
@@ -125,7 +126,7 @@ function NextLine(props: {
   readonly publication: PublicationStepsProps;
 }): JSX.Element {
   const { t } = useLingui();
-  const puzzlesLine = usePuzzlesLine(props.publication);
+  const puzzlesLine = usePuzzlesLine(() => props.publication);
   const line = (): string => {
     if (props.publication.next === 'puzzles') return puzzlesLine();
     if (correctionFirst(props.publication))
@@ -198,17 +199,17 @@ function heldStateName(
   return props.next === 'publish' ? names.held : names.fix;
 }
 
-function fixLead(props: PublicationStepsProps): FixPlace | null {
-  return props.onFix === undefined ? null : correctionPlace(props);
+function fixLead(step: PublicationStepsProps): FixPlace | null {
+  return step.onFix === undefined ? null : correctionPlace(step);
 }
 
-function correctionPlace(props: PublicationStepsProps): FixPlace | null {
-  if (props.packGap) return GAP_PLACE[props.packGap];
-  if (correctionFirst(props)) return 'board';
-  if (props.next === 'validate' && props.validation === 'invalid')
-    return props.fixTarget ?? null;
-  if (props.next === 'publish' && props.refused === true)
-    return props.fixTarget ?? null;
+function correctionPlace(step: PublicationStepsProps): FixPlace | null {
+  if (step.packGap) return GAP_PLACE[step.packGap];
+  if (correctionFirst(step)) return 'board';
+  if (step.next === 'validate' && step.validation === 'invalid')
+    return step.fixTarget ?? null;
+  if (step.next === 'publish' && step.refused === true)
+    return step.fixTarget ?? null;
   return null;
 }
 

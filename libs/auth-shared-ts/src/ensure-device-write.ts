@@ -95,7 +95,7 @@ export class DeviceWriteRepository {
       () => new Date(now).getTime(),
       deviceId
     );
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       INSERT INTO auth_devices (
         id, created_at, updated_at, first_seen_at, last_seen_at,
         platform, os_name, os_version, device_model_name, device_brand,
@@ -124,7 +124,7 @@ export class DeviceWriteRepository {
     const existingFirst = normString(row['first_seen_at']);
     const created = normString(row['created_at']);
     const firstSeen = existingFirst ?? created ?? now;
-    await this.db.run(sql<void>`
+    await this.db.run(sql`
       UPDATE auth_devices SET
         last_seen_at = ${now},
         updated_at = ${now},

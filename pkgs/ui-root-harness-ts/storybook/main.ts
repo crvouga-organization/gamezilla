@@ -66,7 +66,7 @@ const config: StorybookConfig = {
   core: { disableTelemetry: true },
   previewHead: (head) =>
     `${head}<link rel="icon" type="image/x-icon" href="${productFavicon}" />`,
-  async viteFinal(config) {
+  viteFinal(config) {
     for (const plugin of config.plugins ?? []) {
       if (plugin && typeof plugin === 'object' && 'name' in plugin)
         configureDocgen(plugin, storyDirectories);
@@ -96,7 +96,7 @@ const config: StorybookConfig = {
       ...config.define,
       'import.meta.env.VITE_TEST_HOOKS': JSON.stringify('1'),
     };
-    return config;
+    return Promise.resolve(config);
   },
 };
 export default config;

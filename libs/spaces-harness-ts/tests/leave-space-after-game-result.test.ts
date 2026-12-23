@@ -14,13 +14,17 @@ test.each(['already visible', 'arrives at Leave'])(
     const taps: string[] = [];
     const ui = {
       get: (id: string) => ({
-        isVisible: async () =>
-          (id === 'game-result-close' && result) ||
-          (id === Handles.spaceMutationDismiss && left),
-        tap: async () => {
+        isVisible: () =>
+          Promise.resolve(
+            (id === 'game-result-close' && result) ||
+              (id === Handles.spaceMutationDismiss && left)
+          ),
+        tap: () => {
           if (id === Handles.spaceLeave && !closed) result = true;
           if (result && id !== 'game-result-close')
-            throw new Error('GameResultDialog covers space-leave');
+            return Promise.reject(
+              new Error('GameResultDialog covers space-leave')
+            );
           taps.push(id);
           if (id === 'game-result-close') {
             result = false;
@@ -31,6 +35,7 @@ test.each(['already visible', 'arrives at Leave'])(
             prompt = false;
             left = true;
           }
+          return Promise.resolve();
         },
         expect: {
           hidden: () =>

@@ -57,6 +57,16 @@ test.each([
   }
 );
 
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+function bodyText(body: BodyInit | null | undefined): string {
+  if (typeof body !== 'string') throw new Error('Expected string body');
+  return body;
+}
+
 test.each([null, 'previous-bearer'])(
   'the returned code replaces %s before sign-in completes',
   async (previous) => {
@@ -73,7 +83,7 @@ test.each([null, 'previous-bearer'])(
       bearerStore,
       fetch: (input, init) =>
         new Promise((resolve) => {
-          requests.push({ url: String(input), init });
+          requests.push({ url: requestUrl(input), init });
           resolve(
             Response.json({
               token: 'new-bearer',
@@ -85,7 +95,7 @@ test.each([null, 'previous-bearer'])(
     });
     await port.completeHostedAuthRedirect?.();
     expect(requests[0]?.url).toBe('https://api.test/api/auth/session');
-    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
+    expect(JSON.parse(bodyText(requests[0]?.init?.body))).toEqual({
       code: 'one-time-code',
     });
     expect(requests[1]?.init?.headers).toEqual({
@@ -122,7 +132,7 @@ test.each([null, 'previous-bearer'])(
       bearerStore,
       fetch: (input, init) =>
         new Promise((resolve) => {
-          requests.push({ url: String(input), init });
+          requests.push({ url: requestUrl(input), init });
           resolve(
             Response.json({
               token: 'new-bearer',
@@ -134,7 +144,7 @@ test.each([null, 'previous-bearer'])(
     });
     await port.completeHostedAuthRedirect?.();
     expect(requests[0]?.url).toBe('https://api.test/api/auth/email/confirm');
-    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
+    expect(JSON.parse(bodyText(requests[0]?.init?.body))).toEqual({
       token: 'one-time-token',
     });
     expect(await port.getFreshToken()).toBe('new-bearer');

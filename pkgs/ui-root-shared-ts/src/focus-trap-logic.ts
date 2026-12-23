@@ -25,17 +25,19 @@ export function collectTabbable(root: HTMLElement): HTMLElement[] {
   return out;
 }
 
+export type TabDirection = 'forward' | 'backward';
+
 export function nextTabStop<T extends object>(
   tabbable: readonly T[],
   current: object | null,
-  backwards: boolean
+  direction: TabDirection
 ): T | null {
   const first = tabbable[0];
   const last = tabbable[tabbable.length - 1];
   if (first === undefined || last === undefined) return null;
   const index =
     current === null ? -1 : tabbable.findIndex((el) => el === current);
-  if (index === -1) return backwards ? last : first;
-  if (backwards) return index === 0 ? last : null;
+  if (index === -1) return direction === 'backward' ? last : first;
+  if (direction === 'backward') return index === 0 ? last : null;
   return index === tabbable.length - 1 ? first : null;
 }

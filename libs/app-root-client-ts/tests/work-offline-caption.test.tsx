@@ -78,7 +78,9 @@ test('on a desktop every settings group says what it holds in a short line', () 
     ...document.querySelectorAll(
       '[data-component="MenuSection"][data-layout="aside"] p'
     ),
-  ].map((node) => node.textContent ?? '');
+  ].map((node) =>
+    typeof node.textContent === 'string' ? node.textContent : ''
+  );
   expect(descriptions.length).toBeGreaterThan(2);
   for (const text of descriptions) expect(text.length).toBeLessThanOrEqual(24);
 });

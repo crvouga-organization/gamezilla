@@ -27,13 +27,15 @@ function installInitialCollapse(api: CollapseApi): void {
   const listeners = new AbortController();
   let stopped = false;
   let settleTimer: number | undefined;
-  let observer: MutationObserver | undefined;
+  const observerRef: { current: MutationObserver | undefined } = {
+    current: undefined,
+  };
 
   const stop = (): void => {
     if (stopped) return;
     stopped = true;
     if (settleTimer !== undefined) window.clearTimeout(settleTimer);
-    observer?.disconnect();
+    observerRef.current?.disconnect();
     listeners.abort();
   };
 
@@ -61,10 +63,10 @@ function installInitialCollapse(api: CollapseApi): void {
     },
     listenerOptions
   );
-  observer = new MutationObserver(() => {
+  observerRef.current = new MutationObserver(() => {
     if (document.querySelector(TREE_SELECTOR) !== null) runCollapse();
   });
-  observer.observe(document.body, {
+  observerRef.current.observe(document.body, {
     childList: true,
     subtree: true,
     attributes: true,

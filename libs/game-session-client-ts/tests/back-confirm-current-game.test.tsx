@@ -13,7 +13,7 @@ import { SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 
 import { fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { createMemo, createSignal, flush } from 'solid-js';
+import { createMemo, createSignal, flush, untrack } from 'solid-js';
 
 function activeGame(id: string): GameSession {
   return {
@@ -28,6 +28,7 @@ function mountBack(first: GameSession) {
   const time = createHarnessClock();
   const exits: boolean[] = [];
   function Back() {
+    const draft = createMemo(() => '');
     const choices = useGameSessionChoices({
       myId: () => 'alice',
       gameId: () => 'counting-race',
@@ -35,13 +36,16 @@ function mountBack(first: GameSession) {
       latest: current,
       privateSetup: {
         has: () => false,
-        draft: createMemo(() => ''),
+        draft,
         complete: () => true,
       },
       send: (choice) =>
         new Promise((resolve) => {
           sent.push(choice);
-          if (choice.operation === 'resign' && choice.gameId === current().id)
+          if (
+            choice.operation === 'resign' &&
+            choice.gameId === untrack(current).id
+          )
             setCurrent((game) => ({ ...game, status: 'completed' }));
           resolve(null);
         }),

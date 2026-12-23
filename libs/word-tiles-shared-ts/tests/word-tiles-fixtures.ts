@@ -19,7 +19,7 @@ export function lexicon(): Promise<Lexicon> {
 }
 
 export function idsOf(letters: string, taken: Set<number>): number[] {
-  return [...letters].map((symbol) => {
+  return Array.from(letters).map((symbol) => {
     const tile = TILES.find((t) => t.symbol === symbol && !taken.has(t.id));
     if (tile === undefined) throw new Error(`no ${symbol} tile left`);
     taken.add(tile.id);
@@ -54,9 +54,9 @@ export function boardWith(
   const cells = EMPTY_BOARD.split('');
   for (const [start, direction, letters] of words) {
     const first = present(parseCell(start), 'parseCell(start)');
-    [...letters].forEach((letter, n) => {
+    for (const [n, letter] of Array.from(letters).entries()) {
       cells[first + n * (direction === 'across' ? 1 : 15)] = letter;
-    });
+    }
   }
   return cells.join('');
 }

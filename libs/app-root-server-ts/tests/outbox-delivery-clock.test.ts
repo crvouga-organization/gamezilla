@@ -85,8 +85,9 @@ async function deliveryOutcomes({
       defineOutboxPassOn({
         id: 'pass-on',
         on: Moved,
-        passOn: async () => {
+        passOn: () => {
           elapsedMs += roomCallMs;
+          return Promise.resolve();
         },
       })
     );
@@ -233,8 +234,9 @@ async function replayedDeliveryOutcomes(args: {
       defineOutboxPassOn({
         id: 'pass-on',
         on: Moved,
-        passOn: async () => {
+        passOn: () => {
           elapsedMs += args.roomCallMs;
+          return Promise.resolve();
         },
       })
     );

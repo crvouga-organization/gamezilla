@@ -16,7 +16,11 @@ import {
   useContext,
 } from 'solid-js';
 import { SpaceProbe } from './space-probe';
-import { noteSpaceQuiet, registerSpaceQuiet } from './space-quiet-registry';
+import {
+  clearSpaceClientQuiet,
+  registerSpaceQuiet,
+  setSpaceClientQuiet,
+} from './space-quiet-registry';
 import { useSpaceRoomClientId } from './space-room-context';
 import {
   useSpaceRoomDispatch,
@@ -46,14 +50,15 @@ export function SpaceQuietHost(props: {
   const quietMarks = useSpaceRoomSelector(SpaceQuietRoomAttr.quiet.from);
   const timers = useTimers();
   const engine = useSyncEngine();
-  const pending: { current: ReturnType<typeof timers.setTimeout> | null } = {
+  const pending: { current: unknown } = {
     current: null,
   };
 
   const mark = (quiet: boolean): void => {
     const id = untrack(clientId);
     if (id === null || id.length === 0) return;
-    noteSpaceQuiet(id, quiet);
+    if (quiet) setSpaceClientQuiet(id);
+    else clearSpaceClientQuiet(id);
     if ((untrack(quietMarks)[id] === true) === quiet) return;
     dispatch(MarkQuiet({ clientId: id, quiet }));
   };

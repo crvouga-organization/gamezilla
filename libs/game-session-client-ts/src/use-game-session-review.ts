@@ -29,11 +29,10 @@ function useReviewedGame(model: ReviewModel, selection: () => string) {
   );
 }
 
-export function useGameSessionReview(model: ReviewModel) {
-  const rules = useTurnGames();
-  const [selection, setSelection] = createSignal('live');
-  const [error, setError] = createSignal('');
-  const game = useReviewedGame(model, selection);
+function useReviewPosition(
+  game: () => ReturnType<ReviewModel['current']>,
+  rules: ReturnType<typeof useTurnGames>
+) {
   const [point, setPoint] = createSignal<ReviewPoint | null>((previous) =>
     retainedPoint(game(), previous)
   );
@@ -46,6 +45,15 @@ export function useGameSessionReview(model: ReviewModel) {
       ? ''
       : (gameSessionPositionAt(chosen, displayedPly(), rules) ?? chosen.fen);
   });
+  return { point, setPoint, displayedPly, fen };
+}
+
+export function useGameSessionReview(model: ReviewModel) {
+  const rules = useTurnGames();
+  const [selection, setSelection] = createSignal('live');
+  const [error, setError] = createSignal('');
+  const game = useReviewedGame(model, selection);
+  const { point, setPoint, displayedPly, fen } = useReviewPosition(game, rules);
   const [reviewing, setReviewing] = createSignal(false);
   const live = createMemo(
     () =>
@@ -71,14 +79,15 @@ export function useGameSessionReview(model: ReviewModel) {
     setError('');
   };
   const moves = createMemo(() => recordedMoves(game(), rules));
+  const lastAction = createMemo(
+    () => game()?.moves[displayedPly() - 1]?.uci ?? null
+  );
   return {
     game,
     playedMoves: () => playedThrough(moves() ?? [], displayedPly()),
     reviewing,
     fen,
-    lastAction: createMemo(
-      () => game()?.moves[displayedPly() - 1]?.uci ?? null
-    ),
+    lastAction,
     live,
     setReviewing,
     displayedPly,

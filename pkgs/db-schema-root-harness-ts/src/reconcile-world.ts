@@ -82,10 +82,7 @@ function toFacts(
     out.set(
       name,
       new Map(
-        table.columns.map((col) => [
-          col.name,
-          `${String(col.type)}/${col.physical}`,
-        ])
+        table.columns.map((col) => [col.name, `${col.type}/${col.physical}`])
       )
     );
   }

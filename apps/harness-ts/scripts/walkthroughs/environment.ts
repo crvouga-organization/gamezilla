@@ -44,7 +44,7 @@ export async function isolated<T>(
   });
   child.on('error', ready.reject);
   child.on('exit', (code) =>
-    ready.reject(new Error('Stack exited ' + code + ' ' + last))
+    ready.reject(new Error(`Stack exited ${String(code)} ${last}`))
   );
   const timer = setTimeout(
     () => ready.reject(Error('Stack readiness timeout')),

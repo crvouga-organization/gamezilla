@@ -171,7 +171,7 @@ function buildEventReducer(
   now: () => number,
   modules: readonly GameDefinition[]
 ) {
-  return createComposedMessageRouter<RoomState, void, RoomState>([
+  return createComposedMessageRouter<RoomState, undefined, RoomState>([
     classroomEvents,
     { namespace: spaceDeviceEvtNs, router: spaceDeviceEventReducer },
     { namespace: spaceLogEvtNs, router: spaceLogEventReducer },

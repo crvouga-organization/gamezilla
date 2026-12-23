@@ -18,6 +18,10 @@ function cancelHandle(live: Map<number, Handle>, handle: unknown): void {
   live.delete(handle.id);
 }
 
+function isCancelled(handle: Handle): boolean {
+  return handle.cancelled;
+}
+
 const intervalSteps = {
   arm(scheduler: Scheduler, handle: Handle, fn: () => void, ms: number): void {
     scheduler.scheduleAfter(ms, () => {
@@ -25,9 +29,9 @@ const intervalSteps = {
     });
   },
   fire(scheduler: Scheduler, handle: Handle, fn: () => void, ms: number): void {
-    if (handle.cancelled) return;
+    if (isCancelled(handle)) return;
     fn();
-    if (handle.cancelled) return;
+    if (isCancelled(handle)) return;
     intervalSteps.arm(scheduler, handle, fn, ms);
   },
 };
