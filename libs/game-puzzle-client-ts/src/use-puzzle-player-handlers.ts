@@ -39,6 +39,7 @@ type HandlersArgs = {
   puzzleId: Accessor<string>;
   status: Accessor<PuzzlePlayStatus | 'loading'>;
   hintStage: Accessor<HintStage>;
+  showIdea: () => boolean;
   onMoveRaw: (action: string) => void;
   setLastAction: (action: string) => void;
   appendUsedHint: () => Promise<void>;
@@ -47,6 +48,7 @@ type HandlersArgs = {
 
 function useHintSolutionHandlers(args: {
   hintStage: Accessor<HintStage>;
+  showIdea: () => boolean;
   appendUsedHint: () => Promise<void>;
 }): {
   onHint: () => void;
@@ -61,6 +63,10 @@ function useHintSolutionHandlers(args: {
 
   const onHint = (): void => {
     const hintStage = args.hintStage();
+    if (hintStage === 'none' && args.showIdea()) {
+      cues.play('puzzle-hint');
+      return;
+    }
     if (hintStage === 'none') {
       const decision = permissions.can(ACTION.puzzleHintUse);
       if (!decision.allowed) {
@@ -106,6 +112,7 @@ export function usePuzzlePlayerHandlers(args: HandlersArgs): {
   const { onHint, onSolution, hintDenial, dismissHintDenial } =
     useHintSolutionHandlers({
       hintStage: args.hintStage,
+      showIdea: args.showIdea,
       appendUsedHint: args.appendUsedHint,
     });
 

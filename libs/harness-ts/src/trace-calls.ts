@@ -1,0 +1,58 @@
+import type { OpenHarness } from './open-harness';
+
+const ARG_PREVIEW_MAX = 60;
+
+function preview(value: unknown): string {
+  if (typeof value === 'function') {
+    const source = value.name.length > 0 ? value.name : value.toString();
+    return source.replace(/\s+/g, ' ').slice(0, ARG_PREVIEW_MAX);
+  }
+  const text =
+    typeof value === 'undefined' || typeof value === 'symbol'
+      ? String(value)
+      : JSON.stringify(value);
+  return text.length > ARG_PREVIEW_MAX
+    ? `${text.slice(0, ARG_PREVIEW_MAX)}…`
+    : text;
+}
+
+function nameOf(fn: unknown): string {
+  if (typeof fn !== 'function') return String(fn);
+  return fn.name.length > 0 ? fn.name : preview(fn);
+}
+
+export function traceCalls(s: OpenHarness, calls: string[]): OpenHarness {
+  const recorded: OpenHarness = {
+    ...s,
+    apply: (action, ...args) => {
+      calls.push(`apply ${action.name}(${args.map(preview).join(', ')})`);
+      return s.apply(action, ...args);
+    },
+    read: (read, ...args) => {
+      calls.push(`read ${nameOf(read)}(${args.map(preview).join(', ')})`);
+      return s.read(read, ...args);
+    },
+    until: (read, opts) => {
+      const detail = [
+        opts?.maxMs === undefined ? '' : `maxMs: ${String(opts.maxMs)}`,
+        opts?.pred === undefined ? '' : `pred: ${preview(opts.pred)}`,
+      ]
+        .filter((part) => part.length > 0)
+        .join(', ');
+      calls.push(
+        `until ${nameOf(read)}${detail.length > 0 ? ` { ${detail} }` : ''}`
+      );
+      return s.until(read, opts);
+    },
+    never: (read, opts) => {
+      calls.push(`never ${nameOf(read)} { forMs: ${String(opts.forMs)} }`);
+      return s.never(read, opts);
+    },
+    advanceTime: (ms) => {
+      calls.push(`advanceTime(${String(ms)})`);
+      return s.advanceTime(ms);
+    },
+    [Symbol.asyncDispose]: () => s[Symbol.asyncDispose](),
+  };
+  return recorded;
+}

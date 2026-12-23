@@ -1,3 +1,4 @@
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { performedFeature } from '@pkgs/deterministic-scenario-shared-ts/features';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { catalogProblems } from '@pkgs/deterministic-scenario-shared-ts/target';
@@ -62,6 +63,18 @@ export async function exploreWithinBounds(
   target: ScenarioTarget,
   budget: ExplorationBounds
 ): Promise<BoundedExploration> {
+  assert.positiveInteger(
+    budget.batches,
+    'exploration needs a positive number of batches'
+  );
+  assert.positiveInteger(
+    budget.scenariosPerBatch,
+    'exploration needs a positive number of scenarios per batch'
+  );
+  assert.positiveInteger(
+    target.maxSteps,
+    'exploration needs a positive limit on steps'
+  );
   const maxReplays = budget.minimizingReplays ?? MINIMIZING_REPLAYS;
   const state = await runExploratoryCampaign({
     targets: [target],
@@ -88,6 +101,10 @@ export async function exploreWithinBounds(
     observe: () => undefined,
   });
   const tally = tallyOf(state, target);
+  assert.nonNegativeInteger(
+    tally.scenarios,
+    'the number of scenarios run must be a non-negative integer'
+  );
   return {
     target: target.id,
     tally,

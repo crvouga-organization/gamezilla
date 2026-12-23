@@ -11,6 +11,7 @@
         "@libs/word-tiles-client-ts#src",
         "@libs/word-tiles-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/turn-game-shared-ts#src"
       ]

@@ -4,6 +4,7 @@ import type { SolveStatus } from './solve-status';
 export type PuzzleResultPart =
   | { readonly kind: 'wrong' }
   | { readonly kind: 'solved' }
+  | { readonly kind: 'finished' }
   | { readonly kind: 'revealed' }
   | { readonly kind: 'skipped' }
   | { readonly kind: 'failed' }
@@ -35,7 +36,7 @@ export function puzzleResultAnnouncement(
   if (completion === null) return [done];
   const heard: PuzzleResultPart[] =
     input.status === 'solved' && completion.outcome === 'failed'
-      ? [done, { kind: 'failed' }]
+      ? [{ kind: 'finished' }, { kind: 'failed' }]
       : [done];
   if (!completion.rated) return [...heard, { kind: 'unrated' }];
   return [

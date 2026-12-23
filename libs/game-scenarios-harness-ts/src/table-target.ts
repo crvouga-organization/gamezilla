@@ -1,7 +1,9 @@
 import type { TurnHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
@@ -51,7 +53,7 @@ export function tableTarget(
   game: TurnHarnessGame,
   fault: TableFault = NO_FAULT,
   suffix = ''
-): ScenarioTarget {
+): SystemTarget<Table> {
   return systemTarget<Table>({
     id: `games/${game.shared.id}/table${suffix}`,
     title: `${game.label}: everyone at one table keeps to the rules of play`,

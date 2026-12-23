@@ -1,14 +1,10 @@
 import { expect } from 'bun:test';
-import type { FeedbackReportingWorld } from '@pkgs/feedback-harness-ts/feedback';
 import {
   readScreenshotMarks,
   readTeamBugReport,
   reportBugAbout,
 } from '@pkgs/feedback-harness-ts/feedback';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-
-const { Given, When, Then } = stepsFor<Run<FeedbackReportingWorld>>();
+import { Given, Then, When } from './world';
 
 Given('Alice has reported a bug about {string}', (w, name: string) =>
   w.apply(reportBugAbout, name)

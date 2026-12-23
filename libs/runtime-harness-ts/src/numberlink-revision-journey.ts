@@ -70,7 +70,6 @@ export async function reviseNumberlinkJourney(
   await host.actAsGuest('returnThroughEarlierNumberlinkPack', async (ui) => {
     const device = { ui, timeoutMs: JOURNEY_WAIT_MS };
     await contentTap(device, 'content-return-pack');
-    await contentTap(device, 'game-back-confirm');
     await observeJourneyPack(device, pack);
     await contentTap(device, 'content-pack-next');
   });

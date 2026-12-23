@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
+import { SIGN_IN_TARGET } from '@pkgs/auth-root-harness-ts/system';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { ScenarioStep } from '@pkgs/deterministic-scenario-shared-ts/scenario';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import { SIGN_IN_TARGET } from '../src/sign-in-target';
 
 const UMA = 'uma@unverified.test';
 

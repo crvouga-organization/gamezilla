@@ -317,6 +317,8 @@ function StoryPuzzlePlay(props: {
       legend={props.args.legend}
       status={props.args.status}
       hintStage={props.args.hintStage}
+      ideaShown={props.args.ideaShown}
+      helped={props.args.helped}
       canGoForward={props.args.canGoForward}
       onHint={props.args.onHint}
       onSolution={props.args.onSolution}

@@ -18,21 +18,21 @@
   },
   "dependencies": {
     "@libs/game-puzzle-harness-ts": "workspace:*",
+    "@libs/numberlink-client-ts": "workspace:*",
     "@libs/numberlink-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/gherkin-shared-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*"
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@pkgs/turn-game-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@libs/game-menu-client-ts": "workspace:*",
-    "@libs/numberlink-client-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/game-board-ui-client-ts": "workspace:*",
     "@pkgs/kv-root-client-ts": "workspace:*",
-    "@pkgs/sync-engine-harness-ts": "workspace:*",
-    "@pkgs/turn-game-shared-ts": "workspace:*",
     "@pkgs/ui-root-client-ts": "workspace:*",
     "@pkgs/uuid-client-ts": "workspace:*",
     "@solidjs/testing-library": "catalog:",

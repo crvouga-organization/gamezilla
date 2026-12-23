@@ -1,3 +1,4 @@
+import { purposeOf } from '@libs/chess-study-client-ts/chess-move-words';
 import {
   ChessGameReviewer,
   type ChessReviewMove,
@@ -18,7 +19,6 @@ import {
   theirRemarks,
   watchChess,
 } from './chess-live-lines';
-import { purposeOf } from './chess-move-lines';
 import { readingChess, recapChess } from './chess-recap';
 import { ChessReviewer } from './chess-review-lines';
 import { ChessSecondLook } from './chess-second-look';

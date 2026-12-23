@@ -32,9 +32,9 @@ import { drainOutbox } from '@pkgs/outbox-shared-ts/drain';
 import { ensureRecurringOutboxEvents } from '@pkgs/outbox-shared-ts/recurring';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import { OUTBOX_TABLES } from '@pkgs/outbox-shared-ts/tables';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { HarnessSqliteBundle } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
 import { openHarnessSqliteServer } from '@pkgs/sync-engine-harness-ts/open-harness-sqlite';
 import { processExternalEvents } from '@pkgs/sync-engine-server-ts/external-events';
 
@@ -63,10 +63,12 @@ const SILENT = {
   child: () => SILENT,
 };
 
+export type MembershipDatabase = HarnessSqliteBundle['sqlClient'];
+
 export async function openMembershipDatabase(
   session: Session,
   accounts: readonly string[]
-): Promise<SqlClient> {
+): Promise<MembershipDatabase> {
   const { sqlClient: db, close } = await openHarnessSqliteServer({
     domainSchema: registerTables([
       ...AUTH_TABLES,
@@ -139,7 +141,7 @@ export function deviceOf(accountId: string) {
   return accountSyncActor({ accountId, deviceId: 'device' });
 }
 
-export function readerOf(db: SqlClient) {
+export function readerOf(db: MembershipDatabase) {
   return {
     query: (query: Sql<unknown>) =>
       db.query(sql<Record<string, unknown>>`${query}`),
@@ -153,8 +155,8 @@ const NO_FILES = {
 
 type ServerArgs = {
   readonly session: Session;
-  readonly db: SqlClient;
-  readonly served: SqlClient;
+  readonly db: MembershipDatabase;
+  readonly served: MembershipDatabase;
   readonly nodes: HarnessBillingProviders;
   readonly now: () => number;
   readonly hop: ProviderHop;

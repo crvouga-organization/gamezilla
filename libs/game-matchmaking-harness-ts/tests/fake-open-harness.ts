@@ -32,7 +32,6 @@ export function fakeOpenHarness(parts: FakeOpenParts): OpenHarness {
     advanceTime: () => unused('advanceTime'),
     until: () => unused('until'),
     never: () => unused('never'),
-    randomActions: () => unused('randomActions'),
     [Symbol.asyncDispose]: parts.dispose,
   };
 }

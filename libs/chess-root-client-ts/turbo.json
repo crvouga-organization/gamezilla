@@ -6,6 +6,7 @@
       "dependsOn": [
         "@libs/chess-game-shared-ts#src",
         "@libs/chess-puzzle-client-ts#src",
+        "@libs/chess-study-client-ts#src",
         "@libs/game-menu-client-ts#src",
         "@libs/how-to-play-client-ts#src",
         "@pkgs/assert-root-shared-ts#src",

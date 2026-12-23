@@ -1,6 +1,10 @@
+import './groups.steps';
+import './matchmaking.steps';
+import './ranges.steps';
+import './recovery.steps';
+import './restrictions.steps';
 import { useMatchmakingWorld } from './world';
 
-const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
-for (const file of [...modules].sort()) await import(`./${file}`);
-
 useMatchmakingWorld();
+
+export { matchmakingLifecycle, useMatchmakingWorld } from './world';

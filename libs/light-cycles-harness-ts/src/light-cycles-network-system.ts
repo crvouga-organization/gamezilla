@@ -1,5 +1,5 @@
 import { simulationRoomResult } from '@libs/game-session-harness-ts/simulation-room-fixture';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import {
@@ -124,15 +124,6 @@ function convergenceViolations(world: LightCyclesWorld): string[] {
   });
 }
 
-const devicesConverge = defineProperty({
-  name: 'devices-converge',
-  check: (world: LightCyclesWorld, _model: void, action) => {
-    if (!settleArena.is(action)) return;
-    const problems = convergenceViolations(world);
-    if (problems.length > 0) throw new Error(problems.join('\n'));
-  },
-});
-
 const LIGHT_CYCLES_NETWORK_ACTIONS = [
   steerRider,
   forgeCommand,
@@ -147,20 +138,15 @@ const LIGHT_CYCLES_NETWORK_ACTIONS = [
   settleArena,
 ] as const;
 
-export const lightCyclesNetworkSystem = defineSystem({
+const lightCyclesNetworkSystem = defineSystem({
   name: 'light-cycles-quad-network',
   runtimes: [ROOM_VIRTUAL_RUNTIME],
   create: createLightCyclesWorld,
   actions: LIGHT_CYCLES_NETWORK_ACTIONS,
-  properties: [
-    authoritativeArena,
-    absentRiders,
-    devicesStayValid,
-    devicesConverge,
-  ],
+  properties: [authoritativeArena, absentRiders, devicesStayValid],
 });
 
-export function readLightCyclesTimeline(world: LightCyclesWorld) {
+function readLightCyclesTimeline(world: LightCyclesWorld) {
   return {
     publications: world.tap.emissions.map(
       (e) => `${e.epoch}#${e.revision}@${e.tick}:${e.atMs}:${e.state}`
@@ -186,7 +172,7 @@ function retiredCrashKeys(world: LightCyclesWorld): Set<string> {
   return retirements;
 }
 
-export function readLightCyclesNetwork(world: LightCyclesWorld) {
+function readLightCyclesNetwork(world: LightCyclesWorld) {
   const latest = world.tap.latest();
   const final = simulationRoomResult(world.kit.server.getCommittedState());
   const state = decodeArena(final?.position ?? latest?.state ?? '');
@@ -205,3 +191,109 @@ export function readLightCyclesNetwork(world: LightCyclesWorld) {
     errors: world.errors,
   };
 }
+
+const ARENA_RULE = {
+  domain: 'multiplayer',
+  scope: 'one Quad arena, its riders and spectators',
+  guarantee: 'safety',
+  timing: 'step',
+  severity: 'high',
+  evidence: 'published snapshots, commands, refusals and device presentations',
+  basis:
+    'libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts',
+  needs: ['virtualTime'],
+  trust: 'proven',
+} as const;
+
+export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
+  id: lightCyclesNetworkSystem.name,
+  title: 'Four Light Cycles riders over ordered room connections',
+  domain: 'multiplayer',
+  sources: [
+    'libs/light-cycles-harness-ts',
+    'libs/light-cycles-shared-ts',
+    'libs/game-simulation-shared-ts',
+  ],
+  mechanisms: ['invariant', 'fault-injection', 'model-based'],
+  simulation:
+    'Real rooms and device replicas use virtual time and ordered links. A steering policy stands in for each rider.',
+  system: lightCyclesNetworkSystem,
+  actions: LIGHT_CYCLES_NETWORK_ACTIONS,
+  faults: {
+    dropConnection: {
+      fault: 'disconnect',
+      level: 'ordinary',
+      boundary: 'device to room',
+      contract: 'A player or a spectator can lose the connection in any round.',
+    },
+    replaceConnection: {
+      fault: 'lifecycle-race',
+      level: 'ordinary',
+      boundary: 'room connection ownership',
+      contract:
+        'A new connection may take over while the previous one is still connected.',
+    },
+    impairLink: {
+      fault: 'latency',
+      level: 'ordinary',
+      boundary: 'ordered room socket',
+      contract: 'Delivery time varies independently on each socket.',
+    },
+    holdSnapshots: {
+      fault: 'latency',
+      level: 'harsh',
+      boundary: 'room to device',
+      contract: 'A stalled reader can receive a backlog of snapshots in order.',
+    },
+    stallAuthority: {
+      fault: 'timeout',
+      level: 'harsh',
+      boundary: 'arena simulation timer',
+      contract: 'A busy authority may miss several timer deadlines.',
+    },
+  },
+  invariants: [
+    {
+      ...ARENA_RULE,
+      id: authoritativeArena.name,
+      property: authoritativeArena.name,
+      contract:
+        'Each publication is a legal arena transition and never acknowledges a forged command.',
+    },
+    {
+      ...ARENA_RULE,
+      id: absentRiders.name,
+      property: absentRiders.name,
+      contract:
+        'The arena keeps running, retires an absent rider after the grace period and grants at most one live connection per rider.',
+    },
+    {
+      ...ARENA_RULE,
+      id: devicesStayValid.name,
+      property: devicesStayValid.name,
+      contract:
+        'A device presents valid positions without rewinding the round.',
+    },
+    {
+      ...ARENA_RULE,
+      id: 'devices-converge',
+      timing: 'settled',
+      guarantee: 'recovery',
+      contract:
+        'After reconnection every device displays the recent arena or the same final score and result.',
+      check: ({ surface }) => {
+        const problems = convergenceViolations(surface);
+        if (problems.length > 0) throw new Error(problems.join('\n'));
+      },
+    },
+  ],
+  observe: (world) => ({
+    ...readLightCyclesNetwork(world),
+    timeline: readLightCyclesTimeline(world),
+  }),
+  settle: async ({ run, timeline }) => {
+    if (timeline.at(-1)?.action !== settleArena.name)
+      await run.apply(settleArena);
+  },
+  maxSteps: 32,
+});

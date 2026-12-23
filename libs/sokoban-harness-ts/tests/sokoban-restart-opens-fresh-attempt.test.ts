@@ -6,11 +6,12 @@ import {
   shownPlay,
 } from '@libs/sokoban-harness-ts/sokoban-play';
 import { playView } from '@libs/sokoban-harness-ts/sokoban-screen';
-import { sokobanSystem } from '@libs/sokoban-harness-ts/sokoban-system';
+import { SOKOBAN_TARGET } from '@libs/sokoban-harness-ts/sokoban-system';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 
 // regression: puzzle-restart-leaves-earlier-attempt-on-board
 test('dismissing a saved restart puts the fresh attempt on the board, at its start', async () => {
-  await using run = await sokobanSystem.run({ seed: '9b4e1d7c2a6f3058' });
+  await using run = await SOKOBAN_TARGET.open(exampleSetup('9b4e1d7c2a6f3058'));
   await run.apply(playOwnSokobanBoard, 'alice:phone', [
     ['', 'A', 'B', 'C', 'D', 'E'],
     ['1', 'worker', 'floor', 'floor', 'crate', 'goal'],

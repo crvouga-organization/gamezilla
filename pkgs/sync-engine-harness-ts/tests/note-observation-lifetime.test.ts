@@ -1,9 +1,8 @@
 import { expect, test } from 'bun:test';
 import { matchStep } from '@pkgs/gherkin-shared-ts/registry';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
 import { noteBodies } from '@pkgs/sync-engine-harness-ts/reads';
 import './steps/index';
-import { OfflineDevices, type SyncWorld } from './steps/world';
+import { createSyncWorld, type SyncWorld } from './steps/world';
 
 async function existingStep(world: SyncWorld, text: string): Promise<void> {
   const matched = matchStep(text);
@@ -11,21 +10,9 @@ async function existingStep(world: SyncWorld, text: string): Promise<void> {
   await matched.definition.body(world, ...matched.args);
 }
 
-async function openNoteWorld(): Promise<SyncWorld> {
-  return {
-    s: await exampleSystem.run({ seed: 1, args: { clientCount: 0 } }),
-    devices: new Set(),
-    spaceOf: new Map(),
-    hostOf: new Map(),
-    arrivalsMs: new Map(),
-    offline: new OfflineDevices(),
-    noteWatch: null,
-  };
-}
-
 // regression: note-observation-starts-after-fast-delivery
 test('seed 1 retains writing observations when both peers finish delivery before the Then begins', async () => {
-  const world = await openNoteWorld();
+  const world = await createSyncWorld();
   try {
     await existingStep(world, 'Alice and Bob are in the shared space "Trip"');
     await existingStep(

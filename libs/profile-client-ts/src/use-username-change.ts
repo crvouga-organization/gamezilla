@@ -1,17 +1,62 @@
 import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mutation';
+import { useMutationClient } from '@pkgs/sync-engine-client-ts/mutation-client-context';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { useMutationFeedback } from '@pkgs/sync-engine-client-ts/use-mutation-feedback';
-import { type Accessor, createMemo } from 'solid-js';
+import { acknowledgeWriteRejectionMutation } from '@pkgs/sync-engine-shared-ts/acknowledge-write-rejection';
+import { type Accessor, createEffect, createMemo, onCleanup } from 'solid-js';
 import type { UsernameChange } from './username-change-feedback-view';
 
-export function useUsernameChange(
-  submittedId?: Accessor<string | null | undefined>
-): Accessor<UsernameChange | null> {
+export function useUsernameChange(): Accessor<UsernameChange | null> {
   const feedback = useMutationFeedback(claimUsernameMutation.name);
   const engine = useSyncEngine();
   return createMemo((): UsernameChange | null => {
+    if (feedback()?.status === 'pending') {
+      return { status: 'pending', online: engine.status().online };
+    }
+    return null;
+  });
+}
+
+export function useUsernameFormChange(
+  submittedId: Accessor<string | null | undefined>
+): {
+  readonly change: Accessor<UsernameChange | null>;
+  readonly acknowledgeRefusal: () => void;
+} {
+  const feedback = useMutationFeedback(claimUsernameMutation.name);
+  const engine = useSyncEngine();
+  const mutationClient = useMutationClient();
+  let acknowledgedId: string | null = null;
+
+  const acknowledge = (mutationId: string) => {
+    if (mutationId === acknowledgedId) return;
+    acknowledgedId = mutationId;
+    void mutationClient.mutate(acknowledgeWriteRejectionMutation, {
+      mutationId,
+    });
+  };
+
+  const acknowledgeRefusal = () => {
     const current = feedback();
-    const id = submittedId?.();
+    if (current?.status === 'rejected') acknowledge(current.mutationId);
+  };
+
+  createEffect(
+    () => {
+      if (submittedId() !== null) return null;
+      const current = feedback();
+      return current?.status === 'rejected' ? current.mutationId : null;
+    },
+    (mutationId) => {
+      if (mutationId !== null) acknowledge(mutationId);
+    }
+  );
+
+  onCleanup(acknowledgeRefusal);
+
+  const change = createMemo((): UsernameChange | null => {
+    const current = feedback();
+    const id = submittedId();
     if (id !== undefined && current?.mutationId !== id) return null;
     if (current?.status === 'confirmed' && id !== undefined)
       return { status: 'confirmed' };
@@ -19,9 +64,10 @@ export function useUsernameChange(
       return { status: 'pending', online: engine.status().online };
     }
     if (current?.status === 'rejected') {
-      if (submittedId && id === undefined) return null;
       return { status: 'rejected', code: current.code ?? '' };
     }
     return null;
   });
+
+  return { change, acknowledgeRefusal };
 }

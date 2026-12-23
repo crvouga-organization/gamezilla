@@ -11,6 +11,7 @@ export function pushReply(w: BoardWorld, from: Square, to: Square) {
 }
 export const supplyPremoveReply = defineAction({
   name: 'supplyPremoveReply',
+  pool: false,
   act: pushReply,
 });
 export const readPremoves = (w: BoardWorld) => ({

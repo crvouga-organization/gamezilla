@@ -6,13 +6,18 @@
       "inputs": ["$TURBO_EXTENDS$"]
     },
     "test": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/specs/db-indexes/*.qnt"]
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/specs/db-indexes/*.qnt",
+        "$TURBO_ROOT$/specs/db-indexes/*.feature"
+      ]
     },
     "src": {
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/db-indexes-root-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src"
       ]
     }

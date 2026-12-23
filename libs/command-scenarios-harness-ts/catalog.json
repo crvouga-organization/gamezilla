@@ -301,7 +301,7 @@
   },
   "invariants": {
     "commands.a-puzzle-moves-the-rating-once-and-fairly": {
-      "contract": "The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and no credit never raises it. Nothing else moves it.",
+      "contract": "The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and anything less never raises it. Nothing else moves it.",
       "domain": "persistence",
       "guarantee": "safety",
       "scope": "every puzzle rating that a command changes",
@@ -612,6 +612,18 @@
       "replays": "e151f03c4a512bb4",
       "minimumSteps": 1
     },
+    "block-user-with-nul-refused-before-rights": {
+      "target": "commands/everybody",
+      "invariant": "commands.the-refused-hear-why",
+      "replays": "58b47da95ee8e0ae",
+      "minimumSteps": 1
+    },
+    "configure-synthetic-population-with-nul-refused-before-rights": {
+      "target": "commands/everybody",
+      "invariant": "commands.the-refused-hear-why",
+      "replays": "c447cb7a659c00e1",
+      "minimumSteps": 1
+    },
     "the-copy-of-personal-data-lacked-the-browser-of-a-device": {
       "target": "commands/everybody",
       "invariant": "commands.export-holds-what-was-written",
@@ -622,6 +634,12 @@
       "target": "commands/everybody",
       "invariant": "commands.export-holds-what-was-written",
       "replays": "a1a16abece6e9339",
+      "minimumSteps": 1
+    },
+    "upload-catalogue-source-with-nul-refused-before-rights": {
+      "target": "commands/everybody",
+      "invariant": "commands.the-refused-hear-why",
+      "replays": "3fd0085748fe41b6",
       "minimumSteps": 1
     },
     "what-a-deleted-person-had-typed-stayed-in-finished-work": {

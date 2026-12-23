@@ -6,13 +6,15 @@ test('seed 1 retains the recovered court when Bob returns', async () => {
   await verifyRecovery(
     1,
     {
-      latencyMeanMs: 0,
-      latencyJitterMs: 0,
-      dropProbability: 0,
-      duplicateProbability: 0,
-      reorderProbability: 0,
+      faults: {
+        latencyMeanMs: 0,
+        latencyJitterMs: 0,
+        dropProbability: 0,
+        duplicateProbability: 0,
+        reorderProbability: 0,
+      },
+      hold: false,
     },
-    false,
     'bob'
   );
 });

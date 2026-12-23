@@ -7,6 +7,7 @@ export type ChessSuggestion = {
   readonly san: string;
   readonly piece: PieceSymbol;
   readonly from: Square;
+  readonly movable: readonly Square[];
   readonly mate: number | null;
   readonly merits: readonly MoveFact[];
 };
@@ -18,12 +19,16 @@ export function suggestChessMove(fen: string): ChessSuggestion | null {
   if (chess.isGameOver()) return null;
   const reading = new ChessReader(SUGGESTION_NODES).read(fen);
   if (reading === null || reading.best === '') return null;
+  const movable = [
+    ...new Set(chess.moves({ verbose: true }).map((legal) => legal.from)),
+  ];
   const move = chess.move(reading.best);
   return {
     uci: reading.best,
     san: move.san,
     piece: move.piece,
     from: move.from,
+    movable,
     mate: reading.mate !== null && reading.mate > 0 ? reading.mate : null,
     merits: meritsOf({ before: fen, uci: reading.best }),
   };

@@ -1,19 +1,20 @@
 import { expect, test } from 'bun:test';
-import { join, tick } from '@pkgs/matchmaking-root-harness-ts/actions';
+import { RatingAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import {
-  NameAttr,
-  RatingAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
+  pairUp,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import { statusOf } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 test('an earlier incompatible choice cannot hide a complete group', async () => {
-  await using s = await matchmaking.run({
-    seed: 'complete-group',
-    args: { replicas: 3 },
-  });
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('complete-group', { servers: 3 })
+  );
   const people = [
     { person: 'bob', rating: 1050, range: 200 },
     { person: 'alice', rating: 1000, range: 50 },
@@ -21,17 +22,10 @@ test('an earlier incompatible choice cannot hide a complete group', async () => 
     { person: 'dave', rating: 1150, range: 200 },
   ];
   for (const person of people) {
-    await s.apply(join, {
-      ref: person.person,
-      input: {
-        data: { ...NameAttr(person.person), ...RatingAttr(person.rating) },
-        formulas: [ratingWithin(person.range)],
-        groupSize: 3,
-      },
-    });
+    await s.apply(wait, { ...person, via: 'server', groupSize: 3 });
     await s.advanceTime(1);
   }
-  await s.apply(tick, { replicaId: 'r2' });
+  await s.apply(pairUp, 2);
   const bob = expectStatus(await s.read(statusOf, 'bob'));
   const carol = expectStatus(await s.read(statusOf, 'carol'));
   const dave = expectStatus(await s.read(statusOf, 'dave'));
@@ -50,23 +44,24 @@ test('an earlier incompatible choice cannot hide a complete group', async () => 
 });
 
 test('a per-person range is not pruned by the host default radius', async () => {
-  await using s = await matchmaking.run({
-    seed: 'formula-radius',
-    args: { replicas: 3, schema: { primaryNumericKey: RatingAttr.key } },
-  });
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('formula-radius', {
+      servers: 3,
+      schema: { primaryNumericKey: RatingAttr.key },
+    })
+  );
   for (const person of [
     { name: 'alice', rating: 1000 },
     { name: 'bob', rating: 1199 },
   ]) {
-    await s.apply(join, {
-      ref: person.name,
-      input: {
-        data: { ...NameAttr(person.name), ...RatingAttr(person.rating) },
-        formulas: [ratingWithin(200)],
-      },
+    await s.apply(wait, {
+      person: person.name,
+      via: 'server',
+      rating: person.rating,
+      range: 200,
     });
   }
-  await s.apply(tick, { replicaId: 'r1' });
+  await s.apply(pairUp, 1);
   expect(expectStatus(await s.read(statusOf, 'alice'))?.status).toBe('matched');
   expect(expectStatus(await s.read(statusOf, 'bob'))?.status).toBe('matched');
 });

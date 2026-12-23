@@ -14,7 +14,7 @@ import '@libs/friends-harness-ts/space-idle.steps';
 import { heldMatchedGame } from '@libs/game-matchmaking-harness-ts/matched-game-world';
 import { setPhoneOfflineHook } from '@libs/harness-ts/platform';
 import { useHarnessWorld } from '@libs/harness-ts/spec-world';
-import { openSpecHarness } from '../open-chess-harness';
+import { CHESS_SPEC_SYSTEM } from '../open-chess-harness';
 
 setPhoneOfflineHook(async (w, actor) => {
   const game = await w.s.read(heldMatchedGame, actor);
@@ -24,9 +24,12 @@ setPhoneOfflineHook(async (w, actor) => {
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
 for (const file of [...modules].sort()) await import(`./${file}`);
 
-useHarnessWorld(openSpecHarness, (w) => ({
-  beforePhoneOffline: (actor: Actor) => rememberOfflineBoard(w, actor),
-}));
+useHarnessWorld({
+  system: CHESS_SPEC_SYSTEM,
+  extend: (w) => ({
+    beforePhoneOffline: (actor: Actor) => rememberOfflineBoard(w, actor),
+  }),
+});
 
 import type { Actor } from '@libs/harness-ts/parameter-types';
 

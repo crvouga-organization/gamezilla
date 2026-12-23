@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
+import type { BoardScript } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   beginSeparateDrag,
   cancelSeparateDrag,
@@ -13,14 +13,13 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/pair-actions';
 import { readPairModel } from '@pkgs/chess-board-root-harness-ts/pair-reads';
 import type { PairSide } from '@pkgs/chess-board-root-harness-ts/pair-world';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
-const state = async (w: Run<BoardWorld>, name: PairSide) =>
+import { Given, Then, When } from './world';
+
+const state = async (w: BoardScript, name: PairSide) =>
   (await w.read(readPairModel)).chessboards[name];
 async function prepare(
-  w: Run<BoardWorld>,
+  w: BoardScript,
   option: 'selected' | 'disabled' | 'silent' | 'closed'
 ) {
   await w.apply(preparePair);

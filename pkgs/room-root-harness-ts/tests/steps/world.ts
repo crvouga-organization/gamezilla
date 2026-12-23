@@ -1,27 +1,15 @@
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
+import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import {
   defineParameterType,
   setWorld,
   stepsFor,
 } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
+import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
 
-export type RoomWorld = {
-  readonly ctx: ScenarioContext;
-  harness: Run<RoomHarness> | null;
-};
-
+export type RoomWorld = SystemScript<RoomHarness>;
 export const { Given, When, Then } = stepsFor<RoomWorld>();
-
-export function room(w: RoomWorld): Run<RoomHarness> {
-  if (w.harness === null) {
-    throw new Error(
-      'no room is open — the scenario needs a Given that opens one'
-    );
-  }
-  return w.harness;
-}
 
 defineParameterType({
   name: 'actor',
@@ -29,11 +17,10 @@ defineParameterType({
   transformer: (name) => name.toLowerCase(),
 });
 
+export function roomLifecycle(target: typeof ROOM_TARGET) {
+  return scriptLifecycle(({ testId }) => target.open(roomSetup(testId)));
+}
+
 export function useRoomWorld(): void {
-  setWorld<RoomWorld>({
-    create: async (ctx) => ({ ctx, harness: null }),
-    dispose: async (w) => {
-      await w.harness?.[Symbol.asyncDispose]();
-    },
-  });
+  setWorld(roomLifecycle(ROOM_TARGET));
 }

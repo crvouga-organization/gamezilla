@@ -10,17 +10,17 @@ import {
   addClient,
   serverRestart,
 } from '@pkgs/room-root-harness-ts/room-actions';
-import { exampleSystem } from '@pkgs/room-root-harness-ts/system';
-import { interruptedMatchChoice } from './interrupted-match';
+import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
+import { interruptedRoomChange } from './interrupted-room-change';
 
 // regression: room-clock-charges-shared-outage
 test('an accepted start keeps all four seconds across a two-second shared outage', async () => {
-  await using s = await exampleSystem.run({
-    seed: 'room-clock-charges-shared-outage',
-  });
+  await using s = await ROOM_TARGET.open(
+    roomSetup('room-clock-charges-shared-outage')
+  );
   for (const person of ['white', 'black'])
     await s.apply(addClient, { id: person, identity: person });
-  await interruptedMatchChoice(
+  await interruptedRoomChange(
     s,
     'white',
     StartMatch({ whiteMs: 4000, blackMs: 4000 })

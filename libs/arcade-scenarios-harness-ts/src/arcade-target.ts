@@ -1,6 +1,8 @@
 import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
@@ -20,7 +22,7 @@ export type ArcadeVariation = {
 export function arcadeTarget(
   game: SimulationHarnessGame,
   { fault = {}, suffix = '', laws = [] }: ArcadeVariation = {}
-): ScenarioTarget {
+): SystemTarget<ArcadeMatch> {
   const words = arcadeOptions(game);
   const leaves =
     game.shared.registration.simulation?.disconnection?.policy === 'continue';

@@ -1,27 +1,34 @@
 import { expect } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
+import {
+  SAFETY_DAY_MS,
+  SAFETY_INDEX,
+} from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
 import type { IndexSafety } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
 import {
-  indexSafetySystem,
+  INDEX_SAFETY_TARGET,
   resumeSafetyReconcile,
   runSafetyPlan,
   runSafetyReconcile,
   safetySnapshot,
+  selectBuildFault,
   selectSafetyFixture,
-  setRetirementAge,
   setRunBudget,
   setWriteInterruption,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+import {
+  exampleSetup,
+  scriptLifecycle,
+} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-type World = Run<IndexSafety>;
+type World = SystemScript<IndexSafety>;
 const { Given, When, Then } = stepsFor<World>();
-setWorld<World>({
-  create: () => indexSafetySystem.run({ seed: 424242 }),
-  dispose: (world) => world[Symbol.asyncDispose](),
-});
+export function indexLifecycle(target = INDEX_SAFETY_TARGET) {
+  return scriptLifecycle(({ testId }) => target.open(exampleSetup(testId)));
+}
+setWorld(indexLifecycle());
 
 Given('the online table has 9999 rows and the minimum is 10000', (world) =>
   world.apply(selectSafetyFixture, 'below row threshold')
@@ -74,7 +81,7 @@ Given('a retiring author index is needed again', (world) =>
 );
 Given(
   'the retiring author index has had no scans since retirement began',
-  (world) => world.apply(selectSafetyFixture, 'expired retirement')
+  (world) => world.apply(selectSafetyFixture, 'retirement begins')
 );
 Given('the retiring author index has had one new scan in 31 days', (world) =>
   world.apply(selectSafetyFixture, 'used retirement')
@@ -103,19 +110,19 @@ Given('the scan count at retirement was 5 and is now 0', (world) =>
   world.apply(selectSafetyFixture, 'reset usage')
 );
 Given('the run stops before building the author index', (world) =>
-  world.apply(selectSafetyFixture, 'crash before build')
+  world.apply(selectBuildFault, 'crash before build')
 );
 Given('the run stops after building the author index', (world) =>
-  world.apply(selectSafetyFixture, 'crash after build')
+  world.apply(selectBuildFault, 'crash after build')
 );
 Given('the run stops with an invalid author index', (world) =>
-  world.apply(selectSafetyFixture, 'crash invalid build')
+  world.apply(selectBuildFault, 'crash invalid build')
 );
 Given('the lock needed to build the author index is held elsewhere', (world) =>
-  world.apply(selectSafetyFixture, 'lock contention')
+  world.apply(selectBuildFault, 'lock contention')
 );
 Given('the database rejects the author index build', (world) =>
-  world.apply(selectSafetyFixture, 'failed build')
+  world.apply(selectBuildFault, 'failed build')
 );
 Given(
   'notes need an author index and only the manually created title index exists',
@@ -145,7 +152,7 @@ Given(
   (world) => world.apply(selectSafetyFixture, 'mixed reconciliation')
 );
 Given('the retirement age is {int} days', (world, days: number) =>
-  world.apply(setRetirementAge, days)
+  world.advanceTime(days * SAFETY_DAY_MS)
 );
 Given('the run budget is {int} milliseconds', (world, budget: number) =>
   world.apply(setRunBudget, budget)
@@ -228,9 +235,7 @@ Then('no write was attempted', async (world) => {
 });
 Then('no removal was attempted', async (world) => {
   expect(
-    await world.read((s) =>
-      s.writes.filter((write) => write.startsWith('drop:'))
-    )
+    await world.read((s) => s.writes.filter((write) => write.kind === 'drop'))
   ).toEqual([]);
 });
 Then('the retirement window starts now', async (world) => {

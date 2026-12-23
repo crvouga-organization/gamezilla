@@ -8,8 +8,8 @@ import { Given, When } from './world';
 Given(
   'Alice has kept the draft copies {string} and {string}',
   async (w, first: string, second: string) => {
-    await w.run.apply(arrangeKeptContentCopies, first, second);
-    await w.run.until((s) => savedContentCopyTitles(s, 'alice:phone'), {
+    await w.s.apply(arrangeKeptContentCopies, first, second);
+    await w.s.until((s) => savedContentCopyTitles(s, 'alice:phone'), {
       pred: (titles) => titles.includes(first) && titles.includes(second),
       maxMs: 5_000,
     });
@@ -17,9 +17,9 @@ Given(
 );
 
 When('Alice chooses the draft copy {string}', async (w, title: string) => {
-  await w.run.apply(chooseKeptContentDraft, 'alice:phone', title);
+  await w.s.apply(chooseKeptContentDraft, 'alice:phone', title);
 });
 
 When("Bob chooses Alice's draft copy {string}", async (w, title: string) => {
-  await w.run.apply(chooseKeptContentDraft, 'bob:phone', title);
+  await w.s.apply(chooseKeptContentDraft, 'bob:phone', title);
 });

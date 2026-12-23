@@ -3,7 +3,10 @@ import type {
   ScenarioProbe,
   SystemDefinition,
 } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -12,14 +15,13 @@ import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-ru
 import {
   acceptsStep,
   COMMAND_FAULTS,
+  COMMAND_STEPS,
   COURSE_ACTIONS,
   comeBack,
-  commandActions,
-  everyStanding,
   FAULT_ACTIONS,
-  mostlyThoseWhoMay,
   PROOF_ACTIONS,
   PROOF_FAULTS,
+  RIGHTS_COMMANDS,
 } from './actions';
 import { oneOf } from './arguments';
 import { COMMANDS, isUnfinished } from './commands';
@@ -206,7 +208,7 @@ const isWithin = (names: readonly string[] | undefined, name: string) =>
 function within(
   { actions, invariants, maxSteps }: Scope,
   definition: SystemDefinition<World>
-): ScenarioTarget {
+): SystemTarget<World> {
   const { overlapping = [], faults = {} } = definition;
   return systemTarget<World>({
     ...definition,
@@ -222,7 +224,7 @@ function within(
   });
 }
 
-export function everybodyTarget(scope: Scope = {}): ScenarioTarget {
+export function everybodyTarget(scope: Scope = {}): SystemTarget<World> {
   const { parts = PRODUCTION_PARTS, leaver } = scope;
   return within(scope, {
     id: 'commands/everybody',
@@ -259,11 +261,7 @@ export function everybodyTarget(scope: Scope = {}): ScenarioTarget {
           { point: await startingPoint(), parts },
           chosen.leaver
         ),
-      actions: [
-        ...commandActions(mostlyThoseWhoMay),
-        ...COURSE_ACTIONS,
-        ...FAULT_ACTIONS,
-      ],
+      actions: [...COMMAND_STEPS.commands, ...COURSE_ACTIONS, ...FAULT_ACTIONS],
     }),
     overlapping: [...COMMANDS.keys()],
     faults: COMMAND_FAULTS,
@@ -276,7 +274,7 @@ export function everybodyTarget(scope: Scope = {}): ScenarioTarget {
   });
 }
 
-export function rightsTarget(scope: Scope = {}): ScenarioTarget {
+export function rightsTarget(scope: Scope = {}): SystemTarget<World> {
   const { parts = PRODUCTION_PARTS } = scope;
   return within(scope, {
     id: 'commands/rights',
@@ -291,7 +289,7 @@ export function rightsTarget(scope: Scope = {}): ScenarioTarget {
       runtimes: [RUNTIME],
       create: async (session, { leaver }) =>
         openWorld(session, { point: await startingPoint(), parts }, leaver),
-      actions: [...commandActions(everyStanding), ...PROOF_ACTIONS],
+      actions: [...RIGHTS_COMMANDS, ...PROOF_ACTIONS],
     }),
     faults: PROOF_FAULTS,
     invariants: RIGHTS_INVARIANTS,
@@ -301,7 +299,9 @@ export function rightsTarget(scope: Scope = {}): ScenarioTarget {
   });
 }
 
+export const RIGHTS_TARGET = rightsTarget();
+export const EVERYBODY_TARGET = everybodyTarget();
 export const COMMAND_TARGETS: readonly ScenarioTarget[] = [
-  rightsTarget(),
-  everybodyTarget(),
+  RIGHTS_TARGET,
+  EVERYBODY_TARGET,
 ];

@@ -53,7 +53,6 @@ test('a catalogue containing 04ZkB opens 01Xbe by name and distinct puzzles at 1
   const world: HarnessWorld = {
     s,
     memo: new Map(),
-    calls: [],
     ctx: {
       featureUri: 'specs/games/puzzle-rating.feature',
       featureName: 'Puzzle rating',

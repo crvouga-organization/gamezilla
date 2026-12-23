@@ -55,7 +55,6 @@ test('a first visit keeps profile actions above the match record and adds no act
             onChangeAvatar={() => undefined}
             onEditProfile={() => undefined}
             onOpenSettings={() => undefined}
-            onChooseUsername={() => undefined}
             onRetry={() => undefined}
           />
         </ModerationProvider>

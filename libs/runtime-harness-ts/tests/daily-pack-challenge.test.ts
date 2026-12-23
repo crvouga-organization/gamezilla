@@ -89,7 +89,7 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     expect(card).toContain(pack.title);
     expect(card).toContain(puzzle.title);
     await s.apply(goBackInGame, actor);
-    await ui.get('game-back-confirm').tap();
+    await ui.get('game-back-confirm').expect.hidden();
     await daily.expect.text('Continue daily puzzle');
     await daily.tap();
     await board.expect.visible();

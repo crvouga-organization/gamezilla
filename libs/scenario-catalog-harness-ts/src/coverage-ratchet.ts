@@ -84,6 +84,10 @@ export function coverageLosses(
   retirements: readonly Retirement[]
 ): readonly string[] {
   const kept = new Set(after.flatMap(coverageClaims));
+  for (const { invariants } of after)
+    for (const [id, { timing }] of Object.entries(invariants))
+      if (timing === 'step')
+        kept.add(`invariant ${id} is judged at every settled`);
   const lost = before
     .flatMap(coverageClaims)
     .filter(

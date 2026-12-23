@@ -2,6 +2,25 @@
   "schema": "scenario-catalog",
   "version": 1,
   "targets": {
+    "services/live-delivery": {
+      "title": "Live game delivery over lossy, unordered links",
+      "domain": "multiplayer",
+      "system": "live-counting-race-network",
+      "sources": [
+        "libs/game-session-client-ts",
+        "libs/game-session-shared-ts",
+        "libs/game-simulation-shared-ts",
+        "pkgs/room-root-server-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Two players and a watcher use the production room and replica with virtual display frames. In-memory datagrams may be lost, held, duplicated or reordered.",
+      "networks": [],
+      "actions": ["impairNetwork", "raceTogether"],
+      "faults": ["impairNetwork"],
+      "invariants": ["live-delivery.viewers-recover"]
+    },
     "services/live-games": {
       "title": "Live games: two players and a watcher in one race",
       "domain": "multiplayer",
@@ -73,6 +92,18 @@
     }
   },
   "invariants": {
+    "live-delivery.viewers-recover": {
+      "contract": "After delivery recovers, all three views agree with the room without rewinding or counting a control twice.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "the three devices and the room",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the committed race, each displayed distance and the controls applied",
+      "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "live-games.confirmed-race-is-kept": {
       "contract": "What the room has shown anybody stays part of the race: later moments continue it, for every viewer and after a restart of the room.",
       "domain": "persistence",
@@ -258,6 +289,13 @@
       "boundary": "room inbox",
       "level": "harsh",
       "contract": "An outdated or hostile device can send any input over its own socket."
+    },
+    {
+      "action": "impairNetwork",
+      "fault": "message-reordering",
+      "boundary": "room datagrams",
+      "level": "harsh",
+      "contract": "The room must recover after missing, duplicate and reordered frames."
     },
     {
       "action": "partition",

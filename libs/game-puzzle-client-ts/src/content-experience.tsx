@@ -59,7 +59,6 @@ import { ContentEditionScreen } from './content-edition-screen';
 import { ContentLibraryScreen } from './content-library-screen';
 import { LinkedDailyPuzzle, useLinkedDailyDay } from './linked-daily-puzzle';
 import type { RoomPuzzlePack } from './puzzle-content-client';
-import { usePuzzleExit } from './puzzle-exit';
 import { useContentAttempts } from './use-content-attempts';
 import { useContentLibrary } from './use-content-library';
 import { useContentStart } from './use-content-start';
@@ -113,36 +112,9 @@ function ContentBack(props: {
   );
 }
 
-function useAttemptExit(
-  subject: Accessor<ContentSubject>,
-  section: Accessor<ContentSection>,
-  play: ReturnType<typeof useContentAttempts>
-) {
-  return usePuzzleExit(
-    createMemo(() => {
-      const item = subject();
-      if (section() !== 'play' || item.kind !== 'attempt') return null;
-      const attempt = play
-        .library()
-        .attempts.find((row) => row.id === item.attemptId);
-      const complete =
-        !attempt ||
-        play
-          .library()
-          .completions.some(
-            (row) =>
-              row.attempt_id === attempt.id &&
-              row.position_id === attempt.current_position_id
-          );
-      return { id: item.attemptId, complete };
-    })
-  );
-}
-
 function useContentNavigation(
   gameId: Accessor<string>,
   section: Accessor<ContentSection>,
-  play: ReturnType<typeof useContentAttempts>,
   onBack: () => void
 ) {
   const trailState = useContentTrailState(gameId);
@@ -160,22 +132,18 @@ function useContentNavigation(
     useNavigationState('puzzle-place')
   );
   const confirm = useConfirmNavigation();
-  const exit = useAttemptExit(subject, section, play);
   const show = (next: readonly ContentSubject[]): void =>
     confirm(() => {
       setTrail(next);
       nav.home();
     });
-  const open = (next: ContentSubject): void => {
-    const go = () => show(openContentSubject(trail(), next));
-    if (next.kind === 'attempt') go();
-    else exit.request(go);
-  };
+  const open = (next: ContentSubject): void =>
+    show(openContentSubject(trail(), next));
   const back = (): void => {
     if (nav.back()) return;
     const current = trail();
     if (current.length <= 1) onBack();
-    else exit.request(() => show(current.slice(0, -1)));
+    else show(current.slice(0, -1));
   };
   return {
     subject,
@@ -183,7 +151,6 @@ function useContentNavigation(
     openPlace: nav.open,
     open,
     back,
-    Dialog: exit.Dialog,
   };
 }
 
@@ -254,7 +221,6 @@ function useExperienceState(props: ContentExperienceProps) {
   const nav = useContentNavigation(
     () => props.gameId,
     () => props.section,
-    play,
     () => props.onBack()
   );
   const pages = useContentPages(content.library, play.library, nav.subject);
@@ -283,8 +249,6 @@ function EditableContentExperience(props: ContentExperienceProps): JSX.Element {
   );
   return (
     <ContentGameProvider value={game}>
-      <nav.Dialog />
-      <rooms.Dialog />
       <ContentLibraryProvider
         value={{
           content: content.library,
@@ -349,7 +313,6 @@ function SpectatedContentExperience(
   });
   return (
     <ContentGameProvider value={game}>
-      <rooms.Dialog />
       <ContentBack onPress={back} atLibrary={!current()} />
       <Show
         when={current()}
@@ -482,31 +445,17 @@ function useRoomNavigation(
     setVisiting(true);
     if (takeSeatOnOpen && active.seat < 0 && !active.disabled) active.take();
   };
-  const exit = usePuzzleExit(
-    createMemo(() => {
-      const active = current();
-      return active
-        ? {
-            id: String(active.selected),
-            complete: active.seat < 0 || active.complete,
-          }
-        : null;
-    })
-  );
   const back = () => {
     const active = current();
     if (!active) {
       onLeave();
       return;
     }
-    exit.request(() => {
-      setVisiting(false);
-      if (active.seat >= 0 && !active.disabled) active.leave();
-    });
+    setVisiting(false);
+    if (active.seat >= 0 && !active.disabled) active.leave();
   };
   return {
     room: () => (engine.status().online ? room() : undefined),
-    Dialog: exit.Dialog,
     current,
     openRoom,
     back,

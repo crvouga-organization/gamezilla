@@ -1,5 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { GameSide, RecordedMove } from './game-rules';
+import type { HintStep } from './hint-area';
 
 export const MOVE_GRADES = [
   'brilliant',
@@ -98,7 +99,17 @@ export type GameReviewer = {
 };
 
 export type CompanionSuggestion = BetterMove & {
-  readonly steps: readonly string[];
+  readonly steps: readonly HintStep[];
+};
+
+export type HintRequest = {
+  readonly position: string;
+  readonly privateHand: string | null;
+};
+
+export type HintSearch = {
+  readonly think: () => boolean;
+  readonly found: () => CompanionSuggestion | null;
 };
 
 export type ReviewRequest = {
@@ -123,6 +134,7 @@ export type CompanionHabits = Readonly<Record<string, number>>;
 export type GameCompanion = {
   readonly review: (request: ReviewRequest) => GameReviewer;
   readonly suggest: (position: string) => CompanionSuggestion | null;
+  readonly searchHint?: (request: HintRequest) => HintSearch;
   readonly greet: (habits: CompanionHabits) => CompanionRemark;
   readonly watch: (position: string) => readonly CompanionRemark[];
   readonly outlook: (position: string, viewer: GameSide) => CompanionRemark;

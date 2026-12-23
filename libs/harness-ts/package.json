@@ -55,6 +55,7 @@
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/db-schema-postgres-shared-ts": "workspace:*",
     "@pkgs/design-system-client-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/dev-owner-server-ts": "workspace:*",
     "@pkgs/device-shared-ts": "workspace:*",
     "@pkgs/entity-store-shared-ts": "workspace:*",

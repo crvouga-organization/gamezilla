@@ -14,6 +14,7 @@ import type {
   ScenarioContext,
   ScenarioVariant,
   StepMatch,
+  WorldStep,
 } from '@pkgs/gherkin-shared-ts/registry';
 import {
   matchStep,
@@ -97,10 +98,9 @@ async function runWorldStep(
     world: unknown;
     lifecycle: ReturnType<typeof worldLifecycle>;
   },
-  match: StepMatch,
-  step: SpecStep
+  step: WorldStep
 ): Promise<void> {
-  const run = () => runStep(context.world, match, step);
+  const run = () => step.run(context.world);
   if (context.lifecycle.record !== undefined) {
     await context.lifecycle.record(context.world, step, run);
   } else {
@@ -121,22 +121,50 @@ function variantContext(
   return { ...base, variant, testId: `${base.testId}.${slug(variant.id)}` };
 }
 
+function boundSteps(
+  scenario: SpecScenario,
+  matched?: (match: StepMatch) => void
+): readonly WorldStep[] {
+  return scenario.steps.map((step) => ({
+    ...step,
+    run: (current) => {
+      const match = matchStep(step.text);
+      matched?.(match);
+      return runStep(current, match, step);
+    },
+  }));
+}
+
+export function featureExamples(source: string, options: RunFeatureOptions) {
+  const feature = parseFeature(source, options.featureUri);
+  return feature.scenarios.flatMap((scenario) =>
+    scenarioRuns({ options, featureName: feature.name, scenario }).flatMap(
+      ({ ctx }) =>
+        ctx instanceof Error ? [] : [{ ctx, steps: boundSteps(scenario) }]
+    )
+  );
+}
+
 async function runScenario(
   run: ScenarioRun,
   ctx: ScenarioContext
 ): Promise<string[]> {
   const { options, scenario } = run;
   const lifecycle = worldLifecycle(ctx);
-  const world = await lifecycle.create(ctx);
+  let match: StepMatch | undefined;
+  const steps = boundSteps(scenario, (found) => {
+    match = found;
+  });
+  const world = await lifecycle.create(ctx, steps);
   takeObservedCases(world);
   const outcomes: StepOutcome[] = [];
   return withScenarioCleanup(
     async () => {
-      for (const [index, step] of scenario.steps.entries()) {
-        const match = matchStep(step.text);
+      for (const [index, step] of steps.entries()) {
+        match = undefined;
         const callsBefore = lifecycle.calls?.(world).length ?? 0;
         try {
-          await runWorldStep({ world, lifecycle }, match, step);
+          await runWorldStep({ world, lifecycle }, step);
           outcomes.push(outcome(step, 'passed'));
         } catch (cause) {
           await lifecycle.failed?.(world, cause).catch((error: unknown) => {
@@ -157,7 +185,10 @@ async function runScenario(
               scenarioLine: scenario.line,
               steps: [...outcomes, failing, ...rest],
               failingStep: failing,
-              definition: definitionText(match, step),
+              definition:
+                match === undefined
+                  ? 'step could not be matched'
+                  : definitionText(match, step),
               calls: (lifecycle.calls?.(world) ?? []).slice(callsBefore),
               cause,
             }),
