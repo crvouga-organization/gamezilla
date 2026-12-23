@@ -1,4 +1,5 @@
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import {
   Presence,
   type PresenceEntry,
@@ -12,7 +13,7 @@ import { Empty, Loading } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { SessionStatus } from '@pkgs/ui-semantic-client-ts/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, mapArray, Show, Switch } from 'solid-js';
 import type { MemberDevices } from './space-member-devices';
 import type { SpacePerson } from './space-person-view';
 import { SpacePersonAvatar, SpacePersonName } from './space-person-view';
@@ -56,60 +57,69 @@ function SpaceMemberBadges(props: {
       : null;
   const named = (person: SpacePerson): string =>
     person.name.trim() === '' ? t`Guest` : person.name;
+  const removeName = () => {
+    const person = removable();
+    return person === null ? t`Remove` : t`Remove ${named(person)}`;
+  };
+  const removeTestId = (): string =>
+    Handles.spaceRemovePerson(removable()?.id ?? props.member.actor.id);
   return (
     <Section purpose="attribute">
       <Show when={props.member.isHost}>
         <SessionStatus state="host" />
       </Show>
-      <Show when={removable()} keyed>
-        {(person) => (
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={<Trans>Remove</Trans>}
-            name={t`Remove ${named(person)}`}
-            opens="dialog"
-            run={() => props.onRemove?.(person)}
-            dataSet={{ testid: Handles.spaceRemovePerson(person.id) }}
-          />
-        )}
+      <Show when={removable() !== null}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={<Trans>Remove</Trans>}
+          name={removeName()}
+          opens="dialog"
+          run={() => {
+            const person = removable();
+            if (person !== null) props.onRemove?.(person);
+          }}
+          dataSet={{ testid: removeTestId() }}
+        />
       </Show>
     </Section>
   );
 }
 
 function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
-  const devices = props.devices;
-  const watching = devices.count - 1 - Number(devices.controller === 'other');
+  const watching = (): number =>
+    props.devices.count - 1 - Number(props.devices.controller === 'other');
   return (
     <Switch>
-      <Match when={devices.controller === 'absent'}>
+      <Match when={props.devices.controller === 'absent'}>
         <Phrase purpose="annotation" meaning="warning">
           <Trans>Controlling device offline</Trans>
         </Phrase>
       </Match>
       <Match
         when={
-          devices.here && devices.count > 1 && devices.controller !== 'unknown'
+          props.devices.here &&
+          props.devices.count > 1 &&
+          props.devices.controller !== 'unknown'
         }
       >
         <Phrase purpose="metadata">
           <Show
-            when={devices.controller === 'here'}
+            when={props.devices.controller === 'here'}
             fallback={<Trans>Other device · In control</Trans>}
           >
             <Trans>This device · In control</Trans>
           </Show>
         </Phrase>
-        <Show when={devices.controller === 'other'}>
+        <Show when={props.devices.controller === 'other'}>
           <Phrase purpose="annotation" meaning="information">
             <Trans>This device · Spectating</Trans>
           </Phrase>
         </Show>
-        <Show when={watching > 0}>
+        <Show when={watching() > 0}>
           <Phrase purpose="metadata">
             <Plural
-              value={watching}
+              value={watching()}
               one="Other device · Spectating"
               other="# other devices · Spectating"
             />
@@ -127,75 +137,101 @@ function tellsDevices(devices: MemberDevices): boolean {
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
-  const devices = props.member.devices;
-  if (!devices)
-    return (
-      <Phrase purpose="metadata">
-        <Trans>Offline</Trans>
-      </Phrase>
-    );
-  if (!devices.count)
-    return (
-      <Phrase purpose="metadata">
-        <Trans>In lobby</Trans>
-      </Phrase>
-    );
+  const devices = (): MemberDevices | null => props.member.devices;
   return (
-    <>
-      <Phrase purpose="metadata">
-        <Show when={props.member.idle} fallback={<Trans>Online</Trans>}>
-          <Phrase
-            purpose="citation"
-            testId={Handles.spaceMemberIdle(props.member.actor.id)}
-          >
-            <Trans>Idle</Trans>
-          </Phrase>
-        </Show>
-        <Show when={!props.member.person?.bot && tellsDevices(devices)}>
-          {' · '}
-          <Show
-            when={devices.here && devices.count === 1}
-            fallback={
-              <Plural value={devices.count} one="# device" other="# devices" />
-            }
-          >
-            <Trans>This device</Trans>
-          </Show>
-        </Show>
-      </Phrase>
-      <DeviceRoles devices={devices} />
-    </>
+    <Switch>
+      <Match when={devices() === null}>
+        <Phrase purpose="metadata">
+          <Trans>Offline</Trans>
+        </Phrase>
+      </Match>
+      <Match when={devices()?.count === 0}>
+        <Phrase purpose="metadata">
+          <Trans>In lobby</Trans>
+        </Phrase>
+      </Match>
+      <Match when={devices()}>
+        {(connected) => (
+          <>
+            <Phrase purpose="metadata">
+              <Show when={props.member.idle} fallback={<Trans>Online</Trans>}>
+                <Phrase
+                  purpose="citation"
+                  testId={Handles.spaceMemberIdle(props.member.actor.id)}
+                >
+                  <Trans>Idle</Trans>
+                </Phrase>
+              </Show>
+              <Show
+                when={!props.member.person?.bot && tellsDevices(connected())}
+              >
+                {' · '}
+                <Show
+                  when={connected().here && connected().count === 1}
+                  fallback={
+                    <Plural
+                      value={connected().count}
+                      one="# device"
+                      other="# devices"
+                    />
+                  }
+                >
+                  <Trans>This device</Trans>
+                </Show>
+              </Show>
+            </Phrase>
+            <DeviceRoles devices={connected()} />
+          </>
+        )}
+      </Match>
+    </Switch>
   );
 }
 
-function rosterRow(
-  member: SpaceMemberRow,
-  you: string,
-  unnamed: string,
-  onRemove?: ((person: SpacePerson) => void) | undefined
-): PresenceEntry {
-  const id = member.actor.id;
+type RosterRowArgs = {
+  readonly id: string;
+  readonly member: () => SpaceMemberRow;
+  readonly you: () => string;
+  readonly unnamed: () => string;
+  readonly onRemove: () => ((person: SpacePerson) => void) | undefined;
+};
+
+function rosterRow({
+  id,
+  member,
+  you,
+  unnamed,
+  onRemove,
+}: RosterRowArgs): PresenceEntry {
   return {
-    client: member.actor,
+    get client() {
+      return member().actor;
+    },
     title: (
       <Section purpose="summary">
-        {member.isYou ? (
-          you
-        ) : member.person === null ? (
-          unnamed
-        ) : (
-          <SpacePersonName
-            person={member.person}
-            testId={Handles.spaceMemberName(id)}
-            purpose="participant"
-          />
-        )}
-        <MemberPresence member={member} />
+        <Show when={!member().isYou} fallback={you()}>
+          <Show when={member().person} fallback={unnamed()}>
+            {(person) => (
+              <SpacePersonName
+                person={person()}
+                testId={Handles.spaceMemberName(id)}
+                purpose="participant"
+              />
+            )}
+          </Show>
+        </Show>
+        <MemberPresence member={member()} />
       </Section>
     ),
-    state:
-      member.devices === null ? 'absent' : member.idle ? 'idle' : 'present',
-    details: <SpaceMemberBadges member={member} onRemove={onRemove} />,
+    get state() {
+      const current = member();
+      return current.devices === null
+        ? 'absent'
+        : current.idle
+          ? 'idle'
+          : 'present';
+    },
+    details: <SpaceMemberBadges member={member()} onRemove={onRemove()} />,
     testId: Handles.spaceMemberRow(id),
   };
 }
@@ -232,20 +268,52 @@ function RosterEmpty(props: {
   );
 }
 
+function sameIds(
+  previous: readonly string[],
+  next: readonly string[]
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((id, index) => id === next[index])
+  );
+}
+
+function useStableRosterRows(props: SpaceMemberRosterViewProps) {
+  const { t } = useLingui();
+  const membersById = createMemo(() => {
+    const byId = new Map<string, SpaceMemberRow>();
+    for (const member of props.members) {
+      if (!byId.has(member.actor.id)) byId.set(member.actor.id, member);
+    }
+    return byId;
+  });
+  const memberIds = createMemo(() => [...membersById().keys()], {
+    equals: sameIds,
+  });
+  const rows = mapArray(memberIds, (id) => {
+    const initial = present(
+      membersById().get(id),
+      'member row for listed actor'
+    );
+    const member = createMemo(() => membersById().get(id) ?? initial);
+    return rosterRow({
+      id,
+      member,
+      you: () => t`You`,
+      unnamed: () => t`Guest`,
+      onRemove: () => props.onRemove,
+    });
+  });
+  const personOf = (actor: RoomActor): SpacePerson | null =>
+    membersById().get(actor.id)?.person ?? null;
+  return { rows, personOf };
+}
+
 /** Shows who is in the space, their connection status and the actions available to the viewer. */
 export function SpaceMemberRosterView(
   props: SpaceMemberRosterViewProps
 ): JSX.Element {
-  const { t } = useLingui();
-  const rows = createMemo(() =>
-    props.members.map((member) =>
-      rosterRow(member, t`You`, t`Guest`, props.onRemove)
-    )
-  );
-  const find = (id: string): SpaceMemberRow | undefined =>
-    props.members.find((member) => member.actor.id === id);
-  const personOf = (actor: RoomActor): SpacePerson | null =>
-    find(actor.id)?.person ?? null;
+  const { rows, personOf } = useStableRosterRows(props);
   return (
     <Section purpose="workflow">
       {props.actions}
