@@ -388,7 +388,9 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         'resetDatabase must clear client, active transaction, and statements'
       );
       await this.owner.close();
+      if (this.closed) throw leaderLostError('Database owner closed');
       await this.owner.resetStore();
+      if (this.closed) throw leaderLostError('Database owner closed');
       await this.ensureOpen();
       this.emitChanged(undefined, origin);
     });

@@ -1,0 +1,51 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "left-page-during-reset-reopened-database",
+  "summary": "A leader tab started resetting the database and was left while the old worker was still closing. After pagehide released the owner, resetDatabase still ran resetStore and spawned a worker on the left page that opened the database files.",
+  "invariant": "browser-database.a-left-page-lets-go",
+  "issue": 3529,
+  "failedAt": "2a7b1b4b9f526f1a6a83e6808f817859d9fccc0d",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "55b821d4f95d8e49",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 24434924,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": true,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [0, 100]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 21]
+        },
+        {
+          "action": "leaveTab",
+          "args": [0, 15]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
