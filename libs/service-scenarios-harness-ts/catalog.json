@@ -437,7 +437,7 @@
       "domain": "matchmaking",
       "guarantee": "safety",
       "scope": "every wait and every person, asked on every server",
-      "timing": "settled",
+      "timing": "step",
       "severity": "high",
       "evidence": "the server and the wait it disagrees about",
       "basis": "specs/matchmaking/search-identity.feature",

@@ -23,7 +23,7 @@ import {
   settleEveryone,
 } from './room.steps';
 import type { RoomWorld } from './world';
-import { Given, room, Then, When } from './world';
+import { Given, Then, When } from './world';
 
 function asPlayer(id: string): Player {
   if (!isPlayer(id)) throw new Error(`${id} is not a player colour`);
@@ -36,7 +36,7 @@ async function startMatch(
   whiteSeconds: number,
   blackSeconds: number
 ): Promise<void> {
-  await room(w).apply(dispatch, {
+  await w.apply(dispatch, {
     clientId: id,
     payload: StartMatch({
       whiteMs: whiteSeconds * SECOND_MS,
@@ -46,7 +46,7 @@ async function startMatch(
 }
 
 async function move(w: RoomWorld, id: string): Promise<void> {
-  await room(w).apply(dispatch, { clientId: id, payload: Move({}) });
+  await w.apply(dispatch, { clientId: id, payload: Move({}) });
 }
 
 async function claimOutOfTime(
@@ -54,9 +54,9 @@ async function claimOutOfTime(
   id: string,
   player: string
 ): Promise<void> {
-  await room(w).apply(dispatch, {
+  await w.apply(dispatch, {
     clientId: id,
-    payload: ClaimOutOfTime({ player: player }),
+    payload: ClaimOutOfTime({ player }),
   });
 }
 
@@ -65,9 +65,7 @@ Given(
   async (w, whiteSeconds: number, blackSeconds: number) => {
     await openRoom(w, ['white', 'black']);
     await startMatch(w, 'white', whiteSeconds, blackSeconds);
-    expect(readMatchStatus(await readServer(room(w)))).toBe(
-      MATCH_STATUS.playing
-    );
+    expect(readMatchStatus(await readServer(w))).toBe(MATCH_STATUS.playing);
   }
 );
 
@@ -81,7 +79,7 @@ When('{actor} moves', move);
 Given(
   '{actor} has moved after {int} seconds',
   async (w, id: string, seconds: number) => {
-    await room(w).advanceTime(seconds * SECOND_MS);
+    await w.advanceTime(seconds * SECOND_MS);
     await move(w, id);
   }
 );
@@ -93,34 +91,30 @@ Given('{actor} has claimed {actor} has run out of time', claimOutOfTime);
 Then(
   'the match is still playing with {actor} to move',
   async (w, id: string) => {
-    const state = await readServer(room(w));
+    const state = await readServer(w);
     expect(readMatchStatus(state)).toBe(MATCH_STATUS.playing);
     expect(readPlayerToMove(state)).toBe(asPlayer(id));
   }
 );
 
 Then('{actor} is to move', async (w, id: string) => {
-  const s = room(w);
-  await settleEveryone(s);
-  for (const person of await everyone(s)) {
-    const shown = await readClient(s, person);
+  await settleEveryone(w);
+  for (const person of await everyone(w)) {
+    const shown = await readClient(w, person);
     expect(readMatchStatus(shown)).toBe(MATCH_STATUS.playing);
     expect(readPlayerToMove(shown)).toBe(asPlayer(id));
   }
 });
 
 Then('the match has still not started', async (w) => {
-  expect(readMatchStatus(await readServer(room(w)))).toBe(
-    MATCH_STATUS.notStarted
-  );
+  expect(readMatchStatus(await readServer(w))).toBe(MATCH_STATUS.notStarted);
 });
 
 Then(
   'White has {int} second(s) left and Black has {int} second(s) left',
   async (w, whiteSeconds: number, blackSeconds: number) => {
-    const s = room(w);
-    const state = await readServer(s);
-    const now = await s.read(clock);
+    const state = await readServer(w);
+    const now = await w.read(clock);
     expect(readTimeLeftSeconds(state, 'white', now)).toBe(whiteSeconds);
     expect(readTimeLeftSeconds(state, 'black', now)).toBe(blackSeconds);
   }
@@ -129,13 +123,12 @@ Then(
 Then(
   'White and Black both/still see {actor} win on time',
   async (w, winner: string) => {
-    const s = room(w);
-    await settleEveryone(s);
-    const state = await readServer(s);
+    await settleEveryone(w);
+    const state = await readServer(w);
     expect(readMatchStatus(state)).toBe(MATCH_STATUS.over);
     expect(readWinner(state)).toBe(asPlayer(winner));
-    for (const id of await everyone(s)) {
-      const shown = await readClient(s, id);
+    for (const id of await everyone(w)) {
+      const shown = await readClient(w, id);
       expect(readMatchStatus(shown)).toBe(MATCH_STATUS.over);
       expect(readWinner(shown)).toBe(asPlayer(winner));
     }
@@ -143,5 +136,5 @@ Then(
 );
 
 Then('{actor} is told the move came too late', async (w, id: string) => {
-  await expectToldThat(room(w), id, REFUSAL.tooLate);
+  await expectToldThat(w, id, REFUSAL.tooLate);
 });

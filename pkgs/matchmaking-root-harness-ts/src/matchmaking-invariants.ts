@@ -1,13 +1,11 @@
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { deviceView } from '@pkgs/matchmaking-root-harness-ts/devices';
-import { assertReplicaAgreement } from '@pkgs/matchmaking-root-harness-ts/facade';
 import { unmatchedGroup } from './matchmaking-judge';
 import type { MatchmakingRule } from './matchmaking-ledger';
 import { waitsOf } from './matchmaking-ledger';
-import { PEOPLE, PLACES } from './matchmaking-people';
 import type { MatchmakingWorld } from './matchmaking-world';
 import { lookAtRecentWaits } from './matchmaking-world';
+import { assertReplicaAgreement } from './observations';
 
 type Declared = Pick<
   SystemInvariant<MatchmakingWorld>,
@@ -195,36 +193,29 @@ const WAITS: readonly SystemInvariant<MatchmakingWorld>[] = [
     severity: 'medium',
     evidence: 'the device, what it showed and what it shows',
     basis: `${SPECS}/waits-after-time-away.feature`,
-    check: ({ surface: { matchmaking, lastViews } }) => {
-      for (const person of PEOPLE)
-        for (const place of PLACES) {
-          const known = lastViews.get(`${person} ${place}`);
-          if (known === undefined) continue;
-          const shown = JSON.stringify(
-            deviceView(matchmaking, { person, place })
+    check: ({ surface: { lastViews } }) => {
+      for (const [device, known] of lastViews) {
+        const shown = JSON.stringify(device.view());
+        if (shown !== known)
+          throw new BrokenContract(
+            'an offline device changed what it shows',
+            `${device.ownerId}'s device showed ${known}, now ${shown}`
           );
-          if (shown !== known)
-            throw new BrokenContract(
-              'an offline device changed what it shows',
-              `${person}'s ${place} showed ${known}, now ${shown}`
-            );
-        }
+      }
     },
   },
 ];
 
 const RECOVERY: readonly SystemInvariant<MatchmakingWorld>[] = [
   {
-    ...SETTLED,
+    ...STEP,
     id: 'matchmaking.replicas-agree',
     contract: 'Every server gives the same answer about every wait.',
-    guarantee: 'safety',
     scope: 'every wait and every person, asked on every server',
     severity: 'high',
     evidence: 'the server and the wait it disagrees about',
     basis: `${SPECS}/search-identity.feature`,
-    check: ({ surface: { matchmaking } }) =>
-      assertReplicaAgreement(matchmaking),
+    check: ({ surface }) => assertReplicaAgreement(surface),
   },
   {
     ...SETTLED,
@@ -237,10 +228,11 @@ const RECOVERY: readonly SystemInvariant<MatchmakingWorld>[] = [
     severity: 'high',
     evidence: 'the device, what it shows and what happened',
     basis: `${SPECS}/waits-after-time-away.feature`,
-    check: ({ surface: { matchmaking, ledger } }) => {
-      for (const { ownerId, view } of [...matchmaking.devices.values()].map(
-        (device) => ({ ownerId: device.ownerId, view: device.view() })
-      )) {
+    check: ({ surface: { devices, ledger } }) => {
+      for (const { ownerId, view } of [...devices.values()].map((device) => ({
+        ownerId: device.ownerId,
+        view: device.view(),
+      }))) {
         const latest = waitsOf(ledger, ownerId).at(-1);
         const expected = [
           latest?.wait.id ?? 'nothing',
@@ -270,8 +262,8 @@ const RECOVERY: readonly SystemInvariant<MatchmakingWorld>[] = [
     severity: 'high',
     evidence: 'two waits that could have been matched',
     basis: `${SPECS}/being-matched.feature`,
-    check: ({ surface: { ledger, matchmaking } }) => {
-      const left = unmatchedGroup(ledger, matchmaking.ports.clock.now());
+    check: ({ surface: { ledger, ports } }) => {
+      const left = unmatchedGroup(ledger, ports.clock.now());
       if (left !== null)
         throw new BrokenContract('compatible people are left waiting', left);
     },

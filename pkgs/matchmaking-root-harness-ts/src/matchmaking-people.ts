@@ -11,7 +11,7 @@ export const RATINGS = [
 const GROWTH = { from: 50, perSecond: 10, upTo: 400 };
 
 export type Wish = {
-  readonly rating: number;
+  readonly rating: number | null;
   readonly range: number;
   readonly pool: string | null;
   readonly groupSize: number;
@@ -38,6 +38,7 @@ function rangeAt({ range, since }: Wait, now: number): number {
 }
 
 export function acceptEachOther(one: Wait, other: Wait, now: number): boolean {
+  if (one.rating === null || other.rating === null) return false;
   const apart = Math.abs(one.rating - other.rating);
   return apart <= rangeAt(one, now) && apart <= rangeAt(other, now);
 }

@@ -1,30 +1,30 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { exampleAppSchema } from '@pkgs/matchmaking-root-harness-ts/attrs';
-import { refreshDevices } from '@pkgs/matchmaking-root-harness-ts/devices';
-import type { MatchmakingHarness } from '@pkgs/matchmaking-root-harness-ts/facade';
-import { buildMatchmakingHarness } from '@pkgs/matchmaking-root-harness-ts/facade';
-import {
-  startReplica,
-  startStore,
-} from '@pkgs/matchmaking-root-harness-ts/node-kinds';
-import { storedSearches } from '@pkgs/matchmaking-root-harness-ts/stored-searches';
 import type {
   DevicePorts,
   MatchmakingDevice,
 } from '@pkgs/matchmaking-root-shared-ts/device';
 import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
+import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
+import type {
+  JoinResult,
+  LeaveResult,
+  UpdateFormulasResult,
+} from '@pkgs/matchmaking-root-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import type { Hono } from 'hono';
+import { exampleAppSchema } from './attrs';
+import { startReplica } from './boot-replica';
 import type { TroubledDatabase } from './database-trouble';
 import {
   createTroubledDatabase,
   onlyTheAnswerWasLost,
 } from './database-trouble';
+import { refreshDevices } from './devices';
 import type { Seen } from './matchmaking-judge';
 import { judge } from './matchmaking-judge';
-import type { Asked, Known, Ledger } from './matchmaking-ledger';
+import type { Known, Ledger } from './matchmaking-ledger';
 import {
   noteAccepted,
   noteBegin,
@@ -35,8 +35,13 @@ import {
   waitsOf,
 } from './matchmaking-ledger';
 import { PEOPLE, PLACES, pairOf } from './matchmaking-people';
+import { openHarnessStore } from './store';
+import { storedSearches } from './stored-searches';
 
-export type MatchmakingArgs = { readonly servers: number };
+export type MatchmakingArgs = {
+  readonly servers: number;
+  readonly schema?: MatchmakingSchema;
+};
 
 export type MatchmakingParts = {
   readonly serverOf?: (server: Matchmaking, index: number) => Matchmaking;
@@ -45,10 +50,31 @@ export type MatchmakingParts = {
 };
 
 export type MatchmakingWorld = {
-  readonly matchmaking: MatchmakingHarness;
+  readonly ports: Session['ports'];
+  readonly replicas: readonly {
+    readonly id: string;
+    readonly mm: Matchmaking;
+  }[];
+  readonly mm: Matchmaking;
+  readonly db: SqlClient;
+  readonly schema: MatchmakingSchema;
+  readonly devices: Map<string, MatchmakingDevice>;
+  readonly refs: Map<string, string>;
+  readonly apps: Map<Matchmaking, Hono>;
+  readonly last: {
+    begin: JoinResult | null;
+    leave: LeaveResult | null;
+    leavePerson: string | null;
+    update: UpdateFormulasResult | null;
+    updatePerson: string | null;
+    offline: boolean;
+    http: { status: number; body: unknown } | null;
+  };
+  deviceServer: Matchmaking;
+  refreshedAt: number;
   readonly ledger: Ledger;
   readonly database: TroubledDatabase;
-  readonly lastViews: Map<string, string>;
+  readonly lastViews: Map<MatchmakingDevice, string>;
 };
 
 export function delegating(server: Matchmaking): Matchmaking {
@@ -128,7 +154,7 @@ function overheard(
 }
 
 function handOut(
-  matchmaking: MatchmakingHarness,
+  matchmaking: MatchmakingWorld,
   deviceOf: NonNullable<MatchmakingParts['deviceOf']>
 ): void {
   for (const person of PEOPLE)
@@ -141,22 +167,24 @@ function handOut(
 
 export async function startMatchmaking(
   session: Session,
-  { servers }: MatchmakingArgs,
+  { servers, schema = exampleAppSchema() }: MatchmakingArgs,
   { serverOf, databaseOf, deviceOf }: MatchmakingParts
 ): Promise<MatchmakingWorld> {
+  assert.nonNegativeInteger(
+    servers,
+    'matchmaking server count must be a non-negative integer'
+  );
   assert.inRange(servers, 1, 3, 'matchmaking runs on one to three servers');
-  const { store } = await startStore(session.fork('store'), 'sqlite');
+  const store = await openHarnessStore('sqlite');
   session.onDispose(() => store.close());
   const database = createTroubledDatabase();
   const ledger = openLedger();
   const client = store.openClient();
   const shared = database.open(databaseOf?.(client) ?? client);
-  const troubled = { ...store, openClient: () => shared };
-  const config = { schema: exampleAppSchema(), radius: undefined, tuning: {} };
   const boots = await Promise.all(
     Array.from({ length: servers }, async (_, index) => {
       const id = `server-${String(index)}`;
-      const { mm } = await startReplica(session.fork(id), troubled, id, config);
+      const mm = await startReplica(session.fork(id), shared, id, schema);
       return {
         id,
         mm: overheard(serverOf?.(mm, index) ?? mm, ledger, () =>
@@ -165,49 +193,47 @@ export async function startMatchmaking(
       };
     })
   );
-  const matchmaking = buildMatchmakingHarness({
-    session,
-    store: troubled,
-    boots,
-    config,
-    rng: asSeededRng(session.ports.rng),
-  });
-  if (deviceOf !== undefined) handOut(matchmaking, deviceOf);
-  return {
-    matchmaking,
+  const mm = present(boots[0], 'first matchmaking server').mm;
+  const world: MatchmakingWorld = {
+    ports: session.ports,
+    db: shared,
+    schema,
+    replicas: boots,
+    mm,
+    deviceServer: mm,
+    devices: new Map(),
+    apps: new Map(),
+    refs: new Map(),
+    last: {
+      begin: null,
+      leave: null,
+      leavePerson: null,
+      update: null,
+      updatePerson: null,
+      offline: false,
+      http: null,
+    },
+    refreshedAt: session.ports.clock.now(),
     ledger,
     database,
     lastViews: new Map(),
   };
+  if (deviceOf !== undefined) handOut(world, deviceOf);
+  return world;
 }
 
-export function serverAt(
-  { matchmaking: { replicas } }: MatchmakingWorld,
-  index: number
-) {
-  const servers = [...replicas.values()];
-  assert.positive(servers.length, 'matchmaking runs on at least one server');
-  return present(servers[index % servers.length], 'a matchmaking server');
+export function serverAt({ replicas }: MatchmakingWorld, index: number) {
+  assert.positive(replicas.length, 'matchmaking runs on at least one server');
+  return present(replicas[index % replicas.length], 'a matchmaking server').mm;
 }
 
 export function nextRequest({ ledger }: MatchmakingWorld): string {
   return `request-${String(ledger.asked.size + 1)}`;
 }
 
-export function answeredAt(
-  { asked, answers }: Ledger,
-  back: number
-): readonly [string, Asked] | undefined {
-  const requestId = [...answers.keys()].at(-1 - back);
-  const request = requestId === undefined ? undefined : asked.get(requestId);
-  return requestId === undefined || request === undefined
-    ? undefined
-    : [requestId, request];
-}
-
 export async function finishAct(world: MatchmakingWorld): Promise<void> {
   world.ledger.acts += 1;
-  await world.database.attempt(() => refreshDevices(world.matchmaking));
+  await world.database.attempt(() => refreshDevices(world));
 }
 
 function strangerTo(person: string): string {
@@ -220,7 +246,7 @@ function strangerTo(person: string): string {
 }
 
 async function takeALook(
-  { matchmaking }: MatchmakingWorld,
+  matchmaking: MatchmakingWorld,
   waits: readonly Known[]
 ): Promise<Seen> {
   const { mm } = matchmaking;
@@ -240,9 +266,14 @@ async function takeALook(
       )
     )
   );
+  const people = new Set<string>(PEOPLE);
+  for (const { wait } of matchmaking.ledger.waits.values())
+    people.add(wait.person);
   const current: Seen['current'] = new Map(
     await Promise.all(
-      PEOPLE.map(async (person) => [person, await mm.current(person)] as const)
+      [...people].map(
+        async (person) => [person, await mm.current(person)] as const
+      )
     )
   );
   const stored = await storedSearches(matchmaking);
@@ -262,8 +293,16 @@ const RECENT = 2;
 export async function lookAtRecentWaits(
   world: MatchmakingWorld
 ): Promise<void> {
+  if (world.refreshedAt !== world.ports.clock.now()) {
+    await refreshDevices(world);
+    world.refreshedAt = world.ports.clock.now();
+    world.ledger.acts += 1;
+  }
   if (world.ledger.acts === 0) return;
-  const recent = PEOPLE.flatMap((person) =>
+  const people = new Set(
+    [...world.ledger.waits.values()].map(({ wait }) => wait.person)
+  );
+  const recent = [...people].flatMap((person) =>
     waitsOf(world.ledger, person).slice(-RECENT)
   );
   const looked = new Set([...undecidedWaits(world.ledger), ...recent]);

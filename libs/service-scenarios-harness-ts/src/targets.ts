@@ -1,8 +1,8 @@
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { FEEDBACK_TARGET } from '@pkgs/feedback-harness-ts/feedback-target';
+import { MATCHMAKING_TARGET } from '@pkgs/matchmaking-root-harness-ts/system';
+import { ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
 import { SYNC_TARGET } from '@pkgs/sync-engine-harness-ts/system';
-import { MATCHMAKING_TARGET } from './matchmaking-target';
-import { ROOM_TARGET } from './room-target';
 
 export const SERVICE_TARGETS: readonly ScenarioTarget[] = [
   FEEDBACK_TARGET,

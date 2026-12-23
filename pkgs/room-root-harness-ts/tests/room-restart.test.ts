@@ -16,12 +16,12 @@ import {
   serverCrash,
   serverRestart,
 } from '@pkgs/room-root-harness-ts/room-actions';
-import { exampleSystem } from '@pkgs/room-root-harness-ts/system';
+import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
 
 describe('room restart fault', () => {
   test('a stopped room cannot run its match timer while every app is closed', async () => {
     // regression: room-harness-stopped-server-kept-timer
-    await using s = await exampleSystem.run({ seed: 'stopped-match-timer' });
+    await using s = await ROOM_TARGET.open(roomSetup('stopped-match-timer'));
     for (const id of ['white', 'black'])
       await s.apply(addClient, { id, identity: id });
     await s.apply(dispatch, {
@@ -36,7 +36,7 @@ describe('room restart fault', () => {
   });
 
   test('a crashed room is down until it restarts, then has its tally', async () => {
-    await using s = await exampleSystem.run({ seed: 'room-restart' });
+    await using s = await ROOM_TARGET.open(roomSetup('room-restart'));
     for (const id of ['alice', 'bob']) {
       await s.apply(addClient, { id, identity: id });
     }
@@ -60,7 +60,7 @@ describe('room restart fault', () => {
 });
 
 test('matching hashes do not establish convergence while a replica is crashed', async () => {
-  await using run = await exampleSystem.run({ seed: 'unavailable' });
+  await using run = await ROOM_TARGET.open(roomSetup('unavailable'));
   await run.apply(addClient, { id: 'alice' });
   await expectInSync(run);
   await run.apply(crash, 'alice');
@@ -69,7 +69,7 @@ test('matching hashes do not establish convergence while a replica is crashed', 
 });
 
 test('a replayed command must retain its original actor even when its sequence exists', async () => {
-  await using run = await exampleSystem.run({ seed: 'dedup-actor' });
+  await using run = await ROOM_TARGET.open(roomSetup('dedup-actor'));
   await run.apply(addClient, { id: 'alice' });
   await run.apply(dispatch, { clientId: 'alice', payload: AddOne({}) });
   await expectInSync(run);
@@ -98,7 +98,7 @@ test('a replayed command must retain its original actor even when its sequence e
 });
 
 test('a command that arrives while the room is being checked is no violation', async () => {
-  await using run = await exampleSystem.run({ seed: 'checked-meanwhile' });
+  await using run = await ROOM_TARGET.open(roomSetup('checked-meanwhile'));
   await run.apply(addClient, { id: 'alice' });
   await expectInSync(run);
   const kit = await run.read((s) => s.kit);
@@ -116,7 +116,7 @@ test('a command that arrives while the room is being checked is no violation', a
 });
 
 test('a room that shows something else than its log is a violation', async () => {
-  await using run = await exampleSystem.run({ seed: 'other-than-its-log' });
+  await using run = await ROOM_TARGET.open(roomSetup('other-than-its-log'));
   await run.apply(addClient, { id: 'alice' });
   await run.apply(dispatch, { clientId: 'alice', payload: AddOne({}) });
   await expectInSync(run);
@@ -139,7 +139,7 @@ test('a room that shows something else than its log is a violation', async () =>
 });
 
 test('a room stopped without warning keeps every committed command and no pause of its own', async () => {
-  await using s = await exampleSystem.run({ seed: 'killed-room' });
+  await using s = await ROOM_TARGET.open(roomSetup('killed-room'));
   for (const id of ['white', 'black'])
     await s.apply(addClient, { id, identity: id });
   await s.apply(dispatch, {

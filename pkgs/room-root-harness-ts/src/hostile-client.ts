@@ -1,13 +1,13 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
-import type { MalformedMessageInjectKind } from '@pkgs/room-root-harness-ts/malformed-messages';
+import fc from 'fast-check';
+import type { RoomHarness } from './harness';
+import type { MalformedMessageInjectKind } from './malformed-messages';
 import {
   buildMalformedMessageRaw,
   MALFORMED_MESSAGE_INJECT_KINDS,
-} from '@pkgs/room-root-harness-ts/malformed-messages';
-import { clock, connected } from '@pkgs/room-root-harness-ts/observations';
-import fc from 'fast-check';
+} from './malformed-messages';
+import { clock, connected } from './observations';
 
 type HostileFrame = {
   readonly clientId: string;
