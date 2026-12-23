@@ -46,7 +46,6 @@
     "@libs/games-shared-ts": "workspace:*",
     "@libs/runtime-shared-ts": "workspace:*",
     "@libs/test-ids-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/auth-inhouse-client-ts": "workspace:*",
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",

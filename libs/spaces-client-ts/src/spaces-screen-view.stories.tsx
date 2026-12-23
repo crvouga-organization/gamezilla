@@ -1,9 +1,4 @@
 import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
-import {
-  type QuickPlayGame,
-  QuickPlayGamesContext,
-} from '@libs/quick-play-client-ts/quick-play-games';
-import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing/examples';
@@ -25,30 +20,6 @@ import {
   STOPPED_SPACES,
 } from './spaces-story.example';
 import { StoppedSpacesView } from './stopped-spaces-section';
-
-const VERSUS = ['computer', 'person'] as const;
-const VERSUS_AND_PUZZLES = ['computer', 'person', 'puzzle'] as const;
-const ALONE = ['puzzle'] as const;
-const STORY_GAMES: readonly QuickPlayGame[] = [
-  { id: games.chess, name: 'Chess', kinds: VERSUS_AND_PUZZLES },
-  { id: games.connectFour, name: 'Connect Four', kinds: VERSUS },
-  { id: games.battleship, name: 'Battleship', kinds: VERSUS },
-  { id: games.hearts, name: 'Hearts', kinds: VERSUS },
-  { id: games.wordTiles, name: 'Word Tiles', kinds: VERSUS_AND_PUZZLES },
-  { id: games.quoridor, name: 'Quoridor', kinds: VERSUS },
-  { id: games.pong, name: 'Pong', kinds: VERSUS },
-  { id: games.lightCycles, name: 'Light Cycles', kinds: VERSUS },
-  { id: games.sokoban, name: 'Sokoban', kinds: ALONE },
-  { id: games.numberlink, name: 'Numberlink', kinds: ALONE },
-].map((game) => ({ ...game, alsoCalled: '' }));
-
-function StoryShelf() {
-  return (
-    <QuickPlayGamesContext value={() => STORY_GAMES}>
-      <QuickPlayShelfView onPlay={fn()} />
-    </QuickPlayGamesContext>
-  );
-}
 
 const STORY_NOW_MS = 1_700_000_000_000;
 const minutesAgo = (minutes: number): string =>
@@ -133,51 +104,7 @@ export const Loading: Story = {
  */
 export const Empty: Story = { args: { hostedCount: 0, spaces: [] } };
 
-/**
- * A newcomer's home: every game first, one press from a board, then the empty
- * list saying where spaces will show up.
- */
-export const NewcomerHome: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-      play={<StoryShelf />}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const play = await canvas.findByRole('button', {
-      name: 'Play Chess against the computer',
-    });
-    const empty = await canvas.findByText('No spaces yet');
-    await expect(play.getBoundingClientRect().bottom).toBeLessThan(
-      empty.getBoundingClientRect().top
-    );
-  },
-};
-
-/** Someone who already plays: the same games, then the spaces they left open. */
-export const HomeWithGames: Story = {
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-      play={<StoryShelf />}
-    />
-  ),
-};
-
-/** Nobody has let strangers find their space: the way on is to pick a game. */
+/** Nobody has let strangers find their space: no game is pushed. */
 export const NothingToDiscover: Story = {
   args: { hostedCount: 0, spaces: [] },
   render: (args) => (
@@ -188,20 +115,14 @@ export const NothingToDiscover: Story = {
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
       cardActions={args.cardActions}
-      recommended={
-        <RecommendedSpacesView
-          spaces={[]}
-          onJoinSpace={fn()}
-          onPickGame={fn()}
-        />
-      }
+      recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
     />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('tab', { name: /Discover/ }));
     await expect(
-      await canvas.findByRole('button', { name: 'Pick a game' })
+      await canvas.findByText('Nothing to discover yet')
     ).toBeVisible();
   },
 };

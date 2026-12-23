@@ -17,9 +17,6 @@ export const Served: Story = {
     const canvas = within(canvasElement);
     const shown = await canvas.findByText('No spaces yet');
     await expect(shown).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'Play Chess against the computer' })
-    ).toBeVisible();
-    await expect(canvas.getByText('Ads never interrupt a game.')).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /^Play / })).toBeNull();
   },
 };
