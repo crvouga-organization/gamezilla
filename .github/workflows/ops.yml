@@ -1,0 +1,196 @@
+name: Ops
+
+run-name: "Ops · ${{ github.event_name == 'schedule' && 'schedule' || inputs.task && format('manual ({0})', inputs.task) || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Operational task to run on main
+        type: choice
+        default: diagnostics
+        options:
+          - diagnostics
+          - competitive-intelligence
+          - populate-chess
+          - populate-packs
+          - populate-all
+      window_end_utc:
+        description: End of Tempo windows in UTC (YYYY-MM-DDTHH:MM:SSZ) for diagnostics
+        type: string
+        default: ''
+      chess_limit:
+        description: With populate-chess/populate-all, load only the first N puzzles (empty loads all)
+        type: string
+        required: false
+        default: ''
+      chess_restart:
+        description: With populate-chess/populate-all, ignore the saved cursor and load from the first row
+        type: boolean
+        required: false
+        default: false
+
+env:
+  TURBO_UI: stream
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ops-diagnostics:
+    name: ops:diagnostics
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.task == 'diagnostics'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 8
+    concurrency:
+      group: ops-diagnostics
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Collect bounded diagnostics
+        env:
+          DIAGNOSTICS_WINDOW_END: ${{ inputs.window_end_utc }}
+          DIAGNOSTICS_PRODUCT_IDENTITY: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+          OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+          OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
+          OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
+          OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
+        run: |
+          bun --no-env-file pkgs/observability-cli-server-ts/src/cli-io.ts production-diagnostics |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
+  ops-competitive-intelligence:
+    name: ops:competitive-intelligence
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.task == 'competitive-intelligence')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    concurrency:
+      group: ops-competitive-intelligence
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write # open one review issue when a rival product changed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - uses: ./.github/actions/visual-renderer
+      - name: Repeat every recorded journey and report what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPETITIVE_OUR_ORIGIN: https://www.${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+        run: bun run competitive watch --report
+      - name: Upload the updated knowledge for review
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: competitive-intelligence-${{ github.run_id }}
+          path: libs/competitive-intelligence-harness-ts/knowledge
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  ops-populate-chess:
+    name: ops:populate-chess
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.task == 'populate-chess' || inputs.task == 'populate-all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    environment: production
+    concurrency:
+      group: populate-chess
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+      SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+      SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+      SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+      SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Seed the Lichess puzzles
+        id: seed
+        env:
+          LIMIT: ${{ inputs.chess_limit }}
+          RESTART: ${{ inputs.chess_restart }}
+        run: |
+          if [[ ! "$LIMIT" =~ ^[0-9]*$ ]]; then
+            echo "::error::chess_limit is a whole number of puzzles, or empty for all"
+            exit 1
+          fi
+          args=(--no-pretty)
+          if [[ -n "$LIMIT" ]]; then args+=(--limit "$LIMIT"); fi
+          if [[ "$RESTART" == 'true' ]]; then args+=(--no-resume); fi
+          bun run libs/secrets-server-ts/scripts/secrets-run.ts -- \
+            turbo run @libs/chess-puzzle-server-ts#seed:puzzles --only -- "${args[@]}"
+      - name: Rebuild the puzzle indexes
+        if: always() && steps.seed.conclusion != 'skipped'
+        run: bun run db:migrate
+
+  ops-populate-packs:
+    name: ops:populate-packs
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.task == 'populate-packs' || inputs.task == 'populate-all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: populate-packs
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Rebuild the Boxoban packs and compare
+        working-directory: libs/sokoban-shared-ts
+        run: bun run import:boxoban -- --check
+      - name: Rebuild the Tsunagi packs and compare
+        working-directory: libs/numberlink-shared-ts
+        run: bun run import:tsunagi -- --check
+      - name: Seed the puzzle packs
+        run: bun run puzzles:seed-packs

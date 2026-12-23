@@ -35,7 +35,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           generate: runtime
-          tools: bun node gh
+          tools: bun node
       - name: Prepare local recording dependencies
         run: |
           sudo apt-get update
@@ -47,9 +47,9 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            bun run walkthrough:changed --base="$BASE" --small --no-review
+            bun run walkthrough:changed --base="$BASE" --small --no-review --jobs=3
           else
-            bun run "walkthrough:$SCOPE" --small --no-review
+            bun run "walkthrough:$SCOPE" --small --no-review --jobs=3
           fi
       - name: Summarize coverage
         if: always()

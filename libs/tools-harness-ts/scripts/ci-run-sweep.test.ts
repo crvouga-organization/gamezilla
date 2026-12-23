@@ -132,15 +132,16 @@ function nightlyAnswer(createdAt: string | undefined): string {
 }
 
 const ACTIVE_WORKFLOWS = [
-  'deploy.yml',
-  'infra.yml',
-  'verify-nightly.yml',
-  'health.yml',
-  'monitors.yml',
-  'regression-testing.yml',
-  'browser-contracts.yml',
-  'verify-pr.yml',
-  'ci-failure-issues.yml',
+  { file: 'deploy.yml', name: 'Release' },
+  { file: 'infra.yml', name: 'Infra' },
+  { file: 'verify-nightly.yml', name: 'Verify Nightly' },
+  { file: 'health.yml', name: 'Health' },
+  { file: 'monitors.yml', name: 'Monitors' },
+  { file: 'regression-testing.yml', name: 'Regression Testing' },
+  { file: 'browser-contracts.yml', name: 'Browser Contracts' },
+  { file: 'mobile.yml', name: 'Mobile' },
+  { file: 'verify-pr.yml', name: 'Verify PR' },
+  { file: 'ci-failure-issues.yml', name: 'CI Failure Issues' },
 ];
 
 function apiAnswer(
@@ -155,8 +156,8 @@ function apiAnswer(
 ): string {
   const path = args.find((arg) => arg.startsWith('repos/')) ?? '';
   if (path.endsWith('/actions/workflows'))
-    return ACTIVE_WORKFLOWS.map((file) =>
-      JSON.stringify({ path: `.github/workflows/${file}` })
+    return ACTIVE_WORKFLOWS.map(({ file, name }) =>
+      JSON.stringify({ path: `.github/workflows/${file}`, name })
     ).join('\n');
   if (path.endsWith('/dispatches')) return dispatch(args);
   if (path.endsWith('/jobs') && options.jobConclusion !== undefined)
@@ -441,4 +442,81 @@ test('sweep discovers active workflows dynamically and auto-closes only when eve
   expect(recovered.writes.map((call) => call.slice(0, 3))).toEqual([
     ['issue', 'close', '12'],
   ]);
+});
+
+test('sweep uses canonical workflow names for issue titles and recovery', () => {
+  const mobileFailure = world({
+    latest: {
+      'mobile.yml': completed({
+        id: 5151,
+        name: 'Mobile · schedule',
+        displayTitle: 'Mobile · schedule',
+        url: 'https://github.com/o/r/actions/runs/5151',
+      }),
+    },
+    nightlyCreatedAt: '2026-11-30T10:23:00Z',
+    issues: [],
+  });
+  sweep(mobileFailure.gh);
+  const created = mobileFailure.writes.find(
+    (call) => call[0] === 'issue' && call[1] === 'create'
+  );
+  expect(created).toContain('Mobile is failing on main');
+  expect(created).not.toContain('Mobile · schedule is failing on main');
+
+  const mobileRecovery = world({
+    latest: {
+      'mobile.yml': completed({
+        id: 5152,
+        name: 'Mobile · schedule',
+        displayTitle: 'Mobile · schedule',
+        conclusion: 'success',
+        url: 'https://github.com/o/r/actions/runs/5152',
+      }),
+    },
+    nightlyCreatedAt: '2026-11-30T10:23:00Z',
+    issues: [
+      {
+        number: 21,
+        title: 'Mobile is failing on main',
+        state: 'OPEN',
+        body: '<!-- ci-failure:jobs=["Promote release"] -->',
+        comments: [],
+      },
+    ],
+    jobConclusion: 'success',
+  });
+  sweep(mobileRecovery.gh);
+  expect(mobileRecovery.writes.map((call) => call.slice(0, 3))).toEqual([
+    ['issue', 'close', '21'],
+  ]);
+});
+
+test('sweep honors displayTitle for diagnostic runs when checking recovery', () => {
+  const diagnosticSuccess = world({
+    latest: {
+      'health.yml': completed({
+        id: 5153,
+        name: 'Health · diagnostic',
+        displayTitle: 'Health · diagnostic',
+        conclusion: 'success',
+        url: 'https://github.com/o/r/actions/runs/5153',
+      }),
+    },
+    nightlyCreatedAt: '2026-11-30T10:23:00Z',
+    issues: [
+      {
+        number: 22,
+        title: 'Health is failing on main',
+        state: 'OPEN',
+        body: '<!-- ci-failure:jobs=["Promote release"] -->',
+        comments: [],
+      },
+    ],
+    jobConclusion: 'success',
+  });
+  sweep(diagnosticSuccess.gh);
+  expect(
+    diagnosticSuccess.writes.filter((call) => call[1] === 'close')
+  ).toEqual([]);
 });

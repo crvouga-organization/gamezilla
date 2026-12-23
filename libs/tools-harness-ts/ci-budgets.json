@@ -24,19 +24,6 @@
         }
       ]
     },
-    "merge_queue": {
-      "targetSeconds": {
-        "min": 60,
-        "max": 600
-      },
-      "ceilingSeconds": 2400,
-      "cancelOnBreach": true,
-      "workflows": [
-        {
-          "file": "verify-merge-queue.yml"
-        }
-      ]
-    },
     "release": {
       "targetSeconds": {
         "min": 120,
@@ -154,19 +141,6 @@
         }
       ]
     },
-    "competitive_intelligence": {
-      "targetSeconds": {
-        "min": 300,
-        "max": 2400
-      },
-      "ceilingSeconds": 3600,
-      "cancelOnBreach": true,
-      "workflows": [
-        {
-          "file": "competitive-intelligence.yml"
-        }
-      ]
-    },
     "monitors": {
       "targetSeconds": {
         "min": 15,
@@ -247,9 +221,6 @@
       "cancelOnBreach": true,
       "workflows": [
         {
-          "file": "production-diagnostics.yml"
-        },
-        {
           "file": "prod-sql.yml"
         }
       ]
@@ -306,7 +277,7 @@
       "cancelOnBreach": true,
       "workflows": [
         {
-          "file": "populate.yml"
+          "file": "ops.yml"
         }
       ]
     },

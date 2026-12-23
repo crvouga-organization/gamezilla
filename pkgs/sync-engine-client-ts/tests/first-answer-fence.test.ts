@@ -25,6 +25,7 @@ import { createSweepEntry } from '@pkgs/sync-engine-client-ts/subscription-pendi
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
 import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import type { QueryRow } from '@pkgs/sync-engine-shared-ts/v2';
 
 const AT = '2026-12-01T00:00:00.000Z';
 const TABLES = ['first_notes', 'first_labels'];
@@ -206,6 +207,48 @@ test('an answer that was asked for before a push undoes nothing when two servers
 
   expect(await device.answer('before', asked)).toBe('stale');
   expect(await device.shown()).toBe('pushed');
+  await device.db.disconnect();
+});
+
+test('a first answer taken without a fence fills in what is missing and undoes nothing', async () => {
+  const device = await openDevice();
+  const asked = await device.held();
+  expect(asked.checkpoint).toBeNull();
+  await device.db.run(
+    sql`INSERT INTO first_notes (id, body) VALUES ('n1', 'saved here')`
+  );
+  await confirm(device.db, 'note-write', 'first_notes');
+  const answer = (tables: Readonly<Record<string, readonly QueryRow[]>>) =>
+    applyFullMerge(device.deps, {
+      scopeHash: 'notes-scope',
+      queryName: 'firstNotes',
+      checkpoint: '99',
+      keepHeldRows: true,
+      hash: 'unfenced',
+      tables,
+    });
+
+  expect(
+    await answer({
+      first_notes: [
+        ...noteSaying('before the save').first_notes,
+        {
+          id: 'n2',
+          body: 'theirs',
+          created_at: AT,
+          updated_at: AT,
+          deleted_at: null,
+        },
+      ],
+    })
+  ).toBe('applied');
+
+  expect(await device.shown()).toBe('saved here');
+  const rows = await device.db.query(
+    sql<{ body: string }>`SELECT body FROM first_notes WHERE id = 'n2'`
+  );
+  expect(rows[0]?.body).toBe('theirs');
+  expect((await device.held()).checkpoint).toBe('99');
   await device.db.disconnect();
 });
 

@@ -178,7 +178,7 @@ const SMALLEST_WHOLE_BOARD = 160;
 const COLUMNS = 10;
 
 const SMALLEST_CELL = 32;
-const COMPACT_CELL = 24;
+const COMPACT_CELL = 25;
 
 export function smallestWholeBoard(measured: {
   boardWidth: number;
