@@ -190,7 +190,8 @@ const prContractsValid = (
   jobs['verify-contracts'] !== undefined
     ? hasStep(jobs['verify-contracts'], contractsLine) &&
       needs.includes('verify-contracts') &&
-      jobMentions(jobs['verify-end'], 'needs.verify-contracts.result')
+      jobMentions(jobs['verify-end'], 'needs.verify-contracts.result') &&
+      (!solo || hasStep(jobs['verify-end'], contractsLine))
     : hasStep(jobs['verify-shards'], contractsLine) &&
       (!solo || hasStep(jobs['verify-end'], contractsLine));
 function prCoverageValid(text: string): boolean {

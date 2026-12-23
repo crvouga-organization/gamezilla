@@ -100,11 +100,11 @@ test('the shared build is scheduled as one job before long suites take the remai
     );
   const shards = plan(tasks);
   expect(shards).toEqual(plan([...tasks].reverse()));
-  expect(shards[1]).toEqual(tasks.slice(0, 3));
-  expect(shards.map((shard) => shard.length)).toEqual([1, 3, 1, 1]);
+  expect(shards[0]).toEqual(tasks.slice(0, 3));
+  expect(shards.map((shard) => shard.length)).toEqual([3, 1, 1, 1]);
 });
 
-test('a heavy two-shard PR leaves headroom on shard 1 for coverage and CI contracts', () => {
+test('a heavy two-shard PR balances load evenly across both shards now that contracts run in parallel', () => {
   const costs: Record<string, number> = {
     '@libs/journey-scenarios-harness-ts#test': 81,
     '@libs/journey-scenarios-harness-ts#test:unit:1': 74,
@@ -136,13 +136,14 @@ test('a heavy two-shard PR leaves headroom on shard 1 for coverage and CI contra
       (total, task) => total + (costs[task.taskId] ?? 0),
       0
     );
-  expect(sum(shard1)).toBeLessThan(sum(shard2) - 200);
+  expect(Math.min(sum(shard1), sum(shard2))).toBeGreaterThan(200);
+  expect(Math.abs(sum(shard1) - sum(shard2))).toBeLessThanOrEqual(120);
   expect(
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
   ).toEqual(tasks.map((t) => t.taskId).sort());
 });
 
-test('slow harness lints and tools tests are priced accurately so shard 1 stays under preflight headroom', () => {
+test('slow harness lints and tools tests are spread across shards', () => {
   const tasks = [
     '@libs/journey-scenarios-harness-ts#test',
     '@libs/journey-scenarios-harness-ts#test:unit:1',
@@ -177,7 +178,7 @@ test('slow harness lints and tools tests are priced accurately so shard 1 stays 
   ).toEqual(tasks.map((t) => t.taskId).sort());
 });
 
-test('two-shard server PRs offload scenario and runtime suites to shard 1 when recorded costs are stale or missing', () => {
+test('two-shard server PRs spread scenario and runtime suites across both shards when recorded costs are stale or missing', () => {
   const build = '@apps/product-ts#build';
   const staleCosts: Record<string, number> = {
     [build]: 22,
@@ -229,7 +230,7 @@ test('two-shard server PRs offload scenario and runtime suites to shard 1 when r
   const s1Heavy = (shard1 ?? []).filter((t) => heavySuites.has(t.taskId));
   const s2Heavy = (shard2 ?? []).filter((t) => heavySuites.has(t.taskId));
   expect(s1Heavy.length).toBeGreaterThanOrEqual(2);
-  expect(s2Heavy.length).toBeGreaterThan(s1Heavy.length);
+  expect(s2Heavy.length).toBeGreaterThanOrEqual(2);
   expect(
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
   ).toEqual(tasks.map((t) => t.taskId).sort());

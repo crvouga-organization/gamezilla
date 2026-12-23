@@ -141,10 +141,11 @@ function startSettling(view: FrameScheduler): Settling {
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (unsettledReaders(started).size > 0) {
+    const pending = unsettledReaders(started);
+    if (pending.size > 0) {
       syncSettledFitting(
         view,
-        settlePrioritized(started.readers, started.deferred, settle)
+        settlePrioritized(pending, started.deferred, settle)
       );
     }
   });

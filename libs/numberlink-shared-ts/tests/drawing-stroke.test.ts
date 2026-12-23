@@ -321,6 +321,28 @@ test('planStraightCells plans open straight rays and skips complex terrain', () 
   expect(planStraightCells(wrapped, { paths: [] }, wrapStart)).toEqual([]);
 });
 
+test('planStraightCells stops before cells that trigger forced auto-finish', () => {
+  const deadEnd = boardOf('NL1:A1AB/CD2/1C2/D2B');
+  const deadEndStart = present(
+    startNumberlinkDrawing(deadEnd, { paths: [] }, { x: 0, y: 0 }),
+    'deadEndStart'
+  );
+  expect(planStraightCells(deadEnd, { paths: [] }, deadEndStart)).toEqual([0]);
+
+  const board = rowBoard(4, 3).definition;
+  const almostDone: NumberlinkState = {
+    paths: [
+      { pairId: 'row-1', cells: [0, 1, 2, 3].map((x) => ({ x, y: 1 })) },
+      { pairId: 'row-2', cells: [0, 1, 2, 3].map((x) => ({ x, y: 2 })) },
+    ],
+  };
+  const start = present(
+    startNumberlinkDrawing(board, almostDone, { x: 0, y: 0 }),
+    'start'
+  );
+  expect(planStraightCells(board, almostDone, start)).toEqual([0, 1]);
+});
+
 test('bridging works on hex and wrapped boards', () => {
   const hex = boardOf('NL1:A3/4/3A/4;hex=1');
   const hexStart = present(

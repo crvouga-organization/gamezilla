@@ -47,31 +47,25 @@ export function parsePrShard(spec: string | undefined): PrShard | null {
 function reserveRunner(
   assigned: Set<number>,
   index: number,
-  total: number,
-  skipFirst = false
+  total: number
 ): void {
   assigned.add(index);
-  const available = skipFirst ? total - 1 : total;
-  const count =
-    skipFirst && assigned.has(0) ? assigned.size - 1 : assigned.size;
-  if (count >= available) assigned.clear();
+  if (assigned.size >= total) assigned.clear();
 }
 
 function lightestBucketIndex(
   loads: readonly number[],
-  assigned?: Set<number>,
-  skipFirst = false
+  assigned?: Set<number>
 ): number {
   let best = -1;
   let minimum = Infinity;
   for (const [index, load] of loads.entries()) {
-    if (skipFirst && index === 0) continue;
     if (load >= minimum || assigned?.has(index)) continue;
     best = index;
     minimum = load;
   }
   if (best === -1) best = 0;
-  if (assigned) reserveRunner(assigned, best, loads.length, skipFirst);
+  if (assigned) reserveRunner(assigned, best, loads.length);
   return best;
 }
 
@@ -84,7 +78,13 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@libs/tools-harness-ts#test': 78,
   '@libs/match-scenarios-harness-ts#test': 77,
   '@libs/runtime-server-ts#test': 74,
+  '@libs/service-scenarios-harness-ts#test': 48,
+  '@libs/service-scenarios-harness-ts#test:unit:1': 48,
+  '@libs/service-scenarios-harness-ts#test:unit:2': 48,
   '@libs/command-scenarios-harness-ts#test:unit:1': 41,
+  '@libs/turn-game-scenarios-harness-ts#test': 30,
+  '@libs/turn-game-scenarios-harness-ts#test:unit:1': 30,
+  '@libs/turn-game-scenarios-harness-ts#test:unit:2': 30,
   '@libs/tools-harness-ts#verify:type-batch': 31,
   '@libs/runtime-server-ts#lint': 28,
   '@libs/tools-harness-ts#lint': 45,
@@ -171,17 +171,13 @@ function usesWebBuild(task: DryRunTask): boolean {
 
 function runnerForTask(loads: readonly number[]) {
   const paired = new Map<string, number>();
-  return (
-    task: DryRunTask,
-    assigned?: Set<number>,
-    skipFirst = false
-  ): number => {
+  return (task: DryRunTask, assigned?: Set<number>): number => {
     const [pkg, kind] = task.taskId.split('#');
     if (!pkg || (kind !== 'tc' && kind !== 'test'))
-      return lightestBucketIndex(loads, assigned, skipFirst);
+      return lightestBucketIndex(loads, assigned);
     const sibling = paired.get(pkg);
     const weights = loads.map((load, i) => (i === sibling ? load + 30 : load));
-    const runner = lightestBucketIndex(weights, assigned, skipFirst);
+    const runner = lightestBucketIndex(weights, assigned);
     paired.set(pkg, runner);
     return runner;
   };
@@ -215,7 +211,7 @@ function assignedRunnerSet(
   return undefined;
 }
 
-function balancedRunner(loads: readonly number[], heavyPreflight: boolean) {
+function balancedRunner(loads: readonly number[]) {
   const sets: RunnerSets = {
     typeChecks: new Set<number>(),
     clientChecks: new Set<number>(),
@@ -225,27 +221,11 @@ function balancedRunner(loads: readonly number[], heavyPreflight: boolean) {
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
     const assigned = assignedRunnerSet(task, cost, loads.length, sets);
-    const deferFirst =
-      heavyPreflight && (loads[0] ?? 0) > Math.max(...loads.slice(1));
-    const target = chooseRunner(task, assigned, deferFirst);
+    const target = chooseRunner(task, assigned);
     if (loads.length >= 4 && reservesSuiteSlot(task))
-      reserveRunner(sets.longTests, target, loads.length, deferFirst);
+      reserveRunner(sets.longTests, target, loads.length);
     return target;
   };
-}
-
-function preflightLoad(
-  ordered: readonly DryRunTask[],
-  totalTasks: number,
-  shardTotal: number,
-  priority: (task: DryRunTask) => number
-): number {
-  const totalCost = ordered.reduce(
-    (sum, task) => sum + runnerLoad(task, priority(task)),
-    0
-  );
-  if (totalCost >= 500) return Math.min(400, totalCost * 0.45);
-  return shardTotal >= 4 ? Math.min(32, (2 * totalTasks) / shardTotal) : 0;
 }
 
 function uiOrHarness(taskId: string): boolean {
@@ -282,14 +262,7 @@ export function partitionPrTasks(
     });
   const loads = Array.from({ length: shard.total }, () => 0);
   const buckets: DryRunTask[][] = Array.from({ length: shard.total }, () => []);
-  const preflightWork = preflightLoad(
-    ordered,
-    tasks.length,
-    shard.total,
-    priority
-  );
-  loads[0] = preflightWork;
-  const chooseRunner = balancedRunner(loads, preflightWork >= 100);
+  const chooseRunner = balancedRunner(loads);
   for (const task of ordered) {
     const cost = priority(task);
     const target = chooseRunner(task, cost);

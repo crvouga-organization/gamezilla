@@ -436,10 +436,21 @@ test('PR verification requires execution on both the matrix and single runner pa
       'VERIFY_PROFILE: release',
       'VERIFY_PROFILE: release\n  VERIFY_DEPLOYMENT: true',
     ],
-    ['needs: [verify-size, verify-shards]', 'needs: [verify-size]'],
+    [
+      'needs: [verify-size, verify-shards, verify-contracts]',
+      'needs: [verify-size, verify-contracts]',
+    ],
+    [
+      'needs: [verify-size, verify-shards, verify-contracts]',
+      'needs: [verify-size, verify-shards]',
+    ],
     [
       'SHARDS_RESULT: ${{ needs.verify-shards.result }}',
       'SHARDS_RESULT: success',
+    ],
+    [
+      'CONTRACTS_RESULT: ${{ needs.verify-contracts.result }}',
+      'CONTRACTS_RESULT: success',
     ],
   ] as const) {
     const changed = text.replace(from, to);

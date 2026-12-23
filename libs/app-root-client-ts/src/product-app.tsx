@@ -231,13 +231,15 @@ function ProductAppBody(props: {
                           onPrefetched={() => setPrefetched(true)}
                         />
                         <DeferredFallback value={() => <BootLoadingShell />}>
-                          <PersistentTabDeck
-                            prewarmReady={() =>
-                              prefetched() && props.host.prewarmTabs
-                            }
-                          >
-                            {props.children}
-                          </PersistentTabDeck>
+                          <StagedMount>
+                            <PersistentTabDeck
+                              prewarmReady={() =>
+                                prefetched() && props.host.prewarmTabs
+                              }
+                            >
+                              {props.children}
+                            </PersistentTabDeck>
+                          </StagedMount>
                         </DeferredFallback>
                       </OpeningContent>
                     </Loading>

@@ -644,6 +644,12 @@
       "replays": "9586ab7a237c8fd8",
       "minimumSteps": 22
     },
+    "configure-synthetic-population-with-lone-surrogate": {
+      "target": "commands/everybody",
+      "invariant": "commands.accepted-work-finishes",
+      "replays": "71bcc54e8e6b218e",
+      "minimumSteps": 2
+    },
     "configure-synthetic-population-with-nul-refused-before-rights": {
       "target": "commands/everybody",
       "invariant": "commands.the-refused-hear-why",

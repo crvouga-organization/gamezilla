@@ -35,6 +35,7 @@ import { TelemetryOutbox } from '@pkgs/observability-runtime-shared-ts/telemetry
 import type { BrowserObservabilityArgs } from './browser-observability-args';
 import { BROWSER_TRACE_SAMPLE_RATIO } from './browser-trace-sample-ratio';
 import { createOfflineHttp } from './offline-network-http';
+import { createSerializedPaintYield } from './turn-gap';
 import { installBrowserPerformanceTelemetry } from './wall';
 
 const startedOn = new WeakSet<Window>();
@@ -48,10 +49,7 @@ function attachRuntimeListeners(args: {
     recordExperience('screen-download', succeeded)
   );
   setDeferredMountYield(
-    () =>
-      new Promise((resolve) => {
-        args.obs.env.timers.setTimeout(resolve, 0);
-      })
+    createSerializedPaintYield(args.obs.env.timers, args.obs.env.frame)
   );
   const removePerformance = installBrowserPerformanceTelemetry(
     args.obs.env.clock.now,

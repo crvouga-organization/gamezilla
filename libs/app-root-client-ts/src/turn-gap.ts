@@ -1,5 +1,43 @@
 // @io-wall-ok timers
 
+import type { Timers } from '@pkgs/clock-shared-ts/types';
+
+type FrameRequester = {
+  readonly request: (callback: (timestampMs: number) => void) => number;
+};
+
+const PAINT_FALLBACK_MS = 50;
+
+export function afterNextPaint(
+  timers: Timers,
+  frame: FrameRequester
+): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    let fallback: unknown;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      timers.clearTimeout(fallback);
+      timers.setTimeout(resolve, 0);
+    };
+    fallback = timers.setTimeout(finish, PAINT_FALLBACK_MS);
+    frame.request(finish);
+  });
+}
+
+export function createSerializedPaintYield(
+  timers: Timers,
+  frame: FrameRequester
+): () => Promise<void> {
+  let queue: Promise<void> = Promise.resolve();
+  return () => {
+    const next = queue.then(() => afterNextPaint(timers, frame));
+    queue = next.catch(() => undefined);
+    return next;
+  };
+}
+
 export function yieldMacrotask(): Promise<void> {
   const scheduler = globalThis.scheduler;
   if (

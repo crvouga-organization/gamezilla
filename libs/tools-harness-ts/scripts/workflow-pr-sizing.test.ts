@@ -35,40 +35,40 @@ function sizingCommand() {
 
 const PR_SIZING_CASES = [
   [1, { filename: 'README.md' }, 1],
-  [1, { filename: 'mise.toml' }, 16],
-  [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 16],
-  [1, { filename: 'libs/harness-ts/turbo.json' }, 16],
-  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 16],
-  [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 16],
+  [1, { filename: 'mise.toml' }, 12],
+  [1, { filename: 'libs/harness-ts/scripts/spec-parts.ts' }, 12],
+  [1, { filename: 'libs/harness-ts/turbo.json' }, 12],
+  [1, { filename: 'specs/games/a.feature', status: 'removed' }, 12],
+  [1, { filename: 'pkgs/turn-game-shared-ts/src/game-simulation.ts' }, 12],
   [
     1,
     {
       filename: 'other.ts',
       previous_filename: 'libs/game-simulation-shared-ts/src/replica.ts',
     },
-    16,
+    12,
   ],
   [8, { filename: 'apps/product-ts/src/main.tsx' }, 2],
   [1, { filename: 'pkgs/matchmaking-root-harness-ts/src/system.ts' }, 1],
   [1, { filename: 'pkgs/chess-board-root-harness-ts/src/scene.ts' }, 2],
   [1, { filename: 'libs/storage-scenarios-harness-ts/src/outbox-world.ts' }, 2],
   [41, { filename: 'libs/profile-client-ts/tests/example.test.ts' }, 1],
-  [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 16],
+  [1, { filename: 'libs/profile-client-ts/src/profile.ts' }, 12],
   [
     1,
     {
       filename:
         'libs/infra-shared-ts/tofu/modules/synthetic-monitoring/main.tf',
     },
-    16,
+    12,
   ],
   [1, { filename: 'libs/infra-shared-ts/tofu/modules/repository/main.tf' }, 1],
   [
     1,
     { filename: 'libs/game-puzzle-client-ts/src/puzzle-interaction-db.ts' },
-    16,
+    12,
   ],
-  [101, { filename: 'README.md' }, 16],
+  [101, { filename: 'README.md' }, 12],
   [1, { filename: 'README.md' }, 1],
 ] as const;
 
@@ -132,10 +132,10 @@ test('only narrow follow-ups to substantially completed runs reduce runner deman
     for (const [passed, change, expected, elapsed = 50] of [
       [12, { filename: file }, 4],
       [9, { filename: 'libs/tools-harness-ts/scripts/verify.ts' }, 6],
-      [8, { filename: file }, 16],
-      [10, { filename: file }, 16, 121],
-      [12, { filename: 'turbo.json' }, 16],
-      [12, { filename: file, previous_filename: 'bun.lock' }, 16],
+      [8, { filename: file }, 12],
+      [10, { filename: file }, 12, 121],
+      [12, { filename: 'turbo.json' }, 12],
+      [12, { filename: file, previous_filename: 'bun.lock' }, 12],
     ] as const) {
       const env = {
         ...sizingEnv(dir),
@@ -191,7 +191,7 @@ test('PR sizing reuses admission metadata without repeating file or lock request
     const env = { ...sizingEnv(dir), COUNT: '1' };
     expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(0);
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
-      'shards=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]'
+      'shards=[1,2,3,4,5,6,7,8,9,10,11,12]'
     );
   } finally {
     removeTree(dir);
