@@ -20,6 +20,14 @@ export function markTight(line: HTMLElement): void {
     line.setAttribute('data-tight', '');
 }
 
+function needsTight(line: HTMLElement): boolean {
+  const had = line.hasAttribute('data-tight');
+  if (had) line.removeAttribute('data-tight');
+  const tight = line.scrollHeight > line.clientHeight + 1;
+  if (had) line.setAttribute('data-tight', '');
+  return tight;
+}
+
 function lineWidthOf(target: HTMLElement, entry?: ResizeObserverEntry): number {
   const observed = entry?.borderBoxSize[0]?.inlineSize;
   if (observed !== undefined && observed > 0) return Math.round(observed);
@@ -40,39 +48,56 @@ function createLineObserver(
   return () => observer.disconnect();
 }
 
-function createLineFit(onTightFlip: () => void): (line: HTMLElement) => void {
+type LineFitState = {
+  readonly widths: WeakMap<Element, number>;
+  initialPass: boolean;
+  readonly onTightFlip: (tight: boolean, width: number) => void;
+};
+
+function measureLine(
+  state: LineFitState,
+  target: HTMLElement,
+  entry?: ResizeObserverEntry
+): number | undefined {
+  const width = lineWidthOf(target, entry);
+  if (width <= 0) {
+    state.initialPass = false;
+    return undefined;
+  }
+  const previous = state.widths.get(target);
+  if (previous === width) return width;
+  state.widths.set(target, width);
+  if (
+    previous !== undefined &&
+    width < previous &&
+    target.hasAttribute('data-tight')
+  )
+    return width;
+  const prePaint = entry === undefined && state.initialPass;
+  state.initialPass = false;
+  if (prePaint) {
+    markTight(target);
+    return width;
+  }
+  const wasTight = target.hasAttribute('data-tight');
+  const nextTight = needsTight(target);
+  if (nextTight !== wasTight) state.onTightFlip(nextTight, width);
+  return width;
+}
+
+function createLineFit(
+  onTightFlip: (tight: boolean, width: number) => void
+): (line: HTMLElement, seededWidth?: number) => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
-  const widths = new WeakMap<Element, number>();
+  const state: LineFitState = {
+    widths: new WeakMap<Element, number>(),
+    initialPass: true,
+    onTightFlip,
+  };
   let cancelSettle: (() => void) | undefined;
   let stopObserve: (() => void) | undefined;
-  let initialPass = true;
-  const measure = (
-    target: HTMLElement,
-    entry?: ResizeObserverEntry
-  ): number | undefined => {
-    const width = lineWidthOf(target, entry);
-    if (width <= 0) {
-      initialPass = false;
-      return undefined;
-    }
-    const previous = widths.get(target);
-    if (previous === width) return width;
-    widths.set(target, width);
-    if (
-      previous !== undefined &&
-      width < previous &&
-      target.hasAttribute('data-tight')
-    )
-      return width;
-    const prePaint = entry === undefined && initialPass;
-    initialPass = false;
-    const wasTight = target.hasAttribute('data-tight');
-    markTight(target);
-    if (!prePaint && target.hasAttribute('data-tight') !== wasTight) {
-      onTightFlip();
-    }
-    return width;
-  };
+  const measure = (target: HTMLElement, entry?: ResizeObserverEntry) =>
+    measureLine(state, target, entry);
   const disconnect = (): void => {
     cancelSettle?.();
     cancelSettle = undefined;
@@ -80,15 +105,20 @@ function createLineFit(onTightFlip: () => void): (line: HTMLElement) => void {
     stopObserve = undefined;
   };
   onCleanup(disconnect);
-  return (line) => {
+  return (line, seededWidth) => {
     disconnect();
-    initialPass = true;
-    const view = line.ownerDocument.defaultView;
-    if (view !== null) {
-      cancelSettle = settleBeforePaint(view, () => measure(line), {
-        passes: 1,
-        after: true,
-      });
+    if (seededWidth !== undefined) {
+      state.widths.set(line, seededWidth);
+      state.initialPass = false;
+    } else {
+      state.initialPass = true;
+      const view = line.ownerDocument.defaultView;
+      if (view !== null) {
+        cancelSettle = settleBeforePaint(view, () => measure(line), {
+          passes: 1,
+          after: true,
+        });
+      }
     }
     stopObserve = createLineObserver(line, measure);
   };
@@ -212,18 +242,31 @@ function createDetailWords(props: GameTurnPillProps): () => DetailWords {
   });
 }
 
-function TitleLine(props: {
+type TitleLineEntry = {
   readonly shown: TitleWords;
+  readonly epoch: number;
+  readonly tight: boolean;
+  readonly seededWidth: number | undefined;
+};
+
+type TightFlip = {
+  readonly forWords: TitleWords;
+  readonly epoch: number;
+  readonly tight: boolean;
+  readonly width: number;
+};
+
+function TitleLine(props: {
+  readonly entry: TitleLineEntry;
   readonly source: GameTurnPillProps & { yours: boolean; thinking?: boolean };
   readonly plain: boolean;
-  readonly spanEpoch: () => number;
-  readonly fit: (line: HTMLElement) => void;
+  readonly fit: (line: HTMLElement, seededWidth?: number) => void;
 }): JSX.Element {
-  const mountEpoch = untrack(() => props.spanEpoch());
   return (
     <div
-      ref={props.fit}
+      ref={(line) => props.fit(line, props.entry.seededWidth)}
       data-turn-pill-line="title"
+      data-tight={props.entry.tight ? '' : undefined}
       class={[
         'text',
         {
@@ -234,22 +277,46 @@ function TitleLine(props: {
         },
       ]}
     >
-      <Show when={props.spanEpoch() + 1} keyed>
-        {(epoch) => (
-          <span>
-            {epoch - 1 === mountEpoch
-              ? props.shown.said
-              : untrack(() =>
-                  said({
-                    title: props.source.title,
-                    thinking: props.shown.thinking,
-                  })
-                )}
-          </span>
-        )}
-      </Show>
+      <span>
+        {props.entry.epoch === 0
+          ? props.entry.shown.said
+          : untrack(() =>
+              said({
+                title: props.source.title,
+                thinking: props.entry.shown.thinking,
+              })
+            )}
+      </span>
     </div>
   );
+}
+
+function createTitleLine(words: () => TitleWords) {
+  const [tightFlip, setTightFlip] = createSignal<TightFlip | null>(null);
+  const titleLine = createMemo<TitleLineEntry>(() => {
+    const shown = words();
+    const flip = tightFlip();
+    if (flip?.forWords === shown) {
+      return {
+        shown,
+        epoch: flip.epoch,
+        tight: flip.tight,
+        seededWidth: flip.width,
+      };
+    }
+    return { shown, epoch: 0, tight: false, seededWidth: undefined };
+  });
+  const fit = createLineFit((tight, width) => {
+    const current = untrack(words);
+    setTightFlip((previous) => ({
+      forWords: current,
+      epoch: (previous?.epoch ?? 0) + 1,
+      tight,
+      width,
+    }));
+    flush();
+  });
+  return { titleLine, fit };
 }
 
 function PillWords(
@@ -258,11 +325,7 @@ function PillWords(
   const plain = (): boolean => props.look === 'plain';
   const words = createTitleWords(props);
   const detailWords = createDetailWords(props);
-  const [spanEpoch, setSpanEpoch] = createSignal(0);
-  const fit = createLineFit(() => {
-    setSpanEpoch((epoch) => epoch + 1);
-    flush();
-  });
+  const { titleLine, fit } = createTitleLine(words);
   return (
     <div
       class={`${styles['turnWords']} box min-w-0`}
@@ -272,15 +335,9 @@ function PillWords(
       data-turn-pill-words=""
       {...dataAttrs({ component: 'GameTurnPillWords', ...props.dataSet })}
     >
-      <Show when={words()} keyed>
-        {(shown) => (
-          <TitleLine
-            shown={shown}
-            source={props}
-            plain={plain()}
-            spanEpoch={spanEpoch}
-            fit={fit}
-          />
+      <Show when={titleLine()} keyed>
+        {(entry) => (
+          <TitleLine entry={entry} source={props} plain={plain()} fit={fit} />
         )}
       </Show>
       <Show when={props.detail}>

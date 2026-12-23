@@ -200,11 +200,11 @@ type PendingViewportUpdate = {
 };
 
 function applyViewportUpdate(update: PendingViewportUpdate): void {
-  applyViewportGutters(update.element, update.plan);
   if (update.scroll !== null) {
     update.element.scrollLeft = update.scroll.left;
     update.element.scrollTop = update.scroll.top;
   }
+  applyViewportGutters(update.element, update.plan);
 }
 
 function listenUserViewportMove(

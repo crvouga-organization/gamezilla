@@ -1,0 +1,63 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "batched-accept-after-decline-refused-as-not-pending",
+  "summary": "commands/everybody breaks commands.the-entitled-are-not-turned-away: somebody with the right was turned away: acceptFriendRequest: acceptFr…",
+  "invariant": "commands.the-entitled-are-not-turned-away",
+  "issue": 3652,
+  "failedAt": "c471922da2551130fcebe32c71b737819504488d",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e661be1f8ece4028",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 2147483638,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "goesOffline",
+          "args": ["ada"]
+        },
+        {
+          "action": "declineFriendRequest",
+          "args": [
+            "ada",
+            {
+              "requestId": {
+                "#known request_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "action": "acceptFriendRequest",
+          "args": [
+            "ada",
+            {
+              "requestId": {
+                "#known request_id": 1
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ import {
 } from './cases';
 import type { Change } from './database';
 import type { Moment } from './moments';
-import { isRefusedFor, isUpToSomebodyElse } from './moments';
+import { isAlone, isRefusedFor, isUpToSomebodyElse } from './moments';
 import { peopleNamedIn } from './people';
 import { leftBehind, lostFromTheCopy } from './personal-data';
 import { toldAs } from './product-server';
@@ -27,11 +27,6 @@ const STEP = {
 } as const;
 const RIGHTS = { ...STEP, domain: 'auth' } as const;
 const SETTLED = { ...STEP, timing: 'settled' } as const;
-
-const isAlone = ({ reactions }: Moment): boolean =>
-  new Set(
-    reactions.flatMap(({ delivery }) => delivery.envelopes.map(({ id }) => id))
-  ).size === 1;
 
 const effectsOfOne = (moment: Moment): readonly Change[] =>
   isAlone(moment) ? effectsIn(moment) : [];

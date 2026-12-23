@@ -160,20 +160,29 @@ test('a tight thinking line is marked before first paint and kept mounted across
   }
 });
 
-test('a line marks data-tight synchronously on ResizeObserver deliveries before paint, including mid-game width changes', async () => {
+function requireTitleLine(container: HTMLElement): HTMLElement {
+  const line = container.querySelector<HTMLElement>(
+    '[data-turn-pill-line="title"]'
+  );
+  if (!line) throw new Error('Missing turn pill title line');
+  return line;
+}
+
+test('a post-paint ResizeObserver tight flip replaces the title line element itself with data-tight already set so the line box never shifts', async () => {
   const env = installControlledObservers();
   try {
     const view = render(() => (
       <GameTurnPill
+        live
         emphasis="thinking"
         wording="You're watching. Bot (medium) to move."
         title={<span>{"You're watching. Bot (medium) to move."}</span>}
       />
     ));
-    const titleLine = view.container.querySelector<HTMLElement>(
-      '[data-turn-pill-line="title"]'
+    const words = view.container.querySelector<HTMLElement>(
+      '[data-turn-pill-words]'
     );
-    if (!titleLine) throw new Error('Missing turn pill line');
+    const titleLine = requireTitleLine(view.container);
     setLineMetrics(titleLine, { width: 0, height: 44, scrollHeight: 55 });
 
     await Promise.resolve();
@@ -184,24 +193,33 @@ test('a line marks data-tight synchronously on ResizeObserver deliveries before 
     );
 
     ControlledResizeObserver.latest?.emit(titleLine, 175, 44);
-    expect(titleLine.hasAttribute('data-tight')).toBe(true);
-    const tightSpan = titleLine.firstElementChild;
-    const tightThinking = titleLine.querySelector(
-      '[data-component="GameTurnThinking"]'
-    );
-    expect(tightSpan).not.toBe(initialSpan);
-    expect(tightThinking).not.toBe(initialThinking);
-
-    setLineMetrics(titleLine, { width: 360, height: 44, scrollHeight: 32 });
-    ControlledResizeObserver.latest?.emit(titleLine, 360, 44);
+    const tightLine = requireTitleLine(view.container);
+    expect(tightLine).not.toBe(titleLine);
     expect(titleLine.hasAttribute('data-tight')).toBe(false);
-    const wideSpan = titleLine.firstElementChild;
-    expect(wideSpan).not.toBe(tightSpan);
+    expect(tightLine.hasAttribute('data-tight')).toBe(true);
+    expect(view.container.querySelector('[data-turn-pill-words]')).toBe(words);
+    const tightSpan = tightLine.firstElementChild;
+    expect(tightSpan).not.toBe(initialSpan);
+    expect(
+      tightLine.querySelector('[data-component="GameTurnThinking"]')
+    ).not.toBe(initialThinking);
 
-    setLineMetrics(titleLine, { width: 175, height: 30, scrollHeight: 55 });
-    ControlledResizeObserver.latest?.emit(titleLine, 175, 30);
-    expect(titleLine.hasAttribute('data-tight')).toBe(true);
-    expect(titleLine.firstElementChild).not.toBe(wideSpan);
+    ControlledResizeObserver.latest?.emit(tightLine, 175, 44);
+    expect(requireTitleLine(view.container)).toBe(tightLine);
+
+    setLineMetrics(tightLine, { width: 360, height: 44, scrollHeight: 32 });
+    ControlledResizeObserver.latest?.emit(tightLine, 360, 44);
+    const wideLine = requireTitleLine(view.container);
+    expect(wideLine).not.toBe(tightLine);
+    expect(wideLine.hasAttribute('data-tight')).toBe(false);
+    expect(wideLine.firstElementChild).not.toBe(tightSpan);
+
+    setLineMetrics(wideLine, { width: 175, height: 30, scrollHeight: 55 });
+    ControlledResizeObserver.latest?.emit(wideLine, 175, 30);
+    const reTightLine = requireTitleLine(view.container);
+    expect(reTightLine).not.toBe(wideLine);
+    expect(reTightLine.hasAttribute('data-tight')).toBe(true);
+    expect(reTightLine.firstElementChild).not.toBe(wideLine.firstElementChild);
   } finally {
     env.restore();
   }

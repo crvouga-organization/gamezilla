@@ -626,6 +626,12 @@
       "replays": "e151f03c4a512bb4",
       "minimumSteps": 1
     },
+    "batched-accept-after-decline-refused-as-not-pending": {
+      "target": "commands/everybody",
+      "invariant": "commands.the-entitled-are-not-turned-away",
+      "replays": "e8cc123cc4f7d7ce",
+      "minimumSteps": 3
+    },
     "block-user-with-nul-refused-before-rights": {
       "target": "commands/everybody",
       "invariant": "commands.the-refused-hear-why",
