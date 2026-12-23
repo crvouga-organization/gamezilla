@@ -1,6 +1,6 @@
 # Exploratory and regression testing
 
-**Exploratory testing discovers unknown defects. Regression testing prevents known defects from returning. Shared deterministic simulation testing (DST) enables both.**
+**A feature illustrates a rule, exploration searches for counterexamples and regression replays them. All three use the same deterministic simulation for a given system.**
 
 | | Exploratory testing | Regression testing |
 |---|---|---|
@@ -20,6 +20,8 @@ flowchart TB
     targets --> catalog[scenario-catalog: what must be played]
     catalog --> player[scenario-player: plays a scenario in its own process]
   end
+  examples["Gherkin examples"] --> bindings["Step bindings"]
+  bindings --> scenario
   subgraph exploratory[Exploratory testing]
     engine[exploratory-testing-shared: generate, search, minimize, classify] --> lanes[exploratory-testing-harness: lanes, shards, state]
     lanes --> operations[exploratory-operations: plan, continue, health, report]
@@ -37,6 +39,14 @@ flowchart TB
 ```
 
 A **target** is one part of the product that scenarios can act on: its commands, invariants, faults and starting points. A **scenario** is data: a seed, commands and the decisions of the scheduler and the network. Playing it twice gives the same events, and exploration audits that. Only `exploratory-findings-server-ts` can write to GitHub, and it never loads a target.
+
+### One target per simulated behavior
+
+Define the world, commands, invariants and recovery once in the owning harness. Publish that target through its scenario group. A feature selects a sequence of commands, an explorer generates one and a regression supplies a recording. Each driver uses the same command implementations. A pure input property has no simulated world. Live browser and device checks still require their actual hosts.
+
+In a simulated step binding, use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts) to open the registered target with a deterministic setup. Keep names and other example-specific notes in the step world. Call `apply` for changes and `read` for observations. Every virtual clock advance, including polls inside `until` and `never`, appears in the recording. A command declared with `pool: false` requires authored arguments or setup. It stays available for replay and as part of an exploration starting sequence. The generator only proposes pooled commands. Bounded exploration must exercise every pooled command.
+
+Use [feedback delivery](../pkgs/feedback-harness-ts/src/feedback-target.ts) as a small example. A feature can fill the report form one field at a time. Exploration can send a report in one command, disconnect, reconnect and retry. Both paths check the same rule after each action. Every report ID appears at most once in the team's list.
 
 ### Sign-in
 

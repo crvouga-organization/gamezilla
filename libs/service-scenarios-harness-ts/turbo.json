@@ -6,6 +6,7 @@
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/feedback-harness-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/matchmaking-root-harness-ts#src",
         "@pkgs/matchmaking-root-shared-ts#src",

@@ -10,6 +10,7 @@
         "@pkgs/a11y-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/feedback-client-ts#src",
         "@pkgs/feedback-server-ts#src",
         "@pkgs/feedback-shared-ts#src",

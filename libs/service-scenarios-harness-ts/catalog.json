@@ -2,6 +2,38 @@
   "schema": "scenario-catalog",
   "version": 1,
   "targets": {
+    "services/feedback": {
+      "title": "Feedback delivery through disconnection, retries and restarts",
+      "domain": "ui",
+      "system": "services/feedback",
+      "sources": [
+        "pkgs/feedback-harness-ts",
+        "pkgs/feedback-client-ts",
+        "pkgs/feedback-server-ts",
+        "pkgs/feedback-shared-ts"
+      ],
+      "mechanisms": ["fault-injection", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The reporting UI sends requests to the real handler with in-memory storage and an emulated issue tracker.",
+      "networks": [],
+      "actions": [
+        "connection",
+        "deviceSendsAgain",
+        "passDay",
+        "reopenApp",
+        "sendBugReportSaying",
+        "teamReceivesAgain",
+        "teamStopsReceiving"
+      ],
+      "faults": [
+        "connection",
+        "deviceSendsAgain",
+        "reopenApp",
+        "teamStopsReceiving"
+      ],
+      "invariants": ["feedback.delivered-once"]
+    },
     "services/matchmaking": {
       "title": "Matchmaking: waits, matches and several servers on one database",
       "domain": "matchmaking",
@@ -232,6 +264,18 @@
     }
   },
   "invariants": {
+    "feedback.delivered-once": {
+      "contract": "The team gets each bug report once.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "all issues received by the team",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the repeated report ID",
+      "basis": "specs/feedback/delivery.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "matchmaking.accepted-wait-is-kept": {
       "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
       "domain": "matchmaking",
@@ -816,6 +860,13 @@
       "contract": "A device can lose its connection and get it back at any time."
     },
     {
+      "action": "connection",
+      "fault": "disconnect",
+      "boundary": "reporting device",
+      "level": "ordinary",
+      "contract": "A device can lose and regain connectivity."
+    },
+    {
       "action": "crash",
       "fault": "process-restart",
       "boundary": "client process",
@@ -828,6 +879,13 @@
       "boundary": "device process",
       "level": "ordinary",
       "contract": "A tab can be closed without warning. Its database stays."
+    },
+    {
+      "action": "deviceSendsAgain",
+      "fault": "message-duplication",
+      "boundary": "report submission",
+      "level": "ordinary",
+      "contract": "A device may retry a submission after delivery."
     },
     {
       "action": "disconnect",
@@ -921,6 +979,13 @@
       "contract": "The server tells devices about a change after the commit, and that request can fail."
     },
     {
+      "action": "reopenApp",
+      "fault": "process-restart",
+      "boundary": "reporting device",
+      "level": "ordinary",
+      "contract": "The app can restart with pending reports."
+    },
+    {
       "action": "requestArrivesAgain",
       "fault": "retry",
       "boundary": "device to server, over HTTP",
@@ -989,6 +1054,13 @@
       "boundary": "device storage",
       "level": "extreme",
       "contract": "Stored data can be damaged."
+    },
+    {
+      "action": "teamStopsReceiving",
+      "fault": "failed-request",
+      "boundary": "issue tracker",
+      "level": "ordinary",
+      "contract": "The tracker may temporarily refuse reports."
     }
   ],
   "regressions": {

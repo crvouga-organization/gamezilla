@@ -90,9 +90,8 @@
     "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
       "exploredAs": "storage/schema"
     },
-    "pkgs/feedback-harness-ts/src/feedback.ts": {
-      "excluded": "Drives the form for a report. A report is one write and one event of the outbox, and both are explored with faults as storage/outbox.",
-      "checkedBy": "pkgs/feedback-harness-ts/tests/steps/delivery.steps.ts"
+    "pkgs/feedback-harness-ts/src/feedback-target.ts": {
+      "exploredAs": "services/feedback"
     },
     "pkgs/matchmaking-root-harness-ts/src/system.ts": {
       "exploredAs": "services/matchmaking"

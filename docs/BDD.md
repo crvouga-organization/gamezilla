@@ -77,7 +77,9 @@ Use this outline before implementation and update it with the results. Respect t
 
 For new model drivers register the route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The specification verifier checks that the route cites its owning feature. The runner hashes both model documents in each affected partition. On completing a route, the driver records its name and the model revision on the scenario. Only a successful scenario, including cleanup, can supply this evidence. The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires these observations for every declared route and every required variant of its feature. A missing product driver leaves an open question for the owner and prevents certification. The chart alone cannot establish that a product rule is intended. Verify that each proposed outcome has an independent observable effect before connecting it.
 
-[Sign-in examples](EXPLORATORY_AND_REGRESSION_TESTING.md#sign-in) assert each Then before the simulator recovers and checks the final state.
+## Executing examples
+
+Keep the feature readable in product language. Its step bindings open the [same scenario target](EXPLORATORY_AND_REGRESSION_TESTING.md#one-target-per-simulated-behavior) used for exploration and regression. Each Then asserts the outcome at that point in the example. The engine also checks applicable proven invariants during the sequence, after recovery and at disposal. An example can therefore expose a broken guarantee beyond its own Then assertions. Keep the explicit assertions so the example still explains its intended outcome.
 
 ## Product acceptance evidence
 
