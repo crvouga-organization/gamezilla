@@ -185,7 +185,7 @@ export class FriendsNotificationsActionHandler {
     }
     throw new NotificationsError(
       'NOTIFICATIONS_UNKNOWN_ACTION',
-      `Unknown friends notification action: ${args.actionId}`
+      'Unknown friends notification action'
     );
   }
 }

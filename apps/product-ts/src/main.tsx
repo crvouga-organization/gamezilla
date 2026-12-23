@@ -8,10 +8,6 @@ import {
   deferredModule,
 } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
-import { printedPicture } from '@libs/app-root-client-ts/printed-picture';
-import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
-import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { renderApplication } from '@pkgs/ui-shell-client-ts/browser-entry';
@@ -155,8 +151,6 @@ function coldIntentSelectors(
       return ['[data-testid="status-current-user"]'];
     case 'discover':
       return ['[data-testid="spaces-list-ready"] [role="tab"]:nth-of-type(2)'];
-    case 'play':
-      return intent.choiceTestIds.map((id) => `[data-testid="${id}"]`);
     default:
       return [];
   }
@@ -224,34 +218,6 @@ function createColdRuntimeBridge(args: {
   };
 }
 
-function ColdPlay(props: {
-  readonly onIntent: (intent: ColdSpacesIntent) => void;
-}): JSX.Element {
-  const [opening, setOpening] = createSignal<string>();
-  return (
-    <QuickPlayShelfView
-      opening={opening()}
-      meanwhile={printedPicture}
-      onChooseKind={(kind) =>
-        props.onIntent({
-          kind: 'play',
-          choiceTestIds: [Handles.quickPlayWith(kind)],
-        })
-      }
-      onPlay={(game, _kind, chosen) => {
-        setOpening(game);
-        props.onIntent({
-          kind: 'play',
-          choiceTestIds: [
-            Handles.quickPlayWith(chosen),
-            Handles.quickPlay(game),
-          ],
-        });
-      }}
-    />
-  );
-}
-
 function AppBoot(props: {
   readonly onDisposeAgent: () => void;
   readonly frame: ColdSpacesShellProps['frame'];
@@ -286,11 +252,6 @@ function AppBoot(props: {
               frame={props.frame}
               onUsable={handleColdUsable}
               onIntent={bridge.setIntent}
-              play={() => (
-                <QuickPlayGames>
-                  <ColdPlay onIntent={bridge.setIntent} />
-                </QuickPlayGames>
-              )}
             />
           ) : null
         }

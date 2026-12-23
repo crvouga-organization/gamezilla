@@ -124,8 +124,6 @@ type Recommendations = {
   readonly onHost?: ((id: string) => void) | undefined;
   readonly loading?: boolean | undefined;
   readonly onJoinSpace: (spaceId: string) => void;
-  /** Go to the games instead, offered while there is no space to join. */
-  readonly onPickGame?: (() => void) | undefined;
 };
 
 function RecommendationRows(
@@ -232,19 +230,9 @@ export function RecommendedSpacesView(props: Recommendations): JSX.Element {
             title={<Trans>Nothing to discover yet</Trans>}
             body={
               <Trans>
-                A space shows up here when its host lets anyone find it. You
-                don’t have to wait: pick a game and play now.
+                A space shows up here when its host lets anyone find it.
               </Trans>
             }
-            action={
-              props.onPickGame === undefined
-                ? undefined
-                : {
-                    label: <Trans>Pick a game</Trans>,
-                    onClick: props.onPickGame,
-                  }
-            }
-            besideMainAction
           />
         }
       >
@@ -260,7 +248,6 @@ export function RecommendedSpacesView(props: Recommendations): JSX.Element {
 
 export function RecommendedSpacesSection(props: {
   readonly onJoinSpace: (spaceId: string) => void;
-  readonly onPickGame?: (() => void) | undefined;
 }): JSX.Element {
   const router = useRouter();
   const query = createQuery(recommendedSpaces, () => ({ limit: 6 }));
@@ -282,7 +269,6 @@ export function RecommendedSpacesSection(props: {
       onHost={(id) => router.push(`/profile/user/${id}`)}
       loading={isLoading()}
       onJoinSpace={props.onJoinSpace}
-      onPickGame={props.onPickGame}
     />
   );
 }

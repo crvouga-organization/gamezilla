@@ -69,8 +69,6 @@ export type SpacesLobbyViewProps = {
   readonly stopped?: JSX.Element | undefined;
   /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
-  /** The games to play now, at the head of the `Active` tab in every state. */
-  readonly play?: JSX.Element | undefined;
   /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
@@ -86,8 +84,7 @@ function SpacesEmptyState(): JSX.Element {
       title={<Trans>No spaces yet</Trans>}
       body={
         <Trans>
-          Pick a game to play now. Spaces you start and spaces friends share
-          with you show up here.
+          Spaces you start and spaces friends share with you show up here.
         </Trans>
       }
     />
@@ -276,7 +273,7 @@ function useSpacesFilterTopics(
   });
 }
 
-function PlayAndActiveSpaces(props: {
+function ActiveSpaces(props: {
   readonly lobby: SpacesLobbyViewProps;
 }): JSX.Element {
   const hosted = createMemo(() =>
@@ -286,18 +283,15 @@ function PlayAndActiveSpaces(props: {
     props.lobby.spaces.filter((space) => !space.hostedByViewer)
   );
   return (
-    <>
-      {props.lobby.play}
-      <ActiveSpacesPanel
-        hostedCount={props.lobby.hostedCount}
-        spaces={props.lobby.spaces}
-        hosted={hosted()}
-        shared={shared()}
-        onOpenSpace={props.lobby.onOpenSpace}
-        cardActions={props.lobby.cardActions}
-        accountAction={props.lobby.accountAction}
-      />
-    </>
+    <ActiveSpacesPanel
+      hostedCount={props.lobby.hostedCount}
+      spaces={props.lobby.spaces}
+      hosted={hosted()}
+      shared={shared()}
+      onOpenSpace={props.lobby.onOpenSpace}
+      cardActions={props.lobby.cardActions}
+      accountAction={props.lobby.accountAction}
+    />
   );
 }
 
@@ -321,7 +315,7 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
     if (tab === 'discover') return props.recommended;
     if (tab === 'stopped') return props.stopped;
-    return <PlayAndActiveSpaces lobby={props} />;
+    return <ActiveSpaces lobby={props} />;
   };
   return (
     <Show

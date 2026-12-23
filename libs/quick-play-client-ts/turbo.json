@@ -4,8 +4,6 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@libs/test-ids-shared-ts#src",
-        "@pkgs/assert-root-shared-ts#src",
         "@pkgs/collab-ui-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-semantic-client-ts#src"

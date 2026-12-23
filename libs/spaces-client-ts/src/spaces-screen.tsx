@@ -1,5 +1,4 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
-import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   afterPaint,
@@ -22,7 +21,6 @@ import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
-import { useQuickPlay } from './use-quick-play';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
@@ -100,14 +98,8 @@ function StoppedTabContent(props: {
 
 function DiscoverTabContent(props: {
   readonly joinSpace: (spaceId: string) => void;
-  readonly pickGame: () => void;
 }): JSX.Element {
-  return (
-    <RecommendedSpacesSection
-      onJoinSpace={props.joinSpace}
-      onPickGame={props.pickGame}
-    />
-  );
+  return <RecommendedSpacesSection onJoinSpace={props.joinSpace} />;
 }
 
 function DeferredLobby(props: {
@@ -133,17 +125,6 @@ function LobbyNotice(): JSX.Element {
   );
 }
 
-function QuickPlayShelf(): JSX.Element {
-  const quick = useQuickPlay();
-  return (
-    <QuickPlayShelfView
-      opening={quick.opening()}
-      onPrepare={preloadSpaceEntry}
-      onPlay={quick.play}
-    />
-  );
-}
-
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
@@ -163,7 +144,6 @@ export function SpacesScreen(): JSX.Element {
         status={listReady() ? lobby.status() : 'loading'}
         hostedCount={lobby.hostedCount()}
         spaces={lobby.spaces()}
-        play={<QuickPlayShelf />}
         filter={filter()}
         onFilterChange={setFilter}
         accountAction={
@@ -179,10 +159,7 @@ export function SpacesScreen(): JSX.Element {
         notice={<LobbyNotice />}
         recommended={
           filter() === 'discover' ? (
-            <DiscoverTabContent
-              joinSpace={openSpace}
-              pickGame={() => setFilter('active')}
-            />
+            <DiscoverTabContent joinSpace={openSpace} />
           ) : undefined
         }
         onStartSpace={startSpace}

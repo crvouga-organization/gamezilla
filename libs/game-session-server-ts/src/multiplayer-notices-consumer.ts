@@ -164,7 +164,7 @@ export function registerMultiplayerNoticeActions(): void {
       )
         throw new NotificationsError(
           'NOTIFICATIONS_UNKNOWN_ACTION',
-          `Unknown multiplayer notice action: ${ctx.actionId}`
+          'Unknown multiplayer notice action'
         );
       const rows = await ctx.db.transaction((tx) =>
         dismissMultiplayerResultNotice(

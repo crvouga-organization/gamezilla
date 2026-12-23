@@ -124,7 +124,7 @@ async function playChess(w: World) {
 }
 
 Then('the bot answers e4 legally and gives Alice the turn', rememberReply);
-export async function rememberReply(w: World) {
+async function rememberReply(w: World) {
   await w.journey.act('rememberReply', async (ui) => {
     await expectGameSessionBotReply(ui);
     w.memo.set('reply', await ui.get('game-session-review-move-2').text());
