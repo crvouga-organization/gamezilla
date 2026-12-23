@@ -547,6 +547,18 @@
       "replays": "d85c7639faf73ebb",
       "minimumSteps": 4
     },
+    "deleted-files-could-still-be-opened": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.saved-work-stays",
+      "replays": "b782150d55512849",
+      "minimumSteps": 4
+    },
+    "ending-a-transaction-twice-lost-the-next-one": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "243ca0bd1bc1a633",
+      "minimumSteps": 6
+    },
     "leader-ignored-requests-while-opening": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.a-tab-keeps-its-order",

@@ -3,7 +3,7 @@ import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import { replayed } from '../src/replay-report';
 import type { RequestedReplay } from '../src/replay-request';
 import { readReplayed } from '../src/replay-request';
-import { LOADED_DICE } from './dice-target';
+import { dice, LOADED_DICE } from './dice-target';
 
 const TARGETS = [LOADED_DICE];
 const UNLIMITED = () => null;
@@ -55,6 +55,18 @@ test('a replay says whether the recorded failure is still there', async () => {
   expect(readReplayed(JSON.parse(JSON.stringify([failing])))).toEqual([
     failing,
   ]);
+});
+
+test('a failure that only a process already in use shows is not a pass', async () => {
+  let rolls = 0;
+  const fairAtFirst = dice((shown) => {
+    rolls += 1;
+    return rolls > 1 && shown > 5;
+  });
+  expect(await replayed(rolled(6), [fairAtFirst], UNLIMITED)).toMatchObject({
+    verdict: 'fails-as-recorded',
+  });
+  expect(rolls).toBe(2);
 });
 
 test.each<[string, RequestedReplay, string]>([
