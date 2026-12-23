@@ -7,7 +7,7 @@
   "issue": 3529,
   "failedAt": "3699a9ec864b33604d3af083f95b2ac410a96341",
   "minimumSteps": 10,
-  "supersededBy": null,
+  "supersededBy": "left-page-during-reset-reopened-database",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
