@@ -9,7 +9,6 @@ import {
   failedGroups,
   nightlyGroupNames,
   nightlyGroups,
-  tracksNightlyIssue,
 } from './verify-nightly-verdict';
 import { verifyAggregatorTasks } from './verify-profile';
 
@@ -22,7 +21,12 @@ type Step = {
   with?: Record<string, unknown>;
 };
 
-type NightlyJob = { if?: string; 'runs-on'?: string; steps?: Step[] };
+type NightlyJob = {
+  if?: string;
+  'runs-on'?: string;
+  permissions?: Record<string, string>;
+  steps?: Step[];
+};
 
 type NightlyWorkflow = {
   on: { workflow_dispatch: { inputs: Record<string, { default?: unknown }> } };
@@ -156,7 +160,9 @@ test('manual Storybook diagnostics preserve every ordinary nightly gate', () => 
   expect(nightlyGroups(skipped)).toHaveLength(nightlyGroupNames().length);
   expect(failedGroups(nightlyGroups(skipped))).toEqual([]);
   expect(nightlyGroupNames('storybook')).toEqual(['storybook']);
-  expect(tracksNightlyIssue('storybook', 'refs/heads/main')).toBe(false);
+  expect(
+    workflow.jobs['verify-nightly-end']?.permissions?.['issues']
+  ).toBeUndefined();
   for (const result of [undefined, 'skipped', 'failure', 'cancelled']) {
     const needs = {
       ...ordinary,

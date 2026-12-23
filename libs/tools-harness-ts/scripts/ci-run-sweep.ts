@@ -55,7 +55,6 @@ export const EXCLUDED_FROM_SWEEP: ReadonlySet<string> = new Set([
   'factory-scope.yml',
   'pr-checks.yml',
   'ci-failure-issues.yml',
-  'verify-full.yml',
 ]);
 
 export const NIGHTLY_WORKFLOW = 'verify-nightly.yml';

@@ -273,7 +273,6 @@ test('Infra failure upserts issue in place, preserves red history, and comments 
 test('completion reporting covers all main workflows without running failed source', () => {
   expect(workflow.on.workflow_run.workflows).toEqual([
     'Verify Nightly',
-    'Verify Full',
     'Release',
     'Infra',
     'Health',
@@ -422,7 +421,7 @@ test('every run of a workflow shares its issue whatever the run is titled', asyn
 
 test('a new failure issue is labeled ci-failure without auto-pausing on multiple failures', async () => {
   const report = reporter();
-  for (const name of ['Health', 'Release', 'Verify Full']) {
+  for (const name of ['Health', 'Release', 'Verify Nightly']) {
     report.seed(`${name} is failing on main`, ['ci-failure'], 10);
   }
   await report.run();

@@ -27,6 +27,7 @@ const workflowShape = objectOf({
   env: recordOf(isAny),
   jobs: recordOf(
     objectOf({
+      env: optional(recordOf(isAny)),
       steps: arrayOf(
         objectOf({
           uses: optional(isString),
@@ -41,7 +42,7 @@ const workflowShape = objectOf({
 
 type Workflow = GuardedType<typeof workflowShape>;
 
-function verifyWorkflow(file = 'verify-full.yml'): Workflow {
+function verifyWorkflow(file = 'verify-nightly.yml'): Workflow {
   return checked(
     workflowShape,
     Bun.YAML.parse(
@@ -66,8 +67,12 @@ test('the full visual matrix owns browser execution and the gate retains story c
     ...ciStageTasks(MAIN_VERIFY_TASKS, 'release'),
     '@pkgs/ui-root-harness-ts#storybook:coverage',
   ]);
-  expect(verifyWorkflow().env['VERIFY_NIGHTLY_VISUAL_MATRIX']).toBe(
-    '${{ inputs.visual-matrix }}'
+  expect(
+    verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.[
+      'VERIFY_NIGHTLY_VISUAL_MATRIX'
+    ]
+  ).toBe(
+    "${{ github.event_name == 'schedule' || !inputs.group || inputs.group == 'all' }}"
   );
 });
 
@@ -85,14 +90,13 @@ test('planning selects the renderer whenever the plan holds tasks that hash it',
   ]).toEqual([false, false, true]);
 
   const steps = present(
-    verifyWorkflow().jobs['verify-start'],
-    'verify-start job'
+    verifyWorkflow().jobs['verify-nightly-gate-start'],
+    'verify-nightly-gate-start job'
   ).steps;
   const renderer = steps.findIndex(
     (step) =>
       step.uses === './.github/actions/visual-renderer' &&
-      step.if ===
-        "env.VERIFY_CI_STAGE == 'nightly' && env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'"
+      step.if === "env.VERIFY_NIGHTLY_VISUAL_MATRIX != 'true'"
   );
   expect(renderer).toBeGreaterThanOrEqual(0);
   expect(
@@ -204,15 +208,21 @@ test('gate shards install every toolchain the gate catalog needs', () => {
   ).toContain('libs/tools-harness-ts/scripts/verify-pr-preflight.ts');
   const full = verifyWorkflow().jobs;
   expect(
-    present(full['verify-shards'], "full['verify-shards']").steps.find(
-      (step) => step.uses === './.github/actions/setup'
-    )?.with?.['tools']
+    present(
+      full['verify-nightly-gate-shards'],
+      "full['verify-nightly-gate-shards']"
+    ).steps.find((step) => step.uses === './.github/actions/setup')?.with?.[
+      'tools'
+    ]
   ).toBe("${{ steps.tools.outputs.install || '' }}");
   expect(
-    present(full['verify-end'], "full['verify-end']").steps.find(
-      (step) => step.uses === './.github/actions/setup'
-    )?.with?.['tools']
-  ).toContain('needs.verify-start.outputs.consumers');
+    present(
+      full['verify-nightly-gate'],
+      "full['verify-nightly-gate']"
+    ).steps.find((step) => step.uses === './.github/actions/setup')?.with?.[
+      'tools'
+    ]
+  ).toContain('needs.verify-nightly-gate-start.outputs.consumers');
 });
 
 test('a misspelled stage cannot silently remove verification', () => {
@@ -222,9 +232,9 @@ test('a misspelled stage cannot silently remove verification', () => {
 });
 
 // regression: release-schema-compared-to-itself
-test('Release compares schema evolution against the pre-push commit', () => {
-  expect(verifyWorkflow().env['PR_BASE']).toBe(
-    "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || format('{0}^', github.sha) }}"
+test('PR verification compares schema evolution against the PR base commit', () => {
+  expect(verifyWorkflow('verify-pr.yml').env['PR_BASE']).toBe(
+    '${{ github.event.pull_request.base.sha }}'
   );
 });
 
@@ -240,9 +250,9 @@ test('Release enforces the production-build journeys before it deploys', () => {
 
 test('only a pull request runs the narrow selection; a dispatch, Release and nightly run the catalog', () => {
   expect(verifyWorkflow('verify-pr.yml').env['VERIFY_CI_STAGE']).toBe('pr');
-  expect(verifyWorkflow().env['VERIFY_CI_STAGE']).toBe(
-    "${{ inputs.profile == 'nightly' && 'nightly' || 'release' }}"
-  );
+  expect(
+    verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.['VERIFY_CI_STAGE']
+  ).toBe('nightly');
 });
 
 test('each stage keeps its selection as the catalog grows and changes order', () => {

@@ -2,10 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import {
-  NIGHTLY_COVERAGE_JOBS,
-  NIGHTLY_VISUAL_JOBS,
-} from './verify-nightly-verdict';
+import { NIGHTLY_GATE_JOBS } from './verify-nightly-verdict';
 import { NIGHTLY_JOB_MINUTES, NIGHTLY_SUITES } from './verify-profile';
 import { ROOT, workflow } from './verify-workflow-fixture';
 
@@ -56,7 +53,7 @@ describe('Verify Nightly triggers', () => {
       'schedule',
       'workflow_dispatch',
     ]);
-    expect(nightly.on['schedule']).toEqual([{ cron: '23 10 * * *' }]);
+    expect(nightly.on['schedule']).toEqual([{ cron: '23 4 * * *' }]);
     expect(nightly.env['VERIFY_PROFILE']).toBe('nightly');
     expect(nightly.concurrency['cancel-in-progress']).toBe(
       "${{ github.event_name == 'workflow_dispatch' && inputs.group != '' && inputs.group != 'all' }}"
@@ -70,19 +67,19 @@ describe('Verify Nightly triggers', () => {
     expect(nightly.permissions).toEqual({ contents: 'read' });
   });
 
-  test('passes the remote cache credential to the reusable gate', () => {
-    expect(nightly.jobs['verify-nightly-gate']).toMatchObject({
-      secrets: { TURBO_TOKEN: '${{ secrets.TURBO_TOKEN }}' },
+  test('the gate jobs run inline at nightly depth with remote cache credentials', () => {
+    expect(nightly.env['TURBO_TOKEN']).toBe('${{ secrets.TURBO_TOKEN }}');
+    for (const id of NIGHTLY_GATE_JOBS) {
+      expect(nightly.jobs[id]?.uses, id).toBeUndefined();
+      expect(nightly.jobs[id]?.env?.['VERIFY_CI_STAGE'], id).toBe('nightly');
+    }
+    expect(nightly.jobs['verify-nightly-gate-start']?.env).toMatchObject({
+      VERIFY_SHARDS: '8',
+      VERIFY_CONCURRENCY: '4',
+      VERIFY_MAX_PARALLEL: '4',
     });
-    expect(workflow('verify-full.yml').on['workflow_call']).toMatchObject({
-      secrets: { TURBO_TOKEN: { required: true } },
-    });
-  });
-
-  test('the gate group is the Verify PR jobs at nightly depth', () => {
-    expect(nightly.jobs['verify-nightly-gate']).toMatchObject({
-      uses: './.github/workflows/verify-full.yml',
-      with: { profile: 'nightly' },
+    expect(nightly.jobs['verify-nightly-gate-shards']?.strategy).toMatchObject({
+      'max-parallel': 4,
     });
   });
 });
@@ -125,8 +122,7 @@ describe('Verify Nightly suite jobs', () => {
     ];
     const jobIds = new Set([
       ...groups.map((group) => `verify-nightly-${group}`),
-      ...NIGHTLY_VISUAL_JOBS,
-      ...NIGHTLY_COVERAGE_JOBS,
+      ...NIGHTLY_GATE_JOBS,
     ]);
     expect(Object.keys(nightly.jobs).sort()).toEqual([...jobIds].sort());
     for (const [suite, config] of Object.entries(NIGHTLY_SUITES))
@@ -134,14 +130,27 @@ describe('Verify Nightly suite jobs', () => {
   });
 });
 
-test('long coverage and visual shards start before short follow-up work', () => {
-  const shards = (id: string) =>
-    nightly.jobs['verify-nightly-' + id]?.strategy?.matrix?.shard;
-  expect(shards('coverage')).toEqual([2]);
-  expect(shards('coverage-after-browser')).toEqual([1]);
-  expect(shards('visual-after-browser-single')).toEqual([2]);
-  expect(shards('visual-after-random')).toEqual([6]);
+test('visual, coverage, and gate matrices start flat with bounded parallelism', () => {
+  expect(nightly.jobs['verify-nightly-visual']?.strategy).toMatchObject({
+    'fail-fast': false,
+    'max-parallel': 4,
+    matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8] },
+  });
+  expect(nightly.jobs['verify-nightly-coverage']?.strategy).toMatchObject({
+    'fail-fast': false,
+    'max-parallel': 2,
+    matrix: { shard: [1, 2] },
+  });
+  expect(nightly.jobs['verify-nightly-browser']?.strategy).toMatchObject({
+    'fail-fast': false,
+    'max-parallel': 2,
+  });
   const end = nightly.jobs['verify-nightly-end'];
-  for (const id of [...NIGHTLY_COVERAGE_JOBS, ...NIGHTLY_VISUAL_JOBS])
+  for (const id of [
+    ...NIGHTLY_GATE_JOBS,
+    'verify-nightly-visual',
+    'verify-nightly-coverage',
+    'verify-nightly-browser',
+  ])
     expect(end?.needs).toContain(id);
 });

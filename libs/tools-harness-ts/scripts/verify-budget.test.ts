@@ -150,7 +150,7 @@ describe('resolveRunDeadlineSeconds', () => {
 
   // regression: health-timeout-hides-hung-probe
   test.each([
-    ['verify-full.yml', 'verify', CI_RUN_DEADLINE_SECONDS],
+    ['verify-nightly.yml', 'verify', CI_RUN_DEADLINE_SECONDS],
     ['health.yml', 'health:prd', HEALTH_RUN_DEADLINE_SECONDS],
   ])(
     'the CI deadline fires before the %s step timeout',
@@ -183,7 +183,10 @@ describe('Health and Chrome CI gates', () => {
   test('release verification installs Chrome without apt dependency upgrades', () => {
     const workflow: unknown = Bun.YAML.parse(
       readFileSync(
-        join(import.meta.dirname, '../../../.github/workflows/verify-full.yml'),
+        join(
+          import.meta.dirname,
+          '../../../.github/workflows/verify-nightly.yml'
+        ),
         'utf8'
       )
     );

@@ -8,14 +8,11 @@ import {
   jsonRecordField,
   jsonString,
   requiredNumber,
-  requiredString,
 } from './json-fields';
 import { readRootTurbo, readTurboTasks } from './turbo-config';
-import { NIGHTLY_SUITES } from './verify-profile';
 
 const root = join(import.meta.dirname, '../../..');
 const SETUP_ACTION = '.github/actions/setup/action.yml';
-const NIGHTLY_ADMISSION = 'verify-nightly-admission';
 
 function text(value: unknown, key: string): string {
   return jsonString(jsonField(value, key)) ?? '';
@@ -92,84 +89,28 @@ function parallelOf(job: unknown): number {
   return requiredNumber(jsonField(job, 'strategy'), 'max-parallel');
 }
 
-function suiteOf(needs: unknown): string {
-  const suite = Array.isArray(needs) ? needs[1] : undefined;
-  if (typeof suite !== 'string')
-    throw new TypeError('expected the released suite as the second need');
-  return suite;
-}
-
-function expectVisualShard(
-  job: unknown,
-  early: unknown
-): { suite: string; parallel: number } {
-  const needs = jsonField(job, 'needs');
-  expect(needs).toEqual([NIGHTLY_ADMISSION, expect.any(String)]);
-  const condition = requiredString(job, 'if');
-  expect(condition).toContain('!cancelled()');
-  expect(condition).toContain(
-    "needs.verify-nightly-admission.result == 'success'"
-  );
-  expect(condition).toContain(requiredString(early, 'if').slice(4, -3).trim());
-  const parallel = parallelOf(job);
-  expect(parallel).toBeGreaterThan(0);
-  expect(parallel).toBeLessThanOrEqual(2);
-  return { suite: suiteOf(needs), parallel };
-}
-
-function releasedByShards(
-  jobs: JsonRecord,
-  earlyVisual: unknown,
-  earlyCoverage: unknown
-): Map<string, number> {
-  const released = new Map<string, number>();
-  for (const id of Object.keys(jobs)) {
-    const early = id.startsWith('verify-nightly-visual-')
-      ? earlyVisual
-      : id.startsWith('verify-nightly-coverage-')
-        ? earlyCoverage
-        : undefined;
-    if (early === undefined) continue;
-    const { suite, parallel } = expectVisualShard(
-      present(jobs[id], 'jobs[id]'),
-      early
-    );
-    released.set(suite, (released.get(suite) ?? 0) + parallel);
-  }
-  return released;
-}
-
-function releasedFor(
-  released: ReadonlyMap<string, number>,
-  suite: string
-): number {
-  return present(released.get(suite), `released.get('${suite}')`);
-}
-
-function nightlyMaximum(
-  jobs: JsonRecord,
-  early: unknown,
-  released: ReadonlyMap<string, number>
-): number {
-  const random = present(
-    jobs['verify-nightly-random'],
-    "jobs['verify-nightly-random']"
-  );
-  const gateWith = jsonRecordField(
-    jsonField(jobs, 'verify-nightly-gate'),
-    'with'
-  );
+function nightlyMaximum(jobs: JsonRecord): number {
   return (
-    requiredNumber(gateWith, 'shards') +
-    parallelOf(early) +
-    Math.max(1, releasedFor(released, 'verify-nightly-performance')) +
-    Math.max(
-      parallelOf(random),
-      releasedFor(released, 'verify-nightly-random')
+    parallelOf(
+      present(
+        jobs['verify-nightly-gate-shards'],
+        "jobs['verify-nightly-gate-shards']"
+      )
     ) +
-    Math.max(
-      NIGHTLY_SUITES.browser.shards,
-      releasedFor(released, 'verify-nightly-browser')
+    parallelOf(
+      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
+    ) +
+    parallelOf(
+      present(jobs['verify-nightly-browser'], "jobs['verify-nightly-browser']")
+    ) +
+    parallelOf(
+      present(
+        jobs['verify-nightly-coverage'],
+        "jobs['verify-nightly-coverage']"
+      )
+    ) +
+    parallelOf(
+      present(jobs['verify-nightly-random'], "jobs['verify-nightly-random']")
     ) +
     1
   );
@@ -181,33 +122,15 @@ function nightlyMaximum(
 // regression: nightly-matrices-block-production-startup
 test('a full Nightly leaves at least six account runners for Release and pull requests', () => {
   const jobs = present(jsonRecordField(nightlyWorkflow(), 'jobs'), 'jobs');
-  const early = present(
-    jobs['verify-nightly-visual'],
-    "jobs['verify-nightly-visual']"
-  );
-  const earlyCoverage = present(
-    jobs['verify-nightly-coverage'],
-    "jobs['verify-nightly-coverage']"
-  );
-  expect(early).toMatchObject({
-    needs: NIGHTLY_ADMISSION,
-    strategy: { matrix: { shard: [1, 8, 5] }, 'max-parallel': 2 },
-  });
-  const released = releasedByShards(jobs, early, earlyCoverage);
-  expect([...released.keys()].sort()).toEqual([
-    'verify-nightly-browser',
-    'verify-nightly-performance',
-    'verify-nightly-random',
-  ]);
-  expect(nightlyMaximum(jobs, early, released)).toBeLessThanOrEqual(14);
+  expect(nightlyMaximum(jobs)).toBeLessThanOrEqual(14);
   expect(
-    jsonRecordField(jsonField(jobs, 'verify-nightly-gate'), 'with')
-  ).toMatchObject({ concurrency: 4, shards: 5 });
+    jsonRecordField(jsonField(jobs, 'verify-nightly-gate-start'), 'env')
+  ).toMatchObject({ VERIFY_CONCURRENCY: '4', VERIFY_SHARDS: '8' });
 });
 
 test('Verification enforces read/write after secrets injection', () => {
   const workflow = readFileSync(
-    join(root, '.github/workflows/verify-full.yml'),
+    join(root, '.github/workflows/verify-nightly.yml'),
     'utf8'
   );
   expect(workflow).toContain(
@@ -348,7 +271,6 @@ test('no workflow calls an external secrets action', () => {
     'deploy.yml',
     'health.yml',
     'ops.yml',
-    'verify-full.yml',
     'verify-nightly.yml',
     'verify-pr.yml',
   ]) {
@@ -390,7 +312,6 @@ const WORKFLOW_FILES = [
   'deploy.yml',
   'health.yml',
   'ops.yml',
-  'verify-full.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
 ];
@@ -441,7 +362,7 @@ test('a workflow sets no hashed env except the pull request range and the profil
     );
     const env: JsonRecord = jsonRecordField(workflow, 'env') ?? {};
     expect(Object.keys(env).filter(matches), file).toEqual(
-      file === 'verify-pr.yml' || file === 'verify-full.yml'
+      file === 'verify-pr.yml'
         ? ['PR_BASE', 'PR_HEAD', 'VERIFY_PROFILE']
         : file === 'verify-nightly.yml'
           ? ['VERIFY_PROFILE']
