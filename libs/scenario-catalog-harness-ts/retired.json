@@ -13,5 +13,10 @@
     "retired": "regression left-page-releases-database",
     "reason": "The corpus keeps one active case per fingerprint. After #3532 shifted OPFS open timing, left-page-releases-database stopped landing in the resetDatabase close window and passed without a fix; left-page-during-reset-reopened-database (issue 3529) has the same fingerprint and fails on main before the OwnerRuntimeImpl.resetDatabase fix.",
     "evidence": "libs/browser-database-scenarios-harness-ts/regressions/left-page-releases-database.json is marked superseded by left-page-during-reset-reopened-database, and both left-page-during-reset-reopened-database and unit tests in pkgs/sql-client-sqlite-web-client-ts/tests/owner-open-unload.test.ts fail without the fix."
+  },
+  {
+    "retired": "regression frozen-tab-in-line-got-the-upload-duty",
+    "reason": "The corpus keeps one active case per fingerprint, and the case hidden-takeover-never-holds-lock (issue 3592) has the same fingerprint (dee1c0a99474fb87) and the same broken contract (browser-device.a-running-tab-uploads) on browser-device/kept-values, with a harder history: a hidden tab takes the free lock and freezes before it runs, with another tab opened and left in between.",
+    "evidence": "libs/browser-device-scenarios-harness-ts/regressions/frozen-tab-in-line-got-the-upload-duty.json is marked superseded by hidden-takeover-never-holds-lock. A frozen tab that stands in line is still checked by 'a frozen page does not stand in line, and asks again when it goes on' in libs/app-root-shared-ts/tests/sync-owner-lock.test.ts, and hidden-takeover-never-holds-lock and the unit test 'a hidden page that takes over never holds the lock' fail without the fix."
   }
 ]
