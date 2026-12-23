@@ -600,6 +600,12 @@
       "invariant": "browser-database.a-transaction-is-whole-or-absent",
       "replays": "b0f5c45037fa5c45",
       "minimumSteps": 6
+    },
+    "two-workers-created-two-database-files": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.saved-work-stays",
+      "replays": "333489a539f19d2e",
+      "minimumSteps": 6
     }
   }
 }
