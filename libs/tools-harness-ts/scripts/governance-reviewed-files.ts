@@ -1,7 +1,7 @@
 export const reviewedFiles: ReadonlyMap<string, string> = new Map(
   Object.entries({
     '.github/workflows/verify-pr.yml':
-      'be0bf6306f08a55b453fa00cdd0516b03cedf4cf68289013e1d88c493e5b1e3f',
+      'be0bf6306f08a55b453fa00cdd0516b03cedf4cf68289013e1d88c493e5b1e3f 8c6d91957e18e1839353d471670f3193239c6775ec473aeeb411991786fc9171',
     '.github/workflows/verify-merge-queue.yml':
       '9946ff55c353ca7cf8128171e82b488011e1ffe0b02c25c5641f322c11fc27e6',
     '.github/workflows/ui-quality.yml':
