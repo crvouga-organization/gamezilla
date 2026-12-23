@@ -46,20 +46,6 @@ function runAfterPaint(
   });
 }
 
-function useExitFailure(action: () => ExitAction | undefined) {
-  const { t } = useLingui();
-  return () =>
-    action() === 'exit'
-      ? {
-          title: t`Couldn't close the puzzle`,
-          body: t`The puzzle is still open. Try again.`,
-        }
-      : {
-          title: t`Couldn't end the game`,
-          body: t`The game is still going. Check your connection and try again.`,
-        };
-}
-
 function ExitDialog(props: {
   state: PlayState;
   board: PlayBoard;
@@ -71,10 +57,7 @@ function ExitDialog(props: {
     (previous) => props.state.context.action ?? previous
   );
   const visible = () => props.state.hasTag('dialog');
-  const failed = useExitFailure(action);
   const message = () => {
-    if (action() === 'exit')
-      return t`Minimize the space to keep the puzzle open.`;
     if (action() === 'abort')
       return t`The game ends with no result and no rating change.`;
     const current = props.board;
@@ -90,24 +73,16 @@ function ExitDialog(props: {
       visible={visible()}
       onClose={props.cancel}
       title={
-        action() === 'exit'
-          ? t`Exit puzzle?`
-          : action() === 'abort'
-            ? t`Abort game and go back?`
-            : t`Resign and go back?`
+        action() === 'abort'
+          ? t`Abort game and go back?`
+          : t`Resign and go back?`
       }
       message={message()}
-      submitLabel={
-        action() === 'exit'
-          ? t`Exit puzzle`
-          : action() === 'abort'
-            ? t`Abort game`
-            : t`Resign game`
-      }
+      submitLabel={action() === 'abort' ? t`Abort game` : t`Resign game`}
       cancelLabel={t`Keep playing`}
-      successTitle={action() === 'exit' ? t`Puzzle closed` : t`Game finished`}
-      errorTitle={failed().title}
-      errorBody={failed().body}
+      successTitle={t`Game finished`}
+      errorTitle={t`Couldn't end the game`}
+      errorBody={t`The game is still going. Check your connection and try again.`}
       submitDataSet={{ testid: 'game-back-confirm' }}
       cancelDataSet={{ testid: 'game-back-stay' }}
       operation={props.confirm}

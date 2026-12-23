@@ -67,7 +67,7 @@ test('the shared themed-pool precondition completes an already served solo puzzl
   expect(await s.read(readFeedHistoryLabel, 'alice')).toBe('Any');
 }, 120_000);
 
-test('Solve puzzles opens setup and Back asks before returning from play to setup', async () => {
+test('Solve puzzles opens setup and Back returns from play to setup without confirmation', async () => {
   await using s = await openConformanceHarness();
   const id = SOLO_COUNT_GAME.shared.id;
   const puzzle = 'solo-count/two-twos';
@@ -86,7 +86,7 @@ test('Solve puzzles opens setup and Back asks before returning from play to setu
     { maxMs: 10_000 }
   );
   await s.apply(goBackInGame, 'alice');
-  await ui.get('game-back-confirm').tap();
+  await ui.get('game-back-confirm').expect.hidden();
   await ui.get(Handles.chessPuzzleSetup).expect.visible();
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
   await s.apply(goBackInGame, 'alice');
