@@ -34,7 +34,7 @@ const HOUR_MS = 3_600_000;
 const LIMITS = {
   settlingHealthRuns: 6,
   settlingHours: 24,
-  hoursWithoutSuccess: 3,
+  hoursWithoutSuccess: 5,
   hoursWithoutRegressionTesting: 6,
   hoursWithoutBrowserContracts: 48,
   failedOfLastRuns: 2,
@@ -406,6 +406,6 @@ export function shouldRestart(
   const newest = exploration[0];
   return (
     !exploration.some(isActive) &&
-    (newest === undefined || hoursSince(newest.created_at, now) > 1)
+    (newest === undefined || hoursSince(newest.created_at, now) > 3)
   );
 }

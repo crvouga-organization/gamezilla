@@ -49,7 +49,19 @@ jobs:
         with:
           tools: bun node
           generate: runtime
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'pkgs/browser-contract-harness-ts/package.json') }}
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        env:
+          ENGINE: ${{ matrix.shard }}
+        run: bun run --cwd pkgs/browser-contract-harness-ts playwright install-deps "$ENGINE"
       - name: Install the browser of the pinned Playwright
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         env:
           ENGINE: ${{ matrix.shard }}
         run: bun run --cwd pkgs/browser-contract-harness-ts playwright install --with-deps "$ENGINE"

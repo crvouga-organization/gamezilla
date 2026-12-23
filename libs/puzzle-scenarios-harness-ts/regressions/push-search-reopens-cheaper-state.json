@@ -1,0 +1,25 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "push-search-reopens-cheaper-state",
+  "summary": "games/sokoban/solvers breaks sokoban.best-numbers-are-exact: the best number of pushes is not the smallest possible one: 8 instead of 6; bo…",
+  "invariant": "sokoban.best-numbers-are-exact",
+  "issue": 3704,
+  "failedAt": "6ac839a2df45f0dcbb40fae51ff841370f8e2999",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "faef7be421376927",
+    "scenario": {
+      "target": "games/sokoban/solvers",
+      "fidelity": "in-process",
+      "seed": 0,
+      "input": [692, 7, 3, 911, 476, 364, 80, 784, 626, 441, 0, 622],
+      "network": null,
+      "steps": [],
+      "decisions": null
+    }
+  }
+}

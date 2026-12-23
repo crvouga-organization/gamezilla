@@ -39,6 +39,14 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   ]);
   expect(groups).toHaveLength(3);
   expect(groups[0]).toEqual([clock, equal]);
+  const split = testBatches([
+    clock,
+    equal,
+    plain('pkgs/a-shared-ts'),
+    plain('pkgs/b-shared-ts'),
+    plain('pkgs/c-shared-ts'),
+  ]);
+  expect(split.map((group) => group.length)).toEqual([4, 1]);
   expect(batchArguments([clock, equal], 'cases.xml')).toEqual([
     'test',
     '--isolate',

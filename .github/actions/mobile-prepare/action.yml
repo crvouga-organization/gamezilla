@@ -18,6 +18,7 @@ runs:
         tools: ${{ inputs.tools }}
         product-identity-json: ${{ inputs.identity }}
         product-identity-mode: configured
+        generate: runtime
     - shell: bash
       working-directory: apps/product-client-ts
       env:
