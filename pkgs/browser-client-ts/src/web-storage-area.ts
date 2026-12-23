@@ -1,18 +1,19 @@
 // @io-wall-ok storage
 import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
+import { maybeMissing } from './maybe-missing';
 
 export function webStorageArea(
   reach: () => Storage | undefined
 ): StorageAreaPort {
   const open = (): Storage => {
-    const area = reach();
+    const area = maybeMissing(reach());
     if (area === undefined) throw new Error('this page has no storage');
     return area;
   };
   return {
     isAvailable: () => {
       try {
-        return reach() !== undefined;
+        return maybeMissing(reach()) !== undefined;
       } catch {
         return false;
       }

@@ -1,3 +1,3 @@
-export function maybeMissing<T>(offered: T): T | undefined {
-  return offered;
+export function maybeMissing<T>(offered: T): NonNullable<T> | undefined {
+  return offered ?? undefined;
 }
