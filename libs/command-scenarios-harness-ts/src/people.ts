@@ -37,16 +37,40 @@ export function peopleAmong(devices: readonly Device[]): People {
   );
 }
 
-function namedIn(people: People, texts: readonly string[]): readonly string[] {
-  return [...people].flatMap(([person, marks]) =>
-    texts.some((text) => marks.some((mark) => text.includes(mark)))
-      ? [person]
-      : []
-  );
+function appendRowTexts(row: Row, texts: string[]): void {
+  for (const value of Object.values(row)) {
+    if (
+      value === null ||
+      value === undefined ||
+      typeof value === 'boolean' ||
+      value instanceof Date
+    )
+      continue;
+    texts.push(typeof value === 'string' ? value : plain(value));
+  }
 }
 
-const textsIn = (rows: Rows): readonly string[] =>
-  rows.flatMap((row) => Object.values(row ?? {}).map(plain));
+function mentionsAnyMark(
+  marks: readonly string[],
+  texts: readonly string[]
+): boolean {
+  for (const text of texts)
+    for (const mark of marks) if (text.includes(mark)) return true;
+  return false;
+}
+
+function namedIn(people: People, texts: readonly string[]): readonly string[] {
+  const found: string[] = [];
+  for (const [person, marks] of people)
+    if (mentionsAnyMark(marks, texts)) found.push(person);
+  return found;
+}
+
+function textsIn(rows: Rows): readonly string[] {
+  const texts: string[] = [];
+  for (const row of rows) if (row !== null) appendRowTexts(row, texts);
+  return texts;
+}
 
 export function peopleNamedIn(people: People, rows: Rows): ReadonlySet<string> {
   return new Set(namedIn(people, textsIn(rows)));
@@ -54,19 +78,29 @@ export function peopleNamedIn(people: People, rows: Rows): ReadonlySet<string> {
 
 const MOST_LINKS = DEVICE_NAMES.length;
 
+function mergeLinked(
+  linked: Set<string>,
+  together: readonly ReadonlySet<string>[]
+): boolean {
+  const beforeSize = linked.size;
+  for (const named of together) {
+    if (linked.isDisjointFrom(named)) continue;
+    for (const person of named) linked.add(person);
+  }
+  return linked.size > beforeSize;
+}
+
 export function peopleLinkedWith(
   people: People,
   involved: ReadonlySet<string>,
   changes: readonly Rows[]
 ): ReadonlySet<string> {
+  if (changes.length === 0) return involved;
   const together = changes.map((rows) => peopleNamedIn(people, rows));
-  return Array.from({ length: MOST_LINKS }).reduce<ReadonlySet<string>>(
-    (linked) =>
-      together
-        .filter((named) => !linked.isDisjointFrom(named))
-        .reduce((all, named) => all.union(named), linked),
-    involved
-  );
+  const linked = new Set(involved);
+  for (let round = 0; round < MOST_LINKS; round += 1)
+    if (!mergeLinked(linked, together)) break;
+  return linked;
 }
 
 function peopleWhoWait(
@@ -102,20 +136,28 @@ const BOOKKEEPING = /^(sync_engine|outbox)/;
 
 type Asked = { readonly person: string; readonly args: string };
 
+function rowMentionsAny(row: Row, mentioned: ReadonlySet<string>): boolean {
+  for (const value of Object.values(row))
+    if (typeof value === 'string' && mentioned.has(value)) return true;
+  return false;
+}
+
 function peopleConcernedBy(
   people: People,
   before: Contents,
   { person, args }: Asked
 ): readonly string[] {
-  const mentioned = new Set(args.match(IDENTIFIER));
-  const isMentioned = (row: Row): boolean =>
-    Object.values(row).some(
-      (value) => typeof value === 'string' && mentioned.has(value)
-    );
-  const rows = [...before].flatMap(([table, stored]) =>
-    BOOKKEEPING.test(table) ? [] : [...stored.values()].filter(isMentioned)
-  );
-  return [person, ...namedIn(people, [args, ...textsIn(rows)])];
+  const matches = args.match(IDENTIFIER);
+  if (matches === null || matches.length === 0)
+    return [person, ...namedIn(people, [args])];
+  const mentioned = new Set(matches);
+  const texts: string[] = [args];
+  for (const [table, stored] of before) {
+    if (BOOKKEEPING.test(table)) continue;
+    for (const row of stored.values())
+      if (rowMentionsAny(row, mentioned)) appendRowTexts(row, texts);
+  }
+  return [person, ...namedIn(people, texts)];
 }
 
 export function peopleInvolved(
