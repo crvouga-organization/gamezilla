@@ -365,7 +365,7 @@ export function QuoridorStudy(props: StudyProps) {
         testId="study-board"
         onAction={model.setAttempt}
       />
-      <Section purpose="pair">
+      <Section purpose="responses">
         <Show when={!model.solved()}>
           <Action
             scope="item"

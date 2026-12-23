@@ -196,7 +196,12 @@ export async function nonDocsErrors(
   );
   const brandErrors = await collectBrand(amtChanged, identityJson);
   const comments = sourceCommentViolationsForPaths(amtChanged, root);
-  return [...brandErrors, ...comments];
+  const { macroFileViolations } = await import('./lingui-macro-files');
+  return [
+    ...brandErrors,
+    ...comments,
+    ...macroFileViolations(amtChanged, root),
+  ];
 }
 
 async function regressionErrors(

@@ -10,6 +10,7 @@ Feature: Game sessions follow the space's access
       When Carol watches the game session
       Then Carol sees the game session under way with the first side to move
       And Carol cannot make a move
+      And Carol is told she is watching
 
     Scenario: Someone outside the space cannot watch the game session
       Given Alice and Bob have a game session under way
