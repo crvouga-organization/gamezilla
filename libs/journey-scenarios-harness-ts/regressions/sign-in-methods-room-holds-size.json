@@ -1,0 +1,66 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "sign-in-methods-room-holds-size",
+  "summary": "journeys/people breaks app.account-menu-stays-in-reach: global action menu not visible for actor(s): tablet — tablet at an unreadable page …",
+  "invariant": "app.account-menu-stays-in-reach",
+  "issue": 3576,
+  "failedAt": "515c44108d8732336037d75129da784bd4c30e3c",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "43c8e16c40e4e021",
+    "scenario": {
+      "target": "journeys/people",
+      "fidelity": "in-process",
+      "seed": 2147483617,
+      "input": {
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signOut",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "requestsFail",
+          "args": ["carol"]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
