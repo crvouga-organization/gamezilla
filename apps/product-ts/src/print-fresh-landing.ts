@@ -2,10 +2,13 @@
 import { publicDocuments } from '@libs/app-root-client-ts/public-documents';
 import { FreshLandingHome } from '@libs/runtime-client-ts/fresh-landing-home';
 import { renderMarkup } from '@pkgs/bun-test-solid-client-ts/render';
+import { loadGamePictures } from '@pkgs/collab-ui-client-ts/game-picture';
 import { createComponent } from 'solid-js';
 
 const ready = (container: HTMLElement): boolean =>
   container.querySelector('[data-testid="spaces-list-ready"]') !== null;
+
+await loadGamePictures();
 
 const output = {
   documents: publicDocuments(),

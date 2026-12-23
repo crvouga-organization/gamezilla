@@ -559,6 +559,7 @@
         "title": "text"
       },
       "spaces": {
+        "discoverable": "boolean",
         "ended_at": "timestamp",
         "host_account_id": "text",
         "host_id": "text",

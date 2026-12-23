@@ -11,7 +11,7 @@ import type { QueryRegistry } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { isResultQuery } from '@pkgs/sync-engine-shared-ts/queries-types';
 
 const NAMES_PER_READ = 200;
-export const NAMES_PER_WRITE = 100;
+const NAMES_PER_WRITE = 100;
 
 export type ScopeOfQuery = {
   readonly scope: string;
@@ -118,7 +118,23 @@ export type PushTarget = {
   readonly overtaken: boolean;
   readonly checkpoint: string | undefined;
   readonly unloaded: readonly string[];
+  readonly behindScopes: readonly string[];
 };
+
+function behindScopeHashes(
+  scopes: readonly ScopeOfQuery[],
+  held: ReadonlyMap<string, Held>,
+  checkpoint: string | undefined
+): readonly string[] {
+  if (checkpoint === undefined) return [];
+  const behind = scopes
+    .filter(({ scope }) => {
+      const current = held.get(scope)?.checkpoint ?? null;
+      return current === null || compareCheckpoint(checkpoint, current) > 0;
+    })
+    .map(({ scope }) => scope);
+  return [...new Set(behind)];
+}
 
 export async function readPushTarget(
   tx: SqlClient,
@@ -145,15 +161,17 @@ export async function readPushTarget(
       : []
   );
   const own = push.checkpoint;
+  const checkpoint =
+    own === undefined
+      ? undefined
+      : [...push.rowScopes].reduce(
+          (raised, scope) =>
+            movedPast(raised, held.get(scope)?.checkpoint ?? null),
+          own
+        );
   return {
-    checkpoint:
-      own === undefined
-        ? undefined
-        : [...push.rowScopes].reduce(
-            (raised, scope) =>
-              movedPast(raised, held.get(scope)?.checkpoint ?? null),
-            own
-          ),
+    checkpoint,
+    behindScopes: behindScopeHashes(push.scopes, held, checkpoint),
     overtaken:
       (position !== undefined &&
         compareCheckpoint(push.pushSeq, position) <= 0) ||
@@ -165,6 +183,43 @@ export async function readPushTarget(
       ),
     unloaded: [...new Set(unloaded)],
   };
+}
+
+export function startOutdateAnswersBefore(
+  tx: SqlClient,
+  push: RowPush | undefined,
+  target: PushTarget | undefined,
+  nowIso: string
+): Promise<unknown>[] {
+  if (push === undefined || target?.checkpoint === undefined) return [];
+  const pending: Promise<unknown>[] = [];
+  const scopes = target.behindScopes;
+  const scopeChunks = Math.ceil(scopes.length / NAMES_PER_READ);
+  for (let index = 0; index < scopeChunks; index += 1) {
+    const chunk = scopes.slice(
+      index * NAMES_PER_READ,
+      (index + 1) * NAMES_PER_READ
+    );
+    pending.push(
+      tx.run(sql`
+        UPDATE sync_engine_scope_meta
+        SET last_checkpoint = ${target.checkpoint}, updated_at = ${nowIso}
+        WHERE scope_hash IN (${join(chunk.map((scope) => sql`${scope}`))})
+          AND deleted_at IS NULL
+      `)
+    );
+  }
+  const change = `${push.topic}#${push.pushSeq}`;
+  const unloaded = target.unloaded;
+  const unloadedChunks = Math.ceil(unloaded.length / NAMES_PER_WRITE);
+  for (let index = 0; index < unloadedChunks; index += 1) {
+    const names = unloaded.slice(
+      index * NAMES_PER_WRITE,
+      (index + 1) * NAMES_PER_WRITE
+    );
+    pending.push(tx.run(outdateFirstAnswers(names, change, nowIso)));
+  }
+  return pending;
 }
 
 export async function readPushPositions(

@@ -16,7 +16,10 @@ import type {
   MutationVerdict as UploadVerdict,
 } from '@pkgs/sync-engine-shared-ts/v2';
 import type { WriteCaptureSnapshot } from '@pkgs/sync-engine-shared-ts/write-capture';
-import { markOptimisticPeerRowsPresent } from './optimistic-peer-rows';
+import {
+  createAckPeerEmptyProbe,
+  markOptimisticPeerRowsPresent,
+} from './optimistic-peer-rows';
 
 const FRAMEWORK_TABLE_SET: ReadonlySet<string> = new Set(FRAMEWORK_TABLE_NAMES);
 const MAX_SQLITE_VARS = 999;
@@ -215,4 +218,23 @@ export async function runPipelinedAckStatements(
   const pending = statements.map((statement) => tx.run(statement));
   schedulePipelinedCommit(tx);
   await Promise.all(pending);
+}
+
+export async function commitUploadAckWithPeerCheck<T>(args: {
+  readonly db: SqlClient;
+  readonly clearIds: readonly string[];
+  readonly statements: readonly Sql<unknown>[];
+  readonly readInTx: (tx: SqlClient) => Promise<T>;
+}): Promise<T> {
+  const probe = createAckPeerEmptyProbe(args.db, args.clearIds);
+  const output = await args.db.transaction(async (tx) => {
+    const [readResult] = await Promise.all([
+      args.readInTx(tx),
+      probe.read(tx),
+      runPipelinedAckStatements(tx, args.statements),
+    ]);
+    return readResult;
+  });
+  probe.commit();
+  return output;
 }

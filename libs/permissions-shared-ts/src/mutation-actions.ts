@@ -81,6 +81,7 @@ export const MUTATION_ACTIONS: Readonly<
   stopSpace: 'public',
   endSpace: 'public',
   renameSpace: 'public',
+  setSpaceDiscoverable: 'public',
   addSpaceUser: 'public',
   removeSpaceUser: 'public',
   markSpaceJoinAnnounced: 'public',

@@ -35,9 +35,16 @@ import {
   type ContentPages,
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
+import { useQuickStart } from '@libs/quick-play-client-ts/quick-start-context';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, dynamicComponent } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  dynamicComponent,
+  untrack,
+} from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './content-daily-challenge';
 import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
@@ -398,6 +405,11 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     libraryPacksWithRoom(lists.bundled(), props.room)
   );
   const { openEdition, player, resume } = usePackActions(props, lists);
+  useQuickPuzzle({
+    first: () => lists.bundled()[0]?.id,
+    waiting: () => data.isLoading() || data.isFetching(),
+    start: resume,
+  });
   return {
     game,
     nav,
@@ -416,6 +428,25 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
     player,
     resume,
   };
+}
+
+function useQuickPuzzle(args: {
+  readonly first: Accessor<string | undefined>;
+  readonly waiting: Accessor<boolean>;
+  readonly start: (packRevisionId: string) => void;
+}): void {
+  const quick = useQuickStart();
+  createEffect(
+    () => {
+      if (!quick.wants('puzzle')) return undefined;
+      return args.first() ?? (args.waiting() ? undefined : null);
+    },
+    (pack) => {
+      if (pack === undefined) return;
+      quick.settle();
+      if (pack !== null) untrack(() => args.start(pack));
+    }
+  );
 }
 
 function usePackActions(

@@ -31,6 +31,8 @@ export type SpacesScreenViewProps = {
   readonly stopped?: JSX.Element | undefined;
   /** A refused start / stop / leave, floated over the lobby. */
   readonly notice?: JSX.Element;
+  /** The games to play now, above the viewer's spaces. */
+  readonly play?: JSX.Element | undefined;
   /** Sign-in or profile-completion prompt shown under the active lobby content. */
   readonly accountAction?: JSX.Element;
   readonly recommended?: JSX.Element | undefined;
@@ -76,6 +78,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       showStopped={props.showStopped}
       stopped={props.stopped}
       recommended={props.recommended}
+      play={props.play}
       accountAction={props.accountAction}
       onOpenSpace={props.onOpenSpace}
       cardActions={props.cardActions}

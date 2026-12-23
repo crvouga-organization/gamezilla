@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-directory';
+import { useSpaceCardsComplete } from '@pkgs/collab-ui-client-ts/space-cards';
 import { preloadSpaceCards } from '@pkgs/collab-ui-client-ts/testing';
 import { createRoot, createSignal, flush } from 'solid-js';
 

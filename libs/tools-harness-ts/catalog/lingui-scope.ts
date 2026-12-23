@@ -29,7 +29,9 @@ export const LINGUI_CATALOG_SOURCES = [
   'libs/puzzle-pack-builder-client-ts/src',
   'libs/puzzle-publication-client-ts/src',
   'libs/puzzle-workspace-client-ts/src',
+  'libs/quick-play-client-ts/src',
   'libs/quoridor-client-ts/src',
+  'libs/runtime-client-ts/src',
   'libs/search-client-ts/src',
   'libs/sokoban-client-ts/src',
   'libs/spaces-client-ts/src',
@@ -75,6 +77,19 @@ export function macrosOutsideCatalog(
         !TEST_FILE.test(file.path) &&
         LINGUI_MACRO_IMPORT.test(file.text) &&
         !underCatalogSource(file.path, sources)
+    )
+    .map((file) => file.path);
+}
+
+export function macrosNeverCompiled(
+  files: readonly { readonly path: string; readonly text: string }[]
+): readonly string[] {
+  return files
+    .filter(
+      (file) =>
+        file.path.endsWith('.ts') &&
+        underCatalogSource(file.path) &&
+        LINGUI_MACRO_IMPORT.test(file.text)
     )
     .map((file) => file.path);
 }

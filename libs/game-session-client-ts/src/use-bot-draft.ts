@@ -85,7 +85,11 @@ function dismissFinishedBotGame(
   return true;
 }
 
-export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
+export function useBotDraft(
+  model: GameSessionScreenModel,
+  mode: PlayMode,
+  remember: (settings: readonly GameSessionInput[]) => void = () => undefined
+) {
   const rules = useTurnGames();
   const [changes, setChanges] = createSignal<readonly GameSessionInput[]>([]);
   const editing = () => model.canCreate() && !model.current();
@@ -115,7 +119,9 @@ export function useBotDraft(model: GameSessionScreenModel, mode: PlayMode) {
       setChanges((previous) => updateDraft(previous, input));
     },
     start: async (level?: Parameters<typeof model.startBots>[0]) => {
-      await model.startBots(level, editing() ? changes() : undefined);
+      const chosen = editing() ? changes() : undefined;
+      if (chosen !== undefined && mode === 'vs-bot') remember(chosen);
+      await model.startBots(level, chosen);
       if (model.current()) setChanges([]);
     },
     challenge: async (person?: string, settings?: FriendSettings) => {
