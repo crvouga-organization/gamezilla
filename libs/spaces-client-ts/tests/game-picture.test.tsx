@@ -11,12 +11,6 @@ const PHONE = { width: 390, height: 844 };
 
 afterEach(cleanup);
 
-function meanwhile(game: string): HTMLElement {
-  const printed = document.createElement('i');
-  printed.dataset['printed'] = game;
-  return printed;
-}
-
 const picture = (page: Element) =>
   page.querySelector('[data-component="GameTile"]');
 
@@ -27,24 +21,22 @@ async function unloadedGamePictures() {
   return import('@pkgs/collab-ui-client-ts/game-picture');
 }
 
-test('a picture on its way holds its square, or shows the printed one', async () => {
+test('a picture on its way holds its square', async () => {
   const fresh = await unloadedGamePictures();
   const { container } = render(() => (
     <TaskContext scope="content" viewport={PHONE}>
       <fresh.GamePicture game="first" />
-      <fresh.GamePicture game="second" meanwhile={meanwhile} />
+      <fresh.GamePicture game="second" />
     </TaskContext>
   ));
   expect(picture(container)).toBeNull();
-  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(1);
-  expect(container.querySelectorAll('[data-printed="second"]')).toHaveLength(1);
+  expect(container.querySelectorAll('[data-size="md"]')).toHaveLength(2);
 
   await fresh.loadGamePictures();
   flush();
   expect(
     container.querySelectorAll('[data-component="GameTile"] svg')
   ).toHaveLength(2);
-  expect(container.querySelector('[data-printed]')).toBeNull();
 });
 
 test('a picture already downloaded is whole on its first paint', async () => {

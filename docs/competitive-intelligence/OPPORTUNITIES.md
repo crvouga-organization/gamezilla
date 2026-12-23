@@ -108,7 +108,7 @@ Evidence: [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergam
 
 ## Start a game from the home screen in two presses
 
-Priority 8.3 · close-gap · impact 5 · confidence 5 · effort 3 · proposed · games: all
+Priority 8.3 · close-gap · impact 5 · confidence 5 · effort 3 · declined · games: all
 
 **Problem.** A newcomer needs a space, a game tile, a computer opponent and a start press before the first move. The home screen lists spaces, not games, and the landing page shows no games at all.
 
@@ -118,7 +118,7 @@ Priority 8.3 · close-gap · impact 5 · confidence 5 · effort 3 · proposed ·
 
 **Avoid.** Do not add another mode picker in front of the board, and do not hide spaces, which are what makes the product different.
 
-**Unproven.** Faster starts raise the share of visitors who finish a first game. Measure this before and after.
+**Unproven.** Faster starts raise the share of visitors who finish a first game. Measure this before and after. Declined 2026-12-23 by the owner: the home screen shows spaces only. Do not put games or a play row on it.
 
 Evidence: [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move), [chess-com.time-to-first-move](rivals/CHESS_COM.md#chess-comtime-to-first-move), [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets), [ours.time-to-first-move](OURS.md#ourstime-to-first-move)
 

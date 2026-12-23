@@ -36,8 +36,6 @@ export function useGamePicture(game: () => string | null | undefined) {
   };
 }
 
-export type PictureMeanwhile = (game: string) => JSX.Element;
-
 /**
  * The board that stands for a game beside its name. Its square is held from
  * the first paint, so the picture arrives without moving anything.
@@ -45,20 +43,17 @@ export type PictureMeanwhile = (game: string) => JSX.Element;
 export function GamePicture(props: {
   readonly game: string;
   readonly size?: GameTileSize | undefined;
-  readonly meanwhile?: PictureMeanwhile | undefined;
 }): JSX.Element {
   const picture = useGamePicture(() => props.game);
   return (
     <Show
       when={!picture.loading()}
       fallback={
-        props.meanwhile?.(props.game) ?? (
-          <span
-            class={`${frame['tile']} bg-surface-muted`}
-            data-size={props.size ?? 'md'}
-            aria-hidden="true"
-          />
-        )
+        <span
+          class={`${frame['tile']} bg-surface-muted`}
+          data-size={props.size ?? 'md'}
+          aria-hidden="true"
+        />
       }
     >
       <picture.Tile motif={picture.motif()} size={props.size} />

@@ -1,5 +1,4 @@
 import { afterEach, expect, test } from 'bun:test';
-import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { LobbyAccountActionView } from '@libs/spaces-client-ts/lobby-account-action';
 import {
   preloadSpacesList,
@@ -13,7 +12,6 @@ import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing';
-import { Heading } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -24,8 +22,7 @@ afterEach(cleanup);
 function mount(
   hostedCount: number,
   spaces: typeof LOBBY_SPACES,
-  accountAction?: () => JSX.Element,
-  play?: () => JSX.Element
+  accountAction?: () => JSX.Element
 ): void {
   const time = createHarnessClock();
   const size = { width: 390, height: 844 };
@@ -37,7 +34,6 @@ function mount(
           hostedCount={hostedCount}
           spaces={spaces}
           showDiscover
-          play={play?.()}
           accountAction={accountAction?.()}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
@@ -116,30 +112,6 @@ test('lobby account prompt stays inside the active panel below empty and listed 
         Node.DOCUMENT_POSITION_FOLLOWING
     )
   ).toBe(true);
-});
-
-test('the games to play come before the spaces and share one scroll', async () => {
-  await preloadSpacesList();
-  const space = present(LOBBY_SPACES[0], 'a space to list');
-  mount(1, [space], undefined, () => (
-    <Heading purpose="section">Games to play</Heading>
-  ));
-  const card = await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
-  const games = screen.getByText('Games to play');
-  expect(
-    games.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
-  const scroller = games.closest('[data-component="ScreenBodyScrollView"]');
-  expect(scroller).not.toBeNull();
-  expect(scroller?.contains(card)).toBe(true);
-});
-
-test('an app without games has no shelf standing empty', () => {
-  mount(0, [], undefined, () => (
-    <QuickPlayShelfView onPlay={() => undefined} />
-  ));
-  expect(screen.getByText('No spaces yet')).not.toBeNull();
-  expect(document.querySelector('[data-component="PlayShelf"]')).toBeNull();
 });
 
 test('lobby account prompt follows the screen while the hosted count and the space list stay the same', () => {

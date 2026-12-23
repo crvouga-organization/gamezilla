@@ -19,9 +19,10 @@
       "impact": 5,
       "confidence": 5,
       "effort": 3,
-      "status": "proposed",
+      "status": "declined",
       "assumptions": [
-        "Faster starts raise the share of visitors who finish a first game. Measure this before and after."
+        "Faster starts raise the share of visitors who finish a first game. Measure this before and after.",
+        "Declined 2026-12-23 by the owner: the home screen shows spaces only. Do not put games or a play row on it."
       ]
     },
     {
