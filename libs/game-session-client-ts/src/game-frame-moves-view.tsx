@@ -344,16 +344,7 @@ function gameOver(phase: Props['phase']): boolean {
 function ReviewActions(props: { readonly session: RecordProps }): JSX.Element {
   return (
     <>
-      <Show
-        when={!props.session.directBoard}
-        fallback={
-          <Narrative purpose="annotation">
-            <Trans>Tap either half of the board, or swipe it, to step.</Trans>
-          </Narrative>
-        }
-      >
-        <RecordSteps session={props.session} />
-      </Show>
+      <RecordSteps session={props.session} />
       <CompanionReviewCommands
         review={props.session.companionReview}
         ply={props.session.record.displayedPly}

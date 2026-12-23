@@ -13,6 +13,7 @@ import {
 import { joinGameSessionsAsGuest } from '@libs/game-session-harness-ts/game-session-lineup';
 import { readGameSessionProbe } from '@libs/game-session-harness-ts/game-session-probe';
 import { readGameSessionRefusal } from '@libs/game-session-harness-ts/game-session-screen';
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
@@ -75,6 +76,10 @@ Given("{actor}'s paid access has ended", async (w, person: Actor) => {
 
 When('{actor} watches the game session', async (w, actor: string) => {
   await w.s.apply(openGameSessions, actor, gameOf(w).shared.id);
+});
+Then('{actor} is told she is watching', async (w, actor: string) => {
+  const ui = await w.s.read(actorUi, actor);
+  await ui.get('game-session-watching').expect.visible();
 });
 When('{actor} tries to watch the game session', async (w, actor: string) =>
   tryToWatch(w, actor, await spaceLinkOf(w))

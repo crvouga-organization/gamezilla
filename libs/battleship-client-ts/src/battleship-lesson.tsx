@@ -39,15 +39,20 @@ import {
 const practiceFleet =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
 
-const BattleshipBoard = deferredComponent(
-  () => import('./battleship-board'),
-  'BattleshipBoard'
-);
+async function lessonBoards() {
+  const [{ BattleshipBoard }, { BattleshipSetupBoard }] = await Promise.all([
+    import('./battleship-board'),
+    import('./battleship-setup-board'),
+  ]);
+  return { BattleshipBoard, BattleshipSetupBoard };
+}
+
+const BattleshipBoard = deferredComponent(lessonBoards, 'BattleshipBoard');
 
 const Board = practiceBoard(BattleshipBoard, { setup: practiceFleet });
 
 const BattleshipSetupBoard = deferredComponent(
-  () => import('./battleship-setup-board'),
+  lessonBoards,
   'BattleshipSetupBoard'
 );
 
