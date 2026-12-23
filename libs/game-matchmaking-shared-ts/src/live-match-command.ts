@@ -70,3 +70,19 @@ export async function tryRunLiveMatchCommand(
   if (current === null || current.id !== game.id) return null;
   return sendMatchDecision(rooms, game.id, intent, requestId);
 }
+
+export async function tryReplayEndedLiveMatchCommand(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  intent: MatchDecision & { readonly actorId: string },
+  requestId: string
+): Promise<MultiplayerGame | null> {
+  const current = matchRoomGame(await rooms.read(matchRoomTopic(game.id)));
+  if (
+    current === null ||
+    current.id !== game.id ||
+    current.outcome === 'ongoing'
+  )
+    return null;
+  return sendMatchDecision(rooms, game.id, intent, requestId);
+}
