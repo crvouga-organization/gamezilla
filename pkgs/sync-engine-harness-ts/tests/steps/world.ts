@@ -18,7 +18,7 @@ export type SyncWorld = {
   noteWatch: ReturnType<typeof goesBack> | null;
 };
 
-export class OfflineDevices {
+class OfflineDevices {
   private readonly ids = new Set<string>();
   has(device: Device): boolean {
     return this.ids.has(clientId(device));
