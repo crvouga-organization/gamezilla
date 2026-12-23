@@ -144,7 +144,7 @@ jobs:
               ['libs/tools-harness-ts/scripts/dbc-check-calls.ts', '48c2387cb5fca9b15ddd5298efea200adee1ee6e253026469b17951410ecfc57'],
               ['libs/tools-harness-ts/scripts/dbc-check-flow.ts', '43ddbbcc2e619d7172b5c06ecb139e00f5fa2b0ff2b1318d8c2f7d2f11492c1f'],
               ['libs/tools-harness-ts/scripts/dbc-check-state.ts', 'bc7692b173ee1c9ae8749327b15726bf5593304922932a18cb98a72395765813'],
-              ['libs/tools-harness-ts/scripts/dbc-type-check.ts', '5dec99900d83c85747435392311edb86536cd7cbcb529958425e01e99a7d74a0 d0bd5e35228be6acf9ea3ca6c82aa3380a15a3a49f40c79f12e10a5f4c39c94b'],
+              ['libs/tools-harness-ts/scripts/dbc-type-check.ts', 'd0bd5e35228be6acf9ea3ca6c82aa3380a15a3a49f40c79f12e10a5f4c39c94b'],
               ['libs/tools-harness-ts/scripts/dbc-regression.ts', '7aa620f94f5a2cc292d09f26fd5e3d6dbe2b77b7e76fe5dbad5c51e9d244958a'],
               ['libs/tools-harness-ts/scripts/dbc-regression-extract.ts', 'd828f4907c9756471691281119e01923e8a4c60a6a77e6686826b54a1c2311d8'],
               ['libs/tools-harness-ts/scripts/dbc-lint.ts', '9965e78ba9d7f31914cadb147be924a3ae13969443ec85ed363306be50266286'],
@@ -597,6 +597,9 @@ jobs:
                 }
                 if (path.endsWith('/verify-end.json')) {
                   return check.context === 'verify:end' ? [] : ['verify:end required check was renamed'];
+                }
+                if (path.endsWith('/pr-checks.json')) {
+                  return check.context === 'pr-checks' ? [] : ['pr-checks required check was renamed'];
                 }
                 return [`${path} would add a required check`];
               }

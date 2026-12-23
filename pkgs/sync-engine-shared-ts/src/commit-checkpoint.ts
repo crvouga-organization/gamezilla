@@ -18,6 +18,13 @@ export function formatCheckpoint(nowMs: number, seq: number): string {
   return `${nowMs}${String(seq).padStart(6, '0')}`;
 }
 
+const CHECKPOINT_WITH_TIME = /^(\d+)\d{6}$/;
+
+export function checkpointTimeMs(checkpoint: string): number | null {
+  const time = CHECKPOINT_WITH_TIME.exec(checkpoint)?.[1];
+  return time === undefined ? null : Number(time);
+}
+
 export type MonotonicCheckpointOpts = {
   readonly initialLast?: bigint;
 };

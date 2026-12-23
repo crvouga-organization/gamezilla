@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "two-moves-at-once-left-no-turn-notice",
+  "summary": "The record of a daily game took over two moves at once, because the first save had failed. The person to move was the same as before, so the notice about their new turn never came.",
+  "invariant": "matched-notice.arrives-and-leaves-in-time",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "a6edaa696460bf83",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/1d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextSavesConflict",
+          "args": [6]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-phone", "0", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "1", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -35,6 +35,7 @@ export const matchRoomGameSchema = z.object({
     'draw',
     'aborted',
   ]),
+  winners: z.string().nullable().optional(),
   reason: z.string().nullable(),
   time_control: z.string().nullable().optional(),
   white_ms: z.number().nullable().optional(),
@@ -59,6 +60,7 @@ export const matchRoomGameSchema = z.object({
   setup_ready: z.string().nullable().optional(),
   turn_times: z.string().nullable().optional(),
   execution: simulationExecutionSchema.optional(),
+  record_revision: z.number().int().nonnegative().optional(),
 });
 export type MatchRoomGame = z.infer<typeof matchRoomGameSchema>;
 export const MultiplayerGameChanged = matchRoomMessages(
@@ -87,6 +89,7 @@ const matchMoveAppliedSchema = z.object({
   pgnMode: z.enum(['space', 'concat', 'trim-star', 'replace']).optional(),
   turn: z.string(),
   outcome: matchRoomGameSchema.shape.outcome,
+  winners: matchRoomGameSchema.shape.winners,
   reason: z.string().nullable(),
   white_ms: z.number().nullable().optional(),
   black_ms: z.number().nullable().optional(),
@@ -177,6 +180,7 @@ function applyMatchMoveDelta(
     pgn: applyPgnDelta(current.pgn, delta.pgnDelta, delta.pgnMode),
     turn: delta.turn,
     outcome: delta.outcome,
+    winners: delta.winners,
     reason: delta.reason,
     ...(delta.white_ms === undefined ? {} : { white_ms: delta.white_ms }),
     ...(delta.black_ms === undefined ? {} : { black_ms: delta.black_ms }),
@@ -240,7 +244,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     const game = command.payload.payload;
     const current = matchRoomGame(state);
     if (current !== null && isStaleUpdate(current, game))
-      return { ok: true, events: [] };
+      return { ok: true, events: [MultiplayerGameChanged(current)] };
     const published = current === null ? game : keepRoomFacts(current, game);
     return { ok: true, events: [MultiplayerGameChanged(published)] };
   },

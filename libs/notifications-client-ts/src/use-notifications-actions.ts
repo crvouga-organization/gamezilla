@@ -18,7 +18,6 @@ import type {
   OperationSelection,
   OperationWatch,
 } from '@pkgs/sync-engine-snapshots-client-ts/operation-observer';
-import { type Accessor, createSignal } from 'solid-js';
 import { InboxChoiceRefused } from './inbox-choice-failure';
 import { waitForSettledOperation } from './wait-for-settled-operation';
 
@@ -31,7 +30,6 @@ export type NotificationsActions = {
     interactionId: string,
     actionId: string
   ) => Promise<void>;
-  readonly lastActionId: Accessor<string | null>;
 };
 
 async function accepted(submitting: Promise<MutateResult>): Promise<string> {
@@ -56,8 +54,6 @@ export type NotificationsActionDeps = {
 export function createNotificationsActions(
   deps: NotificationsActionDeps
 ): NotificationsActions {
-  const [lastActionId, setLastActionId] = createSignal<string | null>(null);
-
   const choose = async (submitting: Promise<MutateResult>): Promise<void> => {
     await accepted(submitting);
   };
@@ -69,7 +65,6 @@ export function createNotificationsActions(
     const mutationId = await accepted(
       deps.mutate(performNotificationAction, { notificationId, actionId })
     );
-    setLastActionId(mutationId);
     const outcome = await waitForSettledOperation(
       deps.openOperation(performNotificationAction, { mutationId }),
       deps.timers
@@ -89,7 +84,6 @@ export function createNotificationsActions(
     dismiss: (notificationId) =>
       choose(deps.mutate(dismissNotification, { notificationId })),
     performAction,
-    lastActionId,
   };
 }
 

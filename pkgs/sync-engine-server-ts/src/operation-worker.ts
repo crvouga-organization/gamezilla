@@ -31,6 +31,7 @@ import {
   claimDueOperations,
   countSteps,
   finishOperation,
+  forgetStepResults,
   scrubExpiredActions,
 } from './operation-store';
 import { pruneBlobs } from './prune-blobs';
@@ -303,6 +304,12 @@ async function attempt(
   return settledOutput(deps, row, executor, output);
 }
 
+const IS_OVER = new Set<OperationFinish['kind']>([
+  'succeeded',
+  'needs_action',
+  'rejected',
+]);
+
 async function runOne(
   deps: OperationWorkerDeps,
   row: OperationRow,
@@ -314,11 +321,16 @@ async function runOne(
   } catch (error) {
     finish = failureOf(deps, row, error);
   }
-  const fenced = await finishOperation(
-    deps.db,
-    { mutationId: row.mutation_id, token, nowMs: deps.now() },
-    finish
-  );
+  const fenced = await deps.db.transaction(async (tx) => {
+    const isFinished = await finishOperation(
+      tx,
+      { mutationId: row.mutation_id, token, nowMs: deps.now() },
+      finish
+    );
+    if (isFinished && IS_OVER.has(finish.kind))
+      await forgetStepResults(tx, row.mutation_id);
+    return isFinished;
+  });
   if (fenced)
     await deps.notify?.({ actorId: row.actor_id, mutationId: row.mutation_id });
 }

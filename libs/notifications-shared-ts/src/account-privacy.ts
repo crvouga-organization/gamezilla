@@ -18,5 +18,9 @@ export const NOTIFICATIONS_PRIVACY: AccountPrivacyContribution = {
     await tx.run(
       sql`UPDATE notifications SET user_id = ${null}, title = ${null}, subtitle = ${null}, body = ${null}, payload = ${null}, actions = ${null}, avatar_config = ${null}, avatar_fallback_label = ${null}, deep_link_params = ${null}, deep_link_path = ${null} WHERE user_id = ${env.actorId}`
     );
+    const now = (env.serverNow ?? env.now)().toISOString();
+    await tx.run(
+      sql`UPDATE notifications SET active = ${false}, deleted_at = ${now}, title = ${null}, subtitle = ${null}, body = ${null}, payload = ${null}, actions = ${null}, avatar_config = ${null}, avatar_fallback_label = ${null}, deep_link_params = ${null}, deep_link_path = ${null} WHERE CAST(payload AS TEXT) LIKE ${`%${env.actorId}%`}`
+    );
   },
 };

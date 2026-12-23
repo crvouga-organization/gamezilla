@@ -30,6 +30,7 @@ import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import type { OwnBoard } from './use-own-board';
 import { useShownName } from './use-shown-name';
+import { useUnavailableOpponent } from './use-unavailable-opponent';
 
 function useGameRecord(
   game: Accessor<MultiplayerGame | null>
@@ -70,6 +71,7 @@ type GameViewDeps = {
   readonly view: OwnBoard;
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
+  readonly unavailableOpponent: Accessor<boolean>;
 };
 
 function offerVotes(status: MultiplayerOfferStatus) {
@@ -80,7 +82,10 @@ function offerVotes(status: MultiplayerOfferStatus) {
 
 function commandsOf(
   game: MultiplayerGame,
-  data: GameViewData,
+  {
+    data,
+    unavailableOpponent,
+  }: Pick<GameViewDeps, 'data' | 'unavailableOpponent'>,
   hasTurns: boolean
 ): Pick<
   MultiplayerGameView,
@@ -103,7 +108,7 @@ function commandsOf(
   });
   const rematchStatus = multiplayerOfferStatus({
     game,
-    open: over && isFinished(game.outcome),
+    open: over && isFinished(game.outcome) && !unavailableOpponent(),
     actorId: myId,
     offerBy: game.rematch_offer_by,
     votes: game.rematch_votes,
@@ -146,13 +151,13 @@ function gameViewOf(
   deps: GameViewDeps,
   record: MultiplayerRecordView | null
 ): MultiplayerGameView {
-  const { data, presentation, rules } = deps;
+  const { presentation, rules } = deps;
   const hasTurns = rules.turnsForPosition(game.fen) !== undefined;
   return {
     timeControl: timeControlText(game.time_control) || undefined,
     target: presentation(game.fen).frame.target?.(game.fen),
     players: multiplayerPeople(game).length,
-    ...commandsOf(game, data, hasTurns),
+    ...commandsOf(game, deps, hasTurns),
     flip: flipOf(game, hasTurns, deps),
     moves: movesViewOf(game, hasTurns, deps),
     record,
@@ -166,7 +171,13 @@ export function useMultiplayerGameView(
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const record = useGameRecord(data.game);
-  const deps: GameViewDeps = { data, view, rules, presentation };
+  const deps: GameViewDeps = {
+    data,
+    view,
+    rules,
+    presentation,
+    unavailableOpponent: useUnavailableOpponent(data.game, data.myId),
+  };
   return createMemo((): MultiplayerGameView | null => {
     const game = data.game();
     if (game === null) return null;

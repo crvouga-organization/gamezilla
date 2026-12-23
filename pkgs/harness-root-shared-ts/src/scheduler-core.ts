@@ -1,6 +1,7 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import type { VirtualClock } from './clock';
+import type { Decisions } from './decisions';
 import { waitQuiescence } from './idle';
 import type { DrainBudget } from './scheduler-limits';
 import {
@@ -17,6 +18,7 @@ export type DrainContext = {
   readonly heap: Task[];
   readonly clock: VirtualClock;
   readonly choiceRng?: SeededRng;
+  readonly decisions?: Decisions;
   readonly trace?: TraceRecorder;
   readonly inFlight: InFlightTask[];
   readonly budget: DrainBudget;
@@ -98,6 +100,34 @@ function deadlockMessage(ctx: DrainContext): string {
   );
 }
 
+function decideDue(
+  ctx: DrainContext,
+  decisions: Decisions,
+  rng: SeededRng,
+  due: readonly Task[]
+): Task {
+  const index = decisions.pickTask(
+    due.map((task) => task.scope),
+    () => rng.int(due.length)
+  );
+  ctx.trace?.record({
+    type: 'choice',
+    id: 'scheduler/next',
+    index,
+    size: due.length,
+    consumed: true,
+  });
+  return present(due[index], 'due[index]');
+}
+
+function pickDue(ctx: DrainContext, due: readonly Task[]): Task {
+  const { choiceRng, decisions, trace } = ctx;
+  if (choiceRng === undefined) return present(due[0], 'due[0]');
+  return decisions === undefined || due.length === 1
+    ? choose(choiceRng, 'scheduler/next', due, trace)
+    : decideDue(ctx, decisions, choiceRng, due);
+}
+
 async function fireOneDue(ctx: DrainContext): Promise<boolean> {
   const now = ctx.clock.now();
   const due = dueAt(ctx.heap, now);
@@ -106,10 +136,7 @@ async function fireOneDue(ctx: DrainContext): Promise<boolean> {
   ctx.budget.steps += 1;
   assertDrainBudget(ctx.budget, ctx.heap);
 
-  const picked =
-    ctx.choiceRng !== undefined
-      ? choose(ctx.choiceRng, 'scheduler/next', due, ctx.trace)
-      : present(due[0], 'due[0]');
+  const picked = pickDue(ctx, due);
   takeDue(ctx.heap, picked);
   const tracked = startTask(ctx, picked);
 
@@ -124,6 +151,7 @@ async function fireOneDue(ctx: DrainContext): Promise<boolean> {
 const BURST_LIMIT = 10_000;
 const MAX_WALL_SPINS_BEFORE_ADVANCE = 512;
 const MAX_LOOP_ROUNDS = 10_000_000;
+const TURNS_BEFORE_GIVING_UP = 8;
 const QUIESCENT_ROUNDS_REQUIRED = 3;
 
 async function fireDueTasks(ctx: DrainContext): Promise<number> {
@@ -311,9 +339,34 @@ async function predRound(budget: PredBudget): Promise<boolean | undefined> {
     if (await pred()) return true;
     return undefined;
   }
-  if (ctx.heap.length === 0) return await pred();
-  advanceToNextDue(ctx.heap, ctx.clock);
+  if (ctx.heap.length > 0) advanceToNextDue(ctx.heap, ctx.clock);
   return undefined;
+}
+
+async function holdsSoon(pred: PredBudget['pred']): Promise<boolean> {
+  for (let turn = 0; turn < TURNS_BEFORE_GIVING_UP; turn++) {
+    await waitQuiescence();
+    if (await pred()) return true;
+  }
+  return false;
+}
+
+async function predRounds(budget: PredBudget): Promise<boolean> {
+  const { ctx, pred } = budget;
+  let turnsWithoutWork = 0;
+  for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
+    if (ctx.heap.length > 0 || inFlightPending(ctx)) {
+      turnsWithoutWork = 0;
+      const outcome = await predRound(budget);
+      if (outcome !== undefined) return outcome || (await holdsSoon(pred));
+      continue;
+    }
+    if (await pred()) return true;
+    if (turnsWithoutWork === TURNS_BEFORE_GIVING_UP) return false;
+    turnsWithoutWork += 1;
+    await waitQuiescence();
+  }
+  throw roundsExhausted('runUntil');
 }
 
 export async function runUntilPred(args: {
@@ -326,18 +379,12 @@ export async function runUntilPred(args: {
 }): Promise<boolean> {
   const { ctx, pred, opts } = args;
   if (await pred()) return true;
-  const budget: PredBudget = {
+  return predRounds({
     ctx,
     pred,
     maxSteps: opts?.maxSteps ?? 100_000,
     maxVirtualMs: opts?.maxVirtualMs ?? 86_400_000,
     start: ctx.clock.now(),
     steps: 0,
-  };
-  for (let round = 0; round < MAX_LOOP_ROUNDS; round++) {
-    if (!(ctx.heap.length > 0 || inFlightPending(ctx))) return await pred();
-    const outcome = await predRound(budget);
-    if (outcome !== undefined) return outcome;
-  }
-  throw roundsExhausted('runUntil');
+  });
 }

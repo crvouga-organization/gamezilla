@@ -4,8 +4,7 @@ Feature: What the billing plans tell a person
   and where their own membership stands, so they can decide what to do next
   without asking the team.
 
-  Rule: Someone without a membership sees what each Plus plan costs and is offered a free trial
-    No counter-example: a Plus member is never offered to subscribe, which "What the billing plans offer" shows.
+  Rule: Someone without a live membership sees what each Plus plan costs and is offered a free trial unless they have had one
 
     Scenario: A signed-in person without a membership sees both prices and a 7-day free trial
       Given Alice is signed in with Google
@@ -13,6 +12,15 @@ Feature: What the billing plans tell a person
       Then Alice sees the monthly plan at $7.00 a month
       And Alice sees the yearly plan at $60.00 a year, $5.00 a month, saving 29%
       And Alice is offered a 7-day free trial
+
+    @regression:billing-promises-second-free-trial
+    Scenario: A person whose membership ended is told what subscribing again costs from the first day
+      Given Alice has subscribed to Plus
+      And Alice's membership has been canceled immediately
+      When Alice views the billing plans
+      Then Alice is offered to subscribe
+      And Alice is told subscribing costs $7.00 a month from the first day
+      And Alice is not offered a free trial
 
   Rule: While a membership is trialing, the billing plans show the day its free trial ends
     No counter-example: nothing a person does hides the day their own free trial ends.

@@ -69,7 +69,7 @@
   & > [data-game-facts] {
     display: contents;
     @container game-column (max-width: 30rem) {
-      & > [data-component="Text"] {
+      & > span:global(.text) {
         flex-basis: 100%;
       }
     }

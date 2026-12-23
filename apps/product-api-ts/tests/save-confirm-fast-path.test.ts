@@ -75,11 +75,12 @@ test('warm-isolate signed-in saves confirm profile, multiplayer commands, and sp
       const coalesced = res.saveTxStatements.filter((s) =>
         s.startsWith('WITH _b0 AS MATERIALIZED')
       );
-      expect(coalesced.length).toBeGreaterThanOrEqual(2);
-      expect(res.saveTxStatements.length).toBeLessThanOrEqual(10);
+      expect(coalesced).toHaveLength(1);
+      expect(res.saveTxStatements.length).toBeLessThanOrEqual(9);
       expect(
         coalesced.some(
           (s) =>
+            s.includes('FROM idp_sessions') &&
             s.includes('FROM chess_multiplayer_games') &&
             s.includes('FROM chess_multiplayer_players')
         )

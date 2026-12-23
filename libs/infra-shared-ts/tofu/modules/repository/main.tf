@@ -222,7 +222,10 @@ resource "github_repository_ruleset" "archive" {
 }
 
 locals {
-  labels = { for label_file in fileset("${path.module}/labels", "*.json") : jsondecode(file("${path.module}/labels/${label_file}")).name => jsondecode(file("${path.module}/labels/${label_file}")) }
+  labels = merge(
+    { for label_file in fileset("${path.module}/labels", "*.json") : jsondecode(file("${path.module}/labels/${label_file}")).name => jsondecode(file("${path.module}/labels/${label_file}")) },
+    { for label in jsondecode(file("${path.module}/label-taxonomies/exploratory-testing.json")) : label.name => label }
+  )
 }
 
 resource "github_issue_label" "this" {

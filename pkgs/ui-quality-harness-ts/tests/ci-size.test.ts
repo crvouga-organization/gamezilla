@@ -48,17 +48,26 @@ describe('CI shard sizing', () => {
         occupiedRunners: 17,
       })
     ).toBe(1);
-    expect(
-      runWeight({ id: 1, path: '.github/workflows/verify-pr.yml' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 2, path: 'dynamic/github-code-scanning/codeql' }, '99')
-    ).toBe(1);
-    expect(
-      runWeight({ id: 3, path: '.github/workflows/factory-scope.yml' }, '99')
-    ).toBe(0);
-    expect(
-      runWeight({ id: 99, path: '.github/workflows/ui-quality.yml' }, '99')
-    ).toBe(0);
   });
+});
+
+test('counts only the runs that a pull request waits for', () => {
+  expect(
+    runWeight({ id: 1, path: '.github/workflows/verify-pr.yml' }, '99')
+  ).toBe(1);
+  expect(
+    runWeight({ id: 2, path: 'dynamic/github-code-scanning/codeql' }, '99')
+  ).toBe(1);
+  expect(
+    runWeight({ id: 3, path: '.github/workflows/factory-scope.yml' }, '99')
+  ).toBe(0);
+  expect(
+    runWeight(
+      { id: 4, path: '.github/workflows/exploratory-testing.yml' },
+      '99'
+    )
+  ).toBe(0);
+  expect(
+    runWeight({ id: 99, path: '.github/workflows/ui-quality.yml' }, '99')
+  ).toBe(0);
 });

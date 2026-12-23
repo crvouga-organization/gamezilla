@@ -212,6 +212,8 @@ function startIdp(
   const runtime = createRuntime({
     provider,
     ...options,
+    deterministicCredentials: true,
+    seed: provider,
     accounts: DIRECTORIES[provider].map((entry) => accountOf(entry, provider)),
     behavior: behaviorOf(provider, NO_PROVIDER_FAULTS),
   });

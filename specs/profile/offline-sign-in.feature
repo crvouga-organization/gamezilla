@@ -27,3 +27,13 @@ Feature: Sign-in while offline
       And the connection has come back
       When Alice signs in with Google
       Then Alice is signed into the same account
+
+    Scenario: A change not shared before signing out is not made by the next sign-in
+      Given Alice is signed in with Google
+      And Alice's username is @alice_one
+      And Alice is offline
+      And Alice has renamed themselves to @alice_two
+      And Alice has signed out
+      And the connection has come back
+      When Alice signs in with Google
+      Then Alice's username is @alice_one

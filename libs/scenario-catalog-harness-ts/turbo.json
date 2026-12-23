@@ -1,0 +1,27 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/regression-testing-harness-ts#src"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!biome-scope.json",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json",
+        "$TURBO_ROOT$/libs/*-scenarios-harness-ts/catalog.json",
+        "$TURBO_ROOT$/{libs,pkgs}/*-shared-ts/package.json",
+        "$TURBO_ROOT$/{apps,libs,pkgs}/*/{src,tests,scripts,formal}/**",
+        "$TURBO_ROOT$/specs/**",
+        "$TURBO_ROOT$/docs/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.cache/**"
+      ]
+    }
+  }
+}

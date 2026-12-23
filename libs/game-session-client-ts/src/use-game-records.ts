@@ -1,5 +1,9 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
 import {
+  matchDrawn,
+  matchWinners,
+} from '@libs/game-matchmaking-shared-ts/game-record';
+import {
   bothHaveMoved,
   type MultiplayerGame,
 } from '@libs/game-matchmaking-shared-ts/game-state';
@@ -321,13 +325,13 @@ export function newestFirst<T extends { readonly endedAt: string | null }>(
   return records.sort((a, b) => timestamp(b) - timestamp(a));
 }
 
-function matchedResult(
-  outcome: Exclude<MultiplayerGame['outcome'], 'ongoing'>,
+export function matchedResult(
+  game: Pick<MultiplayerGame, 'outcome' | 'winners'>,
   sides: readonly GameSide[]
 ): Pick<GameHistoryRecord, 'result' | 'winners'> {
-  if (outcome === 'aborted') return { result: outcome, winners: [] };
-  if (outcome === 'draw') return { result: outcome, winners: sides };
-  return { result: 'won', winners: [outcome] };
+  if (game.outcome === 'aborted') return { result: 'aborted', winners: [] };
+  if (matchDrawn(game)) return { result: 'draw', winners: sides };
+  return { result: 'won', winners: matchWinners(game) };
 }
 
 export function finishedTurnTimes(
@@ -368,7 +372,7 @@ function matchedRecords(
         bot: false,
         local: false,
       })),
-      ...matchedResult(g.outcome, sides),
+      ...matchedResult(g, sides),
       reason: g.reason ?? '',
       ...matchedMoves(g, gameRules),
       setup: setups.get(g.id)?.setup ?? null,

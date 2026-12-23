@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import paint from '@pkgs/game-ui-client-ts/game-tile/game-tile.module.css';
 import { createMediaQuery } from '@pkgs/ui-root-client-ts/media-query';
-import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
+import {
+  createFrameResizeObserver,
+  settleBeforePaint,
+} from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
 import { VisuallyHidden } from '@pkgs/ui-root-client-ts/visually-hidden';
@@ -218,6 +221,33 @@ function listenUserViewportMove(
   };
 }
 
+function observePrecisionElement(
+  element: HTMLDivElement,
+  view: Window | null,
+  read: (deferWrite: boolean) => number | undefined
+): () => void {
+  const cancelSettle =
+    view !== null
+      ? settleBeforePaint(view, () => read(true), { passes: 1 })
+      : undefined;
+  if (typeof ResizeObserver === 'undefined') {
+    if (cancelSettle === undefined) queueMicrotask(() => read(false));
+    return () => cancelSettle?.();
+  }
+  const onResize = () => {
+    read(false);
+  };
+  const observer =
+    view !== null
+      ? createFrameResizeObserver(view, onResize)
+      : new ResizeObserver(onResize);
+  observer?.observe(element);
+  return () => {
+    cancelSettle?.();
+    observer?.disconnect();
+  };
+}
+
 function watchPrecisionViewport(
   element: HTMLDivElement,
   planCenter: () => ScrollTarget | null,
@@ -248,30 +278,15 @@ function watchPrecisionViewport(
     first = false;
     return plan.height;
   };
-  const stopListeners = () => {
+  const stopObserve = observePrecisionElement(
+    element,
+    element.ownerDocument.defaultView,
+    read
+  );
+  return () => {
     disposed = true;
     stopMove();
-  };
-  const view = element.ownerDocument.defaultView;
-  const cancelSettle =
-    view !== null
-      ? settleBeforePaint(view, () => read(true), { passes: 1 })
-      : undefined;
-  if (typeof ResizeObserver === 'undefined') {
-    if (cancelSettle === undefined) queueMicrotask(() => read(false));
-    return () => {
-      cancelSettle?.();
-      stopListeners();
-    };
-  }
-  const observer = new ResizeObserver(() => {
-    read(false);
-  });
-  observer.observe(element);
-  return () => {
-    cancelSettle?.();
-    stopListeners();
-    observer.disconnect();
+    stopObserve();
   };
 }
 

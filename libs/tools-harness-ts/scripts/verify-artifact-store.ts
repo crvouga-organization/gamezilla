@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem environment
+// @io-wall-ok filesystem environment process
 import {
   constants,
   copyFileSync,
@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { removeTree } from '@pkgs/fs-server-ts/remove-tree';
 import { renameReplacing } from '@pkgs/fs-server-ts/rename-replacing';
 import { jsonField } from './json-fields';
+import { clearAbandonedPublishes } from './verify-artifact-cleanup';
 import { findBudgetOverruns, type RunSummary } from './verify-budget';
 
 function passedWithinBudget(
@@ -63,7 +64,10 @@ export function publishVerifyArtifacts(
       .map((task) => jsonField(task, 'hash'))
   );
   mkdirSync(store, { recursive: true });
-  const temporary = mkdtempSync(join(store, '.pending-'));
+  clearAbandonedPublishes(store);
+  const temporary = mkdtempSync(
+    join(store, '.pending-' + String(process.pid) + '-')
+  );
   try {
     for (const archive of artifacts(cache)) {
       if (!passed.has(archive.replace('.tar.zst', ''))) continue;

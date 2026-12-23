@@ -92,3 +92,40 @@ test('layered store can serve a known local report during a primary outage when 
     'last known report'
   );
 });
+
+function overtakenReads(inner: ObjectStore) {
+  const writes: (() => Promise<void>)[] = [];
+  const overtaken = async <Answer>(asked: Promise<Answer>): Promise<Answer> => {
+    const answer = await asked;
+    await writes.shift()?.();
+    return answer;
+  };
+  const store: ObjectStore = {
+    ...instrument(inner).store,
+    get: (key) => overtaken(inner.get(key)),
+    listKeys: (prefix) => overtaken(inner.listKeys(prefix)),
+  };
+  return { store, writes };
+}
+
+test('layered store keeps its own writes readable when a slower read began before them', async () => {
+  const remote = new ObjectStoreImplInMemory();
+  await writeUtf8(remote, 'report.json', 'old');
+  const slow = overtakenReads(remote);
+  const store = createLayeredObjectStore({
+    primary: slow.store,
+    caches: [new ObjectStoreImplInMemory()],
+    now: () => 5,
+    cacheTtlMs: 20,
+  });
+
+  slow.writes.push(() => writeUtf8(store, 'report.json', 'new'));
+  expect(await readUtf8(store, 'report.json')).toBe('old');
+  slow.writes.push(() => writeUtf8(store, 'second.json', 'new'));
+  expect(await store.listKeys()).toEqual(['report.json']);
+
+  expect({
+    content: await readUtf8(store, 'report.json'),
+    names: await store.listKeys(),
+  }).toEqual({ content: 'new', names: ['report.json', 'second.json'] });
+});

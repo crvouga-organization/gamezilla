@@ -5,8 +5,7 @@ import { useDecision } from '@libs/permissions-client-ts/use-can';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
-import { InboxActionOutcomeReporter } from './inbox-action-outcome-reporter';
+import { createEffect, createSignal } from 'solid-js';
 import {
   type InboxChoiceFailure,
   inboxChoiceFailure,
@@ -26,8 +25,7 @@ export type NotificationsScreenProps = {
 export function reportingActions(
   raw: NotificationsActions,
   report: (failure: InboxChoiceFailure | null) => void,
-  online: () => boolean,
-  told: (mutationId: string) => void
+  online: () => boolean
 ): NotificationCardActions {
   let latest = 0;
   const settle = async (run: () => Promise<void>): Promise<void> => {
@@ -42,12 +40,7 @@ export function reportingActions(
   const performAction = (id: string, actionId: string): Promise<void> => {
     latest++;
     report(null);
-    const before = raw.lastActionId();
-    return raw.performAction(id, actionId).catch((error: unknown) => {
-      const submitted = raw.lastActionId();
-      if (submitted !== null && submitted !== before) told(submitted);
-      throw error;
-    });
+    return raw.performAction(id, actionId);
   };
   return {
     markRead: (id) => settle(() => raw.markRead(id)),
@@ -62,10 +55,7 @@ function useInboxChoices() {
   const [failure, setFailure] = createSignal<InboxChoiceFailure | null>(null);
   const [marking, setMarking] = createSignal(false);
   const online = (): boolean => sync.getStatus().online;
-  const toldMutationIds = new Set<string>();
-  const actions = reportingActions(rawActions, setFailure, online, (id) =>
-    toldMutationIds.add(id)
-  );
+  const actions = reportingActions(rawActions, setFailure, online);
   const markAllRead = async (): Promise<void> => {
     setMarking(true);
     try {
@@ -98,11 +88,6 @@ function useInboxChoices() {
     failure,
     marking,
     markAllRead,
-    lastActionId: rawActions.lastActionId,
-    online,
-    reportLate: (mutationId: string, late: InboxChoiceFailure) => {
-      if (!toldMutationIds.has(mutationId)) setFailure(late);
-    },
   };
 }
 
@@ -116,32 +101,18 @@ function NotificationsInbox(props: {
   });
   const choices = useInboxChoices();
   return (
-    <>
-      <Show when={choices.lastActionId()} keyed>
-        {(mutationId) => (
-          <InboxActionOutcomeReporter
-            mutationId={mutationId}
-            online={choices.online}
-            onFailure={(late) => choices.reportLate(mutationId, late)}
-          />
-        )}
-      </Show>
-      <NotificationsScreenView
-        sections={inbox.sections()}
-        isLoading={inbox.isLoading()}
-        filter={inbox.filter()}
-        failure={choices.failure()}
-        markingAllRead={choices.marking()}
-        renderCard={(interaction) => (
-          <NotificationCard
-            interaction={interaction}
-            actions={choices.actions}
-          />
-        )}
-        onFilterChange={inbox.setFilter}
-        onMarkAllRead={() => void choices.markAllRead()}
-      />
-    </>
+    <NotificationsScreenView
+      sections={inbox.sections()}
+      isLoading={inbox.isLoading()}
+      filter={inbox.filter()}
+      failure={choices.failure()}
+      markingAllRead={choices.marking()}
+      renderCard={(interaction) => (
+        <NotificationCard interaction={interaction} actions={choices.actions} />
+      )}
+      onFilterChange={inbox.setFilter}
+      onMarkAllRead={() => void choices.markAllRead()}
+    />
   );
 }
 

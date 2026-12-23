@@ -103,7 +103,7 @@ function useCommands(
       spaceId: () => data.spaceId() ?? '',
       requestId: createId,
       online: () => sync.status().online,
-      now: () => clock.now(),
+      now: () => clock.now() + sync.getStatus().serverAheadMs,
       refresh: sync.refreshQueries,
       clearError: () => {
         if (origin !== undefined && origin !== data.gameId()) return;
@@ -368,6 +368,7 @@ export function useMultiplayerControls(
     }),
     ...gameCommandsFor(data, commands),
     returnInstead: unfinished.returnInstead,
+    matchedGamesLeft: allowance.left,
     unfinishedLoading: unfinished.isLoading,
     loading: () => unfinished.isLoading() || allowance.isLoading(),
     settle: async (gameId: string) => {

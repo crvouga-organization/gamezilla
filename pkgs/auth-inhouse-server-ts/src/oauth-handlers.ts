@@ -7,6 +7,7 @@ import { isOauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
 import type { Context } from 'hono';
 import { repo } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';
+import { whileHoldingUser } from './held-user';
 import type { LinkOutcome } from './identity-linker';
 import { IdentityLinker } from './identity-linker';
 import type { IdpRepository, OauthStateRow } from './idp-repository';
@@ -78,6 +79,17 @@ async function launchIntent(
   return { intent: 'sign_in', linkUserId: null, pendingLinkId: null };
 }
 
+async function openState(
+  ctx: AuthAppCtx,
+  args: Parameters<IdpRepository['createOauthState']>[0]
+): Promise<Awaited<ReturnType<IdpRepository['createOauthState']>> | null> {
+  if (args.linkUserId === null)
+    return await repo(ctx.deps).createOauthState(args);
+  return await whileHoldingUser(ctx.deps, args.linkUserId, (users) =>
+    users.createOauthState(args)
+  );
+}
+
 function callbackRedirect(
   c: Context,
   callbackUrl: string,
@@ -105,16 +117,16 @@ export async function handleOauthLaunch(
     return c.json({ error: 'invalid_callback_url' }, 400);
   }
   const intent = await launchIntent(c, ctx);
-  if (intent === null) {
+  const opened =
+    intent === null
+      ? null
+      : await openState(ctx, { provider: provider.id, callbackUrl, ...intent });
+  if (opened === null) {
     return callbackRedirect(c, callbackUrl, {
       [AUTH_CALLBACK_PARAM.error]: AUTH_ERROR.expired,
     });
   }
-  const { state, codeVerifier, nonce } = await repo(ctx.deps).createOauthState({
-    provider: provider.id,
-    callbackUrl,
-    ...intent,
-  });
+  const { state, codeVerifier, nonce } = opened;
   const url = await provider.authorizationUrl({
     redirectUri: redirectUriOf(ctx, provider.id),
     state,
@@ -258,7 +270,7 @@ async function settleCallback(args: {
     oauthState,
     callback: { code, user: params['user'] ?? null },
   });
-  return await finishCallback(c, r, oauthState, outcome);
+  return await finishCallback(c, ctx, oauthState, outcome);
 }
 
 async function rejectCallback(
@@ -273,24 +285,40 @@ async function rejectCallback(
   });
 }
 
+async function answerWithCode(
+  c: Context,
+  ctx: AuthAppCtx,
+  oauthState: OauthStateRow,
+  userId: string
+): Promise<Response> {
+  const exchangeCode = await whileHoldingUser(ctx.deps, userId, (users) =>
+    users.attachExchangeCode({ stateId: oauthState.id, userId })
+  );
+  if (exchangeCode === null) {
+    return await rejectCallback(
+      c,
+      repo(ctx.deps),
+      oauthState,
+      AUTH_ERROR.expired
+    );
+  }
+  return callbackRedirect(c, oauthState.callback_url, {
+    [AUTH_CALLBACK_PARAM.code]: exchangeCode,
+  });
+}
+
 async function finishCallback(
   c: Context,
-  r: IdpRepository,
+  ctx: AuthAppCtx,
   oauthState: OauthStateRow,
   outcome: LinkOutcome
 ): Promise<Response> {
   const failure = outcomeParams(outcome);
   if (failure !== null || outcome.kind !== 'signed_in') {
-    await r.deleteOauthState(oauthState.id);
+    await repo(ctx.deps).deleteOauthState(oauthState.id);
     return callbackRedirect(c, oauthState.callback_url, failure ?? {});
   }
-  const exchangeCode = await r.attachExchangeCode({
-    stateId: oauthState.id,
-    userId: outcome.userId,
-  });
-  return callbackRedirect(c, oauthState.callback_url, {
-    [AUTH_CALLBACK_PARAM.code]: exchangeCode,
-  });
+  return await answerWithCode(c, ctx, oauthState, outcome.userId);
 }
 
 async function resumeExchange(
@@ -300,13 +328,7 @@ async function resumeExchange(
 ): Promise<Response> {
   const userId = oauthState.user_id;
   if (userId === null) return c.json({ error: 'invalid_state' }, 400);
-  const exchangeCode = await repo(ctx.deps).attachExchangeCode({
-    stateId: oauthState.id,
-    userId,
-  });
-  return callbackRedirect(c, oauthState.callback_url, {
-    [AUTH_CALLBACK_PARAM.code]: exchangeCode,
-  });
+  return await answerWithCode(c, ctx, oauthState, userId);
 }
 
 async function resumeOrReject(

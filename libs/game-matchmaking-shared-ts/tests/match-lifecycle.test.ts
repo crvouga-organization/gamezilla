@@ -45,3 +45,17 @@ test('room start, not simulation tick count, switches abort to resign', () => {
   );
   expect(matchActions(multiseatGame(), true).leave).toBe('resign');
 });
+
+test('whoever resigned is not told that the game is over when the resignation arrives again', () => {
+  const ended = resignGame(
+    multiseatGame({ revision: 2, red_id: null, blue_id: null }),
+    'alice'
+  );
+  expect(resignGame(ended, 'alice')).toBe(ended);
+  expect(() => resignGame(ended, 'bob')).toThrow(
+    'The multiplayer game is over'
+  );
+  expect(() => resignGame({ ...ended, reason: 'timeout' }, 'alice')).toThrow(
+    'The multiplayer game is over'
+  );
+});

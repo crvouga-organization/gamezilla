@@ -286,3 +286,27 @@ test('unbound device proposing an existing live anon user id gets a fresh id ins
     await db.disconnect();
   }
 });
+
+test('ensure pipelines BEGIN so identity transactions do not burn an extra round trip', async () => {
+  const { db } = await openAnonFixture();
+  try {
+    const txModes: (string | undefined)[] = [];
+    const watched: SqlClient = {
+      connect: () => db.connect(),
+      disconnect: () => db.disconnect(),
+      query: (q) => db.query(q),
+      run: (q) => db.run(q),
+      prepare: (q) => db.prepare(q),
+      transaction: (fn, mode) => {
+        txModes.push(mode);
+        return db.transaction(fn, mode);
+      },
+    };
+    const trackedEnsure = new EnsureAnonUserUseCase(watched, adapters);
+    const first = await trackedEnsure.execute({ deviceId: DEVICE_ID });
+    expect(first.changed).toBe(true);
+    expect(txModes).toEqual(['serializable-pipelined-begin']);
+  } finally {
+    await db.disconnect();
+  }
+});

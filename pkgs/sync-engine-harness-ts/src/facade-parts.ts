@@ -4,7 +4,8 @@ import { crashBrokerImpl, restartBrokerImpl } from './broker-restart';
 import type { HarnessClient } from './client';
 import { HARNESS_SERVER_NODE_ID } from './clock-skew';
 import { HarnessProcessDied } from './harness-process-died';
-import type { InvariantViolation } from './invariant-tracker';
+import type { InvariantViolation, Listener } from './invariant-tracker';
+import { noteListeners } from './invariant-tracker';
 import {
   checkClientFrameworkInvariants,
   isClosedDatabaseError,
@@ -18,9 +19,23 @@ import { addClientImpl } from './ops-add-client';
 import { isExpectedRestartFault } from './pool-support';
 import { restartClientImpl, restartServerImpl } from './restart';
 import { unregisterKit } from './scenario-dispose-hook';
+import { checkpointHighWater } from './server-cluster';
 import { tamperClientLocalStorage } from './storage-faults';
 import type { BootedHarnessKernel } from './types';
 import { drainUntilInSyncImpl, recoverAllImpl } from './wait-for-in-sync';
+
+function listenersOn(
+  clients: ReadonlyMap<string, HarnessClient>,
+  database: HarnessClient['dbBundle']['raw']
+): readonly Listener[] {
+  return [...clients.values()]
+    .filter((client) => client.dbBundle.raw === database)
+    .map((client) => ({
+      engine: client,
+      joined: client.pubsubRemakeCount(),
+      topics: client.subscribedTopics(),
+    }));
+}
 
 async function checkClientSeqs(
   clients: ReadonlyMap<string, HarnessClient>,
@@ -29,6 +44,7 @@ async function checkClientSeqs(
 ): Promise<InvariantViolation | null> {
   for (const c of clients.values()) {
     let seq: InvariantViolation | null;
+    noteListeners(c.db, listenersOn(clients, c.dbBundle.raw));
     try {
       seq = await checkClientFrameworkInvariants(c.db);
     } catch (error) {
@@ -50,6 +66,7 @@ async function checkClientSeqs(
 }
 
 function restoreNonRevokedAuth(k: BootedHarnessKernel): void {
+  k.outdatedTabs.clear();
   for (const meta of k.metas.values()) {
     if (k.authStatusByDevice.get(meta.deviceId) === 'revoked') continue;
     k.authStatusByDevice.set(meta.deviceId, 'valid');
@@ -117,7 +134,7 @@ function isExpectedHealFault(error: unknown): boolean {
 }
 
 async function healInfraForSettle(k: BootedHarnessKernel): Promise<void> {
-  const fromAllocator = k.server.checkpointHighWater();
+  const fromAllocator = checkpointHighWater(k.serverNodes);
   const fromClock = BigInt(
     formatCheckpoint(k.nowFor(HARNESS_SERVER_NODE_ID), 999_999)
   );

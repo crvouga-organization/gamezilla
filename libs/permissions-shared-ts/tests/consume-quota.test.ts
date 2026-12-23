@@ -152,6 +152,43 @@ describe('consumeQuota', () => {
   });
 });
 
+describe('puzzle play that waited for a connection', () => {
+  const today = (serverMs: number) =>
+    env({ actorId: 'anon', clientMs: serverMs, serverMs });
+  const waited = (clientMs: number, serverMs: number) =>
+    env({ actorId: 'anon', clientMs, serverMs });
+
+  // regression: offline-puzzles-charged-to-reconnect-day
+  test('counts on the day it happened, leaving the next day whole', async () => {
+    const db = await openDb();
+    const morning = DAY0 + 24 * HOUR;
+    for (let i = 0; i < LIMIT; i += 1) {
+      expect(await consume(db, waited(DAY0, morning), `off-${i}`)).toBe(
+        'allowed'
+      );
+    }
+    expect(await consume(db, waited(DAY0, morning), 'off-extra')).toBe(
+      'quota_exhausted'
+    );
+    for (let i = 0; i < LIMIT; i += 1) {
+      expect(await consume(db, today(morning), `on-${i}`)).toBe('allowed');
+    }
+    expect(await consume(db, today(morning), 'on-extra')).toBe(
+      'quota_exhausted'
+    );
+  });
+
+  test('cannot count before the latest charge, so an old clock frees nothing', async () => {
+    const db = await openDb();
+    for (let i = 0; i < LIMIT; i += 1) {
+      await consume(db, today(DAY0), `k${i}`);
+    }
+    expect(await consume(db, waited(DAY0 - 72 * HOUR, DAY0), 'old')).toBe(
+      'quota_exhausted'
+    );
+  });
+});
+
 describe('consumeQuota', () => {
   test('property: retries and duplicated replays never double-charge', async () => {
     await assertProperty(

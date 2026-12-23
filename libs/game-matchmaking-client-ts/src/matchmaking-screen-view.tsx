@@ -14,6 +14,7 @@ import { Change, Refusal } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import {
+  type MatchedGamesLeftView,
   MatchmakingHomeView,
   type MultiplayerFindChoice,
 } from './matchmaking-home-view';
@@ -79,6 +80,8 @@ export type MatchmakingScreenViewProps = {
   /** Goes back to that game's board. */
   readonly onReturn?: (() => void) | undefined;
   readonly onReview?: (() => void) | undefined;
+  /** Today's matched games left, once few are, with the way to unlimited. */
+  readonly gamesLeft?: MatchedGamesLeftView | undefined;
   /** The search under way; set in the `searching` stage. */
   readonly search: MultiplayerSearchView | null;
   readonly onStop: () => Promise<void>;
@@ -296,6 +299,7 @@ function FindPlace(props: { readonly match: Props }): JSX.Element {
       returnTo={props.match.returnTo}
       onReturn={props.match.onReturn}
       onReview={props.match.onReview}
+      gamesLeft={props.match.gamesLeft}
     />
   );
 }
