@@ -576,6 +576,12 @@
       "replays": "f4d59f4a8dc01781",
       "minimumSteps": 3
     },
+    "left-page-releases-database": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.a-left-page-lets-go",
+      "replays": "a54c0d8edddf0b14",
+      "minimumSteps": 10
+    },
     "no-tab-heard-of-changes": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-tab-shows-the-same",
