@@ -1,0 +1,4 @@
+{
+  "summary": "In games with their own words for a turn, such as Hearts, Battleship, Word Tiles and Quoridor, the turn line told a watcher only whose turn it was and never that they were watching. It now starts with that in every turn-based game.",
+  "regressionTest": "libs/game-session-client-ts/tests/watching-line.test.tsx"
+}

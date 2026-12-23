@@ -73,7 +73,7 @@ function WatchingLine(props: { session: FramePlayProps }): JSX.Element {
           <Match when={props.session.status?.description}>
             {(description) => (
               <Show
-                when={props.session.status?.plainTurn}
+                when={props.session.record?.turns !== false}
                 fallback={description()}
               >
                 <Trans>You're watching. {description()}</Trans>
@@ -84,6 +84,13 @@ function WatchingLine(props: { session: FramePlayProps }): JSX.Element {
       }
     />
   );
+}
+
+function watchesPlay(session: FramePlayProps): boolean {
+  if (session.phase !== 'active' || session.viewerSide !== null) return false;
+  return session.mode === 'vs-bot'
+    ? !frameStageHeldUp(session)
+    : !session.stopped && session.connection !== 'needed';
 }
 
 /** Watchers follow play without receiving decisions addressed to a player. */
@@ -101,13 +108,7 @@ export function FramePlayLine(props: { session: FramePlayProps }): JSX.Element {
         />
       }
     >
-      <Match
-        when={
-          props.session.phase === 'active' &&
-          props.session.viewerSide === null &&
-          (props.session.mode !== 'vs-bot' || !frameStageHeldUp(props.session))
-        }
-      >
+      <Match when={watchesPlay(props.session)}>
         <WatchingLine session={props.session} />
       </Match>
       <Match when={frameStageHeldUp(props.session)}>
