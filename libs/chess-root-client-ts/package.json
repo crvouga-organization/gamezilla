@@ -17,6 +17,7 @@
   "dependencies": {
     "@libs/chess-game-shared-ts": "workspace:*",
     "@libs/chess-puzzle-client-ts": "workspace:*",
+    "@libs/chess-study-client-ts": "workspace:*",
     "@libs/game-menu-client-ts": "workspace:*",
     "@libs/how-to-play-client-ts": "workspace:*",
     "@lingui/core": "catalog:",

@@ -1,3 +1,4 @@
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { setSpaceNote } from '@pkgs/sync-engine-harness-ts/membership-mutations';
 import {
   deleteNote,
@@ -5,7 +6,6 @@ import {
   setNote,
 } from '@pkgs/sync-engine-harness-ts/mutations';
 import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
-import { mutate } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import type { Device, SyncWorld } from './world';
 import { ensureDevice } from './world';
 
@@ -20,8 +20,16 @@ export async function writeNote(
   const { title, body } = note;
   const spaceId = w.spaceOf.get(device.actor);
   await (spaceId === undefined
-    ? w.s.apply(mutate, id, setNote, { id: title, title, body })
-    : w.s.apply(mutate, id, setSpaceNote, { id: title, spaceId, title, body }));
+    ? w.s.apply(syncCommands.domain, {
+        clientId: id,
+        mutation: setNote.name,
+        args: { id: title, title, body },
+      })
+    : w.s.apply(syncCommands.domain, {
+        clientId: id,
+        mutation: setSpaceNote.name,
+        args: { id: title, spaceId, title, body },
+      }));
 }
 
 export async function removeNote(
@@ -30,7 +38,11 @@ export async function removeNote(
   title: string
 ): Promise<void> {
   const id = await ensureDevice(w, device);
-  await w.s.apply(mutate, id, deleteNote, { id: title });
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: deleteNote.name,
+    args: { id: title },
+  });
 }
 
 export async function writeAnnouncement(
@@ -40,11 +52,15 @@ export async function writeAnnouncement(
 ): Promise<void> {
   const id = await ensureDevice(w, device);
   const spaceId = w.spaceOf.get(device.actor);
-  await w.s.apply(mutate, id, requiresOnlineNote, {
-    id: note.title,
-    title: note.title,
-    body: note.body,
-    ...(spaceId === undefined ? {} : { spaceId }),
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: requiresOnlineNote.name,
+    args: {
+      id: note.title,
+      title: note.title,
+      body: note.body,
+      ...(spaceId === undefined ? {} : { spaceId }),
+    },
   });
 }
 

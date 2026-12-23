@@ -379,17 +379,26 @@ terms:
 
   - term: hint
     definition: >-
-      Help while solving: the first highlights the piece to move, the second
-      shows the solution move. A puzzle solved after a hint earns half credit.
+      Help while solving, after the idea: the first highlights the piece to
+      move, the second shows the solution move. A puzzle solved after a hint
+      earns half credit.
     forms: [asks for a hint, asks for another hint, asked for a hint]
+
+  - term: idea
+    definition: >-
+      The first help on a chess puzzle: a sentence on what kind of move to
+      look for, proved from the position, before any piece is highlighted. It
+      is free, and it says what the hint after it costs.
+    forms: [ideas]
 
   - term: half credit
     definition: >-
       A solve after a hint and a wrong move earn equal credit, less than
       a clean solve. With the same starting rating and uncertainty on the
       same puzzle, both change the rating equally. For a settled rating of
-      1500 and a puzzle rated 1300, both lower the rating. At the floor
-      of 400 both leave the rating at 400.
+      1500 and a puzzle rated 1300, both lower the rating. Neither ever
+      raises it: on a harder puzzle both leave the rating as it was. At the
+      floor of 400 both leave the rating at 400.
 
   - term: retry the puzzle
     definition: >-
@@ -500,9 +509,10 @@ terms:
     definition: >-
       How much one rated attempt moved the solver's puzzle rating, shown as
       soon as the outcome is decided. A clean solve earns full credit. Skipping
-      or showing the solution earns no credit. The direction for half credit
-      depends on difficulty relative to the solver's rating. No result takes
-      the rating below 400 or above 3000. An unrated attempt is marked as
+      or showing the solution earns no credit. Only a clean solve raises the
+      rating: half credit lowers it on an easier puzzle and leaves it
+      unchanged on a harder one. No result takes the rating below 400 or
+      above 3000. An unrated attempt is marked as
       such. A watcher sees no rating change.
     forms: [rating changes]
     avoid: [delta, rating diff, rating difference]

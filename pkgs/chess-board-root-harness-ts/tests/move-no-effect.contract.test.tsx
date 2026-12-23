@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
-  boardSystem,
   movePiece,
+  openBoard,
   readBoard,
   readProbe,
   selectSquare,
@@ -19,7 +19,7 @@ import { paintedPieces } from './move-emission-oracle';
 test.each(NO_EFFECT_CASES)(
   '$name have no event, position or sound effect',
   async (input) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     const oracle = new Chess(input.fen);
     const allSources = !input.interactive || oracle.isGameOver();
     const position = oracle.fen();
@@ -69,7 +69,7 @@ test.each(NO_EFFECT_CASES)(
 );
 
 test('bare kings can enter the hill only with variant study enabled', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const fen = '7k/8/8/8/8/3K4/8/8 w - - 0 1';
   for (const variantStudy of [false, true]) {
     await board.apply(setupBoard, { fen, animations: false, variantStudy });

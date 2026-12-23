@@ -1,12 +1,12 @@
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { InMemoryClientStorage } from '@pkgs/room-adapter-memory-shared-ts/client-storage';
 import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';
 import type { BootRoomOpts } from '@pkgs/room-root-harness-ts/boot';
 import { exampleApp } from '@pkgs/room-root-harness-ts/example-app-app';
 import { ClaimRoom, TallyChanged } from '@pkgs/room-root-harness-ts/game-room';
-import { roomSystemOf } from '@pkgs/room-root-harness-ts/system';
+import { ROOM_TARGET, roomDefinition } from '@pkgs/room-root-harness-ts/system';
 import type { RoomModule } from '@pkgs/room-root-shared-ts/types';
-import { ROOM_TARGET, roomTarget } from '../src/room-target';
 
 const { module } = exampleApp;
 
@@ -168,9 +168,8 @@ function defect(
   return {
     name,
     breaks,
-    faulty: roomTarget(
-      `services/room@${name}`,
-      roomSystemOf({
+    faulty: systemTarget(
+      roomDefinition(`services/room@${name}`, {
         name: `room.${name}`,
         app: { ...exampleApp, module: parts.module ?? module },
         ...(parts.open === undefined ? {} : { open: parts.open }),

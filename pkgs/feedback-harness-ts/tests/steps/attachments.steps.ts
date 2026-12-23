@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-import type { FeedbackReportingWorld } from '@pkgs/feedback-harness-ts/feedback';
 import {
   addFiles,
   deviceCompressesNoVideos,
@@ -13,10 +12,7 @@ import {
   readTeamBugReport,
   removeAttachment,
 } from '@pkgs/feedback-harness-ts/feedback';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-
-const { Given, When, Then } = stepsFor<Run<FeedbackReportingWorld>>();
+import { Given, Then, When } from './world';
 
 const PICTURE = { contentType: 'image/png' } as const;
 const VIDEO = { contentType: 'video/mp4' } as const;

@@ -34,6 +34,7 @@ export function PuzzleSolveActions(props: {
       <PuzzleTasks
         status={props.attempt.status}
         hintStage={props.attempt.hintStage}
+        ideaShown={props.attempt.ideaShown}
         canGoForward={props.attempt.canGoForward}
         onHint={props.attempt.onHint}
         onSolution={props.attempt.onSolution}

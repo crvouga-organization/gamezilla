@@ -165,7 +165,11 @@ export function attemptTarget(game: PuzzleGame, suffix = ''): ScenarioTarget {
     id: `games/${id}/puzzle${suffix}`,
     title: `${id}: one attempt at a puzzle, with undo, redo, hints and reopening`,
     domain: 'gameplay',
-    sources: [`libs/${id}-shared-ts`, 'libs/game-puzzle-shared-ts'],
+    sources: [
+      `libs/${id}-shared-ts`,
+      'libs/game-puzzle-shared-ts',
+      'libs/puzzle-models-harness-ts',
+    ],
     mechanisms: ['model-based', 'invariant', 'differential'],
     simulation:
       'Only the rules of the puzzle and the history of the attempt run. Accounts, publication and storage are left out.',

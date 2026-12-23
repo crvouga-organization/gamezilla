@@ -6,6 +6,7 @@
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/db-indexes-postgres-shared-ts#src",
+        "@pkgs/db-indexes-root-harness-ts#src",
         "@pkgs/db-indexes-root-shared-ts#src",
         "@pkgs/db-schema-postgres-shared-ts#src",
         "@pkgs/db-schema-root-harness-ts#src",

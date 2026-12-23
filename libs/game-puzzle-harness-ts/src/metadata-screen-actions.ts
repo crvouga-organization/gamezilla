@@ -16,6 +16,7 @@ import { waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
 
 export const saveMetadataThroughScreen = defineAction({
+  pool: false,
   name: 'saveMetadataThroughScreen',
   act: async (s: ContentHarness, clientId: string) => {
     const editor = currentContentEditor(s, clientId);

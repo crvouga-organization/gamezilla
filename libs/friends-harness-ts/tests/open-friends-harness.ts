@@ -20,7 +20,7 @@ import { PROFILE_HARNESS_SLICE } from '@libs/profile-harness-ts/profile-harness-
 import { SEARCH_HARNESS_SLICE } from '@libs/search-harness-ts/search-harness-slice';
 import { spacesHarnessSlice } from '@libs/spaces-harness-ts/spaces-harness-slice';
 
-const FRIENDS_SYSTEM = defineProductSystem(
+export const FRIENDS_SYSTEM = defineProductSystem(
   composeHarnessSlices('friends', [
     ACCOUNT_PRIVACY_HARNESS_SLICE,
     PROFILE_HARNESS_SLICE,

@@ -418,7 +418,7 @@
     "SRP-PKG-COHESION": 1
   },
   "libs/sokoban-harness-ts": {
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1
   },
   "libs/sokoban-shared-ts": {
@@ -515,8 +515,7 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/auth-root-harness-ts": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 4
+    "SRP-MOD-EXPORTS": 2
   },
   "pkgs/billing-paddle-shared-ts": {
     "SRP-FN-BOOL-FLAG": 1,
@@ -567,9 +566,6 @@
   },
   "pkgs/conformance-shared-ts": {
     "SRP-PKG-COHESION": 1
-  },
-  "pkgs/db-indexes-root-harness-ts": {
-    "SRP-MOD-EXPORTS": 1
   },
   "pkgs/db-schema-root-harness-ts": {
     "SRP-MOD-EXPORTS": 1,
@@ -628,8 +624,7 @@
     "SRP-MOD-EXPORTS": 1
   },
   "pkgs/matchmaking-root-harness-ts": {
-    "SRP-MOD-EXPORTS": 2,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-EXPORTS": 2
   },
   "pkgs/object-store-s3-shared-ts": {
     "SRP-PKG-COHESION": 1

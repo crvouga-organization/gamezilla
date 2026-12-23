@@ -1,19 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import {
-  join,
-  leave,
-  ready,
-  tick,
-  updateFormulas,
-} from '@pkgs/matchmaking-root-harness-ts/actions';
-import {
-  NameAttr,
-  RatingAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
-import type { MatchmakingHarness } from '@pkgs/matchmaking-root-harness-ts/facade';
+import {
+  changeRange,
+  pairUp,
+  ready,
+  stop,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+import type { MatchmakingWorld } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
 import {
   lastLeave,
   lastUpdate,
@@ -26,33 +21,34 @@ import {
   expectStatusRecord,
   expectUpdate,
 } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 import type { StatusResult } from '@pkgs/matchmaking-root-shared-ts/types';
 
-type Harness = Run<MatchmakingHarness>;
+type Harness = SystemScript<MatchmakingWorld>;
 
 async function open(seed: string): Promise<Harness> {
-  return await matchmaking.run({ seed, args: { replicas: 3 } });
+  return await MATCHMAKING_TARGET.open(matchmakingSetup(seed));
 }
 
 async function waitAt(
   s: Harness,
   ref: string,
   at: {
-    readonly replicaId: string;
+    readonly server: number;
     readonly rating: number;
     readonly points: number;
   }
 ): Promise<void> {
-  const { replicaId, rating, points } = at;
-  await s.apply(join, {
-    ref,
-    replicaId,
-    input: {
-      ownerId: ref,
-      data: { ...RatingAttr(rating), ...NameAttr(ref) },
-      formulas: [ratingWithin(points)],
-    },
+  const { server, rating, points } = at;
+  await s.apply(wait, {
+    person: ref,
+    via: 'server',
+    server,
+    rating,
+    range: points,
   });
 }
 
@@ -80,18 +76,19 @@ async function statusesEverywhere(
   );
 }
 
-describe('matchmaking replicas sharing one store', () => {
+function handleCrashes() {
   let dispose: () => void;
   beforeAll(() => {
     dispose = registerTestCrashHandler();
   });
-  afterAll(() => {
-    dispose();
-  });
+  afterAll(() => dispose());
+}
 
+describe('matchmaking replicas sharing one store', () => {
+  handleCrashes();
   test('a wait joined at one replica is waiting at every replica', async () => {
     await using s = await open('replicas-join');
-    await waitAt(s, 'alice', { replicaId: 'r0', rating: 1500, points: 50 });
+    await waitAt(s, 'alice', { server: 0, rating: 1500, points: 50 });
     expect(await statusesEverywhere(s, 'alice')).toEqual([
       'waiting',
       'waiting',
@@ -101,23 +98,30 @@ describe('matchmaking replicas sharing one store', () => {
 
   test('a wait joined at one replica is left at another', async () => {
     await using s = await open('replicas-leave');
-    await waitAt(s, 'alice', { replicaId: 'r0', rating: 1500, points: 50 });
-    await s.apply(leave, { ref: 'alice', replicaId: 'r2' });
+    await waitAt(s, 'alice', { server: 0, rating: 1500, points: 50 });
+    await s.apply(stop, {
+      person: 'alice',
+      via: 'server',
+      server: 2,
+      participantId: await idOf(s, 'alice'),
+    });
     expect(expectLeave(await s.read(lastLeave, 'alice')).removed).toBe(true);
     expect(await statusesEverywhere(s, 'alice')).toEqual([null, null, null]);
   });
 
   test('formulas updated at one replica count for a tick at another', async () => {
     await using s = await open('replicas-update');
-    await waitAt(s, 'alice', { replicaId: 'r0', rating: 1000, points: 5 });
-    await waitAt(s, 'bob', { replicaId: 'r1', rating: 1050, points: 200 });
-    await s.apply(updateFormulas, {
-      ref: 'alice',
-      formulas: [ratingWithin(200)],
-      replicaId: 'r1',
+    await waitAt(s, 'alice', { server: 0, rating: 1000, points: 5 });
+    await waitAt(s, 'bob', { server: 1, rating: 1050, points: 200 });
+    await s.apply(changeRange, {
+      person: 'alice',
+      via: 'server',
+      server: 1,
+      participantId: await idOf(s, 'alice'),
+      range: 200,
     });
     expect(expectUpdate(await s.read(lastUpdate, 'alice')).updated).toBe(true);
-    await s.apply(tick, { replicaId: 'r0' });
+    await s.apply(pairUp, 0);
     const bob = await idOf(s, 'bob');
     for (const one of Object.values(await everywhere(s, 'alice'))) {
       expect(one?.status).toBe('matched');
@@ -128,9 +132,9 @@ describe('matchmaking replicas sharing one store', () => {
 
   test('every replica booting again keeps every wait', async () => {
     await using s = await open('replicas-ready');
-    await waitAt(s, 'alice', { replicaId: 'r1', rating: 1500, points: 50 });
+    await waitAt(s, 'alice', { server: 1, rating: 1500, points: 50 });
     for (const replicaId of await s.read(replicaIds)) {
-      await s.apply(ready, { replicaId });
+      await s.apply(ready, replicaId);
     }
     expect(await statusesEverywhere(s, 'alice')).toEqual([
       'waiting',

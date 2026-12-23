@@ -1,6 +1,24 @@
+import { Handles as H } from '@libs/test-ids-shared-ts/handles';
 import type { Director, Player } from '@libs/walkthrough-harness-ts/director';
 import { expect } from '@playwright/test';
 import { opening } from './matches';
+
+const hintedPiece = 'button[data-square][aria-label*="Hint:"]';
+
+export async function ideaHint(a: Player) {
+  await a.hit(H.chessPuzzleActionHint);
+  await a.attribute('puzzle-assistant', 'data-observation', 'idea');
+  await expect(a.page.locator(hintedPiece)).toHaveCount(0);
+}
+
+export async function pieceHint(a: Player) {
+  await a.hit(H.chessPuzzleActionHint);
+  await a.verify('The piece is identified', async () => {
+    const hint = a.page.locator(hintedPiece);
+    await expect(hint).toHaveCount(1);
+    return (await hint.getAttribute('aria-label')) ?? '';
+  });
+}
 
 export async function solutionArrow(a: Player) {
   await a.verify(

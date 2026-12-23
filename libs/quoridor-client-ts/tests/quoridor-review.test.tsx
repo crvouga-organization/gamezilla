@@ -71,6 +71,9 @@ test('all four hill seats receive individual review and staged hints', async () 
     firstSeatShare: 0,
   });
   const hint = quoridorCompanion.suggest(before);
-  expect(hint?.steps[0]).not.toContain('e5');
-  expect(hint?.steps.at(-1)).toContain('e5');
+  expect(hint?.steps[0]?.message).toStartWith('You can win this turn.');
+  expect(hint?.steps[0]?.message).not.toContain('e5');
+  expect(hint?.steps[1]?.message).toStartWith('Move your pawn from');
+  expect(hint?.steps.at(-1)?.message).toContain('e5');
+  expect(hint?.steps.at(-1)?.cells).toEqual(['e5']);
 });

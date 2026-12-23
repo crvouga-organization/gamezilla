@@ -40,7 +40,7 @@ export async function mountContentExample(
       return result;
     },
   };
-  return renderWithI18n(() => (
+  const view = renderWithI18n(() => (
     <SecureStorageStoreProvider value={store}>
       <ClockProvider clock={ports.clock} timers={ports.timers}>
         <IdProvider createId={ports.createId} random={ports.random}>
@@ -66,4 +66,12 @@ export async function mountContentExample(
       </ClockProvider>
     </SecureStorageStoreProvider>
   ));
+  const unmount = () => view.unmount();
+  s.screens.add(unmount);
+  return {
+    ...view,
+    unmount: () => {
+      if (s.screens.delete(unmount)) unmount();
+    },
+  };
 }

@@ -1,10 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import {
-  leave,
-  updateFormulas,
-} from '@pkgs/matchmaking-root-harness-ts/actions';
-import { ratingWithin } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import { registerTestCrashHandler } from '@pkgs/matchmaking-root-harness-ts/crash-handler';
+import {
+  changeRange,
+  stop,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
   lastLeave,
   lastUpdate,
@@ -14,7 +13,10 @@ import {
   expectLeave,
   expectUpdate,
 } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 const NOBODY = '00000000-0000-0000-0000-000000000000';
 
@@ -28,22 +30,33 @@ describe('a participant id nobody joined with', () => {
   });
 
   test('status finds nothing', async () => {
-    await using s = await matchmaking.run({ seed: 'unknown-status' });
+    await using s = await MATCHMAKING_TARGET.open(
+      matchmakingSetup('unknown-status', { servers: 1 })
+    );
     expect(await s.read(statusById, NOBODY)).toBeNull();
   });
 
   test('leaving removes nothing', async () => {
-    await using s = await matchmaking.run({ seed: 'unknown-leave' });
-    await s.apply(leave, { ownerId: 'alice', participantId: NOBODY });
+    await using s = await MATCHMAKING_TARGET.open(
+      matchmakingSetup('unknown-leave', { servers: 1 })
+    );
+    await s.apply(stop, {
+      person: 'alice',
+      via: 'server',
+      participantId: NOBODY,
+    });
     expect(expectLeave(await s.read(lastLeave, 'alice')).removed).toBe(false);
   });
 
   test('updating formulas updates nothing', async () => {
-    await using s = await matchmaking.run({ seed: 'unknown-update' });
-    await s.apply(updateFormulas, {
-      ownerId: 'alice',
+    await using s = await MATCHMAKING_TARGET.open(
+      matchmakingSetup('unknown-update', { servers: 1 })
+    );
+    await s.apply(changeRange, {
+      person: 'alice',
+      via: 'server',
       participantId: NOBODY,
-      formulas: [ratingWithin(200)],
+      range: 200,
     });
     expect(expectUpdate(await s.read(lastUpdate, 'alice')).updated).toBe(false);
   });

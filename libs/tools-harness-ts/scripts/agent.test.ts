@@ -257,7 +257,11 @@ test('knip config registers standalone drill, preload, fixture and step entries 
       ]),
     },
     'libs/friends-harness-ts': {
-      entry: ['tests/dmn/*.binding.ts'],
+      entry: [
+        'tests/dmn/*.binding.ts',
+        'tests/steps/index.ts',
+        'tests/steps/*.steps.ts',
+      ],
     },
     'libs/game-puzzle-shared-ts': {
       entry: ['tests/native-rating-drill.ts'],
@@ -277,8 +281,8 @@ test('knip config registers standalone drill, preload, fixture and step entries 
   });
   for (const [workspace, settings] of Object.entries(config.workspaces)) {
     for (const entry of settings.entry ?? []) {
-      if (entry.includes('*')) continue;
-      expect(existsSync(join(root, workspace, entry))).toBe(true);
+      const pattern = new Bun.Glob(`${workspace}/${entry}`);
+      expect(pattern.scanSync({ cwd: root }).next().done).toBe(false);
     }
   }
 });

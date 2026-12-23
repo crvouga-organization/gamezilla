@@ -33,6 +33,14 @@ Feature: A grounded Puzzle Assistant
       When Alice plays a wrong move exposing the knight
       Then Alice's assistant explains that the knight could be captured without a recapture
 
+    @regression:puzzle-miss-never-named-the-better-move
+    Scenario: After a wrong move the assistant names the better move
+      Given Alice is signed in
+      And Alice is solving the puzzle with an exposed knight
+      When Alice plays a wrong move exposing the knight
+      Then Alice's assistant names the better move
+      And Alice's assistant says another try is unrated
+
     Scenario: A defended knight is not described as hanging
       Given Alice is signed in
       And Alice is solving the puzzle with a defended knight
@@ -73,6 +81,14 @@ Feature: A grounded Puzzle Assistant
       And Alice is playing puzzles in their space
       When Alice asks for a hint
       Then Alice's assistant explains the highlighted solution piece
+
+    Scenario: The first press names the idea and marks nothing
+      Given Alice is signed in
+      And Alice is playing puzzles in their space
+      When Alice asks what to look for
+      Then Alice's assistant says what kind of move to look for
+      And Alice's assistant says what the next hint costs
+      And Alice's board marks no hint
 
     Scenario: Showing the solution is never praised as a clean solve
       Given Alice is signed in

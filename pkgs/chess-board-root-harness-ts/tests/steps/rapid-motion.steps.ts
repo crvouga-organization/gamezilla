@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import { readActivityMoves } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import {
   prepareRapidCapture,
@@ -7,10 +6,9 @@ import {
   RAPID_CAPTURE_LINE,
   readSettledMotion,
 } from '@pkgs/chess-board-root-harness-ts/motion-setup';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then } from './world';
+
 Given(
   'Alice has played e2-e4, d7-d5, e4-d5, d8-d5 and b1-c3 without waiting for their arrivals',
   (w) => w.apply(prepareRapidCapture)

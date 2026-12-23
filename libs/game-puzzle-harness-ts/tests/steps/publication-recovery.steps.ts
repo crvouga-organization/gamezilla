@@ -15,21 +15,21 @@ import { Given, Then } from './world';
 Given(
   'Alice has chosen to publish the pack {string} containing {string} on her offline phone',
   async (w, pack: string, titles: string) => {
-    await w.run.apply(chooseOfflinePackPublication, { pack, titles });
+    await w.s.apply(chooseOfflinePackPublication, { pack, titles });
   }
 );
 
 Given(
   "Alice has withdrawn the pack's puzzle {string} on her tablet",
   async (w, title: string) => {
-    await w.run.apply(withdrawChosenRecoveryPuzzle, title);
+    await w.s.apply(withdrawChosenRecoveryPuzzle, title);
   }
 );
 
 Given(
   "Alice's publication of the pack {string} containing {string} was refused after {string} was withdrawn",
   async (w, pack: string, titles: string, withdrawn: string) => {
-    await w.run.apply(arrangeRefusedPackPublication, {
+    await w.s.apply(arrangeRefusedPackPublication, {
       pack,
       titles,
       withdrawn,
@@ -40,24 +40,24 @@ Given(
 Given(
   'the chosen puzzle {string} is published again',
   async (w, title: string) => {
-    await w.run.apply(republishChosenRecoveryPuzzle, title);
+    await w.s.apply(republishChosenRecoveryPuzzle, title);
   }
 );
 
 Given(
   'Alice has a valid working draft of the chosen puzzle {string}',
   async (w, title: string) => {
-    await w.run.apply(prepareChosenRecoveryPuzzle, title);
+    await w.s.apply(prepareChosenRecoveryPuzzle, title);
   }
 );
 
 Then(
   'Alice can read why the pack was not published while editing its draft',
   async (w) => {
-    expect(await w.run.read(publicationRefusalVisible)).toBe(true);
+    expect(await w.s.read(publicationRefusalVisible)).toBe(true);
   }
 );
 
 Then('Alice is told publication waits for her connection', async (w) => {
-  expect(await w.run.read(publicationWaitingVisible)).toBe(true);
+  expect(await w.s.read(publicationWaitingVisible)).toBe(true);
 });

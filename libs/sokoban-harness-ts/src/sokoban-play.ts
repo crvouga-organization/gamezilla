@@ -95,7 +95,7 @@ async function moveOnScreen(
   if (refusal === null) await afterChange(s, clientId, before);
 }
 
-function dismissSolvedOverlay(view: ReturnType<typeof playView>): void {
+export function dismissSolvedOverlay(view: ReturnType<typeof playView>): void {
   const close = view.queryByTestId('game-result-close');
   if (close === null) return;
   fireEvent.click(close);
@@ -166,8 +166,22 @@ export async function completeOnScreen(
   }
 }
 
-export const playOwnSokobanBoard = defineAction({
+export const playOwnSokobanBoard = defineAction<
+  SokobanHarness,
+  [string, LayoutTable]
+>({
   name: 'playOwnSokobanBoard',
+  weight: (s) =>
+    s.builders.size === 0 && screensOf(s, 'bob:phone').play === null ? 6 : 0,
+  sample: () => (rng) => [
+    'bob:phone',
+    [
+      ['', 'A', 'B', 'C', 'D', 'E'],
+      rng.next() < 0.5
+        ? ['1', 'worker', 'floor', 'floor', 'crate', 'goal']
+        : ['1', 'goal', 'crate', 'floor', 'worker', 'floor'],
+    ],
+  ],
   act: async (s: SokobanHarness, clientId: string, table: LayoutTable) => {
     const draft = await createSokobanDraft(s, clientId, {
       title: 'Practice',
@@ -179,6 +193,7 @@ export const playOwnSokobanBoard = defineAction({
 });
 
 export const playSokobanPackPuzzle = defineAction({
+  pool: false,
   name: 'playSokobanPackPuzzle',
   act: async (
     s: SokobanHarness,
@@ -213,26 +228,38 @@ export const playSokobanPackPuzzle = defineAction({
   },
 });
 
-export const moveSokobanWorker = defineAction({
+export const moveSokobanWorker = defineAction<
+  SokobanHarness,
+  [string, SokobanDirection]
+>({
   name: 'moveSokobanWorker',
+  weight: (s) => (screensOf(s, 'bob:phone').play === null ? 0 : 6),
+  sample: () => (rng) => ['bob:phone', rng.next() < 0.5 ? 'right' : 'left'],
   act: (s: SokobanHarness, clientId: string, direction: SokobanDirection) =>
     moveOnScreen(s, clientId, direction),
 });
-export const undoSokobanMove = defineAction({
+export const undoSokobanMove = defineAction<SokobanHarness, [string]>({
   name: 'undoSokobanMove',
+  weight: (s) => (screensOf(s, 'bob:phone').play === null ? 0 : 2),
+  args: ['bob:phone'],
   act: (s: SokobanHarness, clientId: string) =>
     travelOnScreen(s, clientId, 'undo'),
 });
-export const redoSokobanMove = defineAction({
+export const redoSokobanMove = defineAction<SokobanHarness, [string]>({
   name: 'redoSokobanMove',
+  weight: (s) => (screensOf(s, 'bob:phone').play === null ? 0 : 1),
+  args: ['bob:phone'],
   act: (s: SokobanHarness, clientId: string) =>
     travelOnScreen(s, clientId, 'redo'),
 });
-export const restartSokobanPuzzle = defineAction({
+export const restartSokobanPuzzle = defineAction<SokobanHarness, [string]>({
   name: 'restartSokobanPuzzle',
+  weight: (s) => (screensOf(s, 'bob:phone').play === null ? 0 : 1),
+  args: ['bob:phone'],
   act: restartOnScreen,
 });
 export const completeSokobanPuzzle = defineAction({
+  pool: false,
   name: 'completeSokobanPuzzle',
   act: completeOnScreen,
 });

@@ -20,6 +20,7 @@
     "@libs/games-harness-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/chess-board-root-harness-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/exploratory-testing-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",

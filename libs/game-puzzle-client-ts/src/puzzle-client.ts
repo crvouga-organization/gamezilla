@@ -52,6 +52,7 @@ export type PuzzleAttempt = {
   readonly hintFrom: Accessor<string | null>;
   readonly hintTo: Accessor<string | null>;
   readonly nextAction: Accessor<string | null>;
+  readonly remaining: Accessor<readonly string[]>;
   readonly wrongAction: Accessor<string | null>;
   readonly interactive: Accessor<boolean>;
   readonly opponentReplying: Accessor<boolean>;
@@ -62,6 +63,7 @@ export type PuzzleAttempt = {
   readonly clockElapsedMs: Accessor<number | null>;
   readonly rating: Accessor<number>;
   readonly themes: Accessor<readonly string[]>;
+  readonly helped: Accessor<boolean>;
   readonly suggestionsProbe: Accessor<string>;
   readonly completion: Accessor<PuzzleCompletion | null>;
 };
@@ -87,6 +89,10 @@ export type GamePuzzlesClient = {
   readonly Study?: (props: GameStudyProps) => JSX.Element;
   readonly Board: (props: PuzzleBoardProps) => JSX.Element;
   readonly companion?: (attempt: PuzzleAttempt) => PuzzleCompanionLine | null;
+  readonly idea?: (solution: {
+    readonly position: string;
+    readonly action: string;
+  }) => string | null;
   readonly Companion?: (props: {
     readonly attempt: PuzzleAttempt;
   }) => JSX.Element;

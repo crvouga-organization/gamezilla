@@ -43,7 +43,7 @@ describe('rating change by the rating gap, settled 1500', () => {
     [1500, half, 0],
     [1500, loss, -3],
     [1700, win, 4],
-    [1700, half, 1],
+    [1700, half, 0],
     [1700, loss, -1],
   ])('puzzle %i, score %i: %i', (puzzle, score, delta) => {
     expect(change({ rd: SETTLED, puzzle, score })).toBe(delta);
@@ -59,7 +59,7 @@ describe('rating change by the rating gap, provisional 1500', () => {
     [1500, half, 0],
     [1500, loss, -175],
     [1700, win, 302],
-    [1700, half, 102],
+    [1700, half, 0],
     [1700, loss, -99],
   ])('puzzle %i, score %i: %i', (puzzle, score, delta) => {
     expect(change({ rd: PROVISIONAL, puzzle, score })).toBe(delta);
@@ -93,6 +93,24 @@ describe('the fairness the amounts add up to', () => {
     expect(halfCredit).toBeGreaterThan(
       change({ rd: PROVISIONAL, puzzle: 1500, score: loss })
     );
+  });
+});
+
+describe('half credit never raises the rating', () => {
+  test.each([
+    ['settled', SETTLED],
+    ['provisional', PROVISIONAL],
+  ])('%s, however hard the puzzle', (_name, rd) => {
+    for (const rating of [400, 1000, 1500, 2200, 3000])
+      for (let puzzle = 400; puzzle <= 3000; puzzle += 100)
+        expect(change({ rating, rd, puzzle, score: half })).toBeLessThanOrEqual(
+          0
+        );
+  });
+
+  test('on a harder puzzle it leaves the rating where it was', () => {
+    expect(change({ rd: SETTLED, puzzle: 2200, score: half })).toBe(0);
+    expect(change({ rd: PROVISIONAL, puzzle: 2200, score: half })).toBe(0);
   });
 });
 

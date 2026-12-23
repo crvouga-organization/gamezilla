@@ -43,11 +43,16 @@ terms:
   - term: test run
     definition: >-
       One automated execution of checks against a particular edition of the app.
+      A bounded exploration sets positive whole-number limits on batches,
+      scenarios per batch and steps per scenario.
     forms: [test runs, test run's]
 
   - term: test report
     definition: >-
       The recorded outcomes, steps, and captured observations of a test run.
+      An exploration report counts completed scenarios from zero and identifies
+      any check that never ran. A saved failure includes the step that exposed
+      it. A shorter replay must reproduce that same failure.
     forms: [test reports, test report's]
 
   - term: recorded moment

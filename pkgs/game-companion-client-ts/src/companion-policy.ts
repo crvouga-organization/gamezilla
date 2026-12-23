@@ -15,6 +15,7 @@ export type ActionBarHintStage = 'none' | 'highlight' | 'solution';
 export type PuzzleActionBarPlanInput = {
   status: ActionBarSolveStatus;
   hintStage: ActionBarHintStage;
+  ideaShown?: boolean | undefined;
   canGoForward: boolean;
 };
 
@@ -22,7 +23,7 @@ export type PuzzleActionBarSlot =
   | {
       id: 'hint';
       type: 'action';
-      hintLabel: 'hint' | 'solution';
+      hintLabel: 'hint' | 'piece' | 'solution';
       disabled: boolean;
     }
   | {
@@ -58,7 +59,8 @@ function hintSlot(
   return {
     id: 'hint',
     type: 'action',
-    hintLabel: p.hintStage === 'none' ? 'hint' : 'solution',
+    hintLabel:
+      p.hintStage !== 'none' ? 'solution' : p.ideaShown ? 'piece' : 'hint',
     disabled: baseDisabled,
   };
 }

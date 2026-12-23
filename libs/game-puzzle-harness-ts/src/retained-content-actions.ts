@@ -11,6 +11,7 @@ import { selectContentDocument, selectPackEditor } from './content-selection';
 import type { ContentHarness } from './content-system';
 
 export const publishOtherPackDraft = defineAction({
+  pool: false,
   name: 'publishOtherPackDraft',
   act: async (s: ContentHarness) => {
     await selectPackEditor(s, 'alice:phone');
@@ -23,6 +24,7 @@ export const publishOtherPackDraft = defineAction({
 });
 
 export const publishEarlierPack = defineAction({
+  pool: false,
   name: 'publishEarlierPack',
   act: async (s: ContentHarness, titles: string) => {
     const packId = s.selectedPacks.get('alice:phone');
@@ -39,6 +41,7 @@ export const publishEarlierPack = defineAction({
 });
 
 export const resumeEarlierContentAttempt = defineAction({
+  pool: false,
   name: 'resumeEarlierContentAttempt',
   act: async (s: ContentHarness, clientId: string) => {
     const earlier = s.earlierPlay.get(clientId);
@@ -57,6 +60,7 @@ export const resumeEarlierContentAttempt = defineAction({
 });
 
 export const reviseChosenPackPuzzle = defineAction({
+  pool: false,
   name: 'reviseChosenPackPuzzle',
   act: async (s: ContentHarness, title: string, newTitle: string) => {
     const documentId = s.documents.get(title);

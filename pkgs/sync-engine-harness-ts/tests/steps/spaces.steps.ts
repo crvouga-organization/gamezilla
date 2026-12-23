@@ -1,3 +1,4 @@
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import {
   createSpace,
   endSpace,
@@ -6,12 +7,6 @@ import {
 } from '@pkgs/sync-engine-harness-ts/membership-mutations';
 import { notesDeniedQuery } from '@pkgs/sync-engine-harness-ts/queries';
 import { hasTopic, lacksTopic } from '@pkgs/sync-engine-harness-ts/reads';
-import {
-  mutate,
-  nudge,
-  subscribe,
-  unsubscribe,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
 import { subscribedTopics } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { roomTopic } from '@pkgs/sync-engine-harness-ts/topics';
 import { SETTLE_MS } from './note-writes';
@@ -32,13 +27,21 @@ async function subscribed(
 
 async function join(w: SyncWorld, actor: string, space: string) {
   const id = await ensureDevice(w, app(actor), true);
-  await w.s.apply(mutate, id, joinSpace, { spaceId: space });
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: joinSpace.name,
+    args: { spaceId: space },
+  });
   w.spaceOf.set(actor, space);
 }
 
 async function leave(w: SyncWorld, actor: string, space: string) {
   const id = await ensureDevice(w, app(actor), true);
-  await w.s.apply(mutate, id, leaveSpace, { spaceId: space });
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: leaveSpace.name,
+    args: { spaceId: space },
+  });
   w.spaceOf.delete(actor);
 }
 
@@ -47,7 +50,11 @@ Given(
   async (w, host: string, guest: string, space: string) => {
     const hostId = await ensureDevice(w, app(host), true);
     await ensureDevice(w, app(guest), true);
-    await w.s.apply(mutate, hostId, createSpace, { id: space, title: space });
+    await w.s.apply(syncCommands.domain, {
+      clientId: hostId,
+      mutation: createSpace.name,
+      args: { id: space, title: space },
+    });
     w.spaceOf.set(host, space);
     w.hostOf.set(space, host);
     await subscribed(w, host, space, true);
@@ -77,12 +84,16 @@ When(
 Given('the shared space {string} has ended', async (w, space: string) => {
   const host = w.hostOf.get(space);
   if (host === undefined) throw new Error(`nobody started "${space}"`);
-  await w.s.apply(mutate, host, endSpace, { spaceId: space });
+  await w.s.apply(syncCommands.domain, {
+    clientId: host,
+    mutation: endSpace.name,
+    args: { spaceId: space },
+  });
 });
 
 async function openNotIn(w: SyncWorld, actor: string): Promise<void> {
   const id = await ensureDevice(w, app(actor), true);
-  await w.s.apply(subscribe, id, notesDeniedQuery.name, {});
+  await w.s.apply(syncCommands.subscribe, id, notesDeniedQuery.name);
 }
 
 When(
@@ -99,7 +110,7 @@ When(
   '{actor} closes the shared space "Work" and their app catches up',
   async (w, actor: string) => {
     const id = await ensureDevice(w, app(actor), true);
-    await w.s.apply(unsubscribe, id, notesDeniedQuery.name);
-    await w.s.apply(nudge, id);
+    await w.s.apply(syncCommands.unsubscribe, id, notesDeniedQuery.name);
+    await w.s.apply(syncCommands.nudge, id);
   }
 );

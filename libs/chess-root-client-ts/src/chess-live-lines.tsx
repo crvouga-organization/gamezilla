@@ -1,3 +1,7 @@
+import {
+  firstTold,
+  pieceName,
+} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
 import {
   type GamePlan,
@@ -12,7 +16,7 @@ import {
   isRegretted,
 } from '@pkgs/turn-game-shared-ts/game-companion';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
-import { firstTold, type Lines, pieceName } from './chess-companion-names';
+import type { Lines } from './chess-companion-names';
 import { openingRemarks, praiseRemarks } from './chess-live-praise';
 import { SLIP, slipRemarks } from './chess-live-slips';
 

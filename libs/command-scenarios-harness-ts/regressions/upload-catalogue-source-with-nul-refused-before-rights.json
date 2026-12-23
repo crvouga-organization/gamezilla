@@ -1,0 +1,53 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "upload-catalogue-source-with-nul-refused-before-rights",
+  "summary": "A modified client sent uploadCatalogueSource with a NUL character in filename; the server refused it as INVALID_ARGS before checking puzzles:manage, and command-scenarios isValid had only checked the Zod schema.",
+  "invariant": "commands.the-refused-hear-why",
+  "issue": 3533,
+  "failedAt": "5c95425b284cfcbbd133dc0f5096cf239e113032",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0e32e2c10058ef3a",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1838769663,
+      "input": {
+        "leaver": "cleo"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "modifiedClientSends",
+          "args": [
+            "ada-tablet",
+            "uploadCatalogueSource",
+            {
+              "file": {
+                "#file": 0
+              },
+              "filename": {
+                "#text": 9
+              },
+              "key": "lichess"
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

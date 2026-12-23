@@ -32,8 +32,8 @@ test('two scoped worlds keep their own lifecycle', async () => {
   const liveCtx = context('world-selection/live/availability.feature');
   const harness = worldLifecycle(harnessCtx);
   const live = worldLifecycle(liveCtx);
-  expect(await harness.create(harnessCtx)).toBe('harness');
-  expect(await live.create(liveCtx)).toBe('live');
+  expect(await harness.create(harnessCtx, [])).toBe('harness');
+  expect(await live.create(liveCtx, [])).toBe('live');
   await harness.dispose('harness');
   await live.dispose('live');
   expect(disposed).toEqual(['harness', 'live']);

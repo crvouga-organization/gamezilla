@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { confirmOfferedPosition } from '@pkgs/chess-board-root-harness-ts/authority-actions';
 import {
   beginDrag,
-  boardSystem,
   configureBoard,
   movePiece,
+  openBoard,
   readBoard,
   readProbe,
   readSlides,
@@ -26,13 +26,13 @@ test.each([
 ] as const)(
   'compositor receives the actual released %s piece as its origin',
   async (from, to, request) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     await board.apply(dragPiece, from, to);
     expect(await board.read(readSlides)).toEqual([request]);
   }
 );
 test('an outside release requests only a settle back to its source', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(beginDrag, 'g1');
   await board.apply(dropHeldPieceAtRatio, {
     source: 'g1',
@@ -42,7 +42,7 @@ test('an outside release requests only a settle back to its source', async () =>
   expect(await board.read(readSlides)).toEqual(['wn:hand>g1@90']);
 });
 test('the supplied reply forwards one ordinary transform and duration', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const oracle = new Chess();
   await board.apply(dragPiece, 'e2', 'e4');
   await board.apply(confirmOfferedPosition);
@@ -56,13 +56,13 @@ test('the supplied reply forwards one ordinary transform and duration', async ()
   ]);
 });
 test('idle orientation changes do not create compositor requests', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(configureBoard, { orientation: 'black' });
   await board.apply(configureBoard, { orientation: 'white' });
   expect(await board.read(readSlides)).toEqual([]);
 });
 test('mid-arrival refusal settles the knight without requesting a reverse slide', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   const opening = new Chess().fen();
   await board.apply(movePiece, 'g1', 'f3');
   await board.advanceTime(75);
@@ -77,7 +77,7 @@ test('mid-arrival refusal settles the knight without requesting a reverse slide'
 test.each([300, 0])(
   'public duration %s forwards to the compositor without a fallback',
   async (duration) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     await board.apply(setupBoard, { animationDurationMs: duration });
     await board.apply(movePiece, 'g1', 'f3');
     if (duration === 0) await board.apply(dragPiece, 'e7', 'e5');
@@ -87,7 +87,7 @@ test.each([300, 0])(
   }
 );
 test('a low-end environment preserves compositor movement', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(setupBoard, { motionCapabilities: { lowEnd: true } });
   await board.apply(movePiece, 'g1', 'f3');
   expect(await board.read(readSlides)).toEqual(['wn:g1>f3@150']);
@@ -99,7 +99,7 @@ test.each([
 ])(
   'a non-sliding public board never leaves compositor work or victim nodes',
   async (config) => {
-    await using board = await boardSystem.run({ seed: 424242 });
+    await using board = await openBoard();
     await board.apply(setupBoard, { fen: CAPTURE, ...config });
     await board.apply(movePiece, 'e4', 'd5');
     expect(await board.read(readBoard)).toMatchObject({
@@ -129,7 +129,7 @@ test.each([
   }
 );
 test('reduced motion cancels the actual first handle and permits a fresh later request', async () => {
-  await using board = await boardSystem.run({ seed: 424242 });
+  await using board = await openBoard();
   await board.apply(movePiece, 'g1', 'f3');
   await board.apply(reduceMotion, true);
   await board.apply(movePiece, 'g8', 'f6');

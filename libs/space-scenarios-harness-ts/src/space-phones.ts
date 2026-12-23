@@ -4,6 +4,8 @@ import {
   SpaceDeviceControlAttr,
 } from '@libs/spaces-shared-ts/space-device-control';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { ClientTransport } from '@pkgs/room-root-shared-ts/transport';
@@ -13,8 +15,6 @@ import {
   ROOM_WIRE_KIND,
   WIRE_VERSION,
 } from '@pkgs/room-root-shared-ts/wire';
-import type { BackgroundWork } from './background-work';
-import type { Timers } from './resting-timers';
 import type { SpaceDoor } from './space-door';
 import { PEOPLE, phoneOf, SPACE_TOPIC } from './space-people';
 

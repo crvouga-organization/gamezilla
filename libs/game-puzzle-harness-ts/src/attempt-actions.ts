@@ -73,11 +73,25 @@ export async function changeAttemptFor(
 }
 
 export const startStandaloneAttempt = defineAction({
+  pool: false,
   name: 'startStandaloneAttempt',
   act: startAttemptFor,
 });
-export const changeContentAttempt = defineAction({
+export const changeContentAttempt = defineAction<
+  ContentHarness,
+  [string, AttemptCommand]
+>({
   name: 'changeContentAttempt',
+  weight: (s) => (s.playSelections.has('bob:phone') ? 6 : 0),
+  sample: () => (rng) => {
+    const pick = rng.next();
+    if (pick < 0.25) return ['bob:phone', { kind: 'undo' }];
+    if (pick < 0.5) return ['bob:phone', { kind: 'redo' }];
+    return [
+      'bob:phone',
+      { kind: 'play', action: pick < 0.9 ? 'step1' : 'step2' },
+    ];
+  },
   act: changeAttemptFor,
 });
 
@@ -100,12 +114,15 @@ export async function restartAttemptFor(
   }
 }
 
-export const restartContentAttempt = defineAction({
+export const restartContentAttempt = defineAction<ContentHarness, [string]>({
   name: 'restartContentAttempt',
+  weight: (s) => (s.playSelections.has('bob:phone') ? 1 : 0),
+  args: ['bob:phone'],
   act: restartAttemptFor,
 });
 
 export const playtestContentDraft = defineAction({
+  pool: false,
   name: 'playtestContentDraft',
   act: async (s: ContentHarness, clientId: string) => {
     const editor = currentContentEditor(s, 'alice:phone');
@@ -133,6 +150,7 @@ export const playtestContentDraft = defineAction({
 
 export const openOtherAttempt = defineAction({
   name: 'openOtherAttempt',
+  weight: (s) => (s.playSelections.has('bob:phone') ? 1 : 0),
   act: async (s: ContentHarness) => {
     const source = selectedPlay(s, 'bob:phone');
     const library = await readAttemptLibrary(

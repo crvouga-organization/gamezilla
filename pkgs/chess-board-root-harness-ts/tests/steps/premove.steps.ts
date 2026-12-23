@@ -1,6 +1,5 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   configureBoard,
   movePiece,
@@ -24,10 +23,9 @@ import {
   supplyPremoveReply,
 } from '@pkgs/chess-board-root-harness-ts/premove-actions';
 import { prepareTwoPremoves } from '@pkgs/chess-board-root-harness-ts/premove-setup';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given('Alice has a chessboard waiting for Black with premoves enabled', (w) =>
   w.apply(setupBoard, {
     fen: PREMOVE_READY,

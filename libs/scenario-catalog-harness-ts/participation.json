@@ -1,13 +1,5 @@
 {
   "rules": {
-    "pkgs/chess-board-core-shared-ts": {
-      "excluded": "Translates between a drawn board and the moves of chess. The moves themselves are explored as games/chess/rules; what a person can do on the board needs a page.",
-      "checkedBy": "pkgs/chess-board-core-shared-ts/tests/geometry.property.test.ts"
-    },
-    "pkgs/chess-board-root-shared-ts": {
-      "excluded": "Draws and moves the pieces of a board. It decides no move, and what it shows needs a layout engine, which no simulation has.",
-      "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
-    },
     "pkgs/chess-companion-shared-ts": {
       "excluded": "Gives advice about a position. Advice has no single right answer to compare with, and no rule of play depends on it.",
       "checkedBy": "pkgs/chess-companion-shared-ts/tests/engine.test.ts"
@@ -24,11 +16,10 @@
       "exploredAs": "matches.pairs"
     },
     "libs/game-puzzle-harness-ts/src/content-system.ts": {
-      "excluded": "Drives the pages for drafts, packs and progress. Attempts are explored as games/*/puzzle and the sync below them as services/sync; the pages have their own tests.",
-      "checkedBy": "libs/game-puzzle-harness-ts/tests/attempt-queue.test.ts"
+      "exploredAs": "puzzle-content"
     },
     "libs/game-session-harness-ts/src/live-network-system.ts": {
-      "exploredAs": "live.games"
+      "exploredAs": "live-counting-race-network"
     },
     "libs/harness-ts/src/define-product-system.ts": {
       "exploredAs": "journeys"
@@ -38,14 +29,10 @@
       "checkedBy": "libs/light-cycles-harness-ts/tests/openslo/light-cycles-smooth-riding.binding.ts"
     },
     "libs/light-cycles-harness-ts/src/light-cycles-lifecycle-system.ts": {
-      "excluded": "Counts what a closed room leaves behind: timers, subscriptions and sends. It plays one fixed life of a room; what devices leave behind is explored as services/space-rooms.",
-      "checkedBy": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts"
-    },
-    "libs/light-cycles-harness-ts/src/light-cycles-model-actions.ts": {
-      "exploredAs": "online-light-cycles"
+      "exploredAs": "light-cycles-room-lifecycle"
     },
     "libs/light-cycles-harness-ts/src/light-cycles-network-system.ts": {
-      "exploredAs": "online-light-cycles-4"
+      "exploredAs": "light-cycles-quad-network"
     },
     "libs/light-cycles-harness-ts/src/light-cycles-room-profile.ts": {
       "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
@@ -59,40 +46,32 @@
       "checkedBy": "libs/pong-harness-ts/tests/openslo/pong-smooth-play.binding.ts"
     },
     "libs/pong-harness-ts/src/pong-network-system.ts": {
-      "exploredAs": "online-pong"
+      "exploredAs": "pong-adverse-delivery"
     },
     "libs/pong-harness-ts/src/pong-room-profile.ts": {
       "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
       "checkedBy": "libs/pong-harness-ts/tests/pong-room-profile.test.ts"
     },
-    "libs/sokoban-harness-ts/src/sokoban-system.ts": {
-      "exploredAs": "puzzle-sokoban"
-    },
     "libs/spaces-shared-ts/src/space-module.ts": {
       "exploredAs": "space.rooms"
     },
-    "libs/word-tiles-harness-ts/src/word-tiles-table.ts": {
-      "exploredAs": "rules-word-tiles"
+    "libs/word-tiles-harness-ts/src/word-tiles-system.ts": {
+      "exploredAs": "word-tiles-table"
     },
     "pkgs/auth-root-harness-ts/src/system.ts": {
       "exploredAs": "services/sign-in"
     },
     "pkgs/chess-board-root-harness-ts/src/chess-board.ts": {
-      "excluded": "Drives one drawn board without a game. It decides no move, and what it shows needs a layout engine, which no simulation has.",
-      "checkedBy": "pkgs/chess-board-root-harness-ts/tests/move-emission.contract.test.tsx"
+      "exploredAs": "chess-board"
     },
     "pkgs/db-indexes-root-harness-ts/src/index-safety-system.ts": {
-      "exploredAs": "storage/indexes"
-    },
-    "pkgs/db-indexes-root-harness-ts/src/index-tuning-system.ts": {
-      "exploredAs": "storage/indexes"
+      "exploredAs": "storage/index-safety"
     },
     "pkgs/db-schema-root-harness-ts/src/reconcile-world.ts": {
-      "exploredAs": "storage/schema"
+      "exploredAs": "db-schema-reconcile"
     },
-    "pkgs/feedback-harness-ts/src/feedback.ts": {
-      "excluded": "Drives the form for a report. A report is one write and one event of the outbox, and both are explored with faults as storage/outbox.",
-      "checkedBy": "pkgs/feedback-harness-ts/tests/steps/delivery.steps.ts"
+    "pkgs/feedback-harness-ts/src/feedback-target.ts": {
+      "exploredAs": "journeys/feedback"
     },
     "pkgs/matchmaking-root-harness-ts/src/system.ts": {
       "exploredAs": "services/matchmaking"
@@ -108,7 +87,7 @@
       "exploredAs": "room.example-app"
     },
     "pkgs/sql-client-root-harness-ts/src/system.ts": {
-      "exploredAs": "browser-database"
+      "exploredAs": "sql-client.web"
     },
     "pkgs/sync-engine-harness-ts/src/example-app-system.ts": {
       "exploredAs": "services/sync"
@@ -161,8 +140,8 @@
       "checkedBy": "pkgs/collab-root-shared-ts/tests/collab.test.ts"
     },
     "pkgs/db-indexes-root-shared-ts": {
-      "exploredBy": ["storage/indexes"],
-      "faults": ["process-restart", "partial-completion"]
+      "exploredBy": ["storage/indexes", "storage/index-safety"],
+      "faults": ["process-restart", "partial-completion", "persistence-failure"]
     },
     "pkgs/db-schema-root-shared-ts": {
       "exploredBy": ["storage/schema"],
