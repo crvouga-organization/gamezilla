@@ -204,6 +204,41 @@ test('no comparison is expected where nothing runs on a real stack', () => {
   ).toEqual([]);
 });
 
+test('an unfiled sighting that stopped appearing no longer fails health, while a recent one still does', () => {
+  const fingerprint = 'f'.repeat(16);
+  const sighting = (lastSeen: string) =>
+    state(RECENT_GENERATIONS, {
+      sightings: {
+        [fingerprint]: {
+          occurrences: 40,
+          runs: 13,
+          lastSeen,
+          lastSha: 'c'.repeat(40),
+        },
+      },
+    });
+  const penultimateEndedAt = RECENT_GENERATIONS.at(-2)?.endedAt ?? '';
+  expect(
+    unhealthy({ ...HEALTHY, state: sighting(penultimateEndedAt) })
+  ).toEqual(['Findings become issues']);
+  expect(unhealthy({ ...HEALTHY, state: sighting(hoursAgo(3)) })).toEqual([]);
+  expect(
+    unhealthy({
+      ...HEALTHY,
+      state: state([generation(20)], {
+        sightings: {
+          [fingerprint]: {
+            occurrences: 40,
+            runs: 13,
+            lastSeen: hoursAgo(3),
+            lastSha: 'c'.repeat(40),
+          },
+        },
+      }),
+    })
+  ).toEqual(['Findings become issues']);
+});
+
 test('exploration restarts only when none is active and none started lately', () => {
   const ended = (hours: number) => workflowRun({ created_at: hoursAgo(hours) });
   expect(shouldRestart([], NOW)).toBe(true);
