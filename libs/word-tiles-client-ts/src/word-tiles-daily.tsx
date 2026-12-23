@@ -11,7 +11,7 @@ export function DailyPractice(
   return (
     <>
       <Show when={!props.disabled}>
-        <Section purpose="navigation">
+        <Section purpose="boardControls">
           <Action
             purpose="alternative"
             label={t`Daily word puzzle`}

@@ -28,6 +28,15 @@ Feature: Presence in a space
       When Bob leaves the space
       Then Alice sees 1 person in the space within 20 seconds
 
+  Rule: The space's activity tells a first arrival as joining and only a later return as being back
+    No counter-example: everyone's first arrival is told once, whoever they are.
+
+    @regression:first-arrival-told-as-return
+    Scenario: Someone's first arrival is told as joining
+      Given Alice is hosting a space
+      When Bob joins the space from the link
+      Then Alice reads that Bob joined the space and not that he is back
+
   Rule: Leaving shows a clear outcome and lets a friend join again
 
     @regression:space-leave-navigation-hides-outcome
