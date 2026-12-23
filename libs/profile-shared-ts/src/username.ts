@@ -2,7 +2,6 @@ import type { ContentRules } from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 32;
-export const USERNAME_CHANGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]+$/;
 
@@ -28,15 +27,4 @@ export function validateUsername(
   if (!USERNAME_PATTERN.test(username)) return 'invalid_format';
   if (!rules.checkWrite('username', username).allowed) return 'blocked';
   return null;
-}
-export function canChangeUsername(
-  usernameChangedAt: string | null | undefined,
-  nowMs: number
-): boolean {
-  if (usernameChangedAt === null || usernameChangedAt === undefined)
-    return true;
-  if (usernameChangedAt.length === 0) return true;
-  const changedAtMs = Date.parse(usernameChangedAt);
-  if (!Number.isFinite(changedAtMs)) return true;
-  return nowMs - changedAtMs >= USERNAME_CHANGE_COOLDOWN_MS;
 }

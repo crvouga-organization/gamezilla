@@ -202,11 +202,11 @@ function createHarness(
 test('profile screen omits username form refusal errors', async () => {
   const { mount } = createHarness([
     {
-      mutationId: 'cooldown-1',
+      mutationId: 'taken-0',
       status: 'rejected',
-      rejectionId: 'local:cooldown-1',
-      code: 'USERNAME_COOLDOWN',
-      message: 'Username was changed recently.',
+      rejectionId: 'local:taken-0',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
     },
   ]);
 
@@ -216,9 +216,7 @@ test('profile screen omits username form refusal errors', async () => {
     '@alice_one'
   );
   expect(screen.queryByTestId(Handles.profileUsernameRefusal)).toBeNull();
-  expect(
-    screen.queryByText(/You can change your username once every 24 hours/)
-  ).toBeNull();
+  expect(screen.queryByText(/Username is taken/)).toBeNull();
   expect(
     screen.queryByRole('button', { name: 'Choose a username' })
   ).toBeNull();
@@ -277,21 +275,21 @@ test('username form shows an unacknowledged refusal inline and acknowledges it o
 test('username form acknowledges a seen refusal when leaving, but leaves pending changes unacknowledged', async () => {
   const refused = createHarness([
     {
-      mutationId: 'cooldown-2',
+      mutationId: 'taken-2',
       status: 'rejected',
-      rejectionId: 'local:cooldown-2',
-      code: 'USERNAME_COOLDOWN',
-      message: 'Username was changed recently.',
+      rejectionId: 'local:taken-2',
+      code: 'USERNAME_TAKEN',
+      message: 'Username is taken.',
     },
   ]);
   const refusedRender = await refused.mount(() => <ProfileHandleScreen />);
   expect(
     screen.getByTestId(Handles.profileUsernameRefusal).textContent
-  ).toContain('You can change your username once every 24 hours.');
+  ).toContain('Username is taken');
   refusedRender.unmount();
   expect(refused.mutate).toHaveBeenCalledWith(
     acknowledgeWriteRejectionMutation,
-    { mutationId: 'cooldown-2' }
+    { mutationId: 'taken-2' }
   );
 
   cleanup();

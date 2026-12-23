@@ -42,7 +42,7 @@ export const Ready: Story = {
     );
     await expect(
       canvas.getByTestId('profile-username-change-limit')
-    ).toHaveTextContent('once every 24 hours');
+    ).toHaveTextContent('stay the same');
   },
 };
 
@@ -68,11 +68,6 @@ export const ChangeSharing: Story = {
 /** Offline, the change waits for the connection to return. */
 export const ChangeOffline: Story = {
   args: { usernameChange: { status: 'pending', online: false } },
-};
-
-/** The server refused a change made earlier, here or offline. */
-export const ChangeRefused: Story = {
-  args: { usernameChange: { status: 'rejected', code: 'USERNAME_COOLDOWN' } },
 };
 
 /** A draft past the limit stays inside the field and is told at once. */

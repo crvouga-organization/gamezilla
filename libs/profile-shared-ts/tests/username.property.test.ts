@@ -4,9 +4,7 @@ import {
   SHIPPED_TEAM_RULES,
 } from '@libs/moderation-shared-ts/policy';
 import {
-  canChangeUsername,
   normalizeUsername,
-  USERNAME_CHANGE_COOLDOWN_MS,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
   type UsernameValidationError,
@@ -140,36 +138,4 @@ describe('validateUsername', () => {
     'lowercasing (what claimUsername stores) never changes the verdict',
     loweringNeverChangesVerdict
   );
-});
-
-describe('canChangeUsername', () => {
-  const arbMs = fc.integer({ min: 0, max: 4_102_444_800_000 });
-
-  test('no or unreadable change stamp never blocks a change', () => {
-    assertProperty(
-      'missing stamp => allowed',
-      fc.property(
-        fc.constantFrom(null, undefined, '', 'not-a-date'),
-        arbMs,
-        (stamp, nowMs) => {
-          expect(canChangeUsername(stamp, nowMs)).toBe(true);
-        }
-      )
-    );
-  });
-
-  test('allowed exactly once the cooldown has elapsed', () => {
-    assertProperty(
-      'cooldown boundary',
-      fc.property(
-        arbMs,
-        fc.integer({ min: -10_000, max: 10_000 }),
-        (changedMs, delta) => {
-          const stamp = new Date(changedMs).toISOString();
-          const nowMs = changedMs + USERNAME_CHANGE_COOLDOWN_MS + delta;
-          expect(canChangeUsername(stamp, nowMs)).toBe(delta >= 0);
-        }
-      )
-    );
-  });
 });
