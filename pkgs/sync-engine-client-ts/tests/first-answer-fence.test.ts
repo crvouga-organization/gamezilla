@@ -123,7 +123,7 @@ async function confirm(db: SqlClient, id: string, table: string) {
   const statements = outdateEarlierAnswers(
     { firstNotes: readNotes },
     new Set([table]),
-    { id, at: AT }
+    { id, at: AT, repeated: false }
   );
   for (const statement of statements) await db.run(statement);
 }

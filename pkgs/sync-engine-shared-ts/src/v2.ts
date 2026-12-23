@@ -100,6 +100,7 @@ export type MutationBatchResponse = {
   readonly verdicts: MutationVerdict[];
   readonly ackSeq: number;
   readonly topicPushSeqs?: Readonly<Record<string, string>>;
+  readonly repeated?: true;
 };
 
 export type AuthErrorBody = {

@@ -60,6 +60,7 @@ function wrapWaveCounter(inner: SqlClient): {
 
 test('runQuery pipelines authorize and sharedCacheTopic topic-seq check in a single wave on cache hit', async () => {
   const TOPIC = 'topic:shared-fast';
+  let runCalls = 0;
   const sharedDef = defineQuery({
     name: 'sharedFast',
     sharedCacheTopic: TOPIC,
@@ -68,6 +69,7 @@ test('runQuery pipelines authorize and sharedCacheTopic topic-seq check in a sin
       return true;
     },
     async run(ctx) {
+      runCalls += 1;
       return {
         games: await ctx.db.query(sql`SELECT id FROM games`),
       };
@@ -102,10 +104,13 @@ test('runQuery pipelines authorize and sharedCacheTopic topic-seq check in a sin
     };
 
     await runQuery(deps, { name: 'sharedFast', params: {} });
+    await runQuery(deps, { name: 'sharedFast', params: {} });
+    expect(runCalls).toBe(2);
 
     tracker.resetWaves();
     const res = await runQuery(deps, { name: 'sharedFast', params: {} });
     expect(res.status).toBe('ok');
+    expect(runCalls).toBe(2);
     expect(tracker.getWaves()).toBe(1);
   } finally {
     await rawDb.disconnect();

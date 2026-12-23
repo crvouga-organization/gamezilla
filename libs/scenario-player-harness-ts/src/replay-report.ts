@@ -78,6 +78,13 @@ function notPlayed(key: string, verdict: Verdict): Replayed {
   };
 }
 
+async function alsoWarm(
+  play: () => Promise<ScenarioOutcome>
+): Promise<ScenarioOutcome> {
+  const withColdStart = await play();
+  return withColdStart.failure === null ? play() : withColdStart;
+}
+
 export async function replayed(
   { key, replay, fidelity }: RequestedReplay,
   targets: readonly ScenarioTarget[],
@@ -95,13 +102,15 @@ export async function replayed(
         verdict: 'unsupported',
         detail: missing.join('; '),
       });
-    const outcome = await replayScenario(
-      target,
-      at === scenario.fidelity
-        ? scenario
-        : { ...scenario, fidelity: at, decisions: null },
-      limitsAt(at)
-    );
+    const play = (): Promise<ScenarioOutcome> =>
+      replayScenario(
+        target,
+        at === scenario.fidelity
+          ? scenario
+          : { ...scenario, fidelity: at, decisions: null },
+        limitsAt(at)
+      );
+    const outcome = at === 'in-process' ? await alsoWarm(play) : await play();
     const verdict = judge(target, outcome, fingerprint);
     return {
       key,

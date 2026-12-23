@@ -303,10 +303,16 @@ test('authorized entity, grouped, and singleStatement result queries overlap rea
     expect(wrapCalls[0]).toEqual({ batchSize: 4 });
 
     tracker.resetWaves();
+    const fillRes = await postBatch([{ name: 'gatedEntity', params: {} }]);
+    expect(fillRes.status).toBe(200);
+    expect(tracker.getWaves()).toBe(1);
+    expect(state.singleReads).toBe(2);
+
+    tracker.resetWaves();
     const warmRes = await postBatch([{ name: 'gatedEntity', params: {} }]);
     expect(warmRes.status).toBe(200);
     expect(tracker.getWaves()).toBe(1);
-    expect(state.singleReads).toBe(1);
+    expect(state.singleReads).toBe(2);
 
     state.allow = false;
     cache.clear();

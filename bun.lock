@@ -10129,8 +10129,10 @@
     "ffmpeg-static",
   ],
   "patchedDependencies": {
+    "typescript@7.1.2": "patches/typescript@7.1.2.patch",
     "emulates@1.4.2": "patches/emulates@1.4.2.patch",
     "vitefu@1.1.3": "patches/vitefu@1.1.3.patch",
+    "@biomejs/biome@2.5.7": "patches/biome@2.5.7.patch",
     "storybook@10.6.5": "patches/storybook@10.6.5.patch",
   },
   "overrides": {
