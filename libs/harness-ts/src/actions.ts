@@ -9,7 +9,7 @@ import type { ProductHarness, ProductSession } from './harness';
 import { productExtra } from './harness';
 import { deviceMemberIdOf } from './identity';
 import { caps } from './observations';
-import { HARNESS_PRIMARY_SERVER_ID } from './server-nodes';
+import { runningServerIds } from './server-nodes';
 
 export const spawnActor = defineAction({
   name: 'spawnActor',
@@ -51,14 +51,18 @@ export const damageDeviceData = defineAction({
 });
 
 function partitionFabric(s: ProductHarness, id: string): void {
-  s.session.network.partition(HARNESS_PRIMARY_SERVER_ID, id);
-  s.harness.partition(HARNESS_PRIMARY_SERVER_ID, id);
+  for (const serverId of runningServerIds(s.harness)) {
+    s.session.network.partition(serverId, id);
+    s.harness.partition(serverId, id);
+  }
   s.harness.loadBalancer.requests.dropHeld(id);
 }
 
 function healFabric(s: RestoreHarness, id: string): void {
-  s.session.network.heal(HARNESS_PRIMARY_SERVER_ID, id);
-  s.harness.heal(HARNESS_PRIMARY_SERVER_ID, id);
+  for (const serverId of runningServerIds(s.harness)) {
+    s.session.network.heal(serverId, id);
+    s.harness.heal(serverId, id);
+  }
 }
 
 export const partition = defineAction({
@@ -98,7 +102,7 @@ type RestoreHarness = ActorHarness & {
       'heal' | 'healAll' | 'partitions'
     >;
   };
-  readonly harness: Pick<Harness, 'heal'> & {
+  readonly harness: Pick<Harness, 'heal' | 'serverIds'> & {
     readonly client: (id: string) => Promise<object>;
   };
 };

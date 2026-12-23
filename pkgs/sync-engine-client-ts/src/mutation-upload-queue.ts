@@ -27,7 +27,11 @@ import {
   buildUploadAckStatements,
   runPipelinedAckStatements,
 } from './optimistic-own-rows';
-import { readPushPositions, topicsWithSkippedPushes } from './scope-progress';
+import {
+  type AcknowledgedChange,
+  readPushPositions,
+  topicsWithSkippedPushes,
+} from './scope-progress';
 import { SyncHttpPayloadTooLargeError } from './sync-http-payload-too-large-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 import { createPendingChangeTiming } from './sync-reachability';
@@ -72,7 +76,7 @@ export type MutationUploadQueueOptions = {
   readonly onAckFence?:
     | ((
         mutationIds: readonly string[],
-        change: { readonly id: string; readonly at: string }
+        change: AcknowledgedChange
       ) => Promise<readonly Sql<unknown>[] | undefined>)
     | undefined;
   readonly onPushesSkipped?: ((topics: readonly string[]) => void) | undefined;
@@ -164,7 +168,12 @@ async function applyUploadResult(
   const fence = result.verdicts.some((v) => v.status !== 'rejected')
     ? await options.onAckFence?.(
         pending.map((mutation) => mutation.id),
-        { id: pending.at(-1)?.id ?? nowIso, at: nowIso }
+        {
+          id: pending.at(-1)?.id ?? nowIso,
+          at: nowIso,
+          repeated:
+            result.repeated === true || result.topicPushSeqs === undefined,
+        }
       )
     : undefined;
   const statements = buildUploadAckStatements({

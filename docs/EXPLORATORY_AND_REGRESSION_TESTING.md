@@ -120,7 +120,7 @@ The issue also holds a versioned record as data: replay, history of classificati
 
 ## Fixing a finding
 
-1. **Reproduce it**: `bun run --silent exploratory replay --issue <N>`. It prints the timeline and the broken contract. If it passes on `main`, try `--original`.
+1. **Reproduce it**: `bun run --silent exploratory replay --issue <N>`. It prints the timeline and the broken contract. A scenario that passes in a fresh process is played a second time in the same process, because parts that load on first use can hide a failure. If it passes on `main`, try `--original`.
 2. **Decide whose defect it is.** Read the contract and the file it rests on. When the invariant, the generator or the simulation is wrong, say so with evidence: `bun run --silent exploratory classify --issue <N> --finding <kind> --reason "<why>" --basis <file>`. Then fix that part.
 3. **Fix the cause** in the smallest way, with a normal test near the code.
 4. **Keep the scenario**: `bun run --silent regression promote --issue <N> --id <short-name>`. It writes the case and the catalog; the case registers itself as a known bug. The case must fail without the fix.
