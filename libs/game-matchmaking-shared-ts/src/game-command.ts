@@ -355,6 +355,24 @@ function alreadySettled(
   return command.kind === 'settle' && matchTurnLimit(stored, rules) !== null;
 }
 
+function onlyWitnessedTheEnd(args: {
+  readonly command: GameCommandInput;
+  readonly stored: MultiplayerGame;
+  readonly decision: CommandDecision;
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+}): boolean {
+  const { command, stored, decision, nowMs, rules } = args;
+  return (
+    command.kind === 'settle' &&
+    decision.decidedInRoom &&
+    stored.outcome === 'ongoing' &&
+    decision.game.outcome !== 'ongoing' &&
+    matchTurnLimit(stored, rules) === null &&
+    settleMultiplayerClock(stored, nowMs, rules).outcome === 'ongoing'
+  );
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
@@ -371,13 +389,22 @@ async function persistGameCommand(args: {
     command.kind === 'move' && rules.turnsForPosition(stored.fen)
       ? encodeTurnTime(stored, decided)
       : undefined;
+  const witnessed = onlyWitnessedTheEnd({
+    command,
+    stored,
+    decision,
+    nowMs,
+    rules,
+  });
   const remembered = () =>
-    repository.remember(
-      ctx.env.actorId,
-      command.requestId,
-      command.gameId,
-      command.kind
-    );
+    witnessed
+      ? Promise.resolve()
+      : repository.remember(
+          ctx.env.actorId,
+          command.requestId,
+          command.gameId,
+          command.kind
+        );
   if (
     decided === stored &&
     (stored.outcome !== 'ongoing' || alreadySettled(command, stored, rules))

@@ -1,0 +1,100 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-settle-that-met-an-ended-room-left-a-receipt",
+  "summary": "commands/everybody breaks commands.overlapping-saves-act-in-turn: saves at the same moment had an effect that no order has: chess_multiplay…",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": 3633,
+  "failedAt": "8647ea33dfc9d6bc25e702c65c3f524c0d2eec4a",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "28a5cd8949ff2f09",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 681449897,
+      "input": {
+        "leaver": "ben"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "settleMultiplayerClock",
+                "args": [
+                  "ben",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": [
+                  "ada",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "takeMultiplayerSeatBack",
+                "args": [
+                  "cleo",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 21,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
