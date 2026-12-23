@@ -5,7 +5,10 @@ import {
   SessionAuth,
 } from '@libs/auth-shared-ts/session-middleware';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
-import { composeRoomGrants } from '@libs/sub-shared-ts/compose-server';
+import {
+  composeRoomAdmitted,
+  composeRoomGrants,
+} from '@libs/sub-shared-ts/compose-server';
 import { HARNESS_SERVER_URL } from '@libs/sub-shared-ts/harness-constants';
 import type { AuthProviderModule } from '@pkgs/auth-root-shared-ts/auth-provider-module';
 import type { Clock } from '@pkgs/clock-shared-ts/types';
@@ -123,6 +126,7 @@ export function harnessRoomGateway(args: {
   readonly secrets?: SecretStore;
 }): HarnessRoomGateway {
   let grants: ReturnType<typeof composeRoomGrants> | null = null;
+  let admitted: ReturnType<typeof composeRoomAdmitted> | null = null;
   let sessionAuthPromise: Promise<SessionAuth> | null = null;
   const { auth, secrets, createId } = args;
   const resolveActor: HarnessRoomGateway['resolveActor'] =
@@ -154,6 +158,18 @@ export function harnessRoomGateway(args: {
         db: args.serverSql.sqlClient,
         topic,
         actor,
+        nowMs: args.clock.now(),
+      });
+    },
+    roomAdmitted: ({ topic, actor, grants: admittedWith }) => {
+      admitted ??= composeRoomAdmitted(
+        args.composition.servers({ billing: null, rooms: args.rooms })
+      );
+      return admitted({
+        db: args.serverSql.sqlClient,
+        topic,
+        actor,
+        grants: admittedWith,
         nowMs: args.clock.now(),
       });
     },

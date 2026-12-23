@@ -6,7 +6,7 @@ import type { RoomGrantsCtx } from '@libs/sub-shared-ts/server';
 
 const SPACE_ROOM_TOPIC_PREFIX = 'space:';
 
-function spaceIdOf(topic: string): string | null {
+export function spaceIdOf(topic: string): string | null {
   if (!topic.startsWith(SPACE_ROOM_TOPIC_PREFIX)) return null;
   const spaceId = topic.slice(SPACE_ROOM_TOPIC_PREFIX.length);
   return spaceId.length > 0 ? spaceId : null;

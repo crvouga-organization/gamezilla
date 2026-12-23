@@ -1,4 +1,3 @@
-import { spaceUserEntityId } from '@libs/spaces-shared-ts/participation-ids';
 import { spaceRoomTopic } from '@libs/spaces-shared-ts/space-room-topic';
 import { ApplySpaceMembership } from '@libs/spaces-shared-ts/space-service-command';
 import {
@@ -12,33 +11,14 @@ import {
 } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { refreshSpaceRestrictions } from './space-restrictions';
+import { membershipNow } from './space-seat-revision';
 
 type Membership = ReturnType<typeof spaceRoomMembershipChanged>['payload'];
 
 function concernsEverybody({ change }: Membership): boolean {
   return change === 'stopped' || change === 'ended';
-}
-
-async function membershipNow(
-  db: SqlTx,
-  { spaceId, memberId }: Membership
-): Promise<{ readonly isMember: boolean; readonly revision: number }> {
-  const [row] = await db.query(sql<{
-    readonly departures: number;
-    readonly is_member: boolean | number;
-  }>`
-    SELECT participation_revision AS departures,
-      deleted_at IS NULL AND joined = ${true} AS is_member
-    FROM spaces_users
-    WHERE id = ${spaceUserEntityId(spaceId, memberId)}
-    LIMIT 1
-  `);
-  const isMember = Boolean(row?.is_member);
-  const departures = row?.departures ?? 0;
-  return { isMember, revision: 2 * departures + (isMember ? 1 : 0) };
 }
 
 function roomCommand(payload: Membership, revision?: number) {
