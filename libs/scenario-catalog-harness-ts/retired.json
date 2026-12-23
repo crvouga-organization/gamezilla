@@ -28,5 +28,10 @@
     "retired": "regression seat-back-after-room-ended-live-game",
     "reason": "The corpus keeps one active case per fingerprint, and the case seat-back-after-room-ended-turn-game (issue 3547) has the same fingerprint (23a17193d7c1340b) and the same broken contract (matched-command.answer-says-what-happened) on matches/groups, covering DO-authoritative turn games where the room ended the game before a conflicting DB save persisted it.",
     "evidence": "libs/match-scenarios-harness-ts/regressions/seat-back-after-room-ended-live-game.json is marked superseded by seat-back-after-room-ended-turn-game. Live simulation games where the room ended before the record heard of it are still checked by libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts, and both seat-back-after-room-ended-turn-game and the DO-authoritative turn-game unit tests in libs/game-matchmaking-shared-ts/tests/live-game-seat-back.test.ts fail without the fix."
+  },
+  {
+    "retired": "regression two-tabs-hidden-together-blocked-the-database",
+    "reason": "The corpus keeps one active case per fingerprint, and the case orphaned-transactions-stalled-owner-queue (issue 3647) has the same fingerprint (6e774974694ce097) and the same broken contract (browser-database.every-tab-works-again) on browser-database/shared-worker, with a harder multi-tab freeze and transaction-queue history that stalls the owner queue until orphaned beginTx responses are rolled back.",
+    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/two-tabs-hidden-together-blocked-the-database.json is marked superseded by orphaned-transactions-stalled-owner-queue. Hidden-tab handover is still checked by pkgs/sql-client-sqlite-web-client-ts/tests/hidden-page-handover.test.ts and by nobody-takes-over in libs/browser-database-scenarios-harness-ts/tests/recovery-defects.test.ts, and orphaned-transactions-stalled-owner-queue plus the orphaned-transaction tests in pkgs/sql-client-sqlite-web-shared-ts/tests/broker-orphaned-tx.test.ts and pkgs/sql-client-sqlite-web-client-ts/tests/shared-worker-transport.test.ts fail without the fix."
   }
 ]
