@@ -1,42 +1,96 @@
+import { telemetryArchiveStore } from '@libs/app-root-server-ts/telemetry-archive-store';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
-import type { HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import type { HttpClient, HttpFetch } from '@pkgs/http-client-shared-ts/types';
 import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type {
   TelemetryOptions,
   TelemetryRuntime,
 } from '@pkgs/observability-runtime-shared-ts/options';
+import { workerExporterOptions } from '@pkgs/observability-runtime-shared-ts/worker-exporters';
+
+type WorkerEnv = Readonly<Record<string, string | undefined>>;
+
+export type TelemetryTransport = {
+  readonly clock: Clock;
+  readonly timers: Timers;
+  readonly http: HttpFetch;
+  readonly createId: () => string;
+};
+
+export type TelemetryArchive = {
+  readonly urls: typeof OTLP_ARCHIVE_URLS;
+  readonly http: HttpClient;
+};
+
+export function syntheticPopulationArchive(
+  env: WorkerEnv,
+  transport: TelemetryTransport
+): TelemetryArchive | undefined {
+  if (env['OBSERVABILITY_ENABLED'] === '0') return undefined;
+  const store = telemetryArchiveStore(env, { fetch: transport.http });
+  if (store === null) return undefined;
+  return {
+    urls: OTLP_ARCHIVE_URLS,
+    http: createOtlpArchiveHttp({
+      store,
+      environment: deploymentTelemetryEnvironment(
+        env['DEPLOYMENT_ENVIRONMENT']
+      ),
+      now: transport.clock.now,
+      id: transport.createId,
+    }),
+  };
+}
+
+function traceDestination(env: WorkerEnv, output: SyntheticTelemetryOutput) {
+  if (output.exporter !== undefined) return { exporter: output.exporter };
+  if (output.transport === undefined) return undefined;
+  const archive = syntheticPopulationArchive(env, output.transport);
+  return archive === undefined
+    ? undefined
+    : {
+        otlpUrl: archive.urls.traces,
+        http: archive.http,
+        timers: output.transport.timers,
+      };
+}
+
+export type SyntheticTelemetryOutput = {
+  readonly exporter?: TelemetryOptions['exporter'];
+  readonly transport?: TelemetryTransport;
+};
 
 export function syntheticPopulationTelemetry(
-  env: Readonly<Record<string, string | undefined>>,
-  exporter?: TelemetryOptions['exporter']
+  env: WorkerEnv,
+  output: SyntheticTelemetryOutput
 ): TelemetryRuntime {
-  const url = env['OBSERVABILITY_COLLECTOR_URL']?.trim();
-  if (env['OBSERVABILITY_ENABLED'] === '0' || (!url && exporter === undefined))
+  const destination = traceDestination(env, output);
+  if (destination === undefined)
     return {
       forceFlush: () => Promise.resolve(),
       shutdown: () => Promise.resolve(),
     };
-  const authorization = otlpAuthorization({
-    user: env['OBSERVABILITY_COLLECTOR_USER'],
-    token: env['OBSERVABILITY_COLLECTOR_TOKEN'],
-  });
   const version = env['DEPLOYMENT_VERSION'] ?? 'local';
-  return createNodeTelemetry({
-    serviceName: serviceName('synthetic-population-worker'),
-    serviceVersion: version,
-    buildSha: version,
-    environment: deploymentTelemetryEnvironment(env['DEPLOYMENT_ENVIRONMENT']),
-    ...(url === undefined ? {} : { otlpUrl: url }),
-    ...(exporter === undefined ? {} : { exporter }),
-    ...(authorization === undefined
-      ? {}
-      : { otlpHeaders: { Authorization: authorization } }),
-  });
+  return createNodeTelemetry(
+    workerExporterOptions({
+      serviceName: serviceName('synthetic-population-worker'),
+      serviceVersion: version,
+      buildSha: version,
+      environment: deploymentTelemetryEnvironment(
+        env['DEPLOYMENT_ENVIRONMENT']
+      ),
+      ...destination,
+    })
+  );
 }
 
 export function observedSyntheticPopulationHttp(http: HttpFetch): HttpFetch {

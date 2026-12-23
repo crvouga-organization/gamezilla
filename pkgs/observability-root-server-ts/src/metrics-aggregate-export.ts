@@ -3,7 +3,6 @@ import type { Timers } from '@pkgs/clock-shared-ts/types';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
 import {
   AGGREGATE_INSTANCE_ID,
   type AggregatedGaugeSeries,
@@ -278,17 +277,11 @@ export function buildAggregateOtlpExport(input: {
 
 export async function postAggregateOtlpExport(input: {
   readonly url: string;
-  readonly collectorUser: string | undefined;
-  readonly collectorToken: string | undefined;
   readonly timers: Timers;
   readonly http: HttpClient;
   readonly body: string;
   readonly onWarn?: WarnLogger;
 }): Promise<boolean> {
-  const authorization = otlpAuthorization({
-    user: input.collectorUser,
-    token: input.collectorToken,
-  });
   const deadlineFetch = createDeadlineFetch({
     fetch: input.http.fetch,
     timers: input.timers,
@@ -297,16 +290,13 @@ export async function postAggregateOtlpExport(input: {
   try {
     const response = await deadlineFetch(input.url, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        ...(authorization === undefined ? {} : { authorization }),
-      },
+      headers: { 'content-type': 'application/json' },
       body: input.body,
     });
     await response.body?.cancel();
     return response.ok;
   } catch (error: unknown) {
-    input.onWarn?.('metrics aggregate collector request failed', { error });
+    input.onWarn?.('metrics aggregate export failed', { error });
     return false;
   }
 }

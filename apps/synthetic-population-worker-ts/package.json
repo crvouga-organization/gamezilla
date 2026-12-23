@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@libs/app-root-client-ts": "workspace:*",
+    "@libs/app-root-server-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/game-catalog-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
@@ -27,7 +28,6 @@
     "@libs/synthetic-population-behavior-shared-ts": "workspace:*",
     "@libs/synthetic-population-server-ts": "workspace:*",
     "@libs/synthetic-population-shared-ts": "workspace:*",
-    "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
     "@opentelemetry/resources": "catalog:",
     "@opentelemetry/sdk-metrics": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",

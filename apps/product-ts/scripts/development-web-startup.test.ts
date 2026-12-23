@@ -49,12 +49,8 @@ test('the front door retains web and diagnostics when other services fail', asyn
     population: null,
     web: { origin: 'http://127.0.0.1:5428' },
     observability: {
-      collectorUrl: 'http://127.0.0.1:53445/v1/traces',
-      logsUrl: 'http://127.0.0.1:53445/v1/logs',
-      metricsUrl: 'http://127.0.0.1:53445/v1/metrics',
+      endpoint: 'http://127.0.0.1:53445',
       traceDir: '/retained-local-data/observability',
-      tempoUrl: null,
-      grafanaUrl: null,
     },
   };
   const failures: string[] = [];

@@ -21,11 +21,7 @@ export type StackPlan = {
     readonly web: number | null;
     readonly postgres: number;
     readonly s3: number;
-    readonly observability: {
-      readonly collector: number;
-      readonly tempo: number;
-      readonly grafana: number;
-    };
+    readonly observability: { readonly collector: number };
     readonly apiNodes: readonly number[];
     readonly population: readonly number[];
   };
@@ -57,7 +53,7 @@ export async function createStackPlan(
       web: options.withWeb ? take(options.webPort ?? 0) : null,
       postgres: take(),
       s3: take(),
-      observability: { collector: take(), tempo: take(), grafana: take() },
+      observability: { collector: take() },
       apiNodes: Array.from({ length: options.apiNodes }, () => take()),
       population: Array.from(
         { length: options.syntheticPopulationWorkers },

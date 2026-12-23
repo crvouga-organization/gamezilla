@@ -1,7 +1,7 @@
 // @io-wall-ok random
 
 export type IdpStateMode = 'memory' | 'instance' | 'path';
-export type ObservabilityBackend = 'native' | 'lgtm' | 'off';
+export type ObservabilityBackend = 'native' | 'off';
 
 export type StackOptions = {
   readonly instanceId: string;
@@ -85,10 +85,8 @@ function parseObservabilityBackend(
 ): ObservabilityBackend {
   if (flag(argv, 'no-observability')) return 'off';
   const backend = value(argv, 'observability') ?? 'native';
-  if (backend !== 'native' && backend !== 'lgtm' && backend !== 'off') {
-    throw new Error(
-      `--observability must be native, lgtm or off (got '${backend}')`
-    );
+  if (backend !== 'native' && backend !== 'off') {
+    throw new Error(`--observability must be native or off (got '${backend}')`);
   }
   return backend;
 }

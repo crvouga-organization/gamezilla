@@ -83,18 +83,10 @@ function idpOrigins(
 
 function observabilityFields(
   services: DevelopmentServices
-): Pick<
-  StackManifest,
-  | 'observabilityCollectorUrl'
-  | 'observabilityTraceDir'
-  | 'observabilityTempoUrl'
-  | 'observabilityGrafanaUrl'
-> {
+): Pick<StackManifest, 'observabilityEndpoint' | 'observabilityTraceDir'> {
   return {
-    observabilityCollectorUrl: services.observability?.collectorUrl ?? null,
+    observabilityEndpoint: services.observability?.endpoint ?? null,
     observabilityTraceDir: services.observability?.traceDir ?? null,
-    observabilityTempoUrl: services.observability?.tempoUrl ?? null,
-    observabilityGrafanaUrl: services.observability?.grafanaUrl ?? null,
   };
 }
 

@@ -1,4 +1,6 @@
 import { mock, spyOn } from 'bun:test';
+import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
+import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 
 const counts = {
   productServerLoaded: 0,
@@ -118,28 +120,49 @@ await mock.module(
   })
 );
 
-const exportedTraces: unknown[] = [];
-const tracesUrl = 'https://traces.example/v1/traces';
+const archive = new ObjectStoreImplInMemory();
+const archiveSettings = {
+  S3_ACCESS_KEY_ID: 'key',
+  S3_SECRET_ACCESS_KEY: 'secret',
+  S3_BUCKET: 'objects',
+  S3_ENDPOINT: 'https://objects.example',
+  S3_REGION: 'auto',
+};
 if (mode === 'traced') {
+  await mock.module('@libs/app-root-server-ts/telemetry-archive-store', () => ({
+    missingTelemetryArchiveSettings: () => [],
+    telemetryArchiveStore: () => archive,
+  }));
   spyOn(globalThis, 'fetch').mockImplementation(
     Object.assign(
       async (...[input, init]: Parameters<typeof fetch>) => {
-        const request = new Request(input, init);
-        if (request.url === tracesUrl) {
-          exportedTraces.push(await request.json());
-          return new Response('{}', { status: 200 });
-        }
-        throw new Error(`Unexpected fetch to ${request.url}`);
+        throw new Error(`Unexpected fetch to ${new Request(input, init).url}`);
       },
       { preconnect: () => {} }
     )
   );
 }
 
+async function archivedTraces() {
+  const keys = await archive.listKeys('telemetry/');
+  const traces = keys.filter((key) => key.startsWith('telemetry/prd/traces/'));
+  return {
+    keys,
+    documents: await Promise.all(
+      traces.map(async (key) =>
+        JSON.parse((await readUtf8(archive, key)) ?? '')
+      )
+    ),
+  };
+}
+
 const hubNamespace = {
   idFromName: (name: string) => ({ name }),
   get: () => ({
-    fetch: async () => {
+    fetch: async (request: Request) => {
+      if (new URL(request.url).pathname.startsWith('/__metrics/')) {
+        return new Response(null, { status: 204 });
+      }
       counts.hubPublishes += 1;
       if (mode === 'parallel-check') {
         overlap.activeHubFetch = true;
@@ -170,7 +193,7 @@ const env = {
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
   PUBSUB_HUB: hubNamespace,
-  ...(mode === 'traced' ? { OBSERVABILITY_COLLECTOR_URL: tracesUrl } : {}),
+  ...(mode === 'traced' ? archiveSettings : {}),
 };
 
 if (mode === 'health-only') {
@@ -300,12 +323,14 @@ if (mode === 'cold-untraced') {
     ctx
   );
   await Promise.all(background.splice(0));
+  const archived = await archivedTraces();
   process.stdout.write(
     JSON.stringify({
       counts,
       healthStatus: health.status,
       readyStatus: ready.status,
-      exportedTraces,
+      archiveKeys: archived.keys,
+      exportedTraces: archived.documents,
     })
   );
 }

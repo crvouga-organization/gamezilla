@@ -7,12 +7,9 @@ import {
   SYNTHETIC_CHECK_METRIC,
   SYNTHETIC_SERVICE_NAME,
 } from '@libs/observability-server-ts/synthetic-checks';
-import { exportSecretsMapLive } from '@libs/secrets-server-ts/secrets-io';
-import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
-import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
+import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { otlpGaugeRequest } from '@pkgs/observability-root-shared-ts/otlp-gauge';
-import { sendMetrics } from './health-check-results';
+import { recordMetrics } from './telemetry-archive-record';
 
 export function restoreDrillRequest(input: {
   readonly passed: boolean;
@@ -47,7 +44,8 @@ if (import.meta.main) {
   const argv = process.argv.slice(2);
   const environment = option(argv, 'env');
   const passed = option(argv, 'passed') === 'true';
-  const outcome = await sendMetrics({
+  const outcome = await recordMetrics({
+    environment,
     body: JSON.stringify(
       restoreDrillRequest({
         passed,
@@ -56,12 +54,6 @@ if (import.meta.main) {
         version: process.env['GITHUB_SHA']?.trim() || 'local',
       })
     ),
-    secrets: await exportSecretsMapLive(environment),
-    fetch: createDeadlineFetch({
-      fetch: createGlobalHttpClient().fetch,
-      timers: wallTimers,
-      timeoutMs: 15_000,
-    }),
   });
   if (!outcome.recorded) {
     console.error(

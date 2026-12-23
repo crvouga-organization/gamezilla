@@ -1,18 +1,20 @@
 import { expect, test } from 'bun:test';
 import {
   observedSyntheticPopulationHttp,
+  syntheticPopulationArchive,
   syntheticPopulationTelemetry,
 } from '@apps/synthetic-population-worker-ts/wall-telemetry';
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { context, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import { present } from '../src/present';
 
 test('worker transport exports correlated, credential-free spans to the application telemetry runtime', async () => {
   const exporter = new InMemorySpanExporter();
   const runtime = syntheticPopulationTelemetry(
     { DEPLOYMENT_VERSION: 'v2', DEPLOYMENT_ENVIRONMENT: 'test' },
-    exporter
+    { exporter }
   );
   try {
     const observed: { correlation: string | null } = { correlation: null };
@@ -50,4 +52,36 @@ test('worker transport exports correlated, credential-free spans to the applicat
     trace.disable();
     context.disable();
   }
+});
+
+test('the worker exports into the telemetry archive only when the object store is configured', () => {
+  const settings = {
+    S3_ACCESS_KEY_ID: 'key',
+    S3_SECRET_ACCESS_KEY: 'secret',
+    S3_BUCKET: 'objects',
+    S3_ENDPOINT: 'https://objects.example',
+    S3_REGION: 'auto',
+    DEPLOYMENT_ENVIRONMENT: 'prd',
+  };
+  const transport = {
+    clock: { now: () => 1_790_000_000_000 },
+    timers: {
+      setTimeout: () => 0,
+      clearTimeout: () => undefined,
+      setInterval: () => 0,
+      clearInterval: () => undefined,
+    },
+    http: async () => new Response(null, { status: 500 }),
+    createId: () => 'id-1',
+  };
+  expect(syntheticPopulationArchive({}, transport)).toBeUndefined();
+  expect(
+    syntheticPopulationArchive(
+      { ...settings, OBSERVABILITY_ENABLED: '0' },
+      transport
+    )
+  ).toBeUndefined();
+  expect(syntheticPopulationArchive(settings, transport)?.urls).toEqual(
+    OTLP_ARCHIVE_URLS
+  );
 });

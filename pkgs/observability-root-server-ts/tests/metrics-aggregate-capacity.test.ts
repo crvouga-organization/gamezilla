@@ -105,8 +105,6 @@ function harness() {
       defaultServiceName: 'server',
       environment: 'prd',
       metricsUrl: 'https://otlp.example/v1/metrics',
-      collectorUser: 'u',
-      collectorToken: 't',
       clock: { now: () => 2_000_000 },
       timers,
       http: {

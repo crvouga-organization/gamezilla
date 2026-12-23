@@ -1,4 +1,4 @@
-import type { ApiWorkerEnv } from '@libs/app-root-shared-ts/env';
+import type { ApiWorkerEnv, RoomNamespace } from '@libs/app-root-shared-ts/env';
 import type { ExecutionContext } from '@libs/app-root-shared-ts/worker-handler';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
@@ -27,7 +27,10 @@ import {
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import { otlpAuthorization } from '@pkgs/observability-root-shared-ts/otlp-auth';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
 import {
   PIPELINE_HEARTBEAT_METRIC,
@@ -37,12 +40,15 @@ import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import { createCoalescedFlush } from './coalesced-flush';
 import { createOnceCell } from './once-cell';
 import {
-  collector,
   deployedMetricsAggregate,
+  deployedTelemetryArchive,
   flushesTogether,
   isDeployed,
-  localMetricsCollector,
+  localOtlpUrls,
+  type OtlpUrls,
+  observabilityOff,
   ROOM_SERVICE_NAME,
+  type TelemetrySinkEnv,
   telemetryIsDisabled,
   traceSampleRatioForEnv,
 } from './telemetry-config';
@@ -65,23 +71,41 @@ export type WorkerTelemetryRuntime = {
   readonly traceFetch?: (args: TraceFetchArgs) => Promise<Response>;
 };
 
+export type TelemetrySink = {
+  readonly urls: OtlpUrls;
+  readonly http: HttpClient;
+};
+
+export function telemetrySink(
+  env: TelemetrySinkEnv,
+  http: HttpClient,
+  createId: () => string
+): TelemetrySink | undefined {
+  if (observabilityOff(env)) return undefined;
+  if (!isDeployed(env)) {
+    const urls = localOtlpUrls(env.OTEL_EXPORTER_OTLP_ENDPOINT);
+    return urls === undefined ? undefined : { urls, http };
+  }
+  const store = deployedTelemetryArchive(env, http);
+  if (store === null) return undefined;
+  return {
+    urls: OTLP_ARCHIVE_URLS,
+    http: createOtlpArchiveHttp({
+      store,
+      environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
+      now: wallClock.now,
+      id: createId,
+      fallback: http,
+    }),
+  };
+}
+
 const workerTelemetryCell = createOnceCell<WorkerTelemetryRuntime>();
 const roomTelemetryCell =
   createOnceCell<Pick<WorkerTelemetryRuntime, 'flushWith'>>();
 
-type RoomTelemetryEnv = Pick<
-  ApiWorkerEnv,
-  | 'BUILD_SHA'
-  | 'DEPLOYMENT_ENVIRONMENT'
-  | 'DEPLOYMENT_PROTECTION'
-  | 'OBSERVABILITY_COLLECTOR_TOKEN'
-  | 'OBSERVABILITY_COLLECTOR_URL'
-  | 'OBSERVABILITY_COLLECTOR_USER'
-  | 'OBSERVABILITY_ENABLED'
-  | 'OBSERVABILITY_LOGS_URL'
-  | 'OBSERVABILITY_METRICS_URL'
-  | 'PUBSUB_HUB'
->;
+type RoomTelemetryEnv = TelemetrySinkEnv &
+  Pick<ApiWorkerEnv, 'BUILD_SHA' | 'PUBSUB_HUB'>;
 
 const SCHEDULED_ROUND_SPAN = 'outbox.drain';
 
@@ -150,26 +174,14 @@ function buildRoomTelemetry(
   createId: () => string,
   http: HttpClient
 ): Pick<WorkerTelemetryRuntime, 'flushWith'> {
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
-  const aggregate = deployedMetricsAggregate(env);
-  if (
-    env.OBSERVABILITY_ENABLED?.trim() === '0' ||
-    (collectorUrl === undefined && aggregate === undefined)
-  ) {
-    return { flushWith: () => undefined };
-  }
+  const sink = telemetrySink(env, http, createId);
+  if (sink === undefined) return { flushWith: () => undefined };
   const buildSha = env.BUILD_SHA?.trim() || 'development';
-  const authorization = otlpAuthorization({
-    user: env.OBSERVABILITY_COLLECTOR_USER,
-    token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
-  });
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
   return createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
-    http,
+    http: sink.http,
     timers: wallTimers,
     instanceId: createId(),
     serviceName: ROOM_SERVICE_NAME,
@@ -178,23 +190,32 @@ function buildRoomTelemetry(
     buildSha,
     traceSampleRatio: traceSampleRatioForEnv(env),
     keepFailedTraces: true,
-    ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
-    ...(logsUrl === undefined ? {} : { logsUrl }),
-    ...(aggregate !== undefined
-      ? {
-          metricExporter: createAggregateMetricExporter((req) =>
-            aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
-              .fetch(req)
-          ),
-        }
-      : metricsUrl === undefined
-        ? {}
-        : { metricsUrl }),
-    ...(authorization === undefined
-      ? {}
-      : { otlpHeaders: { Authorization: authorization } }),
+    otlpUrl: sink.urls.traces,
+    logsUrl: sink.urls.logs,
+    ...metricOptions(env, sink),
   });
+}
+
+function aggregateFetcher(aggregate: RoomNamespace) {
+  return (req: Request) =>
+    aggregate.get(aggregate.idFromName(METRICS_AGGREGATE_NAME)).fetch(req);
+}
+
+function metricOptions(env: RoomTelemetryEnv, sink: TelemetrySink) {
+  const aggregate = deployedMetricsAggregate(env);
+  if (aggregate !== undefined)
+    return {
+      metricExporter: createAggregateMetricExporter(
+        aggregateFetcher(aggregate)
+      ),
+    };
+  return isDeployed(env) ? {} : { metricsUrl: sink.urls.metrics };
+}
+
+function sinkOptions(sink: TelemetrySink | undefined) {
+  return sink === undefined
+    ? {}
+    : { otlpUrl: sink.urls.traces, logsUrl: sink.urls.logs };
 }
 
 function trailRecordOptions(env: ApiWorkerEnv) {
@@ -213,26 +234,20 @@ function trailRecordOptions(env: ApiWorkerEnv) {
 export function businessEventDeliveryOptions(
   env: ApiWorkerEnv,
   http: HttpClient,
-  timers: Timers
+  timers: Timers,
+  createId: () => string
 ) {
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  if (logsUrl === undefined) return {};
-  const authorization = otlpAuthorization({
-    user: env.OBSERVABILITY_COLLECTOR_USER,
-    token: env.OBSERVABILITY_COLLECTOR_TOKEN,
-  });
+  const sink = telemetrySink(env, http, createId);
+  if (sink === undefined) return {};
   const deliverBusinessEvent = createBusinessEventDelivery(
     {
       serviceName: SERVER_SERVICE_NAME,
       serviceVersion: env.BUILD_SHA?.trim() || 'development',
       buildSha: env.BUILD_SHA?.trim() || 'development',
       environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
-      logsUrl,
-      ...(authorization === undefined
-        ? {}
-        : { otlpHeaders: { Authorization: authorization } }),
+      logsUrl: sink.urls.logs,
     },
-    http,
+    sink.http,
     timers
   );
   return deliverBusinessEvent === undefined ? {} : { deliverBusinessEvent };
@@ -262,23 +277,15 @@ function buildWorkerTelemetry(
   http: HttpClient
 ): WorkerTelemetryRuntime {
   if (telemetryIsDisabled(env)) return NO_TELEMETRY;
-  const collectorUrl = collector(env, env.OBSERVABILITY_COLLECTOR_URL);
+  const sink = telemetrySink(env, http, createId);
   const buildSha = env.BUILD_SHA?.trim() || 'development';
-  const authorization = otlpAuthorization({
-    user: env.OBSERVABILITY_COLLECTOR_USER,
-    token: env.OBSERVABILITY_COLLECTOR_TOKEN?.trim(),
-  });
-  const logsUrl = collector(env, env.OBSERVABILITY_LOGS_URL);
-  const aggregate = deployedMetricsAggregate(env);
-  const metricsUrl = localMetricsCollector(env, env.OBSERVABILITY_METRICS_URL);
-  const instanceId = createId();
   const runtime = createWorkerTelemetry({
     monotonicNow: monotonicClock.now,
     performanceTimers: wallTimers,
     syncCohort: () => 'server',
-    http,
+    http: sink?.http ?? http,
     timers: wallTimers,
-    instanceId,
+    instanceId: createId(),
     serviceName: SERVER_SERVICE_NAME,
     serviceVersion: buildSha,
     environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
@@ -286,23 +293,9 @@ function buildWorkerTelemetry(
     traceSampleRatio: traceSampleRatioForEnv(env),
     keepFailedTraces: true,
     alwaysSampledRoots: [SCHEDULED_ROUND_SPAN],
-    ...(collectorUrl === undefined ? {} : { otlpUrl: collectorUrl }),
+    ...sinkOptions(sink),
     ...trailRecordOptions(env),
-    ...(logsUrl === undefined ? {} : { logsUrl }),
-    ...(aggregate !== undefined
-      ? {
-          metricExporter: createAggregateMetricExporter((req) =>
-            aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
-              .fetch(req)
-          ),
-        }
-      : metricsUrl === undefined
-        ? {}
-        : { metricsUrl }),
-    ...(authorization === undefined
-      ? {}
-      : { otlpHeaders: { Authorization: authorization } }),
+    ...(sink === undefined ? {} : metricOptions(env, sink)),
   });
   return withTracedFetch(env, runtime);
 }
@@ -364,14 +357,17 @@ async function runTracedWorkerFetch(
   }
 }
 
-export function telemetryEndpointOptions(env: ApiWorkerEnv) {
+export function telemetryEndpointOptions(
+  env: ApiWorkerEnv,
+  http: HttpClient,
+  createId: () => string
+) {
   const aggregate = deployedMetricsAggregate(env);
+  const sink = telemetrySink(env, http, createId);
   return {
-    observabilityCollectorUrl:
-      collector(env, env.OBSERVABILITY_COLLECTOR_URL) ?? null,
-    observabilityLogsUrl: collector(env, env.OBSERVABILITY_LOGS_URL) ?? null,
-    observabilityMetricsUrl:
-      collector(env, env.OBSERVABILITY_METRICS_URL) ?? null,
+    ...(sink === undefined
+      ? {}
+      : { telemetryExport: { urls: sink.urls, fetch: sink.http.fetch } }),
     observabilityEnvironment: deploymentTelemetryEnvironment(
       env.DEPLOYMENT_ENVIRONMENT
     ),
@@ -383,10 +379,7 @@ export function telemetryEndpointOptions(env: ApiWorkerEnv) {
               return Promise.resolve(new Response(null, { status: 204 }));
             }
             return sendMetricsAggregateRequest(
-              (req) =>
-                aggregate
-                  .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
-                  .fetch(req),
+              aggregateFetcher(aggregate),
               METRICS_INGEST_PATH,
               payload
             );
@@ -404,7 +397,8 @@ const scheduledLog = createLogger({
 
 export function recordScheduledHeartbeat(
   env: ApiWorkerEnv,
-  http: HttpClient
+  http: HttpClient,
+  createId: () => string
 ):
   | {
       readonly recordDrain?: (outcome: 'success' | 'failure') => void;
@@ -422,10 +416,7 @@ export function recordScheduledHeartbeat(
     return {
       forceFlush: () =>
         flushMetricsAggregateTarget({
-          fetchStub: (req) =>
-            aggregate
-              .get(aggregate.idFromName(METRICS_AGGREGATE_NAME))
-              .fetch(req),
+          fetchStub: aggregateFetcher(aggregate),
           onWarn: (message, details) => scheduledLog.warn(message, details),
         }),
     };
@@ -436,32 +427,21 @@ export function recordScheduledHeartbeat(
     });
     return undefined;
   }
-  const url = collector(env, env.OBSERVABILITY_METRICS_URL);
-  if (url === undefined) return undefined;
-  const metrics = scheduledMetrics.get(() =>
-    buildScheduledMetrics(env, http, url)
-  );
+  const sink = telemetrySink(env, http, createId);
+  if (sink === undefined) return undefined;
+  const metrics = scheduledMetrics.get(() => buildScheduledMetrics(env, sink));
   metrics.recordHeartbeat();
   return metrics;
 }
 
-function buildScheduledMetrics(
-  env: ApiWorkerEnv,
-  http: HttpClient,
-  url: string
-) {
+function buildScheduledMetrics(env: ApiWorkerEnv, sink: TelemetrySink) {
   const environment = deploymentTelemetryEnvironment(
     env.DEPLOYMENT_ENVIRONMENT
   );
-  const authorization = otlpAuthorization({
-    user: env.OBSERVABILITY_COLLECTOR_USER,
-    token: env.OBSERVABILITY_COLLECTOR_TOKEN,
-  });
   const { meter, forceFlush } = createWorkerMetrics({
-    url,
-    headers:
-      authorization === undefined ? {} : { Authorization: authorization },
-    http,
+    url: sink.urls.metrics,
+    headers: {},
+    http: sink.http,
     timers: wallTimers,
     environment,
     serviceName: SERVER_SERVICE_NAME,

@@ -12,6 +12,14 @@ import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { SecretStore } from '@pkgs/secret-store-shared-ts/interface';
 import type { DeploymentProtection } from './env';
 
+export type TelemetryExport = {
+  readonly urls: Readonly<Record<'traces' | 'logs' | 'metrics', string>>;
+  readonly fetch: (
+    input: RequestInfo | URL,
+    init?: RequestInit
+  ) => Promise<Response>;
+};
+
 export type ServerEnv = {
   readonly deliverBusinessEvent?: (input: {
     readonly contract: EventContract;
@@ -36,12 +44,8 @@ export type ServerEnv = {
   readonly usageLimitsJson?: string;
   readonly featureFlags?: FeatureFlagOverrides;
   readonly serverUrl: string | null;
-  readonly observabilityCollectorUrl?: string | null;
-  readonly observabilityLogsUrl?: string | null;
-  readonly observabilityMetricsUrl?: string | null;
+  readonly telemetryExport?: TelemetryExport;
   readonly observabilityEnvironment?: string;
-  readonly observabilityCollectorToken?: string | null;
-  readonly observabilityCollectorUser?: string | null;
   readonly ingestBrowserMetrics?: (payload: ArrayBuffer) => Promise<Response>;
   readonly skipDatabaseUrlPolicy: boolean;
   readonly fetch: (
