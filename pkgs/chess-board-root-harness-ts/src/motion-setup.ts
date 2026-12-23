@@ -26,6 +26,7 @@ export const RAPID_CAPTURE_FINAL = {
 };
 export const prepareRapidCapture = defineAction({
   name: 'prepareRapidCapture',
+  pool: false,
   act(w: BoardWorld) {
     w.app.reset({ fen: INITIAL });
     w.app.clearEvidence();

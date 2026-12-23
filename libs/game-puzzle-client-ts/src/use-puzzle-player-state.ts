@@ -11,6 +11,7 @@ import {
   decidePuzzleSessionStart,
   shouldReclaimPuzzleDrive,
 } from '@libs/game-puzzle-shared-ts/session-start-policy';
+import { lineActions } from '@libs/game-puzzle-shared-ts/step';
 import {
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
@@ -254,6 +255,8 @@ function usePuzzleInteractionUi(args: {
     moves: args.m.movesStr,
     solveIdx: args.m.solveIdx,
     furthestSolveIdx: args.m.furthestSolveIdx,
+    position: args.m.displayPosition,
+    startedAtMs: args.m.startedAtMs,
     status: args.m.status,
     hintFrom: args.m.hintFrom,
     solutionRevealed: args.m.solutionRevealed,
@@ -350,6 +353,7 @@ function frozenPlayerModel(args: {
     atFrontier: controls.atFrontier,
     opponentAnimating: m.opponentAnimating,
     hintStage: controls.hintStage,
+    idea: controls.idea,
     canGoForward: controls.canGoForward,
     onMove: controls.onMove,
     marks: visual.marks,
@@ -400,6 +404,7 @@ function usePuzzleAttempt(p: PuzzlePlayerUiModel): PuzzleAttempt {
     hintFrom: p.hintFrom,
     hintTo: p.hintTo,
     nextAction: p.nextAction,
+    remaining: () => lineActions(p.movesStr()).slice(p.solveIdx()),
     wrongAction: p.wrongAction,
     interactive: createMemo(
       () =>
@@ -416,6 +421,7 @@ function usePuzzleAttempt(p: PuzzlePlayerUiModel): PuzzleAttempt {
     clockElapsedMs: p.clockElapsedMs,
     rating: p.rating,
     themes: p.themes,
+    helped: useSpaceRoomSelector(PuzzleResultAttr.usedHint.from),
     suggestionsProbe: p.recommendationProbe,
     completion: p.completion,
   };
@@ -458,5 +464,5 @@ export function usePuzzlePlayerState(args: {
     })
   );
   const attempt = usePuzzleAttempt(ui);
-  return { ...ui, attempt, companion: usePuzzleCompanion(attempt) };
+  return { ...ui, attempt, companion: usePuzzleCompanion(attempt, ui.idea) };
 }

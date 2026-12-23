@@ -7,7 +7,7 @@ import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileRow } from './public-use-profile-row';
 import { useLeaveProfileEditor } from './use-leave-profile-editor';
 import { useStandInName } from './use-stand-in-name';
-import { useUsernameChange } from './use-username-change';
+import { useUsernameFormChange } from './use-username-change';
 
 /** `/profile/handle`: wires `ProfileHandleScreenView` to the claim-username mutation. */
 export function ProfileHandleScreen(): JSX.Element {
@@ -22,7 +22,8 @@ export function ProfileHandleScreen(): JSX.Element {
   const [submittedId, setSubmittedId] = createSignal<string | null>();
   let revision = 0;
   const standInName = useStandInName(row);
-  const usernameChange = useUsernameChange(submittedId);
+  const { change: usernameChange, acknowledgeRefusal } =
+    useUsernameFormChange(submittedId);
   const mutationClient = useMutationClient();
   const [lastError, setLastError] = createSignal<{
     readonly code: string;
@@ -30,6 +31,7 @@ export function ProfileHandleScreen(): JSX.Element {
 
   const save = async () => {
     const attempt = ++revision;
+    acknowledgeRefusal();
     setSubmittedId(null);
     setLastError(null);
     const result = await mutationClient.mutate(claimUsernameMutation, {
@@ -42,6 +44,7 @@ export function ProfileHandleScreen(): JSX.Element {
 
   const edit = (next: string) => {
     revision++;
+    acknowledgeRefusal();
     setDraft(next);
     setSubmittedId(null);
     setLastError(null);

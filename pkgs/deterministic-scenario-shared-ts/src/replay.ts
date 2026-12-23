@@ -1,6 +1,7 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { missingAt } from './fidelity-gaps';
 import type { ScenarioOutcome } from './outcome';
 import type { Scenario } from './scenario';
 import { parseScenario } from './scenario';
@@ -74,11 +75,20 @@ export function readReplay(value: unknown): ScenarioReplay {
   );
 }
 
-export function replayScenario(
+export function requireSupport(
+  target: ScenarioTarget,
+  scenario: Pick<Scenario, 'fidelity' | 'steps' | 'network'>
+): void {
+  const missing = missingAt(target, scenario, scenario.fidelity);
+  if (missing.length > 0) throw new IncompatibleReplay(missing.join(', '));
+}
+
+export async function replayScenario(
   target: ScenarioTarget,
   scenario: Scenario,
   limits: ExecutionLimits | null
 ): Promise<ScenarioOutcome> {
+  requireSupport(target, scenario);
   const { target: _target, steps, ...setup } = scenario;
   return target.play(
     setup,

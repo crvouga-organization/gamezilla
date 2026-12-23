@@ -1,17 +1,11 @@
 import { expect } from 'bun:test';
-import { DST_FAULTS } from '@pkgs/sync-engine-harness-ts/faults';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import {
   goesBack,
   liveNote,
   liveNotes,
   noteBodies,
 } from '@pkgs/sync-engine-harness-ts/reads';
-import {
-  brokerCrash,
-  brokerRestart,
-  netSet,
-  pubsubFault,
-} from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
 import { lastMutationFailures } from '@pkgs/sync-engine-harness-ts/sync-observations';
 import { NOTES_ALL_TOPIC } from '@pkgs/sync-engine-harness-ts/topics';
 import {
@@ -162,13 +156,13 @@ Then(
 );
 
 Given('live updates have stopped for a while and started again', async (w) => {
-  await w.s.apply(brokerCrash);
+  await w.s.apply(syncCommands.brokerCrash);
   await w.s.advanceTime(PAUSE_MS);
-  await w.s.apply(brokerRestart);
+  await w.s.apply(syncCommands.brokerRestart, 'keepNetwork');
 });
 
 Given('the next live update to Bob will arrive garbled', (w) =>
-  w.s.apply(pubsubFault, {
+  w.s.apply(syncCommands.armPubsubFault, {
     kind: 'corruptPubsubPayload',
     variant: 'flipField',
     topic: NOTES_ALL_TOPIC,
@@ -191,7 +185,7 @@ Given(
   async (w, a: string, b: string) => {
     for (const actor of [a, b]) {
       const id = await ensureDevice(w, app(actor));
-      await w.s.apply(netSet, id, 'live', DST_FAULTS);
+      await w.s.apply(syncCommands.setFaults, id, 'live', 'unreliable');
     }
   }
 );

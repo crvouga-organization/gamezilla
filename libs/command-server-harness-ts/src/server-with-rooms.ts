@@ -1,7 +1,7 @@
-import type { BackgroundWork } from '@libs/space-scenarios-harness-ts/background-work';
-import { createBackgroundWork } from '@libs/space-scenarios-harness-ts/background-work';
-import { restingTimers } from '@libs/space-scenarios-harness-ts/resting-timers';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import { createBackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
+import { restingTimers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { syncOutboxSubscriptions } from '@pkgs/outbox-shared-ts/subscriptions';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';

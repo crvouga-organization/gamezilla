@@ -1,0 +1,23 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@libs/app-root-shared-ts#src",
+        "@libs/storage-scenarios-harness-ts#src",
+        "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-model-harness-ts#src",
+        "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/harness-root-shared-ts#src",
+        "@pkgs/keyword-shared-ts#src",
+        "@pkgs/kv-root-client-ts#src",
+        "@pkgs/kv-web-client-ts#src",
+        "@pkgs/secure-storage-root-shared-ts#src",
+        "@pkgs/secure-storage-web-client-ts#src"
+      ]
+    }
+  }
+}

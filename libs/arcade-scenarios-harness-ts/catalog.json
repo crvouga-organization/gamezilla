@@ -225,6 +225,24 @@
         "online.time-on-screen-never-runs-back"
       ]
     },
+    "games/light-cycles/room-lifecycle": {
+      "title": "Light Cycles room resources across rematches and disposal",
+      "domain": "resources",
+      "system": "light-cycles-room-lifecycle",
+      "sources": [
+        "libs/game-session-client-ts",
+        "libs/game-simulation-shared-ts",
+        "libs/light-cycles-shared-ts"
+      ],
+      "mechanisms": ["invariant", "property-based"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Production rooms and device replicas play out duels and four-seat games with virtual time and ordered links. Timer and subscription probes track the resources they hold.",
+      "networks": [],
+      "actions": ["playRoomLifecycle"],
+      "faults": [],
+      "invariants": ["light-cycles.room-resources"]
+    },
     "games/pong/match": {
       "title": "Pong: one match on a server and on every player’s device",
       "domain": "gameplay",
@@ -293,9 +311,84 @@
         "online.steering-counts-in-order",
         "online.time-on-screen-never-runs-back"
       ]
+    },
+    "games/pong/room": {
+      "title": "Pong delivery, disconnects and recovery in a shared room",
+      "domain": "multiplayer",
+      "system": "pong-adverse-delivery",
+      "sources": [
+        "libs/game-simulation-shared-ts",
+        "libs/game-session-client-ts",
+        "libs/pong-shared-ts",
+        "pkgs/room-root-server-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Two players and a spectator start during a rally in the production room with virtual time and in-memory datagrams.",
+      "networks": [],
+      "actions": [
+        "challengePongInput",
+        "impairPongDelivery",
+        "interruptPongConnection"
+      ],
+      "faults": ["impairPongDelivery", "interruptPongConnection"],
+      "invariants": ["pong-room.interruptions", "pong-room.recovery"]
+    },
+    "light-cycles-quad-network": {
+      "title": "Four Light Cycles riders over ordered room connections",
+      "domain": "multiplayer",
+      "system": "light-cycles-quad-network",
+      "sources": [
+        "libs/light-cycles-harness-ts",
+        "libs/light-cycles-shared-ts",
+        "libs/game-simulation-shared-ts"
+      ],
+      "mechanisms": ["invariant", "fault-injection", "model-based"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Real rooms and device replicas use virtual time and ordered links. A steering policy stands in for each rider.",
+      "networks": [],
+      "actions": [
+        "advanceArena",
+        "dropConnection",
+        "forgeCommand",
+        "holdSnapshots",
+        "impairLink",
+        "joinLateSpectator",
+        "replaceConnection",
+        "restoreConnection",
+        "stallAuthority",
+        "steerRider"
+      ],
+      "faults": [
+        "dropConnection",
+        "holdSnapshots",
+        "impairLink",
+        "replaceConnection",
+        "stallAuthority"
+      ],
+      "invariants": [
+        "absent-riders",
+        "authoritative-arena",
+        "devices-converge",
+        "devices-stay-valid"
+      ]
     }
   },
   "invariants": {
+    "absent-riders": {
+      "contract": "The arena keeps running, retires an absent rider after the grace period and grants at most one live connection per rider.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one Quad arena, its riders and spectators",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "published snapshots, commands, refusals and device presentations",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "arcade.bots-steer-like-players": {
       "contract": "Every input a bot gives is one a person could give.",
       "domain": "gameplay",
@@ -368,6 +461,42 @@
       "needs": [],
       "trust": "provisional"
     },
+    "authoritative-arena": {
+      "contract": "Each publication is a legal arena transition and never acknowledges a forged command.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one Quad arena, its riders and spectators",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "published snapshots, commands, refusals and device presentations",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "devices-converge": {
+      "contract": "After reconnection every device displays the recent arena or the same final score and result.",
+      "domain": "multiplayer",
+      "guarantee": "recovery",
+      "scope": "one Quad arena, its riders and spectators",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "published snapshots, commands, refusals and device presentations",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "devices-stay-valid": {
+      "contract": "A device presents valid positions without rewinding the round.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "one Quad arena, its riders and spectators",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "published snapshots, commands, refusals and device presentations",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-network.property.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "input-queue.inputs-are-taken-by-the-rules": {
       "contract": "A game server takes an input exactly when its moment lies ahead within the allowed lead, its number is new and there is room. It names a reason that applies when it refuses one.",
       "domain": "multiplayer",
@@ -426,6 +555,18 @@
       "evidence": "the tick with the arena the rules give and the one shown",
       "basis": "specs/light-cycles/light-cycles-riding.feature",
       "needs": [],
+      "trust": "proven"
+    },
+    "light-cycles.room-resources": {
+      "contract": "Each rematch opens a fresh game with a fixed number of timers and subscriptions. Each completed game and closed room releases all resources and pending deliveries.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the room and all mounted screens",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "distinct game ids, timers, tick and room subscriptions, pending commands and queued frames",
+      "basis": "libs/light-cycles-harness-ts/tests/light-cycles-lifecycle.test.ts",
+      "needs": ["virtualTime"],
       "trust": "proven"
     },
     "light-cycles.the-last-rider-wins-the-round": {
@@ -487,6 +628,30 @@
       "basis": "libs/game-session-harness-ts/tests/live-network-regression.test.ts",
       "needs": [],
       "trust": "provisional"
+    },
+    "pong-room.interruptions": {
+      "contract": "Scores never decrease. A missing player pauses the court, a missing spectator does not, and disconnected devices keep their last view.",
+      "domain": "multiplayer",
+      "guarantee": "safety",
+      "scope": "both players, the spectator and the room",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the interrupted device, both pause indicators and the score history",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "pong-room.recovery": {
+      "contract": "After recovery everyone sees the same paused court and both chosen paddle positions. Unauthorized and late inputs stay refused.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "both players, the spectator and the room",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the room position, input acknowledgements and each displayed court",
+      "basis": "specs/pong/pong-shared-control.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
     },
     "pong.a-countdown-ends-with-a-serve": {
       "contract": "Every countdown runs down one tick at a time and ends with a serve from the middle.",
@@ -563,6 +728,55 @@
   },
   "faults": [
     {
+      "action": "dropConnection",
+      "fault": "disconnect",
+      "boundary": "device to room",
+      "level": "ordinary",
+      "contract": "A player or a spectator can lose the connection in any round."
+    },
+    {
+      "action": "holdSnapshots",
+      "fault": "latency",
+      "boundary": "room to device",
+      "level": "harsh",
+      "contract": "A stalled reader can receive a backlog of snapshots in order."
+    },
+    {
+      "action": "impairLink",
+      "fault": "latency",
+      "boundary": "ordered room socket",
+      "level": "ordinary",
+      "contract": "Delivery time varies independently on each socket."
+    },
+    {
+      "action": "impairPongDelivery",
+      "fault": "message-loss",
+      "boundary": "room datagrams",
+      "level": "harsh",
+      "contract": "Snapshots can be lost, delayed, duplicated or reordered."
+    },
+    {
+      "action": "interruptPongConnection",
+      "fault": "disconnect",
+      "boundary": "room connection",
+      "level": "ordinary",
+      "contract": "A player or a watcher can lose their connection during a rally."
+    },
+    {
+      "action": "replaceConnection",
+      "fault": "lifecycle-race",
+      "boundary": "room connection ownership",
+      "level": "ordinary",
+      "contract": "A new connection may take over while the previous one is still connected."
+    },
+    {
+      "action": "stallAuthority",
+      "fault": "timeout",
+      "boundary": "arena simulation timer",
+      "level": "harsh",
+      "contract": "A busy authority may miss several timer deadlines."
+    },
+    {
       "action": "travel",
       "fault": "latency",
       "boundary": "network",
@@ -571,6 +785,12 @@
     }
   ],
   "regressions": {
+    "pong-showed-an-unconfirmed-point": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "117601a882213725",
+      "minimumSteps": 2
+    },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",
       "invariant": "online.steering-counts-in-order",

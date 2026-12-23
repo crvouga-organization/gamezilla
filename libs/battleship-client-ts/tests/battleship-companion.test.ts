@@ -55,3 +55,18 @@ test('a hint is a legal proposal, including a complete simultaneous volley', () 
     expect(canProposeBattleshipShot(position, hint?.action ?? '')).toBe(true);
   }
 });
+
+test('a hint narrows from part of the waters to a few squares to the shot', () => {
+  const hint = battleshipCompanion.suggest('bs:1:');
+  const [area, few, shot] = hint?.steps ?? [];
+  expect(area?.cells.length).toBeGreaterThan(few?.cells.length ?? 0);
+  expect(few?.cells).toHaveLength(3);
+  expect(shot?.cells).toHaveLength(1);
+  for (const cell of few?.cells ?? []) expect(area?.cells).toContain(cell);
+  expect(few?.cells).toContain(shot?.cells[0] ?? '');
+  for (const early of [area, few])
+    expect(early?.message).not.toBe(shot?.message);
+  expect(hint?.label).toBe('E5');
+  expect(area?.message).not.toContain('E5');
+  expect(area?.message).toContain('columns A to E, rows 1 to 5');
+});

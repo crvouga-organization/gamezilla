@@ -22,8 +22,12 @@ export type RegressionVerdict = {
 };
 
 export function judgeRegression(
-  { id, summary, replay, minimumSteps }: RegressionCase,
-  { failure, commands }: Pick<ScenarioOutcome, 'failure' | 'commands'>
+  { id, summary, replay, minimumSteps, invariant }: RegressionCase,
+  {
+    failure,
+    commands,
+    unsupported,
+  }: Pick<ScenarioOutcome, 'failure' | 'commands' | 'unsupported'>
 ): RegressionVerdict {
   if (failure?.kind === 'generator')
     return { id, status: 'incompatible', detail: failure.message };
@@ -35,6 +39,13 @@ export function judgeRegression(
           ? 'returned'
           : 'broken-differently',
       detail: `${failure.invariant ?? failure.kind}: ${failure.message}`,
+    };
+  const reason = invariant === null ? undefined : unsupported?.[invariant];
+  if (reason !== undefined)
+    return {
+      id,
+      status: 'incompatible',
+      detail: `${String(invariant)}: ${reason}`,
     };
   return commands.applied >= minimumSteps
     ? { id, status: 'holds', detail: summary }

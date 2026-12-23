@@ -17,10 +17,13 @@
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/fs-server-ts": "workspace:*",
+    "@pkgs/os-shared-ts": "workspace:*",
     "@pkgs/regression-testing-harness-ts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@libs/harness-ts": "workspace:*",
+    "@pkgs/gherkin-server-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",

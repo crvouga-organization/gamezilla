@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { tick } from '@pkgs/matchmaking-root-harness-ts/actions';
 import { NameAttr, RatingAttr } from '@pkgs/matchmaking-root-harness-ts/attrs';
 import {
   changeRange,
-  lastWait,
-  stopWaiting,
-  waitForMatch,
-} from '@pkgs/matchmaking-root-harness-ts/lobby';
+  pairUp,
+  stop,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
+  lastBegin,
   lastLeave,
   lastUpdate,
   participantIds,
@@ -24,14 +24,14 @@ import type {
   StatusResult,
   UpdateFormulasResult,
 } from '@pkgs/matchmaking-root-shared-ts/types';
-import type { MatchmakingWorld } from './world';
+import type { MatchmakingSteps } from './world';
 import { Given, Then, When } from './world';
 
 const DEFAULT_RATING = 1500;
 const DEFAULT_RANGE = 50;
 
 export async function waitsForMatch(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string,
   opts: {
     readonly rating?: number;
@@ -41,50 +41,50 @@ export async function waitsForMatch(
     readonly pool?: string;
   } = {}
 ): Promise<void> {
-  await w.harness.apply(waitForMatch, {
+  await w.s.apply(wait, {
     ...opts,
     person,
     rating: opts.rating ?? DEFAULT_RATING,
     range: opts.range ?? DEFAULT_RANGE,
   });
-  const id = (await w.harness.read(participantIds))[person];
+  const id = (await w.s.read(participantIds))[person];
   if (id !== undefined && !w.firstWaits.has(person))
     w.firstWaits.set(person, id);
 }
 
 export async function standing(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string
 ): Promise<StatusResult | null> {
-  return expectStatus(await w.harness.read(statusOf, person));
+  return expectStatus(await w.s.read(statusOf, person));
 }
 
 export async function expectMatchedWith(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string,
   other: string
 ): Promise<void> {
   const seen = await standing(w, person);
   expect(seen?.status).toBe('matched');
   if (seen?.status !== 'matched') return;
-  const otherWait = (await w.harness.read(participantIds))[other];
+  const otherWait = (await w.s.read(participantIds))[other];
   expect(seen.peers.map((p) => p.participantId)).toEqual([
     present(otherWait, 'the other wait'),
   ]);
 }
 
 async function leaveResult(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string
 ): Promise<LeaveResult> {
-  return expectLeave(await w.harness.read(lastLeave, person));
+  return expectLeave(await w.s.read(lastLeave, person));
 }
 
 async function updateResult(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string
 ): Promise<UpdateFormulasResult> {
-  return expectUpdate(await w.harness.read(lastUpdate, person));
+  return expectUpdate(await w.s.read(lastUpdate, person));
 }
 
 Given('{actor} is waiting for a match', async (w, person: string) => {
@@ -103,7 +103,7 @@ Given(
   async (w, person: string, other: string) => {
     await waitsForMatch(w, person, { rating: 1000, range: 200 });
     await waitsForMatch(w, other, { rating: 1050, range: 200 });
-    await w.harness.apply(tick, {});
+    await w.s.apply(pairUp, 0);
     const matched = await standing(w, person);
     if (matched?.status === 'matched') {
       w.firstMatches.set(person, matched.matchId);
@@ -117,7 +117,7 @@ Given(
 
 Given('{actor} has stopped waiting', async (w, person: string) => {
   await waitsForMatch(w, person);
-  await w.harness.apply(stopWaiting, { person });
+  await w.s.apply(stop, { person });
   if (!(await leaveResult(w, person)).removed) {
     throw new Error(`setup: ${person} did not stop waiting`);
   }
@@ -126,7 +126,7 @@ Given('{actor} has stopped waiting', async (w, person: string) => {
 Given(
   '{actor} has widened her/his range to {int} points',
   async (w, person: string, range: number) => {
-    await w.harness.apply(changeRange, { person, range });
+    await w.s.apply(changeRange, { person, range });
     if (!(await updateResult(w, person)).updated) {
       throw new Error(`setup: ${person}'s range did not change`);
     }
@@ -141,18 +141,18 @@ When(
 );
 
 When('{actor} stops waiting', async (w, person: string) => {
-  await w.harness.apply(stopWaiting, { person });
+  await w.s.apply(stop, { person });
 });
 
 When(
   '{actor} widens her/his range to {int} points',
   async (w, person: string, range: number) => {
-    await w.harness.apply(changeRange, { person, range });
+    await w.s.apply(changeRange, { person, range });
   }
 );
 
 When('matchmaking pairs people up', async (w) => {
-  await w.harness.apply(tick, {});
+  await w.s.apply(pairUp, 0);
 });
 
 Then('{actor} is (still )waiting', async (w, person: string) => {
@@ -170,7 +170,7 @@ Then(
 );
 
 Then('Alice is told she/he is already waiting', async (w) => {
-  expect(await w.harness.read(lastWait)).toBe('alreadyWaiting');
+  expect((await w.s.read(lastBegin))?.outcome).toBe('already_waiting');
 });
 
 Then('Alice sees she/he stopped waiting', async (w) => {

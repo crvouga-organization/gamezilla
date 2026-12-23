@@ -1,7 +1,7 @@
 import {
   type ContentHarness,
   type ContentHarnessGame,
-  createContentWorld,
+  contentDefinition,
 } from '@libs/game-puzzle-harness-ts/content-system';
 import { createContentApp } from '@libs/game-puzzle-harness-ts/example-app';
 import type { ExampleRules } from '@libs/game-puzzle-harness-ts/example-app-rules';
@@ -10,14 +10,13 @@ import { initialSokobanDefinition } from '@libs/sokoban-shared-ts/sokoban-board-
 import { sokobanWarehousePacks } from '@libs/sokoban-shared-ts/sokoban-catalog';
 import { sokobanPuzzleContent } from '@libs/sokoban-shared-ts/sokoban-puzzle-content';
 import { sokobanStarterPack } from '@libs/sokoban-shared-ts/sokoban-starter-pack';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { syncVirtual } from '@pkgs/sync-engine-harness-ts/scenario-boot';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type {
   BundledPuzzlePack,
   PuzzleContent,
 } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import { SOKOBAN_ACTIONS } from './sokoban-action-list';
+import { SAVED_SOKOBAN } from './sokoban-invariants';
 
 function sokobanContentFor(rules: ExampleRules): PuzzleContent {
   return {
@@ -59,25 +58,22 @@ const SOKOBAN_GAME: ContentHarnessGame = {
 
 export type SokobanHarness = ContentHarness;
 
-function sokobanSystemOf(name: string, game: ContentHarnessGame) {
-  return defineSystem<SokobanHarness>({
-    name,
-    actions: [...SOKOBAN_ACTIONS],
-    runtimes: [
-      defineRuntime({
-        name: 'virtual',
-        default: true,
-        create: () => syncVirtual(),
-      }),
-    ],
-    create: (session) =>
-      createContentWorld(session, { initialContent: true }, game),
-  });
-}
-
-export const sokobanSystem = sokobanSystemOf('sokoban', SOKOBAN_GAME);
-
-export const sokobanModelSystem = sokobanSystemOf('sokoban-models', {
-  ...SOKOBAN_GAME,
-  packs: () => [firstPuzzles(sokobanStarterPack)],
+const content = contentDefinition(SOKOBAN_GAME, SOKOBAN_ACTIONS, {
+  name: 'sokoban',
+  id: 'games/sokoban/workspace',
+  title: 'Sokoban building, proof, saved play and pack progress',
+  sources: [
+    'libs/sokoban-harness-ts',
+    'libs/sokoban-client-ts',
+    'libs/sokoban-shared-ts',
+    'libs/game-puzzle-harness-ts',
+    'libs/game-puzzle-shared-ts',
+  ],
+  simulation:
+    'Uses the mounted builder and player, local storage and an in-process sync server. Ships the full starter pack and three puzzles from the first warehouse pack.',
 });
+export const SOKOBAN = {
+  ...content,
+  invariants: [...content.invariants, SAVED_SOKOBAN],
+};
+export const SOKOBAN_TARGET = systemTarget(SOKOBAN);

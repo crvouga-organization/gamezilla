@@ -19,7 +19,6 @@ test('each player can open only their opponent’s profile from a finished match
     {
       s,
       memo: new Map(),
-      calls: [],
       ctx: {
         packageName: '@libs/games-harness-ts',
         featureUri: 'replay-profile',

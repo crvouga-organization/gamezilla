@@ -7,8 +7,10 @@ import {
 import type { SimulationHarnessGame } from '@libs/game-session-harness-ts/harness-game';
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -232,7 +234,7 @@ function calmDown(match: OnlineMatch): void {
 export function onlineTarget(
   game: SimulationHarnessGame,
   { fault = {}, suffix = '' }: { fault?: OnlineFault; suffix?: string } = {}
-): ScenarioTarget {
+): SystemTarget<OnlineMatch> {
   const words = arcadeOptions(game);
   const { id, registration } = game.shared;
   return systemTarget<OnlineMatch>({

@@ -2,8 +2,10 @@ import { anyPick, nextPick } from '@libs/game-scenarios-harness-ts/draws';
 import { rulesPackages } from '@libs/game-scenarios-harness-ts/rules-packages';
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
-import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -265,7 +267,7 @@ function isPlayoutInput(value: unknown): value is PlayoutInput {
 export function refereeTarget<M>(
   game: RefereedGame<M>,
   suffix = ''
-): ScenarioTarget {
+): SystemTarget<Playout<M>> {
   const { rules, referee } = game;
   const aspects: readonly Doubt['about'][] = [
     'offers',

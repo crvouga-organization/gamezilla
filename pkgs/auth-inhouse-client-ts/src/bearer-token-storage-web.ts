@@ -1,39 +1,24 @@
-// @io-wall-ok storage
 import {
   type AuthClientStorage,
   createInMemoryAuthClientStorage,
 } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
+import { deviceStorageArea } from '@pkgs/browser-client-ts/web-storage-area';
+import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
 
 export function createNamespacedAuthClientStorage(
   namespace: string
 ): AuthClientStorage {
   const prefix = `${namespace}.`;
-  if (typeof globalThis.localStorage === 'undefined') {
+  if (!deviceStorageArea.isAvailable())
     return createInMemoryAuthClientStorage();
-  }
-  const store = globalThis.localStorage;
   return {
-    getItem: (key) => store.getItem(prefix + key),
-    setItem: (key, value) => {
-      store.setItem(prefix + key, value);
-    },
-    removeItem: (key) => {
-      store.removeItem(prefix + key);
-    },
+    getItem: (key) => deviceStorageArea.get(prefix + key),
+    setItem: (key, value) => deviceStorageArea.set(prefix + key, value),
+    removeItem: (key) => deviceStorageArea.remove(prefix + key),
   };
 }
 
 export function clearNamespacedAuthClientStorage(namespace: string): void {
-  const storage = globalThis.localStorage;
-  if (storage === undefined) return;
-  const toRemove: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (key !== null && key.startsWith(`${namespace}.`)) {
-      toRemove.push(key);
-    }
-  }
-  for (const key of toRemove) {
-    storage.removeItem(key);
-  }
+  if (deviceStorageArea.isAvailable())
+    clearPrefix(deviceStorageArea, `${namespace}.`);
 }

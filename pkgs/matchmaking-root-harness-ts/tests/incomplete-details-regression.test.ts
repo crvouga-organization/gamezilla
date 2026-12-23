@@ -1,53 +1,47 @@
 import { expect, test } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { httpRequest, tick } from '@pkgs/matchmaking-root-harness-ts/actions';
+import { httpStatus } from '@pkgs/matchmaking-root-harness-ts/http';
 import {
-  NameAttr,
-  RatingAttr,
-  ratingWithin,
-} from '@pkgs/matchmaking-root-harness-ts/attrs';
+  pairUp,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import { lastHttp } from '@pkgs/matchmaking-root-harness-ts/observations';
 import {
   expectHttp,
   isJoinResult,
   isStatusResult,
 } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
-import { serializeFormula } from '@pkgs/matchmaking-root-shared-ts/formula-wire';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 // regression: matchmaking-incomplete-wait-blocks-pairing
 test('a wait missing its rating cannot block two compatible people', async () => {
-  await using s = await matchmaking.run({
-    seed: 'incomplete-wait',
-    args: { replicas: 1 },
-  });
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('incomplete-wait', { servers: 1 })
+  );
   const people = [
-    { person: 'carol', data: NameAttr('carol') },
-    { person: 'alice', data: { ...NameAttr('alice'), ...RatingAttr(1000) } },
-    { person: 'bob', data: { ...NameAttr('bob'), ...RatingAttr(1050) } },
+    { person: 'carol', rating: null },
+    { person: 'alice', rating: 1000 },
+    { person: 'bob', rating: 1050 },
   ];
   const ids = new Map<string, string>();
-  for (const { person, data } of people) {
-    await s.apply(httpRequest, {
-      path: '/join',
-      method: 'POST',
-      headers: { 'x-test-user': person },
-      body: {
-        requestId: `${person}-1`,
-        data,
-        formulas: [serializeFormula(ratingWithin(200))],
-      },
+  for (const { person, rating } of people) {
+    await s.apply(wait, {
+      person,
+      via: 'http',
+      requestId: `${person}-1`,
+      rating,
+      range: 200,
     });
     const joined = expectHttp(await s.read(lastHttp), isJoinResult).body;
     ids.set(person, present(joined.participantId, 'joined.participantId'));
     await s.advanceTime(1);
   }
-  await s.apply(tick, {});
+  await s.apply(pairUp, 0);
   const statusFor = async (person: string): Promise<string | undefined> => {
-    await s.apply(httpRequest, {
-      path: `/status/${present(ids.get(person), 'ids.get(person)')}`,
-      headers: { 'x-test-user': person },
-    });
+    await s.apply(httpStatus, person, present(ids.get(person), 'joined wait'));
     return expectHttp(await s.read(lastHttp), isStatusResult).body.status;
   };
   expect(await statusFor('alice')).toBe('matched');

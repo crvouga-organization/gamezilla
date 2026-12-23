@@ -63,6 +63,8 @@ On 2026-12-15 the requester confirmed two requirements.
 * [Puzzle ratings](../specs/games/puzzle-rating.feature) decrease equally for a wrong move and a hinted solve from equal settled ratings on an easier puzzle. The example uses 1500 for both people and 1300 for the puzzle. This example makes no claim that every puzzle has this direction of change.
 * Server coverage remains required. Keep actions that lack a server operation visible in a separate [owner review](audits/bdd/SERVER_REVIEW.md). Application or device checks cannot discharge an outstanding server comparison.
 
+On 2026-12-22 this rule reached harder puzzles: a wrong move and a hinted solve still count equally, and neither raises the rating. Only a clean solve does. Stored ratings stay.
+
 ## Change record for authorized contributors and agents
 
 Use this outline before implementation and update it with the results. Respect the [contribution policy](../CONTRIBUTING.md).
@@ -75,7 +77,11 @@ Use this outline before implementation and update it with the results. Respect t
 |Automation|Link the exact example to the operation and an independent observation. Include seed, failure and timing cases when applicable.|
 |Results|Record the earlier failure where reproducible, the result after the change, the hosts, any unsupported behavior and each unrun check. Distinguish local decisions, server enforcement, simulations and live observations.|
 
-For new model drivers register the route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The specification verifier checks that the route cites its owning feature. The runner hashes both model documents in each affected partition. On completing a route, the driver records its name and the model revision on the scenario. Only a successful scenario, including cleanup, can supply this evidence. The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires these observations for every declared route and every required variant of its feature. A missing product driver leaves an open question for the owner and prevents certification. The chart alone cannot establish that a product rule is intended. Verify that each proposed outcome has an independent observable effect before connecting it.
+Register each new model driver’s route and owning feature in [the route list](../libs/harness-ts/src/product-journey.ts). The verifier checks ownership. The runner hashes both model documents per affected partition. When a route finishes, the driver records its name and model revision on the scenario.
+
+The [conformance report](../libs/tools-harness-ts/conformance/evaluate.ts) requires this evidence for every route and required feature variant. The scenario and cleanup must pass. A missing driver blocks certification and leaves the owner an open question. Confirm product intent independently of the chart and verify each outcome through an observable effect before wiring it up.
+
+Keep Then assertions explicit. Bind simulations to the [shared scenario target](EXPLORATORY_AND_REGRESSION_TESTING.md#examples).
 
 ## Product acceptance evidence
 

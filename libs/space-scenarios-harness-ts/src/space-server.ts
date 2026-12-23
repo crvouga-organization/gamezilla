@@ -1,4 +1,6 @@
 import { identityFor } from '@libs/permissions-shared-ts/people';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
 import { withOutboxCausation } from '@pkgs/outbox-shared-ts/causation';
@@ -15,8 +17,6 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { wrapMutationDb } from '@pkgs/sync-engine-shared-ts/wrap-mutation-db';
-import type { BackgroundWork } from './background-work';
-import type { Timers } from './resting-timers';
 import { pauseOf } from './room-calls';
 import type { SpaceDatabase } from './space-database';
 import { phoneOf } from './space-people';

@@ -37,6 +37,7 @@
     "@pkgs/auth-inhouse-shared-ts": "workspace:*",
     "@pkgs/auth-root-shared-ts": "workspace:*",
     "@pkgs/browser-client-ts": "workspace:*",
+    "@pkgs/browser-root-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/design-system-client-ts": "workspace:*",

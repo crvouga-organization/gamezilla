@@ -6,6 +6,7 @@ import { playView, waitFor } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 
 export const stepRightWithoutSaving = defineAction({
+  pool: false,
   name: 'stepRightWithoutSaving',
   act: async (s: SokobanHarness, device: string) => {
     const view = playView(s, device);
@@ -27,6 +28,7 @@ export const stepRightWithoutSaving = defineAction({
 });
 
 export const retryPositionSave = defineAction({
+  pool: false,
   name: 'retryPositionSave',
   act: async (s: SokobanHarness, device: string) => {
     const view = playView(s, device);

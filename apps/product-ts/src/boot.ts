@@ -1,4 +1,4 @@
-// @io-wall-ok network build storage
+// @io-wall-ok network build
 
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
 import {
@@ -6,6 +6,7 @@ import {
   startBrowserApplication,
   startupFailureReference,
 } from '@libs/app-root-client-ts/start-browser-application';
+import { tabMark } from '@libs/app-root-client-ts/tab-mark';
 import { wallOfflineNetworkController } from '@libs/app-root-client-ts/wall-offline-network';
 import {
   createWallOfflineHttp,
@@ -25,8 +26,8 @@ export type FreshLandingClick = {
   readonly l: string;
 };
 
-const STARTUP_RECOVERY_KEY = technicalKey('dev-startup-recovery', ':');
-const STARTUP_STALL_RELOAD_KEY = technicalKey('startup-stall-reload', ':');
+const STARTUP_RECOVERY = tabMark(technicalKey('dev-startup-recovery', ':'));
+const STALL_RELOAD = tabMark(technicalKey('startup-stall-reload', ':'));
 
 function reloadWithCurrentModules(): void {
   void refreshStartupModulesOnWall(document).then(() => location.reload());
@@ -86,12 +87,9 @@ export function bootProductApp(
         await import('./main');
       },
       refreshAssets: () => refreshStartupModulesOnWall(document),
-      recoveryAttempted: () =>
-        sessionStorage.getItem(STARTUP_RECOVERY_KEY) === 'attempted',
-      markRecoveryAttempted: () =>
-        sessionStorage.setItem(STARTUP_RECOVERY_KEY, 'attempted'),
-      clearRecoveryAttempted: () =>
-        sessionStorage.removeItem(STARTUP_RECOVERY_KEY),
+      recoveryAttempted: STARTUP_RECOVERY.isSet,
+      markRecoveryAttempted: STARTUP_RECOVERY.set,
+      clearRecoveryAttempted: STARTUP_RECOVERY.clear,
       reload: () => location.reload(),
       showFailure: (error) =>
         showBrowserStartupFailure({
@@ -111,12 +109,9 @@ export function bootProductApp(
     watchStartupStallOnWall({
       document,
       reload: reloadWithCurrentModules,
-      autoReloadAttempted: () =>
-        sessionStorage.getItem(STARTUP_STALL_RELOAD_KEY) === 'attempted',
-      markAutoReloadAttempted: () =>
-        sessionStorage.setItem(STARTUP_STALL_RELOAD_KEY, 'attempted'),
-      clearAutoReloadAttempted: () =>
-        sessionStorage.removeItem(STARTUP_STALL_RELOAD_KEY),
+      autoReloadAttempted: STALL_RELOAD.isSet,
+      markAutoReloadAttempted: STALL_RELOAD.set,
+      clearAutoReloadAttempted: STALL_RELOAD.clear,
     });
   }
 

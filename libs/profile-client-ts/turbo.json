@@ -86,6 +86,7 @@
         "@pkgs/secure-storage-root-client-ts#src",
         "@pkgs/solid-context-client-ts#src",
         "@pkgs/sync-engine-client-ts#src",
+        "@pkgs/sync-engine-shared-ts#src",
         "@pkgs/ui-records-client-ts#src",
         "@pkgs/ui-semantic-client-ts#src",
         "@pkgs/uuid-client-ts#src"

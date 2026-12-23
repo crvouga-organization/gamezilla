@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { useTimers } from '@pkgs/clock-client-ts/solid';
 import { contactGesture, type Point, type ShipDrag } from './contact';
 
@@ -114,7 +115,10 @@ function bindCaptureLoss({ root, gesture, opts }: Grid) {
   );
   const win = window;
   win.addEventListener('blur', gesture.cancel, opts);
-  root.ownerDocument.addEventListener('visibilitychange', gesture.cancel, opts);
+  webPageLifecycle(root.ownerDocument).onVisibility(
+    () => gesture.cancel(),
+    opts
+  );
 }
 
 function bindClickSuppression({ root, gesture, opts }: Grid) {

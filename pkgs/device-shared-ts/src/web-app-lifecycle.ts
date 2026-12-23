@@ -1,12 +1,8 @@
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
 } from '@pkgs/sync-engine-shared-ts/app-lifecycle';
-
-export type WebDocumentLike = {
-  readonly visibilityState: 'visible' | 'hidden' | string;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-};
 
 export type WebWindowLike = {
   readonly navigator?: { readonly onLine?: boolean } | undefined;
@@ -14,12 +10,11 @@ export type WebWindowLike = {
 };
 
 export function createWebAppLifecycle(target: {
-  readonly document: WebDocumentLike;
+  readonly page: Pick<PageLifecycle, 'isHidden' | 'onVisibility'>;
   readonly window: WebWindowLike;
 }): AppLifecycle {
   const listeners = new Set<(event: AppLifecycleEvent) => void>();
-  const visibleNow = (): boolean =>
-    target.document.visibilityState !== 'hidden';
+  const visibleNow = (): boolean => !target.page.isHidden();
   const onLineNow = (): boolean => target.window.navigator?.onLine !== false;
   let foregrounded = visibleNow();
   let online = onLineNow();
@@ -45,7 +40,7 @@ export function createWebAppLifecycle(target: {
     return online;
   };
 
-  target.document.addEventListener('visibilitychange', reconcileForeground);
+  target.page.onVisibility(reconcileForeground);
   target.window.addEventListener('online', reconcileOnline);
   target.window.addEventListener('offline', reconcileOnline);
 

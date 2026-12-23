@@ -24,9 +24,11 @@ export function avatarEditorFields(style: AvatarStyle | undefined): {
     featureEnums: byTab.features.filter(
       (f): f is AvatarEnumField => f.kind === 'enum'
     ),
-    colorFields: byTab.colors.filter(
+    colorFields: byTab.background.filter(
       (f): f is AvatarColorField =>
-        f.kind === 'color' && f.key === 'backgroundColor'
+        f.kind === 'color' &&
+        f.key === 'backgroundColor' &&
+        f.default.length > 1
     ),
   };
 }

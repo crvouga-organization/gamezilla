@@ -1,94 +1,155 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type { ScenarioSetup } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
-import { asSeededRng } from '@pkgs/harness-root-shared-ts/rng';
+import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import type { MatchmakingTuning } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
-import type { MatchmakingSchema } from '@pkgs/matchmaking-root-shared-ts/schema';
-import type { RadiusOptions } from '@pkgs/matchmaking-root-shared-ts/types';
 import fc from 'fast-check';
-import { MATCHMAKING_ACTIONS } from './actions';
-import type { MatchmakingHarnessBackend } from './api';
-import { exampleAppSchema } from './attrs';
-import type { ReplicaBootConfig } from './boot-replica';
-import type { MatchmakingHarness } from './facade';
-import { buildMatchmakingHarness } from './facade';
-import { startReplica, startStore } from './node-kinds';
-import { replicasAgree } from './observations';
+import {
+  isMatchmakingStep,
+  MATCHMAKING_ACTIONS,
+  OVERLAPPING_ACTIONS,
+} from './matchmaking-actions';
+import { MATCHMAKING_INVARIANTS } from './matchmaking-invariants';
+import { compatiblePairs } from './matchmaking-judge';
+import { openWaits } from './matchmaking-ledger';
+import type {
+  MatchmakingArgs,
+  MatchmakingParts,
+  MatchmakingWorld,
+} from './matchmaking-world';
+import {
+  finishAct,
+  lookAtEveryWait,
+  startMatchmaking,
+} from './matchmaking-world';
 
-export type MatchmakingArgs = {
-  readonly replicas: number;
-  readonly backend: MatchmakingHarnessBackend;
-  readonly schema: MatchmakingSchema;
-  readonly radius: RadiusOptions | undefined;
-  readonly tuning: Partial<MatchmakingTuning>;
+const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  requestArrivesAgain: {
+    fault: 'retry',
+    boundary: 'device to server, over HTTP',
+    level: 'ordinary',
+    contract:
+      'A device repeats a request whose answer it did not get, and any server can receive the repeat, however late.',
+  },
+  connection: {
+    fault: 'disconnect',
+    boundary: 'device link',
+    level: 'ordinary',
+    contract: 'A device can lose its connection and get it back at any time.',
+  },
+  answerIsLost: {
+    fault: 'partial-completion',
+    boundary: 'server to database, after the commit',
+    level: 'harsh',
+    contract:
+      'A connection can break after the database committed and before the server heard so.',
+  },
+  statementFails: {
+    fault: 'transaction-failure',
+    boundary: 'server to database, before the commit',
+    level: 'harsh',
+    contract:
+      'A statement can fail, and a worker can be stopped, at any point of a transaction.',
+  },
 };
 
-const MATCHMAKING_START_MS = 1_700_000_000_000;
-
-function range(n: number): number[] {
-  assert.nonNegativeInteger(
-    n,
-    'matchmaking replica count must be a non-negative integer'
-  );
-  assert.inRange(
-    n,
-    0,
-    64,
-    'matchmaking replica count must be within harness limit'
-  );
-  return Array.from({ length: n }, (_, i) => i);
+function observeMatchmaking({
+  ledger,
+  devices,
+  replicas,
+  ports,
+  database,
+}: MatchmakingWorld): Observation {
+  const waits = [...ledger.waits.values()];
+  return {
+    open: openWaits(ledger).length,
+    matched: waits.filter(({ match }) => match !== null).length,
+    stopped: waits.filter(({ end }) => end === 'stopped').length,
+    givenUp: waits.filter(({ end }) => end === 'unavailable').length,
+    groups: new Set(openWaits(ledger).map(({ wait }) => wait.groupSize)).size,
+    unavailable: [...ledger.availability.values()].filter(
+      ({ available }) => !available
+    ).length,
+    restricted: ledger.restricted.size,
+    offline: [...devices.values()].filter((device) => !device.connected())
+      .length,
+    servers: replicas.length,
+    troubleAhead: database.isExpected(),
+    canMatch: compatiblePairs(ledger, ports.clock.now()),
+  };
 }
 
-function replicaConfig(args: MatchmakingArgs): ReplicaBootConfig {
-  return { schema: args.schema, radius: args.radius, tuning: args.tuning };
-}
+const START_MS = 1_700_000_000_000;
 
-export const matchmaking = defineSystem<MatchmakingHarness, MatchmakingArgs>({
-  name: 'matchmaking.replicas',
-  args: {
-    replicas: 1,
-    backend: 'sqlite',
-    schema: exampleAppSchema(),
-    radius: undefined,
-    tuning: {},
-  } satisfies MatchmakingArgs,
-  sample: () =>
-    gen(
-      fc.record({
-        replicas: fc.integer({ min: 1, max: 3 }),
-        backend: fc.constant<MatchmakingHarnessBackend>('sqlite'),
-        schema: fc.constant<MatchmakingSchema>(exampleAppSchema()),
-        radius: fc.constant<RadiusOptions | undefined>(undefined),
-        tuning: fc.constant<Partial<MatchmakingTuning>>({}),
-      })
-    ),
-  async create(session, args: MatchmakingArgs): Promise<MatchmakingHarness> {
-    const { store } = await startStore(session.fork('store'), args.backend);
-    session.onDispose(() => store.close());
-    const config = replicaConfig(args);
-    const boots = await Promise.all(
-      range(args.replicas).map((i) => {
-        const id = `r${String(i)}`;
-        return startReplica(session.fork(id), store, id, config);
-      })
-    );
-    return buildMatchmakingHarness({
-      session,
-      store,
-      boots,
-      config,
-      rng: asSeededRng(session.ports.rng),
-    });
-  },
-  runtimes: [
-    defineRuntime({
-      default: true,
-      name: 'virtual',
-      create: () => virtualTimeRuntime({ startTime: MATCHMAKING_START_MS }),
-    }),
-  ],
-  actions: [...MATCHMAKING_ACTIONS],
-  properties: [replicasAgree],
+const VIRTUAL_RUNTIME = defineRuntime({
+  default: true,
+  name: 'virtual',
+  create: () => virtualTimeRuntime({ startTime: START_MS }),
 });
+
+const MOST_ROUNDS = 6;
+const LONGEST_PAUSE_MS = 60_000;
+
+export function matchmakingDefinition(
+  id: string,
+  parts: MatchmakingParts
+): SystemDefinition<MatchmakingWorld> {
+  const system = defineSystem<MatchmakingWorld, MatchmakingArgs>({
+    name: id,
+    args: { servers: 2 },
+    sample: () => gen(fc.record({ servers: fc.integer({ min: 1, max: 3 }) })),
+    runtimes: [VIRTUAL_RUNTIME],
+    create: (session, args) => startMatchmaking(session, args, parts),
+    actions: MATCHMAKING_ACTIONS,
+  });
+  return {
+    id,
+    title: 'Matchmaking: waits, matches and several servers on one database',
+    domain: 'matchmaking',
+    sources: [
+      'pkgs/matchmaking-root-shared-ts',
+      'pkgs/matchmaking-sql-shared-ts',
+      'pkgs/matchmaking-sql-server-ts',
+      'pkgs/matchmaking-root-harness-ts',
+    ],
+    mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
+    simulation:
+      'Every server shares one in-memory SQLite database that runs transactions one after another, so lock conflicts between two PostgreSQL transactions are left out.',
+    system,
+    accepts: isMatchmakingStep,
+    overlapping: OVERLAPPING_ACTIONS,
+    faults: FAULTS,
+    invariants: MATCHMAKING_INVARIANTS,
+    observe: observeMatchmaking,
+    settle: async ({ surface }) => {
+      surface.database.calm();
+      surface.lastViews.clear();
+      for (const device of surface.devices.values())
+        await device.setConnected(true);
+      for (let round = 0; round < MOST_ROUNDS; round += 1) {
+        const { matches } = await surface.mm.tick();
+        if (matches === 0) break;
+      }
+      await finishAct(surface);
+      await lookAtEveryWait(surface);
+    },
+    elapse: { minMs: 1_000, maxMs: LONGEST_PAUSE_MS },
+    maxSteps: 40,
+  };
+}
+
+export const MATCHMAKING = matchmakingDefinition('services/matchmaking', {});
+export const MATCHMAKING_TARGET = systemTarget(MATCHMAKING);
+
+export function matchmakingSetup(
+  testId: string,
+  args: MatchmakingArgs = { servers: 3 }
+): ScenarioSetup {
+  return exampleSetup(testId, assertJsonValue(args));
+}

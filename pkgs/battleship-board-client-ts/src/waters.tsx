@@ -147,6 +147,7 @@ export function Waters(props: Board) {
         rowLabels={rows()}
         coordinates={preferences()?.coordinates}
         guides={preferences()?.guides}
+        guided={props.activity === 'target'}
         cells={cells()}
         activeCell={target()?.activeCell}
         cancelAim={target()?.cancelAim}

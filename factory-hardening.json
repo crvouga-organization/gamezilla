@@ -1172,7 +1172,7 @@
       "gap": "Longitudinal flake baseline absent",
       "remediation": "Collect distinct historical run evidence",
       "enforcement": "Separate focused traces from canonical reports. Verify a failed case remains queryable by name. Reserve suite partitions. Wait for app readiness and fail on Solid warnings or errors through disposal. Preserve underlying exceptions.",
-      "evidence": "libs/runtime-harness-ts/tests/checked-scenario.ts",
+      "evidence": "libs/runtime-harness-ts/tests/steps/index.ts",
       "limitations": "Scoped to the development runtime scenario runner. Abrupt termination can leave a reservation. A long-term hosted reliability baseline remains outstanding."
     },
     {

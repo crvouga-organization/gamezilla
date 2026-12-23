@@ -40,6 +40,7 @@ import {
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { RecordedMove } from '@pkgs/turn-game-shared-ts/game-rules';
 import { wordTilesCompanionTip } from './word-tiles-companion';
+import { searchWordTilesHint } from './word-tiles-hints';
 import { rackComparison, reviewRacks } from './word-tiles-rack-review';
 
 function firstSeatShare(position: WordTilesPosition): number {
@@ -420,6 +421,7 @@ export const wordTilesCompanion: GameCompanion = {
     };
   },
   suggest: () => null,
+  searchHint: searchWordTilesHint,
   greet: () => guide(),
   watch: (position) => {
     const decoded = decodePosition(position);

@@ -1,68 +1,28 @@
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import type {
+  ScenarioContext,
+  WorldLifecycle,
+  WorldStep,
+} from '@pkgs/gherkin-shared-ts/registry';
 import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
-import type { OpenHarnessOptions } from './mode';
-import type { OpenHarness } from './open-harness';
+import { registerFeatureTarget } from './feature-targets';
+import { resolveHarnessMode } from './mode';
+import { type OpenHarness, openHarness } from './open-harness';
+import {
+  type HarnessBinding,
+  harnessExample,
+  harnessWorld,
+  runHarnessStep,
+} from './spec-target';
+import { traceCalls } from './trace-calls';
+
+export { settingUp } from './spec-target';
 
 export type HarnessWorld = {
   readonly s: OpenHarness;
   readonly ctx: ScenarioContext;
   readonly memo: Map<string, unknown>;
-  readonly calls: string[];
 };
-
-const ARG_PREVIEW_MAX = 60;
-
-function preview(value: unknown): string {
-  if (typeof value === 'function') {
-    const source = value.name.length > 0 ? value.name : value.toString();
-    return source.replace(/\s+/g, ' ').slice(0, ARG_PREVIEW_MAX);
-  }
-  const text = JSON.stringify(value);
-  return text.length > ARG_PREVIEW_MAX
-    ? `${text.slice(0, ARG_PREVIEW_MAX)}…`
-    : text;
-}
-
-function nameOf(fn: unknown): string {
-  if (typeof fn !== 'function') return String(fn);
-  return fn.name.length > 0 ? fn.name : preview(fn);
-}
-
-export function recordingRun(s: OpenHarness, calls: string[]): OpenHarness {
-  const recorded: OpenHarness = {
-    ...s,
-    apply: (action, ...args) => {
-      calls.push(`apply ${action.name}(${args.map(preview).join(', ')})`);
-      return s.apply(action, ...args);
-    },
-    read: (read, ...args) => {
-      calls.push(`read ${nameOf(read)}(${args.map(preview).join(', ')})`);
-      return s.read(read, ...args);
-    },
-    until: (read, opts) => {
-      const detail = [
-        opts?.maxMs === undefined ? '' : `maxMs: ${String(opts.maxMs)}`,
-        opts?.pred === undefined ? '' : `pred: ${preview(opts.pred)}`,
-      ]
-        .filter((part) => part.length > 0)
-        .join(', ');
-      calls.push(
-        `until ${nameOf(read)}${detail.length > 0 ? ` { ${detail} }` : ''}`
-      );
-      return s.until(read, opts);
-    },
-    never: (read, opts) => {
-      calls.push(`never ${nameOf(read)} { forMs: ${String(opts.forMs)} }`);
-      return s.never(read, opts);
-    },
-    advanceTime: (ms) => {
-      calls.push(`advanceTime(${String(ms)})`);
-      return s.advanceTime(ms);
-    },
-    [Symbol.asyncDispose]: () => s[Symbol.asyncDispose](),
-  };
-  return recorded;
-}
 
 export function signedInAccountKey(actor: string): string {
   return `signed-in-account:${actor}`;
@@ -86,12 +46,6 @@ export function isScenarioGuest(
   return w.memo.get(guestKey(actor)) === true;
 }
 
-const STEP_KIND_KEY = 'scenario-step-kind';
-
-export function settingUp(w: HarnessWorld): boolean {
-  return w.memo.get(STEP_KIND_KEY) === 'Given';
-}
-
 export function remember<T>(w: HarnessWorld, key: string, value: T): T {
   w.memo.set(key, value);
   return value;
@@ -104,35 +58,94 @@ export function recall(w: HarnessWorld, key: string): unknown {
   return w.memo.get(key);
 }
 
-export type OpenPackageHarness = (
-  options?: OpenHarnessOptions
-) => Promise<OpenHarness>;
+type Session = AsyncDisposable & {
+  readonly calls: readonly string[];
+  readonly apply: (step: WorldStep) => Promise<void>;
+};
 
-export function useHarnessWorld(
-  openHarness: OpenPackageHarness,
-  extend: (world: HarnessWorld) => object = () => ({}),
-  matches?: (ctx: ScenarioContext) => boolean
-): void {
-  setWorld<HarnessWorld>({
-    ...(matches === undefined ? {} : { matches }),
-    create: async (ctx) => {
-      const calls: string[] = [];
-      const opened = await openHarness();
-      const world: HarnessWorld = {
-        s: recordingRun(opened, calls),
+async function openLiveWorld(binding: HarnessBinding, ctx: ScenarioContext) {
+  const finish = binding.observe?.();
+  const calls: string[] = [];
+  let run: OpenHarness;
+  try {
+    run = await openHarness(binding.system);
+  } catch (cause) {
+    checkDiagnostics(finish, cause);
+  }
+  const world = harnessWorld(traceCalls(run, calls), ctx, binding);
+  const session: Session = {
+    calls,
+    apply: (step) => runHarnessStep(world, step),
+    async [Symbol.asyncDispose]() {
+      try {
+        try {
+          if (binding.system.afterScenario !== undefined)
+            await run.apply(binding.system.afterScenario);
+        } finally {
+          await run[Symbol.asyncDispose]();
+        }
+      } catch (cause) {
+        checkDiagnostics(finish, cause);
+      }
+      finish?.();
+    },
+  };
+  return { world, session };
+}
+
+function checkDiagnostics(
+  finish: (() => void) | undefined,
+  cause: unknown
+): never {
+  try {
+    finish?.();
+  } catch (diagnostic) {
+    throw new AggregateError(
+      [cause, diagnostic],
+      'Runtime scenario and Solid diagnostics both failed',
+      { cause }
+    );
+  }
+  throw cause;
+}
+
+function harnessLifecycle(
+  binding: HarnessBinding
+): WorldLifecycle<HarnessWorld> {
+  const sessions = new WeakMap<HarnessWorld, Session>();
+  const session = (w: HarnessWorld) =>
+    present(sessions.get(w), 'an open application world');
+  return {
+    ...(binding.matches === undefined ? {} : { matches: binding.matches }),
+    create: async (ctx, steps) => {
+      if (resolveHarnessMode() !== 'fast') {
+        const live = await openLiveWorld(binding, ctx);
+        sessions.set(live.world, live.session);
+        return live.world;
+      }
+      const { world, script, apply } = await harnessExample(
+        binding,
         ctx,
-        memo: new Map(),
-        calls,
-      };
-      return { ...world, ...extend(world) };
+        steps
+      ).open();
+      sessions.set(world, {
+        calls: [],
+        apply,
+        [Symbol.asyncDispose]: () => script[Symbol.asyncDispose](),
+      });
+      return world;
     },
-    dispose: (w) => w.s[Symbol.asyncDispose](),
-    calls: (w) => w.calls,
-    record: (w, step, fn) => {
-      const keyword = step.keyword.trim();
-      if (['Given', 'When', 'Then'].includes(keyword))
-        w.memo.set(STEP_KIND_KEY, keyword);
-      return fn();
-    },
-  });
+    dispose: async (world) => session(world)[Symbol.asyncDispose](),
+    calls: (world) => session(world).calls,
+    record: (world, step) => session(world).apply(step),
+  };
+}
+
+export function useHarnessWorld(binding: HarnessBinding): void {
+  const lifecycle = harnessLifecycle(binding);
+  registerFeatureTarget(
+    lifecycle,
+    (ctx, steps) => harnessExample(binding, ctx, steps).target
+  );
+  setWorld(lifecycle);
 }

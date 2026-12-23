@@ -1,0 +1,4 @@
+{
+  "summary": "The Hearts companion told the last player of a trick to win it with a high card, or to stay under the card that was winning, without looking at the hand. A player with no card of the led suit was told to play under the eight of clubs. The tip now reads the hand and gives the advice that fits the cards the player may play.",
+  "regressionTest": "libs/hearts-client-ts/tests/hearts-companion.test.ts"
+}

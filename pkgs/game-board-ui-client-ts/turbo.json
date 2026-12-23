@@ -6,7 +6,6 @@
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
-        "@pkgs/clock-shared-ts#src",
         "@pkgs/game-ui-client-ts#src",
         "@pkgs/lingui-solid-client-ts#src",
         "@pkgs/ui-root-client-ts#src",

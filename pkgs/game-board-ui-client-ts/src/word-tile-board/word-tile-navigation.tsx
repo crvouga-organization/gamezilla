@@ -1,3 +1,5 @@
+import { onInputInterrupted } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
+
 export type Contact = { x: number; y: number };
 type Interaction = {
   tap?: (point: Contact) => void;
@@ -133,16 +135,7 @@ export function bindWordPointers(
     },
     options
   );
-  doc.defaultView?.addEventListener('blur', interrupt, {
-    signal: abort.signal,
-  });
-  doc.addEventListener(
-    'visibilitychange',
-    () => {
-      if (doc.hidden) interrupt();
-    },
-    options
-  );
+  onInputInterrupted(doc, interrupt, { signal: abort.signal });
   doc.addEventListener(
     'keydown',
     (e) => {

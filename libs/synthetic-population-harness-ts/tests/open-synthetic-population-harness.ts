@@ -7,7 +7,7 @@ import type { OpenHarnessOptions } from '@libs/harness-ts/mode';
 import { OBSERVATORY_HARNESS_SLICE } from '@libs/observatory-actions-harness-ts/observatory-harness-slice';
 import { SYNTHETIC_POPULATION_HARNESS_SLICE } from '@libs/synthetic-population-harness-ts/synthetic-population-harness-slice';
 
-const SYNTHETIC_POPULATION_SYSTEM = gameSystem(
+export const SYNTHETIC_POPULATION_SYSTEM = gameSystem(
   'synthetic-population',
   HARNESS_GAMES,
   {

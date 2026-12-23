@@ -29,6 +29,7 @@ export const supplyActivityArrows = defineAction({
 });
 export const supplyActivitySquares = defineAction({
   name: 'supplyActivitySquares',
+  pool: false,
   act: (w: BoardWorld, show = true) =>
     w.app.configure(
       show ? ACTIVITY_SQUARES : { cellHighlights: {}, cellFeedback: {} }
@@ -49,14 +50,17 @@ export function drawArrow(w: BoardWorld, from: Square, to: Square) {
 }
 export const beginPersonalArrow = defineAction({
   name: 'beginPersonalArrow',
+  pool: false,
   act: startArrow,
 });
 export const drawPersonalArrow = defineAction({
   name: 'drawPersonalArrow',
+  pool: false,
   act: drawArrow,
 });
 export const finishPersonalArrow = defineAction({
   name: 'finishPersonalArrow',
+  pool: false,
   act(w: BoardWorld) {
     const token = w.app
       .layer('arrows')
@@ -67,10 +71,12 @@ export const finishPersonalArrow = defineAction({
 });
 export const cancelPersonalArrow = defineAction({
   name: 'cancelPersonalArrow',
+  pool: false,
   act: (w: BoardWorld) => w.app.pointer('pointercancel', 'e4', 'mouse', 2),
 });
 export const togglePersonalCircle = defineAction({
   name: 'togglePersonalCircle',
+  pool: false,
   act(w: BoardWorld, square: Square) {
     w.app.pointer('pointerdown', square, 'mouse', 2);
     w.app.pointer('pointerup', square, 'mouse', 2);

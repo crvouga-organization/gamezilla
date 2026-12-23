@@ -93,15 +93,13 @@ function skillAfter(
     volatility,
   });
   const precision = parted(1, own ** 2 + next ** 2) + parted(1, variance);
-  const isHeldAtTheFloor = rating === LOWEST && credit === HALF_CREDIT;
+  const mostEarned = credit === FULL_CREDIT ? HIGHEST : rating;
   return {
-    rating: isHeldAtTheFloor
-      ? LOWEST
-      : within(
-          rating + parted(POINTS_PER_UNIT * surplus, precision),
-          LOWEST,
-          HIGHEST
-        ),
+    rating: within(
+      rating + parted(POINTS_PER_UNIT * surplus, precision),
+      LOWEST,
+      mostEarned
+    ),
     deviation: within(
       parted(POINTS_PER_UNIT, Math.sqrt(precision)),
       SUREST,
@@ -171,7 +169,7 @@ function wrongStep(
   if (from.rating !== skill.rating || from.deviation !== skill.deviation)
     return `${id} counted from ${String(from.rating)}, but the rating was ${toldSkill(skill)}`;
   const gain = after(event).rating - from.rating;
-  if ((credit === FULL_CREDIT && gain < 0) || (credit === 0 && gain > 0))
+  if (credit === FULL_CREDIT ? gain < 0 : gain > 0)
     return `${id} with ${String(credit)} of 1000 points changed the rating by ${String(gain)}`;
   const fair = skillAfter(skill, strength, credit);
   return isLike(fair, after(event))
@@ -364,7 +362,7 @@ export const PUZZLE_INVARIANTS: readonly CommandInvariant[] = [
     ...PUZZLES,
     id: 'commands.a-puzzle-moves-the-rating-once-and-fairly',
     contract:
-      'The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and no credit never raises it. Nothing else moves it.',
+      'The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and anything less never raises it. Nothing else moves it.',
     scope: 'every puzzle rating that a command changes',
     evidence:
       'the new results, the rating before and after, and our own calculation',

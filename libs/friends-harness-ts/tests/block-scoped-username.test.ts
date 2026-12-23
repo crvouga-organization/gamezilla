@@ -11,8 +11,8 @@ import {
 } from '@libs/harness-ts/auth-actions';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { accountIdOf } from '@libs/harness-ts/identity';
+import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { backToTabs } from '@libs/harness-ts/shell-actions';
-import { recordingRun } from '@libs/harness-ts/spec-world';
 import { ageUsername } from '@libs/profile-harness-ts/age-username';
 import '@libs/profile-harness-ts/profile.steps';
 import { readProfileTabUsername } from '@libs/profile-harness-ts/profile-ui-reads';
@@ -54,22 +54,21 @@ test('Bob claims his shared-stack name once and Alice blocks that profile', asyn
   expect(await s.read(readProfileTabUsername, 'bob')).toBe('bob_995ee9d9');
 
   const calls: string[] = [];
-  const run = recordingRun(
-    {
-      ...s,
-      read: (read, ...args) =>
-        s.read((surface) => read(withStackTag(surface), ...args)),
+  const run: OpenHarness = {
+    ...s,
+    read: (read, ...args) =>
+      s.read((surface) => read(withStackTag(surface), ...args)),
+    apply: (action, ...args) => {
+      calls.push(action.name);
+      return s.apply(action, ...args);
     },
-    calls
-  );
+  };
   const step = matchStep("Bob's username is @bob");
   if (step.kind !== 'match') throw new Error(step.kind);
   const memo = new Map<string, unknown>();
   await step.definition.body({ s: run, memo }, ...step.args);
   expect(memo.get('username:bob')).toBe('bob_995ee9d9');
-  expect(calls.some((call) => call.startsWith('apply submitUsername'))).toBe(
-    false
-  );
+  expect(calls).not.toContain('submitUsername');
 
   await s.apply(
     scenarioAction({

@@ -4,6 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-root-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/keyword-shared-ts#src",
         "@pkgs/kv-root-shared-ts#src",

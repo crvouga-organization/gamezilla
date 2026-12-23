@@ -113,7 +113,7 @@ export function propertyTarget<T extends JsonValue>(
     invariants: definition.invariants.map(({ check: _check, ...spec }) => spec),
     actions: [],
     inputs: definition.input,
-    accepts: () => true,
+    accepts: () => false,
     networks: {},
     elapse: null,
     maxSteps: 1,

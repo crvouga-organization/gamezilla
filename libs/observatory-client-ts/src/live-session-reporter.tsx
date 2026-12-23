@@ -10,6 +10,7 @@ import {
 } from '@libs/observatory-shared-ts/live-session';
 import { useMyProfileId } from '@libs/profile-client-ts/public-use-my-profile-id';
 import { useProfileRow } from '@libs/profile-client-ts/public-use-profile-row';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import {
   useClock,
   useOptionalVisibilityPort,
@@ -118,12 +119,12 @@ export function useLiveHeartbeatLoop(args: {
   const leave = (): void => {
     void args.report.end();
   };
-  globalThis.addEventListener?.('pagehide', leave);
+  const stopListening = webPageLifecycle().onLeave(leave);
   onCleanup(() => {
     generation += 1;
     clearBeat();
     stopVisibility?.();
-    globalThis.removeEventListener?.('pagehide', leave);
+    stopListening();
     leave();
   });
 }

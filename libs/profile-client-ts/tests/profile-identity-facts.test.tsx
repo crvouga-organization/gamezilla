@@ -127,7 +127,6 @@ function mountProfile(
             onChangeAvatar={onChangeAvatar}
             onEditProfile={() => undefined}
             onOpenSettings={() => undefined}
-            onChooseUsername={() => undefined}
             onRetry={() => undefined}
           />
         </ModerationProvider>
@@ -202,7 +201,6 @@ test('the joined line is held before the date is known', () => {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onChooseUsername={() => undefined}
           onRetry={() => undefined}
         />
       </ModerationProvider>
@@ -393,7 +391,6 @@ function nameRowOf(username: string | null): string {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onChooseUsername={() => undefined}
           onRetry={() => undefined}
         />
       </ModerationProvider>

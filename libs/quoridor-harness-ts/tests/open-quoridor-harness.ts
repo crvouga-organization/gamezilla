@@ -10,7 +10,7 @@ import {
   QUORIDOR_HILL_HARNESS_GAME,
 } from '@libs/quoridor-harness-ts/quoridor-harness-game';
 
-const QUORIDOR_SYSTEM = gameSystem('quoridor', [
+export const QUORIDOR_SYSTEM = gameSystem('quoridor', [
   QUORIDOR_FOUR_HARNESS_GAME,
   QUORIDOR_HARNESS_GAME,
   QUORIDOR_HILL_HARNESS_GAME,

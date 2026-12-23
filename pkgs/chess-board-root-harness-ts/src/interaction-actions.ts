@@ -15,6 +15,7 @@ const PROMOTION_KINDS = {
 } as const;
 export const dragPiece = defineAction({
   name: 'dragPiece',
+  pool: false,
   act(w: BoardWorld, from: Square, to: Square) {
     w.app.pointer('pointerdown', from);
     w.app.lift(from);
@@ -24,6 +25,7 @@ export const dragPiece = defineAction({
 });
 export const dropHeldPiece = defineAction({
   name: 'dropHeldPiece',
+  pool: false,
   act(w: BoardWorld, to: Square) {
     w.app.lift(to);
     w.app.pointer('pointermove', to);
@@ -32,10 +34,12 @@ export const dropHeldPiece = defineAction({
 });
 export const dropHeldPieceOutside = defineAction({
   name: 'dropHeldPieceOutside',
+  pool: false,
   act: (w: BoardWorld) => w.app.dropOutside(),
 });
 export const dropHeldPieceAtRatio = defineAction({
   name: 'dropHeldPieceAtRatio',
+  pool: false,
   act: (
     w: BoardWorld,
     at: { source: Square; xRatio: number; yRatio: number }
@@ -61,11 +65,13 @@ export const setupPendingPromotion = defineAction<
 });
 export const choosePromotion = defineAction({
   name: 'choosePromotion',
+  pool: false,
   act: (w: BoardWorld, choice: PromotionName) =>
     w.app.promotion(PROMOTION_KINDS[choice]),
 });
 export const cancelPromotion = defineAction<BoardWorld, [escape?: boolean]>({
   name: 'cancelPromotion',
+  pool: false,
   act: (w, escape = false) => w.app.promotion(escape ? 'q' : 'cancel', escape),
 });
 export const interactionActions = [

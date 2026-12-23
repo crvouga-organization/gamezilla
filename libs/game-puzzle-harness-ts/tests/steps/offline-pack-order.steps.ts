@@ -6,7 +6,7 @@ Then(
   "the pack draft on Alice's tablet contains {string} in that order",
   async (w, titles: string) => {
     expect(
-      await w.run.until(
+      await w.s.until(
         (s) => namedWorkingPackOrder(s, 'alice:tablet', 'Rivers'),
         { pred: (order) => order === titles, maxMs: 5000 }
       )

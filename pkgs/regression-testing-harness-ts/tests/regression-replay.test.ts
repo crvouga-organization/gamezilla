@@ -8,6 +8,7 @@ import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-c
 import type { RegressionVerdict } from '@pkgs/regression-testing-harness-ts/regression-replay';
 import {
   activeRegressions,
+  judgeRegression,
   regressionCorpusProblems,
   replayRegressionCase,
 } from '@pkgs/regression-testing-harness-ts/regression-replay';
@@ -105,4 +106,17 @@ test('duplicates, dead ends and unknown contracts are reported', async () => {
     'replaced is superseded by nobody, which does not exist',
     'same-again protects till.renamed, which no target declares',
   ]);
+});
+
+test('a run without the capability to check a regression cannot certify the fix', async () => {
+  expect(
+    judgeRegression(await overdraft(), {
+      failure: null,
+      commands: { applied: 1, skipped: 0, idle: 0 },
+      unsupported: { 'till.never-negative': 'runtime lacks trace' },
+    })
+  ).toMatchObject({
+    status: 'incompatible',
+    detail: 'till.never-negative: runtime lacks trace',
+  });
 });

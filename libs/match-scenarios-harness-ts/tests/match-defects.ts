@@ -19,7 +19,7 @@ import { INVARIANT } from '../src/doubts';
 import type { MatchParts } from '../src/parts';
 import { PRODUCTION_PARTS } from '../src/parts';
 import { spaceOf } from '../src/people';
-import { MATCH_GATHERINGS, matchTarget } from '../src/targets';
+import { MATCH_GATHERINGS, MATCHES, matchTarget } from '../src/targets';
 import type { RoomCommand } from './faulty-parts';
 import {
   afterCommands,
@@ -302,7 +302,7 @@ function defectsIn(
     name,
     breaks: INVARIANT[breaks],
     faulty: matchTarget(MATCH_GATHERINGS[gathering], parts),
-    correct: matchTarget(MATCH_GATHERINGS[gathering]),
+    correct: MATCHES[gathering],
   }));
 }
 

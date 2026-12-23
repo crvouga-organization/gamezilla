@@ -362,12 +362,6 @@ function whenShown(
   };
 }
 
-function pageIsShown(): boolean {
-  return (
-    typeof document === 'undefined' || document.visibilityState !== 'hidden'
-  );
-}
-
 function decodeWithContext(
   context: AudioContextLike,
   data: ArrayBuffer
@@ -467,7 +461,7 @@ export function createWebAudioPlaybackPort(
   const effects = createEffectChannel(options.maxEffectVoices ?? 1);
   const music = createEffectChannel(1);
   const players = new WeakMap<AudioPlayerHandle, WebPlayer>();
-  const shown = options.shown ?? pageIsShown;
+  const shown = options.shown ?? (() => true);
   return {
     prepareContext: () => {
       if (shown()) engine();

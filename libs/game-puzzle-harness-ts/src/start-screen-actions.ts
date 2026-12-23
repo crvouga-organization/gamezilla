@@ -12,6 +12,7 @@ import type { ContentHarness } from './content-system';
 import { mountContentExample } from './mount-content-example';
 
 export const startPublishedThroughScreen = defineAction({
+  pool: false,
   name: 'startPublishedThroughScreen',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const view = await mountContentExample(s, clientId);

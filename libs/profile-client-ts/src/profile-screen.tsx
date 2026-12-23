@@ -105,7 +105,6 @@ export function ProfileScreen(): JSX.Element {
       onChangeAvatar={() => router.push('/profile/avatar')}
       onEditProfile={() => router.push('/profile/edit')}
       onOpenSettings={() => router.push('/more')}
-      onChooseUsername={() => router.push('/profile/handle')}
       onRetry={() => void engine.refreshQueries()}
     />
   );

@@ -16,6 +16,7 @@
     "@pkgs/assert-root-shared-ts": "workspace:*"
   },
   "devDependencies": {
+    "@pkgs/browser-root-shared-ts": "workspace:*",
     "@pkgs/observability-root-client-ts": "workspace:*",
     "@pkgs/observability-root-server-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",

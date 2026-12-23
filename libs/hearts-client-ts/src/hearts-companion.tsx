@@ -1,8 +1,11 @@
 import {
   type Card,
   cardLabel,
+  parseCards,
+  QUEEN_OF_SPADES,
   RANKS,
   rankOf,
+  type Suit,
   suitOf,
 } from '@libs/hearts-shared-ts/hearts-cards';
 import {
@@ -16,10 +19,12 @@ import {
 } from '@libs/hearts-shared-ts/hearts-position';
 import {
   currentTrick,
+  legalCards,
   seatToPlay,
   trickPoints,
 } from '@libs/hearts-shared-ts/hearts-tricks';
 import { plural, t } from '@lingui/core/macro';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { GameCompanionTip } from '@pkgs/turn-game-shared-ts/game-presentation';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { heartsSeatName, suitName } from './hearts-copy';
@@ -79,49 +84,125 @@ function leading(game: HeartsPosition): GameCompanionTip {
   };
 }
 
-function following(
+type ActiveTrick = {
+  readonly suit: Suit;
+  readonly high: Card;
+  readonly points: number;
+  readonly last: boolean;
+};
+
+function activeTrick(
   game: HeartsPosition,
   cards: readonly Card[],
   lead: Card
+): ActiveTrick {
+  const suit = suitOf(lead);
+  return {
+    suit,
+    high: highest(cards.filter((card) => suitOf(card) === suit)) ?? lead,
+    points: trickPoints(cards, positionRules(game)),
+    last: cards.length === 3,
+  };
+}
+
+function highest(cards: readonly Card[]): Card | undefined {
+  return cards.reduce<Card | undefined>(
+    (best, card) =>
+      best === undefined || rankOf(card) > rankOf(best) ? card : best,
+    undefined
+  );
+}
+
+function discarding(suit: Suit, legal: readonly Card[]): GameCompanionTip {
+  const name = suitName(suit);
+  const card = cardLabel(
+    legal.find((held) => held === QUEEN_OF_SPADES) ??
+      highest(legal.filter((held) => suitOf(held) === 'H')) ??
+      present(highest(legal), 'a card to discard')
+  );
+  return {
+    topic: 'heartsDiscard',
+    mood: 'pleased',
+    message: t`You have no ${name}, so this trick can't be yours. ${card} is a good card to let go.`,
+  };
+}
+
+function costly(
+  { suit, high, points }: ActiveTrick,
+  follow: readonly Card[] | null
 ): GameCompanionTip {
-  const suit = suitName(suitOf(lead));
-  const points = trickPoints(cards, positionRules(game));
-  const high = cardLabel(
-    cards.reduce(
-      (best, card) =>
-        suitOf(card) === suitOf(lead) && rankOf(card) > rankOf(best)
-          ? card
-          : best,
-      lead
+  const winning = cardLabel(high);
+  const stake = plural(points, { one: '# point', other: '# points' });
+  const stuck = follow?.every((card) => rankOf(card) > rankOf(high)) ?? false;
+  const name = suitName(suit);
+  return {
+    topic: 'heartsRisk',
+    mood: 'concerned',
+    urgent: true,
+    message: stuck
+      ? t`${winning} is taking ${stake}, and all your ${name} are higher.`
+      : t`${winning} is taking ${stake}. Can you play below it?`,
+  };
+}
+
+function lastCardAdvice(high: Card, follow: readonly Card[]): string {
+  const winning = cardLabel(high);
+  const queen = cardLabel(QUEEN_OF_SPADES);
+  if (follow.includes(QUEEN_OF_SPADES)) {
+    if (rankOf(QUEEN_OF_SPADES) < rankOf(high))
+      return t`${winning} beats ${queen}, so you can let go of your queen now.`;
+    if (follow.length === 1)
+      return t`${queen} is your only spade, so it has to go here.`;
+  }
+  const safe = cardLabel(
+    present(
+      highest(follow.filter((card) => card !== QUEEN_OF_SPADES)),
+      'a card that follows suit'
     )
   );
-  if (points > 0) {
-    const stake = plural(points, { one: '# point', other: '# points' });
+  return t`You play last and no points are down. ${safe} is a safe high card to use up.`;
+}
+
+function following(
+  trick: ActiveTrick,
+  legal: readonly Card[] | null
+): GameCompanionTip {
+  const { suit, high, points, last } = trick;
+  const follow = legal?.filter((card) => suitOf(card) === suit) ?? null;
+  if (legal !== null && follow?.length === 0) return discarding(suit, legal);
+  if (points > 0) return costly(trick, follow);
+  if (last && points === 0 && follow !== null)
     return {
-      topic: 'heartsRisk',
-      mood: 'concerned',
-      urgent: true,
-      message: t`${high} is taking ${stake}. Can you play below it?`,
+      topic: 'heartsLast',
+      mood: 'calm',
+      quiet: true,
+      message: lastCardAdvice(high, follow),
     };
-  }
-  return cards.length === 3
-    ? {
-        topic: 'heartsLast',
-        mood: 'calm',
-        quiet: true,
-        message: t`Last to play — shed a high card safely below ${high}.`,
-      }
-    : {
-        topic: 'heartsFollow',
-        mood: 'calm',
-        quiet: true,
-        message: t`Follow ${suit} if you can. ${high} is winning so far.`,
-      };
+  const name = suitName(suit);
+  const winning = cardLabel(high);
+  return {
+    topic: 'heartsFollow',
+    mood: 'calm',
+    quiet: true,
+    message: t`Follow ${name} if you can. ${winning} is winning so far.`,
+  };
+}
+
+function legalFrom(
+  game: HeartsPosition,
+  viewer: GameSide,
+  hand: string | null | undefined
+): readonly Card[] | null {
+  const held = hand ? parseCards(hand) : null;
+  if (held === null) return null;
+  const legal = legalCards(game, seatOfSide(viewer), held);
+  return legal.length > 0 ? legal : null;
 }
 
 export function heartsCompanionTip(
   position: string,
-  viewer: GameSide
+  viewer: GameSide,
+  hand?: string | null
 ): GameCompanionTip | null {
   const game = decodeHearts(position);
   if (!game || game.phase === 'done' || game.phase === 'moon') return null;
@@ -137,5 +218,5 @@ export function heartsCompanionTip(
   const lead = cards[0];
   return lead === undefined || cards.length === 4
     ? leading(game)
-    : following(game, cards, lead);
+    : following(activeTrick(game, cards, lead), legalFrom(game, viewer, hand));
 }

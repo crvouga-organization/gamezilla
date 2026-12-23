@@ -1,3 +1,4 @@
+import { askBeforeLeaving } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -74,14 +75,10 @@ export function PendingNavigationProvider(props: {
   const navigation = createPendingNavigation();
   createEffect(
     () => navigation.blocked(),
-    (blocked) => {
-      if (!blocked) return undefined;
-      const beforeUnload = (event: BeforeUnloadEvent): void => {
-        if (navigation.pendingOperations().length > 0) event.preventDefault();
-      };
-      window.addEventListener('beforeunload', beforeUnload);
-      return () => window.removeEventListener('beforeunload', beforeUnload);
-    }
+    (blocked) =>
+      blocked
+        ? askBeforeLeaving(() => navigation.pendingOperations().length > 0)
+        : undefined
   );
   return createComponent(PendingNavigationContext, {
     value: navigation,

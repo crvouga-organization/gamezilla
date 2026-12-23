@@ -104,9 +104,7 @@ function useFeedNavigation(
           phase: 'watching',
           leave: () => gameScreen.backFromBoard(true),
         };
-      return isUnfinishedPuzzleStatus(roomStatus())
-        ? { phase: 'playing', id, action: 'exit' }
-        : { phase: 'finished', id };
+      return { phase: 'finished', id };
     },
     {
       close: () => {

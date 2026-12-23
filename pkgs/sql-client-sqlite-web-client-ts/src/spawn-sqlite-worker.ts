@@ -1,5 +1,7 @@
-// @io-wall-ok process
-
+import {
+  hasWorkers,
+  startWorker,
+} from '@pkgs/browser-client-ts/web-tab-workers';
 import type { SqliteWorkerHandle } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-sql-owner';
 import { SQLITE_WORKER_URL } from '@pkgs/sql-client-sqlite-web-shared-ts/sqlite-worker-url';
 import type { WarmFailure } from './sqlite-worker-slot';
@@ -7,16 +9,12 @@ import { createSqliteWorkerSlot } from './sqlite-worker-slot';
 
 export const DEFAULT_SQLITE_WORKER_URL = SQLITE_WORKER_URL;
 
-function startWorker(workerUrl: string, name: string): SqliteWorkerHandle {
-  return new Worker(workerUrl, { type: 'module', name });
-}
-
 const defaultSlot = createSqliteWorkerSlot((name) =>
   startWorker(DEFAULT_SQLITE_WORKER_URL, name)
 );
 
 export function warmSqliteWorker(): WarmFailure | null {
-  if (typeof Worker === 'undefined') return null;
+  if (!hasWorkers()) return null;
   return defaultSlot.warm();
 }
 

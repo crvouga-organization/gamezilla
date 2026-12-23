@@ -250,6 +250,7 @@ test('completion reporting covers all important workflows without running failed
     'UI Quality',
     'Regression Testing',
     'Exploratory Testing Health',
+    'Browser Contracts',
   ]);
   expect(workflow.on.workflow_run.branches).toEqual(['main']);
   expect(ciFailureJob.if).toContain(

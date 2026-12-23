@@ -19,6 +19,7 @@ import {
   type PuzzleActionBarModel,
   PuzzleActionButton,
   PuzzleSkipButton,
+  useRetryWords,
 } from './commands';
 import {
   FittedRow,
@@ -86,6 +87,9 @@ function closingModel(
     get hintStage() {
       return model.hintStage;
     },
+    get ideaShown() {
+      return model.ideaShown;
+    },
     get canGoForward() {
       return model.canGoForward;
     },
@@ -147,6 +151,7 @@ function usePlanSlots(props: Attempt) {
     buildPuzzleActionBarPlan({
       status: props.status,
       hintStage: props.hintStage,
+      ideaShown: props.ideaShown,
       canGoForward: props.canGoForward,
     })
   );
@@ -248,13 +253,15 @@ function ReviewAction(props: {
   retry: boolean;
   lead: boolean;
 }): JSX.Element {
+  const words = useRetryWords();
   return (
     <Action
       scope={props.lead ? 'step' : 'command'}
       purpose={props.lead ? 'primary' : 'alternative'}
+      name={props.retry ? words(props.lead).name : undefined}
       label={
         <Show when={props.retry} fallback={<Trans>Next puzzle</Trans>}>
-          <Trans>Retry</Trans>
+          {words(props.lead).label}
         </Show>
       }
       task={props.retry ? 'retry' : 'advance'}

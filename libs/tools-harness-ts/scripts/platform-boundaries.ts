@@ -194,7 +194,7 @@ function locationAssignments(source: ts.SourceFile): readonly ts.Node[] {
 }
 
 const PLATFORM = ['pkgs/device-client-ts', 'pkgs/device-capacitor-client-ts'];
-const WEB_ADAPTER_PACKAGE = /-web-client-ts$/;
+const WEB_ADAPTER_PACKAGE = /-web-client-ts$|^pkgs\/browser-client-ts$/;
 const GESTURE_PACKAGES = [
   'pkgs/battleship-board-client-ts',
   'pkgs/chess-board-root-client-ts',

@@ -5,6 +5,7 @@ import { PREMOVE_READY } from './premove-actions';
 
 export const prepareTwoPremoves = defineAction({
   name: 'prepareTwoPremoves',
+  pool: false,
   act(w: BoardWorld, selected = false, cancelled = false) {
     w.app.reset({
       fen: PREMOVE_READY,

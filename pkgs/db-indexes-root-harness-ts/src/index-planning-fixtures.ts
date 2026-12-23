@@ -27,19 +27,12 @@ const MANIFESTS: Readonly<Record<string, WorkloadManifest>> = {
   'empty workload': safetyManifest([]),
 };
 
-function isPlanningFixture(
-  name: string,
-  rows: number | undefined,
-  improvement: number | undefined,
-  manifest: WorkloadManifest | undefined
-): boolean {
-  return (
-    rows !== undefined ||
-    improvement !== undefined ||
-    manifest !== undefined ||
-    name === 'migration on empty table'
-  );
-}
+export const PLANNING_FIXTURES = [
+  ...Object.keys(ROWS),
+  ...Object.keys(IMPROVEMENTS),
+  ...Object.keys(MANIFESTS),
+  'migration on empty table',
+];
 
 function estimatedRowsFor(name: string, rows: number | undefined): number {
   if (name === 'migration on empty table') return 0;
@@ -59,7 +52,7 @@ export function planningFixture(name: string): SafetyFixture | undefined {
   const rows = ROWS[name];
   const improvement = IMPROVEMENTS[name];
   const manifest = MANIFESTS[name];
-  if (!isPlanningFixture(name, rows, improvement, manifest)) return undefined;
+  if (!PLANNING_FIXTURES.includes(name)) return undefined;
   return {
     seed: {
       tables: [{ name: 'notes', estimatedRows: estimatedRowsFor(name, rows) }],
