@@ -15,6 +15,7 @@ import {
   playQuoridor,
   type Quoridor,
   type QuoridorMode,
+  quoridorSetup,
   replayQuoridor,
 } from './quoridor';
 import { chooseQuoridorAction } from './quoridor-bot';
@@ -136,8 +137,15 @@ function createQuoridorRules(mode: QuoridorMode): GameRules {
     initial: () => encodeQuoridor(newQuoridor(mode)),
     play: (position, action, history, actions) =>
       playMove(readQuoridor(mode, position, history, actions), mode, action),
-    replay: (actions, ply) =>
-      encodeQuoridor(replayQuoridor(mode, actions, ply)),
+    replay: (actions, ply, retained) =>
+      encodeQuoridor(
+        replayQuoridor(
+          mode,
+          actions,
+          ply,
+          retained === undefined ? {} : quoridorSetup(retained)
+        )
+      ),
     legal(position) {
       const game = readQuoridor(mode, position);
       return game === null ? [] : legalQuoridorActions(game);

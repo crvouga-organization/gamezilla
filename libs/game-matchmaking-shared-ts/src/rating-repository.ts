@@ -80,6 +80,21 @@ export class MultiplayerRatingRepository {
       )}
       ON CONFLICT (id) DO UPDATE SET rating=excluded.rating,rating_deviation=excluded.rating_deviation,volatility_micros=excluded.volatility_micros,games=excluded.games,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`);
   }
+
+  async countCasual(
+    ownerId: string,
+    speed: MultiplayerRatingPool,
+    nowMs: number
+  ): Promise<void> {
+    const iso = new Date(nowMs).toISOString();
+    const start = NEW_MULTIPLAYER_RATING;
+    await this.tx.run(sql`INSERT INTO chess_multiplayer_ratings
+      (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, casual_games, created_at, updated_at, deleted_at)
+      VALUES (${multiplayerRatingId(ownerId, speed)}, ${ownerId}, ${speed}, ${start.rating},
+        ${start.ratingDeviation}, ${start.volatilityMicros}, ${start.games}, ${1}, ${iso}, ${iso}, ${null})
+      ON CONFLICT (id) DO UPDATE SET casual_games = COALESCE(chess_multiplayer_ratings.casual_games, 0) + 1,
+        updated_at = excluded.updated_at`);
+  }
 }
 
 function ratingOf(row: RatingRow | undefined): MultiplayerRating {

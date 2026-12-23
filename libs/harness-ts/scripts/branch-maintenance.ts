@@ -7,7 +7,7 @@ import type {
   CleanupPull,
 } from './branch-cleanup';
 import { cleanupBranches } from './branch-cleanup';
-import { branchComparison } from './branch-comparison';
+import { branchComparison, comparisonArgs } from './branch-comparison';
 
 const PULLS_PER_PAGE = 100;
 const MAX_PULL_PAGES = 1000;
@@ -188,12 +188,7 @@ function githubPort(repo: string): BranchCleanupPort {
       return readPulls(root, repo);
     },
     async compare(base, head) {
-      return branchComparison(
-        capture('gh', [
-          'api',
-          `${root}/compare/${encodeURIComponent(base)}...${head}`,
-        ])
-      );
+      return branchComparison(capture('gh', comparisonArgs(root, base, head)));
     },
     async head(branch) {
       return refHeadSha(root, branch);

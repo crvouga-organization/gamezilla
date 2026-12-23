@@ -34,6 +34,8 @@ export type RoomHarnessClientSlot<
   clientId: string;
   crashed: boolean;
   scheduleDispose?: () => void;
+  stopWatching?: () => void;
+  noticeClosed?: () => void;
 };
 
 function eraseEventTypes<
@@ -144,6 +146,7 @@ export type DrainCtx<
   readonly scheduler: VirtualScheduler;
   readonly serverQueue: SerialQueue;
   readonly clients: ReadonlyMap<string, RoomHarnessClientSlot<S, C, E>>;
+  readonly carryOnAfterMs?: number | undefined;
 };
 
 async function flushClientIoAndTransports<
@@ -187,7 +190,10 @@ export async function drainRoomHarness<
   C extends RoomCommandPayload,
   E extends RoomEvent,
 >(ctx: DrainCtx<S, C, E>): Promise<void> {
-  for (let round = 0; round < MAX_DRAIN_ROUNDS; round += 1) {
+  const { carryOnAfterMs } = ctx;
+  const rounds =
+    carryOnAfterMs === undefined ? MAX_DRAIN_ROUNDS : carryOnAfterMs + 1;
+  for (let round = 0; round < rounds; round += 1) {
     await Promise.resolve();
     await flushRoomAux(ctx);
     await Promise.resolve();
@@ -202,6 +208,7 @@ export async function drainRoomHarness<
       if (ctx.network.netPendingCount() === 0) return;
       continue;
     }
+    if (round === carryOnAfterMs) return;
     await ctx.scheduler.runFor(1);
   }
   throw new Error(

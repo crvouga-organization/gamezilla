@@ -84,8 +84,12 @@ function createEventDrivenWatchSql(
   let hydrated = false;
   const listeners = new Set<() => void>();
 
+  let reads = 0;
+
   const refresh = (): void => {
+    reads += 1;
     void db.query(query).then((rows) => {
+      reads -= 1;
       snapshot = rows;
       hydrated = true;
       for (const listener of listeners) {
@@ -100,6 +104,7 @@ function createEventDrivenWatchSql(
   return {
     getSnapshot: () => snapshot,
     getHydrated: () => hydrated,
+    isCurrent: () => hydrated && reads === 0,
     subscribe: (listener) => {
       listeners.add(listener);
       if (hydrated) {
@@ -154,6 +159,7 @@ function connectedStatus(hasSynced: boolean): StatusInput {
     hasSynced,
     lastError: null,
     upgradeRequired: false,
+    serverAheadMs: INITIAL_SYNC_STATUS.serverAheadMs,
   };
 }
 
@@ -164,6 +170,7 @@ function disconnectedStatus(): StatusInput {
     hasSynced: INITIAL_SYNC_STATUS.hasSynced,
     lastError: INITIAL_SYNC_STATUS.lastError,
     upgradeRequired: INITIAL_SYNC_STATUS.upgradeRequired,
+    serverAheadMs: INITIAL_SYNC_STATUS.serverAheadMs,
   };
 }
 

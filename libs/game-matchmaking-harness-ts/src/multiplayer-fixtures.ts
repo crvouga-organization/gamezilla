@@ -1,6 +1,7 @@
 import { OPPONENT_SEARCH_RADIUS } from '@libs/game-matchmaking-search-shared-ts/search-config';
 import { findOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { MultiplayerGameRepository } from '@libs/game-matchmaking-shared-ts/game-repository';
+import type { PlayStakes } from '@libs/game-matchmaking-shared-ts/match-choice';
 import { formGameMatches } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import { scheduleMultiplayerDeadline } from '@libs/game-matchmaking-shared-ts/multiplayer-deadline';
 import { multiplayerPeople } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
@@ -17,26 +18,53 @@ import { chooseKnownSetups } from './multiplayer-setups';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
 
+async function holdSearch(
+  s: ProductHarness,
+  actor: string,
+  search: {
+    readonly requestId: string;
+    readonly timeControl: string;
+    readonly stakes?: PlayStakes | undefined;
+  }
+) {
+  await holdOpponentPool(s);
+  const spaceId = await multiplayerSpaceId(s, actor);
+  return multiplayerFixture(s, actor, async (tx, env) => {
+    await findOpponentMutation.run(
+      { tx, env },
+      { ...search, spaceId: spaceId ?? 'no-space' }
+    );
+    return [env.actorId];
+  });
+}
+
 export const givenOpponentSearch = scenarioAction<
   [actor: string, timeControl: string, requestId?: string]
 >({
   name: 'givenOpponentSearch',
-  act: async (
+  act: (
     s,
     actor: string,
     timeControl: string,
     requestId = s.session.ports.createId()
-  ) => {
-    await holdOpponentPool(s);
-    const spaceId = await multiplayerSpaceId(s, actor);
-    return multiplayerFixture(s, actor, async (tx, env) => {
-      await findOpponentMutation.run(
-        { tx, env },
-        { requestId, timeControl, spaceId: spaceId ?? 'no-space' }
-      );
-      return [env.actorId];
-    });
-  },
+  ) => holdSearch(s, actor, { requestId, timeControl }),
+});
+
+export const givenSearchForStakes = scenarioAction<
+  [actor: string, timeControl: string, stakes: PlayStakes | undefined]
+>({
+  name: 'givenSearchForStakes',
+  act: (
+    s,
+    actor: string,
+    timeControl: string,
+    stakes: PlayStakes | undefined
+  ) =>
+    holdSearch(s, actor, {
+      requestId: s.session.ports.createId(),
+      timeControl,
+      stakes,
+    }),
 });
 
 export const pairGameOpponents = scenarioAction<

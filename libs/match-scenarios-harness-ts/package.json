@@ -1,0 +1,50 @@
+{
+  "name": "@libs/match-scenarios-harness-ts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/deleted-player.test.ts tests/remembered-play.test.ts tests/regression.test.ts tests/exploratory-pairs.test.ts tests/exploratory-groups.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory-pairs.test.ts tests/exploratory-groups.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/play-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/ending-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/record-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/search-defects.test.ts",
+    "test:contract:4": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/later-defects.test.ts tests/group-defects.test.ts"
+  },
+  "dependencies": {
+    "@libs/command-server-harness-ts": "workspace:*",
+    "@libs/game-matchmaking-client-ts": "workspace:*",
+    "@libs/game-matchmaking-shared-ts": "workspace:*",
+    "@libs/game-scenarios-harness-ts": "workspace:*",
+    "@libs/game-session-server-ts": "workspace:*",
+    "@libs/game-session-shared-ts": "workspace:*",
+    "@libs/permissions-shared-ts": "workspace:*",
+    "@libs/runtime-shared-ts": "workspace:*",
+    "@libs/spaces-shared-ts": "workspace:*",
+    "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@pkgs/sql-root-shared-ts": "workspace:*",
+    "@pkgs/sync-engine-shared-ts": "workspace:*",
+    "@pkgs/turn-game-shared-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
+    "@pkgs/room-root-shared-ts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "gameRegistry": true,
+  "language": "typescript"
+}

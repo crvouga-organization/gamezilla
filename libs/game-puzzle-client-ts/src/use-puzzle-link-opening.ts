@@ -24,12 +24,13 @@ export type PuzzleLinkOpening =
   | { readonly kind: 'opening' }
   | { readonly kind: 'offline' }
   | { readonly kind: 'unavailable' }
+  | { readonly kind: 'upcoming' }
   | { readonly kind: 'spaceLimited'; readonly decision: Decision };
 
 type PuzzleRow = { readonly id: string; readonly deleted_at: unknown };
 type SpaceRow = { readonly id: string };
 
-function useHostedSpaceId(myId: Accessor<string>): {
+export function useHostedSpaceId(myId: Accessor<string>): {
   readonly id: Accessor<string | null>;
   readonly ready: Accessor<boolean>;
 } {
@@ -115,7 +116,7 @@ async function openPuzzleLink(
   else setOpening(space);
 }
 
-function useOwnSpace(
+export function useOwnSpace(
   hosted: ReturnType<typeof useHostedSpaceId>
 ): () => Promise<string | PuzzleLinkOpening> {
   const startSpace = useStartSpace();

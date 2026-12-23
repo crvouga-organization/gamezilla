@@ -37,6 +37,7 @@ import type {
 } from './multiplayer-game-view';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import { SetupReadiness } from './multiplayer-seat';
+import { useStoryFind } from './story-find.example';
 
 const resolved = () => fn(() => Promise.resolve());
 
@@ -84,6 +85,8 @@ export const STORY_GAME: MultiplayerGameView = {
   timeControl: '5+0',
   players: 2,
   leave: 'resign',
+  seat: 'plain',
+  opponent: 'here',
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
@@ -113,6 +116,8 @@ export function storyCommands(): MultiplayerGameCommands {
     acceptRematch: resolved(),
     declineRematch: resolved(),
     newOpponent: resolved(),
+    takeSeatBack: resolved(),
+    claimWin: resolved(),
     ask: fn(),
     flip: fn(),
     chooseMove: fn(),
@@ -301,10 +306,13 @@ export const STORY_PARAMETERS = {
     exclude: [
       'denial',
       'commandDenial',
+      'gamesLeft',
       'find',
       'search',
       'searchBoard',
       'searchStats',
+      'waitingHelp',
+      'waitingCrowd',
       'you',
       'ratings',
       'game',
@@ -328,6 +336,7 @@ export function storyArgs(): MatchmakingScreenViewProps {
     online: true,
     find: { players: 2, timed: false, timeControl: '5+0' },
     onChooseTimeControl: fn(),
+    onChooseStakes: fn(),
     onFind: resolved(),
     search: null,
     onStop: resolved(),
@@ -381,8 +390,7 @@ export function StoryPlaces(
   input: { match: MatchmakingScreenViewProps } & (PairingChanges | PlayChanges)
 ): JSX.Element {
   const props = merge(() => input.match, input);
-
-  const [chosen, setChosen] = createSignal<string | null>(null);
+  const finding = useStoryFind(props);
   const [asked, setAsked] = createSignal<MultiplayerConfirm | null>(null);
   return (
     <MatchmakingScreenView
@@ -399,10 +407,13 @@ export function StoryPlaces(
       returnTo={props.returnTo}
       onReturn={props.onReturn}
       onReview={props.onReview}
+      gamesLeft={props.gamesLeft}
       boardPending={props.boardPending}
       search={props.search}
       searchBoard={props.searchBoard}
       searchStats={props.searchStats}
+      waitingHelp={props.waitingHelp}
+      waitingCrowd={props.waitingCrowd}
       onStop={props.onStop}
       you={props.you}
       ratings={props.ratings}
@@ -425,14 +436,9 @@ export function StoryPlaces(
         props.onCloseConfirm();
         setAsked(null);
       }}
-      find={{
-        ...props.find,
-        timeControl: chosen() ?? props.find.timeControl,
-      }}
-      onChooseTimeControl={(timeControl) => {
-        props.onChooseTimeControl(timeControl);
-        setChosen(timeControl);
-      }}
+      find={finding.find()}
+      onChooseTimeControl={finding.chooseTimeControl}
+      onChooseStakes={finding.chooseStakes}
     />
   );
 }
@@ -442,6 +448,7 @@ export type StorySlots = {
   readonly shown?: number;
   readonly ownName?: string;
   readonly watching?: boolean;
+  readonly practiced?: readonly number[];
   readonly offline?: boolean;
   readonly announcement?: {
     readonly title: string;
@@ -465,7 +472,13 @@ export function renderStory(slots: StorySlots = {}) {
         }}
         searchBoard={
           args.searchBoard ?? {
-            board: <ConnectFourStoryBoard moves={[]} interactive={false} />,
+            board: (
+              <ConnectFourStoryBoard
+                moves={slots.practiced ?? []}
+                interactive={slots.practiced !== undefined}
+              />
+            ),
+            live: slots.practiced !== undefined,
           }
         }
         board={(stage) => (

@@ -11,7 +11,7 @@ import { compareText } from './ordering';
 
 const DAY_MS = 86_400_000;
 
-export function importanceOf(
+function importanceOf(
   competitor: Pick<Competitor, 'priority'>
 ): keyof Policy['priorityMultiplier'] {
   const { relevance } = competitor.priority;

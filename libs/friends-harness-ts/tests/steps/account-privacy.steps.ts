@@ -47,7 +47,7 @@ Then(
 Then(
   '{actor} is told the request is no longer available because the account was deleted',
   async (w, actor: Actor) => {
-    await w.s.until((s) => requestDeletionReason(s, actor, 'alice'), {
+    await w.s.until((s) => requestDeletionReason(s, actor), {
       maxMs: 15_000,
       pred: (text) => text?.includes('account was deleted') === true,
     });

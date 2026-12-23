@@ -239,17 +239,26 @@ export function deferredSharedCache(inner: SharedQueryCache): {
   readonly commit: () => void;
 } {
   const writes: Array<readonly [string, SharedQueryCacheEntry]> = [];
+  const topicWrites: Array<readonly [string, string]> = [];
   return {
     cache: {
       get: (key) => inner.get(key),
       set: (key, entry) => {
         writes.push([key, entry]);
       },
+      getTopicSeq: (topicKey) => inner.getTopicSeq?.(topicKey),
+      setTopicSeq: (topicKey, seq) => {
+        topicWrites.push([topicKey, seq]);
+      },
       clear: () => {
         writes.length = 0;
+        topicWrites.length = 0;
       },
     },
     commit: () => {
+      for (const [topicKey, seq] of topicWrites) {
+        inner.setTopicSeq?.(topicKey, seq);
+      }
       for (const [key, entry] of writes) inner.set(key, entry);
     },
   };

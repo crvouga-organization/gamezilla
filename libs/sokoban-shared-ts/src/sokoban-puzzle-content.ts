@@ -28,7 +28,7 @@ import {
   solveSokoban,
   solveSokobanOptimalMoves,
 } from './sokoban-solver';
-import { sokobanStarterPack } from './sokoban-starter-pack';
+import { sokobanDaily, sokobanStarterPack } from './sokoban-starter-pack';
 import {
   type Cell,
   type SokobanBoard,
@@ -327,6 +327,7 @@ function createSokobanPuzzleContent(reader: Reader): PuzzleContent {
   const parCache = new Map<string, number | null>();
   return {
     rulesVersion: 1,
+    daily: sokobanDaily,
     starterPacks: [sokobanStarterPack],
     history: 'snapshots',
     rules: rulesFor(reader),

@@ -162,7 +162,7 @@ export function H6(props: HeadingProps): JSX.Element {
   );
 }
 
-export type OutlineLevel = 2 | 3 | 4;
+type OutlineLevel = 2 | 3 | 4;
 
 const underPlaceTitle: Accessor<OutlineLevel> = () => 2;
 const OutlineLevelContext =

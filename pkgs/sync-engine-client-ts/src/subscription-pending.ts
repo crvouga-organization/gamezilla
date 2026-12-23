@@ -153,6 +153,7 @@ export type PendingEntry = {
   firstDone: boolean;
   refs: number;
   generation: number;
+  outdatedFirstAnswers: number;
   stopped: boolean;
 };
 
@@ -172,6 +173,7 @@ export function createSweepEntry(
     firstDone: false,
     refs: 0,
     generation: 0,
+    outdatedFirstAnswers: 0,
     stopped: false,
   };
 }

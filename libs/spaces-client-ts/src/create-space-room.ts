@@ -9,11 +9,13 @@ import {
 } from '@libs/spaces-shared-ts/space-device-control';
 import { SpaceMembersRoomAttr } from '@libs/spaces-shared-ts/space-members-messages';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
+import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
 import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import {
   RoomClient,
   type RoomStatus,
 } from '@pkgs/room-root-client-ts/room-client';
+import type { KeyValueClientRoomStorage } from '@pkgs/room-root-client-ts/storage';
 import {
   CancelScheduleEffect,
   ScheduleEffect,
@@ -45,7 +47,24 @@ export type CreateSpaceRoomParams = {
   transport: ClientTransport;
   clientId?: () => string;
   onError?: (error: RoomError | Error) => void;
+  onStorageUnavailable?: (cause: unknown) => void;
 };
+
+async function openStorageOrFallBackToMemory(
+  params: CreateSpaceRoomParams,
+  clientId: string | undefined
+): Promise<KeyValueClientRoomStorage> {
+  try {
+    return await createSpaceRoomStorage(params.kv, params.spaceId, clientId);
+  } catch (cause) {
+    params.onStorageUnavailable?.(cause);
+    return createSpaceRoomStorage(
+      new KvImplInMemory(),
+      params.spaceId,
+      clientId
+    );
+  }
+}
 
 function withHostSeat(state: RoomState, myId: string, clock: Clock): RoomState {
   const seats = SpaceMembersRoomAttr.seats.from(state);
@@ -66,13 +85,12 @@ export class SpaceRoomFactory {
   async create(
     params: CreateSpaceRoomParams
   ): Promise<RoomClient<RoomState, RoomCommandPayload, RoomEvent, string>> {
-    const { spaceId, kv, hostsSpace, module, myId } = params;
+    const { spaceId, hostsSpace, module, myId } = params;
     const readPresenceId = params.clientId;
     const clientId = readPresenceId && (() => untrack(readPresenceId));
     const topic = `space:${spaceId}`;
-    const clientStorage = await createSpaceRoomStorage(
-      kv,
-      spaceId,
+    const clientStorage = await openStorageOrFallBackToMemory(
+      params,
       clientId?.()
     );
 

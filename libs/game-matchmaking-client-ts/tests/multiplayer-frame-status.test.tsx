@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { MultiplayerStatus } from '@libs/game-matchmaking-client-ts/multiplayer-status';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
+import {
+  EVERYONE_LEFT,
+  STAYED_AWAY,
+} from '@libs/game-matchmaking-shared-ts/match-presence';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { createSignal, flush } from 'solid-js';
@@ -132,6 +136,43 @@ test('the live matched announcement includes the frame shot result and actual vi
   flush();
   expect(announcement()).toHaveTextContent('Watching multiplayer Fleet.');
   expect(announcement()).toHaveTextContent('Viewer: watcher.');
+});
+
+// regression: match-status-names-nobody
+test('a name still being read is left out of the match sentence until it is known', () => {
+  const [name, setName] = createSignal('');
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerStatus
+      game={MATCH}
+      viewer={{ ...VIEWER, opponentName: name() }}
+      winnerName=""
+      lowOnTime={null}
+    />
+  ));
+  const announcement = () => view.getByTestId('multiplayer-announcement');
+  expect(announcement()).not.toHaveTextContent('Matched with');
+  expect(announcement()).toHaveTextContent('Your turn.');
+  setName('Bob');
+  flush();
+  expect(announcement()).toHaveTextContent('Matched with Bob, rated 1500.');
+});
+
+// regression: match-status-names-nobody
+test('a watcher is told who won once the winner’s name is known', () => {
+  const [name, setName] = createSignal('');
+  const view = renderMatchFrame(frameFixture(), () => (
+    <MultiplayerStatus
+      game={{ ...MATCH, outcome: 'black', reason: 'resignation' }}
+      viewer={{ ...VIEWER, myId: 'carol', participant: false }}
+      winnerName={name()}
+      lowOnTime={null}
+    />
+  ));
+  const announcement = () => view.getByTestId('multiplayer-announcement');
+  expect(announcement()).not.toHaveTextContent('won the multiplayer game.');
+  setName('Bob');
+  flush();
+  expect(announcement()).toHaveTextContent('Bob won the multiplayer game.');
 });
 
 test('private setup and terminal outcomes retain their match headline', () => {
@@ -361,4 +402,83 @@ test('arriving rating changes and rematch offers replace the detail span instead
   expect(afterRematch).toHaveTextContent('Rematch offered.');
   expect(afterRating?.isConnected).toBe(false);
   expect(afterRematch).not.toBe(afterRating);
+});
+
+test('an opponent going away replaces the detail span instead of shifting it in place', () => {
+  const [opponent, setOpponent] = createSignal<'away' | 'claimable'>('away');
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={MATCH}
+        viewer={VIEWER}
+        winnerName="Alice"
+        lowOnTime={null}
+        opponent={opponent()}
+      />
+    ),
+    PEOPLE
+  );
+  const detailSpan = () =>
+    view
+      .getByTestId('multiplayer-announcement')
+      .querySelector('[data-turn-pill-line="detail"] > span');
+  const waiting = detailSpan();
+  expect(waiting).toHaveTextContent('After a minute you may claim the win.');
+  setOpponent('claimable');
+  flush();
+  const claimable = detailSpan();
+  expect(claimable).toHaveTextContent('You may claim the win.');
+  expect(waiting?.isConnected).toBe(false);
+  expect(claimable).not.toBe(waiting);
+});
+
+function resultFor(game: MultiplayerGame, myId: string): string {
+  const view = renderMatchFrame(
+    frameFixture(),
+    () => (
+      <MultiplayerStatus
+        game={game}
+        viewer={{ ...VIEWER, myId, participant: myId !== 'watcher' }}
+        winnerName="Alice"
+        lowOnTime={null}
+      />
+    ),
+    PEOPLE
+  );
+  const words = view.getByTestId('multiplayer-announcement').textContent;
+  view.unmount();
+  return words;
+}
+
+test('a claimed win tells each person who was away', () => {
+  const claimed: MultiplayerGame = {
+    ...MATCH,
+    outcome: 'white',
+    reason: STAYED_AWAY,
+  };
+  expect(resultFor(claimed, 'alice')).toContain('The other player stayed away');
+  expect(resultFor(claimed, 'watcher')).toContain(
+    'The other player stayed away'
+  );
+  expect(resultFor(claimed, 'bob')).toContain(
+    'You were away for more than a minute'
+  );
+  expect(resultFor(claimed, 'bob')).not.toContain('The other player');
+});
+
+test('a game everyone else left never tells a person who left that the others did', () => {
+  const left: MultiplayerGame = {
+    ...FOUR_SEAT_MATCH,
+    outcome: 'white',
+    reason: EVERYONE_LEFT,
+    stand_ins: 'black,red,blue',
+  };
+  expect(resultFor(left, 'alice')).toContain('Everyone else left');
+  expect(resultFor(left, 'bob')).toContain('You left before the end');
+  expect(resultFor(left, 'bob')).not.toContain('Everyone else left');
+  const stopped: MultiplayerGame = { ...left, outcome: 'aborted' };
+  expect(resultFor(stopped, 'alice')).toContain('Everyone else left');
+  expect(resultFor(stopped, 'bob')).toContain('Nobody won');
+  expect(resultFor(stopped, 'bob')).not.toContain('Everyone else left');
 });

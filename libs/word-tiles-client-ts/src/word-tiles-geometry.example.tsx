@@ -27,7 +27,18 @@ export function precisionBoardHeight(doc: Document): number {
     : ENLARGED_ROWS_SHOWN * ENLARGED_CELL_EDGE;
 }
 
+export const SUBPIXEL_PX = 1;
+
+export function reveal(element: HTMLElement): void {
+  element.scrollIntoView({
+    block: 'nearest',
+    inline: 'nearest',
+    behavior: 'instant',
+  });
+}
+
 async function assertFits(element: HTMLElement, contentFits: boolean) {
+  reveal(element);
   const rect = element.getBoundingClientRect();
   const doc = element.ownerDocument;
   await expect(rect.width).toBeGreaterThan(0);
@@ -95,7 +106,7 @@ export async function checkCatStatusGeometry(
   );
   await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
   await expect(status.scrollHeight).toBeLessThanOrEqual(status.clientHeight);
-  status.scrollIntoView({ block: 'center', behavior: 'instant' });
+  status.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   await assertClear(status);
   status.scrollIntoView({ block: 'start', behavior: 'instant' });
   await assertClear(status);

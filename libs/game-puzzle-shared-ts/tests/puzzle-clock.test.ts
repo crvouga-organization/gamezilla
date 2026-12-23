@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  attemptActiveMs,
   formatPuzzleClock,
   isPuzzleClockRunning,
   puzzleElapsedMs,
@@ -92,5 +93,36 @@ describe('puzzle clock paused while away', () => {
         endedAtMs: null,
       })
     ).toBeNull();
+  });
+});
+
+describe('time spent on a saved attempt', () => {
+  const saved = new Date(1_000_000).toISOString();
+  const spent = (active_ms: number | null, nowMs: number) =>
+    attemptActiveMs({ active_ms, updated_at: saved }, nowMs);
+
+  test('grows by the time since the last move', () => {
+    expect(spent(0, 1_004_000)).toBe(4000);
+    expect(spent(7000, 1_004_000)).toBe(11_000);
+  });
+
+  test('counts a long pause as five minutes at most', () => {
+    expect(spent(7000, 1_300_000)).toBe(307_000);
+    expect(spent(7000, 9_000_000)).toBe(307_000);
+  });
+
+  test('never shrinks when the device clock goes back', () => {
+    expect(spent(7000, 900_000)).toBe(7000);
+  });
+
+  test('stays unknown for an attempt saved before time was kept', () => {
+    expect(spent(null, 1_004_000)).toBeNull();
+    expect(attemptActiveMs({ updated_at: saved }, 1_004_000)).toBeNull();
+  });
+
+  test('keeps what it has when the last save has no readable time', () => {
+    expect(
+      attemptActiveMs({ active_ms: 7000, updated_at: 'soon' }, 1_004_000)
+    ).toBe(7000);
   });
 });

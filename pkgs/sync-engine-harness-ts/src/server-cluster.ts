@@ -1,4 +1,3 @@
-import { createMonotonicCheckpoint } from '@pkgs/sync-engine-shared-ts/commit-checkpoint';
 import type { HarnessServer, OpenHarnessServerArgs } from './server';
 import { openHarnessServer } from './server';
 import { serverNodeEndpoint } from './traffic';
@@ -22,26 +21,26 @@ export async function openHarnessServerCluster(
   if (primaryNodeId === undefined) {
     throw new Error('harness server cluster: no nodes');
   }
-  const checkpoint =
-    args.checkpoint ??
-    createMonotonicCheckpoint(
-      args.now,
-      args.checkpointFloor !== undefined
-        ? { initialLast: args.checkpointFloor }
-        : undefined
-    );
-  const primary = await openHarnessServer({ ...args, checkpoint });
+  const primary = await openHarnessServer(args);
   const nodes: HarnessServerNode[] = [
     { endpointId: serverNodeEndpoint(primaryNodeId), server: primary },
   ];
   for (const nodeId of followerNodeIds) {
     const server = await openHarnessServer({
       ...args,
-      checkpoint,
       existingDb: primary.db,
       onDisposeDb: () => Promise.resolve(),
     });
     nodes.push({ endpointId: serverNodeEndpoint(nodeId), server });
   }
   return nodes;
+}
+
+export function checkpointHighWater(
+  nodes: readonly HarnessServerNode[]
+): bigint {
+  return nodes.reduce((highest, { server }) => {
+    const reached = server.checkpointHighWater();
+    return reached > highest ? reached : highest;
+  }, 0n);
 }

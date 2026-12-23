@@ -1,0 +1,4 @@
+{
+  "summary": "Word Tiles relay hints always played the highest score of the current rack, so taking every hint of \"Far anchor\" left no way to reach the target.",
+  "regressionTest": "libs/word-tiles-shared-ts/tests/word-tiles-puzzle.test.ts"
+}

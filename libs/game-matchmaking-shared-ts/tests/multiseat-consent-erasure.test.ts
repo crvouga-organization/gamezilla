@@ -40,13 +40,15 @@ test.each([
         })
       );
       const rows = await db.query(sql<{
+        revision: number;
         draw_offer_by: string;
         rematch_offer_by: string;
         draw_votes: string | null;
         rematch_votes: string | null;
       }>`
-        SELECT draw_offer_by, rematch_offer_by, draw_votes, rematch_votes FROM chess_multiplayer_games WHERE id = ${'match'}`);
+        SELECT revision, draw_offer_by, rematch_offer_by, draw_votes, rematch_votes FROM chess_multiplayer_games WHERE id = ${'match'}`);
       expect(rows[0]).toEqual({
+        revision: 5,
         draw_offer_by: '',
         rematch_offer_by: '',
         draw_votes: null,

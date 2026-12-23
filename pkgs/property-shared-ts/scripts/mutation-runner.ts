@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { PINNED_RUNS, PINNED_SEED } from '../src/check-property';
 
 export type Mutant = {
   readonly id: string;
@@ -21,28 +22,39 @@ type Campaign = {
   readonly flags?: readonly string[];
 };
 
-function installMutation(id: string, mutants: readonly Mutant[]): void {
-  const mutant = mutants.find((item) => item.id === id);
-  if (!mutant) throw new Error('Unknown mutation ' + id);
-  const target = join(REPO, mutant.file);
+export type SourceEdit = Pick<Mutant, 'id' | 'file' | 'find' | 'replace'>;
+
+export function installSourceEdit(
+  { id, file, find, replace }: SourceEdit,
+  loaded: () => void
+): void {
+  const target = join(REPO, file);
   const source = readFileSync(target, 'utf8');
-  if (source.split(mutant.find).length !== 2)
+  if (source.split(find).length !== 2)
     throw new Error('Expected exactly one mutation site in ' + target);
   Bun.plugin({
     name: id,
     setup(build) {
       build.onLoad(
-        { filter: new RegExp(mutant.file.replaceAll('.', '[.]') + '$') },
+        { filter: new RegExp(file.replaceAll('.', '[.]') + '$') },
         ({ path }) => {
           if (path !== target) throw new Error('Unexpected module ' + path);
-          process.stderr.write('Injected ' + id + '\n');
+          loaded();
           return {
             loader: 'ts',
-            contents: source.replace(mutant.find, () => mutant.replace),
+            contents: source.replace(find, () => replace),
           };
         }
       );
     },
+  });
+}
+
+function installMutation(id: string, mutants: readonly Mutant[]): void {
+  const mutant = mutants.find((item) => item.id === id);
+  if (!mutant) throw new Error('Unknown mutation ' + id);
+  installSourceEdit(mutant, () => {
+    process.stderr.write('Injected ' + id + '\n');
   });
 }
 
@@ -122,8 +134,8 @@ function childEnv(mutantId: string): NodeJS.ProcessEnv {
     NO_COLOR: '1',
     FORCE_COLOR: '0',
     TEST_MUTANT: mutantId,
-    FC_SEED: '424242',
-    PBT_NUM_RUNS: '40',
+    FC_SEED: String(PINNED_SEED),
+    PBT_NUM_RUNS: String(PINNED_RUNS),
     PBT_RANDOM: '0',
   };
 }

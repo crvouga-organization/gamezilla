@@ -1,3 +1,5 @@
+import type { DailyPuzzles } from './daily-puzzles';
+
 export type PuzzleRecord = {
   readonly id: string;
   readonly position: string;
@@ -36,6 +38,7 @@ export type PuzzleCatalogueSource = {
 export type PuzzlesCapability = {
   readonly lineMode?: 'opponent-replies' | 'solver-only';
   readonly namespace: string;
+  readonly daily?: DailyPuzzles;
   readonly content: {
     readonly validate: (record: PuzzleRecord) => PuzzleRecordVerdict;
     readonly positionKey?: (record: PuzzleRecord) => string;

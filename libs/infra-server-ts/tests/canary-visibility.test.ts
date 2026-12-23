@@ -104,6 +104,57 @@ test('a version that takes 14 seconds to propagate is judged after it arrives', 
   expect(w.posts).toHaveLength(2);
 });
 
+// regression: canary-judged-before-version-propagated
+test('a version that takes 24 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 24_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
+// regression: canary-judged-before-version-propagated
+test('a version that takes 30 seconds to propagate is judged after it arrives', async () => {
+  const { w, run } = propagation(
+    (elapsed) =>
+      new Response(
+        releaseManifest(elapsed < 30_000 ? 'c'.repeat(40) : REQUEST.commit)
+      )
+  );
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+});
+
+test('every retry for a new version opens its own connection', async () => {
+  const connections: (string | null)[] = [];
+  let clock = 0;
+  const reached = await healthy(
+    `https://www.example.test${MANIFEST_PATH}?sha256=${sha256(releaseManifest(REQUEST.commit))}`,
+    10_000,
+    { 'Cloudflare-Workers-Version-Overrides': 'worker="version"' },
+    {
+      send: async (_url, init) => {
+        connections.push(new Headers(init.headers).get('connection'));
+        return new Response(
+          releaseManifest(
+            connections.length < 3 ? 'c'.repeat(40) : REQUEST.commit
+          )
+        );
+      },
+      report: () => undefined,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+    }
+  );
+  expect(reached).toBe(true);
+  expect(connections).toEqual(['close', 'close', 'close']);
+});
+
 for (const [fault, response] of [
   [
     'keeps serving the old release',
@@ -115,6 +166,66 @@ for (const [fault, response] of [
     const { w, run } = propagation(response);
     await expect(run()).rejects.toThrow('failed canary');
     expect(w.posts).toHaveLength(2);
+    expect(w.live()).toBe(REQUEST.previous);
+  });
+}
+
+function fullSwitchPropagation(
+  respond: (elapsedMs: number, init: RequestInit) => Response
+) {
+  const w = world({ relation: 'ahead' });
+  let clock = 0;
+  let fullAt: number | undefined;
+  const sleep = async (ms: number) => {
+    clock += ms;
+  };
+  const ports: PromotePorts = {
+    ...w.ports,
+    sleep,
+    now: () => clock,
+    probe: async (url, timeoutMs, headers) => {
+      if (w.posts.length === 2 && fullAt === undefined) fullAt = clock;
+      if (headers || !url.includes(MANIFEST_PATH)) return true;
+      return healthy(url, timeoutMs, headers, {
+        send: async (_url, init) => {
+          clock += 100;
+          return respond(clock - (fullAt ?? clock), init);
+        },
+        report: () => undefined,
+        now: () => clock,
+        sleep,
+      });
+    },
+  };
+  const manifest = sha256(releaseManifest(REQUEST.commit));
+  return { w, run: () => promote(ports, { ...REQUEST, manifest }) };
+}
+
+test('full traffic smoke check waits through 24 seconds of stale manifests on fresh connections', async () => {
+  const connections: (string | null)[] = [];
+  const { w, run } = fullSwitchPropagation((elapsed, init) => {
+    connections.push(new Headers(init.headers).get('connection'));
+    return new Response(
+      releaseManifest(elapsed < 24_000 ? 'c'.repeat(40) : REQUEST.commit)
+    );
+  });
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+  expect(connections.length).toBeGreaterThan(5);
+  expect(connections.every((value) => value === 'close')).toBe(true);
+});
+
+for (const [fault, response] of [
+  [
+    'keeps serving the old release',
+    () => new Response(releaseManifest('c'.repeat(40))),
+  ],
+  ['answers with an error', () => new Response('', { status: 500 })],
+] as const) {
+  test(`full traffic smoke check still rolls back when production ${fault}`, async () => {
+    const { w, run } = fullSwitchPropagation(response);
+    await expect(run()).rejects.toThrow('failed its smoke check');
+    expect(w.posts).toHaveLength(3);
     expect(w.live()).toBe(REQUEST.previous);
   });
 }

@@ -4,6 +4,7 @@ import {
   createAuthCookieJar,
   createInProcessOpenAuthSession,
 } from '@pkgs/auth-inhouse-client-ts/in-process-open-auth-session';
+import type { AuthClientStorage } from '@pkgs/auth-inhouse-shared-ts/bearer-token-store';
 import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
@@ -25,9 +26,10 @@ export function startActor(args: {
   readonly id: string;
   readonly store: AuthStore;
   readonly session: Session;
+  readonly storage?: AuthClientStorage;
 }): ActorState {
   const bearerStore = createBearerTokenStore({
-    storage: createInMemoryAuthClientStorage(),
+    storage: args.storage ?? createInMemoryAuthClientStorage(),
     storageKey: 'myapp.auth.bearer',
   });
   const jar = createAuthCookieJar();

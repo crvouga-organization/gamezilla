@@ -11,6 +11,8 @@ export const PUZZLE_FEED_BAND_SPREAD = 1;
 export const PUZZLE_POOL_BAND_ROW_LIMIT = 1500;
 export const PUZZLE_POOL_NEAREST_ROW_LIMIT = 100;
 export const PUZZLE_POOL_RATING_CEILING = 4000;
+export const PUZZLE_MIN_POPULARITY = 50;
+export const PUZZLE_MIN_PLAYS = 5;
 
 const PUZZLE_FEED_MODES = ['auto', 'custom'] as const;
 

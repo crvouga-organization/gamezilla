@@ -19,7 +19,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
-const billing = defineTable({
+export const billing = defineTable({
   domain: 'billing',
   name: 'billing_subscriptions',
   columns: {

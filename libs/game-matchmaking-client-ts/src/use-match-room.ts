@@ -1,6 +1,7 @@
 import { useConfigService } from '@libs/auth-client-ts/config-service-context';
 import { useMyDeviceId, useMyId } from '@libs/auth-client-ts/use-current-user';
 import { useGetFreshAuthToken } from '@libs/auth-client-ts/use-fresh-auth-token';
+import { matchPresence } from '@libs/game-matchmaking-shared-ts/match-presence';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,
@@ -138,6 +139,7 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
   const state = createRoomSnapshot(room);
   return {
     game: () => matchRoomGame(state()),
+    presence: () => matchPresence(state()),
     room,
     opening: () => connectionKey() !== null && room() === null,
   };

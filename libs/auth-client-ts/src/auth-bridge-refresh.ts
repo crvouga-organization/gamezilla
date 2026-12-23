@@ -102,7 +102,7 @@ function readStoredRefreshedAt(store: SecureStorageStore): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function isTokenExpiredOrNearExpiry(
+function isTokenExpiredOrNearExpiry(
   expiresAt: string | null,
   nowMs: number
 ): boolean {
@@ -243,8 +243,8 @@ export class AuthBridgeRefresh {
   }): Promise<void> {
     const asked = this.deps.signOutIntentRef.current;
     this.deps.signOutIntentRef.current = false;
-    if (args?.endedElsewhere === true && !asked) {
-      await this.noteSignedOutElsewhere();
+    if (args?.endedElsewhere === true) {
+      await (asked ? this.forgetUnshared() : this.noteSignedOutElsewhere());
     }
     this.deps.lastSyncedTokenRef.current = null;
     if (this.deps.lastSyncedAtRef !== undefined) {
@@ -276,6 +276,17 @@ export class AuthBridgeRefresh {
       return;
     }
     await this.bindLocalAccountThenEnsure();
+  }
+
+  async countUnshared(): Promise<number> {
+    const accountId = readStoredAccountId(this.deps.store);
+    if (accountId === null || this.deps.countUnshared === undefined) return 0;
+    const unshared = await this.deps.countUnshared(accountId).catch(() => null);
+    return unshared ?? 0;
+  }
+
+  async forgetUnshared(): Promise<void> {
+    if ((await this.countUnshared()) > 0) await this.dropUnshared();
   }
 
   private async drainRefreshes(first: RefreshRequest): Promise<void> {
@@ -372,18 +383,14 @@ export class AuthBridgeRefresh {
   }
 
   private async noteSignedOutElsewhere(): Promise<void> {
-    const accountId = readStoredAccountId(this.deps.store);
-    let unshared: number | null = null;
-    if (accountId !== null && this.deps.countUnshared !== undefined) {
-      unshared = await this.deps.countUnshared(accountId).catch(() => null);
-    }
-    await recordSignedOutNotice(this.deps.store, { unshared: unshared ?? 0 });
-    if (accountId !== null && unshared !== null && unshared > 0) {
-      await this.forgetUnshared(accountId);
-    }
+    const unshared = await this.countUnshared();
+    await recordSignedOutNotice(this.deps.store, { unshared });
+    if (unshared > 0) await this.dropUnshared();
   }
 
-  private async forgetUnshared(accountId: string): Promise<void> {
+  private async dropUnshared(): Promise<void> {
+    const accountId = readStoredAccountId(this.deps.store);
+    if (accountId === null) return;
     try {
       await this.deps.forgetUnshared?.(accountId);
     } catch (error) {

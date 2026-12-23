@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { actorUi } from '@libs/harness-ts/actor-ui';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import { focusActor } from '@libs/harness-ts/shell-actions';
@@ -17,6 +18,7 @@ import {
   readSpacePresenceCount,
   spaceMemberName,
 } from '@libs/spaces-harness-ts/spaces-ui-reads';
+import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { rememberedSpaceLink } from './spaces.steps';
 
 Given("{actor} is viewing the space's presence", async (w, actor: Actor) => {
@@ -55,6 +57,21 @@ Then(
       pred: (shown) => shown === name,
       maxMs: seconds * 1_000,
     });
+  }
+);
+
+Then(
+  '{actor} reads that {actor} joined the space and not that he/she is back',
+  async (w, actor: Actor, person: Actor) => {
+    const name = await w.s.read(nameEveryoneSeesOf, person);
+    if (name === null) throw new Error(`${person} has no profile to identify`);
+    await w.s.apply(focusActor, actor);
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get(Handles.spaceActivityButton).tap();
+    const list = ui.get(Handles.spaceActivityList);
+    await list.expect.text(`${name} joined`, { exact: false });
+    expect(await list.text()).not.toContain(`${name} is back`);
+    expect(await list.text()).not.toContain(`${name} stepped away`);
   }
 );
 

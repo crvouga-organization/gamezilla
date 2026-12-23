@@ -1,0 +1,193 @@
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
+import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { commandNamed, fieldsIn } from './commands';
+import type { Change, Trace } from './database';
+import type { Moment } from './moments';
+import type { Device } from './people';
+import type { Answer, Envelope, Verdict } from './product-server';
+import { APPLIED, toldAs } from './product-server';
+import type { Decision } from './rights';
+import { decisionOn } from './rights';
+import type { World } from './world';
+
+export type CommandInvariant = SystemInvariant<World>;
+export type Evidence = string | null;
+export type Breach = Trace | null;
+type Check = Pick<CommandInvariant, 'check'>;
+
+const LONGEST_EVIDENCE = 600;
+
+function reportTo(claim: string, breach: Breach): void {
+  if (breach !== null)
+    throw new BrokenContract(
+      `${claim}: ${breach.place}`,
+      breach.text.slice(0, LONGEST_EVIDENCE)
+    );
+}
+
+export function firstOf(traces: readonly Trace[]): Breach {
+  const [first] = traces;
+  return first === undefined
+    ? null
+    : { place: first.place, text: traces.map(({ text }) => text).join('\n') };
+}
+
+export function atEveryMoment(
+  claim: string,
+  breachIn: (moment: Moment, world: World) => Breach
+): Check {
+  const judged = new WeakMap<World, number>();
+  return {
+    check: ({ surface: world }) => {
+      const { moments } = world;
+      const from = judged.get(world) ?? 0;
+      judged.set(world, moments.length);
+      for (const moment of moments.slice(from))
+        reportTo(claim, breachIn(moment, world));
+    },
+  };
+}
+
+export function inTheEnd(
+  claim: string,
+  breachIn: (world: World) => Breach
+): Check {
+  return {
+    check: ({ surface: world }) => reportTo(claim, breachIn(world)),
+  };
+}
+
+const OWN_NOTES_OF_THE_SERVER =
+  /^(sync_engine_(mutations_applied|write_rejections|observability_events|topic_seq)|client_config)$/;
+
+type Housekeeping = {
+  readonly table: string;
+  readonly reason: string;
+  readonly isIt: (change: Change) => boolean;
+};
+
+const isOver = (end: unknown, now: unknown): boolean =>
+  typeof end === 'string' &&
+  typeof now === 'string' &&
+  Date.parse(end) <= Date.parse(now);
+
+export const HOUSEKEEPING: readonly Housekeeping[] = [
+  {
+    table: 'sync_engine_operations',
+    reason:
+      'Whoever asks for work that only the server does also closes the work of anybody whose time is over.',
+    isIt: ({ before, after }) =>
+      after?.['error_code'] === 'OPERATION_EXPIRED' &&
+      isOver(before?.['expires_at'], after['updated_at']),
+  },
+  {
+    table: 'sync_engine_operations',
+    reason:
+      'Whoever asks for work that only the server does also removes every link whose time is over.',
+    isIt: ({ before, after }) =>
+      after?.['action'] === null &&
+      before?.['status'] === after['status'] &&
+      isOver(before?.['action_expires_at'], after['updated_at']),
+  },
+  {
+    table: 'matchmaking_owners',
+    reason:
+      'A row without a search only makes two saves about the same player wait for each other.',
+    isIt: ({ before, after }) =>
+      before === null && after?.['current_id'] === null,
+  },
+];
+
+export const isOwnNote = (change: Change): boolean =>
+  OWN_NOTES_OF_THE_SERVER.test(change.table) ||
+  HOUSEKEEPING.some(
+    ({ table, isIt }) => table === change.table && isIt(change)
+  );
+
+export const effectsIn = ({ changes }: Moment): readonly Change[] =>
+  changes.filter((change) => !isOwnNote(change));
+
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+export const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
+
+export function effectOf(cause: string, effects: readonly Change[]): Breach {
+  const [first] = effects;
+  return first === undefined
+    ? null
+    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
+}
+
+export type Case = {
+  readonly moment: Moment;
+  readonly device: Device;
+  readonly envelope: Envelope;
+  readonly isModified: boolean;
+  readonly isValid: boolean;
+  readonly isLeaving: boolean;
+  readonly answer: Answer;
+  readonly verdict: Verdict | null;
+  readonly isApplied: boolean;
+  readonly told: string;
+  readonly decision: Decision;
+};
+
+function isValid({ name, args }: Envelope): boolean {
+  return commandNamed(name).isValid(JSON.parse(args));
+}
+
+export function casesIn(moment: Moment): readonly Case[] {
+  const { before, fromMs, untilMs, goneBefore, goneAfter } = moment;
+  return moment.reactions.flatMap(({ delivery, answer, verdicts }) => {
+    const { device, signIn, isModified, envelopes } = delivery;
+    const isGone = goneBefore.has(device.person);
+    const proofAgesMs =
+      signIn === null ? [] : [fromMs - signIn.atMs, untilMs - signIn.atMs];
+    return envelopes.map((envelope) => {
+      const verdict = verdicts.get(envelope.id) ?? null;
+      const { name: command, args } = envelope;
+      return {
+        moment,
+        device,
+        envelope,
+        isModified,
+        isValid: isValid(envelope),
+        isLeaving: goneAfter.has(device.person) && !isGone,
+        answer,
+        verdict,
+        isApplied: verdict?.status === APPLIED,
+        told: toldAs(verdict, answer),
+        decision: decisionOn({
+          before,
+          device,
+          command,
+          args: fieldsIn(args),
+          isGone,
+          proofAgesMs,
+        }),
+      };
+    });
+  });
+}
+
+const commandIn = ({ envelope }: Case): string => envelope.name;
+
+export function firstProblem(
+  moment: Moment,
+  problemIn: (found: Case) => Evidence,
+  placeOf: (found: Case) => string = commandIn
+): Breach {
+  for (const found of casesIn(moment)) {
+    const problem = problemIn(found);
+    if (problem !== null)
+      return {
+        place: placeOf(found),
+        text: `${found.envelope.name} by ${found.device.name}: ${problem}`,
+      };
+  }
+  return null;
+}

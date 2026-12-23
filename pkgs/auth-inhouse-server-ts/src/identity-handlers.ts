@@ -11,10 +11,10 @@ import {
   identityRepo,
   readBearer,
   readStringField,
-  repo,
   respondWithSession,
 } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';
+import { whileHoldingUser } from './held-user';
 import { IdentityLinker } from './identity-linker';
 import type { IdentityRow } from './identity-repository';
 import { IdentityRepository } from './identity-repository';
@@ -112,10 +112,11 @@ export async function handleLinkTicket(
   const sessionToken = readBearer(c.req.header('authorization'));
   const userId = await bearerUserId(c, ctx.deps);
   if (userId === null || sessionToken === null) return unauthorized(c);
-  const { ticket, expiresAtMs } = await repo(ctx.deps).createLinkTicket({
-    userId,
-    sessionToken,
-  });
+  const issued = await whileHoldingUser(ctx.deps, userId, (users) =>
+    users.createLinkTicket({ userId, sessionToken })
+  );
+  if (issued === null) return unauthorized(c);
+  const { ticket, expiresAtMs } = issued;
   return c.json(
     { ticket, expiresAt: new Date(expiresAtMs).toISOString() },
     200

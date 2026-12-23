@@ -3,7 +3,6 @@ import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { useArenaExpired } from '@libs/game-session-client-ts/tournament-arena';
 import type { GameSessionInput } from '@libs/game-session-shared-ts/game-session-choice';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
-import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { TaskContext } from '@pkgs/ui-semantic-client-ts/testing';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -14,6 +13,7 @@ import {
   setupProps,
   setupSeat,
 } from './frame-fixture';
+import { SyncedClock } from './synced-clock-fixture';
 
 afterEach(cleanup);
 
@@ -55,11 +55,11 @@ function pendingPairing() {
     );
   }
   renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <SyncedClock time={time}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
         <Lobby />
       </TaskContext>
-    </ClockProvider>
+    </SyncedClock>
   ));
   return { clock: time.clock, setHost, sent };
 }

@@ -184,6 +184,7 @@
   block-size: var(--ui-space-8);
   min-block-size: var(--ui-space-8);
   margin-block-start: calc(-1 * (var(--ui-space-8) + var(--whole-gap)));
+  overflow: clip;
   position: relative;
   z-index: 1;
   pointer-events: none;

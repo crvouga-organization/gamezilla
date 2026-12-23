@@ -118,6 +118,9 @@ export function withRoom(
     delete defined['draw_votes'];
     delete defined['rematch_offer_by'];
     delete defined['rematch_votes'];
+    delete defined['stand_ins'];
+    delete defined['turn_due_ms'];
+    delete defined['turn_due_revision'];
   }
   return { ...row, ...defined };
 }

@@ -42,7 +42,6 @@ import {
 import {
   attemptMoveTarget,
   readable,
-  savedCompletion,
   summaryOf,
   useAttemptPack,
 } from './content-attempt-standing';
@@ -60,6 +59,7 @@ import {
   PuzzlePackStageScreenView,
 } from './puzzle-pack-stage-screen-view';
 import { puzzlePlayContext } from './puzzle-play-context';
+import { useAttemptResult } from './use-attempt-result';
 import { useContentAttemptChange } from './use-content-attempt-change';
 import {
   createPlayedAction,
@@ -360,13 +360,13 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const bookmarks = useOwnedAttemptBookmarks(props);
   const game = useContentGame();
   const nav = useContentPlace();
-  const data = useContentLibraryState();
   const restart = useContentAttemptRestart(() => props.attempt);
   const position = useContentPositionChoice(() => props.attempt);
   const text = useContentText();
   const standing = useAttemptStanding(props);
   usePublishActiveContentAttempt(props, standing);
   const { prompt, play, hint } = useAttemptPlay(props, standing);
+  const result = useAttemptResult(() => props.attempt, standing);
   const slots = { active: props, ...standing, restart, position, play, hint };
   const activity = attemptPlaySlots(slots);
   const decisions = attemptControlSlots(slots);
@@ -388,7 +388,9 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
       changeError={standing.writer.error()}
       complete={standing.progress()?.complete ?? false}
       packComplete={standing.pack().complete}
-      solvedBefore={savedCompletion(data, props.attempt)}
+      solvedBefore={result.solvedBefore()}
+      scorecard={result.scorecard()}
+      daily={result.daily()}
       rulesChanged={standing.rulesChanged()}
       unopenable={standing.read() && standing.progress() === null}
       unreadable={standing.unreadable()}

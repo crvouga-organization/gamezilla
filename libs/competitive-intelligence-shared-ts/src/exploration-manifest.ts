@@ -32,7 +32,7 @@ const common = {
 const fraction = z.number().min(0).max(1);
 const point = z.strictObject({ x: fraction, y: fraction });
 
-export const stepSchema = z.discriminatedUnion('do', [
+const stepSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('goto'), url: z.string(), ...common }),
   z.strictObject({ do: z.literal('click'), ...target, ...common }),
   z.strictObject({

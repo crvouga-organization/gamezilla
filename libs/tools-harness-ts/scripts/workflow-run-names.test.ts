@@ -68,6 +68,10 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Security Alerts',
     jobs: 'security-alerts',
   },
+  'planetscale-insights.yml': {
+    name: 'PlanetScale Insights',
+    jobs: 'planetscale-insights',
+  },
   'populate.yml': { name: 'Populate', jobs: 'populate' },
   'prod-sql.yml': { name: 'Prod SQL', jobs: 'prod-sql' },
   'ci-watchdog.yml': { name: 'CI Watchdog', jobs: 'ci-watchdog' },
@@ -75,7 +79,20 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Competitive Intelligence',
     jobs: 'competitive-intelligence',
   },
+  'exploratory-testing.yml': {
+    name: 'Exploratory Testing',
+    jobs: 'exploratory-testing',
+  },
+  'exploratory-testing-health.yml': {
+    name: 'Exploratory Testing Health',
+    jobs: 'exploratory-testing-health',
+  },
+  'pr-checks.yml': { name: 'PR Checks', jobs: 'pr-checks' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
+  'regression-testing.yml': {
+    name: 'Regression Testing',
+    jobs: 'regression-testing',
+  },
   'ui-quality.yml': { name: 'UI Quality', jobs: 'ui-quality' },
   'walkthroughs.yml': { name: 'Experience Walkthroughs', jobs: 'walkthroughs' },
 };

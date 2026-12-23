@@ -63,6 +63,39 @@ test('connected is announced only once the hub has accepted every subscription',
   }
 });
 
+test('a topic left and joined again at once is connected only when the hub has accepted it again', async () => {
+  const hub = manualHub();
+  const pubsub = createWebSocketPubSub({
+    url: 'ws://app.example/api/pubsub',
+    credentials: async () => ({}),
+    openSocket: hub.openSocket,
+    timers: createHarnessClock().timers,
+    random: () => 0,
+    logger: createNoopLogger(),
+  });
+  const accepted = encodeFrame({ op: 'suback', topic: 'room:space' });
+  try {
+    await settle();
+    const socket = present(hub.sockets[0], 'socket');
+    socket.handlers.onMessage(encodeFrame({ op: 'grants', topics: null }));
+    const leave = pubsub.subscribe('room:space', () => {});
+    leave();
+    expect(pubsub.status()).toBe('connected');
+    pubsub.subscribe('room:space', () => {});
+    expect(socket.sent).toEqual([
+      encodeFrame({ op: 'sub', topic: 'room:space' }),
+      encodeFrame({ op: 'unsub', topic: 'room:space' }),
+      encodeFrame({ op: 'sub', topic: 'room:space' }),
+    ]);
+    socket.handlers.onMessage(accepted);
+    expect(pubsub.status()).toBe('connecting');
+    socket.handlers.onMessage(accepted);
+    expect(pubsub.status()).toBe('connected');
+  } finally {
+    pubsub.close();
+  }
+});
+
 // regression: mqtt-refusal-warned-once-per-topic
 test('a refused batch of topics warns once per attempt, not once per topic', async () => {
   const warnings: string[] = [];

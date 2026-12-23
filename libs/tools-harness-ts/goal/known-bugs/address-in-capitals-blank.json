@@ -1,0 +1,4 @@
+{
+  "summary": "An address typed or shared with capital letters, such as /Profile, opened a blank screen: the router matched it in any mix of capitals, but every pane compared the current path letter by letter, so all of them stayed hidden.",
+  "regressionTest": "libs/app-root-client-ts/tests/tabs-keep-alive.test.tsx"
+}

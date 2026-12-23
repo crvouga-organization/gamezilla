@@ -1,0 +1,60 @@
+import { expect, test } from 'bun:test';
+import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import {
+  commutes,
+  exploreSchedules,
+} from '@pkgs/exploratory-testing-shared-ts/schedule-exploration';
+import type { AuctionDefect } from './auction-fixture';
+import { auctionTarget, BID_WHILE_CLOSING } from './auction-fixture';
+
+function explore(defect: AuctionDefect | null, maxSchedules: number) {
+  return exploreSchedules({
+    target: auctionTarget(defect),
+    scenario: BID_WHILE_CLOSING,
+    deviations: 2,
+    maxSchedules,
+    expired: () => false,
+    limits: null,
+  });
+}
+
+test('an order nobody asked for is found by trying every other order', async () => {
+  const target = auctionTarget('takes-late-bids');
+  const usual = await replayScenario(target, BID_WHILE_CLOSING, null);
+  expect(usual.failure).toBeNull();
+  const { failures, complete } = await explore('takes-late-bids', 200);
+  expect(complete).toBe(true);
+  expect(failures.map(({ failure }) => failure?.invariant)).toEqual([
+    'auction.closes',
+  ]);
+  const [found] = failures;
+  if (found === undefined) return;
+  const again = await replayScenario(target, found.scenario, null);
+  expect(again.failure?.fingerprint).toBe(found.failure?.fingerprint ?? '');
+});
+
+test('a sound system survives every order, and the search says it was complete', async () => {
+  const { failures, complete, explored } = await explore(null, 200);
+  expect([failures.length, complete]).toEqual([0, true]);
+  expect(explored).toBeGreaterThan(3);
+});
+
+test('a search that ran out of budget does not claim to be complete', async () => {
+  expect(await explore(null, 2)).toMatchObject({
+    explored: 2,
+    complete: false,
+  });
+});
+
+test('only tasks of different, named owners can be swapped without effect', () => {
+  const choice = (...scopes: readonly string[]) => ({
+    at: 0,
+    index: 0,
+    size: scopes.length,
+    scopes,
+  });
+  expect(commutes(choice('ann', 'bob'), 1)).toBe(true);
+  expect(commutes(choice('ann', 'ann'), 1)).toBe(false);
+  expect(commutes(choice('', 'bob'), 1)).toBe(false);
+  expect(commutes(choice('ann', ''), 1)).toBe(false);
+});

@@ -263,6 +263,11 @@ export function forgetReads(tx: object): void {
   if (scope !== undefined) READS.delete(scope);
 }
 
+function withHandler<T>(read: Promise<T>): Promise<T> {
+  void read.catch(() => undefined);
+  return read;
+}
+
 export function rememberRead<T>(
   tx: object,
   key: string,
@@ -270,17 +275,18 @@ export function rememberRead<T>(
   accept: (value: unknown) => value is T
 ): Promise<T> {
   const scope = getRequestReadScope(tx);
-  if (scope === undefined) return load();
+  if (scope === undefined) return withHandler(load());
   const bucket = bucketFor(scope);
   const existing = bucket.get(key);
   if (existing !== undefined) {
-    return existing.then((value: unknown) => {
-      if (accept(value)) return value;
-      throw new Error(`remembered read ${key} changed shape`);
-    });
+    return withHandler(
+      existing.then((value: unknown) => {
+        if (accept(value)) return value;
+        throw new Error(`remembered read ${key} changed shape`);
+      })
+    );
   }
-  const promise = load();
-  void promise.catch(() => undefined);
+  const promise = withHandler(load());
   bucket.set(key, promise);
   return promise;
 }

@@ -1,0 +1,78 @@
+import { expect, test } from 'bun:test';
+import { runLiveMatchCommand } from '@libs/game-matchmaking-shared-ts/live-match-command';
+import {
+  MATCH_AWAY_CLAIM_MS,
+  matchPresence,
+} from '@libs/game-matchmaking-shared-ts/match-presence';
+import {
+  matchRoomGame,
+  SubmitMatchMove,
+} from '@libs/game-matchmaking-shared-ts/match-room';
+import { GAME_SESSION_AWAY_CLAIM_MS } from '@libs/game-session-shared-ts/game-session-refusal';
+import { present } from '@pkgs/assert-root-shared-ts/present';
+import {
+  createAuthoritativeFixture,
+  MINI_CHESS,
+} from './authoritative-turn-match-fixture';
+
+const GAME_ID = 'chess-away-1';
+
+test('waiting for an absent opponent takes as long in a matched game as in a game session', () => {
+  expect(MATCH_AWAY_CLAIM_MS).toBe(GAME_SESSION_AWAY_CLAIM_MS);
+});
+
+// regression: matched-game-held-by-absent-opponent
+test('the player who stayed connected claims the win a minute after the other one left', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const alice = await f.connect('alice');
+    const bob = await f.connect('bob');
+    for (const [revision, step] of [
+      { player: alice, uci: 'f2f3' },
+      { player: bob, uci: 'e7e5' },
+    ].entries()) {
+      const sent = await step.player.client
+        .command(SubmitMatchMove({ gameId: GAME_ID, revision, uci: step.uci }))
+        .wait();
+      expect(sent.kind).toBe('committed');
+      await alice.transport.flush();
+      await bob.transport.flush();
+    }
+    const claim = (requestId: string) =>
+      runLiveMatchCommand(
+        present(f.env.rooms, 'the room service'),
+        f.seeded,
+        { kind: 'claim-win', actorId: 'alice' },
+        requestId
+      );
+
+    f.time.clock.advance(3 * MATCH_AWAY_CLAIM_MS);
+    await expect(claim('while-bob-thinks')).rejects.toThrow(
+      'Your opponent may still return.'
+    );
+
+    bob.client.close();
+    bob.transport.destroy();
+    await expect(claim('as-soon-as-bob-leaves')).rejects.toThrow(
+      'Your opponent may still return.'
+    );
+    expect(matchPresence(f.server().getCommittedState())).toMatchObject({
+      alice: { here: true },
+      bob: { here: false, since: f.time.clock.now() },
+    });
+    f.time.clock.advance(MATCH_AWAY_CLAIM_MS - 1);
+    await expect(claim('too-early')).rejects.toThrow(
+      'Your opponent may still return.'
+    );
+    f.time.clock.advance(1);
+    expect(await claim('after-a-minute')).toMatchObject({
+      outcome: 'white',
+      reason: 'opponent stayed away',
+    });
+    expect(matchRoomGame(f.server().getCommittedState())).toMatchObject({
+      outcome: 'white',
+    });
+  } finally {
+    await f.dispose();
+  }
+});

@@ -33,22 +33,42 @@ export async function listPostgresUserTables(
   return rows.map((r) => r.name);
 }
 
+type TableColumn = { readonly name: string; readonly json: boolean };
+
+function isJsonType(dataType: string): boolean {
+  return dataType === 'json' || dataType === 'jsonb';
+}
+
 async function postgresTableColumns(
-  client: PostgresSqlClient,
+  client: SqlClient,
+  schema: string,
   table: string
-): Promise<readonly string[]> {
-  const schema = client.dbScope.schema;
-  const info = await client.query<{ column_name: string }>(sql`
-    SELECT column_name
+): Promise<readonly TableColumn[]> {
+  const info = await client.query<{ column_name: string; data_type: string }>(
+    sql`
+    SELECT column_name, data_type
     FROM information_schema.columns
     WHERE table_schema = ${schema} AND table_name = ${table}
     ORDER BY ordinal_position
-  `);
-  return info.map((c) => c.column_name);
+  `
+  );
+  return info.map((column) => ({
+    name: column.column_name,
+    json: isJsonType(column.data_type),
+  }));
+}
+
+function selectedCell({ name, json }: TableColumn): SqlFragment {
+  const cell = quotePgIdent(name);
+  return raw(json ? `CAST(${cell} AS text) AS ${cell}` : cell);
+}
+
+function parsedJson(value: unknown): unknown {
+  return typeof value === 'string' ? JSON.parse(value) : value;
 }
 
 function postgresRowValues(
-  columns: readonly string[],
+  columns: readonly TableColumn[],
   row: Record<string, unknown>
 ): readonly SqlDumpValue[] {
   const byLower = new Map<string, unknown>();
@@ -56,9 +76,12 @@ function postgresRowValues(
     byLower.set(key.toLowerCase(), value);
   }
   return rowToDumpValues(
-    columns,
+    columns.map(({ name }) => name),
     Object.fromEntries(
-      columns.map((col) => [col, byLower.get(col.toLowerCase()) ?? null])
+      columns.map(({ name, json }) => {
+        const value = byLower.get(name.toLowerCase()) ?? null;
+        return [name, json ? parsedJson(value) : value];
+      })
     )
   );
 }
@@ -67,12 +90,13 @@ async function dumpPostgresTable(
   client: PostgresSqlClient,
   table: string
 ): Promise<SqlTableDump> {
-  const columns = await postgresTableColumns(client, table);
+  const { schema } = client.dbScope;
+  const columns = await postgresTableColumns(client, schema, table);
   const rows = await client.query<Record<string, unknown>>(
-    sql`SELECT * FROM ${ident(table)}`
+    sql`SELECT ${join(columns.map(selectedCell))} FROM ${ident(table)}`
   );
   return {
-    columns,
+    columns: columns.map(({ name }) => name),
     rows: rows.map((row) => postgresRowValues(columns, row)),
   };
 }
@@ -202,25 +226,15 @@ async function insertTableDump(
   slice: SqlTableDump
 ): Promise<void> {
   const { columns, rows } = slice;
-  const kinds = await client.query<{
-    column_name: string;
-    data_type: string;
-  }>(sql`
-    SELECT column_name, data_type FROM information_schema.columns
-    WHERE table_schema = ${schema} AND table_name = ${table}
-  `);
+  const known = await postgresTableColumns(client, schema, table);
   if (rows.length === 0) {
-    const names = new Set(kinds.map((column) => column.column_name));
+    const names = new Set(known.map(({ name }) => name));
     if (columns.some((column) => !names.has(column)))
       throw new Error('Unknown checkpoint column for ' + table);
     return;
   }
   const jsonColumns = new Set(
-    kinds
-      .filter(
-        (column) => column.data_type === 'json' || column.data_type === 'jsonb'
-      )
-      .map((column) => column.column_name)
+    known.filter(({ json }) => json).map(({ name }) => name)
   );
   assert.positiveInteger(
     columns.length,

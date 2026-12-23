@@ -18,6 +18,7 @@ import { ROOM_ERROR_TYPE } from '@pkgs/room-root-shared-ts/types';
 import type { GameCommandContext } from './game';
 import { MemberLeft, SpaceEnded } from './space-log-messages';
 import {
+  isWholeNumber,
   nextSpaceAway,
   SpaceAwayChanged,
   SpaceHostObserved,
@@ -37,12 +38,14 @@ export const ApplySpaceMembership = spaceServiceCmdNs(
   ): value is {
     memberId: string;
     change: 'joined' | 'left' | 'stopped' | 'ended';
+    revision?: number;
     by?: string;
   } =>
     isPlainRecord(value) &&
     typeof value['memberId'] === 'string' &&
     value['memberId'].length > 0 &&
     ['joined', 'left', 'stopped', 'ended'].includes(String(value['change'])) &&
+    (value['revision'] === undefined || isWholeNumber(value['revision'])) &&
     (value['by'] === undefined ||
       (typeof value['by'] === 'string' && value['by'].length > 0))
 );
@@ -97,23 +100,47 @@ export function spacePresenceCommand(
     : null;
 }
 
+function isOvertaken(
+  state: RoomState,
+  change: ReturnType<typeof ApplySpaceMembership>['payload']
+): boolean {
+  if (change.change === 'joined' && SpaceMembersRoomAttr.stopped.from(state))
+    return true;
+  const known = SpaceMembersRoomAttr.revisions.from(state)[change.memberId];
+  return (
+    known !== undefined &&
+    change.revision !== undefined &&
+    change.revision < known
+  );
+}
+
 export const spaceServiceCommandRouter = createMessageRouter<
   RoomState,
   GameCommandContext,
   HandleResult
 >(spaceServiceCmdNs)
-  .on(ApplySpaceMembership, (_state, _ctx, command) => {
-    const { memberId, by } = command.payload;
-    const departure = by === undefined ? { memberId } : { memberId, by };
+  .on(ApplySpaceMembership, (state, _ctx, command) => {
+    const { memberId, change, revision, by } = command.payload;
+    if (change === 'stopped' || change === 'ended')
+      return { ok: true, events: [SpaceEnded({})] };
+    if (isOvertaken(state, command.payload))
+      return {
+        ok: false,
+        error: {
+          type: ROOM_ERROR_TYPE.conflict,
+          reason: 'a newer change of this membership is known',
+        },
+      };
+    const seat = revision === undefined ? { memberId } : { memberId, revision };
+    if (change === 'joined')
+      return { ok: true, events: [SpaceSeatJoined(seat)] };
+    const remover = by === undefined ? {} : { by };
     return {
       ok: true,
-      events:
-        command.payload.change === 'stopped' ||
-        command.payload.change === 'ended'
-          ? [SpaceEnded({})]
-          : command.payload.change === 'joined'
-            ? [SpaceSeatJoined({ memberId })]
-            : [SpaceSeatLeft(departure), MemberLeft(departure)],
+      events: [
+        SpaceSeatLeft({ ...seat, ...remover }),
+        MemberLeft({ memberId, ...remover }),
+      ],
     };
   })
   .on(ApplySpaceRestrictions, (_state, _ctx, command) => {

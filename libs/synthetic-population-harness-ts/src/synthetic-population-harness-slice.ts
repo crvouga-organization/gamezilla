@@ -1,4 +1,5 @@
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
+import { harnessClockBehind } from '@libs/harness-ts/harness-server-env';
 import { runScopedCreateId } from '@libs/harness-ts/run-scope';
 import type { HarnessSlice } from '@libs/harness-ts/slices';
 import { createSyntheticPopulationClient } from '@libs/synthetic-population-client-ts/sub-client';
@@ -25,7 +26,7 @@ export const SYNTHETIC_POPULATION_HARNESS_SLICE: HarnessSlice = {
         'SYNTHETIC_POPULATION_SERVER.routes'
       )({
         ...ctx,
-        clock: { now: () => workerNow(ctx.clock) },
+        clock: { now: () => workerNow(harnessClockBehind(ctx.clock)) },
       }),
   }),
   beforeScenario: (s) =>

@@ -1,4 +1,5 @@
 import type { PuzzleGame } from '@libs/game-puzzle-shared-ts/puzzle-setup';
+import { PUZZLE_RATING_DEFAULT } from '@libs/game-puzzle-shared-ts/rating';
 import {
   type PuzzleRecord,
   type PuzzlesCapability,
@@ -217,6 +218,14 @@ function assertMoves(
   assertAlternateMoves(fixture, play, fail);
 }
 
+function assertEasierThanNewSolver(fixture: PuzzleFixture, fail: Fail): void {
+  const { id, rating } = fixture.record;
+  if (rating >= PUZZLE_RATING_DEFAULT)
+    fail(
+      `the known puzzle ${id} is rated ${String(rating)}, not below the ${String(PUZZLE_RATING_DEFAULT)} a solver starts with (a wrong move earns half credit, so on a harder puzzle it raises the rating)`
+    );
+}
+
 export function assertKnownPuzzles(
   game: PuzzleGame,
   known: KnownPuzzles,
@@ -230,6 +239,7 @@ export function assertKnownPuzzles(
     );
   for (const fixture of known) {
     assertShape(game, fixture, fail);
+    assertEasierThanNewSolver(fixture, fail);
     assertMoves(game, fixture, assertLine(game, fixture, fail), fail);
   }
 }

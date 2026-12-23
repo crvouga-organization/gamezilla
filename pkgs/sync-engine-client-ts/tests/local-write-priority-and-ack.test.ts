@@ -286,6 +286,54 @@ test('upload acknowledgement batches verdicts, optimistic cleanup, and push curs
   }
 });
 
+test('an acknowledgement names the topics whose earlier changes are still on their way', async () => {
+  const { raw, env, createId } = await openFixture();
+  await prefetchMutationCapture();
+  try {
+    const client = createMutationClient({
+      db: raw,
+      env,
+      ids: { clientId: 'device-1' },
+      connectivity: { isOnline: () => true },
+      createId,
+    });
+    await client.mutate(noteMutation('saveNoteAfterOthers', []), {
+      id: 'n1',
+      body: 'mine',
+    });
+    for (const [topic, pushSeq] of [
+      ['user:alice', '5'],
+      ['space:s1', '11'],
+    ] as const) {
+      const statement = buildPushAppliedUpsertStatement(
+        topic,
+        pushSeq,
+        '2026-12-18T00:00:01.000Z'
+      );
+      if (statement !== null) await raw.run(statement);
+    }
+    const skipped = Promise.withResolvers<readonly string[]>();
+    const queue = new MutationUploadQueue({
+      db: raw,
+      bus: createTableChangeBus(),
+      clientId: () => 'device-1',
+      postBatch: async (batch) => appliedAckResponse(batch),
+      onPushesSkipped: skipped.resolve,
+      onError: (err) => {
+        throw err;
+      },
+      timers: parkedTimers,
+      now: () => Date.parse('2026-12-18T00:00:05.000Z'),
+    });
+
+    queue.start();
+    expect(await skipped.promise).toEqual(['user:alice']);
+    await queue.stop();
+  } finally {
+    await raw.disconnect();
+  }
+});
+
 test('buildPushAppliedUpsertStatement preserves monotonic sequences and replaces legacy wall-clock cursors in sqlite', async () => {
   const { raw } = await openFixture();
   try {

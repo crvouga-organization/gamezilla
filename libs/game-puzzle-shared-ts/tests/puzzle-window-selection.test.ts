@@ -1,10 +1,12 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
+import {
+  PUZZLE_MIN_PLAYS,
+  PUZZLE_MIN_POPULARITY,
+} from '@libs/game-puzzle-shared-ts/feed-config';
 import type { PuzzleCandidateRow } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';
 import {
   buildPuzzleCandidatesSql,
-  PUZZLE_MIN_PLAYS,
-  PUZZLE_MIN_POPULARITY,
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
 } from '@libs/game-puzzle-shared-ts/next-puzzle-selection';

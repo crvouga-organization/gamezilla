@@ -1,3 +1,4 @@
+import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
@@ -120,11 +121,6 @@ export function lastRejection(s: RoomHarness): Record<string, JsonValue> {
   return out;
 }
 
-async function invariantViolations(s: RoomHarness): Promise<string[]> {
-  const v = await s.kit.checkInvariants();
-  return v === null ? [] : [`${v.invariant}: ${v.detail}`];
-}
-
 export async function inSync(s: RoomHarness): Promise<boolean> {
   return !serverCrashed(s) && s.kit.converged();
 }
@@ -133,8 +129,9 @@ export const invariants = defineProperty({
   name: 'invariants',
   check: async (s: RoomHarness) => {
     if (serverCrashed(s)) return;
-    const msgs = await invariantViolations(s);
-    if (msgs.length > 0) throw new Error(msgs.join('; '));
+    const broken = await s.kit.checkInvariants();
+    if (broken !== null)
+      throw new BrokenContract(broken.invariant, broken.detail);
   },
 });
 
@@ -147,7 +144,7 @@ async function healthyButDiverged(s: RoomHarness): Promise<boolean> {
   if (partitioned(s).length > 0) return false;
   if (impairedClients(s).length > 0) return false;
   if (!allLiveConnected(s)) return false;
-  return !(await inSync(s));
+  return !(await s.kit.undisturbedClientsConverged());
 }
 
 export const staysInSync = defineProperty({

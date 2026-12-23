@@ -22,6 +22,7 @@ const ACCOUNT: BillingViewInput = {
   subscribeUnlockLabel: null,
   hasCustomer: false,
   row: null,
+  trialEligible: true,
   nowMs: NOW,
   graceMs: 0,
   confirmedAtMs: NOW,
@@ -31,7 +32,8 @@ const ACCOUNT: BillingViewInput = {
 };
 
 function view(patch: Partial<BillingViewInput>): BillingView {
-  return buildBillingView({ ...ACCOUNT, ...patch });
+  const trialEligible = (patch.row ?? null) === null;
+  return buildBillingView({ ...ACCOUNT, trialEligible, ...patch });
 }
 
 function member(
@@ -304,9 +306,26 @@ export const CancellationFeedbackFailure: Story = {
 /** The last payment failed: an error notice and update-payment as primary. */
 export const PaymentFailed: Story = { args: { view: member('delinquent') } };
 
-/** The membership ended: it can be started again at once. */
+/** The membership ended: it can be started again at once, at its price from the first day, because each person has one free trial. */
 export const Ended: Story = {
   args: { view: member('ended', { current_period_end: PAST_END }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId(Handles.billingSubscribe)
+    ).toHaveTextContent(/^Subscribe$/);
+    await expect(
+      canvas.getByTestId(Handles.billingSubscribeTerms)
+    ).toHaveTextContent(/^\$7\.00 per month\. Cancel anytime\.$/);
+    await expect(
+      canvas.getByTestId(Handles.billingScreen)
+    ).not.toHaveTextContent(/free trial/i);
+  },
+};
+
+/** No membership is on record, but the free trial was used or is not known to be left: no trial is promised. */
+export const FreeTrialUsed: Story = {
+  args: { view: view({ hasCustomer: true, trialEligible: false }) },
 };
 
 /** The provider cannot be reached: a toast says nothing was charged. */

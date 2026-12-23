@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-result-stayed-in-its-room-when-the-winner-went-away",
+  "summary": "The winner of a live matched game lost the connection right after the last move. No other device reported the result, so the record stayed unfinished: no rating, no rematch and no new game until the clock would have run out.",
+  "invariant": "matched-game.result-reaches-the-record",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c6fe7105cb28f004",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 21,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/30+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 4
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "0", 0]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "1", 0]
+        },
+        {
+          "action": "timePasses",
+          "args": [45000]
+        },
+        {
+          "action": "connectionBreaksAfterNextAnswer",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "0", 0]
+        },
+        {
+          "action": "findNewChessOpponent",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "offerMultiplayerRematch",
+          "args": ["bob-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

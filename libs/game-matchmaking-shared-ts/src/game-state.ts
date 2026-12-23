@@ -21,6 +21,7 @@ export type MultiplayerGame = {
   readonly revision: number;
   readonly turn: string;
   readonly outcome: MultiplayerOutcome;
+  readonly winners?: string | null;
   readonly reason: string | null;
   readonly time_control: string | null;
   readonly white_ms: number | null;
@@ -43,6 +44,10 @@ export type MultiplayerGame = {
   readonly red_rating_diff?: number | null;
   readonly blue_rating_diff?: number | null;
   readonly setup_ready: string | null;
+  readonly turn_due_ms?: number | null;
+  readonly turn_due_revision?: number | null;
+  readonly stand_ins?: string | null;
+  readonly stakes?: string | null;
   readonly turn_times?: string | null | undefined;
 };
 
@@ -57,6 +62,7 @@ export const MULTIPLAYER_GAME_COLUMNS = [
   'revision',
   'turn',
   'outcome',
+  'winners',
   'reason',
   'time_control',
   'white_ms',
@@ -79,6 +85,10 @@ export const MULTIPLAYER_GAME_COLUMNS = [
   'red_rating_diff',
   'blue_rating_diff',
   'setup_ready',
+  'turn_due_ms',
+  'turn_due_revision',
+  'stand_ins',
+  'stakes',
 ] as const;
 
 export type MultiplayerSide = GameSide;

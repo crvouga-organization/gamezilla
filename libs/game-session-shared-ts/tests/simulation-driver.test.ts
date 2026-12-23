@@ -100,3 +100,38 @@ test('clock readings of 16.666666666666668, 8.333333333333334 and 25 never count
   driver.stop();
   expect(time.clock.pendingOneShotCount()).toBe(0);
 });
+
+// regression: simulation-return-starts-second-loop
+test('a player who drops and returns while a wake is still queued leaves one loop running, and pausing stops it', () => {
+  const time = createHarnessClock();
+  const simulation = raceSimulation();
+  const queued: (() => void)[] = [];
+  const errors: unknown[] = [];
+  const driver = driveSimulation(simulation, {
+    ...time,
+    snapshotRate: 20,
+    publish: () => {},
+    measure: () => {},
+    onError: (error) => errors.push(error),
+    enqueue: (work) => queued.push(work),
+  });
+  const workQueue = () => {
+    for (const work of queued.splice(0)) work();
+  };
+  time.clock.advance(1000 / 60);
+  expect(queued).toHaveLength(1);
+  driver.suspend();
+  driver.resume();
+  workQueue();
+  expect(time.clock.pendingOneShotCount()).toBe(1);
+  for (let tick = 0; tick < 60; tick++) {
+    time.clock.advance(1000 / 60);
+    workQueue();
+  }
+  expect(simulation.snapshot().tick).toBe(60);
+  expect(time.clock.pendingOneShotCount()).toBe(1);
+  driver.suspend();
+  expect(time.clock.pendingOneShotCount()).toBe(0);
+  driver.stop();
+  expect(errors).toEqual([]);
+});
