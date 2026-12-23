@@ -20,17 +20,19 @@ export type ProductScripts = {
   readonly database: WebAssembly.Module;
 };
 
-function bundled(
+async function bundled(
   entrypoint: string,
   plugins: readonly BunPlugin[]
 ): Promise<Script> {
-  return bundleScript(entrypoint, {
+  const script = await bundleScript(entrypoint, {
     plugins,
     define: {
       'import.meta.url': JSON.stringify(SCRIPT_URL),
       sqlite3Worker1Promiser: 'globalThis.sqlite3Worker1Promiser',
     },
   });
+  assert.defined(script, `${entrypoint} was not bundled`);
+  return script;
 }
 
 function isPageScript(

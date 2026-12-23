@@ -24,13 +24,13 @@ export function createNamespacedWebSecureStorage(
   return persistentStorage(`${namespace}.`, ports);
 }
 
-function mustPersist(area: StorageAreaPort): StorageAreaPort {
-  if (!area.isAvailable()) {
-    throw new Error(
-      'localStorage is not available — SecureStorage cannot be used on this platform'
-    );
-  }
-  return area;
+function availabilityCheckOf(area: StorageAreaPort): () => void {
+  return () => {
+    if (!area.isAvailable())
+      throw new Error(
+        'localStorage is not available — SecureStorage cannot be used on this platform'
+      );
+  };
 }
 
 function onChangeByOthers(
@@ -55,6 +55,7 @@ function persistentStorage(
 ): SecureStorage {
   const { deviceArea, tabArea } = ports;
   const known = new Set<string>();
+  const assertLocalStorageAvailable = availabilityCheckOf(deviceArea);
   const physical = (key: string): string => {
     known.add(prefix + key);
     return prefix + key;
@@ -72,24 +73,26 @@ function persistentStorage(
     },
     async getItem(key: string): Promise<string | null> {
       const physicalKey = physical(key);
-      const area = mustPersist(deviceArea);
-      const persisted = area.get(physicalKey);
+      assertLocalStorageAvailable();
+      const persisted = deviceArea.get(physicalKey);
       if (persisted !== null) return persisted;
       const previous = fromEarlierVersions(physicalKey);
       if (previous !== null) {
-        area.set(physicalKey, previous);
+        deviceArea.set(physicalKey, previous);
         forgetInTab(physicalKey);
       }
       return previous;
     },
     async setItem(key: string, value: string): Promise<void> {
       const physicalKey = physical(key);
-      mustPersist(deviceArea).set(physicalKey, value);
+      assertLocalStorageAvailable();
+      deviceArea.set(physicalKey, value);
       forgetInTab(physicalKey);
     },
     async deleteItem(key: string): Promise<void> {
       const physicalKey = physical(key);
-      mustPersist(deviceArea).remove(physicalKey);
+      assertLocalStorageAvailable();
+      deviceArea.remove(physicalKey);
       forgetInTab(physicalKey);
     },
     subscribe: (listener) =>
