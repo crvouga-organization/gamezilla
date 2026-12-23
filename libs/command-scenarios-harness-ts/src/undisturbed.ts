@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { Change, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain } from './database';
+import { changesBetween, NO_TROUBLE, plain, write } from './database';
 import type { Verdict, Verdicts } from './product-server';
 import { verdictsIn } from './product-server';
 import type { PlaceImage, Snapshot, Stage } from './stage';
@@ -395,6 +396,17 @@ const withoutFollowUps = (client: SqlClient): SqlClient => ({
 
 const FOLLOW_UPS = ['after each one', 'after the last one'] as const;
 
+function freeDrainRoundHeldByStoppedRound({
+  place,
+  session,
+}: Stage): Promise<void> {
+  const nowIso = new Date(session.ports.clock.now()).toISOString();
+  return write(
+    place.database,
+    sql`UPDATE outbox_drain_rounds SET held_until = ${nowIso} WHERE id = 'scheduled'`
+  );
+}
+
 function runInTurn(
   world: World,
   { image, before, startMs, known }: Start,
@@ -431,10 +443,12 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(BETWEEN_SAVES_MS);
     }
-    if (isLast)
+    if (isLast) {
+      await freeDrainRoundHeldByStoppedRound(stage);
       await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
         service.background()
       );
+    }
     if (catchesUp) await catchUp(world, stage);
     const after = snapshotOf(stage.place, before.contents);
     return {
