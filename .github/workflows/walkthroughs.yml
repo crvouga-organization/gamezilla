@@ -35,7 +35,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           generate: runtime
-          tools: bun node gh
+          tools: bun node
       - name: Prepare local recording dependencies
         run: |
           sudo apt-get update

@@ -46,26 +46,17 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     jobs: 'ci-failure-issues',
   },
   'verify-pr.yml': { name: 'Verify PR', jobs: 'verify' },
-  'verify-merge-queue.yml': { name: 'Verify Merge Queue', jobs: 'verify' },
   'deploy.yml': { name: 'Release', jobs: 'deploy' },
   'infra.yml': { name: 'Infra', jobs: 'infra' },
   'health.yml': { name: 'Health', jobs: 'health' },
   'monitors.yml': { name: 'Monitors', jobs: 'monitors' },
+  'ops.yml': { name: 'Ops', jobs: 'ops' },
   'mobile.yml': { name: 'Mobile', jobs: 'mobile' },
   'numberlink-android.yml': {
     name: 'Numberlink Android',
     jobs: 'numberlink-android',
   },
-  'production-diagnostics.yml': {
-    name: 'Production diagnostics',
-    jobs: 'production-diagnostics',
-  },
-  'populate.yml': { name: 'Populate', jobs: 'populate' },
   'prod-sql.yml': { name: 'Prod SQL', jobs: 'prod-sql' },
-  'competitive-intelligence.yml': {
-    name: 'Competitive Intelligence',
-    jobs: 'competitive-intelligence',
-  },
   'browser-contracts.yml': {
     name: 'Browser Contracts',
     jobs: 'browser-contracts',

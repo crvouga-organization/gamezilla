@@ -42,10 +42,12 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          tools: bun node
-          generate: runtime
-          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          product-identity-mode: configured
+          tools: bun
+          workspace: 'false'
+
+      - name: Install frozen workspace dependencies
+        shell: bash
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Run the sealed read-only query
         shell: bash
