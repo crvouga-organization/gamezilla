@@ -34,6 +34,7 @@ import {
   uxPriority,
 } from '@pkgs/ui-quality-shared-ts/ux-structure';
 import { storyDigests } from '../src/story-digest';
+import { auditSession, auditWorkers, runBrowsers } from './audit-session';
 import {
   buildChecksStorybook,
   CHECKS_STORYBOOK,
@@ -69,7 +70,7 @@ again. Reads: triage.json, worst first.
   --pattern <regex>     only stories whose key matches
   --images              keep a screenshot of each screen
   --shard <i/n>         one part of n
-  --concurrency <n>     browsers
+  --concurrency <n>     browsers (maximum 2)
   --storybook-dir <dir> read, or build into, this directory
   --out <dir>
 `);
@@ -90,14 +91,17 @@ type TriageRow = {
   readonly error?: string;
 };
 
+using _session = auditSession(join(root, '.cache/storybook-audit'));
+const concurrency = auditWorkers(values.concurrency, availableParallelism());
 const directory = resolve(values['storybook-dir']);
 if (values.build) await buildChecksStorybook(directory);
 const out = resolve(values.out);
 mkdirSync(join(out, 'images'), { recursive: true });
+const stories = storyCatalog(
+  JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'))
+);
 const scenarios = collectScenarios({
-  stories: storyCatalog(
-    JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'))
-  ),
+  stories,
   scope: values.scope === 'all' ? 'all' : 'screens',
   ...(values.pattern ? { pattern: new RegExp(values.pattern) } : {}),
 }).sort((a, b) => a.width - b.width || (a.key < b.key ? -1 : 1));
@@ -108,19 +112,12 @@ scenarios.splice(
   ...scenarios.filter((_, i) => i % shards === shard - 1)
 );
 if (scenarios.length === 0) throw new Error('No stories match this selection');
-const concurrency = Math.max(
-  1,
-  Number(values.concurrency ?? Math.max(2, availableParallelism() - 4))
-);
-
 const started = performance.now();
 const cacheDir = join(root, '.cache/ux-triage-cache');
 mkdirSync(cacheDir, { recursive: true });
 const digests = storyDigests(directory);
 const importPaths = new Map(
-  storyCatalog(
-    JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'))
-  ).map((story) => [story.id, story.importPath])
+  stories.map((story) => [story.id, story.importPath])
 );
 const checker = Bun.SHA256.hash(
   [
@@ -155,18 +152,17 @@ function recall(state: ScreenScenarioSpec): TriageRow | undefined {
   return JSON.parse(readFileSync(`${path}.json`, 'utf8'));
 }
 
-const script = await buildAuditTreeInitScript();
-const server = startStaticStorybook(directory);
 const rows: TriageRow[] = [];
 
 async function inspect(
   state: ScreenScenarioSpec,
+  baseUrl: string,
   handle: Awaited<ReturnType<typeof openWorkerPage>>
 ): Promise<TriageRow> {
   const frame = await captureStoryFrame({
     ...state,
     handle,
-    url: storyIframeUrl(server.baseUrl, state),
+    url: storyIframeUrl(baseUrl, state),
     now: () => performance.now(),
   });
   handle.handled++;
@@ -214,14 +210,17 @@ function failedRow(state: ScreenScenarioSpec, error: unknown): TriageRow {
   };
 }
 
-async function worker(): Promise<void> {
-  const browser = await launchChecksBrowser();
+async function worker(
+  browser: Awaited<ReturnType<typeof launchChecksBrowser>>,
+  script: string,
+  baseUrl: string
+): Promise<void> {
   let handle = await openWorkerPage(browser, script);
   try {
     for (const state of queue) {
       handle = await ensureFreshPage(browser, handle, script);
       try {
-        rows.push(await inspect(state, handle));
+        rows.push(await inspect(state, baseUrl, handle));
       } catch (error) {
         rows.push(failedRow(state, error));
         handle = await ensureFreshPage(browser, handle, script, true);
@@ -229,15 +228,20 @@ async function worker(): Promise<void> {
     }
   } finally {
     await closeWorkerPage(handle);
-    await browser.close();
   }
 }
-try {
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, pending.length) }, worker)
-  );
-} finally {
-  server.stop();
+if (pending.length) {
+  const script = await buildAuditTreeInitScript();
+  const server = startStaticStorybook(directory);
+  try {
+    await runBrowsers(
+      Math.min(concurrency, pending.length),
+      launchChecksBrowser,
+      (browser) => worker(browser, script, server.baseUrl)
+    );
+  } finally {
+    server.stop();
+  }
 }
 rows.sort((a, b) => b.priority - a.priority || (a.key < b.key ? -1 : 1));
 writeFileSync(
