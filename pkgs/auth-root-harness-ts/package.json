@@ -12,9 +12,16 @@
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload tests",
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 --path-ignore-patterns=tests/detection/** tests",
     "test:spec": "bun run ../../libs/harness-ts/scripts/test-spec.ts",
-    "test:spec:0": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 0/1"
+    "test:spec:0": "bun run ../../libs/harness-ts/scripts/test-spec.ts --part 0/1",
+    "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/regression.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/detection/method-defects.test.ts",
+    "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/detection/server-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/detection/session-defects.test.ts",
+    "test:contract:3": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/detection/provider-defects.test.ts",
+    "test:contract:4": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/detection/link-defects.test.ts"
   },
   "dependencies": {
     "@pkgs/assert-root-shared-ts": "workspace:*",

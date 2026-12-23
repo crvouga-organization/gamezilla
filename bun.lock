@@ -561,26 +561,6 @@
         "typescript": "catalog:",
       },
     },
-    "libs/account-scenarios-harness-ts": {
-      "name": "@libs/account-scenarios-harness-ts",
-      "version": "0.0.0",
-      "dependencies": {
-        "@pkgs/auth-root-harness-ts": "workspace:*",
-        "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-      },
-      "devDependencies": {
-        "@pkgs/bun-test-solid-client-ts": "workspace:*",
-        "@pkgs/exploratory-testing-shared-ts": "workspace:*",
-        "@pkgs/harness-root-shared-ts": "workspace:*",
-        "@pkgs/regression-testing-harness-ts": "workspace:*",
-        "@pkgs/sql-client-root-harness-ts": "workspace:*",
-        "@pkgs/sql-client-root-shared-ts": "workspace:*",
-        "@pkgs/sql-root-shared-ts": "workspace:*",
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
     "libs/app-config-client-ts": {
       "name": "@libs/app-config-client-ts",
       "version": "0.0.0",
@@ -10957,8 +10937,6 @@
     "@libs/account-privacy-server-ts": ["@libs/account-privacy-server-ts@workspace:libs/account-privacy-server-ts"],
 
     "@libs/account-privacy-shared-ts": ["@libs/account-privacy-shared-ts@workspace:libs/account-privacy-shared-ts"],
-
-    "@libs/account-scenarios-harness-ts": ["@libs/account-scenarios-harness-ts@workspace:libs/account-scenarios-harness-ts"],
 
     "@libs/app-config-client-ts": ["@libs/app-config-client-ts@workspace:libs/app-config-client-ts"],
 

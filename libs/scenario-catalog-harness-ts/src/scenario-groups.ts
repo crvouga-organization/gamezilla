@@ -32,9 +32,9 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [],
   },
   {
-    name: 'accounts',
-    home: 'libs/account-scenarios-harness-ts',
-    targets: 'ACCOUNT_TARGETS',
+    name: 'auth',
+    home: 'pkgs/auth-root-harness-ts',
+    targets: 'AUTH_TARGETS',
     preloads: [],
   },
   {

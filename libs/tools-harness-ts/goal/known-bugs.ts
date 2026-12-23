@@ -6,7 +6,7 @@ import type { KnownBug } from './goal-manifest';
 
 export const KNOWN_BUGS_DIR = 'libs/tools-harness-ts/goal/known-bugs';
 const REGRESSION_CASES = new Bun.Glob(
-  'libs/*-scenarios-harness-ts/regressions/*.json'
+  '{libs,pkgs}/*-harness-ts/regressions/*.json'
 );
 
 function textField(body: unknown, key: string): string {

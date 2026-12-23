@@ -317,7 +317,7 @@
         "$TURBO_ROOT$/{apps,libs,pkgs}/**/*.checks.ts",
         "$TURBO_ROOT$/{apps,libs,pkgs}/*/tests/quint/**",
         "$TURBO_ROOT$/{apps,libs,pkgs}/**/*.itf.json",
-        "$TURBO_ROOT$/libs/*-scenarios-harness-ts/regressions/*.json",
+        "$TURBO_ROOT$/{libs,pkgs}/*-harness-ts/regressions/*.json",
         "$TURBO_ROOT$/specs/**/*.feature",
         "$TURBO_ROOT$/libs/account-privacy-client-ts/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/libs/app-config-client-ts/src/**/*.{ts,tsx}",

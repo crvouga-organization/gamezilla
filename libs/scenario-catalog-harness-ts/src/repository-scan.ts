@@ -79,11 +79,11 @@ export function repositoryFacts(): RepositoryFacts {
 }
 
 export function scenarioPackages(): readonly string[] {
-  return readdirSync(join(REPOSITORY, 'libs'))
-    .filter((name) => name.endsWith('-scenarios-harness-ts'))
-    .filter((name) =>
-      existsSync(join(REPOSITORY, 'libs', name, 'src/targets.ts'))
-    )
-    .map((name) => `libs/${name}`)
+  return [
+    ...new Bun.Glob('{libs,pkgs}/*-harness-ts/src/targets.ts').scanSync(
+      REPOSITORY
+    ),
+  ]
+    .map((path) => path.slice(0, -'/src/targets.ts'.length))
     .sort();
 }

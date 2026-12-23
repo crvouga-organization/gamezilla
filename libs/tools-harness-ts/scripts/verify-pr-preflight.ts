@@ -229,7 +229,7 @@ async function dbcRegressionErrors(
   });
 }
 
-const SCENARIO_CATALOG = /^libs\/[^/]+-scenarios-harness-ts\/catalog\.json$/;
+const SCENARIO_CATALOG = /^(?:libs|pkgs)\/[^/]+-harness-ts\/catalog\.json$/;
 
 function lostScenarioCoverageErrors(
   base: string | undefined,
