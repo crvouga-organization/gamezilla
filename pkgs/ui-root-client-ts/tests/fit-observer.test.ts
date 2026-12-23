@@ -321,3 +321,40 @@ test('settleBeforePaint syncs settled readers into createFitObserver so initial 
     globalThis.ResizeObserver = originalResizeObserver;
   }
 });
+
+test('settleBeforePaint animation frame only retries unsettled readers without re-reading already-settled siblings', async () => {
+  const { view, runFrames } = manualFrames();
+  let settledReads = 0;
+  let unsettledReads = 0;
+  let ready = false;
+  const stopSettled = settleBeforePaint(
+    view,
+    () => {
+      settledReads += 1;
+      return 320;
+    },
+    { passes: 1 }
+  );
+  const stopUnsettled = settleBeforePaint(
+    view,
+    () => {
+      unsettledReads += 1;
+      return ready ? 400 : undefined;
+    },
+    { passes: 1 }
+  );
+  try {
+    await Promise.resolve();
+    expect(settledReads).toBe(1);
+    const beforeFrameUnsettled = unsettledReads;
+    expect(beforeFrameUnsettled).toBeGreaterThan(0);
+
+    ready = true;
+    runFrames();
+    expect(settledReads).toBe(1);
+    expect(unsettledReads).toBeGreaterThan(beforeFrameUnsettled);
+  } finally {
+    stopSettled();
+    stopUnsettled();
+  }
+});

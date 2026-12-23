@@ -318,9 +318,7 @@ export const HostMenuActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    await userEvent.dblClick(
-      part(canvasElement, '[data-window-part="tab-bar"]')
-    );
+    await userEvent.dblClick(tab(canvasElement, 'preview'));
     await expect(canvas.getAllByRole('tablist')).toHaveLength(1);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Window actions' })

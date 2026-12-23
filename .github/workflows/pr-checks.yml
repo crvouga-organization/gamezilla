@@ -2,7 +2,7 @@ name: PR Checks
 run-name: "PR Checks · completed"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Verify PR, Verify Merge Queue, UI Quality, Mobile, Experience Walkthroughs, Browser Contracts]
+    workflows: [Verify PR, UI Quality, Mobile, Experience Walkthroughs, Browser Contracts]
     types: [completed]
 permissions:
   contents: none # the verdict never reads repository source
@@ -22,12 +22,8 @@ jobs:
         with:
           script: |
             const finished = context.payload.workflow_run;
-            const required = finished.event === 'pull_request'
-              ? '.github/workflows/verify-pr.yml'
-              : finished.event === 'merge_group'
-                ? '.github/workflows/verify-merge-queue.yml'
-                : undefined;
-            if (!required) return;
+            if (finished.event !== 'pull_request') return;
+            const required = '.github/workflows/verify-pr.yml';
             const listed = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
               ...context.repo, head_sha: finished.head_sha, event: finished.event, per_page: 100
             });

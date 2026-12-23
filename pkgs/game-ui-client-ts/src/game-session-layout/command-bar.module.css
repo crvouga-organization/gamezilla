@@ -133,6 +133,9 @@
     @media (max-height: 560px) {
       min-height: var(--ui-control-size-md);
     }
+    @container game-column (width < 550px) and (height < 440px) {
+      min-height: var(--ui-control-size-md);
+    }
   }
   & :global(.btn) > span,
   & :global(.btn) > span > div {
@@ -155,6 +158,10 @@
       flex-direction: row;
       gap: var(--ui-space-2);
     }
+    @container game-column (width < 550px) and (height < 440px) {
+      flex-direction: row;
+      gap: var(--ui-space-2);
+    }
   }
   & :global(.btn) > span > div > p {
     align-self: stretch;
@@ -162,6 +169,9 @@
     font-size: var(--ui-text-caption-size);
     line-height: 1.2;
     @media (max-height: 560px) {
+      align-self: center;
+    }
+    @container game-column (width < 550px) and (height < 440px) {
       align-self: center;
     }
   }
@@ -248,6 +258,14 @@
     gap: 0;
     & :global(.btn) {
       padding-inline: var(--ui-space-1);
+    }
+    &
+      :global(.btn):not([data-intent="danger"])
+      + :global(.btn[data-intent="danger"]) {
+      margin-inline-start: var(--ui-space-1);
+    }
+    & :global(.btn:not([data-has-icon="true"])) > span > div > p {
+      font-size: var(--ui-font-size-xs);
     }
   }
 }

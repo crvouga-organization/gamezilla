@@ -256,7 +256,7 @@ export function PersistentTabDeck(props: {
       >
         <RetainedMoreHub screen={props.settings ?? SettingsScreen} />
         <RetainedProfileEditHub canPrewarm={canPrewarmHubs} />
-        {props.children}
+        <OpeningStep afterReveal>{props.children}</OpeningStep>
       </PrimaryJourney>
     </PersistentTabDeckContext>
   );

@@ -23,6 +23,7 @@ export type CompletedRun = {
   readonly id: number;
   readonly attempt: number;
   readonly name: string;
+  readonly displayTitle?: string;
   readonly conclusion: string;
   readonly headSha: string;
   readonly url: string;
@@ -250,7 +251,10 @@ export function closeIfRecovered(
   latest: CompletedRun,
   issues: readonly FailureIssue[]
 ): string | undefined {
-  if (latest.conclusion !== 'success' || latest.name.includes(' · diagnostic'))
+  if (
+    latest.conclusion !== 'success' ||
+    (latest.displayTitle ?? latest.name).includes(' · diagnostic')
+  )
     return undefined;
   const open = issues.find(
     (issue) =>

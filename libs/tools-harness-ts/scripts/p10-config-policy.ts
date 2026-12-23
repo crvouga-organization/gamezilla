@@ -201,7 +201,6 @@ export function oxlintViolations(configSource: string): string[] {
 }
 
 export const BLOCKING_WORKFLOWS = [
-  'verify-merge-queue.yml',
   'factory-scope.yml',
   'ui-quality.yml',
   'verify-pr.yml',

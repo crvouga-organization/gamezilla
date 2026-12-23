@@ -79,7 +79,11 @@ export const Playing: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('content-undo')).toBeEnabled();
     await expect(canvas.getByTestId('content-redo')).toBeDisabled();
-    await expect(canvas.getByTestId('content-hint')).toBeVisible();
+    const hint = canvas.getByTestId('content-hint');
+    if (hint.getAttribute('data-bar-overflow') === 'true') {
+      await userEvent.click(canvas.getByRole('button', { name: 'More' }));
+    }
+    await expect(hint).toBeVisible();
   },
 };
 

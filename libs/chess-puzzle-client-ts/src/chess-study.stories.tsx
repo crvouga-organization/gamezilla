@@ -284,9 +284,14 @@ export const ComputerGameMoves: Story = {
     await press('Play as White');
     await move('e2', 'e4');
     wait(500);
-    await expect(
-      await page.findByRole('button', { name: 'Analyze game' })
-    ).toBeVisible();
+    const analyze = await page.findByRole('button', {
+      name: 'Analyze game',
+      hidden: true,
+    });
+    if (analyze.getAttribute('data-bar-overflow') === 'true') {
+      await press('More');
+    }
+    await expect(analyze).toBeVisible();
     await openLines();
     await expect(
       await page.findByText(/^This practice game is temporary/)

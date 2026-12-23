@@ -53,6 +53,7 @@ import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 import { onDeviceReturn } from './on-device-return';
 import { webDevicePorts } from './test-device-ports';
+import { afterNextPaint } from './turn-gap';
 import {
   createWallOpenAuthSession,
   type OpenAuthSession,
@@ -97,14 +98,12 @@ function pageHasBeenActivated(): boolean {
 }
 
 export function wallWebAudioPort(
-  fetch: WebAudioPlaybackOptions['fetch']
+  fetch: WebAudioPlaybackOptions['fetch'],
+  frame: Pick<AnimationFramePort, 'request'> = wallWebAnimationFramePort()
 ): AudioPlaybackPort {
   return createLazyWebAudioPlaybackPort({
     canPlayCues: pageHasBeenActivated,
-    afterLoad: () =>
-      new Promise((resolve) => {
-        wallTimers.setTimeout(resolve, 0);
-      }),
+    afterLoad: () => afterNextPaint(wallTimers, frame),
     loadPort: () =>
       WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>
         mod.createWebAudioPlaybackPort({

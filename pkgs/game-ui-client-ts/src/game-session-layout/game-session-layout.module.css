@@ -242,3 +242,35 @@
     }
   }
 }
+
+@container game-column (width < 360px) {
+  .compactFixed[data-game-fixed]
+    [data-game-tools]
+    [data-component="GameActionBar"] {
+    gap: var(--ui-space-1);
+    & :global(.btn) {
+      padding-inline: var(--ui-space-2);
+    }
+  }
+}
+
+@container game-column (width < 880px) and (aspect-ratio > 0.58) {
+  .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players])
+    > [data-game-slot="companion"]:has(> p) {
+    block-size: auto;
+  }
+}
+
+@container game-column (width < 880px) and (height < 440px) and (
+  aspect-ratio > 0.58
+) {
+  [data-game-column]:has(
+      > .compactFixed[data-game-fixed] > [data-game-slot="companion"]
+    )
+    > [data-screen-intro][data-has-actions="true"]:first-child:not(
+      .compactFixed
+    ) {
+    flex-basis: auto;
+    padding-block: var(--ui-space-1);
+  }
+}
