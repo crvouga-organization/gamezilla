@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { SpaceShell } from '@pkgs/space-ui-client-ts/space-shell';
 import { SurfaceStackProvider } from '@pkgs/ui-root-client-ts/surface-stack';
 import { screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 
 function renderShell(spaceName: string): void {
@@ -31,4 +32,37 @@ test('the top bar names the screen and its space', () => {
 test('a space whose name is still unknown shows only the screen title', () => {
   renderShell('');
   expect(screen.queryByTestId('name')).toBeNull();
+});
+
+test('renaming a space on a phone replaces the settings icon node instead of shifting it beside the wider name', () => {
+  const [name, setName] = createSignal("Alice's space");
+  renderUi(
+    () => (
+      <SurfaceStackProvider>
+        <SpaceShell
+          spaceName={name()}
+          title="Quoridor"
+          onBack={() => {}}
+          onSettings={() => {}}
+          onMembers={() => {}}
+          onMinimize={() => {}}
+          testIds={{ settings: 'space-settings' }}
+        >
+          <div />
+        </SpaceShell>
+      </SurfaceStackProvider>
+    ),
+    { width: 390, height: 757 }
+  );
+  const button = screen.getByTestId('space-settings');
+  const firstSvg = button.querySelector('svg');
+  expect(firstSvg).not.toBeNull();
+
+  setName('Quoridor club');
+  flush();
+
+  expect(screen.getByTestId('space-settings')).toBe(button);
+  const nextSvg = button.querySelector('svg');
+  expect(nextSvg).not.toBeNull();
+  expect(nextSvg).not.toBe(firstSvg);
 });
