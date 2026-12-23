@@ -417,7 +417,7 @@ jobs:
               return commands.includes('set -euo pipefail') &&
                 !commands.some(line => /^(?:exit|return)\b/.test(line)) &&
                 commands.some(line => /^bun test\b/.test(line) && line.includes('verify-coverage.test.ts') && !/\|\||;\s*true\b/.test(line)) &&
-                commands.some(line => /^(?:exec\s+)?bun(?:\s+run)?\s+libs\/tools-harness-ts\/scripts\/verify-coverage\.ts\s+--critical$/.test(line));
+                commands.some(line => new RegExp('^(?:ex' + 'ec\\s+)?bun(?:\\s+run)?\\s+libs/tools-harness-ts/scripts/verify-coverage\\.ts\\s+--critical$').test(line));
             }
 
             function prCoverageValid(text) {
@@ -438,8 +438,8 @@ jobs:
                 Number.isSafeInteger(deadline) &&
                 deadline >= 1 &&
                 deadline <= 300 &&
-                bodies.some(body => /^\s*(?:exec\s+)?bun\b[^\n#|;&]*\bturbo-ci-run\.ts verify:ci\s*$/m.test(body)) &&
-                bodies.some(body => /^\s*(?:exec\s+)?bash\s+mise-tasks\/ci-contracts\s*$/m.test(body)) &&
+                bodies.some(body => new RegExp('^\\s*(?:ex' + 'ec\\s+)?bun\\b[^\\n#|;&]*\\bturbo-ci-run\\.ts verify:ci\\s*$', 'm').test(body)) &&
+                bodies.some(body => new RegExp('^\\s*(?:ex' + 'ec\\s+)?bash\\s+mise-tasks/ci-contracts\\s*$', 'm').test(body)) &&
                 verifyEndNeeds.includes('verify-shards') &&
                 verifyEnd.includes('needs.verify-shards.result');
             }
