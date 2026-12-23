@@ -92,7 +92,7 @@ async function encodeAllPrompts(
   const session = await ort.InferenceSession.create(textOnnxPath, {
     executionProviders: ['cpu'],
     graphOptimizationLevel: 'all',
-    intraOpNumThreads: Math.max(1, availableParallelism()),
+    intraOpNumThreads: Math.min(4, availableParallelism()),
     interOpNumThreads: 1,
   });
   const embeddings = new Map<string, string>();
