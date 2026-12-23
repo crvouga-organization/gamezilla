@@ -1,3 +1,4 @@
+import { contentControlDisappeared } from '@libs/game-puzzle-harness-ts/content-journey-device';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { ChessBoardFlows } from '@pkgs/chess-board-core-shared-ts/flows';
@@ -97,6 +98,24 @@ async function said(ui: Driver): Promise<string> {
   return seen === 'idea' ? seen : '';
 }
 
+async function requestHint(ui: Driver): Promise<boolean> {
+  if (await solved(ui)) return false;
+  await ui.get(Handles.chessPuzzleActionHint).wait('visible', {
+    timeoutMs: JOURNEY_WAIT_MS,
+    description: 'chess puzzle hint or solved summary',
+    visibleOr: [Handles.chessPuzzleSummary],
+  });
+  if (await solved(ui)) return false;
+  if (!(await ui.get(Handles.chessPuzzleActionHint).isVisible())) return false;
+  try {
+    await tap(ui, Handles.chessPuzzleActionHint);
+    return true;
+  } catch (error) {
+    if (contentControlDisappeared(error) && (await solved(ui))) return false;
+    throw error;
+  }
+}
+
 function hinted(): Solver {
   let asked = '';
   let waited = 0;
@@ -108,7 +127,7 @@ function hinted(): Solver {
       const stage = `${played}:${marks.hinted}:${await said(ui)}`;
       waited += 1;
       if (stage !== asked || waited > HINT_PATIENCE) {
-        await tap(ui, Handles.chessPuzzleActionHint);
+        if (!(await requestHint(ui))) return '';
         asked = stage;
         waited = 0;
       }

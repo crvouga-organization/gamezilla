@@ -449,3 +449,58 @@ test('enlarged WordTileBoard settles after WordTileWorkspace flushes data-fill a
     env.restore();
   }
 });
+
+test('enlarged WordTileBoard writes scroll offsets before gutter custom properties so centering never forces an extra layout', async () => {
+  const env = stubCompactViewportObservers();
+  try {
+    const { viewport } = renderCompactWordTileStage();
+    const order: string[] = [];
+    const origSetProperty = viewport.style.setProperty.bind(viewport.style);
+    viewport.style.setProperty = (name, value, priority) => {
+      if (name === '--word-tile-gutter-y') order.push('gutter-y');
+      origSetProperty(name, value, priority);
+    };
+    let scrollLeft = 0;
+    let scrollTop = 0;
+    Object.defineProperties(viewport, {
+      scrollLeft: {
+        configurable: true,
+        get: () => scrollLeft,
+        set: (value: number) => {
+          scrollLeft = value;
+          order.push('scrollLeft');
+        },
+      },
+      scrollTop: {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => {
+          scrollTop = value;
+          order.push('scrollTop');
+        },
+      },
+    });
+
+    await Promise.resolve();
+    expect(order).toEqual(['scrollLeft', 'scrollTop', 'gutter-y']);
+  } finally {
+    env.restore();
+  }
+});
+
+test('fixed WordTileWorkspace size-contains its board before data-fill settles and enlarged WordTileBoard drops inline-size containment', () => {
+  const workspaceCss = workbenchCss();
+  expect(workspaceCss).toMatch(
+    /:global\(\[data-game-fixed\] \[data-board-workspace\]\)\s+\.layout\s+\.board\s*\{\s*container-type:\s*size;\s*\}/
+  );
+  const boardCss = readFileSync(
+    join(
+      import.meta.dirname,
+      '../src/word-tile-board/word-tile-board.module.css'
+    ),
+    'utf8'
+  );
+  expect(boardCss).toMatch(
+    /\.board\[data-enlarged="true"\]\s*\{[^}]*container-type:\s*normal;/s
+  );
+});
