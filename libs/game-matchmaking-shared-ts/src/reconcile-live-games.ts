@@ -39,10 +39,11 @@ export async function reconcileLiveGames(
   ctx: MutationCtx,
   requestId: string,
   ongoing?: readonly OngoingGame[]
-): Promise<void> {
-  if (ctx.env.serverNow === undefined) return;
+): Promise<boolean> {
+  if (ctx.env.serverNow === undefined) return false;
   const rules = requireTurnGames(ctx.env);
   const games = ongoing ?? (await readOngoingGames(ctx));
+  let reconciled = false;
   for (const game of games) {
     const simulated =
       rules.simulation(rules.forPosition(game.fen).id) !== undefined;
@@ -58,5 +59,7 @@ export async function reconcileLiveGames(
       gameId: game.id,
       requestId: `search:${requestId}:${game.id}`,
     });
+    reconciled = true;
   }
+  return reconciled;
 }
