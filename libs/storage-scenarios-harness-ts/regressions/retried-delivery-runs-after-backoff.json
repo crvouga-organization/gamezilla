@@ -1,0 +1,65 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "retried-delivery-runs-after-backoff",
+  "summary": "storage/outbox breaks outbox.older-deliveries-run-first: One pass runs its deliveries in the order in which they became due.: order-2 ran b…",
+  "invariant": "outbox.older-deliveries-run-first",
+  "issue": 3561,
+  "failedAt": "5112d280cb7ccb4ec5c9599f4dc5ab919d5ed6b2",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b7d3797353a477f9",
+    "scenario": {
+      "target": "storage/outbox",
+      "fidelity": "in-process",
+      "seed": 9,
+      "input": {
+        "engine": "sqlite"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "runRound",
+          "args": [0]
+        },
+        {
+          "action": "placeOrder",
+          "args": [0, "slow", "commit"]
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        },
+        {
+          "action": "placeOrder",
+          "args": [0, "slow", "commit"]
+        },
+        {
+          "action": "statementFails",
+          "args": [7]
+        },
+        {
+          "action": "runRound",
+          "args": [0]
+        },
+        {
+          "action": "databaseRestarts",
+          "args": []
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
