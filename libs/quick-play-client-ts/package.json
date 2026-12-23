@@ -14,8 +14,6 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@libs/test-ids-shared-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/collab-ui-client-ts": "workspace:*",
     "@pkgs/lingui-solid-client-ts": "workspace:*",
     "@pkgs/ui-semantic-client-ts": "workspace:*",

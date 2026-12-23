@@ -203,7 +203,6 @@
         "@libs/observability-server-ts#src",
         "@libs/product-brand-shared-ts#src",
         "@libs/product-identity-shared-ts#src",
-        "@libs/quick-play-client-ts#src",
         "@libs/quoridor-harness-ts#src",
         "@libs/runtime-client-ts#src",
         "@libs/runtime-harness-ts#src",
