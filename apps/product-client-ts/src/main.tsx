@@ -18,6 +18,7 @@ import {
   preloadNavigation,
 } from '@libs/runtime-client-ts/app-sub-clients';
 import { wallSpaceRoomTransport } from '@libs/spaces-client-ts/wall-room-transport';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { monotonicClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   ApplicationRewards,
@@ -63,9 +64,7 @@ const client = createClient(clientEnv, {
 });
 
 if (!platform) {
-  window.addEventListener('pagehide', () => {
-    void client.close();
-  });
+  webPageLifecycle().onLeave(() => void client.close());
 }
 
 root.replaceChildren();

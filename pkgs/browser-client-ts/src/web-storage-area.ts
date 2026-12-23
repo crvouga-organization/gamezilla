@@ -1,28 +1,36 @@
 // @io-wall-ok storage
 import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
 
-type AreaName = 'localStorage' | 'sessionStorage';
-
-function webStorageArea(name: AreaName): StorageAreaPort {
+export function webStorageArea(
+  reach: () => Storage | undefined
+): StorageAreaPort {
   const open = (): Storage => {
-    const area: Storage | undefined = globalThis[name];
-    if (area === undefined) throw new Error(`${name} is not available`);
+    const area = reach();
+    if (area === undefined) throw new Error('this page has no storage');
     return area;
   };
   return {
-    isAvailable: () => typeof globalThis[name] !== 'undefined',
+    isAvailable: () => {
+      try {
+        return reach() !== undefined;
+      } catch {
+        return false;
+      }
+    },
     get: (key) => open().getItem(key),
     set: (key, value) => open().setItem(key, value),
     remove: (key) => open().removeItem(key),
     keys: () => {
       const area = open();
-      return Array.from({ length: area.length }, (_, at) => area.key(at)).filter(
-        (key) => key !== null
-      );
+      return Array.from({ length: area.length }, (_, at) =>
+        area.key(at)
+      ).filter((key) => key !== null);
     },
     onChangeElsewhere: (hear) => {
+      if (typeof globalThis.addEventListener !== 'function')
+        return () => undefined;
       const changed = ({ key, storageArea }: StorageEvent): void => {
-        if (key !== null && storageArea === globalThis[name]) hear(key);
+        if (key !== null && storageArea === reach()) hear(key);
       };
       globalThis.addEventListener('storage', changed);
       return () => globalThis.removeEventListener('storage', changed);
@@ -30,5 +38,5 @@ function webStorageArea(name: AreaName): StorageAreaPort {
   };
 }
 
-export const deviceStorageArea = webStorageArea('localStorage');
-export const tabStorageArea = webStorageArea('sessionStorage');
+export const deviceStorageArea = webStorageArea(() => globalThis.localStorage);
+export const tabStorageArea = webStorageArea(() => globalThis.sessionStorage);

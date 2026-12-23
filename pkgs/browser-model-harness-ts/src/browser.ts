@@ -2,11 +2,11 @@
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { BrowserKind } from './browser-kinds';
 import type { BrowserThread, ThreadHost } from './browser-thread';
+import type { WorkerPrograms } from './browser-workers';
 import type { BroadcastChannels, OnTheWay } from './messages';
 import { createBroadcastChannels } from './messages';
 import type { OriginFiles } from './origin-files';
 import { createOriginFiles } from './origin-files';
-import type { WorkerPrograms } from './browser-workers';
 import type { AreaStore } from './storage-areas';
 import { createAreaStore } from './storage-areas';
 import type { WebLocks } from './web-locks';

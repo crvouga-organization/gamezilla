@@ -1,6 +1,9 @@
 import { join } from 'node:path';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { Browser, Tampering } from '@pkgs/browser-model-harness-ts/browser';
+import type {
+  Browser,
+  Tampering,
+} from '@pkgs/browser-model-harness-ts/browser';
 import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
 import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
 import {
@@ -36,7 +39,7 @@ type ContractScripts = {
 export async function bundleContractScripts(): Promise<ContractScripts> {
   const [page, worker, sharedWorker] = await Promise.all(
     ['contract-page', 'contract-worker', 'contract-shared-worker'].map((name) =>
-      bundleScript(join(import.meta.dir, 'page', `${name}.ts`))
+      bundleScript(join(import.meta.dir, `${name}.ts`))
     )
   );
   return {
@@ -65,13 +68,36 @@ type Running = {
 
 type Loaded = { readonly page: ModelPage; readonly scope: object };
 
-function tabIn(
-  running: Running,
+async function answerIn(
+  { page, scope }: Loaded,
+  advance: Running['advance'],
+  [step, args]: readonly [string, readonly JsonValue[]]
+): Promise<JsonValue> {
+  const answer = Promise.withResolvers<unknown>();
+  const outcome = { isDone: false };
+  const work = (): void => {
+    const run: unknown = Reflect.get(scope, 'answerContract');
+    if (typeof run !== 'function') throw new Error('no contract page');
+    void Promise.try(() => Reflect.apply(run, undefined, [step, args]))
+      .then(answer.resolve, answer.reject)
+      .then(() => {
+        outcome.isDone = true;
+      });
+  };
+  if (page.thread.isFrozen()) work();
+  else page.thread.later(work);
+  for (let waits = 0; waits < MOST_WAITS && !outcome.isDone; waits += 1)
+    await advance(1);
+  if (!outcome.isDone) throw new Error(`${step} was not answered`);
+  return assertJsonValue((await answer.promise) ?? null);
+}
+
+function loaderFor(
+  { browser, sharedWorkers, scripts, pages, tally }: Running,
   how: { readonly hasStorage: boolean }
-): ContractTab {
-  const { browser, sharedWorkers, scripts, pages, tally, advance } = running;
+): () => Loaded {
   const tabArea = browser.newTabArea();
-  const load = (): Loaded => {
+  return () => {
     tally.opened += 1;
     browser.troubles.areasAreRefused = !how.hasStorage;
     const page = openPage(browser, sharedWorkers, {
@@ -86,55 +112,38 @@ function tabIn(
     page.start();
     return { page, scope };
   };
-  const tab = { current: load(), isGone: false };
-  const act = async (work: () => void): Promise<void> => {
-    work();
+}
+
+function tabIn(
+  running: Running,
+  how: { readonly hasStorage: boolean }
+): ContractTab {
+  const { advance } = running;
+  const load = loaderFor(running, how);
+  const tab = { current: load() };
+  const act = (work: (page: ModelPage) => void) => async (): Promise<void> => {
+    work(tab.current.page);
     await advance(1);
   };
   const again = (): void => {
     tab.current = load();
   };
   return {
-    ask: async (step, ...args) => {
-      const { page, scope } = tab.current;
-      const answer = Promise.withResolvers<unknown>();
-      const outcome = { isDone: false };
-      const work = (): void => {
-        const run: unknown = Reflect.get(scope, 'answerContract');
-        if (typeof run !== 'function') throw new Error('no contract page');
-        void Promise.try(() => Reflect.apply(run, undefined, [step, args]))
-          .then(answer.resolve, answer.reject)
-          .then(() => {
-            outcome.isDone = true;
-          });
-      };
-      if (page.thread.isFrozen()) work();
-      else page.thread.later(work);
-      for (let waits = 0; waits < MOST_WAITS && !outcome.isDone; waits += 1)
-        await advance(1);
-      if (!outcome.isDone) throw new Error(`${step} was not answered`);
-      return assertJsonValue((await answer.promise) ?? null);
-    },
-    reload: () =>
-      act(() => {
-        tab.current.page.leave({ toReturn: false });
-        again();
-      }),
-    leave: () =>
-      act(() => {
-        tab.isGone = tab.current.page.leave({ toReturn: true }) === 'ended';
-      }),
-    comeBack: () =>
-      act(() => {
-        if (tab.isGone) again();
-        else tab.current.page.comeBack();
-      }),
-    close: () => act(() => void tab.current.page.leave({ toReturn: false })),
-    crash: () => act(() => tab.current.page.thread.end()),
-    hide: () => act(() => tab.current.page.setHidden(true)),
-    show: () => act(() => tab.current.page.setHidden(false)),
-    freeze: () => act(() => tab.current.page.freeze('timers')),
-    thaw: () => act(() => tab.current.page.thaw(true)),
+    ask: (step, ...args) => answerIn(tab.current, advance, [step, args]),
+    reload: act((page) => {
+      page.leave({ toReturn: false });
+      again();
+    }),
+    leave: act((page) => void page.leave({ toReturn: true })),
+    comeBack: act((page) => {
+      if (page.comeBack() === 'gone') again();
+    }),
+    close: act((page) => void page.leave({ toReturn: false })),
+    crash: act((page) => page.thread.end()),
+    hide: act((page) => page.setHidden(true)),
+    show: act((page) => page.setHidden(false)),
+    freeze: act((page) => page.freeze('timers')),
+    thaw: act((page) => page.thaw(true)),
   };
 }
 

@@ -1,29 +1,9 @@
 import { expect, test } from 'bun:test';
-import type {
-  OpfsPoolLocks,
-  OpfsSahPool,
-} from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
+import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
+import type { OpfsSahPool } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
 import { OpfsSahPoolBackend } from '@pkgs/sql-client-sqlite-web-client-ts/opfs-sah-pool-backend';
 import { isLikelyOpfsLockError } from '@pkgs/sql-client-sqlite-web-shared-ts/open-retry';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
-
-function createTestLocks(): OpfsPoolLocks {
-  const held = new Set<string>();
-  return {
-    request: async (name, options, callback) => {
-      if (held.has(name)) {
-        if (options.ifAvailable === true) return callback(null);
-        throw new Error(`unexpected blocking wait on lock ${name}`);
-      }
-      held.add(name);
-      try {
-        return await callback({ name, mode: options.mode ?? 'exclusive' });
-      } finally {
-        held.delete(name);
-      }
-    },
-  };
-}
 
 function createMemoryPool(
   sqlite: Awaited<ReturnType<typeof sqlite3InitModule>>,
@@ -58,7 +38,7 @@ test('failed pool initialization explicitly preserves existing offline work', as
 
 test('concurrent pool initialization in two workers refuses the second with a retryable lock error', async () => {
   const sqlite = await sqlite3InitModule();
-  const locks = createTestLocks();
+  const locks = createInMemoryTabLocks();
   const started = Promise.withResolvers<void>();
   const finishInstall = Promise.withResolvers<void>();
   let installCalls = 0;
@@ -106,7 +86,7 @@ test('concurrent pool initialization in two workers refuses the second with a re
 
 test('concurrent open during wipe fails with a retryable lock error', async () => {
   const sqlite = await sqlite3InitModule();
-  const locks = createTestLocks();
+  const locks = createInMemoryTabLocks();
   const wiping = Promise.withResolvers<void>();
   const finishWipe = Promise.withResolvers<void>();
 

@@ -1,8 +1,8 @@
 import type { Findings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Browser } from '@pkgs/browser-model-harness-ts/browser';
-import type { Page } from './browser-page';
 import type { SharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
+import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type { Page } from './browser-page';
 import type { Kept, KeptRow } from './kept-rows';
 import type { ProductScripts } from './product-scripts';
 import type { Ledger, Loss } from './work-ledger';

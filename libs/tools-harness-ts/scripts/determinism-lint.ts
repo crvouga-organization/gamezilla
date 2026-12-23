@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PathConditions } from 'resolve-pkg-maps';
+import { browserBoundaryViolations } from './browser-boundary';
 import { dependencyViolations } from './determinism-dependencies';
 import {
   importedWallCapabilities,
@@ -135,6 +136,11 @@ export function determinismLintViolations(options: {
   return [
     ...dependencyViolations(pkg, manifest),
     ...sql,
+    ...browserBoundaryViolations({
+      pkg,
+      category: manifest.category,
+      files: sources,
+    }),
     ...determinismViolations({
       category: manifest.category,
       wallModules: manifest.wallModules ?? {},

@@ -1,8 +1,10 @@
 // @io-wall-ok coordination
 import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
+import { maybeMissing } from './maybe-missing';
 
 export function webTabLocks(): TabLocks | null {
-  const locks: LockManager | undefined = globalThis.navigator?.locks;
+  if (typeof navigator === 'undefined') return null;
+  const locks = maybeMissing(navigator.locks);
   if (locks === undefined) return null;
   return {
     hold: (name, options, work) =>

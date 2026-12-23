@@ -1,4 +1,9 @@
-// @io-wall-ok network process platform
+import { webPrivateFiles } from '@pkgs/browser-client-ts/web-private-files';
+import { webTabChannels } from '@pkgs/browser-client-ts/web-tab-channels';
+import {
+  hasSharedWorkers,
+  joinSharedWorker,
+} from '@pkgs/browser-client-ts/web-tab-workers';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
@@ -41,18 +46,15 @@ export async function forceReleaseSharedWorkerOwners(args: {
   readonly sharedWorkerUrl?: string;
   readonly protocolVersion?: number;
 }): Promise<boolean> {
-  if (typeof SharedWorker === 'undefined') {
+  if (!hasSharedWorkers()) {
     return false;
   }
   try {
-    const worker = new SharedWorker(
+    const worker = joinSharedWorker(
       args.sharedWorkerUrl ?? DEFAULT_DB_HOST_SHARED_WORKER_URL,
-      {
-        name: sqlDbHostSharedWorkerName(
-          args.protocolVersion ?? SQL_DB_HOST_PROTOCOL_VERSION
-        ),
-        type: 'module',
-      }
+      sqlDbHostSharedWorkerName(
+        args.protocolVersion ?? SQL_DB_HOST_PROTOCOL_VERSION
+      )
     );
     const port = worker.port;
     return await new Promise<boolean>((resolve) => {
@@ -88,11 +90,11 @@ async function notifyPeersToDropHandles(
   wipeChannel: string,
   logger: Logger
 ): Promise<void> {
-  if (typeof BroadcastChannel === 'undefined') return;
+  const channel = webTabChannels()?.open(wipeChannel);
+  if (channel === undefined) return;
   const requestId = nextWipeRequestId();
-  const channel = new BroadcastChannel(wipeChannel);
   try {
-    channel.postMessage({ type: 'prepare-wipe', requestId });
+    channel.post({ type: 'prepare-wipe', requestId });
     await sleepMs(timers, PREPARE_WIPE_ACK_MS);
   } finally {
     closeLogged(logger, 'failed to close the wipe channel', () =>
@@ -115,24 +117,10 @@ async function closeLocalBudgeted(
   }
 }
 
-type OpfsGlobals = {
-  readonly navigator?: {
-    readonly storage?: {
-      readonly getDirectory?: () => Promise<{
-        readonly removeEntry: (
-          name: string,
-          options?: { readonly recursive?: boolean }
-        ) => Promise<void>;
-      }>;
-    };
-  };
-};
-
 export async function wipeOpfsSahPoolStores(): Promise<void> {
-  const global: OpfsGlobals = globalThis;
-  const getDirectory = global.navigator?.storage?.getDirectory;
-  if (typeof getDirectory !== 'function') return;
-  const root = await getDirectory();
+  const openRoot = webPrivateFiles();
+  if (openRoot === null) return;
+  const root = await openRoot();
   const dirName = OPFS_SAH_POOL_ROOT.replace(/^\//, '');
   try {
     await root.removeEntry(dirName, { recursive: true });

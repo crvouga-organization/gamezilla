@@ -1,6 +1,6 @@
 import { breakRule } from '@libs/storage-scenarios-harness-ts/kept-contracts';
-import { DATABASE } from './browser-page';
 import { SPINNING } from '@pkgs/browser-model-harness-ts/browser-workers';
+import { DATABASE } from './browser-page';
 import type { AppPage, World } from './browser-world';
 import type { KeptRow } from './kept-rows';
 import { mainFile } from './kept-rows';

@@ -40,6 +40,8 @@ export type BrowserThread = {
   readonly keepBusy: (ms: number) => void;
   readonly touch: () => void;
   readonly untilItTouches: (run: () => void) => void;
+  readonly keep: () => void;
+  readonly isKept: () => boolean;
   readonly isOver: () => boolean;
   readonly isFrozen: () => boolean;
 };
@@ -166,6 +168,27 @@ function createTimers(turns: Turns, now: () => number): ThreadTimers {
   };
 }
 
+function createLeaving(): Pick<BrowserThread, 'touch' | 'untilItTouches'> {
+  const leaving = { isWatched: false, hasTouched: false };
+  return {
+    touch: () => {
+      if (!leaving.isWatched) return;
+      if (leaving.hasTouched) throw new ScriptStopped('the page is left');
+      leaving.hasTouched = true;
+    },
+    untilItTouches: (run) => {
+      Object.assign(leaving, { isWatched: true, hasTouched: false });
+      try {
+        run();
+      } catch (error: unknown) {
+        if (!(error instanceof ScriptStopped)) throw error;
+      } finally {
+        leaving.isWatched = false;
+      }
+    },
+  };
+}
+
 export function startThread(
   host: ThreadHost,
   name: string,
@@ -176,7 +199,7 @@ export function startThread(
   const { state } = turns;
   const endings: (() => void)[] = [];
   const children = new Set<BrowserThread>();
-  const leaving = { isWatched: false, hasTouched: false };
+  const memory = { isKept: false };
   const thread: BrowserThread = {
     name,
     timers: createTimers(turns, () => clock.now()),
@@ -203,6 +226,7 @@ export function startThread(
     thaw: (first) => {
       const beforeAllThatWaited = state.frozen === 'not' ? 0 : -clock.now();
       state.frozen = 'not';
+      memory.isKept = false;
       if (first !== undefined) turns.add(first, beforeAllThatWaited);
       turns.wakeAll();
       for (const child of children) child.thaw();
@@ -211,21 +235,12 @@ export function startThread(
       state.busyUntil = Math.max(state.busyUntil, clock.now() + ms);
       turns.wakeAll();
     },
-    touch: () => {
-      if (!leaving.isWatched) return;
-      if (leaving.hasTouched) throw new ScriptStopped('the page is left');
-      leaving.hasTouched = true;
+    ...createLeaving(),
+    keep: () => {
+      memory.isKept = true;
+      thread.freeze();
     },
-    untilItTouches: (run) => {
-      Object.assign(leaving, { isWatched: true, hasTouched: false });
-      try {
-        run();
-      } catch (error: unknown) {
-        if (!(error instanceof ScriptStopped)) throw error;
-      } finally {
-        leaving.isWatched = false;
-      }
-    },
+    isKept: () => memory.isKept && !state.isOver,
     isOver: () => state.isOver,
     isFrozen: () => state.frozen !== 'not',
   };

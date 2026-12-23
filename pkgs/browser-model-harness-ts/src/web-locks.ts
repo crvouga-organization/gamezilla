@@ -1,6 +1,7 @@
 import type { BrowserThread } from './browser-thread';
 
 const LOCK_MS = 1;
+const GIVE_UP_MS = 50;
 
 type Lock = { readonly name: string };
 type Granted = (lock: Lock | null) => unknown;
@@ -102,6 +103,11 @@ function ask(
   else {
     const waiting = { by: thread, grant: () => run({ name }) };
     waitInLine(table, wish, waiting, answer.reject);
+    const holder = holders.get(name);
+    if (holder?.isKept() === true)
+      thread.later(() => {
+        if (holder.isKept()) holder.end();
+      }, GIVE_UP_MS);
   }
   return answer.promise;
 }

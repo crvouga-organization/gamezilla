@@ -2,7 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { BrowserGlobals, Script } from '@pkgs/browser-model-harness-ts/scripts';
+import type {
+  BrowserGlobals,
+  Script,
+} from '@pkgs/browser-model-harness-ts/scripts';
 import { bundleScript } from '@pkgs/browser-model-harness-ts/scripts';
 import type { BunPlugin } from 'bun';
 import type { startPage } from './page-script';

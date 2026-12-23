@@ -16,11 +16,13 @@ import {
 } from '@libs/app-root-shared-ts/auth-client-storage';
 import { getMainSqliteDbName } from '@libs/app-root-shared-ts/main-sqlite-db-name';
 import { openAppAt } from '@libs/app-root-shared-ts/reload-app';
-import { wallWebSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
+import { createSyncLeasePort } from '@libs/app-root-shared-ts/sync-owner-lock';
 import { PRODUCT } from '@libs/product-identity-shared-ts/product-identity';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import { createInhouseAuthClient } from '@pkgs/auth-inhouse-client-ts/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@pkgs/auth-inhouse-shared-ts/oauth-client-callback-url';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import {
   wallWebAppLifecycle,
@@ -105,6 +107,7 @@ export function wallWebAudioPort(
           fetch,
           now: wallClock.now,
           maxEffectVoices: 6,
+          shown: () => !webPageLifecycle().isHidden(),
         })
       ),
   });
@@ -352,6 +355,13 @@ async function loadBrowserObjectStore() {
   return createBrowserObjectStore({ baseDir: OBJECT_STORE_BASE_DIR });
 }
 
+function wallSyncLeasePort() {
+  return createSyncLeasePort({
+    locks: webTabLocks(),
+    page: webPageLifecycle(),
+  });
+}
+
 export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
@@ -389,7 +399,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     createPubSub: (options) => createWallPubSub(options, serverUrl),
     openSqlClient: (openArgs) =>
       openWallSqlClient(args.platform, openArgs?.userId),
-    syncLease: wallWebSyncLeasePort(),
+    syncLease: wallSyncLeasePort(),
     sessionIdentity: wallSessionIdentity(args.platform?.secureStorage),
     kv,
     room: args.room,

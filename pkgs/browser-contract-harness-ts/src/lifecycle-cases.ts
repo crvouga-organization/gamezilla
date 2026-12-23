@@ -1,5 +1,5 @@
-import type { ContractCase } from '../contract';
-import { becomes, hears } from '../contract';
+import type { ContractCase } from './contract';
+import { becomes, hears } from './contract';
 
 const HTML = 'https://html.spec.whatwg.org/multipage/browsing-the-web.html';
 const LIFECYCLE = 'https://wicg.github.io/page-lifecycle/';
@@ -133,7 +133,8 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     id: 'lifecycle/hidden-timers-wait-for-the-second',
     capability: 'lifecycle',
     says: 'The timers of a hidden tab run at most once a second.',
-    basis: 'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
+    basis:
+      'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
     cannot: NO_FREEZE,
     play: async (browser) => {
       const tab = await browser.open();
@@ -185,7 +186,8 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     id: 'lifecycle/timers-that-start-timers-are-held-back',
     capability: 'lifecycle',
     says: 'A chain of timers without a delay is held back to four milliseconds each after the first few.',
-    basis: 'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
+    basis:
+      'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
     play: async (browser) => (await browser.open()).ask('paceOfNestedTimers'),
     expected: 'held back',
     differs: {
@@ -200,7 +202,8 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     id: 'lifecycle/turns-in-order',
     capability: 'lifecycle',
     says: 'Timers run in the order of their time and of their start, and microtasks before the next timer.',
-    basis: 'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
+    basis:
+      'https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html',
     play: async (browser) => (await browser.open()).ask('orderOfTurns'),
     expected: [
       'now',

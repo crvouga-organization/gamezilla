@@ -1,18 +1,22 @@
-// @io-wall-ok storage
-
 import { tryAcquireSyncOwnerLease } from '@libs/app-root-shared-ts/sync-owner-lock';
+import {
+  deviceStorageArea,
+  tabStorageArea,
+} from '@pkgs/browser-client-ts/web-storage-area';
+import { webTabLocks } from '@pkgs/browser-client-ts/web-tab-locks';
+import type { StorageArea } from '@pkgs/browser-root-shared-ts/storage-area';
 import type { SecureStorageStore } from '@pkgs/secure-storage-root-shared-ts/secure-storage-store';
 import {
   createSessionIdentityPort,
   type IdentityStorage,
 } from '@pkgs/uuid-shared-ts/session-identity';
 
-function browserStorage(storage: () => Storage): IdentityStorage {
+function browserStorage(area: StorageArea): IdentityStorage {
   return {
-    read: async (key) => storage().getItem(key),
+    read: async (key) => area.get(key),
     write: async (key, value) => {
-      if (value === null) storage().removeItem(key);
-      else storage().setItem(key, value);
+      if (value === null) area.remove(key);
+      else area.set(key, value);
     },
   };
 }
@@ -26,8 +30,8 @@ export function wallSessionIdentity(storage?: SecureStorageStore) {
       },
     });
   return createSessionIdentityPort({
-    storage: browserStorage(() => localStorage),
-    tabStorage: browserStorage(() => sessionStorage),
-    claim: (key) => tryAcquireSyncOwnerLease(key, true),
+    storage: browserStorage(deviceStorageArea),
+    tabStorage: browserStorage(tabStorageArea),
+    claim: (key) => tryAcquireSyncOwnerLease(webTabLocks(), key, true),
   });
 }

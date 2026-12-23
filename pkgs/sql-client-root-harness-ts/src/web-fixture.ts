@@ -1,4 +1,4 @@
-// @io-wall-ok process timers
+// @io-wall-ok timers coordination
 import {
   type RpcRequest,
   type RpcResponse,

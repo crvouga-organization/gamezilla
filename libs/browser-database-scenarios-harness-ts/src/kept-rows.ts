@@ -1,8 +1,11 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type {
+  OriginFiles,
+  StoredFile,
+} from '@pkgs/browser-model-harness-ts/origin-files';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { Database } from '@sqlite.org/sqlite-wasm';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
-import type { OriginFiles, StoredFile } from '@pkgs/browser-model-harness-ts/origin-files';
 
 export const DATA_STARTS_AT = 4_096;
 const PATH_BYTES = 512;

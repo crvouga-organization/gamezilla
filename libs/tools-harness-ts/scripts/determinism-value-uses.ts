@@ -1,6 +1,8 @@
 import ts from 'typescript';
 import {
   type Capability,
+  LIFECYCLE_EVENTS,
+  LIFECYCLE_PROPERTIES,
   LOCAL_TIME_METHODS,
   LOCALE_METHODS,
 } from './determinism-catalog';
@@ -129,5 +131,25 @@ export function dynamicCodeUse(
   if (call.arguments[0] === undefined) return undefined;
   return literalText(call.arguments[0]) === undefined
     ? 'a computed module specifier hides the dependency'
+    : undefined;
+}
+
+export function lifecycleListenerUse(
+  call: ts.CallExpression
+): string | undefined {
+  const callee = unwrap(call.expression);
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
+  if (!ts.isIdentifier(name) || name.text !== 'addEventListener')
+    return undefined;
+  const event = literalText(call.arguments[0]);
+  return event !== undefined && LIFECYCLE_EVENTS.has(event)
+    ? `listening for ${event}`
+    : undefined;
+}
+
+export function lifecyclePropertyUse(node: ts.Node): string | undefined {
+  return ts.isPropertyAccessExpression(node) &&
+    LIFECYCLE_PROPERTIES.has(node.name.text)
+    ? node.name.text
     : undefined;
 }

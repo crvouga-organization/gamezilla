@@ -17,6 +17,7 @@
     "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/browser-model-harness-ts": "workspace:*",
     "@pkgs/browser-root-shared-ts": "workspace:*",
+    "@pkgs/fs-server-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",
     "@playwright/test": "catalog:"
   },

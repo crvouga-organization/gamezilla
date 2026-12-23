@@ -13,7 +13,7 @@ export type PageLifecycle = {
   readonly announcesFreezing: () => boolean;
   readonly onVisibility: Listen<[isHidden: boolean]>;
   readonly onLeave: Listen<[mayReturn: boolean]>;
-  readonly onReturn: Listen<[isRestored: boolean]>;
+  readonly onReturn: Listen<[isRestored: boolean, atMs: number]>;
   readonly onFreeze: Listen;
   readonly onResume: Listen;
 };

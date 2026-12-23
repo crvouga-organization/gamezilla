@@ -111,7 +111,10 @@ export function leaveTab(world: World, at: number): void {
   tab.state = 'left';
   app.page.thread.later(() => {
     if (tab.state !== 'left' || tab.app !== app) return;
-    if (app.page.leave({ toReturn: true }) === 'ended') tab.app = null;
+    app.page.thread.onEnd(() => {
+      if (tab.app === app) tab.app = null;
+    });
+    app.page.leave({ toReturn: true });
   });
 }
 
@@ -121,6 +124,6 @@ export function showTab(world: World, at: number): void {
   if (state === 'shown' || state === 'closed') return;
   tab.state = 'shown';
   if (app === null) loadApp(world, tab);
-  else if (state === 'left') app.page.comeBack();
+  else if (state === 'left') void app.page.comeBack();
   else app.page.thaw(false);
 }

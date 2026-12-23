@@ -18,6 +18,7 @@
   "dependencies": {
     "@lingui/core": "catalog:",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/feedback-shared-ts": "workspace:*",

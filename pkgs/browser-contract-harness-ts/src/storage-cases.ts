@@ -1,5 +1,5 @@
-import type { ContractCase } from '../contract';
-import { becomes, hears, quiet } from '../contract';
+import type { ContractCase } from './contract';
+import { becomes, hears, quiet } from './contract';
 
 const STANDARD = 'https://html.spec.whatwg.org/multipage/webstorage.html';
 
@@ -34,7 +34,11 @@ export const STORAGE_CASES: readonly ContractCase[] = [
       await first.ask('set', 'device', 'shared', 'yes');
       await first.ask('set', 'tab', 'own', 'yes');
       return [
-        await becomes(browser, () => second.ask('get', 'device', 'shared'), 'yes'),
+        await becomes(
+          browser,
+          () => second.ask('get', 'device', 'shared'),
+          'yes'
+        ),
         await second.ask('get', 'tab', 'own'),
         await first.ask('get', 'tab', 'own'),
       ];

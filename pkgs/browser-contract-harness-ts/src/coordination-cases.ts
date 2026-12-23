@@ -1,5 +1,5 @@
-import type { ContractCase } from '../contract';
-import { becomes, hears, quiet } from '../contract';
+import type { ContractCase } from './contract';
+import { hears, quiet } from './contract';
 
 const LOCKS = 'https://w3c.github.io/web-locks/';
 const MESSAGES = 'https://html.spec.whatwg.org/multipage/web-messaging.html';
@@ -111,6 +111,44 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
       }),
     })
   ),
+  ...([false, true] as const).map(
+    (ifAvailable): ContractCase => ({
+      id: `locks/asking-after-a-page-was-left${ifAvailable ? '-without-waiting' : ''}`,
+      capability: 'coordination',
+      says: 'A page that was left does not stand in the way of somebody who asks for its lock afterwards. Asking without waiting can still find it taken.',
+      basis: LOCKS,
+      play: async (browser) => {
+        const [first, second] = [await browser.open(), await browser.open()];
+        await Promise.all([first, second].map((tab) => tab.ask('heard')));
+        await first.ask('take', 'door', {});
+        await hears(browser, first, 1);
+        await first.leave();
+        await browser.pause(500);
+        await second.ask('take', 'door', { ifAvailable });
+        const once = await hears(browser, second, ifAvailable ? 2 : 1);
+        await browser.pause(500);
+        await second.ask('take', 'door', { ifAvailable });
+        return ifAvailable
+          ? [once, await hears(browser, second, 2)]
+          : [once, await second.ask('held')];
+      },
+      expected: ifAvailable
+        ? [['door: mine'], ['door: taken', 'door: over']]
+        : [['door: mine'], ['door']],
+      ...(ifAvailable && {
+        differs: {
+          chromium: {
+            expected: [
+              ['door: taken', 'door: over'],
+              ['door: taken', 'door: over'],
+            ],
+            because:
+              'Chromium gives up a kept page only for somebody who waits for its lock.',
+          },
+        },
+      }),
+    })
+  ),
   {
     id: 'locks/given-back-on-crash',
     capability: 'coordination',
@@ -212,7 +250,12 @@ export const COORDINATION_CASES: readonly ContractCase[] = [
       await second.ask('tell', 'w', 'hello');
       return [one, two, other, await hears(browser, first, 1)];
     },
-    expected: [['w: visit 1'], ['w: visit 2'], ['x: visit 1'], ['w: said hello']],
+    expected: [
+      ['w: visit 1'],
+      ['w: visit 2'],
+      ['x: visit 1'],
+      ['w: said hello'],
+    ],
   },
   {
     id: 'workers/a-shared-worker-ends-with-its-last-tab',

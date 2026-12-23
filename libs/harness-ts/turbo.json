@@ -41,6 +41,8 @@
         "@pkgs/billing-root-shared-ts#src",
         "@pkgs/billing-stripe-server-ts#src",
         "@pkgs/billing-stripe-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-root-shared-ts#src",
         "@pkgs/bun-test-solid-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/db-schema-postgres-shared-ts#src",

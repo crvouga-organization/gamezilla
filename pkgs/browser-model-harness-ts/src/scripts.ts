@@ -1,4 +1,4 @@
-// @io-wall-ok dynamic
+// @io-wall-ok dynamic filesystem
 import { compileFunction } from 'node:vm';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { BunPlugin } from 'bun';

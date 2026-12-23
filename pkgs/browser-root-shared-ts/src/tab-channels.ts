@@ -1,6 +1,6 @@
 export type TabChannel = {
   readonly post: (data: unknown) => void;
-  readonly listen: (hear: (data: unknown) => void) => void;
+  readonly listen: <T>(hear: (data: T) => void) => void;
   readonly close: () => void;
 };
 

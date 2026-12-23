@@ -1,4 +1,12 @@
 import { noFindings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
+import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
+import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import {
+  CHROMIUM,
+  FIREFOX,
+} from '@pkgs/browser-model-harness-ts/browser-kinds';
+import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
@@ -7,10 +15,6 @@ import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import fc from 'fast-check';
-import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
-import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
-import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
-import { CHROMIUM, FIREFOX } from '@pkgs/browser-model-harness-ts/browser-kinds';
 import {
   faultsOf,
   isBrowserStep,
@@ -19,11 +23,10 @@ import {
 } from './browser-actions';
 import { BROWSER_INVARIANTS } from './browser-invariants';
 import { DATABASE } from './browser-page';
-import { databasePrograms } from './database-programs';
 import { settleBrowser } from './browser-recovery';
-import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { World } from './browser-world';
 import { openApps, TABS } from './browser-world';
+import { databasePrograms } from './database-programs';
 import { keptRowsReader } from './kept-rows';
 import type { ProductScripts } from './product-scripts';
 import { bundleProductScripts } from './product-scripts';

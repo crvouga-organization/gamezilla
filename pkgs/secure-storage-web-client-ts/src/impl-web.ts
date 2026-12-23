@@ -1,4 +1,9 @@
-// @io-wall-ok storage
+import {
+  deviceStorageArea,
+  tabStorageArea,
+} from '@pkgs/browser-client-ts/web-storage-area';
+import type { StorageAreaPort } from '@pkgs/browser-root-shared-ts/storage-area';
+import { clearPrefix } from '@pkgs/browser-root-shared-ts/storage-area';
 import { wrapSecureStorage } from '@pkgs/secure-storage-root-shared-ts/contract';
 import type { SecureStorage } from '@pkgs/secure-storage-root-shared-ts/interface';
 
@@ -12,82 +17,60 @@ export function createNamespacedWebSecureStorage(
   return persistentStorage(`${namespace}.`);
 }
 
-function persistentStorage(prefix: string): SecureStorage {
-  return wrapSecureStorage({
-    peekItem(key: string): string | null {
-      if (typeof globalThis.localStorage === 'undefined') return null;
-      const physicalKey = prefix + key;
-      return (
-        globalThis.localStorage.getItem(physicalKey) ??
-        globalThis.sessionStorage?.getItem(physicalKey) ??
-        null
-      );
-    },
-    async getItem(key: string): Promise<string | null> {
-      assertLocalStorageAvailable();
-      const physicalKey = prefix + key;
-      const persisted = globalThis.localStorage.getItem(physicalKey);
-      if (persisted !== null) return persisted;
-      const previous = globalThis.sessionStorage?.getItem(physicalKey) ?? null;
-      if (previous !== null) {
-        globalThis.localStorage.setItem(physicalKey, previous);
-        globalThis.sessionStorage.removeItem(physicalKey);
-      }
-      return previous;
-    },
-    async setItem(key: string, value: string): Promise<void> {
-      assertLocalStorageAvailable();
-      globalThis.localStorage.setItem(prefix + key, value);
-      globalThis.sessionStorage?.removeItem(prefix + key);
-    },
-    async deleteItem(key: string): Promise<void> {
-      assertLocalStorageAvailable();
-      globalThis.localStorage.removeItem(prefix + key);
-      globalThis.sessionStorage?.removeItem(prefix + key);
-    },
-    subscribe(listener: (key: string) => void): () => void {
-      if (typeof globalThis.addEventListener !== 'function')
-        return () => undefined;
-      const onStorage = (event: StorageEvent): void => {
-        if (event.storageArea !== globalThis.localStorage) return;
-        if (event.key === null || !event.key.startsWith(prefix)) return;
-        listener(event.key.slice(prefix.length));
-      };
-      globalThis.addEventListener('storage', onStorage);
-      return () => {
-        globalThis.removeEventListener('storage', onStorage);
-      };
-    },
-  });
-}
-
-export function clearNamespacedWebSecureStorage(namespace: string): void {
-  const prefix = `${namespace}.`;
-  clearStorageKeysWithPrefix(globalThis.localStorage, prefix);
-  clearStorageKeysWithPrefix(globalThis.sessionStorage, prefix);
-}
-
-function clearStorageKeysWithPrefix(
-  storage: Storage | undefined,
-  prefix: string
-): void {
-  if (storage === undefined) return;
-  const toRemove: string[] = [];
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i);
-    if (key !== null && key.startsWith(prefix)) {
-      toRemove.push(key);
-    }
-  }
-  for (const key of toRemove) {
-    storage.removeItem(key);
-  }
-}
-
-function assertLocalStorageAvailable(): void {
-  if (typeof globalThis.localStorage === 'undefined') {
+function mustPersist(): StorageAreaPort {
+  if (!deviceStorageArea.isAvailable()) {
     throw new Error(
       'localStorage is not available — SecureStorage cannot be used on this platform'
     );
   }
+  return deviceStorageArea;
+}
+
+function fromEarlierVersions(key: string): string | null {
+  return tabStorageArea.isAvailable() ? tabStorageArea.get(key) : null;
+}
+
+function forgetInTab(key: string): void {
+  if (tabStorageArea.isAvailable()) tabStorageArea.remove(key);
+}
+
+function persistentStorage(prefix: string): SecureStorage {
+  return wrapSecureStorage({
+    peekItem(key: string): string | null {
+      if (!deviceStorageArea.isAvailable()) return null;
+      const physicalKey = prefix + key;
+      return (
+        deviceStorageArea.get(physicalKey) ?? fromEarlierVersions(physicalKey)
+      );
+    },
+    async getItem(key: string): Promise<string | null> {
+      const area = mustPersist();
+      const physicalKey = prefix + key;
+      const persisted = area.get(physicalKey);
+      if (persisted !== null) return persisted;
+      const previous = fromEarlierVersions(physicalKey);
+      if (previous !== null) {
+        area.set(physicalKey, previous);
+        forgetInTab(physicalKey);
+      }
+      return previous;
+    },
+    async setItem(key: string, value: string): Promise<void> {
+      mustPersist().set(prefix + key, value);
+      forgetInTab(prefix + key);
+    },
+    async deleteItem(key: string): Promise<void> {
+      mustPersist().remove(prefix + key);
+      forgetInTab(prefix + key);
+    },
+    subscribe: (listener) =>
+      deviceStorageArea.onChangeElsewhere((key) => {
+        if (key.startsWith(prefix)) listener(key.slice(prefix.length));
+      }),
+  });
+}
+
+export function clearNamespacedWebSecureStorage(namespace: string): void {
+  for (const area of [deviceStorageArea, tabStorageArea])
+    if (area.isAvailable()) clearPrefix(area, `${namespace}.`);
 }

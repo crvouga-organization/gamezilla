@@ -1,8 +1,10 @@
+// @io-wall-ok process timers
 import { parseArgs } from 'node:util';
 import type { ContractCase, EngineName } from '../src/contract';
 import { answersOf, ENGINES } from '../src/contract';
 import { CONTRACT_CASES } from '../src/contract-cases';
-import { serveContractSite, withRealBrowser } from '../src/real-browser';
+import { serveContractSite } from '../src/contract-site';
+import { withRealBrowser } from '../src/real-browser';
 
 const { values } = parseArgs({
   options: {
@@ -22,24 +24,21 @@ async function check(contract: ContractCase, engine: EngineName) {
     withRealBrowser({ engine, url: site.url }, contract.play),
     Bun.sleep(45_000).then(() => 'no answer in 45 s'),
   ]).catch((error: unknown) => `failed: ${String(error).slice(0, 300)}`);
-  const wanted = answersOf(contract, engine).map((value) =>
-    JSON.stringify(value)
-  );
-  const got = JSON.stringify(seen);
-  if (wanted.includes(got)) return 'same';
+  const wanted = answersOf(contract, engine);
+  if (wanted.some((value) => Bun.deepEquals(value, seen))) return 'same';
+  const told = wanted.map((value) => JSON.stringify(value)).join(' or ');
   process.stdout.write(
-    `DIFFERENT ${engine} ${contract.id}\n  expected ${wanted.join(' or ')}\n  observed ${got}\n`
+    `DIFFERENT ${engine} ${contract.id}\n  expected ${told}\n  observed ${JSON.stringify(seen)}\n`
   );
   return 'different';
 }
 
 const results = await Promise.all(
   engines.map(async (engine) => {
-    const waiting = [...cases];
+    const waiting = cases.values();
     const outcomes: string[] = [];
     const lane = async () => {
-      for (let next = waiting.shift(); next; next = waiting.shift())
-        outcomes.push(await check(next, engine));
+      for (const next of waiting) outcomes.push(await check(next, engine));
     };
     await Promise.all(Array.from({ length: Number(values.lanes) }, lane));
     const count = (kind: string) =>

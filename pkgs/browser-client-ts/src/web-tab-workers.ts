@@ -1,10 +1,12 @@
 // @io-wall-ok coordination
+import { maybeMissing } from './maybe-missing';
+
 export function hasSharedWorkers(): boolean {
-  return typeof SharedWorker !== 'undefined';
+  return maybeMissing(globalThis.SharedWorker) !== undefined;
 }
 
 export function hasWorkers(): boolean {
-  return typeof Worker !== 'undefined';
+  return maybeMissing(globalThis.Worker) !== undefined;
 }
 
 export function joinSharedWorker(url: string, name: string): SharedWorker {

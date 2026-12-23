@@ -1,4 +1,4 @@
-// @io-wall-ok platform
+// @io-wall-ok coordination
 import {
   executeFixture,
   fixtureCommand,

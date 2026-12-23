@@ -42,11 +42,6 @@ export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
   },
   {
     rule: 'global-listener',
-    path: 'libs/observatory-client-ts/src/live-session-reporter.tsx',
-    reason: 'ends the live session when the page is discarded',
-  },
-  {
-    rule: 'global-listener',
     path: 'apps/product-client-ts/src/main.tsx',
     reason: COMPOSITION_ENTRY,
   },
@@ -65,11 +60,6 @@ export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
     rule: 'module-scope-cache',
     path: 'libs/app-env-client-ts/src/browser-identity.ts',
     reason: 'keyed by the four startup stages, so it cannot grow',
-  },
-  {
-    rule: 'global-listener',
-    path: 'libs/app-root-client-ts/src/start-browser-observability.ts',
-    reason: COMPOSITION_ENTRY,
   },
   {
     rule: 'history-manipulation',

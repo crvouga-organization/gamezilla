@@ -18,7 +18,7 @@
   },
   "apps/product-ts": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 10,
+    "SRP-MOD-IO-CAPS": 9,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -587,7 +587,6 @@
   },
   "pkgs/feedback-client-ts": {
     "SRP-MOD-EXPORTS": 2,
-    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1
   },
@@ -724,7 +723,6 @@
     "SRP-PKG-COHESION": 1
   },
   "pkgs/sql-client-sqlite-web-client-ts": {
-    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1
   },
   "pkgs/sql-client-sqlite-web-shared-ts": {

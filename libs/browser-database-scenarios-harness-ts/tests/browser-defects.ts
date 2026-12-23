@@ -1,6 +1,6 @@
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
+import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { bundleProductScripts } from '../src/product-scripts';
 import { BROWSER_DATABASE_TARGETS, browserTarget } from '../src/targets';
 import {

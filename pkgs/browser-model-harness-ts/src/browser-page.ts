@@ -16,7 +16,7 @@ export type ModelPage = {
   readonly start: () => void;
   readonly setHidden: (isHidden: boolean) => void;
   readonly leave: (how: { readonly toReturn: boolean }) => 'kept' | 'ended';
-  readonly comeBack: () => void;
+  readonly comeBack: () => 'restored' | 'gone';
   readonly freeze: (what?: 'timers' | 'everything') => void;
   readonly thaw: (isHidden: boolean) => void;
 };
@@ -39,6 +39,119 @@ function refusingAreas(
   );
 }
 
+function documentOf(
+  kind: Browser['kind'],
+  target: object,
+  view: { readonly isHidden: boolean },
+  defaultView: object
+): object {
+  return {
+    ...target,
+    get visibilityState() {
+      return view.isHidden ? 'hidden' : 'visible';
+    },
+    get hidden() {
+      return view.isHidden;
+    },
+    ...(kind.announcesFreezing ? { onfreeze: null } : {}),
+    defaultView,
+  };
+}
+
+function globalsOf(
+  browser: Browser,
+  sharedWorkers: SharedWorkers,
+  thread: BrowserThread,
+  page: {
+    readonly document: object;
+    readonly location: object;
+    readonly target: object;
+    readonly areas: Parameters<typeof refusingAreas>[1];
+  }
+): BrowserGlobals {
+  const { document, location, target } = page;
+  return {
+    ...basicGlobals(browser, thread),
+    BroadcastChannel: browser.channels.constructorFor(thread),
+    Worker: workerConstructorFor(browser, thread),
+    ...(browser.kind.hasSharedWorkers
+      ? { SharedWorker: sharedWorkers.constructorFor(thread) }
+      : {}),
+    document,
+    location,
+    navigator: navigatorFor(browser, thread),
+    window: { ...target, document, location },
+    own: Object.defineProperties(
+      refusingAreas(browser, page.areas),
+      Object.getOwnPropertyDescriptors(target)
+    ),
+  };
+}
+
+type Parts = {
+  readonly thread: BrowserThread;
+  readonly onWindow: ReturnType<typeof createPageEvents>;
+  readonly onDocument: ReturnType<typeof createPageEvents>;
+  readonly view: { isHidden: boolean };
+};
+
+function lifeOf(
+  { kind, locks }: Browser,
+  { thread, onWindow, onDocument, view }: Parts
+): Omit<ModelPage, 'thread' | 'globals'> {
+  const alignTimers = (): void =>
+    thread.timers.alignTo(view.isHidden ? HIDDEN_TIMERS_MS : 1);
+  const setHidden = (isHidden: boolean): void => {
+    if (view.isHidden === isHidden) return;
+    view.isHidden = isHidden;
+    alignTimers();
+    onDocument.tell('visibilitychange');
+  };
+  const canBeKept = (): boolean =>
+    kind.keepsPages &&
+    (kind.keepsLocksOfKeptPages || locks.heldBy(thread).length === 0);
+  const announce = (what: 'freeze' | 'resume'): void => {
+    if (kind.announcesFreezing) onDocument.tell(what);
+  };
+  alignTimers();
+  return {
+    start: () => onWindow.tell('pageshow', { persisted: false }),
+    setHidden,
+    leave: ({ toReturn }) => {
+      const persisted = toReturn && canBeKept();
+      const isCutOff = kind.cutsOffLeavingPages && !toReturn;
+      const around = isCutOff ? thread.untilItTouches : undefined;
+      onWindow.tell('pagehide', { persisted }, around);
+      setHidden(true);
+      if (persisted) {
+        announce('freeze');
+        thread.keep();
+        return 'kept';
+      }
+      thread.end();
+      return 'ended';
+    },
+    comeBack: () => {
+      if (thread.isOver()) return 'gone';
+      thread.thaw(() => {
+        announce('resume');
+        setHidden(false);
+        onWindow.tell('pageshow', { persisted: true });
+      });
+      return 'restored';
+    },
+    freeze: (what) => {
+      announce('freeze');
+      thread.freeze(what);
+    },
+    thaw: (isHidden) =>
+      thread.thaw(() => {
+        announce('resume');
+        setHidden(isHidden);
+      }),
+  };
+}
+
 export function openPage(
   browser: Browser,
   sharedWorkers: SharedWorkers,
@@ -49,102 +162,35 @@ export function openPage(
     readonly reload: () => void;
   }
 ): ModelPage {
-  const { kind, locks, channels, deviceArea, host } = browser;
+  const { kind, deviceArea, host } = browser;
   const thread = startThread(host, how.name);
   const onWindow = createPageEvents(host.report);
   const onDocument = createPageEvents(host.report);
   const view = { isHidden: how.isHidden };
-  const alignTimers = (): void =>
-    thread.timers.alignTo(view.isHidden ? HIDDEN_TIMERS_MS : 1);
   const location = {
     href: 'https://app.example/',
     protocol: 'https:',
     reload: how.reload,
   };
-  const document = {
-    ...onDocument.target,
-    get visibilityState() {
-      return view.isHidden ? 'hidden' : 'visible';
-    },
-    get hidden() {
-      return view.isHidden;
-    },
-    ...(kind.announcesFreezing ? { onfreeze: null } : {}),
-    defaultView: { ...onWindow.target, location },
-  };
+  const document = documentOf(kind, onDocument.target, view, {
+    ...onWindow.target,
+    location,
+  });
   const reader = {
     thread,
     hear: (event: object) => onWindow.tell('storage', event),
   };
-  const areas = {
-    localStorage: deviceArea.openFor(reader),
-    sessionStorage: how.tabArea.openFor(reader),
-  };
-  const setHidden = (isHidden: boolean): void => {
-    if (view.isHidden === isHidden) return;
-    view.isHidden = isHidden;
-    alignTimers();
-    onDocument.tell('visibilitychange');
-  };
-  const isKept = (): boolean =>
-    kind.keepsPages &&
-    (kind.keepsLocksOfKeptPages || locks.heldBy(thread).length === 0);
-  const announce = (what: 'freeze' | 'resume'): void => {
-    if (kind.announcesFreezing) onDocument.tell(what);
-  };
-  alignTimers();
   return {
     thread,
-    start: () => onWindow.tell('pageshow', { persisted: false }),
-    globals: {
-      ...basicGlobals(browser, thread),
-      BroadcastChannel: channels.constructorFor(thread),
-      Worker: workerConstructorFor(browser, thread),
-      ...(kind.hasSharedWorkers
-        ? { SharedWorker: sharedWorkers.constructorFor(thread) }
-        : {}),
+    globals: globalsOf(browser, sharedWorkers, thread, {
       document,
       location,
-      navigator: navigatorFor(browser, thread),
-      window: { ...onWindow.target, document, location },
-      own: Object.defineProperties(
-        refusingAreas(browser, areas),
-        Object.getOwnPropertyDescriptors(onWindow.target)
-      ),
-    },
-    setHidden,
-    leave: ({ toReturn }) => {
-      const persisted = toReturn && isKept();
-      onWindow.tell(
-        'pagehide',
-        { persisted },
-        kind.cutsOffLeavingPages && !toReturn
-          ? thread.untilItTouches
-          : undefined
-      );
-      setHidden(true);
-      if (persisted) {
-        announce('freeze');
-        thread.freeze();
-        return 'kept';
-      }
-      thread.end();
-      return 'ended';
-    },
-    comeBack: () =>
-      thread.thaw(() => {
-        announce('resume');
-        setHidden(false);
-        onWindow.tell('pageshow', { persisted: true });
-      }),
-    freeze: (what) => {
-      announce('freeze');
-      thread.freeze(what);
-    },
-    thaw: (isHidden) =>
-      thread.thaw(() => {
-        announce('resume');
-        setHidden(isHidden);
-      }),
+      target: onWindow.target,
+      areas: {
+        localStorage: deviceArea.openFor(reader),
+        sessionStorage: how.tabArea.openFor(reader),
+      },
+    }),
+    ...lifeOf(browser, { thread, onWindow, onDocument, view }),
   };
 }

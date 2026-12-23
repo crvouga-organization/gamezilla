@@ -1,6 +1,6 @@
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
-import type { ContractBrowser, ContractCase, ContractTab } from '../contract';
-import { becomes, hears } from '../contract';
+import type { ContractBrowser, ContractCase, ContractTab } from './contract';
+import { becomes, hears } from './contract';
 
 const STANDARD = 'https://fs.spec.whatwg.org/';
 const NO_FILES = {
@@ -56,7 +56,14 @@ export const FILE_CASES: readonly ContractCase[] = [
       ['let go', '1'],
       ['hold', 'a', '2'],
     ],
-    expected: ['there', 'held', 'NoModificationAllowedError', 'free', 'free', 'held'],
+    expected: [
+      'there',
+      'held',
+      'NoModificationAllowedError',
+      'free',
+      'free',
+      'held',
+    ],
   }),
   fileCase({
     id: 'files/reads-and-writes-at-a-place',
@@ -89,7 +96,17 @@ export const FILE_CASES: readonly ContractCase[] = [
       ['read', '1', 9, 0],
       ['flush', '1'],
     ],
-    expected: ['there', 'held', 6, 'cut', 1, '3:abz', 'cut', '5:abz__', 'flushed'],
+    expected: [
+      'there',
+      'held',
+      6,
+      'cut',
+      1,
+      '3:abz',
+      'cut',
+      '5:abz__',
+      'flushed',
+    ],
   }),
   fileCase({
     id: 'files/a-closed-handle-is-refused',

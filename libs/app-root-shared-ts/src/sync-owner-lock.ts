@@ -1,4 +1,5 @@
-// @io-wall-ok platform
+import type { PageLifecycle } from '@pkgs/browser-root-shared-ts/page-lifecycle';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import {
   OWNER_WITHOUT_LOCK,
   type SyncLeasePort,
@@ -9,12 +10,6 @@ export type { SyncLeasePort, SyncOwnerLease };
 
 function syncOwnerLockName(dbName: string): string {
   return `sync-owner:${dbName}`;
-}
-
-function readLockManager(): LockManager | null {
-  const locks: LockManager | undefined =
-    typeof navigator === 'undefined' ? undefined : navigator.locks;
-  return locks ?? null;
 }
 
 function heldLease(): {
@@ -40,56 +35,44 @@ function heldLease(): {
 }
 
 export async function tryAcquireSyncOwnerLease(
+  locks: TabLocks | null,
   dbName: string,
   requireLock = false
 ): Promise<SyncOwnerLease> {
   const fallback = requireLock
     ? { isOwner: false, release: () => undefined }
     : OWNER_WITHOUT_LOCK;
-  const locks = readLockManager();
   if (locks === null) return fallback;
-
-  return new Promise<SyncOwnerLease>((resolve) => {
-    const ownAlone = (): void => resolve(fallback);
-    const onLock = (lock: unknown): Promise<void> | undefined => {
-      if (lock === null) {
-        resolve({ isOwner: false, release: () => undefined });
-        return undefined;
-      }
-      const held = heldLease();
-      resolve(held.lease);
-      return held.hold;
-    };
-    try {
-      locks
-        .request(
-          syncOwnerLockName(dbName),
-          { mode: 'exclusive', ifAvailable: true },
-          onLock
-        )
-        .catch(ownAlone);
-    } catch {
-      ownAlone();
+  const answer = Promise.withResolvers<SyncOwnerLease>();
+  const work = (isMine: boolean): Promise<void> | undefined => {
+    if (!isMine) {
+      answer.resolve({ isOwner: false, release: () => undefined });
+      return undefined;
     }
-  });
+    const held = heldLease();
+    answer.resolve(held.lease);
+    return held.hold;
+  };
+  void Promise.try(() =>
+    locks.hold(syncOwnerLockName(dbName), { ifAvailable: true }, work)
+  ).catch(() => answer.resolve(fallback));
+  return answer.promise;
 }
 
-function waitForSyncOwnerLease(dbName: string): SyncOwnerLease | null {
-  const locks = readLockManager();
-  if (locks === null) return null;
+function waitForSyncOwnerLease(
+  locks: TabLocks,
+  dbName: string
+): SyncOwnerLease {
   const held = heldLease();
   const waiting = new AbortController();
+  const { signal } = waiting;
   const handedOver = new Promise<void>((resolve) => {
-    locks
-      .request(
-        syncOwnerLockName(dbName),
-        { mode: 'exclusive', signal: waiting.signal },
-        () => {
-          if (waiting.signal.aborted) return undefined;
-          resolve();
-          return held.hold;
-        }
-      )
+    void locks
+      .hold(syncOwnerLockName(dbName), { signal }, () => {
+        if (signal.aborted) return undefined;
+        resolve();
+        return held.hold;
+      })
       .catch(() => undefined);
   });
   return {
@@ -102,40 +85,45 @@ function waitForSyncOwnerLease(dbName: string): SyncOwnerLease | null {
   };
 }
 
-type HideablePage = {
-  readonly visibilityState: DocumentVisibilityState;
-  addEventListener(type: 'visibilitychange', listener: () => void): void;
-};
+type SuspendablePage = Pick<
+  PageLifecycle,
+  'announcesFreezing' | 'isHidden' | 'onFreeze' | 'onLeave' | 'onVisibility'
+>;
 
-export function releaseLeaseOnceHidden(
-  page: HideablePage,
+export function releaseLeaseOnceSuspended(
+  page: SuspendablePage,
   lease: SyncOwnerLease
 ): SyncOwnerLease {
-  const reportsSuspension = 'onfreeze' in page;
-  if (reportsSuspension) return lease;
-  const releaseIfHidden = (): void => {
-    if (page.visibilityState === 'hidden') lease.release();
+  const watch = (): void => {
+    page.onLeave(() => lease.release());
+    if (page.announcesFreezing()) page.onFreeze(() => lease.release());
+    else {
+      if (page.isHidden()) lease.release();
+      page.onVisibility((isHidden) => {
+        if (isHidden) lease.release();
+      });
+    }
   };
-  const watch = (): void =>
-    page.addEventListener('visibilitychange', releaseIfHidden);
   if (lease.isOwner) watch();
-  void lease.handedOver?.then(() => {
-    releaseIfHidden();
-    watch();
-  });
+  void lease.handedOver?.then(watch);
   return lease;
 }
 
-export function wallWebSyncLeasePort(): SyncLeasePort {
+export function createSyncLeasePort({
+  locks,
+  page,
+}: {
+  readonly locks: TabLocks | null;
+  readonly page: SuspendablePage;
+}): SyncLeasePort {
   return {
     acquire: async (dbName) => {
-      const tried = await tryAcquireSyncOwnerLease(dbName);
-      const lease = tried.isOwner
-        ? tried
-        : (waitForSyncOwnerLease(dbName) ?? tried);
-      return typeof document === 'undefined'
-        ? lease
-        : releaseLeaseOnceHidden(document, lease);
+      const tried = await tryAcquireSyncOwnerLease(locks, dbName);
+      const lease =
+        tried.isOwner || locks === null
+          ? tried
+          : waitForSyncOwnerLease(locks, dbName);
+      return releaseLeaseOnceSuspended(page, lease);
     },
   };
 }

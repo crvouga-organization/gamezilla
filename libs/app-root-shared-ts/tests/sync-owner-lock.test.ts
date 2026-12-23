@@ -1,95 +1,60 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { createInMemorySyncLeasePort } from '@libs/app-root-shared-ts/sync-lease-port';
 import {
-  releaseLeaseOnceHidden,
+  createSyncLeasePort,
+  releaseLeaseOnceSuspended,
   tryAcquireSyncOwnerLease,
 } from '@libs/app-root-shared-ts/sync-owner-lock';
+import {
+  createInMemoryPage,
+  type InMemoryPage,
+} from '@pkgs/browser-root-shared-ts/in-memory-page-lifecycle';
+import { createInMemoryTabLocks } from '@pkgs/browser-root-shared-ts/in-memory-tab-locks';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 
-type Lock = (callback: (lock: unknown) => unknown) => Promise<unknown>;
-
-const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-
-function withLocks(request: Lock | undefined): void {
-  Object.defineProperty(globalThis, 'navigator', {
-    configurable: true,
-    value: {
-      locks:
-        request === undefined
-          ? undefined
-          : { request: (_name: string, _o: unknown, cb: never) => request(cb) },
-    },
-  });
+function refusingLocks(hold: () => Promise<never>): TabLocks {
+  return { hold, held: () => Promise.resolve([]) };
 }
 
-afterEach(() => {
-  if (original === undefined) {
-    Reflect.deleteProperty(globalThis, 'navigator');
-  } else {
-    Object.defineProperty(globalThis, 'navigator', original);
-  }
+const rejecting = refusingLocks(() =>
+  Promise.reject(new DOMException('The document is sandboxed', 'SecurityError'))
+);
+const throwing = refusingLocks(() => {
+  throw new TypeError('locks.request is not a function');
 });
 
 test('identity claims require actual exclusivity when locks are unavailable or fail', async () => {
-  withLocks(undefined);
-  expect((await tryAcquireSyncOwnerLease('identity', true)).isOwner).toBe(
-    false
-  );
-  withLocks(() => Promise.reject(new Error('blocked')));
-  expect((await tryAcquireSyncOwnerLease('identity', true)).isOwner).toBe(
-    false
-  );
-  withLocks(() => {
-    throw new Error('blocked');
-  });
-  expect((await tryAcquireSyncOwnerLease('identity', true)).isOwner).toBe(
-    false
-  );
+  for (const locks of [null, rejecting, throwing])
+    expect(
+      (await tryAcquireSyncOwnerLease(locks, 'identity', true)).isOwner
+    ).toBe(false);
 });
 
 describe('the sync owner lease', () => {
   test('a host without Web Locks owns alone', async () => {
-    withLocks(undefined);
-    expect((await tryAcquireSyncOwnerLease('db')).isOwner).toBe(true);
+    expect((await tryAcquireSyncOwnerLease(null, 'db')).isOwner).toBe(true);
   });
 
   test('the first tab owns and releasing frees the lock', async () => {
-    let held: Promise<unknown> | undefined;
-    withLocks((callback) => {
-      held = Promise.resolve(callback({}));
-      return held;
-    });
-    const lease = await tryAcquireSyncOwnerLease('db');
+    const locks = createInMemoryTabLocks();
+    const lease = await tryAcquireSyncOwnerLease(locks, 'db');
     expect(lease.isOwner).toBe(true);
+    expect((await tryAcquireSyncOwnerLease(locks, 'db')).isOwner).toBe(false);
     lease.release();
     lease.release();
-    await held;
-  });
-
-  test('a tab that finds the lock taken follows', async () => {
-    withLocks(async (callback) => {
-      await callback(null);
-    });
-    const lease = await tryAcquireSyncOwnerLease('db');
-    expect(lease.isOwner).toBe(false);
-    lease.release();
+    await locks.hold('sync-owner:db', {}, () => undefined);
   });
 
   // regression: sync-owner-lock-request-rejected
   test('a browser that rejects the lock request still boots, owning alone', async () => {
-    withLocks(() =>
-      Promise.reject(
-        new DOMException('The document is sandboxed', 'SecurityError')
-      )
+    expect((await tryAcquireSyncOwnerLease(rejecting, 'db')).isOwner).toBe(
+      true
     );
-    expect((await tryAcquireSyncOwnerLease('db')).isOwner).toBe(true);
   });
 
   // regression: sync-owner-lock-request-rejected
   test('a browser whose lock request throws still boots, owning alone', async () => {
-    withLocks(() => {
-      throw new TypeError('locks.request is not a function');
-    });
-    expect((await tryAcquireSyncOwnerLease('db')).isOwner).toBe(true);
+    expect((await tryAcquireSyncOwnerLease(throwing, 'db')).isOwner).toBe(true);
   });
 
   test('in-memory SyncLeasePort grants exclusive ownership per dbName until released', async () => {
@@ -109,46 +74,47 @@ describe('the sync owner lease', () => {
   });
 });
 
-function hideablePage(extra: object = {}) {
-  const listeners = new Set<() => void>();
-  const initial: { visibilityState: DocumentVisibilityState } = {
-    visibilityState: 'visible',
-  };
-  const page = {
-    ...initial,
-    ...extra,
-    addEventListener: (_type: string, listener: () => void) => {
-      listeners.add(listener);
-    },
-  };
-  return {
-    page,
-    hide: () => {
-      page.visibilityState = 'hidden';
-      for (const listener of listeners) listener();
-    },
-  };
-}
-
-describe('a page that can be suspended while hidden', () => {
-  function releasesOnHide(extra: object): number {
+describe('a page that stops running', () => {
+  function releasesOn(
+    suspend: (tab: InMemoryPage) => void,
+    announcesFreezing: boolean
+  ): number {
     let released = 0;
-    const { page, hide } = hideablePage(extra);
-    releaseLeaseOnceHidden(page, {
+    const tab = createInMemoryPage({ announcesFreezing });
+    releaseLeaseOnceSuspended(tab.page, {
       isOwner: true,
       release: () => {
         released += 1;
       },
     });
-    hide();
+    suspend(tab);
     return released;
   }
 
   test('gives up the sync lease when hidden', () => {
-    expect(releasesOnHide({})).toBe(1);
+    expect(releasesOn((tab) => tab.setHidden(true), false)).toBe(1);
   });
 
-  test('keeps the sync lease where the browser reports freezing', () => {
-    expect(releasesOnHide({ onfreeze: null })).toBe(0);
+  test('keeps the sync lease while hidden where the browser reports freezing', () => {
+    expect(releasesOn((tab) => tab.setHidden(true), true)).toBe(0);
+    expect(releasesOn((tab) => tab.freeze(), true)).toBe(1);
+  });
+
+  test('a tab already waiting takes over when the owner page is left but kept for a return', async () => {
+    const locks = createInMemoryTabLocks();
+    const owner = createInMemoryPage();
+    const other = createInMemoryPage();
+    const first = await createSyncLeasePort({
+      locks,
+      page: owner.page,
+    }).acquire('db');
+    const second = await createSyncLeasePort({
+      locks,
+      page: other.page,
+    }).acquire('db');
+    expect([first.isOwner, second.isOwner]).toEqual([true, false]);
+    owner.leave(true);
+    await second.handedOver;
+    expect(locks.waiting('sync-owner:db')).toBe(0);
   });
 });

@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { useOptionalTimers } from '@pkgs/clock-client-ts/solid';
 import type { WebKeyboardEventLike } from '@pkgs/ui-root-shared-ts/match';
 import {
@@ -246,24 +247,37 @@ function createKeyPressTracker<
   return { active, press, release, clear };
 }
 
+export function onInputInterrupted(
+  document: Document,
+  interrupt: () => void,
+  options: { readonly signal?: AbortSignal } = {}
+): () => void {
+  const window = document.defaultView;
+  const interrupted = (): void => interrupt();
+  window?.addEventListener('blur', interrupted, options);
+  const stopListening = webPageLifecycle(document).onVisibility(
+    interrupted,
+    options
+  );
+  return () => {
+    window?.removeEventListener('blur', interrupted);
+    stopListening();
+  };
+}
+
 function attachDocumentKeyListeners(handlers: {
   readonly onKeyDown: (event: KeyboardEvent) => void;
   readonly onKeyUp: (event: KeyboardEvent) => void;
   readonly clearAll: () => void;
 }): () => void {
-  const onVisibility = (): void => {
-    if (document.hidden) handlers.clearAll();
-  };
   document.addEventListener('keydown', handlers.onKeyDown);
   document.addEventListener('keyup', handlers.onKeyUp, true);
-  document.defaultView?.addEventListener('blur', handlers.clearAll);
-  document.addEventListener('visibilitychange', onVisibility);
+  const stopListening = onInputInterrupted(document, handlers.clearAll);
   return () => {
     handlers.clearAll();
     document.removeEventListener('keydown', handlers.onKeyDown);
     document.removeEventListener('keyup', handlers.onKeyUp, true);
-    document.defaultView?.removeEventListener('blur', handlers.clearAll);
-    document.removeEventListener('visibilitychange', onVisibility);
+    stopListening();
   };
 }
 

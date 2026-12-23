@@ -46,6 +46,72 @@ type Change = Pick<AreaEvent, 'key' | 'newValue'> & {
   readonly by: AreaReader | null;
 };
 
+function areaFor(
+  reader: AreaReader,
+  store: {
+    readonly values: Values;
+    readonly put: (by: AreaReader, key: string, value: string) => void;
+    readonly changed: (change: Change, oldValue: string | null) => void;
+  }
+): SimulatedArea {
+  const touched = (): Values => {
+    reader.thread.touch();
+    return store.values;
+  };
+  return {
+    get length() {
+      return touched().size;
+    },
+    key: (at) => [...touched().keys()][at] ?? null,
+    getItem: (key) => touched().get(String(key)) ?? null,
+    setItem: (key, value) => {
+      touched();
+      store.put(reader, String(key), String(value));
+    },
+    removeItem: (key) => {
+      const name = String(key);
+      const oldValue = touched().get(name);
+      if (oldValue === undefined) return;
+      store.values.delete(name);
+      store.changed({ by: reader, key: name, newValue: null }, oldValue);
+    },
+    clear: () => {
+      if (touched().size === 0) return;
+      store.values.clear();
+      store.changed({ by: reader, key: null, newValue: null }, null);
+    },
+  };
+}
+
+function savedCopy(
+  values: Values,
+  saveLater: (save: () => void) => void
+): Pick<AreaStore, 'saveNow' | 'loseUnsaved'> & {
+  readonly saveSoon: () => void;
+} {
+  const copy = { saved: new Map<string, string>(), isSaving: false };
+  const saveNow = (): void => {
+    copy.saved = new Map(values);
+    copy.isSaving = false;
+  };
+  return {
+    saveNow,
+    saveSoon: () => {
+      if (copy.isSaving) return;
+      copy.isSaving = true;
+      saveLater(saveNow);
+    },
+    loseUnsaved: () => {
+      const hasLost =
+        values.size !== copy.saved.size ||
+        [...values].some(([key, value]) => copy.saved.get(key) !== value);
+      values.clear();
+      for (const [key, value] of copy.saved) values.set(key, value);
+      return hasLost;
+    },
+  };
+}
+
 export function createAreaStore({
   saveLater,
 }: {
@@ -53,24 +119,10 @@ export function createAreaStore({
 }): AreaStore {
   const values: Values = new Map();
   const readers = new Map<AreaReader, SimulatedArea>();
-  const state = {
-    limit: AREA_LIMIT,
-    saved: new Map<string, string>(),
-    isSaving: false,
-  };
-  const save = (): void => {
-    state.saved = new Map(values);
-    state.isSaving = false;
-  };
-  const replaceAll = (next: ReadonlyMap<string, string>): void => {
-    values.clear();
-    for (const [key, value] of next) values.set(key, value);
-  };
+  const saved = savedCopy(values, saveLater);
+  const state = { limit: AREA_LIMIT };
   const changed = ({ by, key, newValue }: Change, oldValue: string | null) => {
-    if (!state.isSaving) {
-      state.isSaving = true;
-      saveLater(save);
-    }
+    saved.saveSoon();
     for (const [reader, storageArea] of readers)
       if (reader !== by)
         reader.thread.later(
@@ -90,32 +142,7 @@ export function createAreaStore({
   };
   return {
     openFor: (reader) => {
-      const touched = (): Values => {
-        reader.thread.touch();
-        return values;
-      };
-      const area: SimulatedArea = {
-        get length() {
-          return touched().size;
-        },
-        key: (at) => [...touched().keys()][at] ?? null,
-        getItem: (key) => touched().get(String(key)) ?? null,
-        setItem: (key, value) => {
-          touched();
-          put(reader, String(key), String(value));
-        },
-        removeItem: (key) => {
-          const oldValue = touched().get(String(key));
-          if (oldValue === undefined) return;
-          values.delete(String(key));
-          changed({ by: reader, key: String(key), newValue: null }, oldValue);
-        },
-        clear: () => {
-          if (touched().size === 0) return;
-          values.clear();
-          changed({ by: reader, key: null, newValue: null }, null);
-        },
-      };
+      const area = areaFor(reader, { values, put, changed });
       readers.set(reader, area);
       reader.thread.onEnd(() => readers.delete(reader));
       return area;
@@ -129,15 +156,9 @@ export function createAreaStore({
     },
     evict: () => {
       values.clear();
-      save();
+      saved.saveNow();
     },
-    saveNow: save,
-    loseUnsaved: () => {
-      const hasLost =
-        values.size !== state.saved.size ||
-        [...values].some(([key, value]) => state.saved.get(key) !== value);
-      replaceAll(state.saved);
-      return hasLost;
-    },
+    saveNow: saved.saveNow,
+    loseUnsaved: saved.loseUnsaved,
   };
 }

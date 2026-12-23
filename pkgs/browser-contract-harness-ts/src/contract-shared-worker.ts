@@ -1,9 +1,15 @@
+/// <reference lib="webworker" />
+export type SharedWorkerSays =
+  | `visit ${number}`
+  | `said ${string}`
+  | 'somebody left';
+
 declare const self: SharedWorkerGlobalScope;
 
 const ports = new Set<MessagePort>();
 const life = { visits: 0 };
 
-function tellAll(what: string): void {
+function tellAll(what: SharedWorkerSays): void {
   for (const port of ports) port.postMessage(what);
 }
 
@@ -17,5 +23,6 @@ self.onconnect = ({ ports: [port] }) => {
     tellAll('somebody left');
   });
   port.start();
-  port.postMessage(`visit ${String(life.visits)}`);
+  const greeting: SharedWorkerSays = `visit ${life.visits}`;
+  port.postMessage(greeting);
 };

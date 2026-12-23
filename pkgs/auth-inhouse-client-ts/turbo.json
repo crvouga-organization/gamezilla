@@ -7,6 +7,8 @@
         "@pkgs/auth-inhouse-shared-ts#src",
         "@pkgs/auth-root-client-ts#src",
         "@pkgs/auth-root-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-root-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/http-client-shared-ts#src"
       ]

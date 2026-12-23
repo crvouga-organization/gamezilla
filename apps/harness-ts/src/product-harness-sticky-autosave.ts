@@ -1,3 +1,4 @@
+// @io-wall-ok lifecycle
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { ProductHarnessSession } from '@pkgs/harness-console-shared-ts/ports';
 import type { BestEffortFailures } from './product-harness-best-effort';

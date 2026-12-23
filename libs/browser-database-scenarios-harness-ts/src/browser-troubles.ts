@@ -1,5 +1,5 @@
-import { DATABASE } from './browser-page';
 import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
+import { DATABASE } from './browser-page';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFile } from './kept-rows';
 import { killTab } from './tabs';
@@ -12,9 +12,7 @@ export function databaseWorkersInUse({
   browser,
 }: World): readonly BrowserThread[] {
   const { workers, files } = browser;
-  return [...workers.keys()].filter(
-    (thread) => files.heldBy(thread) > 0
-  );
+  return [...workers.keys()].filter((thread) => files.heldBy(thread) > 0);
 }
 
 export function canDamageFile({ browser }: World): boolean {
