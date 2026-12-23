@@ -17,11 +17,6 @@ type LifecycleTarget = {
   readonly removeEventListener: Listen;
 };
 
-type LifecycleDocument = LifecycleTarget & {
-  readonly visibilityState: string;
-  readonly defaultView: LifecycleTarget | null;
-};
-
 function listenTo(
   target: LifecycleTarget | null | undefined,
   type: string,
