@@ -38,25 +38,15 @@ flowchart TB
   corpus -->|evidence from main| findings
 ```
 
-A **target** is one part of the product that scenarios can act on: its commands, invariants, faults and starting points. A **scenario** is data: a seed, commands and the decisions of the scheduler and the network. Playing it twice gives the same events, and exploration audits that. Only `exploratory-findings-server-ts` can write to GitHub, and it never loads a target.
+A target owns commands, invariants, faults and starting points. A scenario records the seed, commands and scheduling decisions. Exploration audits replay. Only `exploratory-findings-server-ts` writes findings to GitHub. It never loads a target.
 
-### One target per simulated behavior
+### Examples
 
-Define the world, commands, invariants and recovery once in the owning harness. Publish that target through its scenario group. A feature selects a sequence of commands, an explorer generates one and a regression supplies a recording. Each driver uses the same command implementations. A pure input property has no simulated world. Live browser and device checks still require their actual hosts.
+Open the same target for examples, exploration and regression. Use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts), `apply` for changes and `read` for observations. Polls record time advances. Use `pool: false` for commands requiring authored setup. They replay but aren't sampled.
 
-In a simulated step binding, use [scriptLifecycle](../pkgs/deterministic-scenario-shared-ts/src/script-lifecycle.ts) to open the registered target with a deterministic setup. Keep names and other example-specific notes in the step world. Call `apply` for changes and `read` for observations. Every virtual clock advance, including polls inside `until` and `never`, appears in the recording. A command declared with `pool: false` requires authored arguments or setup. It stays available for replay and as part of an exploration starting sequence. The generator only proposes pooled commands. Bounded exploration must exercise every pooled command.
+[Feedback](../pkgs/feedback-harness-ts/src/feedback-target.ts) checks for duplicate deliveries after every action. Proven rules apply across drivers. Provisional rules cannot fail examples. See `outcome.unsupported` for skipped checks. Then assertions precede recovery. After recovery the engine checks `step` and `settled`, then `closed` after disposal.
 
-Use [feedback delivery](../pkgs/feedback-harness-ts/src/feedback-target.ts) as a small example. A feature can fill the report form one field at a time. Exploration can send a report in one command, disconnect, reconnect and retry. Both paths check the same rule after each action. Every report ID appears at most once in the team's list.
-
-### Sign-in
-
-[The auth harness](../pkgs/auth-root-harness-ts/src/system.ts) owns `services/sign-in`. Simulator steps open this target and use `apply`, `advanceTime` and `read`. Run `bun run test:spec` there. The [synthetic feature](../specs/auth/sign-in.feature) stays live-only. The account scenario package publishes the same target for exploration and regression.
-
-Register each [invariant](../pkgs/auth-root-harness-ts/src/sign-in-invariants.ts) once and run `bun run --silent scenario record accounts`. Proven rules apply in all three modes. Provisional rules cannot fail authored examples. Missing capabilities and observations earn zero checks and appear in `outcome.unsupported`.
-
-The engine checks `step` rules after each action and time advance. Explicit Then assertions run before recovery. Recovery restores connectivity, delivers notices and allows sign-outs to finish. The engine checks `step` again, runs `settled` checks, disposes the world and runs `closed` checks.
-
-Save the failure JSON for `scenario replay`. Replay checks the recorded actions against current invariants. Then assertions stay in the feature suite. The [tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also pass the recording to `planExploration('mutation', …)` in its `corpus` to explore continuations.
+Replay failure JSON with `scenario replay`. The [sign-in tests](../pkgs/auth-root-harness-ts/tests/sign-in-execution.test.ts) also seed exploration from examples. Live features still require their hosts.
 
 ## Commands
 
