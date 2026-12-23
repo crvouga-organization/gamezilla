@@ -153,3 +153,26 @@ test('already-loaded route fonts reveal synchronously without waiting on timers'
   expect(revealed).toBe(true);
   expect(time.clock.pendingOneShotCount()).toBe(0);
 });
+
+test('board symbols font sits ahead of system-ui and is warmed with a symbol sample at boot', async () => {
+  const calls: { readonly font: string; readonly text?: string | undefined }[] =
+    [];
+  const stop = finishOpeningAfterFonts({
+    fonts: {
+      ready: Promise.resolve(document.fonts),
+      load: (font, text) => {
+        calls.push({ font, text });
+        return Promise.resolve([]);
+      },
+    },
+    timers: createHarnessClock().timers,
+    finish: () => undefined,
+  });
+  await flush();
+  stop?.();
+  expect(
+    calls.some(
+      (call) => call.font.includes('Board Symbols') && call.text === '★'
+    )
+  ).toBe(true);
+});

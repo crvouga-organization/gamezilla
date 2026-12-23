@@ -1,92 +1,7 @@
 import { flush } from 'solid-js';
+import type { FrameScheduler } from './measure';
 
-type ResizeObserverHandle = Pick<
-  ResizeObserver,
-  'observe' | 'unobserve' | 'disconnect'
->;
-type FrameScheduler = Pick<
-  Window,
-  'requestAnimationFrame' | 'cancelAnimationFrame'
->;
-
-type FrameBatch = { frame: number | null; readonly tasks: Set<() => void> };
-const frameBatches = new WeakMap<object, FrameBatch>();
-
-function scheduleFrameBatch(view: FrameScheduler, run: () => void): void {
-  let batch = frameBatches.get(view);
-  if (batch === undefined) {
-    batch = { frame: null, tasks: new Set() };
-    frameBatches.set(view, batch);
-  }
-  batch.tasks.add(run);
-  if (batch.frame !== null) return;
-  const active = batch;
-  active.frame = view.requestAnimationFrame(() => {
-    active.frame = null;
-    const queued = [...active.tasks];
-    active.tasks.clear();
-    for (const task of queued) task();
-  });
-}
-
-function cancelFrameBatch(view: FrameScheduler, run: () => void): void {
-  const batch = frameBatches.get(view);
-  if (batch === undefined) return;
-  batch.tasks.delete(run);
-  if (batch.tasks.size === 0 && batch.frame !== null) {
-    view.cancelAnimationFrame(batch.frame);
-    batch.frame = null;
-  }
-}
-
-export function createFrameResizeObserver(
-  view: FrameScheduler,
-  apply: (entries: readonly ResizeObserverEntry[]) => void
-): ResizeObserverHandle | undefined {
-  if (typeof ResizeObserver === 'undefined') return undefined;
-  let scheduled = false;
-  const pending = new Map<Element, ResizeObserverEntry>();
-  const flushEntries = (): void => {
-    scheduled = false;
-    const batch = [...pending.values()];
-    pending.clear();
-    apply(batch);
-  };
-  const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) pending.set(entry.target, entry);
-    if (scheduled) return;
-    scheduled = true;
-    scheduleFrameBatch(view, flushEntries);
-  });
-  return {
-    observe: (element, options) => observer.observe(element, options),
-    unobserve: (element) => {
-      pending.delete(element);
-      observer.unobserve(element);
-    },
-    disconnect: () => {
-      observer.disconnect();
-      if (scheduled) {
-        scheduled = false;
-        cancelFrameBatch(view, flushEntries);
-      }
-      pending.clear();
-    },
-  };
-}
-
-export function observeElementResize(
-  element: Element,
-  apply: (entry?: ResizeObserverEntry) => void
-): () => void {
-  const view = element.ownerDocument.defaultView;
-  if (view === null) return () => undefined;
-  const observer = createFrameResizeObserver(view, (entries) =>
-    apply(entries[0])
-  );
-  observer?.observe(element);
-  return () => observer?.disconnect();
-}
+export { createFrameResizeObserver, observeElementResize } from './measure';
 
 type FitReader = () => number | undefined;
 type SettleOptions = {
@@ -171,19 +86,34 @@ type Settling = {
 const settling = new WeakMap<object, Settling>();
 
 function unsettledReaders(started: Settling): Map<FitReader, number> {
-  const previous = started.results;
-  if (previous === undefined) return new Map(started.readers);
+  if (started.results === undefined) return new Map(started.readers);
   const pending = new Map<FitReader, number>();
   for (const [read, passes] of started.readers) {
-    if (previous.get(read) === undefined) pending.set(read, passes);
+    if (started.results.get(read) === undefined) pending.set(read, passes);
   }
   return pending;
 }
 
-function runPendingSettle(started: Settling): void {
+function syncSettledFitting(view: FrameScheduler, results: FitResults): void {
+  const shared = fitting.get(view);
+  if (shared === undefined) return;
+  const matched: FitResults = new Map();
+  for (const [reader, value] of results) {
+    if (value !== undefined && shared.readers.has(reader))
+      matched.set(reader, value);
+  }
+  if (matched.size === 0) return;
+  shared.last ??= new Map();
+  for (const [reader, value] of matched) shared.last.set(reader, value);
+  for (const observer of shared.mutations) observer.takeRecords();
+  for (const pause of shared.pauses) pause(matched);
+}
+
+function runPendingSettle(view: FrameScheduler, started: Settling): void {
   const pending = unsettledReaders(started);
   if (pending.size === 0) return;
   const results = settlePrioritized(pending, started.deferred, settle);
+  syncSettledFitting(view, results);
   if (started.results === undefined) {
     started.results = results;
     return;
@@ -191,13 +121,13 @@ function runPendingSettle(started: Settling): void {
   for (const [read, value] of results) started.results.set(read, value);
 }
 
-function queueSettleMicrotask(started: Settling): void {
+function queueSettleMicrotask(view: FrameScheduler, started: Settling): void {
   if (started.queued) return;
   started.queued = true;
   queueMicrotask(() => {
     if (!started.queued) return;
     started.queued = false;
-    runPendingSettle(started);
+    runPendingSettle(view, started);
   });
 }
 
@@ -211,8 +141,12 @@ function startSettling(view: FrameScheduler): Settling {
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (unsettledReaders(started).size > 0)
-      settlePrioritized(started.readers, started.deferred, settle);
+    if (unsettledReaders(started).size > 0) {
+      syncSettledFitting(
+        view,
+        settlePrioritized(started.readers, started.deferred, settle)
+      );
+    }
   });
   return started;
 }
@@ -221,9 +155,9 @@ export function flushPendingSettle(
   view: FrameScheduler | null | undefined
 ): void {
   const started = view == null ? undefined : settling.get(view);
-  if (started === undefined || !started.queued) return;
+  if (view == null || started === undefined || !started.queued) return;
   started.queued = false;
-  runPendingSettle(started);
+  runPendingSettle(view, started);
 }
 
 export function settleBeforePaint(
@@ -236,7 +170,7 @@ export function settleBeforePaint(
   if (options?.after === true) current.deferred.add(read);
   else current.deferred.delete(read);
   current.results?.delete(read);
-  queueSettleMicrotask(current);
+  queueSettleMicrotask(view, current);
   return () => {
     current.readers.delete(read);
     current.deferred.delete(read);
@@ -319,10 +253,12 @@ function settleOncePerFrame(shared: Fitting): FitResults {
 
 function settleOnceInTurn(shared: Fitting): FitResults {
   if (shared.turn !== undefined) return shared.turn;
-  const results =
-    shared.last === undefined
-      ? settleFitting(shared)
-      : settleOncePerFrame(shared);
+  const settledAll =
+    shared.last !== undefined &&
+    [...shared.readers].every((reader) => shared.last?.has(reader) === true);
+  const results = settledAll
+    ? settleOncePerFrame(shared)
+    : settleFitting(shared);
   shared.turn = results;
   queueMicrotask(() => {
     if (shared.turn === results) shared.turn = undefined;
@@ -475,6 +411,7 @@ function createPausedResizeObserver(
       observer.observe(element);
     },
     syncAfterPaint: (results: FitResults): void => {
+      if (!results.has(read)) return;
       fit = results.get(read);
       if (targets.size > 0) pause();
     },
@@ -505,12 +442,10 @@ export function createFitObserver(
   shared.pauses.add(resized.syncAfterPaint);
   const changes = watchChanges(view, shared, options?.mutationsFilter);
   if (changes !== undefined) shared.mutations.add(changes);
-  const ancestorWatched = (element: Element): boolean => {
-    for (const existing of watchedMutations) {
-      if (existing === element || existing.contains(element)) return true;
-    }
-    return false;
-  };
+  const ancestorWatched = (element: Element): boolean =>
+    [...watchedMutations].some(
+      (existing) => existing === element || existing.contains(element)
+    );
   return {
     observe: (element, observeOptions) => {
       targets.add(element);

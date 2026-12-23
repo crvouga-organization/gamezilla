@@ -2597,6 +2597,7 @@
       "sans": {
         "$value": [
           "Nunito Sans Variable",
+          "Board Symbols",
           "Nunito Sans",
           "system-ui",
           "-apple-system",
@@ -2612,6 +2613,7 @@
           "Fredoka Variable",
           "Fredoka",
           "Nunito Sans Variable",
+          "Board Symbols",
           "system-ui",
           "-apple-system",
           "Segoe UI",

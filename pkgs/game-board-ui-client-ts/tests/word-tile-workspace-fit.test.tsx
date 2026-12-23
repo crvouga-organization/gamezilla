@@ -504,3 +504,47 @@ test('fixed WordTileWorkspace size-contains its board before data-fill settles a
     /\.board\[data-enlarged="true"\]\s*\{[^}]*container-type:\s*normal;/s
   );
 });
+
+test('WordTileWorkspace skips initial multi-target resize observer echo when dimensions already match settleBeforePaint', async () => {
+  const resize = stubManualResizeObserver();
+  try {
+    const { region, workspace } = renderFixedMatchWorkspace();
+    const content = workspace.parentElement;
+    if (!content) throw new Error('Missing board content');
+    Object.defineProperty(region, 'clientHeight', {
+      configurable: true,
+      value: 640,
+    });
+    Object.defineProperty(content, 'clientHeight', {
+      configurable: true,
+      value: 640,
+    });
+    let rectReads = 0;
+    workspace.getBoundingClientRect = () => {
+      rectReads += 1;
+      return new DOMRect(0, 0, 390, 640);
+    };
+
+    await settledPaint();
+    expect(rectReads).toBe(1);
+
+    resize.notify([
+      resizeEntry(workspace, 390, 640),
+      resizeEntry(content, 390, 640),
+      resizeEntry(region, 390, 640),
+    ]);
+    await settledPaint();
+    expect(rectReads).toBe(1);
+
+    Object.defineProperty(region, 'clientHeight', {
+      configurable: true,
+      value: 580,
+    });
+    resize.notify([resizeEntry(region, 390, 580)]);
+    await settledPaint();
+    expect(rectReads).toBe(2);
+    expect(workspace.style.getPropertyValue('--word-tile-room')).toBe('580px');
+  } finally {
+    resize.restore();
+  }
+});

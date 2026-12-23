@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { createLazyWebAudioPlaybackPort } from '@pkgs/sounds-shared-ts/lazy-web-audio-playback-port';
 import type { AudioPlayerStatus } from '@pkgs/sounds-shared-ts/ports';
 import type {
   AudioBufferLike,
@@ -474,4 +475,42 @@ describe('web audio context', () => {
       else Reflect.deleteProperty(globalThis, 'AudioContext');
     }
   });
+});
+
+test('lazy web audio port awaits afterLoad before attaching queued players so AudioContext stays out of the import turn', async () => {
+  const events: string[] = [];
+  const yieldGate = Promise.withResolvers<void>();
+  const fake = fakeEngine();
+  const lazyPort = createLazyWebAudioPlaybackPort({
+    canPlayCues: () => true,
+    afterLoad: async () => {
+      events.push('afterLoad:start');
+      await yieldGate.promise;
+      events.push('afterLoad:done');
+    },
+    loadPort: async () => {
+      events.push('loadPort');
+      const inner = createWebAudioPlaybackPort(fake.options);
+      return {
+        ...inner,
+        createPlayer(source, kind) {
+          events.push('attachPlayer');
+          return inner.createPlayer(source, kind);
+        },
+      };
+    },
+  });
+
+  lazyPort.createPlayer('/sounds/tap.mp3', 'effect');
+  await settle();
+  expect(events).toEqual(['loadPort', 'afterLoad:start']);
+
+  yieldGate.resolve();
+  await settle();
+  expect(events).toEqual([
+    'loadPort',
+    'afterLoad:start',
+    'afterLoad:done',
+    'attachPlayer',
+  ]);
 });
