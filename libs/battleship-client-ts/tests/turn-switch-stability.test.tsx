@@ -348,3 +348,50 @@ test('density stays mounted and review stays hidden while a seated player’s sh
   expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
   expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
 });
+
+test('finishing a phone game remounts PairedPanels fresh so wrapping review actions never shift the live board', () => {
+  const [position, setPosition] = createSignal(MIDGAME);
+  const [interactive, setInteractive] = createSignal(true);
+  const view = renderBoard(
+    () => (
+      <BattleshipBoard
+        position={position()}
+        orientation="white"
+        interactive={interactive()}
+        sound={false}
+        syncKey={0}
+        setup={FLEET}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        testId="finish-phone"
+        onAction={() => undefined}
+      />
+    ),
+    390
+  );
+
+  const panelsBefore = byTestId('finish-phone-view-panels');
+  const boardBefore = document.querySelector(
+    '[data-panel="target"] [data-component="BattleshipWholeBoard"]'
+  );
+  expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
+  expect(boardBefore).not.toBeNull();
+
+  setInteractive(false);
+  flush();
+  expect(byTestId('finish-phone-view-panels')).toBe(panelsBefore);
+
+  setPosition(encodeBattleshipPosition(WON_SHOTS));
+  flush();
+
+  const panelsAfter = byTestId('finish-phone-view-panels');
+  const boardAfter = document.querySelector(
+    '[data-panel="target"] [data-component="BattleshipWholeBoard"]'
+  );
+  expect(panelsAfter).not.toBe(panelsBefore);
+  expect(boardAfter).not.toBe(boardBefore);
+  expect(view.queryByRole('button', { name: 'Show likely spots' })).toBeNull();
+  expect(view.getByRole('button', { name: 'Replay moves' })).toBeTruthy();
+  expect(view.getByRole('button', { name: 'Review shots' })).toBeTruthy();
+});

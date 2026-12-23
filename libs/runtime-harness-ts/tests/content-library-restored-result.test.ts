@@ -254,7 +254,8 @@ test('opening a content library on a following device watching an attempt waits 
 
 type HostFollowingScreen =
   | 'solved-no-bar'
-  | 'solved-following'
+  | 'attempt-no-bar'
+  | 'solved-delayed-dialog'
   | 'attempt-following'
   | 'attempt-controlling'
   | 'choices'
@@ -262,11 +263,8 @@ type HostFollowingScreen =
 
 const HOST_FOLLOWING_SCREENS: Record<HostFollowingScreen, readonly string[]> = {
   'solved-no-bar': ['content-attempt', RESULT_CLOSE],
-  'solved-following': [
-    'content-attempt',
-    RESULT_CLOSE,
-    'space-use-this-device',
-  ],
+  'attempt-no-bar': ['content-attempt'],
+  'solved-delayed-dialog': ['content-attempt', RESULT_CLOSE],
   'attempt-following': ['content-attempt', 'space-use-this-device'],
   'attempt-controlling': ATTEMPT,
   choices: [Handles.gameChoices, Handles.gameChoice('puzzle-library')],
@@ -274,7 +272,8 @@ const HOST_FOLLOWING_SCREENS: Record<HostFollowingScreen, readonly string[]> = {
 };
 
 const HOST_FOLLOWING_TRANSITIONS: Record<string, HostFollowingScreen> = {
-  [`solved-following:${RESULT_CLOSE}`]: 'attempt-following',
+  [`solved-no-bar:${RESULT_CLOSE}`]: 'attempt-no-bar',
+  [`solved-delayed-dialog:${RESULT_CLOSE}`]: 'attempt-following',
   'attempt-following:space-use-this-device': 'attempt-controlling',
   [`attempt-controlling:${Handles.navBack}`]: 'choices',
   [`choices:${Handles.gameChoice('puzzle-library')}`]: 'play',
@@ -283,6 +282,7 @@ const HOST_FOLLOWING_TRANSITIONS: Record<string, HostFollowingScreen> = {
 type HostFollowingState = {
   screen: HostFollowingScreen;
   confirmedSave: boolean;
+  readonly delayedDialog: boolean;
   readonly taps: string[];
 };
 
@@ -327,8 +327,11 @@ function hostFollowingNode(id: string, state: HostFollowingState): DriverNode {
     text: unusedHostOp,
     isVisible: async () => shown(),
     wait: async (waitState, options) => {
-      if (id === 'space-use-this-device' && state.screen === 'solved-no-bar')
-        state.screen = 'solved-following';
+      if (id === 'space-use-this-device' && state.screen === 'attempt-no-bar') {
+        state.screen = state.delayedDialog
+          ? 'solved-delayed-dialog'
+          : 'attempt-following';
+      }
       if (waitState === 'hidden') {
         if (!shown()) return;
         throw new Error(`${id} is still visible on ${state.screen}`);
@@ -354,10 +357,14 @@ function hostFollowingNode(id: string, state: HostFollowingState): DriverNode {
   };
 }
 
-function hostFollowingSolvedAttemptDevice() {
+function hostFollowingSolvedAttemptDevice(
+  initial: 'solved-no-bar' | 'attempt-no-bar' = 'solved-no-bar',
+  delayedDialog = false
+) {
   const state: HostFollowingState = {
-    screen: 'solved-no-bar',
+    screen: initial,
     confirmedSave: false,
+    delayedDialog,
     taps: [],
   };
   const ui: Driver = {
@@ -371,8 +378,20 @@ function hostFollowingSolvedAttemptDevice() {
   return { ui, taps: state.taps };
 }
 
-test('opening a content library on the host second device restoring a solved attempt waits for control takeover before navigating', async () => {
-  const fixture = hostFollowingSolvedAttemptDevice();
+test('opening a content library on the host second device restoring a solved attempt dismisses the modal dialog so control takeover can appear', async () => {
+  const fixture = hostFollowingSolvedAttemptDevice('solved-no-bar');
+  await openContentLibrary(fixture.ui, 'numberlink', 'play');
+  expect(fixture.taps).toEqual([
+    RESULT_CLOSE,
+    'space-use-this-device',
+    Handles.navBack,
+    Handles.gameChoice('puzzle-library'),
+  ]);
+  expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
+});
+
+test('opening a content library on a following device dismisses a delayed solved dialog that opens while waiting for control takeover', async () => {
+  const fixture = hostFollowingSolvedAttemptDevice('attempt-no-bar', true);
   await openContentLibrary(fixture.ui, 'numberlink', 'play');
   expect(fixture.taps).toEqual([
     RESULT_CLOSE,
