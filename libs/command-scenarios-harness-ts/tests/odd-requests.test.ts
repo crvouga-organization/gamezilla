@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { executionDigest } from '@pkgs/deterministic-scenario-shared-ts/outcome';
 import { replayScenario } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
@@ -29,7 +30,7 @@ async function sent(
   seed: string,
   name: string,
   change?: 'nul' | readonly string[]
-): Promise<number> {
+) {
   const rng = createRng(seed);
   const able = await script.read(({ point }) =>
     point.devices.filter((one) => hasRight(one, name))
@@ -51,7 +52,9 @@ async function sent(
       recipe,
       change
     );
-  return (await script.read(latest)).answer.status;
+  const { delivery, answer } = await script.read(latest);
+  const envelope = present(delivery.envelopes[0], 'the submitted request');
+  return { args: fieldsIn(envelope.args), status: answer.status };
 }
 
 test('an id that is already used is refused with a reason, not with a server failure', async () => {
@@ -70,8 +73,8 @@ test('an id that is already used is refused with a reason, not with a server fai
         name,
         fresh
       );
-      if (first >= 500) failing.add(`${name} as the app sends it`);
-      if (again >= 500) failing.add(name);
+      if (first.status >= 500) failing.add(`${name} as the app sends it`);
+      if (again.status >= 500) failing.add(name);
     }
   }
   expect([...failing]).toEqual([]);
@@ -82,8 +85,15 @@ test('a text with a character that the database cannot store is refused, not a s
   await signInAll(script);
   const failing: string[] = [];
   for (const name of NAMES) {
-    const status = await sent(script, `nul ${name}`, name, 'nul');
+    const { args, status } = await sent(script, `nul ${name}`, name, 'nul');
     if (status >= 500) failing.push(name);
+    if (
+      Object.values(args).some(
+        (value) => typeof value === 'string' && value.includes('\0')
+      ) &&
+      commandNamed(name).isValid(args)
+    )
+      failing.push(`${name} counted as valid with NUL`);
   }
   expect(failing).toEqual([]);
 });
@@ -117,4 +127,32 @@ test('changed request fields replay on the same server without joining the rando
     );
   }
   expect(executionDigest(replay)).toBe(executionDigest(original));
+});
+
+test('nested NUL characters and keys are rejected as invalid arguments, while escaped text stays valid', () => {
+  const upload = commandNamed('uploadCatalogueSource');
+  const validArgs = {
+    key: 'lichess',
+    filename: 'puzzles.csv',
+    file: {
+      id: '00000000-0000-4000-8000-000000000000',
+      size: 1,
+      contentType: 'text/csv',
+      sha256: 'a'.repeat(64),
+    },
+  };
+  expect(upload.isValid(validArgs)).toBe(true);
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\\u0000.csv' })).toBe(
+    true
+  );
+  expect(upload.isValid({ ...validArgs, filename: 'puzzles\0.csv' })).toBe(
+    false
+  );
+  expect(
+    upload.isValid({
+      ...validArgs,
+      file: { ...validArgs.file, contentType: 'text/\0csv' },
+    })
+  ).toBe(false);
+  expect(upload.isValid({ ...validArgs, 'extra\0key': 'ignored' })).toBe(false);
 });

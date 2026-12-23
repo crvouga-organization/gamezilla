@@ -1,0 +1,53 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "block-user-with-nul-refused-before-rights",
+  "summary": "A modified client sent blockUser with a NUL character in userId; the server refused it as INVALID_ARGS before checking friends:use, and command-scenarios isValid had only checked the Zod schema.",
+  "invariant": "commands.the-refused-hear-why",
+  "issue": 3548,
+  "failedAt": "c3ee9cbb28a4141548526e6bf595549230800306",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2f1199e3574f4889",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1201174139,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "modifiedClientSends",
+          "args": [
+            "visitor",
+            "blockUser",
+            {
+              "blockId": {
+                "#fresh": 0
+              },
+              "report": "content",
+              "userId": {
+                "#odd": 5
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
