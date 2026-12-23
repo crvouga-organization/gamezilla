@@ -1,7 +1,6 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
 import { appendFileSync } from 'node:fs';
-import { failureIssueTitle, fileFailureIssue } from './ci-failure-issue';
 import {
   isRecord,
   isString,
@@ -24,18 +23,11 @@ export type NightlyGroup = {
 };
 
 const JOB_PREFIX = 'verify-nightly-';
-export const NIGHTLY_VISUAL_JOBS: readonly string[] = [
-  'verify-nightly-visual',
-  'verify-nightly-visual-after-performance',
-  'verify-nightly-visual-after-random',
-  'verify-nightly-visual-after-browser',
-  'verify-nightly-visual-after-browser-single',
+export const NIGHTLY_GATE_JOBS: readonly string[] = [
+  'verify-nightly-gate-start',
+  'verify-nightly-gate-shards',
+  'verify-nightly-gate',
 ];
-export const NIGHTLY_COVERAGE_JOBS: readonly string[] = [
-  'verify-nightly-coverage',
-  'verify-nightly-coverage-after-browser',
-];
-const ISSUE_TITLE = failureIssueTitle('Verify Nightly');
 const GATE_SUMMARY =
   'The complete verification catalog at nightly depth: every Quint trace, five times the property runs';
 
@@ -63,13 +55,6 @@ export function nightlyGroupNames(selection = 'all'): readonly string[] {
   return [selection];
 }
 
-export function tracksNightlyIssue(
-  selection: string,
-  ref: string | undefined
-): boolean {
-  return selection === 'all' && ref === 'refs/heads/main';
-}
-
 function reproduceGroup(name: string): string {
   if (name === 'pr-load')
     return 'Dispatch Verify Nightly with the same pr-load-revisions';
@@ -81,14 +66,16 @@ function reproduceGroup(name: string): string {
 }
 
 function groupResult(name: string, needs: NeedsResults): string {
-  const jobs =
-    name === 'visual'
-      ? NIGHTLY_VISUAL_JOBS
-      : name === 'coverage'
-        ? NIGHTLY_COVERAGE_JOBS
-        : [`${JOB_PREFIX}${name}`];
-  const results = jobs.map((job) => needs[job]?.result ?? 'missing');
-  return results.find((result) => result !== 'success') ?? 'success';
+  if (name === 'gate') {
+    const start = needs['verify-nightly-gate-start']?.result ?? 'missing';
+    const shards = needs['verify-nightly-gate-shards']?.result ?? 'missing';
+    const gate = needs['verify-nightly-gate']?.result ?? 'missing';
+    if (start !== 'success') return start;
+    if (shards !== 'success' && !(shards === 'skipped' && gate === 'success'))
+      return shards;
+    return gate;
+  }
+  return needs[`${JOB_PREFIX}${name}`]?.result ?? 'missing';
 }
 
 export function nightlyGroups(
@@ -98,8 +85,7 @@ export function nightlyGroups(
   const names = nightlyGroupNames(selection);
   const reported = Object.keys(needs)
     .filter((job) => job !== 'verify-nightly-admission')
-    .filter((job) => !NIGHTLY_VISUAL_JOBS.includes(job))
-    .filter((job) => !NIGHTLY_COVERAGE_JOBS.includes(job))
+    .filter((job) => !NIGHTLY_GATE_JOBS.includes(job))
     .filter(
       (job) =>
         !['verify-nightly-storybook', 'verify-nightly-pr-load'].includes(job) ||
@@ -271,16 +257,6 @@ function main(env: NodeJS.ProcessEnv): number {
   const markdown = nightlyMarkdown(groups, env, selection);
   writeCiOutputs(env, markdown, failed.length === 0);
   printVerdict(env, groups, failed, selection);
-  const runUrl = runUrlFor(env);
-  if (tracksNightlyIssue(selection, env['GITHUB_REF']))
-    fileFailureIssue({
-      repository: env['GITHUB_REPOSITORY'] ?? '',
-      title: ISSUE_TITLE,
-      markdown,
-      red: failed.length > 0,
-      owner: env['NIGHTLY_OWNER'] ?? '',
-      runUrl,
-    });
   return failed.length === 0 ? 0 : 1;
 }
 

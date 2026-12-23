@@ -105,7 +105,7 @@ test('configured builds check source spellings after identity materialization', 
 
 test('verification installs the pinned solver before running selected tasks', () => {
   const workflow = readFileSync(
-    join(root, '.github/workflows/verify-full.yml'),
+    join(root, '.github/workflows/verify-nightly.yml'),
     'utf8'
   );
   expect(workflow).toContain("if: steps.browser.outputs.solver == 'true'");

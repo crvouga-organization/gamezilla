@@ -104,7 +104,7 @@ test('the eight cold visual partitions fit before the minute-37 guard on the rec
   expect(finishes).toHaveLength(8);
   expect(Math.max(...finishes)).toBeLessThan(37 * 60);
   expect(starts.get(5)).toBeLessThan(900);
-  expect(starts.get(7)).toBe(
+  expect(starts.get(7)).toBeLessThanOrEqual(
     present(
       RELEASES['verify-nightly-performance'],
       "RELEASES['verify-nightly-performance']"

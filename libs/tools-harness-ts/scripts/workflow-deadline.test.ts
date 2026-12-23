@@ -122,7 +122,6 @@ function expectShellDeadline(dir: string, env: StageEnv): void {
 
 test('every stage spends one deadline across queues and sequential jobs', () => {
   const command = budgetCommand('verify-pr.yml');
-  expect(tail(budgetCommand('verify-full.yml'))).toBe(tail(command));
   expect(tail(budgetCommand('health.yml'))).toBe(tail(command));
   const nightly = budgetCommand('verify-nightly.yml');
   expect(tail(nightly)).toBe(tail(command));
@@ -136,7 +135,7 @@ test('every stage spends one deadline across queues and sequential jobs', () => 
     // regression: workflow-admission-metadata-timeout
     expectRetriedAdmission(command, env, dir);
     // regression: nightly-matrix-admission-metadata-timeout
-    expectSharedCutoff([nightly, budgetCommand('verify-full.yml')], env, dir);
+    expectSharedCutoff([nightly], env, dir);
     expect(
       runBudget(command, { ...env, SHARED_STARTED: '1/' + env.CREATED })
     ).toBe(0);
@@ -171,7 +170,7 @@ test('a rerun gets a fresh budget from its own attempt start', () => {
       GITHUB_RUN_ATTEMPT: '2',
       ATTEMPT_STARTED: '2099-01-01T00:00:00Z',
     };
-    for (const file of ['verify-pr.yml', 'verify-full.yml', 'health.yml']) {
+    for (const file of ['verify-pr.yml', 'health.yml']) {
       const command = budgetCommand(file);
       expect(command).toContain('/attempts/$GITHUB_RUN_ATTEMPT');
       writeFileSync(join(dir, 'env'), '');
@@ -216,7 +215,7 @@ test('nightly admission reserves cancellation time after a stalled gate shard', 
       `#!/bin/sh\nif [ "$1" = "-d" ]; then echo ${epoch}; else echo ${epoch + 39 * 60}; fi\n`,
       { mode: 0o755 }
     );
-    for (const file of ['verify-nightly.yml', 'verify-full.yml']) {
+    for (const file of ['verify-nightly.yml']) {
       const source = readFileSync(
         join(import.meta.dirname, '../../../.github/workflows', file),
         'utf8'
@@ -247,7 +246,7 @@ test('Nightly workers leave two minutes for verdict publication', () => {
       STAGE_SECONDS: '2340',
       SHARED_CREATED_AT: '2099-01-01T00:00:00Z',
     };
-    for (const file of ['verify-nightly.yml', 'verify-full.yml']) {
+    for (const file of ['verify-nightly.yml']) {
       writeFileSync(env.GITHUB_ENV, '');
       expect(
         runBudget(budgetCommand(file), { ...env, GITHUB_JOB: 'worker' })
