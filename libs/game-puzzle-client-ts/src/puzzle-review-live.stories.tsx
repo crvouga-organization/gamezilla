@@ -3,7 +3,7 @@ import type { Kv } from '@pkgs/kv-root-shared-ts/interface';
 import type { GameStudyProps } from '@pkgs/turn-game-shared-ts/game-presentation';
 import { Action } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import type { StoryTables } from './content-story-engine.example';
 import { PuzzleReviewScreen } from './puzzle-review-screen';
@@ -104,19 +104,22 @@ export const PracticeNotSaved: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Finish the line' })
     );
+    await waitFor(async () => {
+      await expect(
+        canvas.queryByRole('button', { name: 'Finish the line' })
+      ).not.toBeInTheDocument();
+      await expect(
+        canvas.queryByText('Practice not saved. Retry') ??
+          canvas.queryByRole('button', { name: 'More' })
+      ).not.toBeNull();
+    });
+    const more = canvas.queryByRole('button', { name: 'More' });
+    if (more !== null) await userEvent.click(more);
     const page = within(canvasElement.ownerDocument.body);
-    let openedMore = false;
-    if (!canvas.queryByRole('button', { name: 'Retry save' })) {
-      const more = canvas.queryByRole('button', { name: 'More' });
-      if (more !== null) {
-        await userEvent.click(more);
-        openedMore = true;
-      }
-    }
     await page.findByRole('button', { name: 'Retry save' });
     await expect(
       await page.findByText('Practice not saved. Retry')
     ).toBeVisible();
-    if (openedMore) await userEvent.keyboard('{Escape}');
+    if (more !== null) await userEvent.keyboard('{Escape}');
   },
 };
