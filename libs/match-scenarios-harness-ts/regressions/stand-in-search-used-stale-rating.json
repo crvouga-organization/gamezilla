@@ -1,0 +1,317 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "stand-in-search-used-stale-rating",
+  "summary": "matches/groups breaks opponent-search.pairs-people-who-accept-each-other: people are paired whose ratings are still too far apart: {\"game\":…",
+  "invariant": "opponent-search.pairs-people-who-accept-each-other",
+  "issue": 3595,
+  "failedAt": "2a7b1b4b9f526f1a6a83e6808f817859d9fccc0d",
+  "minimumSteps": 53,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c8dc0761409a8dd4",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 2,
+      "input": {
+        "begins": "played",
+        "choices": ["hearts/play"],
+        "opening": {
+          "from": "hearts:5:play:40,80,40,80:0::26,0,26,26:np.rot",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "hearts/play"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "abortMultiplayer",
+                "args": ["ann-laptop"]
+              },
+              {
+                "action": "findNewChessOpponent",
+                "args": ["ann-phone"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [29]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["cat-phone", "hearts/play"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "dismissMultiplayerResultNotice",
+          "args": ["dan-laptop"]
+        },
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["cat-phone", 50]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": ["cat-laptop"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "findChessOpponent",
+                "args": ["dan-phone", "hearts/play"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["cat-phone"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "connectionBreaksAfterNextAnswer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "playMultiplayerMove",
+                "args": ["bob-laptop", "4S", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["bob-phone", "8C", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["bob-phone", "2D", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["bob-laptop", "JC", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-phone", "2C", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["cat-phone", "nothing", 0]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["dan-laptop", 4000]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["bob-laptop"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["cat-phone", "4C", 0]
+        },
+        {
+          "action": "declineMultiplayerDraw",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "settleMultiplayerClock",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "deviceComesBack",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["dan-laptop", "6C", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "AD", 0]
+        },
+        {
+          "action": "acceptMultiplayerRematch",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [400]
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["dan-laptop"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["cat-laptop"]
+        },
+        {
+          "action": "timePasses",
+          "args": [34599]
+        },
+        {
+          "action": "nextDeliveryFails",
+          "args": []
+        },
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["bob-laptop", 900]
+        },
+        {
+          "action": "settleMultiplayerClock",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "findNewChessOpponent",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["cat-laptop", "8D", 1]
+        },
+        {
+          "action": "declineMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "JD", 0]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["cat-laptop"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["cat-phone", "8D", 0]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["dan-laptop"]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["dan-laptop", "hearts/play"]
+        },
+        {
+          "action": "nextSavesConflict",
+          "args": [1]
+        },
+        {
+          "action": "timePasses",
+          "args": [1000]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-laptop", "hearts/play"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "dismissMultiplayerResultNotice",
+          "args": ["dan-phone"]
+        },
+        {
+          "action": "findNewChessOpponent",
+          "args": ["cat-phone"]
+        },
+        {
+          "action": "deviceGoesOffline",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRequestIsLate",
+          "args": ["bob-laptop", 4000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 22,
+              "index": 1
+            },
+            {
+              "at": 23,
+              "index": 1
+            },
+            {
+              "at": 40,
+              "index": 1
+            },
+            {
+              "at": 44,
+              "index": 1
+            },
+            {
+              "at": 48,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
