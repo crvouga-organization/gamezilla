@@ -110,7 +110,7 @@ export async function expectFailedThen(
     await run();
   } catch (error) {
     if (!(error instanceof Error)) throw error;
-    expect(error.message).toContain(then);
+    expect(error.message).toContain(`✗ ${then}  (line `);
     const line = error.message
       .split('\n')
       .find((text) => text.trim().startsWith('{"schema":"scenario-replay"'));

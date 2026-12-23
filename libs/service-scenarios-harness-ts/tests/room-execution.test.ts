@@ -108,7 +108,7 @@ test('a mistaken Then includes the interrupted command and recovery in its repla
   const scenario = await expectFailedThen(
     ROOM_TARGET,
     wrongClock,
-    'Then White has 2 seconds left'
+    'Then White has 2 seconds left and Black has 4 seconds left'
   );
   expect(scenario.steps.map(({ action }) => action)).toContain(
     'stopAsRoomChangeCounts'
