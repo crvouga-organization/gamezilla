@@ -5,7 +5,7 @@ import {
   startsAs,
   useQuickPlayGames,
 } from './quick-play-games';
-import type { QuickPlayKind } from './space-routes';
+import type { QuickPlayKind } from './quick-play-kind';
 
 const SHOWN = 4;
 const SHORTEST_QUERY = 2;

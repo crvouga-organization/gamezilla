@@ -9,8 +9,8 @@ import {
 } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@libs/app-root-client-ts/local-db-boot-marker';
 import { printedPicture } from '@libs/app-root-client-ts/printed-picture';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';

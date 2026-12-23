@@ -1,5 +1,10 @@
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
+  type QuickPlayKind,
+  quickPlayKind,
+} from '@libs/quick-play-client-ts/quick-play-kind';
+import type { QuickStart } from '@libs/quick-play-client-ts/quick-start-context';
+import {
   useLocalSearchParams,
   useRouter,
 } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
@@ -11,10 +16,7 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
-import type { QuickStart } from './quick-start-context';
 import {
-  type QuickPlayKind,
-  quickPlayKind,
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
   spaceDetailHref,

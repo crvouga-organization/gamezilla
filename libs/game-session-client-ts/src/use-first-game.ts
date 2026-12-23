@@ -1,5 +1,5 @@
+import { useLessonOffer } from '@libs/quick-play-client-ts/lesson-offer-context';
 import { useGamesRegistry } from '@libs/spaces-client-ts/games-registry-context';
-import { useLessonOffer } from '@libs/spaces-client-ts/lesson-offer-context';
 import {
   afterPaint,
   useOptionalFramePort,

@@ -3,7 +3,7 @@ import type { ContentSection } from '@libs/game-puzzle-client-ts/content-places'
 import { PuzzlePlayScreen } from '@libs/game-puzzle-client-ts/puzzle-play-screen';
 import { PlayBotsScreen } from '@libs/game-session-client-ts/play-bots-screen';
 import { PlayFriendScreen } from '@libs/game-session-client-ts/play-friend-screen';
-import type { QuickPlayKind } from '@libs/spaces-client-ts/space-routes';
+import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
 import type {
   GameScreen,
   VisitedGameScreen,

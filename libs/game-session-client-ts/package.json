@@ -28,6 +28,7 @@
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/product-identity-shared-ts": "workspace:*",
     "@libs/profile-client-ts": "workspace:*",
+    "@libs/quick-play-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@lingui/core": "catalog:",

@@ -29,6 +29,7 @@ export const LINGUI_CATALOG_SOURCES = [
   'libs/puzzle-pack-builder-client-ts/src',
   'libs/puzzle-publication-client-ts/src',
   'libs/puzzle-workspace-client-ts/src',
+  'libs/quick-play-client-ts/src',
   'libs/quoridor-client-ts/src',
   'libs/runtime-client-ts/src',
   'libs/search-client-ts/src',

@@ -17,7 +17,7 @@ import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
 import {
   type LessonOffer,
   LessonOfferContext,
-} from '@libs/spaces-client-ts/lesson-offer-context';
+} from '@libs/quick-play-client-ts/lesson-offer-context';
 import { useSpaceRoomSessionId } from '@libs/spaces-client-ts/space-room-context';
 import { DefineBackButton } from '@libs/spaces-client-ts/spaces-nav-context';
 import { useSpaceCan } from '@libs/spaces-client-ts/use-space-can';

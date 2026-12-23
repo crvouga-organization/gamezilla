@@ -3,8 +3,10 @@ import {
   gameSessionTerminal,
   type PlayMode,
 } from '@libs/game-session-shared-ts/game-session-state';
-import { useQuickStart } from '@libs/spaces-client-ts/quick-start-context';
-import { useTellStillPlaying } from '@libs/spaces-client-ts/use-tell-still-playing';
+import {
+  useQuickStart,
+  useTellStillPlaying,
+} from '@libs/quick-play-client-ts/quick-start-context';
 import { useTimers } from '@pkgs/clock-client-ts/solid';
 import { useGamePresentation } from '@pkgs/turn-game-client-ts/turn-games-context';
 import {

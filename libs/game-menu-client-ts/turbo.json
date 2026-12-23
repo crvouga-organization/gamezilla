@@ -14,6 +14,7 @@
         "@libs/how-to-play-client-ts#src",
         "@libs/permissions-client-ts#src",
         "@libs/permissions-shared-ts#src",
+        "@libs/quick-play-client-ts#src",
         "@libs/spaces-client-ts#src",
         "@libs/spaces-shared-ts#src",
         "@libs/test-ids-shared-ts#src",

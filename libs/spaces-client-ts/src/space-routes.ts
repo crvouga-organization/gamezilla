@@ -1,3 +1,4 @@
+import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
 import { changeDestination } from '@pkgs/ui-semantic-client-ts/semantic-action';
 import type { AppRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
 import { useLocalSearchParams } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
@@ -10,13 +11,6 @@ export function spaceDetailHref(spaceId: string): string {
 export const SPACE_GAME_PARAM = 'game';
 
 export const SPACE_PLAY_PARAM = 'play';
-
-const QUICK_PLAY_KINDS = ['computer', 'person', 'puzzle'] as const;
-export type QuickPlayKind = (typeof QUICK_PLAY_KINDS)[number];
-
-export function quickPlayKind(value: unknown): QuickPlayKind | null {
-  return QUICK_PLAY_KINDS.find((kind) => kind === value) ?? null;
-}
 
 export function quickPlayHref(
   spaceId: string,

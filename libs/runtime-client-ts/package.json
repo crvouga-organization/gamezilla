@@ -29,6 +29,7 @@
     "@libs/observatory-shared-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",
     "@libs/profile-client-ts": "workspace:*",
+    "@libs/quick-play-client-ts": "workspace:*",
     "@libs/search-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/sub-client-ts": "workspace:*",

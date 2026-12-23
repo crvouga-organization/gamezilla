@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import { OpeningHandles } from '@libs/test-ids-shared-ts/opening-handles';

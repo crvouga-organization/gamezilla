@@ -471,6 +471,7 @@
         "./pkgs/object-store-opfs-client-ts/src/*"
       ],
       "@libs/quoridor-shared-ts/*": ["./libs/quoridor-shared-ts/src/*"],
+      "@libs/quick-play-client-ts/*": ["./libs/quick-play-client-ts/src/*"],
       "@libs/quoridor-client-ts/*": ["./libs/quoridor-client-ts/src/*"],
       "@libs/quoridor-harness-ts/*": ["./libs/quoridor-harness-ts/src/*"],
       "@libs/word-tiles-shared-ts/*": ["./libs/word-tiles-shared-ts/src/*"],

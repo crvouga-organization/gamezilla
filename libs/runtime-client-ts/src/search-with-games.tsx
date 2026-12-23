@@ -1,10 +1,10 @@
+import { useGamesFound } from '@libs/quick-play-client-ts/game-search';
+import { GamesFoundView } from '@libs/quick-play-client-ts/games-found-view';
 import {
   type SearchGames,
   SearchGamesProvider,
 } from '@libs/search-client-ts/search-games';
 import { SearchScreen } from '@libs/search-client-ts/search-screen';
-import { useGamesFound } from '@libs/spaces-client-ts/game-search';
-import { GamesFoundView } from '@libs/spaces-client-ts/games-found-view';
 import {
   type QuickPlay,
   useQuickPlay,

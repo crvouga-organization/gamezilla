@@ -247,6 +247,7 @@
         "@libs/observatory-shared-ts": "workspace:*",
         "@libs/product-brand-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/runtime-client-ts": "workspace:*",
         "@libs/runtime-harness-ts": "workspace:*",
         "@libs/runtime-shared-ts": "workspace:*",
@@ -2228,6 +2229,7 @@
         "@libs/how-to-play-client-ts": "workspace:*",
         "@libs/permissions-client-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@libs/test-ids-shared-ts": "workspace:*",
@@ -2313,6 +2315,7 @@
         "@libs/puzzle-pack-builder-client-ts": "workspace:*",
         "@libs/puzzle-publication-client-ts": "workspace:*",
         "@libs/puzzle-workspace-client-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@libs/sub-client-ts": "workspace:*",
@@ -2548,6 +2551,7 @@
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/product-identity-shared-ts": "workspace:*",
         "@libs/profile-client-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@lingui/core": "catalog:",
@@ -4425,6 +4429,26 @@
         "typescript": "catalog:",
       },
     },
+    "libs/quick-play-client-ts": {
+      "name": "@libs/quick-play-client-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/test-ids-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/collab-ui-client-ts": "workspace:*",
+        "@pkgs/lingui-solid-client-ts": "workspace:*",
+        "@pkgs/ui-semantic-client-ts": "workspace:*",
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@pkgs/game-ui-client-ts": "workspace:*",
+        "@typescript/native": "catalog:",
+        "storybook": "catalog:",
+        "storybook-solidjs-vite": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/quoridor-client-ts": {
       "name": "@libs/quoridor-client-ts",
       "version": "0.0.0",
@@ -4596,6 +4620,7 @@
         "@libs/observatory-shared-ts": "workspace:*",
         "@libs/permissions-client-ts": "workspace:*",
         "@libs/profile-client-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/search-client-ts": "workspace:*",
         "@libs/spaces-client-ts": "workspace:*",
         "@libs/sub-client-ts": "workspace:*",
@@ -5107,6 +5132,7 @@
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/profile-client-ts": "workspace:*",
         "@libs/profile-shared-ts": "workspace:*",
+        "@libs/quick-play-client-ts": "workspace:*",
         "@libs/spaces-device-shared-ts": "workspace:*",
         "@libs/spaces-shared-ts": "workspace:*",
         "@libs/sub-client-ts": "workspace:*",
@@ -10950,6 +10976,8 @@
     "@libs/puzzle-scenarios-harness-ts": ["@libs/puzzle-scenarios-harness-ts@workspace:libs/puzzle-scenarios-harness-ts"],
 
     "@libs/puzzle-workspace-client-ts": ["@libs/puzzle-workspace-client-ts@workspace:libs/puzzle-workspace-client-ts"],
+
+    "@libs/quick-play-client-ts": ["@libs/quick-play-client-ts@workspace:libs/quick-play-client-ts"],
 
     "@libs/quoridor-client-ts": ["@libs/quoridor-client-ts@workspace:libs/quoridor-client-ts"],
 

@@ -1,5 +1,5 @@
 import { FreshLandingShell } from '@libs/app-root-client-ts/fresh-landing-shell';
-import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { SpacesScreenView } from '@libs/spaces-client-ts/spaces-screen-view';
 import type { JSX } from '@solidjs/web';
 import { APP_SUB_CLIENTS } from './app-sub-clients';

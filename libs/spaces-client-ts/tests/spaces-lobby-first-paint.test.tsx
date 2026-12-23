@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { LobbyAccountActionView } from '@libs/spaces-client-ts/lobby-account-action';
-import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import {
   preloadSpacesList,
   SpacesScreenView,

@@ -3,7 +3,7 @@ import type { GamePuzzlesClient } from '@libs/game-puzzle-client-ts/puzzle-clien
 import { PuzzleFrame } from '@libs/game-puzzle-client-ts/puzzle-frame';
 import { GameSessionSeatsNote } from '@libs/game-session-client-ts/game-session-seats-note';
 import { PERMISSION } from '@libs/permissions-shared-ts/permission-catalog';
-import { QuickStartContext } from '@libs/spaces-client-ts/quick-start-context';
+import { QuickStartContext } from '@libs/quick-play-client-ts/quick-start-context';
 import { SpaceOffer } from '@libs/spaces-client-ts/space-offer-context';
 import {
   SPACE_GAME_PARAM,

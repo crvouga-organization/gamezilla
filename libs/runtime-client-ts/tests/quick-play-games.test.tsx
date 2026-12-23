@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { GAME_CLIENT_DEFINITIONS } from '@libs/games-client-ts/game-plugins.client';
 import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
-import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
 import {
   type QuickPlayGame,
   useQuickPlayGames,
-} from '@libs/spaces-client-ts/quick-play-games';
-import type { QuickPlayKind } from '@libs/spaces-client-ts/space-routes';
+} from '@libs/quick-play-client-ts/quick-play-games';
+import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
+import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { gameFamily } from '@pkgs/turn-game-shared-ts/game-rules';
 

@@ -1,3 +1,5 @@
+import { quickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
+import { useTellStillPlaying } from '@libs/quick-play-client-ts/quick-start-context';
 import type { GameClientDefinition } from '@libs/spaces-shared-ts/game';
 import type { SelectedGameId } from '@libs/spaces-shared-ts/games';
 import { GamesRoomAttr, ShowGameScreen } from '@libs/spaces-shared-ts/games';
@@ -19,7 +21,6 @@ import {
   Alerts,
   Failure,
 } from '@pkgs/ui-semantic-client-ts/semantic-state';
-
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -35,7 +36,6 @@ import { encodeSpaceActionKey } from './space-home-actions';
 import { SpaceHomeScreenView } from './space-home-screen-view';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import {
-  quickPlayKind,
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
   spaceDetailHref,
@@ -52,7 +52,6 @@ import {
   useSpaceRoomSelector,
 } from './use-space-room-selector';
 import { useSpaceViewerCan } from './use-space-viewer-can';
-import { useTellStillPlaying } from './use-tell-still-playing';
 
 function useOpenLinkedGame(args: {
   readonly games: readonly GameClientDefinition[];

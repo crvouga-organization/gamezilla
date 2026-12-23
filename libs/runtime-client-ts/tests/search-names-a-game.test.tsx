@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { useGamesNamed } from '@libs/runtime-client-ts/search-with-games';
-import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
 import {
   type QuickPlayGame,
   QuickPlayGamesContext,
-} from '@libs/spaces-client-ts/quick-play-games';
+} from '@libs/quick-play-client-ts/quick-play-games';
+import { useGamesNamed } from '@libs/runtime-client-ts/search-with-games';
+import { SearchScreenView } from '@libs/search-client-ts/search-screen-view';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';

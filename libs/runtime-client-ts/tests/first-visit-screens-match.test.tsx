@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
 import { ColdSpacesShell } from '@libs/app-root-client-ts/cold-spaces-shell';
 import { createTimerAnimationFramePort } from '@libs/app-root-client-ts/in-memory-client-ports';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { FreshLandingHome } from '@libs/runtime-client-ts/fresh-landing-home';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { QuickPlayShelfView } from '@libs/spaces-client-ts/quick-play-shelf-view';
 import { OpeningHandles as Handles } from '@libs/test-ids-shared-ts/opening-handles';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';

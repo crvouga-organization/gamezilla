@@ -1,5 +1,5 @@
 import { type Accessor, createContext, useContext } from 'solid-js';
-import type { QuickPlayKind } from './space-routes';
+import type { QuickPlayKind } from './quick-play-kind';
 
 export type QuickPlayGame = {
   readonly id: string;

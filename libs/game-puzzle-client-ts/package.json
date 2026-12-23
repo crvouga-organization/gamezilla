@@ -29,6 +29,7 @@
     "@libs/puzzle-pack-builder-client-ts": "workspace:*",
     "@libs/puzzle-publication-client-ts": "workspace:*",
     "@libs/puzzle-workspace-client-ts": "workspace:*",
+    "@libs/quick-play-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@libs/sub-client-ts": "workspace:*",

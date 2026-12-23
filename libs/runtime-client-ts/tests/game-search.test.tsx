@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
+import { useGamesFound } from '@libs/quick-play-client-ts/game-search';
 import { QuickPlayGames } from '@libs/runtime-client-ts/quick-play-games';
-import { useGamesFound } from '@libs/spaces-client-ts/game-search';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 
 function search(query: string): readonly string[] {

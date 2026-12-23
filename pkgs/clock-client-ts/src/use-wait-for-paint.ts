@@ -1,9 +1,5 @@
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@pkgs/clock-client-ts/solid';
 import { onCleanup } from 'solid-js';
+import { afterPaint, useOptionalFramePort, useOptionalTimers } from './solid';
 
 export function useWaitForPaint(): () => Promise<boolean> {
   const frame = useOptionalFramePort();

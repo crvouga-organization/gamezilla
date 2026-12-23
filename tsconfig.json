@@ -226,6 +226,8 @@
     "libs/friends-client-ts/src/**/*.tsx",
     "libs/friends-shared-ts/src/**/*.tsx",
     "libs/friends-server-ts/src/**/*.tsx",
+    "libs/quick-play-client-ts/src/**/*.ts",
+    "libs/quick-play-client-ts/src/**/*.tsx",
     "libs/search-harness-ts/src/**/*.ts",
     "libs/search-shared-ts/src/**/*.ts",
     "libs/search-client-ts/src/**/*.ts",

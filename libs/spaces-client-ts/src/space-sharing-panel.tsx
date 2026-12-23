@@ -10,7 +10,6 @@ import {
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
 import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Section } from '@pkgs/ui-semantic-client-ts/semantic-section';
-
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { SpaceDiscovery } from './use-space-discovery';

@@ -7,7 +7,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { startsAs, useQuickPlayGames } from './quick-play-games';
-import type { QuickPlayKind } from './space-routes';
+import type { QuickPlayKind } from './quick-play-kind';
 
 export type QuickPlayShelfViewProps = {
   /** The game on its way open, marked busy. */

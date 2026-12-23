@@ -1,4 +1,9 @@
 import { withShippedModeration } from '@libs/moderation-client-ts/moderation-story.example';
+import {
+  type QuickPlayGame,
+  QuickPlayGamesContext,
+} from '@libs/quick-play-client-ts/quick-play-games';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
 import type { SpaceCardData } from '@pkgs/collab-ui-client-ts/space-directory';
 import { SpaceCardTestIds } from '@pkgs/collab-ui-client-ts/testing/examples';
@@ -6,8 +11,6 @@ import { games } from '@pkgs/game-ui-client-ts/testing/examples/game-ids';
 import { Alert } from '@pkgs/ui-semantic-client-ts/semantic-state';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { type QuickPlayGame, QuickPlayGamesContext } from './quick-play-games';
-import { QuickPlayShelfView } from './quick-play-shelf-view';
 import { RecommendedSpacesView } from './recommended-spaces-section';
 import { SpacesScreenView } from './spaces-screen-view';
 import {

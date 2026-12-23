@@ -1,10 +1,12 @@
 import { useOptionalClientEnv } from '@libs/app-env-client-ts/client-env-context';
+import { QuickPlayShelfView } from '@libs/quick-play-client-ts/quick-play-shelf-view';
 import { deferredComponent } from '@pkgs/async-root-client-ts/deferred-component';
 import {
   afterPaint,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@pkgs/clock-client-ts/solid';
+import { useWaitForPaint } from '@pkgs/clock-client-ts/use-wait-for-paint';
 import type { SpaceCardQuickActions } from '@pkgs/collab-ui-client-ts/space-directory';
 import { useUnheardRefusals } from '@pkgs/sync-engine-client-ts/use-unheard-refusals';
 import { useRouter } from '@pkgs/ui-semantic-client-ts/semantic-navigation';
@@ -15,16 +17,15 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
-import { preloadSpaceEntry } from './preload-space-entry';
-import { QuickPlayShelf } from './quick-play-shelf';
 import { openSpaceDetail } from './space-routes';
+import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
+import { useQuickPlay } from './use-quick-play';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
-import { useWaitForPaint } from './use-wait-for-paint';
 
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
@@ -129,6 +130,17 @@ function LobbyNotice(): JSX.Element {
     <Show when={unheard.refusals().length > 0}>
       <LobbyRefusedChangeNotice />
     </Show>
+  );
+}
+
+function QuickPlayShelf(): JSX.Element {
+  const quick = useQuickPlay();
+  return (
+    <QuickPlayShelfView
+      opening={quick.opening()}
+      onPrepare={preloadSpaceEntry}
+      onPlay={quick.play}
+    />
   );
 }
 

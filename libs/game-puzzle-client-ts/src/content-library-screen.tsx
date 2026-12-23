@@ -35,7 +35,7 @@ import {
   type ContentPages,
 } from '@libs/puzzle-draft-client-ts/use-content-pages';
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
-import { useQuickStart } from '@libs/spaces-client-ts/quick-start-context';
+import { useQuickStart } from '@libs/quick-play-client-ts/quick-start-context';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { JSX } from '@solidjs/web';
 import {

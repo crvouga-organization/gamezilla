@@ -25,6 +25,7 @@
     "@libs/how-to-play-client-ts": "workspace:*",
     "@libs/permissions-client-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",
+    "@libs/quick-play-client-ts": "workspace:*",
     "@libs/spaces-client-ts": "workspace:*",
     "@libs/spaces-shared-ts": "workspace:*",
     "@libs/test-ids-shared-ts": "workspace:*",

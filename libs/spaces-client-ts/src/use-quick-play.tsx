@@ -1,4 +1,6 @@
 import { useMyId } from '@libs/auth-client-ts/use-current-user';
+import type { QuickPlayKind } from '@libs/quick-play-client-ts/quick-play-kind';
+import { useWaitForPaint } from '@pkgs/clock-client-ts/use-wait-for-paint';
 import { useLingui } from '@pkgs/lingui-solid-client-ts/macro';
 import {
   changeDestination,
@@ -14,11 +16,10 @@ import {
   untrack,
 } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
-import { preloadSpaceEntry } from './preload-space-entry';
-import { type QuickPlayKind, quickPlayHref } from './space-routes';
+import { quickPlayHref } from './space-routes';
+import { preloadSpaceEntry } from './space-screen-module';
 import { useHostedSpaceId } from './use-hosted-space-id';
 import { useStartSpace } from './use-start-space';
-import { useWaitForPaint } from './use-wait-for-paint';
 
 export type QuickPlay = {
   readonly opening: Accessor<string | undefined>;
