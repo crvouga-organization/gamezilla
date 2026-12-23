@@ -93,6 +93,27 @@
   min-height: var(--ui-control-size-md);
 }
 
+[data-quoridor-confirmation="true"] {
+  @container game-column (max-width: 879px) {
+    padding-inline-end: var(--ui-space-3);
+  }
+}
+[data-quoridor-mode] > [data-quoridor-coordinates] {
+  @container game-column (width < 550px) or (
+    (width < 880px) and (height >= 540px)
+  ) {
+    padding-inline-end: var(--ui-space-1);
+  }
+}
+[data-quoridor-mode]:has(> [data-quoridor-coordinates])
+  > [data-quoridor-tools] {
+  @container game-column (width < 550px) or (
+    (width < 880px) and (height >= 540px)
+  ) {
+    padding-inline-start: var(--ui-space-3);
+  }
+}
+
 [data-quoridor-access]:not(:focus-within) {
   position: absolute;
   inline-size: 1px;
@@ -156,11 +177,31 @@
       grid-area: 2 / 1;
       min-width: 0;
       overflow: auto;
+      padding-inline-start: var(--ui-space-1);
+      & > * {
+        padding-inline: 0;
+      }
+    }
+    &
+      > :is(
+        [data-quoridor-turn],
+        [data-quoridor-tools],
+        [data-quoridor-confirmation]
+      ) {
+      padding-inline-end: var(--ui-space-1);
     }
     & > [data-quoridor-turn] {
       grid-area: 2 / 2;
     }
     @container quoridor-room (width < 28rem) {
+      &:has(> [data-quoridor-coordinates])
+        > :is(
+          [data-quoridor-tools],
+          [data-quoridor-coordinates],
+          [data-quoridor-confirmation]
+        ) {
+        padding-inline: 0;
+      }
       &:has(> [data-quoridor-tools] > button:only-child) {
         --board-height: calc(100cqb - 2 * var(--row-room));
         & > [data-quoridor-routes] {

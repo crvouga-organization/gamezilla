@@ -7,6 +7,8 @@ import type {
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
+const BLEEDS =
+  '[data-component$="Board"], [data-component="CardTable"], [data-board-theme], [data-paddle], canvas, [role="grid"], [role="tablist"], [data-component="GameMoveList"], [data-component="MoveStrip"]';
 const REPEATED =
   'li, tr, [role="listitem"], [role="row"], [role="option"], [role="menuitem"], [role="tab"], [role="radio"], [data-component="MenuRow"], [data-component="VirtualListContent"], [data-component$="Row"], nav';
 const CARD = '[data-component="Card"]';
@@ -19,14 +21,25 @@ const COLUMN_EDGES =
 const CHOSEN =
   '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]';
 const MAX_TEXTS = 400;
+const MAX_ANCESTORS = 200;
 const MAX_TEXT_NODES = 100_000;
 
 function squash(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
+function clipped(el: Element): boolean {
+  let node = el.parentElement;
+  for (let depth = 0; depth < MAX_ANCESTORS && node; depth++) {
+    const tiny = node.clientWidth <= 2 && node.clientHeight <= 2;
+    if (tiny && getComputedStyle(node).overflow === 'hidden') return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+
 function shown(el: Element): boolean {
-  if (el.closest(HIDDEN)) return false;
+  if (el.closest(HIDDEN) || clipped(el)) return false;
   if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
     return false;
   const box = el.getBoundingClientRect();
@@ -99,6 +112,7 @@ function controlOf(el: Element): UxControl {
       el.getAttribute('aria-busy') === 'true',
     repeated,
     board: el.closest(BOARD) !== null,
+    bleeds: el.closest(BLEEDS) !== null,
     chrome: el.closest('header, [role="banner"]') !== null,
     truncated:
       !repeated && el.matches('button, a[href], [role="button"]') && cut(el),
