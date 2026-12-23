@@ -1,7 +1,6 @@
 import type { Kind } from './infra-kind-helpers';
 import { CLOUDFLARE_KINDS } from './infra-kinds-cloudflare';
 import { GITHUB_KINDS } from './infra-kinds-github';
-import { GRAFANA_KINDS } from './infra-kinds-grafana';
 import { OTHER_KINDS } from './infra-kinds-other';
 import { PLANETSCALE_KINDS } from './infra-kinds-planetscale';
 
@@ -15,7 +14,6 @@ export type {
 
 export const KINDS: Readonly<Record<string, Kind>> = {
   ...CLOUDFLARE_KINDS,
-  ...GRAFANA_KINDS,
   ...PLANETSCALE_KINDS,
   ...GITHUB_KINDS,
   ...OTHER_KINDS,
@@ -23,7 +21,6 @@ export const KINDS: Readonly<Record<string, Kind>> = {
 
 const PROVIDER_LOGO: Readonly<Record<string, string>> = {
   cloudflare: 'cloudflare',
-  grafana: 'grafana',
   planetscale: 'planetscale',
   github: 'github',
   terraform: 'opentofu',
@@ -50,7 +47,6 @@ export function providerLogo(provider: string): string {
 
 const PROVIDER_TITLE: Readonly<Record<string, string>> = {
   cloudflare: 'Cloudflare',
-  grafana: 'Grafana Cloud',
   planetscale: 'PlanetScale',
   github: 'GitHub',
   terraform: 'OpenTofu',

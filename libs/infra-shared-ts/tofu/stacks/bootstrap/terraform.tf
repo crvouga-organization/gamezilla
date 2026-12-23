@@ -4,8 +4,6 @@ terraform {
   required_providers {
     cloudflare = { source = "cloudflare/cloudflare", version = "~> 5.25" }
     github     = { source = "integrations/github", version = "~> 6.0" }
-    grafana    = { source = "grafana/grafana", version = "~> 4.46" }
-    http       = { source = "hashicorp/http", version = "~> 3.5" }
   }
 
   backend "s3" {
@@ -43,8 +41,6 @@ terraform {
 }
 
 provider "cloudflare" {}
-
-provider "grafana" {}
 
 provider "github" {
   owner = var.github.owner

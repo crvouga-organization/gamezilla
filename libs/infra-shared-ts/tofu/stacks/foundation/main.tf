@@ -21,16 +21,8 @@ module "object_store" {
   bucket_name = module.names.bucket
   token_name  = module.names.s3_token
 
-  release_archive_prefix = "${var.project}/release-assets/"
-}
-
-module "observability" {
-  source                 = "../../modules/observability"
-  stack_slug             = var.grafana.stack_slug
-  region                 = var.grafana.region
-  write_policy_name      = module.names.traces_write_policy
-  read_policy_name       = module.names.traces_read_policy
-  management_policy_name = module.names.traces_management_policy
+  release_archive_prefix   = "${var.project}/release-assets/"
+  telemetry_archive_prefix = "${var.project}/telemetry/${var.env}/"
 }
 
 module "secrets" {
@@ -41,29 +33,17 @@ module "secrets" {
   derived_names  = local.secret_names.derived
   variable_names = local.secret_names.derived_variables
   derived = {
-    DATABASE_URL                  = module.database.database_url
-    CLOUDFLARE_ANALYTICS_TOKEN    = cloudflare_account_token.usage.value
-    HYPERDRIVE_ID                 = module.database.hyperdrive_id
-    API_URL                       = "https://${var.hosts.api}"
-    VITE_API_URL                  = "https://${var.hosts.api}"
-    S3_BUCKET                     = module.object_store.bucket
-    S3_ENDPOINT                   = module.object_store.endpoint
-    S3_REGION                     = module.object_store.region
-    S3_ACCESS_KEY_ID              = module.object_store.access_key_id
-    S3_SECRET_ACCESS_KEY          = module.object_store.secret_access_key
-    OBSERVABILITY_COLLECTOR_URL   = module.observability.collector_url
-    OBSERVABILITY_LOGS_URL        = module.observability.logs_url
-    OBSERVABILITY_METRICS_URL     = module.observability.metrics_collector_url
-    OBSERVABILITY_COLLECTOR_USER  = module.observability.collector_user
-    OBSERVABILITY_COLLECTOR_TOKEN = module.observability.collector_token
-    OBS_TEMPO_URL                 = module.observability.tempo_url
-    OBS_TEMPO_USER                = module.observability.tempo_user
-    OBS_TEMPO_TOKEN               = module.observability.tempo_token
-    OBS_LOKI_URL                  = module.observability.loki_url
-    OBS_LOKI_USER                 = module.observability.loki_user
-    OBS_PROMETHEUS_URL            = module.observability.prometheus_url
-    OBS_PROMETHEUS_USER           = module.observability.prometheus_user
-    OBS_READONLY_DATABASE_URL     = module.database.obs_readonly_database_url
+    DATABASE_URL               = module.database.database_url
+    CLOUDFLARE_ANALYTICS_TOKEN = cloudflare_account_token.usage.value
+    HYPERDRIVE_ID              = module.database.hyperdrive_id
+    API_URL                    = "https://${var.hosts.api}"
+    VITE_API_URL               = "https://${var.hosts.api}"
+    S3_BUCKET                  = module.object_store.bucket
+    S3_ENDPOINT                = module.object_store.endpoint
+    S3_REGION                  = module.object_store.region
+    S3_ACCESS_KEY_ID           = module.object_store.access_key_id
+    S3_SECRET_ACCESS_KEY       = module.object_store.secret_access_key
+    OBS_READONLY_DATABASE_URL  = module.database.obs_readonly_database_url
   }
 }
 

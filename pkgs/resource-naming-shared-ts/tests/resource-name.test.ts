@@ -55,15 +55,15 @@ describe('resourceName', () => {
       'acme',
       'synthetic-population-worker',
       'development',
-      'replica',
+      'replica-storage-for-the-region',
       'eu',
     ];
-    const name = resourceName('grafana-uid', long);
-    expect(name.length).toBeLessThanOrEqual(40);
+    const name = resourceName('cloudflare-worker', long);
+    expect(name.length).toBeLessThanOrEqual(63);
     expect(name.endsWith(`-${stableHash(long.join('-'))}`)).toBe(true);
-    expect(resourceName('grafana-uid', [...long.slice(0, 4), 'us'])).not.toBe(
-      name
-    );
+    expect(
+      resourceName('cloudflare-worker', [...long.slice(0, 4), 'us'])
+    ).not.toBe(name);
   });
 
   test('a globally unique name is scoped by a stable suffix, never a random one', () => {

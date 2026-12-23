@@ -28,20 +28,8 @@ output "usage_token" {
   value = local.names.usage_token
 }
 
-output "traces_write_policy" {
-  value = local.names.traces_write_policy
-}
-
-output "traces_read_policy" {
-  value = local.names.traces_read_policy
-}
-
 output "database" {
   value = local.names.database
-}
-
-output "traces_management_policy" {
-  value = local.names.traces_management_policy
 }
 
 output "hyperdrive" {

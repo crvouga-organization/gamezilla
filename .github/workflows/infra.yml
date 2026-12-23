@@ -11,13 +11,10 @@ on:
     paths:
       - 'libs/infra-shared-ts/tofu/**'
       - 'libs/infra-shared-ts/policy/**'
+      - 'libs/infra-shared-ts/src/retired-provider-state.ts'
+      - 'libs/infra-server-ts/scripts/retired-provider-state.ts'
       - 'libs/infra-server-ts/scripts/tofu.ts'
-      - 'libs/observability-server-ts/src/**'
-      - 'libs/observability-server-ts/scripts/**'
-      - 'libs/observability-server-ts/package.json'
       - 'libs/product-identity/product-identity.json'
-      - 'pkgs/openslo-shared-ts/src/**'
-      - 'specs/**/*.openslo.yaml'
       - '.github/workflows/infra.yml'
   schedule:
     - cron: '47 9 * * *'
@@ -25,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       drift:
-        description: Run read-only OpenTofu drift detection across repository policy, alerting, and fleet
+        description: Run read-only OpenTofu drift detection across repository policy and fleet
         type: boolean
         default: false
       retire-ci-bucket:
@@ -58,7 +55,7 @@ defaults:
 
 jobs:
   infra-repository-policy:
-    name: Repository policy and alerting
+    name: Repository policy
     if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && !inputs.drift && !inputs.restore-drill && !inputs.retire-ci-bucket
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -76,7 +73,6 @@ jobs:
       TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
       TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
-      GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
@@ -174,9 +170,6 @@ jobs:
           [[ -n "$main" && "$main" == "$GITHUB_SHA" ]] || { echo "::error::Cannot establish current main before apply"; exit 1; }
       - name: Apply reviewed repository configuration
         run: bunx turbo run @libs/infra-server-ts#apply:repository-policy
-      - *current-main
-      - name: Apply reviewed alert delivery and independent probes
-        run: bunx turbo run @libs/infra-server-ts#apply:alerting
 
   infra-fleet:
     name: Shared services
@@ -233,7 +226,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
-      GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
       PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
@@ -291,7 +283,6 @@ jobs:
       TF_VAR_factory_attestor_app_id: ${{ vars.FACTORY_ATTESTOR_APP_ID }}
       TF_VAR_require_independent_reviews: ${{ (vars.FACTORY_REVIEWER_ID != '' || vars.FACTORY_POLICY_REVIEWER_ID != '') && 'true' || 'false' }}
       GITHUB_ADMIN_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
-      GRAFANA_CLOUD_API_TOKEN: ${{ secrets.GRAFANA_CLOUD_API_TOKEN }}
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
@@ -313,8 +304,6 @@ jobs:
           fi
       - name: Detect repository configuration drift through OpenTofu
         run: bunx turbo run @libs/infra-server-ts#drift:repository-policy
-      - name: Detect alert delivery and probe configuration drift
-        run: bunx turbo run @libs/infra-server-ts#drift:alerting
       - name: Detect shared services drift through OpenTofu
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#drift:fleet
 
@@ -336,9 +325,6 @@ jobs:
       TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
       TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
       TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
-      OBSERVABILITY_COLLECTOR_URL: ${{ vars.OBSERVABILITY_COLLECTOR_URL }}
-      OBSERVABILITY_COLLECTOR_USER: ${{ vars.OBSERVABILITY_COLLECTOR_USER }}
-      OBSERVABILITY_COLLECTOR_TOKEN: ${{ secrets.OBSERVABILITY_COLLECTOR_TOKEN }}
     steps:
       - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -366,10 +352,15 @@ jobs:
         env:
           TF_VAR_copy: 'false'
         run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bunx turbo run @libs/infra-server-ts#apply:restore-drill
-      - name: Record the drill in Grafana
+      - name: Record the drill in the telemetry archive
         if: ${{ !cancelled() && steps.restore.outcome != 'skipped' && steps.restore.outcome != '' }}
         env:
           PASSED: ${{ steps.check.outcome == 'success' }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: bun run apps/product-ts/scripts/restore-drill-result.ts --env prd --passed "$PASSED"
 
   retire-ci-bucket:

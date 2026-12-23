@@ -409,7 +409,7 @@
     "SRP-PKG-DEPS": 1
   },
   "libs/secrets-server-ts": {
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1
   },

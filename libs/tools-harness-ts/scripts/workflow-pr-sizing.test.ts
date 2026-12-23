@@ -57,8 +57,7 @@ const PR_SIZING_CASES = [
   [
     1,
     {
-      filename:
-        'libs/infra-shared-ts/tofu/modules/synthetic-monitoring/main.tf',
+      filename: 'libs/infra-shared-ts/tofu/modules/object-store/main.tf',
     },
     12,
   ],

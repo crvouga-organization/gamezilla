@@ -48,7 +48,7 @@ test('the issue names the workflow and links the run and its red jobs', () => {
   expect(markdown).toContain('❌ Release');
   expect(markdown).toContain('https://github.com/o/r/actions/runs/1');
   expect(markdown).toContain('| `deploy-dev` | **failure** |');
-  expect(markdown).toContain('Grafana');
+  expect(markdown).toContain('telemetry archive');
 });
 
 function isNeeds(value: unknown): value is string | readonly string[] {
@@ -96,7 +96,7 @@ test.each([
   ['health.yml', 'health-verdict', 'health', false],
   ['verify-nightly.yml', 'verify-nightly-end', 'verify-nightly', true],
 ])(
-  '%s summarizes its verdict and records its result in Grafana after every job',
+  '%s summarizes its verdict and records its result in the telemetry archive after every job',
   (file, jobName, metricName, writesIssues) => {
     const { jobs } = workflow(file);
     const job = jobs[jobName];

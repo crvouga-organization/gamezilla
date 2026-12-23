@@ -41,10 +41,6 @@ export const envFileSchema = z
       })
       .strict(),
     billing: z.object({ provider: z.enum(['stripe', 'paddle']) }).strict(),
-    synthetic_monitoring: z
-      .object({ every_seconds: z.number().int().min(60).max(3600) })
-      .strict()
-      .default({ every_seconds: 3600 }),
     secrets: z
       .object({ regenerate: z.array(z.string()).optional() })
       .strict()
@@ -54,7 +50,6 @@ export const envFileSchema = z
         foundation: z
           .object({
             secrets: z.array(z.string()).optional(),
-            grafana_access_policies: z.boolean().optional(),
           })
           .catchall(id)
           .optional(),

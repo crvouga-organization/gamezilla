@@ -18,11 +18,21 @@ variable "token_name" {
 
 variable "release_archive_prefix" {
   type        = string
-  description = "Prefix holding archived release assets: the only objects this bucket expires."
+  description = "Prefix holding archived release assets, which expire after 21 days."
 
   validation {
     condition     = endswith(var.release_archive_prefix, "/release-assets/")
-    error_message = "Only the release asset archive may expire; avatars and bug reports share this bucket."
+    error_message = "Only the release asset archive and the telemetry archive may expire; avatars and bug reports share this bucket."
+  }
+}
+
+variable "telemetry_archive_prefix" {
+  type        = string
+  description = "Prefix holding one environment's telemetry archive (`<project>/telemetry/<env>/`): raw OTLP traces, logs and metrics plus hourly metric rollups, each signal with its own retention."
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]*/telemetry/[a-z0-9][a-z0-9-]*/$", var.telemetry_archive_prefix))
+    error_message = "Only the release asset archive and the telemetry archive may expire; avatars and bug reports share this bucket."
   }
 }
 
@@ -59,6 +69,58 @@ resource "cloudflare_r2_bucket_lifecycle" "objects" {
         condition = {
           type    = "Age"
           max_age = 21 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-telemetry-traces"
+      enabled = true
+      conditions = {
+        prefix = "${var.telemetry_archive_prefix}traces/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 14 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-telemetry-logs"
+      enabled = true
+      conditions = {
+        prefix = "${var.telemetry_archive_prefix}logs/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 14 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-telemetry-metrics"
+      enabled = true
+      conditions = {
+        prefix = "${var.telemetry_archive_prefix}metrics/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 7 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-telemetry-metrics-hourly"
+      enabled = true
+      conditions = {
+        prefix = "${var.telemetry_archive_prefix}metrics-hourly/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 400 * 86400
         }
       }
     },

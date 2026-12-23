@@ -3,11 +3,9 @@ terraform {
 
   required_providers {
     cloudflare  = { source = "cloudflare/cloudflare", version = "~> 5.25" }
-    grafana     = { source = "grafana/grafana", version = "~> 4.46" }
     planetscale = { source = "planetscale/planetscale", version = "~> 1.11" }
     github      = { source = "integrations/github", version = "~> 6.0" }
     random      = { source = "hashicorp/random", version = "~> 3.9" }
-    http        = { source = "hashicorp/http", version = "~> 3.5" }
   }
 
   backend "s3" {
@@ -45,8 +43,6 @@ terraform {
 }
 
 provider "cloudflare" {}
-
-provider "grafana" {}
 
 provider "planetscale" {}
 

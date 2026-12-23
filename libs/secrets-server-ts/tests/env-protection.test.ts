@@ -24,10 +24,6 @@ function synthetic(
   };
 }
 
-const collector = SECRETS.find(
-  (s) => s.name === ObservabilitySecretName.collectorUrl
-);
-
 describe('secrets and environment protection', () => {
   test('every provisioned env and the local one are secrets envs, plus the shared one; production ones and shared are never cached', () => {
     expect([...REPO_SECRETS_ENVS.all].sort()).toEqual(
@@ -51,28 +47,6 @@ describe('secrets and environment protection', () => {
 });
 
 describe('secret validators and environment protection', () => {
-  test('validators treat a new standard env as non-production, whatever its name', async () => {
-    expect(collector).toBeDefined();
-    if (collector === undefined) return;
-    const plainHttp = 'http://collector.internal:4318/v1/traces';
-    for (const name of ['staging', 'prd-mirror']) {
-      expect(
-        await validateSecretOrError(collector, {
-          env: synthetic(name, 'standard'),
-          secretValue: plainHttp,
-          secrets: new Map(),
-        })
-      ).toBeNull();
-    }
-    expect(
-      await validateSecretOrError(collector, {
-        env: synthetic('live', 'production'),
-        secretValue: plainHttp,
-        secrets: new Map(),
-      })
-    ).toMatch(/https:\/\/ in production/);
-  });
-
   test('the read-only database url is checked by shape and is not pinged', async () => {
     const readonly = SECRETS.find(
       (s) => s.name === ObservabilitySecretName.readonlyDatabaseUrl
@@ -91,7 +65,7 @@ describe('secret validators and environment protection', () => {
     expect(
       await validateSecretOrError(readonly, {
         env,
-        secretValue: 'https://tempo.example',
+        secretValue: 'https://archive.example',
         secrets: new Map(),
       })
     ).toMatch(/postgres/);

@@ -44,14 +44,6 @@ regexes = ['''^\s*"(?:sessionToken|[{}a-z0-9-]+\.auth\.bearer)":\s*"[^"]+",?$'''
 regexTarget = "line"
 
 [[allowlists]]
-description = "SLO rule keys in the generated alert rules"
-targetRules = ["generic-api-key"]
-condition = "AND"
-paths = ['''^libs/infra-shared-ts/tofu/modules/observability-views/alert-rules\.generated\.json$''']
-regexes = ['''^\s*"key":\s*"slo-[0-9a-f]{8}",?$''']
-regexTarget = "line"
-
-[[allowlists]]
 description = "Removed synthetic billing PEM kept only in an earlier commit of the provider construction test"
 targetRules = ["private-key"]
 condition = "AND"

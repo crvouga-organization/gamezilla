@@ -23,12 +23,6 @@ resource "github_actions_environment_secret" "state" {
   depends_on = [module.repository]
 }
 
-module "trace_stack" {
-  source = "../../modules/trace-stack"
-  slug   = var.grafana.stack_slug
-  region = var.grafana.region
-}
-
 variable "factory_attestor_app_id" {
   type        = number
   default     = null

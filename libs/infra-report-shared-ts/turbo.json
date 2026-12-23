@@ -33,13 +33,11 @@
         "$TURBO_ROOT$/apps/product-ts/wrangler.toml",
         "$TURBO_ROOT$/libs/infra-server-ts/package.json",
         "$TURBO_ROOT$/libs/infra-shared-ts/tofu/**",
-        "!$TURBO_ROOT$/libs/infra-shared-ts/tofu/modules/observability-views/alert-rules.generated.json",
         "$TURBO_ROOT$/libs/infra-shared-ts/policy/**"
       ],
       "outputs": [".cache/infra-map.html"],
       "dependsOn": [
         "@libs/tools-harness-ts#generate:identity",
-        "@libs/observability-server-ts#generate:slo",
         "@libs/infra-shared-ts#src"
       ]
     }

@@ -271,14 +271,12 @@ describe('infrastructure map model: wiring and state', () => {
     ).toBe(false);
   });
 
-  test('forgotten resources are listed as retired', () => {
+  test('forgotten resources are listed as retired and never destroyed', () => {
     const removed = stack(env('prd'), 'foundation').removed;
     expect(
       removed.some((r) => r.address.includes('planetscale_neki_branch'))
     ).toBe(true);
-    expect(
-      removed.filter((r) => r.destroy).map((r) => r.address.split('.').at(-2))
-    ).toEqual(['grafana_slo']);
+    expect(removed.filter((r) => r.destroy)).toEqual([]);
   });
 });
 
@@ -306,7 +304,6 @@ describe('infrastructure map page', () => {
     expect(HTML).toContain(
       `https://github.com/${PRODUCT.external.sourceRepository}/settings/rules`
     );
-    expect(HTML).toContain('https://shortawning2091.grafana.net');
     expect(HTML).toContain(
       `app.planetscale.com/${PRODUCT.external.planetscaleOrganization}/${production}`
     );
@@ -314,10 +311,11 @@ describe('infrastructure map page', () => {
 
   test('names no retired provider', () => {
     expect(HTML).not.toContain('<symbol id="logo-aws"');
+    expect(HTML).not.toContain('<symbol id="logo-grafana"');
   });
 
   test('draws a logo for every provider it uses', () => {
-    for (const id of ['cloudflare', 'grafana', 'planetscale', 'github']) {
+    for (const id of ['cloudflare', 'planetscale', 'github']) {
       expect(HTML).toContain(`<symbol id="logo-${id}"`);
       expect(HTML).toContain(`href="#logo-${id}"`);
     }

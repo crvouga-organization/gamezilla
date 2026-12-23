@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { GLOBAL } from '@libs/infra-shared-ts/global';
 import { repositoryPolicyRetirementDenials } from '@libs/infra-shared-ts/repository-policy';
+import { RETIRED_PROVIDERS } from '@libs/infra-shared-ts/retired-provider-state';
 import {
   movedSources,
   RETIREMENT_FILE,
@@ -27,22 +28,6 @@ const BOOTSTRAP = join(
 const HEALTH_WORKFLOW = join(
   import.meta.dirname,
   '../../../.github/workflows/health.yml'
-);
-const OBSERVABILITY_VIEWS = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/modules/observability-views/main.tf'
-);
-const OBSERVABILITY_ALERTS = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/modules/observability-views/alerts.tf'
-);
-const OBSERVABILITY_WIRING = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/stacks/foundation/observability-views.tf'
-);
-const OBSERVABILITY = join(
-  import.meta.dirname,
-  '../../infra-shared-ts/tofu/modules/observability/main.tf'
 );
 const FOUNDATION_MAIN = join(
   import.meta.dirname,
@@ -88,67 +73,6 @@ describe('foundation bootstrap', () => {
       expect(block).not.toContain('[');
     }
   });
-
-  // regression: grafana-views-read-before-token
-  test('the first foundation plan does not read Grafana with the token it is creating', () => {
-    const views = readFileSync(OBSERVABILITY_VIEWS, 'utf8');
-    const alerts = readFileSync(OBSERVABILITY_ALERTS, 'utf8');
-    const wiring = readFileSync(OBSERVABILITY_WIRING, 'utf8');
-
-    expect(views).not.toContain('data "grafana_data_source"');
-    expect(alerts).not.toContain('data.grafana_data_source');
-    expect(views).toContain('metrics_uid = "grafanacloud-prom"');
-    expect(views).toContain('logs_uid    = "grafanacloud-logs"');
-    expect(wiring).toContain(
-      'grafana_cloud_stack_service_account_token.views[0].key'
-    );
-    expect(wiring).not.toContain('data "grafana_data_source"');
-  });
-});
-
-describe('foundation bootstrap: dashboards and retention', () => {
-  // regression: grafana-archived-instance-health
-  // regression: grafana-quota-bootstrap-gate-count
-  test('dashboards are created only while the Grafana instance is active', () => {
-    const module = readFileSync(OBSERVABILITY, 'utf8');
-    const wiring = readFileSync(OBSERVABILITY_WIRING, 'utf8');
-
-    expect(module).toContain(
-      'value = data.grafana_cloud_stack.this.status == "active"'
-    );
-    for (const declaration of [
-      'resource "grafana_cloud_stack_service_account" "views"',
-      'resource "grafana_cloud_stack_service_account_token" "views"',
-      'module "observability_views"',
-    ]) {
-      const block = wiring.split(`${declaration} {`)[1]?.split('\n}')[0];
-      expect(block).toMatch(
-        /count\s*=\s*module\.observability\.grafana_instance_ready \? 1 : 0/
-      );
-    }
-    expect(wiring).toContain('"instance-not-active"');
-    expect(wiring).not.toContain('data "grafana_data_source"');
-  });
-
-  test('archived views and credentials are retained instead of deleted', () => {
-    const files = [
-      OBSERVABILITY_VIEWS,
-      OBSERVABILITY_ALERTS,
-      OBSERVABILITY_WIRING,
-    ];
-    let resources = 0;
-    for (const file of files) {
-      const source = readFileSync(file, 'utf8');
-      const blocks = source.split(/resource "grafana[^\n]+\{\n/).slice(1);
-      for (const block of blocks) {
-        expect(block).toMatch(
-          /^(?:\s*#[^\n]*\n)*\s*lifecycle\s*\{[^}]*\bdestroy\s*=\s*false\b[^}]*\}/
-        );
-        resources += 1;
-      }
-    }
-    expect(resources).toBe(5);
-  });
 });
 
 describe('foundation bootstrap: regions and clouds', () => {
@@ -157,15 +81,21 @@ describe('foundation bootstrap: regions and clouds', () => {
     expect(GLOBAL.planetscale.region).toBe('us-east');
   });
 
-  test('no stack declares AWS', () => {
+  test('no stack declares AWS or a retired provider', () => {
     const stacks = join(dirname(BOOTSTRAP), '..');
     for (const stack of readdirSync(stacks))
       for (const file of readdirSync(join(stacks, stack)).filter((name) =>
         /\.tf$|\.lock\.hcl$/.test(name)
-      ))
-        expect(readFileSync(join(stacks, stack, file), 'utf8')).not.toMatch(
+      )) {
+        const source = readFileSync(join(stacks, stack, file), 'utf8');
+        expect(source).not.toMatch(
           /hashicorp\/aws|module\.aws_ci|aws-ci-identity/
         );
+        for (const provider of RETIRED_PROVIDERS)
+          expect(source).not.toContain(
+            provider.replace('registry.opentofu.org/', '')
+          );
+      }
     expect(readFileSync(HEALTH_WORKFLOW, 'utf8')).not.toContain('AWS_');
   });
 });
@@ -176,19 +106,4 @@ test("bootstrap's retirements stay inside the Repository policy job's GitHub-onl
     .filter((file) => RETIREMENT_FILE.test(file))
     .map((file) => readFileSync(join(dir, file), 'utf8'));
   expect(repositoryPolicyRetirementDenials(movedSources(sources))).toEqual([]);
-});
-
-// regression: grafana-adoption-conditional-tuple-types
-test('Grafana adoption reads looked-up lists through try(), never a conditional', () => {
-  const stacks = join(dirname(BOOTSTRAP), '..');
-  for (const stack of readdirSync(stacks)) {
-    const file = join(stacks, stack, 'grafana-adoption.tf');
-    let source: string;
-    try {
-      source = readFileSync(file, 'utf8');
-    } catch {
-      continue;
-    }
-    expect(source).not.toMatch(/\?\s*jsondecode\(/);
-  }
 });
