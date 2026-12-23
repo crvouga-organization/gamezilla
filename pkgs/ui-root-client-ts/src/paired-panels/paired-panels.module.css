@@ -39,7 +39,6 @@
   padding-inline: var(--ui-space-3);
   box-sizing: border-box;
 }
-/* The row holds the margin, so an action group inside it adds none. */
 .pair .actions > * {
   padding-inline: 0;
 }

@@ -7,7 +7,6 @@ import type {
 
 const BOARD =
   '[data-game-board-stage], [data-component="ChessBoard"], [data-board-theme], canvas, [role="grid"], [data-component="PuzzleBoard"]';
-/** What may reach the side of a phone: a playing surface or a scrolling strip. */
 const BLEEDS =
   '[data-component$="Board"], [data-component="CardTable"], [data-board-theme], [data-paddle], canvas, [role="grid"], [role="tablist"], [data-component="GameMoveList"], [data-component="MoveStrip"]';
 const REPEATED =
@@ -28,7 +27,6 @@ function squash(text: string | null): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/** Kept for assistive technology in a one-pixel box until it takes focus. */
 function clipped(el: Element): boolean {
   for (let node = el.parentElement; node; node = node.parentElement) {
     if (node.clientWidth > 2 || node.clientHeight > 2) continue;

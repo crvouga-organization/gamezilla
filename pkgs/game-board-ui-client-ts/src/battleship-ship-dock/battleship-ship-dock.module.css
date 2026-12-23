@@ -7,7 +7,6 @@
   margin: 0;
   border: 0;
 }
-/* Weightless, so a board stage can add its side margin. */
 :where(.dock) {
   padding: 0;
 }

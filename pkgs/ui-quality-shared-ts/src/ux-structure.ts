@@ -264,11 +264,6 @@ function touchFindings(page: UxStructure): UxFinding[] {
     }));
 }
 
-/**
- * A control that starts against one side of a phone screen. Rows that span the
- * screen on purpose reach both sides, and a control scrolled out of a strip
- * starts beyond the edge, so neither counts.
- */
 function edgeFindings(page: UxStructure): UxFinding[] {
   const { width } = page.viewport;
   if (width > TOUCH_WIDTH) return [];
