@@ -66,7 +66,7 @@ export const startPublishedPackPuzzle = defineAction({
   },
 });
 
-export async function continuePackFor(
+async function continuePackFor(
   s: ContentHarness,
   clientId: string,
   title: string

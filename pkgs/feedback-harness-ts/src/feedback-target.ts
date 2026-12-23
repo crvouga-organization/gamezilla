@@ -66,7 +66,7 @@ const INVARIANTS: readonly SystemInvariant<FeedbackReportingWorld>[] = [
 
 export function feedbackTarget(configure?: ConfigureRecords) {
   const system = defineSystem<FeedbackReportingWorld>({
-    name: 'services/feedback',
+    name: 'journeys/feedback',
     async create(session) {
       const app = createExampleApp(session, configure);
       await app.boot();
@@ -83,7 +83,7 @@ export function feedbackTarget(configure?: ConfigureRecords) {
     actions: FEEDBACK_ACTIONS,
   });
   return systemTarget({
-    id: 'services/feedback',
+    id: 'journeys/feedback',
     domain: 'ui',
     title: 'Feedback delivery through disconnection, retries and restarts',
     system,

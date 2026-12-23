@@ -3,14 +3,14 @@ import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { loadTargets } from '@libs/scenario-catalog-harness-ts/load-targets';
 import { wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { EXAMPLES } from './example-group';
+import { EXAMPLES } from '../src/example-group';
+import { refuseOutsideNetwork } from '../src/outside-network';
+import { limitsWith } from '../src/player-limits';
+import { playerRequest } from '../src/player-process';
+import { replayed } from '../src/replay-report';
+import type { Replayed } from '../src/replay-request';
+import { readReplayRequest } from '../src/replay-request';
 import { exampleTargets } from './example-target';
-import { refuseOutsideNetwork } from './outside-network';
-import { limitsWith } from './player-limits';
-import { playerRequest } from './player-process';
-import { replayed } from './replay-report';
-import type { Replayed } from './replay-request';
-import { readReplayRequest } from './replay-request';
 
 const NO_TIMEOUT = 0x7fffffff;
 

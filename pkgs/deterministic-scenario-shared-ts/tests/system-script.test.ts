@@ -77,6 +77,7 @@ test('a failing action keeps the failing step and JSON evidence through cleanup'
       step: 0,
       action: 'post',
     });
+    expect(error.message).not.toContain('Counterexample:');
     const { scenario, fingerprint } = readReplay(
       JSON.parse(error.message.slice(error.message.indexOf('\n') + 1))
     );
@@ -185,7 +186,7 @@ test('a failed initial observation still disposes the opened system', async () =
 test('disposal surfaces a failed closed check', async () => {
   const script = await systemTarget(proven('leaves-the-light-on')).open(SETUP);
   await expect(script[Symbol.asyncDispose]()).rejects.toThrow(
-    'mailbox.light-goes-out'
+    'Counterexample: mailbox.light-goes-out'
   );
   expect((await script.finish()).failure?.phase).toBe('close');
 });

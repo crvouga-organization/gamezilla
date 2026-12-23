@@ -5,9 +5,9 @@ import {
 } from '@libs/app-root-server-ts/mutation-outbox';
 import { requestOutboxRegistry } from '@libs/app-root-server-ts/outbox-registry';
 import { accountSyncActor } from '@libs/auth-shared-ts/auth-context';
-import type { BackgroundWork } from '@libs/space-scenarios-harness-ts/background-work';
-import type { Timers } from '@libs/space-scenarios-harness-ts/resting-timers';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { setDefaultLogLevel } from '@pkgs/logger-shared-ts/logger';
 import { isPlainRecord } from '@pkgs/message-shared-ts/message';

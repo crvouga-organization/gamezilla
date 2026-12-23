@@ -15,6 +15,8 @@ export type Delivery = NetworkSurface & {
   readonly samples: {
     backlog?: ReturnType<typeof monitorTraffic> & { readonly base: number };
     prior?: RaceState;
+    epochAdvanced?: boolean;
+    resumedControls?: boolean;
     readonly replies: { snapshots: number; private: boolean }[];
     pending?: number;
   };
@@ -70,7 +72,6 @@ function refusedInput(
     s.snapshots.get(identity),
     'received snapshot'
   );
-  assert.ok(epoch !== previousEpoch, 'a restart must advance the epoch');
   const sent = submitRaceInput(s, identity, {
     epoch: previousEpoch ?? epoch,
     tick: tick + 1,
@@ -79,14 +80,19 @@ function refusedInput(
     value: 99,
   });
   present(sent, 'a submitted challenge');
+  return epoch;
 }
 
-export function raceControls(s: NetworkSurface, base: number, offset = 0) {
+function sendControls(s: NetworkSurface, base: number, offset: number) {
   const white = present(s.connections.get('alice'), 'white player');
   const black = present(s.connections.get('bob'), 'black player');
   const sentWhite = white.replica.control('white', base + offset);
   const sentBlack = black.replica.control('black', base + 3 + offset);
-  assert.ok(sentWhite && sentBlack, 'both players sent controls');
+  return sentWhite && sentBlack;
+}
+
+export function raceControls(s: NetworkSurface, base: number, offset = 0) {
+  assert.ok(sendControls(s, base, offset), 'both players sent controls');
 }
 
 export const playThroughPartition = defineAction({
@@ -143,8 +149,8 @@ export const restartRace = defineAction({
     await s.kit.serverRestart();
     await s.kit.server.setAvailability(true);
     await s.kit.runFor(100);
-    refusedInput(s, 'alice', oldEpoch);
-    raceControls(s, 6, 1);
+    s.samples.epochAdvanced = refusedInput(s, 'alice', oldEpoch) !== oldEpoch;
+    s.samples.resumedControls = sendControls(s, 6, 1);
     await s.kit.runFor(350);
     await s.kit.server.setAvailability(false);
     await s.kit.runFor(100);

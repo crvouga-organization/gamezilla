@@ -37,6 +37,7 @@
         "@pkgs/db-schema-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/dmn-shared-ts#src",
+        "@pkgs/gherkin-server-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/logger-client-ts#src",
         "@pkgs/logger-shared-ts#src",

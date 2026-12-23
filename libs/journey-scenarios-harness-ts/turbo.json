@@ -16,6 +16,7 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/async-root-shared-ts#src",
         "@pkgs/deterministic-scenario-shared-ts#src",
+        "@pkgs/feedback-harness-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/ui-testing-root-shared-ts#src",
         "@pkgs/uuid-shared-ts#src"

@@ -231,6 +231,32 @@
         "sokoban.saved-counters-agree-with-the-board"
       ]
     },
+    "games/word-tiles/challenges": {
+      "title": "Word Tiles deals, turns and one-move challenges",
+      "domain": "gameplay",
+      "system": "word-tiles-table",
+      "sources": ["libs/word-tiles-harness-ts", "libs/word-tiles-shared-ts"],
+      "mechanisms": ["invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Uses the shipped authority, lexicon, moves and challenge rules with explicit deals. There is no room, transport or rendered board.",
+      "networks": [],
+      "actions": [
+        "disputeWordTilesPlay",
+        "exchangeWordTiles",
+        "openWordTilesChallenge",
+        "passWordTilesTurn",
+        "placeWordTiles",
+        "placeWordTilesWord",
+        "publishWordTilesChallenge",
+        "startWordTilesTable"
+      ],
+      "faults": [],
+      "invariants": [
+        "word-tiles.one-move-score-reaches-target",
+        "word-tiles.table-accounts-for-its-tiles"
+      ]
+    },
     "games/word-tiles/puzzle": {
       "title": "word-tiles: one attempt at a puzzle, with undo, redo, hints and reopening",
       "domain": "gameplay",
@@ -267,32 +293,6 @@
         "puzzle.undo-and-redo-return-the-kept-positions",
         "word-tiles.actions-follow-the-rules-of-the-puzzle",
         "word-tiles.is-complete-exactly-when-the-rules-say"
-      ]
-    },
-    "games/word-tiles/table": {
-      "title": "Word Tiles deals, turns and one-move challenges",
-      "domain": "gameplay",
-      "system": "word-tiles-table",
-      "sources": ["libs/word-tiles-harness-ts", "libs/word-tiles-shared-ts"],
-      "mechanisms": ["invariant"],
-      "fidelities": ["in-process"],
-      "gaps": {},
-      "simulation": "Uses the shipped authority, lexicon, moves and challenge rules with explicit deals. There is no room, transport or rendered board.",
-      "networks": [],
-      "actions": [
-        "disputeWordTilesPlay",
-        "exchangeWordTiles",
-        "openWordTilesChallenge",
-        "passWordTilesTurn",
-        "placeWordTiles",
-        "placeWordTilesWord",
-        "publishWordTilesChallenge",
-        "startWordTilesTable"
-      ],
-      "faults": [],
-      "invariants": [
-        "word-tiles.one-move-score-reaches-target",
-        "word-tiles.table-accounts-for-its-tiles"
       ]
     },
     "puzzles/content": {

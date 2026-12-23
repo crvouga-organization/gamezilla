@@ -12,7 +12,7 @@ import { startPlayer } from './player-process';
 import type { Replayed, RequestedReplay } from './replay-request';
 import { readReplayed } from './replay-request';
 
-const ENTRY = join(import.meta.dir, 'replay-player.ts');
+const ENTRY = join(import.meta.dir, '../scripts/replay-player.ts');
 
 type Place = { readonly group: ScenarioGroup; readonly fidelity: Fidelity };
 type Placed = { readonly place: Place; readonly request: RequestedReplay };

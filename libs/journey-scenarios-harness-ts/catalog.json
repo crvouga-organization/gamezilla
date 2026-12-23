@@ -118,6 +118,38 @@
         "spaces.way-back-leads-to-spaces"
       ]
     },
+    "journeys/feedback": {
+      "title": "Feedback delivery through disconnection, retries and restarts",
+      "domain": "ui",
+      "system": "journeys/feedback",
+      "sources": [
+        "pkgs/feedback-harness-ts",
+        "pkgs/feedback-client-ts",
+        "pkgs/feedback-server-ts",
+        "pkgs/feedback-shared-ts"
+      ],
+      "mechanisms": ["fault-injection", "invariant"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The reporting UI sends requests to the real handler with in-memory storage and an emulated issue tracker.",
+      "networks": [],
+      "actions": [
+        "connection",
+        "deviceSendsAgain",
+        "passDay",
+        "reopenApp",
+        "sendBugReportSaying",
+        "teamReceivesAgain",
+        "teamStopsReceiving"
+      ],
+      "faults": [
+        "connection",
+        "deviceSendsAgain",
+        "reopenApp",
+        "teamStopsReceiving"
+      ],
+      "invariants": ["feedback.delivered-once"]
+    },
     "journeys/people": {
       "title": "Several people sign in and out, and become and stop being friends",
       "domain": "multiplayer",
@@ -384,6 +416,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "feedback.delivered-once": {
+      "contract": "The team gets each bug report once.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "all issues received by the team",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the repeated report ID",
+      "basis": "specs/feedback/delivery.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "friends.both-sides-agree": {
       "contract": "Two people, on every device, are shown the two sides of one relation: friends, a request and its answer, a block, or nothing.",
       "domain": "multiplayer",
@@ -514,6 +558,20 @@
       "contract": "A change takes effect on the server and its answer never arrives, so the app sends it again."
     },
     {
+      "action": "connection",
+      "fault": "disconnect",
+      "boundary": "reporting device",
+      "level": "ordinary",
+      "contract": "A device can lose and regain connectivity."
+    },
+    {
+      "action": "deviceSendsAgain",
+      "fault": "message-duplication",
+      "boundary": "report submission",
+      "level": "ordinary",
+      "contract": "A device may retry a submission after delivery."
+    },
+    {
       "action": "loseConnection",
       "fault": "disconnect",
       "boundary": "device and network",
@@ -549,6 +607,13 @@
       "contract": "A phone that is busy or short of memory answers every statement late, and opening the app takes well over a hundred of them, one after the other."
     },
     {
+      "action": "reopenApp",
+      "fault": "process-restart",
+      "boundary": "reporting device",
+      "level": "ordinary",
+      "contract": "The app can restart with pending reports."
+    },
+    {
       "action": "requestsFail",
       "fault": "failed-request",
       "boundary": "device and API",
@@ -561,6 +626,13 @@
       "boundary": "device and API",
       "level": "ordinary",
       "contract": "A change sent over a slow connection arrives late, perhaps after the app gave up on it and sent it again."
+    },
+    {
+      "action": "teamStopsReceiving",
+      "fault": "failed-request",
+      "boundary": "issue tracker",
+      "level": "ordinary",
+      "contract": "The tracker may temporarily refuse reports."
     }
   ],
   "regressions": {

@@ -1,5 +1,5 @@
-import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import { waitQuiescence } from './idle';
+import type { Session } from './runtime-types';
 
 export type Clock = Session['ports']['clock'];
 export type Timers = Session['ports']['timers'];

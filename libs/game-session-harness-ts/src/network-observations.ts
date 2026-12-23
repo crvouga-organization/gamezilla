@@ -1,5 +1,6 @@
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { BrokenContract } from '@pkgs/deterministic-scenario-shared-ts/broken-contract';
 import type { Delivery } from './delivery-actions';
 import type { NetworkSurface } from './live-network-system';
@@ -131,8 +132,14 @@ export async function checkDelivery(s: Delivery, steered: boolean) {
   const { backlog, prior, replies, pending } = s.samples;
   const recovered = networkObservation(s);
   if (backlog !== undefined) checkBacklog(recovered, s, backlog.base);
-  else if (prior !== undefined) checkRestart(recovered, prior);
-  else assertNetworkConvergence(recovered, undefined, steered);
+  else if (prior !== undefined) {
+    assert.ok(
+      s.samples.epochAdvanced === true,
+      'a restart must advance the epoch'
+    );
+    assert.ok(s.samples.resumedControls === true, 'both players sent controls');
+    checkRestart(recovered, prior);
+  } else assertNetworkConvergence(recovered, undefined, steered);
   if (
     replies.some(
       (reply, index) => reply.snapshots !== index + 1 || !reply.private

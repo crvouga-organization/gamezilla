@@ -95,7 +95,7 @@ export const changeContentAttempt = defineAction<
   act: changeAttemptFor,
 });
 
-export async function restartAttemptFor(
+async function restartAttemptFor(
   s: ContentHarness,
   clientId: string
 ): Promise<void> {

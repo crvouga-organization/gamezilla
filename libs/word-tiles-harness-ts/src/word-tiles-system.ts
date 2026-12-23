@@ -43,7 +43,7 @@ const wordTilesTableSystem = defineSystem<WordTilesTable>({
 });
 
 export const WORD_TILES_TABLE: SystemDefinition<WordTilesTable> = {
-  id: 'games/word-tiles/table',
+  id: 'games/word-tiles/challenges',
   title: 'Word Tiles deals, turns and one-move challenges',
   domain: 'gameplay',
   sources: ['libs/word-tiles-harness-ts', 'libs/word-tiles-shared-ts'],

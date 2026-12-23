@@ -17,7 +17,7 @@ export const changeGameRules = defineAction({
   },
 });
 
-export async function resumeAttemptOnScreen(
+async function resumeAttemptOnScreen(
   s: ContentHarness,
   clientId: string
 ): Promise<void> {

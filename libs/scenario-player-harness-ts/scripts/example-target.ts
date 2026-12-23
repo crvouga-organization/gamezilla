@@ -8,8 +8,8 @@ import { readReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { featureExamples } from '@pkgs/gherkin-server-ts/bun-test';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
-import { ENTRY, exampleGroupOf } from './example-group';
-import type { RequestedReplay } from './replay-request';
+import { ENTRY, exampleGroupOf } from '../src/example-group';
+import type { RequestedReplay } from '../src/replay-request';
 
 function isFeature(target: string, packageName: string, uri: string) {
   return (

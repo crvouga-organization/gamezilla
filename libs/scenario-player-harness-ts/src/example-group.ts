@@ -1,6 +1,4 @@
 // @io-wall-ok filesystem
-import { join } from 'node:path';
-import { packageSpecDomains } from '@libs/harness-ts/spec-sources';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import {
   type ScenarioGroup,
@@ -19,7 +17,6 @@ export function exampleGroupOf(target: string): ScenarioGroup | null {
   for (const entry of entries) {
     const home = slashPath(entry).slice(0, -ENTRY.length - 1);
     if (!target.startsWith(`examples/@${home}/specs/`)) continue;
-    if (packageSpecDomains(join(REPOSITORY, home)).length === 0) return null;
     return {
       name: `examples-${home.replace('/', '-')}`,
       home,

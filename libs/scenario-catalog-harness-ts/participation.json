@@ -16,8 +16,7 @@
       "exploredAs": "matches.pairs"
     },
     "libs/game-puzzle-harness-ts/src/content-system.ts": {
-      "excluded": "Drives the pages for drafts, packs and progress. Attempts are explored as games/*/puzzle and the sync below them as services/sync; the pages have their own tests.",
-      "checkedBy": "libs/game-puzzle-harness-ts/tests/attempt-queue.test.ts"
+      "exploredAs": "puzzle-content"
     },
     "libs/game-session-harness-ts/src/live-network-system.ts": {
       "exploredAs": "live-counting-race-network"
@@ -53,14 +52,11 @@
       "excluded": "Measures the work of a room with a fixed number of watchers. It is a benchmark and makes no decision that a scenario could vary.",
       "checkedBy": "libs/pong-harness-ts/tests/pong-room-profile.test.ts"
     },
-    "libs/sokoban-harness-ts/src/sokoban-system.ts": {
-      "exploredAs": "puzzle-sokoban"
-    },
     "libs/spaces-shared-ts/src/space-module.ts": {
       "exploredAs": "space.rooms"
     },
-    "libs/word-tiles-harness-ts/src/word-tiles-table.ts": {
-      "exploredAs": "rules-word-tiles"
+    "libs/word-tiles-harness-ts/src/word-tiles-system.ts": {
+      "exploredAs": "word-tiles-table"
     },
     "pkgs/auth-root-harness-ts/src/system.ts": {
       "exploredAs": "services/sign-in"
@@ -75,7 +71,7 @@
       "exploredAs": "db-schema-reconcile"
     },
     "pkgs/feedback-harness-ts/src/feedback-target.ts": {
-      "exploredAs": "services/feedback"
+      "exploredAs": "journeys/feedback"
     },
     "pkgs/matchmaking-root-harness-ts/src/system.ts": {
       "exploredAs": "services/matchmaking"

@@ -3,14 +3,14 @@ import type { RoomServerApp } from '@libs/spaces-harness-ts/in-process-room-node
 import { createInProcessRoomNode } from '@libs/spaces-harness-ts/in-process-room-node';
 import { registerSpaceWithdrawal } from '@libs/spaces-server-ts/space-withdrawal-consumer';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { BackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
+import { createBackgroundWork } from '@pkgs/harness-root-shared-ts/background-work';
 import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
+import type { Timers } from '@pkgs/harness-root-shared-ts/resting-timers';
+import { restingTimers } from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { OutboxConsumerRegistry } from '@pkgs/outbox-shared-ts/define-consumer';
 import type { RoomServicePort } from '@pkgs/room-root-shared-ts/room-service';
-import type { BackgroundWork } from './background-work';
-import { createBackgroundWork } from './background-work';
-import type { Timers } from './resting-timers';
-import { restingTimers } from './resting-timers';
 import type { RoomCalls } from './room-calls';
 import { createRoomCalls } from './room-calls';
 import type { SpaceChanges } from './space-changes';

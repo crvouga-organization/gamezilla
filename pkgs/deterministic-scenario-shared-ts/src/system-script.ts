@@ -31,8 +31,9 @@ export class ScenarioError extends Error {
   constructor(outcome: ScenarioOutcome) {
     const failure = present(outcome.failure, 'a failed scenario');
     const replay = scenarioReplay(outcome.scenario, failure.fingerprint);
+    const prefix = failure.kind === 'invariant' ? 'Counterexample: ' : '';
     super(
-      `${failure.invariant ?? failure.kind} during ${failure.phase}: ${failure.message}\n${JSON.stringify(replay)}`
+      `${prefix}${failure.invariant ?? failure.kind} during ${failure.phase}: ${failure.message}\n${JSON.stringify(replay)}`
     );
     this.name = 'ScenarioError';
     this.outcome = outcome;

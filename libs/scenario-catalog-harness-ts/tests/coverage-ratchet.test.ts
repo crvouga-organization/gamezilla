@@ -89,6 +89,21 @@ test('a catalog survives being written and read', () => {
 });
 
 describe('coverage cannot shrink unnoticed', () => {
+  test('step checks also run after recovery, but settled checks miss intermediate steps', () => {
+    const settled = catalog({
+      invariants: FULL.invariants.map((rule) => ({
+        ...rule,
+        timing: 'settled',
+      })),
+    });
+    expect(
+      coverageLosses([readEarlierCatalog(settled)], [EARLIER], [])
+    ).toEqual([]);
+    expect(losses([settled])).toEqual([
+      'invariant dice.in-range is judged at every step',
+    ]);
+  });
+
   test('adding coverage is no loss', () => {
     const another = { ...sevenWasRolled(), id: 'another' };
     expect(losses([catalog(), scenarioCatalog([], [another])])).toEqual([]);

@@ -90,7 +90,7 @@ export type SokobanTool =
   | 'remove-crate'
   | 'erase';
 
-export function editSquare(
+function editSquare(
   s: SokobanHarness,
   tool: SokobanTool,
   square: string
