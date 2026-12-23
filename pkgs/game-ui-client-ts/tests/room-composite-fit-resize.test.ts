@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { eventConstructor } from '@pkgs/bun-test-solid-client-ts/native-event';
+import { settleBeforePaint } from '@pkgs/ui-root-client-ts/observe-element-resize';
 import { createRoot, flush } from 'solid-js';
 import { createStageRoomFit } from '../src/game-board-stage/room-fit';
 import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
@@ -106,6 +107,61 @@ test('proportional fixed room fit ignores zoomed bounding rect height when compu
     flush();
     expect(limit()).toBe(403);
   } finally {
+    dispose();
+    fixed.remove();
+  }
+});
+
+test('composite fit settles after child self-fitting boards on mount so it never zooms and forces cascaded layouts', async () => {
+  const fixed = document.createElement('div');
+  fixed.setAttribute('data-game-fixed', 'true');
+  const stage = document.createElement('div');
+  stage.setAttribute('data-game-board-stage', '');
+  const box = document.createElement('div');
+  const content = document.createElement('div');
+  const whole = document.createElement('div');
+  whole.setAttribute('data-board-fits', 'itself');
+  content.append(whole);
+  box.append(content);
+  stage.append(box);
+  fixed.append(stage);
+  document.body.append(fixed);
+
+  let boardFit = 390;
+  const contentHeight = () => boardFit + 106;
+  Object.defineProperties(box, {
+    clientWidth: { value: 390 },
+    clientHeight: { value: 480 },
+    scrollWidth: { value: 390 },
+    scrollHeight: { get: () => Math.max(480, contentHeight()) },
+  });
+  Object.defineProperties(content, {
+    scrollWidth: { value: 390 },
+    scrollHeight: { get: () => contentHeight() },
+  });
+
+  const zoomSeenByBoard: string[] = [];
+  let stopWhole: (() => void) | undefined;
+  const dispose = createRoot((stop) => {
+    createCompositeFit(
+      () => box,
+      () => content
+    );
+    return stop;
+  });
+  try {
+    flush();
+    stopWhole = settleBeforePaint(window, () => {
+      zoomSeenByBoard.push(content.style.zoom);
+      boardFit = 374;
+      return boardFit;
+    });
+    await Promise.resolve();
+    expect(boardFit).toBe(374);
+    expect(zoomSeenByBoard).toEqual(['', '']);
+    expect(content.style.zoom).toBe('');
+  } finally {
+    stopWhole?.();
     dispose();
     fixed.remove();
   }
