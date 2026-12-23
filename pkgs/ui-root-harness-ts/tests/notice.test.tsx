@@ -26,4 +26,26 @@ describe('Notice', () => {
     fireEvent.click(dismiss);
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
+
+  test('action renders a button inside the notice and invokes its handler', () => {
+    const onClick = mock(() => undefined);
+    renderUi(() => (
+      <Notice
+        tone="neutral"
+        action={{
+          label: 'Choose a username',
+          onClick,
+          dataSet: { testid: 'notice-action' },
+        }}
+      >
+        {'Other people see a stand-in name until you choose a new username'}
+      </Notice>
+    ));
+    const notice = mustQuery('[data-component="Notice"]');
+    const button = mustQuery('[data-testid="notice-action"]');
+    expect(notice.contains(button)).toBe(true);
+    expect(button.textContent).toBe('Choose a username');
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

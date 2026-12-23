@@ -18,6 +18,7 @@ import { useAppFrameDockedPill } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
+import { useScreenActive } from '../screen-focus/index';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
 
@@ -559,13 +560,15 @@ function createToastSwap(
 function StackBody(
   props: ToastStackProps & { readonly ownDismissal: AlertDismissalClaims }
 ): JSX.Element {
+  const active = useScreenActive();
   const alerts = createHeldAlerts(() => props.children);
   const { nodes, held, key } = alerts;
   const [dismissed, setDismissed] = createSignal<string | null>(null);
   createEffect(key, (now) => {
     if (now !== untrack(dismissed)) setDismissed(null);
   });
-  const shown = (): boolean => nodes().length > 0 && dismissed() !== key();
+  const shown = (): boolean =>
+    active() && nodes().length > 0 && dismissed() !== key();
   const presence = createPresence(shown);
   const swipe = useToastSwipe(props, presence.mounted, () =>
     setDismissed(key())

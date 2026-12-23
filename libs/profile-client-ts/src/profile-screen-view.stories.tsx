@@ -57,6 +57,7 @@ const meta = {
     usernameChange: null,
     onChangeAvatar: fn(),
     onEditProfile: fn(),
+    onChooseUsername: fn(),
     onOpenSettings: fn(),
     onRetry: fn(),
   },
@@ -255,6 +256,7 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
       onShareProfile={profile.onShareProfile}
       onChangeAvatar={profile.onChangeAvatar}
       onEditProfile={profile.onEditProfile}
+      onChooseUsername={profile.onChooseUsername}
       onOpenSettings={profile.onOpenSettings}
       onRetry={profile.onRetry}
     />

@@ -88,6 +88,13 @@ export function Alerts(props: AlertsProps): JSX.Element {
 type AlertProps = {
   id?: string | undefined;
   dataSet?: Tracking | undefined;
+  action?:
+    | {
+        readonly label: JSX.Element;
+        readonly run: () => void;
+        readonly dataSet?: Tracking | undefined;
+      }
+    | undefined;
   onDismiss?: (() => void) | undefined;
   children: JSX.Element;
 } & (
@@ -99,16 +106,19 @@ type AlertProps = {
     }
 );
 
-function alertTone(props: AlertProps): NoticeTone {
-  return props.cause === 'offline' ? 'warning' : props.severity;
-}
-
 export function Alert(props: AlertProps): JSX.Element {
   return (
     <Notice
-      tone={alertTone(props)}
+      tone={props.cause === 'offline' ? 'warning' : props.severity}
       icon={props.cause === 'offline' ? WifiOffIcon : undefined}
       id={props.id}
+      action={
+        props.action && {
+          label: props.action.label,
+          onClick: () => props.action?.run(),
+          dataSet: props.action.dataSet,
+        }
+      }
       onDismiss={props.onDismiss}
       dataSet={props.dataSet}
     >

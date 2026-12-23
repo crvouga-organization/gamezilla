@@ -3,7 +3,8 @@ import type { ComponentDataSet } from '@pkgs/ui-root-shared-ts/component-id';
 import { dataAttrs } from '@pkgs/ui-root-shared-ts/component-id';
 import { iconSize } from '@pkgs/ui-root-shared-ts/sizes';
 import type { JSX } from '@solidjs/web';
-import { dynamicComponent, onSettled, Show } from 'solid-js';
+import { createMemo, dynamicComponent, onSettled, Show } from 'solid-js';
+import { Button } from '../button/index';
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -14,11 +15,18 @@ import {
   XIcon,
 } from '../create-icon/index';
 import { IconButton } from '../icon-button/index';
+import { useScreenActive } from '../screen-focus/index';
 import type { UiCue, UiCueChoice } from '../theme-context/index';
 import { emitCue, useUiCue } from '../theme-context/index';
 import { useClaimAlertDismissal, useInToastStack } from '../toast-stack/index';
 
 export type NoticeTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
+
+type NoticeAction = {
+  readonly label: JSX.Element;
+  readonly onClick: () => void;
+  readonly dataSet?: ComponentDataSet | undefined;
+};
 
 export type NoticeProps = {
   children: JSX.Element;
@@ -32,6 +40,8 @@ export type NoticeProps = {
    */
   cue?: UiCueChoice | undefined;
   id?: string | undefined;
+  /** A way forward directly inside the notice (e.g. linking to fix the issue). */
+  action?: NoticeAction | undefined;
   /** Shows a dismiss control; called when it is pressed. */
   onDismiss?: (() => void) | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -62,6 +72,23 @@ function NoticeDismiss(props: { readonly onDismiss: () => void }): JSX.Element {
       >
         <XIcon size="sm" />
       </IconButton>
+    </div>
+  );
+}
+
+function NoticeActionButton(props: {
+  readonly action: NoticeAction;
+}): JSX.Element {
+  return (
+    <div class="box shrink-0 self-start pt-1">
+      <Button
+        title={props.action.label}
+        onClick={() => props.action.onClick()}
+        intent="neutral"
+        variant="outline"
+        size="sm"
+        dataSet={props.action.dataSet}
+      />
     </div>
   );
 }
@@ -133,9 +160,13 @@ const NOTICE_ROLE: Record<NoticeTone, 'alert' | 'status' | undefined> = {
 export function Notice(props: NoticeProps): JSX.Element {
   const cue = useUiCue();
   const inToastStack = useInToastStack();
+  const active = useScreenActive();
+  const toastCue = createMemo(
+    () => props.cue ?? TOAST_CUE[props.tone ?? 'neutral']
+  );
   onSettled(() => {
-    if (inToastStack) {
-      emitCue(cue, props.cue ?? TOAST_CUE[props.tone ?? 'neutral']);
+    if (inToastStack && active()) {
+      emitCue(cue, toastCue());
     }
   });
   const tone = (): NoticeToneSpec => TONE[props.tone ?? 'neutral'];
@@ -174,6 +205,9 @@ export function Notice(props: NoticeProps): JSX.Element {
         ]}
       >
         {props.children}
+        <Show when={props.action}>
+          {(action) => <NoticeActionButton action={action()} />}
+        </Show>
       </div>
       <Show when={props.onDismiss}>
         {(onDismiss) => <NoticeDismiss onDismiss={onDismiss()} />}

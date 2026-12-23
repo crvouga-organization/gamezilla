@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { LiveSpacePill } from '@pkgs/ui-root-client-ts/app-bar';
 import { AppFrameChromeProvider } from '@pkgs/ui-root-client-ts/app-frame-chrome';
 import { Notice } from '@pkgs/ui-root-client-ts/notice';
+import { KeepAlivePane } from '@pkgs/ui-root-client-ts/screen-focus';
 import type { ToastPlacement } from '@pkgs/ui-root-client-ts/toast-stack';
 import { ToastStack } from '@pkgs/ui-root-client-ts/toast-stack';
 import { ToastProvider, useToast } from '@pkgs/ui-root-client-ts/toaster';
@@ -464,4 +465,37 @@ test('above-commands detects bottom chrome mounted after the stack, distinguishe
   setShowControls(false);
   await settle();
   expect(stack()?.getAttribute('data-bottom-chrome')).toBeNull();
+});
+
+test('ToastStack inside an inactive KeepAlivePane hides its portaled toast and restores it on return', () => {
+  const [outerActive, setOuterActive] = createSignal(true);
+  const [innerActive, setInnerActive] = createSignal(true);
+  renderUi(() => (
+    <KeepAlivePane paneId="__tabs__" active={outerActive}>
+      <KeepAlivePane paneId="/profile" active={innerActive}>
+        <ToastStack>
+          <Notice tone="neutral">Choose a new username.</Notice>
+        </ToastStack>
+      </KeepAlivePane>
+    </KeepAlivePane>
+  ));
+
+  const stack = () => document.querySelector('[data-component="ToastStack"]');
+  expect(stack()?.textContent).toContain('Choose a new username.');
+
+  setInnerActive(false);
+  flush();
+  expect(stack()).toBeNull();
+
+  setInnerActive(true);
+  flush();
+  expect(stack()?.textContent).toContain('Choose a new username.');
+
+  setOuterActive(false);
+  flush();
+  expect(stack()).toBeNull();
+
+  setOuterActive(true);
+  flush();
+  expect(stack()?.textContent).toContain('Choose a new username.');
 });

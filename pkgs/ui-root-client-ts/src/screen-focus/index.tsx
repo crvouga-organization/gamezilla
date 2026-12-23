@@ -37,7 +37,8 @@ export type KeepAlivePaneProps = {
  * is a single visibility toggle without tearing down DOM or subscriptions.
  */
 export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
-  const isActive = createMemo(() => props.active());
+  const parentActive = useScreenActive();
+  const isActive = createMemo(() => parentActive() && props.active());
   const contentSized = () => props.size === 'content';
   return (
     <div
