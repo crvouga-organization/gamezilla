@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { pendingNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { liveNote } from '@pkgs/sync-engine-harness-ts/reads';
-import { startMutate } from '@pkgs/sync-engine-harness-ts/regression-actions';
 import {
   lastMutationFailures,
   lastMutationId,
@@ -20,7 +20,12 @@ async function writeChecked(
   body: string
 ): Promise<void> {
   const id = await ensureDevice(w, app(actor));
-  await w.s.apply(startMutate, id, pendingNote, { id: title, title, body });
+  await w.s.apply(syncCommands.domain, {
+    clientId: id,
+    mutation: pendingNote.name,
+    args: { id: title, title, body },
+    pending: true,
+  });
 }
 
 async function answer(w: SyncWorld, actor: string): Promise<void> {

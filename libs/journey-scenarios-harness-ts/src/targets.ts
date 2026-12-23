@@ -10,6 +10,7 @@ import type {
   GapsByFidelity,
   ScenarioTarget,
 } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { FEEDBACK_TARGET } from '@pkgs/feedback-harness-ts/feedback-target';
 import type { CatalogAction } from '@pkgs/harness-root-shared-ts/effect';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { ACCOUNT_COMMANDS } from './account-commands';
@@ -326,12 +327,16 @@ export const PEOPLE_TARGET = targetFor(PEOPLE_PART, {});
 export const SPACES_TARGET = targetFor(SPACES_PART, {});
 
 export function journeyTargets(look: Look): readonly ScenarioTarget[] {
-  return [WHOLE_APP, PEOPLE_PART, SPACES_PART].map((part) =>
-    targetFor(part, { look })
-  );
+  return [
+    FEEDBACK_TARGET,
+    ...[WHOLE_APP, PEOPLE_PART, SPACES_PART].map((part) =>
+      targetFor(part, { look })
+    ),
+  ];
 }
 
 export const JOURNEY_TARGETS: readonly ScenarioTarget[] = [
+  FEEDBACK_TARGET,
   appTarget(),
   PEOPLE_TARGET,
   SPACES_TARGET,

@@ -42,9 +42,6 @@ import {
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import { replayPuzzleEvidence } from '@pkgs/turn-game-shared-ts/puzzle-content';
 
 export type WordTilesTable = {
@@ -113,7 +110,7 @@ function fillOuterRows(layout: string, ids: readonly number[]) {
   return cells.join('');
 }
 
-function tableOf(setup: TableSetup): WordTilesTable {
+export function tableOf(setup: TableSetup): WordTilesTable {
   const seats = seatCountOf(setup.racks.length);
   const taken = new Set<number>();
   const racks = setup.racks.map((letters) => idsOf(letters, taken));
@@ -223,19 +220,24 @@ export type Placement = {
   readonly as?: string;
 };
 
+type WordSpan = {
+  readonly from: string;
+  readonly to: string;
+  readonly blankAs?: string;
+};
+
 function wordPlacements(
   table: WordTilesTable,
   word: string,
-  span: {
-    readonly from: string;
-    readonly to: string;
-    readonly blankAs?: string;
-  }
+  span: WordSpan
 ): readonly Placement[] {
-  const board = present(
-    decodePosition(table.position),
-    'decodePosition(table.position)'
-  ).board;
+  const board =
+    table.challenge !== null
+      ? EMPTY_BOARD
+      : present(
+          decodePosition(table.position),
+          'decodePosition(table.position)'
+        ).board;
   const size = Math.sqrt(board.length);
   const first = parseCell(span.from, size);
   const last = parseCell(span.to, size);
@@ -252,8 +254,21 @@ function wordPlacements(
   });
 }
 
-export const startTable = defineAction({
+function currentPlayer(s: WordTilesTable): string {
+  const position = present(decodePosition(s.position), 'a Word Tiles position');
+  return present(PEOPLE[position.turn], 'a seated player');
+}
+
+function atTable(s: WordTilesTable): boolean {
+  return s.challenge === null;
+}
+
+export const startTable = defineAction<WordTilesTable, [TableSetup]>({
   name: 'startWordTilesTable',
+  sample: () => (rng) => ({
+    racks: [rng.next() < 0.5 ? 'CATDOGS' : 'ZOOKEAR', 'EEEEEEE'],
+    scoreless: rng.next() < 0.25 ? 5 : 0,
+  }),
   act: (s: WordTilesTable, setup: TableSetup) => {
     Object.assign(s, tableOf(setup));
   },
@@ -271,23 +286,35 @@ function placeTilesAs(
   decide(s, actor, `play:${entries.join('.')}`);
 }
 
-export const placeTiles = defineAction({
+export const placeTiles = defineAction<
+  WordTilesTable,
+  [string, readonly Placement[]]
+>({
   name: 'placeWordTiles',
+  enabled: atTable,
+  sample: (s) => (rng) => [
+    currentPlayer(s),
+    [
+      { letter: 'C', square: rng.next() < 0.8 ? 'g8' : 'g1' },
+      { letter: 'A', square: 'h8' },
+      { letter: 'T', square: 'i8' },
+    ],
+  ],
   act: placeTilesAs,
 });
 
-export const placeWord = defineAction({
+export const placeWord = defineAction<
+  WordTilesTable,
+  [string, string, WordSpan]
+>({
   name: 'placeWordTilesWord',
-  act: (
-    s: WordTilesTable,
-    actor: string,
-    word: string,
-    span: {
-      readonly from: string;
-      readonly to: string;
-      readonly blankAs?: string;
-    }
-  ) => {
+  weight: 4,
+  sample: (s) => (rng) => {
+    const actor = s.challenge === null ? currentPlayer(s) : 'alice';
+    if (rng.next() < 0.5) return [actor, 'ZOO', { from: 'f8', to: 'h8' }];
+    return [actor, rng.next() < 0.5 ? 'CAT' : 'OAK', { from: 'g8', to: 'i8' }];
+  },
+  act: (s: WordTilesTable, actor: string, word: string, span: WordSpan) => {
     const placements = wordPlacements(s, word, span);
     if (s.challenge !== null) {
       s.lastActor = actor;
@@ -300,15 +327,24 @@ export const placeWord = defineAction({
 
 export const disputePlay = defineAction({
   name: 'disputeWordTilesPlay',
+  enabled: atTable,
+  sample: (s) => () => currentPlayer(s),
   act: (s: WordTilesTable, actor: string) => decide(s, actor, 'challenge'),
 });
 export const passTurn = defineAction({
   name: 'passWordTilesTurn',
+  enabled: atTable,
+  sample: (s) => (rng) => (rng.next() < 0.75 ? currentPlayer(s) : 'bob'),
   act: (s: WordTilesTable, actor: string) => decide(s, actor, 'pass'),
 });
 
 export const exchangeTiles = defineAction({
   name: 'exchangeWordTiles',
+  enabled: atTable,
+  sample: (s) => (rng) => {
+    const player = currentPlayer(s);
+    return [player, rackLetters(s, player).slice(0, rng.next() < 0.5 ? 1 : 3)];
+  },
   act: (s: WordTilesTable, actor: string, letters: string) => {
     let tiles = rackTiles(s, actor, letters);
     if (tiles.includes(-1))
@@ -366,8 +402,9 @@ export function boardLetters(s: WordTilesTable): string {
   ).board.replaceAll('.', '');
 }
 
-export const openChallenge = defineAction({
+export const openChallenge = defineAction<WordTilesTable, [string, number]>({
   name: 'openWordTilesChallenge',
+  sample: () => (rng) => ['ZOOKEAR', rng.next() < 0.5 ? 60 : 70],
   act: (s: WordTilesTable, rack: string, target: number) => {
     const definition = encodePuzzle({
       ruleset: RULESET.id,
@@ -418,8 +455,16 @@ function playChallengeTiles(
   }
 }
 
-export const publishChallenge = defineAction({
+export const publishChallenge = defineAction<
+  WordTilesTable,
+  [string, WordSpan]
+>({
   name: 'publishWordTilesChallenge',
+  enabled: (s) => s.challenge !== null,
+  sample: () => (rng) =>
+    rng.next() < 0.5
+      ? ['ZOO', { from: 'f8', to: 'h8' }]
+      : ['OAK', { from: 'g8', to: 'i8' }],
   act: (
     s: WordTilesTable,
     word: string,
@@ -465,25 +510,3 @@ export function challengeSolved(s: WordTilesTable): boolean {
     wordTilesPuzzleContent.rules.complete(challenge.definition, challenge.state)
   );
 }
-
-export const wordTilesTableSystem = defineSystem<WordTilesTable>({
-  name: 'word-tiles-table',
-  create: () => tableOf({ racks: ['CATDOGS', 'EEEEEEE'] }),
-  runtimes: [
-    defineRuntime({
-      name: 'virtual',
-      default: true,
-      create: () => virtualTimeRuntime(),
-    }),
-  ],
-  actions: [
-    startTable,
-    placeTiles,
-    placeWord,
-    passTurn,
-    disputePlay,
-    exchangeTiles,
-    openChallenge,
-    publishChallenge,
-  ],
-});

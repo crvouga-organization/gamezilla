@@ -5,22 +5,33 @@ import {
   RequestSimulationSnapshot,
   type SimulationSnapshotPayload,
   SimulationStateChanged,
-  SubmitSimulationInput,
 } from '@libs/game-simulation-shared-ts/simulation-messages';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
+import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import type { OpenRoomHarnessArgs } from '@pkgs/room-root-harness-ts/api';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
 import { createRoomHarnessRuntime } from '@pkgs/room-root-harness-ts/create-room-harness';
-import type { RoomFaultProfile } from '@pkgs/room-root-harness-ts/network';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import {
+  type Delivery,
+  playThroughPartition,
+  raceControls,
+  restartRace,
+  retrySnapshots,
+} from './delivery-actions';
+import { DELIVERY_WINDOW, type NetworkWindow } from './delivery-window';
+import { checkDelivery } from './network-observations';
 import { decode, networkRace } from './network-race';
 import { simulationDeviceRoom } from './simulation-device-room';
 import { simulationRoomFixture } from './simulation-room-fixture';
 import { virtualFrames } from './simulation-room-presentation';
+
+export { submitRaceInput } from './delivery-actions';
 
 export const RACE_VIEWERS = ['alice', 'bob', 'eve'] as const;
 
@@ -174,49 +185,24 @@ export async function createNetworkSurface(
   return { session, kit, connections, watchRace, ...observed };
 }
 export type NetworkSurface = Awaited<ReturnType<typeof createNetworkSurface>>;
-export type RaceInput = {
-  readonly epoch: string;
-  readonly side: string;
-  readonly sequence: number;
-  readonly tick: number;
-  readonly value: number;
-};
 
-export function submitRaceInput(
-  { kit }: Pick<NetworkSurface, 'kit'>,
-  identity: string,
-  { side, ...input }: RaceInput
-): void {
-  const room = present(kit.clients.get(identity)?.room(), 'a joined room');
-  simulationDeviceRoom(room, identity).live.send(
-    SubmitSimulationInput({ version: 1, playerId: side, ...input })
-  );
+async function playRace(s: NetworkSurface) {
+  raceControls(s, 4);
+  await s.kit.scheduler.runFor(480);
 }
 
-export type NetworkWindow = {
-  readonly faults: RoomFaultProfile;
-  readonly hold: boolean;
-};
+const raceTogether = defineAction({ name: 'raceTogether', act: playRace });
 
 export const impairNetwork = defineAction({
   name: 'impairNetwork',
+  sample: () => gen(DELIVERY_WINDOW),
   act: async (s: NetworkSurface, window: NetworkWindow) => {
-    const effects = ['alice', 'bob', 'eve'].map((id) =>
-      s.kit.net(id).set(window.faults)
-    );
+    const effects = RACE_VIEWERS.map((id) => s.kit.net(id).set(window.faults));
     const hold = window.hold
       ? s.kit.net('eve').set({ toClient: 'hold' })
       : null;
     try {
-      present(
-        s.connections.get('alice'),
-        "s.connections.get('alice')"
-      ).replica.control('white', 4);
-      present(
-        s.connections.get('bob'),
-        "s.connections.get('bob')"
-      ).replica.control('black', 7);
-      await s.kit.scheduler.runFor(480);
+      await playRace(s);
     } finally {
       hold?.restore();
       for (const effect of effects) effect.restore();
@@ -238,14 +224,82 @@ export async function pauseRaceForEverybody({
   await kit.runFor(20);
 }
 
-export const settleNetwork = defineAction({
-  name: 'settleNetwork',
-  act: (s: NetworkSurface) => pauseRaceForEverybody(s),
-});
-
-export const liveNetworkSystem = defineSystem({
-  name: 'live-counting-race-network',
-  runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: (session) => createNetworkSurface(session, 'race-1'),
-  actions: [impairNetwork, settleNetwork],
+export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
+  id: 'services/live-delivery',
+  title: 'Live game delivery over lossy, unordered links',
+  domain: 'multiplayer',
+  sources: [
+    'libs/game-session-client-ts',
+    'libs/game-session-shared-ts',
+    'libs/game-simulation-shared-ts',
+    'pkgs/room-root-server-ts',
+  ],
+  mechanisms: ['invariant', 'fault-injection'],
+  simulation:
+    'Two players and a watcher use the production room and replica with virtual display frames. In-memory datagrams may be lost, held, duplicated or reordered.',
+  system: defineSystem<Delivery, { id: string }>({
+    name: 'live-counting-race-network',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    args: { id: 'race-1' },
+    create: async (session, { id }) => ({
+      ...(await createNetworkSurface(session, id)),
+      samples: { replies: [] },
+    }),
+    actions: [
+      raceTogether,
+      impairNetwork,
+      playThroughPartition,
+      restartRace,
+      retrySnapshots,
+    ],
+  }),
+  faults: {
+    impairNetwork: {
+      fault: 'message-reordering',
+      boundary: 'room datagrams',
+      level: 'harsh',
+      contract:
+        'The room must recover after missing, duplicate and reordered frames.',
+    },
+  },
+  settle: async ({ surface }) => {
+    if (
+      surface.samples.backlog === undefined &&
+      surface.samples.prior === undefined
+    )
+      await pauseRaceForEverybody(surface);
+  },
+  invariants: [
+    {
+      id: 'live-delivery.viewers-recover',
+      contract:
+        'After delivery recovers, all three views agree with the room without rewinding or counting a control twice.',
+      domain: 'recovery',
+      guarantee: 'recovery',
+      scope: 'the three devices and the room',
+      timing: 'settled',
+      severity: 'high',
+      evidence:
+        'the committed race, each displayed distance and the controls applied',
+      basis:
+        'libs/game-session-harness-ts/tests/live-network-regression.test.ts',
+      trust: 'proven',
+      needs: ['virtualTime'],
+      check: ({ surface, timeline }) => {
+        return checkDelivery(
+          surface,
+          timeline.some(
+            ({ action }) =>
+              action === raceTogether.name || action === impairNetwork.name
+          )
+        );
+      },
+    },
+  ],
+  observe: (s) => ({
+    positions: [...s.positions.values()],
+    stale: [...s.stale.values()],
+    errors: s.errors.length,
+  }),
+  maxSteps: 4,
 });

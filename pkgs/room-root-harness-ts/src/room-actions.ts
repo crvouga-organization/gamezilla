@@ -1,5 +1,4 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type { Action } from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import type { RoomCommandPayload } from '@pkgs/room-root-shared-ts/types';
 import fc from 'fast-check';
@@ -29,7 +28,6 @@ import {
   serverCrashed,
 } from './observations';
 import { prepareClientsForInSync } from './play';
-import type { RoomApp } from './scenario-app';
 
 type AddClientSpec = {
   readonly id: string;
@@ -69,60 +67,82 @@ export const addClient = defineAction<RoomHarness, [AddClientSpec]>({
   },
 });
 
-export const dispatch = defineAction<
-  RoomHarness,
-  [
-    {
+type Dispatch =
+  | DomainOp
+  | {
       readonly clientId: string;
-      readonly payload: RoomCommandPayload | null | undefined;
-    },
-  ]
->({
-  name: 'dispatch',
-  pool: false,
-  act: (s, spec) => {
-    const c = s.kit.clients.get(spec.clientId);
-    if (c === undefined || spec.payload == null) return;
-    c.dispatch(spec.payload);
-  },
-});
+      readonly payload: RoomCommandPayload;
+    };
 
-export const domain = defineAction<RoomHarness, [DomainOp]>({
+export const dispatch = defineAction<RoomHarness, [Dispatch]>({
   name: 'domain',
-  pool: false,
+  enabled: (s) => clientIds(s).length > 0,
+  weight: (s) => {
+    const ids = connected(s);
+    return ids.length > 0 && s.app.domainOpArbs({ clientIds: ids }).length > 0
+      ? 3
+      : 0;
+  },
+  sample: (s) =>
+    gen(
+      fc
+        .oneof(...s.app.domainOpArbs({ clientIds: connected(s) }))
+        .map((op) => ({
+          clientId: op.clientId,
+          payload: s.app.toPayload(op),
+        }))
+    ),
   act: (s, op) => {
     const c = s.kit.clients.get(op.clientId);
-    if (c === undefined) return;
-    c.dispatch(s.app.toPayload(op));
+    if (c !== undefined)
+      c.dispatch('payload' in op ? op.payload : s.app.toPayload(op));
   },
 });
 
-export function domainAction(app: RoomApp): Action<RoomHarness, [DomainOp]> {
-  return defineAction<RoomHarness, [DomainOp]>({
-    name: 'domain',
-    enabled: (s) => {
-      const ids = connected(s);
-      return ids.length > 0 && app.domainOpArbs({ clientIds: ids }).length > 0;
-    },
-    weight: 3,
-    sample: (s) => {
-      const ids = connected(s);
-      const arbs = app.domainOpArbs({ clientIds: ids });
-      return gen(fc.oneof(...arbs));
-    },
-    act: (s, op) => {
-      const c = s.kit.clients.get(op.clientId);
-      if (c === undefined) return;
-      c.dispatch(s.app.toPayload(op));
-    },
-  });
+type ClientsOf = (room: RoomHarness) => readonly string[];
+
+const openLinks: ClientsOf = (room) => {
+  const held = new Set(heldClients(room));
+  return linkUpClients(room).filter((id) => !held.has(id));
+};
+
+const reachingTheServer: ClientsOf = (room) => {
+  const cut = new Set(partitioned(room).flatMap((pair) => pair.split('|')));
+  return cut.has(ROOM_SERVER_ENDPOINT)
+    ? clientIds(room).filter((id) => !cut.has(roomClientEndpoint(id)))
+    : clientIds(room);
+};
+
+const withoutSocket: ClientsOf = (room) => {
+  const gone = new Set([...connected(room), ...crashedIds(room)]);
+  return clientIds(room).filter((id) => !gone.has(id));
+};
+
+const crashedFirst: ClientsOf = (room) => {
+  const crashed = crashedIds(room);
+  return crashed.length > 0 ? crashed : clientIds(room);
+};
+
+function troubled(room: RoomHarness): boolean {
+  return (
+    serverCrashed(room) ||
+    crashedIds(room).length > 0 ||
+    downClients(room).length > 0 ||
+    partitioned(room).length > 0 ||
+    clientIds(room).some((id) => room.kit.net(id).impaired())
+  );
 }
+
+export const serverKill = defineAction<RoomHarness>({
+  name: 'serverKill',
+  enabled: (room) => !serverCrashed(room),
+  act: (room) => room.kit.serverKill(),
+});
 
 export const pauseNetwork = defineAction<RoomHarness, [string]>({
   name: 'pauseNetwork',
-  enabled: (s) => clientIds(s).length > 0,
-  weight: (s) => (linkUpClients(s).length > 0 ? 1 : 0),
-  sample: (s) => pickClientId(linkUpClients(s)),
+  enabled: (s) => openLinks(s).length > 0,
+  sample: (s) => pickClientId(openLinks(s)),
   act: (s, id) => {
     s.kit.net(id).set('hold');
   },
@@ -140,8 +160,8 @@ export const resumeNetwork = defineAction<RoomHarness, [string]>({
 
 const down = defineAction<RoomHarness, [string]>({
   name: 'down',
-  enabled: (s) => clientIds(s).length > 0,
-  sample: (s) => pickClientId(clientIds(s)),
+  enabled: (s) => linkUpClients(s).length > 0,
+  sample: (s) => pickClientId(linkUpClients(s)),
   act: (s, id) => {
     s.kit.net(id).set('down');
   },
@@ -149,8 +169,8 @@ const down = defineAction<RoomHarness, [string]>({
 
 export const disconnect = defineAction<RoomHarness, [string]>({
   name: 'disconnect',
-  enabled: (s) => clientIds(s).length > 0,
-  sample: (s) => pickClientId(clientIds(s)),
+  enabled: (s) => connected(s).length > 0,
+  sample: (s) => pickClientId(connected(s)),
   act: async (s, id) => {
     await s.kit.clients.get(id)?.disconnect();
   },
@@ -158,8 +178,8 @@ export const disconnect = defineAction<RoomHarness, [string]>({
 
 export const connect = defineAction<RoomHarness, [string]>({
   name: 'connect',
-  enabled: (s) => clientIds(s).length > 0,
-  sample: (s) => pickClientId(clientIds(s)),
+  enabled: (s) => withoutSocket(s).length > 0,
+  sample: (s) => pickClientId(withoutSocket(s)),
   act: async (s, id) => {
     await s.kit.clients.get(id)?.connect();
   },
@@ -191,8 +211,8 @@ export const crash = defineAction<RoomHarness, [string]>({
 
 export const restart = defineAction<RoomHarness, [string]>({
   name: 'restart',
-  enabled: (s) => clientIds(s).length > 0,
-  sample: (s) => pickClientId(clientIds(s)),
+  enabled: (s) => crashedFirst(s).length > 0,
+  sample: (s) => pickClientId(crashedFirst(s)),
   act: async (s, id) => {
     const c = s.kit.clients.get(id);
     if (c !== undefined && !c.isCrashed()) await s.kit.node(id).crash();
@@ -227,9 +247,8 @@ const setFaults = defineAction<RoomHarness, [SetFaultsSpec]>({
 
 const asymmetricLink = defineAction<RoomHarness, [string]>({
   name: 'asymmetricLink',
-  enabled: (s) => clientIds(s).length > 0,
-  weight: (s) => (linkUpClients(s).length > 0 ? 1 : 0),
-  sample: (s) => pickClientId(linkUpClients(s)),
+  enabled: (s) => openLinks(s).length > 0,
+  sample: (s) => pickClientId(openLinks(s)),
   act: (s, id) => {
     s.kit.net(id).set({ toClient: 'hold', toServer: 'ok' });
   },
@@ -253,16 +272,21 @@ export const serverRestart = defineAction<RoomHarness>({
 
 const partition = defineAction<RoomHarness, [string]>({
   name: 'partition',
-  enabled: (s) => caps(s).includes('partition') && clientIds(s).length > 0,
-  weight: (s) => (partitioned(s).length === 0 ? 2 : 1),
-  sample: (s) => pickClientId(clientIds(s)),
+  enabled: (s) => reachingTheServer(s).length > 0,
+  sample: (s) => pickClientId(reachingTheServer(s)),
   act: (s, id) => {
     s.session.network.partition(ROOM_SERVER_ENDPOINT, roomClientEndpoint(id));
   },
 });
 
+async function recoverClients({ kit }: RoomHarness): Promise<void> {
+  await prepareClientsForInSync(kit);
+  await kit.recoverAll();
+}
+
 const restoreNetwork = defineAction<RoomHarness>({
   name: 'restoreNetwork',
+  enabled: troubled,
   weight: (s) =>
     Math.max(
       1,
@@ -270,18 +294,14 @@ const restoreNetwork = defineAction<RoomHarness>({
     ),
   act: async (s) => {
     if (caps(s).includes('partition')) s.session.network.healAll();
-    await prepareClientsForInSync(s.kit);
-    await s.kit.recoverAll();
+    await recoverClients(s);
   },
 });
 
 export const recoverAll = defineAction<RoomHarness>({
   name: 'recoverAll',
   pool: false,
-  act: async (s) => {
-    await prepareClientsForInSync(s.kit);
-    await s.kit.recoverAll();
-  },
+  act: recoverClients,
 });
 
 const clearFaults = defineAction<RoomHarness>({
@@ -350,7 +370,7 @@ const injectToServer = defineAction<
   },
 });
 
-const injectFromServer = defineAction<
+export const injectFromServer = defineAction<
   RoomHarness,
   [{ readonly clientId: string; readonly raw: unknown }]
 >({
@@ -361,7 +381,7 @@ const injectFromServer = defineAction<
   },
 });
 
-const setNet = defineAction<
+export const setNet = defineAction<
   RoomHarness,
   [{ readonly clientId: string; readonly next: RoomNetSetArg }]
 >({
@@ -408,7 +428,6 @@ export const LIBRARY_ACTIONS = [
 
 export const SCRIPTED_ACTIONS = [
   addClient,
-  dispatch,
   injectToServer,
   injectFromServer,
   setNet,

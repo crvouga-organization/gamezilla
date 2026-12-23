@@ -37,7 +37,6 @@ test('a completed match can be recovered from saved games and removed', async ()
     {
       s,
       memo: new Map(),
-      calls: [],
       ctx: {
         packageName: '@libs/games-harness-ts',
         featureUri: 'game-bookmark',

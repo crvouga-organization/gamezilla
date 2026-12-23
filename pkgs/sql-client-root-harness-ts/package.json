@@ -19,6 +19,7 @@
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/db-schema-root-shared-ts": "workspace:*",
     "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",
     "@pkgs/logger-shared-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
@@ -34,6 +35,7 @@
     "fast-check": "catalog:"
   },
   "devDependencies": {
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
     "@types/better-sqlite3": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

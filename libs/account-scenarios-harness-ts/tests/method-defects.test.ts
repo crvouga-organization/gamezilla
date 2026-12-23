@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
+import { SIGN_IN_TARGET } from '@pkgs/auth-root-harness-ts/system';
 import { knownDefectSuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { DEFECT_SEARCH } from '@pkgs/exploratory-testing-shared-ts/find-defect';
-import { SIGN_IN_TARGET } from '../src/sign-in-target';
 import { METHOD_DEFECTS, SIGN_IN_DEFECTS } from './sign-in-defects';
 
 test('every contract about signing in has a controlled defect', () => {

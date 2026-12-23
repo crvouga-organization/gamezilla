@@ -1,16 +1,16 @@
 import { expect } from 'bun:test';
 import { present } from '@pkgs/assert-root-shared-ts/present';
-import { changeRange } from '@pkgs/matchmaking-root-harness-ts/lobby';
+import { changeRange } from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
   pairAllowed,
   participantIds,
 } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { standing, waitsForMatch } from './matchmaking.steps';
-import type { MatchmakingWorld } from './world';
+import type { MatchmakingSteps } from './world';
 import { Given, Then } from './world';
 
 async function group(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   people: readonly string[],
   size = 2
 ): Promise<void> {
@@ -66,8 +66,8 @@ Given(
 Given(
   'Alice accepts {actor} and {actor} but Bob and Carol do not accept each other',
   async (w, b: string, c: string) => {
-    await w.harness.apply(changeRange, { person: b, range: 50 });
-    await w.harness.apply(changeRange, { person: c, range: 50 });
+    await w.s.apply(changeRange, { person: b, range: 50 });
+    await w.s.apply(changeRange, { person: c, range: 50 });
   }
 );
 Given(
@@ -86,10 +86,10 @@ Given(
 );
 
 async function sameMatch(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   people: readonly string[]
 ): Promise<void> {
-  const ids = await w.harness.read(participantIds);
+  const ids = await w.s.read(participantIds);
   const matchIds: string[] = [];
   for (const person of people) {
     const view = await standing(w, person);
@@ -149,5 +149,5 @@ Then('{actor} keeps her/his earlier match with Alice', async (w, a: string) => {
   );
 });
 Then('{actor} and {actor} accept each other', async (w, a: string, b: string) =>
-  expect(await w.harness.read(pairAllowed, a, b)).toBe(true)
+  expect(await w.s.read(pairAllowed, a, b)).toBe(true)
 );

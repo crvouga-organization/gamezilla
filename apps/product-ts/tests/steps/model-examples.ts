@@ -3,7 +3,7 @@ import type { AppWorld, Path } from '@libs/runtime-harness-ts/journey-route';
 import { type Transition, via } from '@libs/runtime-harness-ts/journey-route';
 import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
 import {
-  indexSafetySystem,
+  INDEX_SAFETY_TARGET,
   resumeSafetyReconcile,
   runSafetyPlan,
   runSafetyReconcile,
@@ -11,6 +11,7 @@ import {
   selectSafetyFixture,
   setWriteInterruption,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import {
   AddOne,
   ClaimRoom,
@@ -27,18 +28,11 @@ import {
   dispatch,
   addClient as join,
 } from '@pkgs/room-root-harness-ts/room-actions';
-import { exampleSystem as rooms } from '@pkgs/room-root-harness-ts/system';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
+import { ROOM_TARGET, roomSetup } from '@pkgs/room-root-harness-ts/system';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import { deleteNote, setNote } from '@pkgs/sync-engine-harness-ts/mutations';
 import { liveNote, liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import {
-  addClient,
-  connect,
-  disconnect,
-  mutate,
-  online,
-} from '@pkgs/sync-engine-harness-ts/regression-actions';
-import { net } from '@pkgs/sync-engine-harness-ts/regression-random-faults-actions';
+import { SYNC_TARGET, syncSetup } from '@pkgs/sync-engine-harness-ts/system';
 import { openTools } from './model-tools';
 
 export async function independent<T extends AsyncDisposable>(
@@ -53,10 +47,7 @@ export async function independent<T extends AsyncDisposable>(
 }
 const devices = ['phone', 'tablet'];
 async function noteReplicas(w: AppWorld) {
-  const r = await independent(
-    w,
-    exampleSystem.run({ seed: 1, args: { clientCount: 0 } })
-  );
+  const r = await independent(w, SYNC_TARGET.open(syncSetup()));
   const note = { id: 'Groceries', title: 'Groceries', body: 'milk' };
   const read = (id: string) => r.read(liveNote, id, note.id);
   const messages = () =>
@@ -87,14 +78,18 @@ function sendOfflineNote({
     openTools(w),
     via('Opens the notes example', 'Tools: Notes example', async () => {
       for (const id of devices) {
-        await r.apply(addClient, { id, actorId: 'alice' });
+        await r.apply(syncCommands.addClient, { id, actorId: 'alice' });
         expect(await read(id)).toBeNull();
       }
     }),
     via('Writes an allowed note offline', 'Notes: Offline note', async () => {
-      await r.apply(online, 'phone', false);
-      await r.apply(disconnect, 'phone');
-      await r.apply(mutate, 'phone', setNote, note);
+      await r.apply(syncCommands.offline, 'phone');
+      await r.apply(syncCommands.disconnect, 'phone');
+      await r.apply(syncCommands.domain, {
+        clientId: 'phone',
+        mutation: setNote.name,
+        args: note,
+      });
       expect(await read('phone')).toMatchObject({
         body: note.body,
         deletedAt: null,
@@ -105,9 +100,9 @@ function sendOfflineNote({
       'Connection returns and accepts the note',
       'Notes: Saved note',
       async () => {
-        await r.apply(net, 'tablet', 'live', 'hold');
-        await r.apply(connect, 'phone');
-        await r.apply(online, 'phone', true);
+        await r.apply(syncCommands.pauseNetwork, 'tablet', 'live');
+        await r.apply(syncCommands.connect, 'phone');
+        await r.apply(syncCommands.online, 'phone');
         await r.until((s) => liveNote(s, 'server', note.id), {
           maxMs: 15000,
           pred: (row) => row?.body === note.body && row.deletedAt === null,
@@ -136,7 +131,11 @@ export async function notes(w: AppWorld): Promise<Path> {
     steps: [
       ...sendOfflineNote(ctx),
       via('Removes the note', 'Notes: Removed note', async () => {
-        await r.apply(mutate, 'phone', deleteNote, { id: note.id });
+        await r.apply(syncCommands.domain, {
+          clientId: 'phone',
+          mutation: deleteNote.name,
+          args: { id: note.id },
+        });
         await r.until((s) => liveNote(s, 'server', note.id), {
           maxMs: 15000,
           pred: (row) => row?.deletedAt != null,
@@ -144,7 +143,7 @@ export async function notes(w: AppWorld): Promise<Path> {
         expect((await read('phone'))?.deletedAt).toBeString();
       }),
       via('An earlier copy arrives', 'Notes: Removed note', async () => {
-        await r.apply(net, 'tablet', 'live', 'ok');
+        await r.apply(syncCommands.resumeNetwork, 'tablet', 'live');
         await r.advanceTime(1000);
         expect(
           (await messages()).some(
@@ -164,7 +163,7 @@ export async function notes(w: AppWorld): Promise<Path> {
   };
 }
 export async function room(w: AppWorld): Promise<Path> {
-  const r = await independent(w, rooms.run({ seed: w.ctx.testId }));
+  const r = await independent(w, ROOM_TARGET.open(roomSetup(w.ctx.testId)));
   const state = () => readServer(r);
   const settle = () => r.until(inSync, { stepMs: 25, maxMs: 15000 });
   const verify = async () => {
@@ -223,7 +222,10 @@ export async function room(w: AppWorld): Promise<Path> {
   };
 }
 async function maintenanceDatabase(w: AppWorld) {
-  const r = await independent(w, indexSafetySystem.run({ seed: 424242 }));
+  const r = await independent(
+    w,
+    INDEX_SAFETY_TARGET.open(exampleSetup(w.ctx.testId))
+  );
   const indexes = () => r.read((s) => s.db.introspectIndexes());
   return { r, indexes };
 }

@@ -1,147 +1,217 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
+import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
+import type {
+  ScenarioSetup,
+  ScenarioStep,
+} from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
-import sql from '@pkgs/sql-root-shared-ts/sql';
 import fc from 'fast-check';
+import { OVERLAPPING_SIGN_IN, SIGN_IN_ACTIONS } from './sign-in-actions';
+import { SIGN_IN_INVARIANTS } from './sign-in-invariants';
+import { recover } from './sign-in-recovery';
+import type { SignInArgs, SignInParts, SignInWorld } from './sign-in-world';
+import { lookAround, startSignIn } from './sign-in-world';
 
-import { AUTH_ACTIONS } from './actions';
-import { startActor } from './actor';
-import { sessionUserOf } from './checks';
-import { authInvariantViolations } from './invariants';
-import { createAuthModel } from './model';
-import { startStore } from './nodes';
-import { DIRECTORIES, emailOfEntry } from './providers';
-import type { ActorState, AuthFabric, AuthSurface } from './types';
+const FAULTS: Readonly<Record<string, FaultSpec>> = {
+  setProviderFault: {
+    fault: 'failed-request',
+    boundary: 'server to Google or Apple, over HTTP',
+    level: 'ordinary',
+    contract:
+      'A provider can refuse, fail or answer with a stale or unknown key at any time.',
+  },
+  setOnline: {
+    fault: 'disconnect',
+    boundary: 'device link',
+    level: 'ordinary',
+    contract: 'A device can lose its connection and get it back at any time.',
+  },
+  requestTrouble: {
+    fault: 'partial-completion',
+    boundary: 'device to server or provider, over HTTP',
+    level: 'ordinary',
+    contract:
+      'A request can fail before it reaches the server, or after it took effect and before the answer arrives.',
+  },
+  appRestarts: {
+    fault: 'process-restart',
+    boundary: 'the app on a device',
+    level: 'ordinary',
+    contract:
+      'The system can close the app at any time; what it stored stays, what it held in memory is gone.',
+  },
+  wrongClock: {
+    fault: 'clock-skew',
+    boundary: 'the clock of a device',
+    level: 'ordinary',
+    contract: 'A device can show any time; nothing keeps it near the server.',
+  },
+  appleHoldsNotices: {
+    fault: 'latency',
+    boundary: 'Apple to server, over HTTP',
+    level: 'ordinary',
+    contract: 'Apple can deliver a notice long after what it tells about.',
+  },
+  appleDeliversLate: {
+    fault: 'message-reordering',
+    boundary: 'Apple to server, over HTTP',
+    level: 'ordinary',
+    contract:
+      'Each notice is a request of its own, so one that fails or is slow can arrive after a newer one.',
+  },
+  appleRepeats: {
+    fault: 'message-duplication',
+    boundary: 'Apple to server, over HTTP',
+    level: 'ordinary',
+    contract: 'Apple sends a notice again when it did not hear the answer.',
+  },
+  mailWorks: {
+    fault: 'failed-request',
+    boundary: 'server to the mail service',
+    level: 'ordinary',
+    contract: 'Sending mail can stop working and start again.',
+  },
+  serverStops: {
+    fault: 'process-restart',
+    boundary: 'the server, between any two database statements',
+    level: 'harsh',
+    contract:
+      'A worker can be stopped at any await; its open transaction is rolled back and its memory is gone.',
+  },
+};
 
-const MAX_RANGE_LENGTH = 1024;
+const START_MS = 1_700_000_000_000;
 
-function range(n: number): number[] {
-  assert.nonNegativeInteger(n, 'range length must be a non-negative integer');
-  assert.inRange(n, 0, MAX_RANGE_LENGTH, 'range length exceeds bound');
-  return Array.from({ length: n }, (_, i) => i);
+const VIRTUAL_RUNTIME = defineRuntime({
+  default: true,
+  name: 'virtual',
+  create: () => virtualTimeRuntime({ startTime: START_MS }),
+});
+
+const CASTS = [
+  ['uma@unverified.test'],
+  ['chris@gmail.com'],
+  ['chris@gmail.com', 'uma@unverified.test'],
+  ['alice@gmail.com', 'alice@icloud.com', 'uma@unverified.test'],
+  ['chris@gmail.com', 'dan@icloud.com', 'wendy@workspace.test'],
+] as const;
+
+async function observeSignIn(world: SignInWorld): Promise<Observation> {
+  if (world.trouble.last !== null) await lookAround(world);
+  const { clients, devices, model, notices, server, store, trouble } = world;
+  const actors = [...clients.values()];
+  const { last } = trouble;
+  const held = actors.flatMap(({ bearer }) =>
+    bearer === null ? [] : [bearer]
+  );
+  return {
+    openSignIns: last?.open.size ?? 0,
+    accounts: last?.accounts.size ?? 0,
+    methods: last?.methods.size ?? 0,
+    asked: actors.filter(({ pendingLink }) => pendingLink !== null).length,
+    offline: actors.filter(({ online }) => !online).length,
+    stolen: new Set(held).size < held.length,
+    unsentSignOuts: last?.retiring.size ?? 0,
+    unusedLinks: [...model.emailLinks.values()].filter(({ spent }) => !spent)
+      .length,
+    noticesWaiting: notices.waiting.length,
+    troubleAhead:
+      server.isExpected() ||
+      [...devices.values()].some(({ link }) => link.isExpected()),
+    mailWorks: store.mail.available,
+  };
 }
 
-export type AuthArgs = {
-  readonly fabric: AuthFabric;
-  readonly clientCount: number;
+function isWholeFrom(least: number): (value: unknown) => boolean {
+  return (value) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= least;
+}
+
+const RANGES: Readonly<Record<string, (value: unknown) => boolean>> = {
+  timePasses: isWholeFrom(1),
+  answersLater: isWholeFrom(1),
+  serverStops: isWholeFrom(1),
+  appleDeliversLate: isWholeFrom(0),
+  appleRepeats: isWholeFrom(0),
+  requestTrouble: (value) =>
+    typeof value === 'object' &&
+    value !== null &&
+    'at' in value &&
+    isWholeFrom(1)(value.at),
 };
 
-const AUTH_ARGS: AuthArgs = {
-  fabric: 'emulates-sqlite',
-  clientCount: 2,
-};
+function isSignInStep({ action, args }: ScenarioStep): boolean {
+  return RANGES[action]?.(args[0]) ?? true;
+}
 
-const arbAuthArgs = (): fc.Arbitrary<AuthArgs> =>
-  fc.record({
-    fabric: fc.constantFrom<AuthFabric>('emulates-sqlite', 'emulates-postgres'),
-    clientCount: fc.integer({ min: 1, max: 3 }),
+export function signInDefinition(
+  id: string,
+  parts: SignInParts
+): SystemDefinition<SignInWorld> {
+  const happens = (name: string): boolean =>
+    parts.actions?.includes(name) ?? true;
+  const system = defineSystem<SignInWorld, SignInArgs>({
+    name: id,
+    args: { fabric: 'emulates-sqlite', devices: 2, cast: CASTS[2] },
+    sample: () =>
+      gen(
+        fc.record({
+          fabric: fc.constantFrom(
+            'emulates-sqlite',
+            'emulates-sqlite',
+            'emulates-sqlite',
+            'emulates-postgres'
+          ),
+          devices: fc.integer({ min: 2, max: 3 }),
+          cast: fc.constantFrom(...CASTS),
+        })
+      ),
+    runtimes: [VIRTUAL_RUNTIME],
+    create: (session, args) => startSignIn(session, args, parts),
+    actions: SIGN_IN_ACTIONS.filter(({ name }) => happens(name)),
   });
-
-export async function signedInUser(
-  s: AuthSurface,
-  clientId: string
-): Promise<string | null> {
-  const actor = s.clients.get(clientId);
-  return actor === undefined ? null : await sessionUserOf(s, actor);
-}
-
-export function lastOutcome(s: AuthSurface, clientId: string) {
-  return s.clients.get(clientId)?.last ?? null;
-}
-
-export async function identitiesOf(s: AuthSurface, clientId: string) {
-  const actor = s.clients.get(clientId);
-  if (actor === undefined) return [];
-  return await actor.port.listIdentities().catch(() => []);
-}
-
-export function awaitingProof(s: AuthSurface, clientId: string): boolean {
-  return (s.clients.get(clientId)?.pendingLink ?? null) !== null;
-}
-
-export type AccountOnRecord = {
-  readonly id: string;
-  readonly methods: readonly {
-    readonly provider: string;
-    readonly email: string | null;
-  }[];
-};
-
-export async function accountsOnRecord(
-  s: AuthSurface
-): Promise<AccountOnRecord[]> {
-  const users = await s.store.sql.query(sql<{ id: string }>`
-    SELECT id FROM idp_users ORDER BY created_at, id
-  `);
-  const rows = await s.store.sql.query(sql<{
-    user_id: string;
-    provider: string;
-    email: string | null;
-  }>`
-    SELECT user_id, provider, email FROM idp_accounts
-    ORDER BY provider, provider_user_id
-  `);
-  return users.map(({ id }) => ({
+  return {
     id,
-    methods: rows
-      .filter((row) => row.user_id === id)
-      .map(({ provider, email }) => ({ provider, email })),
-  }));
+    title: 'Sign-in: accounts, sign-in methods and sign-ins on several devices',
+    domain: 'auth',
+    sources: [
+      'pkgs/auth-inhouse-harness-ts',
+      'pkgs/auth-inhouse-server-ts',
+      'pkgs/auth-inhouse-client-ts',
+      'pkgs/auth-inhouse-shared-ts',
+      'pkgs/auth-root-shared-ts',
+      'pkgs/auth-root-harness-ts',
+    ],
+    mechanisms: ['model-based', 'invariant', 'fault-injection', 'concurrency'],
+    simulation:
+      'The real server routes and the real client run against emulated Google, Apple and mail. The database runs transactions one after another, so conflicts between two overlapping PostgreSQL transactions are left out, and so are browsers and the link from a sign-in to a player account.',
+    system,
+    accepts: isSignInStep,
+    overlapping: OVERLAPPING_SIGN_IN.filter(happens),
+    faults: Object.fromEntries(
+      Object.entries(FAULTS).filter(([name]) => happens(name))
+    ),
+    invariants: SIGN_IN_INVARIANTS,
+    observe: observeSignIn,
+    settle: ({ surface }) => recover(surface),
+    elapse: { minMs: 1_000, maxMs: 6 * 60_000 },
+    maxSteps: 30,
+  };
 }
 
-export async function invariantViolations(s: AuthSurface): Promise<string[]> {
-  return await authInvariantViolations(s);
+export const SIGN_IN = signInDefinition('services/sign-in', {});
+export const SIGN_IN_TARGET = systemTarget(SIGN_IN);
+
+export function signInSetup(testId: string, devices: number): ScenarioSetup {
+  return exampleSetup(testId, {
+    fabric: 'emulates-sqlite',
+    devices,
+    cast: [...CASTS[2]],
+  });
 }
-
-const invariantsHold = defineProperty({
-  name: 'invariants',
-  check: async (s: AuthSurface) => {
-    const violations = await authInvariantViolations(s);
-    if (violations.length > 0) throw new Error(violations.join('\n'));
-  },
-});
-
-export const auth = defineSystem<AuthSurface, AuthArgs>({
-  name: 'auth.idp',
-  args: AUTH_ARGS,
-  sample: () => gen(arbAuthArgs()),
-  async create(session, args): Promise<AuthSurface> {
-    const store = await startStore(session.fork('store'), {
-      fabric: args.fabric,
-    });
-    const clients = new Map<string, ActorState>(
-      range(args.clientCount).map((i) => {
-        const id = `c${String(i)}`;
-        return [id, startActor({ id, store, session: session.fork(id) })];
-      })
-    );
-    return {
-      session,
-      store,
-      clients,
-      model: createAuthModel(),
-      violations: [],
-      outcomes: {},
-      directory: {
-        google: DIRECTORIES.google.map((entry) =>
-          emailOfEntry(entry, 'google')
-        ),
-        apple: DIRECTORIES.apple.map((entry) => emailOfEntry(entry, 'apple')),
-      },
-      fingerprint: null,
-      lastStatus: null,
-    };
-  },
-  runtimes: [
-    defineRuntime({
-      default: true,
-      name: 'virtual',
-      create: () => virtualTimeRuntime(),
-    }),
-  ],
-  actions: [...AUTH_ACTIONS],
-  properties: [invariantsHold],
-});

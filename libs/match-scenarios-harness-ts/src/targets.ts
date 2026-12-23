@@ -1,6 +1,9 @@
 import { anyOf, anyPick } from '@libs/game-scenarios-harness-ts/draws';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
+import {
+  type SystemTarget,
+  systemTarget,
+} from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -126,7 +129,7 @@ function anyMatch(choices: readonly Choice[]): Gen<MatchArgs> {
 export function matchTarget(
   gathering: Gathering,
   parts: MatchParts = PRODUCTION_PARTS
-): ScenarioTarget {
+): SystemTarget<MatchWorld> {
   const choices = CHOICES.filter(gathering.takesPart);
   const [usual] = choices;
   if (usual === undefined)
@@ -171,7 +174,8 @@ export function matchTarget(
 
 export const MATCH_GATHERINGS = { pairs: PAIRS, groups: GROUPS } as const;
 
-export const MATCH_TARGETS: readonly ScenarioTarget[] = [
-  matchTarget(PAIRS),
-  matchTarget(GROUPS),
-];
+export const MATCHES = {
+  pairs: matchTarget(PAIRS),
+  groups: matchTarget(GROUPS),
+};
+export const MATCH_TARGETS: readonly ScenarioTarget[] = Object.values(MATCHES);

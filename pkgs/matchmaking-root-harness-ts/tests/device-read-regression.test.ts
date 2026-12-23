@@ -1,21 +1,23 @@
 import { expect, test } from 'bun:test';
 import { deviceView } from '@pkgs/matchmaking-root-harness-ts/devices';
 import {
-  connectDevice,
-  waitForMatch,
-} from '@pkgs/matchmaking-root-harness-ts/lobby';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+  connection,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 
 test('Alice begins after all eight connected devices open their current views', async () => {
-  await using s = await matchmaking.run({
-    seed: 'eight-device-reads',
-    args: { replicas: 3 },
-  });
+  await using s = await MATCHMAKING_TARGET.open(
+    matchmakingSetup('eight-device-reads', { servers: 3 })
+  );
   for (const person of ['alice', 'bob', 'carol', 'dave']) {
     for (const place of ['phone', 'computer'])
-      await s.apply(connectDevice, { person, place, connected: true });
+      await s.apply(connection, { person, place, connected: true });
   }
-  await s.apply(waitForMatch, {
+  await s.apply(wait, {
     person: 'alice',
     place: 'phone',
     rating: 1000,

@@ -93,3 +93,24 @@ test('a fidelity the target does not have is unsupported', async () => {
     await replayed({ ...rolled(7), fidelity: 'localhost' }, TARGETS, UNLIMITED)
   ).toMatchObject({ verdict: 'unsupported', outcome: null });
 });
+
+test('unavailable observations survive a round trip through the player', async () => {
+  const unsupported = { 'dice.in-range': 'runtime lacks trace' };
+  const result = await replayed(
+    rolled(4),
+    [
+      {
+        ...LOADED_DICE,
+        play: async (...args) => ({
+          ...(await LOADED_DICE.play(...args)),
+          unsupported,
+        }),
+      },
+    ],
+    UNLIMITED
+  );
+  expect(result.verdict).toBe('unsupported');
+  expect(
+    readReplayed(JSON.parse(JSON.stringify([result])))[0]?.outcome?.unsupported
+  ).toEqual(unsupported);
+});

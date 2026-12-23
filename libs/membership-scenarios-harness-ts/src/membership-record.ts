@@ -1,6 +1,6 @@
 import { mySubscription } from '@libs/billing-shared-ts/my-subscription-query';
-import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import type { MembershipDatabase } from './membership-server';
 import { deviceOf, readerOf } from './membership-server';
 import type { ProviderMembership, ProviderRecord } from './provider-record';
 import { placeOf } from './provider-record';
@@ -48,7 +48,7 @@ function momentMs(value: unknown): number | null {
 }
 
 export async function readKept(
-  db: SqlClient,
+  db: MembershipDatabase,
   account: string,
   nowMs: number
 ): Promise<readonly KeptMembership[]> {
@@ -75,7 +75,7 @@ export async function readKept(
 }
 
 export async function readPayments(
-  db: SqlClient
+  db: MembershipDatabase
 ): Promise<readonly KeptPayment[]> {
   const rows = await db.query(sql<{
     readonly provider: string;
@@ -95,7 +95,7 @@ export async function readPayments(
 }
 
 export async function readLinks(
-  db: SqlClient
+  db: MembershipDatabase
 ): Promise<readonly CustomerLink[]> {
   const rows = await db.query(sql<{
     readonly provider: string;

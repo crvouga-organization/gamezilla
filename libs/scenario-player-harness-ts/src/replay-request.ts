@@ -59,6 +59,7 @@ const FAILURE = z.object({
 const RESULT = z.object({
   scenario: z.unknown(),
   failure: FAILURE.nullable(),
+  unsupported: z.record(z.string(), z.string()).optional(),
   commands: z.object({
     applied: z.int(),
     skipped: z.int(),

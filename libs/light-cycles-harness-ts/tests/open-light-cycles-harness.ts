@@ -10,7 +10,7 @@ import {
   LIGHT_CYCLES_TRIO_HARNESS_GAME,
 } from '@libs/light-cycles-harness-ts/light-cycles-harness-game';
 
-const LIGHT_CYCLES_SYSTEM = gameSystem('light-cycles', [
+export const LIGHT_CYCLES_SYSTEM = gameSystem('light-cycles', [
   LIGHT_CYCLES_DUEL_HARNESS_GAME,
   LIGHT_CYCLES_TRIO_HARNESS_GAME,
   LIGHT_CYCLES_QUAD_HARNESS_GAME,

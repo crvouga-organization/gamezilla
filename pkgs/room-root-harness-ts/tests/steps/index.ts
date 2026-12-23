@@ -1,6 +1,10 @@
+import './match-clock.steps';
+import './match-recovery.steps';
+import './ownership.steps';
+import './room.steps';
+import './tally.steps';
 import { useRoomWorld } from './world';
 
-const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
-for (const file of [...modules].sort()) await import(`./${file}`);
-
 useRoomWorld();
+
+export { roomLifecycle, useRoomWorld } from './world';

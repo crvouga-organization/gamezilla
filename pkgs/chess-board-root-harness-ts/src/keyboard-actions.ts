@@ -10,12 +10,14 @@ import { sendBoardKey } from './options-actions';
 
 export const focusBoardSquare = defineAction({
   name: 'focusBoardSquare',
+  pool: false,
   act: (w: BoardWorld, square: Square) => {
     w.app.focusSquare(square);
   },
 });
 const enterBoardKeyboard = defineAction({
   name: 'enterBoardKeyboard',
+  pool: false,
   act(w: BoardWorld) {
     const square = readFirstKeyboardSquare(w);
     if (square === null || !isSquare(square))
@@ -25,15 +27,18 @@ const enterBoardKeyboard = defineAction({
 });
 export const selectSquareWithKeyboard = defineAction({
   name: 'selectSquareWithKeyboard',
+  pool: false,
   act: (w: BoardWorld, square: Square) => w.app.key(square),
 });
 export const chooseKeyboardSquare = defineAction({
   name: 'chooseKeyboardSquare',
+  pool: false,
   act: (w: BoardWorld, key: 'Space' | 'Enter') =>
     sendBoardKey(w, key === 'Space' ? ' ' : key),
 });
 const tapKeyboardCoordinates = defineAction({
   name: 'tapKeyboardCoordinates',
+  pool: false,
   act: (w: BoardWorld, file: number, rank: number) =>
     w.app.tap(coordinateSquare(file, rank)),
 });
@@ -51,6 +56,7 @@ const ARROW_KEYS = {
 };
 export const moveKeyboard = defineAction({
   name: 'moveKeyboard',
+  pool: false,
   act(w: BoardWorld, direction: KeyboardDirection) {
     const key = ARROW_KEYS[direction];
     w.app.recordKeyboardInput(key, readFocusedBoardSquare(w));

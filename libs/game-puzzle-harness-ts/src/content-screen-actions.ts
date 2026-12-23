@@ -13,8 +13,12 @@ import { contentWait, waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
 import { mountContentExample } from './mount-content-example';
 
-export const createContentThroughScreen = defineAction({
+export const createContentThroughScreen = defineAction<
+  ContentHarness,
+  [string, string]
+>({
   name: 'createContentThroughScreen',
+  sample: (s) => () => ['alice:phone', 'Hill ' + String(s.documents.size)],
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const view = await mountContentExample(s, clientId);
     try {

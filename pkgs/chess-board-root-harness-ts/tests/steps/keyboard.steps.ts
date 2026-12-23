@@ -1,6 +1,5 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   selectSquare,
   setupBoard,
@@ -18,10 +17,9 @@ import {
   readFocusedBoardSquare,
   readKeyboardInput,
 } from '@pkgs/chess-board-root-harness-ts/keyboard-model';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given(
   'Alice has a chessboard facing {word} with the keyboard on {word}',
   async (w, side: Side, square: Square) => {

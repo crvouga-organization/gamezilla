@@ -1,5 +1,5 @@
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import type { MatchmakingHarness } from './facade';
+import type { MatchmakingWorld } from './matchmaking-world';
 
 export type StoredSearch = {
   readonly owner_id: string;
@@ -11,7 +11,7 @@ export type StoredSearch = {
   readonly match_id: string | null;
 };
 
-export function storedSearches(s: MatchmakingHarness): Promise<StoredSearch[]> {
+export function storedSearches(s: MatchmakingWorld): Promise<StoredSearch[]> {
   return s.db.transaction((tx) =>
     tx.query(sql<StoredSearch>`
     SELECT o.id AS owner_id, o.current_id, w.id AS search_id,

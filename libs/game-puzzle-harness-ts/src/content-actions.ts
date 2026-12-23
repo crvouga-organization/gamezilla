@@ -116,6 +116,7 @@ export async function createDraftFor(
 }
 
 export const chooseContentGame = defineAction({
+  pool: false,
   name: 'chooseContentGame',
   act: (s: ContentHarness, clientId: string) => {
     s.games.set(clientId, 'counting');
@@ -123,13 +124,21 @@ export const chooseContentGame = defineAction({
 });
 
 export const createContentDraft = defineAction({
+  pool: false,
   name: 'createContentDraft',
   act: (s: ContentHarness, clientId: string, title: string) =>
     createDraftFor(s, clientId, { title, valid: false }),
 });
 
-export const arrangeContentDraft = defineAction({
+export const arrangeContentDraft = defineAction<
+  ContentHarness,
+  [string, { readonly title: string; readonly valid: boolean }]
+>({
   name: 'arrangeContentDraft',
+  sample: (s) => (rng) => [
+    'alice:phone',
+    { title: `Valley ${String(s.documents.size)}`, valid: rng.next() < 0.7 },
+  ],
   act: async (
     s: ContentHarness,
     clientId: string,
@@ -158,6 +167,7 @@ export function currentContentEditor(
 }
 
 export const changeContentMetadata = defineAction({
+  pool: false,
   name: 'changeContentMetadata',
   act: (
     s: ContentHarness,
@@ -189,13 +199,13 @@ export async function saveContentEditor(
   if (accepted) s.editors.set(clientId, { ...editor, parentId: draftId });
 }
 
-const saveContentDraft = defineAction({
-  name: 'saveContentDraft',
-  act: saveContentEditor,
-});
-
-export const renameContentDraft = defineAction({
+export const renameContentDraft = defineAction<
+  ContentHarness,
+  [string, string]
+>({
   name: 'renameContentDraft',
+  weight: (s) => (s.editors.has('alice:phone') ? 2 : 0),
+  sample: () => (rng) => ['alice:phone', rng.next() < 0.5 ? 'Dawn' : 'Dusk'],
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const editor = currentContentEditor(s, clientId);
     editor.body = { ...editor.body, title };
@@ -203,8 +213,13 @@ export const renameContentDraft = defineAction({
   },
 });
 
-export const renameOtherContentDraft = defineAction({
+export const renameOtherContentDraft = defineAction<
+  ContentHarness,
+  [string, string]
+>({
   name: 'renameOtherContentDraft',
+  weight: (s) => (s.editors.has('alice:phone') ? 1 : 0),
+  args: ['bob:phone', 'Someone else’s draft'],
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const source = currentContentEditor(s, 'alice:phone');
     await sendContentMutation(s, clientId, 'savePuzzleContentDraft', {
@@ -217,6 +232,7 @@ export const renameOtherContentDraft = defineAction({
 });
 
 export const openContentDraft = defineAction({
+  pool: false,
   name: 'openContentDraft',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const id = s.documents.get(title);
@@ -239,6 +255,7 @@ export const openContentDraft = defineAction({
 });
 
 export const copyContentEditorToTablet = defineAction({
+  pool: false,
   name: 'copyContentEditorToTablet',
   act: (s: ContentHarness) => {
     const source = currentContentEditor(s, 'alice:phone');
@@ -255,7 +272,6 @@ export const CONTENT_ACTIONS = [
   createContentDraft,
   arrangeContentDraft,
   changeContentMetadata,
-  saveContentDraft,
   renameContentDraft,
   renameOtherContentDraft,
   openContentDraft,
