@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { IndexedTraceStore } from '@pkgs/observability-root-shared-ts/indexed';
+import { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
+import {
+  IndexedTraceStore,
+  wholeLoad,
+} from '@pkgs/observability-root-shared-ts/indexed';
 import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
 import type { TraceStore } from '@pkgs/observability-root-shared-ts/types';
 import type { FixtureSpan } from './trace-fixtures';
-import { objectStoreOf, traceIdOf } from './trace-fixtures';
+import { archiveOf, objectStoreOf, traceIdOf } from './trace-fixtures';
 
 const T0 = Date.parse('2026-10-21T02:00:00.000Z');
 const WINDOW = { startMs: T0 - 600_000, endMs: T0 + 600_000 };
@@ -45,17 +49,36 @@ function lines(): string {
   ).join('\n');
 }
 
-const stores: readonly [string, () => TraceStore][] = [
-  ['ndjson', () => new NdjsonTraceStore(objectStoreOf(lines()), 'fixture')],
+const stores: readonly [string, () => Promise<TraceStore>][] = [
+  [
+    'ndjson',
+    async () => new NdjsonTraceStore(objectStoreOf(lines()), 'fixture'),
+  ],
+  [
+    'archive',
+    async () =>
+      new ArchiveTraceStore({
+        store: await archiveOf(
+          SPANS.map((span, index) => ({
+            ...span,
+            durationMs: 1,
+            spanId: String(index + 1).padStart(16, '0'),
+          })),
+          { environment: 'prd' }
+        ),
+        environment: 'prd',
+        now: () => T0 + 7_200_000,
+      }),
+  ],
   [
     'indexed',
-    () => {
+    async () => {
       const ndjson = new NdjsonTraceStore(objectStoreOf(lines()), 'fixture');
       return new IndexedTraceStore('indexed', async () => {
         const traces = await Promise.all(
           [1, 2, 3, 4].map((id) => ndjson.getTrace(traceIdOf(id)))
         );
-        return traces.flatMap((trace) => trace?.spans ?? []);
+        return wholeLoad(traces.flatMap((trace) => trace?.spans ?? []));
       });
     },
   ],
@@ -66,7 +89,7 @@ describe.each(stores)(
   (_name, make) => {
     // regression: obs-session-device-search-ignores-window
     test('session and device matches outside the window are not returned', async () => {
-      const store = make();
+      const store = await make();
       const bySession = await store.findBySession('s', WINDOW);
       expect(bySession.map((ref) => ref.traceId).sort()).toEqual(
         [traceIdOf(2), traceIdOf(3)].sort()
@@ -79,7 +102,7 @@ describe.each(stores)(
     });
 
     test('a limit keeps the newest and announces the cut; oldest order flips it', async () => {
-      const store = make();
+      const store = await make();
       const wide = { startMs: T0 - 7_200_000, endMs: T0 + 7_200_000 };
       const cuts: number[] = [];
       const newest = await store.findBySession('s', wide, {
@@ -99,7 +122,7 @@ describe.each(stores)(
     });
 
     test('a window with no match is empty and says nothing was cut', async () => {
-      const store = make();
+      const store = await make();
       const cuts: number[] = [];
       expect(
         await store.findByDevice('missing', WINDOW, {

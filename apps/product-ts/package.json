@@ -123,6 +123,7 @@
   "devDependencies": {
     "@apps/harness-ts": "workspace:*",
     "@apps/product-client-ts": "workspace:*",
+    "@libs/app-root-server-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/billing-harness-ts": "workspace:*",
     "@libs/billing-shared-ts": "workspace:*",
@@ -131,7 +132,6 @@
     "@libs/infra-server-ts": "workspace:*",
     "@libs/infra-shared-ts": "workspace:*",
     "@libs/observability-server-ts": "workspace:*",
-    "@libs/observability-shared-ts": "workspace:*",
     "@libs/permissions-shared-ts": "workspace:*",
     "@libs/quoridor-harness-ts": "workspace:*",
     "@libs/secrets-server-ts": "workspace:*",

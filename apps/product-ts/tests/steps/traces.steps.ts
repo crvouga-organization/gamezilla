@@ -9,14 +9,6 @@ import {
   requestAppTrace,
 } from '@libs/observability-server-ts/app-trace-probe';
 import {
-  probeIngest,
-  probeQuery,
-} from '@libs/observability-server-ts/grafana-probes';
-import {
-  type ReportSource,
-  reportsHeard,
-} from '@libs/observability-server-ts/report-probes';
-import {
   backgroundWork,
   newestTrailAgeMs,
   signedInRequests,
@@ -24,29 +16,29 @@ import {
   trailEnvironments,
   unknownEnvironments,
 } from '@libs/observability-server-ts/trail-probes';
-import { ObservabilitySecretName as Name } from '@libs/observability-shared-ts/secret-names';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { readCloudflareErrors } from '@pkgs/observability-cli-shared-ts/cloudflare-errors';
-import { createPrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
+import { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
+import { EXPERIENCE_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/experience-metrics';
+import { createArchiveMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { windowEnding } from '@pkgs/observability-root-shared-ts/metric-selector';
+import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
 import { createPgPool } from '@pkgs/sql-client-postgres-server-ts/connect';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { eventually, Then } from './define';
 import { type LiveWorld, requireSecret } from './live-world';
 import { postSyncQueries, signInMonitorSession } from './monitor-session';
 import { attributionOfOwnRequest } from './request-attribution';
+import { traceArchive } from './trace-archive';
 import { wallWait } from './wall-wait';
 
 const TOKEN_WARMUP_MS = 3 * 60 * 1000;
 const RETRY_MS = 10_000;
+const TRAIL_STALE_MS = 5 * 60 * 1000;
+const RECENT_MS = 5 * 60 * 1000;
 
-function foundationSecret(name: string): string {
-  try {
-    return requireSecret(name);
-  } catch (cause) {
-    throw new Error(`${name} missing — run @libs/infra#apply:foundation`, {
-      cause,
-    });
-  }
+function archive(w: LiveWorld) {
+  return traceArchive(w.http, w.env.env);
 }
 
 async function expectRecordedRequest(w: LiveWorld) {
@@ -60,38 +52,22 @@ async function expectRecordedRequest(w: LiveWorld) {
   ).toBe(true);
   const readable = await eventually(
     () =>
-      appTraceIsReadable(w.http, {
+      appTraceIsReadable({
         probe,
-        tempoUrl: foundationSecret(Name.tempoUrl),
-        tempoUser: foundationSecret(Name.tempoUser),
-        tempoToken: foundationSecret(Name.tempoToken),
+        archive: archive(w),
         nowMs: wallClock.now(),
       }),
     { maxWaitMs: TOKEN_WARMUP_MS, retryMs: RETRY_MS, ...wallWait }
   );
   expect(
     readable,
-    'the real app handled the request but its trace never became readable'
+    'the real app handled the request but its trace never reached the telemetry archive'
   ).toBe(true);
 }
 
 Then(
   'after the app answers a new request the team can find that same request in the trail',
   async (w) => {
-    const url = new URL(foundationSecret(Name.collectorUrl));
-    expect(url.protocol).toBe('https:');
-    expect(url.pathname).toEndWith('/otlp/v1/traces');
-    const ok = await eventually(
-      () =>
-        probeIngest(
-          w.http,
-          foundationSecret(Name.collectorUrl),
-          foundationSecret(Name.collectorUser),
-          foundationSecret(Name.collectorToken)
-        ),
-      { maxWaitMs: TOKEN_WARMUP_MS, retryMs: RETRY_MS, ...wallWait }
-    );
-    expect(ok, 'OTLP ingest rejected the write token').toBe(true);
     await expectRecordedRequest(w);
   }
 );
@@ -99,18 +75,19 @@ Then(
 Then(
   'the team can read recent errors and follow a new request by its record number',
   async (w) => {
-    const ok = await eventually(
-      () =>
-        probeQuery(
-          w.http,
-          foundationSecret(Name.tempoUrl),
-          foundationSecret(Name.tempoUser),
-          foundationSecret(Name.tempoToken)
-        ),
-      { maxWaitMs: TOKEN_WARMUP_MS, retryMs: RETRY_MS, ...wallWait }
-    );
-    expect(ok, 'Tempo rejected the read token').toBe(true);
     const nowMs = wallClock.now();
+    const traces = new ArchiveTraceStore({
+      ...archive(w),
+      now: () => nowMs,
+    });
+    const errors = await traces.recent(
+      { startMs: nowMs - RECENT_MS, endMs: nowMs },
+      { errorsOnly: true }
+    );
+    expect(
+      errors.every((ref) => ref.errorCount > 0),
+      'recent errors read from the archive include traces without an error'
+    ).toBe(true);
     const platform = await readCloudflareErrors({
       http: w.http,
       accountId: requireSecret('CLOUDFLARE_ACCOUNT_ID'),
@@ -127,25 +104,13 @@ Then(
   }
 );
 
-const TRAIL_STALE_MS = 5 * 60 * 1000;
-const RECENT_MS = 5 * 60 * 1000;
-
-function trailAccess() {
-  return {
-    tempoUrl: foundationSecret(Name.tempoUrl),
-    tempoUser: foundationSecret(Name.tempoUser),
-    tempoToken: foundationSecret(Name.tempoToken),
-  };
-}
-
 Then(
   'the team can find an app record from this environment from the last five minutes',
   async (w) => {
     let ageMs: number | null = null;
     const fresh = await eventually(
       async () => {
-        ageMs = await newestTrailAgeMs(w.http, trailAccess(), {
-          environment: w.env.env,
+        ageMs = await newestTrailAgeMs(archive(w), {
           nowMs: wallClock.now(),
           lookbackMs: TRAIL_STALE_MS,
         });
@@ -164,7 +129,7 @@ Then(
   'every record in the trail comes from an environment of the app',
   async (w) => {
     const deployed = Object.values(ENV_FILES).map((file) => file.env);
-    const found = await trailEnvironments(w.http, trailAccess(), {
+    const found = await trailEnvironments(archive(w), {
       nowMs: wallClock.now(),
       lookbackMs: RECENT_MS,
     });
@@ -173,8 +138,8 @@ Then(
     const sources = await Promise.all(
       unknown.map(async (environment) => ({
         environment,
-        traces: await trailEnvironmentSources(w.http, trailAccess(), {
-          environment,
+        traces: await trailEnvironmentSources(archive(w), {
+          claimed: environment,
           nowMs: wallClock.now(),
           lookbackMs: RECENT_MS,
         }),
@@ -195,8 +160,7 @@ Then(
       {
         ask: () => postSyncQueries(w, session, [{ name: 'ownProfile' }]),
         read: () =>
-          signedInRequests(w.http, trailAccess(), {
-            environment: w.env.env,
+          signedInRequests(archive(w), {
             nowMs: wallClock.now(),
             lookbackMs: RECENT_MS,
           }),
@@ -223,8 +187,7 @@ Then(
     let seen = { runs: 0, failed: 0 };
     const succeeded = await eventually(
       async () => {
-        seen = await backgroundWork(w.http, trailAccess(), {
-          environment: w.env.env,
+        seen = await backgroundWork(archive(w), {
           nowMs: wallClock.now(),
           lookbackMs: WORK_WINDOW_MS,
         });
@@ -243,30 +206,24 @@ Then(
   }
 );
 
-async function heard(
-  w: Parameters<Parameters<typeof Then>[1]>[0],
-  source: ReportSource
-): Promise<number> {
-  const client = createPrometheusClient({
-    baseUrl: foundationSecret(Name.prometheusUrl),
-    user: foundationSecret(Name.prometheusUser),
-    token: foundationSecret(Name.tempoToken),
-    fetch: (input, init) => w.http.fetch(input, init),
-  });
-  return reportsHeard({
-    client,
-    source,
-    environment: w.env.env,
-    atMs: wallClock.now(),
-  });
+const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+async function heard(w: LiveWorld, metric: string): Promise<number> {
+  const nowMs = wallClock.now();
+  const points = await createArchiveMetricSource({
+    ...archive(w),
+    now: () => nowMs,
+    compact: false,
+  }).points(windowEnding(nowMs, REPORT_WINDOW_MS), [metric]);
+  return points.length;
 }
 
 Then(
   "the team has heard within the last day how the app felt on people's devices",
   async (w) => {
     expect(
-      await heard(w, 'devices'),
-      'no device report reached the metrics backend in the last day'
+      await heard(w, EXPERIENCE_TARGET_METRIC.name),
+      'no device report reached the telemetry archive in the last day'
     ).toBeGreaterThan(0);
   }
 );
@@ -275,8 +232,8 @@ Then(
   'the team has heard within the last day what the app did for people in the background',
   async (w) => {
     expect(
-      await heard(w, 'background'),
-      'no background report reached the metrics backend in the last day'
+      await heard(w, OUTBOX_DRAIN_RUNS_METRIC.name),
+      'no background report reached the telemetry archive in the last day'
     ).toBeGreaterThan(0);
   }
 );

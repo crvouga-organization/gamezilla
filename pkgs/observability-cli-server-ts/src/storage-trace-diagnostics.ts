@@ -1,10 +1,14 @@
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
-import { spansFromDocument } from '@pkgs/observability-root-shared-ts/normalize';
+import {
+  allOf,
+  failed,
+  named,
+  slowerThan,
+} from '@pkgs/observability-root-shared-ts/span-filter';
 import { summarizeTraceSpans } from './load-trace-diagnostics';
-import { safeName } from './production-diagnostics';
+import { safeName, secondsBefore } from './production-diagnostics';
 
-const searchLimit = 20;
 const sampleLimit = 5;
 const slowStatementLimit = 25;
 const slowThresholdMs = 50;
@@ -18,8 +22,8 @@ const materializedCtePattern = /\bas\s+materialized\s*\(/gi;
 const skippedTableKeywords = new Set(['only', 'lateral']);
 
 const storageConditions = {
-  slow: 'span:name = "db.query" && span:duration > 50ms',
-  error: 'span:name = "db.query" && span:status = error',
+  slow: allOf(named('db.query'), slowerThan(slowThresholdMs)),
+  error: allOf(named('db.query'), failed),
 } as const;
 
 export const storageTraceSources = ['slow', 'error'] as const;
@@ -29,12 +33,8 @@ export function storageQueries(end: number) {
     storageWindows.map((seconds) => ({
       source,
       seconds,
-      params: new URLSearchParams({
-        q: `{ resource."deployment.environment.name" = "prd" && ${storageConditions[source]} }`,
-        start: String(end - seconds),
-        end: String(end),
-        limit: String(searchLimit),
-      }),
+      window: secondsBefore(end, seconds),
+      filter: storageConditions[source],
     }))
   );
 }
@@ -174,10 +174,8 @@ function traceRoute(spans: readonly NarrateSpan[]): string | null {
   return null;
 }
 
-export function summarizeStorageTrace(response: unknown) {
-  const spans = spansFromDocument(response).sort(
-    (a, b) => a.startTimeMs - b.startTimeMs
-  );
+export function summarizeStorageTrace(traceSpans: readonly NarrateSpan[]) {
+  const spans = [...traceSpans].sort((a, b) => a.startTimeMs - b.startTimeMs);
   const startedAtMs = spans[0]?.startTimeMs ?? 0;
   const endedAtMs = spans.reduce(
     (max, span) => Math.max(max, span.startTimeMs + span.durationMs),
@@ -205,6 +203,6 @@ export function summarizeStorageTrace(response: unknown) {
       .map(({ span, index }) =>
         summarizeSlowStatement({ span, index, queries, byId, startedAtMs })
       ),
-    ...summarizeTraceSpans(response),
+    ...summarizeTraceSpans(traceSpans),
   };
 }

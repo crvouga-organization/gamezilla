@@ -293,6 +293,7 @@
       "devDependencies": {
         "@apps/harness-ts": "workspace:*",
         "@apps/product-client-ts": "workspace:*",
+        "@libs/app-root-server-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/billing-harness-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
@@ -301,7 +302,6 @@
         "@libs/infra-server-ts": "workspace:*",
         "@libs/infra-shared-ts": "workspace:*",
         "@libs/observability-server-ts": "workspace:*",
-        "@libs/observability-shared-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",
         "@libs/quoridor-harness-ts": "workspace:*",
         "@libs/secrets-server-ts": "workspace:*",
@@ -5051,6 +5051,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
+        "@libs/app-root-server-ts": "workspace:*",
         "@libs/infra-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
         "@libs/product-brand-shared-ts": "workspace:*",
@@ -8190,6 +8191,7 @@
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/object-store-node-fs-server-ts": "workspace:*",
+        "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/observability-cli-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/sql-client-postgres-server-ts": "workspace:*",
@@ -8197,7 +8199,6 @@
         "@pkgs/sql-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
-        "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/observability-root-server-ts": "workspace:*",
         "@pkgs/observability-runtime-shared-ts": "workspace:*",
         "@types/bun": "catalog:",

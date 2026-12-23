@@ -4,7 +4,7 @@ import { expect } from 'bun:test';
 import type { PersonPlant } from '@libs/observability-server-ts/person-trouble-document';
 import { personProbeClock } from '@libs/observability-server-ts/person-trouble-document';
 import type {
-  PersonProbeCredentials,
+  PersonProbeArchive,
   PersonRead,
   PersonReadResult,
 } from '@libs/observability-server-ts/person-trouble-probe';
@@ -12,11 +12,11 @@ import {
   plantPersonTrouble,
   readPersonTrouble,
 } from '@libs/observability-server-ts/person-trouble-probe';
-import { ObservabilitySecretName as Name } from '@libs/observability-shared-ts/secret-names';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
+import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import { eventually, Given, Then, When } from './define';
 import type { LiveWorld } from './live-world';
-import { requireSecret } from './live-world';
+import { traceArchive } from './trace-archive';
 import { wallWait } from './wall-wait';
 
 const TOKEN_WARMUP_MS = 3 * 60 * 1000;
@@ -31,15 +31,8 @@ type Question = {
   readonly place: string;
 };
 
-function credentials(): PersonProbeCredentials {
-  return {
-    collectorUrl: requireSecret(Name.collectorUrl),
-    collectorUser: requireSecret(Name.collectorUser),
-    collectorToken: requireSecret(Name.collectorToken),
-    tempoUrl: requireSecret(Name.tempoUrl),
-    tempoUser: requireSecret(Name.tempoUser),
-    tempoToken: requireSecret(Name.tempoToken),
-  };
+function probeArchive(w: LiveWorld): PersonProbeArchive {
+  return { store: traceArchive(w.http, PROBE_ENVIRONMENT).store };
 }
 
 function hex(bytes: number): string {
@@ -61,7 +54,7 @@ Given(
       requestTraceId: hex(32),
       requestSpanId: hex(16),
     };
-    const accepted = await plantPersonTrouble(w.http, credentials(), plant);
+    const accepted = await plantPersonTrouble(probeArchive(w), plant);
     expect(accepted, 'the trail did not accept what happened').toBe(true);
     w.memo.set(PLANT, plant);
     w.memo.set(REFERENCE_CLOCK, at);
@@ -97,8 +90,7 @@ Then(
       true
     );
     const report = await readPersonTrouble(
-      w.http,
-      credentials(),
+      probeArchive(w),
       readFor(w, questionOf(w))
     );
     expect(report.sawTrouble).toBe(false);
@@ -140,7 +132,7 @@ async function untilSeen(
   let found: PersonReadResult | undefined;
   const visible = await eventually(
     async () => {
-      const report = await readPersonTrouble(w.http, credentials(), question);
+      const report = await readPersonTrouble(probeArchive(w), question);
       if (!report.sawTrouble) return false;
       found = report;
       return true;

@@ -1,11 +1,9 @@
 export const OBS_QUERY_KEYS = [
-  'OBS_TEMPO_URL',
-  'OBS_TEMPO_USER',
-  'OBS_TEMPO_TOKEN',
-  'OBS_LOKI_URL',
-  'OBS_LOKI_USER',
-  'OBS_PROMETHEUS_URL',
-  'OBS_PROMETHEUS_USER',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+  'S3_BUCKET',
+  'S3_ENDPOINT',
+  'S3_REGION',
   'OBS_READONLY_DATABASE_URL',
 ] as const;
 
@@ -16,7 +14,18 @@ export const PLATFORM_QUERY_KEYS = [
 
 export function productionQueryRequested(argv: readonly string[]): boolean {
   const source = flagValue(argv, 'source');
-  return argv[0] === 'platform' || source === 'prod' || source === 'tempo';
+  return (
+    argv[0] === 'platform' ||
+    argv[0] === 'production-diagnostics' ||
+    source === 'prod'
+  );
+}
+
+export function queryKeysUnset(
+  env: Readonly<Record<string, string | undefined>>,
+  keys: readonly string[]
+): readonly string[] {
+  return keys.filter((key) => (env[key]?.trim() ?? '') === '');
 }
 
 export function takeEnvFlag(argv: readonly string[]): {

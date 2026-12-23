@@ -208,7 +208,7 @@ function describeNotice(notice: TruncationNotice): string {
   const why =
     notice.reason === 'limit'
       ? `stopped at ${notice.kept} traces`
-      : `one second still held more traces than Tempo returns, kept ${notice.kept}`;
+      : `the archive held more export files than one search reads, kept ${notice.kept}`;
   return `${notice.search}: ${why}; narrow --window or pass --all for more`;
 }
 
