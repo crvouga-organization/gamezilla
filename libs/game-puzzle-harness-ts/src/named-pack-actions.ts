@@ -17,6 +17,7 @@ import {
 const titlesOf = (text: string) => (text.length === 0 ? [] : text.split(', '));
 
 export const arrangeNamedPack = defineAction({
+  pool: false,
   name: 'arrangeNamedPack',
   act: async (
     s: ContentHarness,
@@ -31,6 +32,7 @@ export const arrangeNamedPack = defineAction({
 });
 
 export const arrangeUnpublishedPack = defineAction({
+  pool: false,
   name: 'arrangeUnpublishedPack',
   act: async (s: ContentHarness, title: string, puzzle: string) => {
     await createDraftFor(s, 'alice:phone', { title: puzzle, valid: true });
@@ -39,6 +41,7 @@ export const arrangeUnpublishedPack = defineAction({
 });
 
 export const arrangeOtherGamePuzzle = defineAction({
+  pool: false,
   name: 'arrangeOtherGamePuzzle',
   act: async (s: ContentHarness, title: string) => {
     s.games.set('alice:phone', 'other-counting');
@@ -48,6 +51,7 @@ export const arrangeOtherGamePuzzle = defineAction({
 });
 
 export const editNamedPack = defineAction({
+  pool: false,
   name: 'editNamedPack',
   act: async (
     s: ContentHarness,
@@ -72,6 +76,7 @@ export const editNamedPack = defineAction({
 });
 
 export const saveNamedPackOrder = defineAction({
+  pool: false,
   name: 'saveNamedPackOrder',
   act: async (s: ContentHarness, clientId: string, titles: string) => {
     await selectPackEditor(s, clientId);

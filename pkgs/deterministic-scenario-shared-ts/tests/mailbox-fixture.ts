@@ -7,11 +7,15 @@ import type {
   FidelityGaps,
   ScenarioTarget,
 } from '@pkgs/deterministic-scenario-shared-ts/target';
+import { createRuntime } from '@pkgs/harness-root-shared-ts/create-runtime';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
-import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
+import type {
+  Capability,
+  Session,
+} from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 
 export type Trouble =
@@ -34,7 +38,7 @@ export type Mailbox = {
 
 const PEOPLE = ['ann', 'bob'] as const;
 
-const post = defineAction<Mailbox, [string, number]>({
+export const post = defineAction<Mailbox, [string, number]>({
   name: 'post',
   enabled: ({ open }) => open,
   sample:
@@ -55,7 +59,7 @@ const post = defineAction<Mailbox, [string, number]>({
   },
 });
 
-const shut = defineAction<Mailbox>({
+export const shut = defineAction<Mailbox>({
   name: 'shut',
   enabled: ({ open }) => open,
   weight: 0.2,
@@ -147,12 +151,23 @@ export const mailboxSystem = (trouble: Trouble | null) =>
         default: true,
         create: () => virtualTimeRuntime(),
       }),
+      defineRuntime({
+        name: 'limited',
+        create: () =>
+          createRuntime({
+            caps: [],
+            open: async (seed) => ({
+              ...(await virtualTimeRuntime().open(seed)),
+              caps: new Set<Capability>(),
+            }),
+          }),
+      }),
     ],
     actions: [post, shut],
     properties: [nothingInvented],
   });
 
-function mailboxDefinition(
+export function mailboxDefinition(
   trouble: Trouble | null,
   whileSettling: () => Promise<void>
 ): SystemDefinition<Mailbox> {

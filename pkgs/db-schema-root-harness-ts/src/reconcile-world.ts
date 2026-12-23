@@ -4,6 +4,7 @@ import { readPostgresCatalog } from '@pkgs/db-schema-postgres-shared-ts/catalog'
 import { reconcilePostgresSchema } from '@pkgs/db-schema-postgres-shared-ts/reconcile-postgres-schema';
 import { readSqliteCatalog } from '@pkgs/db-schema-sqlite-shared-ts/catalog';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
@@ -296,6 +297,35 @@ const read = defineAction({
   },
 });
 
+const SAFETY_RULES = [
+  [catalogOnlyGrows, 'A working table, column or index survives every change.'],
+  [
+    failedReconcileLeavesNoTrace,
+    'An uncommitted failure leaves the catalog intact.',
+  ],
+  [
+    tablePhaseIsAtomic,
+    'PostgreSQL applies the whole table phase or none of it.',
+  ],
+  [
+    acknowledgedRowsSurvive,
+    'Every acknowledged row keeps its original values.',
+  ],
+  [
+    deployedVersionsStaySupported,
+    'Every deployed version can still read its columns.',
+  ],
+  [onlySafeStatementsRun, 'A reconcile issues no destructive statements.'],
+  [
+    successfulReconcileIsIdempotent,
+    'Repeating a successful reconcile makes no changes.',
+  ],
+  [
+    olderBuildOnlyAddsWhatItDeclares,
+    'An older build adds only columns it declares and keeps every index.',
+  ],
+] as const;
+
 export const reconcileWorld = defineSystem({
   name: 'db-schema-reconcile',
   args: { engine: 'postgres', mutations: [] },
@@ -306,7 +336,11 @@ export const reconcileWorld = defineSystem({
         mutations: fc.array(mutationArb(), { minLength: 2, maxLength: 6 }),
       })
     ),
-  create: (_session, args: WorldArgs) => openWorld(args),
+  async create(session, args: WorldArgs) {
+    const world = await openWorld(args);
+    session.onDispose(world.dispose);
+    return world;
+  },
   runtimes: [
     defineRuntime({
       default: true,
@@ -315,16 +349,46 @@ export const reconcileWorld = defineSystem({
     }),
   ],
   actions: [reconcile, deploy, rollback, write, read],
-  properties: [
-    catalogOnlyGrows,
-    failedReconcileLeavesNoTrace,
-    tablePhaseIsAtomic,
-    acknowledgedRowsSurvive,
-    deployedVersionsStaySupported,
-    onlySafeStatementsRun,
-    successfulReconcileIsIdempotent,
-    olderBuildOnlyAddsWhatItDeclares,
+  properties: SAFETY_RULES.map(([property]) => property),
+});
+
+export const RECONCILE_TARGET = systemTarget<World>({
+  id: 'storage/reconcile',
+  title: 'Deploy and roll back versions against the same schema',
+  domain: 'persistence',
+  sources: [
+    'pkgs/db-schema-root-harness-ts',
+    'pkgs/db-schema-postgres-shared-ts',
+    'pkgs/db-schema-sqlite-shared-ts',
   ],
+  mechanisms: ['model-based', 'invariant', 'fault-injection'],
+  simulation:
+    'The production reconcilers run sequentially on in-memory SQLite or emulated PostgreSQL with statement failures, lost connections and ambiguous commits.',
+  system: reconcileWorld,
+  invariants: SAFETY_RULES.map(([property, contract]) => ({
+    id: `reconcile.${property.name}`,
+    property: property.name,
+    contract,
+    domain: 'persistence',
+    guarantee: 'safety',
+    scope: 'one database shared by all deployed versions',
+    timing: 'step',
+    severity: 'critical',
+    evidence:
+      'catalogs, statements and acknowledged rows before and after each operation',
+    basis: 'pkgs/db-schema-root-harness-ts/formal/assurance-case.json',
+    needs: [],
+    trust: 'proven',
+  })),
+  observe: ({ engine, deployed, reconciled, acked, outcome }) => ({
+    engine,
+    deployed: deployed.size,
+    reconciled: reconciled.size,
+    rows: acked.size,
+    fault: outcome?.fault.kind ?? null,
+    failed: outcome?.failed ?? false,
+  }),
+  maxSteps: 24,
 });
 
 function mutationArb(): fc.Arbitrary<Mutation> {

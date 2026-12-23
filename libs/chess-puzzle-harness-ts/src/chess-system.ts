@@ -24,5 +24,5 @@ export const chessSystem = defineSystem<RoomHarness, RoomArgs>({
   args: ROOM_ARGS,
   sample: ROOM_DRAW,
   create: (session, args) => bootRoomHarness(session, chessApp, args),
-  ...roomSystemCatalog(chessApp),
+  ...roomSystemCatalog(),
 });

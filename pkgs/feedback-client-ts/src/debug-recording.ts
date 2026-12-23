@@ -1,3 +1,4 @@
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { DebugBuffer } from '@pkgs/feedback-shared-ts/debug-buffer';
 
@@ -258,18 +259,6 @@ function listeners(options: Recording): Listener[] {
     [window, 'hashchange', moved],
     [window, 'offline', () => debug.record('connection', 'Went offline')],
     [window, 'online', () => debug.record('connection', 'Came back online')],
-    [
-      document,
-      'visibilitychange',
-      () => {
-        const hidden = document.visibilityState === 'hidden';
-        debug.record(
-          'navigation',
-          hidden ? 'Left the app' : 'Came back to the app'
-        );
-        if (hidden) options.onKeep?.();
-      },
-    ],
     ...troubleListeners(options, trouble),
   ];
 }
@@ -279,6 +268,16 @@ export function installDebugRecording(options: Recording): () => void {
   for (const [target, type, listener] of installed)
     target.addEventListener(type, listener, true);
   const restore = [
+    webPageLifecycle(options.window.document).onVisibility(
+      (isHidden) => {
+        options.debug.record(
+          'navigation',
+          isHidden ? 'Left the app' : 'Came back to the app'
+        );
+        if (isHidden) options.onKeep?.();
+      },
+      { first: true }
+    ),
     recordFailedRequests(options.window, options.debug),
     recordReportedErrors(options.window, options.debug),
   ];

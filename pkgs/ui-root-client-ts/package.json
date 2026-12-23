@@ -275,6 +275,7 @@
     "@lingui/core": "catalog:",
     "@pkgs/a11y-shared-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-client-ts": "workspace:*",
     "@pkgs/cache-shared-ts": "workspace:*",
     "@pkgs/clock-client-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",

@@ -1,15 +1,13 @@
 import { expect } from 'bun:test';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   readActivityMoves,
   readInteraction,
   readPromotionChoices,
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import { readPromotionAccess } from '@pkgs/chess-board-root-harness-ts/promotion-access';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Then } = stepsFor<Run<BoardWorld>>();
+import { Then } from './world';
+
 Then(
   'Alice can identify queen, rook, bishop and knight as the promotion choices without sound',
   async (w) => {

@@ -399,12 +399,8 @@ export class SimulationReplica {
     const tick = Math.min(at, timeline.presentTick());
     this.pace.hold(tick);
     const state = redrawnAt(simulation, timeline, tick) ?? timeline.present();
-    if (
-      simulation.presentation.canPresentPrediction?.(
-        timeline.confirmed(),
-        state
-      ) === false
-    ) {
+    const { canPresentPrediction, presentPrediction } = simulation.presentation;
+    if (canPresentPrediction?.(timeline.confirmed(), state) === false) {
       const confirmed = timeline.confirmedTick();
       if (this.rendered !== null && confirmed < this.rendered.tick) return null;
       this.rendered = { epoch: snapshot.epoch, tick: confirmed };
@@ -412,9 +408,10 @@ export class SimulationReplica {
     }
     this.rendered = { epoch: snapshot.epoch, tick };
     this.recordInputRender(now);
-    return this.correction.present(state, tick, now, (shown) =>
+    const predicted = this.correction.present(state, tick, now, (shown) =>
       redrawnAt(simulation, timeline, shown)
     );
+    return presentPrediction?.(timeline.confirmed(), predicted) ?? predicted;
   }
 
   private measureIfDue(now: number): void {

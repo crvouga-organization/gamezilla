@@ -1,4 +1,7 @@
-// @io-wall-ok process
+import {
+  hasSharedWorkers,
+  joinSharedWorker,
+} from '@pkgs/browser-client-ts/web-tab-workers';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostSharedWorkerName,
@@ -15,7 +18,7 @@ export function canUseSharedWorker(scope?: {
   const hasSharedWorker =
     scope !== undefined
       ? typeof scope.SharedWorker !== 'undefined'
-      : typeof SharedWorker !== 'undefined';
+      : hasSharedWorkers();
   if (!hasSharedWorker) return false;
   const protocol =
     scope !== undefined
@@ -34,10 +37,10 @@ function warmSharedWorkerHost(
 ): void {
   if (!canUseSharedWorker()) return;
   try {
-    new SharedWorker(workerUrl, {
-      name: sqlDbHostSharedWorkerName(protocolVersion),
-      type: 'module',
-    }).port.close();
+    joinSharedWorker(
+      workerUrl,
+      sqlDbHostSharedWorkerName(protocolVersion)
+    ).port.close();
   } catch (error: unknown) {
     console.warn(
       '[warmSharedWorkerHost] SharedWorker warm-up failed; the first connect will start it',

@@ -3,15 +3,13 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { deviceRange } from '@pkgs/matchmaking-root-harness-ts/devices';
 import {
   changeRange,
-  repeatChange,
-  stopWaiting,
-  timePasses,
-} from '@pkgs/matchmaking-root-harness-ts/lobby';
+  stop,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import { lastUpdate } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectUpdate } from '@pkgs/matchmaking-root-harness-ts/result-guards';
 import { waitsForMatch } from './matchmaking.steps';
-import type { MatchmakingWorld } from './world';
-import { Given, Then, When } from './world';
+import type { MatchmakingSteps } from './world';
+import { Given, repeatFirst, Then, When } from './world';
 
 Given(
   '{actor} is waiting with a range of {int} points',
@@ -23,7 +21,7 @@ Given(
   '{actor} is waiting with a range of {int} points and has waited {int} seconds',
   async (w, person: string, range: number, seconds: number) => {
     await waitsForMatch(w, person, { range });
-    await w.harness.apply(timePasses, seconds);
+    await w.s.advanceTime(seconds * 1000);
   }
 );
 Given(
@@ -44,25 +42,25 @@ Given(
   'both accept nobody more than {int} points away',
   async (w, range: number) => {
     for (const person of ['alice', 'bob'])
-      await w.harness.apply(changeRange, { person, range });
+      await w.s.apply(changeRange, { person, range });
   }
 );
 Given('both have been waiting for {int} seconds', async (w, seconds: number) =>
-  w.harness.apply(timePasses, seconds)
+  w.s.advanceTime(seconds * 1000)
 );
 When('{int} second(s) pass(es)', async (w, seconds: number) =>
-  w.harness.apply(timePasses, seconds)
+  w.s.advanceTime(seconds * 1000)
 );
-When('a day passes', async (w) => w.harness.apply(timePasses, 86400));
+When('a day passes', async (w) => w.s.advanceTime(86_400_000));
 
 async function growingStopped(
-  w: MatchmakingWorld,
+  w: MatchmakingSteps,
   person: string,
   seconds: number
 ): Promise<void> {
   await waitsForMatch(w, person, { rating: 1000, range: -1 });
-  await w.harness.apply(timePasses, seconds);
-  await w.harness.apply(stopWaiting, { person });
+  await w.s.advanceTime(seconds * 1000);
+  await w.s.apply(stop, { person });
 }
 Given('{actor} stopped a growing wait after {int} seconds', growingStopped);
 Given('{actor} has a new growing wait', async (w, person: string) =>
@@ -80,40 +78,40 @@ Given(
 When(
   '{actor} narrows her/his range to {int} points',
   async (w, person: string, range: number) =>
-    w.harness.apply(changeRange, { person, range })
+    w.s.apply(changeRange, { person, range })
 );
 Given(
   '{actor} narrowed her/his range to {int} points',
   async (w, person: string, range: number) =>
-    w.harness.apply(changeRange, { person, range })
+    w.s.apply(changeRange, { person, range })
 );
 Given(
   '{actor} widened her/his waiting range to {int} points',
   async (w, person: string, range: number) => {
     await waitsForMatch(w, person, { range: 5 });
-    await w.harness.apply(changeRange, { person, range });
+    await w.s.apply(changeRange, { person, range });
   }
 );
 Given(
   '{actor} then narrowed the same wait to {int} points',
   async (w, person: string, range: number) =>
-    w.harness.apply(changeRange, { person, range })
+    w.s.apply(changeRange, { person, range })
 );
 When('{actor} repeats that range change', async (w, person: string) =>
-  w.harness.apply(repeatChange, { person })
+  repeatFirst(w, person, 'change')
 );
 When(
   '{actor} repeats her/his earlier wide range change',
-  async (w, person: string) => w.harness.apply(repeatChange, { person })
+  async (w, person: string) => repeatFirst(w, person, 'change')
 );
 Given('{actor} stopped her/his earlier wait', async (w, person: string) => {
   await waitsForMatch(w, person, { range: 5 });
-  await w.harness.apply(stopWaiting, { person });
+  await w.s.apply(stop, { person });
 });
 When(
   '{actor} widens the range of her/his earlier wait to {int} points',
   async (w, person: string, range: number) =>
-    w.harness.apply(changeRange, {
+    w.s.apply(changeRange, {
       person,
       range,
       participantId: present(
@@ -124,27 +122,24 @@ When(
 );
 When(
   '{actor} changes her/his range to a growing range',
-  async (w, person: string) =>
-    w.harness.apply(changeRange, { person, range: -1 })
+  async (w, person: string) => w.s.apply(changeRange, { person, range: -1 })
 );
 
 Then(
   '{actor} accepts nobody more than {int} points away',
   async (w, person: string, points: number) =>
-    expect(await w.harness.read(deviceRange, { person })).toBe(points)
+    expect(await w.s.read(deviceRange, { person })).toBe(points)
 );
 Then(
   '{actor} accepts anyone within {int} points',
   async (w, person: string, points: number) =>
-    expect(await w.harness.read(deviceRange, { person })).toBe(points)
+    expect(await w.s.read(deviceRange, { person })).toBe(points)
 );
 Then(
   '{actor} cannot be matched with someone {int} points away',
   async (w, person: string, points: number) =>
-    expect(await w.harness.read(deviceRange, { person })).toBeLessThan(points)
+    expect(await w.s.read(deviceRange, { person })).toBeLessThan(points)
 );
 Then('Alice is told that earlier change already counted', async (w) => {
-  expect(expectUpdate(await w.harness.read(lastUpdate, 'alice')).updated).toBe(
-    true
-  );
+  expect(expectUpdate(await w.s.read(lastUpdate, 'alice')).updated).toBe(true);
 });

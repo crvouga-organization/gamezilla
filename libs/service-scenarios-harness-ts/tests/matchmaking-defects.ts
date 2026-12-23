@@ -1,5 +1,12 @@
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
 import { ratingWithin } from '@pkgs/matchmaking-root-harness-ts/attrs';
+import type { MatchmakingParts } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+import { delegating } from '@pkgs/matchmaking-root-harness-ts/matchmaking-world';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingDefinition,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 import { MatchmakingDevice } from '@pkgs/matchmaking-root-shared-ts/device';
 import type { CurrentSearch } from '@pkgs/matchmaking-root-shared-ts/identity';
 import type { Matchmaking } from '@pkgs/matchmaking-root-shared-ts/matchmaking';
@@ -9,12 +16,6 @@ import type {
 } from '@pkgs/matchmaking-root-shared-ts/types';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
-import {
-  MATCHMAKING_TARGET,
-  matchmakingTarget,
-} from '../src/matchmaking-target';
-import type { MatchmakingParts } from '../src/matchmaking-world';
-import { delegating } from '../src/matchmaking-world';
 
 type Fault = (server: Matchmaking, index: number) => Partial<Matchmaking>;
 
@@ -214,9 +215,11 @@ function defect(
   return {
     name,
     breaks: `matchmaking.${breaks}`,
-    faulty: matchmakingTarget(
-      `services/matchmaking@${name.replaceAll(' ', '-')}`,
-      parts
+    faulty: systemTarget(
+      matchmakingDefinition(
+        `services/matchmaking@${name.replaceAll(' ', '-')}`,
+        parts
+      )
     ),
     correct: MATCHMAKING_TARGET,
   };

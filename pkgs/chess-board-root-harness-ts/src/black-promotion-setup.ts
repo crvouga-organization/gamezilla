@@ -5,6 +5,7 @@ import type { Side } from './interaction-fixtures';
 const BLACK_PROMOTION_MATRIX = '6k1/8/8/8/8/8/p7/1N4K1 b - - 0 1';
 export const prepareBlackPromotion = defineAction({
   name: 'prepareBlackPromotion',
+  pool: false,
   act(
     w: BoardWorld,
     options: { side: Side; pending?: 'a1' | 'b1'; disabled?: boolean }

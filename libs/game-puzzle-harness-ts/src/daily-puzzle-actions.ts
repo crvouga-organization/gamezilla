@@ -83,6 +83,7 @@ async function solveDailyFor(
 }
 
 export const offerDailyPuzzles = defineAction({
+  pool: false,
   name: 'offerDailyPuzzles',
   act: async (s: ContentHarness) => {
     moveTo(s, FIRST_DAY * UTC_DAY_MS + NOON_MS);
@@ -97,12 +98,13 @@ export const offerDailyPuzzles = defineAction({
         packs: [DAILY_PACK],
       }))
     );
-    for (const id of s.clients.keys())
+    for (const id of [...s.clients.keys()])
       await s.node(id).restart({ preserveLocalDb: true });
   },
 });
 
 export const nextUtcDay = defineAction({
+  pool: false,
   name: 'nextUtcDay',
   act: (s: ContentHarness, days: number) => {
     moveTo(s, (harnessDay(s) + days) * UTC_DAY_MS + NOON_MS);
@@ -110,6 +112,7 @@ export const nextUtcDay = defineAction({
 });
 
 export const afterMidnight = defineAction({
+  pool: false,
   name: 'afterMidnight',
   act: (s: ContentHarness, minutes: number) => {
     moveTo(s, (harnessDay(s) + 1) * UTC_DAY_MS + minutes * MINUTE_MS);
@@ -117,22 +120,26 @@ export const afterMidnight = defineAction({
 });
 
 export const startDailyPuzzle = defineAction({
+  pool: false,
   name: 'startDailyPuzzle',
   act: (s: ContentHarness, clientId: string) =>
     startDaily(s, clientId, harnessDay(s)),
 });
 
 export const finishDailyPuzzle = defineAction({
+  pool: false,
   name: 'finishDailyPuzzle',
   act: (s: ContentHarness, clientId: string) => finishDaily(s, clientId, false),
 });
 
 export const solveDailyPuzzle = defineAction({
+  pool: false,
   name: 'solveDailyPuzzle',
   act: solveDailyFor,
 });
 
 export const solveDailyPuzzleAgain = defineAction({
+  pool: false,
   name: 'solveDailyPuzzleAgain',
   act: async (s: ContentHarness, clientId: string) => {
     await restartAttemptFor(s, clientId);

@@ -13,6 +13,7 @@ import type { ContentHarness } from './content-system';
 import { mountContentExample } from './mount-content-example';
 
 export const playTwoStepsThroughScreen = defineAction({
+  pool: false,
   name: 'playTwoStepsThroughScreen',
   act: async (s: ContentHarness, clientId: string) => {
     const selection = selectedPlay(s, clientId);

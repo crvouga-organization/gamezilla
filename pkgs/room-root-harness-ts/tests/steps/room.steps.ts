@@ -1,9 +1,8 @@
 import { expect } from 'bun:test';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import { expectInSync } from '@pkgs/room-root-harness-ts/expect-in-sync';
 import type { RoomHarness } from '@pkgs/room-root-harness-ts/harness';
 import {
-  clientState,
+  clientIds,
   connected,
   inSync,
 } from '@pkgs/room-root-harness-ts/observations';
@@ -18,32 +17,26 @@ import {
   disconnect,
   restart,
 } from '@pkgs/room-root-harness-ts/room-actions';
-import { exampleSystem } from '@pkgs/room-root-harness-ts/system';
 import type { RoomWorld } from './world';
-import { Given, room, Then, When } from './world';
+import { Given, Then, When } from './world';
 
 export const SECOND_MS = 1_000;
 
 export async function openRoom(
-  w: RoomWorld,
+  s: RoomWorld,
   people: readonly string[]
-): Promise<Run<RoomHarness>> {
-  const s = await exampleSystem.run({ seed: w.ctx.testId });
-  w.harness = s;
+): Promise<void> {
   for (const id of people) {
     await s.apply(addClient, { id, identity: id });
   }
   await expectInSync(s);
-  return s;
 }
 
-export async function everyone(
-  s: Run<RoomHarness>
-): Promise<readonly string[]> {
-  return Object.keys(await s.read(clientState));
+export async function everyone(s: RoomWorld): Promise<readonly string[]> {
+  return s.read(clientIds);
 }
 
-export async function settleEveryone(s: Run<RoomHarness>): Promise<void> {
+export async function settleEveryone(s: RoomWorld): Promise<void> {
   await s.until(allConnectedAndInSync, { stepMs: 25, maxMs: 15_000 });
   for (const id of await everyone(s)) {
     await expectHashMatch(s, id);
@@ -56,7 +49,7 @@ async function allConnectedAndInSync(harness: RoomHarness): Promise<boolean> {
 }
 
 export async function expectToldThat(
-  s: Run<RoomHarness>,
+  s: RoomWorld,
   id: string,
   reason: string
 ): Promise<void> {
@@ -82,34 +75,34 @@ Given(
 );
 
 async function goOffline(w: RoomWorld, id: string): Promise<void> {
-  await room(w).apply(disconnect, id);
+  await w.apply(disconnect, id);
 }
 
 Given("{actor}'s phone is offline", goOffline);
 When("{actor}'s phone goes offline", goOffline);
 
 When("{actor}'s phone comes back online", async (w, id: string) => {
-  await room(w).apply(connect, id);
+  await w.apply(connect, id);
 });
 
 Given(
   "{actor}'s phone has been offline for {int} seconds",
   async (w, id: string, seconds: number) => {
-    await room(w).apply(disconnect, id);
-    await room(w).advanceTime(seconds * SECOND_MS);
+    await w.apply(disconnect, id);
+    await w.advanceTime(seconds * SECOND_MS);
   }
 );
 
 Given("{actor}'s app has closed unexpectedly", async (w, id: string) => {
-  await room(w).apply(crash, id);
+  await w.apply(crash, id);
 });
 
 When('{actor} reopens the app', async (w, id: string) => {
-  await room(w).apply(restart, id);
+  await w.apply(restart, id);
 });
 
 async function secondsPass(w: RoomWorld, seconds: number): Promise<void> {
-  await room(w).advanceTime(seconds * SECOND_MS);
+  await w.advanceTime(seconds * SECOND_MS);
 }
 
 Given('{int} seconds have passed', secondsPass);
@@ -118,10 +111,10 @@ When('{int} seconds pass', secondsPass);
 Then(
   'the room shows {actor} and {actor} present',
   async (w, a: string, b: string) => {
-    expect([...(await room(w).read(roster))].sort()).toEqual([a, b].sort());
+    expect([...(await w.read(roster))].sort()).toEqual([a, b].sort());
   }
 );
 
 Then('the room shows only {actor} present', async (w, id: string) => {
-  expect(await room(w).read(roster)).toEqual([id]);
+  expect(await w.read(roster)).toEqual([id]);
 });

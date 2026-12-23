@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { webPageLifecycle } from '@pkgs/browser-client-ts/web-page-lifecycle';
 import { CellGridBoard } from '@pkgs/game-board-ui-client-ts/cell-grid-board';
 import { useGameCuePort } from '@pkgs/turn-game-client-ts/game-cue-port';
 import { useUiCue } from '@pkgs/ui-root-client-ts/theme-context';
@@ -118,8 +119,7 @@ function bindContacts(
     () => contacts.cancel(),
     { ...options, capture: false }
   );
-  board.ownerDocument.addEventListener(
-    'visibilitychange',
+  webPageLifecycle(board.ownerDocument).onVisibility(
     () => contacts.cancel(),
     options
   );

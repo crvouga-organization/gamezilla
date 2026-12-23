@@ -14,7 +14,7 @@
     "test:unit:2": "bun test --shard=3/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/closing-apps.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts tests/targets.test.ts tests/waiting.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
     "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/regression.test.ts",
-    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/screen-defects.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/screen-defects.test.ts tests/feedback-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/app-defects-0.test.ts",
     "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --preload @libs/harness-ts/preload --timeout 240000 tests/app-defects-1.test.ts"
   },
@@ -32,10 +32,10 @@
     "@pkgs/async-root-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/feedback-harness-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",
     "@pkgs/regression-testing-harness-ts": "workspace:*",
     "@pkgs/ui-testing-root-shared-ts": "workspace:*",
-    "@pkgs/uuid-shared-ts": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {

@@ -30,7 +30,9 @@
       "dependsOn": [
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/attribute-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/fs-server-ts#src",
+        "@pkgs/gherkin-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/matchmaking-root-shared-ts#src",
         "@pkgs/matchmaking-sql-server-ts#src",
@@ -39,8 +41,7 @@
         "@pkgs/sql-client-postgres-shared-ts#src",
         "@pkgs/sql-client-root-shared-ts#src",
         "@pkgs/sql-client-sqlite-root-server-ts#src",
-        "@pkgs/sql-root-shared-ts#src",
-        "@pkgs/uuid-shared-ts#src"
+        "@pkgs/sql-root-shared-ts#src"
       ]
     }
   }

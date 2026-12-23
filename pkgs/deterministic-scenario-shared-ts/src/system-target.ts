@@ -3,8 +3,9 @@ import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
-import type { ScenarioStep } from './scenario';
-import type { SystemDefinition } from './system-definition';
+import { requireSupport } from './replay';
+import type { ScenarioSetup, ScenarioStep } from './scenario';
+import type { SystemCatalog, SystemDefinition } from './system-definition';
 import {
   catalogOf,
   commandsOf,
@@ -12,6 +13,8 @@ import {
   unclaimedProperties,
 } from './system-definition';
 import { playSystem } from './system-execution';
+import type { SystemScript } from './system-script';
+import { openScript } from './system-script';
 import type { SystemSession } from './system-session';
 import { proposeStep, takeStep } from './system-session';
 import type { ScenarioSession, ScenarioTarget } from './target';
@@ -34,10 +37,26 @@ function inputsOf<S>(definition: SystemDefinition<S>): Arbitrary<JsonValue> {
 }
 
 function acceptance<S>({
-  accepts,
-}: SystemDefinition<S>): (step: ScenarioStep) => boolean {
-  if (accepts === undefined) return () => true;
-  return (step) => step.action === ELAPSE || commandsOf(step).every(accepts);
+  actions,
+  definition,
+}: SystemCatalog<S>): (step: ScenarioStep) => boolean {
+  return (step) => {
+    if (step.action === ELAPSE)
+      return (
+        step.args.length === 1 &&
+        typeof step.args[0] === 'number' &&
+        Number.isSafeInteger(step.args[0]) &&
+        step.args[0] >= 0
+      );
+    const commands = commandsOf(step);
+    return (
+      commands.length > 0 &&
+      commands.every(
+        (command) =>
+          actions.has(command.action) && (definition.accepts?.(command) ?? true)
+      )
+    );
+  };
 }
 
 function controls<S>(session: SystemSession<S>): ScenarioSession {
@@ -50,16 +69,20 @@ function controls<S>(session: SystemSession<S>): ScenarioSession {
   };
 }
 
+export type SystemTarget<S> = ScenarioTarget & {
+  readonly open: (setup: ScenarioSetup) => Promise<SystemScript<S>>;
+};
+
 export function systemTarget<S>(
   definition: SystemDefinition<S>
-): ScenarioTarget {
+): SystemTarget<S> {
   const unclaimed = unclaimedProperties(definition);
   if (unclaimed.length > 0)
     throw new Error(
       `${definition.id}: declare an invariant for ${unclaimed.join(', ')}`
     );
   const catalog = catalogOf(definition);
-  return {
+  const target: SystemTarget<S> = {
     id: definition.id,
     title: definition.title,
     domain: definition.domain,
@@ -73,12 +96,18 @@ export function systemTarget<S>(
     invariants: definition.invariants.map(
       ({ property: _property, match: _match, check: _check, ...spec }) => spec
     ),
-    actions: [...catalog.specs.values()],
+    actions: [...catalog.specs.values()].filter(
+      ({ name }) => catalog.actions.get(name)?.pool
+    ),
     inputs: inputsOf(definition),
-    accepts: acceptance(definition),
+    accepts: acceptance(catalog),
     networks: definition.networks ?? {},
     elapse: definition.elapse ?? null,
     maxSteps: definition.maxSteps,
+    open: async (setup) => {
+      requireSupport(target, { ...setup, steps: [] });
+      return openScript(catalog, setup);
+    },
     play: (setup, drive, limits) =>
       playSystem({
         catalog,
@@ -87,4 +116,5 @@ export function systemTarget<S>(
         drive: (session) => drive(controls(session)),
       }),
   };
+  return target;
 }

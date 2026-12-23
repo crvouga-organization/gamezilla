@@ -13,6 +13,7 @@
         "@libs/sub-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/auth-inhouse-client-ts#src",
+        "@pkgs/browser-client-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",
         "@pkgs/conformance-shared-ts#src",

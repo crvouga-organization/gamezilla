@@ -7,6 +7,7 @@
       "dependsOn": [
         "@pkgs/a11y-shared-ts#src",
         "@pkgs/assert-root-shared-ts#src",
+        "@pkgs/browser-client-ts#src",
         "@pkgs/cache-shared-ts#src",
         "@pkgs/clock-client-ts#src",
         "@pkgs/clock-shared-ts#src",

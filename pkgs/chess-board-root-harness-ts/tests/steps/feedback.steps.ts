@@ -1,6 +1,5 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import type { Side } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
 import {
   readAnnouncement,
@@ -9,10 +8,9 @@ import {
   readPiece,
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import { readSoundAuthority } from '@pkgs/chess-board-root-harness-ts/promotion-access';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Then } = stepsFor<Run<BoardWorld>>();
+import { Then } from './world';
+
 Then('Alice hears one capture sound', async (w) =>
   expect(await w.until(readCompletedFeedback, { maxMs: 1000 })).toEqual([
     'capture',

@@ -1,3 +1,4 @@
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { createExampleApp } from './example-app';
 
@@ -7,3 +8,5 @@ export type BoardWorld = {
   app: ReturnType<typeof createExampleApp>;
   otherActivityControl?: HTMLElement;
 };
+
+export type BoardScript = SystemScript<BoardWorld>;

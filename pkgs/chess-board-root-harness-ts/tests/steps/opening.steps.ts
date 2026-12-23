@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   readBoard,
   setupBoard,
@@ -13,10 +12,9 @@ import {
   prepareClosedOptimisticBoard,
   readOtherActivityFocus,
 } from '@pkgs/chess-board-root-harness-ts/opening-actions';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given("Alice's keyboard is on another activity's control", (w) =>
   w.apply(focusOtherActivityControl)
 );

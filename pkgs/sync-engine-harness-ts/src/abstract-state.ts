@@ -10,6 +10,8 @@ export type AbstractWrite = Pick<
   'clientId' | 'mutationId' | 'noteId' | 'piece'
 >;
 
+export type SavedMutation = Pick<AbstractWrite, 'clientId' | 'mutationId'>;
+
 export type AbstractState = {
   readonly pending: ReadonlyMap<string, ReadonlySet<string>>;
   readonly verdicts: ReadonlyMap<string, string>;
@@ -54,7 +56,7 @@ export async function observeAbstractState(
 function verdictViolations(
   memory: AbstractMemory,
   state: AbstractState,
-  w: AbstractWrite,
+  w: SavedMutation,
   label: string
 ): string[] {
   const out: string[] = [];
@@ -76,7 +78,7 @@ function verdictViolations(
 function pendingViolations(
   memory: AbstractMemory,
   state: AbstractState,
-  w: AbstractWrite,
+  w: SavedMutation,
   label: string
 ): string[] {
   const held = state.pending.get(w.clientId);
@@ -97,7 +99,7 @@ function pendingViolations(
 export function abstractStepViolations(
   memory: AbstractMemory,
   state: AbstractState,
-  writes: readonly AbstractWrite[]
+  writes: readonly SavedMutation[]
 ): string[] {
   const out: string[] = [];
   for (const w of writes) {

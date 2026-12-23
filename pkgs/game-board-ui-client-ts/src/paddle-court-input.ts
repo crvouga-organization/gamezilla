@@ -1,6 +1,6 @@
+import { onInputInterrupted } from '@pkgs/ui-root-client-ts/use-document-shortcuts';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
-
 import {
   createRenderEffect,
   getOwner,
@@ -385,10 +385,6 @@ export function useCourtInputLifecycle(
     }
   );
   onSettled(() => {
-    const blur = () => release();
-    const visibility = () => {
-      if (document.visibilityState === 'hidden') release();
-    };
     const enter = (event: KeyboardEvent) => {
       const target = court();
       if (target === undefined || !forwardsToCourt(event, props)) return;
@@ -398,12 +394,10 @@ export function useCourtInputLifecycle(
         new KeyboardEvent('keydown', { key: event.key, bubbles: true })
       );
     };
-    window.addEventListener('blur', blur);
-    document.addEventListener('visibilitychange', visibility);
+    const stopListening = onInputInterrupted(document, () => release());
     document.addEventListener('keydown', enter);
     return () => {
-      window.removeEventListener('blur', blur);
-      document.removeEventListener('visibilitychange', visibility);
+      stopListening();
       document.removeEventListener('keydown', enter);
     };
   });

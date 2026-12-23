@@ -1,5 +1,7 @@
-// @io-wall-ok process random
+// @io-wall-ok random
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { joinSharedWorker } from '@pkgs/browser-client-ts/web-tab-workers';
+import type { TabLocks } from '@pkgs/browser-root-shared-ts/tab-locks';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
 import {
@@ -36,7 +38,6 @@ import {
   defaultLocks,
   type HeldLock,
   holdLivenessLock,
-  type LivenessLocks,
   liveBrokerSuccessor,
 } from './broker-liveness';
 import type {
@@ -66,7 +67,7 @@ type SharedWorkerTransportArgs = {
   readonly workerUrl: string;
   readonly createOwnerRuntimeFn: TransportOwnerRuntimeFactory;
   readonly protocolVersion?: number;
-  readonly locks?: LivenessLocks;
+  readonly locks?: TabLocks | null;
   readonly onLost?: (error: unknown) => void;
 };
 
@@ -75,7 +76,7 @@ class SharedWorkerTransport implements WebSqlTransport {
   private pageReleased = false;
   private readonly originId = crypto.randomUUID();
   private readonly protocolVersion: number;
-  private readonly locks: LivenessLocks | undefined;
+  private readonly locks: TabLocks | null;
   private readonly nextId = createRpcIdFactory('sw');
   private readonly pending = new Map<string, PendingRpc>();
   private readonly changeListeners = new Set<
@@ -101,7 +102,7 @@ class SharedWorkerTransport implements WebSqlTransport {
       args.workerUrl,
       'shared worker URL must be non-empty'
     );
-    this.locks = args.locks ?? defaultLocks();
+    this.locks = args.locks === undefined ? defaultLocks() : args.locks;
     this.protocolVersion = args.protocolVersion ?? SQL_DB_HOST_PROTOCOL_VERSION;
   }
 
@@ -233,10 +234,7 @@ class SharedWorkerTransport implements WebSqlTransport {
     this.mustBeCurrent(generation);
     this.liveness = liveness;
     this.successor = successor;
-    this.worker = new SharedWorker(this.args.workerUrl, {
-      name,
-      type: 'module',
-    });
+    this.worker = joinSharedWorker(this.args.workerUrl, name);
     this.worker.onerror = (event) => {
       this.rejectAllPending(workerScriptLoadError(event));
     };

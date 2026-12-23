@@ -2,10 +2,9 @@ import { isHostLimit } from '@pkgs/gherkin-shared-ts/registry';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { TraceContext } from '@pkgs/quint-shared-ts/registry';
 import { setQuintWorld } from '@pkgs/quint-shared-ts/registry';
-
+import type { OpenHarnessOptions } from './mode';
 import type { OpenHarness } from './open-harness';
-import type { OpenPackageHarness } from './spec-world';
-import { recordingRun } from './spec-world';
+import { traceCalls } from './trace-calls';
 
 export type QuintHarnessWorld = {
   readonly s: OpenHarness;
@@ -22,13 +21,15 @@ const settleLogger = createLogger({
   now: () => 0,
 });
 
-export function useQuintHarness(openHarness: OpenPackageHarness): void {
+export function useQuintHarness(
+  openHarness: (options?: OpenHarnessOptions) => Promise<OpenHarness>
+): void {
   setQuintWorld<QuintHarnessWorld>({
     create: async (ctx) => {
       const calls: string[] = [];
       const opened = await openHarness();
       return {
-        s: recordingRun(opened, calls),
+        s: traceCalls(opened, calls),
         quiet: opened,
         ctx,
         memo: new Map(),

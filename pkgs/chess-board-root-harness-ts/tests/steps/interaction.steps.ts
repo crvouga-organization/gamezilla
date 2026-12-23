@@ -1,7 +1,6 @@
 import './parameter-types';
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   readBoard,
   readProbe,
@@ -24,10 +23,9 @@ import {
   readInteraction,
   readPiece,
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { When, Then } = stepsFor<Run<BoardWorld>>();
+import { Then, When } from './world';
+
 When(
   'Alice drags the piece from {word} to {word}',
   (w, from: Square, to: Square) => w.apply(dragPiece, from, to)

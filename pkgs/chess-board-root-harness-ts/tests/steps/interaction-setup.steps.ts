@@ -1,7 +1,6 @@
 import { expect } from 'bun:test';
 import type { Square } from '@pkgs/chess-board-core-shared-ts/types';
 import { setupOfferedWhiteMove } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   reduceMotion,
   setupBoard,
@@ -19,10 +18,9 @@ import {
   VERIFY_IN_ONE,
 } from '@pkgs/chess-board-root-harness-ts/interaction-fixtures';
 import { readPiece } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given } = stepsFor<Run<BoardWorld>>();
+import { Given } from './world';
+
 Given(
   'Alice has a chessboard with a movable White {word} on {word}',
   async (w, piece: PieceName, source: Square) => {

@@ -136,7 +136,9 @@ function createServer(clock: Clock, records: BugReportRecords) {
   });
 }
 
-export function createExampleTeam(clock: Clock) {
+export type ConfigureRecords = (records: BugReportRecords) => BugReportRecords;
+
+export function createExampleTeam(clock: Clock, configure?: ConfigureRecords) {
   const reports = new Map<string, BugReport>();
   let lastSent: (() => Promise<Response>) | null = null;
   const gitHub = createRuntime({ clock: serviceClock(clock), seed: 1 });
@@ -149,7 +151,7 @@ export function createExampleTeam(clock: Clock) {
     repositoryMade,
     reports
   );
-  const server = createServer(clock, records);
+  const server = createServer(clock, configure?.(records) ?? records);
   const http: HttpClient = {
     fetch(input, init) {
       const { signal: _signal, ...sent } = init ?? {};

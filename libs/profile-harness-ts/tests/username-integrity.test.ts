@@ -62,10 +62,13 @@ describe('username content filter', () => {
     expect(validateUsername('j3ws_4r3_3v1l', moderation)).toBe('blocked');
     expect(validateUsername('hitlerwasright', moderation)).toBe('blocked');
     expect(validateUsername('k1ll_y0urs3lf', moderation)).toBe('blocked');
+    expect(validateUsername('nword', moderation)).toBe('blocked');
+    expect(validateUsername('n_w0rd', moderation)).toBe('blocked');
   });
 
   test('accepts ordinary usernames', () => {
     expect(validateUsername('BraveTiger482', moderation)).toBeNull();
     expect(validateUsername('alice', moderation)).toBeNull();
+    expect(validateUsername('loanword', moderation)).toBeNull();
   });
 });

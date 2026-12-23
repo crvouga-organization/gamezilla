@@ -1,3 +1,4 @@
+// @io-wall-ok lifecycle
 export const FROZEN_FRAME_MS = 100;
 export const LAGGING_FRAME_MS = 50;
 export const MAIN_THREAD_FRAME_BINDING = '__reportMainThreadFrame';

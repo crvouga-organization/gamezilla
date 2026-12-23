@@ -16,9 +16,8 @@ import { recordRunEvidence } from './evidence';
 import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
-import type { Rng } from './rng';
 import type { Run, RunInternal } from './run-types';
-import type { Session } from './runtime-types';
+import type { Capability, Session } from './runtime-types';
 
 type ArgsOption<Args> = [Args] extends [void]
   ? { readonly args?: undefined }
@@ -35,6 +34,9 @@ export type OpenRunRequest = {
   readonly runtime: RuntimeOption | undefined;
   readonly args: unknown;
   readonly decisions?: DecisionPlan | undefined;
+  readonly propertiesFor?: (
+    caps: ReadonlySet<Capability>
+  ) => ReadonlySet<string>;
 };
 
 const ELAPSE_ACTION = 'elapse';
@@ -95,8 +97,8 @@ function boundedPollCount(durationMs: number, stepMs: number): number {
   return Math.max(0, Math.ceil(durationMs / stepMs));
 }
 
-async function runUntil<S, T>(
-  s: Run<S>,
+export async function runUntil<S, T>(
+  s: Pick<Run<S>, 'read' | 'advanceTime'>,
   read: Read<S, [], T>,
   starvedAdvances: () => number,
   opts?: {
@@ -146,8 +148,8 @@ function describeValue(value: unknown): string {
   return String(value).slice(0, 200);
 }
 
-async function runNever<S, T>(
-  s: Run<S>,
+export async function runNever<S, T>(
+  s: Pick<Run<S>, 'read' | 'advanceTime'>,
   read: Read<S, [], T>,
   opts: {
     readonly forMs: number;
@@ -169,7 +171,7 @@ async function runNever<S, T>(
   }
 }
 
-async function applyAction<S>(
+export async function applyRecordedAction<S>(
   internal: RunInternal<S>,
   action: CatalogAction<S>,
   applyArgs: readonly unknown[]
@@ -184,14 +186,6 @@ async function applyAction<S>(
   );
 }
 
-export function applyRecordedAction<S>(
-  internal: RunInternal<S>,
-  action: CatalogAction<S>,
-  args: readonly unknown[]
-): Promise<void> {
-  return applyAction(internal, action, args);
-}
-
 async function disposeRun<S>(
   monitors: MonitorState<S>[],
   surface: S,
@@ -203,43 +197,15 @@ async function disposeRun<S>(
     throw present(endViolations[0], 'endViolations[0]');
 }
 
-type RunParts<S> = {
-  readonly seed: OpenRunRequest['seed'];
-  readonly surface: S;
-  readonly session: Session;
-  readonly system: System<S, unknown>;
-  readonly systemArgs: unknown;
-  readonly runtimeName: string;
-  readonly monitors: MonitorState<S>[];
-  readonly actionRng: Rng;
-};
-
-function createRunInternal<S>(parts: RunParts<S>): RunInternal<S> {
-  return {
-    seed: parts.seed,
-    surface: parts.surface,
-    session: parts.session,
-    system: parts.system,
-    systemName: parts.system.name,
-    args: parts.systemArgs,
-    runtimeName: parts.runtimeName,
-    monitors: parts.monitors,
-    transitions: [],
-    steps: [],
-    rng: parts.actionRng,
-    step: 0,
-  };
-}
-
 export type RunHandle<S> = {
   readonly run: Run<S>;
   readonly internal: RunInternal<S>;
 };
 
-function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
-  const internal = createRunInternal(parts);
+function buildRun<S>(internal: RunInternal<S>): RunHandle<S> {
   const s: Run<S> = {
-    apply: (action, ...applyArgs) => applyAction(internal, action, applyArgs),
+    apply: (action, ...applyArgs) =>
+      applyRecordedAction(internal, action, applyArgs),
     async read(readFn, ...readArgs) {
       return readFn(internal.surface, ...readArgs);
     },
@@ -259,10 +225,6 @@ function buildRun<S>(parts: RunParts<S>): RunHandle<S> {
         opts
       ),
     never: (readFn, opts) => runNever(s, readFn, opts),
-    async randomActions(opts) {
-      const { randomActions } = await import('./random-actions');
-      return randomActions(internal, opts ?? {});
-    },
     [Symbol.asyncDispose]: () =>
       disposeRun(internal.monitors, internal.surface, internal.session),
   };
@@ -281,18 +243,24 @@ export async function openRun<S>(
     const surface: S = await system.create(session, systemArgs);
 
     const registry = getSystemRegistry(system);
-    const monitors = await bootMonitors(registry.properties, surface);
+    const selected = request.propertiesFor?.(session.caps);
+    const monitors = await bootMonitors(
+      selected === undefined
+        ? registry.properties
+        : registry.properties.filter(({ name }) => selected.has(name)),
+      surface
+    );
     const v0 = await resumeMonitors(monitors, surface, 0);
     if (v0.length > 0) throw present(v0[0], 'v0[0]');
     return buildRun({
-      seed: request.seed,
       surface,
       session,
       system,
-      systemArgs,
-      runtimeName: resolved.name,
+      args: systemArgs,
       monitors,
-      actionRng: session.ports.rng.fork('actions'),
+      transitions: [],
+      steps: [],
+      step: 0,
     });
   });
 }

@@ -3,7 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@pkgs/secure-storage-root-shared-ts#src"]
+      "dependsOn": [
+        "@pkgs/browser-client-ts#src",
+        "@pkgs/browser-root-shared-ts#src",
+        "@pkgs/secure-storage-root-shared-ts#src"
+      ]
     }
   }
 }

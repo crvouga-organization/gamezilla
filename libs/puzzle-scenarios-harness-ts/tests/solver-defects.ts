@@ -1,13 +1,16 @@
-import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import type { ChessJudge } from '../src/chess-judge';
-import { chessPuzzleTarget, SHIPPED_JUDGE } from '../src/chess-judge';
-import type { NumberlinkSolvers } from '../src/numberlink-solvers';
+import type { NumberlinkSolvers } from '@libs/puzzle-models-harness-ts/numberlink-solvers';
 import {
   numberlinkSolverTarget,
   SHIPPED_THREAD_SOLVERS,
-} from '../src/numberlink-solvers';
-import type { SokobanSolvers } from '../src/sokoban-solvers';
-import { SHIPPED_SOLVERS, sokobanSolverTarget } from '../src/sokoban-solvers';
+} from '@libs/puzzle-models-harness-ts/numberlink-solvers';
+import type { SokobanSolvers } from '@libs/puzzle-models-harness-ts/sokoban-solvers';
+import {
+  SHIPPED_SOLVERS,
+  sokobanSolverTarget,
+} from '@libs/puzzle-models-harness-ts/sokoban-solvers';
+import type { KnownDefect } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
+import type { ChessJudge } from '../src/chess-judge';
+import { chessPuzzleTarget, SHIPPED_JUDGE } from '../src/chess-judge';
 
 type Mistake<Parts> = readonly [
   name: string,

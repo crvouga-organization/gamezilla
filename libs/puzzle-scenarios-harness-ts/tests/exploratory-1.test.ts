@@ -1,7 +1,3 @@
-import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { PUZZLE_TARGETS } from '../src/targets';
+import { explorePuzzles } from './explore-puzzles';
 
-exploratorySuite(
-  PUZZLE_TARGETS.filter((_, index) => index % 2 === 1),
-  { seed: 'pull-request', batches: 12, scenariosPerBatch: 12 }
-);
+explorePuzzles(1);

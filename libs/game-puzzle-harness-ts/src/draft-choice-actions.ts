@@ -12,6 +12,7 @@ import {
 import type { ContentHarness } from './content-system';
 
 export const arrangeKeptContentCopies = defineAction({
+  pool: false,
   name: 'arrangeKeptContentCopies',
   act: async (s: ContentHarness, first: string, second: string) => {
     await createDraftFor(s, 'alice:phone', { title: 'River', valid: false });
@@ -27,6 +28,7 @@ export const arrangeKeptContentCopies = defineAction({
 });
 
 export const chooseKeptContentDraft = defineAction({
+  pool: false,
   name: 'chooseKeptContentDraft',
   act: async (s: ContentHarness, clientId: string, title: string) => {
     const source = currentContentEditor(s, 'alice:phone');

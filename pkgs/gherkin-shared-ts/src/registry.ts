@@ -5,6 +5,7 @@ import {
   ParameterTypeRegistry,
 } from '@cucumber/cucumber-expressions';
 import { lastSegment } from '@pkgs/os-shared-ts/slash-path';
+import type { SpecStep } from './parse';
 
 export type StepKind = 'Given' | 'When' | 'Then' | 'Step';
 
@@ -48,17 +49,20 @@ export type ScenarioVariants = (
   ctx: ScenarioContext
 ) => readonly ScenarioVariant[] | null;
 
+export type WorldStep = SpecStep & {
+  readonly run: (world: unknown) => Promise<void>;
+};
+
 export type WorldLifecycle<W> = {
   readonly matches?: (ctx: ScenarioContext) => boolean;
-  readonly create: (ctx: ScenarioContext) => Promise<W>;
+  readonly create: (
+    ctx: ScenarioContext,
+    steps: readonly WorldStep[]
+  ) => Promise<W>;
   dispose(world: W): Promise<void>;
   calls?(world: W): readonly string[];
   failed?(world: W, cause: unknown): Promise<void>;
-  record?<T>(
-    world: W,
-    step: { readonly keyword: string; readonly text: string },
-    fn: () => Promise<T>
-  ): Promise<T>;
+  record?(world: W, step: WorldStep, fn: () => Promise<void>): Promise<void>;
 };
 
 export type StepMatch =

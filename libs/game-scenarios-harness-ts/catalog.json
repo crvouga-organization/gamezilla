@@ -49,6 +49,40 @@
         "game.the-record-shows-every-move"
       ]
     },
+    "games/chess/board": {
+      "title": "Chessboard input, presentation and independent boards",
+      "domain": "ui",
+      "system": "chess-board",
+      "sources": [
+        "pkgs/chess-board-root-client-ts",
+        "pkgs/chess-board-root-shared-ts",
+        "pkgs/chess-board-core-shared-ts"
+      ],
+      "mechanisms": ["invariant", "differential"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The Solid component runs in a DOM with virtual time, supplied layout measurements, recorded sound and simulated animations. Browser layout and compositor timing have separate contracts.",
+      "networks": [],
+      "actions": [
+        "clearActivityAnnotations",
+        "configureBoard",
+        "confirmOfferedPosition",
+        "finishAnimation",
+        "movePiece",
+        "moveSeparatePiece",
+        "preparePair",
+        "reduceMotion",
+        "refuseOfferedMove",
+        "resizeBoard",
+        "selectSquare",
+        "setVisibility",
+        "setupBoard",
+        "setupPendingPromotion",
+        "supplyActivityArrows"
+      ],
+      "faults": [],
+      "invariants": ["chess-board.independence", "chess-board.paint"]
+    },
     "games/chess/table": {
       "title": "chess: everyone at one table keeps to the rules of play",
       "domain": "gameplay",
@@ -481,6 +515,30 @@
     }
   },
   "invariants": {
+    "chess-board.independence": {
+      "contract": "Each separate board displays all 64 squares and only its own pieces until it closes and detaches.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "both boards in a two-board activity",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the pieces derived from each position, DOM squares and attached board roots",
+      "basis": "specs/chess-board/board-independence.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "chess-board.paint": {
+      "contract": "Each position paints the pieces exactly once on distinct squares and passes the accessibility audit.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "the mounted board",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the current position, painted squares and accessibility violations",
+      "basis": "specs/chess-board/board-accessibility.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "game.bots-play-offered-moves": {
       "contract": "The action a bot chooses for the side to move is accepted.",
       "domain": "gameplay",

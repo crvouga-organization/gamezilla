@@ -1,4 +1,17 @@
 import { noFindings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
+import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
+import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
+import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import {
+  CHROMIUM,
+  FIREFOX,
+} from '@pkgs/browser-model-harness-ts/browser-kinds';
+import {
+  closedTabs,
+  openApps,
+} from '@pkgs/browser-model-harness-ts/browser-tabs';
+import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
+import { openTab } from '@pkgs/browser-model-harness-ts/tab-moves';
 import type { Observation } from '@pkgs/deterministic-scenario-shared-ts/features';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { ScenarioTarget } from '@pkgs/deterministic-scenario-shared-ts/target';
@@ -6,9 +19,8 @@ import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
+import { SQL_CLIENT_WEB_TARGET } from '@pkgs/sql-client-root-harness-ts/system';
 import fc from 'fast-check';
-import type { BrowserKind, Tampering } from './browser';
-import { openBrowser } from './browser';
 import {
   faultsOf,
   isBrowserStep,
@@ -18,18 +30,28 @@ import {
 import { BROWSER_INVARIANTS } from './browser-invariants';
 import { DATABASE } from './browser-page';
 import { settleBrowser } from './browser-recovery';
-import { createSharedWorkers } from './browser-workers';
 import type { World } from './browser-world';
-import { openApps, TABS } from './browser-world';
+import { TABS } from './browser-world';
+import { databasePrograms } from './database-programs';
 import { keptRowsReader } from './kept-rows';
+import { loadApp } from './load-app';
 import type { ProductScripts } from './product-scripts';
 import { bundleProductScripts } from './product-scripts';
-import { loadApp, openTab } from './tabs';
 import { createLedger } from './work-ledger';
 
 const FEW = ['no', 'one', 'two', 'many'];
 
-type Start = Omit<BrowserKind, 'hasSharedWorkers'> & { readonly tabs: number };
+type Start = Pick<BrowserKind, 'announcesFreezing' | 'announcesClosing'> & {
+  readonly tabs: number;
+};
+
+function kindOf(
+  { announcesFreezing, announcesClosing }: Start,
+  hasSharedWorkers: boolean
+): BrowserKind {
+  const likely = announcesFreezing ? CHROMIUM : FIREFOX;
+  return { ...likely, announcesClosing, hasSharedWorkers };
+}
 
 export type BrowserParts = {
   readonly id?: string;
@@ -40,18 +62,19 @@ export type BrowserParts = {
 function startWorld(
   session: Session,
   { scripts, tampering = () => ({}) }: BrowserParts,
-  { tabs, ...kind }: BrowserKind & { readonly tabs: number }
+  { tabs, kind }: { readonly tabs: number; readonly kind: BrowserKind }
 ): World {
-  const browser = openBrowser(session, { kind, scripts, tampering });
+  const browser = openBrowser(session, {
+    kind,
+    programs: databasePrograms(scripts),
+    tampering,
+  });
   const world: World = {
     session,
     browser,
+    scripts,
     sharedWorkers: createSharedWorkers(browser),
-    tabs: Array.from({ length: TABS }, (_, at) => ({
-      at,
-      state: 'closed',
-      app: null,
-    })),
+    tabs: closedTabs(TABS),
     ledger: createLedger(),
     changes: [],
     kept: keptRowsReader(browser.files, DATABASE),
@@ -79,7 +102,7 @@ function observeWorld(world: World): Observation {
     second,
     third,
     file: `${state} with ${few(rows.length)} rows`,
-    workers: few(browser.databaseWorkers.size),
+    workers: few(browser.workers.size),
     sharedWorkers: few(sharedWorkers.threads().length),
     losses: few(ledger.losses.length),
     heard: openApps(world).some(({ announced }) => announced.heard > 0),
@@ -103,7 +126,10 @@ export function browserTarget(
       }),
     ],
     create: (session, start) =>
-      startWorld(session, parts, { ...start, hasSharedWorkers }),
+      startWorld(session, parts, {
+        tabs: start.tabs,
+        kind: kindOf(start, hasSharedWorkers),
+      }),
     actions,
   });
   return systemTarget<World>({
@@ -140,4 +166,5 @@ const scripts = await bundleProductScripts();
 export const BROWSER_DATABASE_TARGETS: readonly ScenarioTarget[] = [
   browserTarget('shared-worker', { scripts }),
   browserTarget('leader-election', { scripts }),
+  SQL_CLIENT_WEB_TARGET,
 ];

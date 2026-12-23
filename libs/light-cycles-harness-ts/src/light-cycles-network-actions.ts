@@ -1,10 +1,12 @@
 import type { LightCyclesSeat } from '@libs/light-cycles-shared-ts/light-cycles-config';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import {
   type ForgeryKind,
   forgeLightCyclesCommand,
 } from './light-cycles-network-forgery';
+import { NETWORK_INPUTS } from './light-cycles-network-inputs';
 import {
   addLightCyclesPeer,
   LIGHT_CYCLES_LATE_SPECTATOR,
@@ -16,6 +18,8 @@ import { type SteerStyle, steeringFor } from './light-cycles-steering-policy';
 
 export const steerRider = defineAction({
   name: 'steerRider',
+  weight: NETWORK_INPUTS.steerRider.weight,
+  sample: () => gen(NETWORK_INPUTS.steerRider.args),
   act: async (
     world: LightCyclesWorld,
     seat: LightCyclesSeat,
@@ -36,6 +40,8 @@ export const steerRider = defineAction({
 
 export const forgeCommand = defineAction({
   name: 'forgeCommand',
+  weight: NETWORK_INPUTS.forgeCommand.weight,
+  sample: () => gen(NETWORK_INPUTS.forgeCommand.args),
   act: async (world: LightCyclesWorld, kind: ForgeryKind) => {
     forgeLightCyclesCommand(world, kind);
     await world.kit.runFor(100);
@@ -44,6 +50,8 @@ export const forgeCommand = defineAction({
 
 export const advanceArena = defineAction({
   name: 'advanceArena',
+  weight: NETWORK_INPUTS.advanceArena.weight,
+  sample: () => gen(NETWORK_INPUTS.advanceArena.args),
   act: async (world: LightCyclesWorld, ms: number) => {
     if (!Number.isSafeInteger(ms) || ms < 1 || ms > 5000)
       throw new Error('advance the arena by 1 to 5000 ms');
@@ -53,6 +61,8 @@ export const advanceArena = defineAction({
 
 export const dropConnection = defineAction({
   name: 'dropConnection',
+  weight: NETWORK_INPUTS.dropConnection.weight,
+  sample: () => gen(NETWORK_INPUTS.dropConnection.args),
   act: async (world: LightCyclesWorld, id: LightCyclesPeerId) => {
     const peer = world.peers.get(id);
     if (peer === undefined || peer.dropped) return;
@@ -90,6 +100,8 @@ async function restorePeer(
 
 export const restoreConnection = defineAction({
   name: 'restoreConnection',
+  weight: NETWORK_INPUTS.restoreConnection.weight,
+  sample: () => gen(NETWORK_INPUTS.restoreConnection.args),
   act: async (world: LightCyclesWorld, id: LightCyclesPeerId) => {
     await restorePeer(world, id);
     await world.kit.runFor(50);
@@ -98,6 +110,8 @@ export const restoreConnection = defineAction({
 
 export const replaceConnection = defineAction({
   name: 'replaceConnection',
+  weight: NETWORK_INPUTS.replaceConnection.weight,
+  sample: () => gen(NETWORK_INPUTS.replaceConnection.args),
   act: async (world: LightCyclesWorld, id: LightCyclesPeerId) => {
     const peer = world.peers.get(id);
     if (peer === undefined || peer.dropped) return;
@@ -111,6 +125,8 @@ export const replaceConnection = defineAction({
 
 export const impairLink = defineAction({
   name: 'impairLink',
+  weight: NETWORK_INPUTS.impairLink.weight,
+  sample: () => gen(NETWORK_INPUTS.impairLink.args),
   act: async (
     world: LightCyclesWorld,
     id: LightCyclesPeerId,
@@ -133,6 +149,8 @@ export const impairLink = defineAction({
 
 export const holdSnapshots = defineAction({
   name: 'holdSnapshots',
+  weight: NETWORK_INPUTS.holdSnapshots.weight,
+  sample: () => gen(NETWORK_INPUTS.holdSnapshots.args),
   act: async (world: LightCyclesWorld, id: LightCyclesPeerId, ms: number) => {
     if (!world.peers.has(id)) return;
     const held = world.kit.net(id).set({ toClient: 'hold' });
@@ -147,6 +165,8 @@ export const holdSnapshots = defineAction({
 
 export const stallAuthority = defineAction({
   name: 'stallAuthority',
+  weight: NETWORK_INPUTS.stallAuthority.weight,
+  sample: () => gen(NETWORK_INPUTS.stallAuthority.args),
   act: async (world: LightCyclesWorld, ms: number) => {
     const now = world.session.ports.clock.now();
     world.stalls.push({ fromMs: now, toMs: now + ms });
@@ -157,6 +177,8 @@ export const stallAuthority = defineAction({
 
 export const joinLateSpectator = defineAction({
   name: 'joinLateSpectator',
+  weight: NETWORK_INPUTS.joinLateSpectator.weight,
+  sample: () => gen(NETWORK_INPUTS.joinLateSpectator.args),
   act: async (world: LightCyclesWorld) => {
     if (world.peers.has(LIGHT_CYCLES_LATE_SPECTATOR)) return;
     await addLightCyclesPeer(world, LIGHT_CYCLES_LATE_SPECTATOR);
@@ -166,6 +188,7 @@ export const joinLateSpectator = defineAction({
 
 export const settleArena = defineAction({
   name: 'settleArena',
+  pool: false,
   act: async (world: LightCyclesWorld) => {
     for (const effect of world.links.values()) effect.restore();
     world.links.clear();

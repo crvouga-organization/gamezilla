@@ -24,8 +24,8 @@ import {
   trailRead,
 } from '@libs/runtime-harness-ts/privacy-retention';
 import {
-  boardSystem,
   finishAnimation,
+  openBoard,
   readBoard,
   selectSquare,
   setupBoard,
@@ -36,19 +36,25 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/interaction-reads';
 import { SAFETY_INDEX } from '@pkgs/db-indexes-root-harness-ts/index-safety-fixtures';
 import {
-  indexSafetySystem,
+  INDEX_SAFETY_TARGET,
   runSafetyPlan,
   runSafetyReconcile,
   selectSafetyFixture,
 } from '@pkgs/db-indexes-root-harness-ts/index-safety-system';
-import { tick } from '@pkgs/matchmaking-root-harness-ts/actions';
-import { waitForMatch } from '@pkgs/matchmaking-root-harness-ts/lobby';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import {
+  pairUp,
+  wait,
+} from '@pkgs/matchmaking-root-harness-ts/matchmaking-actions';
 import {
   participantIds,
   statusOf,
 } from '@pkgs/matchmaking-root-harness-ts/observations';
 import { expectStatus } from '@pkgs/matchmaking-root-harness-ts/result-guards';
-import { matchmaking } from '@pkgs/matchmaking-root-harness-ts/system';
+import {
+  MATCHMAKING_TARGET,
+  matchmakingSetup,
+} from '@pkgs/matchmaking-root-harness-ts/system';
 import { independent, notes, room } from './model-examples';
 import { checkpoints, openTools, permitted } from './model-tools';
 
@@ -147,10 +153,10 @@ function investigation(w: AppWorld): Transition[] {
 async function pairing(w: AppWorld): Promise<Transition[]> {
   const r = await independent(
     w,
-    matchmaking.run({ seed: w.ctx.testId, args: { replicas: 3 } })
+    MATCHMAKING_TARGET.open(matchmakingSetup(w.ctx.testId))
   );
-  const wait = (person: string) =>
-    r.apply(waitForMatch, { person, rating: 1500, range: 50 });
+  const begin = (person: string) =>
+    r.apply(wait, { person, rating: 1500, range: 50 });
   const status = async (person: string) =>
     expectStatus(await r.read(statusOf, person));
   return [
@@ -165,13 +171,13 @@ async function pairing(w: AppWorld): Promise<Transition[]> {
       'Starts an allowed matchmaking wait',
       'Matchmaking: Waiting',
       async () => {
-        await wait('alice');
+        await begin('alice');
         expect((await status('alice'))?.status).toBe('waiting');
       }
     ),
     via('MatchFormed', 'Matchmaking: Complete match', async () => {
-      await wait('bob');
-      await r.apply(tick, {});
+      await begin('bob');
+      await r.apply(pairUp, 0);
       const first = await status('alice');
       if (first?.status !== 'matched')
         throw new Error('The two players never matched');
@@ -186,7 +192,7 @@ async function pairing(w: AppWorld): Promise<Transition[]> {
   ];
 }
 async function move(w: AppWorld): Promise<Transition[]> {
-  const r = await independent(w, boardSystem.run({ seed: 424242 }));
+  const r = await independent(w, openBoard());
   return [
     openTools(w),
     via(
@@ -228,7 +234,10 @@ async function move(w: AppWorld): Promise<Transition[]> {
   ];
 }
 async function indexes(w: AppWorld): Promise<Transition[]> {
-  const r = await independent(w, indexSafetySystem.run({ seed: 424242 }));
+  const r = await independent(
+    w,
+    INDEX_SAFETY_TARGET.open(exampleSetup(w.ctx.testId))
+  );
   return [
     via(
       'Opens database maintenance evidence',

@@ -2,23 +2,15 @@
 import { accessibleName } from '@pkgs/a11y-shared-ts/accessible-name';
 import { MAX_RETRY_MS } from '@pkgs/feedback-client-ts/controller';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
-import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import {
   type ApplicationCondition,
-  createExampleApp,
   EXAMPLE_ACCOUNT,
   EXAMPLE_TROUBLE,
   EXAMPLE_VERSION,
   type ExampleApp,
 } from './example-app';
-import {
-  createExamplePerson,
-  type ExampleFile,
-  type ExamplePerson,
-} from './example-person';
+import type { ExampleFile, ExamplePerson } from './example-person';
 import { screen } from './example-person-screen';
 
 const SECOND_MS = 1000;
@@ -35,6 +27,7 @@ type World = FeedbackReportingWorld;
 
 export const applicationCondition = defineAction({
   name: 'applicationCondition',
+  pool: false,
   act: (world: World, condition: ApplicationCondition) =>
     world.app.boot(condition),
 });
@@ -44,42 +37,52 @@ export const reopenApp = defineAction({
 });
 export const becomeGuest = defineAction({
   name: 'becomeGuest',
+  pool: false,
   act: (world: World) => world.app.setGuest(true),
 });
 export const signIn = defineAction({
   name: 'signIn',
+  pool: false,
   act: (world: World) => world.app.setGuest(false),
 });
 export const useAnotherDevice = defineAction({
   name: 'useAnotherDevice',
+  pool: false,
   act: (world: World) => world.app.useAnotherDevice(),
 });
 export const useKeyboardAlone = defineAction({
   name: 'useKeyboardAlone',
+  pool: false,
   act: (world: World) => world.alice.useKeyboardAlone(),
 });
 export const listenToApp = defineAction({
   name: 'listenToApp',
+  pool: false,
   act: (world: World) => world.app.settle(),
 });
 export const moveKeyboardThroughBugReport = defineAction({
   name: 'moveKeyboardThroughBugReport',
+  pool: false,
   act: (world: World) => world.alice.moveKeyboardThroughBugReport(),
 });
 export const chooseToReport = defineAction({
   name: 'chooseToReport',
+  pool: false,
   act: (world: World) => world.alice.chooseToReport(),
 });
 export const closeBugReport = defineAction({
   name: 'closeBugReport',
+  pool: false,
   act: (world: World) => world.alice.press('bug-report-close'),
 });
 export const describeBug = defineAction({
   name: 'describeBug',
+  pool: false,
   act: (world: World, description: string) => world.alice.describe(description),
 });
 export const describeBugAtLength = defineAction({
   name: 'describeBugAtLength',
+  pool: false,
   act: (world: World, characters: number) =>
     world.alice.describe(
       'The board froze. '.repeat(characters).slice(0, characters)
@@ -87,28 +90,37 @@ export const describeBugAtLength = defineAction({
 });
 export const addToDescription = defineAction({
   name: 'addToDescription',
+  pool: false,
   act: (world: World) => world.alice.addToDescription(' And once more.'),
 });
 export const discardDraft = defineAction({
   name: 'discardDraft',
+  pool: false,
   act: (world: World) => world.alice.discardDraft(),
 });
 export const comeBackToDraft = defineAction({
   name: 'comeBackToDraft',
+  pool: false,
   act: (world: World, minutes: number) =>
     world.alice.comeBackAfter(minutes * MINUTE_MS),
 });
 export const sendBugReport = defineAction({
   name: 'sendBugReport',
+  pool: false,
   act: (world: World) => world.alice.send(),
 });
 export const sendBugReportSaying = defineAction({
   name: 'sendBugReportSaying',
+  weight: 3,
+  sample: () => (rng) => [
+    'The board froze on move ' + String(Math.floor(rng.next() * 20)),
+  ],
   act: (world: World, description: string) =>
     world.alice.sendSaying(description),
 });
 export const sendBugReports = defineAction({
   name: 'sendBugReports',
+  pool: false,
   act: (world: World, count: number) => world.alice.sendMany(count),
 });
 export const passDay = defineAction({
@@ -118,84 +130,103 @@ export const passDay = defineAction({
 
 export const threeFingerPress = defineAction({
   name: 'threeFingerPress',
+  pool: false,
   act: (world: World) => world.alice.holdFingers(3, SECOND_MS),
 });
 export const holdFingersStill = defineAction({
   name: 'holdFingersStill',
+  pool: false,
   act: (world: World, fingers: number) =>
     world.alice.holdFingers(fingers, SECOND_MS),
 });
 export const liftFingersEarly = defineAction({
   name: 'liftFingersEarly',
+  pool: false,
   act: (world: World, fingers: number) =>
     world.alice.holdFingers(fingers, SHORT_HOLD_MS),
 });
 export const reportBugAbout = defineAction({
   name: 'reportBugAbout',
+  pool: false,
   act: (world: World, name: string) => world.alice.reportBugAbout(name),
 });
 export const deviceTakesNoScreenshot = defineAction({
   name: 'deviceTakesNoScreenshot',
+  pool: false,
   act: (world: World) => world.app.phone.setTakesScreenshots(false),
 });
 export const deviceCompressesNoVideos = defineAction({
   name: 'deviceCompressesNoVideos',
+  pool: false,
   act: (world: World) => world.app.phone.setCompressesVideos(false),
 });
 export const removeScreenshot = defineAction({
   name: 'removeScreenshot',
+  pool: false,
   act: (world: World) => world.alice.press('bug-report-remove-screenshot'),
 });
 export const addFiles = defineAction({
   name: 'addFiles',
+  pool: false,
   act: (world: World, files: readonly ExampleFile[]) =>
     world.alice.addFiles(files),
 });
 export const dropFiles = defineAction({
   name: 'dropFiles',
+  pool: false,
   act: (world: World, files: readonly ExampleFile[]) =>
     world.alice.dropFiles(files),
 });
 export const dragFilesOver = defineAction({
   name: 'dragFilesOver',
+  pool: false,
   act: (world: World, file: ExampleFile) => world.alice.dragFilesOver(file),
 });
 export const dragFilesAway = defineAction({
   name: 'dragFilesAway',
+  pool: false,
   act: (world: World, file: ExampleFile) => world.alice.dragFilesAway(file),
 });
 export const removeAttachment = defineAction({
   name: 'removeAttachment',
+  pool: false,
   act: (world: World) => world.alice.press('bug-report-remove-attachment'),
 });
 export const haveAttachments = defineAction({
   name: 'haveAttachments',
+  pool: false,
   act: (world: World, count: number) => world.alice.haveAttachments(count),
 });
 export const haveScreenshots = defineAction({
   name: 'haveScreenshots',
+  pool: false,
   act: (world: World, count: number) => world.alice.haveScreenshots(count),
 });
 
 export const openSettings = defineAction({
   name: 'openSettings',
+  pool: false,
   act: (world: World) => world.alice.press('example-settings'),
 });
 export const waitMinutes = defineAction({
   name: 'waitMinutes',
+  pool: false,
   act: (world: World, minutes: number) => world.alice.wait(minutes * MINUTE_MS),
 });
 export const runIntoTrouble = defineAction({
   name: 'runIntoTrouble',
+  pool: false,
   act: (world: World) => world.app.runIntoTrouble(),
 });
 export const typeInApp = defineAction({
   name: 'typeInApp',
+  pool: false,
   act: (world: World, text: string) => world.alice.type(text),
 });
 
 export const connection = defineAction({
   name: 'connection',
+  sample: () => (rng) => [rng.next() < 0.5],
   act: async (world: World, online: boolean) => {
     world.app.phone.setOnline(online);
     await world.app.settle();
@@ -345,62 +376,46 @@ export const readTeamBugReport = async (world: World) => {
   };
 };
 
-export const feedbackReportingSystem = defineSystem<World>({
-  name: 'feedback',
-  async create(session) {
-    const app = createExampleApp(session);
-    await app.boot();
-    session.onDispose(() => app.close());
-    return { session, app, alice: createExamplePerson(session, app) };
-  },
-  runtimes: [
-    defineRuntime({
-      name: 'virtual',
-      default: true,
-      create: () => virtualTimeRuntime(),
-    }),
-  ],
-  actions: [
-    applicationCondition,
-    reopenApp,
-    becomeGuest,
-    signIn,
-    useAnotherDevice,
-    useKeyboardAlone,
-    listenToApp,
-    moveKeyboardThroughBugReport,
-    chooseToReport,
-    closeBugReport,
-    describeBug,
-    describeBugAtLength,
-    addToDescription,
-    discardDraft,
-    comeBackToDraft,
-    sendBugReport,
-    sendBugReportSaying,
-    sendBugReports,
-    passDay,
-    threeFingerPress,
-    holdFingersStill,
-    liftFingersEarly,
-    reportBugAbout,
-    deviceTakesNoScreenshot,
-    deviceCompressesNoVideos,
-    removeScreenshot,
-    addFiles,
-    dropFiles,
-    dragFilesOver,
-    dragFilesAway,
-    removeAttachment,
-    haveAttachments,
-    haveScreenshots,
-    openSettings,
-    waitMinutes,
-    runIntoTrouble,
-    typeInApp,
-    connection,
-    teamStopsReceiving,
-    teamReceivesAgain,
-    deviceSendsAgain,
-  ],
-});
+export const FEEDBACK_ACTIONS = [
+  applicationCondition,
+  reopenApp,
+  becomeGuest,
+  signIn,
+  useAnotherDevice,
+  useKeyboardAlone,
+  listenToApp,
+  moveKeyboardThroughBugReport,
+  chooseToReport,
+  closeBugReport,
+  describeBug,
+  describeBugAtLength,
+  addToDescription,
+  discardDraft,
+  comeBackToDraft,
+  sendBugReport,
+  sendBugReportSaying,
+  sendBugReports,
+  passDay,
+  threeFingerPress,
+  holdFingersStill,
+  liftFingersEarly,
+  reportBugAbout,
+  deviceTakesNoScreenshot,
+  deviceCompressesNoVideos,
+  removeScreenshot,
+  addFiles,
+  dropFiles,
+  dragFilesOver,
+  dragFilesAway,
+  removeAttachment,
+  haveAttachments,
+  haveScreenshots,
+  openSettings,
+  waitMinutes,
+  runIntoTrouble,
+  typeInApp,
+  connection,
+  teamStopsReceiving,
+  teamReceivesAgain,
+  deviceSendsAgain,
+] as const;

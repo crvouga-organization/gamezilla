@@ -1,9 +1,5 @@
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
-import type {
-  Action,
-  ArgsSampler,
-  CatalogAction,
-} from '@pkgs/harness-root-shared-ts/effect';
+import type { Action, ArgsSampler } from '@pkgs/harness-root-shared-ts/effect';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import fc from 'fast-check';
 import {
@@ -22,6 +18,7 @@ import {
 import type { HarnessAuthStatus } from './client-factory-parts';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
+import { DST_FAULTS, RELIABLE_FAULTS } from './faults';
 import type { HarnessSessionQuery } from './harness-domain-pack';
 import { otherTabsSignedIn } from './lifecycle';
 import {
@@ -35,6 +32,7 @@ import {
   restoreAllNetwork,
   restoreNetworkForIdle,
 } from './pool-support';
+import { subscribe as listen, mutate, startMutate } from './regression-actions';
 import type { DomainOp, ServerOp } from './scenario-app';
 import type { SyncHarness } from './scenario-system';
 import type { LocalStorageTamper } from './storage-faults';
@@ -171,11 +169,19 @@ const resumeNetwork = definePoolAction<[string, HarnessTraffic]>({
   },
 });
 
-const setFaults = definePoolAction<[string, HarnessTraffic]>({
+export const NETWORK_PROFILES = {
+  mild: MILD_NET_FAULTS,
+  slow: { ...RELIABLE_FAULTS, latencyMeanMs: 60, latencyJitterMs: 40 },
+  unreliable: DST_FAULTS,
+};
+
+const setFaults = definePoolAction<
+  [string, HarnessTraffic, (keyof typeof NETWORK_PROFILES)?]
+>({
   name: 'setFaults',
   sample: pickClientAndTraffic,
-  act: (s, nodeId, traffic) => {
-    s.net(nodeId, traffic).set(MILD_NET_FAULTS);
+  act: (s, nodeId, traffic, profile = 'mild') => {
+    s.net(nodeId, traffic).set(NETWORK_PROFILES[profile]);
   },
 });
 
@@ -319,12 +325,13 @@ const clearLocalData = definePoolAction<[string]>({
   },
 });
 
-const subscribe = definePoolAction<[string]>({
+const subscribe = definePoolAction<[string, string?]>({
   name: 'subscribe',
-  sample: drawClient,
-  act: (s, clientId) => {
+  sample: (s) => gen(fc.tuple(pickClient(s))),
+  act: (s, clientId, query) => {
     const client = s.clients.get(clientId);
     if (client === undefined) return;
+    if (query !== undefined) return listen.act(s, clientId, query, {});
     const q = sessionQueryOf(s);
     s.runtime.poolSubscriptions.add(client.subscribe(q.name, q.params));
   },
@@ -403,11 +410,11 @@ const brokerCrash = definePoolAction<[]>({
   act: (s) => s.brokerCrash(),
 });
 
-const brokerRestart = definePoolAction<[]>({
+const brokerRestart = definePoolAction<['keepNetwork'?]>({
   name: 'brokerRestart',
   sample: () => gen(fc.constant([] as const)),
-  act: async (s) => {
-    restoreNetworkForIdle(s);
+  act: async (s, network) => {
+    if (network !== 'keepNetwork') restoreNetworkForIdle(s);
     await s.brokerRestart();
   },
 });
@@ -447,14 +454,10 @@ const domain = definePoolAction<[DomainOp]>({
     s.runtime.app.domainOpArbs({ clientIds: clientIds(s) }).length > 0,
   sample: (s) =>
     gen(fc.oneof(...s.runtime.app.domainOpArbs({ clientIds: clientIds(s) }))),
-  act: async (s, op) => {
-    const client = s.clients.get(op.clientId);
-    if (client === undefined) return;
-    const mutation = s.runtime.app.pack.mutationRegistry[op.mutation];
-    if (mutation === undefined) {
-      throw new Error(`unknown mutation: ${op.mutation}`);
-    }
-    await client.mutate(mutation, op.args);
+  act: (s, op) => {
+    if (!s.clients.has(op.clientId)) return;
+    const command = op.pending === true ? startMutate : mutate;
+    return command.act(s, op.clientId, op.mutation, op.args);
   },
 });
 
@@ -478,7 +481,7 @@ const server = definePoolAction<[ServerOp]>({
   },
 });
 
-const pool = {
+export const pool = {
   offline,
   online,
   disconnect,
@@ -516,6 +519,3 @@ const pool = {
   domain,
   server,
 } as const;
-
-export const SYNC_POOL_ACTIONS: readonly CatalogAction<SyncHarness>[] =
-  Object.values(pool);

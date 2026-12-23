@@ -15,7 +15,6 @@
     "@libs/app-root-server-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/runtime-server-ts": "workspace:*",
-    "@libs/space-scenarios-harness-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",

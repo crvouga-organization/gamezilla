@@ -5,7 +5,7 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { scenarioSearchActors } from './multiplayer-search-ui';
 import { leaveOpponentPool } from './opponent-pool-hold';
 
-const stopScenarioSearches = scenarioAction({
+export const stopScenarioSearches = scenarioAction({
   name: 'stopScenarioSearches',
   act: async (s) => {
     try {

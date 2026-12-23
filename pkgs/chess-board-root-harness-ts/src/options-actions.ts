@@ -4,18 +4,22 @@ import type { BoardWorld } from './board-world';
 
 export const setAvailableWidth = defineAction({
   name: 'setAvailableWidth',
+  pool: false,
   act: (w: BoardWorld, width: number) => w.app.setAvailableWidth(width),
 });
 export const setFixedWidth = defineAction({
   name: 'setFixedWidth',
+  pool: false,
   act: (w: BoardWorld, width?: number) => w.app.configure({ size: width }),
 });
 export const pressBoardKey = defineAction({
   name: 'pressBoardKey',
+  pool: false,
   act: sendBoardKey,
 });
 const beginPreparedDrag = defineAction({
   name: 'beginPreparedDrag',
+  pool: false,
   act(w: BoardWorld, source: Square) {
     w.app.pointer('pointerdown', source);
     if (!w.app.view().holding) w.app.pointer('pointerup', source);
@@ -23,6 +27,7 @@ const beginPreparedDrag = defineAction({
 });
 export const clearBoardEvidence = defineAction({
   name: 'clearBoardEvidence',
+  pool: false,
   act: (w: BoardWorld) => w.app.clearEvidence(),
 });
 export const optionsActions = [
