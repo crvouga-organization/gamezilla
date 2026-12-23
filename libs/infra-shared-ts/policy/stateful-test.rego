@@ -159,7 +159,6 @@ test_missing_protection_defaults_to_production_mass_delete_denied if {
 
 test_fleet_legacy_state_can_be_forgotten if {
 	addresses := [
-		["infisical_secret.shared_data[\"SHARED_DATA_BUCKET\"]", "infisical_secret"],
 		["terraform_data.shared_data_version[\"SHARED_DATA_BUCKET\"]", "terraform_data"],
 		["terraform_data.shared_data_version[\"SHARED_DATA_ENDPOINT\"]", "terraform_data"],
 	]

@@ -58,7 +58,6 @@ import {
 } from './bootstrap-backend';
 import { restoreGrafana } from './grafana-restore';
 import { planGrafanaScope, retireArchivedGrafana } from './grafana-retirement';
-import { prepareLegacyInfisicalState } from './legacy-infisical-state';
 import { repairRenamedDatabaseState } from './renamed-database-state';
 import { applyRetirements, stackRetirementSources } from './retirement';
 import { backupState } from './state-backup';
@@ -350,19 +349,6 @@ async function runOnce(
   const label = labelOf(target);
   if (planOptionsFor(cli).lock && !firstRun)
     await releaseAbandonedLock({ paths: PATHS, target, env, now: new Date() });
-  const ready = await prepareLegacyInfisicalState({
-    paths: PATHS,
-    target,
-    env,
-    apply: cli.command === 'apply',
-    local: firstRun,
-  });
-  if (!ready) {
-    const message = `${label}: legacy Infisical state must be forgotten by apply`;
-    if (cli.command === 'drift') fail(message);
-    writeLine(`[infra] preview: ${message}`);
-    return 'done';
-  }
   await repairRenamedDatabaseState({
     paths: PATHS,
     target,
