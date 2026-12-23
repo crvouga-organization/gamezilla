@@ -2,6 +2,7 @@ import { present } from '@pkgs/assert-root-shared-ts/present';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Action } from '@pkgs/harness-root-shared-ts/effect';
 import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
+import { runNever, runUntil } from '@pkgs/harness-root-shared-ts/run';
 import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 import type { ScenarioOutcome } from './outcome';
 import { IncompatibleReplay, scenarioReplay } from './replay';
@@ -11,8 +12,11 @@ import { ELAPSE } from './system-definition';
 import { beginSystem } from './system-execution';
 import { takeStep } from './system-session';
 
-export type SystemScript<S> = AsyncDisposable & {
+export type SystemScript<S> = {
+  readonly [Symbol.asyncDispose]: () => Promise<void>;
   readonly read: Run<S>['read'];
+  readonly until: Run<S>['until'];
+  readonly never: Run<S>['never'];
   readonly apply: <A extends unknown[]>(
     action: Action<S, A>,
     ...args: NoInfer<A>
@@ -53,6 +57,14 @@ function authoredStep<S, A extends unknown[]>(
   return step;
 }
 
+function elapsedStep(ms: number): ScenarioStep {
+  assert.nonNegativeInteger(
+    ms,
+    'elapsed milliseconds must be a non-negative integer'
+  );
+  return { action: ELAPSE, args: [ms] };
+}
+
 export async function openScript<S>(
   catalog: SystemCatalog<S>,
   setup: ScenarioSetup
@@ -86,7 +98,11 @@ export async function openScript<S>(
     ended = true;
     return finish(null);
   };
-  return {
+  const { scheduler } = session.handle.internal.session;
+  const starved = () => scheduler.starvedAdvances();
+  const script: SystemScript<S> = {
+    until: (read, opts) => runUntil(script, read, starved, opts),
+    never: (read, options) => runNever(script, read, options),
     read: (read, ...args) => {
       active();
       return session.handle.run.read(read, ...args);
@@ -94,13 +110,7 @@ export async function openScript<S>(
     apply: async (action, ...args) => {
       await perform(authoredStep(catalog, action, args));
     },
-    advanceTime: async (ms) => {
-      assert.nonNegativeInteger(
-        ms,
-        'elapsed milliseconds must be a non-negative integer'
-      );
-      await perform({ action: ELAPSE, args: [ms] });
-    },
+    advanceTime: async (ms) => perform(elapsedStep(ms)),
     finish: complete,
     async [Symbol.asyncDispose]() {
       if (ended) return;
@@ -108,4 +118,5 @@ export async function openScript<S>(
       if (outcome.failure !== null) throw new ScenarioError(outcome);
     },
   };
+  return script;
 }

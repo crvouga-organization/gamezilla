@@ -6,6 +6,7 @@ import {
 import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import { createRng } from '@pkgs/harness-root-shared-ts/rng';
 import type { Mailbox, Trouble } from './mailbox-fixture';
 import {
   INVARIANTS,
@@ -187,4 +188,58 @@ test('disposal surfaces a failed closed check', async () => {
     'mailbox.light-goes-out'
   );
   expect((await script.finish()).failure?.phase).toBe('close');
+});
+
+test('polls replay every clock advance with the same step checks', async () => {
+  const target = systemTarget(proven(null));
+  const script = await target.open(SETUP);
+  await script.apply(post, 'ann', 3);
+  await script.never(({ posted }) => posted > 1, { forMs: 100 });
+  await expect(
+    script.until(({ posted }) => posted > 1, { maxMs: 50 })
+  ).rejects.toThrow('predicate not met');
+  expect(await script.until(({ posted }) => posted)).toBe(1);
+  const outcome = await script.finish();
+  expect(outcome.scenario.steps.map(({ action }) => action)).toEqual([
+    'post',
+    'elapse',
+    'elapse',
+    'elapse',
+  ]);
+  const replay = await replayScenario(target, outcome.scenario, null);
+  expect(replay.failure).toBeNull();
+  expect(replay.virtualMs).toBe(outcome.virtualMs);
+  expect(replay.checks).toEqual(outcome.checks);
+});
+
+test('authored setup is replayable but never sampled, even when requested by name', async () => {
+  const fixture = defineAction<Mailbox>({
+    name: 'fixture',
+    pool: false,
+    act: (box) => {
+      box.open = false;
+    },
+  });
+  const target = systemTarget({
+    ...proven(null),
+    actions: [post, shut, fixture],
+  });
+  expect(target.actions.map(({ name }) => name)).toEqual(['post', 'shut']);
+  const script = await target.open(SETUP);
+  await script.apply(fixture);
+  expect(await script.read(({ open }) => open)).toBe(false);
+  const first = await script.finish();
+  expect(first.scenario.steps.every(target.accepts)).toBe(true);
+  expect(target.accepts({ action: 'unknown', args: [] })).toBe(false);
+  const result = await replayScenario(target, first.scenario, null);
+  expect(result.failure).toBeNull();
+  expect(result.commands.applied).toBe(1);
+  const generated = await target.play(
+    SETUP,
+    async (session) => {
+      expect(await session.propose(['fixture'], createRng(1))).toBeNull();
+    },
+    null
+  );
+  expect(generated.failure).toBeNull();
 });

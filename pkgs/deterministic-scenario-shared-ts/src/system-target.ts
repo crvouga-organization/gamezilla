@@ -5,7 +5,7 @@ import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 import { requireSupport } from './replay';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
-import type { SystemDefinition } from './system-definition';
+import type { SystemCatalog, SystemDefinition } from './system-definition';
 import {
   catalogOf,
   commandsOf,
@@ -37,10 +37,26 @@ function inputsOf<S>(definition: SystemDefinition<S>): Arbitrary<JsonValue> {
 }
 
 function acceptance<S>({
-  accepts,
-}: SystemDefinition<S>): (step: ScenarioStep) => boolean {
-  if (accepts === undefined) return () => true;
-  return (step) => step.action === ELAPSE || commandsOf(step).every(accepts);
+  actions,
+  definition,
+}: SystemCatalog<S>): (step: ScenarioStep) => boolean {
+  return (step) => {
+    if (step.action === ELAPSE)
+      return (
+        step.args.length === 1 &&
+        typeof step.args[0] === 'number' &&
+        Number.isSafeInteger(step.args[0]) &&
+        step.args[0] >= 0
+      );
+    const commands = commandsOf(step);
+    return (
+      commands.length > 0 &&
+      commands.every(
+        (command) =>
+          actions.has(command.action) && (definition.accepts?.(command) ?? true)
+      )
+    );
+  };
 }
 
 function controls<S>(session: SystemSession<S>): ScenarioSession {
@@ -80,9 +96,11 @@ export function systemTarget<S>(
     invariants: definition.invariants.map(
       ({ property: _property, match: _match, check: _check, ...spec }) => spec
     ),
-    actions: [...catalog.specs.values()],
+    actions: [...catalog.specs.values()].filter(
+      ({ name }) => catalog.actions.get(name)?.pool
+    ),
     inputs: inputsOf(definition),
-    accepts: acceptance(definition),
+    accepts: acceptance(catalog),
     networks: definition.networks ?? {},
     elapse: definition.elapse ?? null,
     maxSteps: definition.maxSteps,

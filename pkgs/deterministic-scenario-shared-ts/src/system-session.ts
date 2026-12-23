@@ -173,7 +173,7 @@ async function pickEnabled<S>(
   const enabled: { action: CatalogAction<S>; weight: number }[] = [];
   for (const name of names) {
     const action = session.catalog.actions.get(name);
-    if (action === undefined) continue;
+    if (!action?.pool) continue;
     const weight = await weightNow(session, action);
     if (weight > 0) enabled.push({ action, weight });
   }

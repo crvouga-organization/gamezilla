@@ -3,9 +3,8 @@ import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people
 import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
 import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import { scenarioReplay } from '@pkgs/deterministic-scenario-shared-ts/replay';
+import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
-import { ScenarioError } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import type { WorldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
 import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
 
@@ -32,7 +31,6 @@ export const SECOND_GOOGLE_ACCOUNT = 'wendy@workspace.test';
 
 export type SignInSteps = {
   readonly s: SystemScript<SignInWorld>;
-  readonly calls: string[];
   readonly devices: Map<string, string>;
   readonly accounts: Map<string, string>;
   readonly moved: Map<string, string>;
@@ -131,30 +129,17 @@ export function accountOf(w: SignInSteps, actor: string): string {
 export function signInLifecycle(
   target: typeof SIGN_IN_TARGET
 ): WorldLifecycle<SignInSteps> {
-  return {
-    create: async (ctx) => ({
+  return scriptLifecycle(
+    async (ctx): Promise<SignInSteps> => ({
       s: await target.open(signInSetup(ctx.testId, DEVICE_COUNT)),
-      calls: [],
       devices: new Map(),
       accounts: new Map(),
       moved: new Map(),
       tried: new Map(),
       asked: [],
       links: new Map(),
-    }),
-    calls: (w) => w.calls,
-    failed: async (w, cause) => {
-      if (cause instanceof ScenarioError) return;
-      const { scenario, failure } = await w.s.finish();
-      w.calls.push(
-        JSON.stringify(scenarioReplay(scenario, failure?.fingerprint ?? null))
-      );
-      if (failure !== null) w.calls.push(failure.message);
-    },
-    dispose: async (w) => {
-      await w.s[Symbol.asyncDispose]();
-    },
-  };
+    })
+  );
 }
 
 export function useSignInWorld(): void {

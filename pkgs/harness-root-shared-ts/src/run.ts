@@ -98,8 +98,8 @@ function boundedPollCount(durationMs: number, stepMs: number): number {
   return Math.max(0, Math.ceil(durationMs / stepMs));
 }
 
-async function runUntil<S, T>(
-  s: Run<S>,
+export async function runUntil<S, T>(
+  s: Pick<Run<S>, 'read' | 'advanceTime'>,
   read: Read<S, [], T>,
   starvedAdvances: () => number,
   opts?: {
@@ -149,8 +149,8 @@ function describeValue(value: unknown): string {
   return String(value).slice(0, 200);
 }
 
-async function runNever<S, T>(
-  s: Run<S>,
+export async function runNever<S, T>(
+  s: Pick<Run<S>, 'read' | 'advanceTime'>,
   read: Read<S, [], T>,
   opts: {
     readonly forMs: number;

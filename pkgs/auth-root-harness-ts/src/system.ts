@@ -3,6 +3,7 @@ import type {
   ScenarioSetup,
   ScenarioStep,
 } from '@pkgs/deterministic-scenario-shared-ts/scenario';
+import { exampleSetup } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
 import type { SystemDefinition } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import type { FaultSpec } from '@pkgs/deterministic-scenario-shared-ts/target';
@@ -208,11 +209,9 @@ export const SIGN_IN = signInDefinition('services/sign-in', {});
 export const SIGN_IN_TARGET = systemTarget(SIGN_IN);
 
 export function signInSetup(testId: string, devices: number): ScenarioSetup {
-  return {
-    fidelity: 'in-process',
-    seed: fc.hash(testId) >>> 0,
-    input: { fabric: 'emulates-sqlite', devices, cast: [...CASTS[2]] },
-    network: null,
-    decisions: null,
-  };
+  return exampleSetup(testId, {
+    fabric: 'emulates-sqlite',
+    devices,
+    cast: [...CASTS[2]],
+  });
 }
