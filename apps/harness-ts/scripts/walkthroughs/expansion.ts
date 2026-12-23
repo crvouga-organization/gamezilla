@@ -12,9 +12,11 @@ import { catalogue } from './catalogue';
 import { chessLessons } from './chess-lessons';
 import { competition } from './competition';
 import { continuity } from './continuity';
+import { dailyPuzzles } from './daily-puzzles';
 import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
+import { matchedPlay } from './matched-play';
 import { activate, membership, membershipPlans } from './membership';
 import { monetizationPlans } from './monetization';
 import { chessRules } from './motifs';
@@ -216,7 +218,9 @@ export const expansion = [
   ...guidance,
   ...firstUse,
   ...chessLessons,
+  ...dailyPuzzles,
   ...signals,
+  ...matchedPlay,
   ...recovery,
   ...membershipPlans,
   ...monetizationPlans,

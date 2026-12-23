@@ -66,7 +66,6 @@ export function WordTilesDrill(props: {
   definition: string;
   lexicon: WordTilesDraft['lexicon'];
   close: () => void;
-  library?: () => void;
 }) {
   const rules = wordTilesPuzzleContent.rules;
   const initial = createMemo(() => {
@@ -85,13 +84,13 @@ export function WordTilesDrill(props: {
       <Section purpose="boardControls">
         <Action
           purpose="alternative"
-          label={props.library ? t`Back to puzzle` : t`Back to review`}
+          label={t`Back to review`}
           run={props.close}
         />
         <Show when={initial() !== null}>
           <Action
             purpose="alternative"
-            label={props.library ? t`Retry today’s puzzle` : t`Reset drill`}
+            label={t`Reset drill`}
             run={() => {
               setState(null);
             }}
@@ -105,7 +104,7 @@ export function WordTilesDrill(props: {
         onAction={play}
         lexicon={props.lexicon.state()}
         onRetryLexicon={props.lexicon.retry}
-        onReturnToLibrary={props.library ?? props.close}
+        onReturnToLibrary={props.close}
       />
     </>
   );

@@ -1,10 +1,12 @@
 import { defineMutation } from '@pkgs/sync-engine-shared-ts/define-mutation';
+import { requireTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
   gameCommandArgs,
   gameCommandPrefetchTopics,
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
+import { settleMatchedGame } from './match-stand-in';
 
 export const settleMultiplayerClockMutation = defineMutation({
   name: 'settleMultiplayerClock',
@@ -16,5 +18,15 @@ export const settleMultiplayerClockMutation = defineMutation({
   readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
   prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
   run: (ctx, args) =>
-    runGameCommand(ctx, { ...args, kind: 'settle' }, (game) => game),
+    runGameCommand(
+      ctx,
+      { ...args, kind: 'settle' },
+      (game, _actor, nowMs, tx) =>
+        settleMatchedGame(game, {
+          tx,
+          nowMs,
+          createId: ctx.env.createId,
+          rules: requireTurnGames(ctx.env),
+        })
+    ),
 });

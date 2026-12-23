@@ -1,0 +1,87 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "ending-a-transaction-twice-lost-the-next-one",
+  "summary": "browser-database/leader-election breaks browser-database.every-request-is-answered: Once the troubles are over every request of an open pag…",
+  "invariant": "browser-database.every-request-is-answered",
+  "issue": 3513,
+  "failedAt": "12d512eb375bb8c79e75bd634b9a2b78c93aafb8",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c82e7b95238935ae",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1683046232,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "clearLocalData",
+          "args": [0, 0]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            1,
+            1033,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            13,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            1,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -70,7 +70,9 @@ test('what is played opens the screen as one compact card, and the one command i
     );
     const find = screen.getByTestId('multiplayer-find');
     expect(dock?.contains(find)).toBe(true);
-    expect(dock?.textContent).toBe('Find an opponent');
+    expect(dock?.textContent).toBe(
+      'Your rating changes if your opponent also chose Rated.CasualRatedFind an opponent'
+    );
     expect(find.getAttribute('data-size')).toBe('lg');
     expect(screen.queryByText('Find someone to play with.')).toBeNull();
     expect(screen.queryByText('This search finds')).toBeNull();
@@ -97,7 +99,7 @@ test('the guide is available on demand without crowding setup', () => {
         .querySelectorAll('[data-component="MenuRow"]'),
     ].map((point) => point.textContent);
     expect(points).toEqual([
-      'Every match is ratedWin, lose or draw, your rating moves once.',
+      'Casual or rated, you chooseA match is rated only when everyone in it chose Rated. Then your rating moves once.',
       'Stop whenever you likeA search waits until you stop it or are matched.',
       "Only people you can playNever someone you've blocked, or who blocked you.",
     ]);
@@ -156,7 +158,7 @@ test('a first visit says quietly there is no game here yet, above the search it 
   });
   const told = screen.getByTestId('multiplayer-unavailable');
   expect(told.textContent).toBe(
-    'No ranked game here yet. Your first search starts one.'
+    'No match here yet. Your first search starts one.'
   );
   expect(told.closest('[data-component="Notice"]')).toBeNull();
   expect(told.querySelector('[role="status"]')).not.toBeNull();
@@ -216,7 +218,7 @@ test('Chess identifies the existing Connect Four search and offers Stop', () => 
     'Stop searching'
   );
   expect(screen.getByTestId('multiplayer-waiting-outlook').textContent).toBe(
-    'The game starts here as soon as an opponent is found. The search waits until you stop it.'
+    'This is taking a while. The search goes on until you stop it.'
   );
 });
 
@@ -379,10 +381,61 @@ test('holding search while the space room syncs disables Find without flashing t
   const dock = view.container.querySelector('[data-component="GameLobbyDock"]');
   expect(screen.getByTestId('multiplayer-find')).toBeDisabled();
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
-  expect(dock?.textContent).toBe('Find an opponent');
+  const said = dock?.textContent;
+  expect(said).toContain('Find an opponent');
 
   view.set({ devicePending: false });
   expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
-  expect(dock?.textContent).toBe('Find an opponent');
+  expect(dock?.textContent).toBe(said ?? '');
+});
+
+test('casual or rated is chosen beside the search, and the line over it says what that means', () => {
+  for (const players of [2, 4]) {
+    const view = mountScreen({
+      stage: 'idle',
+      props: {
+        find: { players, timed: false, timeControl: '5+0', stakes: 'casual' },
+      },
+    });
+    const choice = (stakes: string) =>
+      screen.getByTestId(`multiplayer-stakes-${stakes}`);
+    const dock = view.container.querySelector(
+      '[data-component="GameLobbyDock"]'
+    );
+    expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(true);
+    expect(
+      screen.getByRole('radiogroup', { name: 'Casual or rated' })
+    ).toBeTruthy();
+    expect(choice('casual').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
+      'Your rating stays the same, win or lose.'
+    );
+    expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
+      'Casual match'
+    );
+    choice('rated').click();
+    expect(choice('rated').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
+      players === 2
+        ? 'Your rating changes if your opponent also chose Rated.'
+        : 'Your rating changes if everyone else also chose Rated.'
+    );
+    expect(screen.getByTestId('multiplayer-find-rated').textContent).toBe(
+      'Rated match'
+    );
+    cleanup();
+  }
+});
+
+test('the choice moves nothing beside it on the card that says what is played', () => {
+  mountScreen({
+    stage: 'idle',
+    props: { find: { players: 2, timed: false, timeControl: '5+0' } },
+  });
+  const clock = screen.getByTestId('multiplayer-find-clock');
+  const stakes = screen.getByTestId('multiplayer-find-rated');
+  expect(
+    clock.compareDocumentPosition(stakes) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
 });

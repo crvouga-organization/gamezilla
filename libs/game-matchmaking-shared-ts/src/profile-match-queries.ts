@@ -100,6 +100,9 @@ const matchmakingStatsResultSchema = z.object({
   searchingInGame: count,
   activeGames: count,
   typicalWaitSeconds: count.nullable(),
+  searchingAt: z
+    .array(z.object({ timeControl: z.string().min(1), searching: count }))
+    .optional(),
 });
 
 export type MatchmakingStatsResult = z.infer<

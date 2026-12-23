@@ -8,8 +8,8 @@ import {
   opponentPool,
   opponentPoolSignature,
 } from '@libs/game-matchmaking-search-shared-ts/search-config';
+import { rematchIdForGame } from '@libs/game-matchmaking-shared-ts/durable-names';
 import { createMultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-creation';
-import { rematchIdForGame } from '@libs/game-matchmaking-shared-ts/match-handoff';
 import {
   MultiplayerGameChanged,
   matchRoomTopic,

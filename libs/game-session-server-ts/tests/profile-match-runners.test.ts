@@ -116,6 +116,28 @@ test('the record counts every occupied seat once and excludes watched, unfinishe
   }
 });
 
+test('a person who left a shared draw to a computer player is told they lost it', async () => {
+  const { db, record, activity } = await open();
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, created_at, fen, time_control, white_id, black_id, red_id, blue_id, outcome, stand_ins, deleted_at)
+      VALUES ('left', '2026-10-29', 'game-a-fen', NULL, 'stayed', 'left', 'third', 'fourth', 'draw', 'black', NULL)`);
+    expect(await record.run(ctxFor(db, 'left'), { userId: 'left' })).toEqual({
+      finished: 1,
+      won: 0,
+      drawn: 0,
+    });
+    expect(
+      await record.run(ctxFor(db, 'stayed'), { userId: 'stayed' })
+    ).toEqual({ finished: 1, won: 0, drawn: 1 });
+    expect(
+      await activity.run(ctxFor(db, 'left'), { userId: 'left' })
+    ).toMatchObject({ recent: [{ id: 'left', result: 'lost' }] });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('activity lists the latest finishes, newest first with stable ties, mapped to a game when one is recognized', async () => {
   const { db, activity } = await open();
   try {

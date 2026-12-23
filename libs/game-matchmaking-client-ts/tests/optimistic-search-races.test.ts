@@ -137,6 +137,34 @@ describe('optimistic Find-Stop-Find while first Find is in flight', () => {
   });
 });
 
+test('changing only the stakes stops the first search and asks for the new one', async () => {
+  const firstGate = Promise.withResolvers<void>();
+  const h = createRaceHarness({ gates: [firstGate] });
+  try {
+    const first = h.begin('req-casual', 'fixture/5+0', 'casual');
+    flush();
+    expect(h.search()?.stakes).toBe('casual');
+    const stop = runOptimisticStop(h.reads, h.commands);
+    flush();
+    const second = h.begin('req-rated', 'fixture/5+0', 'rated');
+    flush();
+    expect(h.search()?.stakes).toBe('rated');
+
+    firstGate.resolve();
+    await Promise.all([first, stop, second]);
+    h.syncLocal();
+    expect(h.calls).toEqual([
+      'findChessOpponent',
+      'stopFindingChessOpponent',
+      'findChessOpponent',
+    ]);
+    expect(h.search()?.stakes).toBe('rated');
+    expect(h.optimistic.search()).toBeNull();
+  } finally {
+    h.dispose();
+  }
+});
+
 describe('optimistic superseded failure and immediate match handling', () => {
   test('failed Find superseded by Stop clears stale errors without sending a no-search Stop', async () => {
     const firstGate = Promise.withResolvers<void>();

@@ -189,6 +189,12 @@ async function seedPackProgressFixture(
       ('comp-stars', 'alice', 'doc-1', 'bundled:sokoban:done-stars:1', 'att-done-stars-new', 'pos-done-stars', '{"stars":3}', ${now}, ${now}),
       ('comp-plain', 'alice', 'doc-2', 'bundled:sokoban:done-plain:1', 'att-done-plain', 'pos-done-plain', '{}', ${now}, ${now})
   `);
+  await db.run(
+    sql`UPDATE puzzle_content_attempts SET active_ms = 61000 WHERE id = 'att-open'`
+  );
+  await db.run(
+    sql`UPDATE puzzle_content_completions SET best_moves = 12, best_duration_ms = 45000 WHERE id = 'comp-stars'`
+  );
 }
 
 test('attempt bundle SQL avoids self-joins, unused CTEs, and payload LEFT JOIN indirection', () => {
@@ -303,7 +309,24 @@ async function assertPackProgressOnPostgres(
   expect(await serverPuzzleContentAttemptsOwned.run(ctx, ownedParams)).toEqual(
     await puzzleContentAttemptsOwned.run(ctx, ownedParams)
   );
+  await assertTimeIsRead(queryDb);
   await assertOwnedContentOnPostgres(db, ctx, now);
+}
+
+async function assertTimeIsRead(queryDb: QueryCtx['db']): Promise<void> {
+  const unfinished = await queryDb.query(
+    unfinishedPackAttemptsBundleSql({
+      actor: 'alice',
+      games: sql`'sokoban'`,
+      older: sql`1 = 1`,
+      packs: sql`'bundled:sokoban:pack:1'`,
+      unfinished: sql`1 = 1`,
+    })
+  );
+  const timeOf = (id: string) =>
+    unfinished.find((row) => row['id'] === id)?.['active_ms'];
+  expect(Number(timeOf('att-open'))).toBe(61_000);
+  expect(timeOf('att-done-plain')).toBeNull();
 }
 
 test('packProgressBundleSql skips completed revisions and unstarred attempts on Postgres while matching reference queries', async () => {

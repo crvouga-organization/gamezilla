@@ -23,19 +23,24 @@ function pushPubSub(listeners: Map<Topic, (data: unknown) => void>): PubSub {
   };
 }
 
-type PostQueries = Parameters<typeof createLocalSyncEngine>[0]['postQueries'];
+type EngineOptions = Parameters<typeof createLocalSyncEngine>[0];
+type PostQueries = EngineOptions['postQueries'];
+type Writes = Partial<
+  Pick<EngineOptions, 'mutationRegistry' | 'postMutations'>
+>;
 
 async function createPushEngine(args: {
   readonly db: SqlClientImplBunSqlite;
   readonly time: ReturnType<typeof createHarnessClock>;
   readonly pubsub: PubSub;
   readonly postQueries: PostQueries;
+  readonly writes: Writes;
 }) {
   const { db, time, pubsub } = args;
   return createLocalSyncEngine({
     db,
     localSchema: exampleLocalSchema,
-    mutationRegistry: {},
+    mutationRegistry: args.writes.mutationRegistry ?? {},
     getMutationEnv: () => ({
       actorId: 'alice',
       accountId: 'alice',
@@ -47,12 +52,9 @@ async function createPushEngine(args: {
     getClientId: () => 'phone',
     sessionQueries: [{ name: notesAllQuery.name, params: {} }],
     postQueries: args.postQueries,
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
+    postMutations:
+      args.writes.postMutations ??
+      (async () => ({ ok: true, serverTimeMs: 0, verdicts: [], ackSeq: 0 })),
     isAuthRevoked: () => false,
     deleteDatabase: async () => undefined,
     now: time.clock.now,
@@ -68,13 +70,14 @@ async function createPushEngine(args: {
   });
 }
 
-export async function pushHost() {
+export async function pushHost(writes: Writes = {}) {
   const raw = new Database(':memory:');
   const db = new SqlClientImplBunSqlite(raw);
   const time = createHarnessClock();
   const listeners = new Map<Topic, (data: unknown) => void>();
   const pubsub = pushPubSub(listeners);
   let snapshots = 0;
+  let answers: Promise<void> = Promise.resolve();
   let snapshot: QueryResponse = {
     status: 'ok',
     checkpoint: '1',
@@ -85,8 +88,10 @@ export async function pushHost() {
     db,
     time,
     pubsub,
+    writes,
     postQueries: async (requests) => {
       snapshots += 1;
+      await answers;
       return requests.map(() => snapshot);
     },
   });
@@ -103,6 +108,11 @@ export async function pushHost() {
     snapshots: () => snapshots,
     setSnapshot: (next: QueryResponse) => {
       snapshot = next;
+    },
+    holdAnswers: () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      answers = promise;
+      return resolve;
     },
   };
 }

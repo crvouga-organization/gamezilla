@@ -56,6 +56,20 @@ export const givenMultiplayerPosition = scenarioAction({
     }),
 });
 
+export const givenMatchedStanding = scenarioAction({
+  name: 'givenMatchedStanding',
+  act: (
+    s,
+    actor: string,
+    standing: { readonly gameId: string; readonly fen: string }
+  ) =>
+    multiplayerFixture(s, actor, async (tx, env) => {
+      await tx.run(sql`UPDATE chess_multiplayer_games SET fen = ${standing.fen},
+        updated_at = ${env.now().toISOString()} WHERE id = ${standing.gameId}`);
+      return publishMultiplayerFixture(tx, standing.gameId, env);
+    }),
+});
+
 export const givenMultiplayerClock = scenarioAction({
   name: 'givenMultiplayerClock',
   act: (

@@ -371,7 +371,7 @@ test('space home shows one Quick action per game and launches it directly', asyn
     screen.getByRole('button', { name: 'Board Tactics Vs bots' })
   ).toBeTruthy();
   expect(
-    screen.queryByRole('button', { name: 'Board Tactics Rated match' })
+    screen.queryByRole('button', { name: 'Board Tactics Find a match' })
   ).toBeNull();
   expect(
     screen.getByRole('button', { name: 'Neon Trails Vs bots' })

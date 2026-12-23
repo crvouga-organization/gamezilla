@@ -77,6 +77,8 @@ export async function scheduleMultiplayerDeadline(
         LIVE_MATCH_PROJECTION_MS
       : multiplayerDeadlineMs(game);
   if (deadline === null) return;
-  await scheduleAt(tx, game, deadline, nowMs);
-  await scheduleEarlyLook(tx, game, nowMs);
+  await Promise.all([
+    scheduleAt(tx, game, deadline, nowMs),
+    scheduleEarlyLook(tx, game, nowMs),
+  ]);
 }

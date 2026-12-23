@@ -1,18 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
 import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import { settleMultiplayerClock } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
-import type {
-  GameRecordMetadata,
-  GameRules,
-} from '@pkgs/turn-game-shared-ts/game-rules';
+import type { GameRules } from '@pkgs/turn-game-shared-ts/game-rules';
 import { createTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-
-const asked: {
-  position: string;
-  history: string;
-  metadata: GameRecordMetadata;
-}[] = [];
 
 const rules: GameRules = {
   id: 'stub',
@@ -38,12 +28,7 @@ const GAMES = createTurnGames([
           ending: () => undefined,
         },
       },
-      history: {
-        record: (position, history, metadata) => {
-          asked.push({ position, history, metadata });
-          return 'the record';
-        },
-      },
+      history: { record: () => '' },
     },
   },
 ]);
@@ -75,54 +60,6 @@ function stored(patch: Partial<MultiplayerGame> = {}): MultiplayerGame {
     ...patch,
   };
 }
-
-const NAMES = { white: 'alice', black: 'bob' };
-
-describe("a matched game's record", () => {
-  test.each(['ongoing', 'aborted'] as const)(
-    'an %s game has none, and the game is never asked',
-    (outcome) => {
-      asked.length = 0;
-      expect(gameRecord(stored({ outcome }), NAMES, GAMES)).toBeNull();
-      expect(asked).toEqual([]);
-    }
-  );
-
-  test('a finished game asks the game once, with both people, the result and the clock choice', () => {
-    asked.length = 0;
-    expect(
-      gameRecord(stored({ outcome: 'draw', reason: 'agreement' }), NAMES, GAMES)
-    ).toBe('the record');
-    expect(asked).toHaveLength(1);
-    expect(asked[0]).toMatchObject({
-      position: 'stub:after',
-      history: 'stub history',
-      metadata: {
-        participants: [
-          { name: 'alice', rating: '1500?' },
-          { name: 'bob', rating: null },
-        ],
-        outcome: 'draw',
-        reason: 'agreement',
-        timeControl: { minutes: 5, incrementSeconds: 0, daysPerMove: 0 },
-      },
-    });
-  });
-
-  test.each([
-    ['stub/2+1', { minutes: 2, incrementSeconds: 1, daysPerMove: 0 }],
-    ['stub/3d', { minutes: 3 * 24 * 60, incrementSeconds: 0, daysPerMove: 3 }],
-    [null, null],
-  ] as const)(
-    'the clock choice %s is described to the game as %o',
-    (control, described) => {
-      asked.length = 0;
-      gameRecord(stored({ time_control: control }), NAMES, GAMES);
-      if (described === null) expect(asked[0]?.metadata.timeControl).toBeNull();
-      else expect(asked[0]?.metadata.timeControl).toMatchObject(described);
-    }
-  );
-});
 
 describe('a flag fall', () => {
   const due = (fen: string) =>

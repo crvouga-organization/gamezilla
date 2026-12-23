@@ -76,6 +76,7 @@ test.each([
         nowMs: NOW_MS,
         secrets: NO_SECRETS,
         hindrances: () => [],
+        occupations: () => [],
       },
       'ada',
       { kind: 'withdraw' }
