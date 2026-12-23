@@ -1,0 +1,68 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "refused-commit-retry-never-leaps-the-clock",
+  "summary": "commands/everybody breaks commands.trouble-changes-no-outcome: trouble changed what a save or a background round does: friends_friendships:…",
+  "invariant": "commands.trouble-changes-no-outcome",
+  "issue": 3605,
+  "failedAt": "9247397fccfbd9c750c133bcaeeafd196e36853b",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b00c5bdcd0daa0bc",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 20,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextStatementMeetsDeadlock",
+          "args": [9]
+        },
+        {
+          "action": "performNotificationAction",
+          "args": [
+            "ada",
+            {
+              "actionId": "accept",
+              "notificationId": {
+                "#known notification_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "nextCommitIsRefused",
+          "args": []
+        },
+        {
+          "action": "observatory.watchLiveSession",
+          "args": [
+            "moderator",
+            {
+              "sessionId": {
+                "#known live_session_id": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

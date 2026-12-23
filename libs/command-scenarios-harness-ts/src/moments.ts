@@ -3,6 +3,8 @@ import {
   scheduleOn,
 } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
 import { present } from '@pkgs/assert-root-shared-ts/present';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
+import { copyPipelinedCommit } from '@pkgs/sql-client-root-shared-ts/interface';
 import { isUnfinished } from './commands';
 import type { Change, Contents, Trace, Trouble } from './database';
 import { changesBetween, NO_TROUBLE } from './database';
@@ -11,7 +13,14 @@ import type { Answer, Verdict, Verdicts } from './product-server';
 import { APPLIED, inVirtualTime, verdictsIn } from './product-server';
 import { LEAVING } from './rights';
 import type { Snapshot } from './stage';
-import { imageOf, nowOn, onStage, reread, snapshotOf } from './stage';
+import {
+  imageOf,
+  nowOn,
+  onStage,
+  recordWrites,
+  reread,
+  snapshotOf,
+} from './stage';
 import type { Ran, Start } from './undisturbed';
 import {
   afterCatchingUp,
@@ -66,6 +75,58 @@ async function sendAlone(
   return value;
 }
 
+function trackingLeaf(inner: SqlClient, written: Set<string>): SqlClient {
+  const { runBatch } = inner;
+  const wrapped: SqlClient = {
+    connect: () => inner.connect(),
+    disconnect: () => inner.disconnect(),
+    prepare: (query) => {
+      recordWrites(query.strings.join('?'), written);
+      return inner.prepare(query);
+    },
+    run: (query) => {
+      recordWrites(query.strings.join('?'), written);
+      return inner.run(query);
+    },
+    ...(runBatch === undefined
+      ? {}
+      : {
+          runBatch: (statements) => {
+            for (const statement of statements)
+              recordWrites(statement.strings.join('?'), written);
+            return runBatch.call(inner, statements);
+          },
+        }),
+    query: (query) => {
+      recordWrites(query.strings.join('?'), written);
+      return inner.query(query);
+    },
+    transaction: (work, mode) => inner.transaction(work, mode),
+  };
+  copyPipelinedCommit(inner, wrapped);
+  return wrapped;
+}
+
+function trackingTx(inner: SqlClient, written: Set<string>): SqlClient {
+  const wrapped: SqlClient = {
+    ...trackingLeaf(inner, written),
+    transaction: (work, mode) =>
+      inner.transaction((tx) => work(trackingLeaf(tx, written)), mode),
+  };
+  copyPipelinedCommit(inner, wrapped);
+  return wrapped;
+}
+
+function trackingWrites(inner: SqlClient, written: Set<string>): SqlClient {
+  const wrapped: SqlClient = {
+    ...trackingLeaf(inner, written),
+    transaction: (work, mode) =>
+      inner.transaction((tx) => work(trackingTx(tx, written)), mode),
+  };
+  copyPipelinedCommit(inner, wrapped);
+  return wrapped;
+}
+
 async function sendAtOnce(
   world: World,
   deliveries: readonly Delivery[]
@@ -76,12 +137,15 @@ async function sendAtOnce(
   const cluster = createPostgresCluster(database, scheduleOn(session));
   const connect = async () =>
     world.parts.connection(
-      await cluster.connect({
-        name: 'server',
-        pooled: true,
-        connections: 1,
-        connectionOf: (connection) => connection,
-      }).client
+      trackingWrites(
+        await cluster.connect({
+          name: 'server',
+          pooled: true,
+          connections: 1,
+          connectionOf: (connection) => connection,
+        }).client,
+        written
+      )
     );
   const answers = await inVirtualTime(session, () =>
     service.on({ connect, rooms, files }, () =>
@@ -91,7 +155,6 @@ async function sendAtOnce(
     )
   );
   await cluster.close();
-  for (const table of world.memory.contents.keys()) written.add(table);
   return answers;
 }
 

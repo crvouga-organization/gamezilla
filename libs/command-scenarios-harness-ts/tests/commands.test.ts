@@ -6,9 +6,11 @@ import {
   scheduleOn,
 } from '@libs/storage-scenarios-harness-ts/postgres-cluster';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { JsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
+import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { acceptsStep, COMMAND_STEPS } from '../src/actions';
@@ -347,4 +349,27 @@ test('the short way to the database refuses a row with the same names as the way
   expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
     overTheWire
   );
+});
+
+const LONG_AGO_SET_MS = 25_000;
+const BACKOFF_MS = 3;
+const TURNS_OF_WORK = 6;
+
+test('the clock never leaps over a cleared timer while the work is still going on', async () => {
+  const session = await virtualTimeRuntime({ startTime: 0 }).open('leap');
+  try {
+    const { timers, clock } = session.ports;
+    timers.clearTimeout(timers.setTimeout(() => undefined, LONG_AGO_SET_MS));
+    const endedAt = await inVirtualTime(session, async () => {
+      await new Promise<void>((resolve) => {
+        timers.setTimeout(resolve, BACKOFF_MS);
+      });
+      for (let turn = 0; turn < TURNS_OF_WORK; turn += 1)
+        await waitQuiescence();
+      return clock.now();
+    });
+    expect(endedAt).toBe(BACKOFF_MS);
+  } finally {
+    await session.dispose();
+  }
 });
