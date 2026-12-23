@@ -31,8 +31,9 @@ export const SearchFindsWhoAskedYou: Story = {
     });
     await expect(asked).toBeVisible();
     await waitFor(() => {
-      const row = asked?.closest('[data-panel-place]');
-      return expect(row?.scrollHeight).toBe(row?.clientHeight ?? 0);
+      const [tag] = canvas.getAllByText('Asked you');
+      const list = tag?.closest('[role="list"]');
+      return expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
     });
   },
 };
