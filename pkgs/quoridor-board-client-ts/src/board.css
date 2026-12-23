@@ -252,7 +252,10 @@
   [data-game-fixed="true"]
     [data-game-board-stage]
     [data-quoridor-mode]:has(> [data-board-input]) {
-    --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-5));
+    --board-height: calc(100cqb - 2 * var(--row-room));
+    @container quoridor-room (width < 23.5rem) {
+      --board-height: calc(100cqb - 2 * var(--row-room) - var(--ui-space-5));
+    }
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto minmax(var(--ui-control-size-md), auto) var(
         --ui-control-size-md

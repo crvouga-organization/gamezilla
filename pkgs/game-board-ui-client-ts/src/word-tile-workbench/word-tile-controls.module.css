@@ -78,7 +78,7 @@
   padding-inline: var(--ui-space-2);
 }
 
-@container word-room (max-width: 45rem) {
+@container word-room (min-width: 39rem) and (max-width: 45rem) {
   [data-word-tile-workspace][data-fill="true"][data-layout="wide"]:not(
     [data-has-notice="true"]
   ) {
@@ -88,7 +88,9 @@
       "feedback feedback"
       "rack actions";
     column-gap: var(--ui-space-2);
-    & [data-panel-id="word-moves"] > * {
+    &
+      [data-panel-id="word-moves"]:not(:has([data-action="exchange-confirm"]))
+      > * {
       gap: var(--ui-space-1);
       flex-wrap: nowrap;
     }
