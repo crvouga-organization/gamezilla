@@ -77,8 +77,15 @@
     display: block;
   }
   & [data-component="GameFact"] {
+    display: inline;
     white-space: normal;
     overflow-wrap: anywhere;
+    &::before {
+      content: none;
+    }
+    &:not(:last-child)::after {
+      content: "\a0· ";
+    }
   }
   @container game-column ((width >= 550px) and (height < 440px)) or (
     (width >= 880px) and (height < 540px)

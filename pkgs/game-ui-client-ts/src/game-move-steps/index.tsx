@@ -252,17 +252,20 @@ function useSeek(props: ReviewNavigation, playback: Playback) {
     cue(kind);
     return true;
   };
+  const lastKey = () => {
+    if (props.source === 'replay') return seekKey(props.total, 'page-forward');
+    if (props.following) return false;
+    props.returnLive();
+    cue('page-forward');
+    return true;
+  };
   useReplayNavigationKeys(
-    () =>
-      props.source === 'replay' &&
-      props.total > 0 &&
-      !status?.readOnly &&
-      !playback.covered(),
+    () => props.total > 0 && !status?.readOnly && !playback.covered(),
     (key) => {
       if (key === replayKeys.back) seekKey(props.ply - 1, 'page-back');
       if (key === replayKeys.forward) seekKey(props.ply + 1, 'page-forward');
       if (key === replayKeys.first) seekKey(0, 'page-back');
-      if (key === replayKeys.last) seekKey(props.total, 'page-forward');
+      if (key === replayKeys.last) lastKey();
     }
   );
   return seek;
@@ -507,7 +510,7 @@ export function ReviewMoves(
             ? t`Go to the latest move`
             : t`Go to the final position`,
       }}
-      shortcuts={props.source === 'replay' ? replayKeys : undefined}
+      shortcuts={replayKeys}
       testIds={stepIds(props.source === 'live')}
     />
   );
