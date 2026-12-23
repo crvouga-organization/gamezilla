@@ -52,6 +52,20 @@ export type Stage = {
 
 const WRITES =
   /(?:INSERT INTO|UPDATE|DELETE FROM|TRUNCATE(?: TABLE)?)\s+"?([a-z_]+)"?/gi;
+const READ_OR_CONTROL: ReadonlySet<string> = new Set([
+  'BEGIN',
+  'COMMIT',
+  'ROLLBACK',
+  'SAVEPOINT',
+  'RELEASE',
+]);
+const ROW_WRITES: ReadonlySet<string> = new Set(['INSERT', 'UPDATE', 'DELETE']);
+const HAS_CTE = /^\s*WITH\b/i;
+
+export function recordWrites(sql: string, written: Set<string>): void {
+  for (const [, table = ''] of sql.matchAll(WRITES))
+    written.add(table.toLowerCase());
+}
 
 export function openPlace(
   session: Session,
@@ -59,9 +73,14 @@ export function openPlace(
 ): Place {
   const written = new Set<string>();
   const copy = copyOf(database, () => session.ports.clock.now());
-  copy.observeStatements(({ sql }) => {
-    for (const [, table = ''] of sql.matchAll(WRITES))
-      written.add(table.toLowerCase());
+  copy.observeStatements(({ sql, command, rows, error }) => {
+    if (error !== undefined) return;
+    if (command !== undefined) {
+      if (READ_OR_CONTROL.has(command)) return;
+      if (command === 'SELECT' && !HAS_CTE.test(sql)) return;
+      if (rows === 0 && ROW_WRITES.has(command) && !HAS_CTE.test(sql)) return;
+    }
+    recordWrites(sql, written);
   });
   return {
     database: copy,
