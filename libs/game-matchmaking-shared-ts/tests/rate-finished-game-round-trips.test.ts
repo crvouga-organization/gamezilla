@@ -151,3 +151,22 @@ test('rating a finished casual game writes all players in a single canonically o
     await db.disconnect();
   }
 });
+
+test('rating repository single countCasual and empty countCasualMany behave consistently', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const repo = new MultiplayerRatingRepository(db);
+    await repo.countCasualMany([], 'blitz', 1_000);
+    await repo.countCasual('solo', 'blitz', 2_000);
+    await repo.countCasualMany(['solo', 'solo'], 'blitz', 3_000);
+    const stored = await db.query(
+      sql<{
+        owner_id: string;
+        casual_games: number | null;
+      }>`SELECT owner_id, casual_games FROM chess_multiplayer_ratings ORDER BY owner_id`
+    );
+    expect(stored).toEqual([{ owner_id: 'solo', casual_games: 2 }]);
+  } finally {
+    await db.disconnect();
+  }
+});
