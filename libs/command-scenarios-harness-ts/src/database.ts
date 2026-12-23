@@ -51,15 +51,32 @@ export type Contents = ReadonlyMap<string, Table>;
 const wholeTable = (table: string): string =>
   `SELECT * FROM ${quotePgIdent(table)}`;
 
+type Prepared = ReturnType<Database['prepare']>;
+const readersByDb = new WeakMap<Database, Map<string, Prepared>>();
+
+function readerOf(database: Database, table: string): Prepared {
+  let cached = readersByDb.get(database);
+  if (cached === undefined) {
+    cached = new Map();
+    readersByDb.set(database, cached);
+  }
+  let statement = cached.get(table);
+  if (statement === undefined) {
+    statement = database.prepare(wholeTable(table));
+    cached.set(table, statement);
+  }
+  return statement;
+}
+
 export function rowsOf(database: Database, table: string): Table {
-  const rows = database.query<Row>(wholeTable(table));
-  return new Map(
-    rows.map((row) => {
-      const id = row['id'];
-      assert.nonEmptyString(id, `${table} has a row without an id`);
-      return [String(id), row];
-    })
-  );
+  const rows = readerOf(database, table).all<Row>();
+  const result = new Map<string, Row>();
+  for (const row of rows) {
+    const id = row['id'];
+    assert.nonEmptyString(id, `${table} has a row without an id`);
+    result.set(String(id), row);
+  }
+  return result;
 }
 
 export type Columns = ReadonlyMap<string, readonly string[]>;
@@ -100,12 +117,22 @@ export function plain(value: unknown): string {
   return JSON.stringify(value) ?? '';
 }
 
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a instanceof Date && b instanceof Date)
+    return Object.is(a.getTime(), b.getTime());
+  if (
+    (typeof a === 'number' && typeof b === 'number') ||
+    (typeof a === 'boolean' && typeof b === 'boolean')
+  )
+    return Object.is(a, b);
+  return plain(a) === plain(b);
+}
+
 function isSame(one: Row, other: Row): boolean {
-  return Object.keys(one).every(
-    (column) =>
-      one[column] === other[column] ||
-      plain(one[column]) === plain(other[column])
-  );
+  for (const column of Object.keys(one))
+    if (!sameValue(one[column], other[column])) return false;
+  return true;
 }
 
 function changesIn(
@@ -113,16 +140,15 @@ function changesIn(
   before: Table,
   after: Table
 ): readonly Change[] {
-  const written = [...after].flatMap(([id, row]) => {
+  const changes: Change[] = [];
+  for (const [id, row] of after) {
     const old = before.get(id) ?? null;
-    return old !== null && isSame(old, row)
-      ? []
-      : [{ table, id, before: old, after: row }];
-  });
-  const removed = [...before]
-    .filter(([id]) => !after.has(id))
-    .map(([id, row]) => ({ table, id, before: row, after: null }));
-  return [...written, ...removed];
+    if (old === null || !isSame(old, row))
+      changes.push({ table, id, before: old, after: row });
+  }
+  for (const [id, row] of before)
+    if (!after.has(id)) changes.push({ table, id, before: row, after: null });
+  return changes;
 }
 
 const NO_ROWS: Table = new Map();
@@ -131,10 +157,12 @@ export function changesBetween(
   before: Contents,
   after: Contents
 ): readonly Change[] {
-  return [...after].flatMap(([table, rows]) => {
+  const changes: Change[] = [];
+  for (const [table, rows] of after) {
     const earlier = before.get(table) ?? NO_ROWS;
-    return earlier === rows ? [] : changesIn(table, earlier, rows);
-  });
+    if (earlier !== rows) changes.push(...changesIn(table, earlier, rows));
+  }
+  return changes;
 }
 
 export type Trouble =
