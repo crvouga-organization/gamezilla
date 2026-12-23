@@ -1,4 +1,7 @@
-import { simulationRoomResult } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import {
+  simulationRoomGame,
+  simulationRoomResult,
+} from '@libs/game-session-harness-ts/simulation-room-fixture';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import {
@@ -19,6 +22,8 @@ import {
 import type { Emission } from './light-cycles-wire-tap';
 
 const GRACE_TICKS = 90;
+const ALL_AWAY_CANCEL_MS = 30_000;
+const RIDER_COUNT = Object.keys(LIGHT_CYCLES_RIDERS).length;
 const ticksIn = (ms: number) =>
   Math.floor((ms * LIGHT_CYCLES_TIMING.tickRate) / 1000);
 
@@ -154,9 +159,39 @@ function stalledWhileAwayViolations(
   return [];
 }
 
+function allAwayCancelAtMs(world: LightCyclesWorld): number | null {
+  const now = world.session.ports.clock.now();
+  const events: { readonly at: number; readonly delta: number }[] = [];
+  for (const absence of world.absences) {
+    events.push({ at: absence.leftAtMs, delta: 1 });
+    events.push({ at: absence.returnedAtMs ?? now, delta: -1 });
+  }
+  events.sort((a, b) => a.at - b.at || a.delta - b.delta);
+  let away = 0;
+  let allSince: number | null = null;
+  for (const event of events) {
+    if (away === RIDER_COUNT && allSince !== null) {
+      const deadline = Math.floor(allSince) + ALL_AWAY_CANCEL_MS;
+      if (event.at >= deadline) return deadline;
+      allSince = null;
+    }
+    away += event.delta;
+    if (away === RIDER_COUNT) allSince = event.at;
+  }
+  return null;
+}
+
+function cancelledAtMs(world: LightCyclesWorld): number | null {
+  return simulationRoomGame(world.kit.server.getCommittedState())?.status ===
+    'cancelled'
+    ? allAwayCancelAtMs(world)
+    : null;
+}
+
 function absenceViolations(
   world: LightCyclesWorld,
-  absence: LightCyclesAbsence
+  absence: LightCyclesAbsence,
+  cancelledAt: number | null
 ): string[] {
   const end = absence.returnedAtMs ?? world.session.ports.clock.now();
   const retireBy = absenceTickBound(absence) + GRACE_TICKS;
@@ -165,9 +200,10 @@ function absenceViolations(
     (latest, emission) => Math.max(latest, emission.tick),
     absence.tickBefore
   );
+  const stallEnd = cancelledAt === null ? end : Math.min(end, cancelledAt);
   return [
     ...ridingPastGraceViolations(absence, away, retireBy),
-    ...stalledWhileAwayViolations(world, absence, end, newest),
+    ...stalledWhileAwayViolations(world, absence, stallEnd, newest),
   ];
 }
 
@@ -207,8 +243,11 @@ function controllerViolations(world: LightCyclesWorld): string[] {
 export const absentRiders = defineProperty({
   name: 'absent-riders',
   check: (world: LightCyclesWorld) => {
+    const cancelledAt = cancelledAtMs(world);
     fail([
-      ...world.absences.flatMap((absence) => absenceViolations(world, absence)),
+      ...world.absences.flatMap((absence) =>
+        absenceViolations(world, absence, cancelledAt)
+      ),
       ...retirementViolations(world),
       ...controllerViolations(world),
     ]);

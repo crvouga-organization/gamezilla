@@ -1,4 +1,7 @@
-import { simulationRoomResult } from '@libs/game-session-harness-ts/simulation-room-fixture';
+import {
+  simulationRoomGame,
+  simulationRoomResult,
+} from '@libs/game-session-harness-ts/simulation-room-fixture';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import { ROOM_VIRTUAL_RUNTIME } from '@pkgs/room-root-harness-ts/boot';
@@ -109,17 +112,43 @@ function resultLagOf(
   return completedArenaLagOf(final.position);
 }
 
+type SimulationGame = NonNullable<ReturnType<typeof simulationRoomGame>>;
+
+function cancelledLagOf(
+  peer: LightCyclesPeer,
+  seen: ReturnType<typeof simulationRoomGame>,
+  cancelled: SimulationGame
+): string | null {
+  if (peer.connection !== null)
+    return 'still presents a live arena after the game was cancelled';
+  if (
+    seen?.id !== cancelled.id ||
+    seen.revision !== cancelled.revision ||
+    seen.status !== 'cancelled'
+  )
+    return 'has not received the cancelled game state';
+  return peer.view === null
+    ? null
+    : 'still displays a live view after the game was cancelled';
+}
+
 function convergenceViolations(world: LightCyclesWorld): string[] {
-  const final = simulationRoomResult(world.kit.server.getCommittedState());
+  const committed = world.kit.server.getCommittedState();
+  const final = simulationRoomResult(committed);
+  const game = simulationRoomGame(committed);
+  const cancelled = game?.status === 'cancelled' ? game : null;
   return [...world.peers.values()].flatMap((peer) => {
     const client = world.kit.clients.get(peer.id);
     const room = client?.room();
     if (peer.dropped || !client?.isSynced() || !room)
       return [`${peer.id} is not connected`];
+    const state = room.state.read();
     const lag =
       final !== null
-        ? resultLagOf(peer, simulationRoomResult(room.state.read()), final)
-        : (lagOf(world, peer) ?? presentationLagOf(world, peer));
+        ? resultLagOf(peer, simulationRoomResult(state), final)
+        : cancelled !== null
+          ? cancelledLagOf(peer, simulationRoomGame(state), cancelled)
+          : (lagOf(world, peer) ?? presentationLagOf(world, peer));
     return lag === null ? [] : [`${peer.id} ${lag}`];
   });
 }
@@ -174,13 +203,16 @@ function retiredCrashKeys(world: LightCyclesWorld): Set<string> {
 
 function readLightCyclesNetwork(world: LightCyclesWorld) {
   const latest = world.tap.latest();
-  const final = simulationRoomResult(world.kit.server.getCommittedState());
+  const committed = world.kit.server.getCommittedState();
+  const final = simulationRoomResult(committed);
+  const game = simulationRoomGame(committed);
   const state = decodeArena(final?.position ?? latest?.state ?? '');
   const retirements = retiredCrashKeys(world);
   return {
     publications: world.tap.emissions.length,
     tick: final?.tick ?? latest?.tick ?? 0,
-    result: final?.outcome ?? null,
+    result:
+      final?.outcome ?? (game?.status === 'cancelled' ? 'cancelled' : null),
     round: state?.round ?? 0,
     scores: state?.scores ?? [],
     retirements: retirements.size,
