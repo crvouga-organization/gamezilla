@@ -785,6 +785,18 @@
     }
   ],
   "regressions": {
+    "absent-riders-called-off-all-away": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "934b6dbaceee0788",
+      "minimumSteps": 51
+    },
+    "absent-riders-called-off-black-away": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "e72c4717ea664a07",
+      "minimumSteps": 52
+    },
     "decaying-trails-closing-perimeter": {
       "target": "games/light-cycles/match",
       "invariant": "light-cycles.riders-follow-the-rules",
