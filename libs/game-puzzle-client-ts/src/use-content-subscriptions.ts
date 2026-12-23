@@ -26,7 +26,6 @@ type PacingState = {
   readonly active: Map<string, SubscribeQueriesHandle>;
   readonly settled: Set<string>;
   latestSpecs: readonly SyncEngineQuerySubscriptionSpec[];
-  gen: number;
   live: boolean;
   refillQueued: boolean;
 };
@@ -93,15 +92,15 @@ function reconcileSubscriptions(args: {
   readonly state: PacingState;
   readonly specs: readonly SyncEngineQuerySubscriptionSpec[];
   readonly options: ContentSubscriptionsOptions | undefined;
+  readonly onRefill: () => void;
   readonly onSettled: () => void;
-}): { readonly added: boolean; readonly complete: boolean } {
-  const { engine, state, specs, options, onSettled } = args;
+}): void {
+  const { engine, state, specs, options, onRefill, onSettled } = args;
   const wanted = wantedMap(specs);
   pruneInactive(state, wanted);
   const maxPending = options?.maxPending;
   let inFlight =
     maxPending === undefined ? 0 : countInFlightPaced(state, wanted, options);
-  let added = false;
 
   for (const [key, spec] of wanted) {
     if (state.active.has(key)) continue;
@@ -111,18 +110,18 @@ function reconcileSubscriptions(args: {
     }
     const handle = engine.subscribeQueries([spec]);
     state.active.set(key, handle);
-    added = true;
     if (!immediate) inFlight += 1;
     void handle.ready.then((ok) => {
       if (!state.live || state.active.get(key) !== handle) return;
-      if (ok) state.settled.add(key);
-      if (ok && hasRemainingWanted(state.latestSpecs, state.active)) {
+      if (ok) {
+        state.settled.add(key);
         onSettled();
+      }
+      if (ok && hasRemainingWanted(state.latestSpecs, state.active)) {
+        onRefill();
       }
     });
   }
-
-  return { added, complete: state.active.size === wanted.size };
 }
 
 function scheduleRefill(state: PacingState, bump: () => void): () => void {
@@ -141,24 +140,9 @@ function createPacingState(): PacingState {
     active: new Map(),
     settled: new Set(),
     latestSpecs: [],
-    gen: 0,
     live: true,
     refillQueued: false,
   };
-}
-
-function settleReadiness(
-  state: PacingState,
-  generation: number,
-  setReady: (value: boolean) => void
-): void {
-  void Promise.all([...state.active.values()].map((sub) => sub.ready)).then(
-    (values) => {
-      if (state.live && state.gen === generation) {
-        setReady(values.every(Boolean));
-      }
-    }
-  );
 }
 
 export function useContentSubscriptions(
@@ -170,9 +154,10 @@ export function useContentSubscriptions(
     equals: (left, right) => JSON.stringify(left) === JSON.stringify(right),
   });
   const state = createPacingState();
-  const [ready, setReady] = createSignal(false);
+  const [settledTick, setSettledTick] = createSignal(0);
   const [refillTick, setRefillTick] = createSignal(0);
-  const onSettled = scheduleRefill(state, () => setRefillTick((n) => n + 1));
+  const onRefill = scheduleRefill(state, () => setRefillTick((n) => n + 1));
+  const onSettled = () => setSettledTick((n) => n + 1);
 
   onCleanup(() => {
     state.live = false;
@@ -185,24 +170,23 @@ export function useContentSubscriptions(
     () => ({ specs: requests(), tick: refillTick() }),
     ({ specs }) => {
       state.latestSpecs = specs;
-      const { added, complete } = reconcileSubscriptions({
+      reconcileSubscriptions({
         engine,
         state,
         specs,
         options,
+        onRefill,
         onSettled,
       });
-      const generation = (state.gen += 1);
-      if (specs.length === 0) {
-        setReady(true);
-        return;
-      }
-      if (added || !complete) setReady(false);
-      if (complete) settleReadiness(state, generation, setReady);
     }
   );
 
-  return ready;
+  return createMemo(() => {
+    settledTick();
+    const specs = requests();
+    if (specs.length === 0) return true;
+    return specs.every((spec) => state.settled.has(specKey(spec)));
+  });
 }
 
 export function useContentPlanSubscriptions(
