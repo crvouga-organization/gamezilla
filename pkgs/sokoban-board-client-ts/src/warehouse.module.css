@@ -337,7 +337,7 @@
     [data-tone="object"]
     > span:has([data-deadlocked="true"]) {
     animation: warehouse-deadlock var(--ui-duration-breathe)
-      var(--ui-easing-standard) infinite;
+      var(--ui-easing-standard) 3;
   }
 }
 
