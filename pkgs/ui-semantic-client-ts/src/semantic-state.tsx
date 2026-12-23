@@ -24,7 +24,11 @@ import { Main } from '@pkgs/ui-root-client-ts/landmarks';
 import { LoadingState } from '@pkgs/ui-root-client-ts/loading-state';
 import { MenuRow } from '@pkgs/ui-root-client-ts/menu-row';
 import { MenuSection } from '@pkgs/ui-root-client-ts/menu-section';
-import { Notice, type NoticeTone } from '@pkgs/ui-root-client-ts/notice';
+import {
+  Notice,
+  type NoticeAction,
+  type NoticeTone,
+} from '@pkgs/ui-root-client-ts/notice';
 import { PendingActivity } from '@pkgs/ui-root-client-ts/spinner';
 import { StackVertical } from '@pkgs/ui-root-client-ts/stack';
 import {
@@ -85,9 +89,16 @@ export function Alerts(props: AlertsProps): JSX.Element {
   );
 }
 
+type AlertAction = {
+  readonly label: JSX.Element;
+  readonly run: () => void;
+  readonly dataSet?: Tracking | undefined;
+};
+
 type AlertProps = {
   id?: string | undefined;
   dataSet?: Tracking | undefined;
+  action?: AlertAction | undefined;
   onDismiss?: (() => void) | undefined;
   children: JSX.Element;
 } & (
@@ -103,12 +114,24 @@ function alertTone(props: AlertProps): NoticeTone {
   return props.cause === 'offline' ? 'warning' : props.severity;
 }
 
+function alertAction(
+  action: AlertAction | undefined
+): NoticeAction | undefined {
+  if (action === undefined) return undefined;
+  return {
+    label: action.label,
+    onClick: () => action.run(),
+    dataSet: action.dataSet,
+  };
+}
+
 export function Alert(props: AlertProps): JSX.Element {
   return (
     <Notice
       tone={alertTone(props)}
       icon={props.cause === 'offline' ? WifiOffIcon : undefined}
       id={props.id}
+      action={alertAction(props.action)}
       onDismiss={props.onDismiss}
       dataSet={props.dataSet}
     >

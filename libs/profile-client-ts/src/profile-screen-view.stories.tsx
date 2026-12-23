@@ -57,6 +57,7 @@ const meta = {
     usernameChange: null,
     onChangeAvatar: fn(),
     onEditProfile: fn(),
+    onChooseUsername: fn(),
     onOpenSettings: fn(),
     onRetry: fn(),
   },
@@ -115,6 +116,13 @@ export const StandInName: Story = {
       username: markWritten('username', 'support_staff'),
     },
     standInName: moderationAlias(STORY_IDENTITY.profileId),
+  },
+  play: async ({ args }) => {
+    const body = within(document.body);
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Choose a username' })
+    );
+    await expect(args.onChooseUsername).toHaveBeenCalledOnce();
   },
 };
 
@@ -255,6 +263,7 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
       onShareProfile={profile.onShareProfile}
       onChangeAvatar={profile.onChangeAvatar}
       onEditProfile={profile.onEditProfile}
+      onChooseUsername={profile.onChooseUsername}
       onOpenSettings={profile.onOpenSettings}
       onRetry={profile.onRetry}
     />

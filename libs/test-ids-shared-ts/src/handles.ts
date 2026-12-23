@@ -203,6 +203,7 @@ export const Handles = {
   profileUsernameRefusal: 'profile-username-refusal',
   profileDisplayUsername: 'profile-display-username',
   profileStandInNotice: 'profile-stand-in-notice',
+  profileStandInAction: 'profile-stand-in-action',
   profileAvatarSeed: 'profile-avatar-seed',
   profileAvatarSave: 'profile-avatar-save',
   profileAvatarCancel: 'profile-avatar-cancel',
