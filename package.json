@@ -59,7 +59,7 @@
     "fmt:package-json": "sort-package-json \"**/package.json\" -i \"**/node_modules/**\"",
     "fmt:swift": "bun run libs/tools-harness-ts/scripts/swift-format.ts",
     "gc": "turbo run //#task:gc --",
-    "generate": "turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo",
+    "generate": "bun --preload ./libs/tools-harness-ts/scripts/generation-identity.ts node_modules/turbo/bin/turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser @libs/infra-report-shared-ts#generate:infra-map //#task:i18n:compile //#task:spec:catalog //#task:spec:inputs @libs/tools-harness-ts#generate:brand-artifacts @libs/observability-server-ts#generate:slo",
     "generate:runtime": "turbo run //#task:tokens:generate //#task:sounds:generate @pkgs/object-store-s3-server-ts#generate:browser //#task:i18n:compile @libs/tools-harness-ts#generate:brand-artifacts",
     "git:hygiene": "turbo run //#task:git:hygiene --",
     "git-sync": "turbo run //#task:git-sync --",

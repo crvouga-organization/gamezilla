@@ -97,11 +97,21 @@ export function toolchainsFor(
   return TASK_TOOLCHAINS.filter((entry) => taskIds.includes(entry.taskId));
 }
 
+export function executionToolchainsFor(
+  taskIds: readonly string[]
+): readonly TaskToolchain[] {
+  const formal = toolchainsFor(taskIds);
+  const taskId = '@libs/infra-server-ts#test';
+  return taskIds.includes(taskId)
+    ? [...formal, { taskId, directory: '.', tools: ['opentofu', 'conftest'] }]
+    : formal;
+}
+
 export function installTaskToolchains(
   taskIds: readonly string[],
   root: string
 ): void {
-  for (const entry of toolchainsFor(taskIds)) {
+  for (const entry of executionToolchainsFor(taskIds)) {
     const result = capture('mise', ['install', '--yes', ...entry.tools], {
       cwd: join(root, entry.directory),
     });

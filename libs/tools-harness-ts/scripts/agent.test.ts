@@ -282,3 +282,67 @@ test('knip config registers standalone drill, preload, fixture and step entries 
     }
   }
 });
+
+function gitAt(cwd: string, ...args: string[]) {
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      ...args,
+    ],
+    { cwd }
+  );
+}
+
+test('scope reports only local issue commits affecting this owner', () => {
+  const cache = join(import.meta.dir, '../../../.cache');
+  mkdirSync(cache, { recursive: true });
+  const root = mkdtempSync(join(cache, 'agent-'));
+  try {
+    const ask = fixture(root);
+    const game = 'libs/game';
+    const shared = 'pkgs/shared';
+    for (const dir of [game, shared]) {
+      mkdirSync(join(root, dir), { recursive: true });
+      writeFileSync(
+        join(root, dir, 'package.json'),
+        JSON.stringify({
+          name: '@' + dir,
+          dependencies: dir === game ? { '@pkgs/shared': 'workspace:*' } : {},
+        })
+      );
+    }
+    gitAt(root, 'add', '.');
+    gitAt(root, 'commit', '-qm', 'base');
+    const change = (branch: string, dir: string) => {
+      const checkout = join(root, '.cache', branch);
+      gitAt(root, 'worktree', 'add', '-q', '-b', branch, checkout);
+      writeFileSync(join(checkout, dir, 'a.ts'), 'export const x=1');
+      gitAt(checkout, 'add', '.');
+      gitAt(checkout, 'commit', '-qm', 'change');
+      writeFileSync(join(checkout, shared, 'private.txt'), 'uncommitted');
+    };
+    change('factory/issue-17', game);
+    change('t3/fix-issue-23-private', shared);
+    const summary = ask('scope', '--path', shared + '/package.json');
+    expect(summary).toContain('Possible overlap #23');
+    expect(summary).not.toContain('#17');
+    expect(summary).not.toContain('private');
+    expect(summary).not.toContain(root);
+    expect(summary).toContain('Declared consumers 1\nlibs/game');
+    expect(ask('scope', '--path', game)).toContain('Possible overlap #17');
+    expect(() => ask('scope', '--path', 'a.ts')).toThrow('Use scope');
+    gitAt(root, 'checkout', '-q', '--orphan', 'unrelated');
+    gitAt(root, 'commit', '-qm', 'other history');
+    expect(ask('scope', '--path', game)).toContain('overlap scan incomplete');
+    writeFileSync(join(root, game, 'package.json'), '{');
+    expect(() => ask('scope', '--path', shared)).toThrow();
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
+}, 20000);
