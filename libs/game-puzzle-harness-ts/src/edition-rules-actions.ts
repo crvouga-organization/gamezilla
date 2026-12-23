@@ -9,6 +9,7 @@ import { mountContentExample } from './mount-content-example';
 const RULES_CHANGED = 'PUZZLE_RULES_CHANGED';
 
 export const changeGameRules = defineAction({
+  pool: false,
   name: 'changeGameRules',
   act: (s: ContentHarness) => {
     s.rules.version += 1;
@@ -16,7 +17,7 @@ export const changeGameRules = defineAction({
   },
 });
 
-export async function resumeAttemptOnScreen(
+async function resumeAttemptOnScreen(
   s: ContentHarness,
   clientId: string
 ): Promise<void> {
@@ -41,6 +42,7 @@ export async function resumeAttemptOnScreen(
 }
 
 export const resumeAttemptThroughScreen = defineAction({
+  pool: false,
   name: 'resumeAttemptThroughScreen',
   act: resumeAttemptOnScreen,
 });

@@ -99,6 +99,8 @@ const FIXTURES: Readonly<Record<string, NumberlinkDefinition>> = {
   Crossing: CROSSING,
 };
 
+export const NUMBERLINK_EXAMPLES = Object.keys(FIXTURES);
+
 export function numberlinkFixture(name: string): NumberlinkDefinition {
   const definition = FIXTURES[name];
   if (definition === undefined)

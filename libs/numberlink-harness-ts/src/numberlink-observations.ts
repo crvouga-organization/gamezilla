@@ -41,7 +41,7 @@ export function numberlinkStatus(s: NumberlinkHarness): {
 export const numberlinkRefusal = (s: NumberlinkHarness): string | null =>
   s.refusal;
 export const numberlinkPathsUnchanged = (s: NumberlinkHarness): boolean =>
-  JSON.stringify(s.state) === s.before;
+  JSON.stringify(s.state) === JSON.stringify(s.prior);
 export const numberlinkDefinitionUnchanged = (s: NumberlinkHarness): boolean =>
   JSON.stringify(s.definition) === s.original;
 export const numberlinkEmpty = (s: NumberlinkHarness): boolean =>

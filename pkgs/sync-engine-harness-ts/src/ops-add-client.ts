@@ -1,3 +1,4 @@
+import { waitQuiescence } from '@pkgs/harness-root-shared-ts/idle';
 import type { PubSub } from '@pkgs/pubsub-root-shared-ts/interface';
 import type { HarnessClient } from './client';
 import { buildHarnessClient } from './client-factory';
@@ -13,8 +14,7 @@ async function waitForSessionSync(
   handle: HarnessClient,
   clientId: string
 ): Promise<void> {
-  await Promise.resolve();
-  await Promise.resolve();
+  await waitQuiescence();
   let synced = false;
   const sessionSync = handle.engine.waitForFirstSync().then(() => {
     synced = true;

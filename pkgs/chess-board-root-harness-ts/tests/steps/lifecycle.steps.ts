@@ -1,5 +1,4 @@
 import { expect } from 'bun:test';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   closeBoard,
   configureBoard,
@@ -19,10 +18,8 @@ import {
   CAPTURE,
   REPLACEMENT,
 } from '@pkgs/chess-board-root-harness-ts/positions';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
 
 Given(
   "Alice's capture from e4 to d5 was interrupted by turning the chessboard",

@@ -6,7 +6,7 @@ import type { OpenHarness } from '@libs/harness-ts/open-harness';
 import { openHarness as openSystemHarness } from '@libs/harness-ts/open-harness';
 import { composeHarnessSlices } from '@libs/harness-ts/slices';
 
-const BILLING_SYSTEM = defineProductSystem(
+export const BILLING_SYSTEM = defineProductSystem(
   composeHarnessSlices('billing', [
     ACCOUNT_PRIVACY_HARNESS_SLICE,
     BILLING_HARNESS_SLICE,

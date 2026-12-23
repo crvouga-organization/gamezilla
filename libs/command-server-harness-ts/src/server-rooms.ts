@@ -1,7 +1,7 @@
 import type {
   Clock,
   Timers,
-} from '@libs/space-scenarios-harness-ts/resting-timers';
+} from '@pkgs/harness-root-shared-ts/resting-timers';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import type { Message } from '@pkgs/message-shared-ts/message';
 import { InMemoryRoomStorage } from '@pkgs/room-adapter-memory-shared-ts/room-storage';

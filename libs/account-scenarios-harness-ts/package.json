@@ -19,21 +19,17 @@
     "test:contract:4": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @pkgs/bun-test-solid-client-ts/preload --timeout 120000 tests/link-defects.test.ts"
   },
   "dependencies": {
-    "@libs/membership-scenarios-harness-ts": "workspace:*",
-    "@pkgs/assert-root-shared-ts": "workspace:*",
-    "@pkgs/auth-inhouse-shared-ts": "workspace:*",
     "@pkgs/auth-root-harness-ts": "workspace:*",
-    "@pkgs/auth-root-shared-ts": "workspace:*",
-    "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
-    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
-    "@pkgs/harness-root-shared-ts": "workspace:*",
-    "@pkgs/regression-testing-harness-ts": "workspace:*",
-    "@pkgs/sql-client-root-shared-ts": "workspace:*",
-    "@pkgs/sql-root-shared-ts": "workspace:*",
-    "fast-check": "catalog:"
+    "@pkgs/deterministic-scenario-shared-ts": "workspace:*"
   },
   "devDependencies": {
     "@pkgs/bun-test-solid-client-ts": "workspace:*",
+    "@pkgs/exploratory-testing-shared-ts": "workspace:*",
+    "@pkgs/harness-root-shared-ts": "workspace:*",
+    "@pkgs/regression-testing-harness-ts": "workspace:*",
+    "@pkgs/sql-client-root-harness-ts": "workspace:*",
+    "@pkgs/sql-client-root-shared-ts": "workspace:*",
+    "@pkgs/sql-root-shared-ts": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

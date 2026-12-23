@@ -1,4 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { defineProperty } from '@pkgs/harness-root-shared-ts/define-property';
 import { defineRuntime } from '@pkgs/harness-root-shared-ts/define-runtime';
@@ -36,7 +37,7 @@ function range(n: number): number[] {
 const KEYS = ['a', 'b', 'c'] as const;
 const VALUES = ['1', '2', ''] as const;
 
-export type SqlClientWebArgs = {
+type SqlClientWebArgs = {
   readonly tabCount: number;
   readonly poolCapacity: number;
   readonly schemaEpoch: number;
@@ -208,41 +209,104 @@ const inSync = defineProperty({
   },
 });
 
-export const sqlClientWeb = defineSystem<SqlClientWebSurface, SqlClientWebArgs>(
-  {
-    name: 'sql-client.web',
-    args: SQL_CLIENT_WEB_ARGS,
-    sample: () => gen(arbSqlClientWebArgs()),
-    create(session, args) {
-      const storeSession = session.fork('store');
-      const { board } = startStore(storeSession, {
-        poolCapacity: args.poolCapacity,
-        schemaEpoch: args.schemaEpoch,
-        backend: args.backend,
+const sqlClientWeb = defineSystem<SqlClientWebSurface, SqlClientWebArgs>({
+  name: 'sql-client.web',
+  args: SQL_CLIENT_WEB_ARGS,
+  sample: () => gen(arbSqlClientWebArgs()),
+  create(session, args) {
+    const storeSession = session.fork('store');
+    const { board } = startStore(storeSession, {
+      poolCapacity: args.poolCapacity,
+      schemaEpoch: args.schemaEpoch,
+      backend: args.backend,
+    });
+    const tabIds = range(args.tabCount).map((i) => `t${String(i)}`);
+    for (const id of tabIds) {
+      const { runtime } = startTab(session.fork(id), board, id);
+      session.onDispose(async () => {
+        if (board.tabs.get(id)?.open) await runtime.close();
       });
-      const tabIds = range(args.tabCount).map((i) => `t${String(i)}`);
-      for (const id of tabIds) {
-        startTab(session.fork(id), board, id);
-      }
-      return { session, board, tabIds } satisfies SqlClientWebSurface;
+    }
+    return { session, board, tabIds } satisfies SqlClientWebSurface;
+  },
+  runtimes: [
+    defineRuntime({
+      default: true,
+      name: 'virtual',
+      create: () => virtualTimeRuntime(),
+    }),
+  ],
+  actions: [
+    connect,
+    disconnect,
+    put,
+    killTabAction,
+    fillPool,
+    freePool,
+    corruptStore,
+    bumpEpoch,
+  ],
+  properties: [inSync],
+});
+
+export const SQL_CLIENT_WEB_TARGET = systemTarget<SqlClientWebSurface>({
+  id: 'browser-database/sql-client-web',
+  title: 'Share a local SQL cache between tabs',
+  domain: 'persistence',
+  sources: [
+    'pkgs/sql-client-root-harness-ts',
+    'pkgs/sql-client-sqlite-web-client-ts',
+    'pkgs/sql-client-sqlite-web-shared-ts',
+  ],
+  mechanisms: ['model-based', 'invariant', 'fault-injection'],
+  simulation:
+    'Tabs use the real broker and owner runtime with simulated browser storage or an in-memory SQLite database.',
+  system: sqlClientWeb,
+  invariants: [
+    {
+      id: 'sql-client.in-sync',
+      property: inSync.name,
+      contract:
+        'At most one tab owns the cache. It keeps every expected value and never wipes a readable store.',
+      domain: 'persistence',
+      guarantee: 'safety',
+      scope: 'all tabs sharing a database',
+      timing: 'step',
+      severity: 'critical',
+      evidence: 'open owners, readable store wipes and the current owner rows',
+      basis: 'pkgs/sql-client-root-harness-ts/tests/sql-client-web.test.ts',
+      needs: [],
+      trust: 'proven',
     },
-    runtimes: [
-      defineRuntime({
-        default: true,
-        name: 'virtual',
-        create: () => virtualTimeRuntime(),
-      }),
-    ],
-    actions: [
-      connect,
-      disconnect,
-      put,
-      killTabAction,
-      fillPool,
-      freePool,
-      corruptStore,
-      bumpEpoch,
-    ],
-    properties: [inSync],
-  }
-);
+  ],
+  faults: {
+    killTab: {
+      fault: 'disconnect',
+      boundary: 'tab to broker',
+      level: 'ordinary',
+      contract: 'A tab can disappear without disconnecting first.',
+    },
+    fillPool: {
+      fault: 'resource-exhaustion',
+      boundary: 'browser file pool',
+      level: 'ordinary',
+      contract:
+        'No unallocated file handle may remain when a tab opens its cache.',
+    },
+    corruptStore: {
+      fault: 'persistence-failure',
+      boundary: 'local database file',
+      level: 'harsh',
+      contract: 'The next owner can encounter an unreadable stored image.',
+    },
+  },
+  observe: (surface) => ({
+    owner: ownerId(surface),
+    wipes: wipeCount(surface),
+    rows: surface.board.expected.size,
+    epoch: surface.board.epoch,
+    backend: surface.board.backend,
+  }),
+  elapse: { minMs: 0, maxMs: 5_000 },
+  maxSteps: 10,
+});

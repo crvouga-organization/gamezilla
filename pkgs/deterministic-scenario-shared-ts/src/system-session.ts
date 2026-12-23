@@ -8,6 +8,7 @@ import { assertJsonValue } from '@pkgs/harness-root-shared-ts/json';
 import type { Rng } from '@pkgs/harness-root-shared-ts/rng';
 import type { RunHandle } from '@pkgs/harness-root-shared-ts/run';
 import { applyRecordedAction, openRun } from '@pkgs/harness-root-shared-ts/run';
+import type { Capability } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { JudgedError } from './failure';
 import {
   abstractState,
@@ -31,6 +32,7 @@ export type SystemSession<S> = {
   readonly timeline: TimelineEntry[];
   readonly features: Set<string>;
   readonly checks: Map<string, number>;
+  readonly unsupported: ReadonlyMap<string, string>;
   readonly tally: { skipped: number; idle: number };
   readonly memory: { state: ReadonlyMap<string, string>; observed: unknown };
 };
@@ -52,30 +54,60 @@ async function observeSystem<S>(session: {
   return session.handle.internal.transitions.at(-1)?.after ?? {};
 }
 
-async function openHandle<S>(
+type Driver = 'script' | 'scenario';
+
+function checksFor<S>(
   { definition }: SystemCatalog<S>,
-  setup: ScenarioSetup
-): Promise<RunHandle<S>> {
+  { fidelity }: ScenarioSetup,
+  driver: Driver,
+  unsupported: Map<string, string>
+): (caps: ReadonlySet<Capability>) => ReadonlySet<string> {
+  const gaps = definition.gaps?.[fidelity]?.observations;
+  return (caps) => {
+    const properties = new Set<string>();
+    for (const { id, property, needs, trust } of definition.invariants) {
+      const reason = gaps?.[id];
+      const absent = needs.filter((need) => !caps.has(need));
+      if (reason !== undefined) unsupported.set(id, reason);
+      else if (absent.length > 0)
+        unsupported.set(id, `runtime lacks ${absent.join(', ')}`);
+      else if (driver === 'script' && trust === 'provisional')
+        unsupported.set(id, 'provisional checks do not gate authored steps');
+      else if (property !== undefined) properties.add(property);
+    }
+    return properties;
+  };
+}
+
+export async function openSession<S>(
+  catalog: SystemCatalog<S>,
+  setup: ScenarioSetup,
+  driver: Driver
+): Promise<SystemSession<S>> {
+  const { definition } = catalog;
+  const unsupported = new Map<string, string>();
   const handle = await openRun(definition.system, {
     seed: setup.seed,
+    propertiesFor: checksFor(catalog, setup, driver, unsupported),
     runtime: definition.runtimes?.[setup.fidelity],
     args: setup.input ?? undefined,
     ...(setup.decisions === null ? {} : { decisions: setup.decisions }),
   });
   try {
     await definition.prepare?.(handle.run);
-    return handle;
+    return await initializeSession(catalog, setup, handle, unsupported);
   } catch (error) {
     await handle.run[Symbol.asyncDispose]();
     throw error;
   }
 }
 
-export async function openSession<S>(
+async function initializeSession<S>(
   catalog: SystemCatalog<S>,
-  setup: ScenarioSetup
+  setup: ScenarioSetup,
+  handle: RunHandle<S>,
+  unsupported: ReadonlyMap<string, string>
 ): Promise<SystemSession<S>> {
-  const handle = await openHandle(catalog, setup);
   if (setup.network !== null)
     handle.internal.session.network.setFaults(setup.network);
   const observed = await observeSystem({ catalog, handle });
@@ -97,6 +129,7 @@ export async function openSession<S>(
     timeline,
     features: new Set(),
     checks: new Map(),
+    unsupported,
     tally: { skipped: 0, idle: 0 },
     memory: { state: abstractState(observed), observed },
   };
@@ -140,7 +173,7 @@ async function pickEnabled<S>(
   const enabled: { action: CatalogAction<S>; weight: number }[] = [];
   for (const name of names) {
     const action = session.catalog.actions.get(name);
-    if (action === undefined) continue;
+    if (!action?.pool) continue;
     const weight = await weightNow(session, action);
     if (weight > 0) enabled.push({ action, weight });
   }
@@ -205,7 +238,12 @@ export async function checkInvariants<S>(
   timing: InvariantTiming
 ): Promise<void> {
   for (const invariant of session.catalog.definition.invariants) {
-    if (invariant.timing !== timing || invariant.check === undefined) continue;
+    if (
+      invariant.timing !== timing ||
+      invariant.check === undefined ||
+      session.unsupported.has(invariant.id)
+    )
+      continue;
     session.checks.set(
       invariant.id,
       (session.checks.get(invariant.id) ?? 0) + 1

@@ -1,13 +1,12 @@
-import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/actions';
-import { auth } from '@pkgs/auth-root-harness-ts/system';
-import type {
-  AuthSurface,
-  ProviderAnswers,
-} from '@pkgs/auth-root-harness-ts/types';
+import type { ProviderAnswers } from '@pkgs/auth-inhouse-harness-ts/types';
+import type { ProviderStepArgs } from '@pkgs/auth-root-harness-ts/sign-in-people';
+import type { SignInWorld } from '@pkgs/auth-root-harness-ts/sign-in-world';
+import { SIGN_IN_TARGET, signInSetup } from '@pkgs/auth-root-harness-ts/system';
 import type { OauthProviderId } from '@pkgs/auth-root-shared-ts/sign-in-method';
-import type { ScenarioContext } from '@pkgs/gherkin-shared-ts/registry';
+import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
+import type { WorldLifecycle } from '@pkgs/gherkin-shared-ts/registry';
 import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
 const DEVICE_COUNT = 4;
 
@@ -30,9 +29,8 @@ const OUTSIDE_ACCOUNTS: Readonly<
 
 export const SECOND_GOOGLE_ACCOUNT = 'wendy@workspace.test';
 
-export type SignInWorld = {
-  readonly ctx: ScenarioContext;
-  readonly s: Run<AuthSurface>;
+export type SignInSteps = {
+  readonly s: SystemScript<SignInWorld>;
   readonly devices: Map<string, string>;
   readonly accounts: Map<string, string>;
   readonly moved: Map<string, string>;
@@ -41,7 +39,7 @@ export type SignInWorld = {
   readonly links: Map<string, number>;
 };
 
-export const { Given, When, Then } = stepsFor<SignInWorld>();
+export const { Given, When, Then } = stepsFor<SignInSteps>();
 
 export function emailOf(actor: string, provider: OauthProviderId): string {
   const email = OUTSIDE_ACCOUNTS[provider][actor];
@@ -51,7 +49,7 @@ export function emailOf(actor: string, provider: OauthProviderId): string {
   return email;
 }
 
-export function device(w: SignInWorld, actor: string, nth = 1): string {
+export function device(w: SignInSteps, actor: string, nth = 1): string {
   const key = nth === 1 ? actor : `${actor}#${String(nth)}`;
   const known = w.devices.get(key);
   if (known !== undefined) return known;
@@ -63,14 +61,14 @@ export function device(w: SignInWorld, actor: string, nth = 1): string {
   return id;
 }
 
-export function handOver(w: SignInWorld, from: string, to: string): string {
+export function handOver(w: SignInSteps, from: string, to: string): string {
   const id = device(w, from);
   w.devices.set(to, id);
   return id;
 }
 
 export function currentEmailOf(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   provider: OauthProviderId
 ): string {
@@ -78,7 +76,7 @@ export function currentEmailOf(
 }
 
 export function answers(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   provider: OauthProviderId,
   extra: Partial<ProviderAnswers> = {}
@@ -92,7 +90,7 @@ export function answers(
 }
 
 export function onDevice(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   provider: OauthProviderId,
   options: {
@@ -112,7 +110,7 @@ export function ownEmailAddress(actor: string): string {
   return `${actor}@example.com`;
 }
 
-export function linkOf(w: SignInWorld, actor: string): number {
+export function linkOf(w: SignInSteps, actor: string): number {
   const link = w.links.get(actor);
   if (link === undefined) {
     throw new Error(`no earlier step had ${actor} ask for a sign-in link`);
@@ -120,7 +118,7 @@ export function linkOf(w: SignInWorld, actor: string): number {
   return link;
 }
 
-export function accountOf(w: SignInWorld, actor: string): string {
+export function accountOf(w: SignInSteps, actor: string): string {
   const account = w.accounts.get(actor);
   if (account === undefined) {
     throw new Error(`no earlier step signed ${actor} into an account`);
@@ -128,23 +126,22 @@ export function accountOf(w: SignInWorld, actor: string): string {
   return account;
 }
 
-export function useSignInWorld(): void {
-  setWorld<SignInWorld>({
-    create: async (ctx) => ({
-      ctx,
-      s: await auth.run({
-        seed: ctx.testId,
-        args: { fabric: 'emulates-sqlite', clientCount: DEVICE_COUNT },
-      }),
+export function signInLifecycle(
+  target: typeof SIGN_IN_TARGET
+): WorldLifecycle<SignInSteps> {
+  return scriptLifecycle(
+    async (ctx): Promise<SignInSteps> => ({
+      s: await target.open(signInSetup(ctx.testId, DEVICE_COUNT)),
       devices: new Map(),
       accounts: new Map(),
       moved: new Map(),
       tried: new Map(),
       asked: [],
       links: new Map(),
-    }),
-    dispose: async (w) => {
-      await w.s[Symbol.asyncDispose]();
-    },
-  });
+    })
+  );
+}
+
+export function useSignInWorld(): void {
+  setWorld(signInLifecycle(SIGN_IN_TARGET));
 }

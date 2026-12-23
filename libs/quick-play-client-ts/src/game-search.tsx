@@ -28,7 +28,7 @@ function begins(words: readonly string[], typed: readonly string[]): boolean {
   return typed.every((part) => words.some((word) => word.startsWith(part)));
 }
 
-export function gamesFound(
+function gamesFound(
   query: string,
   games: readonly QuickPlayGame[],
   puzzleName: string

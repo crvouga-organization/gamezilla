@@ -140,6 +140,11 @@ const simulation = defineSimulation(
     },
     presentation: {
       interpolate: createPongInterpolation(config),
+      presentPrediction: (confirmed, predicted) =>
+        predicted.score.left === confirmed.score.left &&
+        predicted.score.right === confirmed.score.right
+          ? predicted
+          : { ...confirmed, paddles: predicted.paddles },
       settle: createPongSettle(config),
       predictionError: createPongPredictionError(config),
     },

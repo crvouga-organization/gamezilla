@@ -1,16 +1,19 @@
 import type { NumberlinkHarness } from '@libs/numberlink-harness-ts/numberlink-system';
-import { numberlinkSystem } from '@libs/numberlink-harness-ts/numberlink-system';
+import { NUMBERLINK_TARGET } from '@libs/numberlink-harness-ts/numberlink-system';
+import {
+  exampleSetup,
+  scriptLifecycle,
+} from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-type NumberlinkWorld = { readonly run: Run<NumberlinkHarness> };
+type NumberlinkWorld = { readonly s: SystemScript<NumberlinkHarness> };
 export const { Given, When, Then } = stepsFor<NumberlinkWorld>();
 
-export function useNumberlinkWorld(): void {
-  setWorld<NumberlinkWorld>({
-    create: async (ctx) => ({
-      run: await numberlinkSystem.run({ seed: ctx.testId }),
-    }),
-    dispose: (w) => w.run[Symbol.asyncDispose](),
-  });
+export function useNumberlinkWorld(target = NUMBERLINK_TARGET): void {
+  setWorld(
+    scriptLifecycle(async ({ testId }) => ({
+      s: await target.open(exampleSetup(testId)),
+    }))
+  );
 }

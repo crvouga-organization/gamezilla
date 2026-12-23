@@ -17,9 +17,9 @@ import type { Actor } from '@libs/harness-ts/parameter-types';
 import { useHarnessWorld } from '@libs/harness-ts/spec-world';
 import { defineScenarioVariants } from '@pkgs/gherkin-shared-ts/registry';
 import {
+  CONFORMANCE_SYSTEM,
   conformanceVariants,
   declareRequiredGames,
-  openConformanceHarness,
 } from '../conformance-world';
 import { puzzleProgressBeforeDeletion } from './deleted-account-progress.steps';
 import { gameSessionBeforeDeletion } from './game-session-privacy.steps';
@@ -31,12 +31,15 @@ declareRequiredGames();
 const modules = new Bun.Glob('**/*.steps.ts').scanSync(import.meta.dir);
 for (const file of [...modules].sort()) await import(`./${file}`);
 
-useHarnessWorld(openConformanceHarness, (w) => ({
-  beforeAccountDeletion: (actor: Actor) =>
-    sharedSpecificationNeeds(w.ctx.featureUri).includes('puzzles')
-      ? puzzleProgressBeforeDeletion(w, actor)
-      : gameSessionBeforeDeletion(w, actor),
-  beforePhoneOffline: async (actor: Actor) => {
-    if (playsMatchedGames(w, actor)) await deviceOffline(w, actor);
-  },
-}));
+useHarnessWorld({
+  system: CONFORMANCE_SYSTEM,
+  extend: (w) => ({
+    beforeAccountDeletion: (actor: Actor) =>
+      sharedSpecificationNeeds(w.ctx.featureUri).includes('puzzles')
+        ? puzzleProgressBeforeDeletion(w, actor)
+        : gameSessionBeforeDeletion(w, actor),
+    beforePhoneOffline: async (actor: Actor) => {
+      if (playsMatchedGames(w, actor)) await deviceOffline(w, actor);
+    },
+  }),
+});

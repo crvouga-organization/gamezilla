@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "pong-showed-an-unconfirmed-point",
+  "summary": "During two bursts of delayed and duplicated delivery, Bob saw a predicted point before the room confirmed it. His score went from 0–0 to 1–0 and back to 0–0 while the ball was still in play.",
+  "invariant": "pong-room.interruptions",
+  "issue": null,
+  "failedAt": "c50175c8670f8ad4c8e03042fba9b2543671de6a",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6b4e27623e074676",
+    "scenario": {
+      "target": "games/pong/room",
+      "fidelity": "in-process",
+      "seed": 1466051535,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "impairPongDelivery",
+          "args": [
+            {
+              "faults": {
+                "dropProbability": 0.1,
+                "duplicateProbability": 0,
+                "latencyJitterMs": 0,
+                "latencyMeanMs": 43,
+                "reorderProbability": 0
+              },
+              "hold": false
+            }
+          ]
+        },
+        {
+          "action": "impairPongDelivery",
+          "args": [
+            {
+              "faults": {
+                "dropProbability": 0.1,
+                "duplicateProbability": 0.5,
+                "latencyJitterMs": 0,
+                "latencyMeanMs": 6,
+                "reorderProbability": 0
+              },
+              "hold": false
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 31,
+              "deliveries": [16, 0]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

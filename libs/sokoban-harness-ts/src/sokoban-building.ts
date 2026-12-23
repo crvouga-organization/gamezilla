@@ -13,7 +13,7 @@ import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { fireEvent } from '@solidjs/testing-library';
 import { createSokobanDraft } from './sokoban-fixtures';
 import { type LayoutTable, layoutDefinition } from './sokoban-layout';
-import { type View, waitFor } from './sokoban-screen';
+import { screensOf, type View, waitFor } from './sokoban-screen';
 import type { SokobanHarness } from './sokoban-system';
 
 const ALICE = 'alice:phone';
@@ -51,6 +51,7 @@ async function editInBuilder(
 }
 
 export const ownSokobanDraft = defineAction({
+  pool: false,
   name: 'ownSokobanDraft',
   act: async (s: SokobanHarness, title: string, table: LayoutTable) => {
     await createSokobanDraft(s, ALICE, {
@@ -60,8 +61,16 @@ export const ownSokobanDraft = defineAction({
   },
 });
 
-export const buildSokobanBoard = defineAction({
+export const buildSokobanBoard = defineAction<SokobanHarness, [LayoutTable]>({
   name: 'buildSokobanBoard',
+  weight: (s) =>
+    s.builders.size === 0 && screensOf(s, 'bob:phone').play === null ? 3 : 0,
+  args: [
+    [
+      ['', 'A', 'B', 'C', 'D', 'E'],
+      ['1', 'worker', 'floor', 'floor', 'crate', 'goal'],
+    ],
+  ],
   act: async (s: SokobanHarness, table: LayoutTable) => {
     await createSokobanDraft(s, ALICE, {
       title: 'Warehouse',
@@ -81,7 +90,7 @@ export type SokobanTool =
   | 'remove-crate'
   | 'erase';
 
-export function editSquare(
+function editSquare(
   s: SokobanHarness,
   tool: SokobanTool,
   square: string
@@ -92,12 +101,21 @@ export function editSquare(
   });
 }
 
-export const editSokobanSquare = defineAction({
+export const editSokobanSquare = defineAction<
+  SokobanHarness,
+  [SokobanTool, string]
+>({
   name: 'editSokobanSquare',
+  weight: (s) => (s.builders.has(ALICE) ? 6 : 0),
+  sample: () => (rng) => [
+    rng.next() < 0.5 ? 'wall' : 'floor',
+    rng.next() < 0.5 ? 'B1' : 'C1',
+  ],
   act: editSquare,
 });
 
 export const resizeSokobanBoard = defineAction({
+  pool: false,
   name: 'resizeSokobanBoard',
   act: (s: SokobanHarness, columns: number, rows: number) =>
     editInBuilder(s, (view) => {

@@ -9,6 +9,7 @@ export type SyncArgs = {
   readonly clientCount: number;
   readonly sessionQuery?: HarnessSessionQuery;
   readonly atAppPace?: boolean;
+  readonly alsoOpenFolders?: boolean;
 };
 
 export function arbSyncArgs(): fc.Arbitrary<SyncArgs> {

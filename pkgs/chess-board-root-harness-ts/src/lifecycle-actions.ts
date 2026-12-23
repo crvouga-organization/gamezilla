@@ -3,6 +3,7 @@ import type { BoardWorld } from './board-world';
 
 export const finishEarlierAnimation = defineAction({
   name: 'finishEarlierAnimation',
+  pool: false,
   act: (w: BoardWorld) => {
     w.app.motion.finishEarlier();
   },

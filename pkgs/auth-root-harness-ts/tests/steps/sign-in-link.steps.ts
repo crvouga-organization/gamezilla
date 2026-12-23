@@ -2,22 +2,26 @@ import { expect } from 'bun:test';
 import {
   emailLinksMailed,
   latestEmailLink,
-  openEmailLinkNumber,
-  requestEmailLink,
-  setMailAvailable,
   signInMethodsOffered,
   signInMethodsOfferedTo,
+} from '@pkgs/auth-inhouse-harness-ts/email-link-reads';
+import { lastOutcome, signedInUser } from '@pkgs/auth-inhouse-harness-ts/reads';
+import {
+  openEmailLinkNumber,
+  requestEmailLink,
+} from '@pkgs/auth-root-harness-ts/sign-in-actions';
+import {
+  mailWorks,
   startSigningIn,
-} from '@pkgs/auth-root-harness-ts/email-link-actions';
-import { lastOutcome, signedInUser } from '@pkgs/auth-root-harness-ts/system';
+} from '@pkgs/auth-root-harness-ts/sign-in-events';
 import { AUTH_ERROR } from '@pkgs/auth-root-shared-ts/auth-error-code';
-import type { SignInWorld } from './world';
+import type { SignInSteps } from './world';
 import { device, Given, linkOf, ownEmailAddress, Then, When } from './world';
 
 const MINUTE_MS = 60_000;
 
 async function askAt(
-  w: SignInWorld,
+  w: SignInSteps,
   actor: string,
   email: string
 ): Promise<void> {
@@ -26,11 +30,11 @@ async function askAt(
   w.links.set(actor, w.asked.length);
 }
 
-async function openAsked(w: SignInWorld, actor: string): Promise<void> {
-  await w.s.apply(openEmailLinkNumber, {
-    clientId: device(w, actor),
-    number: linkOf(w, actor),
-  });
+async function openAsked(w: SignInSteps, actor: string): Promise<void> {
+  const number = linkOf(w, actor);
+  if ((await w.s.read(emailLinksMailed))[number - 1] === undefined)
+    throw new Error(`no sign-in link number ${String(number)}`);
+  await w.s.apply(openEmailLinkNumber, { clientId: device(w, actor), number });
 }
 
 Given('{actor} has asked for a sign-in link at {string}', askAt);
@@ -94,12 +98,12 @@ Then(
 );
 
 Given('this environment has a way to send mail', async (w) => {
-  await w.s.apply(setMailAvailable, true);
+  await w.s.apply(mailWorks, true);
   expect(await w.s.read(signInMethodsOffered)).toContain('email');
 });
 
 Given('this environment has no way to send mail', async (w) => {
-  await w.s.apply(setMailAvailable, false);
+  await w.s.apply(mailWorks, false);
 });
 
 When('{actor} starts signing in', async (w, actor: string) => {

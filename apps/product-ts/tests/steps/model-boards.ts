@@ -25,8 +25,8 @@ import {
 import { readAnnotations } from '@pkgs/chess-board-root-harness-ts/annotation-reads';
 import {
   beginDrag,
-  boardSystem,
   finishAnimation,
+  openBoard,
   readBoard,
   selectSquare,
   setupBoard,
@@ -47,7 +47,7 @@ import { independent } from './model-examples';
 import { openTools } from './model-tools';
 
 async function promotionBoard(w: AppWorld) {
-  const r = await independent(w, boardSystem.run({ seed: 424242 }));
+  const r = await independent(w, openBoard());
   const knight = async () => {
     expect(await r.read(readPiece, 'a8')).toEqual({
       side: 'White',

@@ -8,7 +8,6 @@ import {
   supplyBlackReply,
   supplyUnusablePosition,
 } from '@pkgs/chess-board-root-harness-ts/authority-actions';
-import type { BoardWorld } from '@pkgs/chess-board-root-harness-ts/board-world';
 import {
   closeBoard,
   configureBoard,
@@ -29,10 +28,9 @@ import {
 } from '@pkgs/chess-board-root-harness-ts/opening-actions';
 import { INITIAL } from '@pkgs/chess-board-root-harness-ts/positions';
 import { readPromotionAccess } from '@pkgs/chess-board-root-harness-ts/promotion-access';
-import { stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
 
-const { Given, When, Then } = stepsFor<Run<BoardWorld>>();
+import { Given, Then, When } from './world';
+
 Given(
   "Alice has a chessboard ready for White's promotion from a7 to a8 with interactivity disabled",
   (w) => w.apply(setupBoard, { fen: WHITE_PROMOTION, interactive: false })

@@ -11,7 +11,7 @@ export type RunsAtFidelities = Pick<
 
 export type ScenarioResult = Pick<
   ScenarioOutcome,
-  'scenario' | 'failure' | 'commands'
+  'scenario' | 'failure' | 'commands' | 'unsupported'
 >;
 
 export function missingAt(

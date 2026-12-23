@@ -36,7 +36,7 @@ function isRemembered(value: unknown): value is Remembered {
   );
 }
 
-export const BOT_SETTINGS_CODEC = jsonKvCodec<Remembered>(KEY, isRemembered);
+const BOT_SETTINGS_CODEC = jsonKvCodec<Remembered>(KEY, isRemembered);
 
 const useSaved = deviceChoices(KEY, BOT_SETTINGS_CODEC);
 

@@ -10,7 +10,7 @@ import { For, Show } from 'solid-js';
 import type { GameFound } from './game-search';
 import type { QuickPlayKind } from './quick-play-kind';
 
-export const GAME_FOUND_TEST_ID = 'game-found';
+const GAME_FOUND_TEST_ID = 'game-found';
 
 export type GamesFoundViewProps = {
   readonly found: readonly GameFound[];

@@ -23,8 +23,8 @@ import { playOf, puzzleResult, ratingOf } from './puzzle-ratings';
 import { exampleFrom, isWellFormed } from './recipes';
 import { hasRight, LEAVING } from './rights';
 import { nowOn } from './stage';
-import type { Asked, Delivery, NextTrouble, World } from './world';
-import { deviceNamed, envelopeFor, signInOf } from './world';
+import type { Asked, Delivery, FieldChange, NextTrouble, World } from './world';
+import { deviceNamed, envelopeFor, isFieldChange, signInOf } from './world';
 
 const travelsAlone = ({ name }: Envelope): boolean =>
   commandNamed(name).needsConnection;
@@ -100,12 +100,12 @@ function perform(
   });
 }
 
-export type Choose = (world: World, command: Command, rng: Rng) => Device;
+type Choose = (world: World, command: Command, rng: Rng) => Device;
 
 const devicesInUse = ({ point, gone }: World): readonly Device[] =>
   point.devices.filter(({ person }) => !gone.has(person));
 
-export function mostlyThoseWhoMay(
+function mostlyThoseWhoMay(
   world: World,
   { name, needsConnection }: Command,
   rng: Rng
@@ -140,9 +140,7 @@ export function everyStanding(
   ]);
 }
 
-export function commandActions(
-  choose: Choose
-): readonly CatalogAction<World>[] {
+function commandActions(choose: Choose) {
   return [...COMMANDS.values()].map((command) =>
     defineAction<World, [string, JsonValue]>({
       name: command.name,
@@ -159,6 +157,8 @@ export function commandActions(
     })
   );
 }
+
+export const RIGHTS_COMMANDS = commandActions(everyStanding);
 
 const MOST_OFFLINE = 2;
 
@@ -241,6 +241,21 @@ const modifiedClientSends = defineAction<World, [string, string, JsonValue]>({
     }),
 });
 
+const sendsChangedFields = defineAction<
+  World,
+  [string, string, JsonValue, FieldChange]
+>({
+  name: 'sendsChangedFields',
+  pool: false,
+  act: (world, ...[sender, name, recipe, change]) =>
+    perform(world, deviceNamed(world, sender), {
+      name,
+      recipe,
+      change,
+      isModified: true,
+    }),
+});
+
 const TWO_DEVICES = [MEMBERS[0], SECOND_DEVICE] as const;
 const WAYS = ['two attempts', 'one attempt'] as const;
 const TIMES = ['together', 'in turn'] as const;
@@ -297,6 +312,7 @@ export const COURSE_ACTIONS: readonly CatalogAction<World>[] = [
   comesBack,
   signsInAgain,
   modifiedClientSends,
+  sendsChangedFields,
   ratesTwice,
 ];
 
@@ -356,13 +372,23 @@ const backgroundRoundStops = defineAction<World, [number]>({
   act: (world, at) => workInBackground(world, { kind: 'worker stops', at }),
 });
 
+const nextWorkerStops = nextAt('nextWorkerStops', 'worker stops');
+
+export const COMMAND_STEPS = {
+  commands: commandActions(mostlyThoseWhoMay),
+  signsInAgain,
+  modifiedClientSends,
+  sendsChangedFields,
+  nextWorkerStops,
+};
+
 export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
   arrivesAgain,
   next('nextRequestArrivesTwice', { kind: 'arrives twice' }),
   next('nextAnswerIsLost', { kind: 'commit answer lost' }),
   next('nextCommitIsRefused', { kind: 'commit refused' }),
   nextAt('nextStatementMeetsDeadlock', 'statement refused'),
-  nextAt('nextWorkerStops', 'worker stops'),
+  nextWorkerStops,
   backgroundRoundStops,
 ];
 
@@ -487,11 +513,17 @@ const isPrivateRequest: Accepts = ([person = null, command, ageMs]) =>
   PRIVATE_COMMANDS.some((name) => name === command) &&
   Number.isInteger(ageMs);
 
+const isModifiedRequest: Accepts = ([device, name, recipe = null]) =>
+  isDevice(device) &&
+  typeof name === 'string' &&
+  COMMANDS.has(name) &&
+  isWellFormed(recipe);
+
 const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
+  ['modifiedClientSends', isModifiedRequest],
   [
-    'modifiedClientSends',
-    ([device, name, recipe = null]) =>
-      isDevice(device) && COMMANDS.has(String(name)) && isWellFormed(recipe),
+    'sendsChangedFields',
+    (args) => isModifiedRequest(args) && isFieldChange(args[3]),
   ],
   ['goesOffline', isDeviceNamed],
   ['comesBack', isDeviceNamed],

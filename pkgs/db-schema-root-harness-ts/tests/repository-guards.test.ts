@@ -41,7 +41,29 @@ function trackedSources(): readonly string[] {
 const SCHEMA_CHANGING =
   /\b(ALTER\s+TABLE|CREATE\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:TABLE|INDEX|SCHEMA|EXTENSION|FUNCTION|VIEW|TYPE)|DROP\s+(?:TABLE|INDEX|COLUMN|VIEW|TYPE|SCHEMA|EXTENSION|FUNCTION)|TRUNCATE\s+TABLE|RENAME\s+(?:TO|COLUMN))\b/i;
 
-const APPROVED_SCHEMA_SQL: Readonly<Record<string, string>> = {
+type SchemaApproval =
+  | string
+  | { readonly reason: string; readonly statement: string };
+const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
+  'libs/browser-database-scenarios-harness-ts/src/app-page.ts': {
+    reason: 'browser simulation work ledger',
+    statement:
+      'CREATE TABLE IF NOT EXISTS work (place INTEGER PRIMARY KEY AUTOINCREMENT, work INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part >= 0), seen INTEGER)',
+  },
+  'libs/command-scenarios-harness-ts/src/database.ts': {
+    reason:
+      'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
+    statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
+  },
+  'libs/command-scenarios-harness-ts/src/recipes.ts': {
+    reason: 'literal hostile text supplied as a command argument',
+    statement: "`'; DROP TABLE spaces; -- ${mark}`",
+  },
+  'libs/tools-harness-ts/scripts/local-verify-lease.ts': {
+    reason: 'SQLite leases for running local verification tasks',
+    statement:
+      'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+  },
   'pkgs/matchmaking-formal-harness-ts/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
   'pkgs/db-schema-postgres-shared-ts/src/emit.ts':
@@ -122,17 +144,29 @@ function importersOf(
     .sort();
 }
 
+function unapprovedSql(path: string, source: string): boolean {
+  const approval = APPROVED_SCHEMA_SQL[path];
+  if (typeof approval === 'string') return false;
+  const remaining =
+    approval === undefined ? source : source.replace(approval.statement, '');
+  return SCHEMA_CHANGING.test(remaining);
+}
+
 function schemaSqlOffenders(sources: readonly string[]): readonly string[] {
-  return sources.filter(
-    (path) =>
-      !(path in APPROVED_SCHEMA_SQL) && SCHEMA_CHANGING.test(readText(path))
-  );
+  return sources.filter((path) => unapprovedSql(path, readText(path)));
 }
 
 function staleExceptions(sources: readonly string[]): readonly string[] {
-  return Object.keys(APPROVED_SCHEMA_SQL).filter(
-    (path) => !sources.includes(path) || !SCHEMA_CHANGING.test(readText(path))
-  );
+  return Object.entries(APPROVED_SCHEMA_SQL).flatMap(([path, approval]) => {
+    if (!sources.includes(path)) return [path];
+    const text = readText(path);
+    const active =
+      typeof approval === 'string'
+        ? SCHEMA_CHANGING.test(text)
+        : text.includes(approval.statement) &&
+          SCHEMA_CHANGING.test(approval.statement);
+    return active ? [] : [path];
+  });
 }
 
 function familyHatchUsers(sources: readonly string[]): readonly string[] {
@@ -203,6 +237,20 @@ describe('the repository cannot casually bypass the reconciliation guarantees', 
 
   test('no source outside the approved emitters writes schema-changing SQL', () => {
     expect(schemaSqlOffenders(sources)).toEqual([]);
+  });
+
+  test('fixture approval covers one occurrence of the exact statement', () => {
+    for (const [path, approval] of Object.entries(APPROVED_SCHEMA_SQL)) {
+      if (typeof approval === 'string') continue;
+      expect(unapprovedSql(path, approval.statement)).toBe(false);
+      expect(unapprovedSql(path, approval.statement.repeat(2))).toBe(true);
+      expect(
+        unapprovedSql(
+          path,
+          approval.statement + '\nALTER TABLE ledger ADD age int'
+        )
+      ).toBe(true);
+    }
   });
 
   test('every approved exception still contains schema-changing SQL, so the list only shrinks', () => {

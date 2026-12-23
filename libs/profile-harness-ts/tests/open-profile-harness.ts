@@ -16,7 +16,7 @@ import { SPACES_SUB } from '@libs/spaces-shared-ts/sub';
 function privacyStore<T extends { readonly tables: unknown }>(sub: T) {
   return { ...sub, queries: [], sessionQueries: [], mutations: async () => [] };
 }
-const PROFILE_SYSTEM = defineProductSystem(
+export const PROFILE_SYSTEM = defineProductSystem(
   composeHarnessSlices('profile', [
     { name: 'spaces', sub: privacyStore(SPACES_SUB) },
     { name: 'friends', sub: privacyStore(FRIENDS_SUB) },
