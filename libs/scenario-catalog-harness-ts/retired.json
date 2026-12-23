@@ -3,5 +3,10 @@
     "retired": "regression late-departure-resigned-a-newer-game",
     "reason": "The corpus keeps one active case per fingerprint, and the case late-departure-after-failed-rejoin-resigned-a-newer-game (issue 3519) has the same fingerprint and the same broken contract, with a harder history: the call that told the room the member was back fails.",
     "evidence": "libs/space-scenarios-harness-ts/regressions/late-departure-resigned-a-newer-game.json is marked superseded by the new case. Its history (a late departure that is overtaken by a join that arrives first) is still checked by libs/spaces-shared-ts/tests/space-membership-revision.test.ts and by the old-news defects in libs/space-scenarios-harness-ts/tests."
+  },
+  {
+    "retired": "regression left-page-releases-database",
+    "reason": "The corpus keeps one active case per fingerprint. After #3532 shifted OPFS open timing, left-page-releases-database stopped landing in the resetDatabase close window and passed without a fix; left-page-during-reset-reopened-database (issue 3529) has the same fingerprint and fails on main before the OwnerRuntimeImpl.resetDatabase fix.",
+    "evidence": "libs/browser-database-scenarios-harness-ts/regressions/left-page-releases-database.json is marked superseded by left-page-during-reset-reopened-database, and both leader-election and shared-worker reset-on-leave cases plus unit tests in pkgs/sql-client-sqlite-web-client-ts/tests/owner-open-unload.test.ts fail without the fix."
   }
 ]
