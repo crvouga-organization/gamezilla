@@ -6,6 +6,7 @@ import type {
   PuzzleRecord,
   PuzzlesCapability,
 } from '@pkgs/turn-game-shared-ts/game-puzzles';
+import { chessDaily } from './chess-daily-puzzles';
 import { lichessPuzzleSource } from './puzzle-records';
 import { puzzlePositionKey, validatePuzzleFields } from './puzzle-validation';
 
@@ -45,6 +46,7 @@ function positionKey(record: PuzzleRecord): string {
 
 export const chessPuzzles: PuzzlesCapability = {
   namespace: '',
+  daily: chessDaily,
   content: {
     validate(record) {
       if (record.position !== record.position.trim())

@@ -35,6 +35,7 @@ import { contentActorId } from './content-identity';
 import { PRIVATE_CONTENT } from './content-invariants';
 import { PUBLICATION_ACTIONS } from './content-publication-actions';
 import { createContentThroughScreen } from './content-screen-actions';
+import { DAILY_PUZZLE_ACTIONS } from './daily-puzzle-actions';
 import { DRAFT_CHOICE_ACTIONS } from './draft-choice-actions';
 import { DRAFT_HISTORY_ACTIONS } from './draft-history-actions';
 import { EDITION_RULES_ACTIONS } from './edition-rules-actions';
@@ -204,6 +205,7 @@ export const CONTENT = contentDefinition(
     ...ATTEMPT_REOPEN_ACTIONS,
     ...PUBLICATION_RECOVERY_ACTIONS,
     ...EDITION_RULES_ACTIONS,
+    ...DAILY_PUZZLE_ACTIONS,
   ],
   {
     name: 'puzzle-content',

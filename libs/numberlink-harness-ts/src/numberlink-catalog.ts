@@ -15,6 +15,7 @@ import { mountContentExample } from '@libs/game-puzzle-harness-ts/mount-content-
 import { titleText } from '@libs/game-puzzle-harness-ts/title-text';
 import { initialNumberlinkDefinition } from '@libs/numberlink-client-ts/numberlink-editor-actions';
 import { numberlinkGameClient } from '@libs/numberlink-client-ts/numberlink-game-client';
+import { numberlinkDaily } from '@libs/numberlink-shared-ts/numberlink-daily';
 import { decodeNumberlinkDefinition } from '@libs/numberlink-shared-ts/numberlink-definition';
 import { numberlinkPuzzleContent } from '@libs/numberlink-shared-ts/numberlink-puzzle-content';
 import { numberlinkSeedPacks } from '@libs/numberlink-shared-ts/numberlink-seed-packs';
@@ -22,6 +23,10 @@ import { decodeNumberlinkState } from '@libs/numberlink-shared-ts/numberlink-sta
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { systemTarget } from '@pkgs/deterministic-scenario-shared-ts/system-target';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
+import {
+  dailyDayOf,
+  UTC_DAY_MS,
+} from '@pkgs/turn-game-shared-ts/daily-puzzles';
 import { fireEvent, within } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { isNumberlinkAction } from './numberlink-fixtures';
@@ -111,9 +116,21 @@ async function openShipped(s: ContentHarness): Promise<View> {
   return view;
 }
 
+function reachShippedDaily(s: ContentHarness): void {
+  const shipped = new Set(
+    SHIPPED_PACKS.flatMap((pack) => pack.puzzles).map((entry) => entry.id)
+  );
+  const at = present(numberlinkDaily[0], 'season').puzzleIds.findIndex((id) =>
+    shipped.has(id)
+  );
+  if (at < 0) throw new Error('No shipped puzzle in the first season');
+  s.session.scheduler.clock.set(dailyDayOf(at + 1) * UTC_DAY_MS);
+}
+
 export const syncShippedPack = defineAction({
   name: 'syncShippedPack',
   act: async (s: ContentHarness) => {
+    if (!s.notices.has('synced-pack')) reachShippedDaily(s);
     (await openShipped(s)).unmount();
     s.notices.set('synced-pack', PACK);
   },
@@ -248,9 +265,9 @@ export const solveDaily = defineAction({
   act: async (s: ContentHarness) => {
     const view = await mountContentExample(s, BOB);
     try {
-      const { id, source } = await openDaily(s, view, 'Play daily challenge');
+      const { id, source } = await openDaily(s, view, 'Play daily puzzle');
       const puzzle = present(
-        SHIPPED_PACKS[0]?.puzzles.find((entry) =>
+        SHIPPED_PACKS.flatMap((pack) => pack.puzzles).find((entry) =>
           source.startsWith('bundled:numberlink:' + entry.id + ':')
         ),
         'daily puzzle'

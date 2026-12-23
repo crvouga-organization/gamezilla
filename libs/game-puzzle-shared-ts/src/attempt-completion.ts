@@ -1,42 +1,102 @@
+import { recordDailyResult } from '@libs/game-puzzle-daily-shared-ts/record-daily-result';
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
-import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
+import type {
+  PuzzleContent,
+  PuzzleMoveTarget,
+} from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { ContentAttempt } from './attempt-types';
+import { bundledPuzzleId } from './bundled-content';
 import { solveStars } from './puzzle-stars';
+
+type FinishedAttempt = {
+  readonly attempt: ContentAttempt;
+  readonly positionId: string;
+  readonly game: PuzzleContent;
+  readonly definition: string;
+  readonly state: string;
+  readonly hintsUsed: number;
+  readonly activeMs: number | null;
+};
+
+type SolvedScore = {
+  readonly stars: number;
+  readonly moves: number | null;
+  readonly statistics: string;
+};
+
+function countedMoves(
+  moveTarget: PuzzleMoveTarget | null,
+  statistics: ReturnType<NonNullable<PuzzleContent['statistics']>> | undefined
+): number | null {
+  const moves = moveTarget?.moves ?? statistics?.['moves'];
+  return typeof moves === 'number' && Number.isSafeInteger(moves)
+    ? moves
+    : null;
+}
+
+function solvedScore(args: FinishedAttempt): SolvedScore {
+  const moveTarget =
+    args.game.moveTarget?.(args.definition, args.state) ?? null;
+  const statistics = args.game.statistics?.(args.definition, args.state);
+  const stars = solveStars(args.hintsUsed, false, moveTarget);
+  return {
+    stars,
+    moves: countedMoves(moveTarget, statistics),
+    statistics: JSON.stringify({ ...statistics, stars }),
+  };
+}
+
+async function writeCompletion(
+  ctx: MutationCtx,
+  args: FinishedAttempt,
+  score: SolvedScore
+): Promise<void> {
+  const { attempt } = args;
+  const better = sql`COALESCE(CAST(json_extract(puzzle_content_completions.statistics, '$.stars') AS INTEGER), 0) < ${score.stars}`;
+  const fewer = sql`(excluded.best_moves IS NOT NULL AND (puzzle_content_completions.best_moves IS NULL OR excluded.best_moves < puzzle_content_completions.best_moves))`;
+  const quicker = sql`(excluded.best_duration_ms IS NOT NULL AND (puzzle_content_completions.best_duration_ms IS NULL OR excluded.best_duration_ms < puzzle_content_completions.best_duration_ms))`;
+  await ctx.tx.run(sql`
+    INSERT INTO puzzle_content_completions
+      (id, owner_id, puzzle_id, puzzle_revision_id, attempt_id, position_id, statistics, best_moves, best_duration_ms)
+    VALUES (${`${attempt.owner_id}:${attempt.source_id}`}, ${attempt.owner_id}, ${attempt.puzzle_id},
+      ${attempt.source_id}, ${attempt.id}, ${args.positionId}, ${score.statistics}, ${score.moves}, ${args.activeMs})
+    ON CONFLICT (owner_id, puzzle_revision_id) DO UPDATE SET
+      attempt_id = CASE WHEN ${better} THEN excluded.attempt_id ELSE puzzle_content_completions.attempt_id END,
+      position_id = CASE WHEN ${better} THEN excluded.position_id ELSE puzzle_content_completions.position_id END,
+      statistics = CASE WHEN ${better} THEN excluded.statistics ELSE puzzle_content_completions.statistics END,
+      best_moves = CASE WHEN ${fewer} THEN excluded.best_moves ELSE puzzle_content_completions.best_moves END,
+      best_duration_ms = CASE WHEN ${quicker} THEN excluded.best_duration_ms ELSE puzzle_content_completions.best_duration_ms END
+    WHERE ${better} OR ${fewer} OR ${quicker}
+  `);
+}
 
 export async function recordAttemptCompletion(
   ctx: MutationCtx,
-  args: {
-    readonly attempt: ContentAttempt;
-    readonly positionId: string;
-    readonly game: PuzzleContent;
-    readonly definition: string;
-    readonly state: string;
-    readonly hintsUsed: number;
-  }
+  args: FinishedAttempt
 ): Promise<void> {
+  const { attempt } = args;
   if (
-    args.attempt.mode !== 'ordinary' ||
+    attempt.mode !== 'ordinary' ||
     !args.game.rules.complete(args.definition, args.state)
   )
     return;
-  const attempt = args.attempt;
-  const moveTarget =
-    args.game.moveTarget?.(args.definition, args.state) ?? null;
-  const stars = solveStars(args.hintsUsed, false, moveTarget);
-  const statistics = JSON.stringify({
-    ...args.game.statistics?.(args.definition, args.state),
-    stars,
-  });
-  await ctx.tx.run(sql`
-    INSERT INTO puzzle_content_completions
-      (id, owner_id, puzzle_id, puzzle_revision_id, attempt_id, position_id, statistics)
-    VALUES (${`${attempt.owner_id}:${attempt.source_id}`}, ${attempt.owner_id}, ${attempt.puzzle_id},
-      ${attempt.source_id}, ${attempt.id}, ${args.positionId}, ${statistics})
-    ON CONFLICT (owner_id, puzzle_revision_id) DO UPDATE SET
-      attempt_id = excluded.attempt_id,
-      position_id = excluded.position_id,
-      statistics = excluded.statistics
-    WHERE COALESCE(CAST(json_extract(puzzle_content_completions.statistics, '$.stars') AS INTEGER), 0) < ${stars}
-  `);
+  const score = solvedScore(args);
+  const puzzleId = bundledPuzzleId(attempt.game_id, attempt.puzzle_id);
+  await Promise.all([
+    writeCompletion(ctx, args, score),
+    puzzleId === null
+      ? undefined
+      : recordDailyResult(ctx, args.game.daily, {
+          ownerId: attempt.owner_id,
+          gameId: attempt.game_id,
+          puzzleId,
+          solved: true,
+          moves: score.moves,
+          durationMs: args.activeMs,
+          hints: args.hintsUsed,
+          stars: score.stars,
+          startedAt: attempt.created_at ?? null,
+        }),
+  ]);
 }
