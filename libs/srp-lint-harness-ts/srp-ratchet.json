@@ -418,7 +418,7 @@
     "SRP-PKG-COHESION": 1
   },
   "libs/sokoban-harness-ts": {
-    "SRP-MOD-EXPORTS": 3,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1
   },
   "libs/sokoban-shared-ts": {
@@ -624,8 +624,7 @@
     "SRP-MOD-EXPORTS": 1
   },
   "pkgs/matchmaking-root-harness-ts": {
-    "SRP-MOD-EXPORTS": 2,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-EXPORTS": 2
   },
   "pkgs/object-store-s3-shared-ts": {
     "SRP-PKG-COHESION": 1
