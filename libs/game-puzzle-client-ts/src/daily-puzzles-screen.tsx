@@ -10,7 +10,6 @@ import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import {
   type DailyGameToday,
-  DailyPuzzlesEntryView,
   DailyPuzzlesScreenView,
 } from './daily-puzzles-screen-view';
 import { dailyScoreText, daysInARow } from './daily-result-text';
@@ -63,14 +62,4 @@ export function DailyPuzzlesScreen(props: {
       navigate={router.push}
     />
   );
-}
-
-/**
- * Ready to place in any list of rows, such as the home screen: opens the daily
- * puzzles and says how many days in a row are at stake.
- */
-export function DailyPuzzlesEntry(): JSX.Element {
-  const { streak } = useOverallStreak();
-  const router = useRouter();
-  return <DailyPuzzlesEntryView streak={streak()} navigate={router.push} />;
 }

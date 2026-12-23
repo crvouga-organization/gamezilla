@@ -22,7 +22,13 @@ test('Word Tiles artwork stays decorative and resolves its own materials beside 
   const ids = new Set<string>();
   for (const icon of icons) {
     expect(icon).toHaveAttribute('aria-hidden', 'true');
-    expect(icon.querySelector('svg')?.textContent).toBe('C3A1T1');
+    expect(icon.querySelectorAll('svg text')).toHaveLength(0);
+    expect(icon.querySelectorAll('rect[data-state="committed"]')).toHaveLength(
+      3
+    );
+    expect(
+      icon.querySelectorAll('g[fill="var(--word-ink)"] path')
+    ).toHaveLength(6);
     for (const gradient of icon.querySelectorAll('linearGradient')) {
       expect(ids.has(gradient.id)).toBe(false);
       ids.add(gradient.id);
@@ -80,8 +86,13 @@ test('the launcher names the Word Tiles game and its player count beside the let
     />
   ));
   const game = screen.getByRole('button', { name: 'Word Tiles 2–4 players' });
-  expect(game.querySelector('[data-motif="letters"] svg')?.textContent).toBe(
-    'C3A1T1'
+  const tile = game.querySelector('[data-motif="letters"] svg');
+  expect(tile?.querySelectorAll('text')).toHaveLength(0);
+  expect(tile?.querySelectorAll('rect[data-state="committed"]')).toHaveLength(
+    3
+  );
+  expect(tile?.querySelectorAll('g[fill="var(--word-ink)"] path')).toHaveLength(
+    6
   );
   expect(labelInName.applicable(game)).toBe(true);
   expect(labelInName.passes(game)).toBe(true);

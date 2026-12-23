@@ -107,7 +107,7 @@ Then(
       (s) => shownMultiplayerText(s, actor, 'multiplayer-casual-result'),
       { pred: (text) => text !== null && text.trim() !== '' }
     );
-    expect(said?.trim()).toBe('Casual game, rating unchanged');
+    expect(said?.trim()).toBe('Casual game, rating unchanged.');
     expect(
       await w.s.read(shownMultiplayerText, actor, 'multiplayer-rating-change')
     ).toBeNull();

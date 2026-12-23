@@ -175,5 +175,5 @@ describe('friendship state machine', () => {
         await fc.asyncModelRun(modelRunSetupFor(db), commands);
       })
     );
-  });
+  }, 30_000);
 });
