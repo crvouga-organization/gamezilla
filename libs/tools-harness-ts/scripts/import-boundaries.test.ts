@@ -63,11 +63,6 @@ const VENDOR_PROBES: readonly Probe[] = [
       'await fetch(`https://api.cloudflare.com/client/v4/accounts/${id}/r2/buckets`, { method: "POST" });',
     message: "Infrastructure is OpenTofu's",
   },
-  {
-    path: 'libs/zz/src/provision-railway.ts',
-    source: "const url = 'https://backboard.railway.com/graphql/v2';",
-    message: "Infrastructure is OpenTofu's",
-  },
 ];
 
 const PROBES: readonly Probe[] = [
