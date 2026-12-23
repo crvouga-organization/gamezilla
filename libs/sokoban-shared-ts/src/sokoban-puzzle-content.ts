@@ -26,6 +26,7 @@ import { solveSokobanByPushes } from './sokoban-push-solver';
 import {
   shippedSokobanParMoves,
   solveSokoban,
+  solveSokobanOptimalMoveSummary,
   solveSokobanOptimalMoves,
 } from './sokoban-solver';
 import { sokobanDaily, sokobanStarterPack } from './sokoban-starter-pack';
@@ -361,8 +362,25 @@ export type SokobanBoardSolvability =
     }
   | { readonly status: 'inconclusive' };
 
+function countSolutionPushes(
+  board: SokobanBoard,
+  start: SokobanPosition,
+  actions: readonly string[]
+): number {
+  let position = start;
+  for (const action of actions) {
+    const direction = decodeSokobanAction(action);
+    if (!direction.valid) break;
+    const next = applySokobanMove(board, position, direction.value);
+    if (!next.valid) break;
+    position = next.value;
+  }
+  return position.pushes;
+}
+
 function solveEditorFallback(
   board: SokobanBoard,
+  start: SokobanPosition,
   maxExpansions: number
 ): SokobanBoardSolvability {
   const bfsCheck = solveSokoban(board, {
@@ -373,12 +391,36 @@ function solveEditorFallback(
       status: 'solvable',
       optimalMoves: bfsCheck.actions.length,
       moves: bfsCheck.actions.length,
-      pushes: 0,
+      pushes: countSolutionPushes(board, start, bfsCheck.actions),
     };
   }
   return bfsCheck.status === 'unsolvable'
     ? { status: 'unsolvable', deadlock: null }
     : { status: 'inconclusive' };
+}
+
+function solvableBoardResult(
+  board: SokobanBoard,
+  pushSolved: { readonly moves: string; readonly pushes: number }
+): SokobanBoardSolvability {
+  const optimal =
+    board.crates.length <= 6
+      ? solveSokobanOptimalMoveSummary(board, { maxExpansions: 2_500 })
+      : null;
+  if (optimal !== null) {
+    return {
+      status: 'solvable',
+      optimalMoves: optimal.moves,
+      moves: optimal.moves,
+      pushes: optimal.pushes,
+    };
+  }
+  return {
+    status: 'solvable',
+    optimalMoves: null,
+    moves: pushSolved.moves.length,
+    pushes: pushSolved.pushes,
+  };
 }
 
 export function checkSokobanBoardSolvability(
@@ -402,19 +444,9 @@ export function checkSokobanBoardSolvability(
     maxExpansions,
     weight: 3,
   });
-  if (pushSolved.status !== 'solved')
-    return solveEditorFallback(board, maxExpansions);
-
-  const optimalMoves =
-    board.crates.length <= 6
-      ? solveSokobanOptimalMoves(board, { maxExpansions: 2_500 })
-      : null;
-  return {
-    status: 'solvable',
-    optimalMoves,
-    moves: optimalMoves ?? pushSolved.moves.length,
-    pushes: pushSolved.pushes,
-  };
+  return pushSolved.status === 'solved'
+    ? solvableBoardResult(board, pushSolved)
+    : solveEditorFallback(board, start.value, maxExpansions);
 }
 
 function pushDetail(

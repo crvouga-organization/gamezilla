@@ -779,6 +779,12 @@
     }
   ],
   "regressions": {
+    "sokoban-board-check-impossible-pushes": {
+      "target": "games/sokoban/solvers",
+      "invariant": "sokoban.boards-are-checked-rightly",
+      "replays": "44c892f5af039add",
+      "minimumSteps": 1
+    },
     "sokoban-shown-play-with-solved-dialog": {
       "target": "games/sokoban/workspace",
       "invariant": "sokoban.saved-counters-agree-with-the-board",
