@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { commandName, exampleId } from '@libs/harness-ts/feature-targets';
+import {
+  commandName,
+  EXAMPLE_SETUP,
+  exampleId,
+} from '@libs/harness-ts/feature-targets';
 import { REPOSITORY } from '@libs/scenario-catalog-harness-ts/catalog-files';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import type { Scenario } from '@pkgs/deterministic-scenario-shared-ts/scenario';
@@ -20,11 +24,7 @@ const { ctx, steps } = present(
 
 const scenario: Scenario = {
   target: exampleId(ctx, steps),
-  seed: 1,
-  fidelity: 'in-process',
-  input: null,
-  decisions: null,
-  network: null,
+  ...EXAMPLE_SETUP,
   steps: steps.map((step, index) => ({
     action: commandName(step, index),
     args: [],

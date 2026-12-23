@@ -60,7 +60,13 @@ When('the example waits {int} ms', async (w, ms: number) => {
   await w.s.apply(
     defineAction({
       name: 'invokeGesture',
-      act: (_s: ProductHarness, gesture: () => void) => gesture(),
+      act: (s: ProductHarness, gesture: () => void) => {
+        for (const n of [1, 2, 3])
+          s.session.scheduler.schedule(() => {
+            events.push(`timer-${String(n)}`);
+          }, started + ms);
+        gesture();
+      },
     }),
     () => events.push('gesture')
   );
@@ -124,6 +130,8 @@ test(
     for (const step of steps) await apply(step);
     const first = await script.finish();
     expect(first.failure).toBeNull();
+    expect(first.decisions.schedule.some(({ size }) => size >= 3)).toBe(true);
+    expect(first.scenario.decisions?.schedule?.picks).toEqual([]);
     expect(first.scenario.steps).toHaveLength(steps.length);
     expect(first.virtualMs).toBe(25);
     expect(first.checks['app.no-error-screen']).toBeGreaterThan(steps.length);
@@ -140,8 +148,29 @@ test(
     );
     expect(second.checks).toEqual(first.checks);
     expect(executionDigest(second)).toBe(executionDigest(first));
-    const expected = ['gesture', 'assert', 'cleanup', 'diagnostics'];
+    const expected = [
+      'gesture',
+      'timer-1',
+      'timer-2',
+      'timer-3',
+      'assert',
+      'cleanup',
+      'diagnostics',
+    ];
     expect(events).toEqual([...expected, ...expected]);
+    events.length = 0;
+    const forced = await replayScenario(
+      harnessExample(binding(false), ctx, steps).target,
+      {
+        ...scenario,
+        decisions: {
+          schedule: { rest: 'first', picks: [{ at: 0, index: 2 }] },
+        },
+      },
+      null
+    );
+    expect(forced.failure).toBeNull();
+    expect(events.slice(1, 4)).toEqual(['timer-3', 'timer-1', 'timer-2']);
   },
   PRODUCT_HARNESS_TIMEOUT_MS
 );

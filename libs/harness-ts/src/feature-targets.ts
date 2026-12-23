@@ -15,7 +15,7 @@ export const EXAMPLE_SETUP: ScenarioSetup = {
   seed: 1,
   fidelity: 'in-process',
   input: null,
-  decisions: null,
+  decisions: { schedule: { rest: 'first', picks: [] } },
   network: null,
 };
 
