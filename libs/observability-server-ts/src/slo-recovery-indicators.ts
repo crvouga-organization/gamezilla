@@ -3,6 +3,7 @@ import {
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
 } from '@pkgs/observability-root-shared-ts/billing-metrics';
+import { is } from '@pkgs/observability-root-shared-ts/metric-selector';
 import { OUTBOX_READY_AGE_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
 import type {
   CounterRatioIndicator,
@@ -40,10 +41,8 @@ const RECHECK_ROUNDS: CounterRatioIndicator = {
   sliceBy: null,
   cadence: 'standard',
   metric: RECONCILIATION_ROUNDS_METRIC.name,
-  scope: [
-    { dimension: 'app.outcome', op: 'is', values: ['success', 'failure'] },
-  ],
-  good: [{ dimension: 'app.outcome', op: 'is', values: ['success'] }],
+  scope: [is('app.outcome', 'success', 'failure')],
+  good: [is('app.outcome', 'success')],
 };
 
 export const RECOVERY_INDICATORS: readonly (

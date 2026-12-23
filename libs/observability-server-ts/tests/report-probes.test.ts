@@ -1,50 +1,44 @@
 import { expect, test } from 'bun:test';
-import {
-  reportQuery,
-  reportsHeard,
-} from '@libs/observability-server-ts/report-probes';
-import type { PrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
+import { reportsHeard } from '@libs/observability-server-ts/report-probes';
+import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { counter, DAY, HOUR } from './metric-fixtures';
 
-function backend(answers: Readonly<Record<string, number>>) {
-  const asked: string[] = [];
-  const client: PrometheusClient = {
-    async instant(query) {
-      asked.push(query);
-      const value = answers[query];
-      return value === undefined ? [] : [{ labels: {}, value }];
+const NOW = Date.UTC(2026, 11, 20);
+
+const devices = (environment: string, platform: string, fromMs: number) =>
+  counter({
+    name: 'app.experience.target',
+    environment,
+    attributes: {
+      'app.experience.target': 'cold-launch-fast',
+      'app.outcome': 'good',
+      'app.platform': platform,
     },
-    async series() {
-      throw new Error('not asked');
-    },
-  };
-  return { client, asked };
-}
+    perSecond: 0.01,
+    range: { fromMs, toMs: fromMs + HOUR, stepMs: 10 * 60_000 },
+  });
 
-test('asks for the series each source stored in one environment over a day', () => {
-  expect(reportQuery('devices', 'prd')).toBe(
-    'count(count_over_time(app_experience_target_total{deployment_environment_name="prd"}[1d]))'
-  );
-  expect(reportQuery('background', 'prd')).toBe(
-    'count(count_over_time(outbox_drain_runs_total{deployment_environment_name="prd"}[1d]))'
-  );
-});
-
-test('counts what reported, and nothing when the backend matched no series', async () => {
-  const { client } = backend({ [reportQuery('devices', 'prd')]: 42 });
+test('counts the series a source reported in one environment over a day', async () => {
+  const source = staticMetricSource([
+    ...devices('prd', 'ios', NOW - 3 * HOUR),
+    ...devices('prd', 'android', NOW - 5 * HOUR),
+    ...devices('prd', 'desktop', NOW - 2 * DAY),
+    ...devices('dev', 'ios', NOW - HOUR),
+  ]);
   expect(
     await reportsHeard({
-      client,
-      source: 'devices',
+      source,
+      reports: 'devices',
       environment: 'prd',
-      atMs: 0,
+      atMs: NOW,
     })
-  ).toBe(42);
+  ).toBe(2);
   expect(
     await reportsHeard({
-      client,
-      source: 'background',
+      source,
+      reports: 'background',
       environment: 'prd',
-      atMs: 0,
+      atMs: NOW,
     })
   ).toBe(0);
 });

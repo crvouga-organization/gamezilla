@@ -61,7 +61,7 @@ metadata:
   displayName: The team's checks that people's apps can reach live updates
 spec:
   description: >-
-    Every ten minutes the team asks, from outside, the place people's apps
+    Every fifteen minutes the team asks, from outside, the place people's apps
     connect to for live updates whether it is there to connect to. This is
     the share of those checks it answered the way it answers a person's app
     starting to connect. A check that could not reach it, waited too long,
@@ -73,14 +73,14 @@ spec:
         type: product
         spec:
           measures: >-
-            The team's ten-minute checks from outside that found the place
+            The team's quarter-hourly checks from outside that found the place
             live updates pass through ready for people's apps to connect.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every one of the team's ten-minute checks from outside of whether
+            Every one of the team's quarter-hourly checks from outside of whether
             people's apps can reach the place live updates pass through.
 ---
 apiVersion: openslo/v1
@@ -139,13 +139,13 @@ metadata:
   name: live-updates-can-connect
   displayName: Live updates can connect
   labels:
-    evidence-schedule: every-slice
     tier: "0"
 spec:
   description: >-
     Live updates can connect. At least 99.99% of eligible outcomes meet
     this promise over the last seven days. Every failed check counts;
-    missing evidence cannot establish that the promise is kept.
+    missing evidence cannot establish that the promise is kept, and a run
+    that never reported pages through the evidence-freshness alerts.
   service: spaces
   indicatorRef: broker-pings-answered
   timeWindow:
@@ -156,4 +156,4 @@ spec:
     - displayName: At least 99.99% meet this promise
       target: 0.9999
       timeSliceTarget: 1
-      timeSliceWindow: 10m
+      timeSliceWindow: 15m

@@ -7,22 +7,6 @@ spec:
   target: github-actions
 ---
 apiVersion: openslo/v1
-kind: AlertNotificationTarget
-metadata:
-  name: grafana-irm-page
-spec:
-  description: "Grafana raises the alert into Grafana IRM, whose paging chain notifies the person on call with their important notification rules."
-  target: grafana-irm
----
-apiVersion: openslo/v1
-kind: AlertNotificationTarget
-metadata:
-  name: grafana-irm-push
-spec:
-  description: "Grafana raises the alert into Grafana IRM, whose push chain notifies the person on call with their default notification rules and never pages."
-  target: grafana-irm
----
-apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
   name: memberships-follow-the-payment-company-fast-burn-over-1h
@@ -1377,80 +1361,28 @@ spec:
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-is-always-reachable-fast-burn-over-1h
+  name: the-app-is-always-reachable-fast-burn-over-3h
 spec:
-  description: "The budget burns at 3.36x or more over the last 1h."
+  description: "The budget burns at 14.4x or more over the last 3h."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "1h"
+    threshold: 14.4
+    lookbackWindow: "3h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-is-always-reachable-fast-burn-over-5m
+  name: the-app-is-always-reachable-fast-burn-over-30m
 spec:
-  description: "The budget burns at 3.36x or more over the last 5m."
+  description: "The budget burns at 14.4x or more over the last 30m."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "5m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-is-always-reachable-slow-burn-over-6h
-spec:
-  description: "The budget burns at 1.4x or more over the last 6h."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
-    lookbackWindow: "6h"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-is-always-reachable-slow-burn-over-30m
-spec:
-  description: "The budget burns at 1.4x or more over the last 30m."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
+    threshold: 14.4
     lookbackWindow: "30m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-is-always-reachable-daily-burn-over-1d
-spec:
-  description: "The budget burns at 0.7x or more over the last 1d."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "1d"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-is-always-reachable-daily-burn-over-2h
-spec:
-  description: "The budget burns at 0.7x or more over the last 2h."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "2h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
@@ -1481,80 +1413,28 @@ spec:
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-opens-quickly-fast-burn-over-1h
+  name: the-app-opens-quickly-fast-burn-over-3h
 spec:
-  description: "The budget burns at 3.36x or more over the last 1h."
+  description: "The budget burns at 14.4x or more over the last 3h."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "1h"
+    threshold: 14.4
+    lookbackWindow: "3h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-opens-quickly-fast-burn-over-5m
+  name: the-app-opens-quickly-fast-burn-over-30m
 spec:
-  description: "The budget burns at 3.36x or more over the last 5m."
+  description: "The budget burns at 14.4x or more over the last 30m."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "5m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-opens-quickly-slow-burn-over-6h
-spec:
-  description: "The budget burns at 1.4x or more over the last 6h."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
-    lookbackWindow: "6h"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-opens-quickly-slow-burn-over-30m
-spec:
-  description: "The budget burns at 1.4x or more over the last 30m."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
+    threshold: 14.4
     lookbackWindow: "30m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-opens-quickly-daily-burn-over-1d
-spec:
-  description: "The budget burns at 0.7x or more over the last 1d."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "1d"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-opens-quickly-daily-burn-over-2h
-spec:
-  description: "The budget burns at 0.7x or more over the last 2h."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "2h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
@@ -1585,80 +1465,28 @@ spec:
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-never-hangs-on-opening-fast-burn-over-1h
+  name: the-app-never-hangs-on-opening-fast-burn-over-3h
 spec:
-  description: "The budget burns at 3.36x or more over the last 1h."
+  description: "The budget burns at 14.4x or more over the last 3h."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "1h"
+    threshold: 14.4
+    lookbackWindow: "3h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
 metadata:
-  name: the-app-never-hangs-on-opening-fast-burn-over-5m
+  name: the-app-never-hangs-on-opening-fast-burn-over-30m
 spec:
-  description: "The budget burns at 3.36x or more over the last 5m."
+  description: "The budget burns at 14.4x or more over the last 30m."
   severity: page
   condition:
     kind: burnrate
     op: gte
-    threshold: 3.36
-    lookbackWindow: "5m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-never-hangs-on-opening-slow-burn-over-6h
-spec:
-  description: "The budget burns at 1.4x or more over the last 6h."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
-    lookbackWindow: "6h"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-never-hangs-on-opening-slow-burn-over-30m
-spec:
-  description: "The budget burns at 1.4x or more over the last 30m."
-  severity: page
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 1.4
+    threshold: 14.4
     lookbackWindow: "30m"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-never-hangs-on-opening-daily-burn-over-1d
-spec:
-  description: "The budget burns at 0.7x or more over the last 1d."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "1d"
----
-apiVersion: openslo/v1
-kind: AlertCondition
-metadata:
-  name: the-app-never-hangs-on-opening-daily-burn-over-2h
-spec:
-  description: "The budget burns at 0.7x or more over the last 2h."
-  severity: ticket
-  condition:
-    kind: burnrate
-    op: gte
-    threshold: 0.7
-    lookbackWindow: "2h"
 ---
 apiVersion: openslo/v1
 kind: AlertCondition
@@ -6947,7 +6775,6 @@ metadata:
     slo: memberships-follow-the-payment-company
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-fast-burn-over-5m
 spec:
@@ -6959,7 +6786,6 @@ spec:
     - conditionRef: memberships-follow-the-payment-company-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -6970,7 +6796,6 @@ metadata:
     slo: memberships-follow-the-payment-company
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-slow-burn-over-30m
 spec:
@@ -6982,7 +6807,6 @@ spec:
     - conditionRef: memberships-follow-the-payment-company-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -6993,7 +6817,6 @@ metadata:
     slo: memberships-follow-the-payment-company
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-daily-burn-over-2h
 spec:
@@ -7005,7 +6828,6 @@ spec:
     - conditionRef: memberships-follow-the-payment-company-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7016,7 +6838,6 @@ metadata:
     slo: memberships-follow-the-payment-company
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: memberships-follow-the-payment-company-budget-drift-over-6h
 spec:
@@ -7028,7 +6849,6 @@ spec:
     - conditionRef: memberships-follow-the-payment-company-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7039,7 +6859,6 @@ metadata:
     slo: no-membership-change-waits-long
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-fast-burn-over-5m
 spec:
@@ -7051,7 +6870,6 @@ spec:
     - conditionRef: no-membership-change-waits-long-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7062,7 +6880,6 @@ metadata:
     slo: no-membership-change-waits-long
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-slow-burn-over-30m
 spec:
@@ -7074,7 +6891,6 @@ spec:
     - conditionRef: no-membership-change-waits-long-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7085,7 +6901,6 @@ metadata:
     slo: no-membership-change-waits-long
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-daily-burn-over-2h
 spec:
@@ -7097,7 +6912,6 @@ spec:
     - conditionRef: no-membership-change-waits-long-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7108,7 +6922,6 @@ metadata:
     slo: no-membership-change-waits-long
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: no-membership-change-waits-long-budget-drift-over-6h
 spec:
@@ -7120,7 +6933,6 @@ spec:
     - conditionRef: no-membership-change-waits-long-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7131,7 +6943,6 @@ metadata:
     slo: memberships-are-rechecked-regularly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-fast-burn-over-5m
 spec:
@@ -7143,7 +6954,6 @@ spec:
     - conditionRef: memberships-are-rechecked-regularly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7154,7 +6964,6 @@ metadata:
     slo: memberships-are-rechecked-regularly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-slow-burn-over-30m
 spec:
@@ -7166,7 +6975,6 @@ spec:
     - conditionRef: memberships-are-rechecked-regularly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7177,7 +6985,6 @@ metadata:
     slo: memberships-are-rechecked-regularly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-daily-burn-over-2h
 spec:
@@ -7189,7 +6996,6 @@ spec:
     - conditionRef: memberships-are-rechecked-regularly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7200,7 +7006,6 @@ metadata:
     slo: memberships-are-rechecked-regularly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: memberships-are-rechecked-regularly-budget-drift-over-6h
 spec:
@@ -7212,7 +7017,6 @@ spec:
     - conditionRef: memberships-are-rechecked-regularly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7223,7 +7027,6 @@ metadata:
     slo: membership-rechecks-finish
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-fast-burn-over-5m
 spec:
@@ -7235,7 +7038,6 @@ spec:
     - conditionRef: membership-rechecks-finish-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7246,7 +7048,6 @@ metadata:
     slo: membership-rechecks-finish
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-slow-burn-over-30m
 spec:
@@ -7258,7 +7059,6 @@ spec:
     - conditionRef: membership-rechecks-finish-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7269,7 +7069,6 @@ metadata:
     slo: membership-rechecks-finish
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-daily-burn-over-2h
 spec:
@@ -7281,7 +7080,6 @@ spec:
     - conditionRef: membership-rechecks-finish-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7292,7 +7090,6 @@ metadata:
     slo: membership-rechecks-finish
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: membership-rechecks-finish-budget-drift-over-6h
 spec:
@@ -7304,7 +7101,6 @@ spec:
     - conditionRef: membership-rechecks-finish-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7315,7 +7111,6 @@ metadata:
     slo: payments-are-recorded
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: payments-are-recorded-fast-burn-over-5m
 spec:
@@ -7327,7 +7122,6 @@ spec:
     - conditionRef: payments-are-recorded-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7338,7 +7132,6 @@ metadata:
     slo: payments-are-recorded
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: payments-are-recorded-slow-burn-over-30m
 spec:
@@ -7350,7 +7143,6 @@ spec:
     - conditionRef: payments-are-recorded-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7361,7 +7153,6 @@ metadata:
     slo: payments-are-recorded
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: payments-are-recorded-daily-burn-over-2h
 spec:
@@ -7373,7 +7164,6 @@ spec:
     - conditionRef: payments-are-recorded-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7384,7 +7174,6 @@ metadata:
     slo: payments-are-recorded
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: payments-are-recorded-budget-drift-over-6h
 spec:
@@ -7396,7 +7185,6 @@ spec:
     - conditionRef: payments-are-recorded-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7407,7 +7195,6 @@ metadata:
     slo: paying-unlocks-at-once
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: paying-unlocks-at-once-fast-burn-over-5m
 spec:
@@ -7419,7 +7206,6 @@ spec:
     - conditionRef: paying-unlocks-at-once-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7430,7 +7216,6 @@ metadata:
     slo: paying-unlocks-at-once
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: paying-unlocks-at-once-slow-burn-over-30m
 spec:
@@ -7442,7 +7227,6 @@ spec:
     - conditionRef: paying-unlocks-at-once-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7453,7 +7237,6 @@ metadata:
     slo: paying-unlocks-at-once
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: paying-unlocks-at-once-daily-burn-over-2h
 spec:
@@ -7465,7 +7248,6 @@ spec:
     - conditionRef: paying-unlocks-at-once-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7476,7 +7258,6 @@ metadata:
     slo: paying-unlocks-at-once
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: paying-unlocks-at-once-budget-drift-over-6h
 spec:
@@ -7488,7 +7269,6 @@ spec:
     - conditionRef: paying-unlocks-at-once-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7499,7 +7279,6 @@ metadata:
     slo: matched-game-rewards-are-recorded
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: matched-game-rewards-are-recorded-fast-burn-over-5m
 spec:
@@ -7511,7 +7290,6 @@ spec:
     - conditionRef: matched-game-rewards-are-recorded-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7522,7 +7300,6 @@ metadata:
     slo: matched-game-rewards-are-recorded
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: matched-game-rewards-are-recorded-slow-burn-over-30m
 spec:
@@ -7534,7 +7311,6 @@ spec:
     - conditionRef: matched-game-rewards-are-recorded-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7545,7 +7321,6 @@ metadata:
     slo: matched-game-rewards-are-recorded
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: matched-game-rewards-are-recorded-daily-burn-over-2h
 spec:
@@ -7557,7 +7332,6 @@ spec:
     - conditionRef: matched-game-rewards-are-recorded-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7568,7 +7342,6 @@ metadata:
     slo: matched-game-rewards-are-recorded
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: matched-game-rewards-are-recorded-budget-drift-over-6h
 spec:
@@ -7580,7 +7353,6 @@ spec:
     - conditionRef: matched-game-rewards-are-recorded-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7591,7 +7363,6 @@ metadata:
     slo: sent-bug-reports-are-decided
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-decided-fast-burn-over-5m
 spec:
@@ -7603,7 +7374,6 @@ spec:
     - conditionRef: sent-bug-reports-are-decided-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7614,7 +7384,6 @@ metadata:
     slo: sent-bug-reports-are-decided
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-decided-slow-burn-over-30m
 spec:
@@ -7626,7 +7395,6 @@ spec:
     - conditionRef: sent-bug-reports-are-decided-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7637,7 +7405,6 @@ metadata:
     slo: sent-bug-reports-are-decided
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-decided-daily-burn-over-2h
 spec:
@@ -7649,7 +7416,6 @@ spec:
     - conditionRef: sent-bug-reports-are-decided-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7660,7 +7426,6 @@ metadata:
     slo: sent-bug-reports-are-decided
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-decided-budget-drift-over-6h
 spec:
@@ -7672,7 +7437,6 @@ spec:
     - conditionRef: sent-bug-reports-are-decided-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7683,7 +7447,6 @@ metadata:
     slo: sent-bug-reports-are-answered-quickly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-answered-quickly-fast-burn-over-5m
 spec:
@@ -7695,7 +7458,6 @@ spec:
     - conditionRef: sent-bug-reports-are-answered-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7706,7 +7468,6 @@ metadata:
     slo: sent-bug-reports-are-answered-quickly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-answered-quickly-slow-burn-over-30m
 spec:
@@ -7718,7 +7479,6 @@ spec:
     - conditionRef: sent-bug-reports-are-answered-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7729,7 +7489,6 @@ metadata:
     slo: sent-bug-reports-are-answered-quickly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-answered-quickly-daily-burn-over-2h
 spec:
@@ -7741,7 +7500,6 @@ spec:
     - conditionRef: sent-bug-reports-are-answered-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7752,7 +7510,6 @@ metadata:
     slo: sent-bug-reports-are-answered-quickly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-are-answered-quickly-budget-drift-over-6h
 spec:
@@ -7764,7 +7521,6 @@ spec:
     - conditionRef: sent-bug-reports-are-answered-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7775,7 +7531,6 @@ metadata:
     slo: sent-bug-reports-rarely-wait-long
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-rarely-wait-long-fast-burn-over-5m
 spec:
@@ -7787,7 +7542,6 @@ spec:
     - conditionRef: sent-bug-reports-rarely-wait-long-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7798,7 +7552,6 @@ metadata:
     slo: sent-bug-reports-rarely-wait-long
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-rarely-wait-long-slow-burn-over-30m
 spec:
@@ -7810,7 +7563,6 @@ spec:
     - conditionRef: sent-bug-reports-rarely-wait-long-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7821,7 +7573,6 @@ metadata:
     slo: sent-bug-reports-rarely-wait-long
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-rarely-wait-long-daily-burn-over-2h
 spec:
@@ -7833,7 +7584,6 @@ spec:
     - conditionRef: sent-bug-reports-rarely-wait-long-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7844,7 +7594,6 @@ metadata:
     slo: sent-bug-reports-rarely-wait-long
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: sent-bug-reports-rarely-wait-long-budget-drift-over-6h
 spec:
@@ -7856,7 +7605,6 @@ spec:
     - conditionRef: sent-bug-reports-rarely-wait-long-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7867,7 +7615,6 @@ metadata:
     slo: play-stays-smooth
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: play-stays-smooth-fast-burn-over-5m
 spec:
@@ -7879,7 +7626,6 @@ spec:
     - conditionRef: play-stays-smooth-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7890,7 +7636,6 @@ metadata:
     slo: play-stays-smooth
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: play-stays-smooth-slow-burn-over-30m
 spec:
@@ -7902,7 +7647,6 @@ spec:
     - conditionRef: play-stays-smooth-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7913,7 +7657,6 @@ metadata:
     slo: play-stays-smooth
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: play-stays-smooth-daily-burn-over-2h
 spec:
@@ -7925,7 +7668,6 @@ spec:
     - conditionRef: play-stays-smooth-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7936,7 +7678,6 @@ metadata:
     slo: play-stays-smooth
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: play-stays-smooth-budget-drift-over-6h
 spec:
@@ -7948,7 +7689,6 @@ spec:
     - conditionRef: play-stays-smooth-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7959,7 +7699,6 @@ metadata:
     slo: matched-games-start-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: matched-games-start-quickly-fast-burn-over-5m
 spec:
@@ -7971,7 +7710,6 @@ spec:
     - conditionRef: matched-games-start-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -7982,7 +7720,6 @@ metadata:
     slo: matched-games-start-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: matched-games-start-quickly-slow-burn-over-30m
 spec:
@@ -7994,7 +7731,6 @@ spec:
     - conditionRef: matched-games-start-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8005,7 +7741,6 @@ metadata:
     slo: matched-games-start-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: matched-games-start-quickly-daily-burn-over-2h
 spec:
@@ -8017,7 +7752,6 @@ spec:
     - conditionRef: matched-games-start-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8028,7 +7762,6 @@ metadata:
     slo: matched-games-start-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: matched-games-start-quickly-budget-drift-over-6h
 spec:
@@ -8040,7 +7773,6 @@ spec:
     - conditionRef: matched-games-start-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8051,7 +7783,6 @@ metadata:
     slo: the-next-puzzle-is-ready
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-next-puzzle-is-ready-fast-burn-over-5m
 spec:
@@ -8063,7 +7794,6 @@ spec:
     - conditionRef: the-next-puzzle-is-ready-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8074,7 +7804,6 @@ metadata:
     slo: the-next-puzzle-is-ready
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-next-puzzle-is-ready-slow-burn-over-30m
 spec:
@@ -8086,7 +7815,6 @@ spec:
     - conditionRef: the-next-puzzle-is-ready-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8097,7 +7825,6 @@ metadata:
     slo: the-next-puzzle-is-ready
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-next-puzzle-is-ready-daily-burn-over-2h
 spec:
@@ -8109,7 +7836,6 @@ spec:
     - conditionRef: the-next-puzzle-is-ready-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8120,7 +7846,6 @@ metadata:
     slo: the-next-puzzle-is-ready
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-next-puzzle-is-ready-budget-drift-over-6h
 spec:
@@ -8132,7 +7857,6 @@ spec:
     - conditionRef: the-next-puzzle-is-ready-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8143,65 +7867,17 @@ metadata:
     slo: the-app-is-always-reachable
     severity: page
     tier: "0"
-    route: page
   annotations:
-    openslo-alerting/and-conditions: the-app-is-always-reachable-fast-burn-over-5m
+    openslo-alerting/and-conditions: the-app-is-always-reachable-fast-burn-over-30m
 spec:
-  description: "page: The app is always reachable is spending its error budget at a rate that ends it within hours: \"At least 99.99% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: The app is always reachable is spending its error budget at a rate that ends it within hours: \"At least 99.99% meet this promise\" burns at 14.4x or more over 3h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
   conditions:
-    - conditionRef: the-app-is-always-reachable-fast-burn-over-1h
+    - conditionRef: the-app-is-always-reachable-fast-burn-over-3h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-is-always-reachable-slow-burn
-  displayName: "The app is always reachable: slow-burn"
-  labels:
-    slo: the-app-is-always-reachable
-    severity: page
-    tier: "0"
-    route: page
-  annotations:
-    openslo-alerting/and-conditions: the-app-is-always-reachable-slow-burn-over-30m
-spec:
-  description: "page: The app is always reachable is spending its error budget steadily enough to end it within days: \"At least 99.99% meet this promise\" burns at 1.4x or more over 6h and over 30m."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-is-always-reachable-slow-burn-over-6h
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-is-always-reachable-daily-burn
-  displayName: "The app is always reachable: daily-burn"
-  labels:
-    slo: the-app-is-always-reachable
-    severity: ticket
-    tier: "0"
-    route: push
-  annotations:
-    openslo-alerting/and-conditions: the-app-is-always-reachable-daily-burn-over-2h
-spec:
-  description: "ticket: The app is always reachable is spending its error budget fast enough to end it within the window: \"At least 99.99% meet this promise\" burns at 0.7x or more over 1d and over 2h."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-is-always-reachable-daily-burn-over-1d
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8212,7 +7888,6 @@ metadata:
     slo: the-app-is-always-reachable
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-is-always-reachable-budget-drift-over-6h
 spec:
@@ -8224,7 +7899,6 @@ spec:
     - conditionRef: the-app-is-always-reachable-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8235,65 +7909,17 @@ metadata:
     slo: the-app-opens-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
-    openslo-alerting/and-conditions: the-app-opens-quickly-fast-burn-over-5m
+    openslo-alerting/and-conditions: the-app-opens-quickly-fast-burn-over-30m
 spec:
-  description: "page: The app opens quickly is spending its error budget at a rate that ends it within hours: \"At least 99% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: The app opens quickly is spending its error budget at a rate that ends it within hours: \"At least 99% meet this promise\" burns at 14.4x or more over 3h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
   conditions:
-    - conditionRef: the-app-opens-quickly-fast-burn-over-1h
+    - conditionRef: the-app-opens-quickly-fast-burn-over-3h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-opens-quickly-slow-burn
-  displayName: "The app opens quickly: slow-burn"
-  labels:
-    slo: the-app-opens-quickly
-    severity: page
-    tier: "0"
-    route: page
-  annotations:
-    openslo-alerting/and-conditions: the-app-opens-quickly-slow-burn-over-30m
-spec:
-  description: "page: The app opens quickly is spending its error budget steadily enough to end it within days: \"At least 99% meet this promise\" burns at 1.4x or more over 6h and over 30m."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-opens-quickly-slow-burn-over-6h
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-opens-quickly-daily-burn
-  displayName: "The app opens quickly: daily-burn"
-  labels:
-    slo: the-app-opens-quickly
-    severity: ticket
-    tier: "0"
-    route: push
-  annotations:
-    openslo-alerting/and-conditions: the-app-opens-quickly-daily-burn-over-2h
-spec:
-  description: "ticket: The app opens quickly is spending its error budget fast enough to end it within the window: \"At least 99% meet this promise\" burns at 0.7x or more over 1d and over 2h."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-opens-quickly-daily-burn-over-1d
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8304,7 +7930,6 @@ metadata:
     slo: the-app-opens-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-opens-quickly-budget-drift-over-6h
 spec:
@@ -8316,7 +7941,6 @@ spec:
     - conditionRef: the-app-opens-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8327,65 +7951,17 @@ metadata:
     slo: the-app-never-hangs-on-opening
     severity: page
     tier: "0"
-    route: page
   annotations:
-    openslo-alerting/and-conditions: the-app-never-hangs-on-opening-fast-burn-over-5m
+    openslo-alerting/and-conditions: the-app-never-hangs-on-opening-fast-burn-over-30m
 spec:
-  description: "page: The app never hangs on opening is spending its error budget at a rate that ends it within hours: \"At least 99.99% meet this promise\" burns at 3.36x or more over 1h and over 5m."
+  description: "page: The app never hangs on opening is spending its error budget at a rate that ends it within hours: \"At least 99.99% meet this promise\" burns at 14.4x or more over 3h and over 30m."
   alertWhenNoData: false
   alertWhenResolved: true
   alertWhenBreaching: true
   conditions:
-    - conditionRef: the-app-never-hangs-on-opening-fast-burn-over-1h
+    - conditionRef: the-app-never-hangs-on-opening-fast-burn-over-3h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-never-hangs-on-opening-slow-burn
-  displayName: "The app never hangs on opening: slow-burn"
-  labels:
-    slo: the-app-never-hangs-on-opening
-    severity: page
-    tier: "0"
-    route: page
-  annotations:
-    openslo-alerting/and-conditions: the-app-never-hangs-on-opening-slow-burn-over-30m
-spec:
-  description: "page: The app never hangs on opening is spending its error budget steadily enough to end it within days: \"At least 99.99% meet this promise\" burns at 1.4x or more over 6h and over 30m."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-never-hangs-on-opening-slow-burn-over-6h
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
----
-apiVersion: openslo/v1
-kind: AlertPolicy
-metadata:
-  name: the-app-never-hangs-on-opening-daily-burn
-  displayName: "The app never hangs on opening: daily-burn"
-  labels:
-    slo: the-app-never-hangs-on-opening
-    severity: ticket
-    tier: "0"
-    route: push
-  annotations:
-    openslo-alerting/and-conditions: the-app-never-hangs-on-opening-daily-burn-over-2h
-spec:
-  description: "ticket: The app never hangs on opening is spending its error budget fast enough to end it within the window: \"At least 99.99% meet this promise\" burns at 0.7x or more over 1d and over 2h."
-  alertWhenNoData: false
-  alertWhenResolved: true
-  alertWhenBreaching: true
-  conditions:
-    - conditionRef: the-app-never-hangs-on-opening-daily-burn-over-1d
-  notificationTargets:
-    - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8396,7 +7972,6 @@ metadata:
     slo: the-app-never-hangs-on-opening
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-hangs-on-opening-budget-drift-over-6h
 spec:
@@ -8408,7 +7983,6 @@ spec:
     - conditionRef: the-app-never-hangs-on-opening-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8419,7 +7993,6 @@ metadata:
     slo: background-work-gets-done
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: background-work-gets-done-fast-burn-over-5m
 spec:
@@ -8431,7 +8004,6 @@ spec:
     - conditionRef: background-work-gets-done-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8442,7 +8014,6 @@ metadata:
     slo: background-work-gets-done
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: background-work-gets-done-slow-burn-over-30m
 spec:
@@ -8454,7 +8025,6 @@ spec:
     - conditionRef: background-work-gets-done-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8465,7 +8035,6 @@ metadata:
     slo: background-work-gets-done
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: background-work-gets-done-daily-burn-over-2h
 spec:
@@ -8477,7 +8046,6 @@ spec:
     - conditionRef: background-work-gets-done-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8488,7 +8056,6 @@ metadata:
     slo: background-work-gets-done
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: background-work-gets-done-budget-drift-over-6h
 spec:
@@ -8500,7 +8067,6 @@ spec:
     - conditionRef: background-work-gets-done-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8511,7 +8077,6 @@ metadata:
     slo: queued-work-starts-promptly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: queued-work-starts-promptly-fast-burn-over-5m
 spec:
@@ -8523,7 +8088,6 @@ spec:
     - conditionRef: queued-work-starts-promptly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8534,7 +8098,6 @@ metadata:
     slo: queued-work-starts-promptly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: queued-work-starts-promptly-slow-burn-over-30m
 spec:
@@ -8546,7 +8109,6 @@ spec:
     - conditionRef: queued-work-starts-promptly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8557,7 +8119,6 @@ metadata:
     slo: queued-work-starts-promptly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: queued-work-starts-promptly-daily-burn-over-2h
 spec:
@@ -8569,7 +8130,6 @@ spec:
     - conditionRef: queued-work-starts-promptly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8580,7 +8140,6 @@ metadata:
     slo: queued-work-starts-promptly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: queued-work-starts-promptly-budget-drift-over-6h
 spec:
@@ -8592,7 +8151,6 @@ spec:
     - conditionRef: queued-work-starts-promptly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8603,7 +8161,6 @@ metadata:
     slo: notices-go-out-promptly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: notices-go-out-promptly-fast-burn-over-5m
 spec:
@@ -8615,7 +8172,6 @@ spec:
     - conditionRef: notices-go-out-promptly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8626,7 +8182,6 @@ metadata:
     slo: notices-go-out-promptly
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: notices-go-out-promptly-slow-burn-over-30m
 spec:
@@ -8638,7 +8193,6 @@ spec:
     - conditionRef: notices-go-out-promptly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8649,7 +8203,6 @@ metadata:
     slo: notices-go-out-promptly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: notices-go-out-promptly-daily-burn-over-2h
 spec:
@@ -8661,7 +8214,6 @@ spec:
     - conditionRef: notices-go-out-promptly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8672,7 +8224,6 @@ metadata:
     slo: notices-go-out-promptly
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: notices-go-out-promptly-budget-drift-over-6h
 spec:
@@ -8684,7 +8235,6 @@ spec:
     - conditionRef: notices-go-out-promptly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8695,7 +8245,6 @@ metadata:
     slo: queued-work-never-sits-stuck
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: queued-work-never-sits-stuck-fast-burn-over-5m
 spec:
@@ -8707,7 +8256,6 @@ spec:
     - conditionRef: queued-work-never-sits-stuck-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8718,7 +8266,6 @@ metadata:
     slo: queued-work-never-sits-stuck
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: queued-work-never-sits-stuck-slow-burn-over-30m
 spec:
@@ -8730,7 +8277,6 @@ spec:
     - conditionRef: queued-work-never-sits-stuck-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8741,7 +8287,6 @@ metadata:
     slo: queued-work-never-sits-stuck
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: queued-work-never-sits-stuck-daily-burn-over-2h
 spec:
@@ -8753,7 +8298,6 @@ spec:
     - conditionRef: queued-work-never-sits-stuck-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8764,7 +8308,6 @@ metadata:
     slo: queued-work-never-sits-stuck
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: queued-work-never-sits-stuck-budget-drift-over-6h
 spec:
@@ -8776,7 +8319,6 @@ spec:
     - conditionRef: queued-work-never-sits-stuck-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8787,7 +8329,6 @@ metadata:
     slo: own-changes-show-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: own-changes-show-at-once-fast-burn-over-5m
 spec:
@@ -8799,7 +8340,6 @@ spec:
     - conditionRef: own-changes-show-at-once-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8810,7 +8350,6 @@ metadata:
     slo: own-changes-show-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: own-changes-show-at-once-slow-burn-over-30m
 spec:
@@ -8822,7 +8361,6 @@ spec:
     - conditionRef: own-changes-show-at-once-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8833,7 +8371,6 @@ metadata:
     slo: own-changes-show-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: own-changes-show-at-once-daily-burn-over-2h
 spec:
@@ -8845,7 +8382,6 @@ spec:
     - conditionRef: own-changes-show-at-once-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8856,7 +8392,6 @@ metadata:
     slo: own-changes-show-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: own-changes-show-at-once-budget-drift-over-6h
 spec:
@@ -8868,7 +8403,6 @@ spec:
     - conditionRef: own-changes-show-at-once-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8879,7 +8413,6 @@ metadata:
     slo: own-changes-never-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: own-changes-never-lag-fast-burn-over-5m
 spec:
@@ -8891,7 +8424,6 @@ spec:
     - conditionRef: own-changes-never-lag-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8902,7 +8434,6 @@ metadata:
     slo: own-changes-never-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: own-changes-never-lag-slow-burn-over-30m
 spec:
@@ -8914,7 +8445,6 @@ spec:
     - conditionRef: own-changes-never-lag-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8925,7 +8455,6 @@ metadata:
     slo: own-changes-never-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: own-changes-never-lag-daily-burn-over-2h
 spec:
@@ -8937,7 +8466,6 @@ spec:
     - conditionRef: own-changes-never-lag-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8948,7 +8476,6 @@ metadata:
     slo: own-changes-never-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: own-changes-never-lag-budget-drift-over-6h
 spec:
@@ -8960,7 +8487,6 @@ spec:
     - conditionRef: own-changes-never-lag-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8971,7 +8497,6 @@ metadata:
     slo: loads-arrive-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-arrive-quickly-fast-burn-over-5m
 spec:
@@ -8983,7 +8508,6 @@ spec:
     - conditionRef: loads-arrive-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -8994,7 +8518,6 @@ metadata:
     slo: loads-arrive-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-arrive-quickly-slow-burn-over-30m
 spec:
@@ -9006,7 +8529,6 @@ spec:
     - conditionRef: loads-arrive-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9017,7 +8539,6 @@ metadata:
     slo: loads-arrive-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-arrive-quickly-daily-burn-over-2h
 spec:
@@ -9029,7 +8550,6 @@ spec:
     - conditionRef: loads-arrive-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9040,7 +8560,6 @@ metadata:
     slo: loads-arrive-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-arrive-quickly-budget-drift-over-6h
 spec:
@@ -9052,7 +8571,6 @@ spec:
     - conditionRef: loads-arrive-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9063,7 +8581,6 @@ metadata:
     slo: loads-rarely-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-rarely-lag-fast-burn-over-5m
 spec:
@@ -9075,7 +8592,6 @@ spec:
     - conditionRef: loads-rarely-lag-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9086,7 +8602,6 @@ metadata:
     slo: loads-rarely-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-rarely-lag-slow-burn-over-30m
 spec:
@@ -9098,7 +8613,6 @@ spec:
     - conditionRef: loads-rarely-lag-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9109,7 +8623,6 @@ metadata:
     slo: loads-rarely-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-rarely-lag-daily-burn-over-2h
 spec:
@@ -9121,7 +8634,6 @@ spec:
     - conditionRef: loads-rarely-lag-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9132,7 +8644,6 @@ metadata:
     slo: loads-rarely-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-rarely-lag-budget-drift-over-6h
 spec:
@@ -9144,7 +8655,6 @@ spec:
     - conditionRef: loads-rarely-lag-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9155,7 +8665,6 @@ metadata:
     slo: loads-never-hang
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-never-hang-fast-burn-over-5m
 spec:
@@ -9167,7 +8676,6 @@ spec:
     - conditionRef: loads-never-hang-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9178,7 +8686,6 @@ metadata:
     slo: loads-never-hang
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: loads-never-hang-slow-burn-over-30m
 spec:
@@ -9190,7 +8697,6 @@ spec:
     - conditionRef: loads-never-hang-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9201,7 +8707,6 @@ metadata:
     slo: loads-never-hang
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-never-hang-daily-burn-over-2h
 spec:
@@ -9213,7 +8718,6 @@ spec:
     - conditionRef: loads-never-hang-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9224,7 +8728,6 @@ metadata:
     slo: loads-never-hang
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: loads-never-hang-budget-drift-over-6h
 spec:
@@ -9236,7 +8739,6 @@ spec:
     - conditionRef: loads-never-hang-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9247,7 +8749,6 @@ metadata:
     slo: saves-are-confirmed-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-are-confirmed-quickly-fast-burn-over-5m
 spec:
@@ -9259,7 +8760,6 @@ spec:
     - conditionRef: saves-are-confirmed-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9270,7 +8770,6 @@ metadata:
     slo: saves-are-confirmed-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-are-confirmed-quickly-slow-burn-over-30m
 spec:
@@ -9282,7 +8781,6 @@ spec:
     - conditionRef: saves-are-confirmed-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9293,7 +8791,6 @@ metadata:
     slo: saves-are-confirmed-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-are-confirmed-quickly-daily-burn-over-2h
 spec:
@@ -9305,7 +8802,6 @@ spec:
     - conditionRef: saves-are-confirmed-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9316,7 +8812,6 @@ metadata:
     slo: saves-are-confirmed-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-are-confirmed-quickly-budget-drift-over-6h
 spec:
@@ -9328,7 +8823,6 @@ spec:
     - conditionRef: saves-are-confirmed-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9339,7 +8833,6 @@ metadata:
     slo: saves-rarely-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-rarely-lag-fast-burn-over-5m
 spec:
@@ -9351,7 +8844,6 @@ spec:
     - conditionRef: saves-rarely-lag-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9362,7 +8854,6 @@ metadata:
     slo: saves-rarely-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-rarely-lag-slow-burn-over-30m
 spec:
@@ -9374,7 +8865,6 @@ spec:
     - conditionRef: saves-rarely-lag-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9385,7 +8875,6 @@ metadata:
     slo: saves-rarely-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-rarely-lag-daily-burn-over-2h
 spec:
@@ -9397,7 +8886,6 @@ spec:
     - conditionRef: saves-rarely-lag-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9408,7 +8896,6 @@ metadata:
     slo: saves-rarely-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-rarely-lag-budget-drift-over-6h
 spec:
@@ -9420,7 +8907,6 @@ spec:
     - conditionRef: saves-rarely-lag-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9431,7 +8917,6 @@ metadata:
     slo: saves-never-hang
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-never-hang-fast-burn-over-5m
 spec:
@@ -9443,7 +8928,6 @@ spec:
     - conditionRef: saves-never-hang-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9454,7 +8938,6 @@ metadata:
     slo: saves-never-hang
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-never-hang-slow-burn-over-30m
 spec:
@@ -9466,7 +8949,6 @@ spec:
     - conditionRef: saves-never-hang-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9477,7 +8959,6 @@ metadata:
     slo: saves-never-hang
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-never-hang-daily-burn-over-2h
 spec:
@@ -9489,7 +8970,6 @@ spec:
     - conditionRef: saves-never-hang-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9500,7 +8980,6 @@ metadata:
     slo: saves-never-hang
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-never-hang-budget-drift-over-6h
 spec:
@@ -9512,7 +8991,6 @@ spec:
     - conditionRef: saves-never-hang-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9523,7 +9001,6 @@ metadata:
     slo: others-changes-show-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: others-changes-show-at-once-fast-burn-over-5m
 spec:
@@ -9535,7 +9012,6 @@ spec:
     - conditionRef: others-changes-show-at-once-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9546,7 +9022,6 @@ metadata:
     slo: others-changes-show-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: others-changes-show-at-once-slow-burn-over-30m
 spec:
@@ -9558,7 +9033,6 @@ spec:
     - conditionRef: others-changes-show-at-once-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9569,7 +9043,6 @@ metadata:
     slo: others-changes-show-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: others-changes-show-at-once-daily-burn-over-2h
 spec:
@@ -9581,7 +9054,6 @@ spec:
     - conditionRef: others-changes-show-at-once-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9592,7 +9064,6 @@ metadata:
     slo: others-changes-show-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: others-changes-show-at-once-budget-drift-over-6h
 spec:
@@ -9604,7 +9075,6 @@ spec:
     - conditionRef: others-changes-show-at-once-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9615,7 +9085,6 @@ metadata:
     slo: others-changes-never-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: others-changes-never-lag-fast-burn-over-5m
 spec:
@@ -9627,7 +9096,6 @@ spec:
     - conditionRef: others-changes-never-lag-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9638,7 +9106,6 @@ metadata:
     slo: others-changes-never-lag
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: others-changes-never-lag-slow-burn-over-30m
 spec:
@@ -9650,7 +9117,6 @@ spec:
     - conditionRef: others-changes-never-lag-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9661,7 +9127,6 @@ metadata:
     slo: others-changes-never-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: others-changes-never-lag-daily-burn-over-2h
 spec:
@@ -9673,7 +9138,6 @@ spec:
     - conditionRef: others-changes-never-lag-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9684,7 +9148,6 @@ metadata:
     slo: others-changes-never-lag
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: others-changes-never-lag-budget-drift-over-6h
 spec:
@@ -9696,7 +9159,6 @@ spec:
     - conditionRef: others-changes-never-lag-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9707,7 +9169,6 @@ metadata:
     slo: reconnecting-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-is-quick-fast-burn-over-5m
 spec:
@@ -9719,7 +9180,6 @@ spec:
     - conditionRef: reconnecting-is-quick-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9730,7 +9190,6 @@ metadata:
     slo: reconnecting-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-is-quick-slow-burn-over-30m
 spec:
@@ -9742,7 +9201,6 @@ spec:
     - conditionRef: reconnecting-is-quick-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9753,7 +9211,6 @@ metadata:
     slo: reconnecting-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-is-quick-daily-burn-over-2h
 spec:
@@ -9765,7 +9222,6 @@ spec:
     - conditionRef: reconnecting-is-quick-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9776,7 +9232,6 @@ metadata:
     slo: reconnecting-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-is-quick-budget-drift-over-6h
 spec:
@@ -9788,7 +9243,6 @@ spec:
     - conditionRef: reconnecting-is-quick-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9799,7 +9253,6 @@ metadata:
     slo: reconnecting-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-never-stalls-fast-burn-over-5m
 spec:
@@ -9811,7 +9264,6 @@ spec:
     - conditionRef: reconnecting-never-stalls-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9822,7 +9274,6 @@ metadata:
     slo: reconnecting-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-never-stalls-slow-burn-over-30m
 spec:
@@ -9834,7 +9285,6 @@ spec:
     - conditionRef: reconnecting-never-stalls-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9845,7 +9295,6 @@ metadata:
     slo: reconnecting-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-never-stalls-daily-burn-over-2h
 spec:
@@ -9857,7 +9306,6 @@ spec:
     - conditionRef: reconnecting-never-stalls-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9868,7 +9316,6 @@ metadata:
     slo: reconnecting-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-never-stalls-budget-drift-over-6h
 spec:
@@ -9880,7 +9327,6 @@ spec:
     - conditionRef: reconnecting-never-stalls-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9891,7 +9337,6 @@ metadata:
     slo: storage-answers-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: storage-answers-quickly-fast-burn-over-5m
 spec:
@@ -9903,7 +9348,6 @@ spec:
     - conditionRef: storage-answers-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9914,7 +9358,6 @@ metadata:
     slo: storage-answers-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: storage-answers-quickly-slow-burn-over-30m
 spec:
@@ -9926,7 +9369,6 @@ spec:
     - conditionRef: storage-answers-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9937,7 +9379,6 @@ metadata:
     slo: storage-answers-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: storage-answers-quickly-daily-burn-over-2h
 spec:
@@ -9949,7 +9390,6 @@ spec:
     - conditionRef: storage-answers-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9960,7 +9400,6 @@ metadata:
     slo: storage-answers-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: storage-answers-quickly-budget-drift-over-6h
 spec:
@@ -9972,7 +9411,6 @@ spec:
     - conditionRef: storage-answers-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -9983,7 +9421,6 @@ metadata:
     slo: storage-never-lags
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: storage-never-lags-fast-burn-over-5m
 spec:
@@ -9995,7 +9432,6 @@ spec:
     - conditionRef: storage-never-lags-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10006,7 +9442,6 @@ metadata:
     slo: storage-never-lags
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: storage-never-lags-slow-burn-over-30m
 spec:
@@ -10018,7 +9453,6 @@ spec:
     - conditionRef: storage-never-lags-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10029,7 +9463,6 @@ metadata:
     slo: storage-never-lags
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: storage-never-lags-daily-burn-over-2h
 spec:
@@ -10041,7 +9474,6 @@ spec:
     - conditionRef: storage-never-lags-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10052,7 +9484,6 @@ metadata:
     slo: storage-never-lags
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: storage-never-lags-budget-drift-over-6h
 spec:
@@ -10064,7 +9495,6 @@ spec:
     - conditionRef: storage-never-lags-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10075,7 +9505,6 @@ metadata:
     slo: changes-are-passed-on-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-passed-on-quickly-fast-burn-over-5m
 spec:
@@ -10087,7 +9516,6 @@ spec:
     - conditionRef: changes-are-passed-on-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10098,7 +9526,6 @@ metadata:
     slo: changes-are-passed-on-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-passed-on-quickly-slow-burn-over-30m
 spec:
@@ -10110,7 +9537,6 @@ spec:
     - conditionRef: changes-are-passed-on-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10121,7 +9547,6 @@ metadata:
     slo: changes-are-passed-on-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-passed-on-quickly-daily-burn-over-2h
 spec:
@@ -10133,7 +9558,6 @@ spec:
     - conditionRef: changes-are-passed-on-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10144,7 +9568,6 @@ metadata:
     slo: changes-are-passed-on-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-passed-on-quickly-budget-drift-over-6h
 spec:
@@ -10156,7 +9579,6 @@ spec:
     - conditionRef: changes-are-passed-on-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10167,7 +9589,6 @@ metadata:
     slo: changes-are-never-held-back
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-never-held-back-fast-burn-over-5m
 spec:
@@ -10179,7 +9600,6 @@ spec:
     - conditionRef: changes-are-never-held-back-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10190,7 +9610,6 @@ metadata:
     slo: changes-are-never-held-back
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-never-held-back-slow-burn-over-30m
 spec:
@@ -10202,7 +9621,6 @@ spec:
     - conditionRef: changes-are-never-held-back-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10213,7 +9631,6 @@ metadata:
     slo: changes-are-never-held-back
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-never-held-back-daily-burn-over-2h
 spec:
@@ -10225,7 +9642,6 @@ spec:
     - conditionRef: changes-are-never-held-back-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10236,7 +9652,6 @@ metadata:
     slo: changes-are-never-held-back
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-never-held-back-budget-drift-over-6h
 spec:
@@ -10248,7 +9663,6 @@ spec:
     - conditionRef: changes-are-never-held-back-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10259,7 +9673,6 @@ metadata:
     slo: reconnecting-works
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-works-fast-burn-over-5m
 spec:
@@ -10271,7 +9684,6 @@ spec:
     - conditionRef: reconnecting-works-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10282,7 +9694,6 @@ metadata:
     slo: reconnecting-works
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: reconnecting-works-slow-burn-over-30m
 spec:
@@ -10294,7 +9705,6 @@ spec:
     - conditionRef: reconnecting-works-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10305,7 +9715,6 @@ metadata:
     slo: reconnecting-works
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-works-daily-burn-over-2h
 spec:
@@ -10317,7 +9726,6 @@ spec:
     - conditionRef: reconnecting-works-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10328,7 +9736,6 @@ metadata:
     slo: reconnecting-works
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: reconnecting-works-budget-drift-over-6h
 spec:
@@ -10340,7 +9747,6 @@ spec:
     - conditionRef: reconnecting-works-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10351,7 +9757,6 @@ metadata:
     slo: waiting-changes-catch-up
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: waiting-changes-catch-up-fast-burn-over-5m
 spec:
@@ -10363,7 +9768,6 @@ spec:
     - conditionRef: waiting-changes-catch-up-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10374,7 +9778,6 @@ metadata:
     slo: waiting-changes-catch-up
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: waiting-changes-catch-up-slow-burn-over-30m
 spec:
@@ -10386,7 +9789,6 @@ spec:
     - conditionRef: waiting-changes-catch-up-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10397,7 +9799,6 @@ metadata:
     slo: waiting-changes-catch-up
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: waiting-changes-catch-up-daily-burn-over-2h
 spec:
@@ -10409,7 +9810,6 @@ spec:
     - conditionRef: waiting-changes-catch-up-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10420,7 +9820,6 @@ metadata:
     slo: waiting-changes-catch-up
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: waiting-changes-catch-up-budget-drift-over-6h
 spec:
@@ -10432,7 +9831,6 @@ spec:
     - conditionRef: waiting-changes-catch-up-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10443,7 +9841,6 @@ metadata:
     slo: the-app-does-not-crash
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-fast-burn-over-5m
 spec:
@@ -10455,7 +9852,6 @@ spec:
     - conditionRef: the-app-does-not-crash-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10466,7 +9862,6 @@ metadata:
     slo: the-app-does-not-crash
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-slow-burn-over-30m
 spec:
@@ -10478,7 +9873,6 @@ spec:
     - conditionRef: the-app-does-not-crash-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10489,7 +9883,6 @@ metadata:
     slo: the-app-does-not-crash
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-daily-burn-over-2h
 spec:
@@ -10501,7 +9894,6 @@ spec:
     - conditionRef: the-app-does-not-crash-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10512,7 +9904,6 @@ metadata:
     slo: the-app-does-not-crash
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-does-not-crash-budget-drift-over-6h
 spec:
@@ -10524,7 +9915,6 @@ spec:
     - conditionRef: the-app-does-not-crash-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10535,7 +9925,6 @@ metadata:
     slo: screens-download-reliably
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-download-reliably-fast-burn-over-5m
 spec:
@@ -10547,7 +9936,6 @@ spec:
     - conditionRef: screens-download-reliably-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10558,7 +9946,6 @@ metadata:
     slo: screens-download-reliably
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-download-reliably-slow-burn-over-30m
 spec:
@@ -10570,7 +9957,6 @@ spec:
     - conditionRef: screens-download-reliably-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10581,7 +9967,6 @@ metadata:
     slo: screens-download-reliably
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-download-reliably-daily-burn-over-2h
 spec:
@@ -10593,7 +9978,6 @@ spec:
     - conditionRef: screens-download-reliably-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10604,7 +9988,6 @@ metadata:
     slo: screens-download-reliably
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-download-reliably-budget-drift-over-6h
 spec:
@@ -10616,7 +9999,6 @@ spec:
     - conditionRef: screens-download-reliably-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10627,7 +10009,6 @@ metadata:
     slo: devices-reach-the-app
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-fast-burn-over-5m
 spec:
@@ -10639,7 +10020,6 @@ spec:
     - conditionRef: devices-reach-the-app-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10650,7 +10030,6 @@ metadata:
     slo: devices-reach-the-app
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-slow-burn-over-30m
 spec:
@@ -10662,7 +10041,6 @@ spec:
     - conditionRef: devices-reach-the-app-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10673,7 +10051,6 @@ metadata:
     slo: devices-reach-the-app
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-daily-burn-over-2h
 spec:
@@ -10685,7 +10062,6 @@ spec:
     - conditionRef: devices-reach-the-app-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10696,7 +10072,6 @@ metadata:
     slo: devices-reach-the-app
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: devices-reach-the-app-budget-drift-over-6h
 spec:
@@ -10708,7 +10083,6 @@ spec:
     - conditionRef: devices-reach-the-app-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10719,7 +10093,6 @@ metadata:
     slo: saved-data-on-the-device-opens
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saved-data-on-the-device-opens-fast-burn-over-5m
 spec:
@@ -10731,7 +10104,6 @@ spec:
     - conditionRef: saved-data-on-the-device-opens-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10742,7 +10114,6 @@ metadata:
     slo: saved-data-on-the-device-opens
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saved-data-on-the-device-opens-slow-burn-over-30m
 spec:
@@ -10754,7 +10125,6 @@ spec:
     - conditionRef: saved-data-on-the-device-opens-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10765,7 +10135,6 @@ metadata:
     slo: saved-data-on-the-device-opens
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saved-data-on-the-device-opens-daily-burn-over-2h
 spec:
@@ -10777,7 +10146,6 @@ spec:
     - conditionRef: saved-data-on-the-device-opens-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10788,7 +10156,6 @@ metadata:
     slo: saved-data-on-the-device-opens
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saved-data-on-the-device-opens-budget-drift-over-6h
 spec:
@@ -10800,7 +10167,6 @@ spec:
     - conditionRef: saved-data-on-the-device-opens-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10811,7 +10177,6 @@ metadata:
     slo: the-app-stays-small-when-idle
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-stays-small-when-idle-fast-burn-over-5m
 spec:
@@ -10823,7 +10188,6 @@ spec:
     - conditionRef: the-app-stays-small-when-idle-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10834,7 +10198,6 @@ metadata:
     slo: the-app-stays-small-when-idle
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-stays-small-when-idle-slow-burn-over-30m
 spec:
@@ -10846,7 +10209,6 @@ spec:
     - conditionRef: the-app-stays-small-when-idle-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10857,7 +10219,6 @@ metadata:
     slo: the-app-stays-small-when-idle
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-stays-small-when-idle-daily-burn-over-2h
 spec:
@@ -10869,7 +10230,6 @@ spec:
     - conditionRef: the-app-stays-small-when-idle-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10880,7 +10240,6 @@ metadata:
     slo: the-app-stays-small-when-idle
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-stays-small-when-idle-budget-drift-over-6h
 spec:
@@ -10892,7 +10251,6 @@ spec:
     - conditionRef: the-app-stays-small-when-idle-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10903,7 +10261,6 @@ metadata:
     slo: the-app-rests-when-idle
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-rests-when-idle-fast-burn-over-5m
 spec:
@@ -10915,7 +10272,6 @@ spec:
     - conditionRef: the-app-rests-when-idle-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10926,7 +10282,6 @@ metadata:
     slo: the-app-rests-when-idle
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-rests-when-idle-slow-burn-over-30m
 spec:
@@ -10938,7 +10293,6 @@ spec:
     - conditionRef: the-app-rests-when-idle-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10949,7 +10303,6 @@ metadata:
     slo: the-app-rests-when-idle
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-rests-when-idle-daily-burn-over-2h
 spec:
@@ -10961,7 +10314,6 @@ spec:
     - conditionRef: the-app-rests-when-idle-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10972,7 +10324,6 @@ metadata:
     slo: the-app-rests-when-idle
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-rests-when-idle-budget-drift-over-6h
 spec:
@@ -10984,7 +10335,6 @@ spec:
     - conditionRef: the-app-rests-when-idle-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -10995,7 +10345,6 @@ metadata:
     slo: saves-and-loads-are-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-are-quick-fast-burn-over-5m
 spec:
@@ -11007,7 +10356,6 @@ spec:
     - conditionRef: saves-and-loads-are-quick-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11018,7 +10366,6 @@ metadata:
     slo: saves-and-loads-are-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-are-quick-slow-burn-over-30m
 spec:
@@ -11030,7 +10377,6 @@ spec:
     - conditionRef: saves-and-loads-are-quick-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11041,7 +10387,6 @@ metadata:
     slo: saves-and-loads-are-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-are-quick-daily-burn-over-2h
 spec:
@@ -11053,7 +10398,6 @@ spec:
     - conditionRef: saves-and-loads-are-quick-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11064,7 +10408,6 @@ metadata:
     slo: saves-and-loads-are-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-are-quick-budget-drift-over-6h
 spec:
@@ -11076,7 +10419,6 @@ spec:
     - conditionRef: saves-and-loads-are-quick-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11087,7 +10429,6 @@ metadata:
     slo: saves-and-loads-never-stall
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-never-stall-fast-burn-over-5m
 spec:
@@ -11099,7 +10440,6 @@ spec:
     - conditionRef: saves-and-loads-never-stall-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11110,7 +10450,6 @@ metadata:
     slo: saves-and-loads-never-stall
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-never-stall-slow-burn-over-30m
 spec:
@@ -11122,7 +10461,6 @@ spec:
     - conditionRef: saves-and-loads-never-stall-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11133,7 +10471,6 @@ metadata:
     slo: saves-and-loads-never-stall
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-never-stall-daily-burn-over-2h
 spec:
@@ -11145,7 +10482,6 @@ spec:
     - conditionRef: saves-and-loads-never-stall-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11156,7 +10492,6 @@ metadata:
     slo: saves-and-loads-never-stall
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: saves-and-loads-never-stall-budget-drift-over-6h
 spec:
@@ -11168,7 +10503,6 @@ spec:
     - conditionRef: saves-and-loads-never-stall-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11179,7 +10513,6 @@ metadata:
     slo: signing-in-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: signing-in-is-quick-fast-burn-over-5m
 spec:
@@ -11191,7 +10524,6 @@ spec:
     - conditionRef: signing-in-is-quick-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11202,7 +10534,6 @@ metadata:
     slo: signing-in-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: signing-in-is-quick-slow-burn-over-30m
 spec:
@@ -11214,7 +10545,6 @@ spec:
     - conditionRef: signing-in-is-quick-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11225,7 +10555,6 @@ metadata:
     slo: signing-in-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: signing-in-is-quick-daily-burn-over-2h
 spec:
@@ -11237,7 +10566,6 @@ spec:
     - conditionRef: signing-in-is-quick-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11248,7 +10576,6 @@ metadata:
     slo: signing-in-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: signing-in-is-quick-budget-drift-over-6h
 spec:
@@ -11260,7 +10587,6 @@ spec:
     - conditionRef: signing-in-is-quick-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11271,7 +10597,6 @@ metadata:
     slo: signing-in-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: signing-in-never-stalls-fast-burn-over-5m
 spec:
@@ -11283,7 +10608,6 @@ spec:
     - conditionRef: signing-in-never-stalls-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11294,7 +10618,6 @@ metadata:
     slo: signing-in-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: signing-in-never-stalls-slow-burn-over-30m
 spec:
@@ -11306,7 +10629,6 @@ spec:
     - conditionRef: signing-in-never-stalls-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11317,7 +10639,6 @@ metadata:
     slo: signing-in-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: signing-in-never-stalls-daily-burn-over-2h
 spec:
@@ -11329,7 +10650,6 @@ spec:
     - conditionRef: signing-in-never-stalls-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11340,7 +10660,6 @@ metadata:
     slo: signing-in-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: signing-in-never-stalls-budget-drift-over-6h
 spec:
@@ -11352,7 +10671,6 @@ spec:
     - conditionRef: signing-in-never-stalls-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11363,7 +10681,6 @@ metadata:
     slo: the-app-never-leaves-people-waiting
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-leaves-people-waiting-fast-burn-over-5m
 spec:
@@ -11375,7 +10692,6 @@ spec:
     - conditionRef: the-app-never-leaves-people-waiting-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11386,7 +10702,6 @@ metadata:
     slo: the-app-never-leaves-people-waiting
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-leaves-people-waiting-slow-burn-over-30m
 spec:
@@ -11398,7 +10713,6 @@ spec:
     - conditionRef: the-app-never-leaves-people-waiting-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11409,7 +10723,6 @@ metadata:
     slo: the-app-never-leaves-people-waiting
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-leaves-people-waiting-daily-burn-over-2h
 spec:
@@ -11421,7 +10734,6 @@ spec:
     - conditionRef: the-app-never-leaves-people-waiting-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11432,7 +10744,6 @@ metadata:
     slo: the-app-never-leaves-people-waiting
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-leaves-people-waiting-budget-drift-over-6h
 spec:
@@ -11444,7 +10755,6 @@ spec:
     - conditionRef: the-app-never-leaves-people-waiting-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11455,7 +10765,6 @@ metadata:
     slo: the-app-serves-people
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-serves-people-fast-burn-over-5m
 spec:
@@ -11467,7 +10776,6 @@ spec:
     - conditionRef: the-app-serves-people-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11478,7 +10786,6 @@ metadata:
     slo: the-app-serves-people
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-serves-people-slow-burn-over-30m
 spec:
@@ -11490,7 +10797,6 @@ spec:
     - conditionRef: the-app-serves-people-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11501,7 +10807,6 @@ metadata:
     slo: the-app-serves-people
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-serves-people-daily-burn-over-2h
 spec:
@@ -11513,7 +10818,6 @@ spec:
     - conditionRef: the-app-serves-people-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11524,7 +10828,6 @@ metadata:
     slo: the-app-serves-people
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-serves-people-budget-drift-over-6h
 spec:
@@ -11536,7 +10839,6 @@ spec:
     - conditionRef: the-app-serves-people-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11547,7 +10849,6 @@ metadata:
     slo: changes-are-saved
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-saved-fast-burn-over-5m
 spec:
@@ -11559,7 +10860,6 @@ spec:
     - conditionRef: changes-are-saved-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11570,7 +10870,6 @@ metadata:
     slo: changes-are-saved
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: changes-are-saved-slow-burn-over-30m
 spec:
@@ -11582,7 +10881,6 @@ spec:
     - conditionRef: changes-are-saved-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11593,7 +10891,6 @@ metadata:
     slo: changes-are-saved
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-saved-daily-burn-over-2h
 spec:
@@ -11605,7 +10902,6 @@ spec:
     - conditionRef: changes-are-saved-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11616,7 +10912,6 @@ metadata:
     slo: changes-are-saved
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: changes-are-saved-budget-drift-over-6h
 spec:
@@ -11628,7 +10923,6 @@ spec:
     - conditionRef: changes-are-saved-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11639,7 +10933,6 @@ metadata:
     slo: the-app-answers-instantly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-answers-instantly-fast-burn-over-5m
 spec:
@@ -11651,7 +10944,6 @@ spec:
     - conditionRef: the-app-answers-instantly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11662,7 +10954,6 @@ metadata:
     slo: the-app-answers-instantly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-answers-instantly-slow-burn-over-30m
 spec:
@@ -11674,7 +10965,6 @@ spec:
     - conditionRef: the-app-answers-instantly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11685,7 +10975,6 @@ metadata:
     slo: the-app-answers-instantly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-answers-instantly-daily-burn-over-2h
 spec:
@@ -11697,7 +10986,6 @@ spec:
     - conditionRef: the-app-answers-instantly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11708,7 +10996,6 @@ metadata:
     slo: the-app-answers-instantly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-answers-instantly-budget-drift-over-6h
 spec:
@@ -11720,7 +11007,6 @@ spec:
     - conditionRef: the-app-answers-instantly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11731,7 +11017,6 @@ metadata:
     slo: the-app-never-feels-stuck
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-feels-stuck-fast-burn-over-5m
 spec:
@@ -11743,7 +11028,6 @@ spec:
     - conditionRef: the-app-never-feels-stuck-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11754,7 +11038,6 @@ metadata:
     slo: the-app-never-feels-stuck
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-feels-stuck-slow-burn-over-30m
 spec:
@@ -11766,7 +11049,6 @@ spec:
     - conditionRef: the-app-never-feels-stuck-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11777,7 +11059,6 @@ metadata:
     slo: the-app-never-feels-stuck
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-feels-stuck-daily-burn-over-2h
 spec:
@@ -11789,7 +11070,6 @@ spec:
     - conditionRef: the-app-never-feels-stuck-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11800,7 +11080,6 @@ metadata:
     slo: the-app-never-feels-stuck
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-feels-stuck-budget-drift-over-6h
 spec:
@@ -11812,7 +11091,6 @@ spec:
     - conditionRef: the-app-never-feels-stuck-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11823,7 +11101,6 @@ metadata:
     slo: screens-open-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-open-quickly-fast-burn-over-5m
 spec:
@@ -11835,7 +11112,6 @@ spec:
     - conditionRef: screens-open-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11846,7 +11122,6 @@ metadata:
     slo: screens-open-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-open-quickly-slow-burn-over-30m
 spec:
@@ -11858,7 +11133,6 @@ spec:
     - conditionRef: screens-open-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11869,7 +11143,6 @@ metadata:
     slo: screens-open-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-open-quickly-daily-burn-over-2h
 spec:
@@ -11881,7 +11154,6 @@ spec:
     - conditionRef: screens-open-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11892,7 +11164,6 @@ metadata:
     slo: screens-open-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-open-quickly-budget-drift-over-6h
 spec:
@@ -11904,7 +11175,6 @@ spec:
     - conditionRef: screens-open-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11915,7 +11185,6 @@ metadata:
     slo: screens-never-open-slowly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-never-open-slowly-fast-burn-over-5m
 spec:
@@ -11927,7 +11196,6 @@ spec:
     - conditionRef: screens-never-open-slowly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11938,7 +11206,6 @@ metadata:
     slo: screens-never-open-slowly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: screens-never-open-slowly-slow-burn-over-30m
 spec:
@@ -11950,7 +11217,6 @@ spec:
     - conditionRef: screens-never-open-slowly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11961,7 +11227,6 @@ metadata:
     slo: screens-never-open-slowly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-never-open-slowly-daily-burn-over-2h
 spec:
@@ -11973,7 +11238,6 @@ spec:
     - conditionRef: screens-never-open-slowly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -11984,7 +11248,6 @@ metadata:
     slo: screens-never-open-slowly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: screens-never-open-slowly-budget-drift-over-6h
 spec:
@@ -11996,7 +11259,6 @@ spec:
     - conditionRef: screens-never-open-slowly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12007,7 +11269,6 @@ metadata:
     slo: going-back-is-quick
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: going-back-is-quick-fast-burn-over-5m
 spec:
@@ -12019,7 +11280,6 @@ spec:
     - conditionRef: going-back-is-quick-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12030,7 +11290,6 @@ metadata:
     slo: going-back-is-quick
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: going-back-is-quick-slow-burn-over-30m
 spec:
@@ -12042,7 +11301,6 @@ spec:
     - conditionRef: going-back-is-quick-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12053,7 +11311,6 @@ metadata:
     slo: going-back-is-quick
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: going-back-is-quick-daily-burn-over-2h
 spec:
@@ -12065,7 +11322,6 @@ spec:
     - conditionRef: going-back-is-quick-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12076,7 +11332,6 @@ metadata:
     slo: going-back-is-quick
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: going-back-is-quick-budget-drift-over-6h
 spec:
@@ -12088,7 +11343,6 @@ spec:
     - conditionRef: going-back-is-quick-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12099,7 +11353,6 @@ metadata:
     slo: resizing-stays-smooth
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: resizing-stays-smooth-fast-burn-over-5m
 spec:
@@ -12111,7 +11364,6 @@ spec:
     - conditionRef: resizing-stays-smooth-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12122,7 +11374,6 @@ metadata:
     slo: resizing-stays-smooth
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: resizing-stays-smooth-slow-burn-over-30m
 spec:
@@ -12134,7 +11385,6 @@ spec:
     - conditionRef: resizing-stays-smooth-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12145,7 +11395,6 @@ metadata:
     slo: resizing-stays-smooth
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: resizing-stays-smooth-daily-burn-over-2h
 spec:
@@ -12157,7 +11406,6 @@ spec:
     - conditionRef: resizing-stays-smooth-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12168,7 +11416,6 @@ metadata:
     slo: resizing-stays-smooth
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: resizing-stays-smooth-budget-drift-over-6h
 spec:
@@ -12180,7 +11427,6 @@ spec:
     - conditionRef: resizing-stays-smooth-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12191,7 +11437,6 @@ metadata:
     slo: the-app-never-freezes
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-freezes-fast-burn-over-5m
 spec:
@@ -12203,7 +11448,6 @@ spec:
     - conditionRef: the-app-never-freezes-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12214,7 +11458,6 @@ metadata:
     slo: the-app-never-freezes
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-freezes-slow-burn-over-30m
 spec:
@@ -12226,7 +11469,6 @@ spec:
     - conditionRef: the-app-never-freezes-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12237,7 +11479,6 @@ metadata:
     slo: the-app-never-freezes
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-freezes-daily-burn-over-2h
 spec:
@@ -12249,7 +11490,6 @@ spec:
     - conditionRef: the-app-never-freezes-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12260,7 +11500,6 @@ metadata:
     slo: the-app-never-freezes
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-freezes-budget-drift-over-6h
 spec:
@@ -12272,7 +11511,6 @@ spec:
     - conditionRef: the-app-never-freezes-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12283,7 +11521,6 @@ metadata:
     slo: the-app-never-lags
     severity: page
     tier: "2"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-lags-fast-burn-over-5m
 spec:
@@ -12295,7 +11532,6 @@ spec:
     - conditionRef: the-app-never-lags-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12306,7 +11542,6 @@ metadata:
     slo: the-app-never-lags
     severity: page
     tier: "2"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-lags-slow-burn-over-30m
 spec:
@@ -12318,7 +11553,6 @@ spec:
     - conditionRef: the-app-never-lags-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12329,7 +11563,6 @@ metadata:
     slo: the-app-never-lags
     severity: ticket
     tier: "2"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-lags-daily-burn-over-2h
 spec:
@@ -12341,7 +11574,6 @@ spec:
     - conditionRef: the-app-never-lags-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12352,7 +11584,6 @@ metadata:
     slo: the-app-never-lags
     severity: ticket
     tier: "2"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-lags-budget-drift-over-6h
 spec:
@@ -12364,7 +11595,6 @@ spec:
     - conditionRef: the-app-never-lags-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12375,7 +11605,6 @@ metadata:
     slo: nothing-jumps-while-loading
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: nothing-jumps-while-loading-fast-burn-over-5m
 spec:
@@ -12387,7 +11616,6 @@ spec:
     - conditionRef: nothing-jumps-while-loading-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12398,7 +11626,6 @@ metadata:
     slo: nothing-jumps-while-loading
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: nothing-jumps-while-loading-slow-burn-over-30m
 spec:
@@ -12410,7 +11637,6 @@ spec:
     - conditionRef: nothing-jumps-while-loading-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12421,7 +11647,6 @@ metadata:
     slo: nothing-jumps-while-loading
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: nothing-jumps-while-loading-daily-burn-over-2h
 spec:
@@ -12433,7 +11658,6 @@ spec:
     - conditionRef: nothing-jumps-while-loading-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12444,7 +11668,6 @@ metadata:
     slo: nothing-jumps-while-loading
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: nothing-jumps-while-loading-budget-drift-over-6h
 spec:
@@ -12456,7 +11679,6 @@ spec:
     - conditionRef: nothing-jumps-while-loading-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12467,7 +11689,6 @@ metadata:
     slo: the-app-starts-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-starts-quickly-fast-burn-over-5m
 spec:
@@ -12479,7 +11700,6 @@ spec:
     - conditionRef: the-app-starts-quickly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12490,7 +11710,6 @@ metadata:
     slo: the-app-starts-quickly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-starts-quickly-slow-burn-over-30m
 spec:
@@ -12502,7 +11721,6 @@ spec:
     - conditionRef: the-app-starts-quickly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12513,7 +11731,6 @@ metadata:
     slo: the-app-starts-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-starts-quickly-daily-burn-over-2h
 spec:
@@ -12525,7 +11742,6 @@ spec:
     - conditionRef: the-app-starts-quickly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12536,7 +11752,6 @@ metadata:
     slo: the-app-starts-quickly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-starts-quickly-budget-drift-over-6h
 spec:
@@ -12548,7 +11763,6 @@ spec:
     - conditionRef: the-app-starts-quickly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12559,7 +11773,6 @@ metadata:
     slo: the-app-never-starts-slowly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-starts-slowly-fast-burn-over-5m
 spec:
@@ -12571,7 +11784,6 @@ spec:
     - conditionRef: the-app-never-starts-slowly-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12582,7 +11794,6 @@ metadata:
     slo: the-app-never-starts-slowly
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-never-starts-slowly-slow-burn-over-30m
 spec:
@@ -12594,7 +11805,6 @@ spec:
     - conditionRef: the-app-never-starts-slowly-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12605,7 +11815,6 @@ metadata:
     slo: the-app-never-starts-slowly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-starts-slowly-daily-burn-over-2h
 spec:
@@ -12617,7 +11826,6 @@ spec:
     - conditionRef: the-app-never-starts-slowly-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12628,7 +11836,6 @@ metadata:
     slo: the-app-never-starts-slowly
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-never-starts-slowly-budget-drift-over-6h
 spec:
@@ -12640,7 +11847,6 @@ spec:
     - conditionRef: the-app-never-starts-slowly-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12651,7 +11857,6 @@ metadata:
     slo: returning-to-the-app-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-is-quick-fast-burn-over-5m
 spec:
@@ -12663,7 +11868,6 @@ spec:
     - conditionRef: returning-to-the-app-is-quick-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12674,7 +11878,6 @@ metadata:
     slo: returning-to-the-app-is-quick
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-is-quick-slow-burn-over-30m
 spec:
@@ -12686,7 +11889,6 @@ spec:
     - conditionRef: returning-to-the-app-is-quick-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12697,7 +11899,6 @@ metadata:
     slo: returning-to-the-app-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-is-quick-daily-burn-over-2h
 spec:
@@ -12709,7 +11910,6 @@ spec:
     - conditionRef: returning-to-the-app-is-quick-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12720,7 +11920,6 @@ metadata:
     slo: returning-to-the-app-is-quick
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-is-quick-budget-drift-over-6h
 spec:
@@ -12732,7 +11931,6 @@ spec:
     - conditionRef: returning-to-the-app-is-quick-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12743,7 +11941,6 @@ metadata:
     slo: returning-to-the-app-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-never-stalls-fast-burn-over-5m
 spec:
@@ -12755,7 +11952,6 @@ spec:
     - conditionRef: returning-to-the-app-never-stalls-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12766,7 +11962,6 @@ metadata:
     slo: returning-to-the-app-never-stalls
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-never-stalls-slow-burn-over-30m
 spec:
@@ -12778,7 +11973,6 @@ spec:
     - conditionRef: returning-to-the-app-never-stalls-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12789,7 +11983,6 @@ metadata:
     slo: returning-to-the-app-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-never-stalls-daily-burn-over-2h
 spec:
@@ -12801,7 +11994,6 @@ spec:
     - conditionRef: returning-to-the-app-never-stalls-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12812,7 +12004,6 @@ metadata:
     slo: returning-to-the-app-never-stalls
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: returning-to-the-app-never-stalls-budget-drift-over-6h
 spec:
@@ -12824,7 +12015,6 @@ spec:
     - conditionRef: returning-to-the-app-never-stalls-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12835,7 +12025,6 @@ metadata:
     slo: something-shows-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: something-shows-at-once-fast-burn-over-5m
 spec:
@@ -12847,7 +12036,6 @@ spec:
     - conditionRef: something-shows-at-once-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12858,7 +12046,6 @@ metadata:
     slo: something-shows-at-once
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: something-shows-at-once-slow-burn-over-30m
 spec:
@@ -12870,7 +12057,6 @@ spec:
     - conditionRef: something-shows-at-once-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12881,7 +12067,6 @@ metadata:
     slo: something-shows-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: something-shows-at-once-daily-burn-over-2h
 spec:
@@ -12893,7 +12078,6 @@ spec:
     - conditionRef: something-shows-at-once-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12904,7 +12088,6 @@ metadata:
     slo: something-shows-at-once
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: something-shows-at-once-budget-drift-over-6h
 spec:
@@ -12916,7 +12099,6 @@ spec:
     - conditionRef: something-shows-at-once-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12927,7 +12109,6 @@ metadata:
     slo: the-app-stays-light
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-stays-light-fast-burn-over-5m
 spec:
@@ -12939,7 +12120,6 @@ spec:
     - conditionRef: the-app-stays-light-fast-burn-over-1h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12950,7 +12130,6 @@ metadata:
     slo: the-app-stays-light
     severity: page
     tier: "1"
-    route: page
   annotations:
     openslo-alerting/and-conditions: the-app-stays-light-slow-burn-over-30m
 spec:
@@ -12962,7 +12141,6 @@ spec:
     - conditionRef: the-app-stays-light-slow-burn-over-6h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12973,7 +12151,6 @@ metadata:
     slo: the-app-stays-light
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-stays-light-daily-burn-over-2h
 spec:
@@ -12985,7 +12162,6 @@ spec:
     - conditionRef: the-app-stays-light-daily-burn-over-1d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -12996,7 +12172,6 @@ metadata:
     slo: the-app-stays-light
     severity: ticket
     tier: "1"
-    route: push
   annotations:
     openslo-alerting/and-conditions: the-app-stays-light-budget-drift-over-6h
 spec:
@@ -13008,7 +12183,6 @@ spec:
     - conditionRef: the-app-stays-light-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -13019,7 +12193,6 @@ metadata:
     slo: live-updates-can-connect
     severity: page
     tier: "0"
-    route: page
   annotations:
     openslo-alerting/and-conditions: live-updates-can-connect-fast-burn-over-30m
 spec:
@@ -13031,7 +12204,6 @@ spec:
     - conditionRef: live-updates-can-connect-fast-burn-over-3h
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-page
 ---
 apiVersion: openslo/v1
 kind: AlertPolicy
@@ -13042,7 +12214,6 @@ metadata:
     slo: live-updates-can-connect
     severity: ticket
     tier: "0"
-    route: push
   annotations:
     openslo-alerting/and-conditions: live-updates-can-connect-budget-drift-over-6h
 spec:
@@ -13054,4 +12225,3 @@ spec:
     - conditionRef: live-updates-can-connect-budget-drift-over-3d
   notificationTargets:
     - targetRef: health-job-failure
-    - targetRef: grafana-irm-push

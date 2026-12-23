@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { indicatorFor } from '@libs/observability-server-ts/slo-indicators';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
+import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
-import { fakeMetrics } from './fake-metrics';
+import { gauge } from './metric-fixtures';
 
 const checks = indicatorFor('game-journeys-passing')?.scope[0]?.values;
 if (checks === undefined) throw new Error('Game check inventory is missing');
@@ -22,17 +23,15 @@ test('a run is healthy only when every required game reports success', async () 
         const samples = names.flatMap((name, index) =>
           outcomes[index] === 'missing'
             ? []
-            : [
-                {
-                  name: 'synthetic_check_result',
-                  environment: 'prd',
-                  labels: { app_synthetic_check: name },
-                  points: [{ atMs, value: outcomes[index] === 'pass' ? 1 : 0 }],
-                },
-              ]
+            : gauge({
+                name: 'synthetic.check.result',
+                environment: 'prd',
+                attributes: { 'app.synthetic.check': name },
+                points: [{ atMs, value: outcomes[index] === 'pass' ? 1 : 0 }],
+              })
         );
         const measure = metricMeasures({
-          client: fakeMetrics([], samples),
+          source: staticMetricSource(samples),
           environment: 'prd',
           slis: ['game-journeys-passing'],
         })['game-journeys-passing'];

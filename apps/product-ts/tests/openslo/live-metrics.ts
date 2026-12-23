@@ -1,22 +1,18 @@
 // @io-wall-ok clock timers network
 
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@libs/infra-shared-ts/envs';
+import { archiveMetricSource } from '@libs/observability-server-ts/metric-archive-source';
 import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
-import {
-  metricMeasures,
-  metricSettings,
-} from '@libs/observability-server-ts/slo-live';
+import { metricMeasures } from '@libs/observability-server-ts/slo-live';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
-import { createPrometheusClient } from '@pkgs/observability-root-shared-ts/prometheus';
 import type {
   Measure,
   ObjectivesBinding,
 } from '@pkgs/openslo-shared-ts/registry';
 
 const QUERY_DEADLINE_MS = 60_000;
-const MAX_RESPONSE_BYTES = 16 * 1_048_576;
 
 function measuredEnvironment(): string {
   return secretsEnv(process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV)
@@ -28,17 +24,22 @@ function liveMeasures(
 ): Readonly<Record<string, Measure>> {
   let opened: Readonly<Record<string, Measure>> | undefined;
   const open = (): Readonly<Record<string, Measure>> => {
+    const environment = measuredEnvironment();
     opened ??= metricMeasures({
-      client: createPrometheusClient({
-        ...metricSettings(process.env),
-        maxResponseBytes: MAX_RESPONSE_BYTES,
-        fetch: createDeadlineFetch({
-          fetch: createGlobalHttpClient().fetch,
-          timers: wallTimers,
-          timeoutMs: QUERY_DEADLINE_MS,
-        }),
+      source: archiveMetricSource({
+        env: process.env,
+        http: {
+          fetch: createDeadlineFetch({
+            fetch: createGlobalHttpClient().fetch,
+            timers: wallTimers,
+            timeoutMs: QUERY_DEADLINE_MS,
+          }),
+        },
+        environment,
+        now: () => wallClock.now(),
+        compact: false,
       }),
-      environment: measuredEnvironment(),
+      environment,
       slis,
     });
     return opened;
