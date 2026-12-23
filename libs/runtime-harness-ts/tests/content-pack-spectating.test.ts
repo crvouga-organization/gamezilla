@@ -82,7 +82,7 @@ test('a guest joining a host space mid-Sokoban puzzle spectates live and never s
   await guestUi.get('spectator-indicator').expect.visible({ timeoutMs });
 
   await hostUi.get(Handles.navBack).tap({ timeoutMs });
-  await hostUi.get('game-back-confirm').tap({ timeoutMs });
+  await hostUi.get('game-back-confirm').expect.hidden({ timeoutMs });
   await hostUi.get('content-pack-puzzles').expect.visible({ timeoutMs });
   await guestUi
     .get('content-puzzle-waiting-for-host')

@@ -63,10 +63,7 @@
         "board.playing": { "guard": "sameChoice" },
         "back": "playing",
         "cancel": "playing",
-        "confirm": [
-          { "guard": "localExit", "target": "returning" },
-          { "target": "submitting", "actions": "submit" }
-        ]
+        "confirm": { "target": "submitting", "actions": "submit" }
       }
     },
     "submitting": {
