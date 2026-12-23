@@ -5,10 +5,6 @@ import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { assertNonProdDatabaseUrlForTooling } from '@libs/db-server-ts/database-url-policy-tooling';
 import { readDevVarsDatabaseUrl } from '@libs/db-server-ts/dev-vars';
-import {
-  isPostgresTransientMigrateError,
-  transientMigrateRetryReason,
-} from '@libs/db-server-ts/migrate-transient-errors';
 import { fetchSecret } from '@libs/db-server-ts/secret-io';
 import { appPostgresDbScope } from '@libs/db-shared-ts/scope';
 import { TURN_GAMES } from '@libs/game-catalog-shared-ts/turn-games';
@@ -17,8 +13,8 @@ import { GAME_DEFINITIONS } from '@libs/games-shared-ts/game-plugins';
 import { isProductionEnv } from '@libs/infra-shared-ts/env-file';
 import { PRODUCTION_ENV_NAMES, secretsEnv } from '@libs/infra-shared-ts/envs';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
+import type { Clock } from '@pkgs/clock-shared-ts/types';
 import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
-import { IndexTimeoutResetError } from '@pkgs/db-indexes-postgres-shared-ts/index-timeout';
 import { KvImplPostgres } from '@pkgs/kv-postgres-shared-ts/impl-postgres';
 import { reconcileKvPostgres } from '@pkgs/kv-postgres-shared-ts/reconcile-postgres';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -38,6 +34,11 @@ import sql from '@pkgs/sql-root-shared-ts/sql';
 import { prepareTurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
 import { migrationDeadline, remainingMigrationMs } from './index-deadline';
 import {
+  disconnectAfterFailure,
+  formatMigrateErrorDetail,
+  runWithMigrateRetries,
+} from './migrate-retry';
+import {
   type DeclaredSchemaDeps,
   withReconcileLock,
 } from './reconcile-declared-schemas';
@@ -53,9 +54,6 @@ const configStore = createRepoTreeObjectStore({ rootDir: REPO_ROOT });
 const now = wallClock.now;
 const timers = wallTimers;
 
-const MIGRATE_RETRY_DELAYS_MS = [
-  0, 3_000, 8_000, 15_000, 30_000, 60_000, 90_000, 120_000,
-] as const;
 const WAIT_FOR_POSTGRES_MS = 60_000;
 const WAIT_FOR_POSTGRES_RETRY_MS = 1_000;
 const WAIT_FOR_POSTGRES_MAX_ATTEMPTS = Math.ceil(
@@ -213,6 +211,52 @@ async function waitForPostgresReachable(
   });
 }
 
+type MigratePhaseDeps = {
+  readonly sqlClient: SqlClient;
+  readonly logger: Logger;
+  readonly dbScope: ReturnType<typeof appPostgresDbScope>;
+  readonly clock: Clock;
+  readonly indexDeadline: number;
+  readonly createId: () => string;
+};
+
+async function executeMigratePhase(
+  phase: MigratePhase,
+  deps: MigratePhaseDeps
+): Promise<void> {
+  if (phase === 'indexes') {
+    const outcome = await reconcileWorkloadIndexesWhenDue(deps);
+    deps.logger.info(`postgres workload indexes ${outcome}`);
+    return;
+  }
+  if (phase === 'packs') {
+    await seedPlatformPacks({
+      sqlClient: deps.sqlClient,
+      logger: deps.logger,
+      clock: deps.clock,
+    });
+    return;
+  }
+  await reconcilePostgres({
+    ...deps,
+    skipIndexReconcile: phase === 'schema',
+  });
+  await prepareTurnGames(TURN_GAMES);
+  await deps.sqlClient.transaction((tx) =>
+    seedStarterContent(tx, GAME_DEFINITIONS, deps.clock.now())
+  );
+  const done =
+    phase === 'schema'
+      ? 'schema + kv + IdP; autoidx runs as its own phase'
+      : 'schema + kv + IdP + autoidx';
+  deps.logger.info(
+    `postgres reconciled (${done}; matchmaking reconciles on first request)`
+  );
+  process.stdout.write(
+    `[api:db:migrate] reconciled (${done}; matchmaking reconciles on first request)\n`
+  );
+}
+
 async function runMigrateOnce(
   databaseUrl: string,
   phase: MigratePhase,
@@ -232,7 +276,7 @@ async function runMigrateOnce(
     },
   });
   const log = createLogger({ name: 'api:db:migrate', now });
-  const deps = {
+  const deps: MigratePhaseDeps = {
     sqlClient,
     logger: log,
     dbScope,
@@ -242,36 +286,15 @@ async function runMigrateOnce(
       `${hostname()}:${String(process.pid)}:${String(wallClock.now())}`,
   };
   try {
-    if (phase === 'indexes') {
-      const outcome = await reconcileWorkloadIndexesWhenDue(deps);
-      log.info(`postgres workload indexes ${outcome}`);
-      return;
-    }
-    if (phase === 'packs') {
-      await seedPlatformPacks({ sqlClient, logger: log, clock: wallClock });
-      return;
-    }
-    await reconcilePostgres({
-      ...deps,
-      skipIndexReconcile: phase === 'schema',
-    });
-    await prepareTurnGames(TURN_GAMES);
-    await sqlClient.transaction((tx) =>
-      seedStarterContent(tx, GAME_DEFINITIONS, wallClock.now())
+    await executeMigratePhase(phase, deps);
+  } catch (error: unknown) {
+    await disconnectAfterFailure(
+      () => sqlClient.disconnect(),
+      error,
+      'api:db:migrate'
     );
-    const done =
-      phase === 'schema'
-        ? 'schema + kv + IdP; autoidx runs as its own phase'
-        : 'schema + kv + IdP + autoidx';
-    log.info(
-      `postgres reconciled (${done}; matchmaking reconciles on first request)`
-    );
-    process.stdout.write(
-      `[api:db:migrate] reconciled (${done}; matchmaking reconciles on first request)\n`
-    );
-  } finally {
-    await sqlClient.disconnect();
   }
+  await sqlClient.disconnect();
 }
 
 export async function migratePostgresApp(
@@ -289,35 +312,23 @@ export async function migratePostgresApp(
     await waitForPostgresReachable(databaseUrl, log, deadline);
   }
 
-  let lastError: unknown;
-  for (let attempt = 0; attempt < MIGRATE_RETRY_DELAYS_MS.length; attempt++) {
-    const delayMs = MIGRATE_RETRY_DELAYS_MS[attempt] ?? 0;
-    remainingMigrationMs(wallClock, deadline - delayMs);
-    if (delayMs > 0) {
-      log.warn(
-        `Postgres ${transientMigrateRetryReason(lastError)} — retrying migrate`,
-        { attempt: attempt + 1, delayMs }
-      );
-      await sleep(delayMs);
-    }
-    try {
-      remainingMigrationMs(wallClock, deadline);
-      await runMigrateOnce(databaseUrl, options.phase ?? 'all', deadline);
-      return;
-    } catch (error: unknown) {
-      lastError = error;
-      if (
-        error instanceof IndexTimeoutResetError ||
-        !isPostgresTransientMigrateError(error)
-      ) {
-        throw error;
-      }
-    }
-  }
-
-  assert.fail('api:db:migrate failed after transient-error retries', {
-    error: lastError,
-  });
+  await runWithMigrateRetries(
+    {
+      log,
+      clock: wallClock,
+      timers,
+      deadline,
+      operation: 'api:db:migrate',
+      onExhausted: (lastError) => {
+        const detail = formatMigrateErrorDetail(lastError);
+        assert.fail('api:db:migrate failed after transient-error retries', {
+          summary: detail.summary,
+          ...detail.context,
+        });
+      },
+    },
+    () => runMigrateOnce(databaseUrl, options.phase ?? 'all', deadline)
+  );
 }
 
 function assertConcurrentIndexConnection(databaseUrl: string): void {
@@ -381,18 +392,40 @@ export async function claimReleaseData(
   assertConcurrentIndexConnection(url);
   await assertMigrateDatabasePolicy(url);
   const dbScope = appPostgresDbScope();
-  const { pool, sqlClient } = createPgPool({
-    connectionString: url,
-    dbScope,
-    max: 1,
-  });
-  try {
-    const logger = createLogger({ name: 'api:release:claim', now });
-    return await claimPostgresDataRelease(
-      { sqlClient, dbScope, logger },
-      sequence
-    );
-  } finally {
-    await pool.end();
-  }
+  const logger = createLogger({ name: 'api:release:claim', now });
+  const deadline = migrationDeadline(
+    wallClock,
+    process.env['RELEASE_DEADLINE']
+  );
+  return runWithMigrateRetries(
+    {
+      log: logger,
+      clock: wallClock,
+      timers,
+      deadline,
+      operation: 'api:release:claim',
+    },
+    async () => {
+      const { pool, sqlClient } = createPgPool({
+        connectionString: url,
+        dbScope,
+        max: 1,
+      });
+      let outcome: ClaimOutcome;
+      try {
+        outcome = await claimPostgresDataRelease(
+          { sqlClient, dbScope, logger },
+          sequence
+        );
+      } catch (error: unknown) {
+        return await disconnectAfterFailure(
+          () => pool.end(),
+          error,
+          'api:release:claim'
+        );
+      }
+      await pool.end();
+      return outcome;
+    }
+  );
 }

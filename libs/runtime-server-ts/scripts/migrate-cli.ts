@@ -2,6 +2,7 @@
 // @api-wall-ok
 
 import { migratePostgresApp } from '@libs/runtime-server-ts/migrate';
+import { formatMigrateErrorDetail } from '@libs/runtime-server-ts/migrate-retry';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 
 const wait = process.argv.includes('--wait');
@@ -23,5 +24,10 @@ assert.ok(
 await migratePostgresApp(
   databaseUrl === undefined ? { wait, phase } : { wait, phase, databaseUrl }
 ).catch((error: unknown) => {
-  assert.fail('api:db:migrate failed', { error });
+  const detail = formatMigrateErrorDetail(error);
+  assert.fail('api:db:migrate failed', {
+    phase,
+    summary: detail.summary,
+    ...detail.context,
+  });
 });
