@@ -1,4 +1,7 @@
-import type { ContentAttempt } from '@libs/game-puzzle-shared-ts/attempt-types';
+import type {
+  ContentAttempt,
+  ContentCompletion,
+} from '@libs/game-puzzle-shared-ts/attempt-types';
 import type {
   ContentBody,
   ContentDraft,
@@ -121,10 +124,10 @@ export function attemptMoveTarget(
 export function savedCompletion(
   data: ReturnType<typeof useContentLibraryState>,
   attempt: ContentAttempt
-): boolean {
+): ContentCompletion | undefined {
   return data
     .play()
-    .completions.some(
+    .completions.find(
       (completion) => completion.puzzle_revision_id === attempt.source_id
     );
 }

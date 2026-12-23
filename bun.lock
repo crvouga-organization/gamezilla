@@ -2247,6 +2247,7 @@
         "@libs/game-matchmaking-client-ts": "workspace:*",
         "@libs/game-matchmaking-shared-ts": "workspace:*",
         "@libs/game-puzzle-client-ts": "workspace:*",
+        "@libs/game-puzzle-daily-shared-ts": "workspace:*",
         "@libs/game-session-client-ts": "workspace:*",
         "@libs/game-session-shared-ts": "workspace:*",
         "@libs/game-session-sub-shared-ts": "workspace:*",
@@ -2327,6 +2328,7 @@
         "@libs/app-env-client-ts": "workspace:*",
         "@libs/auth-client-ts": "workspace:*",
         "@libs/game-puzzle-catalogue-shared-ts": "workspace:*",
+        "@libs/game-puzzle-daily-shared-ts": "workspace:*",
         "@libs/game-puzzle-shared-ts": "workspace:*",
         "@libs/moderation-client-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
@@ -2353,6 +2355,7 @@
         "@pkgs/game-companion-client-ts": "workspace:*",
         "@pkgs/game-companion-shared-ts": "workspace:*",
         "@pkgs/game-ui-client-ts": "workspace:*",
+        "@pkgs/intl-format-client-ts": "workspace:*",
         "@pkgs/keyword-shared-ts": "workspace:*",
         "@pkgs/kv-root-client-ts": "workspace:*",
         "@pkgs/kv-root-shared-ts": "workspace:*",
@@ -2397,6 +2400,22 @@
         "typescript": "catalog:",
       },
     },
+    "libs/game-puzzle-daily-shared-ts": {
+      "name": "@libs/game-puzzle-daily-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@libs/permissions-shared-ts": "workspace:*",
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/sql-root-shared-ts": "workspace:*",
+        "@pkgs/sync-engine-shared-ts": "workspace:*",
+        "@pkgs/turn-game-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "libs/game-puzzle-harness-ts": {
       "name": "@libs/game-puzzle-harness-ts",
       "version": "0.0.0",
@@ -2405,6 +2424,7 @@
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
         "@libs/game-puzzle-client-ts": "workspace:*",
+        "@libs/game-puzzle-daily-shared-ts": "workspace:*",
         "@libs/game-puzzle-server-ts": "workspace:*",
         "@libs/game-puzzle-shared-ts": "workspace:*",
         "@libs/moderation-client-ts": "workspace:*",
@@ -2416,9 +2436,11 @@
         "@libs/test-ids-shared-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/auth-root-shared-ts": "workspace:*",
+        "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@pkgs/clock-client-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
+        "@pkgs/device-client-ts": "workspace:*",
         "@pkgs/dmn-shared-ts": "workspace:*",
         "@pkgs/gherkin-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
@@ -2442,7 +2464,6 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
-        "@pkgs/bun-test-solid-client-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
@@ -2492,6 +2513,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@libs/game-matchmaking-shared-ts": "workspace:*",
+        "@libs/game-puzzle-daily-shared-ts": "workspace:*",
         "@libs/moderation-shared-ts": "workspace:*",
         "@libs/observability-shared-ts": "workspace:*",
         "@libs/permissions-shared-ts": "workspace:*",
@@ -3709,6 +3731,7 @@
         "@pkgs/game-board-ui-client-ts": "workspace:*",
         "@pkgs/kv-root-client-ts": "workspace:*",
         "@pkgs/sync-engine-harness-ts": "workspace:*",
+        "@pkgs/turn-game-shared-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
         "@pkgs/uuid-client-ts": "workspace:*",
         "@solidjs/testing-library": "catalog:",
@@ -4710,6 +4733,7 @@
         "@pkgs/db-indexes-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/fs-server-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -10842,6 +10866,8 @@
     "@libs/game-puzzle-catalogue-shared-ts": ["@libs/game-puzzle-catalogue-shared-ts@workspace:libs/game-puzzle-catalogue-shared-ts"],
 
     "@libs/game-puzzle-client-ts": ["@libs/game-puzzle-client-ts@workspace:libs/game-puzzle-client-ts"],
+
+    "@libs/game-puzzle-daily-shared-ts": ["@libs/game-puzzle-daily-shared-ts@workspace:libs/game-puzzle-daily-shared-ts"],
 
     "@libs/game-puzzle-harness-ts": ["@libs/game-puzzle-harness-ts@workspace:libs/game-puzzle-harness-ts"],
 

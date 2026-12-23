@@ -26,6 +26,7 @@
   },
   "category": "isomorphic",
   "gameApi": [
+    "daily-puzzles",
     "game-automation",
     "game-companion",
     "game-cue",

@@ -48,7 +48,7 @@ import {
 import type { PuzzlePlayerChromeModel } from './use-puzzle-player-state';
 import { usePuzzlePlayerState } from './use-puzzle-player-state';
 import { PuzzleResultFeedback, usePuzzleResult } from './use-puzzle-result';
-import { usePuzzleShare } from './use-puzzle-share';
+import { usePuzzleResultShare } from './use-puzzle-result-share';
 
 function PuzzlePlayerBoardSlot(props: {
   available: boolean;
@@ -220,7 +220,9 @@ function PuzzlePlayerChrome(props: {
   const allowance = usePuzzleAllowance();
   const line = usePuzzleLine();
   const result = usePuzzleResult(p);
-  const share = usePuzzleShare(() => (p.isSpectator() ? null : p.puzzleId()));
+  const share = usePuzzleResultShare(() =>
+    p.isSpectator() ? null : p.puzzleId()
+  );
   const correct = useCorrectSoFar(p);
   const prompt = usePuzzlePrompt(p);
   const solverSide = useSolverSide(p);
@@ -342,7 +344,7 @@ function PuzzleFeedSetup(props: {
       onSprint={props.onSprint}
       feed={feed()}
       daily={
-        game.puzzles.source !== undefined && (
+        game.puzzles.daily !== undefined && (
           <DailyPuzzle
             pendingPuzzle={props.state.pendingPuzzle()}
             onStart={props.state.startDaily}

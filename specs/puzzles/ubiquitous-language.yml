@@ -157,6 +157,30 @@ terms:
       puzzle, or another unfinished puzzle when that one is completed.
     forms: [progress, progression, unplayed, in progress, next puzzle, last active puzzle]
     published: true
+  - term: daily puzzle
+    definition: >-
+      The one puzzle a game offers everybody for a UTC day. It has a number,
+      counted from the game's first daily puzzle, and it is the same puzzle for
+      every person, device and version of the app. An earlier day's daily
+      puzzle can still be played, and does not count toward days in a row.
+    forms: [daily puzzles, today's daily puzzle, yesterday's daily puzzle, next day's daily puzzle]
+    published: true
+  - term: result for the day
+    definition: >-
+      What a person's first finished try at a daily puzzle earned: its stars,
+      moves and time. Later tries are practice and leave it alone.
+    forms: [result, day's result, result for yesterday]
+  - term: practice
+    definition: Any further play of a daily puzzle once the day has a result.
+  - term: days in a row
+    definition: >-
+      How many UTC days, up to today or yesterday, a person solved a daily
+      puzzle on its own day without missing one. Any game's daily puzzle keeps
+      the days going; each game also counts its own. After a missed day the
+      count simply starts again. The most days a person has ever had in a
+      row is their best, and a missed day never lowers it.
+    forms: [day in a row]
+    published: true
 
   - term: stop a space
     from: spaces

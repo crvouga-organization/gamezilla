@@ -9,7 +9,7 @@ import type { SyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@pkgs/sync-engine-client-ts/sync-status';
 
 export const STORY_ME = '0a000000-0000-4000-8000-00000000000a';
-export const STORY_NOW = 1_700_000_000_000;
+export const STORY_NOW = Date.UTC(2026, 11, 22, 12);
 export const DAY_MS = 86_400_000;
 
 type Row = Record<string, unknown>;

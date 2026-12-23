@@ -17,6 +17,7 @@ import {
 import { ContentLibraryProvider } from '@libs/puzzle-draft-client-ts/library-context';
 import type { PuzzleContentClient } from '@libs/puzzle-draft-client-ts/puzzle-content-client';
 import { useContentPages } from '@libs/puzzle-draft-client-ts/use-content-pages';
+import { ClockProvider, useClockContext } from '@pkgs/clock-client-ts/solid';
 import { ClipboardProvider } from '@pkgs/device-client-ts/solid';
 import { KvProvider } from '@pkgs/kv-root-client-ts/solid';
 import { KvImplInMemory } from '@pkgs/kv-root-shared-ts/impl-in-memory';
@@ -38,6 +39,7 @@ import {
 import { countingLibrary } from './content-story-editions.example';
 import {
   STORY_ME,
+  STORY_NOW,
   type StoryTables,
   storyAccount,
   storyEngine,
@@ -233,6 +235,25 @@ export function StoryDevice(props: {
   );
 }
 
+export function StoryToday(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const outer = useClockContext();
+  const running = untrack(() => outer.clock);
+  const started = running.now();
+  const clock = { now: () => STORY_NOW + running.now() - started };
+  return (
+    <ClockProvider
+      clock={clock}
+      timers={outer.timers}
+      frame={outer.frame}
+      visibility={outer.visibility}
+    >
+      {props.children}
+    </ClockProvider>
+  );
+}
+
 export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
   const [library, setLibrary] = createSignal<StoryLibrary>(
     untrack(() => ({
@@ -250,17 +271,19 @@ export function StoryPuzzleGame(props: StoryPuzzleGameProps): JSX.Element {
       library().content.revisions.filter((row) => values.includes(row.id)),
   };
   return (
-    <StoryDevice tables={tables} kv={props.kv} writes={writes}>
-      <PuzzleGameState
-        library={library}
-        section={props.section}
-        place={props.place}
-        subject={props.subject}
-        client={props.client}
-        open={props.open}
-      >
-        {props.children}
-      </PuzzleGameState>
-    </StoryDevice>
+    <StoryToday>
+      <StoryDevice tables={tables} kv={props.kv} writes={writes}>
+        <PuzzleGameState
+          library={library}
+          section={props.section}
+          place={props.place}
+          subject={props.subject}
+          client={props.client}
+          open={props.open}
+        >
+          {props.children}
+        </PuzzleGameState>
+      </StoryDevice>
+    </StoryToday>
   );
 }

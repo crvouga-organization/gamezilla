@@ -49,6 +49,7 @@ function routeConstants(root: string) {
   for (const module of [
     'observatory-shared-ts/src/observatory-routes',
     'game-matchmaking-shared-ts/src/multiplayer-link',
+    'game-puzzle-daily-shared-ts/src/daily-puzzle-link',
     'game-puzzle-shared-ts/src/puzzle-link',
     'app-root-client-ts/src/route-table',
   ]) {
@@ -95,6 +96,7 @@ const aliases: Readonly<Record<string, string>> = {
   ProfileFriendsScreen: 'FriendsListScreen',
   Route: 'MultiplayerLinkScreen',
   Screen: 'PuzzleLinkScreen',
+  DailyPuzzleLinkScreen: 'PuzzleLinkScreen',
 };
 
 function routeView(component: ts.Expression) {
