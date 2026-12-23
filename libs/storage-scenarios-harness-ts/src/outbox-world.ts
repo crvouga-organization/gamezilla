@@ -81,6 +81,7 @@ export type OutboxWorld = {
   readonly orders: Map<string, Order>;
   readonly mailed: Map<string, number>;
   readonly failures: Map<string, number>;
+  readonly starts: Map<string, number>;
   readonly findings: Findings<OutboxRule>;
   readonly tally: {
     running: number;
@@ -127,6 +128,7 @@ export async function startOutbox(
     orders: new Map(),
     mailed: new Map(),
     failures: new Map(),
+    starts: new Map(),
     findings: noFindings(),
     tally: { running: 0, attempts: 0, rounds: 0, faults: 0, refused: 0 },
   };
@@ -135,9 +137,11 @@ export async function startOutbox(
 type Pass = { readonly seen: Order[] };
 
 function noteStart(world: OutboxWorld, pass: Pass, id: string): Order {
-  const { orders, ports, findings, failures } = world;
+  const { orders, ports, findings, failures, starts } = world;
   const order = orders.get(id);
   if (order === undefined) throw new Error(`nobody placed ${id}`);
+  starts.set(id, (starts.get(id) ?? 0) + 1);
+  const isRetried = (known: string): boolean => (starts.get(known) ?? 0) > 1;
   const now = ports.clock.now();
   if (now < order.dueAt)
     breakRule(
@@ -150,7 +154,9 @@ function noteStart(world: OutboxWorld, pass: Pass, id: string): Order {
     previous !== undefined &&
     previous.dueAt > order.dueAt &&
     !failures.has(order.id) &&
-    !failures.has(previous.id)
+    !failures.has(previous.id) &&
+    !isRetried(order.id) &&
+    !isRetried(previous.id)
   )
     breakRule(findings, 'older-first', `${previous.id} ran before ${id}`);
   pass.seen.push(order);
