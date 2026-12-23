@@ -582,17 +582,17 @@
       "replays": "f4d59f4a8dc01781",
       "minimumSteps": 3
     },
+    "left-page-during-reset-reopened-database": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.a-left-page-lets-go",
+      "replays": "ff42e01c329787f4",
+      "minimumSteps": 3
+    },
     "left-page-kept-the-file-open": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.a-left-page-lets-go",
       "replays": "e1127add577ab897",
       "minimumSteps": 8
-    },
-    "left-page-releases-database": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.a-left-page-lets-go",
-      "replays": "a54c0d8edddf0b14",
-      "minimumSteps": 10
     },
     "refrozen-busy-tab-stayed-hidden": {
       "target": "browser-database/leader-election",

@@ -1,0 +1,99 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "quad-stall-after-result-replaced-rider",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while black was away (729 ticks in 25216 ms) the arena stalled while whit…",
+  "invariant": "absent-riders",
+  "issue": 3577,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 16,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "758fb2f52e0377a1",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 2147483633,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "advanceArena",
+          "args": [1475]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3925]
+        },
+        {
+          "action": "replaceConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3414]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1165]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2974]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [3652]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [2733]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2307]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1952]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2844]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

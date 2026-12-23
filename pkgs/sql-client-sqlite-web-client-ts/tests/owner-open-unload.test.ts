@@ -46,3 +46,52 @@ test.each(['release', 'close'] as const)(
     }
   }
 );
+
+test.each(['release', 'close'] as const)(
+  '%s while resetDatabase is closing cannot wipe or reopen the store afterwards',
+  async (end) => {
+    const db = SqlClientImplEmulatesSqlite.open({ seed: 2 });
+    const time = createHarnessClock();
+    const closeStarted = Promise.withResolvers<void>();
+    const closeFinished = Promise.withResolvers<void>();
+    let opens = 0;
+    let resets = 0;
+    const runtime = createOwnerRuntime({
+      dbName: 'user_740c685e6cc0',
+      timers: time.timers,
+      logger: createNoopLogger(),
+      createOwner: () => ({
+        open: () => {
+          opens += 1;
+          return Promise.resolve(db);
+        },
+        close: () => {
+          closeStarted.resolve();
+          return closeFinished.promise;
+        },
+        release: () => {
+          closeFinished.resolve();
+        },
+        resetStore: () => {
+          resets += 1;
+          return Promise.resolve();
+        },
+      }),
+    });
+    try {
+      await runtime.open();
+      const resetting = runtime.resetDatabase();
+      await closeStarted.promise;
+      const ending = runtime[end]();
+      closeFinished.resolve();
+      await ending;
+      await expect(resetting).rejects.toThrow('Database owner closed');
+      expect(resets).toBe(0);
+      expect(opens).toBe(1);
+      expect(() => runtime.getClient()).toThrow('not open');
+    } finally {
+      runtime.release();
+      await db.disconnect();
+    }
+  }
+);

@@ -916,6 +916,12 @@
       "replays": "a53239637028e140",
       "minimumSteps": 4
     },
+    "retried-delivery-runs-after-backoff": {
+      "target": "storage/outbox",
+      "invariant": "outbox.older-deliveries-run-first",
+      "replays": "2a82140c0dab0e5a",
+      "minimumSteps": 7
+    },
     "skipped-broken-index": {
       "target": "storage/schema",
       "invariant": "schema.a-completed-start-has-what-it-declares",
