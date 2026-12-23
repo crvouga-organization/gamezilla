@@ -228,9 +228,14 @@ type WindowOptions = {
   readonly probeTimeoutMs: number;
   readonly warmupSamples?: number;
   readonly headers?: ProbeHeaders;
+  readonly latencyUrls?: readonly string[];
 };
 
-type ProbeResult = { readonly ok: boolean; readonly elapsed: number };
+type ProbeResult = {
+  readonly url: string;
+  readonly ok: boolean;
+  readonly elapsed: number;
+};
 
 function requireWindow(urls: readonly string[], options: WindowOptions): void {
   if (
@@ -250,6 +255,31 @@ function requireWindow(urls: readonly string[], options: WindowOptions): void {
   }
 }
 
+function requireLatencyUrls(
+  urls: readonly string[],
+  latencyUrls: readonly string[] | undefined
+): ReadonlySet<string> | undefined {
+  if (latencyUrls === undefined) return undefined;
+  const probed = new Set(urls);
+  if (latencyUrls.length === 0 || !latencyUrls.every((u) => probed.has(u))) {
+    throw new Error(
+      'Canary latency targets must be a non-empty subset of probed URLs'
+    );
+  }
+  return new Set(latencyUrls);
+}
+
+function measuredLatencies(
+  round: readonly ProbeResult[],
+  latencyTargets: ReadonlySet<string> | undefined
+): readonly number[] {
+  return round
+    .filter(
+      (result) => latencyTargets === undefined || latencyTargets.has(result.url)
+    )
+    .map((result) => result.elapsed);
+}
+
 async function probeRound(
   ports: CanaryPorts,
   urls: readonly string[],
@@ -264,8 +294,8 @@ async function probeRound(
         .catch(() => false);
       const elapsed = now() - started;
       return Number.isFinite(elapsed) && elapsed >= 0
-        ? { ok, elapsed }
-        : { ok: false, elapsed: options.probeTimeoutMs };
+        ? { url, ok, elapsed }
+        : { url, ok: false, elapsed: options.probeTimeoutMs };
     })
   );
 }
@@ -276,6 +306,7 @@ export async function measureWindow(
   options: WindowOptions
 ): Promise<ProbeWindow> {
   requireWindow(urls, options);
+  const latencyTargets = requireLatencyUrls(urls, options.latencyUrls);
   const warmupSamples = options.warmupSamples ?? 0;
   const latenciesMs: number[] = [];
   let total = 0;
@@ -288,7 +319,7 @@ export async function measureWindow(
     total += round.length;
     failures += round.filter((result) => !result.ok).length;
     if (sample >= warmupSamples) {
-      latenciesMs.push(...round.map((result) => result.elapsed));
+      latenciesMs.push(...measuredLatencies(round, latencyTargets));
     }
   }
   const sorted = [...latenciesMs].sort((a, b) => a - b);
