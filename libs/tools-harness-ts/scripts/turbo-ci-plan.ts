@@ -76,7 +76,7 @@ function lightestBucketIndex(
 }
 
 const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
-  '@libs/tools-harness-ts#test': 45,
+  '@libs/tools-harness-ts#test': 78,
   '@libs/tools-harness-ts#lint': 45,
   '@pkgs/chess-board-root-harness-ts#test': 65,
   '@libs/spaces-harness-ts#tc': 50,
@@ -107,7 +107,10 @@ const TASK_COST_FLOORS: Readonly<Record<string, number>> = {
   '@libs/quoridor-harness-ts#test': 56,
   '@libs/quoridor-harness-ts#tc': 55,
   '@libs/runtime-client-ts#tc': 54,
-  '@libs/games-harness-ts#lint': 34,
+  '@libs/games-harness-ts#lint': 91,
+  '@libs/light-cycles-harness-ts#lint': 33,
+  '@libs/game-scenarios-harness-ts#lint': 30,
+  '@libs/synthetic-population-harness-ts#lint': 30,
   '@libs/chess-root-harness-ts#test': 47,
   '@libs/connect-four-harness-ts#test': 40,
   '@libs/pong-harness-ts#test': 55,
@@ -227,7 +230,7 @@ function preflightLoad(
     (sum, task) => sum + runnerLoad(task, priority(task)),
     0
   );
-  if (totalCost >= 500) return Math.min(440, totalCost * 0.45);
+  if (totalCost >= 500) return Math.min(540, totalCost * 0.5);
   return shardTotal >= 4 ? Math.min(32, (2 * totalTasks) / shardTotal) : 0;
 }
 
