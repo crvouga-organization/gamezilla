@@ -34,11 +34,10 @@ Feature: Username rules
       When Alice tries to use username "scunthorpe_fan"
       Then Alice's profile shows @scunthorpe_fan
 
-    Scenario: A username change moments after the last one is refused
+    Scenario: A username can be changed again straight after the last change
       Given Alice has renamed themselves to @alice_one
       When Alice tries to use username "alice_two"
-      Then Alice's username change is refused because their username was changed recently
-      And Alice's profile still shows @alice_one
+      Then Alice's profile shows @alice_two
 
     Scenario: A username is saved in lowercase
       Given Alice is a guest

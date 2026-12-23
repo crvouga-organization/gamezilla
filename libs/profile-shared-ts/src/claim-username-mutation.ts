@@ -8,7 +8,6 @@ import * as z from 'zod';
 
 import { serializeDefaultAvatarConfig } from './avatar-config';
 import {
-  canChangeUsername,
   normalizeUsername,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
@@ -120,15 +119,6 @@ export const claimUsernameMutation = defineMutation({
       `),
     ]);
     if (row?.username === username && row.username_changed_at !== null) return;
-    if (
-      row !== undefined &&
-      !canChangeUsername(row.username_changed_at, authoritativeNow.getTime())
-    ) {
-      throw new MutationError(
-        'USERNAME_COOLDOWN',
-        'Username was changed recently.'
-      );
-    }
     if (taken.length > 0) {
       throw new MutationError('USERNAME_TAKEN', 'Username is taken.');
     }

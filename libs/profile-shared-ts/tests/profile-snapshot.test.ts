@@ -39,16 +39,7 @@ test('every profile snapshot carries the current username uniqueness value', asy
         sql<{ username: string }>`SELECT username FROM profile WHERE id='alice'`
       )
     ).toEqual([{ username: 'alice_old' }]);
-    await expect(
-      claimUsernameMutation.run({ tx: db, env }, { username: 'ALICE_NEW' })
-    ).rejects.toThrow('recently');
-    await claimUsernameMutation.run(
-      {
-        tx: db,
-        env: { ...env, now: () => new Date(1_700_000_000_000 + 86400000) },
-      },
-      { username: 'ALICE_NEW' }
-    );
+    await claimUsernameMutation.run({ tx: db, env }, { username: 'ALICE_NEW' });
     const context = {
       db: {
         query: (q: Sql<unknown>) => db.query(sql<QueryRow>`${q}`),

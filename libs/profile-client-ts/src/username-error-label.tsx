@@ -12,8 +12,6 @@ export function useUsernameErrorText(): (
     switch (error?.code) {
       case 'USERNAME_TAKEN':
         return t`Username is taken. Try another name.`;
-      case 'USERNAME_COOLDOWN':
-        return t`You can change your username once every 24 hours.`;
       case 'USERNAME_TOO_SHORT':
         return t`Username needs at least ${USERNAME_MIN_LENGTH} characters`;
       case 'USERNAME_TOO_LONG':
