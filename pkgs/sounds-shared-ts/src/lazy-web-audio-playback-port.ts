@@ -144,12 +144,14 @@ type LazyPortState = {
 
 function createLazyPortLoader(
   state: LazyPortState,
-  loadPort: () => Promise<AudioPlaybackPort>
+  loadPort: () => Promise<AudioPlaybackPort>,
+  afterLoad?: () => Promise<void>
 ): () => Promise<AudioPlaybackPort> {
   return () => {
     if (state.loadedPort !== null) return Promise.resolve(state.loadedPort);
     state.pendingPort ??= loadPort()
-      .then((port) => {
+      .then(async (port) => {
+        if (afterLoad !== undefined) await afterLoad();
         state.loadedPort = port;
         if (state.pendingForeground !== undefined) {
           port.setForeground?.(state.pendingForeground);
@@ -198,6 +200,7 @@ function subscribeLazyStatus(args: {
 export function createLazyWebAudioPlaybackPort(args: {
   readonly loadPort: () => Promise<AudioPlaybackPort>;
   readonly canPlayCues: () => boolean;
+  readonly afterLoad?: (() => Promise<void>) | undefined;
 }): AudioPlaybackPort {
   const state: LazyPortState = {
     loadedPort: null,
@@ -207,7 +210,7 @@ export function createLazyWebAudioPlaybackPort(args: {
     pendingForeground: undefined,
   };
   const realPlayers = new WeakMap<AudioPlayerHandle, AudioPlayerHandle>();
-  const ensurePort = createLazyPortLoader(state, args.loadPort);
+  const ensurePort = createLazyPortLoader(state, args.loadPort, args.afterLoad);
   return {
     createPlayer: (source, kind) =>
       state.loadedPort !== null

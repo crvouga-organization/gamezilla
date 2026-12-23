@@ -20,21 +20,35 @@ type OpeningFonts = Pick<FontFaceSet, 'load' | 'ready'> & {
   readonly check?: FontFaceSet['check'];
 };
 
-function openingFontSpecs(): readonly string[] {
-  const [body] = fonts.sans.split(',', 1);
+type OpeningFontSpec = {
+  readonly font: string;
+  readonly sample?: string | undefined;
+};
+
+function openingFontSpecs(): readonly OpeningFontSpec[] {
+  const [body, symbols] = fonts.sans.split(',').map((part) => part.trim());
   const [display] = fonts.display.split(',', 1);
   return [
-    ...Object.values(fontWeight).map((weight) => `${weight} 16px ${body}`),
-    `${fontWeight.semibold} 16px ${display}`,
+    ...Object.values(fontWeight).map((weight) => ({
+      font: `${weight} 16px ${body}`,
+    })),
+    { font: `${fontWeight.semibold} 16px ${display}` },
+    ...(symbols?.includes('Board Symbols') === true
+      ? [{ font: `${fontWeight.regular} 16px ${symbols}`, sample: '★' }]
+      : []),
   ];
 }
 
 function allFontsLoaded(
   faces: OpeningFonts,
-  specs: readonly string[]
+  specs: readonly OpeningFontSpec[]
 ): boolean {
   if (typeof faces.check !== 'function') return false;
-  return specs.every((spec) => faces.check?.(spec) === true);
+  return specs.every(({ font, sample }) =>
+    sample === undefined
+      ? faces.check?.(font) === true
+      : faces.check?.(font, sample) === true
+  );
 }
 
 export function finishOpeningAfterFonts<Handle>(options: {
@@ -58,7 +72,9 @@ export function finishOpeningAfterFonts<Handle>(options: {
     settled = true;
     options.finish();
   };
-  const requested = specs.map((spec) => faces.load(spec));
+  const requested = specs.map(({ font, sample }) =>
+    sample === undefined ? faces.load(font) : faces.load(font, sample)
+  );
   const giveUp = options.timers.setTimeout(finish, OPENING_FONT_WAIT_MS);
   const finishAndStopWaiting = (): void => {
     options.timers.clearTimeout(giveUp);

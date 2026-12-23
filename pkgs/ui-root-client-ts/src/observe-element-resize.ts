@@ -1,4 +1,5 @@
 import { flush } from 'solid-js';
+import { recordAffectsLayout } from './fit-mutation-filter';
 
 type ResizeObserverHandle = Pick<
   ResizeObserver,
@@ -180,10 +181,27 @@ function unsettledReaders(started: Settling): Map<FitReader, number> {
   return pending;
 }
 
-function runPendingSettle(started: Settling): void {
+function syncSettledFitting(view: FrameScheduler, results: FitResults): void {
+  const shared = fitting.get(view);
+  if (shared === undefined) return;
+  const matched: FitResults = new Map();
+  for (const [reader, value] of results) {
+    if (value !== undefined && shared.readers.has(reader)) {
+      matched.set(reader, value);
+    }
+  }
+  if (matched.size === 0) return;
+  shared.last ??= new Map();
+  for (const [reader, value] of matched) shared.last.set(reader, value);
+  for (const observer of shared.mutations) observer.takeRecords();
+  for (const pause of shared.pauses) pause(matched);
+}
+
+function runPendingSettle(view: FrameScheduler, started: Settling): void {
   const pending = unsettledReaders(started);
   if (pending.size === 0) return;
   const results = settlePrioritized(pending, started.deferred, settle);
+  syncSettledFitting(view, results);
   if (started.results === undefined) {
     started.results = results;
     return;
@@ -191,13 +209,13 @@ function runPendingSettle(started: Settling): void {
   for (const [read, value] of results) started.results.set(read, value);
 }
 
-function queueSettleMicrotask(started: Settling): void {
+function queueSettleMicrotask(view: FrameScheduler, started: Settling): void {
   if (started.queued) return;
   started.queued = true;
   queueMicrotask(() => {
     if (!started.queued) return;
     started.queued = false;
-    runPendingSettle(started);
+    runPendingSettle(view, started);
   });
 }
 
@@ -211,8 +229,14 @@ function startSettling(view: FrameScheduler): Settling {
   settling.set(view, started);
   started.frame = view.requestAnimationFrame(() => {
     settling.delete(view);
-    if (unsettledReaders(started).size > 0)
-      settlePrioritized(started.readers, started.deferred, settle);
+    if (unsettledReaders(started).size > 0) {
+      const results = settlePrioritized(
+        started.readers,
+        started.deferred,
+        settle
+      );
+      syncSettledFitting(view, results);
+    }
   });
   return started;
 }
@@ -221,9 +245,9 @@ export function flushPendingSettle(
   view: FrameScheduler | null | undefined
 ): void {
   const started = view == null ? undefined : settling.get(view);
-  if (started === undefined || !started.queued) return;
+  if (view == null || started === undefined || !started.queued) return;
   started.queued = false;
-  runPendingSettle(started);
+  runPendingSettle(view, started);
 }
 
 export function settleBeforePaint(
@@ -236,7 +260,7 @@ export function settleBeforePaint(
   if (options?.after === true) current.deferred.add(read);
   else current.deferred.delete(read);
   current.results?.delete(read);
-  queueSettleMicrotask(current);
+  queueSettleMicrotask(view, current);
   return () => {
     current.readers.delete(read);
     current.deferred.delete(read);
@@ -317,12 +341,19 @@ function settleOncePerFrame(shared: Fitting): FitResults {
   );
 }
 
+function allReadersSettled(shared: Fitting): boolean {
+  if (shared.last === undefined) return false;
+  for (const reader of shared.readers) {
+    if (!shared.last.has(reader)) return false;
+  }
+  return true;
+}
+
 function settleOnceInTurn(shared: Fitting): FitResults {
   if (shared.turn !== undefined) return shared.turn;
-  const results =
-    shared.last === undefined
-      ? settleFitting(shared)
-      : settleOncePerFrame(shared);
+  const results = allReadersSettled(shared)
+    ? settleOncePerFrame(shared)
+    : settleFitting(shared);
   shared.turn = results;
   queueMicrotask(() => {
     if (shared.turn === results) shared.turn = undefined;
@@ -366,55 +397,6 @@ function leaveFitting(
   if (current.readers.size > 0 || current.frame === null) return;
   view.cancelAnimationFrame(current.frame);
   current.frame = null;
-}
-
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-const NON_LAYOUT_ATTRIBUTES = new Set([
-  'data-tight',
-  'tabindex',
-  'aria-live',
-  'aria-atomic',
-  'aria-label',
-  'aria-describedby',
-  'aria-pressed',
-]);
-
-function isInteriorSvgMutation(record: MutationRecord, el: Element): boolean {
-  if (el.namespaceURI !== SVG_NAMESPACE) return false;
-  if (el.localName !== 'svg') return true;
-  return record.type === 'childList' || record.type === 'characterData';
-}
-
-function isVisuallyHiddenMutation(
-  record: MutationRecord,
-  el: Element
-): boolean {
-  const hidden = el.closest('.sr-only');
-  if (hidden === null) return false;
-  return !(
-    record.type === 'attributes' &&
-    record.attributeName === 'class' &&
-    el === hidden
-  );
-}
-
-function recordAffectsLayout(record: MutationRecord): boolean {
-  if (record.type === 'attributes') {
-    if (record.attributeName === 'data-board-fits') return true;
-    if (
-      record.attributeName !== null &&
-      NON_LAYOUT_ATTRIBUTES.has(record.attributeName)
-    )
-      return false;
-  }
-  const el =
-    record.target instanceof Element
-      ? record.target
-      : record.target.parentElement;
-  if (el === null) return true;
-  return (
-    !isInteriorSvgMutation(record, el) && !isVisuallyHiddenMutation(record, el)
-  );
 }
 
 function watchChanges(
@@ -475,6 +457,7 @@ function createPausedResizeObserver(
       observer.observe(element);
     },
     syncAfterPaint: (results: FitResults): void => {
+      if (!results.has(read)) return;
       fit = results.get(read);
       if (targets.size > 0) pause();
     },

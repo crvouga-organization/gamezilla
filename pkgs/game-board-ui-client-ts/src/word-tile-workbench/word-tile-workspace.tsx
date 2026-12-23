@@ -124,6 +124,81 @@ function heightBeside(element: HTMLElement, view: Window): number {
   return total;
 }
 
+type WorkspaceSnapshot = {
+  selfWidth: number | undefined;
+  readonly heights: Map<Element, number>;
+};
+
+function workspaceResizeChanged(
+  entries: readonly ResizeObserverEntry[],
+  element: HTMLElement,
+  snapshot: WorkspaceSnapshot
+): boolean {
+  if (entries.length === 0) return true;
+  return entries.some((entry) => {
+    if (entry.target === element) {
+      return (
+        snapshot.selfWidth === undefined ||
+        entry.contentRect.width !== snapshot.selfWidth
+      );
+    }
+    const knownHeight = snapshot.heights.get(entry.target);
+    return (
+      knownHeight === undefined || entry.contentRect.height !== knownHeight
+    );
+  });
+}
+
+function observeWorkspaceLayout(
+  element: HTMLElement,
+  onMeasure: (wide: boolean, room: number | undefined) => void
+): (() => void) | undefined {
+  const region = element.closest<HTMLElement>('[data-game-board]');
+  const content = element.closest<HTMLElement>('[data-game-board-content]');
+  const parent = element.parentElement;
+  const snapshot: WorkspaceSnapshot = {
+    selfWidth: undefined,
+    heights: new Map(),
+  };
+  const read = (): number | undefined => {
+    const rem =
+      Number.parseFloat(
+        getComputedStyle(element.ownerDocument.documentElement).fontSize
+      ) || 16;
+    const held = heldRoom(element);
+    const width = element.getBoundingClientRect().width;
+    snapshot.selfWidth = width;
+    if (region !== null) snapshot.heights.set(region, region.clientHeight);
+    if (content !== null) snapshot.heights.set(content, content.clientHeight);
+    if (parent !== null) snapshot.heights.set(parent, parent.clientHeight);
+    onMeasure(width >= WIDE_REM * rem, held);
+    return held;
+  };
+  const view = element.ownerDocument.defaultView;
+  if (!view) {
+    read();
+    return undefined;
+  }
+  const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
+  const observer = createFrameResizeObserver(view, (entries) => {
+    if (!workspaceResizeChanged(entries, element, snapshot)) return;
+    const selfEntry = entries.find((entry) => entry.target === element);
+    if (selfEntry !== undefined)
+      snapshot.selfWidth = selfEntry.contentRect.width;
+    read();
+  });
+  const targets = new Set(
+    [element, parent, region, content].filter(
+      (target): target is HTMLElement => target !== null
+    )
+  );
+  for (const target of targets) observer?.observe(target);
+  return () => {
+    cancelSettle();
+    observer?.disconnect();
+  };
+}
+
 function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   wide: Accessor<boolean>;
   room: Accessor<number | undefined>;
@@ -133,50 +208,10 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
-    let lastSelfWidth: number | undefined;
-    const read = (): number | undefined => {
-      const rem =
-        Number.parseFloat(
-          getComputedStyle(element.ownerDocument.documentElement).fontSize
-        ) || 16;
-      const held = heldRoom(element);
-      const width = element.getBoundingClientRect().width;
-      setWide(width >= WIDE_REM * rem);
-      setRoom(held);
-      return held;
-    };
-    const view = element.ownerDocument.defaultView;
-    if (!view) {
-      read();
-      return undefined;
-    }
-    const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
-    const observer = createFrameResizeObserver(view, (entries) => {
-      const selfEntry = entries.find((entry) => entry.target === element);
-      const nextSelfWidth = selfEntry?.contentRect.width;
-      if (
-        entries.length === 1 &&
-        selfEntry !== undefined &&
-        lastSelfWidth !== undefined &&
-        nextSelfWidth === lastSelfWidth
-      )
-        return;
-      if (nextSelfWidth !== undefined) lastSelfWidth = nextSelfWidth;
-      read();
+    return observeWorkspaceLayout(element, (nextWide, nextRoom) => {
+      setWide(nextWide);
+      setRoom(nextRoom);
     });
-    const targets = new Set(
-      [
-        element,
-        element.parentElement,
-        element.closest('[data-game-board]'),
-        element.closest('[data-game-board-content]'),
-      ].filter((target): target is Element => target !== null)
-    );
-    for (const target of targets) observer?.observe(target);
-    return () => {
-      cancelSettle();
-      observer?.disconnect();
-    };
   });
   return { wide, room };
 }

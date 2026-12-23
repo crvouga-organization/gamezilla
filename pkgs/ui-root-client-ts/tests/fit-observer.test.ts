@@ -264,3 +264,60 @@ test('createFitObserver flushes primary readers before deferred after readers on
     panel.remove();
   }
 });
+
+test('settleBeforePaint syncs settled readers into createFitObserver so initial ResizeObserver and self-writes do not re-settle', async () => {
+  const originalResizeObserver = globalThis.ResizeObserver;
+  let deliverResize: (() => void) | undefined;
+  let disconnected = 0;
+  let observed = 0;
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
+    observe(): void {
+      observed += 1;
+      deliverResize = () => {
+        this.callback([], this);
+      };
+    }
+    unobserve(): void {}
+    disconnect(): void {
+      disconnected += 1;
+    }
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  const { view, runFrames } = manualFrames();
+  const panel = document.createElement('div');
+  document.body.append(panel);
+  let reads = 0;
+  const read = () => {
+    reads += 1;
+    panel.style.setProperty('--whole-board-fit', '330px');
+    return 330;
+  };
+  const observer = createFitObserver(view, read);
+  observer?.observe(panel);
+  const stopSettle = settleBeforePaint(view, read);
+  try {
+    await Promise.resolve();
+    const afterInitialSettle = reads;
+    expect(afterInitialSettle).toBeGreaterThan(0);
+    expect(disconnected).toBeGreaterThan(0);
+
+    runFrames();
+    expect(observed).toBeGreaterThan(1);
+    deliverResize?.();
+    expect(reads).toBe(afterInitialSettle);
+
+    panel.dataset['changed'] = '1';
+    await Promise.resolve();
+    runFrames();
+    expect(reads).toBeGreaterThan(afterInitialSettle);
+  } finally {
+    stopSettle();
+    observer?.disconnect();
+    panel.remove();
+    globalThis.ResizeObserver = originalResizeObserver;
+  }
+});

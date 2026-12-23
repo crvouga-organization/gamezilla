@@ -170,12 +170,26 @@ export function Crates(): JSX.Element {
 
 export { Paths } from './board-art';
 
+type TileLetter = 'C' | 'A' | 'T';
+type TilePoints = 1 | 3;
+
+const LETTER_PATHS: Readonly<Record<TileLetter, string>> = {
+  C: 'M66 36C62 29 55 25 47 25 34 25 25 35 25 48 25 61 34 71 47 71 55 71 62 67 66 60L57 55C55 59 51 61 47 61 40 61 36 56 36 48 36 40 40 35 47 35 51 35 55 37 57 41Z',
+  A: 'M47 25L68 71H57L53 61H41L37 71H26ZM47 39L43 52H51Z',
+  T: 'M26 25H68V35H53V71H41V35H26Z',
+};
+
+const POINT_PATHS: Readonly<Record<TilePoints, string>> = {
+  1: 'M87 74H92V94H87V80L83 82V78Z',
+  3: 'M79 78C81 75 84 74 87 74 91 74 94 76 94 79 94 81 93 83 90 84 93 85 95 86 95 89 95 92 91 94 87 94 83 94 80 93 78 90L82 88C83 89 85 90 87 90 89 90 90 89 90 88 90 86 89 85 86 85H84V82H86C88 82 89 81 89 80 89 78 88 78 86 78 84 78 83 78 82 80Z',
+};
+
 function LetterSquare(props: {
   x: number;
   y: number;
   square?: string;
-  letter?: string;
-  points?: number;
+  letter?: TileLetter;
+  points?: TilePoints;
 }): JSX.Element {
   return (
     <svg x={props.x} y={props.y} width="10" height="10" viewBox="0 0 100 100">
@@ -187,18 +201,14 @@ function LetterSquare(props: {
         data-state={props.letter ? 'committed' : 'empty'}
       />
       <Show when={props.letter}>
-        <g
-          fill="var(--word-ink)"
-          font-family="var(--ui-text-label-family)"
-          font-weight="700"
-        >
-          <text x="47" y="70" font-size="62" text-anchor="middle">
-            {props.letter}
-          </text>
-          <text x="94" y="94" font-size="24" text-anchor="end">
-            {props.points}
-          </text>
-        </g>
+        {(letter) => (
+          <g fill="var(--word-ink)">
+            <path d={LETTER_PATHS[letter()]} fill-rule="evenodd" />
+            <Show when={props.points}>
+              {(points) => <path d={POINT_PATHS[points()]} />}
+            </Show>
+          </g>
+        )}
       </Show>
     </svg>
   );

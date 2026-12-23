@@ -101,6 +101,10 @@ export function wallWebAudioPort(
 ): AudioPlaybackPort {
   return createLazyWebAudioPlaybackPort({
     canPlayCues: pageHasBeenActivated,
+    afterLoad: () =>
+      new Promise((resolve) => {
+        wallTimers.setTimeout(resolve, 0);
+      }),
     loadPort: () =>
       WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>
         mod.createWebAudioPlaybackPort({
