@@ -45,7 +45,9 @@ import {
 } from 'solid-js';
 import {
   type Consequence,
+  changeSuccessFeedback,
   confirmationPolicy,
+  type SuccessOutcome,
   type SurfacePurpose,
   surfacePlan,
 } from './interaction-policy';
@@ -143,6 +145,11 @@ type ChangeRequest = Pick<
   /** What is still true and what to do next. An `explained` reason replaces it. */
   errorBody: JSX.Element;
   consequence: Consequence;
+  /**
+   * Whether success waits for acknowledgement in a dialog (`'acknowledge'`,
+   * default) or closes immediately with a brief toast notice (`'notify'`).
+   */
+  successOutcome?: SuccessOutcome | undefined;
 } & (
     | {
         message: JSX.Element;
@@ -201,6 +208,7 @@ export function Change(props: ChangeProps): JSX.Element {
       loadingLabel={props.loadingLabel}
       successTitle={props.successTitle}
       successBody={props.successBody}
+      successFeedback={changeSuccessFeedback(props.successOutcome)}
       errorTitle={props.errorTitle}
       errorBody={props.errorBody}
       onError={props.onError}

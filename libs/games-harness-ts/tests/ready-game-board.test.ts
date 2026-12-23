@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { agreeToRematch } from '@libs/game-session-harness-ts/game-session-controls';
 import {
   establishGameSession,
   joinGameSessions,
@@ -45,7 +46,7 @@ test.each(['bot', 'bob'])(
   60_000
 );
 
-test('a late join, a return and a ready rematch each open the current board', async () => {
+test('a late join, a return and an agreed rematch each open the current board', async () => {
   await using s = await openConformanceHarness();
   await s.apply(establishGameSession, game, {});
   await s.apply(joinGameSessions, game, 'alice', 'carol');
@@ -60,10 +61,6 @@ test('a late join, a return and a ready rematch each open the current board', as
   await s.until((world) => visible(world, 'alice', ['game-session-rematch']), {
     pred: (shown) => shown,
   });
-  await s.apply(configureGameSessionChoice, 'alice', { operation: 'rematch' });
-  for (const player of ['alice', 'bob']) {
-    await s.apply(configureGameSessionChoice, player, { operation: 'ready' });
-  }
-  await s.apply(configureGameSessionChoice, 'alice', { operation: 'start' });
+  await s.apply(agreeToRematch, 'alice', 'bob');
   await expectBoard(s, 'bob');
 }, 60_000);

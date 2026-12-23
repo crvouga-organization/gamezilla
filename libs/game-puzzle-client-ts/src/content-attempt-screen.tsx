@@ -78,6 +78,10 @@ type ShownPosition = {
 type AttemptSource = ContentDraft | ContentRevision;
 type ActiveAttempt = { attempt: ContentAttempt; source: AttemptSource };
 
+function hasSavedHistory(saved: string | undefined): saved is string {
+  return saved !== undefined && saved !== '';
+}
+
 function useShownPosition(
   props: ActiveAttempt,
   writer: ReturnType<typeof useContentAttemptChange>
@@ -103,7 +107,7 @@ function useShownPosition(
     const positionId = currentPosition();
     const expected = writer.expected();
     const saved = expected ? undefined : savedHistory();
-    if (!expected && saved === undefined)
+    if (!expected && !hasSavedHistory(saved))
       return previous?.attemptId === attemptId
         ? { ...previous, saved: null }
         : { attemptId, positionId, read: false, standing: null };
@@ -372,7 +376,7 @@ function AttemptBody(props: ActiveAttempt): JSX.Element {
   const decisions = attemptControlSlots(slots);
   return (
     <PuzzlePackStageScreenView
-      status="ready"
+      status={standing.read() ? 'ready' : 'loading'}
       prompt={prompt()}
       place={contentPlaceOf('attempt', nav.place())}
       onOpen={nav.open}

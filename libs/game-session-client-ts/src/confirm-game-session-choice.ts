@@ -7,7 +7,6 @@ import {
 import { localGameSessionChoiceAllowed } from '@libs/game-session-shared-ts/game-session-local';
 import { GameSessionNoticeAttr } from '@libs/game-session-shared-ts/game-session-router';
 import { GameSessionsAttr } from '@libs/game-session-shared-ts/game-session-state';
-import { gameSessionChoiceWaits } from '@libs/game-session-shared-ts/game-session-waiting-move';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { RoomClient } from '@pkgs/room-root-client-ts/room-client';
 import type {
@@ -17,6 +16,7 @@ import type {
   RoomState,
 } from '@pkgs/room-root-shared-ts/types';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
+import { gameSessionChoiceWaits } from './game-session-waiting-move';
 
 type GameSessionRoom = RoomClient<
   RoomState,

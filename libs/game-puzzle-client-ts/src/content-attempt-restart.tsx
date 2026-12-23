@@ -165,9 +165,9 @@ export function ContentAttemptReplay(props: {
 }
 
 /**
- * The confirm before a new attempt starts at the beginning. Dismissing its
- * saved outcome puts that attempt on the board: the board then shows what
- * Restart promised, not the earlier attempt.
+ * The confirm before a new attempt starts at the beginning. Saving closes the
+ * confirm, puts that attempt on the board, and notifies in a toast so the
+ * board shows what Restart promised without another modal step.
  */
 export function ContentAttemptRestartConfirm(props: {
   tools: Pick<
@@ -175,9 +175,11 @@ export function ContentAttemptRestartConfirm(props: {
     'asking' | 'close' | 'restart' | 'open'
   >;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Change
       consequence="change"
+      successOutcome="notify"
       visible={props.tools.asking()}
       onClose={() => props.tools.close()}
       title={<Trans>Restart this puzzle?</Trans>}
@@ -188,7 +190,7 @@ export function ContentAttemptRestartConfirm(props: {
         </Trans>
       }
       submitLabel={<Trans>Restart</Trans>}
-      successTitle={<Trans>New attempt saved</Trans>}
+      successTitle={t`New attempt saved`}
       errorTitle={<Trans>Couldn't restart this puzzle</Trans>}
       errorBody={
         <Trans>
@@ -199,7 +201,6 @@ export function ContentAttemptRestartConfirm(props: {
       operation={props.tools.restart}
       onSuccess={() => props.tools.open()}
       submitDataSet={{ testid: 'content-restart-confirm' }}
-      dismissDataSet={{ testid: 'content-restart-dismiss' }}
     />
   );
 }

@@ -5,8 +5,10 @@ import {
   openGameChoice,
   pickGame,
 } from '@libs/game-session-harness-ts/game-navigation';
-import { operateGameSession } from '@libs/game-session-harness-ts/game-session-controls';
-import { configureGameSessionChoice } from '@libs/game-session-harness-ts/game-session-ui';
+import {
+  agreeToRematch,
+  operateGameSession,
+} from '@libs/game-session-harness-ts/game-session-controls';
 import { signInWithGoogle } from '@libs/harness-ts/auth-actions';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import {
@@ -92,20 +94,6 @@ Given(
     await remember(w);
   }
 );
-Given(
-  '{actor} has asked for a rematch and all four people are ready for the game session',
-  async (w, actor: string) => {
-    await setUpTable(w);
-    await w.s.apply(configureGameSessionChoice, actor, {
-      operation: 'rematch',
-    });
-    for (const person of people(w))
-      await w.s.apply(configureGameSessionChoice, person, {
-        operation: 'ready',
-      });
-    await remember(w);
-  }
-);
 Given("Hearts is the game of {actor}'s space", async (w, actor: string) => {
   await w.s.apply(signInWithGoogle, actor);
   await w.s.apply(startSpace, actor);
@@ -121,9 +109,10 @@ When('{actor} plays her/his last card', async (w, actor: string) => {
   await setUpTable(w);
   await w.s.apply(playLastHeartsCard, actor);
 });
-When('{actor} asks for a rematch', async (w, actor: string) => {
+When('all four people agree to a rematch', async (w) => {
   await setUpTable(w);
-  await w.s.apply(operateGameSession, actor, { operation: 'rematch' });
+  const [first, ...others] = people(w);
+  await w.s.apply(agreeToRematch, present(first, 'a seated person'), ...others);
 });
 When("{actor} opens the game's choices", async (w, actor: string) => {
   await w.s.apply(goBackInGame, actor);
@@ -188,11 +177,7 @@ Then(
   'the rematch has {actor} as {heartsSeat}, {actor} as {heartsSeat}, {actor} as {heartsSeat} and {actor} as {heartsSeat}',
   async (w, ...named: string[]) => {
     const game = (
-      await seesOnce(
-        w,
-        'alice',
-        (v) => v.screen.current?.status === 'configuring'
-      )
+      await seesOnce(w, 'alice', (v) => v.screen.current?.status === 'active')
     ).screen.current;
     for (let at = 0; at < 8; at += 2) {
       const person = present(named[at], 'named[at]');

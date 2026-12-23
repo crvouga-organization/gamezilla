@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { FRAME_NO_PLAY } from '@libs/game-session-client-ts/game-frame-empty';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame, playSeat, status } from './frame-fixture';
 
 afterEach(cleanup);
@@ -41,4 +42,39 @@ test('a watcher without a connection reads that instead of a turn that may be ov
   expect(
     screen.getByTestId('game-session-connection-needed').textContent
   ).toContain('connection');
+});
+
+test('WatchingLine remounts its title line when record.turns changes while description stays unchanged', () => {
+  const [turns, setTurns] = createSignal(false);
+  mountFrame(
+    () =>
+      watched({
+        record: {
+          moveHeading: '',
+          earlier: [],
+          selection: 'live',
+          turns: turns(),
+          moves: [],
+          movers: [],
+          perTurn: 2,
+          displayedPly: 0,
+          error: '',
+          history: false,
+          outline: [],
+        },
+      }),
+    390
+  );
+  const words = screen.getByTestId('game-session-watching');
+  const firstLine = words.querySelector('[data-turn-pill-line="title"]');
+  expect(firstLine?.textContent).toBe('avery to play a club.');
+
+  setTurns(true);
+  flush();
+
+  const nextLine = screen
+    .getByTestId('game-session-watching')
+    .querySelector('[data-turn-pill-line="title"]');
+  expect(nextLine?.textContent).toBe("You're watching. avery to play a club.");
+  expect(nextLine).not.toBe(firstLine);
 });

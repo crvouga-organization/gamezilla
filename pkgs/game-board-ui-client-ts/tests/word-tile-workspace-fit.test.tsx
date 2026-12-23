@@ -412,20 +412,35 @@ function renderCompactWordTileStage() {
   return { workspace, viewport };
 }
 
-test('enlarged WordTileBoard defers gutter writes until flush so WordTileWorkspace reads before styles mutate', async () => {
+test('enlarged WordTileBoard settles after WordTileWorkspace flushes data-fill and --word-tile-room', async () => {
   const env = stubCompactViewportObservers();
   try {
     const { workspace, viewport } = renderCompactWordTileStage();
     let gutterDuringWorkspaceRead: string | undefined;
+    let fillDuringBoardRead: string | null | undefined;
+    let roomDuringBoardRead: string | undefined;
     workspace.getBoundingClientRect = () => {
       gutterDuringWorkspaceRead = viewport.style.getPropertyValue(
         '--word-tile-gutter-y'
       );
       return new DOMRect(0, 0, 390, 400);
     };
+    Object.defineProperty(viewport, 'clientWidth', {
+      configurable: true,
+      get: () => {
+        if (fillDuringBoardRead === undefined) {
+          fillDuringBoardRead = workspace.getAttribute('data-fill');
+          roomDuringBoardRead =
+            workspace.style.getPropertyValue('--word-tile-room');
+        }
+        return 375;
+      },
+    });
 
     await Promise.resolve();
     expect(gutterDuringWorkspaceRead).toBe('');
+    expect(fillDuringBoardRead).toBe('true');
+    expect(roomDuringBoardRead).toBe('640px');
     expect(viewport.style.getPropertyValue('--word-tile-gutter-y')).toBe(
       '15px'
     );

@@ -1,0 +1,4 @@
+{
+  "summary": "When someone resigned, left, was removed or ran out of time in a space game with more than two sides, the result called it a draw and showed everyone as tied. The session stored the reason but not who. A separate fact now keeps who withdrew and how, and the result, the activity and the history say the game ended early, by whom, with no winner.",
+  "regressionTest": "libs/game-session-shared-ts/tests/game-session-withdrawal.test.ts"
+}

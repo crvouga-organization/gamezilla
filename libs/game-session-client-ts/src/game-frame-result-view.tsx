@@ -40,6 +40,7 @@ export function FrameResultView(props: {
     <Standings
       results={rows()}
       scoreLabel={props.result.scoreLabel}
+      unfinished={props.result.stopped}
       testId="game-session-result"
     />
   );

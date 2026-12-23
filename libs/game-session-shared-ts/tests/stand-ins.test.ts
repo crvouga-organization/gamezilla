@@ -328,7 +328,8 @@ test('stand-in participation survives reclaim and completion but resets on remat
   expect(room.current().status).toBe('completed');
   expect(room.current().outcome).toBe('draw');
   expect(gameSessionSchema.parse(room.current()).hadStandIn).toBe(true);
-  expect(room.send('alice', { operation: 'rematch' }, DUE + 3).ok).toBe(true);
+  for (const person of PEOPLE)
+    expect(room.send(person, { operation: 'rematch' }, DUE + 3).ok).toBe(true);
   expect(room.current().hadStandIn).toBe(false);
 });
 

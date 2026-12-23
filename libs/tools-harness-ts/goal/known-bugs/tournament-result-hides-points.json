@@ -1,0 +1,4 @@
+{
+  "summary": "The result of a tournament game never said what the game earned, so a player had to find the standings to learn it. The result now says the points earned, the total and the place, read from the same calculation as the standings.",
+  "regressionTest": "libs/game-session-client-ts/tests/tournament-award.test.ts"
+}

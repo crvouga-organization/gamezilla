@@ -1,6 +1,9 @@
+import type { GameSessionChoice } from '@libs/game-session-shared-ts/game-session-choice';
+import {
+  type GameSession,
+  gameSessionPersonSide,
+} from '@libs/game-session-shared-ts/game-session-state';
 import type { TurnGames } from '@pkgs/turn-game-shared-ts/game-rules';
-import type { GameSessionChoice } from './game-session-choice';
-import { type GameSession, gameSessionPersonSide } from './game-session-state';
 
 export function gameSessionChoiceWaits(
   game: GameSession | null,
