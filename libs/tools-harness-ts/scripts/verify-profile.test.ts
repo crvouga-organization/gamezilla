@@ -17,7 +17,6 @@ import {
   formatNightlyTable,
   nightlyGroupNames,
   nightlyGroups,
-  tracksNightlyIssue,
 } from './verify-nightly-verdict';
 import {
   activeProfile,
@@ -198,7 +197,7 @@ describe('verification commands', () => {
 
 // regression: nightly-visual-sibling-cancelled
 const FAIL_FAST: Readonly<Record<string, boolean | string>> = {
-  browser: "${{ inputs.browser-journey != 'game-table' }}",
+  browser: false,
   coverage: false,
   visual: false,
 };
@@ -262,9 +261,12 @@ describe('Verify Nightly workflow', () => {
         "nightly.jobs['verify-nightly-end']"
       ).name
     ).toContain('verify-nightly:diagnostic');
-    expect(tracksNightlyIssue('random', 'refs/heads/main')).toBe(false);
-    expect(tracksNightlyIssue('all', 'refs/heads/main')).toBe(true);
-    expect(tracksNightlyIssue('all', 'refs/heads/branch')).toBe(false);
+    expect(
+      present(
+        nightly.jobs['verify-nightly-end'],
+        "nightly.jobs['verify-nightly-end']"
+      ).permissions?.['issues']
+    ).toBeUndefined();
   });
 });
 
@@ -327,20 +329,14 @@ describe('Verify Nightly coverage sharding', () => {
     ).toThrow('Unexpected coverage shard');
   });
 
-  test('coverage verdict aggregates both coverage shards', () => {
-    const partial = nightlyGroups(
-      {
-        'verify-nightly-coverage': { result: 'success' },
-        'verify-nightly-coverage-after-browser': { result: 'failure' },
-      },
+  test('coverage verdict reads the flat coverage matrix job', () => {
+    const failing = nightlyGroups(
+      { 'verify-nightly-coverage': { result: 'failure' } },
       'coverage'
     );
-    expect(failedGroups(partial)).toHaveLength(1);
+    expect(failedGroups(failing)).toHaveLength(1);
     const passing = nightlyGroups(
-      {
-        'verify-nightly-coverage': { result: 'success' },
-        'verify-nightly-coverage-after-browser': { result: 'success' },
-      },
+      { 'verify-nightly-coverage': { result: 'success' } },
       'coverage'
     );
     expect(failedGroups(passing)).toEqual([]);

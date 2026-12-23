@@ -76,8 +76,8 @@ test('Health runs never notify: their findings arrive as Grafana alerts', () => 
   }
 });
 
-test('the three main workflows record failed completion, including setup failures and timeouts', () => {
-  for (const file of ['deploy', 'verify-nightly', 'verify-full']) {
+test('the two main workflows record failed completion, including setup failures and timeouts', () => {
+  for (const file of ['deploy', 'verify-nightly']) {
     for (const conclusion of [
       'failure',
       'timed_out',

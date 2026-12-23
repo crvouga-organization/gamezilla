@@ -48,18 +48,21 @@ function workflowJobs(text: string): Record<string, Job> {
 // regression: github-verify-plan-output-secret-masking
 test('Verification transfers the immutable plan as a CI artifact rather than a masked job output', () => {
   const text = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/verify-full.yml'),
+    join(import.meta.dirname, '../../../.github/workflows/verify-nightly.yml'),
     'utf8'
   );
   const jobs = workflowJobs(text);
   expect(
     Object.keys(
-      present(jobs['verify-start'], "jobs['verify-start']").outputs ?? {}
+      present(
+        jobs['verify-nightly-gate-start'],
+        "jobs['verify-nightly-gate-start']"
+      ).outputs ?? {}
     )
-  ).toEqual(['reuse-shared', 'shards', 'consumers', 'single_runner']);
+  ).toEqual(['shards', 'consumers']);
   const upload = present(
-    jobs['verify-start'],
-    "jobs['verify-start']"
+    jobs['verify-nightly-gate-start'],
+    "jobs['verify-nightly-gate-start']"
   ).steps.find(
     (step) =>
       step.uses?.startsWith('actions/upload-artifact@') &&
@@ -69,8 +72,8 @@ test('Verification transfers the immutable plan as a CI artifact rather than a m
   expect(upload?.with?.['overwrite']).toBe(true);
   expect(text).not.toContain('VERIFY_PLAN_PAYLOAD');
   for (const [name, script] of [
-    ['verify-shards', 'verify-stage-transfer.ts'],
-    ['verify-end', 'verify-consumers.ts'],
+    ['verify-nightly-gate-shards', 'verify-stage-transfer.ts'],
+    ['verify-nightly-gate', 'verify-consumers.ts'],
   ] as const) {
     const steps = present(jobs[name], 'jobs[name]').steps;
     const download = steps.findIndex(
@@ -96,12 +99,21 @@ test('artifact transport preserves metadata containing arbitrary masked substrin
 });
 
 // regression: release-tool-install-rate-limit
-test('mise authenticates tool downloads before starting fixture verification', () => {
-  const workflow = readFileSync(
-    join(import.meta.dirname, '../../../.github/workflows/verify-full.yml'),
-    'utf8'
+test('mise authenticates tool downloads inside nightly gate shards', () => {
+  const jobs = workflowJobs(
+    readFileSync(
+      join(
+        import.meta.dirname,
+        '../../../.github/workflows/verify-nightly.yml'
+      ),
+      'utf8'
+    )
   );
-  expect(workflow).toMatch(
-    /GITHUB_TOKEN="\$GH_TOKEN" [^\n]+--install-tools\n[\s\S]*?secrets-run\.ts --fixture -- [^\n]+verify-single-runner\.ts/
-  );
+  const installs = present(
+    jobs['verify-nightly-gate-shards'],
+    "jobs['verify-nightly-gate-shards']"
+  ).steps.filter((step) => step.run?.includes('mise install'));
+  expect(installs).toHaveLength(2);
+  for (const step of installs)
+    expect(step.env?.['GITHUB_TOKEN']).toBe('${{ github.token }}');
 });

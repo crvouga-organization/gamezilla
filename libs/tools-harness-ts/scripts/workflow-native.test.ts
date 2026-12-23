@@ -17,11 +17,12 @@ const ROOT = join(import.meta.dirname, '../../..');
 // regression: github-model-phase-concurrency-starvation
 test('a two-core Verification runner never starts twenty concurrent test processes', () => {
   const workflow = readYamlFixture(
-    join(ROOT, '.github/workflows/verify-full.yml')
+    join(ROOT, '.github/workflows/verify-nightly.yml')
   );
+  const gateEnv = ['jobs', 'verify-nightly-gate-start', 'env'] as const;
   const env = {
     VERIFY_TEST_CONCURRENCY: String(
-      valueAt(workflow, 'env', 'VERIFY_TEST_CONCURRENCY')
+      valueAt(workflow, ...gateEnv, 'VERIFY_TEST_CONCURRENCY')
     ),
   };
   expect(testConcurrency(env, 20)).toBe(1);
@@ -30,13 +31,9 @@ test('a two-core Verification runner never starts twenty concurrent test process
   expect(
     readFileSync(join(ROOT, 'libs/harness-ts/scripts/test-spec.ts'), 'utf8')
   ).toContain('specParallelism(process.env)');
-  expect(valueAt(workflow, 'env', 'VERIFY_CONCURRENCY')).toEndWith("|| '1' }}");
-  expect(
-    valueAt(workflow, 'on', 'workflow_call', 'inputs', 'concurrency', 'default')
-  ).toBe(1);
-  expect(valueAt(workflow, 'env', 'MODEL_VERIFY_CONCURRENCY')).toBe(2);
-  expect(valueAt(workflow, 'env', 'VERIFY_SOLVER_SLOTS')).toBe(1);
-  expect(valueAt(workflow, 'env', 'JVM_GC_ARGS')).toContain('-Xmx2048m');
+  expect(valueAt(workflow, ...gateEnv, 'MODEL_VERIFY_CONCURRENCY')).toBe(2);
+  expect(valueAt(workflow, ...gateEnv, 'VERIFY_SOLVER_SLOTS')).toBe(1);
+  expect(valueAt(workflow, ...gateEnv, 'JVM_GC_ARGS')).toContain('-Xmx2048m');
 });
 
 const EXPECTED_WORKFLOW_FILES = [
@@ -55,7 +52,6 @@ const EXPECTED_WORKFLOW_FILES = [
   'prod-sql.yml',
   'regression-testing.yml',
   'ui-quality.yml',
-  'verify-full.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
   'walkthroughs.yml',
@@ -66,7 +62,7 @@ test('only GitHub Actions owns the Verify, Release, Infra and Health triggers', 
   expect(readdirSync(join(ROOT, '.github/workflows')).sort()).toEqual(
     EXPECTED_WORKFLOW_FILES
   );
-  const allowedReusable = new Set(['./.github/workflows/verify-full.yml']);
+  const allowedReusable = new Set<string>();
   const runners: unknown[] = [];
   for (const file of readdirSync(join(ROOT, '.github/workflows')).filter(
     (entry) => /\.ya?ml$/.test(entry)

@@ -12,7 +12,6 @@ import { workflow } from './verify-workflow-fixture';
 
 const NIGHTLY = { VERIFY_PROFILE: 'nightly' };
 const nightly = workflow('verify-nightly.yml');
-const gate = workflow('verify-full.yml');
 
 describe('Verify Nightly verdict', () => {
   test('a green night says which groups verified only their turn of partitions', () => {
@@ -24,10 +23,10 @@ describe('Verify Nightly verdict', () => {
     const groups = nightlyGroups(green);
     expect(failedGroups(groups)).toEqual([]);
     expect(
-      nightly.jobs['verify-nightly-gate']?.with?.['rotate-game-specs']
-    ).toBe(
-      "${{ github.event_name == 'schedule' || !inputs.group || inputs.group == 'all' }}"
-    );
+      nightly.jobs['verify-nightly-gate-start']?.env?.[
+        'VERIFY_GAME_SPEC_TURN_CREATED_AT'
+      ]
+    ).toContain('needs.verify-nightly-admission.outputs.created_at');
     expect(formatNightlyTable(groups)).toContain(
       '4 UTC turns of numbered game specs'
     );
@@ -81,12 +80,13 @@ describe('Verify Nightly ending', () => {
       ).run
     ).toContain('verify-nightly-verdict.ts');
     const needs = {
+      'verify-nightly-gate-start': { result: 'success' },
+      'verify-nightly-gate-shards': { result: 'success' },
       'verify-nightly-gate': { result: 'success' },
       'verify-nightly-random': { result: 'failure' },
       'verify-nightly-browser': { result: 'success' },
       'verify-nightly-visual': { result: 'cancelled' },
       'verify-nightly-coverage': { result: 'success' },
-      'verify-nightly-coverage-after-browser': { result: 'success' },
     };
     const groups = nightlyGroups(needs);
     expect(failedGroups(groups).map((group) => group.name)).toEqual([
@@ -117,20 +117,36 @@ describe('Verify Nightly ending', () => {
   });
 });
 
+test('gate treats skipped shards as passing only when start and fan-in succeeded', () => {
+  const needs = {
+    'verify-nightly-gate-start': { result: 'success' },
+    'verify-nightly-gate-shards': { result: 'skipped' },
+    'verify-nightly-gate': { result: 'success' },
+  };
+  expect(failedGroups(nightlyGroups(needs, 'gate'))).toEqual([]);
+  expect(
+    failedGroups(
+      nightlyGroups(
+        { ...needs, 'verify-nightly-gate-start': { result: 'failure' } },
+        'gate'
+      )
+    ).map((group) => group.name)
+  ).toEqual(['gate']);
+});
+
 describe('Verify Nightly deadline', () => {
   test('the nightly shard deadline fires before its step timeout', () => {
     const step = present(
       present(
-        present(gate.jobs['verify-shards'], "gate.jobs['verify-shards']").steps,
-        "gate.jobs['verify-shards']!.steps"
+        present(
+          nightly.jobs['verify-nightly-gate-shards'],
+          "nightly.jobs['verify-nightly-gate-shards']"
+        ).steps,
+        "nightly.jobs['verify-nightly-gate-shards']!.steps"
       ).find((candidate) => candidate.name === 'verify'),
-      "gate.jobs['verify-shards']!.steps!.find( (candidate) => candidate.name === 'veri"
+      "nightly.jobs['verify-nightly-gate-shards']!.steps!.find(verify)"
     );
-    const minutes = /inputs\.profile == 'nightly' && (\d+) \|\|/.exec(
-      String(step['timeout-minutes'])
-    );
-    expect(minutes).not.toBeNull();
-    expect(Number(present(minutes, 'minutes')[1]) * 60).toBeGreaterThan(
+    expect(Number(step['timeout-minutes']) * 60).toBeGreaterThan(
       present(
         profileDeadlineSeconds(NIGHTLY, true),
         'profileDeadlineSeconds(NIGHTLY, true)'

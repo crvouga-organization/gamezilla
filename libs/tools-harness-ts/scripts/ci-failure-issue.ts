@@ -169,37 +169,3 @@ export function closeFailureIssue(
     comment,
   ]);
 }
-
-export function fileFailureIssue(input: {
-  readonly repository: string;
-  readonly title: string;
-  readonly markdown: string;
-  readonly red: boolean;
-  readonly owner: string;
-  readonly runUrl: string;
-  readonly reportMarker?: string;
-}): IssueAction {
-  const open = openFailureIssues(input.repository).filter(
-    (issue) => issue.title === input.title
-  );
-  const action = issueAction(
-    input.red,
-    open.map((issue) => issue.number)
-  );
-  const body = withRedHistory(
-    input.markdown,
-    open[0]?.body ?? null,
-    input.runUrl,
-    input.reportMarker
-  );
-  if (action.kind === 'create') {
-    ensureLabel(input.repository);
-    createFailureIssue({ ...input, body });
-  } else if (action.kind === 'update') {
-    updateFailureIssue(input.repository, action.issue, body);
-  } else if (action.kind === 'close') {
-    for (const issue of action.issues)
-      closeFailureIssue(input.repository, issue, input.markdown);
-  }
-  return action;
-}

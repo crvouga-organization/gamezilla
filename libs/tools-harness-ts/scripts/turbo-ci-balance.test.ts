@@ -235,3 +235,57 @@ test('two-shard server PRs spread scenario and runtime suites across both shards
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
   ).toEqual(tasks.map((t) => t.taskId).sort());
 });
+
+test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group web-build checks', () => {
+  const build = '@apps/product-ts#build';
+  const webChecks = [
+    '@apps/product-ts#verify:bundle-budget',
+    '@apps/product-ts#verify:worker-bundle',
+    '@apps/product-ts#verify:worker-retirement',
+  ];
+  const heavySuites = [
+    '@libs/journey-scenarios-harness-ts#test',
+    '@libs/journey-scenarios-harness-ts#test:unit:1',
+    '@libs/journey-scenarios-harness-ts#test:unit:2',
+    '@libs/match-scenarios-harness-ts#test',
+    '@libs/membership-scenarios-harness-ts#test',
+    '@libs/command-scenarios-harness-ts#test:unit:2',
+  ];
+  const filler = Array.from(
+    { length: 24 },
+    (_, i) => `@libs/filler-${String(i)}-shared-ts#lint`
+  );
+  const allIds = [...webChecks, ...heavySuites, ...filler];
+  const tasks = allIds.map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'libs/x',
+    dependencies: webChecks.includes(taskId) ? [build] : [],
+  }));
+  const shards = Array.from({ length: 12 }, (_, i) =>
+    partitionPrTasks(tasks, { index: i + 1, total: 12 }, { [build]: 22 })
+  );
+  expect(shards[0]?.length).toBeGreaterThan(0);
+  for (const shard of shards) {
+    expect(
+      shard.filter((task) => heavySuites.includes(task.taskId)).length
+    ).toBeLessThanOrEqual(1);
+  }
+  const webShards = shards.filter((shard) =>
+    shard.some((task) => webChecks.includes(task.taskId))
+  );
+  expect(webShards).toHaveLength(1);
+  expect(
+    webShards[0]
+      ?.filter((task) => webChecks.includes(task.taskId))
+      .map((task) => task.taskId)
+      .sort()
+  ).toEqual([...webChecks].sort());
+  expect(
+    shards
+      .flat()
+      .map((task) => task.taskId)
+      .sort()
+  ).toEqual([...allIds].sort());
+});

@@ -8,7 +8,7 @@ import { activeProfile } from './verify-profile';
 
 const WORKFLOW = join(
   import.meta.dirname,
-  '../../../.github/workflows/verify-full.yml'
+  '../../../.github/workflows/verify-nightly.yml'
 );
 
 function alwaysConditions(workflow: string): readonly string[] {
@@ -63,59 +63,57 @@ function runIncludes(step: unknown, script: string): boolean {
   return typeof run === 'string' && run.includes(script);
 }
 
-function trimmedText(value: unknown): unknown {
-  return typeof value === 'string' ? value.trim() : undefined;
-}
-
 function uploadName(step: unknown): unknown {
   return usesPrefix(step, 'actions/upload-artifact@')
     ? at(step, 'with', 'name')
     : undefined;
 }
 
-function nightlyOnly(step: unknown): boolean {
-  return (
-    at(step, 'if') ===
-    "always() && !cancelled() && env.VERIFY_PROFILE == 'nightly'"
-  );
-}
-
 function shardMatrixIsThePlanSchedule(): void {
   const workflow = loadWorkflow();
-  expect(at(workflow, 'jobs', 'verify-start', 'outputs')).toEqual({
-    'reuse-shared': '${{ steps.shared.outputs.reuse }}',
+  expect(at(workflow, 'jobs', 'verify-nightly-gate-start', 'outputs')).toEqual({
     shards: '${{ steps.plan.outputs.shards }}',
     consumers: '${{ steps.plan.outputs.consumers }}',
-    single_runner: '${{ steps.plan.outputs.single_runner }}',
   });
-  const planStep = listAt(workflow, 'jobs', 'verify-start', 'steps').find(
-    (step) => at(step, 'id') === 'plan'
-  );
+  const planStep = listAt(
+    workflow,
+    'jobs',
+    'verify-nightly-gate-start',
+    'steps'
+  ).find((step) => at(step, 'id') === 'plan');
   expect(at(planStep, 'run')).toContain('verify-plan.ts');
-  expect(at(workflow, 'jobs', 'verify-shards', 'needs')).toEqual([
-    'verify-start',
+  expect(at(workflow, 'jobs', 'verify-nightly-gate-shards', 'needs')).toEqual([
+    'verify-nightly-admission',
+    'verify-nightly-gate-start',
   ]);
-  expect(at(workflow, 'jobs', 'verify-shards', 'if')).toBe(
-    "needs.verify-start.outputs.single_runner != '+' && needs.verify-start.outputs.shards != '[]'"
+  expect(at(workflow, 'jobs', 'verify-nightly-gate-shards', 'if')).toBe(
+    "${{ needs.verify-nightly-gate-start.outputs.shards != '[]' }}"
   );
   expect(
-    at(workflow, 'jobs', 'verify-shards', 'strategy', 'matrix', 'shard')
-  ).toBe('${{ fromJSON(needs.verify-start.outputs.shards) }}');
-  expect(at(workflow, 'jobs', 'verify-shards', 'name')).toBe(
-    'verify:shards (${{ strategy.job-index }})'
+    at(
+      workflow,
+      'jobs',
+      'verify-nightly-gate-shards',
+      'strategy',
+      'matrix',
+      'shard'
+    )
+  ).toBe('${{ fromJSON(needs.verify-nightly-gate-start.outputs.shards) }}');
+  expect(at(workflow, 'jobs', 'verify-nightly-gate-shards', 'name')).toBe(
+    'verify-nightly:gate-shards (${{ strategy.job-index }})'
   );
-  expect(at(workflow, 'jobs', 'verify-shards', 'env', 'VERIFY_SHARD')).toBe(
-    '${{ strategy.job-index }}'
-  );
-  expect(at(workflow, 'jobs', 'verify-shards', 'concurrency')).toEqual({
-    group:
-      "${{ inputs.deployment && 'verify-production-shard' || 'verify-full-shard' }}-${{ matrix.shard['-'] }}",
+  expect(
+    at(workflow, 'jobs', 'verify-nightly-gate-shards', 'env', 'VERIFY_SHARD')
+  ).toBe('${{ strategy.job-index }}');
+  expect(
+    at(workflow, 'jobs', 'verify-nightly-gate-shards', 'concurrency')
+  ).toEqual({
+    group: "verify-nightly-gate-shard-${{ matrix.shard['-'] }}",
     queue: 'max',
   });
   expect(
-    at(workflow, 'on', 'workflow_call', 'inputs', 'shards', 'default')
-  ).toBe(64);
-  expect(at(workflow, 'env', 'VERIFY_SHARDS')).toContain("'64'");
+    at(workflow, 'jobs', 'verify-nightly-gate-start', 'env', 'VERIFY_SHARDS')
+  ).toBe('8');
 }
 
 function noWorkflowNamesADepth(): void {
@@ -124,63 +122,55 @@ function noWorkflowNamesADepth(): void {
       /QUINT_REPLAY_TRACES|PBT_NUM_RUNS|FC_SEED/
     );
   const workflow = loadWorkflow();
-  expect(at(workflow, 'env', 'VERIFY_PROFILE')).toBe(
-    "${{ inputs.profile || 'release' }}"
-  );
-  expect(
-    at(workflow, 'on', 'workflow_call', 'inputs', 'profile', 'default')
-  ).toBe('release');
-  expect(Object.keys(recordAt(workflow, 'on'))).toEqual(['workflow_call']);
+  expect(at(workflow, 'env', 'VERIFY_PROFILE')).toBe('nightly');
+  expect(Object.keys(recordAt(workflow, 'on'))).toEqual([
+    'schedule',
+    'workflow_dispatch',
+  ]);
   expect(activeProfile({}).env).toEqual({});
 }
 
-function releaseUploadsAreTransferOnlyAndDeleted(): void {
+function nightlyUploadsAreRetainedAndDeadlineIsLast(): void {
   const workflow = loadWorkflow();
-  const steps = allSteps(workflow);
-  const uploads = steps.filter((step) => uploadName(step) !== undefined);
-  expect(uploads.length).toBeGreaterThan(0);
-  const releaseVerdict = uploads.filter(
-    (upload) => uploadName(upload) === 'release-verdict'
+  const uploads = allSteps(workflow).filter(
+    (step) => uploadName(step) !== undefined
   );
-  expect(releaseVerdict.map((upload) => at(upload, 'if'))).toEqual([
-    "always() && !cancelled() && steps.plan.outputs.single_runner == '+'",
-    "always() && !cancelled() && env.VERIFY_CI_STAGE == 'release'",
-  ]);
-  for (const upload of uploads) {
-    if (nightlyOnly(upload) || releaseVerdict.includes(upload)) continue;
-    expect(uploadName(upload)).toMatch(/^verify-(plan|results|evidence)/);
-  }
-  for (const name of [
+  expect(uploads.length).toBeGreaterThan(0);
+  expect(
+    uploads.some((upload) => uploadName(upload) === 'release-verdict')
+  ).toBe(false);
+  for (const prefix of [
     'observability-traces-',
     'turbo-summary-',
     'verify-verdict',
     'verify-ci-details',
   ])
     expect(
-      uploads
-        .filter((upload) => String(uploadName(upload)).startsWith(name))
-        .every(nightlyOnly)
+      uploads.some((upload) => String(uploadName(upload)).startsWith(prefix))
     ).toBe(true);
-}
-
-function releaseCleanupAndDeadlineAreLastSteps(): void {
-  const end = listAt(loadWorkflow(), 'jobs', 'verify-end', 'steps');
-  expect(at(end.at(-1), 'name')).toBe(
+  const gate = listAt(workflow, 'jobs', 'verify-nightly-gate', 'steps');
+  expect(at(gate.at(-1), 'name')).toBe(
     'Confirm completion within the workflow deadline'
   );
-  const cleanup = present(end.at(-2), 'end.at(-2)');
-  expect(at(cleanup, 'name')).toBe('Delete transfer artifacts');
   // regression: verify-rerun-missing-plan
-  expect(at(cleanup, 'if')).toBe(
-    "success() && env.VERIFY_CI_STAGE == 'release'"
-  );
-  expect(trimmedText(at(cleanup, 'run'))).toBe(
-    'bun run libs/tools-harness-ts/scripts/ci-artifacts.ts delete verify-'
-  );
+  expect(
+    gate.some((step) => at(step, 'name') === 'Delete transfer artifacts')
+  ).toBe(false);
+  expect(
+    gate.some((step) => runIncludes(step, 'ci-artifacts.ts delete verify-'))
+  ).toBe(false);
 }
 
-function sharedVerificationInheritsCancellation(): void {
-  expect(loadWorkflow()).not.toHaveProperty('concurrency');
+function gateShardsDoNotFailFast(): void {
+  expect(
+    at(
+      loadWorkflow(),
+      'jobs',
+      'verify-nightly-gate-shards',
+      'strategy',
+      'fail-fast'
+    )
+  ).toBe(false);
 }
 
 function eachProfilePacksByItsDurations(): void {
@@ -204,7 +194,7 @@ function publishAndVerdictSkipACancelledRun(): void {
   expect(holding.length).toBeGreaterThan(0);
   expect(
     holding.every((condition) =>
-      condition.startsWith('always() && !cancelled()')
+      condition.replace(/^\$\{\{\s*/, '').startsWith('always() && !cancelled()')
     )
   ).toBe(true);
 }
@@ -223,35 +213,36 @@ function expectPullRequestGate(workflow: unknown): void {
     branches: ['main'],
     types: ['opened', 'reopened', 'synchronize', 'ready_for_review'],
   });
-  expect(Object.keys(recordAt(workflow, 'jobs'))).toEqual([
-    'verify-start',
-    'verify-shards',
-    'verify-end',
-  ]);
 }
 
 function expectVerifyEndGate(workflow: unknown): void {
-  expect(at(workflow, 'jobs', 'verify-end', 'needs')).toEqual([
-    'verify-start',
-    'verify-shards',
+  expect(at(workflow, 'jobs', 'verify-nightly-gate', 'needs')).toEqual([
+    'verify-nightly-admission',
+    'verify-nightly-gate-start',
+    'verify-nightly-gate-shards',
   ]);
-  // regression: release-verdict-without-plan
-  expect(at(workflow, 'jobs', 'verify-end', 'if')).toBe(
-    "always() && !cancelled() && needs.verify-start.outputs.single_runner != '+' && " +
-      "(github.workflow != 'Release' || needs.verify-start.result == 'success' || needs.verify-start.outputs.shards != '')"
+  expect(String(at(workflow, 'jobs', 'verify-nightly-gate', 'if'))).toContain(
+    'always() && !cancelled()'
   );
   expect(
-    at(workflow, 'jobs', 'verify-end', 'continue-on-error')
+    at(workflow, 'jobs', 'verify-nightly-gate', 'continue-on-error')
   ).toBeUndefined();
-  expect(at(workflow, 'jobs', 'verify-start', 'if')).toBeUndefined();
-  expect(at(workflow, 'jobs', 'verify-shards', 'strategy', 'fail-fast')).toBe(
-    "${{ github.workflow == 'Release' }}"
+  // regression: release-verdict-without-plan
+  const gateSteps = listAt(workflow, 'jobs', 'verify-nightly-gate', 'steps');
+  const download = gateSteps.find(
+    (step) => at(step, 'name') === 'Download immutable plan'
   );
+  expect(at(download, 'if')).toBe(
+    "needs.verify-nightly-gate-start.outputs.shards != ''"
+  );
+  expect(
+    at(workflow, 'jobs', 'verify-nightly-gate-shards', 'strategy', 'fail-fast')
+  ).toBe(false);
 }
 
 function expectConsumersBeforeVerdict(workflow: unknown): void {
   const prWorkflow = loadWorkflow(join(WORKFLOW, '..', 'verify-pr.yml'));
-  const end = listAt(workflow, 'jobs', 'verify-end', 'steps');
+  const end = listAt(workflow, 'jobs', 'verify-nightly-gate', 'steps');
   const consumers = end.findIndex((step) =>
     runIncludes(step, 'verify-consumers.ts')
   );
@@ -259,9 +250,8 @@ function expectConsumersBeforeVerdict(workflow: unknown): void {
     runIncludes(step, 'verify-verdict.ts')
   );
   expect(consumers).toBeGreaterThan(-1);
-  expect(at(end[consumers], 'if')).toContain("github.workflow != 'Release'");
-  expect(at(end[consumers], 'if')).toContain(
-    "needs.verify-start.result == 'success'"
+  expect(at(end[consumers], 'if')).toBe(
+    "needs.verify-nightly-gate-start.result == 'success'"
   );
   const pr = present(
     listAt(prWorkflow, 'jobs', 'verify-shards', 'steps').find((step) =>
@@ -278,15 +268,15 @@ function expectConsumersBeforeVerdict(workflow: unknown): void {
   expect(end[verdict]).toMatchObject({
     if: 'always() && !cancelled()',
     env: {
-      START_RESULT: '${{ needs.verify-start.result }}',
-      SHARD_RESULT: '${{ needs.verify-shards.result }}',
+      START_RESULT: '${{ needs.verify-nightly-gate-start.result }}',
+      SHARD_RESULT: '${{ needs.verify-nightly-gate-shards.result }}',
     },
   });
   expect(at(end[verdict], 'continue-on-error')).toBeUndefined();
 }
 
 function expectOnlyTransferStepsContinueOnError(workflow: unknown): void {
-  const end = listAt(workflow, 'jobs', 'verify-end', 'steps');
+  const end = listAt(workflow, 'jobs', 'verify-nightly-gate', 'steps');
   expect(
     end.filter(
       (candidate) =>
@@ -299,7 +289,12 @@ function expectOnlyTransferStepsContinueOnError(workflow: unknown): void {
 }
 
 function expectSingleMiseSetupAndNoStallSoftening(workflow: unknown): void {
-  const shardSteps = listAt(workflow, 'jobs', 'verify-shards', 'steps');
+  const shardSteps = listAt(
+    workflow,
+    'jobs',
+    'verify-nightly-gate-shards',
+    'steps'
+  );
   // regression: verify-repeated-mise-cache-stall
   expect(
     shardSteps.filter(
@@ -337,16 +332,16 @@ describe('Verify workflow cancellation', () => {
     shardMatrixIsThePlanSchedule
   );
   test(
-    'no workflow names a depth: the profile decides, and only a caller can ask for nightly',
+    'no workflow names a depth: the profile decides for nightly',
     noWorkflowNamesADepth
   );
-  test('the release profile uploads only transfer artifacts and deletes them', () => {
-    releaseUploadsAreTransferOnlyAndDeleted();
-    releaseCleanupAndDeadlineAreLastSteps();
-  });
   test(
-    'shared verification inherits cancellation from the calling workflow',
-    sharedVerificationInheritsCancellation
+    'the nightly gate retains verdicts and evidence without release cleanup',
+    nightlyUploadsAreRetainedAndDeadlineIsLast
+  );
+  test(
+    'nightly gate shards never cancel siblings on failure',
+    gateShardsDoNotFailFast
   );
   test(
     'each profile packs by its own measured durations',

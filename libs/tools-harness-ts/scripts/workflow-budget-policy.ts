@@ -61,7 +61,7 @@ function cancelsInProgress(value: unknown): boolean {
 
 const BEST_EFFORT_STEPS: ReadonlySet<string> = new Set([
   'health.yml:Collect alert evidence',
-  'verify-full.yml:Build shared prerequisites and warm their cache',
+  'verify-nightly.yml:Build shared prerequisites and warm their cache',
 ]);
 
 function bestEffortAllowed(file: string, step: Step): boolean {
