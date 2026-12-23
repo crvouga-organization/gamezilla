@@ -212,6 +212,7 @@
   scroll-snap-type: both mandatory;
 }
 .board[data-enlarged="true"] {
+  container-type: normal;
   --word-tile-cell-inline: var(
     --word-tile-cell-size,
     var(--ui-control-size-md)

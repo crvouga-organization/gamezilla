@@ -155,3 +155,64 @@ test('a hinted pawn promotion uses the visible queen choice and a normal back-ra
   expect(puzzle.solved()).toBe(true);
   expect(puzzle.state.hints).toBe(4);
 });
+
+test('a puzzle that finishes while scanning squares does not wait on the removed hint button', async () => {
+  const line: readonly Move[] = [['a7', 'a8']];
+  const state: PuzzleState = { ply: 0, stage: 0, hints: 0 };
+  let revealSummary = false;
+  let squareReadsAfterPlay = 0;
+  const ui: Driver = {
+    kind: 'production-puzzle',
+    launch: unused,
+    close: unused,
+    key: unused,
+    snapshotHtml: unused,
+    get: (id) => {
+      const base = puzzleNode(line, state, id);
+      const isSolved = () => state.ply === line.length && revealSummary;
+      const visible = () => {
+        if (id === Handles.chessPuzzleSummary) return isSolved();
+        if (id === Handles.chessPuzzleActionHint) return !isSolved();
+        return id !== queen && id !== Handles.chessPuzzleEmptyPool;
+      };
+      return {
+        ...base,
+        attribute: async (name) => {
+          if (id.startsWith(SQUARE_PREFIX) && state.ply === line.length) {
+            squareReadsAfterPlay += 1;
+            if (squareReadsAfterPlay === 10) revealSummary = true;
+          }
+          return base.attribute(name);
+        },
+        tap: async () => {
+          if (id === Handles.chessPuzzleActionHint && !visible()) {
+            throw new Error(
+              'Timed out waiting for chess-puzzle-action-hint after puzzle solved'
+            );
+          }
+          return base.tap();
+        },
+        wait: async (_state, options) => {
+          if (visible()) return;
+          if (
+            options?.visibleOr?.includes(Handles.chessPuzzleSummary) &&
+            isSolved()
+          )
+            return;
+          throw new Error(`${id} is not shown`);
+        },
+        isVisible: async () => visible(),
+        expect: {
+          ...base.expect,
+          visible: async () => {
+            if (!visible()) throw new Error(`${id} is not shown`);
+          },
+        },
+      };
+    },
+  };
+
+  await solveChessPuzzleByHint(ui);
+  expect(revealSummary).toBe(true);
+  expect(state.hints).toBe(2);
+});
