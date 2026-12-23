@@ -827,6 +827,12 @@
       "replays": "117601a882213725",
       "minimumSteps": 2
     },
+    "quad-converge-after-all-away-cancel": {
+      "target": "light-cycles-quad-network",
+      "invariant": "devices-converge",
+      "replays": "14d2d2cf8b9f6e8d",
+      "minimumSteps": 53
+    },
     "quad-stall-after-all-away-cancel": {
       "target": "light-cycles-quad-network",
       "invariant": "absent-riders",
