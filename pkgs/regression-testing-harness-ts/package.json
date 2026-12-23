@@ -15,7 +15,10 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@pkgs/assert-root-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
+    "@pkgs/gherkin-server-ts": "workspace:*",
+    "@pkgs/gherkin-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*"
   },
   "devDependencies": {

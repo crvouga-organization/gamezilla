@@ -623,7 +623,8 @@
     "SRP-MOD-EXPORTS": 1
   },
   "pkgs/matchmaking-root-harness-ts": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-PKG-FILES": 1
   },
   "pkgs/object-store-s3-shared-ts": {
     "SRP-PKG-COHESION": 1
@@ -684,6 +685,7 @@
     "SRP-FN-BOOL-FLAG": 1,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
+    "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },

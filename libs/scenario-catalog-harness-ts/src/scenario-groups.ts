@@ -14,9 +14,21 @@ const WHOLE_APP = 'libs/harness-ts/src/preload.ts';
 
 export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
   {
-    name: 'services',
-    home: 'libs/service-scenarios-harness-ts',
-    targets: 'SERVICE_TARGETS',
+    name: 'room',
+    home: 'pkgs/room-root-harness-ts',
+    targets: 'ROOM_TARGETS',
+    preloads: [COMPONENTS],
+  },
+  {
+    name: 'matchmaking',
+    home: 'pkgs/matchmaking-root-harness-ts',
+    targets: 'MATCHMAKING_TARGETS',
+    preloads: [COMPONENTS],
+  },
+  {
+    name: 'sync-engine',
+    home: 'pkgs/sync-engine-harness-ts',
+    targets: 'SYNC_ENGINE_TARGETS',
     preloads: [COMPONENTS],
   },
   {

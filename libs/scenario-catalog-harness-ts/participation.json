@@ -235,7 +235,6 @@
         "partition",
         "delayed-acknowledgement",
         "stale-response",
-        "failed-request",
         "latency"
       ]
     },

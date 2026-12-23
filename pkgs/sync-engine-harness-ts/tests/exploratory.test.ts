@@ -1,7 +1,7 @@
 import { exploratorySuite } from '@pkgs/exploratory-testing-shared-ts/exploratory-suite';
-import { SYNC_TARGET } from '@pkgs/sync-engine-harness-ts/system';
+import { SYNC_ENGINE_TARGETS } from '../src/targets';
 
-exploratorySuite([SYNC_TARGET], {
+exploratorySuite(SYNC_ENGINE_TARGETS, {
   seed: 'pull-request',
   batches: 12,
   scenariosPerBatch: 12,

@@ -23,13 +23,17 @@ import {
   expectSameReplay,
   loadStory,
   recordFeature,
-} from './record-feature';
+} from '@pkgs/regression-testing-harness-ts/record-feature';
 
 const FEATURE = 'specs/matchmaking/rating-ranges.feature';
+const SOURCE = await Bun.file(
+  new URL(`../../../${FEATURE}`, import.meta.url)
+).text();
 const STORY = 'Two waits accept a 60 point difference after one second';
-const run = await loadStory(
+const run = loadStory(
   '@pkgs/matchmaking-root-harness-ts',
   FEATURE,
+  SOURCE,
   STORY
 );
 const authored = (target: typeof MATCHMAKING_TARGET) =>
@@ -112,11 +116,11 @@ test('a group of four requires four mutually compatible waits to trigger the rec
   }
 });
 
-const tooSoon = await loadStory(
+const tooSoon = loadStory(
   '@pkgs/matchmaking-root-harness-ts',
   FEATURE,
-  STORY,
-  (source) => source.replace('When 1 second passes', 'When 0 seconds pass')
+  SOURCE.replace('When 1 second passes', 'When 0 seconds pass'),
+  STORY
 );
 test('a mistaken Then includes the replay up to the premature range check', async () => {
   useMatchmakingWorld();

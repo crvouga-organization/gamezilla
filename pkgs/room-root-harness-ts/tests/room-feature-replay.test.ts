@@ -5,23 +5,26 @@ import { exploratoryScenarios } from '@pkgs/exploratory-testing-shared-ts/explor
 import { planExploration } from '@pkgs/exploratory-testing-shared-ts/strategies';
 import { gen } from '@pkgs/harness-root-shared-ts/fast-check';
 import { createRng } from '@pkgs/harness-root-shared-ts/rng';
-import { crash } from '@pkgs/room-root-harness-ts/room-actions';
-import { ROOM, ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
-import {
-  roomLifecycle,
-  useRoomWorld,
-} from '@pkgs/room-root-harness-ts/testing/steps';
 import {
   expectFailedThen,
   expectRegression,
   expectSameReplay,
   loadStory,
   recordFeature,
-} from './record-feature';
+} from '@pkgs/regression-testing-harness-ts/record-feature';
+import { crash } from '@pkgs/room-root-harness-ts/room-actions';
+import { ROOM, ROOM_TARGET } from '@pkgs/room-root-harness-ts/system';
+import {
+  roomLifecycle,
+  useRoomWorld,
+} from '@pkgs/room-root-harness-ts/testing/steps';
 
 const FEATURE = 'specs/room/match-recovery.feature';
+const SOURCE = await Bun.file(
+  new URL(`../../../${FEATURE}`, import.meta.url)
+).text();
 const STORY = 'Returning keeps all time left when the match became unavailable';
-const run = await loadStory('@pkgs/room-root-harness-ts', FEATURE, STORY);
+const run = loadStory('@pkgs/room-root-harness-ts', FEATURE, SOURCE, STORY);
 const authored = (target: typeof ROOM_TARGET) =>
   recordFeature({
     run,
@@ -93,15 +96,14 @@ test('a room that loses a phone during recovery fails the example, exploration a
   expect(walk.failure?.fingerprint).toBe(failure.fingerprint);
 }, 30000);
 
-const wrongClock = await loadStory(
+const wrongClock = loadStory(
   '@pkgs/room-root-harness-ts',
   FEATURE,
-  STORY,
-  (source) =>
-    source.replace(
-      'Then White has 4 seconds left',
-      'Then White has 2 seconds left'
-    )
+  SOURCE.replace(
+    'Then White has 4 seconds left',
+    'Then White has 2 seconds left'
+  ),
+  STORY
 );
 test('a mistaken Then includes the interrupted command and recovery in its replay', async () => {
   useRoomWorld();

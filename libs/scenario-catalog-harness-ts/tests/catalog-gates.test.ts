@@ -211,7 +211,7 @@ describe('what a target says rests on files that exist', () => {
 });
 
 test('a target is found through its group', () => {
-  expect(committedGroupOf('services/room')).toBe(scenarioGroup('services'));
+  expect(committedGroupOf('services/room')).toBe(scenarioGroup('room'));
   expect(committedGroupOf('services/nothing')).toBeNull();
   expect(() => scenarioGroup('nothing')).toThrow('no scenario group is named');
 });

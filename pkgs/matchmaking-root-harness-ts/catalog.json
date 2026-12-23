@@ -1,0 +1,328 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "services/matchmaking": {
+      "title": "Matchmaking: waits, matches and several servers on one database",
+      "domain": "matchmaking",
+      "system": "services/matchmaking",
+      "sources": [
+        "pkgs/matchmaking-root-shared-ts",
+        "pkgs/matchmaking-sql-shared-ts",
+        "pkgs/matchmaking-sql-server-ts",
+        "pkgs/matchmaking-root-harness-ts"
+      ],
+      "mechanisms": [
+        "model-based",
+        "invariant",
+        "fault-injection",
+        "concurrency"
+      ],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "Every server shares one in-memory SQLite database that runs transactions one after another, so lock conflicts between two PostgreSQL transactions are left out.",
+      "networks": [],
+      "actions": [
+        "answerIsLost",
+        "changeRange",
+        "connection",
+        "pairUp",
+        "pairUpEverywhere",
+        "requestArrivesAgain",
+        "setAvailable",
+        "setRestriction",
+        "statementFails",
+        "stop",
+        "wait"
+      ],
+      "faults": [
+        "answerIsLost",
+        "connection",
+        "requestArrivesAgain",
+        "statementFails"
+      ],
+      "invariants": [
+        "matchmaking.accepted-wait-is-kept",
+        "matchmaking.compatible-people-get-matched",
+        "matchmaking.earlier-waits-go-first",
+        "matchmaking.ended-wait-stays-ended",
+        "matchmaking.match-is-complete",
+        "matchmaking.match-is-final",
+        "matchmaking.matched-people-accept-each-other",
+        "matchmaking.offline-device-keeps-its-view",
+        "matchmaking.one-wait-per-person",
+        "matchmaking.only-the-owner-acts",
+        "matchmaking.owner-keeps-control",
+        "matchmaking.pools-never-mix",
+        "matchmaking.repeated-request-keeps-its-answer",
+        "matchmaking.replicas-agree",
+        "matchmaking.restricted-people-never-match",
+        "matchmaking.returning-devices-show-the-outcome",
+        "matchmaking.storage-holds-only-open-waits",
+        "matchmaking.unavailable-people-never-wait",
+        "matchmaking.waits-are-private"
+      ]
+    }
+  },
+  "invariants": {
+    "matchmaking.accepted-wait-is-kept": {
+      "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every open wait, offline devices and server failures included",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the wait that disappeared",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.compatible-people-get-matched": {
+      "contract": "Once pairing runs undisturbed, no complete group of people who accept each other is left waiting.",
+      "domain": "matchmaking",
+      "guarantee": "liveness",
+      "scope": "every open wait after recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "two waits that could have been matched",
+      "basis": "specs/matchmaking/being-matched.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.earlier-waits-go-first": {
+      "contract": "A pair is not matched past an earlier wait that one of them could have been matched with.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "pairs formed while nothing else happens",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the pair and the wait that was passed over",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.ended-wait-stays-ended": {
+      "contract": "A wait that was stopped, or ended because its person became unavailable, never waits or matches again.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait that ended without a match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the wait and what happened after its end",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.match-is-complete": {
+      "contract": "Everybody in a match sees the same match, with as many different people as each of them asked for.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every new match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the waits that share the match and what each one shows",
+      "basis": "specs/matchmaking/complete-groups.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.match-is-final": {
+      "contract": "A match keeps its identity and its people, and uses each wait once.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait that was seen matched",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the match first seen and what the wait shows now",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.matched-people-accept-each-other": {
+      "contract": "Two people are matched only when each is within the range of the other at that moment.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two waits",
+      "basis": "specs/matchmaking/being-matched.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.offline-device-keeps-its-view": {
+      "contract": "A device that lost its connection keeps showing the last wait it knew.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every device that is offline",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device, what it showed and what it shows",
+      "basis": "specs/matchmaking/waits-after-time-away.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.one-wait-per-person": {
+      "contract": "A person waits for one match at a time, and every device sees that wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "the open waits and the current wait of each person",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the owners of the open waits, or the two waits that differ",
+      "basis": "specs/matchmaking/waiting-for-a-match.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.only-the-owner-acts": {
+      "contract": "Only the person waiting can stop or change that wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to stop or change a wait of somebody else",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the person who asked and the wait",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.owner-keeps-control": {
+      "contract": "An available person can start a wait, and can stop or change it until they are matched.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request of an available person about their own wait",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person or wait that was refused",
+      "basis": "specs/matchmaking/waiting-for-a-match.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.pools-never-mix": {
+      "contract": "People who wait in different pools or for different group sizes are never matched.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the two waits",
+      "basis": "specs/matchmaking/availability-and-details.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.repeated-request-keeps-its-answer": {
+      "contract": "A request that arrives again gets its earlier answer and changes nothing.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to wait, stop or change a range, on any server",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the two answers",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.replicas-agree": {
+      "contract": "Every server gives the same answer about every wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every wait and every person, asked on every server",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the server and the wait it disagrees about",
+      "basis": "specs/matchmaking/search-identity.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.restricted-people-never-match": {
+      "contract": "People who cannot be matched together never form a new match.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every pair in a new match",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the two people",
+      "basis": "specs/matchmaking/pair-restrictions.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.returning-devices-show-the-outcome": {
+      "contract": "A device that is back online shows the current wait of its person and how it turned out.",
+      "domain": "recovery",
+      "guarantee": "recovery",
+      "scope": "every device, once it is connected again",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the device, what it shows and what happened",
+      "basis": "specs/matchmaking/waits-after-time-away.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.storage-holds-only-open-waits": {
+      "contract": "Storage keeps exactly the accepted waits that are still open, and no other.",
+      "domain": "persistence",
+      "guarantee": "transaction",
+      "scope": "all stored searches",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the waits stored as open and those that are open",
+      "basis": "specs/matchmaking/competing-waits.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.unavailable-people-never-wait": {
+      "contract": "A person who is unavailable cannot start a wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "every request to wait",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the person and the wait they were given",
+      "basis": "specs/matchmaking/lasting-outcomes.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "matchmaking.waits-are-private": {
+      "contract": "Nobody but its owner can look at a wait.",
+      "domain": "matchmaking",
+      "guarantee": "safety",
+      "scope": "the latest waits of everybody, asked for by somebody else",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the wait that was shown",
+      "basis": "specs/matchmaking/availability-and-details.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "answerIsLost",
+      "fault": "partial-completion",
+      "boundary": "server to database, after the commit",
+      "level": "harsh",
+      "contract": "A connection can break after the database committed and before the server heard so."
+    },
+    {
+      "action": "connection",
+      "fault": "disconnect",
+      "boundary": "device link",
+      "level": "ordinary",
+      "contract": "A device can lose its connection and get it back at any time."
+    },
+    {
+      "action": "requestArrivesAgain",
+      "fault": "retry",
+      "boundary": "device to server, over HTTP",
+      "level": "ordinary",
+      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat, however late."
+    },
+    {
+      "action": "statementFails",
+      "fault": "transaction-failure",
+      "boundary": "server to database, before the commit",
+      "level": "harsh",
+      "contract": "A statement can fail, and a worker can be stopped, at any point of a transaction."
+    }
+  ],
+  "regressions": {}
+}

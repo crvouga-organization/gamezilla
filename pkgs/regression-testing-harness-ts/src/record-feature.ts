@@ -15,19 +15,15 @@ import { setWorld } from '@pkgs/gherkin-shared-ts/registry';
 import { regressionCase } from '@pkgs/regression-testing-harness-ts/regression-case';
 import { replayRegressionCase } from '@pkgs/regression-testing-harness-ts/regression-replay';
 
-export async function loadStory(
+export function loadStory(
   packageName: string,
   featureUri: string,
-  story: string,
-  edit: (source: string) => string = (source) => source
+  source: string,
+  story: string
 ) {
   const cases = new Map<string, () => Promise<void>>();
-  runFeature(
-    edit(
-      await Bun.file(new URL(`../../../${featureUri}`, import.meta.url)).text()
-    ),
-    { packageName, featureUri, tags: '' },
-    (name, run) => cases.set(name, run)
+  runFeature(source, { packageName, featureUri, tags: '' }, (name, run) =>
+    cases.set(name, run)
   );
   return () => present(cases.get(story), story)();
 }
@@ -68,9 +64,8 @@ export async function expectSameReplay(
   target: ScenarioTarget,
   result: ScenarioOutcome
 ): Promise<void> {
-  const { scenario } = readReplay(
-    JSON.parse(JSON.stringify(scenarioReplay(result.scenario, null)))
-  );
+  const written = JSON.stringify(scenarioReplay(result.scenario, null));
+  const { scenario } = readReplay(JSON.parse(written));
   const replay = await replayScenario(target, scenario, null);
   expect(executionDigest(replay)).toBe(executionDigest(result));
   expect(replay.decisions).toEqual(result.decisions);

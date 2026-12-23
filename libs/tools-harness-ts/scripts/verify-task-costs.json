@@ -407,8 +407,6 @@
   "@libs/secrets-server-ts#lint": 5,
   "@libs/secrets-server-ts#tc": 1,
   "@libs/secrets-server-ts#test": 1,
-  "@libs/service-scenarios-harness-ts#lint": 15,
-  "@libs/service-scenarios-harness-ts#test": 131,
   "@libs/space-scenarios-harness-ts#lint": 11,
   "@libs/space-scenarios-harness-ts#tc": 22,
   "@libs/space-scenarios-harness-ts#test": 39,
