@@ -1,0 +1,61 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "sokoban-shown-play-with-solved-dialog",
+  "summary": "games/sokoban/workspace breaks sokoban.saved-counters-agree-with-the-board: Found multiple elements by: [data-testid=\"content-open-progress…",
+  "invariant": "sokoban.saved-counters-agree-with-the-board",
+  "issue": 3572,
+  "failedAt": "7d0e7006a1e62f6bfcade271c96df620cd9562e5",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b9bc36db4515f75d",
+    "scenario": {
+      "target": "games/sokoban/workspace",
+      "fidelity": "in-process",
+      "seed": 1638962411,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "playOwnSokobanBoard",
+          "args": [
+            "bob:phone",
+            [
+              ["", "A", "B", "C", "D", "E"],
+              ["1", "goal", "crate", "floor", "worker", "floor"]
+            ]
+          ]
+        },
+        {
+          "action": "contentDeviceOffline",
+          "args": ["alice:phone"]
+        },
+        {
+          "action": "moveSokobanWorker",
+          "args": ["bob:phone", "left"]
+        },
+        {
+          "action": "moveSokobanWorker",
+          "args": ["bob:phone", "left"]
+        },
+        {
+          "action": "reopenContentDevice",
+          "args": ["alice:phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import type {
   SokobanDirection,
   SokobanPosition,
 } from '@libs/sokoban-shared-ts/sokoban-types';
+import { present } from '@pkgs/assert-root-shared-ts/present';
 import { defineAction } from '@pkgs/harness-root-shared-ts/define-action';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
@@ -22,6 +23,7 @@ import {
 } from './sokoban-fixtures';
 import { type LayoutTable, layoutDefinition } from './sokoban-layout';
 import {
+  activeOpenProgress,
   clickWhenReady,
   deviceLibrary,
   devicePlay,
@@ -273,13 +275,14 @@ export const completeSokobanPuzzle = defineAction({
 export function shownPlay(s: SokobanHarness, clientId: string) {
   const view = playView(s, clientId);
   const counts = view.getByTestId('sokoban-counts');
+  const progress = present(
+    activeOpenProgress(view),
+    'active content-open-progress control'
+  );
   return {
     moves: Number(counts.getAttribute('data-moves')),
     pushes: Number(counts.getAttribute('data-pushes')),
-    complete:
-      view
-        .getByTestId('content-open-progress')
-        .getAttribute('data-complete') === 'true',
+    complete: progress.getAttribute('data-complete') === 'true',
   };
 }
 
