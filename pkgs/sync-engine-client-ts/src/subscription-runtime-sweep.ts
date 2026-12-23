@@ -14,7 +14,7 @@ import type {
 import type { RetentionLimits } from '@pkgs/sync-engine-snapshots-client-ts/result-retention';
 import type { ScopeActivityStore } from '@pkgs/sync-engine-snapshots-client-ts/scope-activity';
 import {
-  heldForAnswer,
+  askedFor,
   isHttpNetworkError,
   markFirstOnNetworkError,
   markSweepFirst,
@@ -123,6 +123,7 @@ export async function buildSweepRequests(
 type Settlement = {
   readonly isCurrent: () => boolean;
   readonly heldWhenAsked?: Held | undefined;
+  readonly keepHeldRows?: boolean;
 };
 
 async function settleDenied(
@@ -296,6 +297,7 @@ async function settleEntitySnapshot(
     queryName: entry.spec.name,
     checkpoint: response.checkpoint,
     heldWhenAsked: settlement.heldWhenAsked,
+    ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
     hash: response.hash,
     tables: response.tables,
     isCurrent: settlement.isCurrent,
@@ -402,7 +404,7 @@ async function applyEntryResponse(input: {
   if (capturedGen !== entry.generation) return;
   if (!args.ctx.isRunning() || entry.stopped) return;
   const settlement: Settlement = {
-    heldWhenAsked: heldForAnswer(entry, args.held?.get(entry.scope)),
+    ...askedFor(entry, args.held?.get(entry.scope)),
     isCurrent: () =>
       capturedGen === entry.generation &&
       args.ctx.isRunning() &&

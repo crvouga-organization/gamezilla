@@ -66,6 +66,7 @@ export type MergeFullInput = {
   readonly queryName?: string;
   readonly checkpoint: string;
   readonly heldWhenAsked?: Held | undefined;
+  readonly keepHeldRows?: boolean;
   readonly hash: string;
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
   readonly isCurrent?: () => boolean;
@@ -194,6 +195,7 @@ function startFullMergeWrites(args: {
       tables: input.tables,
       changed,
       tableCols,
+      ...(input.keepHeldRows === true ? { keepHeldRows: true } : {}),
     }),
     touchScopeMeta(tx, { ...input, checkpoint }, deps.env.now),
   ];

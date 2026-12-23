@@ -139,6 +139,7 @@ async function upsertRowsSameCols(args: {
   readonly table: string;
   readonly cols: readonly string[];
   readonly filledRows: readonly QueryRow[];
+  readonly keepHeldRows?: boolean;
 }): Promise<number> {
   const { tx, table, cols, filledRows } = args;
   if (filledRows.length === 0) return 0;
@@ -164,7 +165,7 @@ async function upsertRowsSameCols(args: {
   for (let index = 0; index < chunkCount; index += 1) {
     const chunk = filledRows.slice(index * maxRows, (index + 1) * maxRows);
     const data = chunk.map((row) => cols.map((c) => sqliteWireValue(row[c])));
-    if (assignments.length === 0) {
+    if (assignments.length === 0 || args.keepHeldRows === true) {
       pending.push(
         tx.run(sql`
           INSERT INTO ${ident(table)} (${join(colIdents)})
@@ -194,6 +195,7 @@ async function upsertRowsIntersect(args: {
   readonly localCols: readonly string[];
   readonly env: MutationEnv;
   readonly skipInvalidIds?: boolean;
+  readonly keepHeldRows?: boolean;
 }): Promise<boolean> {
   const { tx, table, rows, localCols, env } = args;
   assertTableName(table);
@@ -219,6 +221,7 @@ async function upsertRowsIntersect(args: {
         table,
         cols: group.cols,
         filledRows: group.rows,
+        ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
       })
     )
   );
@@ -314,6 +317,7 @@ function mergeTable(args: {
   readonly rows: readonly QueryRow[];
   readonly env: MutationEnv;
   readonly skipInvalidIds?: boolean;
+  readonly keepHeldRows?: boolean;
   readonly localCols?: readonly string[];
 }): Promise<boolean> {
   const cols =
@@ -328,6 +332,7 @@ function mergeTable(args: {
       localCols: cols,
       env: args.env,
       ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
+      ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
     });
   }
   return tableColumns(args.tx, args.table).then((loaded) => {
@@ -339,6 +344,7 @@ function mergeTable(args: {
       localCols: loaded,
       env: args.env,
       ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
+      ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
     });
   });
 }
@@ -380,6 +386,7 @@ export function startMergeTables(args: {
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
   readonly changed: Set<string>;
   readonly skipInvalidIds?: boolean;
+  readonly keepHeldRows?: boolean;
   readonly tableCols?: ReadonlyMap<string, readonly string[]>;
 }): Promise<void>[] {
   const { tx, env, tables, changed, skipInvalidIds, tableCols } = args;
@@ -393,6 +400,7 @@ export function startMergeTables(args: {
         rows,
         env,
         ...(skipInvalidIds === true ? { skipInvalidIds: true } : {}),
+        ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
         ...(localCols === undefined ? {} : { localCols }),
       }).then((wrote) => {
         if (wrote) changed.add(table);
