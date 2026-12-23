@@ -1,5 +1,3 @@
-import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { positionPartOf } from '@pkgs/chess-rules-shared-ts/fen';
 import type {
   GameRules,
   PlayedPosition,
@@ -7,6 +5,8 @@ import type {
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import { Chess, DEFAULT_POSITION, type Move } from 'chess.js';
 import { readChessPosition } from './chess-position';
+import { Repetitions } from './repetitions';
+import { readStoredGame } from './stored-game';
 
 export function chessMoveInput(action: string) {
   return {
@@ -23,23 +23,6 @@ function recorded(move: Move): RecordedMove {
     before: move.before,
     after: move.after,
   };
-}
-
-class Repetitions {
-  private readonly visits = new Map<string, number>();
-  threefold = false;
-
-  constructor(board: Chess) {
-    this.record(board.fen());
-  }
-
-  record(position: string): void {
-    assert.nonEmptyString(position, 'chess position FEN must be non-empty');
-    const key = positionPartOf(position);
-    const count = (this.visits.get(key) ?? 0) + 1;
-    this.visits.set(key, count);
-    this.threefold = count >= 3;
-  }
 }
 
 type StandardLine = {
@@ -106,7 +89,7 @@ function standardLine(
   start = DEFAULT_POSITION
 ): StandardLine {
   const board = initialBoard(start);
-  const repetitions = new Repetitions(board);
+  const repetitions = new Repetitions(board.fen());
   const moves: RecordedMove[] = [];
   for (const action of actions) {
     if (repetitions.threefold || board.isGameOver())
@@ -167,6 +150,13 @@ function resumedLine(
   return { ...verified, board };
 }
 
+function storedLine(position: string, history: string): StandardLine | null {
+  const game = readStoredGame(position, history);
+  if (game === null) return null;
+  const { moves, repetitions } = game;
+  return { board: new Chess(position), moves, repetitions, pgn: history };
+}
+
 function lineFor(
   position: string,
   history: string,
@@ -175,7 +165,7 @@ function lineFor(
   const held = recent.get(position);
   if (history !== '') {
     if (held?.pgn === history) return held;
-    return resumedLine(position, history);
+    return storedLine(position, history) ?? resumedLine(position, history);
   }
   if (actions.length === 0 && position !== DEFAULT_POSITION)
     return { ...standardLine([], position), moves: null };

@@ -4,6 +4,7 @@ import { recordGameTransition } from '@libs/game-matchmaking-shared-ts/telemetry
 import { reconcileOutbox } from '@pkgs/outbox-shared-ts/reconcile';
 import { SqlClientImplBunSqlite } from '@pkgs/sql-client-sqlite-root-server-ts/impl-bun-sqlite';
 import sql from '@pkgs/sql-root-shared-ts/sql';
+import * as z from 'zod';
 
 const game: MultiplayerGame = {
   id: 'game-1',
@@ -118,6 +119,56 @@ test('a chosen private setup is observed by which sides are ready, never by the 
     expect(serialized).toContain('white,black');
     expect(serialized).not.toContain(setup);
     expect(serialized).not.toContain('white-user');
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('telemetry reports a shared victory as a draw and names a single winner', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileOutbox(db);
+    const reported = {
+      red: 'red',
+      draw: 'draw',
+      'white,red': 'draw',
+      'black,red,blue': 'draw',
+    } as const;
+    const outcomes = ['red', 'draw', 'white,red', 'black,red,blue'] as const;
+    const before = {
+      ...game,
+      revision: 9,
+      red_id: 'red-user',
+      blue_id: 'blue-user',
+    };
+    for (const outcome of outcomes)
+      await recordGameTransition(db, {
+        before: { ...before, id: outcome },
+        after: {
+          ...before,
+          id: outcome,
+          outcome: outcome === 'red' ? 'red' : 'draw',
+          winners: outcome.includes(',') ? outcome : null,
+          turn: '',
+        },
+        nowMs: 1000,
+      });
+    const rows = await db.query(
+      sql<{ payload: string }>`SELECT payload FROM outbox_events`
+    );
+    const told = rows.map(({ payload }) => {
+      const { attributes } = z
+        .object({
+          attributes: z.object({
+            'game.id': z.string(),
+            'game.outcome': z.string(),
+          }),
+        })
+        .parse(JSON.parse(payload));
+      return [attributes['game.id'], attributes['game.outcome']];
+    });
+    expect(Object.fromEntries(told)).toEqual(reported);
   } finally {
     await db.disconnect();
   }

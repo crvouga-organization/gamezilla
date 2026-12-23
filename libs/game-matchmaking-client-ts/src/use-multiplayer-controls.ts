@@ -1,6 +1,14 @@
 import { abortMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@libs/game-matchmaking-shared-ts/choose-multiplayer-setup-mutation';
-import { defaultMatchChoice } from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
+  defaultMatchChoice,
+  type PlayStakes,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
+import { computerPlays } from '@libs/game-matchmaking-shared-ts/match-turn-limit';
+import {
+  claimWinMutation,
+  takeSeatBackMutation,
+} from '@libs/game-matchmaking-shared-ts/multiplayer-absence-mutations';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
@@ -10,7 +18,7 @@ import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
   offerMultiplayerRematchMutation,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch-mutations';
+} from '@libs/game-matchmaking-shared-ts/multiplayer-rematch';
 import { multiplayerSideOf } from '@libs/game-matchmaking-shared-ts/multiplayer-roster';
 import { resignMultiplayerMutation } from '@libs/game-matchmaking-shared-ts/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@libs/game-matchmaking-shared-ts/settle-multiplayer-clock-mutation';
@@ -51,7 +59,11 @@ import {
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
 import { useMatchedGameToday } from './use-matched-game-today';
 import type { MultiplayerData } from './use-multiplayer-data';
-import { type UnfinishedGame, useUnfinishedGame } from './use-unfinished-game';
+import {
+  holdsBack,
+  type UnfinishedGame,
+  useUnfinishedGame,
+} from './use-unfinished-game';
 
 type GameCommandArgs = {
   readonly spaceId: string;
@@ -103,7 +115,7 @@ function useCommands(
       spaceId: () => data.spaceId() ?? '',
       requestId: createId,
       online: () => sync.status().online,
-      now: () => clock.now(),
+      now: () => clock.now() + sync.getStatus().serverAheadMs,
       refresh: sync.refreshQueries,
       clearError: () => {
         if (origin !== undefined && origin !== data.gameId()) return;
@@ -140,9 +152,13 @@ function useMoves(data: MultiplayerData, commands: OptimisticCommandPort) {
 function useUnfinishedGamesGate(data: MultiplayerData) {
   const gameSessions = useSpaceRoomSelector(GameSessionsAttr.from);
   const { game: unfinished, isLoading } = useUnfinishedGame();
+  const playing = () => {
+    const game = data.game();
+    return game?.outcome === 'ongoing' && !computerPlays(game, data.myId());
+  };
   const unfinishedDecision = useUnfinishedGamesDecision(() => ({
     multiplayer:
-      data.game()?.outcome === 'ongoing' || unfinished()?.kind === 'matched'
+      playing() || (unfinished()?.kind === 'matched' && holdsBack(unfinished()))
         ? 1
         : 0,
     gameSessions:
@@ -174,7 +190,7 @@ function useSearchCommands(
   gate: SearchGate
 ) {
   const rules = useTurnGames();
-  const begin = async (timeControl?: string) => {
+  const searchAt = async (qualified: string, stakes: PlayStakes) => {
     const { beginDecision, unfinished, allowance } = gate;
     if (unfinished.isLoading()) return;
     const decisions = allowance.isLoading()
@@ -186,25 +202,31 @@ function useSearchCommands(
       refusals.setDenial(decision);
       return;
     }
-    const matchmaking = rules.capability(data.gameId(), 'matchmaking');
-    if (matchmaking === undefined)
-      throw new Error('The selected game does not support matchmaking');
-    const qualified =
-      timeControl === undefined
-        ? defaultMatchChoice(matchmaking)
-        : matchmaking.namespace + timeControl;
     await refusals.search(
       'begin',
       () =>
         runOptimisticBegin(data, commands.forSearch(), {
           timeControl: qualified,
+          stakes,
           requestId: commands.requestId(),
         }),
       qualified
     );
   };
+  const begin = async (timeControl: string | undefined, stakes: PlayStakes) => {
+    const matchmaking = rules.capability(data.gameId(), 'matchmaking');
+    if (matchmaking === undefined)
+      throw new Error('The selected game does not support matchmaking');
+    await searchAt(
+      timeControl === undefined
+        ? defaultMatchChoice(matchmaking)
+        : matchmaking.namespace + timeControl,
+      stakes
+    );
+  };
   return {
     begin,
+    searchAt,
     stop: () =>
       refusals.search('stop', () =>
         runOptimisticStop(data, commands.forSearch())
@@ -311,6 +333,8 @@ function gameCommandsFor(
     newOpponent: () => runOptimisticNewOpponent(data, commands.forSearch()),
     resign: onGame(resignMultiplayerMutation),
     abort: onGame(abortMultiplayerMutation),
+    takeSeatBack: onGame(takeSeatBackMutation),
+    claimWin: onGame(claimWinMutation),
     offerDraw: withDrawPatch(
       data,
       commands,
@@ -368,6 +392,7 @@ export function useMultiplayerControls(
     }),
     ...gameCommandsFor(data, commands),
     returnInstead: unfinished.returnInstead,
+    matchedGamesLeft: allowance.left,
     unfinishedLoading: unfinished.isLoading,
     loading: () => unfinished.isLoading() || allowance.isLoading(),
     settle: async (gameId: string) => {

@@ -1,3 +1,5 @@
+import type { DailyPuzzles } from './daily-puzzles';
+
 export type PuzzleIssue = {
   readonly code: string;
   readonly message: string;
@@ -116,6 +118,7 @@ export type PuzzleContent = {
     state: string
   ) => PuzzleMoveTarget | null;
 
+  readonly daily?: DailyPuzzles;
   readonly starterPacks?: readonly BundledPuzzlePack[];
   readonly starter?: BundledPuzzlePack;
 };

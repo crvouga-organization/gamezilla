@@ -160,6 +160,7 @@ export class SubscriptionRuntime {
       retention: this.options.retention ?? DEFAULT_RETENTION_LIMITS,
       onScopeSettled: (scope) => this.options.onScopeSettled?.(scope),
       onAnswered: this.reconcileTick.answered,
+      askAgain: (scope) => this.enqueue([scope]),
       rereadIfReadBeforeAck: this.ackFence.rereadIfReadBeforeAck,
       ensureBusWatch: () => this.ensureBusWatch(),
       cleanScopes: this.cleanScopes,
@@ -248,7 +249,6 @@ export class SubscriptionRuntime {
   }
 
   wakeAll(): void {
-    if (!this.canWake()) return;
     this.enqueue('all');
   }
 
@@ -268,12 +268,11 @@ export class SubscriptionRuntime {
   }
 
   wakeScopes(scopes: readonly string[]): void {
-    if (!this.running || !this.foregrounded || scopes.length === 0) return;
+    if (scopes.length === 0) return;
     this.enqueue(scopes);
   }
 
   wakeScope(scope: string): void {
-    if (!this.running || !this.foregrounded) return;
     this.enqueue([scope]);
   }
 
@@ -358,6 +357,7 @@ export class SubscriptionRuntime {
         activeScopes: this.listSweepEntries().map((entry) => entry.scope),
       });
       if (!fresh) this.wakeAll();
+      else if (this.pending !== null) this.scheduleFlush();
       return;
     }
     if (event === 'background') {
@@ -406,9 +406,9 @@ export class SubscriptionRuntime {
       scopes === 'all' || typeof scopes[Symbol.iterator] === 'function',
       'enqueue scopes must be all or iterable'
     );
-    if (!this.running || !this.foregrounded) return;
+    if (!this.running) return;
     this.pending = mergePending(this.pending, scopes);
-    this.scheduleFlush();
+    if (this.foregrounded) this.scheduleFlush();
   }
 
   private scheduleFlush(): void {

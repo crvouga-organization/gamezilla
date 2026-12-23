@@ -99,6 +99,12 @@ export const puzzlePlayEventReducer = createMessageRouter<
           PuzzleResultAttr.owner.from(state),
           ev.payload.attemptId
         )),
+    ...(ev.payload.startedAtMs === undefined
+      ? {}
+      : {
+          ...PuzzlePlayAttr.startedAtMs(ev.payload.startedAtMs),
+          ...PuzzlePlayAttr.endedAtMs(null),
+        }),
     ...PuzzlePlayAttr.displayPosition(ev.payload.displayFen),
     ...PuzzlePlayAttr.solveIdx(ev.payload.solveIdx),
     ...PuzzlePlayAttr.furthestSolveIdx(ev.payload.furthestSolveIdx),

@@ -7,8 +7,8 @@ import { insertOutboxEvent } from '@pkgs/outbox-shared-ts/outbox';
 import type { SqlTx } from '@pkgs/sql-client-root-shared-ts/interface';
 import type { GameSide } from '@pkgs/turn-game-shared-ts/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
-import type { MultiplayerGame } from './game-state';
-import { awaitingSetups } from './game-state';
+import { awaitingSetups, type MultiplayerGame } from './game-state';
+import { matchDrawn, matchWinners } from './match-winners';
 import { lowOnTimeAtMs } from './multiplayer-clock';
 import {
   multiplayerOwner,
@@ -81,6 +81,7 @@ type NoticeFields = Pick<
   | 'blue_id'
   | 'turn'
   | 'outcome'
+  | 'winners'
   | 'time_control'
   | 'setup_ready'
 >;
@@ -91,16 +92,19 @@ function resultFor(
 ): MultiplayerNoticeResult | null {
   if (game.outcome === 'ongoing') return null;
   if (game.outcome === 'aborted') return 'aborted';
-  if (game.outcome === 'draw') return 'drawn';
-  return game.outcome === side ? 'won' : 'lost';
+  if (matchDrawn(game)) return 'drawn';
+  return matchWinners(game).includes(side) ? 'won' : 'lost';
 }
 
 function opponentFor(game: NoticeFields, userId: string): string {
-  const winner = multiplayerSides(game).find((side) => side === game.outcome);
-  const winnerId =
-    winner === undefined ? userId : multiplayerOwner(game, winner);
-  if (winnerId !== userId) return winnerId;
-  return multiplayerPeople(game).find((id) => id !== userId) ?? '';
+  const winners = matchWinners(game).map((side) =>
+    multiplayerOwner(game, side)
+  );
+  const others = multiplayerPeople(game).filter((id) => id !== userId);
+  const rival = winners.includes(userId)
+    ? others.find((id) => !winners.includes(id))
+    : winners[0];
+  return rival ?? others[0] ?? '';
 }
 
 export function multiplayerNotices(
@@ -147,7 +151,7 @@ async function scheduleTurnReminder(
 export async function scheduleMultiplayerNotices(
   tx: SqlTx,
   change: {
-    readonly before: NoticeFields | null;
+    readonly before: (NoticeFields & Pick<MultiplayerGame, 'revision'>) | null;
     readonly after: MultiplayerGame;
   },
   nowMs: number,
@@ -158,6 +162,7 @@ export async function scheduleMultiplayerNotices(
   if (
     before !== null &&
     before.turn === after.turn &&
+    (before.revision === after.revision || after.outcome !== 'ongoing') &&
     before.outcome === after.outcome &&
     before.setup_ready === after.setup_ready
   )

@@ -1,7 +1,5 @@
-import {
-  useClock,
-  useOptionalVisibilityPort,
-} from '@pkgs/clock-client-ts/solid';
+import { useServerNow } from '@libs/game-session-client-ts/server-time';
+import { useOptionalVisibilityPort } from '@pkgs/clock-client-ts/solid';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
 import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 
@@ -19,10 +17,10 @@ export function useClockResume(): Accessor<number> {
 
 export function useOfflineSince(): Accessor<number | null> {
   const sync = useSyncEngine();
-  const clock = useClock();
+  const serverNow = useServerNow();
   const resume = useClockResume();
   const disconnectedAt = createMemo<number | null>((since) =>
-    sync.status().online ? null : (since ?? clock.now())
+    sync.status().online ? null : (since ?? serverNow())
   );
   return () => {
     resume();

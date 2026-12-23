@@ -1,13 +1,16 @@
-import { gameRecord } from '@libs/game-matchmaking-shared-ts/game-record';
-import type { MultiplayerGame } from '@libs/game-matchmaking-shared-ts/game-state';
 import {
+  bothHaveMoved,
   isFinished,
+  type MultiplayerGame,
   matchActions,
 } from '@libs/game-matchmaking-shared-ts/game-state';
+import { stakesOf } from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
-  type MultiplayerOfferStatus,
-  multiplayerOfferStatus,
-} from '@libs/game-matchmaking-shared-ts/multiplayer-offer';
+  computerPlays,
+  matchTurnLimit,
+  standInSides,
+  stayedPeople,
+} from '@libs/game-matchmaking-shared-ts/match-turn-limit';
 import {
   multiplayerPeople,
   multiplayerSideOf,
@@ -18,6 +21,7 @@ import {
   useTurnGames,
 } from '@pkgs/turn-game-client-ts/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
+import { gameRecord } from './game-record';
 import type {
   MultiplayerConfirm,
   MultiplayerGameCommands,
@@ -25,11 +29,17 @@ import type {
   MultiplayerMovesShown,
   MultiplayerRecordView,
 } from './multiplayer-game-view';
+import {
+  type MultiplayerOfferStatus,
+  multiplayerOfferStatus,
+} from './multiplayer-offer';
 import { timeControlText } from './time-control-name';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
+import { useOpponentAway } from './use-opponent-away';
 import type { OwnBoard } from './use-own-board';
 import { useShownName } from './use-shown-name';
+import { useUnavailableOpponent } from './use-unavailable-opponent';
 
 function useGameRecord(
   game: Accessor<MultiplayerGame | null>
@@ -63,13 +73,18 @@ function movesOf(view: OwnBoard, gameId: string): MultiplayerMovesShown {
   };
 }
 
-type GameViewData = Pick<MultiplayerData, 'game' | 'myId' | 'execution'>;
+type GameViewData = Pick<
+  MultiplayerData,
+  'game' | 'myId' | 'execution' | 'presence'
+>;
 
 type GameViewDeps = {
   readonly data: GameViewData;
   readonly view: OwnBoard;
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
+  readonly opponent: Accessor<MultiplayerGameView['opponent']>;
+  readonly unavailableOpponent: Accessor<boolean>;
 };
 
 function offerVotes(status: MultiplayerOfferStatus) {
@@ -78,9 +93,24 @@ function offerVotes(status: MultiplayerOfferStatus) {
     : undefined;
 }
 
+function seatOf(
+  game: MultiplayerGame,
+  myId: string,
+  rules: ReturnType<typeof useTurnGames>
+): MultiplayerGameView['seat'] {
+  if (game.outcome !== 'ongoing') return 'plain';
+  if (computerPlays(game, myId)) return 'left';
+  return matchTurnLimit(game, rules) !== null && bothHaveMoved(game)
+    ? 'kept'
+    : 'plain';
+}
+
 function commandsOf(
   game: MultiplayerGame,
-  data: GameViewData,
+  {
+    data,
+    unavailableOpponent,
+  }: Pick<GameViewDeps, 'data' | 'unavailableOpponent'>,
   hasTurns: boolean
 ): Pick<
   MultiplayerGameView,
@@ -89,6 +119,7 @@ function commandsOf(
   const myId = data.myId();
   const playing = multiplayerSideOf(game, myId) !== null;
 
+  const seated = playing && !computerPlays(game, myId);
   const over = playing && game.outcome !== 'ongoing';
   const actions = matchActions(
     game,
@@ -96,20 +127,25 @@ function commandsOf(
   );
   const drawStatus = multiplayerOfferStatus({
     game,
-    open: playing && actions.draw,
+    open: seated && actions.draw,
     actorId: myId,
     offerBy: game.draw_offer_by,
     votes: game.draw_votes,
+    people: stayedPeople(game),
   });
   const rematchStatus = multiplayerOfferStatus({
     game,
-    open: over && isFinished(game.outcome),
+    open:
+      over &&
+      isFinished(game.outcome) &&
+      standInSides(game).length === 0 &&
+      !unavailableOpponent(),
     actorId: myId,
     offerBy: game.rematch_offer_by,
     votes: game.rematch_votes,
   });
   return {
-    leave: playing ? actions.leave : null,
+    leave: seated ? actions.leave : null,
     draw: drawStatus.state,
     drawVotes: offerVotes(drawStatus),
     rematch: rematchStatus.state,
@@ -146,13 +182,16 @@ function gameViewOf(
   deps: GameViewDeps,
   record: MultiplayerRecordView | null
 ): MultiplayerGameView {
-  const { data, presentation, rules } = deps;
+  const { presentation, rules } = deps;
   const hasTurns = rules.turnsForPosition(game.fen) !== undefined;
   return {
     timeControl: timeControlText(game.time_control) || undefined,
     target: presentation(game.fen).frame.target?.(game.fen),
     players: multiplayerPeople(game).length,
-    ...commandsOf(game, data, hasTurns),
+    ...commandsOf(game, deps, hasTurns),
+    seat: seatOf(game, deps.data.myId(), rules),
+    opponent: deps.opponent(),
+    stakes: stakesOf(game),
     flip: flipOf(game, hasTurns, deps),
     moves: movesViewOf(game, hasTurns, deps),
     record,
@@ -161,12 +200,26 @@ function gameViewOf(
 
 export function useMultiplayerGameView(
   data: GameViewData,
-  view: OwnBoard
+  view: OwnBoard,
+  online: Accessor<boolean>
 ): Accessor<MultiplayerGameView | null> {
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const record = useGameRecord(data.game);
-  const deps: GameViewDeps = { data, view, rules, presentation };
+  const opponent = useOpponentAway({
+    game: data.game,
+    myId: data.myId,
+    presence: data.presence,
+    online,
+  });
+  const deps: GameViewDeps = {
+    data,
+    view,
+    rules,
+    presentation,
+    opponent,
+    unavailableOpponent: useUnavailableOpponent(data.game, data.myId),
+  };
   return createMemo((): MultiplayerGameView | null => {
     const game = data.game();
     if (game === null) return null;
@@ -181,6 +234,8 @@ export function useMultiplayerGameCommands(
 ): MultiplayerGameCommands {
   const clipboard = useClipboard();
   return {
+    takeSeatBack: controls.takeSeatBack,
+    claimWin: controls.claimWin,
     offerDraw: controls.offerDraw,
     acceptDraw: controls.acceptDraw,
     declineDraw: controls.declineDraw,

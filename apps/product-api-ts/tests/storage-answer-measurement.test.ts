@@ -16,6 +16,7 @@ import {
   type TracerProvider,
   trace,
 } from '@opentelemetry/api';
+import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
 import { installSyncPerformance } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { freePostgresPort } from '@pkgs/postgres-emulates-server-ts/free-port';
 import { startEmulatesPostgres } from '@pkgs/postgres-emulates-server-ts/start';
@@ -193,6 +194,24 @@ test('a connection that cannot open is a read or write that failed', async () =>
   const unused = await freePostgresPort();
   await expect(
     openTaking(0, 1, `postgres://postgres:postgres@127.0.0.1:${unused}/none`)
+  ).rejects.toThrow();
+  expect(measured.outcomes).toEqual(['bad']);
+});
+
+test('a hedged open that cannot connect records a single failed database outcome', async () => {
+  const { timers } = createHarnessClock({ startMs: 0 });
+  const unused = await freePostgresPort();
+  await expect(
+    openRequestDb(
+      `postgres://postgres:postgres@127.0.0.1:${unused}/none`,
+      dbScope,
+      {
+        connections: 1,
+        hedgeOpenAfterMs: 50,
+        timers,
+        now: () => measured.clockMs,
+      }
+    )
   ).rejects.toThrow();
   expect(measured.outcomes).toEqual(['bad']);
 });

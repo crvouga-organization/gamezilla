@@ -13,7 +13,7 @@ import type {
   DealtHandsRules,
   GameRules,
   GameSetups,
-  GameSide,
+  GameWinner,
   TurnGameCapabilities,
 } from '@pkgs/turn-game-shared-ts/game-rules';
 import {
@@ -76,7 +76,7 @@ export type ReadGameRecord = {
   readonly firstSide: string | null;
   readonly secondSide: string | null;
   readonly participants?: readonly string[];
-  readonly result: GameSide | 'draw' | null;
+  readonly result: GameWinner | null;
   readonly clockChoice: string | null;
   readonly moves: readonly string[];
 };

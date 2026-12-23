@@ -12,7 +12,9 @@ export type ContentAttempt = {
   readonly activity_order: number;
   readonly rules_version: number;
   readonly deleted_at: string | null;
+  readonly created_at?: string | null;
   readonly updated_at: string;
+  readonly active_ms?: number | null;
 };
 
 export type AttemptPosition = {
@@ -33,6 +35,8 @@ export type ContentCompletion = {
   readonly attempt_id: string;
   readonly position_id: string;
   readonly statistics: string;
+  readonly best_moves?: number | null;
+  readonly best_duration_ms?: number | null;
   readonly deleted_at: string | null;
 };
 

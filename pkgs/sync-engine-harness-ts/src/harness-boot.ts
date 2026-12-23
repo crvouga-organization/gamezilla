@@ -9,7 +9,6 @@ import {
   resolveBootDomain,
 } from './boot-parts';
 import type { HarnessClientDbBundle } from './client';
-import type { HarnessAuthStatus } from './client-factory-parts';
 import { HARNESS_SERVER_NODE_ID } from './clock-skew';
 import { createDurableCrashPointController } from './durable-crash-points';
 import type { EdgeFaultController } from './edge-faults';
@@ -116,7 +115,6 @@ export async function bootHarnessServer(args: {
   const rng = args.infra.deps.rng;
   const domain = resolveBootDomain(args.clientOpts);
   const authByDevice = new Map<string, ClientMeta>();
-  const authStatusByDevice = new Map<string, HarnessAuthStatus>();
   const serverPub = runtime.broker.createPubSub(SERVER_PUB);
   const nextId = makeNextId(rng);
   const serverNodes = await openBootServerCluster({
@@ -146,7 +144,8 @@ export async function bootHarnessServer(args: {
     clients: new Map(),
     metas: new Map(),
     authByDevice,
-    authStatusByDevice,
+    authStatusByDevice: new Map(),
+    outdatedTabs: new Set(),
     storagePressure: createStoragePressureController(),
     durableCrashPoints:
       createDurableCrashPointController<HarnessClientDbBundle>(),

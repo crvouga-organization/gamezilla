@@ -7,6 +7,7 @@ export type OpenSqlClient = (args?: {
   readonly databaseName?: string;
   readonly connections?: number;
   readonly expectedReads?: number;
+  readonly hedgeOpenAfterMs?: number;
 }) => Promise<SqlClient>;
 
 export type EnvTime = {

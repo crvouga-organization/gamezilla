@@ -1,0 +1,4 @@
+{
+  "summary": "A person whose membership had ended still read \"Start 7-day free trial\", \"Then $7.00 per month\" and \"Every plan starts with a 7-day free trial\" on the billing plans, although each person has one free trial and checkout charged them at once. The billing summary now says whether the free trial is still left, from the same rule checkout applies, and the billing plans show the plain price and \"Subscribe\" to everyone who has had it or whose answer is not known yet.",
+  "regressionTest": "specs/billing/billing-plans-details.feature"
+}

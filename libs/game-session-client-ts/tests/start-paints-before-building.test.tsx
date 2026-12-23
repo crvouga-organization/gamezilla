@@ -37,6 +37,10 @@ function paintedScreen() {
 
 const cleanups: (() => void)[] = [];
 
+async function nextTask(): Promise<void> {
+  for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+}
+
 afterEach(() => {
   for (const stop of cleanups.splice(0)) stop();
 });
@@ -106,12 +110,23 @@ function mountChoices(options: { readonly synchronized?: boolean } = {}) {
   };
 }
 
-test('starting a bot game waits for the button tap to paint before creating the board', async () => {
+test('starting a bot game paints between each setup step so no frame holds them all', async () => {
   const rig = mountChoices();
 
   const starting = rig.choices.startBots();
   flush();
   expect(rig.sent).toEqual([]);
+
+  rig.paintThenRun();
+  await nextTask();
+  expect(rig.sent.map((choice) => choice.operation)).toEqual(['create']);
+
+  rig.paintThenRun();
+  await nextTask();
+  expect(rig.sent.map((choice) => choice.operation)).toEqual([
+    'create',
+    'ready',
+  ]);
 
   rig.paintThenRun();
   await starting;

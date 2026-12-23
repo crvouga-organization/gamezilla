@@ -53,8 +53,7 @@ export type WebDevicePortsArgs = {
 export function webDevicePorts(args: WebDevicePortsArgs) {
   const { audio, kv, clipboard, webShareLink } = args;
   const haptics = args.haptics ?? noopHaptics();
-  const env = import.meta.env;
-  if (env.VITE_TEST_HOOKS !== '1')
+  if (import.meta.env.VITE_TEST_HOOKS !== '1')
     return {
       audio,
       motion: wallWebMotionPreference(),

@@ -9,7 +9,10 @@ import type { MutationClient } from '@pkgs/sync-engine-client-ts/create-mutation
 import { createMutationClient } from '@pkgs/sync-engine-client-ts/create-mutation-client';
 import type { LocalDomainSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
 import { awaitMutationVerdict } from '@pkgs/sync-engine-client-ts/mutation-status';
-import { HARNESS_QUERY_RECONCILE_INTERVAL_MS } from '@pkgs/sync-engine-client-ts/subscription-runtime';
+import {
+  HARNESS_QUERY_RECONCILE_INTERVAL_MS,
+  QUERY_RECONCILE_INTERVAL_MS,
+} from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import type {
   CreateLocalSyncEngineOptions,
   SyncEngine,
@@ -26,7 +29,10 @@ import type {
 } from '@pkgs/sync-engine-shared-ts/queries-types';
 import type { TopicMap } from '@pkgs/sync-engine-shared-ts/topic-map';
 import { recordBestEffortFailure } from './best-effort-failure';
-import type { HarnessPushChannels } from './harness-domain-pack';
+import type {
+  HarnessPushChannels,
+  HarnessSessionQuery,
+} from './harness-domain-pack';
 import { emptyHarnessPushChannels } from './harness-domain-pack';
 import type { HarnessHttpClient } from './http-bridge';
 
@@ -65,10 +71,12 @@ export type CreateEngineOptionsArgs = {
   readonly createPubSub: () => PubSub;
   readonly rowImageFanout?: boolean;
   readonly bufferOutboundLive?: boolean;
+  readonly atAppPace?: boolean;
   readonly sessionQuery: {
     readonly name: string;
     readonly params: Readonly<Record<string, unknown>>;
   };
+  readonly alsoOpen?: readonly HarnessSessionQuery[];
   readonly createPushChannels?: (args: {
     readonly db: SqlClient;
     readonly actorId: string;
@@ -139,7 +147,7 @@ export async function createEngineFromParts(
     mutationRegistry: args.mutations,
     getMutationEnv: args.getEnv,
     getClientId: () => args.deviceId,
-    sessionQueries: [args.sessionQuery],
+    sessionQueries: [args.sessionQuery, ...(args.alsoOpen ?? [])],
     postQueries: (rs) =>
       withHarnessAuthRetry(auth, () => args.http.postQueries(rs)),
     postMutations: (ms) =>
@@ -158,7 +166,10 @@ export async function createEngineFromParts(
     random: args.random,
     timers: args.timers,
     createId: args.createId,
-    reconcileIntervalMs: HARNESS_QUERY_RECONCILE_INTERVAL_MS,
+    reconcileIntervalMs:
+      args.atAppPace === true
+        ? QUERY_RECONCILE_INTERVAL_MS
+        : HARNESS_QUERY_RECONCILE_INTERVAL_MS,
     ...(args.schemaEpoch !== undefined
       ? { schemaEpoch: args.schemaEpoch }
       : {}),

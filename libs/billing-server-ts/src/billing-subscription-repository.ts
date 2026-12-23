@@ -46,14 +46,14 @@ function upsertStatement(
 ) {
   const periodEnd = isoOrNull(projection.periodEndMs);
   const disputedAt = isoOrNull(projection.disputedAtMs);
+  const readAt = new Date(projection.readAtMs).toISOString();
   return sql<void>`
     INSERT INTO billing_subscriptions (
       id, created_at, updated_at, deleted_at,
       account_id, provider, provider_subscription_id, price_key,
       currency, unit_amount_minor, price_version, provider_price_id,
       status, current_period_end, cancel_at_period_end, credit_cents, canceled_at,
-      disputed_at, confirmed_at,
-      read_at
+      disputed_at, confirmed_at, read_at
     )
     SELECT
       ${`${projection.provider}:${projection.subscriptionId}`},
@@ -72,8 +72,8 @@ function upsertStatement(
       ${projection.creditCents},
       ${projection.endsAtPeriodEnd ? nowIso : null},
       ${disputedAt},
-      ${nowIso},
-      ${new Date(projection.readAtMs).toISOString()}
+      ${readAt},
+      ${readAt}
     WHERE NOT EXISTS (
       SELECT 1 FROM billing_account_closures
       WHERE account_id = ${projection.accountId}

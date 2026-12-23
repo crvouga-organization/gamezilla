@@ -29,7 +29,7 @@ describe('KvImplPostgres (emulates-postgres contract)', () => {
   });
 
   runKvContractTests(async () => {
-    await sqlClient.run(raw('TRUNCATE kv'));
+    await sqlClient.run(raw('DELETE FROM kv'));
     return kv;
   });
 });

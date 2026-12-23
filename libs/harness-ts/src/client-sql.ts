@@ -2,6 +2,7 @@ import type { ClientEnv } from '@libs/app-env-client-ts/client-env';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@libs/auth-shared-ts/auth-storage-keys';
 import type { OpenSqlClient } from '@libs/sub-shared-ts/sync';
 import { createFaultInjectingSqlClient } from '@pkgs/sql-client-root-shared-ts/fault-injecting-sql-client';
+import type { SqlClient } from '@pkgs/sql-client-root-shared-ts/interface';
 import { STORAGE_FAULTS } from '@pkgs/sql-client-root-shared-ts/storage-faults';
 import { openFreshHarnessClientSql } from './sql';
 import type { HarnessSql } from './sql-types';
@@ -80,6 +81,7 @@ export function harnessClientSql(input: {
   readonly clock: ClientEnv['clock'];
   readonly seed?: number | bigint;
   readonly storage: ClientEnv['secureStorage'];
+  readonly throughWorker?: (database: SqlClient) => SqlClient;
   readonly unusable?: () => boolean;
 }): OpenSqlClient {
   const state = databases(input.handles, input.id);
@@ -102,7 +104,8 @@ export function harnessClientSql(input: {
       state.active = handle;
       input.handles.set(input.id, view);
     }
-    const bound = handleBoundSqlClient(handle);
+    const database = handleBoundSqlClient(handle);
+    const bound = input.throughWorker?.(database) ?? database;
     if (input.unusable?.() !== true) return bound;
     const damaged = createFaultInjectingSqlClient(bound);
     damaged.breakWith(STORAGE_FAULTS.corrupt);

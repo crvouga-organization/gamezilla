@@ -1,3 +1,4 @@
+// @io-wall-ok random
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
 import type { Logger } from '@pkgs/logger-shared-ts/logger';
@@ -19,6 +20,7 @@ import type {
 } from '@pkgs/sql-client-sqlite-web-shared-ts/rpc';
 import {
   createRpcIdFactory,
+  leaderLostError,
   RPC_ERROR_TX_ABORTED,
   RPC_ERROR_TX_TIMEOUT,
   TX_IDLE_TIMEOUT_MS,
@@ -151,14 +153,16 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     string,
     PreparedStatement<Record<string, unknown>>
   >();
-  private readonly nextStmtId = createRpcIdFactory('stmt');
-  private readonly nextTxId = createRpcIdFactory('tx');
+  private readonly ownerId = crypto.randomUUID();
+  private readonly nextStmtId = createRpcIdFactory(`stmt_${this.ownerId}`);
+  private readonly nextTxId = createRpcIdFactory(`tx_${this.ownerId}`);
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
   private readonly runExclusive = createOwnerQueue();
   private activeTx: ActiveTx | null = null;
   private txGate: Promise<void> | null = null;
+  private closed = false;
 
   constructor(args: CreateOwnerRuntimeArgs) {
     assert.nonEmptyString(
@@ -246,6 +250,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       this.dbName,
       'owner runtime dbName must be non-empty before opening'
     );
+    if (this.closed) throw leaderLostError('Database owner closed');
     if (this.client !== null) return this.client;
     if (this.openPromise === null) {
       const controller = new AbortController();
@@ -298,10 +303,16 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   }
 
   open(): Promise<void> {
+    assert.nonEmptyString(
+      this.dbName,
+      'owner runtime dbName must be non-empty before opening'
+    );
+    this.closed = false;
     return this.ensureOpen().then(() => undefined);
   }
 
   async close(): Promise<void> {
+    this.closed = true;
     this.openController?.abort(new Error('SQLite owner closed'));
     this.openController = null;
     if (this.activeTx !== null) {
@@ -320,6 +331,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   }
 
   release(): void {
+    this.closed = true;
     this.openController?.abort(new Error('SQLite owner released'));
     this.openController = null;
     const tx = this.activeTx;
@@ -365,14 +377,16 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted by resetDatabase')
       );
     }
-    this.stmts.clear();
-    this.client = null;
-    this.openPromise = null;
-    assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
-      'resetDatabase must clear client, active transaction, and statements'
-    );
     await this.runExclusive(async () => {
+      await this.openPromise?.catch(() => undefined);
+      if (this.closed) throw leaderLostError('Database owner closed');
+      this.stmts.clear();
+      this.client = null;
+      this.openPromise = null;
+      assert.ok(
+        this.client === null && this.activeTx === null && this.stmts.size === 0,
+        'resetDatabase must clear client, active transaction, and statements'
+      );
       await this.owner.close();
       await this.owner.resetStore();
       await this.ensureOpen();

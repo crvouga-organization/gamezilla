@@ -13,6 +13,7 @@ import {
   useLocation,
   useNavigate,
   useParams,
+  useRouteMatches,
   useSearchParams,
 } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
@@ -452,7 +453,12 @@ export function useRouter(): AppRouter {
 
 export function usePathname(): Accessor<string> {
   const location = useLocation();
-  return createMemo(() => normalizePath(location.pathname));
+  const matches = useRouteMatches();
+  return createMemo(() => {
+    const address = normalizePath(location.pathname);
+    const route = normalizePath(matches().at(-1)?.path ?? address);
+    return route.toLowerCase() === address.toLowerCase() ? route : address;
+  });
 }
 
 export function useLocalSearchParams<

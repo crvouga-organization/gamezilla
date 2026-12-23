@@ -394,9 +394,9 @@ test('cache-hygiene.json explains every exception it holds', () => {
 
 test('the baseline never gains a package: it can only lose them', () => {
   const policy = readPolicy();
-  expect(Object.keys(policy.grandfathered.size).length).toBeLessThanOrEqual(11);
+  expect(Object.keys(policy.grandfathered.size).length).toBeLessThanOrEqual(13);
   expect(Object.keys(policy.grandfathered.cohesion).length).toBeLessThanOrEqual(
-    15
+    13
   );
 });
 

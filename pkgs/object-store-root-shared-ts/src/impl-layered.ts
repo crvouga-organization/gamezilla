@@ -50,6 +50,7 @@ class ObjectStoreImplLayered implements ObjectStore {
   private readonly listings = new Map<string, CachedListing>();
   private readonly maxCacheBytes: number;
   private readonly staleOnError: boolean;
+  private changes = 0;
 
   constructor(private readonly options: LayeredObjectStoreOptions) {
     assert.defined(
@@ -75,6 +76,7 @@ class ObjectStoreImplLayered implements ObjectStore {
     );
     if (probe.fresh !== null) return probe.fresh;
 
+    const changesBefore = this.changes;
     let authoritative: StoredObject | null;
     try {
       authoritative = await this.options.primary.get(key);
@@ -89,7 +91,8 @@ class ObjectStoreImplLayered implements ObjectStore {
     if (authoritative.size > this.maxCacheBytes) return authoritative;
 
     const bytes = await bytesOf(authoritative);
-    await this.fillCaches(key, bytes, authoritative.contentType);
+    if (this.changes === changesBefore)
+      await this.fillCaches(key, bytes, authoritative.contentType);
     return stored(bytes, authoritative.contentType);
   }
 
@@ -99,7 +102,7 @@ class ObjectStoreImplLayered implements ObjectStore {
     contentType: string
   ): Promise<void> {
     await this.options.primary.put(key, bytes, contentType);
-    this.clearListings();
+    this.noteChange();
     await this.fillCaches(key, bytes, contentType);
   }
 
@@ -123,7 +126,7 @@ class ObjectStoreImplLayered implements ObjectStore {
   async delete(key: string): Promise<void> {
     await this.options.primary.delete(key);
     this.objectExpiry.delete(key);
-    this.clearListings();
+    this.noteChange();
     await Promise.all(
       this.options.caches.map((cache) =>
         cache
@@ -136,7 +139,7 @@ class ObjectStoreImplLayered implements ObjectStore {
   async deleteMany(keys: readonly string[]): Promise<void> {
     await this.options.primary.deleteMany(keys);
     for (const key of keys) this.objectExpiry.delete(key);
-    this.clearListings();
+    this.noteChange();
     await Promise.all(
       this.options.caches.map((cache) =>
         cache
@@ -161,12 +164,14 @@ class ObjectStoreImplLayered implements ObjectStore {
     const known = this.listings.get(prefix);
     if (known !== undefined && known.expiresAt > this.options.now())
       return known.keys;
+    const changesBefore = this.changes;
     try {
       const keys = await this.options.primary.listKeys(prefix);
-      this.listings.set(prefix, {
-        keys,
-        expiresAt: this.options.now() + this.options.cacheTtlMs,
-      });
+      if (this.changes === changesBefore)
+        this.listings.set(prefix, {
+          keys,
+          expiresAt: this.options.now() + this.options.cacheTtlMs,
+        });
       return keys;
     } catch (error) {
       if (this.staleOnError && known !== undefined) return known.keys;
@@ -225,7 +230,12 @@ class ObjectStoreImplLayered implements ObjectStore {
     );
   }
 
-  private clearListings(): void {
+  private noteChange(): void {
+    this.changes += 1;
+    assert.positiveInteger(
+      this.changes,
+      'layered object store must count its own changes'
+    );
     this.listings.clear();
   }
 

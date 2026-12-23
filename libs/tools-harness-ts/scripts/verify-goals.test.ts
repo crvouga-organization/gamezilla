@@ -25,6 +25,28 @@ describe('readKnownBugs', () => {
   });
 });
 
+test('a recorded counterexample is a known bug without an entry of its own', () => {
+  const root = mkdtempSync(join(tmpdir(), 'known-bugs-'));
+  const regressions = 'libs/dice-scenarios-harness-ts/regressions';
+  mkdirSync(join(root, KNOWN_BUGS_DIR), { recursive: true });
+  mkdirSync(join(root, regressions), { recursive: true });
+  const body = JSON.stringify(
+    { id: 'seven-was-thrown', summary: 'a die showed a seven', replay: {} },
+    null,
+    2
+  );
+  writeFileSync(join(root, regressions, 'seven-was-thrown.json'), body);
+  const knownBugs = readKnownBugs(root);
+  expect(knownBugs).toEqual([
+    {
+      id: 'seven-was-thrown',
+      summary: 'a die showed a seven',
+      regressionTest: `${regressions}/seven-was-thrown.json`,
+    },
+  ]);
+  expect(validateRegister({ knownBugs, read: () => body })).toEqual([]);
+});
+
 describe('validateGoalGate', () => {
   const files = (body: string | null) => ({
     owns: () => true,
@@ -137,4 +159,17 @@ describe('validateRegister', () => {
       'known-bugs:unmarked: pkgs/a/tests/b.test.ts does not contain marker "regression: unmarked"',
     ]);
   });
+});
+
+test('a recorded counterexample counts as proof only for the defect it names', () => {
+  const regressionTest = 'libs/games/regressions/board-lost-on-replay.json';
+  const problems = (id: string) =>
+    validateRegister({
+      knownBugs: [{ id, summary: 'what broke', regressionTest }],
+      read: () => '{\n  "id": "board-lost-on-replay",\n  "replay": {}\n}\n',
+    });
+  expect(problems('board-lost-on-replay')).toEqual([]);
+  expect(problems('another-defect')).toEqual([
+    `known-bugs:another-defect: ${regressionTest} does not contain marker ""id": "another-defect""`,
+  ]);
 });

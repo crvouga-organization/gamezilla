@@ -450,7 +450,7 @@ jobs:
         if: steps.order.outputs.superseded != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          PROMOTION_WINDOW_SECONDS: '164'
+          PROMOTION_WINDOW_SECONDS: '180'
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           GITHUB_TOKEN: ${{ github.token }}

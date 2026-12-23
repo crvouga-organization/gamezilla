@@ -19,6 +19,11 @@ export type IntervalTimers = {
   readonly clearInterval: (handle: unknown) => void;
 };
 
+export type ForegroundPort = {
+  readonly isForeground: () => boolean;
+  readonly onBackground: (run: () => void) => () => void;
+};
+
 type Span = { readonly startTime: number; readonly duration: number };
 
 function observeLongFrames(
@@ -172,12 +177,16 @@ export function installIdleExperience(args: {
 export function installResizeExperience(args: {
   readonly window: BrowserWindow;
   readonly now: () => number;
+  readonly foreground?: ForegroundPort | undefined;
 }): () => void {
   const { window } = args;
   const frames = createResizeFrames();
-  const drawing = createResizeDrawing(window, frames);
+  const isHidden = (): boolean =>
+    window.document.visibilityState === 'hidden' ||
+    args.foreground?.isForeground() === false;
+  const drawing = createResizeDrawing(window, frames, isHidden);
   const resized = (): void => {
-    if (window.document.visibilityState === 'hidden') return;
+    if (isHidden()) return;
     frames.resized(args.now());
     drawing.schedule();
   };
@@ -189,6 +198,7 @@ export function installResizeExperience(args: {
     if (window.document.visibilityState === 'hidden') hidden();
   };
   const orientation = window.screen?.orientation;
+  const unbindForeground = args.foreground?.onBackground(hidden);
   window.addEventListener('resize', resized);
   orientation?.addEventListener('change', resized);
   window.document.addEventListener('visibilitychange', visibility);
@@ -196,6 +206,7 @@ export function installResizeExperience(args: {
   window.addEventListener('pagehide', hidden, true);
   return () => {
     drawing.cancel();
+    unbindForeground?.();
     window.removeEventListener('resize', resized);
     orientation?.removeEventListener('change', resized);
     window.document.removeEventListener('visibilitychange', visibility);
@@ -206,11 +217,19 @@ export function installResizeExperience(args: {
 
 type ResizeFrames = ReturnType<typeof createResizeFrames>;
 
-function createResizeDrawing(window: BrowserWindow, frames: ResizeFrames) {
+function createResizeDrawing(
+  window: BrowserWindow,
+  frames: ResizeFrames,
+  isHidden: () => boolean
+) {
   let handle: number | null = null;
   const pump: { draw(at: number): void } = {
     draw: (at) => {
       handle = null;
+      if (isHidden()) {
+        frames.reset();
+        return;
+      }
       const spacing = frames.frame(at);
       if (spacing !== null) recordExperience('resize-frame', spacing);
       if (frames.active(at)) handle = window.requestAnimationFrame(pump.draw);
@@ -221,7 +240,9 @@ function createResizeDrawing(window: BrowserWindow, frames: ResizeFrames) {
       handle ??= window.requestAnimationFrame(pump.draw);
     },
     cancel: (): void => {
-      if (handle !== null) window.cancelAnimationFrame(handle);
+      if (handle === null) return;
+      window.cancelAnimationFrame(handle);
+      handle = null;
     },
   };
 }

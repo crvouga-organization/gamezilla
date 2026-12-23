@@ -36,7 +36,9 @@ export type StateBlockProps = {
  * A centered column on the 4px grid: an optional {@link StateBlockIcon} disc,
  * the title, the body at a readable measure, then the action. Two density
  * variants:
- *   - `'fill'`    -> grows to fill the parent and centers vertically. Used
+ *   - `'fill'`    -> grows to fill the parent and centers vertically; when
+ *                    the parent is too short it scrolls, so no part of the
+ *                    state, its action included, is ever out of reach. Used
  *                    for full-screen states (Suspense fallback, empty list
  *                    page).
  *   - `'compact'` -> intrinsic height with tighter padding. Used inline as a
@@ -54,9 +56,9 @@ export function StateBlock(props: StateBlockProps): JSX.Element {
         'box w-full',
         {
           'items-center px-4': centered(),
-          'justify-center': centered() && props.anchored !== true,
+          'justify-center': centered() && props.anchored !== true && !isFill(),
           'items-start justify-start': !centered(),
-          'flex-1 min-h-min py-8': isFill() && centered(),
+          'flex-1 min-h-0 overflow-y-auto py-8': isFill() && centered(),
           'py-4': !(isFill() && centered()),
         },
       ]}
@@ -72,6 +74,7 @@ export function StateBlock(props: StateBlockProps): JSX.Element {
         class={[
           'box w-full max-w-ui-prose gap-2',
           {
+            'my-auto': isFill() && centered() && props.anchored !== true,
             'items-center justify-center text-center': centered(),
             'items-start text-left': !centered(),
           },

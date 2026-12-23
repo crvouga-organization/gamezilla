@@ -11,6 +11,7 @@ export const BOOT_SYNC_STATUS: SyncEngineStatus = {
   lastSyncedAtMs: null,
   lastError: null,
   upgradeRequired: false,
+  serverAheadMs: 0,
 };
 
 const SyncStatusContext =

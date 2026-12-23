@@ -37,7 +37,7 @@ import {
 import { useDeniedView } from '@libs/puzzle-draft-client-ts/use-denied-view';
 import type { PuzzleContent } from '@pkgs/turn-game-shared-ts/puzzle-content';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
+import { type Accessor, createMemo, dynamicComponent } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './content-daily-challenge';
 import { packSegments, recentPackPuzzle, shippedPacks } from './content-packs';
@@ -50,6 +50,7 @@ import {
 } from './puzzle-packs-home-screen-view';
 import { useContentCreate } from './use-content-create';
 import { useContentPlay } from './use-content-play';
+import { useLibraryDaily } from './use-library-daily';
 
 function previewOf(
   content: ContentLibrary,
@@ -316,7 +317,11 @@ export function ContentLibraryScreen(
   const model = useLibraryHome(props);
   return (
     <LibraryPlayerProvider
-      value={{ ...model.player, packIndex: model.lists.packIndex }}
+      value={{
+        ...model.player,
+        packIndex: model.lists.packIndex,
+        daily: model.daily,
+      }}
     >
       <PuzzlePacksHomeScreenView
         gameId={model.game.id}
@@ -366,6 +371,13 @@ export function ContentLibraryScreen(
   );
 }
 
+export function libraryPacksWithRoom(
+  starters: readonly ContentLibraryEdition[],
+  room: RoomPuzzlePack | undefined
+): readonly ContentLibraryEdition[] {
+  return room === undefined ? starters : [...starters, roomEdition(room)];
+}
+
 function useLibraryHome(props: ContentLibraryScreenProps) {
   const game = useContentGame();
   const nav = useContentPlace();
@@ -382,19 +394,16 @@ function useLibraryHome(props: ContentLibraryScreenProps) {
   });
   const preview = game.client.Preview;
   const Preview = dynamicComponent(() => preview);
-  const openedWithRoom = untrack(() => props.room !== undefined);
-  const packs = createMemo(() => {
-    const starters = lists.bundled();
-    if (!props.room) return starters;
-    const shared = roomEdition(props.room);
-    return openedWithRoom ? [shared, ...starters] : [...starters, shared];
-  });
+  const packs = createMemo(() =>
+    libraryPacksWithRoom(lists.bundled(), props.room)
+  );
   const { openEdition, player, resume } = usePackActions(props, lists);
   return {
     game,
     nav,
     data,
     personalDenial,
+    daily: useLibraryDaily(),
     bookmarks: useAttemptBookmarks(),
     createDenial,
     creation,

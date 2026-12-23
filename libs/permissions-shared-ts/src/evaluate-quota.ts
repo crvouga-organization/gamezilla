@@ -77,6 +77,7 @@ export async function evaluateQuotaWithLedger(
     readonly quota: string;
     readonly nowMs: number;
     readonly clientAtMs: number;
+    readonly chargedAtMs?: number;
     readonly amount: number;
     readonly confirmedAtMs?: number | null;
   }
@@ -84,7 +85,8 @@ export async function evaluateQuotaWithLedger(
   readonly decision: Decision;
   readonly ledger: readonly QuotaLedgerRow[];
 }> {
-  const dayStartMs = Math.floor(args.nowMs / DAY_MS) * DAY_MS;
+  const countedAtMs = args.chargedAtMs ?? args.nowMs;
+  const dayStartMs = Math.floor(countedAtMs / DAY_MS) * DAY_MS;
   const [access, dayLedger] = await Promise.all([
     readAccess(db, args.identity, args.nowMs, args.confirmedAtMs),
     readQuotaLedgerRows(db, {
@@ -96,7 +98,7 @@ export async function evaluateQuotaWithLedger(
   const policy = policyAt(access.policy, args.clientAtMs);
   const subject = resolveSubject(policy, access.facts);
   const window = quotaWindowOf(policy, subject, args.quota, {
-    nowMs: args.nowMs,
+    nowMs: countedAtMs,
   });
   const ledger =
     window !== undefined && window.startMs < dayStartMs
@@ -112,7 +114,7 @@ export async function evaluateQuotaWithLedger(
   return {
     decision: decideQuota(policy, subject, args.quota, {
       used,
-      nowMs: args.nowMs,
+      nowMs: countedAtMs,
       amount: args.amount,
     }),
     ledger,
@@ -126,6 +128,7 @@ export async function evaluateQuota(
     readonly quota: string;
     readonly nowMs: number;
     readonly clientAtMs: number;
+    readonly chargedAtMs?: number;
     readonly amount: number;
     readonly confirmedAtMs?: number | null;
   }

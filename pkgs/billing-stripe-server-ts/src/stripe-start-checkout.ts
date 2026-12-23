@@ -134,7 +134,7 @@ async function createSubscriptionSession(
   return session.url ?? '';
 }
 
-export async function startStripeCheckout(args: {
+type StripeCheckoutStart = {
   readonly stripe: Stripe;
   readonly offer: PlusMembershipOffer;
   readonly input: StartCheckoutInput;
@@ -142,14 +142,27 @@ export async function startStripeCheckout(args: {
   readonly changeOf: (
     subscription: Record<string, unknown>
   ) => Promise<MembershipChange | null>;
-}): Promise<StartCheckoutResult> {
+};
+
+async function liveMembership(
+  args: StripeCheckoutStart,
+  customer: string
+): Promise<StartCheckoutResult | null> {
+  const live = await liveStripeSubscription(args.stripe, customer);
+  const change = live === null ? null : await args.changeOf(live);
+  return change === null
+    ? null
+    : { kind: 'live_membership', customerId: customer, change };
+}
+
+export async function startStripeCheckout(
+  args: StripeCheckoutStart
+): Promise<StartCheckoutResult> {
   const { stripe, input, offer } = args;
   const customer =
     input.customerId ?? (await createStripeCustomer(stripe, input));
-  const live = await liveStripeSubscription(stripe, customer);
-  const change = live === null ? null : await args.changeOf(live);
-  if (change !== null)
-    return { kind: 'live_membership', customerId: customer, change };
+  const existing = await liveMembership(args, customer);
+  if (existing !== null) return existing;
   const spec = resolveOfferPriceSpec(offer, input.priceKey);
   const currency =
     input.currency === undefined
@@ -171,6 +184,8 @@ export async function startStripeCheckout(args: {
   });
   if (checkout.url !== null)
     return { kind: 'checkout', customerId: customer, url: checkout.url };
+  const paidMeanwhile = await liveMembership(args, customer);
+  if (paidMeanwhile !== null) return paidMeanwhile;
   const url = await createSubscriptionSession(stripe, {
     customer,
     accountId: input.accountId,

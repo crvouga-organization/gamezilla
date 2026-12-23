@@ -1,11 +1,14 @@
 import { opponentSearchRange } from '@libs/game-matchmaking-search-shared-ts/search-config';
-import { matchChoiceOf } from '@libs/game-matchmaking-shared-ts/match-choice';
+import {
+  matchChoiceOf,
+  stakesOf,
+} from '@libs/game-matchmaking-shared-ts/match-choice';
 import {
   formatMultiplayerRating,
   NEW_MULTIPLAYER_RATING,
 } from '@libs/game-matchmaking-shared-ts/multiplayer-rating';
 import { timeControlOf } from '@libs/game-matchmaking-shared-ts/time-control';
-import { createTimedValue } from '@pkgs/clock-client-ts/solid';
+import { createServerTimedValue } from '@libs/game-session-client-ts/server-time';
 import {
   useGamePresentation,
   useTurnGames,
@@ -50,7 +53,7 @@ export function useMultiplayerSearch(
     return row?.standing === 'waiting' ? row : null;
   };
   const joinedAt = () => waiting()?.joined_at_ms ?? null;
-  const seconds = createTimedValue(
+  const seconds = createServerTimedValue(
     (now) => {
       const at = offlineSince() ?? now;
       return Math.max(0, Math.floor((at - (joinedAt() ?? at)) / 1000));
@@ -78,6 +81,7 @@ export function useMultiplayerSearch(
         timeControlOf(row.time_control) === null
           ? null
           : timeControlText(row.time_control),
+      stakes: stakesOf(row),
       seconds: waited,
       rating: ratingForSearch(row.time_control, ratings?.()),
       range: opponentSearchRange(waited),

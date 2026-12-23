@@ -21,6 +21,7 @@ strict_ruleset := {
 			"required_check": [
 				{"context": "verify:end", "integration_id": 15368},
 				{"context": "factory-scope", "integration_id": 15368},
+				{"context": "pr-checks", "integration_id": 15368},
 				{"context": "ui-quality:report", "integration_id": 15368},
 			],
 		}],
@@ -139,6 +140,7 @@ test_solo_maintainer_policy_allowed if {
 	checks := object.union(base.required_status_checks[0], {"required_check": [
 		{"context": "verify:end", "integration_id": 15368},
 		{"context": "factory-scope", "integration_id": 15368},
+		{"context": "pr-checks", "integration_id": 15368},
 	]})
 	solo := object.union(strict_ruleset, {"rules": [object.union(base, {"pull_request": [pr], "required_status_checks": [checks]})]})
 	valid_main(solo) with input as {"variables": {

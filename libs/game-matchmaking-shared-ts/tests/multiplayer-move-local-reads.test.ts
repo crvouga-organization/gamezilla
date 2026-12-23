@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-new-opponent-mutation';
+import { findNewOpponentMutation } from '@libs/game-matchmaking-shared-ts/find-opponent-mutation';
 import { playMultiplayerMoveMutation } from '@libs/game-matchmaking-shared-ts/play-multiplayer-move-mutation';
 import { stopFindingOpponentMutation } from '@libs/game-matchmaking-shared-ts/stop-finding-opponent-mutation';
 import type { Sql } from '@pkgs/sql-root-shared-ts/sql';

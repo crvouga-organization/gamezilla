@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the space header kept an empty gap for the connection mark and cut the space's name to two letters.",
+  "regressionTest": "pkgs/ui-root-harness-ts/tests/health-cls-guards.test.ts"
+}

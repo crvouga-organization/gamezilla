@@ -29,6 +29,7 @@ import {
   isMatchIntentKind,
   type MatchDecision,
 } from './match-intent';
+import { computerPlays, matchTurnLimit } from './match-turn-limit';
 import { encodeTurnTime, settleMultiplayerClock } from './multiplayer-clock';
 import {
   multiplayerSpaceControl,
@@ -63,7 +64,7 @@ export function readGameCommandAhead(
     memberId: auth.actorId,
     accountId: auth.accountId,
     deviceId: auth.deviceId,
-  });
+  }).catch(() => undefined);
   void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
 }
 
@@ -98,6 +99,8 @@ export type GameCommandInput = GameCommandArgs &
           | 'offer-draw'
           | 'accept-draw'
           | 'decline-draw'
+          | 'claim-win'
+          | 'take-seat-back'
           | 'settle';
       }
   );
@@ -167,38 +170,39 @@ function requireGameNotPaused(stored: MultiplayerGame): void {
     );
 }
 
-async function decideCommand(
+const SEATED_COMMANDS: ReadonlySet<GameCommandInput['kind']> = new Set<
+  GameCommandInput['kind']
+>(['abort', 'offer-draw', 'accept-draw', 'decline-draw']);
+
+function requireOwnSeat(
+  stored: MultiplayerGame,
+  kind: GameCommandInput['kind'],
+  actorId: string
+): void {
+  if (SEATED_COMMANDS.has(kind) && computerPlays(stored, actorId))
+    throw new MutationError(
+      'CHESS_SEAT_LEFT',
+      'A computer player is already playing your side.'
+    );
+}
+
+type CommandDecision = {
+  readonly game: MultiplayerGame;
+  readonly decidedInRoom: boolean;
+};
+
+type Deciding = {
+  readonly nowMs: number;
+  readonly rules: TurnGames;
+  readonly decide: GameDecision;
+};
+
+async function decideInRecord(
   ctx: MutationCtx,
   args: GameCommandInput,
   stored: MultiplayerGame,
-  deciding: {
-    readonly nowMs: number;
-    readonly rules: TurnGames;
-    readonly decide: GameDecision;
-  }
+  { nowMs, rules, decide }: Deciding
 ): Promise<MultiplayerGame> {
-  const { nowMs, rules, decide } = deciding;
-  const kind = commandKind(args);
-  if (isSimulationCommand(stored, rules, kind)) {
-    const rooms = ctx.env.rooms;
-    if (rooms === undefined)
-      throw new Error('live matches require the injected room service');
-    return runLiveMatchCommand(
-      rooms,
-      stored,
-      await liveIntent(ctx, args, stored),
-      args.requestId
-    );
-  }
-  if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
-    const decided = await tryRunLiveMatchCommand(
-      ctx.env.rooms,
-      stored,
-      await liveIntent(ctx, args, stored),
-      args.requestId
-    );
-    if (decided !== null) return decided;
-  }
   const game = settleMultiplayerClock(stored, nowMs, rules);
   if (
     game !== stored &&
@@ -207,6 +211,52 @@ async function decideCommand(
   )
     return game;
   return decide(game, ctx.env.actorId, nowMs, ctx.tx);
+}
+
+async function decideInLiveRoom(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  stored: MultiplayerGame
+): Promise<CommandDecision> {
+  const rooms = ctx.env.rooms;
+  if (rooms === undefined)
+    throw new Error('live matches require the injected room service');
+  const game = await runLiveMatchCommand(
+    rooms,
+    stored,
+    await liveIntent(ctx, args, stored),
+    args.requestId
+  );
+  return {
+    game: stored.outcome === 'ongoing' ? game : stored,
+    decidedInRoom: true,
+  };
+}
+
+async function decideCommand(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  stored: MultiplayerGame,
+  deciding: Deciding
+): Promise<CommandDecision> {
+  const { rules } = deciding;
+  requireOwnSeat(stored, args.kind, ctx.env.actorId);
+  const kind = commandKind(args);
+  if (isSimulationCommand(stored, rules, kind))
+    return decideInLiveRoom(ctx, args, stored);
+  if (ctx.env.rooms !== undefined && isDoTurnCommand(stored, rules, kind)) {
+    const decided = await tryRunLiveMatchCommand(
+      ctx.env.rooms,
+      stored,
+      await liveIntent(ctx, args, stored),
+      args.requestId
+    );
+    if (decided !== null) return { game: decided, decidedInRoom: true };
+  }
+  return {
+    game: await decideInRecord(ctx, args, stored, deciding),
+    decidedInRoom: false,
+  };
 }
 
 type DeviceControlCheck = Promise<
@@ -239,33 +289,52 @@ async function assertDeviceControl(
   if (!result.ok) throw result.error;
 }
 
+function alreadySettled(
+  command: GameCommandInput,
+  stored: MultiplayerGame,
+  rules: TurnGames
+): boolean {
+  return command.kind === 'settle' && matchTurnLimit(stored, rules) !== null;
+}
+
 async function persistGameCommand(args: {
   readonly ctx: MutationCtx;
   readonly command: GameCommandInput;
   readonly repository: MultiplayerGameRepository;
   readonly stored: MultiplayerGame;
-  readonly decided: MultiplayerGame;
+  readonly decision: CommandDecision;
   readonly nowMs: number;
   readonly rules: TurnGames;
 }): Promise<void> {
-  const { ctx, command, repository, stored, decided, nowMs, rules } = args;
+  const { ctx, command, repository, stored, decision, nowMs, rules } = args;
+  const { game: decided, decidedInRoom } = decision;
   const ended = stored.outcome === 'ongoing' && decided.outcome !== 'ongoing';
   const turnTime =
     command.kind === 'move' && rules.turnsForPosition(stored.fen)
       ? encodeTurnTime(stored, decided)
       : undefined;
-  const writes = Promise.all([
-    repository.save(stored, decided, nowMs, {
-      server: true,
-      publish: ctx.env,
-      turnTime,
-    }),
+  const remembered = () =>
     repository.remember(
       ctx.env.actorId,
       command.requestId,
       command.gameId,
       command.kind
-    ),
+    );
+  if (
+    decided === stored &&
+    (stored.outcome !== 'ongoing' || alreadySettled(command, stored, rules))
+  ) {
+    await remembered();
+    return;
+  }
+  const writes = Promise.all([
+    repository.save(stored, decided, nowMs, {
+      server: true,
+      decidedInRoom,
+      publish: ctx.env,
+      turnTime,
+    }),
+    remembered(),
     ...(ended
       ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
       : []),
@@ -301,7 +370,7 @@ export async function runGameCommand(
   if (args.kind === 'settle' && stored.outcome !== 'ongoing') return;
   requireGameNotPaused(stored);
   const rules = requireTurnGames(ctx.env);
-  const decided = await decideCommand(ctx, args, stored, {
+  const decision = await decideCommand(ctx, args, stored, {
     nowMs,
     rules,
     decide,
@@ -311,7 +380,7 @@ export async function runGameCommand(
     command: args,
     repository,
     stored,
-    decided,
+    decision,
     nowMs,
     rules,
   });

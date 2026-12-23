@@ -1,0 +1,89 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-brought-back-an-ended-rematch-offer",
+  "summary": "Two people offered a rematch in a finished live game. The room was told of the first offer after it had already ended, and showed it again.",
+  "invariant": "matched-game.everybody-is-shown-what-happened",
+  "issue": null,
+  "failedAt": "c1a967b8ce3e196d480a295c7bdf29542fc1b5ab",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "40f348d55b5c7f2c",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 7,
+      "input": {
+        "begins": "paired",
+        "choices": ["light-cycles/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [7580]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "resignMultiplayer",
+                "args": ["bob-phone"]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": ["bob-phone"]
+              },
+              {
+                "action": "resignMultiplayer",
+                "args": ["bob-laptop"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [20000]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["ann-phone"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["bob-laptop"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

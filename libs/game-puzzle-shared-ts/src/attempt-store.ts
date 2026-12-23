@@ -36,7 +36,7 @@ export function readAttemptWithSourceFromTx(
       tx.query(sql<AttemptWithSourceRow>`
         SELECT a.id, a.owner_id, a.puzzle_id, a.source_id, a.game_id, a.mode,
                a.pack_revision_id, a.current_position_id, a.activity_order,
-               a.rules_version, a.deleted_at, a.updated_at,
+               a.rules_version, a.deleted_at, a.created_at, a.updated_at, a.active_ms,
                CASE WHEN a.mode = 'playtest' THEN d.document_id ELSE r.document_id END AS source_document_id,
                CASE WHEN a.mode = 'playtest' THEN d.definition ELSE r.definition END AS source_definition
           FROM puzzle_content_attempts a

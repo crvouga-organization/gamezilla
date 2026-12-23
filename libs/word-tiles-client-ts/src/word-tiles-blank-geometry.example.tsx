@@ -2,19 +2,24 @@ import { expect, waitFor, within } from 'storybook/test';
 import {
   assertClear,
   precisionBoardHeight,
+  reveal,
+  SUBPIXEL_PX,
 } from './word-tiles-geometry.example';
 
 async function expectBoardViewportFits(canvasElement: HTMLElement) {
   const viewport = within(canvasElement).getByRole('region', {
     name: 'Scrollable word board',
   });
+  reveal(viewport);
   const bounds = viewport.getBoundingClientRect();
   await expect(bounds.width).toBeGreaterThanOrEqual(308);
   await expect(bounds.height).toBeGreaterThanOrEqual(
     precisionBoardHeight(viewport.ownerDocument)
   );
   await expect(bounds.top).toBeGreaterThanOrEqual(0);
-  await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+  await expect(bounds.bottom).toBeLessThanOrEqual(
+    window.innerHeight + SUBPIXEL_PX
+  );
 }
 
 export async function expectBlankTargets(

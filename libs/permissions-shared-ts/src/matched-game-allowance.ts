@@ -40,20 +40,24 @@ export async function eligibleRewardOwner(
   return subject.roles.includes(ROLE.planFree) ? actor.myId : null;
 }
 
+type BegunGame = {
+  created_at: unknown;
+  outcome: string;
+  white_id: string;
+  black_id: string;
+  red_id: string | null;
+  blue_id: string | null;
+  stand_ins: string | null;
+};
+
 export function begunGamesSql(ownerId: string, dayStartIso?: string) {
   if (dayStartIso !== undefined) {
-    return sql<{
-      created_at: unknown;
-      outcome: string;
-    }>`SELECT created_at, outcome FROM chess_multiplayer_games
+    return sql<BegunGame>`SELECT created_at, outcome, white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
       WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
         AND outcome <> ${'aborted'} AND deleted_at IS NULL
         AND created_at >= ${dayStartIso}`;
   }
-  return sql<{
-    created_at: unknown;
-    outcome: string;
-  }>`SELECT created_at, outcome FROM chess_multiplayer_games
+  return sql<BegunGame>`SELECT created_at, outcome, white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
     WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
       AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }

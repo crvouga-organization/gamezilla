@@ -3,6 +3,7 @@ import {
   type MultiplayerGame,
 } from '@libs/game-matchmaking-shared-ts/game-state';
 import { multiplayerDeadlineMs } from '@libs/game-matchmaking-shared-ts/multiplayer-clock';
+import { useServerAheadMs } from '@libs/game-session-client-ts/server-time';
 import { t } from '@lingui/core/macro';
 import { FirstTurn } from '@pkgs/game-ui-client-ts/participants';
 import { countdownCue } from '@pkgs/turn-game-client-ts/game-cue-moments';
@@ -59,6 +60,8 @@ export function FirstMoveCountdown(props: {
   readonly needsSetup: boolean;
 }): JSX.Element {
   const offlineSince = useOfflineSince();
+  const ahead = useServerAheadMs();
+  const onDevice = (at: number | null) => (at === null ? null : at - ahead());
   const cues = useGameCuePort();
   const setupPhase = () => awaitingSetups(props.game);
   const needsMyAction = () =>
@@ -67,8 +70,8 @@ export function FirstMoveCountdown(props: {
     <FirstTurn
       phase={setupPhase() ? 'setup' : 'firstMove'}
       responsible={needsMyAction()}
-      deadline={multiplayerDeadlineMs(props.game)}
-      pausedAt={offlineSince()}
+      deadline={onDevice(multiplayerDeadlineMs(props.game))}
+      pausedAt={onDevice(offlineSince())}
       onSecond={(left) => {
         const cue = countdownCue(left);
         if (needsMyAction() && cue !== null) cues.play(cue);

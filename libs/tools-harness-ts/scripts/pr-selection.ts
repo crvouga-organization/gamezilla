@@ -11,6 +11,15 @@ import type { TaskCosts } from './verify-task-costs';
 
 export const PR_TASK_SECONDS = 60;
 
+const PLAYS_SCENARIOS = /-scenarios-harness-ts#test(?::unit:\d+)?$/;
+
+export function tooSlowForPullRequests(
+  taskId: string,
+  seconds: number
+): boolean {
+  return seconds > PR_TASK_SECONDS && !PLAYS_SCENARIOS.test(taskId);
+}
+
 export type Change = {
   readonly path: string;
   readonly deleted: boolean;
@@ -177,7 +186,9 @@ function deferredReason(
   const prerequisite = workingPrerequisite(task, byId);
   if (prerequisite !== undefined) return `needs ${prerequisite} first`;
   const seconds = costs[task.taskId] ?? 0;
-  return seconds > PR_TASK_SECONDS ? `measured ${String(seconds)}s` : null;
+  return tooSlowForPullRequests(task.taskId, seconds)
+    ? `measured ${String(seconds)}s`
+    : null;
 }
 
 function workingPrerequisite(

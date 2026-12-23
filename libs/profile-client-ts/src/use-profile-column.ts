@@ -26,7 +26,8 @@ export function useProfileFields(profileId: Accessor<string>) {
     return typeof cell === 'string' ? cell : null;
   };
   const username = () => writtenText('username', rows()[0]?.username);
-  return { column, username, isLoading };
+  const missing = () => !isLoading() && rows().length === 0;
+  return { column, username, isLoading, missing };
 }
 
 export function useProfileColumn(

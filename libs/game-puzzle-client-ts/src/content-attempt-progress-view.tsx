@@ -220,7 +220,7 @@ function useMoveTargetCompletionMessage() {
       return t`Solved in ${target.moves} moves. Solve in ${target.optimalMoves} moves or fewer for three stars.`;
     return hints > 0
       ? t`Solve without hints to earn all three stars.`
-      : t`Three stars! You solved it in optimal moves.`;
+      : t`Three stars! It can't be done in fewer moves.`;
   };
 }
 
@@ -263,7 +263,7 @@ function useMoveTargetProgressMessage() {
       return t`Replay in ${target.optimalMoves} moves or fewer to earn three stars.`;
     return hints > 0
       ? t`Replay without hints to earn three stars.`
-      : t`Solved in optimal moves without hints`;
+      : t`Perfect: the fewest moves possible, without hints`;
   };
 }
 

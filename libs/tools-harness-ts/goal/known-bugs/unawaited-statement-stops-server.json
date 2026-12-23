@@ -1,0 +1,4 @@
+{
+  "summary": "A statement that failed inside a transaction while nobody was waiting for it was reported a second time as an unhandled rejection, which stopped the local development server.",
+  "regressionTest": "pkgs/sql-client-postgres-shared-ts/tests/transaction-integrity.test.ts"
+}
