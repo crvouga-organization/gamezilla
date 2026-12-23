@@ -785,6 +785,18 @@
     }
   ],
   "regressions": {
+    "absent-riders-called-off-all-away": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "934b6dbaceee0788",
+      "minimumSteps": 51
+    },
+    "absent-riders-called-off-black-away": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "e72c4717ea664a07",
+      "minimumSteps": 52
+    },
     "decaying-trails-closing-perimeter": {
       "target": "games/light-cycles/match",
       "invariant": "light-cycles.riders-follow-the-rules",
@@ -814,6 +826,24 @@
       "invariant": "pong-room.interruptions",
       "replays": "117601a882213725",
       "minimumSteps": 2
+    },
+    "quad-stall-after-all-away-cancel": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "f7af536078f1178e",
+      "minimumSteps": 30
+    },
+    "quad-stall-after-all-away-cancel-forged": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "47742df7aae39deb",
+      "minimumSteps": 46
+    },
+    "quad-stall-after-all-away-cancel-staggered": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "32fbdf65b4669fb1",
+      "minimumSteps": 49
     },
     "quad-stall-after-result": {
       "target": "light-cycles-quad-network",
@@ -850,6 +880,18 @@
       "invariant": "absent-riders",
       "replays": "b624cb4fd142e540",
       "minimumSteps": 18
+    },
+    "quad-stall-all-away-forged-late-spectators": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "4df73a9332dc1df1",
+      "minimumSteps": 54
+    },
+    "quad-stall-all-away-rejoin-race": {
+      "target": "light-cycles-quad-network",
+      "invariant": "absent-riders",
+      "replays": "95de8bf2b5685e2c",
+      "minimumSteps": 34
     },
     "quick-turn-overtook-the-one-before-it": {
       "target": "games/light-cycles/online",

@@ -1,0 +1,243 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "absent-riders-called-off-black-away",
+  "summary": "light-cycles-quad-network breaks absent-riders: the arena stalled while black was away (989 ticks in 33278 ms)",
+  "invariant": "absent-riders",
+  "issue": 3623,
+  "failedAt": "9247397fccfbd9c750c133bcaeeafd196e36853b",
+  "minimumSteps": 52,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "06821d2f9ac7aae3",
+    "scenario": {
+      "target": "light-cycles-quad-network",
+      "fidelity": "in-process",
+      "seed": 11,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2280]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "impairLink",
+          "args": ["carol", 19, 15]
+        },
+        {
+          "action": "steerRider",
+          "args": ["blue", "reversed"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "restoreConnection",
+          "args": ["erin"]
+        },
+        {
+          "action": "restoreConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "valid"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["erin"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["spectator"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["dave", 96, 52]
+        },
+        {
+          "action": "steerRider",
+          "args": ["blue", "burst"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-round"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["future-basis"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "advanceArena",
+          "args": [2494]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [1847]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2538]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3508]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2754]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "valid"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [2240]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["retry"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-basis"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3162]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3500]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "reversed"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["retry"]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3092]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["blue", "burst"]
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-epoch"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["white", "reversed"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "dropConnection",
+          "args": ["dave"]
+        },
+        {
+          "action": "dropConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "steerRider",
+          "args": ["black", "burst"]
+        },
+        {
+          "action": "joinLateSpectator",
+          "args": []
+        },
+        {
+          "action": "forgeCommand",
+          "args": ["stale-basis"]
+        },
+        {
+          "action": "impairLink",
+          "args": ["erin", 18, 49]
+        },
+        {
+          "action": "advanceArena",
+          "args": [3363]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

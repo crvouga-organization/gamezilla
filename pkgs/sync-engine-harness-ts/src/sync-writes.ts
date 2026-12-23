@@ -35,6 +35,7 @@ type WriteRecord = {
   readonly writes: LedgerWrite[];
   readonly forgotten: Set<string>;
   readonly altered: Set<string>;
+  readonly corruptedOn: WeakMap<object, Set<string>>;
   readonly unlikeTheApp: Set<string>;
   readonly broken: Map<WriteRule, string>;
   readonly memory: AbstractMemory;
@@ -58,6 +59,7 @@ export function openRecord(): WriteRecord {
     writes: [],
     forgotten: new Set(),
     altered: new Set(),
+    corruptedOn: new WeakMap(),
     unlikeTheApp: new Set(),
     broken: new Map(),
     memory: emptyAbstractMemory(),
@@ -193,10 +195,43 @@ function devicesCleared(
     : [];
 }
 
+function rawStorageOf(world: SyncWorld, device: string): object | undefined {
+  return (
+    world.clients.get(device)?.dbBundle.raw ??
+    world.runtime.kernel.metas.get(device)?.lastDbBundle?.raw
+  );
+}
+
+function recordCorrupted(
+  world: SyncWorld,
+  device: string,
+  mutationId: string
+): void {
+  const storage = rawStorageOf(world, device);
+  if (storage === undefined) return;
+  const existing = world.record.corruptedOn.get(storage);
+  if (existing !== undefined) {
+    existing.add(mutationId);
+    return;
+  }
+  world.record.corruptedOn.set(storage, new Set([mutationId]));
+}
+
+function wasAlreadyDrained(
+  { memory }: WriteRecord,
+  clientId: string,
+  mutationId: string
+): boolean {
+  return (
+    memory.verdicts.has(mutationId) &&
+    memory.pending.get(clientId)?.has(mutationId) !== true
+  );
+}
+
 function forgetShown(world: SyncWorld, latest: readonly TimelineEntry[]): void {
   for (const device of [
     ...latest.flatMap((entry) => devicesCleared(world, entry)),
-    ...latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow')),
+    ...latest.flatMap((entry) => devicesTampered(world, entry)),
   ])
     world.record.shownBefore.delete(device);
 }
@@ -207,12 +242,13 @@ function savedWrites({ record, runtime }: SyncWorld): readonly SavedMutation[] {
 
 function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
   const { forgotten, altered } = world.record;
+  const corrupted = new Set(
+    latest.flatMap((entry) => devicesDamaged(world, entry, 'corruptQueuedArgs'))
+  );
   const emptied = new Set([
     ...world.runtime.owed.fresh,
     ...latest.flatMap(devicesEmptied),
-    ...latest.flatMap((entry) =>
-      devicesDamaged(world, entry, 'corruptQueuedArgs')
-    ),
+    ...corrupted,
   ]);
   const damaged = new Set(
     latest.flatMap((entry) => devicesDamaged(world, entry, 'flipDomainRow'))
@@ -221,6 +257,11 @@ function noteDamage(world: SyncWorld, latest: readonly TimelineEntry[]): void {
     world.record.unlikeTheApp.add(device);
   for (const { clientId, mutationId } of savedWrites(world)) {
     if (emptied.has(clientId)) forgotten.add(mutationId);
+    if (
+      corrupted.has(clientId) &&
+      !wasAlreadyDrained(world.record, clientId, mutationId)
+    )
+      recordCorrupted(world, clientId, mutationId);
     if (damaged.has(clientId)) altered.add(mutationId);
   }
 }
@@ -287,6 +328,9 @@ export async function judgeWrites(
     storageOf: (device: string) => surface.clients.get(device)?.dbBundle.raw,
     state,
     writes: record.writes,
+    excused: (storage: object | undefined, mutationId: string) =>
+      storage !== undefined &&
+      record.corruptedOn.get(storage)?.has(mutationId) === true,
   };
   const takenBack = textTakenBack(record.shownBefore, look);
   if (takenBack !== null && !record.broken.has('never-goes-back'))

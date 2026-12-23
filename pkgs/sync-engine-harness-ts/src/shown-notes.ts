@@ -13,6 +13,10 @@ export type Look = {
   readonly storageOf: (device: string) => object | undefined;
   readonly state: AbstractState;
   readonly writes: readonly LedgerWrite[];
+  readonly excused?: (
+    storage: object | undefined,
+    mutationId: string
+  ) => boolean;
 };
 
 function decidedForGood({ state, writes }: Look): readonly LedgerWrite[] {
@@ -27,12 +31,13 @@ function decidedForGood({ state, writes }: Look): readonly LedgerWrite[] {
 export function textTakenBack(before: ShownBefore, look: Look): string | null {
   const onServer = decidedForGood(look);
   for (const [device, notes] of look.shown) {
+    const storage = look.storageOf(device);
     const known = before.get(device);
-    if (known === undefined || known.storage !== look.storageOf(device))
-      continue;
+    if (known === undefined || known.storage !== storage) continue;
     const gone = onServer.find(
       ({ mutationId, noteId, piece }) =>
         known.pieces.has(mutationId) &&
+        look.excused?.(storage, mutationId) !== true &&
         notes.get(noteId)?.includes(piece) === false
     );
     if (gone !== undefined)

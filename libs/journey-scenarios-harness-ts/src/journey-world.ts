@@ -4,8 +4,8 @@ import type { Begun } from './belief';
 import { MOST_UNDER_WAY } from './belief';
 import type { Device, Member } from './cast';
 import { DEVICES, memberOn } from './cast';
-import type { JourneyModel } from './journey-model';
-import { createJourneyModel, devicesOf } from './journey-model';
+import type { JourneyModel, SpaceFacts } from './journey-model';
+import { createJourneyModel, memberHere } from './journey-model';
 import type { Survey } from './survey';
 
 const EVERYONE_HEARS_WITHIN_MS = 30_000;
@@ -90,13 +90,16 @@ export function bePatient({ seen }: JourneyWorld, extraMs: number): void {
 }
 
 export function outagesOf(
-  { outages }: JourneyWorld,
+  { outages }: Pick<JourneyWorld, 'outages'>,
   device: Device
 ): readonly Outage[] {
   return [...outages.values()].filter((outage) => outage.device === device);
 }
 
-export function isDisturbed(world: JourneyWorld, device: Device): boolean {
+export function isDisturbed(
+  world: Pick<JourneyWorld, 'model' | 'outages'>,
+  device: Device
+): boolean {
   return (
     world.model.devices[device].app === 'closed' ||
     outagesOf(world, device).length > 0
@@ -110,10 +113,15 @@ export function isOnline(world: JourneyWorld, device: Device): boolean {
   );
 }
 
-export function isAround(world: JourneyWorld, member: Member): boolean {
-  return devicesOf(world.model, member).some(
+export function isHosting(
+  world: Pick<JourneyWorld, 'model' | 'outages'>,
+  space: SpaceFacts
+): boolean {
+  return [...space.hostDevices].some(
     (device) =>
-      world.model.devices[device].app === 'open' && !isDisturbed(world, device)
+      memberHere(world.model, device) === space.host &&
+      world.model.devices[device].app === 'open' &&
+      !isDisturbed(world, device)
   );
 }
 

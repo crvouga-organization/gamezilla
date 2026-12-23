@@ -22,7 +22,7 @@ import { carryOut, Refusal } from './errands';
 import type { GameFacts, SpaceFacts } from './journey-model';
 import { mayBeBlocked, memberHere, visitorOf } from './journey-model';
 import type { JourneyWorld } from './journey-world';
-import { isAround, isDisturbed, isOnline } from './journey-world';
+import { isDisturbed, isHosting, isOnline } from './journey-world';
 import type { GameOperation, GameState } from './playable-games';
 import {
   gameAfter,
@@ -190,7 +190,7 @@ function seats(world: JourneyWorld): readonly Seat[] {
     const possible = facts.progress.possible();
     const playing = possible.filter((state) => stageOf(state) === 'playing');
     const around = devicesAt(world, space);
-    const certain = possible.length === 1 && isAround(world, space.host);
+    const certain = possible.length === 1 && isHosting(world, space);
     return (['first', 'second'] as const)
       .map((side) => ({
         device: facts.seats[side],
