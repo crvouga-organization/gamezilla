@@ -22,7 +22,6 @@ import { useHostedSpaceId } from './use-hosted-space-id';
 import { useStartSpace } from './use-start-space';
 
 export type QuickPlay = {
-  readonly opening: Accessor<string | undefined>;
   readonly play: (game: string, kind: QuickPlayKind) => void;
 };
 
@@ -86,5 +85,5 @@ export function useQuickPlay(): QuickPlay {
         if (!left) setOpening(undefined);
       });
   };
-  return { opening, play };
+  return { play };
 }

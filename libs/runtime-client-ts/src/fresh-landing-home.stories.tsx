@@ -20,6 +20,5 @@ export const Served: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Play Chess against the computer' })
     ).toBeVisible();
-    await expect(canvas.getByText('Ads never interrupt a game.')).toBeVisible();
   },
 };

@@ -256,8 +256,8 @@
         "light": 8
       },
       "@pkgs/collab-ui-client-ts": {
-        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split",
-        "light": 9
+        "reason": "its files predate this entry; it crossed the 50-package line when the scenario packages of exploratory testing came to play the real product through it. `bun run cache:explain` lists the files that reach few packages, which are the split. Removing the home play shelf took away quick-play's edge, which tipped one more space-directory file under the reach line",
+        "light": 10
       },
       "@pkgs/db-indexes-root-shared-ts": {
         "reason": "predates the cache-hygiene gate; the files that reach few packages are the split (`bun run cache:explain`)",

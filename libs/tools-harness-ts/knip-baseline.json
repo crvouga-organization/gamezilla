@@ -570,7 +570,6 @@
   "pkgs/chess-board-root-harness-ts/src/options-model.ts exports readOptionsModel",
   "pkgs/chess-board-root-harness-ts/src/premove-model.ts exports readPremoveModel",
   "pkgs/chess-board-root-harness-ts/src/promotion-model.ts exports readPromotionModel",
-  "pkgs/collab-ui-client-ts/src/play-shelf/play-shelf.stories.tsx files",
   "pkgs/collab-ui-client-ts/src/presence/presence.stories.tsx files",
   "pkgs/db-indexes-root-harness-ts/tests/faults.ts files",
   "pkgs/db-indexes-root-shared-ts/tests/evals.ts files",

@@ -349,7 +349,6 @@ export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
   readonly currentTopic: string;
   readonly activeTopic?: string | undefined;
   readonly onSelectTopic: (value: string) => void;
-  readonly lead?: (() => JSX.Element) | undefined;
   readonly emptyTitle: JSX.Element;
   readonly emptyBody: JSX.Element;
   readonly listReadyTestId?: string | undefined;
@@ -446,7 +445,6 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       currentTopic={props.currentTopic}
       activeTopic={props.activeTopic}
       onSelectTopic={props.onSelectTopic}
-      lead={props.lead}
       emptyIcon={GamesArt}
       emptyTitle={props.emptyTitle}
       emptyBody={props.emptyBody}
