@@ -1,5 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { createPostgresPort } from '@pkgs/db-indexes-postgres-shared-ts/create-postgres-port';
+import { reportFindings } from '@pkgs/db-indexes-root-harness-ts/index-safety-invariants';
 import { MIGRATE_RECONCILE_CONFIG } from '@pkgs/db-indexes-root-shared-ts/config';
 import { fingerprintSql } from '@pkgs/db-indexes-root-shared-ts/fingerprint';
 import { reconcileIndexes } from '@pkgs/db-indexes-root-shared-ts/reconcile';
@@ -226,28 +227,22 @@ function judgeReport(
   run: Run,
   report: ReconcileReport
 ): void {
-  const { completed, failed, deferred, remaining } = report;
+  const { failed, deferred, remaining } = report;
   const stored = storedIndexes(world);
   const served = servedBy(stored);
   const isValid = (name: string): boolean =>
     stored.some((index) => index.name === name && index.valid);
-  const builds = completed.filter(({ kind }) => kind === 'create').length;
+  const { buildLimit, falseCompletion } = reportFindings(
+    report,
+    world.args.mostBuilds,
+    isValid
+  );
   run.isClean =
     !report.leaseHeldElsewhere &&
     failed.length + deferred.length + remaining.length === 0;
-  for (const { kind, name } of completed)
-    if (kind === 'create' ? !isValid(name) : kind === 'drop' && isValid(name))
-      breakRule(
-        world.findings,
-        'report-is-true',
-        `the run reported ${kind} ${name} as completed`
-      );
-  if (builds > world.args.mostBuilds)
-    breakRule(
-      world.findings,
-      'build-limit',
-      `${String(builds)} builds in one run, the limit is ${String(world.args.mostBuilds)}`
-    );
+  if (falseCompletion !== null)
+    breakRule(world.findings, 'report-is-true', falseCompletion);
+  if (buildLimit !== null) breakRule(world.findings, 'build-limit', buildLimit);
   if (!run.isClean) return;
   for (const lookup of run.wanted)
     if (!served.has(lookup))
