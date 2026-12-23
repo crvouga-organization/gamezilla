@@ -168,3 +168,58 @@ test('compareCanaryToBaseline tolerates a lone slow probe but not a sustained sl
   );
   expect(sustained.ok).toBe(false);
 });
+
+test('measureWindow excludes non-latencyUrls duration from p95 while still counting their failures (issue #3678)', async () => {
+  const ready = 'https://app.test/api/health/ready';
+  const manifest = 'https://app.test/artifact-provenance.json';
+  let clock = 0;
+  let round = 0;
+  const win = await measureWindow(
+    {
+      probe: async (url) => {
+        const started = clock;
+        await Promise.resolve();
+        if (url === manifest) {
+          clock = Math.max(clock, started + 1400);
+          return round !== 1;
+        }
+        clock = Math.max(clock, started + 190);
+        round += 1;
+        return true;
+      },
+      sleep: async () => {},
+      now: () => clock,
+    },
+    [ready, manifest],
+    {
+      samples: 2,
+      intervalMs: 0,
+      probeTimeoutMs: 5000,
+      latencyUrls: [ready],
+    }
+  );
+  expect(win.total).toBe(4);
+  expect(win.failures).toBe(1);
+  expect(win.errorRate).toBe(0.25);
+  expect(win.latenciesMs).toEqual([190, 190]);
+  expect(win.p95Ms).toBe(190);
+  await expect(
+    measureWindow(
+      { probe: async () => true, sleep: async () => {} },
+      [ready, manifest],
+      { samples: 1, intervalMs: 0, probeTimeoutMs: 5000, latencyUrls: [] }
+    )
+  ).rejects.toThrow('latency targets');
+  await expect(
+    measureWindow(
+      { probe: async () => true, sleep: async () => {} },
+      [ready],
+      {
+        samples: 1,
+        intervalMs: 0,
+        probeTimeoutMs: 5000,
+        latencyUrls: [manifest],
+      }
+    )
+  ).rejects.toThrow('latency targets');
+});

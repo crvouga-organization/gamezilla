@@ -7,7 +7,7 @@ import {
   MANIFEST_PATH,
 } from '@libs/infra-server-ts/release-health';
 import { healthy } from '@libs/infra-server-ts/rollback';
-import { REQUEST, world } from './promotion-world.ts';
+import { OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 
 for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {
   // regression: canary-split-read-before-write-visible
@@ -170,6 +170,85 @@ for (const [fault, response] of [
   });
 }
 
+function canaryLatencyWorld(options: {
+  readonly readyLatencyMs: (inCanary: boolean, round: number) => number;
+  readonly staleAttemptsForManifestCall: (manifestCall: number) => number;
+}) {
+  const w = world({ relation: 'ahead' });
+  let clock = 0;
+  let manifestCall = 0;
+  let canaryReadyCalls = 0;
+  const sleep = async (ms: number) => {
+    clock += ms;
+  };
+  const ports: PromotePorts = {
+    ...w.ports,
+    sleep,
+    now: () => clock,
+    probe: async (url, timeoutMs, headers) => {
+      const inCanary = w.posts.length === 1;
+      if (url.includes(MANIFEST_PATH)) {
+        const currentCall = ++manifestCall;
+        let attempt = 0;
+        const staleCount = options.staleAttemptsForManifestCall(currentCall);
+        return healthy(url, timeoutMs, headers, {
+          send: async () => {
+            await Promise.resolve();
+            const isStale = attempt++ < staleCount;
+            return new Response(
+              releaseManifest(isStale ? 'c'.repeat(40) : REQUEST.commit)
+            );
+          },
+          report: () => undefined,
+          now: () => clock,
+          sleep,
+        });
+      }
+      const started = clock;
+      await Promise.resolve();
+      const round = inCanary ? Math.floor(canaryReadyCalls++ / 2) : 0;
+      const elapsed = options.readyLatencyMs(inCanary, round);
+      clock = Math.max(clock, started + elapsed);
+      return true;
+    },
+  };
+  const manifest = sha256(releaseManifest(REQUEST.commit));
+  return {
+    w,
+    run: () =>
+      promote(ports, { ...REQUEST, manifest, canary: DEFAULT_CANARY_POLICY }),
+  };
+}
+
+// regression: canary-manifest-retry-sleep-fails-latency
+test('manifest propagation retry sleeps do not trip canary latency regression while ready slowdowns and stale manifests still roll back (issue #3678)', async () => {
+  const retried = canaryLatencyWorld({
+    readyLatencyMs: () => 190,
+    // manifestCall 1 = initial reachability, 2 = warmup, 3 & 4 = measured rounds 1 & 2 (2 stale -> 400+800ms sleep)
+    staleAttemptsForManifestCall: (call) => (call === 3 || call === 4 ? 2 : 0),
+  });
+  await expect(retried.run()).resolves.toEqual({
+    kind: 'promoted',
+    from: OLD_VERSION,
+  });
+  expect(retried.w.posts).toHaveLength(2);
+
+  const slowReady = canaryLatencyWorld({
+    readyLatencyMs: (inCanary, round) =>
+      inCanary && (round === 1 || round === 2) ? 1400 : 190,
+    staleAttemptsForManifestCall: () => 0,
+  });
+  await expect(slowReady.run()).rejects.toThrow('failed canary (p95 latency');
+  expect(slowReady.w.live()).toBe(OLD_VERSION);
+
+  const persistentStale = canaryLatencyWorld({
+    readyLatencyMs: () => 190,
+    staleAttemptsForManifestCall: (call) => (call === 3 ? Infinity : 0),
+  });
+  await expect(persistentStale.run()).rejects.toThrow('failed canary');
+  expect(persistentStale.w.live()).toBe(OLD_VERSION);
+});
+
 function fullSwitchPropagation(
   respond: (elapsedMs: number, init: RequestInit) => Response
 ) {
@@ -229,3 +308,82 @@ for (const [fault, response] of [
     expect(w.live()).toBe(REQUEST.previous);
   });
 }
+
+function canaryLatencyWorld(options: {
+  readonly readyLatencyMs: (inCanary: boolean, round: number) => number;
+  readonly staleAttemptsForManifestCall: (manifestCall: number) => number;
+}) {
+  const w = world({ relation: 'ahead' });
+  let clock = 0;
+  let manifestCall = 0;
+  let canaryReadyCalls = 0;
+  const sleep = async (ms: number) => {
+    clock += ms;
+  };
+  const ports: PromotePorts = {
+    ...w.ports,
+    sleep,
+    now: () => clock,
+    probe: async (url, timeoutMs, headers) => {
+      const inCanary = w.posts.length === 1;
+      if (url.includes(MANIFEST_PATH)) {
+        const currentCall = ++manifestCall;
+        let attempt = 0;
+        const staleCount = options.staleAttemptsForManifestCall(currentCall);
+        return healthy(url, timeoutMs, headers, {
+          send: async () => {
+            await Promise.resolve();
+            const isStale = attempt++ < staleCount;
+            return new Response(
+              releaseManifest(isStale ? 'c'.repeat(40) : REQUEST.commit)
+            );
+          },
+          report: () => undefined,
+          now: () => clock,
+          sleep,
+        });
+      }
+      const started = clock;
+      await Promise.resolve();
+      const round = inCanary ? Math.floor(canaryReadyCalls++ / 2) : 0;
+      const elapsed = options.readyLatencyMs(inCanary, round);
+      clock = Math.max(clock, started + elapsed);
+      return true;
+    },
+  };
+  const manifest = sha256(releaseManifest(REQUEST.commit));
+  return {
+    w,
+    run: () =>
+      promote(ports, { ...REQUEST, manifest, canary: DEFAULT_CANARY_POLICY }),
+  };
+}
+
+// regression: canary-manifest-retry-sleep-fails-latency
+test('manifest propagation retry sleeps do not trip canary latency regression while ready slowdowns and stale manifests still roll back (issue #3678)', async () => {
+  const retried = canaryLatencyWorld({
+    readyLatencyMs: () => 190,
+    // manifestCall 1 = initial reachability, 2 = warmup, 3 & 4 = measured rounds 1 & 2 (2 stale -> 400+800ms sleep)
+    staleAttemptsForManifestCall: (call) => (call === 3 || call === 4 ? 2 : 0),
+  });
+  await expect(retried.run()).resolves.toEqual({
+    kind: 'promoted',
+    from: OLD_VERSION,
+  });
+  expect(retried.w.posts).toHaveLength(2);
+
+  const slowReady = canaryLatencyWorld({
+    readyLatencyMs: (inCanary, round) =>
+      inCanary && (round === 1 || round === 2) ? 1400 : 190,
+    staleAttemptsForManifestCall: () => 0,
+  });
+  await expect(slowReady.run()).rejects.toThrow('failed canary (p95 latency');
+  expect(slowReady.w.live()).toBe(OLD_VERSION);
+
+  const persistentStale = canaryLatencyWorld({
+    readyLatencyMs: () => 190,
+    staleAttemptsForManifestCall: (call) => (call === 3 ? Infinity : 0),
+  });
+  await expect(persistentStale.run()).rejects.toThrow('failed canary');
+  expect(persistentStale.w.live()).toBe(OLD_VERSION);
+});
