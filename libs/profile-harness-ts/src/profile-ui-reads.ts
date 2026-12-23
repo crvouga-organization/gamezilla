@@ -70,7 +70,9 @@ async function readUsernameSharedRefusalFace(
   if (!(await refusal.isVisible())) return null;
   const text = await refusal.text();
   return (
-    ['Username is taken', 'That username is not allowed'].find((label) => text?.includes(label)) ??
+    ['Username is taken', 'That username is not allowed'].find((label) =>
+      text?.includes(label)
+    ) ??
     text?.trim() ??
     null
   );

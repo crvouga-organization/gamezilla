@@ -209,17 +209,15 @@ const arbClaim = fc.tuple(fc.constantFrom(...USERS), arbRaw).map(
   })
 );
 
-const arbTick = fc
-  .constantFrom(0, 1, 60_000)
-  .map(
-    (ms): fc.AsyncCommand<Model, Real> => ({
-      check: () => true,
-      toString: () => `tick(${ms})`,
-      async run(m) {
-        m.nowMs += ms;
-      },
-    })
-  );
+const arbTick = fc.constantFrom(0, 1, 60_000).map(
+  (ms): fc.AsyncCommand<Model, Real> => ({
+    check: () => true,
+    toString: () => `tick(${ms})`,
+    async run(m) {
+      m.nowMs += ms;
+    },
+  })
+);
 
 describe('claimUsername state machine', () => {
   test('real mutation agrees with the reference model', async () => {
