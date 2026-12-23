@@ -464,10 +464,10 @@ test('hosted coverage runs three suites with a single test worker each', () => {
 test('PR checks read only the incremental compiler state published from main', () => {
   const workflow = (file: string) =>
     Bun.YAML.parse(readFileSync(join(root, '.github/workflows', file), 'utf8'));
-  const warm = workflow('typecheck-cache.yml');
-  const job = jsonField(jsonField(warm, 'jobs'), 'typecheck-cache');
-  expect(text(job, 'if')).toBe("github.ref == 'refs/heads/main'");
-  const steps = jobSteps(warm, 'typecheck-cache');
+  const warm = workflow('monitors.yml');
+  const job = jsonField(jsonField(warm, 'jobs'), 'monitors-typecheck-cache');
+  expect(text(job, 'if')).toContain("github.ref == 'refs/heads/main'");
+  const steps = jobSteps(warm, 'monitors-typecheck-cache');
   const writer = steps.find((step) =>
     text(step, 'uses').startsWith('actions/cache@')
   );

@@ -153,18 +153,13 @@ export function scenarioInventory(
 
 const KNOWN_WORKFLOW_SLOTS: ReadonlyMap<string, number> = new Map([
   ['.github/workflows/factory-scope.yml', 0],
-  ['.github/workflows/ci-watchdog.yml', 0],
+  ['.github/workflows/monitors.yml', 1],
   ['.github/workflows/ci-failure-issues.yml', 0],
   ['.github/workflows/pr-checks.yml', 0],
-  ['.github/workflows/security-alerts.yml', 0],
-  ['.github/workflows/slo-watch.yml', 0],
   ['.github/workflows/exploratory-testing.yml', 0],
-  ['.github/workflows/exploratory-testing-health.yml', 0],
   ['.github/workflows/regression-testing.yml', 1],
   ['.github/workflows/browser-contracts.yml', 3],
-  ['.github/workflows/planetscale-insights.yml', 0],
   ['.github/workflows/verify-pr.yml', 1],
-  ['.github/workflows/typecheck-cache.yml', 1],
   ['dynamic/github-code-scanning/codeql', 1],
   ['.github/workflows/deploy.yml', 2],
 ]);

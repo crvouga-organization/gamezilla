@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "a372502e2a6f0557ba7518e4fc8246c883838e00",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "a-stored-draw-agreement-was-answered-with-game-over",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

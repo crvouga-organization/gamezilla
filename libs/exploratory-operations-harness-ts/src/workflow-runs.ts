@@ -19,7 +19,7 @@ export type WorkflowRun = z.infer<typeof RUN>;
 export const EXPLORATORY_WORKFLOW = 'exploratory-testing.yml';
 export const REGRESSION_WORKFLOW = 'regression-testing.yml';
 export const CONTRACTS_WORKFLOW = 'browser-contracts.yml';
-export const HEALTH_WORKFLOW = 'exploratory-testing-health.yml';
+export const HEALTH_WORKFLOW = 'monitors.yml';
 
 export function isRunOf({ path }: WorkflowRun, workflow: string): boolean {
   return path.split('@')[0]?.endsWith(`/${workflow}`) === true;

@@ -1,0 +1,358 @@
+name: Monitors
+
+run-name: "Monitors · ${{ github.event_name == 'schedule' && 'schedule' || inputs.recover_promotion && 'promotion recovery' || inputs.job != 'due' && format('manual ({0})', inputs.job) || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which monitor job to run (due runs every job on its UTC schedule)
+        type: choice
+        default: due
+        options:
+          - due
+          - all
+          - ci-reconcile
+          - security-alerts
+          - slo-watch
+          - exploratory-health
+          - planetscale-insights
+          - typecheck-cache
+          - maintenance
+      recover_promotion:
+        description: Check the latest main release for a safe pre-traffic retry
+        type: boolean
+        default: false
+
+concurrency:
+  group: monitors
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  monitors-gate:
+    name: monitors:gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      ci_reconcile: ${{ steps.cadence.outputs.ci_reconcile }}
+      security_alerts: ${{ steps.cadence.outputs.security_alerts }}
+      slo_watch: ${{ steps.cadence.outputs.slo_watch }}
+      exploratory_health: ${{ steps.cadence.outputs.exploratory_health }}
+      planetscale_insights: ${{ steps.cadence.outputs.planetscale_insights }}
+      typecheck_cache: ${{ steps.cadence.outputs.typecheck_cache }}
+      maintenance: ${{ steps.cadence.outputs.maintenance }}
+    steps:
+      - name: Decide which monitors are due
+        id: cadence
+        env:
+          JOB: ${{ inputs.job || 'due' }}
+          RECOVER: ${{ inputs.recover_promotion || false }}
+        run: |
+          set -euo pipefail
+          hour=$(date -u +%H)
+          minute=$(date -u +%M)
+          h=$((10#$hour))
+          m=$((10#$minute))
+          ci_reconcile=false
+          security_alerts=false
+          slo_watch=false
+          exploratory_health=false
+          planetscale_insights=false
+          typecheck_cache=false
+          maintenance=false
+          if [[ "$RECOVER" == "true" || "$JOB" == "due" || "$JOB" == "all" || "$JOB" == "ci-reconcile" ]]; then ci_reconcile=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "security-alerts" ]] || { [[ "$JOB" == "due" ]] && (( (m / 15) % 2 == 0 )); }; then security_alerts=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "slo-watch" ]] || { [[ "$JOB" == "due" ]] && (( (m / 15) % 2 == 0 )); }; then slo_watch=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "exploratory-health" ]] || { [[ "$JOB" == "due" ]] && (( h % 2 == 0 && m < 15 )); }; then exploratory_health=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "planetscale-insights" ]] || { [[ "$JOB" == "due" ]] && (( h % 6 == 0 && m < 15 )); }; then planetscale_insights=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "typecheck-cache" ]] || { [[ "$JOB" == "due" ]] && (( h % 6 == 2 && m < 15 )); }; then typecheck_cache=true; fi
+          if [[ "$JOB" == "all" || "$JOB" == "maintenance" ]] || { [[ "$JOB" == "due" ]] && (( h == 6 && m < 15 )); }; then maintenance=true; fi
+          {
+            echo "ci_reconcile=$ci_reconcile"
+            echo "security_alerts=$security_alerts"
+            echo "slo_watch=$slo_watch"
+            echo "exploratory_health=$exploratory_health"
+            echo "planetscale_insights=$planetscale_insights"
+            echo "typecheck_cache=$typecheck_cache"
+            echo "maintenance=$maintenance"
+          } >> "$GITHUB_OUTPUT"
+
+  monitors-ci-reconcile:
+    name: monitors:ci-reconcile
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.ci_reconcile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # cancel runs beyond ceiling and dispatch overdue Health or Nightly
+      checks: read # detect factory-paused annotations
+      issues: write # reconcile missed failure reports and stale recovered issues
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            mise.toml
+            libs/tools-harness-ts/ci-budgets.json
+            libs/tools-harness-ts/scripts/checked-shape.ts
+            libs/tools-harness-ts/scripts/ci-budgets.ts
+            libs/tools-harness-ts/scripts/ci-failure-issue.ts
+            libs/tools-harness-ts/scripts/ci-run-sweep.ts
+            libs/tools-harness-ts/scripts/ci-run-sweep-report.ts
+            libs/tools-harness-ts/scripts/ci-watchdog.ts
+            libs/tools-harness-ts/scripts/ci-watchdog-cli.ts
+            libs/tools-harness-ts/scripts/ci-watchdog-stall.ts
+            libs/tools-harness-ts/scripts/health-catch-up.ts
+            libs/tools-harness-ts/scripts/json-fields.ts
+            libs/tools-harness-ts/scripts/json-narrow.ts
+            libs/tools-harness-ts/scripts/promotion-retry.ts
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache_key_prefix: mise-watchdog-v1
+      - name: Cancel and diagnose runs beyond their stage ceiling
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_PROMOTION: ${{ inputs.recover_promotion }}
+        run: bun libs/tools-harness-ts/scripts/ci-watchdog-cli.ts
+      - name: Reconcile missed failure reports and dispatch overdue Verify Nightly
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+        run: bun libs/tools-harness-ts/scripts/ci-run-sweep.ts
+
+  monitors-security-alerts:
+    name: monitors:security-alerts
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.security_alerts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # queue open code and secret scanning alerts as factory issues
+      security-events: read # list open code scanning alerts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            mise.toml
+            libs/tools-harness-ts/scripts/security-alert-issues.ts
+            libs/tools-harness-ts/scripts/security-alert-plan.ts
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache_key_prefix: mise-security-alerts-v1
+      - name: Queue open scanning alerts as factory issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+        run: bun libs/tools-harness-ts/scripts/security-alert-issues.ts
+
+  monitors-slo-watch:
+    name: monitors:slo-watch
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.slo_watch == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    concurrency:
+      group: slo-issues
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write # queue failing production SLOs and alerts as factory issues
+    env:
+      SECRETS_ENV: prd
+      OBS_PROMETHEUS_URL: ${{ vars.OBS_PROMETHEUS_URL }}
+      OBS_PROMETHEUS_USER: ${{ vars.OBS_PROMETHEUS_USER }}
+      OBS_TEMPO_TOKEN: ${{ secrets.OBS_TEMPO_TOKEN }}
+      OBS_TEMPO_URL: ${{ vars.OBS_TEMPO_URL }}
+      OBS_TEMPO_USER: ${{ vars.OBS_TEMPO_USER }}
+      OBS_LOKI_URL: ${{ vars.OBS_LOKI_URL }}
+      OBS_LOKI_USER: ${{ vars.OBS_LOKI_USER }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Evaluate production SLOs and alerts
+        run: bun run libs/observability-server-ts/scripts/eval-prod-alerts.ts --env prd --out .cache/health-alerts/work-items.json
+      - name: Queue failing SLOs and alerts as factory issues
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+        run: bun run libs/observability-server-ts/scripts/slo-failure-issues.ts
+      - name: Upload SLO watch work items
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: slo-watch-alerts-${{ github.run_id }}
+          path: .cache/health-alerts
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  monitors-exploratory-health:
+    name: monitors:exploratory-health
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && vars.EXPLORATORY_TESTING != 'paused' && needs.monitors-gate.outputs.exploratory_health == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # read the runs and the saved exploration
+      issues: read # read the state of every finding
+    outputs:
+      restart: ${{ steps.health.outputs.restart }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+      - name: Check exploratory testing against its limits
+        id: health
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run --silent exploratory health
+
+  monitors-exploratory-restart:
+    name: monitors:exploratory-restart
+    needs: [monitors-exploratory-health]
+    if: always() && needs.monitors-exploratory-health.outputs.restart == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # start exploration again after it stopped
+    steps:
+      - name: Start exploration again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run exploratory-testing.yml --repo "$GITHUB_REPOSITORY" --ref main -f continuation=true
+
+  monitors-planetscale-insights:
+    name: monitors:planetscale-insights
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.planetscale_insights == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+      issues: write # queue open PlanetScale recommendations as factory issues
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Raise open recommendations as issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+          PRODUCT_IDENTITY: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+          OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+        run: bun --no-env-file libs/observability-server-ts/scripts/planetscale-issues.ts
+
+  monitors-typecheck-cache:
+    name: monitors:typecheck-cache
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.typecheck_cache == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            apps/*/.cache/tc.tsbuildinfo
+            libs/*-harness-ts/.cache/tc.tsbuildinfo
+            libs/*-client-ts/.cache/tc.tsbuildinfo
+          key: tc-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: tc-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Type check applications, harnesses and clients
+        env:
+          GOMAXPROCS: 1
+        run: >-
+          bunx turbo run tc --concurrency=3 --framework-inference=false
+          --filter='@apps/*' --filter='@libs/*-harness-ts' --filter='@libs/*-client-ts'
+
+  monitors-maintenance:
+    name: monitors:maintenance
+    needs: [monitors-gate]
+    if: github.ref == 'refs/heads/main' && needs.monitors-gate.outputs.maintenance == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: branch-maintenance
+      cancel-in-progress: false
+    permissions:
+      actions: write # request a Release of main when production is behind it
+      contents: write # delete stale report branches
+      pull-requests: read # keep branches that have an open pull request
+    env:
+      SECRETS_ENV: prd
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+          tools: bun gh
+      - name: Remove unused branches
+        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun run libs/harness-ts/scripts/branch-maintenance.ts --apply
+      - name: Release main when production is behind it
+        if: ${{ !cancelled() }}
+        run: bun run libs/secrets-server-ts/scripts/secrets-run.ts -- bun libs/infra-server-ts/scripts/production-catch-up.ts

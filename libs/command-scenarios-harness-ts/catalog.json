@@ -620,10 +620,10 @@
       "replays": "60fde129185e26b3",
       "minimumSteps": 2
     },
-    "a-stored-resignation-was-answered-with-game-over": {
+    "a-stored-draw-agreement-was-answered-with-game-over": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "e151f03c4a512bb4",
+      "replays": "84a5080138c625af",
       "minimumSteps": 1
     },
     "batched-accept-after-decline-refused-as-not-pending": {
