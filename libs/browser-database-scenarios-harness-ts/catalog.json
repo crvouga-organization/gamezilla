@@ -552,6 +552,12 @@
     }
   ],
   "regressions": {
+    "busy-shared-worker-started-successor": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-tab-shows-the-same",
+      "replays": "904970ef5c8f041f",
+      "minimumSteps": 5
+    },
     "closing-met-a-waiting-transaction": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.the-code-keeps-its-own-rules",
@@ -582,11 +588,17 @@
       "replays": "ff42e01c329787f4",
       "minimumSteps": 3
     },
-    "no-tab-heard-of-changes": {
+    "left-page-kept-the-file-open": {
       "target": "browser-database/shared-worker",
+      "invariant": "browser-database.a-left-page-lets-go",
+      "replays": "e1127add577ab897",
+      "minimumSteps": 8
+    },
+    "refrozen-busy-tab-stayed-hidden": {
+      "target": "browser-database/leader-election",
       "invariant": "browser-database.every-tab-shows-the-same",
-      "replays": "6a407e0086a2ca81",
-      "minimumSteps": 1
+      "replays": "b2339b85c5f7636b",
+      "minimumSteps": 7
     },
     "reset-while-opening-blocked-everything": {
       "target": "browser-database/shared-worker",
@@ -605,12 +617,6 @@
       "invariant": "browser-database.every-tab-works-again",
       "replays": "88e9f40e5c68306b",
       "minimumSteps": 0
-    },
-    "shared-worker-left-page-during-reset-reopened-database": {
-      "target": "browser-database/shared-worker",
-      "invariant": "browser-database.a-left-page-lets-go",
-      "replays": "83053d94757f3707",
-      "minimumSteps": 3
     },
     "slow-disk-repeated-a-save": {
       "target": "browser-database/leader-election",

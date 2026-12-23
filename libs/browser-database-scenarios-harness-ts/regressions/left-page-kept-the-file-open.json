@@ -1,0 +1,79 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "left-page-kept-the-file-open",
+  "summary": "browser-database/shared-worker breaks browser-database.a-left-page-lets-go: A page that was left, or was told that it will be frozen, has n…",
+  "invariant": "browser-database.a-left-page-lets-go",
+  "issue": 3550,
+  "failedAt": "7edef60fce201959d98bb3c6b64751f411105813",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "fa71d17f57cc175a",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 818364995,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            29,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "reloadTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 1]
+        },
+        {
+          "action": "save",
+          "args": [0, 5]
+        },
+        {
+          "action": "openTab",
+          "args": [1, 13]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [1, 8]
+        },
+        {
+          "action": "leaveTab",
+          "args": [0, 2]
+        },
+        {
+          "action": "save",
+          "args": [0, 13]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
