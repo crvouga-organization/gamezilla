@@ -5,7 +5,7 @@ exploratorySuite(COMMAND_TARGETS, {
   seed: 'pull-request',
   batches: 12,
   schedulesPerBase: 2,
-  scenariosPerBatch: 7,
+  scenariosPerBatch: 11,
   auditShare: 0.05,
   minimizingReplays: 20,
 });
