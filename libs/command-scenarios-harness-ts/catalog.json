@@ -632,6 +632,12 @@
       "replays": "c447cb7a659c00e1",
       "minimumSteps": 1
     },
+    "refused-commit-retry-never-leaps-the-clock": {
+      "target": "commands/everybody",
+      "invariant": "commands.trouble-changes-no-outcome",
+      "replays": "4eca0c16f7b8b4ae",
+      "minimumSteps": 4
+    },
     "the-copy-of-personal-data-lacked-the-browser-of-a-device": {
       "target": "commands/everybody",
       "invariant": "commands.export-holds-what-was-written",

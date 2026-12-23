@@ -9,14 +9,14 @@
   "scripts": {
     "lint": "bun run ../../libs/tools-harness-ts/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --shard=1/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
+    "test": "bun test --shard=1/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/in-virtual-time.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/rights-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/save-defects.test.ts",
     "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/course-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
     "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
-    "test:unit:1": "bun test --shard=2/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
-    "test:unit:2": "bun test --shard=3/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts"
+    "test:unit:1": "bun test --shard=2/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/in-virtual-time.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts",
+    "test:unit:2": "bun test --shard=3/3 --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/commands.test.ts tests/in-virtual-time.test.ts tests/odd-requests.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/regression.test.ts"
   },
   "dependencies": {
     "@libs/app-root-server-ts": "workspace:*",

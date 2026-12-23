@@ -235,11 +235,14 @@ export async function inVirtualTime<T>(
       state.over = true;
       return outcome;
     });
-    for (let turn = 0; turn < MOST_TURNS && !state.over; turn += 1)
-      await waitQuiescence();
+    const settles = async (): Promise<boolean> => {
+      for (let turn = 0; turn < MOST_TURNS && !state.over; turn += 1)
+        await waitQuiescence();
+      return state.over;
+    };
     const inTime =
-      state.over ||
-      (await scheduler.underlying.runUntil(() => state.over, {
+      (await settles()) ||
+      (await scheduler.underlying.runUntil(settles, {
         maxVirtualMs: LONGEST_WAIT_MS,
       }));
     assert.ok(inTime, 'the server never finishes this work');
