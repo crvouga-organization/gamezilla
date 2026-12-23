@@ -17,7 +17,7 @@ function assertTableName(table: string): void {
   assert.ok(TABLE_NAME_RE.test(table), `bad table: ${table}`);
 }
 
-export function isValidTableName(table: string): boolean {
+function isValidTableName(table: string): boolean {
   return TABLE_NAME_RE.test(table);
 }
 
@@ -308,7 +308,7 @@ export async function assertCompleteNewRowImages(
   }
 }
 
-export function mergeTable(args: {
+function mergeTable(args: {
   readonly tx: SqlClient;
   readonly table: string;
   readonly rows: readonly QueryRow[];

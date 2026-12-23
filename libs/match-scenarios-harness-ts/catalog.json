@@ -782,6 +782,12 @@
       "replays": "3b33d99237719821",
       "minimumSteps": 3
     },
+    "seat-back-after-room-move-reset-clock": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b4e3d10dd4bb178d",
+      "minimumSteps": 4
+    },
     "seat-change-republished": {
       "target": "matches/groups",
       "invariant": "matched-game.old-news-changes-nothing",

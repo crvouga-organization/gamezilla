@@ -1,0 +1,64 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "seat-back-after-room-move-reset-clock",
+  "summary": "matches/groups breaks matched-command.answer-says-what-happened: takeMultiplayerSeatBack is refused with CHESS_GAME_OVER, which was not so:…",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 3656,
+  "failedAt": "0cd2201d7164b7a3be2f08d80fe5dcb3b7d9f182",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "d696a90605652d37",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1538032110,
+      "input": {
+        "begins": "paired",
+        "choices": ["quoridor-four/1+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRequestIsLate",
+          "args": ["cat-laptop", 1]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["cat-laptop", "h1v", 0]
+        },
+        {
+          "action": "timePasses",
+          "args": [30000]
+        },
+        {
+          "action": "takeMultiplayerSeatBack",
+          "args": ["bob-laptop"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 0,
+              "index": 2
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

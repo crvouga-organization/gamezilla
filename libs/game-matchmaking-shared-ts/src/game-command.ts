@@ -245,7 +245,7 @@ function isRoomAuthoritativeGame(
   );
 }
 
-function endedRoomGame(
+function currentRoomGame(
   roomGame: MultiplayerGame,
   stored: MultiplayerGame,
   { nowMs, rules }: Pick<Deciding, 'nowMs' | 'rules'>
@@ -259,12 +259,11 @@ function endedRoomGame(
       ? null
       : { ...roomGame, outcome: result.winner, reason: result.reason };
   }
-  if (roomGame.revision < stored.revision) return null;
-  const settled = settleMultiplayerClock(roomGame, nowMs, rules);
-  return settled.outcome !== 'ongoing' ? settled : null;
+  if (roomGame.revision <= stored.revision) return null;
+  return settleMultiplayerClock(roomGame, nowMs, rules);
 }
 
-async function roomEndedGame(
+async function roomAuthoritativeGame(
   ctx: MutationCtx,
   stored: MultiplayerGame,
   deciding: Pick<Deciding, 'nowMs' | 'rules'>
@@ -274,7 +273,7 @@ async function roomEndedGame(
     await ctx.env.rooms.read(matchRoomTopic(stored.id))
   );
   if (shown === null || shown.id !== stored.id) return null;
-  return endedRoomGame(multiplayerGameFromRoom(shown), stored, deciding);
+  return currentRoomGame(multiplayerGameFromRoom(shown), stored, deciding);
 }
 
 async function decideCommand(
@@ -298,11 +297,11 @@ async function decideCommand(
     if (decided !== null) return { game: decided, decidedInRoom: true };
   }
   if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {
-    const ended = await roomEndedGame(ctx, stored, deciding);
-    if (ended !== null) {
+    const current = await roomAuthoritativeGame(ctx, stored, deciding);
+    if (current !== null) {
       return {
         game: await deciding.decide(
-          ended,
+          current,
           ctx.env.actorId,
           deciding.nowMs,
           ctx.tx

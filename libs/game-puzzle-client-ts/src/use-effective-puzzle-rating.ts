@@ -16,7 +16,7 @@ export type PuzzleRatingRead = {
   readonly isLoading: Accessor<boolean>;
 };
 
-export function usePuzzleProfileRating(): PuzzleRatingRead {
+function usePuzzleProfileRating(): PuzzleRatingRead {
   const myId = useMyId();
   const { namespace } = usePuzzleGame();
   const query = createMemo(

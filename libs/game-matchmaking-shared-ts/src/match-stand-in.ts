@@ -36,7 +36,7 @@ type Ports = {
   readonly rules: TurnGames;
 };
 
-export function handToComputer(
+function handToComputer(
   game: MultiplayerGame,
   side: MultiplayerSide
 ): MultiplayerGame {

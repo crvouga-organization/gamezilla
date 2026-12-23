@@ -8,7 +8,7 @@ import { createServerTimedValue } from '@libs/game-session-client-ts/server-time
 import type { Accessor } from 'solid-js';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 
-export const AWAY_SHOWN_AFTER_MS = 5_000;
+const AWAY_SHOWN_AFTER_MS = 5_000;
 
 export function useOpponentAway(args: {
   readonly game: Accessor<MultiplayerGame | null>;

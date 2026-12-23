@@ -251,7 +251,7 @@ export function topicsWithSkippedPushes(
     .map(([topic]) => topic);
 }
 
-export function outdateFirstAnswers(
+function outdateFirstAnswers(
   queryNames: readonly string[],
   change: string,
   nowIso: string

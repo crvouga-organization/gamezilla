@@ -17,7 +17,7 @@ import {
   gameSessionPlayingSide,
 } from './game-session-state';
 
-export const PARTICIPANT_WITHDREW = 'participant withdrew';
+const PARTICIPANT_WITHDREW = 'participant withdrew';
 
 const withdrawalSchema = z
   .object({

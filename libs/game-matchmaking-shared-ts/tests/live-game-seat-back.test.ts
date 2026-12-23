@@ -315,6 +315,133 @@ test('a seat asked back in a DO-authoritative turn game that is still under way 
   ).toBe('CHESS_SEAT_NOT_TAKEN');
 });
 
+test('a seat asked back in a DO-authoritative turn game whose room moved ahead ignores an expired first-move clock on the stale stored record', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  expect(
+    await takeSeatBack(
+      {
+        revision: 1,
+        turn: 'bob',
+        time_control: '1+0',
+        white_ms: 60_000,
+        black_ms: 60_000,
+        clock_at_ms: CASE_NOW_MS + 1,
+      },
+      {
+        fen: 'turn:0',
+        revision: 0,
+        nowMs: CASE_NOW_MS + 30_000,
+        timeControl: '1+0',
+        whiteMs: 60_000,
+        blackMs: 60_000,
+        clockAtMs: CASE_NOW_MS,
+        turn: actorId,
+      }
+    )
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('a seat asked back in a DO-authoritative turn game whose room moved ahead ignores an expired running clock on the stale stored record', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  expect(
+    await takeSeatBack(
+      {
+        revision: 3,
+        turn: 'bob',
+        time_control: '1+0',
+        white_ms: 500,
+        black_ms: 60_000,
+        clock_at_ms: CASE_NOW_MS + 500,
+      },
+      {
+        fen: 'turn:0',
+        revision: 2,
+        nowMs: CASE_NOW_MS + 5_000,
+        timeControl: '1+0',
+        whiteMs: 1_000,
+        blackMs: 60_000,
+        clockAtMs: CASE_NOW_MS,
+        turn: actorId,
+      }
+    )
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('a seat asked back in a DO-authoritative turn game at the same revision ignores an expired pre-resume clock in the room', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  expect(
+    await takeSeatBack(
+      {
+        revision: 2,
+        turn: actorId,
+        time_control: '5+0',
+        white_ms: 1_000,
+        black_ms: 300_000,
+        clock_at_ms: CASE_NOW_MS,
+      },
+      {
+        fen: 'turn:0',
+        revision: 2,
+        nowMs: CASE_NOW_MS + 5_000,
+        timeControl: '5+0',
+        whiteMs: 1_000,
+        blackMs: 300_000,
+        clockAtMs: CASE_NOW_MS + 4_500,
+        turn: actorId,
+      }
+    )
+  ).toBe('CHESS_SEAT_NOT_TAKEN');
+});
+
+test('choosing a setup in a DO-authoritative turn game whose room moved ahead ignores an expired clock on the stale stored record', async () => {
+  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const { db, env } = await openGame({
+    fen: 'turn:0',
+    revision: 0,
+    nowMs: CASE_NOW_MS + 30_000,
+    timeControl: '1+0',
+    whiteMs: 60_000,
+    blackMs: 60_000,
+    clockAtMs: CASE_NOW_MS,
+    turn: actorId,
+  });
+  try {
+    const code = await chooseMultiplayerSetupMutation
+      .run(
+        {
+          tx: db,
+          env: {
+            ...env,
+            rooms: roomThatKnows(
+              {
+                revision: 1,
+                turn: 'bob',
+                time_control: '1+0',
+                white_ms: 60_000,
+                black_ms: 60_000,
+                clock_at_ms: CASE_NOW_MS + 1,
+              },
+              'turn:0'
+            ),
+          },
+        },
+        {
+          spaceId: 'space-1',
+          gameId: 'game-1',
+          requestId: 'req-setup-fresh',
+          setup: 'any',
+        }
+      )
+      .then(
+        () => 'accepted',
+        (error: { readonly code?: string }) => error.code
+      );
+    expect(code).toBe('CHESS_NO_SETUP');
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('choosing a setup in a DO-authoritative turn game the room has ended is refused as over', async () => {
   const { db, env } = await openGame({
     fen: 'turn:0',

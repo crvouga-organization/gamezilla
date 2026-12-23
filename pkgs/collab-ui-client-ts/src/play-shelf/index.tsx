@@ -9,9 +9,9 @@ import { createMemo, For } from 'solid-js';
 import { GamePicture, type PictureMeanwhile } from '../game-picture';
 import styles from './play-shelf.module.css';
 
-export type PlayShelfWay = 'computer' | 'person' | 'puzzle';
+type PlayShelfWay = 'computer' | 'person' | 'puzzle';
 
-export type PlayShelfGame = {
+type PlayShelfGame = {
   readonly key: string;
   readonly name: string;
   readonly starts: PlayShelfWay | null;

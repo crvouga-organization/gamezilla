@@ -4,7 +4,7 @@ export const UTC_DAY_MS = 86_400_000;
 
 export const FIRST_DAILY_DAY = Date.UTC(2026, 11, 1) / UTC_DAY_MS;
 
-export type DailyPuzzleSeason = {
+type DailyPuzzleSeason = {
   readonly firstNumber: number;
   readonly puzzleIds: readonly string[];
 };

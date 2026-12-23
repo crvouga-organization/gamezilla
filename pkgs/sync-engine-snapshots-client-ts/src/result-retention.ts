@@ -77,14 +77,3 @@ export async function deleteEvictedResults(
     WHERE sync_engine_query_snapshots.scope_hash IN (${join(evicted.map((scope) => sql`${scope}`))})
   `);
 }
-
-export async function evictRetainedResults(
-  tx: SqlTx,
-  pinned: ReadonlySet<string>,
-  limits: RetentionLimits
-): Promise<readonly string[]> {
-  const retained = await readRetainedResults(tx);
-  const evicted = chooseEvictions(retained, pinned, limits);
-  await deleteEvictedResults(tx, evicted);
-  return evicted;
-}
