@@ -125,3 +125,19 @@ test('every native local action reference has a committed manifest, including ne
     }
   }
 });
+
+test('walkthrough recording runs journeys in parallel so a full scope fits the one-hour ceiling', () => {
+  const text = readFileSync(
+    join(ROOT, '.github/workflows/walkthroughs.yml'),
+    'utf8'
+  );
+  const commands = text.match(/bun run [^\n]*--no-review[^\n]*/g) ?? [];
+  expect(commands).toHaveLength(2);
+  for (const command of commands) expect(command).toContain('--jobs=3');
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/walkthroughs.yml')
+  );
+  expect(
+    valueAt(workflow, 'jobs', 'walkthroughs-record', 'timeout-minutes')
+  ).toBe(60);
+});
