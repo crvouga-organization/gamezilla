@@ -1,0 +1,81 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "cancel-request-finishes-on-slow-phone-and-two-devices",
+  "summary": "Cancelling a friend request on a slow phone or after two devices sent requests concurrently finishes cleanly instead of leaving Cancel request stuck.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3541,
+  "failedAt": "b3c65f4b950eb43d4de148dc3bb7c21f4526da87",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "5cdb3c96b55429e6",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 1584104986,
+      "input": {
+        "game": 0,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["carol", "bob"]
+        },
+        {
+          "action": "searchFor",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["tablet", "bob"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "cancelRequest",
+          "args": ["carol", "bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
