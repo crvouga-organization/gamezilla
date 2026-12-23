@@ -1492,6 +1492,7 @@
       "dependencies": {
         "@libs/chess-game-shared-ts": "workspace:*",
         "@libs/chess-puzzle-client-ts": "workspace:*",
+        "@libs/chess-study-client-ts": "workspace:*",
         "@libs/game-menu-client-ts": "workspace:*",
         "@libs/how-to-play-client-ts": "workspace:*",
         "@lingui/core": "catalog:",
@@ -2985,8 +2986,10 @@
         "@pkgs/turn-game-client-ts": "workspace:*",
         "@pkgs/turn-game-shared-ts": "workspace:*",
         "@pkgs/ui-root-client-ts": "workspace:*",
+        "@pkgs/ui-semantic-client-ts": "workspace:*",
         "@pkgs/ui-testing-root-shared-ts": "workspace:*",
         "@pkgs/ui-testing-solid-dom-client-ts": "workspace:*",
+        "@pkgs/uuid-client-ts": "workspace:*",
         "@solidjs/web": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",

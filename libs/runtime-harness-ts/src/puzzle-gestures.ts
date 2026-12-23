@@ -89,6 +89,14 @@ async function boardMarks(
   return { hinted, solution: '' };
 }
 
+async function said(ui: Driver): Promise<string> {
+  const seen = await ui
+    .get('puzzle-assistant')
+    .attribute('data-observation')
+    .catch(() => null);
+  return seen === 'idea' ? seen : '';
+}
+
 function hinted(): Solver {
   let asked = '';
   let waited = 0;
@@ -97,7 +105,7 @@ function hinted(): Solver {
       const marks = await boardMarks(ui);
       if (marks.solution !== '')
         return marks.solution === played.slice(0, 4) ? '' : marks.solution;
-      const stage = `${played}:${marks.hinted}`;
+      const stage = `${played}:${marks.hinted}:${await said(ui)}`;
       waited += 1;
       if (stage !== asked || waited > HINT_PATIENCE) {
         await tap(ui, Handles.chessPuzzleActionHint);

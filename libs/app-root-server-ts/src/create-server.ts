@@ -275,7 +275,7 @@ function mountFeatureRouters(
     .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants))
+    .route('/', createRoomApp(servers.roomGrants, servers.roomAdmitted))
     .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }

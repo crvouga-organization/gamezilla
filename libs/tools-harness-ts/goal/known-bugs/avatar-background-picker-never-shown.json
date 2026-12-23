@@ -1,0 +1,4 @@
+{
+  "summary": "The avatar editor never offered background colors: it looked for them among the color settings, but the schema files them under background. A style with several backgrounds must offer them.",
+  "regressionTest": "libs/profile-client-ts/tests/avatar-editor-background.test.tsx"
+}

@@ -1,3 +1,8 @@
+import {
+  firstTold,
+  pieceName,
+  purposeOf,
+} from '@libs/chess-study-client-ts/chess-move-words';
 import { t } from '@lingui/core/macro';
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import type { ChessVerdict } from '@pkgs/chess-companion-shared-ts/game-review';
@@ -6,13 +11,8 @@ import {
   isRegretted,
   type MoveGrade,
 } from '@pkgs/turn-game-shared-ts/game-companion';
-import {
-  firstTold,
-  type Lines,
-  Phrasebook,
-  pieceName,
-} from './chess-companion-names';
-import { faultTold, gainTold, ideaTold, purposeOf } from './chess-move-lines';
+import { type Lines, Phrasebook } from './chess-companion-names';
+import { faultTold, gainTold, ideaTold } from './chess-move-lines';
 import { openingIdea } from './chess-opening-lines';
 
 type PlainGrade = Exclude<MoveGrade, 'brilliant'>;

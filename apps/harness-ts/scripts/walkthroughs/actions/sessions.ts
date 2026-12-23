@@ -271,6 +271,8 @@ async function hints(d: Director) {
     'The board remains playable with a second hint available',
     async () => {
       await a.hit(H.chessPuzzleActionHint);
+      await a.attribute('puzzle-assistant', 'data-observation', 'idea');
+      await a.hit(H.chessPuzzleActionHint);
       await a.see(H.chessPuzzleActionHint);
       await a.absent(H.chessPuzzleSummary);
     }

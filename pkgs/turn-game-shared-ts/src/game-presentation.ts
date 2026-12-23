@@ -136,7 +136,8 @@ export type GamePresentation<View = unknown> = {
   readonly ruleReminder?: () => string;
   readonly companionTip?: (
     position: string,
-    viewer: GameSide
+    viewer: GameSide,
+    hand?: string | null
   ) => GameCompanionTip | null;
   readonly companion?: () => Promise<GameCompanion>;
   readonly canFlip: boolean;

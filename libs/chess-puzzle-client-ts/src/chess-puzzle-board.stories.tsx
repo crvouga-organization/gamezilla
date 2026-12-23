@@ -65,14 +65,12 @@ async function recoverChessPuzzle(canvasElement: HTMLElement) {
   await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{ArrowRight}{Enter}');
   await assertStablePuzzleRectangle(canvasElement, initial, 'wrong-move');
   await expect(
-    canvas.getByText(
-      'That knight move misses the tactic. Retry from the same position.'
-    )
+    canvas.getByText('Nxe5 was better. Another try is unrated.')
   ).toBeVisible();
   await expect(
     canvas.getByRole('button', { name: /^d5, White knight/ })
   ).toBeVisible();
-  await userEvent.click(canvas.getByRole('button', { name: /Retry/i }));
+  await userEvent.click(canvas.getByRole('button', { name: /Try again/i }));
   await assertStablePuzzleRectangle(canvasElement, initial, 'retry');
   await expect(
     canvas.getByRole('button', { name: /^c3, White knight/ })

@@ -12,7 +12,11 @@ import {
   readReducedMotionApplied,
   unmutePuzzleAssistant,
 } from '@libs/chess-puzzle-harness-ts/puzzle-assistant-ui';
-import { stepThroughPuzzleLine } from '@libs/game-session-harness-ts/puzzle-screen';
+import { readPuzzleHelp } from '@libs/game-session-harness-ts/puzzle-probe';
+import {
+  askPuzzleIdea,
+  stepThroughPuzzleLine,
+} from '@libs/game-session-harness-ts/puzzle-screen';
 import { Given, Then, When } from '@libs/harness-ts/define';
 import type { Actor } from '@libs/harness-ts/parameter-types';
 import type { HarnessWorld } from '@libs/harness-ts/spec-world';
@@ -177,6 +181,30 @@ Then(
     expect(message.text).toContain('without a recapture');
   }
 );
+Then("{actor}'s assistant names the better move", async (w, actor: Actor) => {
+  const message = await shown(w, actor);
+  expect(message.purpose).toBe('wrong');
+  expect(message.text).toContain('was better.');
+});
+Then(
+  "{actor}'s assistant says another try is unrated",
+  async (w, actor: Actor) => {
+    expect((await shown(w, actor)).text).toContain('Another try is unrated.');
+  }
+);
+When('{actor} asks what to look for', async (w, actor: Actor) => {
+  await w.s.apply(askPuzzleIdea, actor);
+});
+Then("{actor}'s assistant says what kind of move to look for", kind('idea'));
+Then(
+  "{actor}'s assistant says what the next hint costs",
+  async (w, actor: Actor) => {
+    expect((await shown(w, actor)).text).toContain('The next hint');
+  }
+);
+Then("{actor}'s board marks no hint", async (w, actor: Actor) => {
+  expect(await w.s.read(readPuzzleHelp, actor)).toBe('none');
+});
 Then(
   "{actor}'s assistant explains the knight fork of king and queen",
   async (w, actor: Actor) => {

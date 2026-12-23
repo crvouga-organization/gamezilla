@@ -7,6 +7,7 @@ import {
   waitActiveSpace,
 } from '@libs/spaces-harness-ts/space-ui';
 import { Handles } from '@libs/test-ids-shared-ts/handles';
+import { pressToFirstHint, readPuzzleIdeaShown } from './puzzle-first-hint';
 import {
   leavePuzzleBoard,
   requestPuzzleStart,
@@ -310,8 +311,22 @@ async function nextPuzzleControl(
 export const takePuzzleHint = scenarioAction({
   name: 'takePuzzleHint',
   act: async (s, actorId: string) => {
-    await tapControl(s, actorId, Handles.chessPuzzleActionHint);
+    await pressToFirstHint(s, actorId, () =>
+      tapControl(s, actorId, Handles.chessPuzzleActionHint)
+    );
     await waitPuzzleHelp(s, actorId, 'highlight');
+  },
+});
+
+export const askPuzzleIdea = scenarioAction({
+  name: 'askPuzzleIdea',
+  act: async (s, actorId: string) => {
+    await tapControl(s, actorId, Handles.chessPuzzleActionHint);
+    await pollUntil(
+      s,
+      async () => ((await readPuzzleIdeaShown(s, actorId)) ? true : null),
+      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'the idea' }
+    );
   },
 });
 
@@ -331,10 +346,13 @@ export const showPuzzleSolution = scenarioAction({
     if (await solution.isVisible()) {
       await solution.tap({ timeoutMs: WAIT_MS });
     } else {
-      const hint = ui.get(Handles.chessPuzzleActionHint);
-      for (let press = 0; press < 3; press++) {
+      const press = () =>
+        ui.get(Handles.chessPuzzleActionHint).tap({ timeoutMs: WAIT_MS });
+      if ((await readPuzzleHelp(s, actorId)) === 'none')
+        await pressToFirstHint(s, actorId, press);
+      for (let presses = 0; presses < 2; presses++) {
         if ((await readPuzzleState(s, actorId)) === 'revealed') break;
-        await hint.tap({ timeoutMs: WAIT_MS });
+        await press();
       }
     }
     await waitPuzzleState(s, actorId, 'revealed');
@@ -487,6 +505,7 @@ export const PUZZLE_SCREEN_ACTIONS = [
   moveOnWithoutWaiting,
   leavePuzzleForGameChoices,
   goBackToGamePuzzles,
+  askPuzzleIdea,
   takePuzzleHint,
   takeSecondPuzzleHint,
   showPuzzleSolution,

@@ -39,6 +39,11 @@ export type CellGridBoardProps = {
   readonly coordinates?: boolean | undefined;
   /** Highlight the row and column of the active cell; `false` turns it off. */
   readonly guides?: boolean | undefined;
+  /**
+   * Whether a companion can mark this board's squares. `false` keeps a second
+   * board with the same square names, such as a player's own waters, unmarked.
+   */
+  readonly guided?: boolean | undefined;
   /** Zero-based top-left origin when displaying a cropped sub-grid of the 10x10 chart. */
   readonly gridOrigin?:
     | { readonly col: number; readonly row: number }
@@ -258,7 +263,7 @@ function CellButton(props: CellButtonProps): JSX.Element {
       data-index={props.index}
       data-shade={cellShade(props.index, props.board.columnLabels.length)}
       data-cell={id()}
-      data-companion-cell={id()}
+      data-companion-cell={props.board.guided === false ? undefined : id()}
       data-crosshair={props.crosshair ? 'true' : undefined}
       data-goal={cell()?.goal === true ? 'true' : undefined}
       data-goal-direction={cell()?.goalDirection}

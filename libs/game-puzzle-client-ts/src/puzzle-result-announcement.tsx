@@ -20,6 +20,7 @@ function ratingWords(delta: number, after: number): string {
 function partWords(part: PuzzleResultPart): string {
   if (part.kind === 'wrong') return t`Wrong move. That is not the solution.`;
   if (part.kind === 'solved') return t`Puzzle solved.`;
+  if (part.kind === 'finished') return t`You finished the line.`;
   if (part.kind === 'revealed') return t`Solution shown.`;
   if (part.kind === 'skipped') return t`Puzzle skipped.`;
   if (part.kind === 'failed') return t`The attempt already counts as failed.`;
