@@ -176,3 +176,61 @@ test('slow harness lints and tools tests are priced accurately so shard 1 stays 
     [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
   ).toEqual(tasks.map((t) => t.taskId).sort());
 });
+
+test('two-shard server PRs offload scenario and runtime suites to shard 1 when recorded costs are stale or missing', () => {
+  const build = '@apps/product-ts#build';
+  const staleCosts: Record<string, number> = {
+    [build]: 22,
+    '@libs/journey-scenarios-harness-ts#test': 81,
+    '@libs/journey-scenarios-harness-ts#test:unit:1': 74,
+    '@libs/journey-scenarios-harness-ts#test:unit:2': 77,
+    '@libs/command-scenarios-harness-ts#test': 65,
+    '@libs/runtime-server-ts#test': 57,
+    '@libs/match-scenarios-harness-ts#test': 42,
+    '@libs/tools-harness-ts#test': 4,
+    '@apps/product-ts#tc': 38,
+    '@apps/product-ts#lint': 50,
+    '@apps/product-api-ts#lint': 25,
+  };
+  const tasks = [
+    '@apps/product-ts#verify:bundle-budget',
+    '@apps/product-ts#verify:worker-bundle',
+    '@apps/product-ts#verify:worker-retirement',
+    '@libs/journey-scenarios-harness-ts#test',
+    '@libs/journey-scenarios-harness-ts#test:unit:1',
+    '@libs/journey-scenarios-harness-ts#test:unit:2',
+    '@libs/command-scenarios-harness-ts#test',
+    '@libs/command-scenarios-harness-ts#test:unit:2',
+    '@libs/runtime-server-ts#test',
+    '@libs/match-scenarios-harness-ts#test',
+    '@libs/tools-harness-ts#test',
+    '@apps/product-ts#tc',
+    '@apps/product-ts#lint',
+    '@apps/product-api-ts#lint',
+  ].map((taskId) => ({
+    taskId,
+    hash: taskId,
+    command: 'bun run',
+    directory: 'libs/x',
+    dependencies: taskId.includes('#verify:') ? [build] : [],
+  }));
+  const [shard1, shard2] = [1, 2].map((index) =>
+    partitionPrTasks(tasks, { index, total: 2 }, staleCosts)
+  );
+  const heavySuites = new Set([
+    '@libs/journey-scenarios-harness-ts#test',
+    '@libs/journey-scenarios-harness-ts#test:unit:1',
+    '@libs/journey-scenarios-harness-ts#test:unit:2',
+    '@libs/command-scenarios-harness-ts#test',
+    '@libs/command-scenarios-harness-ts#test:unit:2',
+    '@libs/runtime-server-ts#test',
+    '@libs/match-scenarios-harness-ts#test',
+  ]);
+  const s1Heavy = (shard1 ?? []).filter((t) => heavySuites.has(t.taskId));
+  const s2Heavy = (shard2 ?? []).filter((t) => heavySuites.has(t.taskId));
+  expect(s1Heavy.length).toBeGreaterThanOrEqual(2);
+  expect(s2Heavy.length).toBeGreaterThan(s1Heavy.length);
+  expect(
+    [...(shard1 ?? []), ...(shard2 ?? [])].map((t) => t.taskId).sort()
+  ).toEqual(tasks.map((t) => t.taskId).sort());
+});
