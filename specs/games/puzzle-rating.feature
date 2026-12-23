@@ -133,3 +133,13 @@ Feature: Puzzle rating
       And Alice has taken a hint
       When Alice solves the puzzle
       Then Alice's puzzle rating is below Bob's
+
+    @regression:puzzle-failed-attempt-raised-rating
+    Scenario: Neither a wrong move nor a hinted solve raises the rating on a harder puzzle
+      Given Alice and Bob have settled puzzle ratings of 1500
+      And Alice and Bob are solving the same puzzle rated 2200
+      And Bob has taken a hint
+      And Bob has solved the puzzle
+      When Alice plays a wrong move
+      Then Alice's puzzle rating is 1500
+      And Bob's puzzle rating is the same as Alice's

@@ -111,6 +111,13 @@ export type PuzzleAttemptRatingInput = {
   readonly scorePermille: number;
 };
 
+function creditedRating(input: PuzzleAttemptRatingInput, next: number): number {
+  const rating = clampInt(next, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX);
+  return input.scorePermille === PUZZLE_SCORE_PERMILLE.win
+    ? rating
+    : Math.min(input.player.rating, rating);
+}
+
 export function applyPuzzleAttemptRating(
   input: PuzzleAttemptRatingInput
 ): PuzzleRatingState {
@@ -142,11 +149,7 @@ export function applyPuzzleAttemptRating(
     }
   );
   return {
-    rating:
-      input.player.rating === PUZZLE_RATING_MIN &&
-      input.scorePermille === PUZZLE_SCORE_PERMILLE.half
-        ? PUZZLE_RATING_MIN
-        : clampInt(next.rating, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX),
+    rating: creditedRating(input, next.rating),
     ratingDeviation: clampInt(
       next.rd,
       PUZZLE_RATING_RD_MIN,

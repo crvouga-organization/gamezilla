@@ -7,13 +7,14 @@ import {
 } from '@pkgs/ui-root-client-ts/speaking-avatar';
 import { useLayoutMode } from '@pkgs/ui-root-client-ts/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { Match, Show, Switch } from 'solid-js';
+import { createEffect, Match, Show, Switch } from 'solid-js';
 import {
   CompanionLine,
   type CompanionLineMove,
   type CompanionLineProps,
 } from './companion-line/index';
 import { instructionPlan } from './companion-policy';
+import './hint-marks.module.css';
 
 export type { CompanionLineMove as AssessedMove };
 export type Commentary = Pick<
@@ -204,4 +205,46 @@ export function Guidance(props: GuidanceProps): JSX.Element {
       </Match>
     </Switch>
   );
+}
+
+const HINTED = 'data-hinted-cell';
+
+function markCells(cells: readonly string[]): () => void {
+  const named = new Set(cells);
+  const mark = () => {
+    for (const cell of document.querySelectorAll(
+      `[data-companion-cell], [${HINTED}]`
+    ))
+      cell.toggleAttribute(
+        HINTED,
+        named.has(cell.getAttribute('data-companion-cell') ?? '')
+      );
+  };
+  mark();
+  const watcher = new MutationObserver(mark);
+  watcher.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['data-companion-cell'],
+  });
+  return () => {
+    watcher.disconnect();
+    named.clear();
+    mark();
+  };
+}
+
+export type HintMarksProps = {
+  /** The squares a hint is about, as the board names them. */
+  readonly cells: readonly string[];
+};
+
+/** Outlines a hint's squares on the board for as long as the hint stands. */
+export function HintMarks(props: HintMarksProps): JSX.Element {
+  createEffect(
+    () => [...props.cells],
+    (cells) => (cells.length > 0 ? markCells(cells) : undefined)
+  );
+  return null;
 }

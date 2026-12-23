@@ -12,6 +12,7 @@ import type {
 export type PuzzleActionBarModel = {
   status: SolveStatus;
   hintStage: HintStage;
+  ideaShown?: boolean | undefined;
   canGoForward: boolean;
   onHint: () => void;
   onSolution: () => void;
@@ -33,7 +34,7 @@ function HintButton(props: {
   const { t } = useLingui();
   const mode = useLayoutMode();
   const revealing = (): boolean =>
-    props.slot.hintLabel !== 'hint' && props.hintStage === 'solution';
+    props.slot.hintLabel === 'solution' && props.hintStage === 'solution';
   const compactReveal = (): boolean => revealing() && mode() === 'compact';
   return (
     <Action
@@ -43,6 +44,9 @@ function HintButton(props: {
         <Switch fallback={<Trans>Reveal move</Trans>}>
           <Match when={props.slot.hintLabel === 'hint'}>
             <Trans>Hint</Trans>
+          </Match>
+          <Match when={props.slot.hintLabel === 'piece'}>
+            <Trans>Show piece</Trans>
           </Match>
           <Match when={compactReveal()}>
             <Trans>Reveal</Trans>
@@ -89,17 +93,34 @@ function SolutionButton(props: {
   );
 }
 
+export function useRetryWords(): (lead: boolean) => {
+  readonly label: string;
+  readonly name: string | undefined;
+} {
+  const { t } = useLingui();
+  const mode = useLayoutMode();
+  return (lead) => {
+    if (!lead) return { label: t`Retry`, name: undefined };
+    const full = t`Try again, unrated`;
+    return mode() === 'compact'
+      ? { label: t`Try again`, name: full }
+      : { label: full, name: undefined };
+  };
+}
+
 function RetryButton(props: {
   slot: Slot<'retry'>;
   onRetry: () => void;
   fullWidth?: boolean | undefined;
 }): JSX.Element {
   const prominent = (): boolean => props.slot.type === 'button';
+  const words = useRetryWords();
   return (
     <Action
       scope={props.fullWidth ? 'step' : 'command'}
       purpose={prominent() ? 'primary' : 'alternative'}
-      label={<Trans>Retry</Trans>}
+      label={words(prominent()).label}
+      name={words(prominent()).name}
       task="retry"
       disabled={props.slot.type === 'action' && props.slot.disabled}
       run={() => props.onRetry()}

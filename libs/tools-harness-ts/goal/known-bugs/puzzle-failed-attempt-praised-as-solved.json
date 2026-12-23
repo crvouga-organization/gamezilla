@@ -1,0 +1,4 @@
+{
+  "summary": "A puzzle line finished after a wrong move was announced to listeners as \"Puzzle solved\" and could be praised aloud by the companion, although the attempt had already failed. It is now announced as a finished line that counts as failed, and the companion does not praise it.",
+  "regressionTest": "libs/game-puzzle-shared-ts/tests/puzzle-result-announcement.test.ts"
+}

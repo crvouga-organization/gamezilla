@@ -102,14 +102,6 @@ const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
       await waitActiveSpace(s, actorId);
     },
   },
-  {
-    applies: async ({ ui }) =>
-      (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) &&
-      (await ui.get('game-back-confirm').isVisible()),
-    act: async ({ ui }) => {
-      await ui.get('game-back-confirm').tap({ timeoutMs: WAIT_MS });
-    },
-  },
   tapWhenVisible(() => Handles.gameChoice('stats')),
   tapWhenVisible(() => Handles.gameChoice('history')),
   {

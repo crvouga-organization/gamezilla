@@ -12,7 +12,7 @@
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts tests/exploratory.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
     "test:regression": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
-    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/access-defects.test.ts tests/place-defects.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/access-defects.test.ts tests/admission-defects.test.ts tests/place-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/old-news-defects.test.ts",
     "test:contract:2": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/delivery-defects.test.ts"
   },

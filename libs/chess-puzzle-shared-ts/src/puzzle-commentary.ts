@@ -23,6 +23,7 @@ export type CommentaryInput = {
   readonly fen: string | null;
   readonly status: string;
   readonly attemptFailed: boolean;
+  readonly helped?: boolean | undefined;
   readonly solveIdx: number;
   readonly layoutKey: number;
   readonly wrongUci: string | null;
@@ -133,6 +134,13 @@ function finished(
         ? 'Checkmate, though this attempt counts as failed. Try it again from the start.'
         : 'You got there, though this attempt counts as failed. Try it again from the start.',
     };
+  if (input.helped)
+    return {
+      kind,
+      text: board.isCheckmate
+        ? 'Checkmate, with a hint on the way. See if you can spot the next one alone.'
+        : 'Solved with a hint. See if you can find the next one alone.',
+    };
   return {
     kind,
     text: puzzleWords(kind, chooser(input)),
@@ -225,6 +233,7 @@ export function puzzleCommentary(
       input.fen,
       input.status,
       input.attemptFailed,
+      input.helped,
       input.solveIdx,
       input.layoutKey,
       input.wrongUci,

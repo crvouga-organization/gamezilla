@@ -123,7 +123,7 @@ test('puzzles always open setup and return there after play', async () => {
   await s.apply(tap, Handles.chessPuzzleStart);
   await ui.get(Handles.chessPuzzleBoardFrame).expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await s.apply(tap, 'game-back-confirm');
+  await ui.get('game-back-confirm').expect.hidden();
   await ui.get(Handles.chessPuzzleStart).expect.visible();
   await ui.get(Handles.chessPuzzleBoardFrame).expect.hidden();
   await s.apply(goBackInGame, 'alice');

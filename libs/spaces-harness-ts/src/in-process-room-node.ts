@@ -344,6 +344,12 @@ async function admitLoopbackTransport(
       );
       if (left && !state.disposed)
         await createRoomServices(state).disconnect(args.topic, args.identity);
+      else if (!state.disposed)
+        await gateway.roomAdmitted?.({
+          topic: args.topic,
+          actor: resolved,
+          grants,
+        });
     },
   };
 }

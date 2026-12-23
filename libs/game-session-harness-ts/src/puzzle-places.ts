@@ -20,11 +20,6 @@ export async function leavePuzzleBoard(
   if (await ui.get(Handles.chessPuzzlePlayScreen).isVisible()) {
     await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
     await s.session.waitForIdle();
-    const exit = ui.get('game-back-confirm');
-    if (await exit.isVisible()) {
-      await exit.tap({ timeoutMs: WAIT_MS });
-      await s.session.waitForIdle();
-    }
   }
 }
 

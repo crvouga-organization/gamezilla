@@ -47,13 +47,17 @@ function ResultCaption(props: {
     >
       <Match when={finishedAfterFailing(props.attempt)}>
         <Trans>
-          This attempt already counts as failed, and finishing the line does not
-          change that. A wrong move earns half credit toward your rating. Retry
-          to solve it cleanly.
+          The first try already counts as failed, and finishing the line does
+          not change that. You can try again as often as you like, unrated.
         </Trans>
       </Match>
       <Match when={props.attempt.status === 'solved'}>
-        <Trans>You found every move of the line.</Trans>
+        <Show
+          when={props.attempt.hintStage === 'none' && !props.attempt.helped}
+          fallback={<Trans>You finished the line with a hint.</Trans>}
+        >
+          <Trans>You found every move of the line.</Trans>
+        </Show>
       </Match>
       <Match when={props.attempt.status === 'revealed'}>
         <Trans>The attempt counts as failed. Step through the line.</Trans>

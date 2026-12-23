@@ -25,18 +25,23 @@ export function BackgroundChoice(props: {
   options: Record<string, unknown>;
   onOptionsChange: (options: Record<string, unknown>) => void;
 }): JSX.Element {
-  const current = (): string[] => {
+  const current = (): string | null => {
     const value = props.options[props.field.key];
-    return isStringList(value) ? value : props.field.default;
+    return isStringList(value) && value.length === 1
+      ? (value[0] ?? null)
+      : null;
   };
   return (
     <PortraitBackground
       name={humanizeOptionKey(props.field.key)}
       choices={props.field.default}
       selection={current()}
-      choose={(value) =>
-        props.onOptionsChange({ ...props.options, [props.field.key]: value })
-      }
+      choose={(value) => {
+        const next = { ...props.options };
+        if (value === null) delete next[props.field.key];
+        else next[props.field.key] = [value];
+        props.onOptionsChange(next);
+      }}
     />
   );
 }
