@@ -127,6 +127,13 @@ function acceptHubs(): number {
     join(ROOT, POLICY_FILE),
     `${JSON.stringify({ ...policy, hubs }, null, 2)}\n`
   );
+  const formatted = spawnSync(
+    join(ROOT, 'node_modules/.bin/biome'),
+    ['format', '--write', POLICY_FILE],
+    { cwd: ROOT, encoding: 'utf8' }
+  );
+  if (formatted.status !== 0)
+    throw new Error(`cannot format ${POLICY_FILE}: ${formatted.stderr}`);
   return Object.keys(hubs).length;
 }
 
