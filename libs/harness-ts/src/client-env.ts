@@ -371,6 +371,12 @@ type HarnessClientArgs = {
   readonly namespace: string;
 };
 
+export function clientIdGenerator(seed: bigint, device: string) {
+  return createSeededCreateId(
+    createSeededRng(`${seed.toString()}:${device}`).random
+  );
+}
+
 export function makeHarnessClientEnv(
   deps: HarnessClientEnvDeps,
   args: HarnessClientArgs
@@ -397,9 +403,7 @@ export function makeHarnessClientEnv(
   const env = assembleClientEnv({
     ...basePorts,
     sessionIdentity: clientSessionIdentity(secureStorage),
-    createId: createSeededCreateId(
-      createSeededRng(`${seed.toString()}:client:${ns}`).random
-    ),
+    createId: clientIdGenerator(seed, `client:${ns}`),
     random: deps.roomNode.clientRandom ?? session.ports.random,
     seed,
     server: server.fetch,

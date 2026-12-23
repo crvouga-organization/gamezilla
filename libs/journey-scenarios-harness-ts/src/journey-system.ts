@@ -2,6 +2,7 @@
 import { registerHarnessGames } from '@libs/game-session-harness-ts/harness-game-of';
 import { HARNESS_GAMES } from '@libs/games-harness-ts/harness-games';
 import { ensureActor, scenarioAction } from '@libs/harness-ts/actor-ui';
+import { clientIdGenerator } from '@libs/harness-ts/client-env';
 import type { ProductHarness } from '@libs/harness-ts/harness';
 import { productExtra } from '@libs/harness-ts/harness';
 import { prepareOpenHarness } from '@libs/harness-ts/open-harness';
@@ -20,8 +21,6 @@ import {
   getSystemRegistry,
 } from '@pkgs/harness-root-shared-ts/registry';
 import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import { createSeededCreateId } from '@pkgs/uuid-shared-ts/seeded-create-id';
-import { createSeededRng } from '@pkgs/uuid-shared-ts/seeded-rng';
 import fc from 'fast-check';
 import { signInOn } from './account-commands';
 import { DEVICES, withoutNames } from './cast';
@@ -130,8 +129,7 @@ async function handOutNewDevices({ harness }: ProductHarness): Promise<void> {
   globalThis.sessionStorage.clear();
   for (const device of DEVICES) {
     const env = await harness.client(device);
-    const { random } = createSeededRng(`${String(env.seed)}:${device}`);
-    Object.assign(env, { createId: createSeededCreateId(random) });
+    Object.assign(env, { createId: clientIdGenerator(env.seed, device) });
   }
 }
 

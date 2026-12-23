@@ -3316,7 +3316,6 @@
         "@pkgs/harness-root-shared-ts": "workspace:*",
         "@pkgs/regression-testing-harness-ts": "workspace:*",
         "@pkgs/ui-testing-root-shared-ts": "workspace:*",
-        "@pkgs/uuid-shared-ts": "workspace:*",
         "fast-check": "catalog:",
       },
       "devDependencies": {
