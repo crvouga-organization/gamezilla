@@ -1,0 +1,363 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "checkout-retry-across-hour-keeps-one-pending-row",
+  "summary": "commands/everybody breaks commands.trouble-changes-no-outcome: trouble changed what a save or a background round does: outbox_events: not e…",
+  "invariant": "commands.trouble-changes-no-outcome",
+  "issue": 3552,
+  "failedAt": "60b54970a861c8aea52cb0315bf20cc32ad27e19",
+  "minimumSteps": 22,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "7e0c07c7515cd002",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 7,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [109781]
+        },
+        {
+          "action": "nextCommitIsRefused",
+          "args": []
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "ratePuzzleAttempt",
+                "args": [
+                  "ben",
+                  {
+                    "attemptKey": {
+                      "#fresh": 0
+                    },
+                    "outcome": "failed",
+                    "ownerId": {
+                      "#known user_id": 0
+                    },
+                    "puzzleId": {
+                      "#known puzzle_id": 0
+                    },
+                    "puzzleRating": 4000,
+                    "puzzleRatingDeviation": 0,
+                    "scorePermille": 500,
+                    "solveIdx": 20
+                  }
+                ]
+              },
+              {
+                "action": "startCheckout",
+                "args": [
+                  "ada-tablet",
+                  {
+                    "returnUrl": "http://localhost:3000/"
+                  }
+                ]
+              },
+              {
+                "action": "commandAllSyntheticUsers",
+                "args": [
+                  "cleo",
+                  {
+                    "command": "resume-all"
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "ensureDevice",
+          "args": [
+            "ada",
+            {
+              "app_build_number": null,
+              "app_version": null,
+              "device_brand": {
+                "#text": 0
+              },
+              "device_model_name": {
+                "#text": 0
+              },
+              "device_name": {
+                "#text": 0
+              },
+              "os_name": {
+                "#text": 0
+              },
+              "os_version": {
+                "#text": 0
+              },
+              "platform": null,
+              "user_agent": null
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [32804]
+        },
+        {
+          "action": "elapse",
+          "args": [2615752]
+        },
+        {
+          "action": "requestPersonalDataExport",
+          "args": ["ada", {}]
+        },
+        {
+          "action": "backgroundRound",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [5454]
+        },
+        {
+          "action": "startSpace",
+          "args": [
+            "ada-tablet",
+            {
+              "spaceId": {
+                "#fresh": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "updatePrivacySettings",
+          "args": [
+            "ada",
+            {
+              "accountPrivate": true,
+              "activityVisibility": "friends",
+              "discoverableInRecommendations": true,
+              "discoverableInSearch": true,
+              "friendRequestsPolicy": "nobody",
+              "friendsVisibility": "everyone",
+              "locationVisibility": "region",
+              "matchesVisibility": "friends",
+              "presenceVisibility": "nobody",
+              "profileVisibility": "friends",
+              "spaceInvitesPolicy": "friends",
+              "statsVisibility": "nobody"
+            }
+          ]
+        },
+        {
+          "action": "noteGameSessionSeats",
+          "args": [
+            "ada",
+            {
+              "gameSessionId": {
+                "#known game_session_id": 2
+              },
+              "people": [
+                {
+                  "#known user_id": 1
+                },
+                {
+                  "#known user_id": 1
+                },
+                {
+                  "#fresh": 0
+                }
+              ],
+              "spaceId": {
+                "#known space_id": 3
+              },
+              "underWay": false
+            }
+          ]
+        },
+        {
+          "action": "claimUsername",
+          "args": [
+            "ada-tablet",
+            {
+              "username": {
+                "#text": 6
+              }
+            }
+          ]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": []
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "closeStoppedOpenSessions",
+                "args": ["visitor", {}]
+              },
+              {
+                "action": "resetGameLessonProgress",
+                "args": [
+                  "cleo",
+                  {
+                    "game": "connect-four"
+                  }
+                ]
+              },
+              {
+                "action": "findChessOpponent",
+                "args": [
+                  "ada-tablet",
+                  {
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "spaceId": {
+                      "#fresh": 0
+                    },
+                    "stakes": "casual",
+                    "timeControl": "battleship/3d"
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "requestPersonalDataExport",
+                "args": ["moderator", {}]
+              },
+              {
+                "action": "ensureDevice",
+                "args": [
+                  "ada",
+                  {
+                    "app_build_number": {
+                      "#text": 0
+                    },
+                    "app_version": null,
+                    "device_brand": {
+                      "#text": 0
+                    },
+                    "device_model_name": {
+                      "#text": 0
+                    },
+                    "device_name": null,
+                    "os_name": {
+                      "#text": 0
+                    },
+                    "os_version": null,
+                    "platform": {
+                      "#text": 0
+                    },
+                    "user_agent": {
+                      "#text": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "closeStoppedOpenSessions",
+                "args": ["ada-tablet", {}]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "closeEndedOpenSessions",
+                "args": ["cleo", {}]
+              },
+              {
+                "action": "chooseMultiplayerSetup",
+                "args": [
+                  "ben",
+                  {
+                    "gameId": {
+                      "#known multiplayer_game_id": 0
+                    },
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "setup": "fleet:carrier@c3h;battleship@d4h;cruiser@i4v;submarine@j4v;destroyer@b4v",
+                    "spaceId": {
+                      "#known space_id": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "arrivesAgain",
+          "args": [36]
+        },
+        {
+          "action": "removeSpaceUser",
+          "args": [
+            "ada-tablet",
+            {
+              "spaceId": {
+                "#known space_id": 0
+              },
+              "userId": {
+                "#known user_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "acceptFriendRequest",
+          "args": [
+            "ada",
+            {
+              "requestId": {
+                "#known request_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": []
+        },
+        {
+          "action": "startCheckout",
+          "args": [
+            "ada-tablet",
+            {
+              "currency": "eur",
+              "returnUrl": "http://localhost:3000/"
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
