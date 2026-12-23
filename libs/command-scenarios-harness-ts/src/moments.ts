@@ -470,6 +470,11 @@ export async function workInBackground(
   });
 }
 
+export const isAlone = ({ reactions }: Moment): boolean =>
+  new Set(
+    reactions.flatMap(({ delivery }) => delivery.envelopes.map(({ id }) => id))
+  ).size === 1;
+
 export const isRefusedFor = (
   verdict: Verdict | null,
   codes: readonly string[]

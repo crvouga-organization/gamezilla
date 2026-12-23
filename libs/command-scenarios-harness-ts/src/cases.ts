@@ -3,6 +3,7 @@ import type { SystemInvariant } from '@pkgs/deterministic-scenario-shared-ts/sys
 import { commandNamed, fieldsIn } from './commands';
 import type { Change, Trace } from './database';
 import type { Moment } from './moments';
+import { isAlone } from './moments';
 import type { Device } from './people';
 import type { Answer, Envelope, Verdict } from './product-server';
 import { APPLIED, toldAs } from './product-server';
@@ -141,7 +142,8 @@ function isValid({ name, args }: Envelope): boolean {
 }
 
 export function casesIn(moment: Moment): readonly Case[] {
-  const { before, fromMs, untilMs, goneBefore, goneAfter } = moment;
+  const { before, after, fromMs, untilMs, goneBefore, goneAfter } = moment;
+  const together = !isAlone(moment);
   return moment.reactions.flatMap(({ delivery, answer, verdicts }) => {
     const { device, signIn, isModified, envelopes } = delivery;
     const isGone = goneBefore.has(device.person);
@@ -163,6 +165,7 @@ export function casesIn(moment: Moment): readonly Case[] {
         told: toldAs(verdict, answer),
         decision: decisionOn({
           before,
+          ...(together ? { after } : {}),
           device,
           command,
           args: fieldsIn(args),
