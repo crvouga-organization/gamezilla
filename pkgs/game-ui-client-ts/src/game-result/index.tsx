@@ -67,6 +67,8 @@ export type GameStandingsProps = {
   'aria-label': string;
   /** What the score is, for a listener (`Points`). */
   scoreLabel?: string | null | undefined;
+  /** Nobody won: the places are where the game stood, so none gets a trophy. */
+  unfinished?: boolean | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -187,7 +189,9 @@ export function GameStandings(props: GameStandingsProps): JSX.Element {
   const rows = createMemo(() =>
     [...props.rows].sort((a, b) => a.place - b.place)
   );
-  const ranked = createMemo(() => rows().some((row) => row.place !== 1));
+  const ranked = createMemo(
+    () => props.unfinished !== true && rows().some((row) => row.place !== 1)
+  );
   return (
     <ol
       class="panel"

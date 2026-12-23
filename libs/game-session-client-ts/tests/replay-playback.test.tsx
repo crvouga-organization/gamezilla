@@ -1,5 +1,6 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { GameReplayScreenView } from '@libs/game-session-client-ts/game-replay-screen-view';
+import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
 import { renderWithI18n } from '@pkgs/bun-test-solid-client-ts/render';
 import { ClockProvider } from '@pkgs/clock-client-ts/solid';
 import { createHarnessClock } from '@pkgs/clock-shared-ts/harness-clock';
@@ -11,6 +12,7 @@ import { createSignal, flush } from 'solid-js';
 import * as clocks from './replay-clock-fixture';
 import { mountScreen } from './replay-review-fixture';
 
+beforeAll(prefetchDeferred);
 afterEach(cleanup);
 
 function mount(live = false) {

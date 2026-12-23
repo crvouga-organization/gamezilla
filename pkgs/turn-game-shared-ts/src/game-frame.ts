@@ -116,7 +116,10 @@ export type GameFrame<View> = {
     committed: readonly GameSide[],
     nameOf: GamePlayerName
   ) => string | null;
-  readonly result: (position: string, winner: GameWinner) => GameResultSummary;
+  readonly result: (
+    position: string,
+    winner: GameWinner | null
+  ) => GameResultSummary;
   readonly outline?: (position: string) => readonly GameOutlineStep[];
 };
 
@@ -152,10 +155,10 @@ export function fixedPlayers(count: FrameSeatCount): GamePlayers {
 }
 
 export function standingsFromWinner(
-  winner: GameWinner,
+  winner: GameWinner | null,
   sides: readonly GameSide[]
 ): readonly GameStanding[] {
-  const winners = winningSides(winner, sides);
+  const winners = winner === null ? [] : winningSides(winner, sides);
   return byPlace(
     sides.map((side) => ({
       side,
@@ -166,12 +169,13 @@ export function standingsFromWinner(
 }
 
 export function standingsByScore(args: {
-  readonly winner: GameWinner;
+  readonly winner: GameWinner | null;
   readonly sides: readonly GameSide[];
   readonly score: (side: GameSide) => number;
   readonly best: 'highest' | 'lowest';
 }): readonly GameStanding[] {
-  const winners = winningSides(args.winner, args.sides);
+  const winners =
+    args.winner === null ? [] : winningSides(args.winner, args.sides);
   const better = (a: number, b: number) =>
     args.best === 'highest' ? a > b : a < b;
   const rest = args.sides.filter((side) => !winners.includes(side));

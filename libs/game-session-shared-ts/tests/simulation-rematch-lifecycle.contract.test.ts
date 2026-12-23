@@ -34,10 +34,8 @@ test('repeated resignations and rematches never accumulate simulation timers', a
       await choose('bob', { operation: 'resign' });
       expect(rig.current().status).toBe('completed');
       expect(rig.clock.pendingOneShotCount()).toBe(0);
-      await choose('alice', { operation: 'rematch' });
       for (const person of ['alice', 'bob', 'carol'] as const)
-        await choose(person, { operation: 'ready' });
-      await choose('alice', { operation: 'start' });
+        await choose(person, { operation: 'rematch' });
     }
     expect(ids.size).toBe(4);
     expect(rig.errors).toEqual([]);

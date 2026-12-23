@@ -332,7 +332,7 @@ test('pass-and-play local gameplay completes full lifecycle with 0 fetches, 0 We
       gameId: finished.id,
       revision: finished.revision,
     });
-    expect(rig.current().status).toBe('configuring');
+    expect(rig.current().status).toBe('active');
     expect(rig.boundaries.counts).toEqual(ZERO_COUNTS);
   } finally {
     rig.close();

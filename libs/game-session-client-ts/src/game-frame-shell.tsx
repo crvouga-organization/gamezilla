@@ -79,7 +79,7 @@ function ResignMessage(props: {
         </Show>
       }
     >
-      <Trans>The round will end in a draw for all players.</Trans>
+      <Trans>The game ends for everyone and nobody wins.</Trans>
     </Show>
   );
 }

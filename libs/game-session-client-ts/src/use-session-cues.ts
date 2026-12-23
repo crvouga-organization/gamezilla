@@ -7,6 +7,7 @@ import {
   gameSessionPlayingSide,
   gameSessionTimeLeft,
 } from '@libs/game-session-shared-ts/game-session-state';
+import { gameSessionEarlyEndOf } from '@libs/game-session-shared-ts/game-session-withdrawal';
 import { createTimedValue } from '@pkgs/clock-client-ts/solid';
 import {
   type GameCueEnding,
@@ -38,6 +39,7 @@ export type SessionFacts = {
   readonly side: GameSide | null;
   readonly simulationPosition: string | null;
   readonly drawToAnswer: boolean;
+  readonly rematchToAnswer: boolean;
   readonly opponentAway: boolean;
   readonly watchers: number;
 };
@@ -60,6 +62,11 @@ export function sessionEnding(
 ): GameCueEnding | null {
   if (game.status !== 'completed') return null;
   if (side === null) return 'game-end';
+  const early = gameSessionEarlyEndOf(game, null);
+  if (early !== null)
+    return early.how === 'timeout' && early.side === side
+      ? 'time-expired'
+      : 'game-end';
   if (game.outcome === 'draw') return 'draw';
   const winners = gameSessionWinners(game);
   if (winners.length === 0) return 'game-end';
@@ -190,7 +197,7 @@ export function sessionMoment(facts: SessionFacts): GameCueMoment {
     ending: sessionEnding(game, facts.side),
     endingEvent: sessionEndingEvent(game),
     drawOffered: facts.drawToAnswer,
-    rematchOffered: false,
+    rematchOffered: facts.rematchToAnswer,
     opponentAway: facts.opponentAway,
     watchers: facts.watchers,
   };
@@ -219,6 +226,7 @@ export function useSessionCues(
           ? model.simulation.position()
           : null,
         drawToAnswer: gameSessionDrawToAnswer(model),
+        rematchToAnswer: model.aftermath.rematch()?.state === 'answer',
         opponentAway: awayOpponent(model, 'presence') !== null,
         watchers: watchers(),
       })

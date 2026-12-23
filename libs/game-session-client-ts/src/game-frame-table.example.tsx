@@ -30,6 +30,7 @@ import type {
   FrameClock,
   FrameCompanion,
   FrameConnection,
+  FrameNext,
   FramePhase,
   FramePlay,
   FramePlaySeat,
@@ -234,6 +235,18 @@ function tableResult(
   };
 }
 
+function tableNext(props: TableProps, viewer: GameSide | null): FrameNext {
+  return {
+    plays: viewer !== null,
+    canCreate: true,
+    reviewable: true,
+    rematch:
+      viewer === null
+        ? null
+        : { state: 'offer', by: '', agreed: 0, total: props.sides.length },
+  };
+}
+
 function withLine(status: FrameStatus, line: string | null): FrameStatus {
   return line === null
     ? status
@@ -407,9 +420,7 @@ function GameFrameTable(props: TableProps): JSX.Element {
             : tableResult(props, props.table.ending);
         },
         get next() {
-          return over()
-            ? { plays: viewer() !== null, canCreate: true, reviewable: true }
-            : FRAME_NO_NEXT;
+          return over() ? tableNext(props, viewer()) : FRAME_NO_NEXT;
         },
         get record() {
           return tableRecord(props);

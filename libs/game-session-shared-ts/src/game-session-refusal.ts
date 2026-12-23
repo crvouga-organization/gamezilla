@@ -10,6 +10,7 @@ import {
   gameSessionCreatorScoped,
 } from './game-session-creator-permission';
 import { gameSessionPermission } from './game-session-permissions';
+import { gameSessionRematchRefusal } from './game-session-rematch';
 import type {
   GameSession,
   GameSessionParticipant,
@@ -86,11 +87,17 @@ function choiceParticipant(
   return 'side' in choice ? game[choice.side] : null;
 }
 
+const REMATCH_OPERATIONS: readonly GameSessionOperation[] = [
+  'rematch',
+  'declineRematch',
+];
+
 function creationRefusal(
   game: GameSession | null,
   operation: GameSessionOperation
 ): string {
-  if (game === null) return operation === 'rematch' ? 'no finished game' : '';
+  if (game === null)
+    return REMATCH_OPERATIONS.includes(operation) ? 'no finished game' : '';
   return gameSessionTerminal(game) ? '' : 'finish or cancel first';
 }
 
@@ -107,7 +114,10 @@ function lifecycleRefusal(
   game: GameSession | null,
   choice: GameSessionChoice
 ): string {
-  if (choice.operation === 'create' || choice.operation === 'rematch')
+  if (
+    choice.operation === 'create' ||
+    REMATCH_OPERATIONS.includes(choice.operation)
+  )
     return creationRefusal(game, choice.operation);
   if (game === null) return 'no Game Session';
   return statusRefusal(game, choice);
@@ -484,6 +494,8 @@ function existingGameRefusal(
   actor: string,
   room: GameSessionRoom
 ): string {
+  if (room.state !== undefined && REMATCH_OPERATIONS.includes(choice.operation))
+    return gameSessionRematchRefusal(room.state, game, choice, actor);
   return (
     revisionRefusal(game, choice) ||
     sideRefusal(game, choice) ||
