@@ -2,6 +2,41 @@
   "schema": "scenario-catalog",
   "version": 1,
   "targets": {
+    "storage/index-safety": {
+      "title": "Index planning, ownership and recovery at persisted writes",
+      "domain": "persistence",
+      "system": "storage/index-safety",
+      "sources": [
+        "pkgs/db-indexes-root-shared-ts",
+        "pkgs/db-indexes-root-harness-ts"
+      ],
+      "mechanisms": ["model-based", "invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production planner and reconciler run against a catalog in memory with controlled costs, usage and write outcomes. PostgreSQL statements and concurrent servers are exercised separately by storage/indexes.",
+      "networks": [],
+      "actions": [
+        "daysPass",
+        "declare",
+        "keepOwnIndex",
+        "resume-safety-reconcile",
+        "run-safety-plan",
+        "run-safety-reconcile",
+        "select-build-fault",
+        "select-safety-fixture",
+        "set-run-budget",
+        "set-write-interruption",
+        "use"
+      ],
+      "faults": ["select-build-fault", "set-write-interruption"],
+      "invariants": [
+        "index-safety.bounded-completions",
+        "index-safety.ownership",
+        "index-safety.read-only-planning",
+        "index-safety.recovery",
+        "index-safety.tuning"
+      ]
+    },
     "storage/indexes": {
       "title": "Index changes: servers build and retire indexes for lookups",
       "domain": "persistence",
@@ -89,6 +124,33 @@
         "outbox.every-event-is-delivered",
         "outbox.nothing-runs-before-it-is-due",
         "outbox.older-deliveries-run-first"
+      ]
+    },
+    "storage/reconcile": {
+      "title": "Deploy and roll back versions against the same schema",
+      "domain": "persistence",
+      "system": "db-schema-reconcile",
+      "sources": [
+        "pkgs/db-schema-root-harness-ts",
+        "pkgs/db-schema-postgres-shared-ts",
+        "pkgs/db-schema-sqlite-shared-ts"
+      ],
+      "mechanisms": ["model-based", "invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {},
+      "simulation": "The production reconcilers run sequentially on in-memory SQLite or emulated PostgreSQL with statement failures, lost connections and ambiguous commits.",
+      "networks": [],
+      "actions": ["deploy", "read", "reconcile", "rollback", "write"],
+      "faults": [],
+      "invariants": [
+        "reconcile.acknowledgedRowsSurvive",
+        "reconcile.catalogOnlyGrows",
+        "reconcile.deployedVersionsStaySupported",
+        "reconcile.failedReconcileLeavesNoTrace",
+        "reconcile.olderBuildOnlyAddsWhatItDeclares",
+        "reconcile.onlySafeStatementsRun",
+        "reconcile.successfulReconcileIsIdempotent",
+        "reconcile.tablePhaseIsAtomic"
       ]
     },
     "storage/schema": {
@@ -192,6 +254,66 @@
     }
   },
   "invariants": {
+    "index-safety.bounded-completions": {
+      "contract": "Completed builds respect the configured limit and completed creates and drops agree with the catalog.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every reported run",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the build count or incorrectly reported action",
+      "basis": "specs/db-indexes/budgets.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "index-safety.ownership": {
+      "contract": "Only ordinary owned indexes can be targeted and every protected index stays unchanged.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "all plans, attempted writes and stored indexes",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the protected index or out-of-scope action",
+      "basis": "specs/db-indexes/ownership.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "index-safety.read-only-planning": {
+      "contract": "Planning never attempts a write or changes the catalog, usage or retirement data.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every planning request",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the catalog or write attempts after planning",
+      "basis": "specs/db-indexes/ownership.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "index-safety.recovery": {
+      "contract": "A fresh reconciler with adequate budget finishes every desired build after faults cease.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "the catalog after fault-free recovery",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "unfinished work or a missing or invalid desired index",
+      "basis": "specs/db-indexes/persisted-interruption.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "index-safety.tuning": {
+      "contract": "The tuned indexes, usage and retirement windows follow declarations and use as the workload changes.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "changing workloads with a one-day retirement window",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "an index, usage count or retirement time that differs from the model",
+      "basis": "specs/db-indexes/retirement.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "indexes.a-finished-run-serves-every-declared-lookup": {
       "contract": "When a run leaves nothing undone, every lookup that it declares has a working index.",
       "domain": "persistence",
@@ -382,6 +504,102 @@
       "evidence": "the two events in the wrong order",
       "basis": "pkgs/outbox-harness-ts/tests/claim-order.test.ts",
       "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "reconcile.acknowledgedRowsSurvive": {
+      "contract": "Every acknowledged row keeps its original values.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.catalogOnlyGrows": {
+      "contract": "A working table, column or index survives every change.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.deployedVersionsStaySupported": {
+      "contract": "Every deployed version can still read its columns.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.failedReconcileLeavesNoTrace": {
+      "contract": "An uncommitted failure leaves the catalog intact.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.olderBuildOnlyAddsWhatItDeclares": {
+      "contract": "An older build adds only columns it declares and keeps every index.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.onlySafeStatementsRun": {
+      "contract": "A reconcile issues no destructive statements.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.successfulReconcileIsIdempotent": {
+      "contract": "Repeating a successful reconcile makes no changes.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
+      "trust": "proven"
+    },
+    "reconcile.tablePhaseIsAtomic": {
+      "contract": "PostgreSQL applies the whole table phase or none of it.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "one database shared by all deployed versions",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "catalogs, statements and acknowledged rows before and after each operation",
+      "basis": "pkgs/db-schema-root-harness-ts/formal/assurance-case.json",
+      "needs": [],
       "trust": "proven"
     },
     "schema.a-completed-start-has-what-it-declares": {
@@ -635,6 +853,13 @@
       "contract": "PostgreSQL leaves an invalid index behind when a concurrent index build is cancelled or fails."
     },
     {
+      "action": "select-build-fault",
+      "fault": "persistence-failure",
+      "boundary": "the first index build",
+      "level": "harsh",
+      "contract": "A build may fail, time out or be interrupted before or after committing a valid or invalid index."
+    },
+    {
       "action": "sendAgain",
       "fault": "retry",
       "boundary": "device to server, over HTTP",
@@ -661,6 +886,13 @@
       "boundary": "the server that changes the schema, at any statement",
       "level": "harsh",
       "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back."
+    },
+    {
+      "action": "set-write-interruption",
+      "fault": "partial-completion",
+      "boundary": "an index or retirement metadata write",
+      "level": "harsh",
+      "contract": "A stop just before or after a write leaves the committed prefix for a fresh reconciler."
     },
     {
       "action": "statementFails",
