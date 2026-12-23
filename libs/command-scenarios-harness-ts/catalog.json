@@ -608,6 +608,12 @@
       "replays": "6ae196dfcbbf44bd",
       "minimumSteps": 1
     },
+    "a-stopped-round-left-the-last-follow-up-undelivered": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "60fde129185e26b3",
+      "minimumSteps": 2
+    },
     "a-stored-resignation-was-answered-with-game-over": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
