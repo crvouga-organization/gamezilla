@@ -4218,6 +4218,7 @@
         "@pkgs/secure-storage-root-client-ts": "workspace:*",
         "@pkgs/solid-context-client-ts": "workspace:*",
         "@pkgs/sync-engine-client-ts": "workspace:*",
+        "@pkgs/sync-engine-shared-ts": "workspace:*",
         "@pkgs/ui-records-client-ts": "workspace:*",
         "@pkgs/ui-semantic-client-ts": "workspace:*",
         "@pkgs/uuid-client-ts": "workspace:*",
