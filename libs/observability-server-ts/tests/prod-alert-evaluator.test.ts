@@ -16,15 +16,15 @@ import {
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
 } from '@libs/observability-server-ts/prod-alert-evaluator';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import {
   createArchiveMetricSource,
   staticMetricSource,
-} from '@pkgs/observability-root-shared-ts/metric-archive';
-import type { MetricPoint } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
-import { metricsDocumentOf } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
+} from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { metricsDocumentOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { memoryStore } from './memory-archive';
 import { counter, DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
 import { readRepoFile } from './specs';
 
@@ -366,7 +366,7 @@ const files = [
 ];
 
 async function archived(points: readonly MetricPoint[]) {
-  const store = new ObjectStoreImplInMemory();
+  const store = memoryStore();
   const byHour = new Map<number, MetricPoint[]>();
   for (const point of points) {
     const hour = Math.floor(point.atMs / HOUR);

@@ -2,14 +2,14 @@ import { telemetryArchiveStore } from '@libs/app-root-server-ts/telemetry-archiv
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import type { Clock, Timers } from '@pkgs/clock-shared-ts/types';
 import type { HttpClient, HttpFetch } from '@pkgs/http-client-shared-ts/types';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import { createNodeTelemetry } from '@pkgs/observability-root-server-ts/node-node';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { serializeTraceContext } from '@pkgs/observability-root-shared-ts/correlation';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import {
-  createOtlpArchiveHttp,
-  OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import { withSpan } from '@pkgs/observability-root-shared-ts/span';
 import type {
   TelemetryOptions,

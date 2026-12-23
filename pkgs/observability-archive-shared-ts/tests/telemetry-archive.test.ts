@@ -3,31 +3,31 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import {
   createArchiveMetricSource,
   rollUpHour,
-} from '@pkgs/observability-root-shared-ts/metric-archive';
+} from '@pkgs/observability-archive-shared-ts/metric-archive';
 import {
   counterIncrease,
   gaugeSeries,
   histogramCount,
   total,
-} from '@pkgs/observability-root-shared-ts/metric-query';
-import { is, not } from '@pkgs/observability-root-shared-ts/metric-selector';
+} from '@pkgs/observability-archive-shared-ts/metric-query';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
+} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import {
   type MetricPoint,
   metricPointsOf,
   metricsDocumentOf,
-} from '@pkgs/observability-root-shared-ts/otlp-metric-points';
-import { readHourDocuments } from '@pkgs/observability-root-shared-ts/telemetry-archive';
+} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { readHourDocuments } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import {
   HOUR_MS,
   hourPrefix,
   hoursCovering,
   rawKey,
   rollupKey,
-} from '@pkgs/observability-root-shared-ts/telemetry-archive-keys';
+} from '@pkgs/observability-archive-shared-ts/telemetry-archive-keys';
 
 const T0 = Date.UTC(2026, 11, 1, 10, 0, 0);
 const MIN = 60_000;

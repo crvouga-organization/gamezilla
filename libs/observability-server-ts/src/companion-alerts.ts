@@ -1,5 +1,5 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import { lastOf } from '@pkgs/observability-root-shared-ts/metric-query';
+import { lastOf } from '@pkgs/observability-archive-shared-ts/metric-query';
 import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
 import type { OpenSloDoc } from '@pkgs/openslo-shared-ts/model';
 import type { AlertRule, Firing, RuleQuestion } from './alert-rule';

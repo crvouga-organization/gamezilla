@@ -1,5 +1,5 @@
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import type { MetricAttributes } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricAttributes } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 
 export type RuleQuestion = {
   readonly source: MetricSource;

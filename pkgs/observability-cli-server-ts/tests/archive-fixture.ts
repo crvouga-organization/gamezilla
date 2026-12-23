@@ -1,6 +1,6 @@
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
 
 export function attribute(key: string, value: string) {
   return { key, value: { stringValue: value } };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { gauge, MINUTE } from './metric-fixtures';
 
 const ENV = 'prd';

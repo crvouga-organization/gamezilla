@@ -12,7 +12,7 @@ import {
   traceBugReportRequest,
 } from '@apps/product-api-ts/worker-telemetry';
 import { SERVER_SERVICE_NAME } from '@libs/observability-shared-ts/service-names';
-import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
+import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 
 const ARCHIVE_SETTINGS = {
   S3_ACCESS_KEY_ID: 'key',

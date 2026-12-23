@@ -102,6 +102,7 @@
     "@pkgs/object-store-node-fs-server-ts": "workspace:*",
     "@pkgs/object-store-root-shared-ts": "workspace:*",
     "@pkgs/object-store-s3-server-ts": "workspace:*",
+    "@pkgs/observability-archive-shared-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",
     "@pkgs/polyfill-shared-ts": "workspace:*",
     "@pkgs/postgres-local-shared-ts": "workspace:*",
@@ -123,7 +124,6 @@
   "devDependencies": {
     "@apps/harness-ts": "workspace:*",
     "@apps/product-client-ts": "workspace:*",
-    "@libs/app-root-server-ts": "workspace:*",
     "@libs/auth-shared-ts": "workspace:*",
     "@libs/billing-harness-ts": "workspace:*",
     "@libs/billing-shared-ts": "workspace:*",

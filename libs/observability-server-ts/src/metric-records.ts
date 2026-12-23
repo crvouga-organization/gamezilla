@@ -1,8 +1,8 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import type { TelemetryStore } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import { metricPointsOf } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
 
 const ID_HEX_CHARS = 32;
 const SHA256_BYTES = 32;
@@ -30,7 +30,7 @@ export type RecordedMetrics = {
 };
 
 export async function recordMetricsDocument(
-  store: ObjectStore,
+  store: TelemetryStore,
   document: unknown
 ): Promise<RecordedMetrics> {
   const points = metricPointsOf(document);

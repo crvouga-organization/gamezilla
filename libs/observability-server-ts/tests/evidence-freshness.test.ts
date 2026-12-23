@@ -8,7 +8,7 @@ import {
 import { metricBackedSlos } from '@libs/observability-server-ts/slo-alerts';
 import { ruleIssues } from '@libs/observability-server-ts/slo-checks';
 import { metricIndicators } from '@libs/observability-server-ts/slo-indicators';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
 import { objectiveFiles } from './specs';
 

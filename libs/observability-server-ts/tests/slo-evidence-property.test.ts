@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { indicatorFor } from '@libs/observability-server-ts/slo-indicators';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { assertProperty } from '@pkgs/property-shared-ts/assert-property';
 import fc from 'fast-check';
 import { gauge } from './metric-fixtures';

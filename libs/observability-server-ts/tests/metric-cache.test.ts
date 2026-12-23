@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { requireTelemetryArchive } from '@libs/observability-server-ts/metric-archive-source';
 import { cachedMetricSource } from '@libs/observability-server-ts/metric-cache';
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import type { TimeWindow } from '@pkgs/observability-root-shared-ts/metric-selector';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { TimeWindow } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import { gauge } from './metric-fixtures';
 
 const POINTS = [

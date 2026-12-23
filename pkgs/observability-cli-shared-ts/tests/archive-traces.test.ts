@@ -1,10 +1,15 @@
 import { expect, test } from 'bun:test';
 import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import {
+  HOUR_MS,
+  hourPrefix,
+} from '@pkgs/observability-archive-shared-ts/telemetry-archive-keys';
 import {
   ARCHIVE_LOOKBACK_MS,
   ArchiveTraceStore,
-} from '@pkgs/observability-root-shared-ts/archive-traces';
+} from '@pkgs/observability-cli-shared-ts/archive-traces';
 import {
   allOf,
   attributeIs,
@@ -14,11 +19,6 @@ import {
   named,
   slowerThan,
 } from '@pkgs/observability-root-shared-ts/span-filter';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
-import {
-  HOUR_MS,
-  hourPrefix,
-} from '@pkgs/observability-root-shared-ts/telemetry-archive-keys';
 import type { TruncationNotice } from '@pkgs/observability-root-shared-ts/types';
 import {
   archiveOf,

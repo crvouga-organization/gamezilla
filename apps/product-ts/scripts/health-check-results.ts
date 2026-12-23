@@ -8,10 +8,10 @@ import {
 } from '@libs/observability-server-ts/synthetic-checks';
 import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { gaugeSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import { gaugeSeries } from '@pkgs/observability-root-shared-ts/metric-query';
-import { is } from '@pkgs/observability-root-shared-ts/metric-selector';
 
 const CONFIRM_LOOKBACK_MS = 30 * 60_000;
 

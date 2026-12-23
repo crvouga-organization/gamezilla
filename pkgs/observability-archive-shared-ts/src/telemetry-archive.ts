@@ -7,6 +7,8 @@ import {
   type TelemetrySignal,
 } from './telemetry-archive-keys';
 
+export type TelemetryStore = ObjectStore;
+
 export async function writeTelemetryDocument(
   store: ObjectStore,
   input: {

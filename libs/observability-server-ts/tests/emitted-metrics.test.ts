@@ -4,7 +4,7 @@ import {
   emittedMetric,
   environmentSelector,
 } from '@libs/observability-server-ts/emitted-metrics';
-import { is, not } from '@pkgs/observability-root-shared-ts/metric-selector';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 
 describe('the emitted metrics', () => {
   test('are named by their OpenTelemetry names', () => {

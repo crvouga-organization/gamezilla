@@ -4,6 +4,11 @@ import {
   BUG_REPORT_SEND_DURATION_METRIC,
   BUG_REPORT_SENDS_METRIC,
 } from '@pkgs/feedback-server-ts/send-metrics';
+import type {
+  MetricMatcher,
+  MetricSelector,
+} from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import {
   BILLING_CALLBACKS_METRIC,
@@ -21,11 +26,6 @@ import {
 import { httpMetricContracts } from '@pkgs/observability-root-shared-ts/http-metrics';
 import type { MetricContract } from '@pkgs/observability-root-shared-ts/metric-contract';
 import { SYNC_TARGET_METRIC } from '@pkgs/observability-root-shared-ts/metric-contract';
-import type {
-  MetricMatcher,
-  MetricSelector,
-} from '@pkgs/observability-root-shared-ts/metric-selector';
-import { is } from '@pkgs/observability-root-shared-ts/metric-selector';
 import { MUTATION_REPLAYS_METRIC } from '@pkgs/observability-root-shared-ts/mutation-metrics';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,

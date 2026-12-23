@@ -19,7 +19,7 @@ import {
   RECORDED_CHECKS,
   SYNTHETIC_CHECK_DIMENSION,
 } from '@libs/observability-server-ts/synthetic-checks';
-import { is, not } from '@pkgs/observability-root-shared-ts/metric-selector';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import { objectiveFiles } from './specs';
 
 function counterRatio(sli: string): CounterRatioIndicator {

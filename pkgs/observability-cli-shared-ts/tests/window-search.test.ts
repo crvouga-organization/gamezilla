@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
+import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
 import {
   IndexedTraceStore,
   wholeLoad,

@@ -1,5 +1,5 @@
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
+import { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
 
 export type ProductionArchive = {
   readonly environment: string;

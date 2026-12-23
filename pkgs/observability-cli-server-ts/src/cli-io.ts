@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { wallClock } from '@pkgs/clock-shared-ts/wall';
 import { createNodeFsObjectStore } from '@pkgs/object-store-node-fs-server-ts/impl-node-fs';
 import { wallNodeFs } from '@pkgs/object-store-node-fs-server-ts/wall-node-fs';
+import type { ArchiveTraceStore } from '@pkgs/observability-cli-shared-ts/archive-traces';
 import { parseArgs } from '@pkgs/observability-cli-shared-ts/args';
 import { runCommand } from '@pkgs/observability-cli-shared-ts/commands';
 import {
@@ -14,7 +15,6 @@ import {
 import { discoverLatestLocalTraceSource } from '@pkgs/observability-cli-shared-ts/source-discovery';
 import { SqlMutationTraceIndex } from '@pkgs/observability-cli-shared-ts/sql-mutation-trace-index';
 import { SqlPgStatsSource } from '@pkgs/observability-cli-shared-ts/sql-pg-stats';
-import type { ArchiveTraceStore } from '@pkgs/observability-root-shared-ts/archive-traces';
 import { LookupIdentityResolver } from '@pkgs/observability-root-shared-ts/identity-resolver';
 import { LocalExplorerTraceStore } from '@pkgs/observability-root-shared-ts/local-explorer';
 import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';

@@ -1,4 +1,4 @@
-import { lastOf } from '@pkgs/observability-root-shared-ts/metric-query';
+import { lastOf } from '@pkgs/observability-archive-shared-ts/metric-query';
 import type { AlertRule } from './alert-rule';
 import {
   CI_WORKFLOW_DIMENSION,

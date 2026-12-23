@@ -3,11 +3,11 @@ import { evidenceFreshnessRules } from '@libs/observability-server-ts/evidence-f
 import { PIPELINE_ALERTS } from '@libs/observability-server-ts/pipeline-alerts';
 import { alertingBinding } from '@libs/observability-server-ts/slo-alerts';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import type {
   GaugePoint,
   MetricPoint,
-} from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
 import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';
 import { parseOpenSlo } from '@pkgs/openslo-shared-ts/parse';

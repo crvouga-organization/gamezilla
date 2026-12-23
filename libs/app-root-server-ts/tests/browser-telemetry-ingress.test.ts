@@ -14,7 +14,7 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
+} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import { Hono } from 'hono';
 
 type TelemetryCall = {

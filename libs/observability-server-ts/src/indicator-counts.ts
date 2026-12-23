@@ -1,21 +1,21 @@
 import type {
   LabeledSeries,
   LabeledValue,
-} from '@pkgs/observability-root-shared-ts/metric-query';
+} from '@pkgs/observability-archive-shared-ts/metric-query';
 import {
   counterIncrease,
   gaugeSeries,
   histogramCount,
-} from '@pkgs/observability-root-shared-ts/metric-query';
+} from '@pkgs/observability-archive-shared-ts/metric-query';
 import type {
   MetricMatcher,
   MetricSelector,
   TimeWindow,
-} from '@pkgs/observability-root-shared-ts/metric-selector';
+} from '@pkgs/observability-archive-shared-ts/metric-selector';
 import type {
   MetricAttributes,
   MetricPoint,
-} from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+} from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import { emittedMetric, environmentSelector } from './emitted-metrics';
 import type { MetricIndicator } from './slo-indicators';
 

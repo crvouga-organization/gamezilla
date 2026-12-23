@@ -119,6 +119,7 @@
         "@pkgs/feedback-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-root-server-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/pubsub-websocket-server-ts": "workspace:*",
@@ -272,6 +273,7 @@
         "@pkgs/object-store-node-fs-server-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/object-store-s3-server-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/polyfill-shared-ts": "workspace:*",
         "@pkgs/postgres-local-shared-ts": "workspace:*",
@@ -293,7 +295,6 @@
       "devDependencies": {
         "@apps/harness-ts": "workspace:*",
         "@apps/product-client-ts": "workspace:*",
-        "@libs/app-root-server-ts": "workspace:*",
         "@libs/auth-shared-ts": "workspace:*",
         "@libs/billing-harness-ts": "workspace:*",
         "@libs/billing-shared-ts": "workspace:*",
@@ -425,6 +426,7 @@
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/logger-shared-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-root-server-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/observability-runtime-shared-ts": "workspace:*",
@@ -850,6 +852,7 @@
         "@pkgs/db-schema-root-shared-ts": "workspace:*",
         "@pkgs/db-schema-sqlite-shared-ts": "workspace:*",
         "@pkgs/message-shared-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/property-shared-ts": "workspace:*",
         "@pkgs/sql-client-sqlite-root-server-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -3824,7 +3827,7 @@
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/feedback-server-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
-        "@pkgs/object-store-root-shared-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-cli-server-ts": "workspace:*",
         "@pkgs/observability-cli-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
@@ -8187,6 +8190,20 @@
         "typescript": "catalog:",
       },
     },
+    "pkgs/observability-archive-shared-ts": {
+      "name": "@pkgs/observability-archive-shared-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/http-client-shared-ts": "workspace:*",
+        "@pkgs/object-store-root-shared-ts": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "pkgs/observability-cli-server-ts": {
       "name": "@pkgs/observability-cli-server-ts",
       "version": "0.0.0",
@@ -8202,6 +8219,7 @@
         "@pkgs/sql-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-root-server-ts": "workspace:*",
         "@pkgs/observability-runtime-shared-ts": "workspace:*",
         "@types/bun": "catalog:",
@@ -8216,6 +8234,7 @@
         "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
+        "@pkgs/observability-archive-shared-ts": "workspace:*",
         "@pkgs/observability-root-shared-ts": "workspace:*",
         "@pkgs/sql-root-shared-ts": "workspace:*",
       },
@@ -8320,7 +8339,6 @@
         "@opentelemetry/api": "catalog:",
         "@opentelemetry/api-logs": "catalog:",
         "@pkgs/assert-root-shared-ts": "workspace:*",
-        "@pkgs/http-client-shared-ts": "workspace:*",
         "@pkgs/message-shared-ts": "workspace:*",
         "@pkgs/object-store-root-shared-ts": "workspace:*",
         "@pkgs/outbox-shared-ts": "workspace:*",
@@ -11819,6 +11837,8 @@
     "@pkgs/object-store-s3-server-ts": ["@pkgs/object-store-s3-server-ts@workspace:pkgs/object-store-s3-server-ts"],
 
     "@pkgs/object-store-s3-shared-ts": ["@pkgs/object-store-s3-shared-ts@workspace:pkgs/object-store-s3-shared-ts"],
+
+    "@pkgs/observability-archive-shared-ts": ["@pkgs/observability-archive-shared-ts@workspace:pkgs/observability-archive-shared-ts"],
 
     "@pkgs/observability-cli-server-ts": ["@pkgs/observability-cli-server-ts@workspace:pkgs/observability-cli-server-ts"],
 

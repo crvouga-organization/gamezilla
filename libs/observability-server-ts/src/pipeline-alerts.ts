@@ -1,13 +1,16 @@
+import type { LabeledSeries } from '@pkgs/observability-archive-shared-ts/metric-query';
+import {
+  maxOf,
+  minOf,
+} from '@pkgs/observability-archive-shared-ts/metric-query';
+import type { MetricMatcher } from '@pkgs/observability-archive-shared-ts/metric-selector';
+import { is } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   BILLING_CALLBACKS_METRIC,
   PROVIDER_UNAVAILABLE_METRIC,
   RECONCILIATION_BACKLOG_METRIC,
   WEBHOOK_TIMELINESS_METRIC,
 } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import type { LabeledSeries } from '@pkgs/observability-root-shared-ts/metric-query';
-import { maxOf, minOf } from '@pkgs/observability-root-shared-ts/metric-query';
-import type { MetricMatcher } from '@pkgs/observability-root-shared-ts/metric-selector';
-import { is } from '@pkgs/observability-root-shared-ts/metric-selector';
 import {
   OUTBOX_DELIVERIES_EXHAUSTED_METRIC,
   OUTBOX_DRAIN_RUNS_METRIC,

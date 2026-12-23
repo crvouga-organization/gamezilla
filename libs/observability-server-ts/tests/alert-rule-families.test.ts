@@ -8,8 +8,8 @@ import {
 } from '@libs/observability-server-ts/companion-alerts';
 import { integrityRules } from '@libs/observability-server-ts/integrity-alerts';
 import { PIPELINE_ALERTS } from '@libs/observability-server-ts/pipeline-alerts';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import type { MetricPoint } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { MetricPoint } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import {
   counter,
   DAY,

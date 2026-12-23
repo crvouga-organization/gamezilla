@@ -8,7 +8,7 @@ import type { EvidenceRecord } from '@pkgs/conformance-shared-ts/evidence';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import { createArchiveMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { readFailures } from '@pkgs/openslo-server-ts/failures';
 import { slashPath } from '@pkgs/os-shared-ts/slash-path';
 import type { ConfirmOutcome } from './health-check-results';

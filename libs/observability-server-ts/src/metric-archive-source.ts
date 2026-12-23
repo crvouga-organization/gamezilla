@@ -4,9 +4,9 @@ import {
   telemetryArchiveStore,
 } from '@libs/app-root-server-ts/telemetry-archive-store';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import { createArchiveMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import type { TelemetryStore } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import { cachedMetricSource } from './metric-cache';
 
 export class TelemetryArchiveSettingsError extends Error {
@@ -16,7 +16,7 @@ export class TelemetryArchiveSettingsError extends Error {
 export function requireTelemetryArchive(
   env: TelemetryArchiveEnv,
   http: HttpClient
-): ObjectStore {
+): TelemetryStore {
   const missing = missingTelemetryArchiveSettings(env);
   const store = missing.length === 0 ? telemetryArchiveStore(env, http) : null;
   if (store === null) {

@@ -1,12 +1,12 @@
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 import {
   type ArchiveReadOptions,
   ArchiveTraceStore,
-} from '@pkgs/observability-root-shared-ts/archive-traces';
+} from '@pkgs/observability-cli-shared-ts/archive-traces';
 import { PROBE_ENVIRONMENT } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import { parseLocalClock } from '@pkgs/observability-root-shared-ts/local-clock';
 import { normalizePersonName } from '@pkgs/observability-root-shared-ts/person-name';
 import { findPersonTrouble } from '@pkgs/observability-root-shared-ts/person-trouble';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
 import type { PersonPlant } from './person-trouble-document';
 import { personTroubleDocument } from './person-trouble-document';
 

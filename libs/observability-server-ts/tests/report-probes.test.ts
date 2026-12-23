@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { reportsHeard } from '@libs/observability-server-ts/report-probes';
-import { staticMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import { staticMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { counter, DAY, HOUR } from './metric-fixtures';
 
 const NOW = Date.UTC(2026, 11, 20);

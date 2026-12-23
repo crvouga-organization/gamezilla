@@ -25,7 +25,7 @@
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/feedback-server-ts": "workspace:*",
     "@pkgs/http-client-shared-ts": "workspace:*",
-    "@pkgs/object-store-root-shared-ts": "workspace:*",
+    "@pkgs/observability-archive-shared-ts": "workspace:*",
     "@pkgs/observability-cli-server-ts": "workspace:*",
     "@pkgs/observability-cli-shared-ts": "workspace:*",
     "@pkgs/observability-root-shared-ts": "workspace:*",

@@ -1,5 +1,5 @@
-import type { ArchiveReadOptions } from '@pkgs/observability-root-shared-ts/archive-traces';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
+import type { ArchiveReadOptions } from '@pkgs/observability-cli-shared-ts/archive-traces';
 
 type Store = ArchiveReadOptions['store'];
 

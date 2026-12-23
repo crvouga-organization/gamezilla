@@ -7,9 +7,9 @@ import {
   runProbe,
 } from '@libs/observability-server-ts/outside-probes';
 import { metricMeasures } from '@libs/observability-server-ts/slo-live';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
-import { createArchiveMetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
-import { metricPointsOf } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+import { createArchiveMetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
+import { memoryStore } from './memory-archive';
 
 const NOW = Date.UTC(2026, 11, 20, 12, 0, 30);
 const TARGETS = probeTargets({
@@ -96,7 +96,7 @@ describe('the outside probes', () => {
 
 describe('the outside probe records', () => {
   test('write one metrics document per run that the objectives read back', async () => {
-    const store = new ObjectStoreImplInMemory();
+    const store = memoryStore();
     const readings = await runAll(ports(HEALTHY));
     const document = probeDocument({
       readings,
@@ -148,7 +148,7 @@ describe('the outside probe documents', () => {
   });
 
   test('refuse a document that names no environment or several', async () => {
-    const store = new ObjectStoreImplInMemory();
+    const store = memoryStore();
     const readings = await runAll(ports(HEALTHY));
     const text = (environment: string) =>
       JSON.stringify(

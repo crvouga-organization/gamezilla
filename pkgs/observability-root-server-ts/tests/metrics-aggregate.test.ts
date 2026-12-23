@@ -2,8 +2,6 @@
 
 import { expect, test } from 'bun:test';
 import type { Timers } from '@pkgs/clock-shared-ts/types';
-import { readUtf8 } from '@pkgs/object-store-root-shared-ts/helpers';
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import {
   buildAggregateOtlpExport,
   createEmptyAggregateState,
@@ -23,10 +21,6 @@ import {
   type MetricsAggregateStorage,
   sendMetricsAggregateRequest,
 } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
-import {
-  createOtlpArchiveHttp,
-  OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 
 function createMemoryStorage() {
   const store = new Map<string, unknown>();
@@ -359,23 +353,24 @@ test('persists across handler restarts and exports aggregate delta histograms', 
   expect(Object.keys(stored.series)).toHaveLength(1);
 });
 
-test('a flush writes one cumulative OTLP export into the telemetry archive', async () => {
+test('a flush posts one cumulative OTLP export to the metrics URL', async () => {
   const { storage } = createMemoryStorage();
-  const archive = new ObjectStoreImplInMemory();
+  const metricsUrl = 'https://collector.test/v1/metrics';
+  const posts: { readonly url: string; readonly body: string }[] = [];
   const now = 1_790_000_000_000;
   const handler = createMetricsAggregator({
     storage,
     defaultServiceName: 'test-server',
     environment: 'prd',
-    metricsUrl: OTLP_ARCHIVE_URLS.metrics,
+    metricsUrl,
     clock: { now: () => now },
     timers: fakeTimers(),
-    http: createOtlpArchiveHttp({
-      store: archive,
-      environment: 'prd',
-      now: () => now,
-      id: () => 'flush-1',
-    }),
+    http: {
+      fetch: async (input, init) => {
+        posts.push({ url: String(input), body: String(init?.body) });
+        return new Response('{}', { status: 200 });
+      },
+    },
   });
   await sendMetricsAggregateRequest(
     (req) => handler.fetch(req),
@@ -383,11 +378,7 @@ test('a flush writes one cumulative OTLP export into the telemetry archive', asy
     new TextEncoder().encode(JSON.stringify(deltaHistogramPayload())).buffer
   );
   await flushMetricsAggregateTarget({ fetchStub: (req) => handler.fetch(req) });
-  const keys = await archive.listKeys('telemetry/prd/metrics/');
-  expect(keys).toEqual([
-    'telemetry/prd/metrics/2026/09/21/14/1790000000000-flush-1.json',
-  ]);
-  const text = await readUtf8(archive, keys[0] ?? '');
-  expect(text).toContain('"resourceMetrics"');
-  expect(text).toContain('"service.instance.id"');
+  expect(posts.map((post) => post.url)).toEqual([metricsUrl]);
+  expect(posts[0]?.body).toContain('"resourceMetrics"');
+  expect(posts[0]?.body).toContain('"service.instance.id"');
 });

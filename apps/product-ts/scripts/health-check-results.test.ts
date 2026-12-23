@@ -8,8 +8,8 @@ import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-
 import {
   createArchiveMetricSource,
   staticMetricSource,
-} from '@pkgs/observability-root-shared-ts/metric-archive';
-import { metricPointsOf } from '@pkgs/observability-root-shared-ts/otlp-metric-points';
+} from '@pkgs/observability-archive-shared-ts/metric-archive';
+import { metricPointsOf } from '@pkgs/observability-archive-shared-ts/otlp-metric-points';
 import {
   confirmCheckResults,
   featureVerdicts,

@@ -10,15 +10,10 @@ import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
 import type { createMetricsAggregator } from '@pkgs/observability-root-server-ts/metrics-aggregate-handler';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
-import {
-  createOtlpArchiveHttp,
-  OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import type {
   createHubDurableObjectClass,
   HubDurableObjectState,
 } from '@pkgs/pubsub-websocket-server-ts/durable-object-hub';
-import { deployedTelemetryArchive } from './telemetry-config';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
@@ -86,10 +81,14 @@ export class PubSubHub {
       'pubsub hub storage for metrics aggregator'
     );
     const storage = this.ctx.storage;
-    this.metricsAggregatorPromise ??= import(
-      '@pkgs/observability-root-server-ts/metrics-aggregate-handler'
-    )
-      .then(({ createMetricsAggregator: build }) => {
+    this.metricsAggregatorPromise ??= Promise.all([
+      import('@pkgs/observability-root-server-ts/metrics-aggregate-handler'),
+      import('@pkgs/observability-archive-shared-ts/otlp-archive-sink'),
+      import('./telemetry-config'),
+    ])
+      .then(([{ createMetricsAggregator: build }, sink, config]) => {
+        const { createOtlpArchiveHttp, OTLP_ARCHIVE_URLS } = sink;
+        const { deployedTelemetryArchive } = config;
         const http = createGlobalHttpClient();
         const archive = deployedTelemetryArchive(this.env, http);
         const environment = deploymentTelemetryEnvironment(

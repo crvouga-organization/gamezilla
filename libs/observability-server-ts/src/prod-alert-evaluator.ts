@@ -1,4 +1,4 @@
-import type { MetricSource } from '@pkgs/observability-root-shared-ts/metric-archive';
+import type { MetricSource } from '@pkgs/observability-archive-shared-ts/metric-archive';
 import { alertedObjective } from '@pkgs/openslo-shared-ts/alert-policy';
 import { checkObjectiveSpec } from '@pkgs/openslo-shared-ts/check';
 import { measureAlerts } from '@pkgs/openslo-shared-ts/check-alerts';

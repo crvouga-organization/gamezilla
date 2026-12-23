@@ -9,7 +9,7 @@ import { wallClock, wallTimers } from '@pkgs/clock-shared-ts/wall';
 import { createDeadlineFetch } from '@pkgs/http-client-shared-ts/deadline-fetch';
 import { createGlobalHttpClient } from '@pkgs/http-client-shared-ts/global';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
+import { writeTelemetryDocument } from '@pkgs/observability-archive-shared-ts/telemetry-archive';
 
 export type RecordOutcome =
   | { readonly recorded: true }

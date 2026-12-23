@@ -140,10 +140,10 @@ test('an export rewrites one bounded segment, not everything recorded so far', a
   for (const key of keys) stored += (await store.get(key))?.size ?? 0;
   expect(written).toBeLessThan(stored * 8);
   expect(read).toBe(0);
-  const traces = await new NdjsonTraceStore(store).recent({
-    startMs: 0,
-    endMs: Number.MAX_SAFE_INTEGER,
-  });
+  const traces = await new NdjsonTraceStore(store).recent(
+    { startMs: 0, endMs: Number.MAX_SAFE_INTEGER },
+    { limit: exports }
+  );
   expect(traces).toHaveLength(exports);
 });
 

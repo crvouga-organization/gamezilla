@@ -1,10 +1,10 @@
 import { technicalName } from '@libs/product-identity-shared-ts/technical-names';
+import { is, not } from '@pkgs/observability-archive-shared-ts/metric-selector';
 import {
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
   RECONCILIATION_SCAN_AGE_METRIC,
 } from '@pkgs/observability-root-shared-ts/billing-metrics';
-import { is, not } from '@pkgs/observability-root-shared-ts/metric-selector';
 import {
   OUTBOX_DRAIN_RUNS_METRIC,
   OUTBOX_READY_AGE_METRIC,

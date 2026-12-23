@@ -10,6 +10,10 @@ import {
 } from '@pkgs/clock-shared-ts/wall';
 import type { HttpClient } from '@pkgs/http-client-shared-ts/types';
 import { createLogger } from '@pkgs/logger-shared-ts/logger';
+import {
+  createOtlpArchiveHttp,
+  OTLP_ARCHIVE_URLS,
+} from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import { createBusinessEventDelivery } from '@pkgs/observability-root-server-ts/event-delivery';
 import {
   createAggregateMetricExporter,
@@ -27,10 +31,6 @@ import {
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import { deploymentTelemetryEnvironment } from '@pkgs/observability-root-shared-ts/deployment-environment';
 import { createMetric } from '@pkgs/observability-root-shared-ts/metric-contract';
-import {
-  createOtlpArchiveHttp,
-  OTLP_ARCHIVE_URLS,
-} from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
 import { OUTBOX_DRAIN_RUNS_METRIC } from '@pkgs/observability-root-shared-ts/outbox-metrics';
 import {
   PIPELINE_HEARTBEAT_METRIC,

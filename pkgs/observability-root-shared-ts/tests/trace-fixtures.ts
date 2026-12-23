@@ -1,7 +1,5 @@
-import { ObjectStoreImplInMemory } from '@pkgs/object-store-root-shared-ts/impl-in-memory';
 import type { ObjectStore } from '@pkgs/object-store-root-shared-ts/interface';
 import { NdjsonTraceStore } from '@pkgs/observability-root-shared-ts/ndjson';
-import { writeTelemetryDocument } from '@pkgs/observability-root-shared-ts/telemetry-archive';
 
 export type FixtureSpan = {
   readonly atMs: number;
@@ -86,87 +84,4 @@ export function storeOf(spans: readonly FixtureSpan[]): NdjsonTraceStore {
     objectStoreOf(spans.map((span) => line(span, nextSpanId())).join('\n')),
     'fixture'
   );
-}
-
-type OtlpValue =
-  | { readonly stringValue: string }
-  | { readonly intValue: string };
-
-function otlpAttributes(
-  attributes: Readonly<Record<string, string | number>> | undefined
-): { readonly key: string; readonly value: OtlpValue }[] {
-  return Object.entries(attributes ?? {}).map(([key, value]) => ({
-    key,
-    value:
-      typeof value === 'number'
-        ? { intValue: String(value) }
-        : { stringValue: value },
-  }));
-}
-
-function nanos(ms: number): string {
-  return `${String(Math.round(ms))}000000`;
-}
-
-export function otlpSpan(span: FixtureSpan, spanId: string) {
-  return {
-    traceId: traceIdOf(span.trace),
-    spanId: span.spanId ?? spanId,
-    ...(span.parent === undefined ? {} : { parentSpanId: span.parent }),
-    name: span.name,
-    startTimeUnixNano: nanos(span.atMs),
-    endTimeUnixNano: nanos(span.atMs + (span.durationMs ?? 5)),
-    status:
-      span.status === 'error'
-        ? { code: 2, message: span.statusMessage ?? 'failed' }
-        : { code: 1 },
-    attributes: otlpAttributes(span.attributes),
-    events: (span.events ?? []).map((event) => ({
-      name: event.name,
-      timeUnixNano: nanos(span.atMs),
-      attributes: otlpAttributes(event.attributes),
-    })),
-  };
-}
-
-export function otlpDocumentOf(
-  spans: readonly FixtureSpan[],
-  resource: Readonly<Record<string, string>> = {}
-) {
-  const nextSpanId = generatedSpanIds();
-  return {
-    resourceSpans: [
-      {
-        resource: { attributes: otlpAttributes(resource) },
-        scopeSpans: [
-          { spans: spans.map((span) => otlpSpan(span, nextSpanId())) },
-        ],
-      },
-    ],
-  };
-}
-
-export async function archiveOf(
-  spans: readonly FixtureSpan[],
-  options: {
-    readonly environment: string;
-    readonly exportLagMs?: number;
-    readonly store?: ObjectStore;
-  }
-): Promise<ObjectStore> {
-  const store = options.store ?? new ObjectStoreImplInMemory();
-  const nextSpanId = generatedSpanIds();
-  for (const [index, span] of spans.entries()) {
-    const document = otlpDocumentOf([
-      { ...span, spanId: span.spanId ?? nextSpanId() },
-    ]);
-    await writeTelemetryDocument(store, {
-      environment: options.environment,
-      signal: 'traces',
-      atMs: span.atMs + (options.exportLagMs ?? 1_000),
-      id: `fixture-${String(index)}`,
-      body: new TextEncoder().encode(JSON.stringify(document)),
-    });
-  }
-  return store;
 }

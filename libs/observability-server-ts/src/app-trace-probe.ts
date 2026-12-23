@@ -4,7 +4,7 @@ import {
   type ArchiveReadOptions,
   ArchiveTraceStore,
   createArchiveReader,
-} from '@pkgs/observability-root-shared-ts/archive-traces';
+} from '@pkgs/observability-cli-shared-ts/archive-traces';
 import { ATTR } from '@pkgs/observability-root-shared-ts/attributes';
 import type { NarrateSpan } from '@pkgs/observability-root-shared-ts/narrate';
 import {

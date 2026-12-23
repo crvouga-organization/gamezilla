@@ -7,7 +7,7 @@ import {
 import { serviceName } from '@libs/product-identity-shared-ts/technical-names';
 import { context, trace } from '@opentelemetry/api';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
-import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-root-shared-ts/otlp-archive-sink';
+import { OTLP_ARCHIVE_URLS } from '@pkgs/observability-archive-shared-ts/otlp-archive-sink';
 import { present } from '../src/present';
 
 test('worker transport exports correlated, credential-free spans to the application telemetry runtime', async () => {
