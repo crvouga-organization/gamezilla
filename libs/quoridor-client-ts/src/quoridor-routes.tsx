@@ -70,8 +70,35 @@ export function createRoutes(
   return { player, setPlayer, cells, distance };
 }
 
+function RouteToggle(props: {
+  routes: ReturnType<typeof createRoutes>;
+  game: Quoridor;
+}) {
+  return (
+    <Show
+      when={props.routes.player() !== null}
+      fallback={
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Compare routes`}
+          dataSet={{ testid: 'compare-routes' }}
+          run={() => props.routes.setPlayer(0)}
+        />
+      }
+    >
+      <For each={props.game.pawns.map((_, i) => i)}>
+        {(seat) => (
+          <RouteButton routes={props.routes} game={props.game} seat={seat} />
+        )}
+      </For>
+    </Show>
+  );
+}
+
 export function RouteControls(props: {
   review?: JSX.Element;
+  reviewKey?: string | undefined;
   board: BoardViewProps;
   routes: ReturnType<typeof createRoutes>;
   selected: boolean;
@@ -82,6 +109,8 @@ export function RouteControls(props: {
     !props.selected &&
     props.board.training &&
     trialRounds(game(), props.board.training.start) > 0;
+  const controlsKey = () =>
+    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}`;
 
   return (
     <>
@@ -92,23 +121,8 @@ export function RouteControls(props: {
         {(example) => <ExampleControls example={example()} />}
       </Show>
       <Section purpose="centeredBoardControls">
-        <Show
-          when={props.routes.player() !== null}
-          fallback={
-            <Action
-              scope="item"
-              purpose="alternative"
-              label={t`Compare routes`}
-              dataSet={{ testid: 'compare-routes' }}
-              run={() => props.routes.setPlayer(0)}
-            />
-          }
-        >
-          <For each={game().pawns.map((_, i) => i)}>
-            {(seat) => (
-              <RouteButton routes={props.routes} game={game()} seat={seat} />
-            )}
-          </For>
+        <Show when={controlsKey()} keyed>
+          {(_key) => <RouteToggle routes={props.routes} game={game()} />}
         </Show>
         {props.review}
         <Show when={canUndo()}>

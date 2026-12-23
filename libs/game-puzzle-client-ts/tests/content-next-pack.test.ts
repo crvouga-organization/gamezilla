@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
-import { nextPackAfter } from '@libs/game-puzzle-client-ts/content-packs';
+import {
+  nextPackAfter,
+  shippedPacks,
+} from '@libs/game-puzzle-client-ts/content-packs';
 import type { ContentCompletion } from '@libs/game-puzzle-shared-ts/attempt-types';
-import { platformEditions } from '@libs/game-puzzle-shared-ts/bundled-content';
+import {
+  BUNDLED_PUBLISHED_EPOCH_MS,
+  platformEditions,
+} from '@libs/game-puzzle-shared-ts/bundled-content';
 import { storedText } from '@libs/moderation-shared-ts/user-written';
 
 const GAME = 'counting';
@@ -72,4 +78,36 @@ test('a finished pack leads to the next unfinished one, and never to itself', ()
   expect(after('a', ['a', 'b'])).toBe('c');
   expect(after('c', ['c'])).toBe('a');
   expect(after('b', ['a', 'b', 'c'])).toBeUndefined();
+});
+
+test('local fallback starter packs keep the exact authored published_at order before and after server sync', () => {
+  const ordered = ['first-links', 'corners', 'bridges', 'twists'];
+  const local = platformEditions(
+    GAME,
+    { rulesVersion: 1 },
+    ordered.map(shipped)
+  );
+  const localOrder = shippedPacks({ ...local, drafts: [] }, GAME).map((pack) =>
+    storedText(pack.title)
+  );
+  expect(localOrder).toEqual(ordered);
+
+  const syncedDocs = local.documents.map((doc) => {
+    const packOrdinal = ordered.findIndex(
+      (id) => doc.id === `bundled:${GAME}:${id}`
+    );
+    return packOrdinal >= 0
+      ? {
+          ...doc,
+          published_at: new Date(
+            BUNDLED_PUBLISHED_EPOCH_MS + packOrdinal
+          ).toISOString(),
+        }
+      : doc;
+  });
+  const syncedOrder = shippedPacks(
+    { documents: syncedDocs, drafts: [], revisions: local.revisions },
+    GAME
+  ).map((pack) => storedText(pack.title));
+  expect(syncedOrder).toEqual(localOrder);
 });

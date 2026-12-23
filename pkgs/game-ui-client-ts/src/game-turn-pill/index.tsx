@@ -22,35 +22,15 @@ function lineWidthOf(target: HTMLElement, entry?: ResizeObserverEntry): number {
 
 function createLineObserver(
   line: HTMLElement,
-  view: Window | null,
-  isMeasured: (target: HTMLElement) => boolean,
   measure: (target: HTMLElement, entry?: ResizeObserverEntry) => void
 ): () => void {
-  let frame: number | null = null;
-  const pending = new Map<HTMLElement, ResizeObserverEntry>();
-  const flushPending = (): void => {
-    frame = null;
-    const entries = [...pending];
-    pending.clear();
-    for (const [target, entry] of entries) measure(target, entry);
-  };
   const observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
-      if (!(entry.target instanceof HTMLElement)) continue;
-      if (!isMeasured(entry.target) || view === null) {
-        measure(entry.target, entry);
-      } else {
-        pending.set(entry.target, entry);
-        frame ??= view.requestAnimationFrame(flushPending);
-      }
+      if (entry.target instanceof HTMLElement) measure(entry.target, entry);
     }
   });
   observer.observe(line);
-  return () => {
-    observer.disconnect();
-    if (frame !== null) view?.cancelAnimationFrame(frame);
-    pending.clear();
-  };
+  return () => observer.disconnect();
 }
 
 function createLineFit(): (line: HTMLElement) => void {
@@ -91,12 +71,7 @@ function createLineFit(): (line: HTMLElement) => void {
         passes: 1,
       });
     }
-    stopObserve = createLineObserver(
-      line,
-      view,
-      (target) => widths.has(target),
-      measure
-    );
+    stopObserve = createLineObserver(line, measure);
   };
 }
 

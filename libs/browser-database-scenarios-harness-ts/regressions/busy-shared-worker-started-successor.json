@@ -1,0 +1,59 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "busy-shared-worker-started-successor",
+  "summary": "A shared worker that stalled past the handshake timeout led one tab to start a successor while settleBrowser checked views before the other tab migrated.",
+  "invariant": "browser-database.every-tab-shows-the-same",
+  "issue": 3530,
+  "failedAt": "3699a9ec864b33604d3af083f95b2ac410a96341",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "25db0510afed352c",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 6,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [1332]
+        },
+        {
+          "action": "pageIsBusy",
+          "args": [0, 700]
+        },
+        {
+          "action": "save",
+          "args": [0, 0]
+        },
+        {
+          "action": "freezeTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "sharedWorkerIsBusy",
+          "args": [0, 8701]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
