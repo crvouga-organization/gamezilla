@@ -48,7 +48,9 @@ function isStorybookManifest(value: unknown): value is StorybookManifest {
 
 async function probeStorybook(url: string): Promise<string | true> {
   try {
-    const response = await fetch(`${url}/iframe.html`);
+    const response = await fetch(`${url}/iframe.html`, {
+      signal: AbortSignal.timeout(2000),
+    });
     return response.ok ? true : `HTTP ${response.status}`;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
@@ -194,13 +196,14 @@ function assertScreenCatalog(): void {
 async function comparisonSection(
   page: import('@playwright/test').Page,
   baseUrl: string,
-  screen: Screen
+  screen: Screen,
+  firstShot: Shot | undefined
 ): Promise<string[]> {
   const stem = screen.screenshot.replace(/\.png$/i, '');
   const file = `${stem}.png`;
   process.stdout.write(`${screen.label}\n`);
   const [ours, theirs] = await Promise.all([
-    captureStory(page, baseUrl, screen.story),
+    firstShot ?? captureStory(page, baseUrl, screen.story),
     readScreenshot(screen.screenshot),
   ]);
   const png = await composeComparison(ours, theirs, 'Ours', screen.label);
@@ -220,7 +223,9 @@ async function writeComparison(
   baseUrl: string
 ): Promise<void> {
   const first = competitorScreens[0];
-  if (first) await captureStory(page, baseUrl, first.story);
+  const firstShot = first
+    ? await captureStory(page, baseUrl, first.story)
+    : undefined;
   removeTree(outDir, { whenLocked: 'leave' });
   mkdirSync(outDir, { recursive: true });
   const lines = [
@@ -230,16 +235,30 @@ async function writeComparison(
     '',
   ];
   for (const screen of competitorScreens) {
-    lines.push(...(await comparisonSection(page, baseUrl, screen)));
+    lines.push(
+      ...(await comparisonSection(
+        page,
+        baseUrl,
+        screen,
+        screen === first ? firstShot : undefined
+      ))
+    );
   }
   writeFileSync(join(outDir, 'comparison.md'), lines.join('\n'));
   process.stdout.write(`${outDir}\n`);
 }
 
 async function stopStorybook(child: ChildProcess | null): Promise<void> {
-  if (!child || child.killed) return;
-  child.kill('SIGTERM');
-  await new Promise((resolveExit) => child.once('exit', resolveExit));
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null)
+    return;
+  await new Promise<void>((resolveExit) => {
+    const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolveExit();
+    });
+    child.kill('SIGTERM');
+  });
 }
 
 async function main(): Promise<void> {

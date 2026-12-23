@@ -23,8 +23,50 @@ type InputSource = {
 
 export type InputsToPaint = {
   readonly hidden: () => void;
+  readonly flushPainted: () => void;
   readonly release: () => void;
 };
+
+type PaintQueue = {
+  installed: boolean;
+  generation: number;
+  framePending: boolean;
+  taskPending: boolean;
+  awaitingFrame: number[];
+  awaitingTask: number[];
+};
+
+function clearQueue(queue: PaintQueue): void {
+  queue.generation += 1;
+  queue.framePending = false;
+  queue.taskPending = false;
+  queue.awaitingFrame = [];
+  queue.awaitingTask = [];
+}
+
+function createPaintQueue(): PaintQueue {
+  return {
+    installed: true,
+    generation: 0,
+    framePending: false,
+    taskPending: false,
+    awaitingFrame: [],
+    awaitingTask: [],
+  };
+}
+
+function flushQueue(
+  queue: PaintQueue,
+  hidden: () => boolean,
+  now: () => number,
+  record: (ms: number | null) => void
+): void {
+  if (!queue.installed || hidden() || queue.awaitingTask.length === 0) return;
+  const paintedAtMs = now();
+  const batch = queue.awaitingTask;
+  queue.awaitingTask = [];
+  for (const eventAtMs of batch) record(inputDelay(eventAtMs, paintedAtMs));
+}
 
 export function installInputsToPaint(args: {
   readonly source: InputSource;
@@ -33,32 +75,49 @@ export function installInputsToPaint(args: {
   readonly record: (ms: number | null) => void;
   readonly isHidden?: (() => boolean) | undefined;
 }): InputsToPaint {
-  let installed = true;
-  let generation = 0;
+  const queue = createPaintQueue();
   const hidden = (): boolean => args.isHidden?.() === true;
-  const painted = (eventAtMs: number, expected: number) => (): void => {
-    if (!installed || generation !== expected || hidden()) return;
-    args.record(inputDelay(eventAtMs, args.now()));
+  const flushPainted = (): void =>
+    flushQueue(queue, hidden, args.now, args.record);
+  const scheduleTask = (expected: number): void => {
+    if (queue.taskPending) return;
+    queue.taskPending = true;
+    args.paint.task(() => {
+      if (queue.generation !== expected) return;
+      queue.taskPending = false;
+      flushPainted();
+    });
+  };
+  const scheduleFrame = (expected: number): void => {
+    if (queue.framePending) return;
+    queue.framePending = true;
+    args.paint.frame(() => {
+      if (queue.generation !== expected) return;
+      queue.framePending = false;
+      if (!queue.installed || hidden()) {
+        queue.awaitingFrame = [];
+        return;
+      }
+      if (queue.awaitingFrame.length === 0) return;
+      queue.awaitingTask.push(...queue.awaitingFrame);
+      queue.awaitingFrame = [];
+      scheduleTask(expected);
+    });
   };
   const input: InputListener = (event) => {
-    if (!installed || hidden()) return;
-    const expected = generation;
-    const done = painted(event.timeStamp, expected);
-    args.paint.frame(() => {
-      if (!installed || generation !== expected || hidden()) return;
-      args.paint.task(done);
-    });
+    if (!queue.installed || hidden()) return;
+    queue.awaitingFrame.push(event.timeStamp);
+    scheduleFrame(queue.generation);
   };
   const options = { capture: true, passive: true } as const;
   for (const type of RECORDED_INTERACTION_TYPES)
     args.source.addEventListener(type, input, options);
   return {
-    hidden: () => {
-      generation += 1;
-    },
+    hidden: () => clearQueue(queue),
+    flushPainted,
     release: () => {
-      installed = false;
-      generation += 1;
+      queue.installed = false;
+      clearQueue(queue);
       for (const type of RECORDED_INTERACTION_TYPES)
         args.source.removeEventListener(type, input, options);
     },
