@@ -5,10 +5,13 @@ import {
   Collection,
   Entry,
 } from '@pkgs/ui-semantic-client-ts/semantic-collection';
-import { Narrative } from '@pkgs/ui-semantic-client-ts/semantic-content';
+import {
+  Narrative,
+  Phrase,
+} from '@pkgs/ui-semantic-client-ts/semantic-content';
 import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Match, Show, Switch } from 'solid-js';
+import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
 import type { PracticeStanding } from './waiting-practice';
 
 export const SLOW_SEARCH_SECONDS = 30;
@@ -241,6 +244,16 @@ export function WaitingHelpControl(props: {
   );
 }
 
+function slowSearchKey(players: number, crowd: WaitingCrowd | null): string {
+  if (crowd?.others === 0) return 'slow:nobody';
+  const here = crowd?.here ?? null;
+  if (here === 0) return 'slow:clock-empty';
+  if (here !== null && players > 2)
+    return `slow:gathered:${String(here + 1)}:${String(players)}`;
+  if (here !== null) return 'slow:rating-gap';
+  return 'slow:generic';
+}
+
 /**
  * The line under a search: what happens next, why it is slow, or how the
  * practice game stands. Its room is held, so the board above keeps its size.
@@ -253,20 +266,31 @@ export function WaitingLine(props: {
   /** What a search says while it is young. */
   readonly children: JSX.Element;
 }): JSX.Element {
+  const key = createMemo(() => {
+    if (props.practice !== null) return `practice:${props.practice}`;
+    if (props.slow) return slowSearchKey(props.players, props.crowd);
+    return 'young';
+  });
   return (
     <Narrative
       purpose="setup"
       update="event"
       testId="multiplayer-waiting-outlook"
     >
-      <Switch fallback={props.children}>
-        <Match when={props.practice}>
-          {(standing) => <PracticeLine standing={standing()} />}
-        </Match>
-        <Match when={props.slow}>
-          <SlowSearchReason players={props.players} crowd={props.crowd} />
-        </Match>
-      </Switch>
+      <Show when={key()} keyed>
+        {(_shown) => (
+          <Phrase purpose="citation">
+            <Switch fallback={props.children}>
+              <Match when={props.practice}>
+                {(standing) => <PracticeLine standing={standing()} />}
+              </Match>
+              <Match when={props.slow}>
+                <SlowSearchReason players={props.players} crowd={props.crowd} />
+              </Match>
+            </Switch>
+          </Phrase>
+        )}
+      </Show>
     </Narrative>
   );
 }

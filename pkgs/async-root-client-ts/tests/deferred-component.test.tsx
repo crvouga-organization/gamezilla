@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   DeferredFallback,
   deferredComponent,
+  setDeferredMountYield,
 } from '@pkgs/async-root-client-ts/deferred-component';
 import { prefetchDeferred } from '@pkgs/async-root-shared-ts/deferred';
 import { Observation, SampleAction } from '@pkgs/ui-evidence-client-ts/testing';
@@ -208,4 +209,38 @@ describe('optional deferred slot', () => {
     module.fail(new Error('Boom'));
     expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
   });
+});
+
+test('setDeferredMountYield separates dynamic module evaluation from component mount', async () => {
+  let releaseYield: (() => void) | undefined;
+  setDeferredMountYield(
+    () =>
+      new Promise<void>((resolve) => {
+        releaseYield = resolve;
+      })
+  );
+  try {
+    const module = controlledModule();
+    const Deferred = deferredComponent(module.load, 'Screen');
+    render(() => (
+      <DeferredFallback value={() => <Observation>Loading</Observation>}>
+        <Deferred name="Battleship" />
+      </DeferredFallback>
+    ));
+    expect(screen.getByText('Loading')).toBeInTheDocument();
+
+    module.arrive();
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    expect(releaseYield).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Battleship' })).toBeNull();
+
+    releaseYield?.();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Battleship' })
+      ).toBeInTheDocument()
+    );
+  } finally {
+    setDeferredMountYield(undefined);
+  }
 });

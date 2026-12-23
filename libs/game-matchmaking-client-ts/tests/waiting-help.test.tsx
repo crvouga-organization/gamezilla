@@ -67,14 +67,24 @@ test('half a minute into a search the same line says why it is slow', () => {
     props: { search: SEARCH, waitingCrowd: { others: 0, here: 0 } },
   });
   const line = screen.getByTestId('multiplayer-waiting-outlook');
+  const initialSpan = line.querySelector('span');
+  expect(initialSpan).toBeTruthy();
   expect(said()).toContain('as soon as an opponent is found');
   view.set({ search: { ...SEARCH, seconds: SLOW_SEARCH_SECONDS } });
   expect(said()).toBe(
     'Nobody else is looking for this game right now. The search goes on until you stop it.'
   );
   expect(screen.getByTestId('multiplayer-waiting-outlook')).toBe(line);
+  const slowSpan = line.querySelector('span');
+  expect(slowSpan).toBeTruthy();
+  expect(slowSpan).not.toBe(initialSpan);
+  view.set({ search: { ...SEARCH, seconds: SLOW_SEARCH_SECONDS + 1 } });
+  expect(line.querySelector('span')).toBe(slowSpan);
   view.set({ waitingCrowd: { others: 2, here: 0 } });
   expect(said()).toContain('Nobody else is looking at this clock right now.');
+  const clockSpan = line.querySelector('span');
+  expect(clockSpan).toBeTruthy();
+  expect(clockSpan).not.toBe(slowSpan);
   view.set({ waitingCrowd: { others: 2, here: 1 } });
   expect(said()).toContain('nobody close to your rating yet');
   view.set({ waitingCrowd: { others: 2, here: null } });
