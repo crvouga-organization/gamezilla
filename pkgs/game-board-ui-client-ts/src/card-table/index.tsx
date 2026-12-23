@@ -653,7 +653,11 @@ export function CardTable(props: CardTableProps): JSX.Element {
       {...dataAttrs({ component: 'CardTable', ...props.dataSet })}
     >
       <CardTableContext
-        passing={props.pass !== undefined && props.trick !== true}
+        passing={
+          props.pass !== undefined &&
+          props.trick !== true &&
+          props.action !== undefined
+        }
         summary={props.tableSummary}
         testId={props.testId}
       >

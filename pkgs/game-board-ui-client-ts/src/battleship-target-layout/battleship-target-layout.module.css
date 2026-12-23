@@ -164,7 +164,13 @@
   gap: var(--whole-gap);
   width: 100%;
   --whole-board-room: 18rem;
-  --whole-board-min: calc(10 * 24px + var(--ui-space-5) + var(--ui-space-1));
+  --whole-board-min: calc(
+    10 *
+    24px +
+    var(--ui-space-5) +
+    var(--ui-space-1) +
+    var(--ui-space-4)
+  );
   max-inline-size: min(
     100%,
     48rem,
@@ -445,6 +451,16 @@
     & [data-game-board-stage] > [data-game-information] {
       grid-row: 4;
     }
+  }
+}
+
+@container arena-room (height < 490px) {
+  [data-game-board-content]
+    > [data-component="StackVertical"]:has([data-paired-panels] .whole):has(
+      [data-battleship-rounds]
+    ) {
+    max-block-size: 100cqb;
+    overflow-y: auto;
   }
 }
 
