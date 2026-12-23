@@ -15,7 +15,18 @@ const resource = {
   test: 'tests/resource-roles.property.test.ts',
   evidence: /\(fail\) resource grants stay with their own actor/,
 };
+const membership = {
+  file: 'libs/permissions-shared-ts/src/space-roles.ts',
+  test: 'tests/space-roles.test.ts',
+  evidence: /\(fail\) a member who lost their place while connecting has left/,
+};
 const mutants: readonly Mutant[] = [
+  {
+    ...membership,
+    id: 'keep-a-removed-member-connected',
+    find: 'grants !== null && !takesPartInSpace(grants)',
+    replace: 'false',
+  },
   {
     ...resource,
     id: 'accept-blank-identities',

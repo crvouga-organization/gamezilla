@@ -437,6 +437,7 @@ async function finishTx(
 ): Promise<RpcResponse> {
   const { txId } = checkedPayload(request, isTxIdPayload);
   const tx = requireTx(deps, txId);
+  deps.setActiveTx(null);
   if (tx.idleTimerId !== null) {
     deps.timers.clearTimeout(tx.idleTimerId);
   }
@@ -446,7 +447,6 @@ async function finishTx(
     if (tx.begin !== undefined) {
       await tx.begin.catch(() => undefined);
     }
-    deps.setActiveTx(null);
     tx.resolveGate();
     deps.setTxGate(null);
   }

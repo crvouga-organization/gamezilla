@@ -68,6 +68,7 @@ export type PaddleTransaction = {
   readonly status: string;
   readonly subscription_id?: string | null;
   readonly custom_data?: PaddleCustomData;
+  readonly items?: readonly { readonly price: PaddlePrice }[];
   readonly checkout: { readonly url: string | null } | null;
 };
 

@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who left a matched Hearts game pressed Take back my side, or played a card, and nothing changed on any screen. The write that marks them as busy again waited for an earlier write, so it reached the database after the save had committed. The server answered with an error, and the retry was told the change was already made without sending it to anyone. All the writes now leave together, before the commit.",
+  "regressionTest": "libs/game-matchmaking-shared-ts/tests/absence-commands.test.ts"
+}

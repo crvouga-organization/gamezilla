@@ -28,7 +28,6 @@ import type { QueryObservers } from '@pkgs/sync-engine-snapshots-client-ts/query
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
 import { LOCAL_WRITE_CAPTURE } from './create-mutation-client';
-import { interruptedOnFailure } from './interrupted-on-failure';
 import { seedLastSyncedAt } from './last-synced';
 import { emptyLocalCache, migrateLocalSchema } from './local-schema-migrate';
 import type { LocalSyncStatusStore } from './local-sync-status';
@@ -48,6 +47,7 @@ import {
   bindRecoveryScopes,
   type createRecoveryObservation,
 } from './recovery-observation';
+import { outdateEarlierAnswers } from './scope-progress';
 import type { createSqlWatchRegistry } from './shared-watch-registry';
 import { createSubscribeQueries } from './subscribe-queries';
 import type { QuerySubscription } from './subscription-runtime';
@@ -63,6 +63,7 @@ import {
   type SyncReachability,
 } from './sync-reachability';
 import { createTableChangeSqlClient } from './table-change-sql-client';
+import { hearingServerTime, interruptedOnFailure } from './transport-listeners';
 
 type LocalEngineState = {
   readonly options: ResolvedLocalSyncEngineOptions;
@@ -84,6 +85,7 @@ type LocalEngineState = {
   revokePromise: Promise<void> | null;
   disposePush: (() => void) | null;
   refreshTopics: (() => void) | null;
+  rereadTopics: ((topics: readonly string[]) => void) | null;
   disposeExternalDbChanged: (() => void) | null;
   disposeConnectivity: (() => void) | null;
   pushPubSub: PubSub | null;
@@ -142,12 +144,18 @@ function createUploadQueue(
       markInterrupted: (ids) => readState(stateRef).blobs.markInterrupted(ids),
     }),
     lifecycle: options.lifecycle,
-    onAckFence: async (mutationIds) => {
+    onAckFence: async (mutationIds, change) => {
       const written = await tablesAtRisk(options, mutationIds);
       const state = readState(stateRef);
       state.runtime.fenceAcknowledged(written);
       state.refreshTopics?.();
+      return outdateEarlierAnswers(
+        options.queryRegistry ?? options.push?.queryRegistry,
+        written,
+        change
+      );
     },
+    onPushesSkipped: (topics) => readState(stateRef).rereadTopics?.(topics),
     requiresOnline: async (name) => {
       const registry = await resolveMutationRegistry(options.mutationRegistry);
       return registry[name]?.requiresOnline === true;
@@ -246,15 +254,14 @@ function startRecovery(state: LocalEngineState): void {
 
 function createState(
   options: ResolvedLocalSyncEngineOptions,
-  bus: LocalEngineState['bus']
+  bus: LocalEngineState['bus'],
+  status: LocalSyncStatusStore
 ): LocalEngineState {
   const appDb = createTableChangeSqlClient(options.db, bus);
-  const status = createLocalSyncStatusStore();
   const stateRef: LocalEngineStateRef = { current: null };
   const reachability = openReachability(options, bus, stateRef, status);
   const runtime = createRuntime(options, stateRef, reachability);
-  const onError: ServiceErrorSink = (error) =>
-    handleError(readState(stateRef), error);
+  const onError: ServiceErrorSink = engineError(stateRef);
   const { watches, observers } = createReadServices(options, {
     bus,
     appDb,
@@ -292,6 +299,7 @@ function createState(
     revokePromise: null,
     disposePush: null,
     refreshTopics: null,
+    rereadTopics: null,
     pushPubSub: null,
     disposeExternalDbChanged: relayCacheChanges(options, bus),
     disposeConnectivity: null,
@@ -506,5 +514,8 @@ export async function createLocalSyncEngine(
       mergeDeps({ options: merged, bus }),
       'marked'
     );
-  return toEngine(createState(merged, bus));
+  const status = createLocalSyncStatusStore();
+  return toEngine(
+    createState(hearingServerTime(merged, status.patch), bus, status)
+  );
 }

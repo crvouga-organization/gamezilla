@@ -17,11 +17,25 @@ import {
   handlePush,
 } from '@pkgs/sync-engine-client-ts/attach-push-handle';
 import { migrateLocalSchema } from '@pkgs/sync-engine-client-ts/local-schema-migrate';
+import {
+  applyFullMerge,
+  detachScope,
+  touchScopeMeta,
+} from '@pkgs/sync-engine-client-ts/merge';
 import { buildOptimisticFanout } from '@pkgs/sync-engine-client-ts/optimistic-fanout';
 import { createPushSubscriptions } from '@pkgs/sync-engine-client-ts/push-subscriptions';
+import {
+  type Held,
+  outdateEarlierAnswers,
+  readHeldOf,
+} from '@pkgs/sync-engine-client-ts/scope-progress';
 import { SubscriptionRuntime } from '@pkgs/sync-engine-client-ts/subscription-runtime';
 import { createTableChangeBus } from '@pkgs/sync-engine-client-ts/table-change-bus';
-import { readLastPushSeq } from '@pkgs/sync-engine-shared-ts/push-applied';
+import { defineQuery } from '@pkgs/sync-engine-shared-ts/define-query';
+import {
+  clearRemovedPushApplied,
+  readLastPushSeq,
+} from '@pkgs/sync-engine-shared-ts/push-applied';
 import type { QueryDef } from '@pkgs/sync-engine-shared-ts/queries-types';
 import { emptySql, unexpectedCall } from './engine-doubles';
 
@@ -82,6 +96,30 @@ const movesQuery: QueryDef<unknown> = {
   run: async () => ({ moves: [] }),
 };
 
+const moveCount = defineQuery({
+  name: 'moveCount',
+  result: {
+    '~standard': {
+      version: 1,
+      vendor: 'example',
+      validate: (value: unknown) => ({ value: Number(value) }),
+    },
+  },
+});
+
+const peopleQuery: QueryDef<unknown> = {
+  ...movesQuery,
+  name: 'people',
+  hydrates: ['people'],
+  run: async () => ({ people: [] }),
+};
+
+const queryRegistry = {
+  activeMoves: movesQuery,
+  moveCount,
+  people: peopleQuery,
+};
+
 async function openMovesDb() {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -120,7 +158,7 @@ async function openMovesDevice() {
   const runtime = new SubscriptionRuntime({
     actorId: () => 'reader',
     db,
-    queryRegistry: { activeMoves: movesQuery },
+    queryRegistry,
     postQueries: async () => [],
     getMergeDeps: () => mergeDeps,
     onError: unexpectedCall,
@@ -135,7 +173,7 @@ async function openMovesDevice() {
   const bag = createPushSubscriptions({
     pubsub,
     runtime,
-    queryRegistry: { activeMoves: movesQuery },
+    queryRegistry,
     getChannelsCtx: () => ({ actorId: 'reader' }),
     remakePubSub: () => pubsub,
     db,
@@ -149,6 +187,8 @@ async function openMovesDevice() {
     clock,
     db,
     bag,
+    runtime,
+    mergeDeps,
     activeScope,
     cleanup: async () => {
       stop();
@@ -281,6 +321,204 @@ test('a fenced push after a sequence gap shows at once and resists a delayed old
 
     expect(await shownFen(h.db)).toBe('pos-3');
     expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('3');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+async function reload(
+  h: Awaited<ReturnType<typeof openMovesDevice>>,
+  checkpoint: string,
+  fen: string,
+  heldWhenAsked?: Held
+) {
+  await applyFullMerge(h.mergeDeps, {
+    scopeHash: h.activeScope,
+    queryName: 'activeMoves',
+    checkpoint,
+    heldWhenAsked,
+    hash: fen,
+    tables: movePush('', checkpoint, fen, Number(fen.at(-1))).rows,
+  });
+}
+
+test('a push that arrives after a newer reload undoes nothing and asks for one more reload', async () => {
+  const h = await openMovesDevice();
+  try {
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+    await reload(h, '35', 'pos-3');
+
+    await handlePush(h.bag, 'user:reader', movePush('2', '20', 'pos-2', 2));
+
+    expect(await shownFen(h.db)).toBe('pos-3');
+    expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('2');
+    await handlePush(h.bag, 'user:reader', movePush('3', '30', 'pos-3', 3));
+    expect(await shownFen(h.db)).toBe('pos-3');
+    await handlePush(h.bag, 'user:reader', movePush('4', '40', 'pos-4', 4));
+    expect(await shownFen(h.db)).toBe('pos-4');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a repeated push undoes nothing after another tab forgot how far this device got', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+    await handlePush(h.bag, 'user:reader', movePush('2', '20', 'pos-2', 2));
+    await clearRemovedPushApplied(h.db, new Set(), { now: h.clock.now });
+    await detachScope(h.mergeDeps, h.activeScope);
+
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+
+    expect(await shownFen(h.db)).toBe('pos-2');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a slow answer undoes nothing after another tab left the same query', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '35', 'pos-3');
+    await detachScope(h.mergeDeps, h.activeScope);
+
+    await reload(h, '20', 'pos-2');
+
+    expect(await shownFen(h.db)).toBe('pos-3');
+    await reload(h, '40', 'pos-4');
+    expect(await shownFen(h.db)).toBe('pos-4');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a push of the server with the slower clock shows at once after one of the other server', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    await handlePush(h.bag, 'user:reader', movePush('1', '100', 'pos-1', 1));
+
+    await handlePush(h.bag, 'user:reader', movePush('2', '40', 'pos-2', 2));
+
+    expect(await shownFen(h.db)).toBe('pos-2');
+    expect(h.bag.pendingTopicPushSeqs.size).toBe(0);
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a push that a reload of the other server already contains undoes nothing', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    await handlePush(h.bag, 'user:reader', movePush('1', '100', 'pos-1', 1));
+    const heldWhenAsked = await readHeldOf(h.db, h.activeScope, 'activeMoves');
+    await reload(h, '50', 'pos-3', heldWhenAsked);
+    expect(await shownFen(h.db)).toBe('pos-3');
+
+    await handlePush(h.bag, 'user:reader', movePush('2', '40', 'pos-2', 2));
+
+    expect(await shownFen(h.db)).toBe('pos-3');
+    expect(h.bag.pendingTopicPushSeqs.get('user:reader')).toBe('2');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('an answer that was asked for before a change arrived undoes nothing, whatever its clock says', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    const heldWhenAsked = await readHeldOf(h.db, h.activeScope, 'activeMoves');
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+
+    await reload(h, '99', 'pos-0', heldWhenAsked);
+
+    expect(await shownFen(h.db)).toBe('pos-1');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('an answer that was asked for before a write was confirmed undoes nothing, whichever tab confirmed it', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    const heldWhenAsked = await readHeldOf(h.db, h.activeScope, 'activeMoves');
+    await h.db.run(sql`UPDATE moves SET fen = 'mine' WHERE id = 'm1'`);
+    const otherTable = outdateEarlierAnswers(
+      queryRegistry,
+      new Set(['people']),
+      { id: 'write-1', at: '2026-01-01T00:00:00.000Z', repeated: false }
+    );
+    for (const statement of otherTable) await h.db.run(statement);
+    expect(await readHeldOf(h.db, h.activeScope, 'activeMoves')).toEqual(
+      heldWhenAsked
+    );
+    const sameTable = outdateEarlierAnswers(queryRegistry, new Set(['moves']), {
+      id: 'write-1',
+      at: '2026-01-01T00:00:00.000Z',
+      repeated: false,
+    });
+    for (const statement of sameTable) await h.db.run(statement);
+
+    await reload(h, '99', 'pos-0', heldWhenAsked);
+
+    expect(await shownFen(h.db)).toBe('mine');
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a query of other tables on the same topic that was read later does not hold a push back', async () => {
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    h.runtime.subscribe({ name: 'people', params: {} });
+    const scopes = h.runtime.listActive().map(({ scope }) => scope);
+    h.bag.topicToScopes.set('user:reader', new Set(scopes));
+    const now = () => new Date(h.clock.now());
+    for (const scopeHash of scopes.filter((scope) => scope !== h.activeScope))
+      await touchScopeMeta(
+        h.db,
+        { scopeHash, checkpoint: '30', hash: 'nobody' },
+        now
+      );
+
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+
+    expect(await shownFen(h.db)).toBe('pos-1');
+    expect(h.bag.pendingTopicPushSeqs.size).toBe(0);
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test('a computed result that was read later does not hold a push back', async () => {
+  const outcomes = peerOutcomes();
+  const h = await openMovesDevice();
+  try {
+    await reload(h, '5', 'pos-0');
+    h.runtime.subscribe({ name: 'moveCount', params: {} });
+    const scopes = h.runtime.listActive().map(({ scope }) => scope);
+    h.bag.topicToScopes.set('user:reader', new Set(scopes));
+    const now = () => new Date(h.clock.now());
+    for (const scopeHash of scopes.filter((scope) => scope !== h.activeScope))
+      await touchScopeMeta(
+        h.db,
+        { scopeHash, checkpoint: '30', hash: 'one move' },
+        now
+      );
+
+    await handlePush(h.bag, 'user:reader', movePush('1', '10', 'pos-1', 1));
+
+    expect(await shownFen(h.db)).toBe('pos-1');
+    expect(outcomes).toEqual([
+      ['peer-fast', 'good'],
+      ['peer-tail', 'good'],
+    ]);
   } finally {
     await h.cleanup();
   }

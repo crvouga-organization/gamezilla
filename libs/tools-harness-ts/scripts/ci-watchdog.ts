@@ -19,6 +19,7 @@ export type RunSnapshot = {
   readonly id: number;
   readonly path: string;
   readonly event: string;
+  readonly headBranch: string;
   readonly displayTitle: string;
   readonly status: string;
   readonly createdAt: string;

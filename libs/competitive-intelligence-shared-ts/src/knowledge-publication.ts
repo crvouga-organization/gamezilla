@@ -53,13 +53,13 @@ function toEvidence(
   };
 }
 
-export type Comparison = {
+type Comparison = {
   readonly same: boolean;
   readonly distance: number;
   readonly overlap: number;
 };
 
-export function compareCaptures(
+function compareCaptures(
   before: Evidence,
   after: StagedCapture,
   policy: Policy['capture']

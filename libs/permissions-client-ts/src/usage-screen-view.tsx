@@ -17,7 +17,7 @@ export type UsageQuotaRow = {
   readonly limit: number | null;
 };
 
-export type UsageHostedSpacesRow = {
+type UsageHostedSpacesRow = {
   readonly active: number;
   readonly limit: number | null;
 };

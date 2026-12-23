@@ -9,10 +9,26 @@ import { resolveSpaceJoinSnapshot } from '@libs/spaces-shared-ts/resolve-space-j
 import sql from '@pkgs/sql-root-shared-ts/sql';
 import { createQuery } from '@pkgs/sync-engine-client-ts/create-query';
 import { useSyncEngine } from '@pkgs/sync-engine-client-ts/sync-engine-context';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, createUniqueId } from 'solid-js';
 import { useSpacePresence } from './public-use-space-presence';
 import { useIsFriendOfHostLocal } from './use-is-friend-of-host-local';
 import { useHasSpaceUserLocal } from './use-space-join-access-flags';
+
+function useSpaceMayStillAppear(
+  spaceId: Accessor<string>,
+  linkAnswered: Accessor<boolean>
+): Accessor<boolean> {
+  const sharedWithNobody = createUniqueId();
+  const readSinceAnswered = createQuery(
+    () => sql<{ readonly answered_for: string }>`
+      SELECT ${linkAnswered() ? sharedWithNobody : ''} AS answered_for
+      FROM spaces
+      WHERE id = ${spaceId()}
+    `
+  );
+  return () =>
+    readSinceAnswered.isLoading() || readSinceAnswered.rows().length > 0;
+}
 
 export function useSpaceJoinSnapshot(
   spaceId: string | Accessor<string>,
@@ -33,6 +49,7 @@ export function useSpaceJoinSnapshot(
     `
   );
   const row = createMemo(() => query.rows()[0] ?? null);
+  const mayStillAppear = useSpaceMayStillAppear(resolveId, linkAnswered);
   const hostAccountId = createMemo(() => row()?.host_account_id ?? null);
   const hostMemberId = createMemo(() => row()?.host_member_id ?? null);
   const hasSpaceUser = useHasSpaceUserLocal(spaceId, viewerMemberId);
@@ -59,7 +76,8 @@ export function useSpaceJoinSnapshot(
       rowLoading:
         query.isLoading() ||
         hasSpaceUser.isLoading() ||
-        isFriendOfHost.isLoading(),
+        isFriendOfHost.isLoading() ||
+        (row() === null && mayStillAppear()),
       row: row(),
       linkAnswered: linkAnswered(),
       online: engine.status().online,

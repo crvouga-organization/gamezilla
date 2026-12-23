@@ -1,0 +1,46 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "open-space-is-called-missing-on-a-slow-phone",
+  "summary": "A phone that opened the link of an open space said the space could not be found, because the page had heard the answer of the server before it had read it from its own database.",
+  "invariant": "app.offered-actions-finish",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "f483de192211bfa7",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "game": 0,
+        "state": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "phoneGetsSlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

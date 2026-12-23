@@ -16,6 +16,7 @@ import {
   takeLinkedSubscriptionRead,
 } from '@pkgs/auth-root-shared-ts/linked-subscription-prefetch';
 import {
+  deferredPopulationOwnershipLock,
   enableLinkedPopulationOwnershipPrefetch,
   rememberPrefetchedPopulationOwnership,
   shareLockedPopulationOwnership,
@@ -259,13 +260,15 @@ function startHintedPopulationOwnershipPrefetch(
   skipLinkedPopulationOwnershipPrefetch(db);
   const read =
     kind === 'mutation'
-      ? db.query(sql<Record<string, unknown>>`
+      ? deferredPopulationOwnershipLock.stage(db, () =>
+          db.query(sql<Record<string, unknown>>`
           UPDATE population_users
           SET updated_at = updated_at
           WHERE account_id = ${accountId}
             AND deleted_at IS NULL
           RETURNING id, device_id, worker_id, lease_until
         `)
+        )
       : db.query(sql<Record<string, unknown>>`
           SELECT id, account_id, device_id, worker_id, lease_until
           FROM population_users
@@ -345,7 +348,11 @@ function rememberResolvedPrefetches(
   const linkedPrivacy = takeLinkedAccountPrivacyRead(db);
   const unclaimedPopulationLock = takeLinkedPopulationOwnershipLock(db);
   const linkedSubscriptions = takeLinkedSubscriptionRead(db);
-  if (isAuthErrorBody(auth)) return;
+  if (isAuthErrorBody(auth)) {
+    deferredPopulationOwnershipLock.discard(db);
+    return;
+  }
+  deferredPopulationOwnershipLock.flush(db);
   const subscriptions =
     matchingPrefetch(prefetches.hintedSubscriptions, auth.accountId) ??
     linkedSubscriptions;
@@ -405,6 +412,7 @@ export async function resolveSaveAuth(
     batchNeedsAccessConfig(options?.mutationNames);
   const config =
     db === undefined || !needsConfig ? undefined : readAccessConfig(db);
+  void config?.catch(() => undefined);
   prepareBillingExternalAccountsPrefetch(request, db, authHint);
   const privacy = prepareAccountPrivacyPrefetch(request, db, options, authHint);
   const hintedSubscriptions = prepareSubscriptionPrefetch(

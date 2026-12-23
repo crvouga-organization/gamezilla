@@ -183,7 +183,7 @@ export async function captureSystemSnapshot(
 
 function assertRestorableSnapshot(snapshot: HarnessSystemSnapshot): void {
   const version: number = snapshot.version;
-  if (version !== 1) {
+  if (version !== HARNESS_SYSTEM_SNAPSHOT_VERSION) {
     throw new Error(
       `restoreSystemSnapshot: unsupported version ${String(version)}`
     );

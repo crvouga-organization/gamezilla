@@ -278,17 +278,15 @@ function createWorkerContext(options: {
   };
 }
 
+function createAccumulator(): ShardAccumulator {
+  return { results: [], errors: [], highlights: [], traces: [], cursor: 0 };
+}
+
 async function executeShardPool(
   options: ShardRunOptions,
   runtime: ShardPoolRuntime
 ) {
-  const accumulator: ShardAccumulator = {
-    results: [],
-    errors: [],
-    highlights: [],
-    traces: [],
-    cursor: 0,
-  };
+  const accumulator = createAccumulator();
   const batcher = createVisionBatcher(runtime.session, {
     batchSize: options.batchSize,
     now: () => performance.now(),
@@ -298,44 +296,47 @@ async function executeShardPool(
   const auditInitScript = await buildAuditTreeInitScript();
   const tServer = performance.now();
   const server = startStaticStorybook(options.storybookDir);
-  const serverStartMs = performance.now() - tServer;
-  const tBrowser = performance.now();
-  const browser = await launchPinnedBrowser();
-  const browserLaunchMs = performance.now() - tBrowser;
-  const workers = Math.max(
-    1,
-    Math.min(options.concurrency, runtime.assigned.length || 1)
-  );
-  const ctx = createWorkerContext({
-    run: options,
-    runtime,
-    baseUrl: server.baseUrl,
-    auditInitScript,
-    batcher,
-    accumulator,
-    workers,
-  });
-  const tWork = performance.now();
   try {
-    await Promise.all(
-      Array.from({ length: workers }, (_, idx) =>
-        runWorkerLoop(ctx, browser, runtime.assigned, idx + 1)
-      )
-    );
-    await Promise.all(ctx.pendingPost);
-    await batcher.flush();
+    const serverStartMs = performance.now() - tServer;
+    const tBrowser = performance.now();
+    const browser = await launchPinnedBrowser();
+    try {
+      const browserLaunchMs = performance.now() - tBrowser;
+      const workers = Math.max(
+        1,
+        Math.min(options.concurrency, runtime.assigned.length || 1)
+      );
+      const ctx = createWorkerContext({
+        run: options,
+        runtime,
+        baseUrl: server.baseUrl,
+        auditInitScript,
+        batcher,
+        accumulator,
+        workers,
+      });
+      const tWork = performance.now();
+      await Promise.all(
+        Array.from({ length: workers }, (_, idx) =>
+          runWorkerLoop(ctx, browser, runtime.assigned, idx + 1)
+        )
+      );
+      await Promise.all(ctx.pendingPost);
+      await batcher.flush();
+      return {
+        accumulator,
+        batcher,
+        workers,
+        serverStartMs,
+        browserLaunchMs,
+        workWallMs: performance.now() - tWork,
+      };
+    } finally {
+      await browser.close();
+    }
   } finally {
-    await browser.close();
     server.stop();
   }
-  return {
-    accumulator,
-    batcher,
-    workers,
-    serverStartMs,
-    browserLaunchMs,
-    workWallMs: performance.now() - tWork,
-  };
 }
 
 function sortByViewportAndStory(
@@ -371,13 +372,18 @@ export async function runUiQualityShard(
     interOpNumThreads: 1,
   });
   const modelLoadMs = performance.now() - tModel;
-  const run = await executeShardPool(options, {
-    session,
-    assigned,
-    promptBank: decodePromptBank(manifest.promptBank),
-    defectBank: decodeDefectBank(manifest.defectBank),
-    originMs,
-  }).finally(() => session.release());
+  let run: Awaited<ReturnType<typeof executeShardPool>>;
+  try {
+    run = await executeShardPool(options, {
+      session,
+      assigned,
+      promptBank: decodePromptBank(manifest.promptBank),
+      defectBank: decodeDefectBank(manifest.defectBank),
+      originMs,
+    });
+  } finally {
+    await session.release();
+  }
   verifyCapture(manifest, options.storybookDir);
   return persistShardArtifacts({
     commit: manifest.commit,

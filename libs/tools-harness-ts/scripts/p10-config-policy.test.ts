@@ -372,15 +372,12 @@ test('a declaration referring to an unknown type blocks verification', () => {
 
 test('source selection and analyzer switches are enforced', () => {
   const config = biomeConfig();
-  expect(
-    biomeViolations({ ...config, linter: { ...config.linter, enabled: false } })
-  ).not.toEqual([]);
-  expect(
-    biomeViolations({ ...config, files: { includes: ['**', '!libs/**'] } })
-  ).not.toEqual([]);
-  expect(
-    biomeViolations({ ...config, formatter: { enabled: false } })
-  ).not.toEqual([]);
+  for (const changed of [
+    { linter: { ...config.linter, enabled: false } },
+    { files: { includes: ['**', '!libs/**'] } },
+    { formatter: { enabled: false } },
+  ])
+    expect(biomeViolations({ ...config, ...changed })).not.toEqual([]);
 });
 
 test('nonliteral loading is confined to owned harness globs and two browser loaders', () => {
@@ -390,8 +387,10 @@ test('nonliteral loading is confined to owned harness globs and two browser load
   expect(
     source.flatMap((path) => dynamicLoads(path, read(path))).sort()
   ).toEqual([
+    'libs/exploratory-self-test-harness-ts/src/mutant-pool.ts import(join(REPOSITORY, path))',
     'libs/harness-ts/src/spec-parameter-types.ts import(`./${file}`)',
     'libs/runtime-harness-ts/src/journeys.steps.ts import(`./${file}`)',
+    'libs/scenario-catalog-harness-ts/src/load-targets.ts import(join(REPOSITORY, path))',
     'pkgs/sql-client-sqlite-root-client-ts/src/impl-sqlite-wasm.ts import(href)',
     'pkgs/ui-recovery-client-ts/src/opening.ts import(/* @vite-ignore */ url)',
   ]);

@@ -101,6 +101,9 @@
 .previewBoard {
   width: 100%;
   min-width: 0;
+}
+
+.previewBoard[data-live="false"] {
   pointer-events: none;
   user-select: none;
   filter: saturate(0.75);
@@ -225,6 +228,10 @@
   flex-direction: column;
   gap: var(--ui-space-2);
   min-width: 0;
+}
+
+.outlook {
+  min-block-size: 2lh;
 }
 
 @container game-column (width < 880px) and (height >= 440px) {

@@ -37,7 +37,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'libs/tools-harness-ts/scripts/dbc-check-state.ts':
       'bc7692b173ee1c9ae8749327b15726bf5593304922932a18cb98a72395765813',
     'libs/tools-harness-ts/scripts/dbc-type-check.ts':
-      '5dec99900d83c85747435392311edb86536cd7cbcb529958425e01e99a7d74a0',
+      'd0bd5e35228be6acf9ea3ca6c82aa3380a15a3a49f40c79f12e10a5f4c39c94b',
     'libs/tools-harness-ts/scripts/dbc-regression.ts':
       '7aa620f94f5a2cc292d09f26fd5e3d6dbe2b77b7e76fe5dbad5c51e9d244958a',
     'libs/tools-harness-ts/scripts/dbc-regression-extract.ts':

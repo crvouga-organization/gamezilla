@@ -3,7 +3,11 @@ import {
   isLeaveResult,
   readReceipt,
 } from '@pkgs/matchmaking-sql-shared-ts/owner-repository';
-import type { MutationCtx } from '@pkgs/sync-engine-shared-ts/mutations-types';
+import { isRequestIdReused } from '@pkgs/matchmaking-sql-shared-ts/request-identity';
+import {
+  type MutationCtx,
+  MutationError,
+} from '@pkgs/sync-engine-shared-ts/mutations-types';
 
 export async function replayOpponentSearchReceipt(
   ctx: MutationCtx,
@@ -13,10 +17,24 @@ export async function replayOpponentSearchReceipt(
   if (ctx.env.serverNow === undefined || ctx.env.rooms === undefined)
     return false;
   const input = { ownerId: ctx.env.actorId, requestId };
+  const refuseReusedId = async (error: unknown): Promise<never> => {
+    const isReused = await isRequestIdReused(ctx.tx, input, kind).catch(
+      () => false
+    );
+    if (!isReused) throw error;
+    throw new MutationError(
+      'CHESS_REQUEST_REUSED',
+      'That request belongs to another multiplayer command.'
+    );
+  };
   if (kind === 'begin') {
-    const receipt = await readReceipt(ctx.tx, input, kind, isJoinResult);
+    const receipt = await readReceipt(ctx.tx, input, kind, isJoinResult).catch(
+      refuseReusedId
+    );
     return receipt?.outcome === 'started';
   }
-  const receipt = await readReceipt(ctx.tx, input, kind, isLeaveResult);
+  const receipt = await readReceipt(ctx.tx, input, kind, isLeaveResult).catch(
+    refuseReusedId
+  );
   return receipt?.removed === true;
 }

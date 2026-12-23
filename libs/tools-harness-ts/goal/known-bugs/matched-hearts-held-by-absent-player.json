@@ -1,0 +1,4 @@
+{
+  "summary": "Someone left a matched Hearts game. It had no clock and no way to report them, so the other three waited until each gave up and lost rating. A play now has thirty seconds. When it runs out a computer player takes the seat, the three who stayed finish their game, and only the person who left settles as having left.",
+  "regressionTest": "libs/game-matchmaking-upkeep-shared-ts/tests/match-stand-in.test.ts"
+}

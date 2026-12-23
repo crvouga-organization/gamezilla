@@ -5,10 +5,9 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { killProcessTree } from './kill-process-tree';
-import {
-  localVerifyLeasePath,
-  openLocalVerifyLease,
-} from './local-verify-lease';
+import { admittedEnv } from './local-verify-command';
+import { openLocalVerifyLease } from './local-verify-lease';
+import { localVerifyLeasePath } from './local-verify-path';
 import {
   launchLocalVerify,
   watchLocalVerifyCancellation,
@@ -72,7 +71,7 @@ async function runSnapshot(
   const temporary = join(dirname(root), 'tmp');
   mkdirSync(temporary, { recursive: true });
   const env = {
-    ...localVerifyEnv(process.env),
+    ...admittedEnv(localVerifyEnv(process.env)),
     PRODUCT_IDENTITY_JSON: undefined,
     PRODUCT_IDENTITY_MODE: 'fixture',
     TMPDIR: temporary,

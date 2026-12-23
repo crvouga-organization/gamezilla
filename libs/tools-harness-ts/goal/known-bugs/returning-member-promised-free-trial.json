@@ -1,0 +1,4 @@
+{
+  "summary": "The billing screen promised a returning member another 7-day free trial, but checkout gives the trial once, so they were charged the full price immediately.",
+  "regressionTest": "libs/billing-client-ts/tests/billing-screen-offer.test.tsx"
+}

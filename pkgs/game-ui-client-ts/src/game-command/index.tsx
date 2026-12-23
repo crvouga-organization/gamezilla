@@ -288,13 +288,10 @@ export function MoveRecord(
 ): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
-  const space = useCommandSpace();
-  const observer = () =>
-    props.source === 'session' && session?.readOnly === true;
   return (
     <GameMoveList
       locked={props.source === 'replay' && session?.readOnly === true}
-      layout={observer() && !space.separated() ? 'turn' : 'table'}
+      layout="table"
       aria-label={t`Moves played`}
       perTurn={1}
       current={props.current}
@@ -303,7 +300,6 @@ export function MoveRecord(
       leading={props.earlier}
       heading={props.heading}
       stripKey={t`Moves`}
-      turnLabel={(turn) => <Trans>Move {turn}</Trans>}
       wrap={props.source === 'session'}
       ended={props.ended}
       dataSet={props.dataSet}

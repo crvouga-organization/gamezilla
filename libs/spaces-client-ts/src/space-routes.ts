@@ -43,3 +43,7 @@ export function openSpaceDetail(router: AppRouter, spaceId: string): void {
 export function closeSpaceDetail(router: AppRouter): void {
   changeDestination(router, { returnTo: '/' });
 }
+
+export function leaveForSpaces(router: AppRouter): void {
+  changeDestination(router, { leaveFor: '/' });
+}

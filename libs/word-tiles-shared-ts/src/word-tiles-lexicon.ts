@@ -1,8 +1,6 @@
 import { assert } from '@pkgs/assert-root-shared-ts/singleton';
 import { deferredModule } from '@pkgs/async-root-shared-ts/deferred';
 import {
-  decodeFrontCoded,
-  encodeFrontCoded,
   MAX_WORD_LENGTH,
   MIN_WORD_LENGTH,
   sha256Hex,
@@ -32,7 +30,7 @@ const ENABLE_WORDS = deferredModule(
 
 type LexiconEntry = {
   readonly identity: LexiconIdentity;
-  readonly artifact: () => Promise<string>;
+  readonly load: () => Promise<Lexicon>;
 };
 
 export const ENABLE_LEXICON: LexiconIdentity = {
@@ -58,19 +56,28 @@ export const SHORT_LEXICON: LexiconIdentity = {
     '3e05fddf14c59756b7483a5893d834ac78bedcddbb4602e3b31e73c2b1b4fe20',
   notice: ENABLE_SOURCE.notice,
 };
+
+const SHORT_WORD_LENGTH = 7;
+
 const CATALOG: readonly LexiconEntry[] = [
   {
     identity: SHORT_LEXICON,
-    artifact: async () => {
-      const data = await ENABLE_WORDS.load();
-      return encodeFrontCoded(
-        decodeFrontCoded(data.ENABLE_WORDS).filter((word) => word.length <= 7)
+    load: async () => {
+      await loadLexicon(ENABLE_LEXICON.key);
+      const verified = await ENABLE_WORDS.load();
+      return lexiconOver(
+        SHORT_LEXICON,
+        verified.ENABLE_WORDS,
+        SHORT_WORD_LENGTH
       );
     },
   },
   {
     identity: ENABLE_LEXICON,
-    artifact: () => ENABLE_WORDS.load().then((data) => data.ENABLE_WORDS),
+    load: () =>
+      ENABLE_WORDS.load().then((data) =>
+        lexiconFromArtifact(ENABLE_LEXICON, data.ENABLE_WORDS)
+      ),
   },
 ];
 
@@ -93,6 +100,39 @@ export function normalizeWord(input: string): string | null {
   return word;
 }
 
+function completeTrie(
+  identity: LexiconIdentity,
+  artifact: string,
+  longest: number
+): WordTrie {
+  const trie = buildWordTrie(artifact, longest);
+  if (trie.words !== identity.words)
+    throw new LexiconUnavailableError(
+      identity.key,
+      'the word list is incomplete'
+    );
+  return trie;
+}
+
+function lexiconOver(
+  identity: LexiconIdentity,
+  artifact: string,
+  longest: number
+): Lexicon {
+  let built: WordTrie | undefined;
+  const trie = (): WordTrie => {
+    built ??= completeTrie(identity, artifact, longest);
+    return built;
+  };
+  return {
+    identity,
+    get trie() {
+      return trie();
+    },
+    has: (word) => trieHas(trie(), word),
+  };
+}
+
 export async function lexiconFromArtifact(
   identity: LexiconIdentity,
   artifact: string
@@ -103,13 +143,7 @@ export async function lexiconFromArtifact(
       identity.key,
       'the word list does not match its pinned checksum'
     );
-  const trie = buildWordTrie(artifact);
-  if (trie.words !== identity.words)
-    throw new LexiconUnavailableError(
-      identity.key,
-      'the word list is incomplete'
-    );
-  return { identity, trie, has: (word) => trieHas(trie, word) };
+  return lexiconOver(identity, artifact, MAX_WORD_LENGTH);
 }
 
 export class LexiconUnavailableError extends Error {
@@ -154,8 +188,7 @@ export function loadLexicon(key: string): Promise<Lexicon> {
       new LexiconUnavailableError(key, 'it is not a known word list')
     );
   const load = entry
-    .artifact()
-    .then((artifact) => lexiconFromArtifact(entry.identity, artifact))
+    .load()
     .then((lexicon) => {
       loaded.set(key, lexicon);
       return lexicon;

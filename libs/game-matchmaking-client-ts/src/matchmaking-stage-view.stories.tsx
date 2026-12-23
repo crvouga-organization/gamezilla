@@ -200,6 +200,93 @@ export const OpponentDisconnected: Story = {
     })(args),
 };
 
+/** A casual game says beside its clock that no rating is at stake. */
+export const Casual: Story = {
+  args: { game: { ...STORY_GAME, stakes: 'casual' } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('multiplayer-stakes-shown')
+    ).toHaveTextContent('Casual');
+  },
+};
+
+/** The opponent is gone: the turn line says so, and what a minute brings. */
+export const OpponentAway: Story = {
+  render: (args) =>
+    renderStory({
+      announcement: {
+        title: "Bob's turn.",
+        detail: 'Bob is away. After a minute you may claim the win.',
+        actor: 'opponent',
+      },
+    })(args),
+  args: { game: { ...STORY_GAME, opponent: 'away' } },
+};
+
+/** After a minute away the win may be claimed; waiting is doing nothing. */
+export const ClaimTheWin: Story = {
+  render: (args) =>
+    renderStory({
+      announcement: {
+        title: "Bob's turn.",
+        detail: 'Bob is away. You may claim the win.',
+        actor: 'opponent',
+      },
+    })(args),
+  args: { game: { ...STORY_GAME, opponent: 'claimable' } },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('multiplayer-claim-win'));
+    await expect(args.commands.claimWin).toHaveBeenCalled();
+  },
+};
+
+/** A computer player holds the person's side: they may take it back. */
+export const SideTaken: Story = {
+  render: (args) =>
+    renderStory({
+      announcement: {
+        title: 'A computer player has your side.',
+        actor: 'opponent',
+      },
+    })(args),
+  args: {
+    title: 'Hearts',
+    game: {
+      ...STORY_GAME,
+      players: 4,
+      leave: null,
+      draw: 'none',
+      seat: 'left',
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByTestId('multiplayer-take-seat-back')
+    );
+    await expect(args.commands.takeSeatBack).toHaveBeenCalled();
+  },
+};
+
+/** Resigning from a game the others play on says what happens to the side. */
+export const HandOver: Story = {
+  args: {
+    title: 'Hearts',
+    confirming: 'resign',
+    manyPlayers: true,
+    game: { ...STORY_GAME, players: 4, draw: 'none', seat: 'kept' },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(
+      dialog.getByText(/a computer player takes your side/)
+    ).toBeVisible();
+  },
+};
+
 /** The game menu a phone too narrow for every command opens while a draw waits for an answer. */
 export const NarrowPhoneMenu: Story = {
   render: (args) => (

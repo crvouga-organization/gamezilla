@@ -96,6 +96,63 @@ function retirementFixture(name: string): SafetyFixture {
   };
 }
 
+const LEFTOVERS: Readonly<
+  Record<
+    string,
+    {
+      readonly columns: readonly string[];
+      readonly beside: IndexInfo;
+      readonly scans: number;
+    }
+  >
+> = {
+  'primary-led leftover': {
+    columns: ['id', 'user_id'],
+    beside: indexInfo({
+      name: 'notes_pkey',
+      columns: ['id'],
+      include: [],
+      isUnique: true,
+      isPrimary: true,
+      isOwned: false,
+    }),
+    scans: 9,
+  },
+  'repeated leftover': {
+    columns: ['user_id'],
+    beside: indexInfo({ name: 'ix_notes_author', isOwned: false }),
+    scans: 9,
+  },
+  'covered leftover': {
+    columns: ['user_id', 'title'],
+    beside: indexInfo({ name: 'autoidx_notes_0000feed' }),
+    scans: 0,
+  },
+  'shadowing leftover': {
+    columns: ['user_id', 'title'],
+    beside: indexInfo({ name: 'ix_notes_author', isOwned: false }),
+    scans: 9,
+  },
+};
+
+function leftoverFixture(name: string): SafetyFixture | undefined {
+  const leftover = LEFTOVERS[name];
+  if (leftover === undefined) return undefined;
+  const { beside, columns, scans } = leftover;
+  const base = retirementFixture('expired retirement');
+  return {
+    ...base,
+    seed: {
+      ...base.seed,
+      indexes: [
+        { info: indexInfo({ columns }), scans },
+        { info: beside, scans: 9 },
+      ],
+    },
+    protected: beside.isOwned ? [] : [beside],
+  };
+}
+
 function protectedFixture(name: string): SafetyFixture {
   const indexes =
     name === 'operator indexes'
@@ -157,6 +214,8 @@ const PROTECTED = new Set([
 export function safetyFixture(name: string): SafetyFixture {
   if (RETIREMENTS.has(name)) return retirementFixture(name);
   if (PROTECTED.has(name)) return protectedFixture(name);
+  const leftover = leftoverFixture(name);
+  if (leftover !== undefined) return leftover;
   const fault = BUILD_FAULTS[name];
   if (fault === undefined) throw new Error(`unknown indexing fixture: ${name}`);
   const protectedIndex = indexInfo({

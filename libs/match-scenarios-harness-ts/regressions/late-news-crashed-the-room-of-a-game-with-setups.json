@@ -1,0 +1,60 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-crashed-the-room-of-a-game-with-setups",
+  "summary": "The news of a move in a matched game with setups reached its room after the news of the next move. The room answered without an event, which counts as a crash there: the delivery was repeated for a quarter of an hour, failed each time and raised an alert.",
+  "invariant": "match-room.never-fails-by-itself",
+  "issue": null,
+  "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "3de05676005af815",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 27,
+      "input": {
+        "begins": "under way",
+        "choices": ["battleship/7d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "e1", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-laptop", "b2", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 2,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -16,7 +16,8 @@ import { MutationError } from '@pkgs/sync-engine-shared-ts/mutations-types';
 import { finishWriteWave } from '@pkgs/sync-engine-shared-ts/predicted-write';
 import * as z from 'zod';
 import { evaluateQuota, readQuotaLedgerRows } from './evaluate-quota';
-import { LEDGER_QUOTA_ACTIONS } from './permission-catalog';
+import { ledgerTimeMs } from './ledger-time';
+import { ACTION, LEDGER_QUOTA_ACTIONS } from './permission-catalog';
 import type { AccessIdentity } from './read-access';
 
 const MAX_KEY_LENGTH = 200;
@@ -29,6 +30,15 @@ export const consumeQuotaArgs = z.object({
 });
 
 export type ConsumeQuotaArgs = z.output<typeof consumeQuotaArgs>;
+
+const REUSED_KEY = {
+  code: 'idempotency_conflict',
+  message: 'Quota key does not match an active charge.',
+} as const;
+
+export const REUSED_CHARGE_IDS = {
+  permissions_quota_ledger_pkey: REUSED_KEY,
+} as const;
 
 type KeyRow = {
   readonly quota: string;
@@ -116,10 +126,7 @@ function checkKeyRows(
     prior.quota !== args.quota ||
     prior.amount !== args.amount
   ) {
-    throw new MutationError(
-      'idempotency_conflict',
-      'Quota key does not match an active charge.'
-    );
+    throw new MutationError(REUSED_KEY.code, REUSED_KEY.message);
   }
   return true;
 }
@@ -132,9 +139,35 @@ export type ConsumeClock = {
 export type PreparedConsume = {
   readonly ownerId: string;
   readonly args: ConsumeQuotaArgs;
-  readonly clock: ConsumeClock;
+  readonly chargedAtMs: number;
   readonly policyVersion: string;
 };
+
+const OFFLINE_QUOTAS: ReadonlySet<string> = new Set([
+  ACTION.puzzleRatedSolve,
+  ACTION.puzzleHintUse,
+  ACTION.puzzlePlayStart,
+]);
+
+const DAY_MS = 86_400_000;
+
+async function chargeTime(
+  tx: MutationDb,
+  ownerId: string,
+  quota: string,
+  clock: ConsumeClock
+): Promise<number> {
+  const todayMs = Math.floor(clock.nowMs / DAY_MS) * DAY_MS;
+  if (clock.clientAtMs >= todayMs || !OFFLINE_QUOTAS.has(quota)) {
+    return clock.nowMs;
+  }
+  const rows = await readQuotaLedgerRows(tx, { ownerId, quota });
+  const atMs = rows.reduce(
+    (latest, row) => Math.max(latest, ledgerTimeMs(row.consumed_at)),
+    clock.clientAtMs
+  );
+  return atMs < todayMs ? atMs : clock.nowMs;
+}
 
 export async function prepareConsume(
   tx: MutationDb,
@@ -146,13 +179,11 @@ export async function prepareConsume(
   const recorded = readRecordedCharge(tx, ownerId, args.idempotencyKey);
   if (recorded !== undefined) {
     if (recorded.quota !== args.quota || recorded.amount !== args.amount) {
-      throw new MutationError(
-        'idempotency_conflict',
-        'Quota key does not match an active charge.'
-      );
+      throw new MutationError(REUSED_KEY.code, REUSED_KEY.message);
     }
     return null;
   }
+  const chargedAtMs = await chargeTime(tx, ownerId, args.quota, clock);
   const [keyRows, decision] = await Promise.all([
     readKeyRows(tx, ownerId, args.idempotencyKey),
     evaluateQuota(tx, {
@@ -160,6 +191,7 @@ export async function prepareConsume(
       quota: args.quota,
       nowMs: clock.nowMs,
       clientAtMs: clock.clientAtMs,
+      chargedAtMs,
       amount: args.amount,
     }),
   ]);
@@ -172,7 +204,7 @@ export async function prepareConsume(
       meta
     );
   }
-  return { ownerId, args, clock, policyVersion: decision.policyVersion };
+  return { ownerId, args, chargedAtMs, policyVersion: decision.policyVersion };
 }
 
 export function writeConsumeCharge(
@@ -187,7 +219,7 @@ export function writeConsumeCharge(
     VALUES (
       ${prepared.args.id}, ${prepared.ownerId}, ${prepared.args.quota},
       ${prepared.args.idempotencyKey}, ${prepared.args.amount},
-      ${new Date(prepared.clock.nowMs).toISOString()},
+      ${new Date(prepared.chargedAtMs).toISOString()},
       ${prepared.policyVersion}
     )
   `);
@@ -224,6 +256,7 @@ export const consumeQuotaMutation = defineMutation({
   name: 'consumeQuota',
   sealsAtWrite: true,
   args: consumeQuotaArgs,
+  constraintErrors: REUSED_CHARGE_IDS,
   readAhead: readConsumeQuotaAhead,
   async run({ tx, env }, args) {
     const nowMs = (env.serverNow ?? env.now)().getTime();

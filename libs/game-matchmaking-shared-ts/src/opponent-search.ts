@@ -29,7 +29,11 @@ import {
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import type { MatchChoice } from './match-choice';
-import { offeredMatchChoices } from './match-choice';
+import {
+  OPPONENT_STAKES_KEY,
+  offeredMatchChoices,
+  type PlayStakes,
+} from './match-choice';
 import {
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
@@ -51,6 +55,7 @@ import { searchRating } from './synthetic-search-rating';
 type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
   readonly timeControl: string;
+  readonly stakes?: PlayStakes | undefined;
   readonly spaceId: string;
 };
 
@@ -82,7 +87,7 @@ async function isAlreadyLooking(ctx: MutationCtx): Promise<boolean> {
 
 async function endRematchOffer(ctx: MutationCtx, iso: string): Promise<void> {
   const updatedGames =
-    await ctx.tx.query(sql<MultiplayerGame>`UPDATE chess_multiplayer_games SET rematch_offer_by = ${''}, rematch_votes = ${null}, updated_at = ${iso}
+    await ctx.tx.query(sql<MultiplayerGame>`UPDATE chess_multiplayer_games SET rematch_offer_by = ${''}, rematch_votes = ${null}, revision = revision + 1, updated_at = ${iso}
     WHERE id IN (SELECT game_id FROM chess_multiplayer_players WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL)
       AND (rematch_offer_by <> ${''} OR rematch_votes IS NOT NULL) AND deleted_at IS NULL
     RETURNING *`);
@@ -104,13 +109,16 @@ async function searchedRatingFor(
 function searchData(
   control: MatchChoice,
   rules: TurnGames,
-  searchedRating: number
+  asked: { readonly rating: number; readonly stakes: PlayStakes }
 ) {
   return asKeywordRecord(
     {
       [OPPONENT_POOL_KEY]: opponentPool(control.id, rules),
-      [OPPONENT_RATING_KEY]: searchedRating,
+      [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
+      ...(asked.stakes === 'casual'
+        ? { [OPPONENT_STAKES_KEY]: asked.stakes }
+        : {}),
     },
     'opponent search'
   );
@@ -147,7 +155,10 @@ async function queueSearch(
   }).begin({
     ownerId: ctx.env.actorId,
     requestId: input.requestId,
-    data: searchData(control, rules, searchedRating),
+    data: searchData(control, rules, {
+      rating: searchedRating,
+      stakes: input.stakes ?? 'rated',
+    }),
     formulas: OPPONENT_SEARCH_FORMULAS,
     groupSize: gameSides(rules.forControl(control.id)).length,
   });
@@ -274,6 +285,7 @@ export async function beginOpponentSearch(
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,
           timeControl: control.id,
+          stakes: input.stakes ?? 'rated',
         }),
     new Outbox(ctx).send({
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,

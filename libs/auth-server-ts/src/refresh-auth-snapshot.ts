@@ -63,7 +63,7 @@ export class AuthSnapshotRefresher {
         }),
       ]);
       return leftAccountIds;
-    });
+    }, 'serializable-pipelined-begin');
   }
 }
 

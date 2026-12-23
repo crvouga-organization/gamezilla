@@ -22,6 +22,6 @@ export class EnsureAnonUserUseCase {
   }): Promise<EnsureAnonUserResult> {
     return this.db.transaction(async (tx) => {
       return new AnonUserService(tx, this.time).ensureForDevice(args);
-    });
+    }, 'serializable-pipelined-begin');
   }
 }

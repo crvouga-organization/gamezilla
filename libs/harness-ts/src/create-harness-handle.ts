@@ -22,6 +22,7 @@ async function disposeHarness(args: {
   const { kernel } = args;
   if (kernel.disposed.value) return;
   kernel.net.dispose();
+  kernel.deviceDataDelays.stop();
   for (const live of args.liveClients.values()) await live.close();
   args.liveClients.clear();
   await kernel.servers.drainAll();
@@ -97,12 +98,14 @@ function liveClientMethods(
       const live = liveClients.get(id);
       if (live === undefined) return;
       liveClients.delete(id);
+      const slowAgain = kernel.deviceDataDelays.suspend(id);
       await live.close().catch((error: unknown) => {
         logger.warn('harness client did not close cleanly', {
           id,
           cause: String(error),
         });
       });
+      slowAgain();
     },
     clientIds: () => [...liveClients.keys()],
   };
@@ -112,6 +115,9 @@ function deviceHooks(kernel: HarnessKernel, liveClients: Map<string, Client>) {
   return {
     setAccountReadyDelay: (id: string, delayMs: number) => {
       kernel.accountReadyDelays.set(id, delayMs);
+    },
+    setDeviceDataDelay: (id: string, delayMs: number) => {
+      kernel.deviceDataDelays.set(id, delayMs);
     },
     hostSyntheticUser: (id: string) => {
       if (liveClients.has(id))
@@ -138,6 +144,7 @@ function clientControlMethods(args: {
       await args.dropClient(id);
       await clearHarnessClientSql(args.clientSql, id);
       args.kernel.unusableDeviceData.delete(id);
+      args.kernel.deviceDataDelays.set(id, 0);
       args.foregroundSetters.delete(id);
       args.namespaces.bump(id);
     },

@@ -33,6 +33,17 @@ export async function pressBackOnce(
   await hiddenWithin(back, BACK_SETTLE_MS);
 }
 
+export async function leaveStoppedSpace(
+  ui: Driver,
+  timeoutMs: number
+): Promise<boolean> {
+  const wayBack = ui.get(Handles.spaceStoppedBack);
+  if (!(await wayBack.isVisible())) return false;
+  await wayBack.tap({ timeoutMs });
+  await hiddenWithin(wayBack, BACK_SETTLE_MS);
+  return true;
+}
+
 export async function pressBackUntilVisible(
   ui: Driver,
   target: string,

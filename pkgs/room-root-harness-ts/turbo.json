@@ -10,6 +10,7 @@
         "@pkgs/assert-root-shared-ts#src",
         "@pkgs/attribute-shared-ts#src",
         "@pkgs/clock-shared-ts#src",
+        "@pkgs/deterministic-scenario-shared-ts#src",
         "@pkgs/harness-root-shared-ts#src",
         "@pkgs/message-shared-ts#src",
         "@pkgs/property-shared-ts#src",

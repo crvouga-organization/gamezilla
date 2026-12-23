@@ -12,7 +12,7 @@ import {
 import { storyGame } from './game-menu-catalog.example';
 
 const CHOICES: readonly GameMenuChoiceView[] = [
-  { screen: 'multiplayer', title: 'Find rated match' },
+  { screen: 'multiplayer', title: 'Find a match' },
   { screen: 'vs-human', title: 'Play with friends' },
   { screen: 'vs-bot', title: 'Play against bots' },
   { screen: 'history', title: 'History and stats' },
@@ -141,7 +141,7 @@ export const LiveStatus: Story = {
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find rated match',
+        title: 'Find a match',
         status: 'Searching for an opponent…',
       },
       ...CHOICES.slice(1),
@@ -176,7 +176,7 @@ export const GameUnderWay: Story = {
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find rated match',
+        title: 'Find a match',
         status: 'Finish your game first',
       },
       ...CHOICES.slice(1),
@@ -212,7 +212,7 @@ export const ManyPlayers: Story = {
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find rated match',
+        title: 'Find a match',
       },
       {
         screen: 'vs-human',
@@ -268,7 +268,7 @@ export const LongContent: Story = {
 export const OpenChoice: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByText('Find rated match'));
+    await userEvent.click(await canvas.findByText('Find a match'));
     await expect(args.onChoose).toHaveBeenCalledWith('multiplayer');
   },
 };
@@ -337,7 +337,7 @@ export const ClassicQuoridor: Story = {
     choices: [
       {
         screen: 'multiplayer',
-        title: 'Find rated match',
+        title: 'Find a match',
       },
       ...CHOICES.filter((choice) => choice.screen !== 'multiplayer'),
     ],

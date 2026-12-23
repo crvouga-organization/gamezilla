@@ -97,6 +97,10 @@ test('a phone row that cannot hold every command puts the rest behind More, the 
   expect(rowCss).not.toMatch(/overflow(-x)?:\s*(auto|scroll)/);
 });
 
+test('a full-width command shares a phone row instead of pushing the next one off the screen', () => {
+  expect(rowCss).toMatch(/flex: 1 0 auto;\s*width: auto;/);
+});
+
 test('More lifts the other commands, a press on one runs it and puts them away', async () => {
   const pressed: string[] = [];
   commandRow(pressed);
@@ -206,5 +210,106 @@ test('coalesces burst mutations into one frame measurement and skips self-mutati
   } finally {
     window.requestAnimationFrame = originalRaf;
     window.cancelAnimationFrame = originalCancel;
+  }
+});
+
+function createManualResizeEnv() {
+  const frames: FrameRequestCallback[] = [];
+  const originalRaf = window.requestAnimationFrame;
+  const originalCancel = window.cancelAnimationFrame;
+  const originalResizeObserver = globalThis.ResizeObserver;
+  let triggerResize: (() => void) | undefined;
+  class ManualResizeObserver implements ResizeObserver {
+    readonly #callback: ResizeObserverCallback;
+    readonly #targets = new Set<Element>();
+    constructor(callback: ResizeObserverCallback) {
+      this.#callback = callback;
+      triggerResize = () => {
+        this.#callback(
+          [...this.#targets].map(
+            (target): ResizeObserverEntry => ({
+              target,
+              contentRect: new DOMRect(0, 0, 0, 0),
+              borderBoxSize: [],
+              contentBoxSize: [],
+              devicePixelContentBoxSize: [],
+            })
+          ),
+          this
+        );
+      };
+    }
+    observe(target: Element): void {
+      this.#targets.add(target);
+    }
+    unobserve(target: Element): void {
+      this.#targets.delete(target);
+    }
+    disconnect(): void {
+      this.#targets.clear();
+    }
+  }
+  window.requestAnimationFrame = (cb) => {
+    frames.push(cb);
+    return frames.length;
+  };
+  window.cancelAnimationFrame = () => undefined;
+  globalThis.ResizeObserver = ManualResizeObserver;
+  return {
+    flushFrames: (time: number) => {
+      for (const cb of frames.splice(0)) cb(time);
+      flush();
+    },
+    resize: () => triggerResize?.(),
+    restore: () => {
+      window.requestAnimationFrame = originalRaf;
+      window.cancelAnimationFrame = originalCancel;
+      globalThis.ResizeObserver = originalResizeObserver;
+    },
+  };
+}
+
+test('reuses cached natural command widths across resize observer updates without toggling data-measuring', () => {
+  const env = createManualResizeEnv();
+  let reads = 0;
+  let width = 300;
+  try {
+    commandRow();
+    const row = document.querySelector<HTMLElement>(
+      '[data-command-part="row"]'
+    );
+    if (row === null) throw new Error('Expected a command row');
+    row.style.flexWrap = 'nowrap';
+    row.style.columnGap = '4px';
+    Object.defineProperty(row, 'clientWidth', {
+      configurable: true,
+      get: () => width,
+    });
+    for (const command of row.querySelectorAll('.btn')) {
+      Object.defineProperty(command, 'offsetWidth', {
+        configurable: true,
+        get() {
+          reads += 1;
+          return 70;
+        },
+      });
+    }
+    env.flushFrames(16);
+    expect(reads).toBe(6);
+    expect(behindMore()).toEqual(['Resign', 'Rotate', 'Moves']);
+
+    width = 220;
+    env.resize();
+    env.flushFrames(32);
+    expect(reads).toBe(6);
+    expect(behindMore()).toEqual(['Resign', 'Undo', 'Rotate', 'Moves']);
+
+    width = 600;
+    env.resize();
+    env.flushFrames(48);
+    expect(reads).toBe(6);
+    expect(behindMore()).toEqual([]);
+  } finally {
+    env.restore();
   }
 });

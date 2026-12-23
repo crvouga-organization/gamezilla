@@ -1,0 +1,126 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "device-stayed-cut-off-after-its-server-was-gone",
+  "summary": "A device lost its connection after one of two servers was gone. When the connection came back, the simulation only reconnected it to the server that was gone, so joining a space never finished.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 3514,
+  "failedAt": "12d512eb375bb8c79e75bd634b9a2b78c93aafb8",
+  "minimumSteps": 22,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "015d53002b86c25f",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 7,
+      "input": {
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "startSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "lookAtSettings",
+          "args": ["alice"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [20023]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "unblockPerson",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "reloadApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signOut",
+          "args": ["tablet"]
+        },
+        {
+          "action": "lookAtSettings",
+          "args": ["tablet"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "openApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["tablet"]
+        },
+        {
+          "action": "elapse",
+          "args": [25075]
+        },
+        {
+          "action": "elapse",
+          "args": [2879]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "elapse",
+          "args": [3622]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
