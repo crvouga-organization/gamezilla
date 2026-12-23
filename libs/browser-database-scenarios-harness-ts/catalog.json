@@ -552,6 +552,12 @@
     }
   ],
   "regressions": {
+    "busy-shared-worker-started-successor": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-tab-shows-the-same",
+      "replays": "904970ef5c8f041f",
+      "minimumSteps": 5
+    },
     "closing-met-a-waiting-transaction": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.the-code-keeps-its-own-rules",
@@ -588,11 +594,11 @@
       "replays": "a54c0d8edddf0b14",
       "minimumSteps": 10
     },
-    "no-tab-heard-of-changes": {
-      "target": "browser-database/shared-worker",
+    "refrozen-busy-tab-stayed-hidden": {
+      "target": "browser-database/leader-election",
       "invariant": "browser-database.every-tab-shows-the-same",
-      "replays": "6a407e0086a2ca81",
-      "minimumSteps": 1
+      "replays": "b2339b85c5f7636b",
+      "minimumSteps": 7
     },
     "reset-while-opening-blocked-everything": {
       "target": "browser-database/shared-worker",
