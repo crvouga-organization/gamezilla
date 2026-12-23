@@ -678,6 +678,18 @@
       "replays": "a6d44c1e063e5465",
       "minimumSteps": 3
     },
+    "sign-in-methods-room-holds-size": {
+      "target": "journeys/people",
+      "invariant": "app.account-menu-stays-in-reach",
+      "replays": "1c541109ae87d275",
+      "minimumSteps": 7
+    },
+    "sign-in-methods-room-holds-size-long": {
+      "target": "journeys/people",
+      "invariant": "app.account-menu-stays-in-reach",
+      "replays": "e5aa1776c03b8603",
+      "minimumSteps": 23
+    },
     "slow-host-space-not-assumed-on-server-before-upload": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",

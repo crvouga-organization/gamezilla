@@ -185,7 +185,7 @@ jobs:
             if (reach > 64 || harnesses >= 16) return 16;
             if (harnesses >= 10 && reach > 12) return 8;
             console.log(count, 'changed files reach', reach, 'workspaces');
-            return reach > 32 ? 8 : reach > 12 ? 4 : reach > 5 || count > 6 ? 2 : 1;
+            return reach > 32 ? 8 : reach > 12 ? 4 : reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
           }
 
           // Only the runner count uses the push delta. The gate below always
