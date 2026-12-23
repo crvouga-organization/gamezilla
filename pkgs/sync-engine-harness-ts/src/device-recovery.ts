@@ -3,26 +3,29 @@ import type {
   ScenarioProbe,
   SystemInvariant,
 } from '@pkgs/deterministic-scenario-shared-ts/system-definition';
-import { insertCatalogNote } from '@pkgs/sync-engine-harness-ts/insert-catalog-note';
-import { setNote } from '@pkgs/sync-engine-harness-ts/mutations';
+import sql from '@pkgs/sql-root-shared-ts/sql';
+import {
+  isDown,
+  syncCommands,
+  thePushService,
+  theServer,
+} from './device-actions';
+import { insertCatalogNote } from './insert-catalog-note';
+import { SPACE_MEMBERSHIP_SESSION } from './membership-query';
+import { setNote } from './mutations';
 import {
   oweRestart,
   resetClockSkews,
   restoreAllNetwork,
   restoreNetworkForIdle,
-} from '@pkgs/sync-engine-harness-ts/pool-support';
-import { liveNotes } from '@pkgs/sync-engine-harness-ts/reads';
-import { recoverAll } from '@pkgs/sync-engine-harness-ts/regression-actions';
-import {
-  clientIds,
-  clock,
-  inSync,
-  queuedEdits,
-} from '@pkgs/sync-engine-harness-ts/sync-observations';
-import { ledgerViolations } from '@pkgs/sync-engine-harness-ts/write-ledger';
-import { isDown, thePushService, theServer } from './device-actions';
+} from './pool-support';
+import { notesAllQuery } from './queries';
+import { liveNotes } from './reads';
+import { recoverAll } from './regression-actions';
+import { clientIds, clock, inSync, queuedEdits } from './sync-observations';
 import type { SyncWorld } from './sync-writes';
 import { judgeWrites, writeNewNote, writesToKeep } from './sync-writes';
+import { ledgerViolations } from './write-ledger';
 
 const SPECS = 'specs/sync-engine';
 
@@ -174,19 +177,49 @@ async function endTheTrouble(world: SyncWorld): Promise<void> {
   }
 }
 
+function membershipOnly(world: SyncWorld, device: string): boolean {
+  return (
+    world.runtime.kernel.metas.get(device)?.lastSessionQuery?.name ===
+    SPACE_MEMBERSHIP_SESSION.name
+  );
+}
+
+async function visibleNotes(
+  world: SyncWorld,
+  device: string
+): Promise<ReadonlySet<string>> {
+  const actor = world.clients.get(device)?.actorId;
+  const rows = await world.server.db.query(sql<{ id: string }>`
+    SELECT n.id FROM notes n
+    JOIN spaces_users u ON n.space_id = u.space_id
+    WHERE u.user_id = ${actor} AND u.deleted_at IS NULL
+  `);
+  return new Set(rows.map(({ id }) => id));
+}
+
 async function whatIsLeft(
   world: SyncWorld,
-  devices: readonly string[]
+  devices: readonly string[],
+  beforeRecovery = false
 ): Promise<string | null> {
-  const onServer = JSON.stringify(await liveNotes(world, 'server'));
+  const onServer = await liveNotes(world, 'server');
   for (const device of devices) {
     const waiting = await queuedEdits(world, device);
     if (waiting === null) return `${device} is gone`;
     if (waiting.length > 0)
       return `${device} still has to send ${waiting.join(', ')}`;
-    const shown = JSON.stringify(await liveNotes(world, device));
-    if (shown !== onServer)
-      return `${device} shows ${shown}, the server holds ${onServer}`;
+    const ids =
+      beforeRecovery && membershipOnly(world, device)
+        ? await visibleNotes(world, device)
+        : undefined;
+    const visible = ({ id }: { id: string }) =>
+      ids === undefined || ids.has(id);
+    const shown = JSON.stringify(
+      (await liveNotes(world, device)).filter(visible)
+    );
+    const expected = JSON.stringify(onServer.filter(visible));
+    if (shown !== expected)
+      return `${device} shows ${shown}, the server holds ${expected}`;
   }
   return null;
 }
@@ -198,7 +231,7 @@ async function recoverUnaided(world: SyncWorld): Promise<void> {
   await endTheTrouble(world);
   for (const pause of PAUSES_MS) {
     await world.advance(pause);
-    world.record.stuck = await whatIsLeft(world, devices);
+    world.record.stuck = await whatIsLeft(world, devices, true);
     if (world.record.stuck === null) return;
   }
 }
@@ -215,6 +248,10 @@ async function recover({
   for (const device of stoppedDevices(surface)) oweRestart(surface, device);
   await restoreAllNetwork(surface);
   await run.apply(recoverAll);
+  for (const device of clientIds(surface)) {
+    if (membershipOnly(surface, device))
+      await run.apply(syncCommands.subscribe, device, notesAllQuery.name);
+  }
   try {
     await surface.runtime.kit.drainUntilInSync();
     const stopped = stoppedDevices(surface);

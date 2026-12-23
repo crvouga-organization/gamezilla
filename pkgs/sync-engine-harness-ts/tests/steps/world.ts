@@ -1,15 +1,15 @@
+import { scriptLifecycle } from '@pkgs/deterministic-scenario-shared-ts/script-lifecycle';
+import type { SystemScript } from '@pkgs/deterministic-scenario-shared-ts/system-script';
 import { setWorld, stepsFor } from '@pkgs/gherkin-shared-ts/registry';
-import type { Run } from '@pkgs/harness-root-shared-ts/run-types';
-import { exampleSystem } from '@pkgs/sync-engine-harness-ts/example-app-system';
-import { SPACE_MEMBERSHIP_SESSION } from '@pkgs/sync-engine-harness-ts/membership-query';
+import { syncCommands } from '@pkgs/sync-engine-harness-ts/device-actions';
 import type { goesBack } from '@pkgs/sync-engine-harness-ts/reads';
-import { addClient } from '@pkgs/sync-engine-harness-ts/regression-actions';
-import type { SyncHarness } from '@pkgs/sync-engine-harness-ts/scenario-system';
+import type { SyncWorld as SyncSurface } from '@pkgs/sync-engine-harness-ts/sync-writes';
+import { SYNC_TARGET, syncSetup } from '@pkgs/sync-engine-harness-ts/system';
 
 export type Device = { readonly actor: string; readonly kind: string };
 
 export type SyncWorld = {
-  readonly s: Run<SyncHarness>;
+  readonly s: SystemScript<SyncSurface>;
   readonly devices: Set<string>;
   readonly spaceOf: Map<string, string>;
   readonly hostOf: Map<string, string>;
@@ -47,26 +47,33 @@ export async function ensureDevice(
   const id = clientId(device);
   if (!w.devices.has(id)) {
     w.devices.add(id);
-    await w.s.apply(addClient, {
+    await w.s.apply(syncCommands.addClient, {
       id,
       actorId: device.actor,
-      ...(scopedToSpaces ? { sessionQuery: SPACE_MEMBERSHIP_SESSION } : {}),
+      inSpaces: scopedToSpaces,
     });
   }
   return id;
 }
 
+export async function createSyncWorld(
+  target = SYNC_TARGET
+): Promise<SyncWorld> {
+  return {
+    s: await target.open(syncSetup()),
+    devices: new Set(),
+    spaceOf: new Map(),
+    hostOf: new Map(),
+    arrivalsMs: new Map(),
+    offline: new OfflineDevices(),
+    noteWatch: null,
+  };
+}
+
+export function syncLifecycle(target: typeof SYNC_TARGET) {
+  return scriptLifecycle(() => createSyncWorld(target));
+}
+
 export function useSyncWorld(): void {
-  setWorld<SyncWorld>({
-    create: async () => ({
-      s: await exampleSystem.run({ seed: 1, args: { clientCount: 0 } }),
-      devices: new Set(),
-      spaceOf: new Map(),
-      hostOf: new Map(),
-      arrivalsMs: new Map(),
-      offline: new OfflineDevices(),
-      noteWatch: null,
-    }),
-    dispose: (w) => w.s[Symbol.asyncDispose](),
-  });
+  setWorld(syncLifecycle(SYNC_TARGET));
 }

@@ -13,6 +13,7 @@ function dbOf(s: SyncHarness, nodeId: string) {
 
 export const colourNote = defineAction({
   name: 'colourNote',
+  pool: false,
   act: async (
     s: SyncHarness,
     nodeId: string,
@@ -27,6 +28,7 @@ export const colourNote = defineAction({
 
 export const tagNote = defineAction({
   name: 'tagNote',
+  pool: false,
   act: async (
     s: SyncHarness,
     nodeId: string,
