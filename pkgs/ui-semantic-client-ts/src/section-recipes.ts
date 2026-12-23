@@ -137,7 +137,16 @@ export const recipes = {
     wrap: true,
     align: 'center',
     gap: 'xs',
-    paddingX: { base: 'md', lg: 'none' },
+    paddingX: 'md',
+  },
+  /** Board controls on a board whose other rows are centered. */
+  centeredBoardControls: {
+    direction: 'horizontal',
+    wrap: true,
+    align: 'center',
+    justify: 'center',
+    gap: 'xs',
+    paddingX: 'md',
   },
   pair: {
     direction: 'horizontal',

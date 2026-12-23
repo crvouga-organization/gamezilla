@@ -91,7 +91,7 @@ export function RouteControls(props: {
       <Show when={props.board.training?.example}>
         {(example) => <ExampleControls example={example()} />}
       </Show>
-      <Section purpose="boardControls">
+      <Section purpose="centeredBoardControls">
         <Show
           when={props.routes.player() !== null}
           fallback={
@@ -252,7 +252,7 @@ function ExampleActions(props: {
   last: number;
 }) {
   return (
-    <Section purpose="boardControls">
+    <Section purpose="centeredBoardControls">
       <Action
         scope="item"
         purpose="support"
