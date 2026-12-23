@@ -15,10 +15,11 @@ export type Command = {
 
 type Schema = (typeof registry)[string]['args'];
 
-const HOLDS_NUL = /(?<!\\)(?:\\\\)*\\u0000/;
+const HOLDS_UNSTORABLE_CHAR =
+  /(?<!\\)(?:\\\\)*\\u(?:0000|[dD][89a-fA-F][0-9a-fA-F]{2})/;
 
 function isAcceptedBy(schema: Schema, args: unknown): boolean {
-  if (HOLDS_NUL.test(JSON.stringify(args) ?? '')) return false;
+  if (HOLDS_UNSTORABLE_CHAR.test(JSON.stringify(args) ?? '')) return false;
   const outcome = schema['~standard'].validate(args);
   assert.ok(!(outcome instanceof Promise), 'arguments are checked at once');
   return outcome.issues === undefined;

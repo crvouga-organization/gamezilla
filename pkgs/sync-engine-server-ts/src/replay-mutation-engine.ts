@@ -366,11 +366,25 @@ type ParsedArgsJson =
   | { readonly ok: true; readonly value: unknown }
   | { readonly ok: false };
 
-const HOLDS_NUL = /(?<!\\)(?:\\\\)*\\u0000/;
+const MAY_HOLD_UNSTORABLE_ESCAPE = /\\u(?:0000|[dD][89a-fA-F][0-9a-fA-F]{2})/;
+
+const isUnstorableString = (text: string): boolean =>
+  text.includes('\0') || !text.isWellFormed();
 
 function parseArgsJson(args: string): ParsedArgsJson {
-  if (HOLDS_NUL.test(args)) return { ok: false };
   try {
+    if (!args.isWellFormed() || MAY_HOLD_UNSTORABLE_ESCAPE.test(args)) {
+      let unstorable = false;
+      const value: unknown = JSON.parse(args, (key, entry: unknown) => {
+        if (
+          isUnstorableString(key) ||
+          (typeof entry === 'string' && isUnstorableString(entry))
+        )
+          unstorable = true;
+        return entry;
+      });
+      return unstorable ? { ok: false } : { ok: true, value };
+    }
     return { ok: true, value: JSON.parse(args) as unknown };
   } catch (e) {
     if (e instanceof SyntaxError) return { ok: false };
