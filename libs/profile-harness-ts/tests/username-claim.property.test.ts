@@ -8,10 +8,7 @@ import { claimUsernameMutation } from '@libs/profile-shared-ts/claim-username-mu
 import { ensureProfileMutation } from '@libs/profile-shared-ts/ensure-profile-mutation';
 import { PROFILE_TABLES } from '@libs/profile-shared-ts/tables';
 import type { UsernameValidationError } from '@libs/profile-shared-ts/username';
-import {
-  USERNAME_CHANGE_COOLDOWN_MS,
-  validateUsername,
-} from '@libs/profile-shared-ts/username';
+import { validateUsername } from '@libs/profile-shared-ts/username';
 import { present } from '@pkgs/assert-root-shared-ts/present';
 import { registerTables } from '@pkgs/db-schema-root-shared-ts/register-tables';
 import { reconcileSqliteSchema } from '@pkgs/db-schema-sqlite-shared-ts/reconcile-sqlite-schema';
@@ -159,12 +156,6 @@ function modelClaim(m: Model, user: User, raw: string): string {
   if (invalid !== null) return VALIDATION_CODES[invalid];
   const mine = heldBy(m, user);
   if (mine.username === name) return 'ok';
-  if (
-    mine.changedAtMs !== null &&
-    m.nowMs - mine.changedAtMs < USERNAME_CHANGE_COOLDOWN_MS
-  ) {
-    return 'USERNAME_COOLDOWN';
-  }
   const theirs = heldBy(m, other(user));
   if (theirs.username.toLowerCase() === name) return 'USERNAME_TAKEN';
   m.held.set(user, { username: name, changedAtMs: m.nowMs });
@@ -219,7 +210,7 @@ const arbClaim = fc.tuple(fc.constantFrom(...USERS), arbRaw).map(
 );
 
 const arbTick = fc
-  .constantFrom(0, USERNAME_CHANGE_COOLDOWN_MS - 1, USERNAME_CHANGE_COOLDOWN_MS)
+  .constantFrom(0, 1, 60_000)
   .map(
     (ms): fc.AsyncCommand<Model, Real> => ({
       check: () => true,

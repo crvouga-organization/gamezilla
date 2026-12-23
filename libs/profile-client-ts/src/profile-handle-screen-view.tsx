@@ -1,6 +1,5 @@
 import { useModeration } from '@libs/moderation-client-ts/moderation-context';
 import {
-  USERNAME_CHANGE_COOLDOWN_MS,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
   validateUsername,
@@ -35,8 +34,6 @@ export type ProfileHandleScreenViewProps = {
   readonly onSave: () => Promise<void>;
   readonly onCancel: () => void;
 };
-
-const COOLDOWN_HOURS = USERNAME_CHANGE_COOLDOWN_MS / (60 * 60 * 1000);
 
 const DRAFT_REFUSAL_CODES = {
   too_long: 'USERNAME_TOO_LONG',
@@ -119,10 +116,7 @@ function UsernameCard(props: UsernameCardProps): JSX.Element {
           </Trans>
         </Narrative>
         <Narrative purpose="annotation" testId="profile-username-change-limit">
-          <Trans>
-            You can change your username once every {COOLDOWN_HOURS} hours. Your
-            friends and your profile link stay the same.
-          </Trans>
+          <Trans>Your friends and your profile link stay the same.</Trans>
         </Narrative>
       </Section>
       <UsernameChangeFeedbackView change={props.usernameChange} />
