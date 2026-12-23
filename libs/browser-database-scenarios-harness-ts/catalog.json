@@ -45,6 +45,7 @@
         "save",
         "saveTogether",
         "saveUrgently",
+        "stopTimers",
         "storageHasRoom",
         "storageIsEvicted",
         "storageIsFull"
@@ -58,6 +59,7 @@
         "handlesLinger",
         "killTab",
         "pageIsBusy",
+        "stopTimers",
         "storageIsEvicted",
         "storageIsFull"
       ],
@@ -128,6 +130,7 @@
         "sharedWorkerEnds",
         "sharedWorkerFailsToLoad",
         "sharedWorkerIsBusy",
+        "stopTimers",
         "storageHasRoom",
         "storageIsEvicted",
         "storageIsFull"
@@ -144,6 +147,7 @@
         "sharedWorkerEnds",
         "sharedWorkerFailsToLoad",
         "sharedWorkerIsBusy",
+        "stopTimers",
         "storageIsEvicted",
         "storageIsFull"
       ],
@@ -464,6 +468,13 @@
       "boundary": "shared worker",
       "level": "harsh",
       "contract": "A browser runs a shared worker with low priority or suspends it. Messages to it wait in their order."
+    },
+    {
+      "action": "stopTimers",
+      "fault": "lifecycle-race",
+      "boundary": "a browser tab in the background",
+      "level": "ordinary",
+      "contract": "Chrome freezes a tab in the background: its timers stop, while messages from other tabs and workers still arrive (Page Lifecycle, observed in Chromium 149)."
     },
     {
       "action": "storageIsEvicted",

@@ -41,9 +41,14 @@ export async function serveContractSite(): Promise<ContractSite> {
       const script = scripts.get(pathname);
       if (script !== undefined)
         return new Response(script, {
-          headers: { 'content-type': 'text/javascript' },
+          headers: {
+            'content-type': 'text/javascript',
+            'access-control-allow-origin': '*',
+          },
         });
       if (pathname === '/') return html(PAGE);
+      if (pathname === '/without-storage')
+        return html(PAGE, { 'content-security-policy': 'sandbox allow-scripts' });
       if (pathname === '/elsewhere') return html('<title>elsewhere</title>');
       return new Response('missing', { status: 404 });
     },
@@ -54,8 +59,10 @@ export async function serveContractSite(): Promise<ContractSite> {
   };
 }
 
-function html(text: string): Response {
-  return new Response(text, { headers: { 'content-type': 'text/html' } });
+function html(text: string, headers: Readonly<Record<string, string>> = {}) {
+  return new Response(text, {
+    headers: { 'content-type': 'text/html', ...headers },
+  });
 }
 
 type Running = {
@@ -226,8 +233,10 @@ export async function withRealBrowser(
   const folder = mkdtempSync(join(tmpdir(), `contract-${engine}-`));
   const life = { running: await start(engine, folder) };
   const browser: ContractBrowser = {
-    open: async () => {
-      const page = await life.running.openPage(url);
+    open: async ({ hasStorage } = { hasStorage: true }) => {
+      const page = await life.running.openPage(
+        hasStorage ? url : `${url}without-storage`
+      );
       await readyIn(page);
       return tabOn(page, url, life.running.context);
     },

@@ -22,7 +22,7 @@ type Probe = ScenarioProbe<World>;
 function endTroubles(world: World): void {
   const { browser, tabs } = world;
   const { troubles, files } = browser;
-  troubles.failingDatabaseWorkers = 0;
+  troubles.failingWorkers = 0;
   troubles.failingSharedWorkers = 0;
   troubles.handlesLingerMs = 0;
   troubles.areOver = true;
@@ -120,7 +120,7 @@ function judgeViews(world: World): void {
 function leftBy(world: World, { id, page }: AppPage): readonly string[] {
   const { browser } = world;
   const { thread } = page;
-  const workers = [...browser.databaseWorkers.values()].filter(
+  const workers = [...browser.workers.values()].filter(
     (owner) => owner === thread
   );
   const left = {

@@ -1,5 +1,5 @@
 import { DATABASE } from './browser-page';
-import type { BrowserThread } from './browser-thread';
+import type { BrowserThread } from '@pkgs/browser-model-harness-ts/browser-thread';
 import type { World } from './browser-world';
 import { DATA_STARTS_AT, mainFile } from './kept-rows';
 import { killTab } from './tabs';
@@ -11,8 +11,8 @@ const NONSENSE = 0x5a;
 export function databaseWorkersInUse({
   browser,
 }: World): readonly BrowserThread[] {
-  const { databaseWorkers, files } = browser;
-  return [...databaseWorkers.keys()].filter(
+  const { workers, files } = browser;
+  return [...workers.keys()].filter(
     (thread) => files.heldBy(thread) > 0
   );
 }

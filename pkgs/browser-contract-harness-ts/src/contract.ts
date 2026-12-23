@@ -21,7 +21,9 @@ export type ContractTab = {
 };
 
 export type ContractBrowser = {
-  readonly open: () => Promise<ContractTab>;
+  readonly open: (how?: {
+    readonly hasStorage: boolean;
+  }) => Promise<ContractTab>;
   readonly pause: (ms: number) => Promise<void>;
   readonly restart: (how: 'closed' | 'killed') => Promise<void>;
 };

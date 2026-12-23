@@ -139,10 +139,12 @@ const onApp =
 
 function busyAction(
   name: string,
-  busy: (world: World) => readonly { keepBusy: (ms: number) => void }[]
+  busy: (world: World) => readonly { keepBusy: (ms: number) => void }[],
+  weight = 1
 ): Acting {
   return defineAction<World, [number, number]>({
     name,
+    weight,
     enabled: (world) => busy(world).length > 0,
     sample: () => gen(fc.tuple(pause, fc.constantFrom(...BUSY_MS))),
     act: async (world, thenMs, ms) => {
@@ -248,6 +250,17 @@ const PEOPLE: readonly Acting[] = [
 const TROUBLES: readonly Acting[] = [
   tabAction({ name: 'killTab', on: OPEN, weight: 2, act: killTab }),
   tabAction({ name: 'freezeTab', on: AWAKE, weight: 2, act: freezeTab }),
+  defineAction<World, [number, number]>({
+    name: 'stopTimers',
+    enabled: (world) =>
+      world.browser.kind.announcesFreezing && tabsIn(world, AWAKE).length > 0,
+    sample: (world) =>
+      gen(fc.tuple(fc.constantFrom(...tabsIn(world, AWAKE)), pause)),
+    act: async (world, at, thenMs) => {
+      freezeTab(world, at, 'timers');
+      await world.session.advanceTime(thenMs);
+    },
+  }),
   browserAction({
     name: 'endBrowser',
     enabled: ({ tabs }) => tabs.some(({ state }) => state !== 'closed'),
@@ -258,12 +271,12 @@ const TROUBLES: readonly Acting[] = [
       app !== null && state === 'shown' ? [app.page.thread] : []
     )
   ),
-  busyAction('databaseWorkerIsBusy', databaseWorkersInUse),
+  busyAction('databaseWorkerIsBusy', databaseWorkersInUse, 3),
   browserAction({
     name: 'databaseWorkerFailsToLoad',
-    enabled: ({ browser }) => browser.troubles.failingDatabaseWorkers === 0,
+    enabled: ({ browser }) => browser.troubles.failingWorkers === 0,
     act: ({ browser }) => {
-      browser.troubles.failingDatabaseWorkers = 1;
+      browser.troubles.failingWorkers = 1;
     },
   }),
   defineAction<World, [number, number]>({
@@ -289,7 +302,7 @@ const TROUBLES: readonly Acting[] = [
   }),
   browserAction({
     name: 'fileIsDamaged',
-    weight: 30,
+    weight: 60,
     enabled: canDamageFile,
     act: damageFile,
   }),
@@ -342,6 +355,13 @@ const BROWSER_FAULTS: Readonly<Record<string, FaultSpec>> = {
     level: 'ordinary',
     contract:
       'A tab in the background can stop running with everything it holds. Chrome tells the page first, Safari does not. Messages and timers wait until the person returns.',
+  },
+  stopTimers: {
+    fault: 'lifecycle-race',
+    boundary: 'a browser tab in the background',
+    level: 'ordinary',
+    contract:
+      'Chrome freezes a tab in the background: its timers stop, while messages from other tabs and workers still arrive (Page Lifecycle, observed in Chromium 149).',
   },
   endBrowser: {
     fault: 'process-restart',

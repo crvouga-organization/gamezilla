@@ -23,6 +23,7 @@ const locks = new Map<string, HeldLock>();
 const channels = new Map<string, TabChannel>();
 const joined = new Map<string, SharedWorker>();
 const workers = new Map<string, Worker>();
+const answers: ((outcomes: unknown) => void)[] = [];
 const areas = { device: deviceStorageArea, tab: tabStorageArea };
 const page = webPageLifecycle();
 
@@ -46,8 +47,11 @@ function attempt<T>(work: () => T): T | string {
 
 function journal(what: string): void {
   hear(what);
-  const before = deviceStorageArea.get(JOURNAL) ?? '';
-  deviceStorageArea.set(JOURNAL, `${before}${before === '' ? '' : ','}${what}`);
+  void attempt(() => {
+    const before = deviceStorageArea.get(JOURNAL);
+    const next = before === null ? what : `${before},${what}`;
+    deviceStorageArea.set(JOURNAL, next);
+  });
 }
 
 function keepJournal(): void {
@@ -107,18 +111,16 @@ function start(id: string, url: string): void {
     event.preventDefault();
     hear(`${id}: failed`);
   };
-  worker.onmessage = ({ data }) => hear(`${id}: ${String(data)}`);
+  worker.onmessage = ({ data }: MessageEvent<unknown>) => {
+    if (Array.isArray(data)) answers.shift()?.(data);
+    else hear(`${id}: ${String(data)}`);
+  };
 }
 
 function askFiles(id: string, steps: readonly FileStep[]): Promise<unknown> {
-  const worker = workers.get(id);
   return new Promise((resolve) => {
-    const { port1, port2 } = new MessageChannel();
-    port1.onmessage = ({ data }) => {
-      port1.close();
-      resolve(data);
-    };
-    worker?.postMessage({ steps }, [port2]);
+    answers.push(resolve);
+    workers.get(id)?.postMessage({ steps });
   });
 }
 
@@ -143,6 +145,13 @@ async function orderOfTurns(): Promise<readonly string[]> {
 
 function remind(ms: number): void {
   setTimeout(() => hear('reminded'), ms);
+}
+
+async function paceOfNestedTimers(): Promise<string> {
+  const before = performance.now();
+  for (let turn = 0; turn < 12; turn += 1)
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  return performance.now() - before >= 20 ? 'held back' : 'at once';
 }
 
 async function paceOfTimers(): Promise<string> {
@@ -193,6 +202,7 @@ const STEPS = {
   files: askFiles,
   orderOfTurns,
   paceOfTimers,
+  paceOfNestedTimers,
   remind,
 } as const;
 

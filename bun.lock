@@ -1299,6 +1299,7 @@
       "dependencies": {
         "@libs/storage-scenarios-harness-ts": "workspace:*",
         "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/browser-model-harness-ts": "workspace:*",
         "@pkgs/clock-shared-ts": "workspace:*",
         "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
@@ -6262,10 +6263,26 @@
       "name": "@pkgs/browser-contract-harness-ts",
       "version": "0.0.0",
       "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
         "@pkgs/browser-client-ts": "workspace:*",
+        "@pkgs/browser-model-harness-ts": "workspace:*",
         "@pkgs/browser-root-shared-ts": "workspace:*",
         "@pkgs/harness-root-shared-ts": "workspace:*",
         "@playwright/test": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "pkgs/browser-model-harness-ts": {
+      "name": "@pkgs/browser-model-harness-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@pkgs/assert-root-shared-ts": "workspace:*",
+        "@pkgs/clock-shared-ts": "workspace:*",
+        "@pkgs/harness-root-shared-ts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -11363,6 +11380,8 @@
     "@pkgs/browser-client-ts": ["@pkgs/browser-client-ts@workspace:pkgs/browser-client-ts"],
 
     "@pkgs/browser-contract-harness-ts": ["@pkgs/browser-contract-harness-ts@workspace:pkgs/browser-contract-harness-ts"],
+
+    "@pkgs/browser-model-harness-ts": ["@pkgs/browser-model-harness-ts@workspace:pkgs/browser-model-harness-ts"],
 
     "@pkgs/browser-root-shared-ts": ["@pkgs/browser-root-shared-ts@workspace:pkgs/browser-root-shared-ts"],
 

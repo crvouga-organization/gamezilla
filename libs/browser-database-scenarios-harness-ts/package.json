@@ -19,6 +19,7 @@
   "dependencies": {
     "@libs/storage-scenarios-harness-ts": "workspace:*",
     "@pkgs/assert-root-shared-ts": "workspace:*",
+    "@pkgs/browser-model-harness-ts": "workspace:*",
     "@pkgs/clock-shared-ts": "workspace:*",
     "@pkgs/deterministic-scenario-shared-ts": "workspace:*",
     "@pkgs/harness-root-shared-ts": "workspace:*",

@@ -75,7 +75,7 @@ function bytesOf(view: ArrayBufferView): Uint8Array {
 }
 
 function accessHandle(store: Store, file: StoredFile, thread: BrowserThread) {
-  const state = { isOpen: true };
+  const state = { isOpen: true, at: 0 };
   file.holders.add(thread);
   const release = (): void => {
     file.holders.delete(thread);
@@ -103,18 +103,23 @@ function accessHandle(store: Store, file: StoredFile, thread: BrowserThread) {
       state.isOpen = false;
       release();
     },
-    truncate: (size: number) => resize(store, changed(), size),
-    read: (view: ArrayBufferView, { at = 0 }: Place = {}) => {
+    truncate: (size: number) => {
+      resize(store, changed(), size);
+      state.at = Math.min(state.at, size);
+    },
+    read: (view: ArrayBufferView, { at = state.at }: Place = {}) => {
       const { bytes, size } = opened();
       const found = bytes.subarray(at, Math.min(size, at + view.byteLength));
       bytesOf(view).set(found);
+      state.at = at + found.byteLength;
       return found.byteLength;
     },
-    write: (view: ArrayBufferView, { at = 0 }: Place = {}) => {
+    write: (view: ArrayBufferView, { at = state.at }: Place = {}) => {
       const target = changed();
       const end = at + view.byteLength;
       if (end > target.size) resize(store, target, end);
       target.bytes.set(bytesOf(view), at);
+      state.at = end;
       return view.byteLength;
     },
   };
@@ -157,7 +162,9 @@ function entryNamed<K extends 'file' | 'directory'>(
     found: Folder | StoredFile
   ): found is Extract<Folder | StoredFile, { readonly kind: K }> =>
     found.kind === kind;
-  return entry !== undefined && isKind(entry) ? entry : undefined;
+  if (entry === undefined) return undefined;
+  if (!isKind(entry)) throw refusal('TypeMismatchError');
+  return entry;
 }
 
 function newFile(folder: Folder, name: string): StoredFile {
@@ -178,9 +185,15 @@ function newFolder(folder: Folder, name: string): Folder {
   return made;
 }
 
-function removeFrom(store: Store, folder: Folder, name: string): void {
+function removeFrom(
+  store: Store,
+  folder: Folder,
+  { name, recursive }: { readonly name: string; readonly recursive: boolean }
+): void {
   const entry = folder.entries.get(name);
   if (entry === undefined) throw refusal('NotFoundError');
+  if (entry.kind === 'directory' && entry.entries.size > 0 && !recursive)
+    throw refusal('InvalidModificationError');
   const files = entry.kind === 'file' ? [entry] : filesBelow(entry);
   if (files.some(({ holders }) => holders.size > 0))
     throw refusal('NoModificationAllowedError');
@@ -199,7 +212,10 @@ type FolderHandle = {
     wanted?: Wanted
   ) => Promise<FolderHandle>;
   readonly getFileHandle: (name: string, wanted?: Wanted) => Promise<unknown>;
-  readonly removeEntry: (name: string) => Promise<void>;
+  readonly removeEntry: (
+    name: string,
+    how?: { readonly recursive?: boolean }
+  ) => Promise<void>;
 };
 
 function folderHandle(
@@ -230,7 +246,8 @@ function folderHandle(
         if (found === undefined && !create) throw refusal('NotFoundError');
         return fileHandle(store, found ?? newFile(folder, name), thread);
       }),
-    removeEntry: (name) => soon(thread, () => removeFrom(store, folder, name)),
+    removeEntry: (name, { recursive = false } = {}) =>
+      soon(thread, () => removeFrom(store, folder, { name, recursive })),
   };
 }
 

@@ -1,9 +1,10 @@
 import type { Findings } from '@libs/storage-scenarios-harness-ts/kept-contracts';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
-import type { Browser } from './browser';
+import type { Browser } from '@pkgs/browser-model-harness-ts/browser';
 import type { Page } from './browser-page';
-import type { SharedWorkers } from './browser-workers';
+import type { SharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { Kept, KeptRow } from './kept-rows';
+import type { ProductScripts } from './product-scripts';
 import type { Ledger, Loss } from './work-ledger';
 
 export const TABS = 3;
@@ -56,6 +57,7 @@ export type World = {
   readonly session: Session;
   readonly browser: Browser;
   readonly sharedWorkers: SharedWorkers;
+  readonly scripts: ProductScripts;
   readonly tabs: readonly Tab[];
   readonly ledger: Ledger;
   readonly changes: Change[];

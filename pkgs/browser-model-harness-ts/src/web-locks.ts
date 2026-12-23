@@ -5,6 +5,8 @@ const LOCK_MS = 1;
 type Lock = { readonly name: string };
 type Granted = (lock: Lock | null) => unknown;
 type LockOptions = {
+  readonly mode?: string;
+  readonly steal?: boolean;
   readonly ifAvailable?: boolean;
   readonly signal?: AbortSignal;
 };
@@ -77,7 +79,13 @@ function ask(
   wish: Wish
 ): Promise<unknown> {
   const { holders } = table;
-  const { name, granted } = wish;
+  const { name, granted, signal } = wish;
+  thread.touch();
+  if (signal?.aborted === true) return Promise.reject(signal.reason);
+  if (wish.mode === 'shared' || wish.steal === true)
+    return Promise.reject(
+      new Error('the browser model has no shared and no stolen locks')
+    );
   const answer = Promise.withResolvers<unknown>();
   const run = (lock: Lock | null): void =>
     thread.later(() => {

@@ -91,6 +91,21 @@ export const STORAGE_CASES: readonly ContractCase[] = [
     expected: ['yes', null],
   },
   {
+    id: 'storage/can-be-refused-completely',
+    capability: 'storage',
+    says: 'A page without an address of its own, or a person who forbids it, has no areas. Every use then fails with SecurityError.',
+    basis: STANDARD,
+    play: async (browser) => {
+      const tab = await browser.open({ hasStorage: false });
+      return [
+        await tab.ask('get', 'device', 'a'),
+        await tab.ask('set', 'device', 'a', '1'),
+        await tab.ask('get', 'tab', 'a'),
+      ];
+    },
+    expected: ['SecurityError', 'SecurityError', 'SecurityError'],
+  },
+  {
     id: 'storage/survives-an-ordinary-end',
     capability: 'storage',
     says: 'The device area survives when the browser is closed the ordinary way.',

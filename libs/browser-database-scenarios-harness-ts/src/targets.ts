@@ -7,8 +7,10 @@ import { defineSystem } from '@pkgs/harness-root-shared-ts/define-system';
 import type { Session } from '@pkgs/harness-root-shared-ts/runtime-types';
 import { virtualTimeRuntime } from '@pkgs/harness-root-shared-ts/virtual-time-runtime';
 import fc from 'fast-check';
-import type { BrowserKind, Tampering } from './browser';
-import { openBrowser } from './browser';
+import type { Tampering } from '@pkgs/browser-model-harness-ts/browser';
+import { openBrowser } from '@pkgs/browser-model-harness-ts/browser';
+import type { BrowserKind } from '@pkgs/browser-model-harness-ts/browser-kinds';
+import { CHROMIUM, FIREFOX } from '@pkgs/browser-model-harness-ts/browser-kinds';
 import {
   faultsOf,
   isBrowserStep,
@@ -17,8 +19,9 @@ import {
 } from './browser-actions';
 import { BROWSER_INVARIANTS } from './browser-invariants';
 import { DATABASE } from './browser-page';
+import { databasePrograms } from './database-programs';
 import { settleBrowser } from './browser-recovery';
-import { createSharedWorkers } from './browser-workers';
+import { createSharedWorkers } from '@pkgs/browser-model-harness-ts/browser-workers';
 import type { World } from './browser-world';
 import { openApps, TABS } from './browser-world';
 import { keptRowsReader } from './kept-rows';
@@ -29,7 +32,17 @@ import { createLedger } from './work-ledger';
 
 const FEW = ['no', 'one', 'two', 'many'];
 
-type Start = Omit<BrowserKind, 'hasSharedWorkers'> & { readonly tabs: number };
+type Start = Pick<BrowserKind, 'announcesFreezing' | 'announcesClosing'> & {
+  readonly tabs: number;
+};
+
+function kindOf(
+  { announcesFreezing, announcesClosing }: Start,
+  hasSharedWorkers: boolean
+): BrowserKind {
+  const likely = announcesFreezing ? CHROMIUM : FIREFOX;
+  return { ...likely, announcesClosing, hasSharedWorkers };
+}
 
 export type BrowserParts = {
   readonly id?: string;
@@ -40,12 +53,17 @@ export type BrowserParts = {
 function startWorld(
   session: Session,
   { scripts, tampering = () => ({}) }: BrowserParts,
-  { tabs, ...kind }: BrowserKind & { readonly tabs: number }
+  { tabs, kind }: { readonly tabs: number; readonly kind: BrowserKind }
 ): World {
-  const browser = openBrowser(session, { kind, scripts, tampering });
+  const browser = openBrowser(session, {
+    kind,
+    programs: databasePrograms(scripts),
+    tampering,
+  });
   const world: World = {
     session,
     browser,
+    scripts,
     sharedWorkers: createSharedWorkers(browser),
     tabs: Array.from({ length: TABS }, (_, at) => ({
       at,
@@ -79,7 +97,7 @@ function observeWorld(world: World): Observation {
     second,
     third,
     file: `${state} with ${few(rows.length)} rows`,
-    workers: few(browser.databaseWorkers.size),
+    workers: few(browser.workers.size),
     sharedWorkers: few(sharedWorkers.threads().length),
     losses: few(ledger.losses.length),
     heard: openApps(world).some(({ announced }) => announced.heard > 0),
@@ -103,7 +121,10 @@ export function browserTarget(
       }),
     ],
     create: (session, start) =>
-      startWorld(session, parts, { ...start, hasSharedWorkers }),
+      startWorld(session, parts, {
+        tabs: start.tabs,
+        kind: kindOf(start, hasSharedWorkers),
+      }),
     actions,
   });
   return systemTarget<World>({
