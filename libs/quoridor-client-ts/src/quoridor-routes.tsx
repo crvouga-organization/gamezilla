@@ -227,13 +227,15 @@ function ExampleControls(props: { example: TrialExample }) {
           />
         }
       >
-        <Narrative
-          purpose="instruction"
-          update="event"
-          testId="trial-example-step"
-        >
-          {describe()}
-        </Narrative>
+        <Section purpose="hint">
+          <Narrative
+            purpose="instruction"
+            update="event"
+            testId="trial-example-step"
+          >
+            {describe()}
+          </Narrative>
+        </Section>
         <ExampleActions
           step={props.example.step() ?? 0}
           seek={props.example.seek}
@@ -250,7 +252,7 @@ function ExampleActions(props: {
   last: number;
 }) {
   return (
-    <Section purpose="pair">
+    <Section purpose="boardControls">
       <Action
         scope="item"
         purpose="support"
