@@ -58,7 +58,7 @@ export const Failed: Story = {
   args: {
     ratingChange: -9,
     companion: {
-      message: "You found Legal's mate after a slip. Retry it clean.",
+      message: "You found Legal's mate after a slip.",
     },
     result: {
       ...STORY_RESULT,
@@ -70,6 +70,25 @@ export const Failed: Story = {
         streak: 0,
       },
       displayRating: 1491,
+    },
+  },
+};
+
+/** Failed on a much harder puzzle: the rating stands still, never up. */
+export const FailedSameRating: Story = {
+  args: {
+    ...Failed.args,
+    ratingChange: 0,
+    result: {
+      ...STORY_RESULT,
+      completion: {
+        ...STORY_SOLVED,
+        outcome: 'failed',
+        ratingAfter: 1500,
+        delta: 0,
+        streak: 0,
+      },
+      displayRating: 1500,
     },
   },
 };

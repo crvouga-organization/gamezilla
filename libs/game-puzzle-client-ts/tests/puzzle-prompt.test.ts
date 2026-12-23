@@ -11,6 +11,7 @@ const live: Moment = {
   multipleMoves: false,
   viewingHistory: false,
   hint: 'none',
+  idea: false,
   topic: undefined,
   usedHint: false,
   failed: false,
@@ -58,6 +59,19 @@ test('a hint the player asks for is always answered', () => {
   expect(
     concept(wrong, { ...live, status: 'revealed', hint: 'solution' })
   ).toBe('puzzleRevealed');
+});
+
+test('the idea answers the first press, before any hint is taken', () => {
+  expect(puzzleVoice(easy, { ...easy, idea: true })?.query).toEqual({
+    concept: 'puzzleHint',
+    solution: false,
+  });
+  expect(puzzleVoice({ ...easy, idea: true }, easy)).toBeUndefined();
+});
+
+test('a line finished after a miss is never praised', () => {
+  for (const before of [live, easy])
+    expect(concept(before, { ...solved, failed: true }, 1)).toBe('observing');
 });
 
 test('misses: first explained on hard puzzles, second met with empathy, third offers the hint', () => {

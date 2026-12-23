@@ -28,6 +28,7 @@ export type MoveSearch = {
 };
 
 const BLANK_PILE = LETTER_COUNT;
+const STEPS_PER_SLICE = 4_000;
 
 type Rack = {
   readonly piles: readonly (readonly number[])[];
@@ -333,29 +334,46 @@ function searchAnchor(search: Search, line: Line, anchor: number): void {
   if (cursor.node !== -1) extendRight(search, line, anchor);
 }
 
-function searchAxisLines(search: Search, axis: SearchAxis): void {
+function* searchAxisLines(search: Search, axis: SearchAxis): Generator<void> {
   const { size, anchors } = search.board;
+  let pauseAt = search.remainingSteps - STEPS_PER_SLICE;
   for (let at = 0; at < size; at++) {
     const line: Line = { axis, first: at * axis.lineStep };
     for (let index = 0; index < size; index++) {
       if (search.remainingSteps <= 0) return;
       if (anchors[cellOf(line, index)] === 1) searchAnchor(search, line, index);
+      if (search.remainingSteps > pauseAt) continue;
+      pauseAt = search.remainingSteps - STEPS_PER_SLICE;
+      yield;
     }
   }
 }
 
-export function generateMoves(input: {
+function* searchLines(search: Search): Generator<void> {
+  for (const axis of search.board.axes) yield* searchAxisLines(search, axis);
+}
+
+export type MoveSearchInput = {
   readonly ruleset?: string;
   readonly board: string;
   readonly rack: readonly number[];
   readonly trie: WordTrie;
   readonly budget: number;
   readonly maxMoves?: number;
-}): MoveSearch {
+};
+
+export type SlicedMoveSearch = {
+  readonly think: () => boolean;
+  readonly result: () => MoveSearch;
+};
+
+const NOTHING_FOUND: MoveSearch = { moves: [], complete: false };
+
+function openSearch(input: MoveSearchInput): Search | null {
   const { trie, budget, maxMoves = Number.POSITIVE_INFINITY } = input;
-  if (!(budget > 0 && maxMoves > 0)) return { moves: [], complete: false };
+  if (!(budget > 0 && maxMoves > 0)) return null;
   const board = searchBoardOf(input.board, input.ruleset ?? 'r1', trie);
-  const search: Search = {
+  return {
     board,
     trie,
     rack: rackOf(input.rack),
@@ -367,6 +385,26 @@ export function generateMoves(input: {
     maxSteps: Math.ceil(budget) + 1,
     remainingSteps: budget,
   };
-  for (const axis of board.axes) searchAxisLines(search, axis);
-  return { moves: search.moves, complete: search.remainingSteps > 0 };
+}
+
+function foundSoFar(search: Search): MoveSearch {
+  return { moves: [...search.moves], complete: search.remainingSteps > 0 };
+}
+
+export function searchMoves(input: MoveSearchInput): SlicedMoveSearch {
+  const search = openSearch(input);
+  if (search === null)
+    return { think: () => true, result: () => NOTHING_FOUND };
+  const slices = searchLines(search);
+  return {
+    think: () => slices.next().done === true,
+    result: () => foundSoFar(search),
+  };
+}
+
+export function generateMoves(input: MoveSearchInput): MoveSearch {
+  const search = openSearch(input);
+  if (search === null) return NOTHING_FOUND;
+  Array.from(searchLines(search));
+  return foundSoFar(search);
 }

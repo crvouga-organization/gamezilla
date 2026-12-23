@@ -11,6 +11,11 @@ import {
 } from '@libs/chess-puzzle-shared-ts/chess-puzzle-themes';
 import { puzzleCommentary } from '@libs/chess-puzzle-shared-ts/puzzle-commentary';
 import { lichessPuzzleSource } from '@libs/chess-puzzle-shared-ts/puzzle-records';
+import {
+  puzzleIdea,
+  type SolutionMove,
+  tellBetterMove,
+} from '@libs/chess-study-client-ts/chess-puzzle-lines';
 import type { CatalogueLoadCopy } from '@libs/game-puzzle-client-ts/catalogue-load-client';
 import type {
   GamePuzzlesClient,
@@ -105,6 +110,14 @@ function ChessPuzzleCompanion(props: {
   );
 }
 
+function solutionMove(attempt: PuzzleAttempt): SolutionMove | null {
+  const position = attempt.position();
+  const [action, ...rest] = attempt.remaining();
+  return position === null || action === undefined
+    ? null
+    : { position, action, continues: rest.length > 0 };
+}
+
 const openingFamilies = [
   'Caro-Kann_Defense',
   'English_Opening',
@@ -141,19 +154,26 @@ export const chessPuzzlesClient: GamePuzzlesClient = {
   supportsMoveBrowsing: true,
   Study: ChessStudy,
   Board: ChessPuzzleBoard,
-  companion: (attempt) =>
-    puzzleCommentary({
+  idea: puzzleIdea,
+  companion: (attempt) => {
+    const line = puzzleCommentary({
       puzzleId: attempt.puzzleId(),
       fen: attempt.position(),
       status: attempt.status(),
       attemptFailed: attempt.completion()?.outcome === 'failed',
+      helped: attempt.helped(),
       solveIdx: attempt.solveIdx(),
       layoutKey: attempt.layoutKey(),
       wrongUci: attempt.wrongAction(),
       hint: attempt.hintStage(),
       opponentReplying: attempt.opponentReplying(),
       viewingHistory: attempt.viewingHistory(),
-    }),
+    });
+    const solution = solutionMove(attempt);
+    return line === null || solution === null
+      ? line
+      : tellBetterMove(line, solution);
+  },
   Companion: ChessPuzzleCompanion,
   themes: { ...chessFeedThemes, practice: practiceThemes },
   notation: {

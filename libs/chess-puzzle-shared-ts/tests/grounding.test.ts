@@ -110,3 +110,24 @@ test('a checkmate found after a wrong move still says the attempt failed', () =>
   expect(result?.text).toContain('Checkmate');
   expect(result?.text).toContain('counts as failed');
 });
+
+// regression: puzzle-hinted-solve-praised-as-clean
+test('a solve that took a hint is not described as seeing the whole line', () => {
+  const solved = (helped: boolean) =>
+    puzzleCommentary({
+      puzzleId: 'castle',
+      fen: '4k3/8/p7/8/8/8/8/5RK1 b - - 1 2',
+      status: 'solved',
+      attemptFailed: false,
+      helped,
+      solveIdx: 2,
+      layoutKey: 0,
+      wrongUci: null,
+      hint: 'none',
+      opponentReplying: false,
+      viewingHistory: false,
+    });
+  expect(solved(true)?.text).toContain('with a hint');
+  expect(solved(false)?.text).not.toContain('hint');
+  expect(solved(true)?.positionKey).not.toBe(solved(false)?.positionKey);
+});

@@ -5,7 +5,10 @@ import {
   CELL_COUNT,
 } from '@libs/word-tiles-shared-ts/word-tiles-board';
 import { encodeFrontCoded } from '@libs/word-tiles-shared-ts/word-tiles-lexicon-codec';
-import { generateMoves } from '@libs/word-tiles-shared-ts/word-tiles-moves';
+import {
+  generateMoves,
+  searchMoves,
+} from '@libs/word-tiles-shared-ts/word-tiles-moves';
 import {
   evaluatePlacement,
   unknownWords,
@@ -313,6 +316,44 @@ describe('move generation budgets', () => {
     expect(sample.moves).toHaveLength(4);
     expect(sample.moves).toEqual(full.moves.slice(0, 4));
     expect(sampledBranches).toBeLessThan(branches);
+  });
+});
+
+const MOST_SLICES = 10_000;
+
+function slicesUntilDone(think: () => boolean): number {
+  for (let slice = 1; slice <= MOST_SLICES; slice++) if (think()) return slice;
+  throw new Error('the search never finished');
+}
+
+describe('move generation in slices', () => {
+  test('finds the same moves as the search in one go, with pauses between', async () => {
+    const { trie } = await lexicon();
+    const input = {
+      board: boardWith([['d8', 'across', 'QUOTED']]),
+      rack: idsOf('RETAIN?', new Set()),
+      trie,
+      budget: 20_000,
+    };
+    const search = searchMoves(input);
+    expect(search.think()).toBe(false);
+    const early = search.result().moves;
+    expect(slicesUntilDone(search.think)).toBeGreaterThan(1);
+    expect(search.result()).toEqual(generateMoves(input));
+    expect(search.result().moves.slice(0, early.length)).toEqual([...early]);
+  });
+
+  test('without a budget it is done at once and claims nothing', () => {
+    const input = {
+      board: EMPTY_BOARD,
+      rack: idsOf('CAT', new Set()),
+      trie: TRIE,
+      budget: 0,
+    };
+    const search = searchMoves(input);
+    expect(search.think()).toBe(true);
+    expect(search.result()).toEqual({ moves: [], complete: false });
+    expect(generateMoves(input)).toEqual(search.result());
   });
 });
 

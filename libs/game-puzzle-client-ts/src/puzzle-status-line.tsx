@@ -8,11 +8,8 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { PuzzleClockLabel } from './puzzle-clock-label';
 import type { PuzzleStageScreenViewProps } from './puzzle-play-screen-model';
+import { RatingDelta } from './puzzle-rating-delta';
 import { PuzzleStatusHeader } from './puzzle-status-header';
-
-function formatSignedDelta(delta: number): string {
-  return delta > 0 ? `+${delta}` : String(delta);
-}
 
 function StatusLineTrailing(props: {
   readonly attempt: PuzzleStageScreenViewProps;
@@ -27,14 +24,12 @@ function StatusLineTrailing(props: {
       : null;
   return (
     <>
-      <Show when={change()} keyed>
-        {(delta) => (
-          <Status
-            meaning="neutral"
-            label={formatSignedDelta(delta)}
-            dataSet={{ testid: 'chess-puzzle-feed-rating-change' }}
-          />
-        )}
+      <Show when={change() !== null}>
+        <Status
+          meaning="neutral"
+          label={<RatingDelta delta={change() ?? 0} />}
+          dataSet={{ testid: 'chess-puzzle-feed-rating-change' }}
+        />
       </Show>
       <Show when={props.attempt.ratingChange === 'unrated'}>
         <Status
@@ -85,7 +80,7 @@ export function PuzzleStatusLine(props: {
   const { t } = useLingui();
   const message = (): string =>
     finishedAfterFailing(props.attempt)
-      ? t`This one counts as failed. Retry to solve it cleanly.`
+      ? t`You finished the line, but this one counts as failed. Another try is unrated.`
       : props.attempt.companion.message;
   return (
     <Guidance

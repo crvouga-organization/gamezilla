@@ -39,7 +39,7 @@ import { Surface } from '@pkgs/ui-semantic-client-ts/semantic-surface';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { quoridorBoundary } from './quoridor-board-cells';
-import { quoridorCompanionTip } from './quoridor-companion';
+import { quoridorCompanionTip, quoridorHint } from './quoridor-companion';
 import type { BoardViewProps } from './quoridor-selection';
 
 function label(action: string): string {
@@ -237,17 +237,13 @@ export const quoridorCompanion: GameCompanion = {
   },
   suggest: (position) => {
     const game = decodeQuoridor(position);
-    const best = evaluateQuoridor(game)[0];
+    const choices = evaluateQuoridor(game);
+    const best = choices[0];
     if (!best) return null;
-    const name = label(best.action);
-    return {
-      action: best.action,
-      label: name,
-      steps: [
-        t`Check for a winning step for each player before comparing routes.`,
-        `${name}. ${explain(game, best)}`,
-      ],
-    };
+    return quoridorHint(game, choices, {
+      label: label(best.action),
+      reason: explain(game, best),
+    });
   },
   greet: () => guide(),
   watch: (position) => {
